@@ -241,9 +241,7 @@ export interface UseWorkspaceGuideResult {
   progress: number; // 0-1
 }
 
-export function useWorkspaceGuide(
-  options: UseWorkspaceGuideOptions = {}
-): UseWorkspaceGuideResult {
+export function useWorkspaceGuide(options: UseWorkspaceGuideOptions = {}): UseWorkspaceGuideResult {
   const { domain = "BIZOPS", moduleId = "dashboard", enabled = true } = options;
 
   const [state, setState] = useState<GuideState>(loadGuideState);
@@ -270,11 +268,8 @@ export function useWorkspaceGuide(
   // Determine which steps are applicable to current domain/module
   const applicableSteps = GUIDE_STEPS.filter((step) => {
     const domainMatch =
-      step.domains === "all" ||
-      step.domains.includes(domain) ||
-      step.domains.includes("all");
-    const moduleMatch =
-      step.modules === "all" || step.modules.includes(moduleId);
+      step.domains === "all" || step.domains.includes(domain) || step.domains.includes("all");
+    const moduleMatch = step.modules === "all" || step.modules.includes(moduleId);
     return domainMatch && moduleMatch;
   });
 
@@ -306,9 +301,7 @@ export function useWorkspaceGuide(
     }
 
     // Check if all applicable steps are complete
-    const allComplete = applicableSteps.every((step) =>
-      state.completedSteps.includes(step.id)
-    );
+    const allComplete = applicableSteps.every((step) => state.completedSteps.includes(step.id));
     if (allComplete && !state.isComplete) {
       setState((prev) => {
         const next = { ...prev, isComplete: true };
@@ -319,21 +312,18 @@ export function useWorkspaceGuide(
     }
   }, [elapsedMs, applicableSteps, state, activePopup, enabled]);
 
-  const dismiss = useCallback(
-    (id: string) => {
-      const stepId = id.replace("guide_", "");
-      setState((prev) => {
-        const next = {
-          ...prev,
-          completedSteps: [...prev.completedSteps, stepId],
-        };
-        saveGuideState(next);
-        return next;
-      });
-      setActivePopup(null);
-    },
-    []
-  );
+  const dismiss = useCallback((id: string) => {
+    const stepId = id.replace("guide_", "");
+    setState((prev) => {
+      const next = {
+        ...prev,
+        completedSteps: [...prev.completedSteps, stepId],
+      };
+      saveGuideState(next);
+      return next;
+    });
+    setActivePopup(null);
+  }, []);
 
   const dismissAll = useCallback(() => {
     const allStepIds = applicableSteps.map((s) => s.id);
@@ -351,9 +341,7 @@ export function useWorkspaceGuide(
   }, [applicableSteps]);
 
   const progress =
-    applicableSteps.length > 0
-      ? state.completedSteps.length / applicableSteps.length
-      : 1;
+    applicableSteps.length > 0 ? state.completedSteps.length / applicableSteps.length : 1;
 
   return {
     activePopup,

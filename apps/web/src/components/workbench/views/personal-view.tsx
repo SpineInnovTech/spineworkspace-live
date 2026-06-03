@@ -35,7 +35,10 @@ export function PersonalView() {
         entityType: "Task",
         status: t.status || "open",
         fields: [
-          { label: "Due", value: t.due_date ? new Date(t.due_date).toLocaleDateString() : "No due date" },
+          {
+            label: "Due",
+            value: t.due_date ? new Date(t.due_date).toLocaleDateString() : "No due date",
+          },
           { label: "Priority", value: t.priority || "normal" },
         ],
       })),
@@ -81,16 +84,8 @@ export function PersonalView() {
           value={tasks.length}
           icon={<CheckCircle className="w-4 h-4" />}
         />
-        <MetricTile
-          label="My Notes"
-          value={notes.length}
-          icon={<BookOpen className="w-4 h-4" />}
-        />
-        <MetricTile
-          label="AI Sessions"
-          value={12}
-          icon={<Brain className="w-4 h-4" />}
-        />
+        <MetricTile label="My Notes" value={notes.length} icon={<BookOpen className="w-4 h-4" />} />
+        <MetricTile label="AI Sessions" value={12} icon={<Brain className="w-4 h-4" />} />
         <MetricTile
           label="Calendar"
           value={3}
@@ -117,7 +112,9 @@ export function PersonalView() {
                     entityType={card.entityType}
                     status={card.status}
                     fields={card.fields}
-                    actions={[{ label: "Complete", onClick: () => console.log("Complete", card.id) }]}
+                    actions={[
+                      { label: "Complete", onClick: () => console.log("Complete", card.id) },
+                    ]}
                   />
                 ))}
                 {taskCards.length === 0 && (

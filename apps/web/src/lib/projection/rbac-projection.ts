@@ -46,7 +46,9 @@ export const ROLE_PROJECTION: Record<CanonicalRole, ProjectedRole> = {
 export function projectRole(canonicalRole: string): ProjectedRole {
   const projected = ROLE_PROJECTION[canonicalRole as CanonicalRole];
   if (!projected) {
-    console.warn(`[RBAC Projection] Unknown canonical role: ${canonicalRole}. Falling back to viewer.`);
+    console.warn(
+      `[RBAC Projection] Unknown canonical role: ${canonicalRole}. Falling back to viewer.`
+    );
     return "viewer";
   }
   return projected;

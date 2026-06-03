@@ -127,10 +127,7 @@ export class OneDriveConnector extends BaseConnector {
     }
   }
 
-  async listItems(params?: {
-    path?: string;
-    top?: number;
-  }): Promise<{ value: OneDriveItem[] }> {
+  async listItems(params?: { path?: string; top?: number }): Promise<{ value: OneDriveItem[] }> {
     try {
       const path = params?.path || "/me/drive/root/children";
       const response = await this.client.get(path, {

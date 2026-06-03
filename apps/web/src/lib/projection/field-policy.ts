@@ -115,9 +115,7 @@ export function getAiReadableFields(policies: ResolvedFieldPolicy[]): string[] {
 // ─── Utility ───────────────────────────────────────────────────────────────────
 
 function formatFieldLabel(field: string): string {
-  return field
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return field.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 // ─── Merge Multiple Policies ───────────────────────────────────────────────────

@@ -50,7 +50,6 @@ Account Success is not limited to SaaS CS teams. The ICP is anyone who manages r
 
 ---
 
-
 ## Canonical Internal Doctrine Guardrail
 
 - User Workbench = the projection-native customer/product shell.

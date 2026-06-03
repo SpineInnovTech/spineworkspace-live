@@ -47,7 +47,11 @@ export class MailchimpConnector extends BaseConnector {
       : this.config.apiKey
         ? `apikey ${this.config.apiKey}`
         : "";
-    if (!auth) throw new ConnectorError("Mailchimp accessToken or apiKey is required", new Error("Missing credentials"));
+    if (!auth)
+      throw new ConnectorError(
+        "Mailchimp accessToken or apiKey is required",
+        new Error("Missing credentials")
+      );
     return axios.create({
       baseURL: `https://${dc}.api.mailchimp.com/3.0`,
       headers: {

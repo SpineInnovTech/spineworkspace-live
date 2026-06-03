@@ -1,17 +1,9 @@
-"use client"
+"use client";
 
-import { Brain, AlertCircle } from "lucide-react"
-import { ContextChip } from "@/components/ambient/context-chip"
-import { cn } from "@/lib/utils"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts"
+import { Brain, AlertCircle } from "lucide-react";
+import { ContextChip } from "@/components/ambient/context-chip";
+import { cn } from "@/lib/utils";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 const metrics = [
   { label: "Monthly Recurring Revenue", value: "$198,400", delta: "+4.2%", good: true },
@@ -20,7 +12,7 @@ const metrics = [
   { label: "Churn Rate", value: "6.1%", delta: "+0.8%", good: false },
   { label: "Avg Deal Size", value: "$71,250", delta: "+12%", good: true },
   { label: "Win Rate", value: "34%", delta: "-3%", good: false },
-]
+];
 
 const weeklyData = [
   { week: "W1", health: 58, deals: 28 },
@@ -35,7 +27,7 @@ const weeklyData = [
   { week: "W10", health: 72, deals: 35 },
   { week: "W11", health: 71, deals: 33 },
   { week: "W12", health: 74, deals: 34 },
-]
+];
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
@@ -48,10 +40,10 @@ const CustomTooltip = ({ active, payload, label }: any) => {
           </p>
         ))}
       </div>
-    )
+    );
   }
-  return null
-}
+  return null;
+};
 
 export default function MetricsPage() {
   return (
@@ -67,9 +59,11 @@ export default function MetricsPage() {
             <p className="text-[10px] text-[#555] uppercase tracking-wide">{m.label}</p>
             <p className="text-2xl font-bold text-white mt-2">{m.value}</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className={cn("text-xs font-medium",
-                m.good ? "text-emerald-400" : "text-red-400"
-              )}>{m.delta}</span>
+              <span
+                className={cn("text-xs font-medium", m.good ? "text-emerald-400" : "text-red-400")}
+              >
+                {m.delta}
+              </span>
               <span className="text-[10px] text-[#444]">vs last month</span>
             </div>
             <ContextChip chips={{ memories: 2 }} className="mt-2" />
@@ -84,12 +78,40 @@ export default function MetricsPage() {
           <ContextChip chips={{ memories: 5, governanceEvents: 1 }} />
         </div>
         <ResponsiveContainer width="100%" height={140}>
-          <BarChart data={weeklyData} margin={{ top: 2, right: 4, left: -28, bottom: 0 }} barGap={4}>
-            <XAxis dataKey="week" tick={{ fontSize: 9, fill: "#444" }} axisLine={false} tickLine={false} />
-            <YAxis yAxisId="left" tick={{ fontSize: 9, fill: "#444" }} axisLine={false} tickLine={false} domain={[0, 100]} />
-            <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 9, fill: "#444" }} axisLine={false} tickLine={false} domain={[0, 50]} />
+          <BarChart
+            data={weeklyData}
+            margin={{ top: 2, right: 4, left: -28, bottom: 0 }}
+            barGap={4}
+          >
+            <XAxis
+              dataKey="week"
+              tick={{ fontSize: 9, fill: "#444" }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              yAxisId="left"
+              tick={{ fontSize: 9, fill: "#444" }}
+              axisLine={false}
+              tickLine={false}
+              domain={[0, 100]}
+            />
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              tick={{ fontSize: 9, fill: "#444" }}
+              axisLine={false}
+              tickLine={false}
+              domain={[0, 50]}
+            />
             <Tooltip content={<CustomTooltip />} />
-            <Bar yAxisId="left" dataKey="health" name="Health" radius={[2, 2, 0, 0]} maxBarSize={14}>
+            <Bar
+              yAxisId="left"
+              dataKey="health"
+              name="Health"
+              radius={[2, 2, 0, 0]}
+              maxBarSize={14}
+            >
               {weeklyData.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
@@ -97,7 +119,14 @@ export default function MetricsPage() {
                 />
               ))}
             </Bar>
-            <Bar yAxisId="right" dataKey="deals" name="Deals" fill="#1e3a4a" radius={[2, 2, 0, 0]} maxBarSize={10} />
+            <Bar
+              yAxisId="right"
+              dataKey="deals"
+              name="Deals"
+              fill="#1e3a4a"
+              radius={[2, 2, 0, 0]}
+              maxBarSize={10}
+            />
           </BarChart>
         </ResponsiveContainer>
         <div className="flex items-center gap-4 mt-2">
@@ -112,20 +141,35 @@ export default function MetricsPage() {
 
       {/* Threshold alerts */}
       <div>
-        <p className="text-[11px] font-semibold text-[#555] uppercase tracking-widest mb-2">Threshold Alerts</p>
+        <p className="text-[11px] font-semibold text-[#555] uppercase tracking-widest mb-2">
+          Threshold Alerts
+        </p>
         <div className="space-y-2">
           {[
             { metric: "Churn Rate", threshold: "5%", current: "6.1%", severity: "high" },
             { metric: "Win Rate", threshold: "40%", current: "34%", severity: "medium" },
           ].map((a, i) => (
-            <div key={i} className={cn("flex items-center gap-3 rounded-xl border px-4 py-3",
-              a.severity === "high" ? "bg-red-500/5 border-red-500/20" : "bg-amber-500/5 border-amber-500/20"
-            )}>
-              <AlertCircle className={cn("h-4 w-4 shrink-0", a.severity === "high" ? "text-red-400" : "text-amber-400")} />
+            <div
+              key={i}
+              className={cn(
+                "flex items-center gap-3 rounded-xl border px-4 py-3",
+                a.severity === "high"
+                  ? "bg-red-500/5 border-red-500/20"
+                  : "bg-amber-500/5 border-amber-500/20"
+              )}
+            >
+              <AlertCircle
+                className={cn(
+                  "h-4 w-4 shrink-0",
+                  a.severity === "high" ? "text-red-400" : "text-amber-400"
+                )}
+              />
               <p className="text-xs text-[#ccc] flex-1">
                 <span className="font-medium">{a.metric}</span> is at{" "}
-                <span className={a.severity === "high" ? "text-red-300" : "text-amber-300"}>{a.current}</span>
-                {" "}— threshold is {a.threshold}
+                <span className={a.severity === "high" ? "text-red-300" : "text-amber-300"}>
+                  {a.current}
+                </span>{" "}
+                — threshold is {a.threshold}
               </p>
               <ContextChip chips={{ memories: 2, rulesApplied: 1 }} />
             </div>
@@ -133,5 +177,5 @@ export default function MetricsPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -194,13 +194,16 @@ async function callWorkersAI(
 
   if (aiProvider.isConfigured) {
     try {
-      const response = await aiProvider.complete([
-        { role: "system", content: EXTRACTION_PROMPT },
-        { role: "user", content: userMessage },
-      ], {
-        max_tokens: 2000,
-      });
-      
+      const response = await aiProvider.complete(
+        [
+          { role: "system", content: EXTRACTION_PROMPT },
+          { role: "user", content: userMessage },
+        ],
+        {
+          max_tokens: 2000,
+        }
+      );
+
       const parsed = parseExtractions(response.content || "");
       if (parsed.length > 0) return parsed;
     } catch (err) {

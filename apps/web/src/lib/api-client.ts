@@ -352,7 +352,11 @@ export const workspace = {
 
   /** BI — Acknowledge a signal */
   biAckSignal: (signalId: string) =>
-    apiFetch(`/api/v1/workspace/bi/signals/${signalId}/ack`, { method: "POST" }, `BIAck(${signalId})`),
+    apiFetch(
+      `/api/v1/workspace/bi/signals/${signalId}/ack`,
+      { method: "POST" },
+      `BIAck(${signalId})`
+    ),
 
   /** BI — Strategic decisions */
   biDecisions: (status?: string) => {

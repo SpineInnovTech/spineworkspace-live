@@ -84,7 +84,15 @@ export interface CurationItem {
   id: string;
   continuity_type: string;
   scope: string;
-  governance_state: "proposed" | "triaged" | "linked" | "governed" | "approved" | "live" | "projected" | "archived";
+  governance_state:
+    | "proposed"
+    | "triaged"
+    | "linked"
+    | "governed"
+    | "approved"
+    | "live"
+    | "projected"
+    | "archived";
   source: string;
   continuity_weight: number;
   content: string;
@@ -124,8 +132,11 @@ export function useConnectorStatus() {
         return result.connectors || result.data || [];
       } catch {
         // Fallback: direct Supabase read
-        const { data, error } = await spineClient.from("Y29ubmVjdG9ycw==")
-          .select("id, provider, status, provider_workspace_name, last_sync_at, sync_error, sync_enabled, metadata, created_at, updated_at")
+        const { data, error } = await spineClient
+          .from("Y29ubmVjdG9ycw==")
+          .select(
+            "id, provider, status, provider_workspace_name, last_sync_at, sync_error, sync_enabled, metadata, created_at, updated_at"
+          )
           .order("updated_at", { ascending: false });
         if (error) throw error;
         return (data as ConnectorStatus[]) || [];
@@ -141,7 +152,8 @@ export function useSyncCheckpoints(provider?: string) {
   return useQuery({
     queryKey: ["sdai", "checkpoints", provider || "all"],
     queryFn: async () => {
-      let query = spineClient.from("c3luY19jaGVja3BvaW50cw==")
+      let query = spineClient
+        .from("c3luY19jaGVja3BvaW50cw==")
         .select("*")
         .order("updated_at", { ascending: false });
 
@@ -163,7 +175,8 @@ export function usePipelineQuarantine(limit = 50) {
   return useQuery({
     queryKey: ["sdai", "quarantine", limit],
     queryFn: async () => {
-      const { data, error } = await spineClient.from("cGlwZWxpbmVfcXVhcmFudGluZQ==")
+      const { data, error } = await spineClient
+        .from("cGlwZWxpbmVfcXVhcmFudGluZQ==")
         .select("*")
         .is("resolution", null)
         .order("created_at", { ascending: false })
@@ -189,7 +202,8 @@ export function useCurationQueue(filters?: {
   return useQuery({
     queryKey: ["sdai", "curation", statusFilter, minWeight, limit],
     queryFn: async () => {
-      const { data, error } = await spineClient.from("Y29udGludWl0eV9vYmplY3Rz")
+      const { data, error } = await spineClient
+        .from("Y29udGludWl0eV9vYmplY3Rz")
         .select("*")
         .in("governance_state", statusFilter)
         .gte("continuity_weight", minWeight)
@@ -212,21 +226,87 @@ export function usePipelineStageSummary() {
 
   // Derive 8-stage pipeline status from available data
   const stages: PipelineStageStatus[] = [
-    { stage: "S1", label: "Analyze", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S2", label: "Classify", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S3", label: "Filter", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S4", label: "Refine", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S5", label: "Extract", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S6", label: "Validate", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S7", label: "Sanity", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S7.5", label: "Identity", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
-    { stage: "S8", label: "Sectorize", records_in: 0, records_out: 0, records_quarantined: 0, status: "idle" },
+    {
+      stage: "S1",
+      label: "Analyze",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S2",
+      label: "Classify",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S3",
+      label: "Filter",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S4",
+      label: "Refine",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S5",
+      label: "Extract",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S6",
+      label: "Validate",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S7",
+      label: "Sanity",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S7.5",
+      label: "Identity",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
+    {
+      stage: "S8",
+      label: "Sectorize",
+      records_in: 0,
+      records_out: 0,
+      records_quarantined: 0,
+      status: "idle",
+    },
   ];
 
   if (checkpoints) {
     const totalProcessed = checkpoints.reduce((sum, cp) => sum + (cp.records_processed || 0), 0);
     const totalWritten = checkpoints.reduce((sum, cp) => sum + (cp.records_written || 0), 0);
-    const totalQuarantined = checkpoints.reduce((sum, cp) => sum + (cp.records_quarantined || 0), 0);
+    const totalQuarantined = checkpoints.reduce(
+      (sum, cp) => sum + (cp.records_quarantined || 0),
+      0
+    );
 
     // Distribute totals across stages as a heuristic
     // In production, each checkpoint would have per-stage metrics
@@ -245,7 +325,14 @@ export function usePipelineStageSummary() {
         s.records_out = totalWritten;
       }
       s.records_quarantined = Math.floor(totalQuarantined / stages.length);
-      s.status = activeCheckpoints.length > 0 ? "active" : hasErrors ? "error" : totalWritten > 0 ? "complete" : "idle";
+      s.status =
+        activeCheckpoints.length > 0
+          ? "active"
+          : hasErrors
+            ? "error"
+            : totalWritten > 0
+              ? "complete"
+              : "idle";
     });
   }
 
@@ -278,8 +365,11 @@ export function useSchemaRegistryState(entityTypes?: string[]) {
   return useQuery({
     queryKey: ["sdai", "schema-registry", entityTypes || "all"],
     queryFn: async () => {
-      let query = spineClient.from("c3BpbmVfc2NoZW1hX3JlZ2lzdHJ5")
-        .select("entity_type, priority_fields, field_policies, department, industry_relevance, updated_at");
+      let query = spineClient
+        .from("c3BpbmVfc2NoZW1hX3JlZ2lzdHJ5")
+        .select(
+          "entity_type, priority_fields, field_policies, department, industry_relevance, updated_at"
+        );
 
       if (entityTypes && entityTypes.length > 0) {
         query = query.in("entity_type", entityTypes);
@@ -301,7 +391,8 @@ export function useApproveCuration() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (itemId: string) => {
-      const { error } = await spineClient.from("Y29udGludWl0eV9vYmplY3Rz")
+      const { error } = await spineClient
+        .from("Y29udGludWl0eV9vYmplY3Rz")
         .update({ governance_state: "approved", approved_at: new Date().toISOString() })
         .eq("id", itemId);
       if (error) throw error;
@@ -317,7 +408,8 @@ export function useRejectCuration() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (itemId: string) => {
-      const { error } = await spineClient.from("Y29udGludWl0eV9vYmplY3Rz")
+      const { error } = await spineClient
+        .from("Y29udGludWl0eV9vYmplY3Rz")
         .update({ governance_state: "archived" })
         .eq("id", itemId);
       if (error) throw error;

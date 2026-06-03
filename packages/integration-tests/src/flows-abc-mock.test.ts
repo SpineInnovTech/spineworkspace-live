@@ -184,7 +184,10 @@ describe("Flow B: Knowledge Processing (Mock)", () => {
       const validateEmbedding = (vector: number[], expectedDims: number = 1536) => {
         if (!Array.isArray(vector)) return { valid: false, error: "Not an array" };
         if (vector.length !== expectedDims) {
-          return { valid: false, error: `Expected ${expectedDims} dimensions, got ${vector.length}` };
+          return {
+            valid: false,
+            error: `Expected ${expectedDims} dimensions, got ${vector.length}`,
+          };
         }
         if (vector.some((v) => typeof v !== "number" || isNaN(v))) {
           return { valid: false, error: "Contains invalid values" };
@@ -278,7 +281,8 @@ describe("Flow B: Knowledge Processing (Mock)", () => {
           .map(([word]) => word);
       };
 
-      const content = "Machine learning is transforming how businesses operate. Machine learning enables automation.";
+      const content =
+        "Machine learning is transforming how businesses operate. Machine learning enables automation.";
       const keywords = extractKeywords(content);
 
       expect(keywords).toContain("machine");
@@ -320,8 +324,12 @@ describe("Flow C: AI Content Triage (Mock)", () => {
       };
 
       expect(evaluateRule(rule, { platform: "claude", confidence: 0.95, text: "test" })).toBe(true);
-      expect(evaluateRule(rule, { platform: "openai", confidence: 0.95, text: "test" })).toBe(false);
-      expect(evaluateRule(rule, { platform: "claude", confidence: 0.85, text: "test" })).toBe(false);
+      expect(evaluateRule(rule, { platform: "openai", confidence: 0.95, text: "test" })).toBe(
+        false
+      );
+      expect(evaluateRule(rule, { platform: "claude", confidence: 0.85, text: "test" })).toBe(
+        false
+      );
     });
 
     it("should sort rules by priority", () => {
@@ -360,7 +368,10 @@ describe("Flow C: AI Content Triage (Mock)", () => {
       };
 
       expect(validateLength("Short")).toEqual({ valid: false, error: "Minimum 10 characters" });
-      expect(validateLength("A".repeat(10001))).toEqual({ valid: false, error: "Maximum 10000 characters" });
+      expect(validateLength("A".repeat(10001))).toEqual({
+        valid: false,
+        error: "Maximum 10000 characters",
+      });
       expect(validateLength("This is valid content")).toEqual({ valid: true });
     });
 
@@ -377,7 +388,11 @@ describe("Flow C: AI Content Triage (Mock)", () => {
     });
 
     it("should calculate confidence thresholds", () => {
-      const getAction = (confidence: number, minAutoApprove: number = 0.9, minTriage: number = 0.7) => {
+      const getAction = (
+        confidence: number,
+        minAutoApprove: number = 0.9,
+        minTriage: number = 0.7
+      ) => {
         if (confidence >= minAutoApprove) return "auto_approve";
         if (confidence >= minTriage) return "triage";
         return "discard";
@@ -521,7 +536,10 @@ describe("Flow C: AI Content Triage (Mock)", () => {
         if (!["auto_approve", "triage", "discard"].includes(rule.action)) {
           return { valid: false, error: "Invalid action" };
         }
-        if (rule.min_confidence !== undefined && (rule.min_confidence < 0 || rule.min_confidence > 1)) {
+        if (
+          rule.min_confidence !== undefined &&
+          (rule.min_confidence < 0 || rule.min_confidence > 1)
+        ) {
           return { valid: false, error: "min_confidence must be 0-1" };
         }
         return { valid: true };

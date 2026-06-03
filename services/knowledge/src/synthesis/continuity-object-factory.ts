@@ -279,7 +279,8 @@ function buildContent(
 ): UnderstandingContent {
   const extractions = classification.extractions;
 
-  const title = extractions.find((e) => e.type === "decision")?.content ||
+  const title =
+    extractions.find((e) => e.type === "decision")?.content ||
     extractions[0]?.content ||
     `Session ${classification.sessionId}`;
 
@@ -320,29 +321,20 @@ function buildContent(
           confidence: e.confidence,
         }))
       ),
-    tags: Array.from(
-      new Set(extractions.map((e) => e.category).filter(Boolean))
-    ),
+    tags: Array.from(new Set(extractions.map((e) => e.category).filter(Boolean))),
   };
 }
 
 function buildMetadata(classification: TriageClassification): ObjectMetadata {
   const confidences = classification.extractions.map((e) => e.confidence);
   const avgConfidence =
-    confidences.length > 0
-      ? confidences.reduce((a, b) => a + b, 0) / confidences.length
-      : 0;
+    confidences.length > 0 ? confidences.reduce((a, b) => a + b, 0) / confidences.length : 0;
 
   return {
-    eventCount: classification.extractions.reduce(
-      (sum, e) => sum + e.sourceEvents.length,
-      0
-    ),
+    eventCount: classification.extractions.reduce((sum, e) => sum + e.sourceEvents.length, 0),
     extractionCount: classification.extractions.length,
     avgConfidence: Math.round(avgConfidence * 100) / 100,
-    priority: classification.extractions.some((e) => e.priority === "high")
-      ? "high"
-      : "medium",
+    priority: classification.extractions.some((e) => e.priority === "high") ? "high" : "medium",
     requiresGovernance: classification.requiresHitl,
   };
 }
@@ -389,7 +381,9 @@ function truncate(str: string, max: number): string {
 function computeExpiry(domain: KnowledgeDomain, defaultTtlDays: number): string {
   const date = new Date();
   // Critical domains get longer retention
-  const multiplier = ["executive", "finance", "infrastructure-and-security"].includes(domain) ? 2 : 1;
+  const multiplier = ["executive", "finance", "infrastructure-and-security"].includes(domain)
+    ? 2
+    : 1;
   date.setDate(date.getDate() + defaultTtlDays * multiplier);
   return date.toISOString();
 }

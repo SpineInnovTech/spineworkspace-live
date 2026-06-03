@@ -5,7 +5,6 @@
 
 ---
 
-
 ## Canonical Surface-Binding Guardrail
 
 - User Workbench = the projection-native customer/product shell.
@@ -34,6 +33,7 @@
 The Spine is the canonical data layer. Every entity from every connected tool lands here — normalized, deduplicated, and schema-routed.
 
 **What to cover:**
+
 - 150+ entity types across 12 department schemas
 - 12 schemas: Customer Success, Sales, Marketing, RevOps, Product Engineering, Finance, Support, Procurement, IT Admin, BizOps, Education, Personal
 - 11 industry overlays: SaaS, Healthcare, Manufacturing, Automotive, Logistics, Retail, Financial Services, Media, Public Sector, Education, Professional Services
@@ -73,6 +73,7 @@ Source API (Salesforce, Stripe, Zendesk, Jira...)
 ```
 
 **Key details:**
+
 - Idempotency: SHA-256 content hash (tenant_id + entity_type + source + content)
 - Retry: 3 attempts, backoff 30s → 60s → 90s, then DLQ
 - Trace correlation: UUID flows through entire pipeline
@@ -91,6 +92,7 @@ Source API
 ```
 
 **Key details:**
+
 - Documents, emails, PDFs stay intact and are connected to entities
 - No repeat loop — unstructured data flows in once and is linked
 - Feeds the Context layer in the complete entity view
@@ -114,6 +116,7 @@ AI conversation or Twin reasoning
 ```
 
 **Key details:**
+
 - Triage Bot is the SOLE writer to memory — no AI, no user writes directly
 - Flow C NEVER writes to Spine — writes to governed knowledge memory only
 - Memory grows daily — this is why it's a Knowledge Workspace
@@ -129,16 +132,17 @@ AI conversation or Twin reasoning
 
 **The core loop:**
 
-| Stage | What Happens |
-|-------|-------------|
-| **Load** | Connectors pull data from source systems. OAuth 2.0 flow. Creamy load (30 days bounded), delta sync, full sync, webhook ingestion. |
-| **Store** | 8-stage pipeline normalizes, deduplicates, validates, and routes data to the Spine. Identity resolution at S7.5. Schema-driven extraction. |
-| **Think** | Twin evaluates Entity 360 data against 10 triggers. Reads Truth + Context + Knowledge Memory. Generates evidence-backed insights. Max 3 per entity per day. |
-| **Act** | Approved actions execute on external tools — create task, send email, update record. Scoped by Govern policy. Every action requires HITL approval. |
-| **Adjust** | Denied or edited actions update decision memory via Triage Bot. Twin learns from patterns: what gets approved, dismissed, modified. Future proposals improve. |
+| Stage      | What Happens                                                                                                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Load**   | Connectors pull data from source systems. OAuth 2.0 flow. Creamy load (30 days bounded), delta sync, full sync, webhook ingestion.                                                                                               |
+| **Store**  | 8-stage pipeline normalizes, deduplicates, validates, and routes data to the Spine. Identity resolution at S7.5. Schema-driven extraction.                                                                                       |
+| **Think**  | Twin evaluates Entity 360 data against 10 triggers. Reads Truth + Context + Knowledge Memory. Generates evidence-backed insights. Max 3 per entity per day.                                                                      |
+| **Act**    | Approved actions execute on external tools — create task, send email, update record. Scoped by Govern policy. Every action requires HITL approval.                                                                               |
+| **Adjust** | Denied or edited actions update decision memory via Triage Bot. Twin learns from patterns: what gets approved, dismissed, modified. Future proposals improve.                                                                    |
 | **Repeat** | Action changes the external tool → that tool's data flows back through Flow A → Loader picks it up → Pipeline processes → Spine updates → Entity 360 refreshes → Twin re-evaluates. The system sees its own actions as new data. |
 
 **Key details:**
+
 - Repeat loop is Flow A ONLY — not Flow B, not Flow C
 - Twin is READ-ONLY on Spine — writes only after HITL approval
 - Agents and the Twin live ONLY in Act — they do not participate in truth formation
@@ -152,22 +156,23 @@ AI conversation or Twin reasoning
 
 **Headline:** "70+ Integrations Across 13 Categories"
 
-| Category | Count | Connectors |
-|----------|-------|-----------|
-| CRM | 6 | Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close |
-| Support | 9 | Zendesk, Freshdesk, Intercom, Front, Help Scout, Kustomer, Freshworks, WhatsApp Business, Twilio |
-| Billing | 6 | Stripe, Chargebee, Paddle, QuickBooks, Xero, FreshBooks |
-| Marketing | 8 | HubSpot Marketing, Mailchimp, Marketo, Braze, Segment, SendGrid, Customer.io, ActiveCampaign |
-| Analytics | 6 | Google Analytics, Mixpanel, Amplitude, Heap, Tableau, Metabase |
-| Communication | 7 | Gmail, Outlook, Slack, Microsoft Teams, Discord, Zoom, Google Calendar |
-| Productivity | 7 | Notion, Google Drive, Dropbox, OneDrive, Airtable, Calendly, Confluence |
-| Project | 6 | Jira, Asana, Linear, Monday.com, ClickUp, Trello |
-| Engineering | 3 | GitHub, GitLab, Bitbucket |
-| Commerce | 3 | Shopify, WooCommerce, BigCommerce |
-| AI | 3 | OpenAI, MCP, AI Chat |
-| HR | 1 | BambooHR |
+| Category      | Count | Connectors                                                                                       |
+| ------------- | ----- | ------------------------------------------------------------------------------------------------ |
+| CRM           | 6     | Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close                                      |
+| Support       | 9     | Zendesk, Freshdesk, Intercom, Front, Help Scout, Kustomer, Freshworks, WhatsApp Business, Twilio |
+| Billing       | 6     | Stripe, Chargebee, Paddle, QuickBooks, Xero, FreshBooks                                          |
+| Marketing     | 8     | HubSpot Marketing, Mailchimp, Marketo, Braze, Segment, SendGrid, Customer.io, ActiveCampaign     |
+| Analytics     | 6     | Google Analytics, Mixpanel, Amplitude, Heap, Tableau, Metabase                                   |
+| Communication | 7     | Gmail, Outlook, Slack, Microsoft Teams, Discord, Zoom, Google Calendar                           |
+| Productivity  | 7     | Notion, Google Drive, Dropbox, OneDrive, Airtable, Calendly, Confluence                          |
+| Project       | 6     | Jira, Asana, Linear, Monday.com, ClickUp, Trello                                                 |
+| Engineering   | 3     | GitHub, GitLab, Bitbucket                                                                        |
+| Commerce      | 3     | Shopify, WooCommerce, BigCommerce                                                                |
+| AI            | 3     | OpenAI, MCP, AI Chat                                                                             |
+| HR            | 1     | BambooHR                                                                                         |
 
 **Connector features:**
+
 - OAuth 2.0 / API key / OAuth 1.0 authentication
 - Automatic field mapping to canonical schema
 - Sync modes: creamy (30 days), full, delta, webhook
@@ -184,6 +189,7 @@ AI conversation or Twin reasoning
 **Headline:** "Intelligence That Compounds Daily"
 
 **What the Knowledge Base contains:**
+
 - **Verified Memories** — approved AI knowledge with type (decision, preference, insight, action, rule, fact), confidence score, source attribution
 - **Triage Inbox** — pending AI proposals awaiting human review. Confidence scoring, entity extraction, conflict detection.
 - **Sessions** — AI conversation history across all providers (ChatGPT, Claude, Gemini, Twin)
@@ -191,6 +197,7 @@ AI conversation or Twin reasoning
 - **Search** — full-text search across all knowledge
 
 **How it works:**
+
 - Triage Bot processes every AI output: entity extraction, sentiment analysis, key fact extraction, confidence scoring
 - High confidence + trusted source → auto-approve (configurable per tenant)
 - Low confidence or new source → human review queue
@@ -199,6 +206,7 @@ AI conversation or Twin reasoning
 - Memory types: decision, preference, insight, action, rule, fact
 
 **The compounding effect:**
+
 - Day 1: empty
 - Week 1: basic decisions and preferences accumulating
 - Month 1: the system knows your business better than any new hire
@@ -213,17 +221,17 @@ AI conversation or Twin reasoning
 
 **Headline:** "Security Built Into Every Layer"
 
-| Layer | What It Does |
-|-------|-------------|
-| Tenant Isolation | Spine DB Row-Level Security — every query scoped by tenant_id via auth.uid(). Workspace A cannot see Workspace B. |
-| Authentication | Spine DB Auth with OAuth 2.0 + PKCE. JWT carries tenant_id. |
-| Token Encryption | Connector OAuth tokens encrypted at rest. Stored in Spine DB with AES encryption. |
-| Approval Gate (Govern) | Every autonomous action requires human approval. No exceptions. Cannot be bypassed, overridden, or turned off. |
-| Audit Trail | Every data access, AI recommendation, approval decision, and executed action logged with full context. |
-| RBAC | Role-based access control — team members only see and act on data relevant to their role. |
-| SSO | Enterprise SSO via SAML 2.0 and OIDC (Enterprise tier). |
-| Source Attribution | Every data point tagged with origin system and sync timestamp. Every AI insight shows evidence chain. |
-| Confidence Scoring | 0-1 score per field based on source reliability and recency. |
+| Layer                  | What It Does                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Tenant Isolation       | Spine DB Row-Level Security — every query scoped by tenant_id via auth.uid(). Workspace A cannot see Workspace B. |
+| Authentication         | Spine DB Auth with OAuth 2.0 + PKCE. JWT carries tenant_id.                                                       |
+| Token Encryption       | Connector OAuth tokens encrypted at rest. Stored in Spine DB with AES encryption.                                 |
+| Approval Gate (Govern) | Every autonomous action requires human approval. No exceptions. Cannot be bypassed, overridden, or turned off.    |
+| Audit Trail            | Every data access, AI recommendation, approval decision, and executed action logged with full context.            |
+| RBAC                   | Role-based access control — team members only see and act on data relevant to their role.                         |
+| SSO                    | Enterprise SSO via SAML 2.0 and OIDC (Enterprise tier).                                                           |
+| Source Attribution     | Every data point tagged with origin system and sync timestamp. Every AI insight shows evidence chain.             |
+| Confidence Scoring     | 0-1 score per field based on source reliability and recency.                                                      |
 
 ---
 
@@ -231,16 +239,16 @@ AI conversation or Twin reasoning
 
 **Headline:** "Edge-First. Globally Deployed."
 
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| Compute | Cloudflare Workers | 7 workers deployed across 300+ edge locations. 0ms cold starts. V8 isolates. |
-| Database | Spine DB PostgreSQL | Single source of truth. RLS for tenant isolation. Realtime subscriptions. |
-| Edge Cache | Cloudflare KV | Hot entity cache (60s TTL), session state, rate limits, signal cache. |
-| Edge DB | Cloudflare D1 | Fingerprint dedup, merge candidates, AI memory buffer. |
-| File Storage | Cloudflare R2 | Documents, exports, attachments. Metadata in Spine DB, blobs in R2. |
-| Message Queues | Cloudflare Queues | Pipeline, knowledge, intelligence, signal, accelerator, DLQ. Retry with backoff. |
-| Real-time | Durable Objects | Signal broadcasting, presence tracking, HITL approval state machines. |
-| Auth | Spine DB Auth | OAuth 2.0 + PKCE, JWT, session management. |
+| Component      | Technology          | Purpose                                                                          |
+| -------------- | ------------------- | -------------------------------------------------------------------------------- |
+| Compute        | Cloudflare Workers  | 7 workers deployed across 300+ edge locations. 0ms cold starts. V8 isolates.     |
+| Database       | Spine DB PostgreSQL | Single source of truth. RLS for tenant isolation. Realtime subscriptions.        |
+| Edge Cache     | Cloudflare KV       | Hot entity cache (60s TTL), session state, rate limits, signal cache.            |
+| Edge DB        | Cloudflare D1       | Fingerprint dedup, merge candidates, AI memory buffer.                           |
+| File Storage   | Cloudflare R2       | Documents, exports, attachments. Metadata in Spine DB, blobs in R2.              |
+| Message Queues | Cloudflare Queues   | Pipeline, knowledge, intelligence, signal, accelerator, DLQ. Retry with backoff. |
+| Real-time      | Durable Objects     | Signal broadcasting, presence tracking, HITL approval state machines.            |
+| Auth           | Spine DB Auth       | OAuth 2.0 + PKCE, JWT, session management.                                       |
 
 **Visual:** Architecture diagram showing the layers — edge (Workers, KV, D1) → processing (Queues) → storage (Spine DB, R2) → client (React app).
 
@@ -265,6 +273,7 @@ AI conversation or Twin reasoning
 When you log in, you see your workspace — not a dashboard, not a report, not a feed. A workspace shaped by your department and industry. Accounts, contacts, tasks, calendar, documents, workflows — all in one place. The sidebar shows what matters to you. The views hydrate as you connect tools. Empty sections stay empty until the feeding connector is connected — no fake data, no placeholders.
 
 **What to show:**
+
 - The User Workbench shell — sidebar navigation, header with breadcrumbs, main content area
 - Domain-specific views: a CSM sees accounts and health scores, a founder sees revenue and pipeline, a CA sees clients and filings
 - Progressive hydration: connect Gmail → tasks section appears. Connect Salesforce → accounts appear. Connect Stripe → revenue appears.
@@ -283,6 +292,7 @@ When you log in, you see your workspace — not a dashboard, not a report, not a
 The Twin is the AI inside your workspace. It reads three layers — your data from connected tools, your conversations from email and Slack, and your accumulated knowledge from AI sessions. It watches patterns across everything and surfaces what matters. It doesn't guess. It doesn't hallucinate. It reasons across the full picture.
 
 **What to show:**
+
 - The Twin surfaces insights in the workspace — notification badges, signal cards, morning briefing
 - Every insight answers 4 questions: What happened. Why it matters. What you could do. What happens if you ignore it.
 - Evidence on every insight — which data, from which tool, how confident
@@ -301,6 +311,7 @@ The Twin is the AI inside your workspace. It reads three layers — your data fr
 The Twin proposes. You decide. Every action — draft a renewal email, escalate a ticket, flag for the team — comes with evidence and reasoning. You see exactly why the Twin is recommending it. You approve, modify, or dismiss. Only then does the action execute. This isn't a setting you can turn off. It's how the system is built.
 
 **What to show:**
+
 - The approval flow: Twin proposes → you see evidence + confidence + reasoning → you approve/modify/dismiss
 - The governance handoff — where approvals, evidence review, and controlled decisions happen
 - Approved actions execute and the result flows back into the system
@@ -318,17 +329,17 @@ The Twin proposes. You decide. Every action — draft a renewal email, escalate 
 **Body:**
 The Twin doesn't just watch one metric. It watches patterns across all your connected tools and fires insights when something needs your attention.
 
-| What It Catches | Example |
-|----------------|---------|
-| Health dropping | "Acme Corp usage dropped 42%, renewal in 45 days" |
-| Deadline approaching | "Client GST filing overdue, no response in 3 weeks" |
-| Customer going quiet | "Regular customer hasn't ordered in 30 days" |
-| Revenue changing | "Monthly sales down 20% from top 3 accounts" |
-| Goal at risk | "API adoption at 23% — target was 60% by Q3" |
-| Support escalation | "8 open tickets, 3 are P1" |
-| Data going stale | "Last sync from Salesforce: 3 days ago" |
-| Knowledge conflict | "Two AI sessions disagree on the client's budget" |
-| Missing context | "$125K account, no emails or docs linked" |
+| What It Catches         | Example                                                        |
+| ----------------------- | -------------------------------------------------------------- |
+| Health dropping         | "Acme Corp usage dropped 42%, renewal in 45 days"              |
+| Deadline approaching    | "Client GST filing overdue, no response in 3 weeks"            |
+| Customer going quiet    | "Regular customer hasn't ordered in 30 days"                   |
+| Revenue changing        | "Monthly sales down 20% from top 3 accounts"                   |
+| Goal at risk            | "API adoption at 23% — target was 60% by Q3"                   |
+| Support escalation      | "8 open tickets, 3 are P1"                                     |
+| Data going stale        | "Last sync from Salesforce: 3 days ago"                        |
+| Knowledge conflict      | "Two AI sessions disagree on the client's budget"              |
+| Missing context         | "$125K account, no emails or docs linked"                      |
 | Multiple signals firing | "Payment failed + order cancelled + complaint — same customer" |
 
 **Visual:** Animated feed of insight cards appearing one by one. Each card shows the insight type icon, the message, the evidence sources (tool logos), and the confidence score.
@@ -363,9 +374,11 @@ The Twin isn't a chatbot you talk to. It's an intelligence layer that operates c
 ## How Platform and Product Connect
 
 The Platform page ends with a bridge to the Product page:
+
 > "That's the engine. Here's what you actually use." → [See the Product →]
 
 The Product page ends with a bridge to the Solutions pages:
+
 > "That's the workspace. Here's what it does for you." → [Account Success →] [Business Ops →] [Personal Space →]
 
 The flow: Platform (how it works) → Product (what you use) → Solutions (why you buy it).

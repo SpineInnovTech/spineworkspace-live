@@ -186,10 +186,7 @@ export class SlackConnector extends BaseConnector {
         return response;
       },
       (error) => {
-        throw new ConnectorError(
-          `Slack API request failed: ${error.message}`,
-          error
-        );
+        throw new ConnectorError(`Slack API request failed: ${error.message}`, error);
       }
     );
   }
@@ -263,7 +260,8 @@ export class SlackConnector extends BaseConnector {
     const res = await this.client.get("/conversations.info", {
       params: { channel: channelId },
     });
-    if (!res.data.ok) throw new ConnectorError(`Failed to get channel ${channelId}`, res.data.error);
+    if (!res.data.ok)
+      throw new ConnectorError(`Failed to get channel ${channelId}`, res.data.error);
     return res.data.channel;
   }
 
@@ -282,10 +280,7 @@ export class SlackConnector extends BaseConnector {
     };
   }
 
-  async createChannel(
-    name: string,
-    isPrivate = false
-  ): Promise<SlackChannel> {
+  async createChannel(name: string, isPrivate = false): Promise<SlackChannel> {
     const res = await this.client.post("/conversations.create", {
       name,
       is_private: isPrivate,
@@ -325,7 +320,13 @@ export class SlackConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   async getMessages(
     channelId: string,
-    params?: { limit?: number; cursor?: string; oldest?: string; latest?: string; inclusive?: boolean }
+    params?: {
+      limit?: number;
+      cursor?: string;
+      oldest?: string;
+      latest?: string;
+      inclusive?: boolean;
+    }
   ): Promise<{ messages: SlackMessage[]; has_more: boolean; next_cursor?: string }> {
     const res = await this.client.get("/conversations.history", {
       params: {
@@ -410,7 +411,11 @@ export class SlackConnector extends BaseConnector {
   }
 
   async addReaction(channelId: string, ts: string, name: string): Promise<void> {
-    const res = await this.client.post("/reactions.add", { channel: channelId, timestamp: ts, name });
+    const res = await this.client.post("/reactions.add", {
+      channel: channelId,
+      timestamp: ts,
+      name,
+    });
     if (!res.data.ok) throw new ConnectorError("Failed to add Slack reaction", res.data.error);
   }
 
@@ -423,7 +428,11 @@ export class SlackConnector extends BaseConnector {
     include_locale?: boolean;
   }): Promise<{ members: SlackUser[]; next_cursor?: string }> {
     const res = await this.client.get("/users.list", {
-      params: { limit: params?.limit || 200, cursor: params?.cursor, include_locale: params?.include_locale },
+      params: {
+        limit: params?.limit || 200,
+        cursor: params?.cursor,
+        include_locale: params?.include_locale,
+      },
     });
     if (!res.data.ok) throw new ConnectorError("Failed to list Slack users", res.data.error);
     return {
@@ -434,7 +443,8 @@ export class SlackConnector extends BaseConnector {
 
   async getUser(userId: string): Promise<SlackUser> {
     const res = await this.client.get("/users.info", { params: { user: userId } });
-    if (!res.data.ok) throw new ConnectorError(`Failed to get Slack user ${userId}`, res.data.error);
+    if (!res.data.ok)
+      throw new ConnectorError(`Failed to get Slack user ${userId}`, res.data.error);
     return res.data.user;
   }
 
@@ -446,7 +456,8 @@ export class SlackConnector extends BaseConnector {
 
   async getUserPresence(userId: string): Promise<{ presence: string; online: boolean }> {
     const res = await this.client.get("/users.getPresence", { params: { user: userId } });
-    if (!res.data.ok) throw new ConnectorError(`Failed to get presence for user ${userId}`, res.data.error);
+    if (!res.data.ok)
+      throw new ConnectorError(`Failed to get presence for user ${userId}`, res.data.error);
     return { presence: res.data.presence, online: res.data.online || false };
   }
 
@@ -474,7 +485,10 @@ export class SlackConnector extends BaseConnector {
     types?: string;
     count?: number;
     page?: number;
-  }): Promise<{ files: SlackFile[]; paging: { count: number; total: number; page: number; pages: number } }> {
+  }): Promise<{
+    files: SlackFile[];
+    paging: { count: number; total: number; page: number; pages: number };
+  }> {
     const res = await this.client.get("/files.list", { params });
     if (!res.data.ok) throw new ConnectorError("Failed to list Slack files", res.data.error);
     return { files: res.data.files || [], paging: res.data.paging };
@@ -508,7 +522,8 @@ export class SlackConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   async getPinnedItems(channelId: string): Promise<any[]> {
     const res = await this.client.get("/pins.list", { params: { channel: channelId } });
-    if (!res.data.ok) throw new ConnectorError(`Failed to get pins for channel ${channelId}`, res.data.error);
+    if (!res.data.ok)
+      throw new ConnectorError(`Failed to get pins for channel ${channelId}`, res.data.error);
     return res.data.items || [];
   }
 

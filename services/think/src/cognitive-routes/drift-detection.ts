@@ -418,10 +418,10 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
 
   const entityType = c.req.param("entity_type");
   const body = await c.req.json().catch(() => ({}));
-  const { 
-    apply = false,           // If true, apply adjustments; if false, just suggest
-    max_adjustments = 3,     // Limit number of adjustments
-    min_confidence = 0.7     // Minimum confidence threshold
+  const {
+    apply = false, // If true, apply adjustments; if false, just suggest
+    max_adjustments = 3, // Limit number of adjustments
+    min_confidence = 0.7, // Minimum confidence threshold
   } = body as any;
 
   const correlationId = crypto.randomUUID();
@@ -431,31 +431,44 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
     // 1. Gather data for analysis
     const [driftEvents, ruleEffectiveness, recentOutcomes] = await Promise.all([
       // Get unresolved drift events for this entity type
-      c.env.DB.prepare(`
+      c.env.DB.prepare(
+        `
         SELECT * FROM drift_events 
         WHERE tenant_id = ? 
           AND (entity_type = ? OR source_entity_type = ?)
           AND response_status = 'pending'
         ORDER BY detected_at DESC
         LIMIT 10
-      `).bind(tenantId, entityType, entityType).all(),
+      `
+      )
+        .bind(tenantId, entityType, entityType)
+        .all(),
 
       // Get rule effectiveness from Supabase (via cognitive-brain endpoint pattern)
-      fetch(`${c.env.ENVIRONMENT === 'production' ? 'https://gateway.integratewise.ai' : 'http://gateway'}/v1/outcome/effectiveness?min_effectiveness=0`, {
-        headers: { 
-          'x-tenant-id': tenantId,
-          'x-correlation-id': correlationId 
+      fetch(
+        `${c.env.ENVIRONMENT === "production" ? "https://gateway.integratewise.ai" : "http://gateway"}/v1/outcome/effectiveness?min_effectiveness=0`,
+        {
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-correlation-id": correlationId,
+          },
         }
-      }).then(r => r.ok ? r.json() : { rules: [] }).catch(() => ({ rules: [] })),
+      )
+        .then((r) => (r.ok ? r.json() : { rules: [] }))
+        .catch(() => ({ rules: [] })),
 
       // Get recent decision outcomes
-      c.env.DB.prepare(`
+      c.env.DB.prepare(
+        `
         SELECT * FROM decision_memory 
         WHERE tenant_id = ? 
           AND created_at > datetime('now', '-7 days')
         ORDER BY created_at DESC
         LIMIT 50
-      `).bind(tenantId).all()
+      `
+      )
+        .bind(tenantId)
+        .all(),
     ]);
 
     const adjustments: any[] = [];
@@ -467,26 +480,26 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
     const outcomes = (recentOutcomes.results || []) as any[];
 
     // Pattern 1: Repeated drift on same attribute → Tighten belief confidence
-    const driftByAttribute = groupBy(drifts, 'attribute_name');
+    const driftByAttribute = groupBy(drifts, "attribute_name");
     for (const [attribute, attributeDrifts] of Object.entries(driftByAttribute)) {
       if (attributeDrifts.length >= 2) {
         const suggestion = {
-          type: 'tighten_confidence',
+          type: "tighten_confidence",
           target: `${entityType}.${attribute}`,
           reason: `${attributeDrifts.length} drifts detected on ${attribute}`,
-          action: 'Reduce confidence threshold for this attribute',
+          action: "Reduce confidence threshold for this attribute",
           confidence: Math.min(0.9, 0.5 + attributeDrifts.length * 0.1),
-          estimated_impact: 'Reduce false positives by 15-20%',
+          estimated_impact: "Reduce false positives by 15-20%",
         };
         suggestions.push(suggestion);
 
         if (apply && suggestion.confidence >= min_confidence) {
           const adjustment = await createAdjustment(c.env, tenantId, {
             entity_type: entityType,
-            adjustment_type: 'confidence_threshold',
-            previous_value: '0.7',
-            new_value: '0.85',
-            trigger_type: 'auto_drift_pattern',
+            adjustment_type: "confidence_threshold",
+            previous_value: "0.7",
+            new_value: "0.85",
+            trigger_type: "auto_drift_pattern",
             trigger_id: attributeDrifts[0].id,
             reason: suggestion.reason,
           });
@@ -499,12 +512,12 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
     const lowPerformingRules = rules.filter((r: any) => r.effectiveness_score < 50);
     for (const rule of lowPerformingRules.slice(0, max_adjustments)) {
       const suggestion = {
-        type: 'refine_rule',
+        type: "refine_rule",
         target: rule.rule_id,
         reason: `Effectiveness score ${rule.effectiveness_score}% below threshold`,
-        action: 'Review and refine rule conditions or thresholds',
+        action: "Review and refine rule conditions or thresholds",
         confidence: 0.8,
-        estimated_impact: 'Improve action success rate by 20-30%',
+        estimated_impact: "Improve action success rate by 20-30%",
       };
       suggestions.push(suggestion);
 
@@ -515,12 +528,12 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
     const slowRules = rules.filter((r: any) => r.avg_execution_time_ms > 5000);
     for (const rule of slowRules.slice(0, 2)) {
       suggestions.push({
-        type: 'optimize_performance',
+        type: "optimize_performance",
         target: rule.rule_id,
         reason: `Average execution time ${rule.avg_execution_time_ms}ms exceeds 5s threshold`,
-        action: 'Optimize connector calls or add caching',
+        action: "Optimize connector calls or add caching",
         confidence: 0.75,
-        estimated_impact: 'Reduce execution time by 40-60%',
+        estimated_impact: "Reduce execution time by 40-60%",
       });
     }
 
@@ -528,12 +541,12 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
     const timeBasedPatterns = analyzeTimePatterns(outcomes);
     if (timeBasedPatterns.hasVariance) {
       suggestions.push({
-        type: 'add_temporal_rule',
+        type: "add_temporal_rule",
         target: entityType,
         reason: `Success rate varies by ${timeBasedPatterns.varianceFactor}`,
-        action: 'Add time-based conditions to rules',
+        action: "Add time-based conditions to rules",
         confidence: timeBasedPatterns.confidence,
-        estimated_impact: 'Improve relevance of triggered actions',
+        estimated_impact: "Improve relevance of triggered actions",
       });
     }
 
@@ -560,7 +573,6 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
       correlation_id: correlationId,
       generated_at: timestamp,
     });
-
   } catch (err: any) {
     console.error(`[AutoAdjust] Error: ${err.message}`);
     return c.json({ error: err.message }, 500);
@@ -577,7 +589,8 @@ driftDetectionRoutes.get("/auto-adjust/status", async (c) => {
 
   try {
     const [adjustments, suggestions] = await Promise.all([
-      c.env.DB.prepare(`
+      c.env.DB.prepare(
+        `
         SELECT 
           adjustment_type,
           COUNT(*) as count,
@@ -585,19 +598,29 @@ driftDetectionRoutes.get("/auto-adjust/status", async (c) => {
         FROM readiness_adjustments 
         WHERE tenant_id = ? AND trigger_type LIKE 'auto_%'
         GROUP BY adjustment_type
-      `).bind(tenantId).all(),
+      `
+      )
+        .bind(tenantId)
+        .all(),
 
-      c.env.DB.prepare(`
+      c.env.DB.prepare(
+        `
         SELECT COUNT(*) as pending_suggestions
         FROM drift_events 
         WHERE tenant_id = ? AND response_status = 'pending'
-      `).bind(tenantId).first(),
+      `
+      )
+        .bind(tenantId)
+        .first(),
     ]);
 
     return c.json({
       tenant_id: tenantId,
       auto_adjustments: {
-        total_applied: (adjustments.results || []).reduce((sum: number, r: any) => sum + r.count, 0),
+        total_applied: (adjustments.results || []).reduce(
+          (sum: number, r: any) => sum + r.count,
+          0
+        ),
         by_type: adjustments.results || [],
       },
       pending_review: {
@@ -633,11 +656,11 @@ driftDetectionRoutes.post("/auto-adjust/:id/apply", async (c) => {
   try {
     // Create the adjustment
     const adjustment = await createAdjustment(c.env, tenantId, {
-      entity_type: (body as any).entity_type || 'unknown',
-      adjustment_type: (body as any).type || 'manual_override',
+      entity_type: (body as any).entity_type || "unknown",
+      adjustment_type: (body as any).type || "manual_override",
       previous_value: (body as any).previous_value,
       new_value: (body as any).new_value,
-      trigger_type: 'manual_approval',
+      trigger_type: "manual_approval",
       trigger_id: suggestionId,
       reason: reason || `Manually approved adjustment: ${suggestionId}`,
     });
@@ -658,37 +681,42 @@ driftDetectionRoutes.post("/auto-adjust/:id/apply", async (c) => {
 
 /** Group array by key */
 function groupBy<T>(arr: T[], key: keyof T): Record<string, T[]> {
-  return arr.reduce((groups, item) => {
-    const groupKey = String(item[key]);
-    if (!groups[groupKey]) groups[groupKey] = [];
-    groups[groupKey].push(item);
-    return groups;
-  }, {} as Record<string, T[]>);
+  return arr.reduce(
+    (groups, item) => {
+      const groupKey = String(item[key]);
+      if (!groups[groupKey]) groups[groupKey] = [];
+      groups[groupKey].push(item);
+      return groups;
+    },
+    {} as Record<string, T[]>
+  );
 }
 
 /** Analyze time-based patterns in outcomes */
-function analyzeTimePatterns(outcomes: any[]): { 
-  hasVariance: boolean; 
-  varianceFactor: string; 
+function analyzeTimePatterns(outcomes: any[]): {
+  hasVariance: boolean;
+  varianceFactor: string;
   confidence: number;
 } {
   if (outcomes.length < 10) {
-    return { hasVariance: false, varianceFactor: '', confidence: 0 };
+    return { hasVariance: false, varianceFactor: "", confidence: 0 };
   }
 
   // Group by hour of day
   const byHour: Record<number, { success: number; total: number }> = {};
-  outcomes.forEach(o => {
+  outcomes.forEach((o) => {
     const hour = new Date(o.created_at).getHours();
     if (!byHour[hour]) byHour[hour] = { success: 0, total: 0 };
     byHour[hour].total++;
-    if (o.outcome === 'success') byHour[hour].success++;
+    if (o.outcome === "success") byHour[hour].success++;
   });
 
   // Check for variance between business hours (9-17) vs off-hours
   const businessHours = [9, 10, 11, 12, 13, 14, 15, 16, 17];
-  let businessSuccess = 0, businessTotal = 0;
-  let offHoursSuccess = 0, offHoursTotal = 0;
+  let businessSuccess = 0,
+    businessTotal = 0;
+  let offHoursSuccess = 0,
+    offHoursTotal = 0;
 
   Object.entries(byHour).forEach(([hour, stats]) => {
     const h = parseInt(hour);
@@ -702,7 +730,7 @@ function analyzeTimePatterns(outcomes: any[]): {
   });
 
   if (businessTotal === 0 || offHoursTotal === 0) {
-    return { hasVariance: false, varianceFactor: '', confidence: 0 };
+    return { hasVariance: false, varianceFactor: "", confidence: 0 };
   }
 
   const businessRate = businessSuccess / businessTotal;
@@ -712,12 +740,12 @@ function analyzeTimePatterns(outcomes: any[]): {
   if (variance > 0.2) {
     return {
       hasVariance: true,
-      varianceFactor: businessRate > offHoursRate ? 'business_hours' : 'off_hours',
+      varianceFactor: businessRate > offHoursRate ? "business_hours" : "off_hours",
       confidence: Math.min(0.9, variance),
     };
   }
 
-  return { hasVariance: false, varianceFactor: '', confidence: 0 };
+  return { hasVariance: false, varianceFactor: "", confidence: 0 };
 }
 
 /** Create a readiness adjustment record */
@@ -738,32 +766,36 @@ async function createAdjustment(
   const id = crypto.randomUUID();
   const timestamp = new Date().toISOString();
 
-  await env.DB.prepare(`
+  await env.DB.prepare(
+    `
     INSERT INTO readiness_adjustments (
       id, tenant_id, entity_type, entity_id, adjustment_type,
       previous_value, new_value, trigger_type, trigger_id, 
       is_reversible, status, created_at, reason
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'active', ?, ?)
-  `).bind(
-    id,
-    tenantId,
-    params.entity_type,
-    params.entity_id || null,
-    params.adjustment_type,
-    params.previous_value,
-    params.new_value,
-    params.trigger_type,
-    params.trigger_id || null,
-    timestamp,
-    params.reason
-  ).run();
+  `
+  )
+    .bind(
+      id,
+      tenantId,
+      params.entity_type,
+      params.entity_id || null,
+      params.adjustment_type,
+      params.previous_value,
+      params.new_value,
+      params.trigger_type,
+      params.trigger_id || null,
+      timestamp,
+      params.reason
+    )
+    .run();
 
   return {
     id,
     tenant_id: tenantId,
     ...params,
     is_reversible: true,
-    status: 'active',
+    status: "active",
     created_at: timestamp,
   };
 }

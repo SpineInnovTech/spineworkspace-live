@@ -37,20 +37,25 @@ Your reasoning is strictly grounded in our foundational doctrines and the struct
     const sessionId = task.sessionId;
 
     // Step 1: Programmatically gather live context via the MorningContextBuilder edge layer
-    const morningContext = await step.do(`gather-live-morning-context-${correlationId}`, async () => {
-      const builder = new MorningContextBuilder(this.env);
-      return await builder.build(tenantId, userId, sessionId);
-    });
+    const morningContext = await step.do(
+      `gather-live-morning-context-${correlationId}`,
+      async () => {
+        const builder = new MorningContextBuilder(this.env);
+        return await builder.build(tenantId, userId, sessionId);
+      }
+    );
 
     // Step 2: Run LLM Reasoning and Playbook synthesis grounded in this live context
-    const cognitivePayload = await step.do(`twin-cognitive-synthesis-${correlationId}`, async (): Promise<{
-      briefing: string;
-      playbook?: Playbook;
-      reasoning: string;
-      confidence: number;
-    }> => {
-      // Build the Master System Prompt grounded strictly in the Morning Context
-      const chatPrompt = `
+    const cognitivePayload = await step.do(
+      `twin-cognitive-synthesis-${correlationId}`,
+      async (): Promise<{
+        briefing: string;
+        playbook?: Playbook;
+        reasoning: string;
+        confidence: number;
+      }> => {
+        // Build the Master System Prompt grounded strictly in the Morning Context
+        const chatPrompt = `
 You are Twin 2.0 Pro. Generate a strategic "Daily Brief" and analyze if any active tools (HubSpot, Jira, local files) require execution tasks.
 Base your brief strictly on the following live Morning Context fetched from our D1 edge-local memory stores:
 
@@ -80,48 +85,57 @@ Provide your output as a clean, structured JSON object with two top-level keys:
 - "playbook": (object) Optional. A fully populated JSON Playbook matching the schema if action steps are needed.
 `;
 
-      const responseString = await this.think([
-        {
-          role: "user",
-          content: `${chatPrompt}\n\nTask Objective: ${task.objective}`
-        }
-      ], task);
+        const responseString = await this.think(
+          [
+            {
+              role: "user",
+              content: `${chatPrompt}\n\nTask Objective: ${task.objective}`,
+            },
+          ],
+          task
+        );
 
-      try {
-        let cleanJsonStr = responseString.trim();
-        if (cleanJsonStr.startsWith("```json")) {
-          cleanJsonStr = cleanJsonStr.substring(7, cleanJsonStr.length - 3);
-        } else if (cleanJsonStr.startsWith("```")) {
-          cleanJsonStr = cleanJsonStr.substring(3, cleanJsonStr.length - 3);
-        }
-        
-        const parsed = JSON.parse(cleanJsonStr.trim());
-        
-        let validatedPlaybook: Playbook | undefined = undefined;
-        if (parsed.playbook) {
-          const validation = PlaybookSchema.safeParse(parsed.playbook);
-          if (validation.success) {
-            validatedPlaybook = validation.data;
-          } else {
-            console.warn(`[Twin 2.0 Pro] Playbook validation failed:`, validation.error.flatten());
+        try {
+          let cleanJsonStr = responseString.trim();
+          if (cleanJsonStr.startsWith("```json")) {
+            cleanJsonStr = cleanJsonStr.substring(7, cleanJsonStr.length - 3);
+          } else if (cleanJsonStr.startsWith("```")) {
+            cleanJsonStr = cleanJsonStr.substring(3, cleanJsonStr.length - 3);
           }
-        }
 
-        return {
-          briefing: parsed.briefing || "Failed to generate briefing payload.",
-          playbook: validatedPlaybook,
-          reasoning: "Grounded Morning Context and active signals synthesized directly to strategy briefing + playbook.",
-          confidence: 0.98
-        };
-      } catch (err: any) {
-        console.warn(`[Twin 2.0 Pro] Failed to parse structured JSON:`, err.message);
-        return {
-          briefing: responseString,
-          reasoning: "Grounded morning briefing generated in fallback mode due to JSON syntax mismatches.",
-          confidence: 0.80
-        };
+          const parsed = JSON.parse(cleanJsonStr.trim());
+
+          let validatedPlaybook: Playbook | undefined = undefined;
+          if (parsed.playbook) {
+            const validation = PlaybookSchema.safeParse(parsed.playbook);
+            if (validation.success) {
+              validatedPlaybook = validation.data;
+            } else {
+              console.warn(
+                `[Twin 2.0 Pro] Playbook validation failed:`,
+                validation.error.flatten()
+              );
+            }
+          }
+
+          return {
+            briefing: parsed.briefing || "Failed to generate briefing payload.",
+            playbook: validatedPlaybook,
+            reasoning:
+              "Grounded Morning Context and active signals synthesized directly to strategy briefing + playbook.",
+            confidence: 0.98,
+          };
+        } catch (err: any) {
+          console.warn(`[Twin 2.0 Pro] Failed to parse structured JSON:`, err.message);
+          return {
+            briefing: responseString,
+            reasoning:
+              "Grounded morning briefing generated in fallback mode due to JSON syntax mismatches.",
+            confidence: 0.8,
+          };
+        }
       }
-    });
+    );
 
     // Step 3: Route playbooks to D1 / Queue if compiled and approved
     const playbook = cognitivePayload.playbook;
@@ -133,7 +147,7 @@ Provide your output as a clean, structured JSON object with two top-level keys:
             playbookId: playbook.id,
             tenantId,
             correlationId,
-            playbook: playbook
+            playbook: playbook,
           });
         }
       });
@@ -144,10 +158,12 @@ Provide your output as a clean, structured JSON object with two top-level keys:
       output: {
         briefing: cognitivePayload.briefing,
         playbook: playbook,
-        status: playbook?.governance.requires_human_signoff ? "awaiting_user_approval" : "playbook_published"
+        status: playbook?.governance.requires_human_signoff
+          ? "awaiting_user_approval"
+          : "playbook_published",
       },
       confidence: cognitivePayload.confidence,
-      reasoning: cognitivePayload.reasoning
+      reasoning: cognitivePayload.reasoning,
     };
   }
 }

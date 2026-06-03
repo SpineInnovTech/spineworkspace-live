@@ -34,9 +34,15 @@ export class MarketoConnector extends BaseConnector {
 
   private get client(): AxiosInstance {
     const meta = (this.config.metadata || {}) as Record<string, unknown>;
-    const raw = (this.config.restEndpoint || meta.restEndpoint || meta.instance_url) as string | undefined;
+    const raw = (this.config.restEndpoint || meta.restEndpoint || meta.instance_url) as
+      | string
+      | undefined;
     const base = raw?.replace(/\/$/, "") ?? "";
-    if (!base) throw new ConnectorError("Marketo restEndpoint is required", new Error("Missing restEndpoint or instance_url in metadata"));
+    if (!base)
+      throw new ConnectorError(
+        "Marketo restEndpoint is required",
+        new Error("Missing restEndpoint or instance_url in metadata")
+      );
     const token = this.config.accessToken || "";
     return axios.create({
       baseURL: base,

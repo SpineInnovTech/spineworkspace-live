@@ -31,7 +31,11 @@ const ENTITY_TYPES = [
 ] as const;
 
 export function PartnershipsView() {
-  const { data: batch, isLoading, refetch } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
+  const {
+    data: batch,
+    isLoading,
+    refetch,
+  } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
     limit: 200,
   });
 
@@ -47,9 +51,7 @@ export function PartnershipsView() {
   const openCoSell = coSellOpps.filter(
     (o: any) => o.status === "open" || o.status === "active" || o.status === "in_progress"
   );
-  const wonCoSell = coSellOpps.filter(
-    (o: any) => o.status === "won" || o.status === "closed_won"
-  );
+  const wonCoSell = coSellOpps.filter((o: any) => o.status === "won" || o.status === "closed_won");
 
   const totalPartnerRevenue = coSellOpps.reduce(
     (s: number, o: any) => s + (o.value || o.amount || 0),
@@ -133,7 +135,9 @@ export function PartnershipsView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{p.name || p.partner_name || p.company || "Partner"}</span>
+                  <span className="font-medium">
+                    {p.name || p.partner_name || p.company || "Partner"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[p.type, p.tier, p.territory].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -172,7 +176,9 @@ export function PartnershipsView() {
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{o.name || o.title || o.opportunity_name || "Opportunity"}</span>
+                    <span className="font-medium">
+                      {o.name || o.title || o.opportunity_name || "Opportunity"}
+                    </span>
                     <p className="text-xs text-muted-foreground">
                       {o.partner_name || o.partner || "—"}
                     </p>
@@ -202,8 +208,12 @@ export function PartnershipsView() {
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{o.name || o.title || o.opportunity_name || "Opportunity"}</span>
-                    <p className="text-xs text-muted-foreground">{o.partner_name || o.partner || "—"}</p>
+                    <span className="font-medium">
+                      {o.name || o.title || o.opportunity_name || "Opportunity"}
+                    </span>
+                    <p className="text-xs text-muted-foreground">
+                      {o.partner_name || o.partner || "—"}
+                    </p>
                   </div>
                   {o.value != null && (
                     <span className="text-xs font-semibold text-green-600 shrink-0">
@@ -230,7 +240,9 @@ export function PartnershipsView() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {ecosystemMaps.slice(0, 8).map((m: any) => (
               <div key={m.id} className="border rounded-lg p-4 bg-card">
-                <h4 className="text-sm font-semibold mb-1">{m.name || m.title || m.ecosystem_name || "Ecosystem"}</h4>
+                <h4 className="text-sm font-semibold mb-1">
+                  {m.name || m.title || m.ecosystem_name || "Ecosystem"}
+                </h4>
                 <p className="text-xs text-muted-foreground mb-2">{m.description || "—"}</p>
                 <div className="flex items-center gap-3 text-xs">
                   {m.partner_count != null && (
@@ -356,13 +368,22 @@ function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const s = status.toLowerCase();
   const color =
-    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "engaged"
+    s === "active" ||
+    s === "running" ||
+    s === "live" ||
+    s === "enabled" ||
+    s === "on_track" ||
+    s === "engaged"
       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
       : s === "paused" || s === "pending" || s === "draft" || s === "in_progress"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
         : s === "completed" || s === "done" || s === "won" || s === "closed_won"
           ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-          : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk" || s === "closed_lost"
+          : s === "failed" ||
+              s === "lost" ||
+              s === "blocked" ||
+              s === "at_risk" ||
+              s === "closed_lost"
             ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
             : "bg-muted text-muted-foreground";
 

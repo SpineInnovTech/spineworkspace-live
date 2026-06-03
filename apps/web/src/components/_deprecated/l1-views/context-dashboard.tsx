@@ -1,6 +1,10 @@
 "use client";
 
-import { DashboardLayout, Section, StandardEmptyState } from "@/components/common/layouts/page-layouts";
+import {
+  DashboardLayout,
+  Section,
+  StandardEmptyState,
+} from "@/components/common/layouts/page-layouts";
 import { FileText, HardDrive, Mail, Search, Filter } from "lucide-react";
 import { useState } from "react";
 

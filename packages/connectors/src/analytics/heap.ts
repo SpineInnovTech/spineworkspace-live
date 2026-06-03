@@ -48,7 +48,11 @@ export class HeapConnector extends BaseConnector {
 
   async testConnection(): Promise<boolean> {
     const meta = (this.config.metadata || {}) as Record<string, unknown>;
-    const appId = (this.config.appId || meta.appId || meta.app_id || this.config.provider_workspace_id || "") as string;
+    const appId = (this.config.appId ||
+      meta.appId ||
+      meta.app_id ||
+      this.config.provider_workspace_id ||
+      "") as string;
     if (!appId) throw new ConnectorError("Heap app_id is required", new Error("Missing app_id"));
     try {
       const res = await this.client.post("/track", {
@@ -67,7 +71,11 @@ export class HeapConnector extends BaseConnector {
 
   async getProjectInfo(): Promise<{ app_id: string; name?: string }> {
     const meta = (this.config.metadata || {}) as Record<string, unknown>;
-    const appId = (this.config.appId || meta.appId || meta.app_id || this.config.provider_workspace_id || "") as string;
+    const appId = (this.config.appId ||
+      meta.appId ||
+      meta.app_id ||
+      this.config.provider_workspace_id ||
+      "") as string;
     if (!appId) throw new ConnectorError("Heap app_id is required", new Error("Missing app_id"));
     return { app_id: appId, name: `Heap (${appId})` };
   }

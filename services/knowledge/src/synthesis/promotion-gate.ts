@@ -104,7 +104,11 @@ export async function evaluatePromotion(
   }
 
   // 5. Rate limit guard — daily auto-promotion cap
-  const withinRateLimit = await checkDailyAutoPromotionLimit(object.tenantId, env, mergedConfig.maxDailyAutoPromotions);
+  const withinRateLimit = await checkDailyAutoPromotionLimit(
+    object.tenantId,
+    env,
+    mergedConfig.maxDailyAutoPromotions
+  );
   if (!withinRateLimit) {
     return routeToHitl(object, env, "Daily auto-approval limit reached");
   }

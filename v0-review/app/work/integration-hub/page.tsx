@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { connectors } from "@/lib/mock-data"
+import { useState } from "react";
+import { connectors } from "@/lib/mock-data";
 import {
   Plug,
   RefreshCw,
@@ -13,57 +13,137 @@ import {
   Zap,
   Globe,
   ArrowRight,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const allConnectors = [
   ...connectors,
-  { id: "c11", name: "Zendesk", category: "Support", status: "live" as const, lastSync: "3 min ago", recordsLoaded: 1892 },
-  { id: "c12", name: "Segment", category: "Analytics", status: "live" as const, lastSync: "7 min ago", recordsLoaded: 8234 },
-  { id: "c13", name: "Linear", category: "Projects", status: "live" as const, lastSync: "2 min ago", recordsLoaded: 234 },
-  { id: "c14", name: "Figma", category: "Design", status: "paused" as const, lastSync: "Paused", recordsLoaded: 0 },
-  { id: "c15", name: "Webflow", category: "Website", status: "live" as const, lastSync: "5 min ago", recordsLoaded: 142 },
-  { id: "c16", name: "Airtable", category: "Data", status: "live" as const, lastSync: "9 min ago", recordsLoaded: 567 },
-  { id: "c17", name: "Apollo.io", category: "CRM", status: "live" as const, lastSync: "4 min ago", recordsLoaded: 3421 },
-  { id: "c18", name: "Clearbit", category: "Enrichment", status: "live" as const, lastSync: "11 min ago", recordsLoaded: 981 },
-  { id: "c19", name: "DocuSign", category: "Legal", status: "live" as const, lastSync: "14 min ago", recordsLoaded: 76 },
-  { id: "c20", name: "QuickBooks", category: "Finance", status: "syncing" as const, lastSync: "Syncing...", recordsLoaded: 0 },
-]
+  {
+    id: "c11",
+    name: "Zendesk",
+    category: "Support",
+    status: "live" as const,
+    lastSync: "3 min ago",
+    recordsLoaded: 1892,
+  },
+  {
+    id: "c12",
+    name: "Segment",
+    category: "Analytics",
+    status: "live" as const,
+    lastSync: "7 min ago",
+    recordsLoaded: 8234,
+  },
+  {
+    id: "c13",
+    name: "Linear",
+    category: "Projects",
+    status: "live" as const,
+    lastSync: "2 min ago",
+    recordsLoaded: 234,
+  },
+  {
+    id: "c14",
+    name: "Figma",
+    category: "Design",
+    status: "paused" as const,
+    lastSync: "Paused",
+    recordsLoaded: 0,
+  },
+  {
+    id: "c15",
+    name: "Webflow",
+    category: "Website",
+    status: "live" as const,
+    lastSync: "5 min ago",
+    recordsLoaded: 142,
+  },
+  {
+    id: "c16",
+    name: "Airtable",
+    category: "Data",
+    status: "live" as const,
+    lastSync: "9 min ago",
+    recordsLoaded: 567,
+  },
+  {
+    id: "c17",
+    name: "Apollo.io",
+    category: "CRM",
+    status: "live" as const,
+    lastSync: "4 min ago",
+    recordsLoaded: 3421,
+  },
+  {
+    id: "c18",
+    name: "Clearbit",
+    category: "Enrichment",
+    status: "live" as const,
+    lastSync: "11 min ago",
+    recordsLoaded: 981,
+  },
+  {
+    id: "c19",
+    name: "DocuSign",
+    category: "Legal",
+    status: "live" as const,
+    lastSync: "14 min ago",
+    recordsLoaded: 76,
+  },
+  {
+    id: "c20",
+    name: "QuickBooks",
+    category: "Finance",
+    status: "syncing" as const,
+    lastSync: "Syncing...",
+    recordsLoaded: 0,
+  },
+];
 
 const statusIcon: Record<string, React.ReactNode> = {
   live: <CheckCircle2 className="h-3.5 w-3.5" style={{ color: "#2D6A4F" }} />,
   syncing: <RefreshCw className="h-3.5 w-3.5 animate-spin" style={{ color: "#1A3A2A" }} />,
   error: <AlertCircle className="h-3.5 w-3.5" style={{ color: "#C0392B" }} />,
   paused: <PauseCircle className="h-3.5 w-3.5" style={{ color: "#B8C8C0" }} />,
-}
+};
 
 const statusLabel: Record<string, { bg: string; color: string; border: string; text: string }> = {
   live: { bg: "#E8F3ED", color: "#2D6A4F", border: "#C0D8CA", text: "live" },
   syncing: { bg: "#EAF0EC", color: "#1A3A2A", border: "#C0D4C8", text: "syncing" },
   error: { bg: "#FDECEA", color: "#C0392B", border: "#FACAC4", text: "error" },
   paused: { bg: "#F5F2EB", color: "#8A9E94", border: "#DDD8CE", text: "paused" },
-}
+};
 
-const categories = [...new Set(allConnectors.map((c) => c.category))]
+const categories = [...new Set(allConnectors.map((c) => c.category))];
 
 // Nango-powered connectors that can be added
 const nangoAvailable = [
-  "Salesforce", "HubSpot", "Slack", "Google Workspace", "Notion", "Jira",
-  "Stripe", "GitHub", "Intercom", "Mixpanel", "Zendesk", "Linear",
-]
+  "Salesforce",
+  "HubSpot",
+  "Slack",
+  "Google Workspace",
+  "Notion",
+  "Jira",
+  "Stripe",
+  "GitHub",
+  "Intercom",
+  "Mixpanel",
+  "Zendesk",
+  "Linear",
+];
 
 export default function IntegrationHubPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
-  const [showNangoModal, setShowNangoModal] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showNangoModal, setShowNangoModal] = useState(false);
 
   const filtered = selectedCategory
     ? allConnectors.filter((c) => c.category === selectedCategory)
-    : allConnectors
+    : allConnectors;
 
-  const liveCount = allConnectors.filter((c) => c.status === "live").length
-  const errorCount = allConnectors.filter((c) => c.status === "error").length
-  const pausedCount = allConnectors.filter((c) => c.status === "paused").length
-  const totalRecords = allConnectors.reduce((acc, c) => acc + c.recordsLoaded, 0)
+  const liveCount = allConnectors.filter((c) => c.status === "live").length;
+  const errorCount = allConnectors.filter((c) => c.status === "error").length;
+  const pausedCount = allConnectors.filter((c) => c.status === "paused").length;
+  const totalRecords = allConnectors.reduce((acc, c) => acc + c.recordsLoaded, 0);
 
   return (
     <div className="p-6 space-y-6 max-w-5xl">
@@ -95,22 +175,35 @@ export default function IntegrationHubPage() {
         {[
           { label: "Total Connectors", value: allConnectors.length.toString(), sub: "configured" },
           { label: "Live", value: liveCount.toString(), sub: "syncing now", accent: "#2D6A4F" },
-          { label: "Errors", value: errorCount.toString(), sub: "need attention", accent: errorCount > 0 ? "#C0392B" : undefined },
-          { label: "Records Loaded", value: totalRecords.toLocaleString(), sub: "across all tools" },
+          {
+            label: "Errors",
+            value: errorCount.toString(),
+            sub: "need attention",
+            accent: errorCount > 0 ? "#C0392B" : undefined,
+          },
+          {
+            label: "Records Loaded",
+            value: totalRecords.toLocaleString(),
+            sub: "across all tools",
+          },
         ].map((stat, i) => (
           <div
             key={i}
             className="rounded-xl p-4"
             style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
           >
-            <p className="text-[10px] uppercase tracking-wide mb-1" style={{ color: "#8A9E94" }}>{stat.label}</p>
+            <p className="text-[10px] uppercase tracking-wide mb-1" style={{ color: "#8A9E94" }}>
+              {stat.label}
+            </p>
             <p
               className="text-2xl font-bold"
               style={{ fontFamily: "Georgia, serif", color: stat.accent ?? "#1A3A2A" }}
             >
               {stat.value}
             </p>
-            <p className="text-[11px] mt-0.5" style={{ color: "#B8C8C0" }}>{stat.sub}</p>
+            <p className="text-[11px] mt-0.5" style={{ color: "#B8C8C0" }}>
+              {stat.sub}
+            </p>
           </div>
         ))}
       </div>
@@ -123,11 +216,15 @@ export default function IntegrationHubPage() {
         <div className="flex items-center gap-3">
           <Globe className="h-5 w-5" style={{ color: "#1A3A2A" }} />
           <div>
-            <p className="text-sm font-semibold" style={{ color: "#1A3A2A", fontFamily: "Georgia, serif" }}>
+            <p
+              className="text-sm font-semibold"
+              style={{ color: "#1A3A2A", fontFamily: "Georgia, serif" }}
+            >
               Powered by Nango
             </p>
             <p className="text-xs mt-0.5" style={{ color: "#4A6458" }}>
-              All external connections route through Nango&apos;s unified auth layer. OAuth tokens, credential refresh, and sync logs are managed automatically.
+              All external connections route through Nango&apos;s unified auth layer. OAuth tokens,
+              credential refresh, and sync logs are managed automatically.
             </p>
           </div>
         </div>
@@ -176,7 +273,7 @@ export default function IntegrationHubPage() {
       {/* Connector grid */}
       <div className="grid grid-cols-2 gap-3">
         {filtered.map((c) => {
-          const badge = statusLabel[c.status]
+          const badge = statusLabel[c.status];
           return (
             <div
               key={c.id}
@@ -193,7 +290,9 @@ export default function IntegrationHubPage() {
                 <Plug className="h-4 w-4" style={{ color: "#1A3A2A" }} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold" style={{ color: "#1A3A2A" }}>{c.name}</p>
+                <p className="text-sm font-semibold" style={{ color: "#1A3A2A" }}>
+                  {c.name}
+                </p>
                 <p className="text-[10px] mt-0.5" style={{ color: "#8A9E94" }}>
                   {c.category} · {c.lastSync}
                 </p>
@@ -203,7 +302,11 @@ export default function IntegrationHubPage() {
                   {statusIcon[c.status]}
                   <span
                     className="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
-                    style={{ background: badge.bg, color: badge.color, border: `1px solid ${badge.border}` }}
+                    style={{
+                      background: badge.bg,
+                      color: badge.color,
+                      border: `1px solid ${badge.border}`,
+                    }}
                   >
                     {badge.text}
                   </span>
@@ -215,13 +318,16 @@ export default function IntegrationHubPage() {
                 )}
               </div>
             </div>
-          )
+          );
         })}
       </div>
 
       {/* Nango connect modal */}
       {showNangoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: "rgba(14,34,24,0.4)" }}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: "rgba(14,34,24,0.4)" }}
+        >
           <div
             className="w-[480px] rounded-2xl p-6 space-y-5"
             style={{ background: "#FAF8F5", border: "1px solid #DDD8CE" }}
@@ -248,7 +354,9 @@ export default function IntegrationHubPage() {
 
             <div className="grid grid-cols-3 gap-2">
               {nangoAvailable.map((name) => {
-                const isConnected = allConnectors.some((c) => c.name === name && c.status !== "paused")
+                const isConnected = allConnectors.some(
+                  (c) => c.name === name && c.status !== "paused"
+                );
                 return (
                   <button
                     key={name}
@@ -258,15 +366,24 @@ export default function IntegrationHubPage() {
                       border: `1px solid ${isConnected ? "#C0D4C8" : "#DDD8CE"}`,
                     }}
                   >
-                    <Plug className="h-3.5 w-3.5 shrink-0" style={{ color: isConnected ? "#2D6A4F" : "#8A9E94" }} />
-                    <span className="text-xs font-medium" style={{ color: isConnected ? "#1A3A2A" : "#4A6458" }}>
+                    <Plug
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: isConnected ? "#2D6A4F" : "#8A9E94" }}
+                    />
+                    <span
+                      className="text-xs font-medium"
+                      style={{ color: isConnected ? "#1A3A2A" : "#4A6458" }}
+                    >
                       {name}
                     </span>
                     {isConnected && (
-                      <CheckCircle2 className="h-3 w-3 ml-auto shrink-0" style={{ color: "#2D6A4F" }} />
+                      <CheckCircle2
+                        className="h-3 w-3 ml-auto shrink-0"
+                        style={{ color: "#2D6A4F" }}
+                      />
                     )}
                   </button>
-                )
+                );
               })}
             </div>
 
@@ -276,7 +393,8 @@ export default function IntegrationHubPage() {
             >
               <Zap className="h-4 w-4 shrink-0" style={{ color: "#B8943F" }} />
               <p className="text-xs" style={{ color: "#8A6A2A" }}>
-                Operator will route all approved playbook executions through the selected connector. Memory and context are shared automatically via Spine.
+                Operator will route all approved playbook executions through the selected connector.
+                Memory and context are shared automatically via Spine.
               </p>
             </div>
 
@@ -299,5 +417,5 @@ export default function IntegrationHubPage() {
         </div>
       )}
     </div>
-  )
+  );
 }

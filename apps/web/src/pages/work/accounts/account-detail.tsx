@@ -2,11 +2,7 @@ import { Link, Navigate, useParams } from "react-router";
 import { useState } from "react";
 import { ArrowLeft, Plus, Trash2, Sparkles } from "lucide-react";
 import { PageHeader, Card } from "@/components/app/AppShell";
-import {
-  EditableText,
-  EditableSelect,
-  EditableNumber,
-} from "@/components/app/EditableField";
+import { EditableText, EditableSelect, EditableNumber } from "@/components/app/EditableField";
 import {
   useAccount,
   accountsStore,
@@ -69,15 +65,25 @@ function AccountDetail() {
 
       <PageHeader
         eyebrow={`${CATEGORY_LABEL[a.category]} · ${a.accountId}`}
-        title={<EditableText value={a.name} onChange={(v) => upd({ name: v })} label="Account name" />}
+        title={
+          <EditableText value={a.name} onChange={(v) => upd({ name: v })} label="Account name" />
+        }
         description={
           <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
             <span>CSM</span>
             <EditableText value={a.csm} onChange={(v) => upd({ csm: v })} label="CSM" />
             <span>·</span>
-            <EditableText value={a.industry} onChange={(v) => upd({ industry: v })} label="Industry" />
+            <EditableText
+              value={a.industry}
+              onChange={(v) => upd({ industry: v })}
+              label="Industry"
+            />
             <span>·</span>
-            <EditableText value={a.geography} onChange={(v) => upd({ geography: v })} label="Geography" />
+            <EditableText
+              value={a.geography}
+              onChange={(v) => upd({ geography: v })}
+              label="Geography"
+            />
             <span>·</span>
             <EditableText
               value={a.contractType}
@@ -140,7 +146,9 @@ function AccountDetail() {
 function KV({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
-      <span className="shrink-0 text-[12px] uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="shrink-0 text-[12px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </span>
       <span className="min-w-0 flex-1 text-right text-[13px] text-foreground">{children}</span>
     </div>
   );
@@ -187,7 +195,11 @@ function OverviewTab({ a }: { a: Account }) {
         <Card title="Health summary">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label="Health">
-              <EditableNumber value={a.health} onChange={(v) => upd({ health: v })} label="Health" />
+              <EditableNumber
+                value={a.health}
+                onChange={(v) => upd({ health: v })}
+                label="Health"
+              />
             </Stat>
             <Stat label="Trend (3M)">
               <EditableSelect
@@ -229,10 +241,20 @@ function OverviewTab({ a }: { a: Account }) {
             <EditableText value={a.contractEnd} onChange={(v) => upd({ contractEnd: v })} />
           </KV>
           <KV label="ARR">
-            <EditableNumber value={a.arr} onChange={(v) => upd({ arr: v })} min={0} max={100_000_000} />
+            <EditableNumber
+              value={a.arr}
+              onChange={(v) => upd({ arr: v })}
+              min={0}
+              max={100_000_000}
+            />
           </KV>
           <KV label="ACV">
-            <EditableNumber value={a.acv} onChange={(v) => upd({ acv: v })} min={0} max={100_000_000} />
+            <EditableNumber
+              value={a.acv}
+              onChange={(v) => upd({ acv: v })}
+              min={0}
+              max={100_000_000}
+            />
           </KV>
         </Card>
 
@@ -245,8 +267,8 @@ function OverviewTab({ a }: { a: Account }) {
           }
         >
           <p className="text-[13px] text-foreground">
-            Schedule an exec value-review with the COO. Champion has been silent for 14 days, and adoption of
-            Module B trended -18%. Frame as ROI realisation against committed outcomes.
+            Schedule an exec value-review with the COO. Champion has been silent for 14 days, and
+            adoption of Module B trended -18%. Frame as ROI realisation against committed outcomes.
           </p>
           <p className="mt-2 text-[12px] text-muted-foreground">
             Sources: CRM activity log · Email thread #4821 · Finance invoice #INV-9911
@@ -306,10 +328,16 @@ function OverviewTab({ a }: { a: Account }) {
             <EditableText value={a.sa} onChange={(v) => upd({ sa: v })} />
           </KV>
           <KV label="Exec Sponsor · Customer">
-            <EditableText value={a.execSponsorCustomer} onChange={(v) => upd({ execSponsorCustomer: v })} />
+            <EditableText
+              value={a.execSponsorCustomer}
+              onChange={(v) => upd({ execSponsorCustomer: v })}
+            />
           </KV>
           <KV label="Exec Sponsor · Platform">
-            <EditableText value={a.execSponsorPlatform} onChange={(v) => upd({ execSponsorPlatform: v })} />
+            <EditableText
+              value={a.execSponsorPlatform}
+              onChange={(v) => upd({ execSponsorPlatform: v })}
+            />
           </KV>
         </Card>
 
@@ -344,17 +372,17 @@ function useCollection<K extends keyof Account>(a: Account, key: K) {
     update: (id: string, patch: Partial<Account[K] extends (infer U)[] ? U : never>) =>
       accountsStore.updateCollection(a.id, key, (prev) =>
         // @ts-expect-error - generic narrow
-        (prev as { id: string }[]).map((x) => (x.id === id ? { ...x, ...patch } : x)),
+        (prev as { id: string }[]).map((x) => (x.id === id ? { ...x, ...patch } : x))
       ),
     remove: (id: string) =>
       accountsStore.updateCollection(a.id, key, (prev) =>
         // @ts-expect-error - generic narrow
-        (prev as { id: string }[]).filter((x) => x.id !== id),
+        (prev as { id: string }[]).filter((x) => x.id !== id)
       ),
     add: (item: Account[K] extends (infer U)[] ? U : never) =>
       accountsStore.updateCollection(a.id, key, (prev) =>
         // @ts-expect-error - generic narrow
-        [...(prev as unknown[]), item],
+        [...(prev as unknown[]), item]
       ),
   };
 }
@@ -464,7 +492,11 @@ function RisksTab({ a }: { a: Account }) {
           <div className="mb-2 flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <div className="text-[14px] font-semibold text-foreground">
-                <EditableText value={r.title} onChange={(v) => c.update(r.id, { title: v })} label="Title" />
+                <EditableText
+                  value={r.title}
+                  onChange={(v) => c.update(r.id, { title: v })}
+                  label="Title"
+                />
               </div>
               <div className="text-[12px] text-muted-foreground">{r.id}</div>
             </div>
@@ -514,11 +546,16 @@ function RisksTab({ a }: { a: Account }) {
               <EditableText value={r.owner} onChange={(v) => c.update(r.id, { owner: v })} />
             </KV>
             <KV label="Target date">
-              <EditableText value={r.targetDate} onChange={(v) => c.update(r.id, { targetDate: v })} />
+              <EditableText
+                value={r.targetDate}
+                onChange={(v) => c.update(r.id, { targetDate: v })}
+              />
             </KV>
           </div>
           <div className="mt-2">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Description</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Description
+            </p>
             <EditableText
               value={r.description}
               onChange={(v) => c.update(r.id, { description: v })}
@@ -567,7 +604,11 @@ function InitiativesTab({ a }: { a: Account }) {
         <Card key={i.id}>
           <div className="mb-2 flex items-start justify-between gap-2">
             <div className="text-[14px] font-semibold text-foreground">
-              <EditableText value={i.name} onChange={(v) => c.update(i.id, { name: v })} label="Name" />
+              <EditableText
+                value={i.name}
+                onChange={(v) => c.update(i.id, { name: v })}
+                label="Name"
+              />
             </div>
             <RemoveBtn onClick={() => c.remove(i.id)} />
           </div>
@@ -586,7 +627,14 @@ function InitiativesTab({ a }: { a: Account }) {
               <EditableSelect
                 value={i.phase}
                 onChange={(v) => c.update(i.id, { phase: v as Initiative["phase"] })}
-                options={["Ideation", "Planning", "Execution", "Monitoring", "Completed", "Cancelled"]}
+                options={[
+                  "Ideation",
+                  "Planning",
+                  "Execution",
+                  "Monitoring",
+                  "Completed",
+                  "Cancelled",
+                ]}
               />
             </KV>
             <KV label="Status">
@@ -597,10 +645,16 @@ function InitiativesTab({ a }: { a: Account }) {
               />
             </KV>
             <KV label="Start">
-              <EditableText value={i.startDate} onChange={(v) => c.update(i.id, { startDate: v })} />
+              <EditableText
+                value={i.startDate}
+                onChange={(v) => c.update(i.id, { startDate: v })}
+              />
             </KV>
             <KV label="Target">
-              <EditableText value={i.targetDate} onChange={(v) => c.update(i.id, { targetDate: v })} />
+              <EditableText
+                value={i.targetDate}
+                onChange={(v) => c.update(i.id, { targetDate: v })}
+              />
             </KV>
             <KV label="Investment">
               <EditableNumber
@@ -639,7 +693,9 @@ function InitiativesTab({ a }: { a: Account }) {
             </KV>
           </div>
           <div className="mt-2">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Success criteria</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Success criteria
+            </p>
             <EditableText
               value={i.successCriteria}
               onChange={(v) => c.update(i.id, { successCriteria: v })}
@@ -691,9 +747,17 @@ function EngagementsTab({ a }: { a: Account }) {
         <Card key={e.id}>
           <div className="mb-2 flex items-start justify-between gap-2">
             <div className="text-[14px] font-semibold text-foreground">
-              <EditableText value={e.type} onChange={(v) => c.update(e.id, { type: v })} label="Type" />
+              <EditableText
+                value={e.type}
+                onChange={(v) => c.update(e.id, { type: v })}
+                label="Type"
+              />
               <span className="ml-2 text-[12px] font-normal text-muted-foreground">
-                <EditableText value={e.date} onChange={(v) => c.update(e.id, { date: v })} label="Date" />
+                <EditableText
+                  value={e.date}
+                  onChange={(v) => c.update(e.id, { date: v })}
+                  label="Date"
+                />
               </span>
             </div>
             <RemoveBtn onClick={() => c.remove(e.id)} />
@@ -735,10 +799,16 @@ function EngagementsTab({ a }: { a: Account }) {
           </div>
           <div className="mt-2">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Topics</p>
-            <EditableText value={e.topics} onChange={(v) => c.update(e.id, { topics: v })} multiline />
+            <EditableText
+              value={e.topics}
+              onChange={(v) => c.update(e.id, { topics: v })}
+              multiline
+            />
           </div>
           <div className="mt-2">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Action items</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Action items
+            </p>
             <EditableText
               value={e.actionItems}
               onChange={(v) => c.update(e.id, { actionItems: v })}
@@ -801,7 +871,10 @@ function ObjectivesTab({ a }: { a: Account }) {
               />
             </KV>
             <KV label="Target date">
-              <EditableText value={o.targetDate} onChange={(v) => c.update(o.id, { targetDate: v })} />
+              <EditableText
+                value={o.targetDate}
+                onChange={(v) => c.update(o.id, { targetDate: v })}
+              />
             </KV>
             <KV label="Owner">
               <EditableText value={o.owner} onChange={(v) => c.update(o.id, { owner: v })} />
@@ -838,7 +911,9 @@ function ObjectivesTab({ a }: { a: Account }) {
             </KV>
           </div>
           <div className="mt-2">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Description</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Description
+            </p>
             <EditableText
               value={o.description}
               onChange={(v) => c.update(o.id, { description: v })}
@@ -897,7 +972,10 @@ function CapabilitiesTab({ a }: { a: Account }) {
                   <EditableText value={cap.name} onChange={(v) => c.update(cap.id, { name: v })} />
                 </td>
                 <td className="px-3 py-2">
-                  <EditableText value={cap.domain} onChange={(v) => c.update(cap.id, { domain: v })} />
+                  <EditableText
+                    value={cap.domain}
+                    onChange={(v) => c.update(cap.id, { domain: v })}
+                  />
                 </td>
                 <td className="px-3 py-2">
                   <EditableNumber
@@ -945,7 +1023,10 @@ function CapabilitiesTab({ a }: { a: Account }) {
                   />
                 </td>
                 <td className="px-3 py-2">
-                  <EditableText value={cap.owner} onChange={(v) => c.update(cap.id, { owner: v })} />
+                  <EditableText
+                    value={cap.owner}
+                    onChange={(v) => c.update(cap.id, { owner: v })}
+                  />
                 </td>
                 <td className="px-3 py-2">
                   <RemoveBtn onClick={() => c.remove(cap.id)} />
@@ -1095,7 +1176,10 @@ function ApisTab({ a }: { a: Account }) {
                 <td className="px-3 py-2">
                   <EditableText value={api.name} onChange={(v) => c.update(api.id, { name: v })} />
                   <div className="text-[11px] text-muted-foreground">
-                    <EditableText value={api.version} onChange={(v) => c.update(api.id, { version: v })} />
+                    <EditableText
+                      value={api.version}
+                      onChange={(v) => c.update(api.id, { version: v })}
+                    />
                   </div>
                 </td>
                 <td className="px-3 py-2">
@@ -1108,7 +1192,9 @@ function ApisTab({ a }: { a: Account }) {
                 <td className="px-3 py-2">
                   <EditableSelect
                     value={api.environment}
-                    onChange={(v) => c.update(api.id, { environment: v as ApiEntry["environment"] })}
+                    onChange={(v) =>
+                      c.update(api.id, { environment: v as ApiEntry["environment"] })
+                    }
                     options={["Production", "Staging", "Development"]}
                   />
                 </td>
@@ -1155,7 +1241,9 @@ function ApisTab({ a }: { a: Account }) {
                 <td className="px-3 py-2">
                   <EditableSelect
                     value={api.criticality}
-                    onChange={(v) => c.update(api.id, { criticality: v as ApiEntry["criticality"] })}
+                    onChange={(v) =>
+                      c.update(api.id, { criticality: v as ApiEntry["criticality"] })
+                    }
                     options={["Critical", "High", "Medium", "Low"]}
                   />
                 </td>
@@ -1225,7 +1313,10 @@ function MetricsTab({ a }: { a: Account }) {
                   <EditableText value={m.name} onChange={(v) => c.update(m.id, { name: v })} />
                 </td>
                 <td className="px-3 py-2">
-                  <EditableText value={m.category} onChange={(v) => c.update(m.id, { category: v })} />
+                  <EditableText
+                    value={m.category}
+                    onChange={(v) => c.update(m.id, { category: v })}
+                  />
                 </td>
                 <td className="px-3 py-2">
                   <EditableSelect
@@ -1292,7 +1383,11 @@ function MetricsTab({ a }: { a: Account }) {
 function StakeholdersTab({ a }: { a: Account }) {
   const c = useCollection(a, "stakeholders");
   const pill = (v: string) =>
-    v === "critical" ? "iw-pill iw-pill-critical" : v === "warn" ? "iw-pill iw-pill-warn" : "iw-pill iw-pill-ok";
+    v === "critical"
+      ? "iw-pill iw-pill-critical"
+      : v === "warn"
+        ? "iw-pill iw-pill-warn"
+        : "iw-pill iw-pill-ok";
   return (
     <Card>
       <div className="-m-4 overflow-x-auto">

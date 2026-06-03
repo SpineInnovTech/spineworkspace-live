@@ -5,18 +5,13 @@
 
 ---
 
-## Current Surface-Binding Doctrine
+## Current Surface-Binding & MCP Nervous System Doctrine (v3.0)
 
-- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
-- Twin Workbench = the full AI ecosystem surface; conversational memory lives here; hands off to user's agentic claw
-- Memory View Layer = personal, organizational, and conversational memory surfaced through internal views and user connectors
-- There is no separate Governance Workbench — governance is embedded at every layer
-- Loader and Normalizer are internal stages of the MCP pipeline, not alternatives to MCP
-- MCP is the Spine gateway, not a list of tool wrappers
-- AI does not directly mutate canonical context without governance
-- Flow C memory does not silently become Spine context
-- Triage Bot is the sole writer to memory — no AI, no user writes directly
-- Execution happens outside IntegrateWise through the user's own agentic claw
+- **MCP as the System Nervous System**: The Model Context Protocol (MCP) is not just a gateway or a set of wrappers; it is the primary communication fabric of IntegrateWise. All tool integrations, workflow triggers, memory access, and worker coordination occur via standard MCP schemas.
+- **Loader & Normalizer Integration**: Loader and Normalizer are implemented as internal execution steps under the unified MCP framework, ensuring that any incoming data payload conforms to the system's strict protocol contracts before spine insertion.
+- **Zero-Trust Database Isolation**: No agent, worker, or twin can write directly to the Supabase database. All database writes are delegated through the `PIPELINE` Fetcher binding's `/api/v1/db-proxy` endpoint, preserving complete tenant and schema boundaries.
+- **Operational Workbench & Twin**: The primary human interface is the Operational Workbench with the collapsible Twin sidebar. The Twin generates playbooks (JSON action sequences) and context locally, and hands them off to the client environment for execution, enforcing a strict boundary on compute costs.
+- **Triage Bot Sole Writer Rules**: Only the Triage Bot has write permissions to organizational and shared memory. All AI summaries and session learnings must route through the Triage Bot for confidence scoring and staging.
 
 **Canonical architecture reference:** `docs/ARCHITECTURE_CANONICAL.md` — supersedes all prior descriptions.
 
@@ -84,18 +79,18 @@ Source System API (Salesforce, HubSpot, Stripe, Jira, etc.)
     ▼
 CONNECTOR
     │  OAuth 2.0 flow
-    │  Writes: Spine DB `connectors` (encrypted tokens, status)
+    │  Writes: Spine DB `connectors` (via PIPELINE db-proxy)
     │  Caches: KV `CONNECTOR_STATUS`
     │
     ▼
-LOADER
+LOADER (Internal Sync / Webhook Ingress)
     │  Creamy load (30 days, bounded) or delta/full sync
     │  Reads: Source API using stored OAuth tokens
-    │  Writes: Spine DB `tenant_onboarding_state` (progress)
+    │  Invokes: pipeline.ingest tool (MCP Server protocol boundary)
     │  Sends: PipelineMessage to PIPELINE_QUEUE
     │
     ▼
-NORMALIZER (8-stage pipeline)
+NORMALIZER (8-stage pipeline - integrated in env.PIPELINE)
     │
     │  S1 ANALYZE: Detect entity type, resolve schema from Spine DB tenant_spine_config
     │  S2 CLASSIFY: Assign priority
@@ -105,22 +100,22 @@ NORMALIZER (8-stage pipeline)
     │  S6 VALIDATE: Type checks, required fields
     │  S7 SANITY: Business rules. Score < 70 → DLQ
     │  S7.5 IDENTITY RESOLUTION: Signature to D1, match check, merge_candidates if >= 0.7
-    │  S8 SECTORIZE: Route to correct department table, write to Spine
+    │  S8 SECTORIZE: Route to correct department table
     │
     ▼
-SPINE (Spine DB — SSOT)
+SPINE DB (Zero-Trust Spine Membrane)
+    │  All writes routed strictly via env.PIPELINE.fetch("http://pipeline/v1/spine/...")
     │  INSERT INTO spine.entities (...) ON CONFLICT DO UPDATE (version++)
     │  INSERT INTO {schema}.{table} (department-routed write)
     │  Enqueue: INTELLIGENCE_QUEUE (for Twin activation)
     │
     ▼
-ENTITY 360 (convergence — see below)
+ENTITY 360 (convergence — D1 edge cache + pgvector Supabase + markdown vault)
     │
     ▼
 REPEAT LOOP:
-    When an approved action executes on an external tool (e.g., creates task in Jira,
-    sends email via Gmail, updates record in Salesforce), that tool's data changes.
-    The Loader picks up the changed data → Normalizer processes it → Spine updates.
+    When an approved playbook action executes on an external tool (via local execution claw),
+    that tool's data changes. Loader triggers sync -> Normalizer processes -> Spine updates.
     The system sees its own actions as new structured data.
     This is the continuous loop. Only Flow A has this.
 ```

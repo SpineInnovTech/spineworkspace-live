@@ -180,6 +180,7 @@ Every user has only three primary doors:
 - My Self.
 
 All other modules are projected beneath these by:
+
 - role,
 - department,
 - industry,

@@ -55,7 +55,6 @@ type UsageResponse = {
   };
 };
 
-
 export function AdminUsagePage() {
   const { plan } = useTenant();
   const [selectedPeriod, setSelectedPeriod] = React.useState("current");

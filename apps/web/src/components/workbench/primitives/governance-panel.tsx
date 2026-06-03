@@ -8,7 +8,15 @@ import { cn } from "@/components/ui/utils";
 export interface GovernanceItem {
   id: string;
   continuityType: string;
-  governanceState: "proposed" | "triaged" | "linked" | "governed" | "approved" | "live" | "projected" | "archived";
+  governanceState:
+    | "proposed"
+    | "triaged"
+    | "linked"
+    | "governed"
+    | "approved"
+    | "live"
+    | "projected"
+    | "archived";
   title: string;
   description: string;
   evidence: string[];
@@ -26,7 +34,10 @@ export interface GovernancePanelProps {
   className?: string;
 }
 
-const stateConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+const stateConfig: Record<
+  string,
+  { label: string; variant: "default" | "secondary" | "destructive" | "outline" }
+> = {
   proposed: { label: "Proposed", variant: "outline" },
   triaged: { label: "Triaged", variant: "secondary" },
   linked: { label: "Linked", variant: "secondary" },
@@ -45,7 +56,9 @@ export function GovernancePanel({
   onDefer,
   className,
 }: GovernancePanelProps) {
-  const pendingItems = items.filter((i) => ["proposed", "triaged", "governed"].includes(i.governanceState));
+  const pendingItems = items.filter((i) =>
+    ["proposed", "triaged", "governed"].includes(i.governanceState)
+  );
 
   return (
     <Card className={cn("p-0 gap-0 overflow-hidden", className)}>
@@ -88,26 +101,49 @@ export function GovernancePanel({
                     <span className="text-[10px] text-muted-foreground font-medium">Evidence:</span>
                     <div className="flex flex-wrap gap-1">
                       {item.evidence.map((e) => (
-                        <span key={e} className="text-[10px] bg-muted px-1.5 py-0.5 rounded">{e}</span>
+                        <span key={e} className="text-[10px] bg-muted px-1.5 py-0.5 rounded">
+                          {e}
+                        </span>
                       ))}
                     </div>
                   </div>
                 )}
 
                 <div className="flex items-center justify-between mt-1">
-                  <span className="text-[10px] text-muted-foreground">{item.confidence}% confidence</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {item.confidence}% confidence
+                  </span>
                   {isPending && (
                     <div className="flex items-center gap-1">
-                      <Button size="sm" variant="ghost" className="text-xs h-7 px-2" onClick={() => onDefer(item.id)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-xs h-7 px-2"
+                        onClick={() => onDefer(item.id)}
+                      >
                         Defer
                       </Button>
-                      <Button size="sm" variant="ghost" className="text-xs h-7 px-2" onClick={() => onEdit(item.id)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-xs h-7 px-2"
+                        onClick={() => onEdit(item.id)}
+                      >
                         Edit
                       </Button>
-                      <Button size="sm" variant="outline" className="text-xs h-7 px-2" onClick={() => onReject(item.id)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-xs h-7 px-2"
+                        onClick={() => onReject(item.id)}
+                      >
                         Reject
                       </Button>
-                      <Button size="sm" className="text-xs h-7 px-2" onClick={() => onApprove(item.id)}>
+                      <Button
+                        size="sm"
+                        className="text-xs h-7 px-2"
+                        onClick={() => onApprove(item.id)}
+                      >
                         Approve
                       </Button>
                     </div>

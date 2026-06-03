@@ -191,7 +191,7 @@ export async function processWithClaude(
 ): Promise<CommandResult> {
   // Use OpenRouter as the centralized AI provider (key from master.env)
   const apiKey = env.OPENROUTER_API_KEY;
-  
+
   if (!apiKey) {
     console.warn("OPENROUTER_API_KEY not configured, falling back to simple parser");
     return processCommand(env, input);
@@ -224,7 +224,7 @@ Respond with a JSON object:
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
+        Authorization: `Bearer ${apiKey}`,
         "HTTP-Referer": "https://integratewise.ai",
         "X-Title": "IntegrateWise",
       },
@@ -243,8 +243,8 @@ Respond with a JSON object:
       throw new Error(`OpenRouter API error: ${response.status} ${errorText}`);
     }
 
-    const result = await response.json() as { 
-      choices?: { message?: { content?: string } }[] 
+    const result = (await response.json()) as {
+      choices?: { message?: { content?: string } }[];
     };
     const text = result.choices?.[0]?.message?.content || "";
 

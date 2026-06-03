@@ -1,24 +1,19 @@
-"use client"
+"use client";
 
-import { useOnboarding } from "./onboarding-context"
-import WelcomeStep from "./steps/welcome-step"
-import WorkspaceSetupStep from "./steps/workspace-setup-step"
-import FirstAccountStep from "./steps/first-account-step"
-import CompleteStep from "./steps/complete-step"
-import { Progress } from "@/components/ui/progress"
+import { useOnboarding } from "./onboarding-context";
+import WelcomeStep from "./steps/welcome-step";
+import WorkspaceSetupStep from "./steps/workspace-setup-step";
+import FirstAccountStep from "./steps/first-account-step";
+import CompleteStep from "./steps/complete-step";
+import { Progress } from "@/components/ui/progress";
 
 export default function OnboardingFlow() {
-  const { step, totalSteps } = useOnboarding()
+  const { step, totalSteps } = useOnboarding();
 
-  const steps = [
-    WelcomeStep,
-    WorkspaceSetupStep,
-    FirstAccountStep,
-    CompleteStep,
-  ]
+  const steps = [WelcomeStep, WorkspaceSetupStep, FirstAccountStep, CompleteStep];
 
-  const CurrentStep = steps[step]
-  const progress = ((step + 1) / totalSteps) * 100
+  const CurrentStep = steps[step];
+  const progress = ((step + 1) / totalSteps) * 100;
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
@@ -52,5 +47,5 @@ export default function OnboardingFlow() {
         </div>
       </main>
     </div>
-  )
+  );
 }

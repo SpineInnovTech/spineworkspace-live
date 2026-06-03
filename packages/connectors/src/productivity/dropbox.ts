@@ -146,15 +146,13 @@ export class DropboxConnector extends BaseConnector {
         error.response?.data?.error_summary ||
         error.response?.data?.error?.[".tag"] ||
         error.message;
-      if (status === 401) throw new ConnectorError("Invalid or expired Dropbox access token", error);
+      if (status === 401)
+        throw new ConnectorError("Invalid or expired Dropbox access token", error);
       if (status === 403) throw new ConnectorError(`Dropbox access denied: ${msg}`, error);
       if (status === 409) throw new ConnectorError(`Dropbox path conflict: ${msg}`, error);
       if (status === 429) {
         const retryAfter = error.response?.headers?.["retry-after"];
-        throw new ConnectorError(
-          `Dropbox rate limit exceeded. Retry after ${retryAfter}s`,
-          error
-        );
+        throw new ConnectorError(`Dropbox rate limit exceeded. Retry after ${retryAfter}s`, error);
       }
       throw new ConnectorError(`Dropbox API error: ${msg}`, error);
     };
@@ -238,10 +236,7 @@ export class DropboxConnector extends BaseConnector {
     }
   }
 
-  async listFolderGetLatestCursor(
-    path: string,
-    recursive = false
-  ): Promise<{ cursor: string }> {
+  async listFolderGetLatestCursor(path: string, recursive = false): Promise<{ cursor: string }> {
     try {
       const response = await this.apiClient.post("/files/list_folder/get_latest_cursor", {
         path: path === "/" ? "" : path,
@@ -322,9 +317,7 @@ export class DropboxConnector extends BaseConnector {
         },
         responseType: "arraybuffer",
       });
-      const metadata = JSON.parse(
-        response.headers["dropbox-api-result"] || "{}"
-      );
+      const metadata = JSON.parse(response.headers["dropbox-api-result"] || "{}");
       return { data: response.data, metadata };
     } catch (error) {
       throw new ConnectorError(`Failed to download ${path}`, error);
@@ -427,12 +420,8 @@ export class DropboxConnector extends BaseConnector {
     cursor?: string;
   }): Promise<{ members: DropboxTeamMember[]; cursor?: string; has_more: boolean }> {
     try {
-      const endpoint = params?.cursor
-        ? "/team/members/list/continue_v2"
-        : "/team/members/list_v2";
-      const body = params?.cursor
-        ? { cursor: params.cursor }
-        : { limit: params?.limit || 1000 };
+      const endpoint = params?.cursor ? "/team/members/list/continue_v2" : "/team/members/list_v2";
+      const body = params?.cursor ? { cursor: params.cursor } : { limit: params?.limit || 1000 };
       const response = await this.apiClient.post(endpoint, body);
       return response.data;
     } catch (error) {

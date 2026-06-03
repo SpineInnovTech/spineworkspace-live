@@ -35,7 +35,12 @@
 import adminApp from "../../admin/src/index";
 import billingApp from "../../billing/src/index";
 import tenantsApp from "../../tenants/src/index";
-import { resilientFetch, probeService, modelSwitchFetch, DEFAULT_MODEL_CHAIN } from "./lib/resilience";
+import {
+  resilientFetch,
+  probeService,
+  modelSwitchFetch,
+  DEFAULT_MODEL_CHAIN,
+} from "./lib/resilience";
 
 export interface Env {
   // Consolidated downstream Workers (v3.6: 5 external + L2)
@@ -116,6 +121,11 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/cognitive/insights", "INTELLIGENCE"],
   ["/api/v1/cognitive/audit", "BFF"],
   ["/api/v1/cognitive/agents", "INTELLIGENCE"],
+  // Coda Control Surface routes
+  ["/api/v1/cognitive/memory", "KNOWLEDGE"],
+  ["/api/v1/cognitive/truth", "KNOWLEDGE"],
+  ["/api/v1/cognitive/projects", "KNOWLEDGE"],
+  ["/api/v1/cognitive/status", "KNOWLEDGE"],
   ["/api/v1/l2", "L2"],
   ["/ws", "BFF"],
   ["/sse", "BFF"],
@@ -407,7 +417,12 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     if (isAiRoute) {
       return modelSwitchFetch(env.INTELLIGENCE, rewrittenRequest);
     }
-    return resilientFetch("integratewise-intelligence", env.INTELLIGENCE, rewrittenRequest, getTenantId(request));
+    return resilientFetch(
+      "integratewise-intelligence",
+      env.INTELLIGENCE,
+      rewrittenRequest,
+      getTenantId(request)
+    );
   }
 
   // AI routes: use model fallback chain
@@ -419,7 +434,12 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
   if (isAiRoute) {
     return modelSwitchFetch(env.INTELLIGENCE, request);
   }
-  return resilientFetch("integratewise-intelligence", env.INTELLIGENCE, request, getTenantId(request));
+  return resilientFetch(
+    "integratewise-intelligence",
+    env.INTELLIGENCE,
+    request,
+    getTenantId(request)
+  );
 }
 
 function routeBillingRequest(request: Request, env: Env): Promise<Response> {
@@ -661,7 +681,12 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
       headers: request.headers,
       body: rewrittenMethod === "GET" || rewrittenMethod === "HEAD" ? undefined : request.body,
     });
-    return resilientFetch("integratewise-connector", env.CONNECTOR, rewrittenRequest, getTenantId(request));
+    return resilientFetch(
+      "integratewise-connector",
+      env.CONNECTOR,
+      rewrittenRequest,
+      getTenantId(request)
+    );
   }
 
   return resilientFetch("integratewise-connector", env.CONNECTOR, request, getTenantId(request));
@@ -701,17 +726,42 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
   } else if (rewrittenPath.startsWith("/api/v1/cognitive/memories")) {
     rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memories", "/v1/knowledge/memories");
   }
+  // Coda Control Surface routes → Knowledge service
+  else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/org")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/org", "/v1/memory/org");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/personal")) {
+    rewrittenPath = rewrittenPath.replace(
+      "/api/v1/cognitive/memory/personal",
+      "/v1/memory/personal"
+    );
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/triage")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/triage", "/v1/memory/triage");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/approve")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/approve", "/v1/memory/approve");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/archive")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/archive", "/v1/memory/archive");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/truth/commit")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/truth/commit", "/v1/truth/commit");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/projects")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/projects", "/v1/projects");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/status")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/status", "/v1/status");
+  }
 
   if (rewrittenPath !== url.pathname) {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, rewrittenRequest, getTenantId(request));
+    return resilientFetch(
+      "integratewise-knowledge",
+      env.KNOWLEDGE,
+      rewrittenRequest,
+      getTenantId(request)
+    );
   }
 
   return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, request, getTenantId(request));
 }
-
 
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
@@ -749,16 +799,19 @@ export default {
       if (path === "/debug/env") {
         const supabaseUrl = env.SUPABASE_URL;
         const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
-        return new Response(JSON.stringify({
-          supabase_url_type: typeof supabaseUrl,
-          supabase_url_string: String(supabaseUrl),
-          supabase_url_json: JSON.stringify(supabaseUrl),
-          supabase_key_type: typeof supabaseKey,
-          supabase_key_prefix: supabaseKey ? String(supabaseKey).substring(0, 15) : "null",
-          env_keys: Object.keys(env).filter(k => k.startsWith("SUPABASE")),
-        }), {
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            supabase_url_type: typeof supabaseUrl,
+            supabase_url_string: String(supabaseUrl),
+            supabase_url_json: JSON.stringify(supabaseUrl),
+            supabase_key_type: typeof supabaseKey,
+            supabase_key_prefix: supabaseKey ? String(supabaseKey).substring(0, 15) : "null",
+            env_keys: Object.keys(env).filter((k) => k.startsWith("SUPABASE")),
+          }),
+          {
+            headers: { "Content-Type": "application/json" },
+          }
+        );
       }
       // Non-API routes return 404 in local dev (no origin to pass through to)
       return new Response("Not Found", { status: 404 });
@@ -872,7 +925,8 @@ export default {
 
       const results = await Promise.all(
         services.map(async (svc) => {
-          if (!svc.fetcher) return { name: svc.name, healthy: false, error: "binding_not_configured" };
+          if (!svc.fetcher)
+            return { name: svc.name, healthy: false, error: "binding_not_configured" };
           const probe = await probeService(svc.name, svc.fetcher, 3000);
           return {
             name: svc.name,
@@ -1021,7 +1075,10 @@ export default {
       if (!verified) {
         return new Response(JSON.stringify({ error: "Invalid Cloudflare Access Token" }), {
           status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       email = verified.email;
@@ -1034,7 +1091,10 @@ export default {
           tenant_id: "tenant-iw-101" as any,
           org_id: "org-iw-001" as any,
           team_id: "team-iw-001" as any,
-          role: (email === "connect@integratewise.ai" || email === "nirmal@integratewise.ai") ? "owner" : "admin"
+          role:
+            email === "connect@integratewise.ai" || email === "nirmal@integratewise.ai"
+              ? "owner"
+              : "admin",
         };
       } else {
         // Query profile for external custom domains
@@ -1044,10 +1104,18 @@ export default {
       // 2. Developer Fallback (Supabase Bearer Token for tests / dev mode)
       const authHeader = request.headers.get("Authorization");
       if (!authHeader?.startsWith("Bearer ")) {
-        return new Response(JSON.stringify({ error: "Unauthorized: Missing Cf-Access-Jwt-Assertion or Bearer token" }), {
-          status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-        });
+        return new Response(
+          JSON.stringify({
+            error: "Unauthorized: Missing Cf-Access-Jwt-Assertion or Bearer token",
+          }),
+          {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
       }
 
       const token = authHeader.replace("Bearer ", "");
@@ -1055,14 +1123,16 @@ export default {
       if (!devUser) {
         return new Response(JSON.stringify({ error: "Invalid developer token" }), {
           status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       user = { id: devUser.id, email: devUser.email || "" };
       email = user.email || "";
       profile = await fetchProfileById(user.id, env);
     }
-
 
     const profileTenantId = profile?.tenant_id || null;
     const profileOrgId = profile?.org_id || null;
@@ -1097,7 +1167,6 @@ export default {
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
-
 
     // Rate limit check
     const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
@@ -1353,7 +1422,10 @@ interface ZeroTrustPayload {
  */
 async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustPayload | null> {
   try {
-    const teamDomain = env.CF_ACCESS_TEAM_DOMAIN ? env.CF_ACCESS_TEAM_DOMAIN.replace("https://", "").split(".")[0] : (env.ALLOWED_ORIGINS?.split(",")[0]?.replace("https://", "")?.split(".")[0] || "integratewise");
+    const teamDomain = env.CF_ACCESS_TEAM_DOMAIN
+      ? env.CF_ACCESS_TEAM_DOMAIN.replace("https://", "").split(".")[0]
+      : env.ALLOWED_ORIGINS?.split(",")[0]?.replace("https://", "")?.split(".")[0] ||
+        "integratewise";
     const certsUrl = `https://${teamDomain}.cloudflareaccess.com/cdn-cgi/access/certs`;
 
     const certsRes = await fetch(certsUrl);
@@ -1367,7 +1439,7 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
     if (parts.length !== 3) return null;
 
     const [headerB64, payloadB64, signatureB64] = parts;
-    
+
     // Decode base64url header and payload safely
     const decodeB64Url = (str: string) => {
       const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
@@ -1426,7 +1498,10 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
 /**
  * Verify dev fallback Supabase auth token
  */
-async function verifySupabaseDevToken(token: string, env: Env): Promise<{ id: string; email?: string } | null> {
+async function verifySupabaseDevToken(
+  token: string,
+  env: Env
+): Promise<{ id: string; email?: string } | null> {
   try {
     const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
       headers: {
@@ -1492,4 +1567,3 @@ async function fetchProfileById(id: string, env: Env): Promise<any> {
     return null;
   }
 }
-

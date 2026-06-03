@@ -51,14 +51,11 @@ export class HelpScoutConnector extends BaseConnector {
 
   async refreshAccessToken(): Promise<string> {
     try {
-      const response = await axios.post(
-        "https://api.helpscout.net/v2/oauth2/token",
-        {
-          grant_type: "client_credentials",
-          client_id: this.config.clientId,
-          client_secret: this.config.clientSecret,
-        }
-      );
+      const response = await axios.post("https://api.helpscout.net/v2/oauth2/token", {
+        grant_type: "client_credentials",
+        client_id: this.config.clientId,
+        client_secret: this.config.clientSecret,
+      });
       const token = response.data.access_token as string;
       this.config.accessToken = token;
       this.client.defaults.headers.Authorization = `Bearer ${token}`;
@@ -81,9 +78,10 @@ export class HelpScoutConnector extends BaseConnector {
         },
       });
       const conversations = response.data?._embedded?.conversations || [];
-      const nextCursor = response.data?.page?.number < response.data?.page?.totalPages
-        ? String(response.data.page.number + 1)
-        : undefined;
+      const nextCursor =
+        response.data?.page?.number < response.data?.page?.totalPages
+          ? String(response.data.page.number + 1)
+          : undefined;
       return { data: conversations, next_cursor: nextCursor };
     } catch (error) {
       throw new ConnectorError("Failed to fetch Help Scout conversations", error);
@@ -102,9 +100,10 @@ export class HelpScoutConnector extends BaseConnector {
         },
       });
       const customers = response.data?._embedded?.customers || [];
-      const nextCursor = response.data?.page?.number < response.data?.page?.totalPages
-        ? String(response.data.page.number + 1)
-        : undefined;
+      const nextCursor =
+        response.data?.page?.number < response.data?.page?.totalPages
+          ? String(response.data.page.number + 1)
+          : undefined;
       return { data: customers, next_cursor: nextCursor };
     } catch (error) {
       throw new ConnectorError("Failed to fetch Help Scout customers", error);

@@ -7,7 +7,7 @@ import { z } from "zod";
 export const OrchestrationTaskSchema = z.object({
   id: z.string().uuid("Task ID must be a valid UUID"),
   title: z.string().min(1, "Task title is required"),
-  status: z.enum(['created', 'active', 'blocked', 'completed', 'failed', 'cancelled']),
+  status: z.enum(["created", "active", "blocked", "completed", "failed", "cancelled"]),
   owner: z.string().min(1, "Owner reference is required"), // 'twin' | string (agent_id) | 'human'
   created_at: z.string(),
   updated_at: z.string(),
@@ -18,10 +18,10 @@ export const OrchestrationTaskSchema = z.object({
   retry_count: z.number().int().nonnegative().default(0),
   max_retries: z.number().int().nonnegative().default(3),
   execution_log: z.array(z.string()), // Chronological log of events
-  verification_status: z.enum(['unverified', 'verified', 'failed']),
+  verification_status: z.enum(["unverified", "verified", "failed"]),
   spine_write_required: z.boolean(),
   approval_required: z.boolean(),
-  approval_status: z.enum(['pending', 'approved', 'rejected']),
+  approval_status: z.enum(["pending", "approved", "rejected"]),
 });
 
 // ============================================================================

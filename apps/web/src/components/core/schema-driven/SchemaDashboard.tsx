@@ -1,18 +1,18 @@
 /**
  * Schema-Driven Dashboard
- * 
+ *
  * Complete dashboard that renders all sections based on schema from BFF.
- * 
+ *
  * Backend Schema → BFF Transform → Organic UI Labels → This Component
- * 
+ *
  * NO entity_type names in props
- * NO field names in props  
+ * NO field names in props
  * Only organic labels: "Accounts", "Health Score", etc.
  */
 
-import React from 'react';
-import { SchemaSection, type UISection, type UITransformedEntity } from './SchemaSection';
-import { Skeleton } from '@/components/ui/skeleton';
+import React from "react";
+import { SchemaSection, type UISection, type UITransformedEntity } from "./SchemaSection";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Types from BFF transform
 interface UIDashboardView {
@@ -46,7 +46,7 @@ interface SchemaDashboardProps {
 
 /**
  * SchemaDashboard - Full dashboard driven by schema
- * 
+ *
  * Receives fully transformed view from BFF with organic labels only.
  */
 export function SchemaDashboard({
@@ -98,9 +98,9 @@ export function SchemaDashboard({
   }
 
   const gridClass = {
-    1: 'grid-cols-1',
-    2: 'grid-cols-1 md:grid-cols-2',
-    3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+    1: "grid-cols-1",
+    2: "grid-cols-1 md:grid-cols-2",
+    3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
   }[columns];
 
   return (
@@ -109,10 +109,11 @@ export function SchemaDashboard({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-semibold capitalize">
-            {view.department.toLowerCase().replace('_', ' ')} Overview
+            {view.department.toLowerCase().replace("_", " ")} Overview
           </h2>
           <p className="text-sm text-muted-foreground">
-            {view.summary.total_entities.toLocaleString()} entities across {view.sections.length} sections
+            {view.summary.total_entities.toLocaleString()} entities across {view.sections.length}{" "}
+            sections
           </p>
         </div>
         <div className="text-xs text-muted-foreground">
@@ -123,10 +124,10 @@ export function SchemaDashboard({
       {/* Sections Grid */}
       <div className={`grid ${gridClass} gap-4`}>
         {view.sections.map((section) => (
-          <div 
+          <div
             key={section.id}
             onClick={() => onSectionClick?.(section.id)}
-            className={onSectionClick ? 'cursor-pointer' : undefined}
+            className={onSectionClick ? "cursor-pointer" : undefined}
           >
             <SchemaSection
               section={section}
@@ -145,9 +146,9 @@ export function SchemaDashboard({
  */
 function DashboardSkeleton({ columns }: { columns: number }) {
   const gridClass = {
-    1: 'grid-cols-1',
-    2: 'grid-cols-1 md:grid-cols-2',
-    3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+    1: "grid-cols-1",
+    2: "grid-cols-1 md:grid-cols-2",
+    3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
   }[columns];
 
   return (

@@ -102,9 +102,11 @@ const createTestProposal = (overrides: Partial<Proposal> = {}): Proposal => ({
     priority: "high",
     due_date: "2026-06-15",
   },
-  action_description: "Proactively send comprehensive onboarding guidelines, platform usage setup instructions, and best practice documentation email to the primary stakeholder to drive adoption.",
+  action_description:
+    "Proactively send comprehensive onboarding guidelines, platform usage setup instructions, and best practice documentation email to the primary stakeholder to drive adoption.",
   confidence: 0.92,
-  reasoning_summary: "High confidence signal derived from platform usage data indicating that the customer has reached their key milestone and is highly interested in further technical optimization and advanced setup configurations.",
+  reasoning_summary:
+    "High confidence signal derived from platform usage data indicating that the customer has reached their key milestone and is highly interested in further technical optimization and advanced setup configurations.",
   evidence_count: 5,
   ops_priority: "high",
   ops_surface: "queue",
@@ -158,16 +160,22 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
               priority: "high",
               due_date: "2026-06-15",
             },
-            action_description: "Proactively send comprehensive onboarding guidelines, platform usage setup instructions, and best practice documentation email to the primary stakeholder to drive adoption.",
+            action_description:
+              "Proactively send comprehensive onboarding guidelines, platform usage setup instructions, and best practice documentation email to the primary stakeholder to drive adoption.",
             confidence: 0.92,
-            reasoning_summary: "High confidence signal derived from platform usage data indicating that the customer has reached their key milestone and is highly interested in further technical optimization and advanced setup configurations.",
+            reasoning_summary:
+              "High confidence signal derived from platform usage data indicating that the customer has reached their key milestone and is highly interested in further technical optimization and advanced setup configurations.",
             evidence_count: 5,
             ops_priority: "high",
             ops_surface: "queue",
           }),
         };
       }
-      if (sql.includes("FROM grow_data") || sql.includes("FROM build_data") || sql.includes("SELECT 1 FROM")) {
+      if (
+        sql.includes("FROM grow_data") ||
+        sql.includes("FROM build_data") ||
+        sql.includes("SELECT 1 FROM")
+      ) {
         return {
           id: "account-100",
           data: JSON.stringify({
@@ -336,7 +344,9 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
       await executeAction(env, proposal);
 
       // Verify UPDATE statement to complete proposal with simulated suffix
-      expect(mockD1.prepareMock).toHaveBeenCalledWith(expect.stringContaining("UPDATE governance_data"));
+      expect(mockD1.prepareMock).toHaveBeenCalledWith(
+        expect.stringContaining("UPDATE governance_data")
+      );
       expect(env.BFF.fetch).toHaveBeenCalled();
     });
   });

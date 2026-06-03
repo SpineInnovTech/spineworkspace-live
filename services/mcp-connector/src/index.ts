@@ -82,13 +82,14 @@ app.use("*", async (c, next) => {
 app.use("/invoke", async (c, next) => {
   const ip = c.req.header("cf-connecting-ip") || "unknown";
   const rateLimitKey = `rate_limit:${ip}`;
-  
+
   // Simple rate limiting using KV (if available)
   if (c.env.MCP_IDEMPOTENCY) {
     const current = await c.env.MCP_IDEMPOTENCY.get(rateLimitKey);
     const count = current ? parseInt(current) : 0;
-    
-    if (count >= 100) { // 100 requests per minute
+
+    if (count >= 100) {
+      // 100 requests per minute
       return c.json(
         {
           status: "error",
@@ -100,7 +101,7 @@ app.use("/invoke", async (c, next) => {
         429
       );
     }
-    
+
     // Increment counter
     await c.env.MCP_IDEMPOTENCY.put(
       rateLimitKey,
@@ -108,7 +109,7 @@ app.use("/invoke", async (c, next) => {
       { expirationTtl: 60 } // 1 minute TTL
     );
   }
-  
+
   await next();
 });
 

@@ -75,7 +75,7 @@ export function EditableText({
       className: cn(
         "w-full rounded-sm border border-brand bg-background px-1.5 py-0.5 text-[13px] text-foreground outline-none ring-1 ring-brand/30",
         multiline && "min-h-[64px] py-1",
-        className,
+        className
       ),
     };
     return multiline ? (
@@ -93,7 +93,7 @@ export function EditableText({
       className={cn(
         "group relative -mx-1 inline-flex w-[calc(100%+0.5rem)] items-start gap-1 rounded-sm px-1 py-0.5 text-left text-[13px] text-foreground hover:bg-brand/[0.06]",
         !value && "text-muted-foreground italic",
-        className,
+        className
       )}
     >
       <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">
@@ -146,14 +146,12 @@ export function EditableSelect({
         aria-label={label ? `Edit ${label}` : "Edit"}
         className={cn(
           "group inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-[13px] text-foreground hover:bg-brand/[0.06]",
-          pillClass?.(value),
+          pillClass?.(value)
         )}
       >
         <span>{value}</span>
         <ChevronDown className="size-3 opacity-60 transition-opacity group-hover:opacity-100" />
-        {touched && (
-          <span aria-label="Edited" className="ml-0.5 size-1.5 rounded-full bg-trust" />
-        )}
+        {touched && <span aria-label="Edited" className="ml-0.5 size-1.5 rounded-full bg-trust" />}
       </button>
       {open && (
         <ul
@@ -173,7 +171,7 @@ export function EditableSelect({
                 }}
                 className={cn(
                   "block w-full px-2.5 py-1.5 text-left text-[12px] hover:bg-accent",
-                  o === value && "bg-accent font-medium",
+                  o === value && "bg-accent font-medium"
                 )}
               >
                 {o}
@@ -232,7 +230,7 @@ export function EditableNumber({
         }}
         className={cn(
           "w-16 rounded-sm border border-brand bg-background px-1.5 py-0.5 text-[13px] outline-none ring-1 ring-brand/30",
-          className,
+          className
         )}
       />
     );
@@ -248,7 +246,7 @@ export function EditableNumber({
       aria-label={label ? `Edit ${label}` : "Edit"}
       className={cn(
         "group inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-[13px] text-foreground hover:bg-brand/[0.06]",
-        className,
+        className
       )}
     >
       <span>

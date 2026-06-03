@@ -5,7 +5,6 @@
 
 ---
 
-
 ## Current Surface-Binding Doctrine
 
 - Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
@@ -68,8 +67,8 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 
 The Spine DB client is already initialized in the frontend (`utils/spineDb/client.ts`). RLS enforces tenant isolation at the database level. The JWT from Spine DB Auth carries the tenant_id. Every query is automatically scoped.
 
-| What the view needs  | Query                                                                       | Goes through                      |
-| -------------------- | --------------------------------------------------------------------------- | --------------------------------- |
+| What the view needs  | Query                                                                      | Goes through                      |
+| -------------------- | -------------------------------------------------------------------------- | --------------------------------- |
 | Account list         | `spineDb.from("entities").select("*").eq("entity_type", "account")`        | Spine DB direct                   |
 | Tasks for user       | `spineDb.from("entities").select("*").eq("entity_type", "task_item")`      | Spine DB direct                   |
 | Contacts             | `spineDb.from("entities").select("*").eq("entity_type", "contact")`        | Spine DB direct                   |

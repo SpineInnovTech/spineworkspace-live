@@ -1,12 +1,21 @@
 /**
  * Step 3: Goals & Workspace
- * 
+ *
  * User selects primary goal and creates their first workspace.
  */
 
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, ChevronLeft, Database, Sparkles, Target, Users, Zap, Check } from 'lucide-react';
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  ChevronLeft,
+  Database,
+  Sparkles,
+  Target,
+  Users,
+  Zap,
+  Check,
+} from "lucide-react";
 
 interface GoalsStepProps {
   onComplete: (data: { goal: string; workspaceName: string; workspaceType: string }) => void;
@@ -15,63 +24,63 @@ interface GoalsStepProps {
 
 const GOALS = [
   {
-    id: 'organize',
-    label: 'Organize knowledge',
+    id: "organize",
+    label: "Organize knowledge",
     icon: Database,
-    iconColor: 'text-blue-600',
-    bgColor: 'bg-blue-50',
+    iconColor: "text-blue-600",
+    bgColor: "bg-blue-50",
   },
   {
-    id: 'insights',
-    label: 'Get insights',
+    id: "insights",
+    label: "Get insights",
     icon: Sparkles,
-    iconColor: 'text-purple-600',
-    bgColor: 'bg-purple-50',
+    iconColor: "text-purple-600",
+    bgColor: "bg-purple-50",
   },
   {
-    id: 'context',
-    label: 'Track context',
+    id: "context",
+    label: "Track context",
     icon: Target,
-    iconColor: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
+    iconColor: "text-emerald-600",
+    bgColor: "bg-emerald-50",
   },
   {
-    id: 'team',
-    label: 'Improve team',
+    id: "team",
+    label: "Improve team",
     icon: Users,
-    iconColor: 'text-orange-600',
-    bgColor: 'bg-orange-50',
+    iconColor: "text-orange-600",
+    bgColor: "bg-orange-50",
   },
   {
-    id: 'automate',
-    label: 'Automate work',
+    id: "automate",
+    label: "Automate work",
     icon: Zap,
-    iconColor: 'text-pink-600',
-    bgColor: 'bg-pink-50',
+    iconColor: "text-pink-600",
+    bgColor: "bg-pink-50",
   },
 ];
 
 const WORKSPACE_TYPES = [
-  { id: 'company', label: 'Company' },
-  { id: 'department', label: 'Department' },
-  { id: 'client', label: 'Client' },
-  { id: 'project', label: 'Project' },
+  { id: "company", label: "Company" },
+  { id: "department", label: "Department" },
+  { id: "client", label: "Client" },
+  { id: "project", label: "Project" },
 ];
 
 export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
-  const [selectedGoal, setSelectedGoal] = useState<string>('organize');
-  const [workspaceName, setWorkspaceName] = useState('Acme Corp');
-  const [workspaceType, setWorkspaceType] = useState('client');
+  const [selectedGoal, setSelectedGoal] = useState<string>("organize");
+  const [workspaceName, setWorkspaceName] = useState("Acme Corp");
+  const [workspaceType, setWorkspaceType] = useState("client");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleContinue = async () => {
     if (!selectedGoal || !workspaceName) return;
-    
+
     setIsSubmitting(true);
-    onComplete({ 
-      goal: selectedGoal, 
+    onComplete({
+      goal: selectedGoal,
       workspaceName,
-      workspaceType 
+      workspaceType,
     });
     setIsSubmitting(false);
   };
@@ -93,12 +102,12 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
         <h3 className="text-sm font-semibold text-[#2A3442] mb-4">
           What would you like help with first?
         </h3>
-        
+
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {GOALS.map((goal) => {
             const Icon = goal.icon;
             const isSelected = selectedGoal === goal.id;
-            
+
             return (
               <motion.button
                 key={goal.id}
@@ -107,8 +116,8 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
                 whileTap={{ scale: 0.98 }}
                 className={`relative min-h-[110px] flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all duration-200 ${
                   isSelected
-                    ? 'border-[#2A5BE8] bg-[#F2F6FF] shadow-[0_14px_30px_-28px_rgba(27,37,68,0.45)]'
-                    : 'border-[#D6DEE9] bg-white hover:border-[#BFCBDE]'
+                    ? "border-[#2A5BE8] bg-[#F2F6FF] shadow-[0_14px_30px_-28px_rgba(27,37,68,0.45)]"
+                    : "border-[#D6DEE9] bg-white hover:border-[#BFCBDE]"
                 }`}
               >
                 {isSelected && (
@@ -116,10 +125,14 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
                     <Check className="w-3 h-3 text-white" strokeWidth={3} />
                   </div>
                 )}
-                <div className={`w-10 h-10 rounded-lg ${goal.bgColor} flex items-center justify-center mb-2`}>
+                <div
+                  className={`w-10 h-10 rounded-lg ${goal.bgColor} flex items-center justify-center mb-2`}
+                >
                   <Icon className={`w-5 h-5 ${goal.iconColor}`} strokeWidth={2} />
                 </div>
-                <span className={`text-[13px] font-semibold text-center leading-tight ${isSelected ? 'text-[#1B2544]' : 'text-[#445872]'}`}>
+                <span
+                  className={`text-[13px] font-semibold text-center leading-tight ${isSelected ? "text-[#1B2544]" : "text-[#445872]"}`}
+                >
                   {goal.label}
                 </span>
               </motion.button>
@@ -131,14 +144,10 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
       <div className="border-t border-[#E1E5EB] my-6" />
 
       <div className="mb-6">
-        <h3 className="text-sm font-semibold text-[#2A3442] mb-3">
-          Create your first workspace
-        </h3>
-        
+        <h3 className="text-sm font-semibold text-[#2A3442] mb-3">Create your first workspace</h3>
+
         <div className="mb-5">
-          <label className="block text-sm font-semibold text-[#1B2544] mb-2">
-            Workspace Name
-          </label>
+          <label className="block text-sm font-semibold text-[#1B2544] mb-2">Workspace Name</label>
           <input
             type="text"
             value={workspaceName}
@@ -155,8 +164,8 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
               onClick={() => setWorkspaceType(type.id)}
               className={`h-[44px] px-4 rounded-xl border-2 text-[14px] font-semibold transition-all duration-200 ${
                 workspaceType === type.id
-                  ? 'border-[#4F73F4] bg-[#F2F6FF] text-[#2447C7]'
-                  : 'border-[#D6DEE9] text-[#4E5E77] hover:border-[#BFCBDE] bg-white'
+                  ? "border-[#4F73F4] bg-[#F2F6FF] text-[#2447C7]"
+                  : "border-[#D6DEE9] text-[#4E5E77] hover:border-[#BFCBDE] bg-white"
               }`}
             >
               {type.label}
@@ -173,14 +182,14 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
           <ChevronLeft className="w-4 h-4" />
           Back
         </button>
-        
+
         <button
           onClick={handleContinue}
           disabled={!canContinue || isSubmitting}
           className={`h-[48px] flex-1 flex items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition-all ${
             canContinue && !isSubmitting
-              ? 'bg-[#2A5BE8] text-white hover:bg-[#234FD1]'
-              : 'bg-[#A8B7F2] text-white/85 cursor-not-allowed'
+              ? "bg-[#2A5BE8] text-white hover:bg-[#234FD1]"
+              : "bg-[#A8B7F2] text-white/85 cursor-not-allowed"
           }`}
         >
           {isSubmitting ? (

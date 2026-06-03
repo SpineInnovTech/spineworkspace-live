@@ -8,7 +8,7 @@ export class BulkCleanupSwarmWorkflow extends WorkflowEntrypoint<IntelligenceEnv
 
     const cleanerFactory = getAgentFactory("data_cleaner");
     const resolverFactory = getAgentFactory("entity_resolver");
-    
+
     if (!cleanerFactory || !resolverFactory) {
       throw new Error("Missing bulk data agents");
     }
@@ -24,28 +24,38 @@ export class BulkCleanupSwarmWorkflow extends WorkflowEntrypoint<IntelligenceEnv
     // Fan-out processing
     for (let i = 0; i < task.records.length; i += CHUNK_SIZE) {
       const chunk = task.records.slice(i, i + CHUNK_SIZE);
-      
+
       const chunkResult = await step.do(`clean-chunk-${i}`, async (): Promise<any> => {
         try {
-          const cleanRes = await cleaner.execute({
-            taskId: `${task.taskId}-chunk-${i}`,
-            tenantId: task.tenantId,
-            userId: task.userId,
-            objective: "clean",
-            context: { records: chunk, sourceType: task.sourceType },
-            priority: "medium"
-          }, step);
+          const cleanRes = await cleaner.execute(
+            {
+              taskId: `${task.taskId}-chunk-${i}`,
+              tenantId: task.tenantId,
+              userId: task.userId,
+              objective: "clean",
+              context: { records: chunk, sourceType: task.sourceType },
+              priority: "medium",
+            },
+            step
+          );
 
-          const resolveRes = await resolver.execute({
-            taskId: `${task.taskId}-resolve-${i}`,
-            tenantId: task.tenantId,
-            userId: task.userId,
-            objective: "resolve",
-            context: { cleanedData: cleanRes.output },
-            priority: "medium"
-          }, step);
+          const resolveRes = await resolver.execute(
+            {
+              taskId: `${task.taskId}-resolve-${i}`,
+              tenantId: task.tenantId,
+              userId: task.userId,
+              objective: "resolve",
+              context: { cleanedData: cleanRes.output },
+              priority: "medium",
+            },
+            step
+          );
 
-          return { success: true, count: chunk.length, entities: (resolveRes.output as any).resolvedEntities?.length || 0 };
+          return {
+            success: true,
+            count: chunk.length,
+            entities: (resolveRes.output as any).resolvedEntities?.length || 0,
+          };
         } catch (e: any) {
           return { success: false, error: e.message };
         }

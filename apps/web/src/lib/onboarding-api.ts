@@ -226,11 +226,7 @@ export function pollWorkspaceReady(
 // ─── KV Connector State Hydration ───────────────────────────────────────────
 
 export async function triggerConnectorHydration(): Promise<void> {
-  await apiFetch(
-    "/api/v1/workspace/hydrate-connectors",
-    { method: "POST" },
-    "HydrateConnectors"
-  );
+  await apiFetch("/api/v1/workspace/hydrate-connectors", { method: "POST" }, "HydrateConnectors");
 }
 
 // ─── Convenience: Full Onboarding Sequence ──────────────────────────────────

@@ -89,7 +89,7 @@ export class HITLGate {
         } else {
           executeResponse = await fetch("https://act.integratewise.online/execute", {
             method: "POST",
-            headers: { 
+            headers: {
               "Content-Type": "application/json",
               "x-approval-token": approvalToken,
             },

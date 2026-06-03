@@ -196,6 +196,7 @@ Before deploying to production:
    - Alert if > 20% (indicates BFF reliability issues)
 
 3. **Skip Rate**
+
    ```
    onboarding_connectors_skipped / onboarding_connectors_step_reached
    ```

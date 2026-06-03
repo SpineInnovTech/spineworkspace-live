@@ -666,8 +666,16 @@ export function CohortView() {
           color="var(--iw-success)"
           sub="Above 100% = expansion"
         />
-        <MetricCard label="Gross Retention" value={cohorts.length > 0 ? `${cohorts[0].m2 ?? cohorts[0].m0}%` : "—"} color="var(--iw-blue)" />
-        <MetricCard label="Logo Retention" value={cohorts.length > 0 ? `${cohorts[0].m1 ?? cohorts[0].m0}%` : "—"} color="var(--iw-purple)" />
+        <MetricCard
+          label="Gross Retention"
+          value={cohorts.length > 0 ? `${cohorts[0].m2 ?? cohorts[0].m0}%` : "—"}
+          color="var(--iw-blue)"
+        />
+        <MetricCard
+          label="Logo Retention"
+          value={cohorts.length > 0 ? `${cohorts[0].m1 ?? cohorts[0].m0}%` : "—"}
+          color="var(--iw-purple)"
+        />
       </div>
     </div>
   );

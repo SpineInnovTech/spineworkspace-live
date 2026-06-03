@@ -16,11 +16,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { spineClient } from "@/utils/spine/client";
 import type { RoleName } from "@/lib/rbac/roles";
-import {
-  projectRole,
-  projectCapabilities,
-  projectEntitlements,
-} from "./rbac-projection"; // Doctrine: Workbench never consumes raw canonical enums
+import { projectRole, projectCapabilities, projectEntitlements } from "./rbac-projection"; // Doctrine: Workbench never consumes raw canonical enums
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -90,7 +86,10 @@ export interface ProjectionResult {
 // ─── Hook ────────────────────────────────────────────────────────────────────
 
 export function useProjection(): ProjectionResult {
-  const [result, setResult] = useState<Omit<ProjectionResult, "isLoading" | "error" | "refetch"> | null>(null);
+  const [result, setResult] = useState<Omit<
+    ProjectionResult,
+    "isLoading" | "error" | "refetch"
+  > | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -113,7 +112,8 @@ export function useProjection(): ProjectionResult {
           return;
         }
 
-        const { data: profile, error: profileError } = await spineClient.from("profiles")
+        const { data: profile, error: profileError } = await spineClient
+          .from("profiles")
           .select("role, department, tenant_id, org_role")
           .eq("id", userId)
           .single();
@@ -137,7 +137,8 @@ export function useProjection(): ProjectionResult {
         };
 
         // 2. Resolve tenant spine config
-        const { data: tenantConfig, error: tenantError } = await spineClient.from("tenant_spine_config")
+        const { data: tenantConfig, error: tenantError } = await spineClient
+          .from("tenant_spine_config")
           .select("tenant_id, industry_vertical, industry_subsector, depth_matrix, twin_tier")
           .eq("tenant_id", profile.tenant_id)
           .single();
@@ -156,7 +157,8 @@ export function useProjection(): ProjectionResult {
         };
 
         // 3. Resolve product entitlements
-        const { data: tenantProducts } = await spineClient.from("tenant_products")
+        const { data: tenantProducts } = await spineClient
+          .from("tenant_products")
           .select("product_id, status")
           .eq("tenant_id", profile.tenant_id)
           .eq("status", "active");
@@ -164,13 +166,17 @@ export function useProjection(): ProjectionResult {
         const entitledProductIds = new Set(tenantProducts?.map((p) => p.product_id) || []);
 
         // 4. Resolve schema registry for user's department + industry
-        const { data: schemaEntries } = await spineClient.from("c3BpbmVfc2NoZW1hX3JlZ2lzdHJ5")
+        const { data: schemaEntries } = await spineClient
+          .from("c3BpbmVfc2NoZW1hX3JlZ2lzdHJ5")
           .select("entity_type, priority_fields, field_policies, department, industry_relevance")
           .or(`department.eq.${userContext.department},department.is.null`)
-          .or(`industry_relevance.cs.{${tenantContext.industryVertical}},industry_relevance.is.null`);
+          .or(
+            `industry_relevance.cs.{${tenantContext.industryVertical}},industry_relevance.is.null`
+          );
 
         // 5. Resolve entity type map for architecture (A vs B)
-        const { data: entityTypeMap } = await spineClient.from("entity_type_map")
+        const { data: entityTypeMap } = await spineClient
+          .from("entity_type_map")
           .select("entity_type, architecture, department_mapping, label, icon")
           .or(`department_mapping.eq.${userContext.department},department_mapping.is.null`);
 
@@ -195,10 +201,18 @@ export function useProjection(): ProjectionResult {
 
         // 7. Build projected modules from product catalog + tenant products
         // This is where we replace hardcoded DOMAIN_CONTENT_MAP
-        const { data: productCatalog } = await spineClient.from("product_catalog")
+        const { data: productCatalog } = await spineClient
+          .from("product_catalog")
           .select("id, name, surface, twin_tier, entity_types, nav_items")
           .eq("surface", userContext.department)
-          .lte("twin_tier", tenantContext.twinTier === "full_twin" ? 3 : tenantContext.twinTier === "basic_twin" ? 2 : 1);
+          .lte(
+            "twin_tier",
+            tenantContext.twinTier === "full_twin"
+              ? 3
+              : tenantContext.twinTier === "basic_twin"
+                ? 2
+                : 1
+          );
 
         const projectedModules: ProjectedModule[] = [];
         for (const product of productCatalog || []) {
@@ -207,7 +221,9 @@ export function useProjection(): ProjectionResult {
           const navItems = (product.nav_items as any[]) || [];
           for (const nav of navItems) {
             // Filter by depth matrix
-            const depth = tenantContext.depthMatrix[tenantContext.industryVertical]?.[userContext.department] || 1;
+            const depth =
+              tenantContext.depthMatrix[tenantContext.industryVertical]?.[userContext.department] ||
+              1;
             if ((nav.min_depth || 1) > depth) continue;
 
             projectedModules.push({
@@ -230,7 +246,11 @@ export function useProjection(): ProjectionResult {
               label: field.replace(/_/g, " "),
               entityType: et.name,
               field,
-              aggregation: field.includes("count") ? "count" : field.includes("avg") ? "avg" : "sum",
+              aggregation: field.includes("count")
+                ? "count"
+                : field.includes("avg")
+                  ? "avg"
+                  : "sum",
               type: field.includes("score") || field.includes("rate") ? "percentage" : "number",
               priority: 1,
             });
@@ -266,8 +286,37 @@ export function useProjection(): ProjectionResult {
   }, [reloadToken]);
 
   return {
-    user: result?.user || { userId: "", role: "viewer", department: "bizops", capabilities: { canRead: true, canWrite: false, canApprove: false, canAdmin: false, canDelete: false, canExport: false, canInvite: false, canConfigure: false }, entitlements: { maxModules: 3, maxEntities: 50, canUseTwin: false, canUseWorkflows: false, canUseAdvancedAnalytics: false, canExportData: false, canManageConnectors: false } },
-    tenant: result?.tenant || { tenantId: "", industryVertical: "saas", industrySubsector: null, depthMatrix: {}, twinTier: "no_twin" },
+    user: result?.user || {
+      userId: "",
+      role: "viewer",
+      department: "bizops",
+      capabilities: {
+        canRead: true,
+        canWrite: false,
+        canApprove: false,
+        canAdmin: false,
+        canDelete: false,
+        canExport: false,
+        canInvite: false,
+        canConfigure: false,
+      },
+      entitlements: {
+        maxModules: 3,
+        maxEntities: 50,
+        canUseTwin: false,
+        canUseWorkflows: false,
+        canUseAdvancedAnalytics: false,
+        canExportData: false,
+        canManageConnectors: false,
+      },
+    },
+    tenant: result?.tenant || {
+      tenantId: "",
+      industryVertical: "saas",
+      industrySubsector: null,
+      depthMatrix: {},
+      twinTier: "no_twin",
+    },
     modules: result?.modules || [],
     entityTypes: result?.entityTypes || [],
     metrics: result?.metrics || [],

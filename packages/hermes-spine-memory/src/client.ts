@@ -33,9 +33,10 @@ export class CouchDbClient {
 
   private authHeader(): string {
     const { username, password } = this.config;
-    const creds = typeof btoa === "function"
-      ? btoa(`${username}:${password}`)
-      : Buffer.from(`${username}:${password}`).toString("base64");
+    const creds =
+      typeof btoa === "function"
+        ? btoa(`${username}:${password}`)
+        : Buffer.from(`${username}:${password}`).toString("base64");
     return `Basic ${creds}`;
   }
 

@@ -30,10 +30,10 @@ This architecture positions IntegrateWise not as a chat interface, not as a work
 
 IntegrateWise has two channels of entry.
 
-| Channel         | Entry Actor                 | Interface                                                                         | Purpose                                                                      |
-| --------------- | --------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Channel         | Entry Actor                 | Interface                                                                                | Purpose                                                                      |
+| --------------- | --------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Human channel   | User                        | Natural language plus direct tool interaction through the Twin and Operational Workbench | Lets the user reason, inspect, edit, approve, and operate on projected truth |
-| Machine channel | External tools and software | MCP pipeline                                                                      | Lets connected systems send data into IntegrateWise in a canonical way       |
+| Machine channel | External tools and software | MCP pipeline                                                                             | Lets connected systems send data into IntegrateWise in a canonical way       |
 
 On the human side, the user speaks in natural language, invokes tools, and works directly on projected data in the Operational Workbench while the Twin reasons over the same Spine-backed memory.
 

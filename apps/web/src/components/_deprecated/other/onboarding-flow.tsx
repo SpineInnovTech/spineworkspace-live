@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  CheckCircle2, 
-  ChevronRight, 
-  Rocket, 
-  Database, 
-  Zap, 
-  Shield, 
+import {
+  CheckCircle2,
+  ChevronRight,
+  Rocket,
+  Database,
+  Zap,
+  Shield,
   Globe,
   Loader2,
   Lock,
@@ -98,12 +98,18 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         <div className="flex items-center justify-between mb-12 px-2">
           {STEPS.map((s, i) => (
             <div key={s.id} className="flex flex-col items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${
-                i <= step ? "bg-[#4256AB] border-[#4256AB] text-white" : "border-[#D8DEE8] text-[#64748B]"
-              }`}>
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${
+                  i <= step
+                    ? "bg-[#4256AB] border-[#4256AB] text-white"
+                    : "border-[#D8DEE8] text-[#64748B]"
+                }`}
+              >
                 {i < step ? <CheckCircle2 className="w-5 h-5" /> : <s.icon className="w-4 h-4" />}
               </div>
-              <span className={`text-[9px] uppercase font-bold tracking-widest ${i <= step ? "text-[#4256AB]" : "text-[#B0B8C5]"}`}>
+              <span
+                className={`text-[9px] uppercase font-bold tracking-widest ${i <= step ? "text-[#4256AB]" : "text-[#B0B8C5]"}`}
+              >
                 {s.label}
               </span>
             </div>
@@ -113,7 +119,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         <AnimatePresence mode="wait">
           {/* Step 0: Identity */}
           {step === 0 && (
-            <motion.div 
+            <motion.div
               key="step0"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -121,23 +127,31 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               className="space-y-8"
             >
               <div className="space-y-2">
-                <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">Welcome to IntegrateWise.</h1>
-                <p className="text-[#64748B]">Establish your operational identity to begin Spine normalization.</p>
+                <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">
+                  Welcome to IntegrateWise.
+                </h1>
+                <p className="text-[#64748B]">
+                  Establish your operational identity to begin Spine normalization.
+                </p>
               </div>
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider">Full Name</label>
-                  <Input 
-                    value={userName} 
+                  <label className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider">
+                    Full Name
+                  </label>
+                  <Input
+                    value={userName}
                     onChange={(e) => setUserName(e.target.value)}
                     placeholder="e.g. Arun Kumar"
                     className="bg-white border-[#D8DEE8] h-14 text-lg focus:ring-[#4256AB] focus:border-[#4256AB] text-[#1E293B]"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider">Job Role</label>
-                  <Input 
-                    value={role} 
+                  <label className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider">
+                    Job Role
+                  </label>
+                  <Input
+                    value={role}
                     onChange={(e) => setRole(e.target.value)}
                     placeholder="e.g. Revenue Operations Manager"
                     className="bg-white border-[#D8DEE8] h-14 text-lg focus:ring-[#4256AB] focus:border-[#4256AB] text-[#1E293B]"
@@ -149,7 +163,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {/* Step 1: Org Type — THE NON-NEGOTIABLE */}
           {step === 1 && (
-            <motion.div 
+            <motion.div
               key="step1-orgtype"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -159,21 +173,31 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               <div className="space-y-2">
                 <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">Your Org DNA.</h1>
                 <p className="text-[#64748B]">
-                  Every metric, view, and entity will trace to your organization's growth model. 
-                  <span className="text-[#4152A1] font-semibold"> If it doesn't track growth, it's noise.</span>
+                  Every metric, view, and entity will trace to your organization's growth model.
+                  <span className="text-[#4152A1] font-semibold">
+                    {" "}
+                    If it doesn't track growth, it's noise.
+                  </span>
                 </p>
               </div>
-              
+
               <div className="space-y-4">
-                {([
+                {[
                   {
                     id: "PRODUCT" as OrgType,
                     icon: Factory,
                     title: "Product-Based Organization",
                     subtitle: "SaaS, Platform, or Product Company",
                     northStar: "Product-Led Growth",
-                    metrics: ["ARR / MRR", "Net Revenue Retention", "Feature Adoption", "Time to Value", "DAU/MAU"],
-                    description: "All data drills down to product growth — adoption, retention, and expansion revenue.",
+                    metrics: [
+                      "ARR / MRR",
+                      "Net Revenue Retention",
+                      "Feature Adoption",
+                      "Time to Value",
+                      "DAU/MAU",
+                    ],
+                    description:
+                      "All data drills down to product growth — adoption, retention, and expansion revenue.",
                     selectedClass: "bg-[#4256AB]/10 border-[#4256AB] ring-4 ring-[#4256AB]/20",
                   },
                   {
@@ -182,11 +206,18 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                     title: "Services-Based Organization",
                     subtitle: "Consulting, IT Services, or Agency",
                     northStar: "Service Delivery Excellence",
-                    metrics: ["Revenue per Engagement", "Billable Utilization", "Client Outcome Score", "On-Time Delivery", "Repeat Rate"],
-                    description: "All data drills down to service delivery — client outcomes, utilization, and margins.",
+                    metrics: [
+                      "Revenue per Engagement",
+                      "Billable Utilization",
+                      "Client Outcome Score",
+                      "On-Time Delivery",
+                      "Repeat Rate",
+                    ],
+                    description:
+                      "All data drills down to service delivery — client outcomes, utilization, and margins.",
                     selectedClass: "bg-[#3D8B6E]/10 border-[#3D8B6E] ring-4 ring-[#3D8B6E]/20",
                   },
-                ]).map((option) => {
+                ].map((option) => {
                   const Icon = option.icon;
                   const isSelected = orgType === option.id;
                   return (
@@ -194,36 +225,47 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                       key={option.id}
                       onClick={() => setOrgType(option.id)}
                       className={`w-full p-5 rounded-2xl border-2 text-left transition-all ${
-                        isSelected 
+                        isSelected
                           ? option.selectedClass
                           : "bg-white border-[#D8DEE8] hover:border-[#4256AB]/40"
                       }`}
                     >
                       <div className="flex items-start gap-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                          isSelected ? "bg-[#4256AB] text-white" : "bg-[#EDF0F5] text-[#64748B]"
-                        }`}>
+                        <div
+                          className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                            isSelected ? "bg-[#4256AB] text-white" : "bg-[#EDF0F5] text-[#64748B]"
+                          }`}
+                        >
                           <Icon className="w-6 h-6" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-0.5">
                             <h3 className="font-bold text-lg text-[#102A43]">{option.title}</h3>
-                            {isSelected && <CheckCircle2 className="w-5 h-5 text-[#4256AB] shrink-0" />}
+                            {isSelected && (
+                              <CheckCircle2 className="w-5 h-5 text-[#4256AB] shrink-0" />
+                            )}
                           </div>
                           <div className="text-xs text-[#64748B] mb-2">{option.subtitle}</div>
                           <div className="text-sm text-[#64748B] mb-3">{option.description}</div>
-                          
+
                           {/* Primary Focus */}
                           <div className="flex items-center gap-2 mb-2">
                             <Target className="w-3.5 h-3.5 text-[#4256AB]" />
-                            <span className="text-[10px] uppercase font-bold text-[#4256AB] tracking-wider">Primary Focus:</span>
-                            <span className="text-xs font-semibold text-[#102A43]">{option.northStar}</span>
+                            <span className="text-[10px] uppercase font-bold text-[#4256AB] tracking-wider">
+                              Primary Focus:
+                            </span>
+                            <span className="text-xs font-semibold text-[#102A43]">
+                              {option.northStar}
+                            </span>
                           </div>
-                          
+
                           {/* Key Metrics */}
                           <div className="flex flex-wrap gap-1.5">
-                            {option.metrics.map(m => (
-                              <span key={m} className="px-2 py-0.5 rounded-full bg-[#EDF0F5] text-[9px] font-medium text-[#4256AB]">
+                            {option.metrics.map((m) => (
+                              <span
+                                key={m}
+                                className="px-2 py-0.5 rounded-full bg-[#EDF0F5] text-[9px] font-medium text-[#4256AB]"
+                              >
                                 {m}
                               </span>
                             ))}
@@ -237,7 +279,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
               {/* Two Lenses Explanation */}
               <div className="p-4 rounded-xl bg-white border border-[#D8DEE8]">
-                <div className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider mb-3">Every view serves two measurement lenses</div>
+                <div className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider mb-3">
+                  Every view serves two measurement lenses
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex items-start gap-2">
                     <Building2 className="w-4 h-4 text-[#4256AB] mt-0.5 shrink-0" />
@@ -260,7 +304,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {/* Step 2: Operating Context */}
           {step === 2 && (
-            <motion.div 
+            <motion.div
               key="step2"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -268,8 +312,13 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               className="space-y-8"
             >
               <div className="space-y-2">
-                <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">Operating Context.</h1>
-                <p className="text-[#64748B]">Choose the lens through which you'll view the unified workspace. Every view will show goal-aligned data for this context.</p>
+                <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">
+                  Operating Context.
+                </h1>
+                <p className="text-[#64748B]">
+                  Choose the lens through which you'll view the unified workspace. Every view will
+                  show goal-aligned data for this context.
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {[
@@ -284,14 +333,16 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                     key={ctx.id}
                     onClick={() => setActiveCtx(ctx.id as CTXEnum)}
                     className={`p-4 rounded-2xl border-2 text-left transition-all ${
-                      activeCtx === ctx.id 
-                        ? "bg-[#4256AB]/10 border-[#4256AB] ring-4 ring-[#4256AB]/20" 
+                      activeCtx === ctx.id
+                        ? "bg-[#4256AB]/10 border-[#4256AB] ring-4 ring-[#4256AB]/20"
                         : "bg-white border-[#D8DEE8] hover:border-[#4256AB]/40"
                     }`}
                   >
                     <div className="text-2xl mb-2">{ctx.icon}</div>
                     <div className="font-bold text-[#102A43]">{ctx.label}</div>
-                    <div className="text-[10px] text-[#64748B] uppercase font-mono mt-1">{ctx.id}</div>
+                    <div className="text-[10px] text-[#64748B] uppercase font-mono mt-1">
+                      {ctx.id}
+                    </div>
                   </button>
                 ))}
               </div>
@@ -300,7 +351,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {/* Step 3: Connect */}
           {step === 3 && (
-            <motion.div 
+            <motion.div
               key="step3"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -309,7 +360,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             >
               <div className="space-y-2">
                 <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">Connect Nodes.</h1>
-                <p className="text-[#64748B]">Select the data sources to be ingested into the L3 Normalization Pipeline.</p>
+                <p className="text-[#64748B]">
+                  Select the data sources to be ingested into the L3 Normalization Pipeline.
+                </p>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {CONNECTORS.map((conn) => (
@@ -317,14 +370,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                     key={conn.id}
                     onClick={() => {
                       if (connectedApps.includes(conn.id)) {
-                        setConnectedApps(connectedApps.filter(a => a !== conn.id));
+                        setConnectedApps(connectedApps.filter((a) => a !== conn.id));
                       } else {
                         setConnectedApps([...connectedApps, conn.id]);
                       }
                     }}
                     className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${
-                      connectedApps.includes(conn.id) 
-                        ? "bg-[#4256AB] border-[#4256AB] text-white shadow-lg shadow-[#4256AB]/20" 
+                      connectedApps.includes(conn.id)
+                        ? "bg-[#4256AB] border-[#4256AB] text-white shadow-lg shadow-[#4256AB]/20"
                         : "bg-white border-[#D8DEE8] text-[#1E293B] hover:border-[#4256AB]/40"
                     }`}
                   >
@@ -338,7 +391,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {/* Step 4: Ignite Spine */}
           {step === 4 && (
-            <motion.div 
+            <motion.div
               key="step4"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -346,13 +399,20 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               className="space-y-8"
             >
               <div className="space-y-2">
-                <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">Ignite the Spine.</h1>
+                <h1 className="text-4xl font-bold tracking-tight text-[#102A43]">
+                  Ignite the Spine.
+                </h1>
                 <p className="text-[#64748B]">
-                  The L3 8-stage normalization pipeline will now build your Goal-Anchored Single Source of Truth.
-                  <span className="text-[#4256AB] font-semibold"> Every entity will trace to {orgType === "PRODUCT" ? "product growth" : "service delivery"}.</span>
+                  The L3 8-stage normalization pipeline will now build your Goal-Anchored Single
+                  Source of Truth.
+                  <span className="text-[#4256AB] font-semibold">
+                    {" "}
+                    Every entity will trace to{" "}
+                    {orgType === "PRODUCT" ? "product growth" : "service delivery"}.
+                  </span>
                 </p>
               </div>
-              
+
               <div className="p-6 rounded-3xl bg-white border border-[#D8DEE8] shadow-sm space-y-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -361,12 +421,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                     </div>
                     <div>
                       <div className="font-bold text-[#102A43]">Goal-Anchored Spine Ready</div>
-                      <div className="text-[10px] text-[#4256AB] font-mono">Normalization_v4.2 + GoalAnchor_v1.0</div>
+                      <div className="text-[10px] text-[#4256AB] font-mono">
+                        Normalization_v4.2 + GoalAnchor_v1.0
+                      </div>
                     </div>
                   </div>
                   <Lock className="w-4 h-4 text-[#D8DEE8]" />
                 </div>
-                
+
                 <div className="space-y-2">
                   <div className="flex justify-between text-[10px] font-bold text-[#64748B] uppercase tracking-widest">
                     <span>Provenance Confidence</span>
@@ -379,22 +441,36 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
                 <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#D8DEE8]">
                   <div>
-                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">Identity</div>
-                    <div className="text-sm font-medium text-[#102A43]">{userName || "Arun Kumar"}</div>
+                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">
+                      Identity
+                    </div>
+                    <div className="text-sm font-medium text-[#102A43]">
+                      {userName || "Arun Kumar"}
+                    </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">Org Type</div>
+                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">
+                      Org Type
+                    </div>
                     <div className="text-sm font-medium flex items-center gap-1 text-[#102A43]">
-                      {orgType === "PRODUCT" ? <Factory className="w-3.5 h-3.5 text-[#4256AB]" /> : <Briefcase className="w-3.5 h-3.5 text-[#3D8B6E]" />}
+                      {orgType === "PRODUCT" ? (
+                        <Factory className="w-3.5 h-3.5 text-[#4256AB]" />
+                      ) : (
+                        <Briefcase className="w-3.5 h-3.5 text-[#3D8B6E]" />
+                      )}
                       {orgType === "PRODUCT" ? "Product" : "Services"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">Active Context</div>
+                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">
+                      Active Context
+                    </div>
                     <div className="text-sm font-medium text-[#102A43]">{activeCtx}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">Primary Focus</div>
+                    <div className="text-[10px] text-[#64748B] uppercase font-bold mb-1">
+                      Primary Focus
+                    </div>
                     <div className="text-sm font-medium text-[#4256AB] flex items-center gap-1">
                       <Target className="w-3.5 h-3.5" />
                       {orgType === "PRODUCT" ? "Product-Led Growth" : "Service Delivery"}
@@ -407,13 +483,13 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         </AnimatePresence>
 
         <div className="mt-12 flex justify-between items-center">
-          <button 
+          <button
             onClick={() => setStep(Math.max(0, step - 1))}
             className={`text-[#64748B] hover:text-[#1E293B] transition-colors font-bold uppercase text-xs tracking-widest ${step === 0 ? "opacity-0 pointer-events-none" : ""}`}
           >
             Back
           </button>
-          <Button 
+          <Button
             onClick={handleNext}
             disabled={isInitializing || (step === 0 && !userName)}
             className="h-14 px-8 rounded-2xl bg-[#EE4B75] text-white hover:bg-[#D93D65] transition-all font-bold gap-3 shadow-lg shadow-[#EE4B75]/20"

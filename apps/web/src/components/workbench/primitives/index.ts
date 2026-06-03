@@ -9,7 +9,15 @@ export { MetricTile, type MetricTileProps } from "./metric-tile";
 export { EntityCard, type EntityCardProps } from "./entity-card";
 export { InsightBlock, type InsightBlockProps } from "./insight-block";
 export { TimelineStream, type TimelineStreamProps, type TimelineEvent } from "./timeline-stream";
-export { GovernancePanel, type GovernancePanelProps, type GovernanceItem } from "./governance-panel";
+export {
+  GovernancePanel,
+  type GovernancePanelProps,
+  type GovernanceItem,
+} from "./governance-panel";
 export { ActionTile, type ActionTileProps } from "./action-tile";
 export { HealthRing, type HealthRingProps } from "./health-ring";
-export { OperationalCanvas, type OperationalCanvasProps, type CanvasSection } from "./operational-canvas";
+export {
+  OperationalCanvas,
+  type OperationalCanvasProps,
+  type CanvasSection,
+} from "./operational-canvas";

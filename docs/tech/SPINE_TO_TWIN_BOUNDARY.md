@@ -4,7 +4,6 @@
 
 ---
 
-
 ## Current Surface-Binding Doctrine
 
 - Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.

@@ -22,7 +22,7 @@ export interface InitializeSpineRequest {
   department?: string;
   connectors: Array<{
     provider: string;
-    flowType: 'A' | 'B' | 'C';
+    flowType: "A" | "B" | "C";
     // NOTE: entityTypes is Backend IP - handled internally, never exposed to frontend
   }>;
 }
@@ -42,12 +42,12 @@ export interface InitializeSpineResponse {
 }
 
 export interface OnboardingState {
-  status: 'not_started' | 'in_progress' | 'completed';
+  status: "not_started" | "in_progress" | "completed";
   currentStep: string;
   completedSteps: string[];
   connectorsConfig?: Array<{
     provider: string;
-    flowType: 'A' | 'B' | 'C';
+    flowType: "A" | "B" | "C";
     // NOTE: entityTypes removed - Schema is Backend IP
   }>;
   creamyJobId?: string;
@@ -73,8 +73,8 @@ export interface CompleteOnboardingResponse {
 export interface SyncJob {
   jobId: string;
   connector: string;
-  phase: 'creamy' | 'needed' | 'delta';
-  status: 'pending' | 'running' | 'completed' | 'failed';
+  phase: "creamy" | "needed" | "delta";
+  status: "pending" | "running" | "completed" | "failed";
   progress: {
     total?: number;
     processed?: number;
@@ -92,7 +92,9 @@ function unwrapData<T>(response: T | { data: T }): T {
 }
 
 // API functions
-export async function initializeSpine(data: InitializeSpineRequest): Promise<InitializeSpineResponse> {
+export async function initializeSpine(
+  data: InitializeSpineRequest
+): Promise<InitializeSpineResponse> {
   const response = await apiFetch<InitializeSpineResponse | { data: InitializeSpineResponse }>(
     "/api/v1/workspace/initialize-spine",
     { method: "POST", body: data },
@@ -108,7 +110,9 @@ export async function getOnboardingState(): Promise<{ onboarding: OnboardingStat
   return unwrapData(response);
 }
 
-export async function completeOnboarding(data?: CompleteOnboardingRequest): Promise<CompleteOnboardingResponse> {
+export async function completeOnboarding(
+  data?: CompleteOnboardingRequest
+): Promise<CompleteOnboardingResponse> {
   const response = await apiFetch<
     CompleteOnboardingResponse | { data: CompleteOnboardingResponse }
   >(
@@ -130,7 +134,8 @@ export function subscribeToProgress(
   const poll = async () => {
     try {
       const response = await apiFetch<
-        { type: "sync_progress"; jobs: SyncJob[] } | { data: { type: "sync_progress"; jobs: SyncJob[] } }
+        | { type: "sync_progress"; jobs: SyncJob[] }
+        | { data: { type: "sync_progress"; jobs: SyncJob[] } }
       >("/api/v1/workspace/progress", {}, "WorkspaceProgress");
       const data = unwrapData(response);
 
@@ -156,7 +161,7 @@ export function subscribeToProgress(
 // Creamy layer specific progress
 export interface CreamyProgress {
   jobId: string;
-  status: 'pending' | 'running' | 'completed' | 'failed';
+  status: "pending" | "running" | "completed" | "failed";
   progress: {
     total: number;
     processed: number;

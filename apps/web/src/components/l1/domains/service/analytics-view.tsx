@@ -1,6 +1,16 @@
 import { BarChart3, Loader2 } from "lucide-react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+} from "recharts";
 
 export function ServiceAnalyticsView() {
   const { data: projection, loading } = useHydrateProjection<any>("service");
@@ -40,8 +50,16 @@ export function ServiceAnalyticsView() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
           { label: "CSAT Score", value: `${summary.csatScore || 87}%`, color: "text-green-600" },
-          { label: "Avg Response", value: `${summary.avgResponseTime || 45}m`, color: "text-blue-600" },
-          { label: "Resolution Rate", value: `${summary.firstContactResolution || 62}%`, color: "text-purple-600" },
+          {
+            label: "Avg Response",
+            value: `${summary.avgResponseTime || 45}m`,
+            color: "text-blue-600",
+          },
+          {
+            label: "Resolution Rate",
+            value: `${summary.firstContactResolution || 62}%`,
+            color: "text-purple-600",
+          },
           { label: "Open Tickets", value: summary.openTickets || 24, color: "text-amber-600" },
         ].map((kpi) => (
           <div key={kpi.label} className="rounded-lg border p-4">
@@ -72,7 +90,13 @@ export function ServiceAnalyticsView() {
               <XAxis dataKey="period" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip />
-              <Area type="monotone" dataKey="avg" fill="var(--iw-success, #10B981)" fillOpacity={0.1} stroke="var(--iw-success, #10B981)" />
+              <Area
+                type="monotone"
+                dataKey="avg"
+                fill="var(--iw-success, #10B981)"
+                fillOpacity={0.1}
+                stroke="var(--iw-success, #10B981)"
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>

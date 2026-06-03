@@ -25,7 +25,11 @@ describe("additional revenue connectors", () => {
     });
     (connector as any).client = { get };
 
-    const result = await connector.getContacts({ limit: 1, cursor: "0", since: "2026-01-01T00:00:00.000Z" });
+    const result = await connector.getContacts({
+      limit: 1,
+      cursor: "0",
+      since: "2026-01-01T00:00:00.000Z",
+    });
     expect(get).toHaveBeenCalledTimes(1);
     expect(result.data).toHaveLength(1);
     expect(result.next_cursor).toBe("1");
@@ -44,7 +48,11 @@ describe("additional revenue connectors", () => {
       });
     (connector as any).client = { get };
 
-    const result = await connector.getContacts({ limit: 1, cursor: "1", since: "2026-01-01T00:00:00.000Z" });
+    const result = await connector.getContacts({
+      limit: 1,
+      cursor: "1",
+      since: "2026-01-01T00:00:00.000Z",
+    });
     expect(result.data).toHaveLength(1);
     expect(result.next_cursor).toBe("2");
   });
@@ -59,7 +67,11 @@ describe("additional revenue connectors", () => {
     });
     (connector as any).client = { get };
 
-    const result = await connector.getAccounts({ limit: 1, cursor: "0", since: "2026-01-01T00:00:00.000Z" });
+    const result = await connector.getAccounts({
+      limit: 1,
+      cursor: "0",
+      since: "2026-01-01T00:00:00.000Z",
+    });
     expect(get).toHaveBeenCalledTimes(1);
     expect(result.data[0].id).toBe("lead_1");
     expect(result.next_cursor).toBe("1");

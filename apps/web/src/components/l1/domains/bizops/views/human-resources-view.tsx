@@ -32,7 +32,11 @@ const ENTITY_TYPES = [
 ] as const;
 
 export function HumanResourcesView() {
-  const { data: batch, isLoading, refetch } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
+  const {
+    data: batch,
+    isLoading,
+    refetch,
+  } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
     limit: 200,
   });
 
@@ -49,9 +53,7 @@ export function HumanResourcesView() {
   const openRequisitions = requisitions.filter(
     (r: any) => r.status === "open" || r.status === "active"
   );
-  const pendingReviews = reviews.filter(
-    (r: any) => r.status === "pending" || r.status === "draft"
-  );
+  const pendingReviews = reviews.filter((r: any) => r.status === "pending" || r.status === "draft");
   const inProgressOnboarding = onboarding.filter(
     (o: any) => o.status === "in_progress" || o.status === "active"
   );
@@ -138,7 +140,10 @@ export function HumanResourcesView() {
                 >
                   <div className="truncate mr-2">
                     <span className="font-medium">
-                      {e.name || e.full_name || `${e.first_name || ""} ${e.last_name || ""}`.trim() || "Employee"}
+                      {e.name ||
+                        e.full_name ||
+                        `${e.first_name || ""} ${e.last_name || ""}`.trim() ||
+                        "Employee"}
                     </span>
                     <p className="text-xs text-muted-foreground">
                       {[e.role, e.department, e.team].filter(Boolean).join(" · ") || "—"}
@@ -146,7 +151,9 @@ export function HumanResourcesView() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {e.utilization != null && (
-                      <span className="text-xs text-muted-foreground">{e.utilization}% utilized</span>
+                      <span className="text-xs text-muted-foreground">
+                        {e.utilization}% utilized
+                      </span>
                     )}
                     <StatusBadge status={e.status} />
                   </div>
@@ -169,7 +176,11 @@ export function HumanResourcesView() {
                   <div className="truncate mr-2">
                     <span className="font-medium">{t.name || t.team_name || "Team"}</span>
                     <p className="text-xs text-muted-foreground">
-                      {t.member_count != null ? `${t.member_count} members` : t.lead ? `Lead: ${t.lead}` : "—"}
+                      {t.member_count != null
+                        ? `${t.member_count} members`
+                        : t.lead
+                          ? `Lead: ${t.lead}`
+                          : "—"}
                     </p>
                   </div>
                   {t.department && (
@@ -200,7 +211,9 @@ export function HumanResourcesView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{r.title || r.role || r.position || "Position"}</span>
+                  <span className="font-medium">
+                    {r.title || r.role || r.position || "Position"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[r.department, r.location, r.type].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -240,13 +253,15 @@ export function HumanResourcesView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{o.name || o.title || o.employee_name || "Onboarding"}</span>
-                  {o.assignee && <p className="text-xs text-muted-foreground">Assignee: {o.assignee}</p>}
+                  <span className="font-medium">
+                    {o.name || o.title || o.employee_name || "Onboarding"}
+                  </span>
+                  {o.assignee && (
+                    <p className="text-xs text-muted-foreground">Assignee: {o.assignee}</p>
+                  )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {o.progress != null && (
-                    <span className="text-xs font-medium">{o.progress}%</span>
-                  )}
+                  {o.progress != null && <span className="text-xs font-medium">{o.progress}%</span>}
                   <StatusBadge status={o.status} />
                 </div>
               </div>
@@ -286,7 +301,10 @@ export function HumanResourcesView() {
                   {r.due_date && (
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {new Date(r.due_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      {new Date(r.due_date).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })}
                     </span>
                   )}
                   <StatusBadge status={r.status} />
@@ -310,9 +328,13 @@ export function HumanResourcesView() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {resources.slice(0, 12).map((r: any) => (
               <div key={r.id} className="border rounded-lg p-4 bg-card">
-                <p className="text-sm font-medium">{r.name || r.resource_name || r.team || "Resource"}</p>
+                <p className="text-sm font-medium">
+                  {r.name || r.resource_name || r.team || "Resource"}
+                </p>
                 <div className="flex items-end gap-2 mt-1">
-                  <span className="text-2xl font-bold">{r.utilization ?? r.allocation_percent ?? "—"}%</span>
+                  <span className="text-2xl font-bold">
+                    {r.utilization ?? r.allocation_percent ?? "—"}%
+                  </span>
                 </div>
                 <div className="h-2 bg-muted rounded-full overflow-hidden mt-2">
                   <div
@@ -323,7 +345,9 @@ export function HumanResourcesView() {
                           ? "bg-yellow-500"
                           : "bg-green-500"
                     }`}
-                    style={{ width: `${Math.min(r.utilization || r.allocation_percent || 0, 100)}%` }}
+                    style={{
+                      width: `${Math.min(r.utilization || r.allocation_percent || 0, 100)}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -405,13 +429,22 @@ function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const s = status.toLowerCase();
   const color =
-    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "employed"
+    s === "active" ||
+    s === "running" ||
+    s === "live" ||
+    s === "enabled" ||
+    s === "on_track" ||
+    s === "employed"
       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
       : s === "paused" || s === "pending" || s === "draft" || s === "in_progress"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
         : s === "completed" || s === "done" || s === "won" || s === "submitted"
           ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-          : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk" || s === "terminated"
+          : s === "failed" ||
+              s === "lost" ||
+              s === "blocked" ||
+              s === "at_risk" ||
+              s === "terminated"
             ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
             : "bg-muted text-muted-foreground";
 

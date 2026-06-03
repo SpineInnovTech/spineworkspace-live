@@ -57,22 +57,27 @@ function scanVault(vaultPath: string): MemoryDocument[] {
     const entries = fs.readdirSync(dirPath, { withFileTypes: true });
     for (const entry of entries) {
       const fullPath = path.join(dirPath, entry.name);
-      
+
       if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === "dist") {
         continue;
       }
 
       if (entry.isDirectory()) {
         scanDirectory(fullPath);
-      } else if (entry.isFile() && entry.name.endsWith(".md") && entry.name !== "README.md" && entry.name !== "SEED_MANIFEST.md") {
+      } else if (
+        entry.isFile() &&
+        entry.name.endsWith(".md") &&
+        entry.name !== "README.md" &&
+        entry.name !== "SEED_MANIFEST.md"
+      ) {
         try {
           const stats = fs.statSync(fullPath);
           const content = fs.readFileSync(fullPath, "utf-8");
-          
+
           const relativePath = path.relative(vaultPath, fullPath);
           const relativeDir = path.dirname(relativePath);
           const category = relativeDir === "." ? "Uncategorized" : relativeDir;
-          
+
           const topic = path.basename(entry.name, ".md");
           const version = parseMetadata(content, "version") || "1.0.0";
           const author = parseMetadata(content, "author") || "nirmal@integratewise.ai";
@@ -104,15 +109,26 @@ function scanVault(vaultPath: string): MemoryDocument[] {
 
 async function syncToPipeline(documents: MemoryDocument[]) {
   const endpoint = `${PIPELINE_URL}/v1/spine/org_memory`;
-  
+
   // Pipeline maps these directly into the org_memory table columns + metadata JSONB column
-  const entities = documents.map(doc => {
+  const entities = documents.map((doc) => {
     // Map relativeDir category to valid memory.knowledge_category enum value
     let dbCategory = "insight";
     const catLower = doc.category.toLowerCase();
-    if (catLower.includes("strategy") || catLower.includes("doctrine") || catLower.includes("origin") || catLower.includes("ai")) {
+    if (
+      catLower.includes("strategy") ||
+      catLower.includes("doctrine") ||
+      catLower.includes("origin") ||
+      catLower.includes("ai")
+    ) {
       dbCategory = "doctrine";
-    } else if (catLower.includes("engineering") || catLower.includes("architecture") || catLower.includes("spec") || catLower.includes("standard") || catLower.includes("policy")) {
+    } else if (
+      catLower.includes("engineering") ||
+      catLower.includes("architecture") ||
+      catLower.includes("spec") ||
+      catLower.includes("standard") ||
+      catLower.includes("policy")
+    ) {
       dbCategory = "policy";
     } else if (catLower.includes("department") || catLower.includes("departments")) {
       dbCategory = "pattern";
@@ -142,15 +158,16 @@ async function syncToPipeline(documents: MemoryDocument[]) {
         version: 1,
         source_flow: "manual_promotion",
         confidence_score: 1.0,
-        metadata: { // Saved as JSON B
+        metadata: {
+          // Saved as JSON B
           path: doc.path,
           original_category: doc.category,
           version: doc.version,
           author: doc.author,
           last_modified: doc.lastModified,
-          size_bytes: doc.sizeBytes
-        }
-      }
+          size_bytes: doc.sizeBytes,
+        },
+      },
     };
   });
 
@@ -161,7 +178,7 @@ async function syncToPipeline(documents: MemoryDocument[]) {
     const batch = entities.slice(i, i + BATCH_SIZE);
     const batchNum = i / BATCH_SIZE + 1;
     const totalBatches = Math.ceil(entities.length / BATCH_SIZE);
-    
+
     console.log(`[Batch ${batchNum}/${totalBatches}] Sending ${batch.length} documents...`);
 
     try {
@@ -170,12 +187,12 @@ async function syncToPipeline(documents: MemoryDocument[]) {
         headers: {
           "Content-Type": "application/json",
           "x-tenant-id": TENANT_ID,
-          "Authorization": `Bearer ${API_KEY}`
+          Authorization: `Bearer ${API_KEY}`,
         },
         body: JSON.stringify({
           tenant_id: TENANT_ID,
-          entities: batch
-        })
+          entities: batch,
+        }),
       });
 
       if (!response.ok) {
@@ -190,7 +207,7 @@ async function syncToPipeline(documents: MemoryDocument[]) {
     }
 
     // Add a small 100ms pause to respect Cloudflare rate limits and control TCP backpressure
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
 }
 
@@ -202,4 +219,3 @@ async function run() {
 }
 
 run().catch(console.error);
-

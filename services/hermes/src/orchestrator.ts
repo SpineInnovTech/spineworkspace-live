@@ -46,7 +46,8 @@ export async function orchestrate(
 
   // 1. Check if n8n is healthy and we have a mapped workflow
   const n8nAvailable = await isN8nAvailable(env);
-  const mappedWorkflowId = request.workflowId || (await findWorkflowMapping(request.workflowName || "", env));
+  const mappedWorkflowId =
+    request.workflowId || (await findWorkflowMapping(request.workflowName || "", env));
 
   if (n8nAvailable && mappedWorkflowId) {
     return runN8nWorkflow(executionId, mappedWorkflowId, request, env, startedAt);
@@ -342,7 +343,7 @@ async function callHttp(params: Record<string, unknown>): Promise<unknown> {
 
   const res = await fetch(url, {
     method,
-    headers: params.headers as Record<string, string> || {},
+    headers: (params.headers as Record<string, string>) || {},
     body,
   });
 

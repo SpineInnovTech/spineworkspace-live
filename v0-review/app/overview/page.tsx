@@ -1,21 +1,8 @@
-import {
-  Brain,
-  AlertTriangle,
-  TrendingUp,
-  Clock,
-  ArrowRight,
-  Cpu,
-} from "lucide-react"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
-import {
-  orgHealth,
-  morningBriefing,
-  kpis,
-  daySignals,
-  todaysCalendar,
-} from "@/lib/mock-data"
-import { ContextChip } from "@/components/ambient/context-chip"
+import { Brain, AlertTriangle, TrendingUp, Clock, ArrowRight, Cpu } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { orgHealth, morningBriefing, kpis, daySignals, todaysCalendar } from "@/lib/mock-data";
+import { ContextChip } from "@/components/ambient/context-chip";
 
 export default function OverviewPage() {
   return (
@@ -53,7 +40,10 @@ export default function OverviewPage() {
             {morningBriefing}
           </p>
           <div className="mt-3 flex items-center gap-3">
-            <ContextChip chips={{ memories: 8, rulesApplied: 2, governanceEvents: 3 }} memoryHref="/memory" />
+            <ContextChip
+              chips={{ memories: 8, rulesApplied: 2, governanceEvents: 3 }}
+              memoryHref="/memory"
+            />
             <Link
               href="/priorities"
               className="text-xs font-medium flex items-center gap-1 transition-colors"
@@ -69,21 +59,20 @@ export default function OverviewPage() {
           className="rounded-xl p-4 flex flex-col items-center justify-center text-center"
           style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
         >
-          <p
-            className="text-[10px] uppercase tracking-widest mb-3"
-            style={{ color: "#8A9E94" }}
-          >
+          <p className="text-[10px] uppercase tracking-widest mb-3" style={{ color: "#8A9E94" }}>
             Org Health
           </p>
           <div
-            className={cn("relative h-20 w-20 rounded-full flex items-center justify-center mb-3 border-4")}
+            className={cn(
+              "relative h-20 w-20 rounded-full flex items-center justify-center mb-3 border-4"
+            )}
             style={{
               borderColor:
                 orgHealth.color === "green"
                   ? "#2D6A4F"
                   : orgHealth.color === "amber"
-                  ? "#B8943F"
-                  : "#C0392B",
+                    ? "#B8943F"
+                    : "#C0392B",
             }}
           >
             <span
@@ -94,8 +83,8 @@ export default function OverviewPage() {
                   orgHealth.color === "green"
                     ? "#2D6A4F"
                     : orgHealth.color === "amber"
-                    ? "#B8943F"
-                    : "#C0392B",
+                      ? "#B8943F"
+                      : "#C0392B",
               }}
             >
               {orgHealth.score}
@@ -107,7 +96,9 @@ export default function OverviewPage() {
           >
             {orgHealth.label}
           </p>
-          <p className="text-[11px] mt-1" style={{ color: "#8A9E94" }}>+2 from yesterday</p>
+          <p className="text-[11px] mt-1" style={{ color: "#8A9E94" }}>
+            +2 from yesterday
+          </p>
         </div>
       </div>
 
@@ -126,7 +117,10 @@ export default function OverviewPage() {
               className="rounded-xl p-3"
               style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
             >
-              <p className="text-[10px] uppercase tracking-wide mb-1.5" style={{ color: "#8A9E94" }}>
+              <p
+                className="text-[10px] uppercase tracking-wide mb-1.5"
+                style={{ color: "#8A9E94" }}
+              >
                 {kpi.label}
               </p>
               <p
@@ -142,10 +136,10 @@ export default function OverviewPage() {
                     kpi.color === "green"
                       ? "#2D6A4F"
                       : kpi.color === "amber"
-                      ? "#B8943F"
-                      : kpi.color === "red"
-                      ? "#C0392B"
-                      : "#8A9E94",
+                        ? "#B8943F"
+                        : kpi.color === "red"
+                          ? "#C0392B"
+                          : "#8A9E94",
                 }}
               >
                 {kpi.trend === "up" ? "▲" : kpi.trend === "down" ? "▼" : "—"} {kpi.delta}
@@ -175,8 +169,8 @@ export default function OverviewPage() {
                   signal.urgency === "critical"
                     ? "#FACAC4"
                     : signal.urgency === "high"
-                    ? "#E8D5A0"
-                    : "#DDD8CE"
+                      ? "#E8D5A0"
+                      : "#DDD8CE"
                 }`,
               }}
             >
@@ -189,10 +183,10 @@ export default function OverviewPage() {
                         signal.urgency === "critical"
                           ? "#C0392B"
                           : signal.urgency === "high"
-                          ? "#B8943F"
-                          : signal.urgency === "medium"
-                          ? "#4A7C59"
-                          : "#DDD8CE",
+                            ? "#B8943F"
+                            : signal.urgency === "medium"
+                              ? "#4A7C59"
+                              : "#DDD8CE",
                     }}
                   />
                   <div className="min-w-0">
@@ -212,26 +206,26 @@ export default function OverviewPage() {
                         signal.urgency === "critical"
                           ? "#FDECEA"
                           : signal.urgency === "high"
-                          ? "#FBF5E8"
-                          : signal.urgency === "medium"
-                          ? "#E8F3ED"
-                          : "#F5F2EB",
+                            ? "#FBF5E8"
+                            : signal.urgency === "medium"
+                              ? "#E8F3ED"
+                              : "#F5F2EB",
                       color:
                         signal.urgency === "critical"
                           ? "#C0392B"
                           : signal.urgency === "high"
-                          ? "#8A6A2A"
-                          : signal.urgency === "medium"
-                          ? "#2D6A4F"
-                          : "#8A9E94",
+                            ? "#8A6A2A"
+                            : signal.urgency === "medium"
+                              ? "#2D6A4F"
+                              : "#8A9E94",
                       border: `1px solid ${
                         signal.urgency === "critical"
                           ? "#FACAC4"
                           : signal.urgency === "high"
-                          ? "#E8D5A0"
-                          : signal.urgency === "medium"
-                          ? "#C0D8CA"
-                          : "#DDD8CE"
+                            ? "#E8D5A0"
+                            : signal.urgency === "medium"
+                              ? "#C0D8CA"
+                              : "#DDD8CE"
                       }`,
                     }}
                   >
@@ -275,7 +269,9 @@ export default function OverviewPage() {
               <div
                 key={i}
                 className="flex items-start gap-3 p-3"
-                style={{ borderBottom: i < todaysCalendar.length - 1 ? "1px solid #F5F2EB" : "none" }}
+                style={{
+                  borderBottom: i < todaysCalendar.length - 1 ? "1px solid #F5F2EB" : "none",
+                }}
               >
                 <span
                   className="text-[10px] font-mono mt-0.5 w-14 shrink-0"
@@ -284,7 +280,9 @@ export default function OverviewPage() {
                   {event.time}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-medium" style={{ color: "#1A3A2A" }}>{event.title}</p>
+                  <p className="text-xs font-medium" style={{ color: "#1A3A2A" }}>
+                    {event.title}
+                  </p>
                   <span
                     className="text-[10px] px-1.5 py-0.5 rounded mt-1 inline-block"
                     style={
@@ -307,7 +305,10 @@ export default function OverviewPage() {
           >
             <div className="flex items-center gap-2 mb-2">
               <Cpu className="h-3.5 w-3.5" style={{ color: "#B8943F" }} />
-              <span className="text-xs font-semibold" style={{ color: "#8A6A2A", fontFamily: "Georgia, serif" }}>
+              <span
+                className="text-xs font-semibold"
+                style={{ color: "#8A6A2A", fontFamily: "Georgia, serif" }}
+              >
                 Triage Bot
               </span>
               <div
@@ -356,5 +357,5 @@ export default function OverviewPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

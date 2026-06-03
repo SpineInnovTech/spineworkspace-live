@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { DashboardLayout, Section, StandardEmptyState } from "@/components/common/layouts/page-layouts";
+import {
+  DashboardLayout,
+  Section,
+  StandardEmptyState,
+} from "@/components/common/layouts/page-layouts";
 import {
   Activity,
   Search,

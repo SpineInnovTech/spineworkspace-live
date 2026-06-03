@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Shield,
-  Inbox,
-  Play,
-  CheckCircle2,
-  Filter,
-} from "lucide-react";
+import { Shield, Inbox, Play, CheckCircle2, Filter } from "lucide-react";
 import { SlidingPanel } from "@/components/l2/cognitive/sliding-panel";
 import { PendingApprovalsCard } from "@/components/l2/approvals/pending-approvals-card";
 import { ExecutionStatusCard } from "@/components/l2/approvals/execution-status-card";
@@ -167,9 +161,7 @@ function TabButton({
       onClick={onClick}
       className={cn(
         "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all",
-        active
-          ? "bg-[#364789] text-white"
-          : "text-[#5F6E93] hover:bg-[#F0F2F7]"
+        active ? "bg-[#364789] text-white" : "text-[#5F6E93] hover:bg-[#F0F2F7]"
       )}
     >
       {icon}

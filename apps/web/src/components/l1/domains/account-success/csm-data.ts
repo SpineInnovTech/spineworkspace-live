@@ -155,30 +155,47 @@ export function getHealthLabel(score: number): string {
 
 export function getSentimentColor(s: CSMContact["sentiment"]): string {
   switch (s) {
-    case "positive": return "var(--iw-success)";
-    case "neutral": return "var(--iw-blue)";
-    case "at-risk": return "var(--iw-warning)";
-    case "negative": return "var(--iw-danger)";
+    case "positive":
+      return "var(--iw-success)";
+    case "neutral":
+      return "var(--iw-blue)";
+    case "at-risk":
+      return "var(--iw-warning)";
+    case "negative":
+      return "var(--iw-danger)";
   }
 }
 
 export function getPriorityColor(p: string): string {
   switch (p) {
-    case "high": return "var(--iw-danger)";
-    case "medium": return "var(--iw-warning)";
-    case "low": return "var(--iw-blue)";
-    default: return "var(--muted-foreground)";
+    case "high":
+      return "var(--iw-danger)";
+    case "medium":
+      return "var(--iw-warning)";
+    case "low":
+      return "var(--iw-blue)";
+    default:
+      return "var(--muted-foreground)";
   }
 }
 
 export function getStatusColor(s: string): string {
   switch (s) {
-    case "completed": case "done": return "var(--iw-success)";
-    case "in-progress": return "var(--iw-blue)";
-    case "planning": case "todo": return "var(--muted-foreground)";
-    case "blocked": case "overdue": return "var(--iw-danger)";
-    case "on-hold": return "var(--iw-warning)";
-    default: return "var(--muted-foreground)";
+    case "completed":
+    case "done":
+      return "var(--iw-success)";
+    case "in-progress":
+      return "var(--iw-blue)";
+    case "planning":
+    case "todo":
+      return "var(--muted-foreground)";
+    case "blocked":
+    case "overdue":
+      return "var(--iw-danger)";
+    case "on-hold":
+      return "var(--iw-warning)";
+    default:
+      return "var(--muted-foreground)";
   }
 }
 

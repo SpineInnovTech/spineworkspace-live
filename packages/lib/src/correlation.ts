@@ -1,6 +1,6 @@
 /**
  * Correlation ID Utilities
- * 
+ *
  * Provides correlation ID generation and propagation for distributed tracing.
  */
 
@@ -37,10 +37,8 @@ export function generateOperationId(): string {
 /**
  * Extract correlation ID from request headers
  */
-export function getCorrelationIdFromHeaders(
-  headers: Headers
-): string | undefined {
-  return headers.get('x-correlation-id') || undefined;
+export function getCorrelationIdFromHeaders(headers: Headers): string | undefined {
+  return headers.get("x-correlation-id") || undefined;
 }
 
 /**
@@ -69,11 +67,9 @@ export function createChildContext(
 /**
  * Initialize root correlation context
  */
-export function createRootContext(
-  correlationId?: string
-): CorrelationContext {
+export function createRootContext(correlationId?: string): CorrelationContext {
   return {
     correlation_id: correlationId || generateCorrelationId(),
-    trace_path: ['root'],
+    trace_path: ["root"],
   };
 }

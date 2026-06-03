@@ -109,16 +109,39 @@ function classifyContinuityType(content: string, hint?: ContinuityType): Continu
   if (hint && hint !== "unknown") return hint;
   const c = content.toLowerCase();
   if (c.includes("doctrine") || c.includes("principle") || c.includes("rule")) return "doctrine";
-  if (c.includes("architecture") || c.includes("infrastructure") || c.includes("worker") || c.includes("deploy")) return "architecture";
+  if (
+    c.includes("architecture") ||
+    c.includes("infrastructure") ||
+    c.includes("worker") ||
+    c.includes("deploy")
+  )
+    return "architecture";
   if (c.includes("workflow") || c.includes("process") || c.includes("sop")) return "workflow";
-  if (c.includes("campaign") || c.includes("gtm") || c.includes("launch") || c.includes("marketing")) return "campaign";
+  if (
+    c.includes("campaign") ||
+    c.includes("gtm") ||
+    c.includes("launch") ||
+    c.includes("marketing")
+  )
+    return "campaign";
   if (c.includes("insight") || c.includes("synthesis") || c.includes("analysis")) return "insight";
-  if (c.includes("blocker") || c.includes("escalat") || c.includes("risk") || c.includes("urgent")) return "escalation";
-  if (c.includes("approval") || c.includes("approve") || c.includes("review") || c.includes("pending")) return "approval";
-  if (c.includes("gap") || c.includes("missing") || c.includes("unresolved")) return "continuity_gap";
-  if (c.includes("deploy") || c.includes("release") || c.includes("version") || c.includes("ship")) return "deployment";
-  if (c.includes("governance") || c.includes("policy") || c.includes("audit")) return "governance_event";
-  if (c.includes("entity") || c.includes("account") || c.includes("contact") || c.includes("lead")) return "entity_update";
+  if (c.includes("blocker") || c.includes("escalat") || c.includes("risk") || c.includes("urgent"))
+    return "escalation";
+  if (
+    c.includes("approval") ||
+    c.includes("approve") ||
+    c.includes("review") ||
+    c.includes("pending")
+  )
+    return "approval";
+  if (c.includes("gap") || c.includes("missing") || c.includes("unresolved"))
+    return "continuity_gap";
+  if (c.includes("deploy") || c.includes("release") || c.includes("version") || c.includes("ship"))
+    return "deployment";
+  if (c.includes("governance") || c.includes("policy") || c.includes("audit"))
+    return "governance_event";
+  if (c.includes("entity") || c.includes("account") || c.includes("contact") || c.includes("lead"))
+    return "entity_update";
   return "unknown";
 }
 
@@ -133,28 +156,55 @@ function inferScope(source: ContinuitySource, type: ContinuityType, hint?: Scope
 }
 
 // HITL required rules
-function requiresHITL(type: ContinuityType, scope: Scope, source: ContinuitySource): { required: boolean; reason?: string } {
-  if (scope === "canonical") return { required: true, reason: "canonical scope always requires approval" };
-  if (type === "doctrine") return { required: true, reason: "doctrine changes require founder approval" };
-  if (type === "approval") return { required: true, reason: "approval objects are governance records" };
-  if (source === "manus" && scope === "marketing") return { required: true, reason: "manus marketing output requires review before promotion" };
-  if (type === "unknown") return { required: true, reason: "unknown continuity type — classify before promoting" };
+function requiresHITL(
+  type: ContinuityType,
+  scope: Scope,
+  source: ContinuitySource
+): { required: boolean; reason?: string } {
+  if (scope === "canonical")
+    return { required: true, reason: "canonical scope always requires approval" };
+  if (type === "doctrine")
+    return { required: true, reason: "doctrine changes require founder approval" };
+  if (type === "approval")
+    return { required: true, reason: "approval objects are governance records" };
+  if (source === "manus" && scope === "marketing")
+    return { required: true, reason: "manus marketing output requires review before promotion" };
+  if (type === "unknown")
+    return { required: true, reason: "unknown continuity type — classify before promoting" };
   return { required: false };
 }
 
 // Continuity weight scoring
 function scoreContinuityWeight(type: ContinuityType, scope: Scope): number {
   const typeWeight: Record<ContinuityType, number> = {
-    doctrine: 10, architecture: 9, governance_event: 8, approval: 8,
-    escalation: 8, continuity_gap: 7, workflow: 6, deployment: 6,
-    entity_update: 5, insight: 5, campaign: 4, unknown: 3,
+    doctrine: 10,
+    architecture: 9,
+    governance_event: 8,
+    approval: 8,
+    escalation: 8,
+    continuity_gap: 7,
+    workflow: 6,
+    deployment: 6,
+    entity_update: 5,
+    insight: 5,
+    campaign: 4,
+    unknown: 3,
   };
-  const scopeBonus: Record<Scope, number> = { canonical: 2, ops: 1, brand: 1, marketing: 0, demo: -1 };
+  const scopeBonus: Record<Scope, number> = {
+    canonical: 2,
+    ops: 1,
+    brand: 1,
+    marketing: 0,
+    demo: -1,
+  };
   return Math.min(10, (typeWeight[type] || 3) + (scopeBonus[scope] || 0));
 }
 
 // Persist to Neon (primary) — continuity_objects table
-async function persistContinuityObject(obj: ContinuityObject, connectionString: string): Promise<void> {
+async function persistContinuityObject(
+  obj: ContinuityObject,
+  connectionString: string
+): Promise<void> {
   const url = new URL(connectionString);
   const apiUrl = `https://${url.hostname}/sql`;
 
@@ -174,12 +224,21 @@ async function persistContinuityObject(obj: ContinuityObject, connectionString: 
   `;
 
   const params = [
-    obj.id, obj.continuity_type, obj.scope, obj.governance_state, obj.source,
-    obj.continuity_weight, obj.content,
-    JSON.stringify(obj.entity_refs), JSON.stringify(obj.relationships),
-    JSON.stringify(obj.lineage), JSON.stringify(obj.metadata),
-    obj.hitl_required, obj.hitl_reason || null,
-    obj.created_at, obj.updated_at,
+    obj.id,
+    obj.continuity_type,
+    obj.scope,
+    obj.governance_state,
+    obj.source,
+    obj.continuity_weight,
+    obj.content,
+    JSON.stringify(obj.entity_refs),
+    JSON.stringify(obj.relationships),
+    JSON.stringify(obj.lineage),
+    JSON.stringify(obj.metadata),
+    obj.hitl_required,
+    obj.hitl_reason || null,
+    obj.created_at,
+    obj.updated_at,
   ];
 
   const res = await fetch(apiUrl, {
@@ -195,7 +254,11 @@ async function persistContinuityObject(obj: ContinuityObject, connectionString: 
 }
 
 // Fan-out to Firestore (ops runtime layer) — best effort, non-blocking
-async function fanOutToFirestore(obj: ContinuityObject, projectId: string, token: string): Promise<void> {
+async function fanOutToFirestore(
+  obj: ContinuityObject,
+  projectId: string,
+  token: string
+): Promise<void> {
   if (!projectId || !token) return;
   const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/continuity_objects`;
   const fields: Record<string, unknown> = {};
@@ -252,7 +315,11 @@ async function handleTriage(request: Request, env: Env): Promise<Response> {
   // Classify
   const continuity_type = classifyContinuityType(raw.content, raw.continuity_type);
   const scope = inferScope(raw.source, continuity_type, raw.scope);
-  const { required: hitl_required, reason: hitl_reason } = requiresHITL(continuity_type, scope, raw.source);
+  const { required: hitl_required, reason: hitl_reason } = requiresHITL(
+    continuity_type,
+    scope,
+    raw.source
+  );
   const continuity_weight = raw.continuity_weight ?? scoreContinuityWeight(continuity_type, scope);
 
   // Lifecycle: unknown type stays proposed, others advance to triaged
@@ -292,7 +359,9 @@ async function handleTriage(request: Request, env: Env): Promise<Response> {
     void fanOutToFirestore(obj, env.FIRESTORE_PROJECT_ID, env.FIRESTORE_SERVICE_ACCOUNT_TOKEN);
   }
 
-  console.log(`[triage] ${obj.id} | ${obj.continuity_type} | ${obj.scope} | ${obj.governance_state} | hitl=${obj.hitl_required} | src=${obj.source}`);
+  console.log(
+    `[triage] ${obj.id} | ${obj.continuity_type} | ${obj.scope} | ${obj.governance_state} | hitl=${obj.hitl_required} | src=${obj.source}`
+  );
 
   return json({
     status: "triaged",
@@ -787,23 +856,48 @@ export default {
       }
       // GET /triage — schema introspection for callers
       if (request.method === "GET") {
-        return new Response(JSON.stringify({
-          endpoint: "/triage",
-          method: "POST",
-          auth: "x-triage-secret header (or Authorization: Bearer <secret>)",
-          required_fields: { source: "manus|spark|hermes|gmail|slack|n8n|ops_board|manual|unknown", content: "string" },
-          optional_fields: {
-            continuity_type: "doctrine|architecture|workflow|campaign|entity_update|escalation|approval|insight|continuity_gap|deployment|governance_event|unknown",
-            scope: "canonical|marketing|brand|ops|demo",
-            entity_refs: "string[]",
-            relationships: "string[]",
-            lineage: "string[]",
-            continuity_weight: "number 1-10",
-            metadata: "object",
-          },
-          lifecycle: ["proposed", "triaged", "linked", "governed", "approved", "live", "projected", "archived"],
-          response: { status: "triaged", id: "uuid", continuity_type: "string", scope: "string", governance_state: "string", continuity_weight: "number", hitl_required: "boolean", hitl_reason: "string|undefined" },
-        }), { headers: { "Content-Type": "application/json" } });
+        return new Response(
+          JSON.stringify({
+            endpoint: "/triage",
+            method: "POST",
+            auth: "x-triage-secret header (or Authorization: Bearer <secret>)",
+            required_fields: {
+              source: "manus|spark|hermes|gmail|slack|n8n|ops_board|manual|unknown",
+              content: "string",
+            },
+            optional_fields: {
+              continuity_type:
+                "doctrine|architecture|workflow|campaign|entity_update|escalation|approval|insight|continuity_gap|deployment|governance_event|unknown",
+              scope: "canonical|marketing|brand|ops|demo",
+              entity_refs: "string[]",
+              relationships: "string[]",
+              lineage: "string[]",
+              continuity_weight: "number 1-10",
+              metadata: "object",
+            },
+            lifecycle: [
+              "proposed",
+              "triaged",
+              "linked",
+              "governed",
+              "approved",
+              "live",
+              "projected",
+              "archived",
+            ],
+            response: {
+              status: "triaged",
+              id: "uuid",
+              continuity_type: "string",
+              scope: "string",
+              governance_state: "string",
+              continuity_weight: "number",
+              hitl_required: "boolean",
+              hitl_reason: "string|undefined",
+            },
+          }),
+          { headers: { "Content-Type": "application/json" } }
+        );
       }
     }
 
