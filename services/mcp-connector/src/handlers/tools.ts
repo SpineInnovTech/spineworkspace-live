@@ -152,7 +152,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "kb.write_session_summary",
     description:
-      "Write a session-end summary artifact into the Knowledge Bank (GCS content + Firestore metadata) and return the artifact reference. Idempotent by session_id.",
+      "Write a session-end summary artifact into the Knowledge Bank (R2 content storage + D1 metadata + Supabase org_memory). Returns artifact reference. Idempotent by session_id.",
     permissions: ["Admin", "Member"],
     triage_bot_only: true,
     input_schema: {
@@ -192,17 +192,17 @@ const TOOL_DEFINITIONS = [
       required: ["artifact_id", "gcs_uri", "created_at"],
       properties: {
         artifact_id: { type: "string" },
-        gcs_uri: { type: "string" },
-        metadata_ref: { type: "string", description: "Firestore document path" },
+        gcs_uri: { type: "string", description: "R2 storage URI (legacy field name retained for API compat)" },
+        metadata_ref: { type: "string", description: "D1 spine_events row reference" },
         created_at: { type: "string", format: "date-time" },
-        signed_url: { type: "string", description: "Optional signed URL for direct retrieval" },
+        signed_url: { type: "string", description: "R2 signed URL for direct retrieval" },
       },
     },
   },
   {
     name: "kb.write_article",
     description:
-      "Create or update a Knowledge Bank article (promoted artifact) and return references.",
+      "Create or update a Knowledge Bank article (promoted artifact). Content stored in R2, metadata in D1 kb_artifacts table.",
     permissions: ["Admin", "Member"],
     triage_bot_only: true,
     input_schema: {
@@ -238,16 +238,16 @@ const TOOL_DEFINITIONS = [
       properties: {
         article_id: { type: "string" },
         artifact_id: { type: "string" },
-        gcs_uri: { type: "string" },
-        metadata_ref: { type: "string" },
+        gcs_uri: { type: "string", description: "R2 storage URI (legacy field name retained for API compat)" },
+        metadata_ref: { type: "string", description: "D1 spine_events row reference" },
         updated_at: { type: "string", format: "date-time" },
-        signed_url: { type: "string" },
+        signed_url: { type: "string", description: "R2 signed URL for direct retrieval" },
       },
     },
   },
   {
     name: "kb.get_artifact",
-    description: "Fetch artifact metadata and access pointers (GCS URI and optional signed URL).",
+    description: "Fetch artifact metadata and access pointers (R2 URI and optional signed URL). Reads from D1 kb_artifacts.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -272,15 +272,16 @@ const TOOL_DEFINITIONS = [
         topics: { type: "array", items: { type: "string" } },
         created_at: { type: "string", format: "date-time" },
         updated_at: { type: "string", format: "date-time" },
-        gcs_uri: { type: "string" },
-        signed_url: { type: "string" },
+        gcs_uri: { type: "string", description: "R2 storage URI (legacy field name retained for API compat)" },
+        signed_url: { type: "string", description: "R2 signed URL for direct retrieval" },
         source: { type: "string", description: "ai_relay|manual|workflow" },
       },
     },
   },
   {
     name: "kb.list_recent",
-    description: "List recent Knowledge Bank artifacts, optionally filtered by topic or type.",
+    description:
+      "List recent Knowledge Bank artifacts from D1 kb_artifacts (or Supabase org_memory for approved knowledge). Filter by topic or type.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -322,7 +323,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "kb.search",
     description:
-      "Search Knowledge Bank using Vertex AI Search with tenant/topic/date filters. Enforces tenant isolation server-side.",
+      "Search Knowledge Bank via D1 full-text queries and Supabase org_memory with pgvector similarity. Enforces tenant isolation server-side.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -838,20 +839,21 @@ export const ReadConversationalInputSchema = z.object({
 export const UpsertOrgInputSchema = z.object({
   tenant_id: z.string().min(1),
   category: z.string().min(1),
-  key: z.string().min(1),
+  topic: z.string().min(1),
   content: z.string().min(1),
   source: z.string().optional(),
   confidence: z.number().min(0).max(1).optional(),
-  governance_state: z.enum(["draft", "pending", "approved", "rejected"]).default("draft"),
+  tier: z.enum(["standard", "elevated", "critical"]).default("standard"),
+  governance_state: z.enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"]).default("staging"),
   metadata: z.record(z.unknown()).optional(),
 });
 
 export const SearchOrgInputSchema = z.object({
   tenant_id: z.string().min(1),
   category: z.string().optional(),
-  key: z.string().optional(),
+  topic: z.string().optional(),
   content: z.string().optional(),
-  governance_state: z.enum(["draft", "pending", "approved", "rejected"]).optional(),
+  governance_state: z.enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"]).optional(),
   limit: z.number().int().min(1).max(100).default(20),
   offset: z.number().int().min(0).default(0),
 });
