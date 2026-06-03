@@ -32,8 +32,6 @@ type Bindings = {
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  // LEGACY: figma.* tools removed from MCP. Figma is a connector, not a Spine tool.
-  FIGMA_ACCESS_TOKEN?: string;
   // Spine-native routing
   INTELLIGENCE_URL?: string;
   SERVICE_SECRET?: string;
@@ -144,7 +142,7 @@ app.get("/health", (c) => {
     timestamp: new Date().toISOString(),
     features: ["session-capture", "auto-embedding", "entity-linking", "correlation-tracing"],
     tools: {
-      count: 16,
+      count: 11,
       names: [
         "kb.write_session_summary",
         "kb.write_article",
@@ -153,11 +151,6 @@ app.get("/health", (c) => {
         "kb.search",
         "kb.topic_upsert",
         "kb.topic_list",
-        "figma.get_file",
-        "figma.get_components",
-        "figma.get_node",
-        "figma.export_image",
-        "figma.get_comments",
         "memory.write_conversational",
         "memory.read_conversational",
         "memory.upsert_org",
@@ -190,28 +183,6 @@ app.get("/tools", toolsHandler);
 
 // Tool invocation
 app.post("/invoke", invokeHandler);
-
-// Test Figma connectivity
-app.get("/test/figma", async (c) => {
-  const log = c.get("log");
-
-  if (!c.env.FIGMA_ACCESS_TOKEN) {
-    log.warn("Figma token not configured");
-    return c.json({ success: false, error: "FIGMA_ACCESS_TOKEN not set" }, 503);
-  }
-
-  try {
-    // Import the test function
-    const { testFigmaConnection } = await import("./lib/figma-auth");
-    const result = await testFigmaConnection(c.env);
-
-    log.info("Figma connectivity test", { success: result.success });
-    return c.json(result);
-  } catch (error: any) {
-    log.error("Figma test failed", { error: error.message });
-    return c.json({ success: false, error: error.message }, 500);
-  }
-});
 
 // ============================================================================
 // AI SESSION MEMORY CAPTURE (Part 1)
