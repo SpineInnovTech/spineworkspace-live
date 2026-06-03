@@ -562,7 +562,7 @@ export default {
   },
 };
 
-// Helper: Store signal in Supabase for dashboard display
+// Helper: Store signal in Supabase for dashboard display via Pipeline (SSOT + D1 mirror)
 async function storeSignal(
   env: Env,
   signal: {
@@ -611,58 +611,7 @@ async function storeSignal(
           ],
         }),
       });
-    }
-
-    if (env.D1) {
-      const now = new Date().toISOString();
-      const severityToPriority: Record<string, string> = {
-        critical: "high",
-        high: "high",
-        medium: "medium",
-        low: "low",
-      };
-      const priority = severityToPriority[signal.severity.toLowerCase()] || "medium";
-
-      const dataPayload = {
-        tenant_id: signal.tenant_id,
-        signal_type: signal.signal_type,
-        severity: signal.severity,
-        description: signal.description,
-        entity_type: signal.entity_type,
-        entity_id: signal.entity_id,
-        confidence: signal.confidence,
-        key_indicators: signal.key_indicators || [],
-        generated_by: signal.generated_by,
-        recommendation: "Review signal context and act",
-        signal_text: signal.description,
-      };
-
-      await env.D1.prepare(
-        `INSERT INTO cross_data (id, type, name, status, priority, source_surface, routed_to, severity, domain, primary_surface, confidence, category, data, source_tool, source_id, created_at, updated_at)
-         VALUES (?1, 'signal', ?2, 'new', ?3, ?4, ?5, ?6, ?7, 'GROW', ?8, ?9, ?10, 'intelligence', ?11, ?12, ?12)
-         ON CONFLICT(id) DO UPDATE SET
-           name = excluded.name,
-           status = excluded.status,
-           priority = excluded.priority,
-           data = excluded.data,
-           updated_at = excluded.updated_at`
-      )
-        .bind(
-          signal.id,
-          signal.title,
-          priority,
-          signal.entity_type || "intelligence",
-          JSON.stringify(["GROW", "my-desk"]), // routed_to surfaces
-          signal.severity,
-          "customer_success", // domain
-          signal.confidence ?? 1.0,
-          signal.signal_type, // category
-          JSON.stringify(dataPayload),
-          signal.entity_id || signal.id,
-          now
-        )
-        .run();
-      console.log(`[Intelligence] Signal mirrored in D1 cross_data: ${signal.id}`);
+      // Pipeline handles Supabase write + D1 mirror — no redundant D1 write needed
     }
   } catch (err: any) {
     // Non-fatal: signal storage failure shouldn't block processing
@@ -849,7 +798,7 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     }
   }
 
-  // POST /v1/memory/personal — write personal memory item
+  // POST /v1/memory/personal — write personal memory item (via Pipeline → Supabase + D1)
   if (url.pathname === "/v1/memory/personal" && request.method === "POST") {
     if (!userId) {
       return new Response(JSON.stringify({ error: "x-user-id required for personal memory" }), {
@@ -871,26 +820,43 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     const id = `pm:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
     const now = new Date().toISOString();
 
+    const record = {
+      id,
+      tenant_id: tenantId,
+      user_id: userId,
+      topic: title,
+      category,
+      content,
+      metadata: JSON.stringify({
+        linked_entity_type: linked_entity_type || null,
+        linked_entity_id: linked_entity_id || null,
+        tags: tags || [],
+      }),
+      created_at: now,
+      updated_at: now,
+    };
+
     try {
-      await env.D1.prepare(
-        `INSERT INTO personal_memory (id, tenant_id, user_id, category, title, content,
-         linked_entity_type, linked_entity_id, tags, governance_state, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`
-      )
-        .bind(
-          id,
-          tenantId,
-          userId,
-          category,
-          title,
-          content,
-          linked_entity_type || null,
-          linked_entity_id || null,
-          JSON.stringify(tags || []),
-          now,
-          now
-        )
-        .run();
+      // Write through Pipeline → Supabase (SSOT) + D1 mirror
+      if (env.PIPELINE) {
+        const pipelineRes = await env.PIPELINE.fetch(
+          new Request("http://pipeline/v1/memory/write", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ table: "personal_memory", operation: "insert", data: record }),
+          })
+        );
+        if (!pipelineRes.ok) {
+          const err = await pipelineRes.json();
+          return new Response(JSON.stringify(err), { status: pipelineRes.status, headers: { "Content-Type": "application/json" } });
+        }
+      } else {
+        // Fallback: write D1 directly if Pipeline unavailable
+        await env.D1.prepare(
+          `INSERT INTO personal_memory (id, tenant_id, user_id, topic, category, content, metadata, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(id, tenantId, userId, title, category, content, record.metadata, now, now).run();
+      }
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
         status: 201,
@@ -944,7 +910,7 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     }
   }
 
-  // POST /v1/memory/conversational — write conversational memory item
+  // POST /v1/memory/conversational — write conversational memory item (via Pipeline → Supabase + D1)
   if (url.pathname === "/v1/memory/conversational" && request.method === "POST") {
     const body = await request.json().catch(() => ({}));
     const { session_id, model, role, content, metadata } = body as any;
@@ -959,13 +925,38 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     const id = `cm:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
     const now = new Date().toISOString();
 
+    const record = {
+      id,
+      tenant_id: tenantId,
+      session_id,
+      model,
+      role,
+      content,
+      metadata: JSON.stringify(metadata || {}),
+      created_at: now,
+    };
+
     try {
-      await env.D1.prepare(
-        `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-        .bind(id, tenantId, session_id, model, role, content, JSON.stringify(metadata || {}), now)
-        .run();
+      // Write through Pipeline → Supabase (SSOT) + D1 mirror
+      if (env.PIPELINE) {
+        const pipelineRes = await env.PIPELINE.fetch(
+          new Request("http://pipeline/v1/memory/write", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ table: "conversational_memory", operation: "insert", data: record }),
+          })
+        );
+        if (!pipelineRes.ok) {
+          const err = await pipelineRes.json();
+          return new Response(JSON.stringify(err), { status: pipelineRes.status, headers: { "Content-Type": "application/json" } });
+        }
+      } else {
+        // Fallback: write D1 directly if Pipeline unavailable
+        await env.D1.prepare(
+          `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(id, tenantId, session_id, model, role, content, record.metadata, now).run();
+      }
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
         status: 201,

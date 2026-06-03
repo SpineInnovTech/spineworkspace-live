@@ -8,6 +8,24 @@ type TriageParams = {
   tenantId: string;
 };
 
+function mapClassificationToCategory(classification: any): string {
+  if (!classification) return "General";
+  const docType = (classification.doc_type || "").toLowerCase();
+  const workflowType = (classification.workflow_type || "").toLowerCase();
+  
+  if (docType.includes("lead") || workflowType.includes("sales") || workflowType.includes("marketing")) {
+    return "Sales & Marketing";
+  }
+  if (docType.includes("document") || docType.includes("policy") || docType.includes("wiki")) {
+    return "Operations & Wiki";
+  }
+  if (docType.includes("code") || docType.includes("api") || workflowType.includes("engineering") || workflowType.includes("development")) {
+    return "Engineering";
+  }
+  
+  return classification.doc_type || classification.workflow_type || "General";
+}
+
 export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriageParams> {
   async run(event: WorkflowEvent<TriageParams>, step: WorkflowStep) {
     const { taskId, payload, tenantId } = event.payload;
@@ -60,6 +78,59 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
             payload,
             linked_entities: evaluationResult.output.evaluation.linking,
           });
+        }
+      });
+
+      // Promotion: Write approved knowledge to org_memory via Pipeline (Supabase SSOT + D1 mirror)
+      await step.do("promote-to-org-memory", async () => {
+        const evaluation = evaluationResult.output.evaluation;
+        const category = mapClassificationToCategory(evaluation.classification);
+        const id = `om:triage:${taskId}`;
+        const now = new Date().toISOString();
+
+        const record = {
+          id,
+          tenant_id: tenantId,
+          topic: evaluation.classification.intent || "triage-approved",
+          category,
+          content: payload,
+          governance_state: "approved",
+          confidence: evaluationResult.confidence || 0.8,
+          source_session_id: taskId,
+          metadata: JSON.stringify({
+            source: "triage_workflow",
+            classification: evaluation.classification,
+            linking: evaluation.linking,
+            governance: evaluation.governance,
+          }),
+          created_at: now,
+          updated_at: now,
+        };
+
+        if (this.env.PIPELINE) {
+          const res = await this.env.PIPELINE.fetch(
+            new Request("http://pipeline/v1/memory/write", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ table: "org_memory", operation: "upsert", data: record }),
+            })
+          );
+          if (!res.ok) {
+            console.warn("[TriageWorkflow] Pipeline org_memory write failed:", await res.text());
+          }
+        } else if (this.env.D1) {
+          // Fallback: write D1 directly if Pipeline unavailable
+          await this.env.D1.prepare(
+            `INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state, confidence, source_session_id, metadata, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               content = excluded.content,
+               confidence = excluded.confidence,
+               governance_state = 'approved',
+               updated_at = excluded.updated_at`
+          )
+            .bind(id, tenantId, record.topic, category, payload, record.confidence, taskId, record.metadata, now, now)
+            .run();
         }
       });
     }
