@@ -3,9 +3,7 @@
  *
  * Real intent: MCP is the protocol layer for external AI systems (Claude, ChatGPT, Perplexity, etc.)
  * to talk to IntegrateWise. Primary tools are Knowledge Bank (kb.*): session summaries, articles,
- * search, topics — Flow C ingest and compounding. Figma (figma.*) is an optional provider extension:
- * when FIGMA_ACCESS_TOKEN is set, AIs can call the Figma API via this same endpoint. More
- * provider namespaces (e.g. other design or productivity tools) can be added the same way.
+ * search, topics — Flow C ingest and compounding.
  */
 
 import type { Context } from "hono";
@@ -32,8 +30,6 @@ export type Bindings = {
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  // LEGACY: Figma tools removed from MCP. Figma is a connector, not a Spine tool.
-  FIGMA_ACCESS_TOKEN?: string;
   // Spine-native routing
   INTELLIGENCE_URL?: string; // Fallback URL for intelligence worker (signals, proposals)
   SERVICE_SECRET?: string; // Internal service auth
@@ -697,79 +693,6 @@ const TOOL_DEFINITIONS = [
       },
     },
   },
-  // Figma API tools (require FIGMA_ACCESS_TOKEN)
-  {
-    name: "figma.get_file",
-    description: "Fetch a Figma file's document tree, pages, and components.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key"],
-      properties: {
-        file_key: { type: "string", description: "Figma file key from the URL" },
-        depth: { type: "integer", default: 2, description: "Node tree depth" },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.get_components",
-    description: "List all published components in a Figma file.",
-    permissions: ["Admin", "Member", "Viewer"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key"],
-      properties: { file_key: { type: "string" } },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.get_node",
-    description: "Get a specific node (frame, component, etc.) from a Figma file.",
-    permissions: ["Admin", "Member", "Viewer"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key", "node_id"],
-      properties: {
-        file_key: { type: "string" },
-        node_id: { type: "string", description: "Node ID from Figma" },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.export_image",
-    description: "Export a Figma node as an image (PNG/SVG/PDF). Returns image URLs.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key", "node_id"],
-      properties: {
-        file_key: { type: "string" },
-        node_id: { type: "string" },
-        format: { type: "string", enum: ["png", "svg", "pdf", "jpg"], default: "png" },
-        scale: { type: "number", default: 1 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.get_comments",
-    description: "Fetch all comments on a Figma file.",
-    permissions: ["Admin", "Member", "Viewer"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key"],
-      properties: { file_key: { type: "string" } },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
   // ════════════════════════════════════════════════════════════════════════════
   // CONNECTOR TOOLS — External tool integrations via MCP
   // ════════════════════════════════════════════════════════════════════════════
@@ -1347,31 +1270,6 @@ export const TopicUpsertInputSchema = z.object({
 
 export const TopicListInputSchema = z.object({
   tenant_id: z.string().min(1),
-});
-
-export const FigmaGetFileInputSchema = z.object({
-  file_key: z.string().min(1),
-  depth: z.number().int().min(0).max(4).default(2),
-});
-
-export const FigmaGetComponentsInputSchema = z.object({
-  file_key: z.string().min(1),
-});
-
-export const FigmaGetNodeInputSchema = z.object({
-  file_key: z.string().min(1),
-  node_id: z.string().min(1),
-});
-
-export const FigmaExportImageInputSchema = z.object({
-  file_key: z.string().min(1),
-  node_id: z.string().min(1),
-  format: z.enum(["png", "svg", "pdf", "jpg"]).default("png"),
-  scale: z.number().min(0.01).max(4).default(1),
-});
-
-export const FigmaGetCommentsInputSchema = z.object({
-  file_key: z.string().min(1),
 });
 
 // ============================================================================
@@ -2206,94 +2104,6 @@ export async function topicList(
 }
 
 // ============================================================================
-// FIGMA API (direct to api.figma.com)
-// ============================================================================
-
-const FIGMA_API_BASE = "https://api.figma.com/v1";
-
-export async function handleFigmaInvoke(
-  toolName: string,
-  args: Record<string, unknown>,
-  figmaToken: string,
-  log: Log
-): Promise<unknown> {
-  const headers: Record<string, string> = {
-    "X-Figma-Token": figmaToken,
-  };
-
-  switch (toolName) {
-    case "figma.get_file": {
-      const { file_key, depth } = FigmaGetFileInputSchema.parse(args);
-      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}?depth=${depth ?? 2}`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.get_components": {
-      const { file_key } = FigmaGetComponentsInputSchema.parse(args);
-      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}/components`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.get_node": {
-      const { file_key, node_id } = FigmaGetNodeInputSchema.parse(args);
-      const res = await fetch(
-        `${FIGMA_API_BASE}/files/${file_key}/nodes?ids=${encodeURIComponent(node_id)}`,
-        { headers }
-      );
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.export_image": {
-      const { file_key, node_id, format, scale } = FigmaExportImageInputSchema.parse(args);
-      const params = new URLSearchParams({
-        ids: node_id,
-        format: format ?? "png",
-        scale: String(scale ?? 1),
-      });
-      const res = await fetch(`${FIGMA_API_BASE}/images/${file_key}?${params.toString()}`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.get_comments": {
-      const { file_key } = FigmaGetCommentsInputSchema.parse(args);
-      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}/comments`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    default:
-      throw new Error(`Unknown Figma tool: ${toolName}`);
-  }
-}
-
-// ============================================================================
 // MEMORY LAYER HANDLERS
 // ============================================================================
 
@@ -3012,38 +2822,6 @@ export async function invokeHandler(c: Context) {
       case "memory.propose": {
         const input = ProposeMemoryInputSchema.parse(request.tool.arguments);
         result = await proposeMemory(input, c.env as Bindings, log);
-        break;
-      }
-      case "figma.get_file":
-      case "figma.get_components":
-      case "figma.get_node":
-      case "figma.export_image":
-      case "figma.get_comments": {
-        const token = (c.env as Bindings).FIGMA_ACCESS_TOKEN;
-        if (!token) {
-          return c.json(
-            {
-              request_id: request.request_id,
-              status: "error",
-              tool: { name: request.tool.name },
-              error: {
-                code: "INTERNAL" as ErrorCode,
-                message: "Figma integration not configured. Set FIGMA_ACCESS_TOKEN on the Worker.",
-              },
-              meta: {
-                server_time: new Date().toISOString(),
-                trace_id: traceId,
-              },
-            },
-            503
-          );
-        }
-        result = await handleFigmaInvoke(
-          request.tool.name,
-          request.tool.arguments as Record<string, unknown>,
-          token,
-          log
-        );
         break;
       }
       default:
