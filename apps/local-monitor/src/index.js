@@ -1,14 +1,16 @@
-require('dotenv').config({ path: require('path').resolve(process.env.HOME, '.iw/secrets.env') });
-const chokidar = require('chokidar');
-const fs = require('fs');
-const path = require('path');
-const fetch = require('node-fetch');
+require("dotenv").config({ path: require("path").resolve(process.env.HOME, ".iw/secrets.env") });
+const chokidar = require("chokidar");
+const fs = require("fs");
+const path = require("path");
+const fetch = require("node-fetch");
 
 // Configuration
-const WATCH_DIR = process.env.IW_MEMORY_DIR || path.join(process.env.HOME, 'Github', 'IntegrateWise - Memory');
-const WEBHOOK_URL = process.env.WEBHOOK_INGRESS_URL || 'http://localhost:8799/webhooks/folder-monitor';
+const WATCH_DIR =
+  process.env.IW_MEMORY_DIR || path.join(process.env.HOME, "Github", "IntegrateWise - Memory");
+const WEBHOOK_URL =
+  process.env.WEBHOOK_INGRESS_URL || "http://localhost:8799/webhooks/folder-monitor";
 const AUTH_KEY = process.env.FOLDER_WATCHER_KEY; // Must match the secret in webhook-ingress
-const TENANT_ID = process.env.IW_TENANT_ID || 'default';
+const TENANT_ID = process.env.IW_TENANT_ID || "default";
 
 let sequenceNum = 1;
 
@@ -24,25 +26,34 @@ function sendEvents(events) {
   const payload = {
     seq: sequenceNum++,
     tenant_id: TENANT_ID,
-    events
+    events,
   };
 
   fetch(WEBHOOK_URL, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
-      ...(AUTH_KEY ? { 'Authorization': `Bearer ${AUTH_KEY}` } : {})
+      "Content-Type": "application/json",
+      ...(AUTH_KEY ? { Authorization: `Bearer ${AUTH_KEY}` } : {}),
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   })
-  .then(res => res.json())
-  .then(data => console.log(`[${new Date().toISOString()}] Synced ${events.length} event(s) to pipeline`, data))
-  .catch(err => console.error(`[${new Date().toISOString()}] Sync failed:`, err.message));
+    .then((res) => res.json())
+    .then((data) =>
+      console.log(
+        `[${new Date().toISOString()}] Synced ${events.length} event(s) to pipeline`,
+        data
+      )
+    )
+    .catch((err) => console.error(`[${new Date().toISOString()}] Sync failed:`, err.message));
 }
 
 function processEvent(action, filePath) {
   // Ignore system files and node_modules
-  if (filePath.includes('.DS_Store') || filePath.includes('.git/') || filePath.includes('node_modules/')) {
+  if (
+    filePath.includes(".DS_Store") ||
+    filePath.includes(".git/") ||
+    filePath.includes("node_modules/")
+  ) {
     return;
   }
 
@@ -50,9 +61,9 @@ function processEvent(action, filePath) {
   const relPath = path.relative(WATCH_DIR, filePath);
   let content = undefined;
 
-  if (action !== 'unlink') {
+  if (action !== "unlink") {
     try {
-      content = fs.readFileSync(filePath, 'utf8');
+      content = fs.readFileSync(filePath, "utf8");
     } catch (e) {
       console.error(`Could not read ${filePath}:`, e.message);
       return;
@@ -63,7 +74,7 @@ function processEvent(action, filePath) {
     action,
     path: relPath,
     content,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   };
 
   // Debounce multiple fast edits to the same file
@@ -77,7 +88,7 @@ function processEvent(action, filePath) {
       const e = pendingEvents.get(relPath).data;
       pendingEvents.delete(relPath);
       sendEvents([e]);
-    }, DEBOUNCE_MS)
+    }, DEBOUNCE_MS),
   });
 }
 
@@ -95,14 +106,14 @@ const watcher = chokidar.watch(WATCH_DIR, {
 });
 
 watcher
-  .on('add', path => processEvent('add', path))
-  .on('change', path => processEvent('change', path))
-  .on('unlink', path => processEvent('unlink', path));
+  .on("add", (path) => processEvent("add", path))
+  .on("change", (path) => processEvent("change", path))
+  .on("unlink", (path) => processEvent("unlink", path));
 
 // Handle graceful shutdown
-process.on('SIGINT', () => {
+process.on("SIGINT", () => {
   watcher.close().then(() => {
-    console.log('\nMonitor stopped.');
+    console.log("\nMonitor stopped.");
     process.exit(0);
   });
 });

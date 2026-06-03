@@ -41,39 +41,254 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
 
   const commands: CommandItem[] = [
     // Quick Actions
-    { id: "new-account", label: "Create Account", description: "Add a new customer account", icon: Plus, category: "Quick Actions", action: () => { onNavigate("ops", "accounts"); onClose(); } },
-    { id: "new-integration", label: "Add Integration", description: "Connect a new tool", icon: Plug, category: "Quick Actions", action: () => { onNavigate("ops", "integrations"); onClose(); } },
-    { id: "new-deal", label: "Create Deal", description: "Add a new sales deal", icon: DollarSign, category: "Quick Actions", action: () => { onNavigate("sales", "pipeline"); onClose(); } },
-    { id: "view-intelligence", label: "Open Intelligence", description: "View AI insights", icon: Sparkles, category: "Quick Actions", action: () => onClose() },
+    {
+      id: "new-account",
+      label: "Create Account",
+      description: "Add a new customer account",
+      icon: Plus,
+      category: "Quick Actions",
+      action: () => {
+        onNavigate("ops", "accounts");
+        onClose();
+      },
+    },
+    {
+      id: "new-integration",
+      label: "Add Integration",
+      description: "Connect a new tool",
+      icon: Plug,
+      category: "Quick Actions",
+      action: () => {
+        onNavigate("ops", "integrations");
+        onClose();
+      },
+    },
+    {
+      id: "new-deal",
+      label: "Create Deal",
+      description: "Add a new sales deal",
+      icon: DollarSign,
+      category: "Quick Actions",
+      action: () => {
+        onNavigate("sales", "pipeline");
+        onClose();
+      },
+    },
+    {
+      id: "view-intelligence",
+      label: "Open Intelligence",
+      description: "View AI insights",
+      icon: Sparkles,
+      category: "Quick Actions",
+      action: () => onClose(),
+    },
 
     // Pages
-    { id: "ops-dashboard", label: "Business Ops Dashboard", icon: Building2, category: "Pages", action: () => { onNavigate("ops", "dashboard"); onClose(); } },
-    { id: "integration-hub", label: "Integration Hub", icon: Plug, category: "Pages", action: () => { onNavigate("ops", "integrations"); onClose(); } },
-    { id: "accounts", label: "Accounts & Revenue", icon: Building2, category: "Pages", action: () => { onNavigate("ops", "accounts"); onClose(); } },
-    { id: "workflows", label: "Workflows & Automation", icon: GitBranch, category: "Pages", action: () => { onNavigate("ops", "workflows"); onClose(); } },
-    { id: "website-dash", label: "Website Dashboard", icon: Globe, category: "Pages", action: () => { onNavigate("website", "dashboard"); onClose(); } },
-    { id: "marketing-dash", label: "Marketing Dashboard", icon: Megaphone, category: "Pages", action: () => { onNavigate("marketing", "dashboard"); onClose(); } },
-    { id: "sales-dash", label: "Sales Dashboard", icon: DollarSign, category: "Pages", action: () => { onNavigate("sales", "dashboard"); onClose(); } },
-    { id: "pipeline", label: "Sales Pipeline", icon: DollarSign, category: "Pages", action: () => { onNavigate("sales", "pipeline"); onClose(); } },
-    { id: "settings", label: "Settings", icon: Settings, category: "Pages", action: () => onClose() },
+    {
+      id: "ops-dashboard",
+      label: "Business Ops Dashboard",
+      icon: Building2,
+      category: "Pages",
+      action: () => {
+        onNavigate("ops", "dashboard");
+        onClose();
+      },
+    },
+    {
+      id: "integration-hub",
+      label: "Integration Hub",
+      icon: Plug,
+      category: "Pages",
+      action: () => {
+        onNavigate("ops", "integrations");
+        onClose();
+      },
+    },
+    {
+      id: "accounts",
+      label: "Accounts & Revenue",
+      icon: Building2,
+      category: "Pages",
+      action: () => {
+        onNavigate("ops", "accounts");
+        onClose();
+      },
+    },
+    {
+      id: "workflows",
+      label: "Workflows & Automation",
+      icon: GitBranch,
+      category: "Pages",
+      action: () => {
+        onNavigate("ops", "workflows");
+        onClose();
+      },
+    },
+    {
+      id: "website-dash",
+      label: "Website Dashboard",
+      icon: Globe,
+      category: "Pages",
+      action: () => {
+        onNavigate("website", "dashboard");
+        onClose();
+      },
+    },
+    {
+      id: "marketing-dash",
+      label: "Marketing Dashboard",
+      icon: Megaphone,
+      category: "Pages",
+      action: () => {
+        onNavigate("marketing", "dashboard");
+        onClose();
+      },
+    },
+    {
+      id: "sales-dash",
+      label: "Sales Dashboard",
+      icon: DollarSign,
+      category: "Pages",
+      action: () => {
+        onNavigate("sales", "dashboard");
+        onClose();
+      },
+    },
+    {
+      id: "pipeline",
+      label: "Sales Pipeline",
+      icon: DollarSign,
+      category: "Pages",
+      action: () => {
+        onNavigate("sales", "pipeline");
+        onClose();
+      },
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: Settings,
+      category: "Pages",
+      action: () => onClose(),
+    },
 
     // Admin & Governance
-    { id: "user-mgmt", label: "User Management", description: "Manage team members and access", icon: UserCog, category: "Admin & Governance", action: () => { onNavigate("ops", "user-management"); onClose(); } },
-    { id: "rbac", label: "Roles & Permissions", description: "RBAC matrix and role templates", icon: Shield, category: "Admin & Governance", action: () => { onNavigate("ops", "rbac"); onClose(); } },
-    { id: "tenants", label: "Workspace Management", description: "Multi-tenant workspaces", icon: Landmark, category: "Admin & Governance", action: () => { onNavigate("ops", "tenant-management"); onClose(); } },
+    {
+      id: "user-mgmt",
+      label: "User Management",
+      description: "Manage team members and access",
+      icon: UserCog,
+      category: "Admin & Governance",
+      action: () => {
+        onNavigate("ops", "user-management");
+        onClose();
+      },
+    },
+    {
+      id: "rbac",
+      label: "Roles & Permissions",
+      description: "RBAC matrix and role templates",
+      icon: Shield,
+      category: "Admin & Governance",
+      action: () => {
+        onNavigate("ops", "rbac");
+        onClose();
+      },
+    },
+    {
+      id: "tenants",
+      label: "Workspace Management",
+      description: "Multi-tenant workspaces",
+      icon: Landmark,
+      category: "Admin & Governance",
+      action: () => {
+        onNavigate("ops", "tenant-management");
+        onClose();
+      },
+    },
 
     // Accounts
-    { id: "acc-techserve", label: "TechServe India Pvt Ltd", description: "Enterprise · APAC - India", icon: Building2, category: "Accounts", action: () => { onNavigate("ops", "accounts"); onClose(); } },
-    { id: "acc-cloudbridge", label: "CloudBridge APAC", description: "Enterprise · Singapore", icon: Building2, category: "Accounts", action: () => { onNavigate("ops", "accounts"); onClose(); } },
-    { id: "acc-financeflow", label: "FinanceFlow Solutions", description: "Mid-Market · India", icon: Building2, category: "Accounts", action: () => { onNavigate("ops", "accounts"); onClose(); } },
+    {
+      id: "acc-techserve",
+      label: "TechServe India Pvt Ltd",
+      description: "Enterprise · APAC - India",
+      icon: Building2,
+      category: "Accounts",
+      action: () => {
+        onNavigate("ops", "accounts");
+        onClose();
+      },
+    },
+    {
+      id: "acc-cloudbridge",
+      label: "CloudBridge APAC",
+      description: "Enterprise · Singapore",
+      icon: Building2,
+      category: "Accounts",
+      action: () => {
+        onNavigate("ops", "accounts");
+        onClose();
+      },
+    },
+    {
+      id: "acc-financeflow",
+      label: "FinanceFlow Solutions",
+      description: "Mid-Market · India",
+      icon: Building2,
+      category: "Accounts",
+      action: () => {
+        onNavigate("ops", "accounts");
+        onClose();
+      },
+    },
 
     // Contacts
-    { id: "ct-ravi", label: "Ravi Sharma", description: "CTO, TechServe India", icon: Users, category: "Contacts", action: () => { onNavigate("sales", "contacts"); onClose(); } },
-    { id: "ct-mei", label: "Mei Lin Chen", description: "VP Ops, CloudBridge APAC", icon: Users, category: "Contacts", action: () => { onNavigate("sales", "contacts"); onClose(); } },
+    {
+      id: "ct-ravi",
+      label: "Ravi Sharma",
+      description: "CTO, TechServe India",
+      icon: Users,
+      category: "Contacts",
+      action: () => {
+        onNavigate("sales", "contacts");
+        onClose();
+      },
+    },
+    {
+      id: "ct-mei",
+      label: "Mei Lin Chen",
+      description: "VP Ops, CloudBridge APAC",
+      icon: Users,
+      category: "Contacts",
+      action: () => {
+        onNavigate("sales", "contacts");
+        onClose();
+      },
+    },
 
     // Documents
-    { id: "doc-playbook", label: "APAC RevOps Playbook 2026", description: "Guide · Google Drive", icon: FileText, category: "Documents", action: () => { onNavigate("ops", "documents"); onClose(); } },
-    { id: "doc-sow", label: "TechServe SOW v3.2", description: "Contract · Google Drive", icon: FileText, category: "Documents", action: () => { onNavigate("ops", "documents"); onClose(); } },
+    {
+      id: "doc-playbook",
+      label: "APAC RevOps Playbook 2026",
+      description: "Guide · Google Drive",
+      icon: FileText,
+      category: "Documents",
+      action: () => {
+        onNavigate("ops", "documents");
+        onClose();
+      },
+    },
+    {
+      id: "doc-sow",
+      label: "TechServe SOW v3.2",
+      description: "Contract · Google Drive",
+      icon: FileText,
+      category: "Documents",
+      action: () => {
+        onNavigate("ops", "documents");
+        onClose();
+      },
+    },
   ];
 
   const filtered = query
@@ -160,7 +375,10 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
         <div className="max-h-[400px] overflow-y-auto py-2">
           {Object.entries(grouped).map(([category, items]) => (
             <div key={category}>
-              <div className="px-4 py-1.5 text-[10px] text-muted-foreground uppercase tracking-wider" style={{ fontWeight: 600 }}>
+              <div
+                className="px-4 py-1.5 text-[10px] text-muted-foreground uppercase tracking-wider"
+                style={{ fontWeight: 600 }}
+              >
                 {category}
               </div>
               {items.map((item) => {
@@ -180,7 +398,9 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                     <div className="flex-1 min-w-0">
                       <div className="text-sm">{highlightMatch(item.label, query)}</div>
                       {item.description && (
-                        <div className="text-[11px] text-muted-foreground truncate">{item.description}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">
+                          {item.description}
+                        </div>
                       )}
                     </div>
                     {isSelected && (
@@ -223,7 +443,9 @@ function highlightMatch(text: string, query: string) {
   return (
     <>
       {text.slice(0, idx)}
-      <span style={{ color: "var(--iw-blue)", fontWeight: 600 }}>{text.slice(idx, idx + query.length)}</span>
+      <span style={{ color: "var(--iw-blue)", fontWeight: 600 }}>
+        {text.slice(idx, idx + query.length)}
+      </span>
       {text.slice(idx + query.length)}
     </>
   );

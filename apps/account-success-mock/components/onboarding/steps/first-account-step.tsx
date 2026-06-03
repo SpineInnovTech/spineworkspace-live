@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useOnboarding } from "../onboarding-context"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Building2, DollarSign, User, Briefcase } from "lucide-react"
+import { useOnboarding } from "../onboarding-context";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Building2, DollarSign, User, Briefcase } from "lucide-react";
 
 const INDUSTRIES = [
   "Financial Services",
@@ -17,32 +17,36 @@ const INDUSTRIES = [
   "Education",
   "Government",
   "Other",
-]
+];
 
 export default function FirstAccountStep() {
-  const { data, updateData, nextStep, prevStep } = useOnboarding()
-  const { firstAccount } = data
+  const { data, updateData, nextStep, prevStep } = useOnboarding();
+  const { firstAccount } = data;
 
   const isValid =
     firstAccount.name.trim().length > 0 &&
     firstAccount.industry.length > 0 &&
     firstAccount.arr.trim().length > 0 &&
-    firstAccount.csm.trim().length > 0
+    firstAccount.csm.trim().length > 0;
 
   const updateFirstAccount = (partial: Partial<typeof firstAccount>) => {
     updateData({
       firstAccount: { ...firstAccount, ...partial },
-    })
-  }
+    });
+  };
 
   return (
     <div className="space-y-6">
       <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold" style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}>
+        <h2
+          className="text-2xl font-bold"
+          style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}
+        >
           Add Your First Account
         </h2>
         <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
-          Start with your most critical customer. We'll build the 15-layer intelligence graph around it.
+          Start with your most critical customer. We'll build the 15-layer intelligence graph around
+          it.
         </p>
       </div>
 
@@ -76,7 +80,8 @@ export default function FirstAccountStep() {
                 onClick={() => updateFirstAccount({ industry })}
                 className="px-3 py-1.5 rounded-full text-xs font-medium transition-all border"
                 style={{
-                  borderColor: firstAccount.industry === industry ? "var(--forest)" : "var(--border)",
+                  borderColor:
+                    firstAccount.industry === industry ? "var(--forest)" : "var(--border)",
                   background: firstAccount.industry === industry ? "var(--forest)" : "var(--card)",
                   color: firstAccount.industry === industry ? "var(--gold)" : "var(--forest)",
                 }}
@@ -94,7 +99,12 @@ export default function FirstAccountStep() {
             Annual Recurring Revenue (ARR)
           </Label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: "var(--ink-muted)" }}>$</span>
+            <span
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-sm"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              $
+            </span>
             <Input
               id="account-arr"
               type="number"
@@ -146,5 +156,5 @@ export default function FirstAccountStep() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

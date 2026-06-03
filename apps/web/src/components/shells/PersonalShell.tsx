@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckCircle,
-  BookOpen,
-  MessageSquare,
-  FileText,
-  Sparkles,
-} from "lucide-react";
+import { CheckCircle, BookOpen, MessageSquare, FileText, Sparkles } from "lucide-react";
 import { PersonalView } from "@/components/workbench/views/personal-view";
 import { AnimatedContentRouter } from "@/components/l1/workspace/animated-content-router";
 import { cn } from "@/lib/utils";
@@ -163,9 +157,7 @@ Write freely. Everything here is scoped to you and never shared unless you expli
       <div className="px-4 py-3 border-b border-[#E8ECF2] flex items-center justify-between bg-[#F8FAFC]">
         <div className="flex items-center gap-2">
           <FileText className="w-4 h-4 text-[#4154A3]" />
-          <span className="text-[13px] font-semibold text-[#1B2544]">
-            Personal Memory Base
-          </span>
+          <span className="text-[13px] font-semibold text-[#1B2544]">Personal Memory Base</span>
         </div>
         <span className="text-[10px] text-[#7B8AAD] uppercase tracking-wider font-bold">
           Markdown
@@ -210,12 +202,8 @@ function PersonalConversations() {
   return (
     <div className="max-w-2xl mx-auto space-y-4 pt-2">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[#1B2544]">
-          Conversation History
-        </h2>
-        <span className="text-[11px] text-[#7B8AAD]">
-          Live chat is in the Twin sidebar →
-        </span>
+        <h2 className="text-lg font-semibold text-[#1B2544]">Conversation History</h2>
+        <span className="text-[11px] text-[#7B8AAD]">Live chat is in the Twin sidebar →</span>
       </div>
 
       {sessions.map((session) => (
@@ -226,15 +214,11 @@ function PersonalConversations() {
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#3F5185]" />
-              <span className="text-[13px] font-semibold text-[#1B2544]">
-                {session.title}
-              </span>
+              <span className="text-[13px] font-semibold text-[#1B2544]">{session.title}</span>
             </div>
             <span className="text-[11px] text-[#7B8AAD]">{session.date}</span>
           </div>
-          <p className="text-[12px] text-[#5F6E93] line-clamp-2">
-            {session.preview}
-          </p>
+          <p className="text-[12px] text-[#5F6E93] line-clamp-2">{session.preview}</p>
         </button>
       ))}
 

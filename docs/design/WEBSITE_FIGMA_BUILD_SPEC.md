@@ -11,12 +11,14 @@
 This document follows the canonical IntegrateWise system language.
 
 ### Surface boundary doctrine
+
 - User Workbench = projection-native customer/product shell.
 - Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
 - Governance is embedded at every layer — not a separate workbench.
 - OpenWebUI is not the customer-facing product shell.
 
 ### Canonical product / system palette
+
 - Ink: `#0C0C0C`
 - Paper: `#F4F0E8`
 - Paper Warm: `#EBE5D8`
@@ -34,12 +36,14 @@ This document follows the canonical IntegrateWise system language.
 - Slate Mid: `#2A4A6A`
 
 ### Canonical typography
+
 - Instrument Sans — primary UI / body
 - DM Serif Display — editorial headers / hero emphasis
 - IBM Plex Mono — code, IDs, technical metadata
 - Bebas Neue — selective display / campaign emphasis
 
 ### Application rule
+
 - Forest + Paper governs website, product, doctrine, and Twin / OpenWebUI runtime surfaces.
 - Midnight Executive is reserved for investor / fundraising decks only.
 - Do not treat legacy dark runtime palettes as canonical product language.

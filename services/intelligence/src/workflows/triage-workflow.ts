@@ -17,17 +17,20 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
 
     // Step 2: Execute Cognitive Evaluation durably
     const evaluationResult: any = await step.do("execute-triage", async () => {
-      const res = await triageAgent.execute({
-        taskId,
-        objective: payload,
-        tenantId,
-        userId: "system",
-        priority: "high",
-        context: {
+      const res = await triageAgent.execute(
+        {
+          taskId,
+          objective: payload,
           tenantId,
-          correlationId: taskId
-        }
-      }, step);
+          userId: "system",
+          priority: "high",
+          context: {
+            tenantId,
+            correlationId: taskId,
+          },
+        },
+        step
+      );
       return res as any; // Cast to bypass Serializable strictness
     });
 
@@ -42,7 +45,7 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
             tenantId,
             payload,
             evaluation: evaluationResult.output.evaluation,
-            reasoning: evaluationResult.reasoning
+            reasoning: evaluationResult.reasoning,
           });
         }
       });
@@ -55,7 +58,7 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
             taskId,
             tenantId,
             payload,
-            linked_entities: evaluationResult.output.evaluation.linking
+            linked_entities: evaluationResult.output.evaluation.linking,
           });
         }
       });
@@ -64,7 +67,7 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
     return {
       success: true,
       status: evaluationResult.output.status,
-      governance: evaluationResult.output.evaluation.governance
+      governance: evaluationResult.output.evaluation.governance,
     };
   }
 }

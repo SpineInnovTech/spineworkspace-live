@@ -95,13 +95,17 @@ export function NormalizationProgress() {
                 {recordsIn > 0 && (
                   <div className="text-right">
                     <div className="text-[10px] text-[#7B8AAD]">In</div>
-                    <div className="text-[11px] font-semibold text-[#1B2544]">{recordsIn.toLocaleString()}</div>
+                    <div className="text-[11px] font-semibold text-[#1B2544]">
+                      {recordsIn.toLocaleString()}
+                    </div>
                   </div>
                 )}
                 {recordsOut > 0 && (
                   <div className="text-right">
                     <div className="text-[10px] text-[#7B8AAD]">Out</div>
-                    <div className="text-[11px] font-semibold text-[#10B981]">{recordsOut.toLocaleString()}</div>
+                    <div className="text-[11px] font-semibold text-[#10B981]">
+                      {recordsOut.toLocaleString()}
+                    </div>
                   </div>
                 )}
                 {quarantined > 0 && (

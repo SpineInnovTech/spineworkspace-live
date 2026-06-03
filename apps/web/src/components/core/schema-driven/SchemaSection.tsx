@@ -1,24 +1,24 @@
 /**
  * Schema-Driven Section Component
- * 
+ *
  * Renders a UI section based on schema definition.
  * PRINCIPLE: Schema is Backend IP - Component NEVER sees entity_type or field names.
- * 
+ *
  * Props received from BFF (organic only):
  * - section: { id, title, description, fields, icon }
  * - entities: [{ display_name, fields: [{ label, value, type }] }]
  */
 
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import * as Icons from 'lucide-react';
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import * as Icons from "lucide-react";
 
 // Types matching BFF transform output
 export interface UIField {
   label: string;
   value: unknown;
-  type: 'text' | 'number' | 'date' | 'score' | 'currency' | 'status' | 'badge';
+  type: "text" | "number" | "date" | "score" | "currency" | "status" | "badge";
   format?: {
     currency?: string;
     decimals?: number;
@@ -54,7 +54,7 @@ export interface SchemaSectionProps {
 
 /**
  * SchemaSection - Renders a section of entities from schema
- * 
+ *
  * The BFF has already transformed technical names to organic labels.
  * This component only renders what it receives.
  */
@@ -79,7 +79,7 @@ export function SchemaSection({
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            {[1, 2, 3].map(i => (
+            {[1, 2, 3].map((i) => (
               <div key={i} className="h-16 bg-muted rounded" />
             ))}
           </div>
@@ -127,7 +127,7 @@ export function SchemaSection({
             onClick={() => onEntityClick?.(entity)}
           />
         ))}
-        
+
         {hasMore && (
           <button className="w-full py-2 text-sm text-primary hover:underline text-center">
             View all {entities.length} {section.title.toLowerCase()}
@@ -141,13 +141,7 @@ export function SchemaSection({
 /**
  * EntityCard - Renders a single entity with its fields
  */
-function EntityCard({
-  entity,
-  onClick,
-}: {
-  entity: UITransformedEntity;
-  onClick?: () => void;
-}) {
+function EntityCard({ entity, onClick }: { entity: UITransformedEntity; onClick?: () => void }) {
   // Show first 3 fields as preview
   const previewFields = entity.fields.slice(0, 3);
   const hasMore = entity.fields.length > 3;
@@ -158,7 +152,7 @@ function EntityCard({
       className="p-3 rounded-lg border bg-card hover:bg-accent/50 cursor-pointer transition-colors"
     >
       <h4 className="font-medium text-sm mb-2">{entity.display_name}</h4>
-      
+
       <div className="flex flex-wrap gap-2">
         {previewFields.map((field, idx) => (
           <FieldBadge key={idx} field={field} />
@@ -178,44 +172,46 @@ function EntityCard({
  */
 function FieldBadge({ field }: { field: UIField }) {
   const value = formatFieldValue(field);
-  
+
   // Score fields get color-coded badges
-  if (field.type === 'score') {
+  if (field.type === "score") {
     const score = Number(field.value) || 0;
-    let variant: 'default' | 'secondary' | 'destructive' | 'outline' = 'default';
-    
-    if (score >= 80) variant = 'default'; // Green
-    else if (score >= 60) variant = 'secondary'; // Yellow
-    else variant = 'destructive'; // Red
-    
+    let variant: "default" | "secondary" | "destructive" | "outline" = "default";
+
+    if (score >= 80)
+      variant = "default"; // Green
+    else if (score >= 60)
+      variant = "secondary"; // Yellow
+    else variant = "destructive"; // Red
+
     return (
       <Badge variant={variant} className="text-xs">
         {field.label}: {value}
       </Badge>
     );
   }
-  
+
   // Status fields
-  if (field.type === 'status') {
+  if (field.type === "status") {
     return (
-      <Badge 
-        variant={field.value === 'active' ? 'default' : 'outline'} 
+      <Badge
+        variant={field.value === "active" ? "default" : "outline"}
         className="text-xs capitalize"
       >
         {value}
       </Badge>
     );
   }
-  
+
   // Currency fields
-  if (field.type === 'currency') {
+  if (field.type === "currency") {
     return (
       <Badge variant="outline" className="text-xs font-mono">
         {value}
       </Badge>
     );
   }
-  
+
   // Default text display
   return (
     <span className="text-xs text-muted-foreground">
@@ -228,24 +224,24 @@ function FieldBadge({ field }: { field: UIField }) {
  * Format field value for display
  */
 function formatFieldValue(field: UIField): string {
-  if (field.value === null || field.value === undefined) return '-';
-  
-  if (field.type === 'date') {
+  if (field.value === null || field.value === undefined) return "-";
+
+  if (field.type === "date") {
     return String(field.value);
   }
-  
-  if (field.type === 'currency') {
+
+  if (field.type === "currency") {
     return String(field.value);
   }
-  
-  if (field.type === 'number') {
+
+  if (field.type === "number") {
     const num = Number(field.value);
     if (field.format?.decimals !== undefined) {
       return num.toFixed(field.format.decimals);
     }
     return num.toLocaleString();
   }
-  
+
   return String(field.value);
 }
 

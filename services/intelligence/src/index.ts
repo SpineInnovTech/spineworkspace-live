@@ -57,8 +57,6 @@ type SignalQueueMessage = {
 };
 
 export interface Env {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
   PIPELINE_QUEUE: Queue;
   OPS_DLQ_QUEUE: Queue;
   CONNECTOR: Fetcher;
@@ -113,10 +111,13 @@ export default {
       try {
         const body = await request.json();
         await uploadEvolutionaryMemory(env, body as any);
-        return new Response(JSON.stringify({ success: true, message: "Evolutionary memory uploaded" }), {
-          status: 202,
-          headers: { "Content-Type": "application/json" }
-        });
+        return new Response(
+          JSON.stringify({ success: true, message: "Evolutionary memory uploaded" }),
+          {
+            status: 202,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), { status: 500 });
       }
@@ -127,43 +128,61 @@ export default {
       try {
         const tenantId = request.headers.get("x-tenant-id");
         if (!tenantId) throw new Error("x-tenant-id required");
-        
+
         // 1. Fetch all active tasks
-        const tasksResult = await env.D1.prepare("SELECT * FROM task_data WHERE status != 'completed'").all();
-          
+        const tasksResult = await env.D1.prepare(
+          "SELECT * FROM task_data WHERE status != 'completed'"
+        ).all();
+
         const tasks = tasksResult.results.map((row: any) => {
-          try { return JSON.parse(row.data); } catch { return { name: row.name, id: row.id, status: row.status }; }
+          try {
+            return JSON.parse(row.data);
+          } catch {
+            return { name: row.name, id: row.id, status: row.status };
+          }
         });
-        
+
         // 2. Format into Kanban markdown
         const grouped: Record<string, any[]> = { todo: [], in_progress: [], blocked: [] };
-        tasks.forEach(t => {
-           if (t.status === 'blocked') grouped.blocked.push(t);
-           else if (t.status === 'active' || t.status === 'in_progress') grouped.in_progress.push(t);
-           else grouped.todo.push(t);
+        tasks.forEach((t) => {
+          if (t.status === "blocked") grouped.blocked.push(t);
+          else if (t.status === "active" || t.status === "in_progress") grouped.in_progress.push(t);
+          else grouped.todo.push(t);
         });
-        
+
         let md = `## Kanban Snapshot\\n\\n`;
-        md += `### Blocked\\n` + grouped.blocked.map(t => `- [ ] ${t.name} (ID: ${t.id})`).join('\\n') + `\\n\\n`;
-        md += `### In Progress\\n` + grouped.in_progress.map(t => `- [/] ${t.name} (ID: ${t.id})`).join('\\n') + `\\n\\n`;
-        md += `### To Do\\n` + grouped.todo.map(t => `- [ ] ${t.name} (ID: ${t.id})`).join('\\n') + `\\n`;
-        
+        md +=
+          `### Blocked\\n` +
+          grouped.blocked.map((t) => `- [ ] ${t.name} (ID: ${t.id})`).join("\\n") +
+          `\\n\\n`;
+        md +=
+          `### In Progress\\n` +
+          grouped.in_progress.map((t) => `- [/] ${t.name} (ID: ${t.id})`).join("\\n") +
+          `\\n\\n`;
+        md +=
+          `### To Do\\n` +
+          grouped.todo.map((t) => `- [ ] ${t.name} (ID: ${t.id})`).join("\\n") +
+          `\\n`;
+
         // 3. Upload to Evolutionary Memory
         const { uploadEvolutionaryMemory } = await import("./memory/evolutionary-memory");
         await uploadEvolutionaryMemory(env, {
-            type: "kanban_snapshot",
-            topicKey: `kanban_snapshot`,
-            topicTitle: `Kanban State`,
-            tenantId: tenantId,
-            eventTitle: `Snapshot Taken`,
-            content: md,
-            sessionSource: "system_cron"
+          type: "kanban_snapshot",
+          topicKey: `kanban_snapshot`,
+          topicTitle: `Kanban State`,
+          tenantId: tenantId,
+          eventTitle: `Snapshot Taken`,
+          content: md,
+          sessionSource: "system_cron",
         });
-        
-        return new Response(JSON.stringify({ success: true, message: "Kanban snapshot compiled" }), {
-          status: 202,
-          headers: { "Content-Type": "application/json" }
-        });
+
+        return new Response(
+          JSON.stringify({ success: true, message: "Kanban snapshot compiled" }),
+          {
+            status: 202,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), { status: 500 });
       }
@@ -171,10 +190,7 @@ export default {
 
     // Route to sub-service based on URL path
     // Act routes: /act/*
-    if (
-      url.pathname === "/act" ||
-      url.pathname.startsWith("/act/")
-    ) {
+    if (url.pathname === "/act" || url.pathname.startsWith("/act/")) {
       return actApp.fetch(request, env, ctx);
     }
 
@@ -195,42 +211,27 @@ export default {
     }
 
     // Memory routes: /v1/memory/* — edge-fast reads from D1 (personal, conversational, org)
-    if (
-      url.pathname === "/v1/memory" ||
-      url.pathname.startsWith("/v1/memory/")
-    ) {
+    if (url.pathname === "/v1/memory" || url.pathname.startsWith("/v1/memory/")) {
       return handleMemory(request, env);
     }
 
     // Ops routes: /v1/ops/* — edge-fast reads/writes for sync status and system metrics
-    if (
-      url.pathname === "/v1/ops" ||
-      url.pathname.startsWith("/v1/ops/")
-    ) {
+    if (url.pathname === "/v1/ops" || url.pathname.startsWith("/v1/ops/")) {
       return handleOps(request, env);
     }
 
     // Swarm routes: /v1/swarm/* — Bulk Data Cleanup
-    if (
-      url.pathname === "/v1/swarm" ||
-      url.pathname.startsWith("/v1/swarm/")
-    ) {
+    if (url.pathname === "/v1/swarm" || url.pathname.startsWith("/v1/swarm/")) {
       return handleSwarm(request, env);
     }
 
     // Triage routes: /v1/triage/* — Autonomous Triage Workflow
-    if (
-      url.pathname === "/v1/triage" ||
-      url.pathname.startsWith("/v1/triage/")
-    ) {
+    if (url.pathname === "/v1/triage" || url.pathname.startsWith("/v1/triage/")) {
       return handleTriage(request, env);
     }
 
     // Knowledge routes: /v1/knowledge/* — edge-fast reads from D1 org_memory
-    if (
-      url.pathname === "/v1/knowledge" ||
-      url.pathname.startsWith("/v1/knowledge/")
-    ) {
+    if (url.pathname === "/v1/knowledge" || url.pathname.startsWith("/v1/knowledge/")) {
       return handleKnowledge(request, env);
     }
 
@@ -509,7 +510,8 @@ export default {
       const thinkEnv = {
         ...env,
         DB: env.D1,
-        SUPABASE_SERVICE_KEY: (env as any).SUPABASE_SERVICE_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY,
+        SUPABASE_SERVICE_KEY:
+          (env as any).SUPABASE_SERVICE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
         ENVIRONMENT: (env as any).ENVIRONMENT ?? "production",
       };
       return thinkWorker.queue(batch, thinkEnv as any);
@@ -578,29 +580,38 @@ async function storeSignal(
   }
 ): Promise<void> {
   try {
-    await fetch(`${env.SUPABASE_URL}/rest/v1/signals`, {
-      method: "POST",
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({
-        id: signal.id,
-        tenant_id: signal.tenant_id,
-        signal_type: signal.signal_type,
-        severity: signal.severity,
-        title: signal.title,
-        description: signal.description,
-        entity_type: signal.entity_type,
-        entity_id: signal.entity_id,
-        confidence: signal.confidence,
-        key_indicators: signal.key_indicators || [],
-        generated_by: signal.generated_by,
-        created_at: new Date().toISOString(),
-      }),
-    });
+    if (env.PIPELINE) {
+      await env.PIPELINE.fetch("http://pipeline/v1/spine/signal", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": signal.tenant_id,
+        },
+        body: JSON.stringify({
+          tenant_id: signal.tenant_id,
+          entities: [
+            {
+              entity_type: "signal",
+              name: signal.title,
+              source: signal.generated_by,
+              source_id: signal.id,
+              data: {
+                signal_id: signal.id,
+                signal_type: signal.signal_type,
+                severity: signal.severity,
+                title: signal.title,
+                description: signal.description,
+                entity_type: signal.entity_type,
+                entity_id: signal.entity_id,
+                confidence: signal.confidence,
+                key_indicators: signal.key_indicators || [],
+                generated_by: signal.generated_by,
+              },
+            },
+          ],
+        }),
+      });
+    }
 
     if (env.D1) {
       const now = new Date().toISOString();
@@ -623,7 +634,7 @@ async function storeSignal(
         key_indicators: signal.key_indicators || [],
         generated_by: signal.generated_by,
         recommendation: "Review signal context and act",
-        signal_text: signal.description
+        signal_text: signal.description,
       };
 
       await env.D1.prepare(
@@ -635,20 +646,22 @@ async function storeSignal(
            priority = excluded.priority,
            data = excluded.data,
            updated_at = excluded.updated_at`
-      ).bind(
-        signal.id,
-        signal.title,
-        priority,
-        signal.entity_type || "intelligence",
-        JSON.stringify(["GROW", "my-desk"]), // routed_to surfaces
-        signal.severity,
-        "customer_success", // domain
-        signal.confidence ?? 1.0,
-        signal.signal_type, // category
-        JSON.stringify(dataPayload),
-        signal.entity_id || signal.id,
-        now
-      ).run();
+      )
+        .bind(
+          signal.id,
+          signal.title,
+          priority,
+          signal.entity_type || "intelligence",
+          JSON.stringify(["GROW", "my-desk"]), // routed_to surfaces
+          signal.severity,
+          "customer_success", // domain
+          signal.confidence ?? 1.0,
+          signal.signal_type, // category
+          JSON.stringify(dataPayload),
+          signal.entity_id || signal.id,
+          now
+        )
+        .run();
       console.log(`[Intelligence] Signal mirrored in D1 cross_data: ${signal.id}`);
     }
   } catch (err: any) {
@@ -695,10 +708,15 @@ async function handleKnowledge(request: Request, env: Env): Promise<Response> {
     params.push(String(limit), String(offset));
 
     try {
-      const result = await env.D1.prepare(query).bind(...params).all();
-      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      const result = await env.D1.prepare(query)
+        .bind(...params)
+        .all();
+      return new Response(
+        JSON.stringify({ success: true, data: result.results, count: result.results.length }),
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
         status: 500,
@@ -718,7 +736,9 @@ async function handleKnowledge(request: Request, env: Env): Promise<Response> {
          FROM org_memory
          WHERE tenant_id = ?
          GROUP BY category, governance_state`
-      ).bind(tenantId).all();
+      )
+        .bind(tenantId)
+        .all();
 
       return new Response(JSON.stringify({ success: true, data: result.results }), {
         headers: { "Content-Type": "application/json" },
@@ -748,10 +768,15 @@ async function handleKnowledge(request: Request, env: Env): Promise<Response> {
     params.push(String(limit));
 
     try {
-      const result = await env.D1.prepare(query).bind(...params).all();
-      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      const result = await env.D1.prepare(query)
+        .bind(...params)
+        .all();
+      return new Response(
+        JSON.stringify({ success: true, data: result.results, count: result.results.length }),
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Signals query failed", message: err.message }), {
         status: 500,
@@ -807,10 +832,15 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     params.push(String(limit), String(offset));
 
     try {
-      const result = await env.D1.prepare(query).bind(...params).all();
-      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      const result = await env.D1.prepare(query)
+        .bind(...params)
+        .all();
+      return new Response(
+        JSON.stringify({ success: true, data: result.results, count: result.results.length }),
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
         status: 500,
@@ -846,9 +876,21 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
         `INSERT INTO personal_memory (id, tenant_id, user_id, category, title, content,
          linked_entity_type, linked_entity_id, tags, governance_state, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`
-      ).bind(id, tenantId, userId, category, title, content,
-        linked_entity_type || null, linked_entity_id || null,
-        JSON.stringify(tags || []), now, now).run();
+      )
+        .bind(
+          id,
+          tenantId,
+          userId,
+          category,
+          title,
+          content,
+          linked_entity_type || null,
+          linked_entity_id || null,
+          JSON.stringify(tags || []),
+          now,
+          now
+        )
+        .run();
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
         status: 201,
@@ -885,10 +927,15 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     params.push(String(limit), String(offset));
 
     try {
-      const result = await env.D1.prepare(query).bind(...params).all();
-      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      const result = await env.D1.prepare(query)
+        .bind(...params)
+        .all();
+      return new Response(
+        JSON.stringify({ success: true, data: result.results, count: result.results.length }),
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
         status: 500,
@@ -916,8 +963,9 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
       await env.D1.prepare(
         `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(id, tenantId, session_id, model, role, content,
-        JSON.stringify(metadata || {}), now).run();
+      )
+        .bind(id, tenantId, session_id, model, role, content, JSON.stringify(metadata || {}), now)
+        .run();
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
         status: 201,
@@ -934,7 +982,15 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
   // POST /v1/memory/propose — submit proposal to Triage Bot queue (D1 proposals)
   if (url.pathname === "/v1/memory/propose" && request.method === "POST") {
     const body = await request.json().catch(() => ({}));
-    const { content_type, title, body: proposalBody, target_entity_type, target_entity_id, confidence, source_context } = body as any;
+    const {
+      content_type,
+      title,
+      body: proposalBody,
+      target_entity_type,
+      target_entity_id,
+      confidence,
+      source_context,
+    } = body as any;
 
     if (!content_type || !title || !proposalBody) {
       return new Response(JSON.stringify({ error: "content_type, title, body required" }), {
@@ -967,7 +1023,7 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
       ops_surface: "queue",
       review_deadline: null,
       created_at: now,
-      updated_at: now
+      updated_at: now,
     };
 
     const proposalDataStr = JSON.stringify(record);
@@ -976,19 +1032,17 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
       await env.D1.prepare(
         `INSERT INTO governance_data (id, type, proposal_type, proposal_data, status, proposed_by, proposed_at, urgency, score, score_breakdown, created_at, updated_at)
          VALUES (?1, 'approval', 'custom', ?2, 'pending_review', 'triage-bot', ?3, 'medium', ?4, '[]', ?5, ?6)`
-      ).bind(
-        id,
-        proposalDataStr,
-        now,
-        confidence || 0.5,
-        now,
-        now
-      ).run();
+      )
+        .bind(id, proposalDataStr, now, confidence || 0.5, now, now)
+        .run();
 
-      return new Response(JSON.stringify({ success: true, data: { id, status: "pending_review", created_at: now } }), {
-        status: 201,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ success: true, data: { id, status: "pending_review", created_at: now } }),
+        {
+          status: 201,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Propose failed", message: err.message }), {
         status: 500,
@@ -1001,23 +1055,36 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
   if (url.pathname === "/v1/memory/stats" && request.method === "GET") {
     try {
       const [personal, conversational, org, proposals] = await Promise.all([
-        env.D1.prepare("SELECT COUNT(*) as count FROM personal_memory WHERE tenant_id = ?").bind(tenantId).first(),
-        env.D1.prepare("SELECT COUNT(*) as count FROM conversational_memory WHERE tenant_id = ?").bind(tenantId).first(),
-        env.D1.prepare("SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?").bind(tenantId).first(),
-        env.D1.prepare("SELECT COUNT(*) as count FROM governance_data WHERE type = 'approval' AND status = 'pending_review' AND json_extract(proposal_data, '$.tenant_id') = ?").bind(tenantId).first(),
+        env.D1.prepare("SELECT COUNT(*) as count FROM personal_memory WHERE tenant_id = ?")
+          .bind(tenantId)
+          .first(),
+        env.D1.prepare("SELECT COUNT(*) as count FROM conversational_memory WHERE tenant_id = ?")
+          .bind(tenantId)
+          .first(),
+        env.D1.prepare("SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?")
+          .bind(tenantId)
+          .first(),
+        env.D1.prepare(
+          "SELECT COUNT(*) as count FROM governance_data WHERE type = 'approval' AND status = 'pending_review' AND json_extract(proposal_data, '$.tenant_id') = ?"
+        )
+          .bind(tenantId)
+          .first(),
       ]);
 
-      return new Response(JSON.stringify({
-        success: true,
-        data: {
-          personal: (personal as any)?.count ?? 0,
-          conversational: (conversational as any)?.count ?? 0,
-          organisational: (org as any)?.count ?? 0,
-          pending_proposals: (proposals as any)?.count ?? 0,
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: {
+            personal: (personal as any)?.count ?? 0,
+            conversational: (conversational as any)?.count ?? 0,
+            organisational: (org as any)?.count ?? 0,
+            pending_proposals: (proposals as any)?.count ?? 0,
+          },
+        }),
+        {
+          headers: { "Content-Type": "application/json" },
         }
-      }), {
-        headers: { "Content-Type": "application/json" },
-      });
+      );
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Stats failed", message: err.message }), {
         status: 500,
@@ -1033,7 +1100,8 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
     const offset = parseInt(url.searchParams.get("offset") || "0");
 
-    let query = "SELECT * FROM cross_data WHERE type = 'episode' AND json_extract(data, '$.tenant_id') = ?";
+    let query =
+      "SELECT * FROM cross_data WHERE type = 'episode' AND json_extract(data, '$.tenant_id') = ?";
     const params: string[] = [tenantId];
 
     if (status) {
@@ -1049,10 +1117,14 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     params.push(String(limit), String(offset));
 
     try {
-      const result = await env.D1.prepare(query).bind(...params).all();
+      const result = await env.D1.prepare(query)
+        .bind(...params)
+        .all();
       const parsed = (result.results || []).map((row: any) => {
         let parsedData = {};
-        try { parsedData = JSON.parse(row.data); } catch {}
+        try {
+          parsedData = JSON.parse(row.data);
+        } catch {}
         return { ...row, data: parsedData };
       });
       return new Response(JSON.stringify({ success: true, data: parsed, count: parsed.length }), {
@@ -1086,25 +1158,27 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
       severity: severity || "medium",
       domain: domain || "customer_success",
       primary_surface: primary_surface || "GROW",
-      details: data || {}
+      details: data || {},
     };
 
     try {
       await env.D1.prepare(
         `INSERT INTO cross_data (id, type, name, status, severity, domain, primary_surface, data, tags, created_at, updated_at)
          VALUES (?, 'episode', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(
-        id,
-        name,
-        status || "active",
-        severity || "medium",
-        domain || "customer_success",
-        primary_surface || "GROW",
-        JSON.stringify(dataPayload),
-        JSON.stringify(tags || []),
-        now,
-        now
-      ).run();
+      )
+        .bind(
+          id,
+          name,
+          status || "active",
+          severity || "medium",
+          domain || "customer_success",
+          primary_surface || "GROW",
+          JSON.stringify(dataPayload),
+          JSON.stringify(tags || []),
+          now,
+          now
+        )
+        .run();
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
         status: 201,
@@ -1124,7 +1198,8 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
     const offset = parseInt(url.searchParams.get("offset") || "0");
 
-    let query = "SELECT * FROM cross_data WHERE type = 'learning' AND json_extract(data, '$.tenant_id') = ?";
+    let query =
+      "SELECT * FROM cross_data WHERE type = 'learning' AND json_extract(data, '$.tenant_id') = ?";
     const params: string[] = [tenantId];
 
     if (category) {
@@ -1136,10 +1211,14 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     params.push(String(limit), String(offset));
 
     try {
-      const result = await env.D1.prepare(query).bind(...params).all();
+      const result = await env.D1.prepare(query)
+        .bind(...params)
+        .all();
       const parsed = (result.results || []).map((row: any) => {
         let parsedData = {};
-        try { parsedData = JSON.parse(row.data); } catch {}
+        try {
+          parsedData = JSON.parse(row.data);
+        } catch {}
         return { ...row, data: parsedData };
       });
       return new Response(JSON.stringify({ success: true, data: parsed, count: parsed.length }), {
@@ -1172,23 +1251,25 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
       tenant_id: tenantId,
       confidence: confidence || 1.0,
       category,
-      details: data || {}
+      details: data || {},
     };
 
     try {
       await env.D1.prepare(
         `INSERT INTO cross_data (id, type, name, status, category, confidence, data, tags, created_at, updated_at)
          VALUES (?, 'learning', ?, 'active', ?, ?, ?, ?, ?, ?)`
-      ).bind(
-        id,
-        name,
-        category,
-        confidence || 1.0,
-        JSON.stringify(dataPayload),
-        JSON.stringify(tags || []),
-        now,
-        now
-      ).run();
+      )
+        .bind(
+          id,
+          name,
+          category,
+          confidence || 1.0,
+          JSON.stringify(dataPayload),
+          JSON.stringify(tags || []),
+          now,
+          now
+        )
+        .run();
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
         status: 201,
@@ -1221,7 +1302,7 @@ async function handleSwarm(request: Request, env: Env): Promise<Response> {
 
   if (url.pathname === "/v1/swarm/bulk-load" && request.method === "POST") {
     try {
-      const body = await request.json().catch(() => ({})) as any;
+      const body = (await request.json().catch(() => ({}))) as any;
       if (!body.records || !Array.isArray(body.records)) {
         return new Response(JSON.stringify({ error: "records array required" }), { status: 400 });
       }
@@ -1235,16 +1316,18 @@ async function handleSwarm(request: Request, env: Env): Promise<Response> {
           userId: request.headers.get("x-user-id") || "system",
           sourceType: body.sourceType || "unknown",
           records: body.records,
-          lineageId: request.headers.get("x-correlation-id") || taskId
-        }
+          lineageId: request.headers.get("x-correlation-id") || taskId,
+        },
       });
 
       return new Response(JSON.stringify({ success: true, taskId, instanceId: instance.id }), {
         status: 202,
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json" },
       });
     } catch (err: any) {
-      return new Response(JSON.stringify({ error: "Swarm failed", message: err.message }), { status: 500 });
+      return new Response(JSON.stringify({ error: "Swarm failed", message: err.message }), {
+        status: 500,
+      });
     }
   }
 
@@ -1264,34 +1347,40 @@ async function handleTriage(request: Request, env: any): Promise<Response> {
 
   if (url.pathname === "/v1/triage/submit" && request.method === "POST") {
     try {
-      const body = await request.json().catch(() => ({})) as any;
+      const body = (await request.json().catch(() => ({}))) as any;
       if (!body.payload) {
         return new Response(JSON.stringify({ error: "payload required" }), { status: 400 });
       }
 
       const taskId = `triage-${Date.now().toString(36)}`;
-      
+
       // Trigger the durable Cloudflare Workflow
       const instance = await env.TRIAGE_WORKFLOW.create({
         id: taskId,
         params: {
           taskId,
           tenantId,
-          payload: body.payload
-        }
+          payload: body.payload,
+        },
       });
 
-      return new Response(JSON.stringify({ 
-        success: true, 
-        message: "Triage workflow initiated",
-        taskId, 
-        workflowId: instance.id 
-      }), {
-        status: 202,
-        headers: { "Content-Type": "application/json" }
-      });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: "Triage workflow initiated",
+          taskId,
+          workflowId: instance.id,
+        }),
+        {
+          status: 202,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     } catch (err: any) {
-      return new Response(JSON.stringify({ error: "Triage submission failed", message: err.message }), { status: 500 });
+      return new Response(
+        JSON.stringify({ error: "Triage submission failed", message: err.message }),
+        { status: 500 }
+      );
     }
   }
 
@@ -1333,7 +1422,8 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
   // POST /v1/ops/sync-status — write sync status
   if (url.pathname === "/v1/ops/sync-status" && request.method === "POST") {
     const body = await request.json().catch(() => ({}));
-    const { tool_name, tool_type, connection_type, status, last_sync_at, records_synced, errors } = body as any;
+    const { tool_name, tool_type, connection_type, status, last_sync_at, records_synced, errors } =
+      body as any;
 
     if (!tool_name || !tool_type || !status) {
       return new Response(JSON.stringify({ error: "tool_name, tool_type, status are required" }), {
@@ -1357,18 +1447,20 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
            records_synced = excluded.records_synced,
            errors = excluded.errors,
            updated_at = excluded.updated_at`
-      ).bind(
-        id,
-        tool_name,
-        tool_type,
-        connection_type || "webhook",
-        status,
-        last_sync_at || now,
-        records_synced || 0,
-        errors || 0,
-        now,
-        now
-      ).run();
+      )
+        .bind(
+          id,
+          tool_name,
+          tool_type,
+          connection_type || "webhook",
+          status,
+          last_sync_at || now,
+          records_synced || 0,
+          errors || 0,
+          now,
+          now
+        )
+        .run();
 
       return new Response(JSON.stringify({ success: true, data: { id, updated_at: now } }), {
         status: 200,
@@ -1388,11 +1480,15 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
     try {
       const result = await env.D1.prepare(
         "SELECT * FROM run_data WHERE type = 'ops_metric' ORDER BY created_at DESC LIMIT ?"
-      ).bind(limit).all();
-      
+      )
+        .bind(limit)
+        .all();
+
       const parsed = (result.results || []).map((row: any) => {
         let parsedData = {};
-        try { parsedData = JSON.parse(row.data); } catch {}
+        try {
+          parsedData = JSON.parse(row.data);
+        } catch {}
         return { ...row, data: parsedData };
       });
 
@@ -1410,7 +1506,19 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
   // POST /v1/ops/metrics — write metrics
   if (url.pathname === "/v1/ops/metrics" && request.method === "POST") {
     const body = await request.json().catch(() => ({}));
-    const { name, metric_value, unit, change_pct, direction, metric_source, period, priority, recommendation, data, tags } = body as any;
+    const {
+      name,
+      metric_value,
+      unit,
+      change_pct,
+      direction,
+      metric_source,
+      period,
+      priority,
+      recommendation,
+      data,
+      tags,
+    } = body as any;
 
     if (!name || !metric_value) {
       return new Response(JSON.stringify({ error: "name and metric_value are required" }), {
@@ -1427,7 +1535,7 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
       name,
       metric_value,
       unit,
-      details: data || {}
+      details: data || {},
     };
 
     try {
@@ -1445,22 +1553,24 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
            recommendation = excluded.recommendation,
            data = excluded.data,
            updated_at = excluded.updated_at`
-      ).bind(
-        id,
-        name,
-        String(metric_value),
-        unit || "count",
-        change_pct || 0.0,
-        direction || "flat",
-        metric_source || "system",
-        period || "30d",
-        priority || "medium",
-        recommendation || null,
-        JSON.stringify(dataPayload),
-        JSON.stringify(tags || []),
-        now,
-        now
-      ).run();
+      )
+        .bind(
+          id,
+          name,
+          String(metric_value),
+          unit || "count",
+          change_pct || 0.0,
+          direction || "flat",
+          metric_source || "system",
+          period || "30d",
+          priority || "medium",
+          recommendation || null,
+          JSON.stringify(dataPayload),
+          JSON.stringify(tags || []),
+          now,
+          now
+        )
+        .run();
 
       return new Response(JSON.stringify({ success: true, data: { id, updated_at: now } }), {
         status: 200,

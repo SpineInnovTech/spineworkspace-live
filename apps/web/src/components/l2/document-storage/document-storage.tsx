@@ -248,11 +248,12 @@ export function DocumentStorage() {
       setLoading(true);
       setLoadError(null);
       try {
-        const data = await apiFetch<{ documents?: any[]; items?: any[]; files?: any[]; quota?: any }>(
-          "/api/v1/knowledge/documents?limit=100",
-          {},
-          "DocumentStorage"
-        );
+        const data = await apiFetch<{
+          documents?: any[];
+          items?: any[];
+          files?: any[];
+          quota?: any;
+        }>("/api/v1/knowledge/documents?limit=100", {}, "DocumentStorage");
         if (cancelled) return;
         const docs = data?.documents || data?.items || data?.files || [];
         setFiles(docs.map(mapDocToStorageItem));
@@ -273,7 +274,9 @@ export function DocumentStorage() {
       }
     }
     loadDocuments();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ─── Breadcrumbs ──────────────────────────────────────────────────────────
@@ -558,7 +561,9 @@ export function DocumentStorage() {
         <HardDrive className="w-10 h-10 opacity-30" />
         <p className="text-sm font-medium">Unable to load documents</p>
         <p className="text-xs">{loadError}</p>
-        <Button variant="outline" size="sm" onClick={() => window.location.reload()}>Retry</Button>
+        <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -575,8 +580,8 @@ export function DocumentStorage() {
           <div className="space-y-0.5">
             <h1 className="text-2xl font-bold tracking-tight">Document Storage</h1>
             <p className="text-sm text-muted-foreground">
-              {stats.fileCount} files, {stats.folderCount} folders · {formatBytes(quota.used)}{" "}
-              of {formatBytes(quota.total)} used
+              {stats.fileCount} files, {stats.folderCount} folders · {formatBytes(quota.used)} of{" "}
+              {formatBytes(quota.total)} used
             </p>
           </div>
           <div className="flex items-center gap-2">

@@ -116,7 +116,8 @@ export class FreshsalesConnector extends BaseConnector {
         ...(params?.since ? { updated_since: params.since } : {}),
       }
     );
-    const rows = response.data?.accounts || response.data?.sales_accounts || response.data?.data || [];
+    const rows =
+      response.data?.accounts || response.data?.sales_accounts || response.data?.data || [];
     const hasMore =
       Boolean(response.data?.meta?.has_more) ||
       (Array.isArray(rows) && rows.length >= perPage && !response.data?.meta?.total_pages);
@@ -133,14 +134,11 @@ export class FreshsalesConnector extends BaseConnector {
   }): Promise<{ data: any[]; next_cursor?: string }> {
     const page = Math.max(1, parseInt(params?.cursor || "1", 10) || 1);
     const perPage = Math.max(1, Math.min(params?.limit || 100, 100));
-    const response = await this.getWithFallback(
-      ["/deals", "/v2/deals", "/crm/sales/api/deals"],
-      {
-        page,
-        per_page: perPage,
-        ...(params?.since ? { updated_since: params.since } : {}),
-      }
-    );
+    const response = await this.getWithFallback(["/deals", "/v2/deals", "/crm/sales/api/deals"], {
+      page,
+      per_page: perPage,
+      ...(params?.since ? { updated_since: params.since } : {}),
+    });
     const rows = response.data?.deals || response.data?.data || [];
     const hasMore =
       Boolean(response.data?.meta?.has_more) ||

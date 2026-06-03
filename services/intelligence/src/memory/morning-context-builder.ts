@@ -14,7 +14,7 @@ export class MorningContextBuilder {
       this.fetchScheduleAndKpis(tenantId),
       this.fetchTasksAndDecisions(tenantId),
       this.fetchUnresolvedSignals(tenantId),
-      this.fetchConversationalHistory(tenantId, sessionId)
+      this.fetchConversationalHistory(tenantId, sessionId),
     ]);
 
     // Fetch Strategic Focus from Layer-5/6 memory layer in D1
@@ -37,7 +37,12 @@ export class MorningContextBuilder {
 
   private async fetchScheduleAndKpis(tenantId: string) {
     const schedule: { id: string; title: string; time?: string }[] = [];
-    const kpis: { name: string; value: string | number; target?: string | number; trend: "up" | "down" | "stable" }[] = [];
+    const kpis: {
+      name: string;
+      value: string | number;
+      target?: string | number;
+      trend: "up" | "down" | "stable";
+    }[] = [];
 
     if (!this.env.D1) return { schedule, kpis };
 
@@ -50,14 +55,14 @@ export class MorningContextBuilder {
       )
         .bind(tenantId)
         .all();
-      
+
       eventsResult.results?.forEach((row: any) => {
         try {
           const parsed = JSON.parse(row.data);
           schedule.push({
             id: row.id,
             title: row.name || parsed.title || "Calendar Event",
-            time: parsed.time || parsed.start_time || undefined
+            time: parsed.time || parsed.start_time || undefined,
           });
         } catch {
           schedule.push({ id: row.id, title: row.name || "Calendar Event" });
@@ -72,21 +77,19 @@ export class MorningContextBuilder {
       )
         .bind(tenantId)
         .all();
-      
+
       metricsResult.results?.forEach((row: any) => {
         try {
           const parsed = JSON.parse(row.data);
           const rawTrend = parsed.trend || "stable";
           const trendVal: "up" | "down" | "stable" =
-            rawTrend === "up" || rawTrend === "down" || rawTrend === "stable"
-              ? rawTrend
-              : "stable";
+            rawTrend === "up" || rawTrend === "down" || rawTrend === "stable" ? rawTrend : "stable";
 
           kpis.push({
             name: row.name || parsed.name || "Metric",
             value: parsed.value !== undefined ? parsed.value : 0,
             target: parsed.target !== undefined ? parsed.target : undefined,
-            trend: trendVal
+            trend: trendVal,
           });
         } catch {
           kpis.push({ name: row.name || "Metric", value: 0, trend: "stable" });
@@ -100,9 +103,19 @@ export class MorningContextBuilder {
   }
 
   private async fetchTasksAndDecisions(tenantId: string) {
-    const priorities: { id: string; title: string; priority: "low" | "medium" | "high" | "critical" }[] = [];
+    const priorities: {
+      id: string;
+      title: string;
+      priority: "low" | "medium" | "high" | "critical";
+    }[] = [];
     const commitments: { id: string; title: string; description: string; due_date?: string }[] = [];
-    const decisions: { id: string; title: string; description: string; status: string; score: number }[] = [];
+    const decisions: {
+      id: string;
+      title: string;
+      description: string;
+      status: string;
+      score: number;
+    }[] = [];
 
     if (!this.env.D1) return { priorities, commitments, decisions };
 
@@ -115,27 +128,30 @@ export class MorningContextBuilder {
       )
         .bind(tenantId)
         .all();
-      
+
       tasksResult.results?.forEach((row: any) => {
         try {
           const parsed = JSON.parse(row.data);
           const rawPriority = parsed.priority || "medium";
           const priorityVal: "low" | "medium" | "high" | "critical" =
-            rawPriority === "critical" || rawPriority === "high" || rawPriority === "medium" || rawPriority === "low"
+            rawPriority === "critical" ||
+            rawPriority === "high" ||
+            rawPriority === "medium" ||
+            rawPriority === "low"
               ? rawPriority
               : "medium";
 
           priorities.push({
             id: row.id,
             title: row.name || parsed.title || "Active Task",
-            priority: priorityVal
+            priority: priorityVal,
           });
 
           commitments.push({
             id: row.id,
             title: row.name || parsed.title || "Active Task",
             description: parsed.description || "",
-            due_date: parsed.due_date || parsed.deadline || undefined
+            due_date: parsed.due_date || parsed.deadline || undefined,
           });
         } catch {
           priorities.push({ id: row.id, title: row.name || "Active Task", priority: "medium" });
@@ -171,11 +187,10 @@ export class MorningContextBuilder {
             title: "Pending Approval",
             description: "",
             status: row.status || "pending_review",
-            score: 0.5
+            score: 0.5,
           });
         }
       });
-
     } catch (err: any) {
       console.warn(`[MorningContextBuilder] Failed to fetch tasks and decisions:`, err.message);
     }
@@ -184,7 +199,13 @@ export class MorningContextBuilder {
   }
 
   private async fetchUnresolvedSignals(tenantId: string) {
-    const signals: { id: string; title: string; severity: "low" | "medium" | "high" | "critical"; category: string; description: string }[] = [];
+    const signals: {
+      id: string;
+      title: string;
+      severity: "low" | "medium" | "high" | "critical";
+      category: string;
+      description: string;
+    }[] = [];
     if (!this.env.D1) return signals;
 
     try {
@@ -200,7 +221,10 @@ export class MorningContextBuilder {
           if (parsedData.tenant_id === tenantId) {
             const rawSeverity = row.severity || "medium";
             const severityVal: "low" | "medium" | "high" | "critical" =
-              rawSeverity === "critical" || rawSeverity === "high" || rawSeverity === "medium" || rawSeverity === "low"
+              rawSeverity === "critical" ||
+              rawSeverity === "high" ||
+              rawSeverity === "medium" ||
+              rawSeverity === "low"
                 ? rawSeverity
                 : "medium";
 
@@ -218,7 +242,7 @@ export class MorningContextBuilder {
             title: row.name || "Active Signal",
             severity: "medium",
             category: row.category || "general",
-            description: ""
+            description: "",
           });
         }
       });
@@ -249,7 +273,10 @@ export class MorningContextBuilder {
           .join("\n");
       }
     } catch (err: any) {
-      console.warn(`[MorningContextBuilder] Failed to fetch conversational memory from D1:`, err.message);
+      console.warn(
+        `[MorningContextBuilder] Failed to fetch conversational memory from D1:`,
+        err.message
+      );
     }
     return "Conversational history unavailable.";
   }

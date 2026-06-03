@@ -228,7 +228,11 @@ async function executeViaN8n(
 
     if (!res.ok) {
       const body = await res.text().catch(() => "");
-      throw executionError("N8N_EXECUTION_FAILED", `n8n returned ${res.status}: ${body}`, res.status >= 500);
+      throw executionError(
+        "N8N_EXECUTION_FAILED",
+        `n8n returned ${res.status}: ${body}`,
+        res.status >= 500
+      );
     }
 
     const data = (await res.json()) as { executionId?: string; data?: unknown };
@@ -247,7 +251,10 @@ async function executeViaN8n(
 
 // ─── Durable Object Execution ───────────────────────────────────────────────
 
-async function executeViaDurableObject(task: ExecutionTask, env: ExecutorEnv): Promise<ExecutionOutcome> {
+async function executeViaDurableObject(
+  task: ExecutionTask,
+  env: ExecutorEnv
+): Promise<ExecutionOutcome> {
   addLineageStep(task, "durable_object", "execution_start", "running");
 
   // For now: proxy to ACT service (existing intelligence execution)
@@ -275,7 +282,11 @@ async function executeViaDurableObject(task: ExecutionTask, env: ExecutorEnv): P
 
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw executionError("ACT_EXECUTION_FAILED", `ACT returned ${res.status}: ${body}`, res.status >= 500);
+    throw executionError(
+      "ACT_EXECUTION_FAILED",
+      `ACT returned ${res.status}: ${body}`,
+      res.status >= 500
+    );
   }
 
   const data = (await res.json()) as unknown;
@@ -316,7 +327,11 @@ async function executeDirect(task: ExecutionTask, env: ExecutorEnv): Promise<Exe
 
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw executionError("SPINE_WRITE_FAILED", `Spine returned ${res.status}: ${body}`, res.status >= 500);
+    throw executionError(
+      "SPINE_WRITE_FAILED",
+      `Spine returned ${res.status}: ${body}`,
+      res.status >= 500
+    );
   }
 
   const data = (await res.json()) as unknown;
@@ -473,7 +488,12 @@ async function resolveWorkflowId(task: ExecutionTask, env: ExecutorEnv): Promise
   return mapping || null;
 }
 
-function extractSpineWrites(data: unknown): Array<{ entityType: string; entityId: string; operation: "create" | "update" | "delete"; fields: Record<string, unknown> }> {
+function extractSpineWrites(data: unknown): Array<{
+  entityType: string;
+  entityId: string;
+  operation: "create" | "update" | "delete";
+  fields: Record<string, unknown>;
+}> {
   if (!data || typeof data !== "object") return [];
   const d = data as Record<string, unknown>;
   if (!Array.isArray(d.spineWrites)) return [];
@@ -485,7 +505,11 @@ function extractSpineWrites(data: unknown): Array<{ entityType: string; entityId
   }>;
 }
 
-function executionError(code: string, message: string, retryable: boolean): ExecutionError & { isExecutionError: true } {
+function executionError(
+  code: string,
+  message: string,
+  retryable: boolean
+): ExecutionError & { isExecutionError: true } {
   const err = new Error(message) as unknown as ExecutionError & { isExecutionError: true };
   err.code = code;
   err.message = message;
@@ -494,7 +518,12 @@ function executionError(code: string, message: string, retryable: boolean): Exec
   return err;
 }
 
-function addLineageStep(task: ExecutionTask, service: string, action: string, status: string): void {
+function addLineageStep(
+  task: ExecutionTask,
+  service: string,
+  action: string,
+  status: string
+): void {
   task.lineage.trace.push({
     at: new Date().toISOString(),
     service,

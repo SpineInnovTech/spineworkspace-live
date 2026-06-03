@@ -5,7 +5,6 @@
 
 ---
 
-
 ## Deck usage note
 
 - Use Forest + Paper for product/system/runtime-facing deck material.

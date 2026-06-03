@@ -1,27 +1,45 @@
-"use client"
+"use client";
 
-import { kpis, orgHealth, daySignals, triageBotInsights } from "@/lib/mock-data"
-import { ContextChip } from "@/components/ambient/context-chip"
-import { TrendingUp, TrendingDown, Minus, Brain, ArrowRight, AlertTriangle, Lightbulb, Sparkles } from "lucide-react"
-import { cn } from "@/lib/utils"
-import Link from "next/link"
+import { kpis, orgHealth, daySignals, triageBotInsights } from "@/lib/mock-data";
+import { ContextChip } from "@/components/ambient/context-chip";
 import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts"
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Brain,
+  ArrowRight,
+  AlertTriangle,
+  Lightbulb,
+  Sparkles,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 const healthTrend = [
-  { week: "W1", score: 58 }, { week: "W2", score: 61 }, { week: "W3", score: 55 },
-  { week: "W4", score: 63 }, { week: "W5", score: 60 }, { week: "W6", score: 67 },
-  { week: "W7", score: 65 }, { week: "W8", score: 70 }, { week: "W9", score: 68 },
-  { week: "W10", score: 72 }, { week: "W11", score: 71 }, { week: "W12", score: 74 },
-]
+  { week: "W1", score: 58 },
+  { week: "W2", score: 61 },
+  { week: "W3", score: 55 },
+  { week: "W4", score: 63 },
+  { week: "W5", score: 60 },
+  { week: "W6", score: 67 },
+  { week: "W7", score: 65 },
+  { week: "W8", score: 70 },
+  { week: "W9", score: 68 },
+  { week: "W10", score: 72 },
+  { week: "W11", score: 71 },
+  { week: "W12", score: 74 },
+];
 
-const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) => {
+const CustomTooltip = ({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number }>;
+  label?: string;
+}) => {
   if (active && payload && payload.length) {
     return (
       <div
@@ -29,19 +47,37 @@ const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?:
         style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
       >
         <p style={{ color: "#8A9E94" }}>{label}</p>
-        <p className="font-semibold" style={{ color: "#1A3A2A" }}>{payload[0].value}</p>
+        <p className="font-semibold" style={{ color: "#1A3A2A" }}>
+          {payload[0].value}
+        </p>
       </div>
-    )
+    );
   }
-  return null
-}
+  return null;
+};
 
 const insightStyle = {
-  risk: { bg: "#FDECEA", border: "#FACAC4", icon: <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#C0392B" }} /> },
-  opportunity: { bg: "#E8F3ED", border: "#C0D8CA", icon: <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#2D6A4F" }} /> },
-  pattern: { bg: "#FBF5E8", border: "#E8D5A0", icon: <TrendingUp className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#B8943F" }} /> },
-  suggestion: { bg: "#EAF0EC", border: "#C0D4C8", icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#1A3A2A" }} /> },
-}
+  risk: {
+    bg: "#FDECEA",
+    border: "#FACAC4",
+    icon: <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#C0392B" }} />,
+  },
+  opportunity: {
+    bg: "#E8F3ED",
+    border: "#C0D8CA",
+    icon: <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#2D6A4F" }} />,
+  },
+  pattern: {
+    bg: "#FBF5E8",
+    border: "#E8D5A0",
+    icon: <TrendingUp className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#B8943F" }} />,
+  },
+  suggestion: {
+    bg: "#EAF0EC",
+    border: "#C0D4C8",
+    icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#1A3A2A" }} />,
+  },
+};
 
 export default function DashboardPage() {
   return (
@@ -60,8 +96,13 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: "#2D6A4F" }} />
-          <span className="text-xs" style={{ color: "#8A9E94" }}>Live</span>
+          <div
+            className="h-1.5 w-1.5 rounded-full animate-pulse"
+            style={{ background: "#2D6A4F" }}
+          />
+          <span className="text-xs" style={{ color: "#8A9E94" }}>
+            Live
+          </span>
         </div>
       </div>
 
@@ -73,10 +114,7 @@ export default function DashboardPage() {
             className="rounded-xl p-4"
             style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
           >
-            <p
-              className="text-[10px] uppercase tracking-wide"
-              style={{ color: "#8A9E94" }}
-            >
+            <p className="text-[10px] uppercase tracking-wide" style={{ color: "#8A9E94" }}>
               {kpi.label}
             </p>
             <p
@@ -106,15 +144,17 @@ export default function DashboardPage() {
                     kpi.color === "green"
                       ? "#2D6A4F"
                       : kpi.color === "amber"
-                      ? "#B8943F"
-                      : kpi.color === "red"
-                      ? "#C0392B"
-                      : "#8A9E94",
+                        ? "#B8943F"
+                        : kpi.color === "red"
+                          ? "#C0392B"
+                          : "#8A9E94",
                 }}
               >
                 {kpi.delta}
               </span>
-              <span className="text-[10px]" style={{ color: "#B8C8C0" }}>vs yesterday</span>
+              <span className="text-[10px]" style={{ color: "#B8C8C0" }}>
+                vs yesterday
+              </span>
             </div>
           </div>
         ))}
@@ -148,7 +188,9 @@ export default function DashboardPage() {
             >
               {orgHealth.label}
             </p>
-            <p className="text-[10px] mt-0.5" style={{ color: "#2D6A4F" }}>+2 from yesterday</p>
+            <p className="text-[10px] mt-0.5" style={{ color: "#2D6A4F" }}>
+              +2 from yesterday
+            </p>
           </div>
           <ContextChip chips={{ memories: 5, governanceEvents: 2 }} />
         </div>
@@ -206,10 +248,7 @@ export default function DashboardPage() {
           className="rounded-xl p-4"
           style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
         >
-          <p
-            className="text-xs font-semibold mb-3"
-            style={{ color: "#4A6458" }}
-          >
+          <p className="text-xs font-semibold mb-3" style={{ color: "#4A6458" }}>
             Recent Activity
           </p>
           <div className="space-y-3">
@@ -222,15 +261,19 @@ export default function DashboardPage() {
                       s.urgency === "critical"
                         ? "#C0392B"
                         : s.urgency === "high"
-                        ? "#B8943F"
-                        : s.urgency === "medium"
-                        ? "#4A7C59"
-                        : "#DDD8CE",
+                          ? "#B8943F"
+                          : s.urgency === "medium"
+                            ? "#4A7C59"
+                            : "#DDD8CE",
                   }}
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium" style={{ color: "#1A3A2A" }}>{s.title}</p>
-                  <p className="text-[10px]" style={{ color: "#B8C8C0" }}>{s.time}</p>
+                  <p className="text-xs font-medium" style={{ color: "#1A3A2A" }}>
+                    {s.title}
+                  </p>
+                  <p className="text-[10px]" style={{ color: "#B8C8C0" }}>
+                    {s.time}
+                  </p>
                 </div>
                 <ContextChip chips={s.contextChips} className="shrink-0" />
               </div>
@@ -261,14 +304,14 @@ export default function DashboardPage() {
                   {insight.title}
                 </p>
               </div>
-              <p
-                className="text-[11px] leading-relaxed line-clamp-2"
-                style={{ color: "#4A6458" }}
-              >
+              <p className="text-[11px] leading-relaxed line-clamp-2" style={{ color: "#4A6458" }}>
                 {insight.body}
               </p>
               <div className="flex items-center gap-2">
-                <div className="h-1 w-16 rounded-full overflow-hidden" style={{ background: "#DDD8CE" }}>
+                <div
+                  className="h-1 w-16 rounded-full overflow-hidden"
+                  style={{ background: "#DDD8CE" }}
+                >
                   <div
                     className="h-full rounded-full"
                     style={{ width: `${insight.confidence}%`, background: "#1A3A2A" }}
@@ -290,8 +333,11 @@ export default function DashboardPage() {
       >
         <Brain className="h-4 w-4 shrink-0 mt-0.5" style={{ color: "#1A3A2A" }} />
         <p className="text-xs leading-relaxed" style={{ color: "#1A3A2A" }}>
-          <span className="font-semibold" style={{ fontFamily: "Georgia, serif" }}>Twin:</span>{" "}
-          Deal stale rate is at 58% — the highest in 6 months. I recommend reviewing the pipeline before your 4pm team call. I have pre-generated 3 forecast scenarios in Analytics.
+          <span className="font-semibold" style={{ fontFamily: "Georgia, serif" }}>
+            Twin:
+          </span>{" "}
+          Deal stale rate is at 58% — the highest in 6 months. I recommend reviewing the pipeline
+          before your 4pm team call. I have pre-generated 3 forecast scenarios in Analytics.
         </p>
         <Link
           href="/work/analytics"
@@ -302,5 +348,5 @@ export default function DashboardPage() {
         </Link>
       </div>
     </div>
-  )
+  );
 }

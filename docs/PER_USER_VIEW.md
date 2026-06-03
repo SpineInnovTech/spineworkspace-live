@@ -185,7 +185,7 @@ The L2 layer is the Twin — accessible via ⌘K (command palette) and ⌘J (cog
 
 ## L3 — Execution Layer (User's AI — Execution Workspace)
 
-⚠️  IntegrateWise does not provide this surface. It provides the handoff to the user's AI. The Execution Workspace (integratewise-ops / IW OS) is the user's own environment — Hermes, Claw, Agent Zero, n8n, or any agent they choose.
+⚠️ IntegrateWise does not provide this surface. It provides the handoff to the user's AI. The Execution Workspace (integratewise-ops / IW OS) is the user's own environment — Hermes, Claw, Agent Zero, n8n, or any agent they choose.
 
 The L3 layer is the Execution Workspace. It receives the playbook from IntegrateWise and surfaces it alongside the tools the user needs to execute. Every department has its own execution workspace.
 

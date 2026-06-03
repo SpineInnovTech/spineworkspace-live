@@ -1,48 +1,97 @@
-import {
-  Brain,
-  ArrowRight,
-  Plug,
-  FileText,
-  Zap,
-  Shield,
-  Cpu,
-} from "lucide-react"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
-import { connectors, workModules, governanceEvents, priorityItems } from "@/lib/mock-data"
-import { ContextChip } from "@/components/ambient/context-chip"
+import { Brain, ArrowRight, Plug, FileText, Zap, Shield, Cpu } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { connectors, workModules, governanceEvents, priorityItems } from "@/lib/mock-data";
+import { ContextChip } from "@/components/ambient/context-chip";
 
-const highlightedModules = ["crm", "sales-hub", "clients", "tasks", "analytics", "documents", "ops-command"]
+const highlightedModules = [
+  "crm",
+  "sales-hub",
+  "clients",
+  "tasks",
+  "analytics",
+  "documents",
+  "ops-command",
+];
 
 const teamContributions = [
-  { who: "James T.", action: "Updated Vertex Inc proposal — section 3 complete", when: "1h ago", entity: "Vertex Inc", type: "document" },
-  { who: "Sarah K.", action: "Added 2 support tickets to Meridian account", when: "2h ago", entity: "Meridian Ltd", type: "ticket" },
-  { who: "Triage Bot", action: "Compiled Meridian renewal brief", when: "7:18am", entity: "Meridian Ltd", type: "ai" },
-  { who: "Sarah K.", action: "Drafted BrightPath case study — 60% done", when: "Yesterday", entity: "BrightPath", type: "document" },
-]
+  {
+    who: "James T.",
+    action: "Updated Vertex Inc proposal — section 3 complete",
+    when: "1h ago",
+    entity: "Vertex Inc",
+    type: "document",
+  },
+  {
+    who: "Sarah K.",
+    action: "Added 2 support tickets to Meridian account",
+    when: "2h ago",
+    entity: "Meridian Ltd",
+    type: "ticket",
+  },
+  {
+    who: "Triage Bot",
+    action: "Compiled Meridian renewal brief",
+    when: "7:18am",
+    entity: "Meridian Ltd",
+    type: "ai",
+  },
+  {
+    who: "Sarah K.",
+    action: "Drafted BrightPath case study — 60% done",
+    when: "Yesterday",
+    entity: "BrightPath",
+    type: "document",
+  },
+];
 
 const twinPrepared = [
-  { title: "Meridian Renewal Brief", type: "Brief", entity: "Meridian Ltd", href: "/work/documents" },
-  { title: "Atlas Corp follow-up email (pending approval)", type: "Draft", entity: "Atlas Corp", href: "/work/ops-command" },
-  { title: "Q2 Pipeline Forecast — 3 scenarios", type: "Report", entity: "Pipeline", href: "/work/analytics" },
-  { title: "Vertex Inc proposal feedback response", type: "Draft", entity: "Vertex Inc", href: "/work/sales-hub" },
-]
+  {
+    title: "Meridian Renewal Brief",
+    type: "Brief",
+    entity: "Meridian Ltd",
+    href: "/work/documents",
+  },
+  {
+    title: "Atlas Corp follow-up email (pending approval)",
+    type: "Draft",
+    entity: "Atlas Corp",
+    href: "/work/ops-command",
+  },
+  {
+    title: "Q2 Pipeline Forecast — 3 scenarios",
+    type: "Report",
+    entity: "Pipeline",
+    href: "/work/analytics",
+  },
+  {
+    title: "Vertex Inc proposal feedback response",
+    type: "Draft",
+    entity: "Vertex Inc",
+    href: "/work/sales-hub",
+  },
+];
 
 const relevantRules = [
   { id: "R4", title: "Outbound comms require human approval", scope: "All AI agents" },
   { id: "R7", title: "External sync restricted to business hours", scope: "Connectors" },
   { id: "R12", title: "Automated reporting allowed without approval", scope: "Triage Bot" },
   { id: "R18", title: "Deal discount above 20% requires manager review", scope: "Sales Hub" },
-]
+];
 
 const moduleIcons: Record<string, string> = {
-  crm: "Users", "sales-hub": "Briefcase", clients: "Building2", tasks: "CheckSquare",
-  analytics: "BarChart2", documents: "FileText", "ops-command": "Shield",
-}
+  crm: "Users",
+  "sales-hub": "Briefcase",
+  clients: "Building2",
+  tasks: "CheckSquare",
+  analytics: "BarChart2",
+  documents: "FileText",
+  "ops-command": "Shield",
+};
 
 export default function PreparationPage() {
-  const activeConnectors = connectors.filter((c) => c.status === "live" || c.status === "syncing")
-  const errorConnectors = connectors.filter((c) => c.status === "error")
+  const activeConnectors = connectors.filter((c) => c.status === "live" || c.status === "syncing");
+  const errorConnectors = connectors.filter((c) => c.status === "error");
 
   return (
     <div className="p-6 space-y-6 max-w-5xl">
@@ -112,7 +161,9 @@ export default function PreparationPage() {
 
             {/* All modules de-emphasised */}
             <div className="mt-3">
-              <p className="text-[10px] mb-2" style={{ color: "#B8C8C0" }}>Other modules</p>
+              <p className="text-[10px] mb-2" style={{ color: "#B8C8C0" }}>
+                Other modules
+              </p>
               <div className="flex flex-wrap gap-1.5">
                 {workModules
                   .filter((m) => !highlightedModules.includes(m.id))
@@ -240,7 +291,9 @@ export default function PreparationPage() {
                       {rule.title}
                     </p>
                   </div>
-                  <p className="text-[10px] pl-5" style={{ color: "#8A6A2A" }}>{rule.scope}</p>
+                  <p className="text-[10px] pl-5" style={{ color: "#8A6A2A" }}>
+                    {rule.scope}
+                  </p>
                 </div>
               ))}
             </div>
@@ -274,19 +327,24 @@ export default function PreparationPage() {
                   style={{ borderBottom: i < 5 ? "1px solid #F5F2EB" : "none" }}
                 >
                   <div
-                    className={cn("h-2 w-2 rounded-full shrink-0", c.status === "syncing" && "animate-pulse")}
+                    className={cn(
+                      "h-2 w-2 rounded-full shrink-0",
+                      c.status === "syncing" && "animate-pulse"
+                    )}
                     style={{
                       background:
                         c.status === "live"
                           ? "#2D6A4F"
                           : c.status === "syncing"
-                          ? "#1A3A2A"
-                          : c.status === "error"
-                          ? "#C0392B"
-                          : "#DDD8CE",
+                            ? "#1A3A2A"
+                            : c.status === "error"
+                              ? "#C0392B"
+                              : "#DDD8CE",
                     }}
                   />
-                  <span className="text-xs flex-1" style={{ color: "#1A3A2A" }}>{c.name}</span>
+                  <span className="text-xs flex-1" style={{ color: "#1A3A2A" }}>
+                    {c.name}
+                  </span>
                   <span
                     className="text-[10px] font-medium"
                     style={{
@@ -294,10 +352,10 @@ export default function PreparationPage() {
                         c.status === "live"
                           ? "#2D6A4F"
                           : c.status === "syncing"
-                          ? "#1A3A2A"
-                          : c.status === "error"
-                          ? "#C0392B"
-                          : "#8A9E94",
+                            ? "#1A3A2A"
+                            : c.status === "error"
+                              ? "#C0392B"
+                              : "#8A9E94",
                     }}
                   >
                     {c.status}
@@ -334,14 +392,22 @@ export default function PreparationPage() {
               Active AI Skills
             </p>
             <div className="space-y-1.5">
-              {["Email drafting", "CRM summarisation", "Pipeline analysis", "Document generation", "Health scoring"].map(
-                (skill) => (
-                  <div key={skill} className="flex items-center gap-2 text-xs" style={{ color: "#4A6458" }}>
-                    <Zap className="h-3 w-3" style={{ color: "#B8943F" }} />
-                    {skill}
-                  </div>
-                )
-              )}
+              {[
+                "Email drafting",
+                "CRM summarisation",
+                "Pipeline analysis",
+                "Document generation",
+                "Health scoring",
+              ].map((skill) => (
+                <div
+                  key={skill}
+                  className="flex items-center gap-2 text-xs"
+                  style={{ color: "#4A6458" }}
+                >
+                  <Zap className="h-3 w-3" style={{ color: "#B8943F" }} />
+                  {skill}
+                </div>
+              ))}
             </div>
           </div>
 
@@ -367,5 +433,5 @@ export default function PreparationPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

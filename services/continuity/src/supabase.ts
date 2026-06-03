@@ -36,9 +36,10 @@ async function supabaseFetch<T>(
     apikey: config.serviceRoleKey,
     Authorization: `Bearer ${config.serviceRoleKey}`,
     "Content-Type": "application/json",
-    Prefer: init?.method === "POST" || init?.method === "PATCH" || init?.method === "PUT"
-      ? "return=representation"
-      : "",
+    Prefer:
+      init?.method === "POST" || init?.method === "PATCH" || init?.method === "PUT"
+        ? "return=representation"
+        : "",
   };
 
   if (init?.count) {
@@ -70,9 +71,7 @@ async function supabaseFetch<T>(
 
 // ─── Query Builder ──────────────────────────────────────────────────────────
 
-export function buildQuery(
-  params: Record<string, string | number | boolean | undefined>
-): string {
+export function buildQuery(params: Record<string, string | number | boolean | undefined>): string {
   return Object.entries(params)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
@@ -104,15 +103,11 @@ export async function update<T>(
     .map(([k, v]) => `${k}=eq.${v}`)
     .join("&");
 
-  const { data, error } = await supabaseFetch<T[]>(
-    config,
-    `${table}?${filterQuery}`,
-    {
-      method: "PATCH",
-      body: JSON.stringify(values),
-      headers: { Prefer: "return=representation" },
-    }
-  );
+  const { data, error } = await supabaseFetch<T[]>(config, `${table}?${filterQuery}`, {
+    method: "PATCH",
+    body: JSON.stringify(values),
+    headers: { Prefer: "return=representation" },
+  });
   return { data, error: error?.message || null };
 }
 
@@ -137,10 +132,7 @@ export async function selectOne<T>(
   params: Record<string, string | number | boolean | undefined>
 ): Promise<{ data: T | null; error: string | null }> {
   const query = buildQuery(params);
-  const { data, error } = await supabaseFetch<T>(
-    config,
-    `${table}?${query}&limit=1`
-  );
+  const { data, error } = await supabaseFetch<T>(config, `${table}?${query}&limit=1`);
   const row = Array.isArray(data) ? data[0] || null : data;
   return { data: row, error: error?.message || null };
 }
@@ -154,11 +146,7 @@ export async function deleteRows(
     .map(([k, v]) => `${k}=eq.${v}`)
     .join("&");
 
-  const { error } = await supabaseFetch(
-    config,
-    `${table}?${filterQuery}`,
-    { method: "DELETE" }
-  );
+  const { error } = await supabaseFetch(config, `${table}?${filterQuery}`, { method: "DELETE" });
   return { error: error?.message || null };
 }
 

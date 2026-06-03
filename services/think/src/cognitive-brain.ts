@@ -242,6 +242,8 @@ async function getLinkKnowledgeUI(env: Bindings, tenantId: string): Promise<bool
 type CognitiveBrainBindings = Bindings & {
   // DLQ is consumed via [[queues.consumers]] in wrangler.toml
 };
+import { AsyncLocalStorage } from "node:async_hooks";
+export const envStore = new AsyncLocalStorage<any>();
 
 // ============================================================================
 // Supabase Query Helper (Truth Database)
@@ -253,11 +255,38 @@ async function supabaseQuery(
   query: string
 ): Promise<any[]> {
   try {
+    const env = envStore.getStore();
+    const pipeline = env?.PIPELINE;
+
+    if (!url || !key) {
+      if (pipeline) {
+        const res = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            table,
+            method: "GET",
+            query,
+          }),
+        });
+        if (!res.ok) {
+          console.error(`Supabase proxy query failed: ${res.status} ${await res.text()}`);
+          return [];
+        }
+        return await res.json();
+      }
+      console.error(`Supabase credentials missing and PIPELINE binding not available`);
+      return [];
+    }
+
     const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
       headers: {
         apikey: key,
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
+        Prefer: "return=representation",
       },
     });
 
@@ -302,6 +331,10 @@ async function getTenantPersona(
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
+
+app.use("*", async (c, next) => {
+  return envStore.run(c.env, next);
+});
 
 app.use("*", cors());
 app.use("*", secureHeaders());

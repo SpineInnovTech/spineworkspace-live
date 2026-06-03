@@ -9,11 +9,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../types";
-import {
-  createConnectSession,
-  deleteNangoConnection,
-  toNangoIntegrationId,
-} from "../lib/nango";
+import { createConnectSession, deleteNangoConnection, toNangoIntegrationId } from "../lib/nango";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -109,13 +105,9 @@ app.post("/internal/nango/disconnect", async (c) => {
     return c.json({ success: true, disconnected: integration_id });
   } catch (err) {
     console.error("[Connector] Nango disconnect error:", err);
-    return c.json(
-      { error: err instanceof Error ? err.message : "Failed to disconnect" },
-      500
-    );
+    return c.json({ error: err instanceof Error ? err.message : "Failed to disconnect" }, 500);
   }
 });
-
 
 const InitializeSpineSchema = z.object({
   domain: z.string(),

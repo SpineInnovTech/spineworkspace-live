@@ -11,7 +11,7 @@ import {
   Loader2,
   AlertTriangle,
   ChevronRight,
-  Database
+  Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/utils";
@@ -161,26 +161,32 @@ export function OrgMemoryView({ onBack }: { onBack: () => void }) {
               item.governance_state === "published"
                 ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400 border-green-200 dark:border-green-800"
                 : item.governance_state === "approved"
-                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 border-blue-200 dark:border-blue-800"
-                : item.governance_state === "staging"
-                ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800"
-                : "bg-muted text-muted-foreground border-border";
+                  ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 border-blue-200 dark:border-blue-800"
+                  : item.governance_state === "staging"
+                    ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800"
+                    : "bg-muted text-muted-foreground border-border";
 
             return (
-              <div key={item.id} className="p-4 rounded-xl border bg-card hover:bg-secondary/20 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div
+                key={item.id}
+                className="p-4 rounded-xl border bg-card hover:bg-secondary/20 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
                     <h3 className="font-semibold text-sm truncate">{item.topic}</h3>
-                    <span className={cn("text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border", stateColor)}>
+                    <span
+                      className={cn(
+                        "text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border",
+                        stateColor
+                      )}
+                    >
                       {item.governance_state}
                     </span>
                     <span className="text-[10px] uppercase bg-secondary text-muted-foreground px-1.5 py-0.5 rounded">
                       {item.category}
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {item.content}
-                  </p>
+                  <p className="text-sm text-muted-foreground line-clamp-2">{item.content}</p>
                 </div>
                 <div className="text-right flex flex-col gap-1 items-end shrink-0">
                   <span className="text-xs text-muted-foreground">v{item.version}</span>

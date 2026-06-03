@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import type { ActiveProduct } from "@/app/page"
+import type { ActiveProduct } from "@/app/page";
 
-export type Workbench = "user" | "twin" | "cognitive" | "governance"
+export type Workbench = "user" | "twin" | "cognitive" | "governance";
 
 const NAV_ITEMS_AS = [
   { id: "overview", label: "Portfolio Overview" },
@@ -11,7 +11,7 @@ const NAV_ITEMS_AS = [
   { id: "tasks", label: "Task Manager" },
   { id: "insights", label: "AI Insights" },
   { id: "engagement", label: "Engagement Log" },
-]
+];
 
 const NAV_ITEMS_BIZOPS = [
   { id: "overview", label: "Company Overview" },
@@ -23,17 +23,22 @@ const NAV_ITEMS_BIZOPS = [
   { id: "finance", label: "Finance" },
   { id: "hr", label: "HR" },
   { id: "bi", label: "BI & Analytics" },
-]
+];
 
 interface SidebarProps {
-  activeProduct: ActiveProduct
-  activeWorkbench: Workbench
-  onProductChange: (p: ActiveProduct) => void
-  onWorkbenchChange: (w: Workbench) => void
+  activeProduct: ActiveProduct;
+  activeWorkbench: Workbench;
+  onProductChange: (p: ActiveProduct) => void;
+  onWorkbenchChange: (w: Workbench) => void;
 }
 
-export default function Sidebar({ activeProduct, activeWorkbench, onProductChange, onWorkbenchChange }: SidebarProps) {
-  const navItems = activeProduct === "account-success" ? NAV_ITEMS_AS : NAV_ITEMS_BIZOPS
+export default function Sidebar({
+  activeProduct,
+  activeWorkbench,
+  onProductChange,
+  onWorkbenchChange,
+}: SidebarProps) {
+  const navItems = activeProduct === "account-success" ? NAV_ITEMS_AS : NAV_ITEMS_BIZOPS;
 
   return (
     <aside
@@ -60,7 +65,10 @@ export default function Sidebar({ activeProduct, activeWorkbench, onProductChang
 
       {/* Product Switcher */}
       <div className="px-3 py-3 border-b" style={{ borderColor: "var(--forest-light)" }}>
-        <p className="text-xs font-medium uppercase tracking-widest mb-2 px-2" style={{ color: "var(--forest-muted)" }}>
+        <p
+          className="text-xs font-medium uppercase tracking-widest mb-2 px-2"
+          style={{ color: "var(--forest-muted)" }}
+        >
           Product
         </p>
         <button
@@ -87,15 +95,20 @@ export default function Sidebar({ activeProduct, activeWorkbench, onProductChang
 
       {/* Workbenches */}
       <div className="px-3 py-3 border-b" style={{ borderColor: "var(--forest-light)" }}>
-        <p className="text-xs font-medium uppercase tracking-widest mb-2 px-2" style={{ color: "var(--forest-muted)" }}>
+        <p
+          className="text-xs font-medium uppercase tracking-widest mb-2 px-2"
+          style={{ color: "var(--forest-muted)" }}
+        >
           Workbenches
         </p>
-        {([
-          { id: "user", label: "User Workbench", icon: "👤" },
-          { id: "twin", label: "Twin Workbench", icon: "✦" },
-          { id: "cognitive", label: "Cognitive Workbench", icon: "🧠" },
-          { id: "governance", label: "Governance Workbench", icon: "🛡️" },
-        ] as const).map((wb) => (
+        {(
+          [
+            { id: "user", label: "User Workbench", icon: "👤" },
+            { id: "twin", label: "Twin Workbench", icon: "✦" },
+            { id: "cognitive", label: "Cognitive Workbench", icon: "🧠" },
+            { id: "governance", label: "Governance Workbench", icon: "🛡️" },
+          ] as const
+        ).map((wb) => (
           <button
             key={wb.id}
             onClick={() => onWorkbenchChange(wb.id)}
@@ -113,7 +126,10 @@ export default function Sidebar({ activeProduct, activeWorkbench, onProductChang
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-3">
-        <p className="text-xs font-medium uppercase tracking-widest mb-2 px-2" style={{ color: "var(--forest-muted)" }}>
+        <p
+          className="text-xs font-medium uppercase tracking-widest mb-2 px-2"
+          style={{ color: "var(--forest-muted)" }}
+        >
           Navigate
         </p>
         {navItems.map((item) => (
@@ -131,13 +147,17 @@ export default function Sidebar({ activeProduct, activeWorkbench, onProductChang
       <div className="px-4 py-4 border-t" style={{ borderColor: "var(--forest-light)" }}>
         <div className="flex items-center gap-2 mb-2">
           <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
-          <span className="text-xs" style={{ color: "var(--forest-muted)" }}>Hermes v0.14.0 — 116 skills</span>
+          <span className="text-xs" style={{ color: "var(--forest-muted)" }}>
+            Hermes v0.14.0 — 116 skills
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 inline-block" />
-          <span className="text-xs" style={{ color: "var(--forest-muted)" }}>32 skill gap pending</span>
+          <span className="text-xs" style={{ color: "var(--forest-muted)" }}>
+            32 skill gap pending
+          </span>
         </div>
       </div>
     </aside>
-  )
+  );
 }

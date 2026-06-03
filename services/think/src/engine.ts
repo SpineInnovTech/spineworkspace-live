@@ -32,8 +32,8 @@ function logWithContext(
 
 export interface ProcessEventResult {
   status: "success" | "no_match" | "error";
-  insights?: any[];  // AI-generated insights (Flow C) - go to Knowledge triage, NOT Spine
-  actions?: ProposedAction[];  // Action proposals - go to Govern/Act
+  insights?: any[]; // AI-generated insights (Flow C) - go to Knowledge triage, NOT Spine
+  actions?: ProposedAction[]; // Action proposals - go to Govern/Act
   narrative?: Narrative;
   correlation_id?: string;
 }
@@ -53,7 +53,7 @@ export type GetKnowledgeReadPolicyFn = (tenantId: string) => Promise<KnowledgeRe
 
 /**
  * SignalEngine - AI Reasoning Engine
- * 
+ *
  * KT NOTE COMPLIANCE:
  * - This engine generates AI insights (Flow C) which must NEVER write directly to Spine
  * - AI insights are routed to Knowledge triage → approval → Knowledge UI
@@ -102,19 +102,26 @@ export class SignalEngine {
       throw new Error("Agents service binding required for Garden delegation.");
     }
 
-    logWithContext(correlationId, "info", "Phase 2: Preparing 6-layer memory injection", { agentType, sessionId });
+    logWithContext(correlationId, "info", "Phase 2: Preparing 6-layer memory injection", {
+      agentType,
+      sessionId,
+    });
 
     // Layer 5: Conversational Memory (Recent Session Context)
-    const memoryResult = await this.db.prepare(
-      `SELECT role, content FROM conversational_memory WHERE session_id = ? ORDER BY created_at ASC LIMIT 10`
-    ).bind(sessionId).all();
+    const memoryResult = await this.db
+      .prepare(
+        `SELECT role, content FROM conversational_memory WHERE session_id = ? ORDER BY created_at ASC LIMIT 10`
+      )
+      .bind(sessionId)
+      .all();
 
     // Layer 6: Evolutionary Memory (Personal/Behavioral Patterns)
     let evolutionaryMemory: any[] = [];
     try {
-      const personalMemoryResult = await this.db.prepare(
-        `SELECT category, content FROM personal_memory WHERE tenant_id = ? LIMIT 5`
-      ).bind(tenantId).all();
+      const personalMemoryResult = await this.db
+        .prepare(`SELECT category, content FROM personal_memory WHERE tenant_id = ? LIMIT 5`)
+        .bind(tenantId)
+        .all();
       evolutionaryMemory = personalMemoryResult.results || [];
     } catch (e) {
       // Ignore if personal_memory table isn't fully synced to D1 edge yet
@@ -123,7 +130,9 @@ export class SignalEngine {
     // Layer 2: Knowledge (Org Memory / Canonical Artifacts references)
     let knowledgeRefs: any[] = [];
     if (entityType && entityId) {
-      const policy = this.getKnowledgeReadPolicy ? await this.getKnowledgeReadPolicy(tenantId) : { includeKnowledgeUI: true, approvedOnly: true };
+      const policy = this.getKnowledgeReadPolicy
+        ? await this.getKnowledgeReadPolicy(tenantId)
+        : { includeKnowledgeUI: true, approvedOnly: true };
       const sources = await fuseSources(this.db, this.knowledge, entityType, entityId, tenantId, {
         lookbackHours: 72,
         correlationId,
@@ -143,7 +152,7 @@ export class SignalEngine {
         "Self-Realisation Rule: You are a stateless execution vessel.",
         "By default, any stored memory belongs to the Spine.",
         "You hold only a reference; all learnings must be returned to the Spine.",
-        "NEVER execute writes directly. Output ProposedActions for GOVERN."
+        "NEVER execute writes directly. Output ProposedActions for GOVERN.",
       ],
       layer_5_memory: memoryResult.results || [],
       layer_6_evolutionary_memory: evolutionaryMemory,
@@ -155,7 +164,7 @@ export class SignalEngine {
       sessionId,
       tenantId,
       objective,
-      context: injectedContext
+      context: injectedContext,
     };
 
     const response = await this.agents.fetch("http://internal/delegate", {
@@ -169,9 +178,12 @@ export class SignalEngine {
       throw new Error(`Agent delegation failed: ${response.status} ${errorText}`);
     }
 
-    const delegationResult = await response.json() as any;
+    const delegationResult = (await response.json()) as any;
 
-    logWithContext(correlationId, "info", "Phase 3: Capturing delegation result", { agentType, success: delegationResult.success });
+    logWithContext(correlationId, "info", "Phase 3: Capturing delegation result", {
+      agentType,
+      success: delegationResult.success,
+    });
 
     // 3. Write result back to Continuity Ledger and push proposals to Govern Triage
     if (delegationResult.success) {
@@ -180,7 +192,7 @@ export class SignalEngine {
         tenantId,
         agentType,
         result: delegationResult.result,
-        correlationId
+        correlationId,
       });
     }
 
@@ -189,7 +201,7 @@ export class SignalEngine {
 
   /**
    * Entry point: Process a single event through the Signal Engine (D1).
-   * 
+   *
    * KT NOTE: This is Flow C (AI reasoning). It does NOT write directly to Spine.
    * - AI insights are sent to Knowledge triage for review
    * - Only action proposals are created (go through Govern/Act)
@@ -246,7 +258,7 @@ export class SignalEngine {
           : (rule as any).severity_score > 40
             ? "warning"
             : "good";
-      
+
       // KT NOTE: This is AI-generated insight (Flow C), NOT a data-derived signal
       // It should go to Knowledge triage, NOT to Spine
       const insight = {
@@ -303,8 +315,8 @@ export class SignalEngine {
 
     return {
       status: "success",
-      insights: insightsCreated,  // Flow C: AI insights → Knowledge triage
-      actions: allActions,         // Action proposals → Govern/Act
+      insights: insightsCreated, // Flow C: AI insights → Knowledge triage
+      actions: allActions, // Action proposals → Govern/Act
       narrative: lastNarrative,
       correlation_id: correlationId,
     };
@@ -363,7 +375,7 @@ export class SignalEngine {
 
   /**
    * Check if a new insight triggers Action Proposal creation.
-   * 
+   *
    * KT NOTE: This is Flow C (AI reasoning). It does NOT create situations in D1/Spine.
    * It only creates action proposals which go through Govern/Act properly.
    * Data-derived situations (Flow A) are created by pipeline/normalizer.
@@ -376,7 +388,7 @@ export class SignalEngine {
     correlationId: string,
     getAllowedEntityTypes?: GetAllowedEntityTypesFn
   ): Promise<{
-    context: any;  // AI reasoning context (Flow C) - NOT persisted to Spine
+    context: any; // AI reasoning context (Flow C) - NOT persisted to Spine
     actions: ProposedAction[];
     narrative: Narrative;
     sources: FusedSources;
@@ -480,35 +492,35 @@ export class SignalEngine {
           sources
         );
 
-          const allowedEntityTypes = getAllowedEntityTypes
-            ? await getAllowedEntityTypes(tenant_id)
-            : undefined;
-          
-          // Create action proposals (Flow C) - these go through Govern/Act
-          const actions = await createProposedActions(
-            this.db,
-            {
-              id: contextId,
-              situation_key: (rule as any).situation_key,
-              entity_type,
-              entity_id,
-              tenant_id,
-            },
-            sources,
-            evidenceRefIds,
-            allowedEntityTypes ?? undefined
-          );
+        const allowedEntityTypes = getAllowedEntityTypes
+          ? await getAllowedEntityTypes(tenant_id)
+          : undefined;
 
-          logWithContext(correlationId, "info", "Action proposals created (Flow C)", {
-            context_id: contextId,
-            action_count: actions.length,
-            kt_note: "Proposals go through Govern/Act, NOT direct Spine write",
-          });
+        // Create action proposals (Flow C) - these go through Govern/Act
+        const actions = await createProposedActions(
+          this.db,
+          {
+            id: contextId,
+            situation_key: (rule as any).situation_key,
+            entity_type,
+            entity_id,
+            tenant_id,
+          },
+          sources,
+          evidenceRefIds,
+          allowedEntityTypes ?? undefined
+        );
 
-          // Return context (in-memory only) + actions
-          return { context: reasoningContext, actions, narrative, sources };
-        }
+        logWithContext(correlationId, "info", "Action proposals created (Flow C)", {
+          context_id: contextId,
+          action_count: actions.length,
+          kt_note: "Proposals go through Govern/Act, NOT direct Spine write",
+        });
+
+        // Return context (in-memory only) + actions
+        return { context: reasoningContext, actions, narrative, sources };
       }
+    }
 
     return null;
   }

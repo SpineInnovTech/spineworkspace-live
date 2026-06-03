@@ -69,7 +69,8 @@ export class FreshbooksConnector extends BaseConnector {
     this.config = config;
 
     this.client = axios.create({
-      baseURL: config.baseUrl || `https://api.freshbooks.com/accounting/account/${config.accountId}`,
+      baseURL:
+        config.baseUrl || `https://api.freshbooks.com/accounting/account/${config.accountId}`,
       timeout: 30000,
       headers: {
         Authorization: `Bearer ${config.accessToken}`,

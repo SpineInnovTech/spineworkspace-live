@@ -1,17 +1,17 @@
 /**
  * Structured Logging Utilities
- * 
+ *
  * Provides consistent, structured logging with correlation ID propagation.
  * Follows best practices: no PII, no secrets, structured JSON output.
  */
 
-import type { CorrelationContext } from './correlation';
+import type { CorrelationContext } from "./correlation";
 
 // ============================================================================
 // Types
 // ============================================================================
 
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+export type LogLevel = "debug" | "info" | "warn" | "error";
 
 export interface LogContext {
   correlation_id?: string;
@@ -35,17 +35,17 @@ export interface LogEntry {
 // ============================================================================
 
 const SENSITIVE_FIELDS = [
-  'password',
-  'token',
-  'secret',
-  'api_key',
-  'apikey',
-  'authorization',
-  'auth',
-  'credit_card',
-  'cvv',
-  'ssn',
-  'sin',
+  "password",
+  "token",
+  "secret",
+  "api_key",
+  "apikey",
+  "authorization",
+  "auth",
+  "credit_card",
+  "cvv",
+  "ssn",
+  "sin",
 ];
 
 /**
@@ -53,7 +53,7 @@ const SENSITIVE_FIELDS = [
  */
 function isSensitiveField(field: string): boolean {
   const lower = field.toLowerCase();
-  return SENSITIVE_FIELDS.some(sensitive => lower.includes(sensitive));
+  return SENSITIVE_FIELDS.some((sensitive) => lower.includes(sensitive));
 }
 
 /**
@@ -61,8 +61,8 @@ function isSensitiveField(field: string): boolean {
  * Example: john.doe@example.com -> jo***@example.com
  */
 export function maskEmail(email: string): string {
-  if (!email || !email.includes('@')) return '***';
-  const [local, domain] = email.split('@');
+  if (!email || !email.includes("@")) return "***";
+  const [local, domain] = email.split("@");
   if (local.length <= 2) return `***@${domain}`;
   return `${local.slice(0, 2)}***@${domain}`;
 }
@@ -72,9 +72,9 @@ export function maskEmail(email: string): string {
  * Example: +1-555-123-4567 -> ***-4567
  */
 export function maskPhone(phone: string): string {
-  if (!phone) return '***';
-  const cleaned = phone.replace(/\D/g, '');
-  if (cleaned.length <= 4) return '***';
+  if (!phone) return "***";
+  const cleaned = phone.replace(/\D/g, "");
+  if (cleaned.length <= 4) return "***";
   return `***-${cleaned.slice(-4)}`;
 }
 
@@ -82,9 +82,9 @@ export function maskPhone(phone: string): string {
  * Mask a generic value
  */
 export function maskValue(value: string): string {
-  if (!value) return '***';
-  if (value.length <= 4) return '****';
-  return value.slice(0, 2) + '****' + value.slice(-2);
+  if (!value) return "***";
+  if (value.length <= 4) return "****";
+  return value.slice(0, 2) + "****" + value.slice(-2);
 }
 
 /**
@@ -92,27 +92,27 @@ export function maskValue(value: string): string {
  */
 function sanitizeMetadata(meta: Record<string, unknown>): Record<string, unknown> {
   const sanitized: Record<string, unknown> = {};
-  
+
   for (const [key, value] of Object.entries(meta)) {
     // Skip sensitive fields entirely
     if (isSensitiveField(key)) {
-      sanitized[key] = '[REDACTED]';
+      sanitized[key] = "[REDACTED]";
       continue;
     }
-    
+
     // Mask known PII fields
-    if (key === 'email' && typeof value === 'string') {
+    if (key === "email" && typeof value === "string") {
       sanitized[key] = maskEmail(value);
-    } else if (key === 'phone' && typeof value === 'string') {
+    } else if (key === "phone" && typeof value === "string") {
       sanitized[key] = maskPhone(value);
-    } else if (typeof value === 'object' && value !== null) {
+    } else if (typeof value === "object" && value !== null) {
       // Recursively sanitize nested objects
       sanitized[key] = sanitizeMetadata(value as Record<string, unknown>);
     } else {
       sanitized[key] = value;
     }
   }
-  
+
   return sanitized;
 }
 
@@ -147,16 +147,16 @@ export function logWithContext(
 export function logPipelineStep(
   env: { ENVIRONMENT?: string },
   payload: unknown,
-  status: 'started' | 'completed' | 'failed',
+  status: "started" | "completed" | "failed",
   durationMs: number,
   error?: Error
 ): void {
   const ctx = (payload as Record<string, string> | undefined)?.correlation_id
     ? { correlation_id: (payload as Record<string, string>).correlation_id }
-    : { correlation_id: 'none' };
+    : { correlation_id: "none" };
 
-  const level = status === 'failed' ? 'error' : 'info';
-  
+  const level = status === "failed" ? "error" : "info";
+
   logWithContext(ctx.correlation_id, level, `Pipeline step ${status}`, {
     tenant_id: (payload as Record<string, string> | undefined)?.tenant_id,
     stage: (payload as Record<string, string> | undefined)?.stage,
@@ -164,7 +164,7 @@ export function logPipelineStep(
     duration_ms: durationMs,
     environment: env.ENVIRONMENT,
     error: error?.message,
-    ...(status === 'failed' && error && { error_stack: error.stack }),
+    ...(status === "failed" && error && { error_stack: error.stack }),
   });
 }
 
@@ -176,29 +176,21 @@ export function debug(
   message: string,
   meta?: Record<string, unknown>
 ): void {
-  logWithContext(correlationId, 'debug', message, meta);
+  logWithContext(correlationId, "debug", message, meta);
 }
 
 /**
  * Info level log
  */
-export function info(
-  correlationId: string,
-  message: string,
-  meta?: Record<string, unknown>
-): void {
-  logWithContext(correlationId, 'info', message, meta);
+export function info(correlationId: string, message: string, meta?: Record<string, unknown>): void {
+  logWithContext(correlationId, "info", message, meta);
 }
 
 /**
  * Warn level log
  */
-export function warn(
-  correlationId: string,
-  message: string,
-  meta?: Record<string, unknown>
-): void {
-  logWithContext(correlationId, 'warn', message, meta);
+export function warn(correlationId: string, message: string, meta?: Record<string, unknown>): void {
+  logWithContext(correlationId, "warn", message, meta);
 }
 
 /**
@@ -214,12 +206,12 @@ export function error(
     ...meta,
     error: err instanceof Error ? err.message : String(err),
   };
-  
+
   if (err instanceof Error && err.stack) {
     errorMeta.error_stack = err.stack;
   }
-  
-  logWithContext(correlationId, 'error', message, errorMeta);
+
+  logWithContext(correlationId, "error", message, errorMeta);
 }
 
 // ============================================================================
@@ -235,7 +227,7 @@ export function logQueueReceipt(
   messageId: string,
   meta?: Record<string, unknown>
 ): void {
-  logWithContext(correlationId, 'info', 'Queue message received', {
+  logWithContext(correlationId, "info", "Queue message received", {
     queue_name: queueName,
     message_id: messageId,
     ...meta,
@@ -252,7 +244,7 @@ export function logQueueComplete(
   durationMs: number,
   meta?: Record<string, unknown>
 ): void {
-  logWithContext(correlationId, 'info', 'Queue message completed', {
+  logWithContext(correlationId, "info", "Queue message completed", {
     queue_name: queueName,
     message_id: messageId,
     duration_ms: durationMs,
@@ -271,7 +263,7 @@ export function logQueueFailure(
   willRetry: boolean,
   meta?: Record<string, unknown>
 ): void {
-  logWithContext(correlationId, 'error', 'Queue message failed', {
+  logWithContext(correlationId, "error", "Queue message failed", {
     queue_name: queueName,
     message_id: messageId,
     error: error.message,
@@ -290,7 +282,7 @@ export function logDLQInsert(
   attempts: number,
   meta?: Record<string, unknown>
 ): void {
-  logWithContext(correlationId, 'error', 'Message sent to DLQ', {
+  logWithContext(correlationId, "error", "Message sent to DLQ", {
     queue_name: queueName,
     stage,
     attempts,

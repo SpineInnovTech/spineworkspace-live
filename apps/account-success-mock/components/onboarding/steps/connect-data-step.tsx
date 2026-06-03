@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { useOnboarding } from "../onboarding-context"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Check, Database, Plug, Cloud } from "lucide-react"
+import { useOnboarding } from "../onboarding-context";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Check, Database, Plug, Cloud } from "lucide-react";
 
 const DATA_SOURCES = [
   {
@@ -34,23 +34,26 @@ const DATA_SOURCES = [
     icon: Database,
     color: "#7856ff",
   },
-]
+];
 
 export default function ConnectDataStep() {
-  const { data, updateData, nextStep, prevStep } = useOnboarding()
+  const { data, updateData, nextStep, prevStep } = useOnboarding();
 
   const toggleSource = (sourceId: string) => {
-    const current = data.connectedDataSources
+    const current = data.connectedDataSources;
     const updated = current.includes(sourceId)
       ? current.filter((id) => id !== sourceId)
-      : [...current, sourceId]
-    updateData({ connectedDataSources: updated })
-  }
+      : [...current, sourceId];
+    updateData({ connectedDataSources: updated });
+  };
 
   return (
     <div className="space-y-6">
       <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold" style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}>
+        <h2
+          className="text-2xl font-bold"
+          style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}
+        >
           Connect Your Data
         </h2>
         <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
@@ -60,7 +63,7 @@ export default function ConnectDataStep() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {DATA_SOURCES.map((source) => {
-          const isConnected = data.connectedDataSources.includes(source.id)
+          const isConnected = data.connectedDataSources.includes(source.id);
           return (
             <Card
               key={source.id}
@@ -81,7 +84,10 @@ export default function ConnectDataStep() {
                       <source.icon className="w-5 h-5" style={{ color: source.color }} />
                     </div>
                     <div>
-                      <CardTitle className="text-sm font-semibold" style={{ color: "var(--forest)" }}>
+                      <CardTitle
+                        className="text-sm font-semibold"
+                        style={{ color: "var(--forest)" }}
+                      >
                         {source.name}
                       </CardTitle>
                       <CardDescription className="text-xs">{source.description}</CardDescription>
@@ -98,13 +104,16 @@ export default function ConnectDataStep() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="flex items-center gap-2 text-xs" style={{ color: "var(--ink-muted)" }}>
+                <div
+                  className="flex items-center gap-2 text-xs"
+                  style={{ color: "var(--ink-muted)" }}
+                >
                   <Plug className="w-3 h-3" />
                   {isConnected ? "Connected" : "Click to connect"}
                 </div>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </div>
 
@@ -126,5 +135,5 @@ export default function ConnectDataStep() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

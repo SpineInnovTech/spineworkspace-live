@@ -206,7 +206,9 @@ export async function verifySupabaseJWT(
   supabaseKey: string | undefined
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
   if (!supabaseUrl || !supabaseKey) {
-    console.warn("JWT verification skipped: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured");
+    console.warn(
+      "JWT verification skipped: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured"
+    );
     return null;
   }
 

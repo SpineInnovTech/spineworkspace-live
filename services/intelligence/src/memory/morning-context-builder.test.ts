@@ -123,7 +123,7 @@ describe("MorningContextBuilder", () => {
 
     // 3. Assert properties and Zod validation structure
     expect(morningContext).toBeDefined();
-    
+
     // Validate with MorningContextSchema
     const validation = MorningContextSchema.safeParse(morningContext);
     expect(validation.success).toBe(true);
@@ -138,7 +138,9 @@ describe("MorningContextBuilder", () => {
       expect(data.unresolved_items[0].severity).toBe("critical");
       expect(data.active_conversations).toContain("[user] Can you summarize the day?");
       expect(data.active_conversations).toContain("[assistant] Sure, let's look at the metrics.");
-      expect(data.strategic_focus).toContain("[preference] Focus Area: Focus on closing critical signals");
+      expect(data.strategic_focus).toContain(
+        "[preference] Focus Area: Focus on closing critical signals"
+      );
     }
   });
 });

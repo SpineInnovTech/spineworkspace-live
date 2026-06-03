@@ -97,14 +97,20 @@ async function stageNA4_RelationBinder(data: any, ctx: NormalizerContext) {
 
   const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-  const resolveId = async (targetType: string, domain: string, sourceId: string): Promise<string | null> => {
+  const resolveId = async (
+    targetType: string,
+    domain: string,
+    sourceId: string
+  ): Promise<string | null> => {
     if (!sourceId || UUID_REGEX.test(sourceId)) {
       return sourceId || null;
     }
     try {
       const tableName = `${domain}_data`;
       const query = `SELECT id FROM ${tableName} WHERE type = ? AND source_tool = ? AND source_id = ? LIMIT 1`;
-      const res = await ctx.env.D1.prepare(query).bind(targetType, ctx.source, sourceId).first() as { id: string } | null;
+      const res = (await ctx.env.D1.prepare(query)
+        .bind(targetType, ctx.source, sourceId)
+        .first()) as { id: string } | null;
       return res?.id || null;
     } catch (err) {
       console.warn(`[NA4] Relation mapping failed for ${targetType} (sourceId: ${sourceId}):`, err);
@@ -113,7 +119,7 @@ async function stageNA4_RelationBinder(data: any, ctx: NormalizerContext) {
   };
 
   const t = ctx.entity_type.toLowerCase();
-  
+
   if (t === "contact") {
     // 1. contact.account_id -> resolve to spine account UUID
     const rawAccountId = data.account_id || data.company_id;
@@ -240,26 +246,26 @@ async function stageNA5_SpinePublisher(data: any, ctx: NormalizerContext) {
         );
       })
     : ctx.env?.KNOWLEDGE
-    ? ctx.env.KNOWLEDGE.fetch("http://knowledge/knowledge/ingest", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": ctx.tenant_id,
-          "x-spine-context-category": ctx.category || "business",
-          "x-spine-context-user-id": ctx.user_id || "",
-        },
-        body: JSON.stringify(knowledgePayload),
-      })
-    : fetch(`${knowledgeUrl}/knowledge/ingest`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": ctx.tenant_id,
-          "x-spine-context-category": ctx.category || "business",
-          "x-spine-context-user-id": ctx.user_id || "",
-        },
-        body: JSON.stringify(knowledgePayload),
-      });
+      ? ctx.env.KNOWLEDGE.fetch("http://knowledge/knowledge/ingest", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": ctx.tenant_id,
+            "x-spine-context-category": ctx.category || "business",
+            "x-spine-context-user-id": ctx.user_id || "",
+          },
+          body: JSON.stringify(knowledgePayload),
+        })
+      : fetch(`${knowledgeUrl}/knowledge/ingest`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": ctx.tenant_id,
+            "x-spine-context-category": ctx.category || "business",
+            "x-spine-context-user-id": ctx.user_id || "",
+          },
+          body: JSON.stringify(knowledgePayload),
+        });
 
   try {
     const [spineRes] = await Promise.all([spinePromise, contextPromise]);

@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useOnboarding } from "../onboarding-context"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Sparkles, Users, TrendingUp, Shield } from "lucide-react"
+import { useOnboarding } from "../onboarding-context";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sparkles, Users, TrendingUp, Shield } from "lucide-react";
 
 export default function WelcomeStep() {
-  const { nextStep } = useOnboarding()
+  const { nextStep } = useOnboarding();
 
   const features = [
     {
@@ -22,14 +22,15 @@ export default function WelcomeStep() {
     {
       icon: Sparkles,
       title: "AI-Generated Insights",
-      description: "Twin proactively surfaces risks, expansion opportunities, and next best actions.",
+      description:
+        "Twin proactively surfaces risks, expansion opportunities, and next best actions.",
     },
     {
       icon: Shield,
       title: "Governed Continuity",
       description: "Every decision logged, every handoff tracked, nothing falls through cracks.",
     },
-  ]
+  ];
 
   return (
     <div className="space-y-8">
@@ -77,5 +78,5 @@ export default function WelcomeStep() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

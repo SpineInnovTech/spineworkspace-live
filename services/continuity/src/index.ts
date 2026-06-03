@@ -39,15 +39,7 @@ export type {
   TriageOutcome,
 } from "./types";
 
-import {
-  insert,
-  update,
-  select,
-  selectOne,
-  deleteRows,
-  generateId,
-  nowIso,
-} from "./supabase";
+import { insert, update, select, selectOne, deleteRows, generateId, nowIso } from "./supabase";
 
 // ============================================================================
 // Environment
@@ -178,15 +170,24 @@ app.post("/v1/continuity/events", async (c) => {
       updated_at: timestamp,
     };
 
-    const { error } = await insert(db, "memory.session_containers", session as unknown as Record<string, unknown>);
+    const { error } = await insert(
+      db,
+      "memory.session_containers",
+      session as unknown as Record<string, unknown>
+    );
     if (error) return c.json({ error: "Session create failed", message: error }, 500);
   } else {
     // Update existing session
-    const { error } = await update(db, "memory.session_containers", { id: session.id }, {
-      last_event_at: timestamp,
-      event_count: session.event_count + 1,
-      updated_at: timestamp,
-    });
+    const { error } = await update(
+      db,
+      "memory.session_containers",
+      { id: session.id },
+      {
+        last_event_at: timestamp,
+        event_count: session.event_count + 1,
+        updated_at: timestamp,
+      }
+    );
     if (error) return c.json({ error: "Session update failed", message: error }, 500);
     session.last_event_at = timestamp;
     session.event_count += 1;
@@ -201,9 +202,10 @@ app.post("/v1/continuity/events", async (c) => {
     account_id: req.account_id,
     event_type: req.type,
     source: req.source,
-    content: typeof req.content === "object" && req.content !== null
-      ? req.content as Record<string, unknown>
-      : { value: req.content },
+    content:
+      typeof req.content === "object" && req.content !== null
+        ? (req.content as Record<string, unknown>)
+        : { value: req.content },
     metadata: req.metadata || {},
     lineage: req.parent_event_id
       ? { parent_event_id: req.parent_event_id, root_session_id: sessionId }
@@ -212,7 +214,11 @@ app.post("/v1/continuity/events", async (c) => {
   };
 
   // 3. Persist event
-  const { error: eventError } = await insert(db, "memory.session_events", event as unknown as Record<string, unknown>);
+  const { error: eventError } = await insert(
+    db,
+    "memory.session_events",
+    event as unknown as Record<string, unknown>
+  );
   if (eventError) return c.json({ error: "Event write failed", message: eventError }, 500);
 
   // 4. Checkpoint if threshold reached
@@ -223,11 +229,16 @@ app.post("/v1/continuity/events", async (c) => {
 
   // 5. Auto-close session if max events reached
   if (session.event_count >= config.maxEventsPerSession) {
-    await update(db, "memory.session_containers", { id: session.id }, {
-      status: "closed",
-      triage_status: "pending",
-      updated_at: nowIso(),
-    });
+    await update(
+      db,
+      "memory.session_containers",
+      { id: session.id },
+      {
+        status: "closed",
+        triage_status: "pending",
+        updated_at: nowIso(),
+      }
+    );
 
     if (c.env.TASKS_QUEUE) {
       c.executionCtx.waitUntil(
@@ -281,7 +292,10 @@ app.get("/v1/continuity/sessions", async (c) => {
   if (until) params.last_event_at = `lte.${until}`;
 
   const { data, error, count } = await select<SessionContainer>(
-    db, "memory.session_containers", params, { count: "exact" }
+    db,
+    "memory.session_containers",
+    params,
+    { count: "exact" }
   );
 
   if (error) return c.json({ error: "Query failed", message: error }, 500);
@@ -309,24 +323,26 @@ app.get("/v1/continuity/sessions/:id", async (c) => {
 
   // 1. Get session container
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
-    db, "memory.session_containers", { id: sessionId, tenant_id: tenantId }
+    db,
+    "memory.session_containers",
+    { id: sessionId, tenant_id: tenantId }
   );
 
   if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
 
   // 2. Get events ordered by created_at
-  const { data: events } = await select<SessionEvent>(
-    db, "memory.session_events", {
-      session_id: `eq.${sessionId}`,
-      tenant_id: `eq.${tenantId}`,
-      order: "created_at.desc",
-      limit: "500",
-    }
-  );
+  const { data: events } = await select<SessionEvent>(db, "memory.session_events", {
+    session_id: `eq.${sessionId}`,
+    tenant_id: `eq.${tenantId}`,
+    order: "created_at.desc",
+    limit: "500",
+  });
 
   // 3. Get latest checkpoint
   const { data: checkpoints } = await select<ContinuityCheckpoint>(
-    db, "memory.continuity_checkpoints", {
+    db,
+    "memory.continuity_checkpoints",
+    {
       session_id: `eq.${sessionId}`,
       tenant_id: `eq.${tenantId}`,
       order: "checkpoint_at.desc",
@@ -356,7 +372,9 @@ app.post("/v1/continuity/sessions/:id/resume", async (c) => {
   const db = sb(c.env);
 
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
-    db, "memory.session_containers", { id: sessionId, tenant_id: tenantId }
+    db,
+    "memory.session_containers",
+    { id: sessionId, tenant_id: tenantId }
   );
 
   if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
@@ -366,15 +384,22 @@ app.post("/v1/continuity/sessions/:id/resume", async (c) => {
   }
 
   // Update status to active
-  await update(db, "memory.session_containers", { id: sessionId }, {
-    status: "active",
-    last_event_at: nowIso(),
-    updated_at: nowIso(),
-  });
+  await update(
+    db,
+    "memory.session_containers",
+    { id: sessionId },
+    {
+      status: "active",
+      last_event_at: nowIso(),
+      updated_at: nowIso(),
+    }
+  );
 
   // Get latest checkpoint
   const { data: checkpoints } = await select<ContinuityCheckpoint>(
-    db, "memory.continuity_checkpoints", {
+    db,
+    "memory.continuity_checkpoints",
+    {
       session_id: `eq.${sessionId}`,
       tenant_id: `eq.${tenantId}`,
       order: "checkpoint_at.desc",
@@ -385,21 +410,23 @@ app.post("/v1/continuity/sessions/:id/resume", async (c) => {
   const checkpoint = checkpoints?.[0];
 
   // Get recent events
-  const { data: events } = await select<SessionEvent>(
-    db, "memory.session_events", {
-      session_id: `eq.${sessionId}`,
-      tenant_id: `eq.${tenantId}`,
-      order: "created_at.desc",
-      limit: "100",
-    }
-  );
+  const { data: events } = await select<SessionEvent>(db, "memory.session_events", {
+    session_id: `eq.${sessionId}`,
+    tenant_id: `eq.${tenantId}`,
+    order: "created_at.desc",
+    limit: "100",
+  });
 
   return c.json({
     success: true,
     data: {
       session,
       checkpoint: checkpoint
-        ? { id: checkpoint.id, at: checkpoint.checkpoint_at, compressed_state: checkpoint.compressed_state }
+        ? {
+            id: checkpoint.id,
+            at: checkpoint.checkpoint_at,
+            compressed_state: checkpoint.compressed_state,
+          }
         : null,
       recent_events: (events || []).map((e) => ({
         id: e.id,
@@ -425,17 +452,24 @@ app.post("/v1/continuity/sessions/:id/close", async (c) => {
   const db = sb(c.env);
 
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
-    db, "memory.session_containers", { id: sessionId, tenant_id: tenantId }
+    db,
+    "memory.session_containers",
+    { id: sessionId, tenant_id: tenantId }
   );
 
   if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
 
-  await update(db, "memory.session_containers", { id: sessionId }, {
-    status: "closed",
-    triage_status: "pending",
-    last_event_at: nowIso(),
-    updated_at: nowIso(),
-  });
+  await update(
+    db,
+    "memory.session_containers",
+    { id: sessionId },
+    {
+      status: "closed",
+      triage_status: "pending",
+      last_event_at: nowIso(),
+      updated_at: nowIso(),
+    }
+  );
 
   if (c.env.TASKS_QUEUE) {
     c.executionCtx.waitUntil(
@@ -484,7 +518,9 @@ app.post("/v1/continuity/sessions/:id/triage", async (c) => {
   const db = sb(c.env);
 
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
-    db, "memory.session_containers", { id: sessionId, tenant_id: tenantId }
+    db,
+    "memory.session_containers",
+    { id: sessionId, tenant_id: tenantId }
   );
 
   if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
@@ -498,11 +534,16 @@ app.post("/v1/continuity/sessions/:id/triage", async (c) => {
   };
 
   // Update session with triage outcome
-  await update(db, "memory.session_containers", { id: sessionId }, {
-    triage_status: parsed.data.outcome === "promote_to_knowledge" ? "approved" : "rejected",
-    triage_outcome: parsed.data.outcome,
-    updated_at: nowIso(),
-  });
+  await update(
+    db,
+    "memory.session_containers",
+    { id: sessionId },
+    {
+      triage_status: parsed.data.outcome === "promote_to_knowledge" ? "approved" : "rejected",
+      triage_outcome: parsed.data.outcome,
+      updated_at: nowIso(),
+    }
+  );
 
   // If promoting, send to Knowledge service
   if (parsed.data.outcome === "promote_to_knowledge" && c.env.KNOWLEDGE) {
@@ -521,7 +562,12 @@ app.post("/v1/continuity/search", async (c) => {
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
   const body = await c.req.json().catch(() => ({}));
-  const { q, type, user_id, limit = 20 } = body as {
+  const {
+    q,
+    type,
+    user_id,
+    limit = 20,
+  } = body as {
     q?: string;
     type?: string;
     user_id?: string;
@@ -605,7 +651,9 @@ export async function handleScheduled(_event: ScheduledEvent, env: Env): Promise
 
   // Find expired sessions
   const { data: expiredSessions } = await select<SessionContainer>(
-    db, "memory.session_containers", {
+    db,
+    "memory.session_containers",
+    {
       last_event_at: `lt.${cutoffIso}`,
       status: "eq.closed",
       limit: "100",
@@ -649,25 +697,21 @@ async function createCheckpoint(
   const timestamp = nowIso();
 
   // Get first and last events for range
-  const { data: firstEvents } = await select<SessionEvent>(
-    db, "memory.session_events", {
-      session_id: `eq.${session.id}`,
-      tenant_id: `eq.${session.tenant_id}`,
-      order: "created_at.asc",
-      limit: "1",
-      select: "id",
-    }
-  );
+  const { data: firstEvents } = await select<SessionEvent>(db, "memory.session_events", {
+    session_id: `eq.${session.id}`,
+    tenant_id: `eq.${session.tenant_id}`,
+    order: "created_at.asc",
+    limit: "1",
+    select: "id",
+  });
 
-  const { data: lastEvents } = await select<SessionEvent>(
-    db, "memory.session_events", {
-      session_id: `eq.${session.id}`,
-      tenant_id: `eq.${session.tenant_id}`,
-      order: "created_at.desc",
-      limit: "1",
-      select: "id",
-    }
-  );
+  const { data: lastEvents } = await select<SessionEvent>(db, "memory.session_events", {
+    session_id: `eq.${session.id}`,
+    tenant_id: `eq.${session.tenant_id}`,
+    order: "created_at.desc",
+    limit: "1",
+    select: "id",
+  });
 
   const checkpoint = {
     id: checkpointId,
@@ -700,18 +744,17 @@ async function promoteSessionToKnowledge(
   const db = sb(env);
 
   try {
-    const { data: session } = await selectOne<SessionContainer>(
-      db, "memory.session_containers", { id: sessionId, tenant_id: tenantId }
-    );
+    const { data: session } = await selectOne<SessionContainer>(db, "memory.session_containers", {
+      id: sessionId,
+      tenant_id: tenantId,
+    });
 
-    const { data: events } = await select<SessionEvent>(
-      db, "memory.session_events", {
-        session_id: `eq.${sessionId}`,
-        tenant_id: `eq.${tenantId}`,
-        order: "created_at.asc",
-        limit: "10000",
-      }
-    );
+    const { data: events } = await select<SessionEvent>(db, "memory.session_events", {
+      session_id: `eq.${sessionId}`,
+      tenant_id: `eq.${tenantId}`,
+      order: "created_at.asc",
+      limit: "10000",
+    });
 
     const payload = {
       source: "continuity",
@@ -733,18 +776,25 @@ async function promoteSessionToKnowledge(
       },
     };
 
-    await env.KNOWLEDGE.fetch(new Request("http://internal/knowledge/ingest", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
-      body: JSON.stringify(payload),
-    }));
+    await env.KNOWLEDGE.fetch(
+      new Request("http://internal/knowledge/ingest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+        body: JSON.stringify(payload),
+      })
+    );
 
     // Mark session as promoted
     if (session) {
-      await update(db, "memory.session_containers", { id: session.id }, {
-        triage_status: "approved",
-        updated_at: nowIso(),
-      });
+      await update(
+        db,
+        "memory.session_containers",
+        { id: session.id },
+        {
+          triage_status: "approved",
+          updated_at: nowIso(),
+        }
+      );
     }
 
     console.log(`[Continuity] Promoted session ${sessionId} to knowledge`);

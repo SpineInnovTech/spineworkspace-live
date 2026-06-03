@@ -37,7 +37,9 @@ export class ChargebeeConnector extends BaseConnector {
       (typeof config.metadata?.site === "string" ? config.metadata.site : undefined);
     const baseURL =
       config.baseUrl ||
-      (site ? `https://${String(site).replace(/\.chargebee\.com$/, "")}.chargebee.com/api/v2` : "https://example.chargebee.com/api/v2");
+      (site
+        ? `https://${String(site).replace(/\.chargebee\.com$/, "")}.chargebee.com/api/v2`
+        : "https://example.chargebee.com/api/v2");
 
     this.client = axios.create({
       baseURL,
@@ -134,7 +136,10 @@ export class ChargebeeConnector extends BaseConnector {
     return query;
   }
 
-  private unwrapList(entityKey: string, payload: ChargebeeListEnvelope<any>): {
+  private unwrapList(
+    entityKey: string,
+    payload: ChargebeeListEnvelope<any>
+  ): {
     data: any[];
     next_cursor?: string;
   } {

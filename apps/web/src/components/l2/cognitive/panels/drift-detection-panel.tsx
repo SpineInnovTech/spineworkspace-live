@@ -61,7 +61,6 @@ interface ActiveBelief {
   evidenceQuality: "strong" | "moderate" | "weak" | "inferred";
 }
 
-
 const severityColor = {
   critical: "text-red-600 bg-red-100 dark:bg-red-900/30",
   high: "text-orange-600 bg-orange-100 dark:bg-orange-900/30",
@@ -211,7 +210,9 @@ export function DriftDetectionPanel({ entityType, entityId }: PanelProps) {
                         <div className="text-xs text-muted-foreground">{event.attributeName}</div>
                       </div>
                     </div>
-                    <Badge className={(severityColor as any)[event.severity] || ""}>{event.severity}</Badge>
+                    <Badge className={(severityColor as any)[event.severity] || ""}>
+                      {event.severity}
+                    </Badge>
                   </div>
 
                   {/* Drift Visualization */}
@@ -274,7 +275,9 @@ export function DriftDetectionPanel({ entityType, entityId }: PanelProps) {
                         ? `${Math.round(belief.value * 100)}%`
                         : belief.value}
                     </div>
-                    <div className={`text-xs ${(qualityColor as any)[belief.evidenceQuality] || ""}`}>
+                    <div
+                      className={`text-xs ${(qualityColor as any)[belief.evidenceQuality] || ""}`}
+                    >
                       {belief.evidenceQuality}
                     </div>
                   </div>

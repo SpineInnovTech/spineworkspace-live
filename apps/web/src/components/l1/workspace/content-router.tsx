@@ -562,9 +562,7 @@ export function ContentRouter({
     const canAccess =
       userRole === "owner" ||
       userRole === "admin" ||
-      projectedModules.some(
-        (m) => m.id === moduleId || m.path.includes(moduleId)
-      );
+      projectedModules.some((m) => m.id === moduleId || m.path.includes(moduleId));
 
     if (!canAccess) {
       return (

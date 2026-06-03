@@ -32,8 +32,6 @@ type Bindings = {
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  // LEGACY: figma.* tools removed from MCP. Figma is a connector, not a Spine tool.
-  FIGMA_ACCESS_TOKEN?: string;
   // Spine-native routing
   INTELLIGENCE_URL?: string;
   SERVICE_SECRET?: string;
@@ -82,13 +80,14 @@ app.use("*", async (c, next) => {
 app.use("/invoke", async (c, next) => {
   const ip = c.req.header("cf-connecting-ip") || "unknown";
   const rateLimitKey = `rate_limit:${ip}`;
-  
+
   // Simple rate limiting using KV (if available)
   if (c.env.MCP_IDEMPOTENCY) {
     const current = await c.env.MCP_IDEMPOTENCY.get(rateLimitKey);
     const count = current ? parseInt(current) : 0;
-    
-    if (count >= 100) { // 100 requests per minute
+
+    if (count >= 100) {
+      // 100 requests per minute
       return c.json(
         {
           status: "error",
@@ -100,7 +99,7 @@ app.use("/invoke", async (c, next) => {
         429
       );
     }
-    
+
     // Increment counter
     await c.env.MCP_IDEMPOTENCY.put(
       rateLimitKey,
@@ -108,7 +107,7 @@ app.use("/invoke", async (c, next) => {
       { expirationTtl: 60 } // 1 minute TTL
     );
   }
-  
+
   await next();
 });
 
@@ -143,7 +142,7 @@ app.get("/health", (c) => {
     timestamp: new Date().toISOString(),
     features: ["session-capture", "auto-embedding", "entity-linking", "correlation-tracing"],
     tools: {
-      count: 16,
+      count: 18,
       names: [
         "kb.write_session_summary",
         "kb.write_article",
@@ -152,15 +151,16 @@ app.get("/health", (c) => {
         "kb.search",
         "kb.topic_upsert",
         "kb.topic_list",
-        "figma.get_file",
-        "figma.get_components",
-        "figma.get_node",
-        "figma.export_image",
-        "figma.get_comments",
         "memory.write_conversational",
         "memory.read_conversational",
         "memory.upsert_org",
         "memory.search_org",
+        "memory.propose",
+        "book.get_episodes",
+        "book.get_episode",
+        "book.create_episode",
+        "book.add_primitive",
+        "book.search_by_entity",
       ],
     },
   });
@@ -189,28 +189,6 @@ app.get("/tools", toolsHandler);
 
 // Tool invocation
 app.post("/invoke", invokeHandler);
-
-// Test Figma connectivity
-app.get("/test/figma", async (c) => {
-  const log = c.get("log");
-
-  if (!c.env.FIGMA_ACCESS_TOKEN) {
-    log.warn("Figma token not configured");
-    return c.json({ success: false, error: "FIGMA_ACCESS_TOKEN not set" }, 503);
-  }
-
-  try {
-    // Import the test function
-    const { testFigmaConnection } = await import("./lib/figma-auth");
-    const result = await testFigmaConnection(c.env);
-
-    log.info("Figma connectivity test", { success: result.success });
-    return c.json(result);
-  } catch (error: any) {
-    log.error("Figma test failed", { error: error.message });
-    return c.json({ success: false, error: error.message }, 500);
-  }
-});
 
 // ============================================================================
 // AI SESSION MEMORY CAPTURE (Part 1)

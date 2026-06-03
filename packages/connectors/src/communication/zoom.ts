@@ -225,7 +225,13 @@ export class ZoomConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   async getMeetings(
     userId: string = "me",
-    params?: { type?: string; page_size?: number; next_page_token?: string; from?: string; to?: string }
+    params?: {
+      type?: string;
+      page_size?: number;
+      next_page_token?: string;
+      from?: string;
+      to?: string;
+    }
   ): Promise<ZoomPaginatedResponse<ZoomMeeting> & { meetings: ZoomMeeting[] }> {
     try {
       const response = await this.client.get(`/users/${userId}/meetings`, {
@@ -299,7 +305,9 @@ export class ZoomConnector extends BaseConnector {
   async getMeetingParticipants(
     meetingId: number | string,
     params?: { page_size?: number; next_page_token?: string }
-  ): Promise<ZoomPaginatedResponse<ZoomMeetingParticipant> & { participants: ZoomMeetingParticipant[] }> {
+  ): Promise<
+    ZoomPaginatedResponse<ZoomMeetingParticipant> & { participants: ZoomMeetingParticipant[] }
+  > {
     try {
       const response = await this.client.get(`/past_meetings/${meetingId}/participants`, {
         params: { page_size: 30, ...params },
@@ -318,10 +326,16 @@ export class ZoomConnector extends BaseConnector {
     params?: { from?: string; to?: string; page_size?: number; next_page_token?: string }
   ): Promise<ZoomPaginatedResponse<ZoomRecording> & { meetings: ZoomRecording[] }> {
     try {
-      const from = params?.from || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const from =
+        params?.from || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
       const to = params?.to || new Date().toISOString().slice(0, 10);
       const response = await this.client.get(`/users/${userId}/recordings`, {
-        params: { from, to, page_size: params?.page_size || 30, next_page_token: params?.next_page_token },
+        params: {
+          from,
+          to,
+          page_size: params?.page_size || 30,
+          next_page_token: params?.next_page_token,
+        },
       });
       return response.data;
     } catch (error) {
@@ -366,10 +380,17 @@ export class ZoomConnector extends BaseConnector {
     next_page_token?: string;
   }): Promise<any> {
     try {
-      const from = params?.from || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const from =
+        params?.from || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
       const to = params?.to || new Date().toISOString().slice(0, 10);
       const response = await this.client.get("/metrics/meetings", {
-        params: { from, to, type: params?.type || "past", page_size: params?.page_size || 30, next_page_token: params?.next_page_token },
+        params: {
+          from,
+          to,
+          type: params?.type || "past",
+          page_size: params?.page_size || 30,
+          next_page_token: params?.next_page_token,
+        },
       });
       return response.data;
     } catch (error) {

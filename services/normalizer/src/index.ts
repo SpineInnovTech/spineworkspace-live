@@ -986,9 +986,9 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
 
   // Write to Spine via the routed endpoint — entity_type determines schema.table
   const entityType = entities[0]?.entity_type || "activity";
-  
+
   let writeResponse;
-  
+
   if ((env as any).MCP) {
     writeResponse = await (env as any).MCP.fetch("http://internal/invoke", {
       method: "POST",
@@ -999,9 +999,9 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
           tenant_id: msg.tenant_id,
           entity_type: canonicalType,
           entity_id: entities[0].source_id,
-          payload: entities
-        }
-      })
+          payload: entities,
+        },
+      }),
     });
   } else {
     const spineUrl = `https://spine/v1/spine/${encodeURIComponent(entityType)}`;
@@ -1020,7 +1020,6 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       })
     );
   }
-
 
   if (!writeResponse.ok) {
     throw new Error(`Spine write failed: ${writeResponse.status} ${await writeResponse.text()}`);

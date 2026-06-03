@@ -3,9 +3,7 @@
  *
  * Real intent: MCP is the protocol layer for external AI systems (Claude, ChatGPT, Perplexity, etc.)
  * to talk to IntegrateWise. Primary tools are Knowledge Bank (kb.*): session summaries, articles,
- * search, topics — Flow C ingest and compounding. Figma (figma.*) is an optional provider extension:
- * when FIGMA_ACCESS_TOKEN is set, AIs can call the Figma API via this same endpoint. More
- * provider namespaces (e.g. other design or productivity tools) can be added the same way.
+ * search, topics — Flow C ingest and compounding.
  */
 
 import type { Context } from "hono";
@@ -32,8 +30,6 @@ export type Bindings = {
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  // LEGACY: Figma tools removed from MCP. Figma is a connector, not a Spine tool.
-  FIGMA_ACCESS_TOKEN?: string;
   // Spine-native routing
   INTELLIGENCE_URL?: string; // Fallback URL for intelligence worker (signals, proposals)
   SERVICE_SECRET?: string; // Internal service auth
@@ -153,58 +149,6 @@ async function fetchApprovedMemories(
 // ============================================================================
 
 const TOOL_DEFINITIONS = [
-
-  {
-    name: "pipeline.ingest",
-    description: "Ingest a raw entity into the IntegrateWise Normalizer pipeline (Stage 1).",
-    permissions: ["Admin"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id", "source", "source_type", "payload"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        source: { type: "string" },
-        source_type: { type: "string", enum: ["loader_creamy", "loader_delta", "loader_full", "webhook", "manual"] },
-        payload: { type: "object", additionalProperties: true },
-      },
-    },
-    output_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["status", "message_id"],
-      properties: {
-        status: { type: "string" },
-        message_id: { type: "string" },
-      },
-    },
-  },
-  {
-    name: "spine.write",
-    description: "Write a fully normalized entity to the Spine (Stage 8).",
-    permissions: ["Admin"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id", "entity_type", "entity_id", "payload"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        entity_type: { type: "string" },
-        entity_id: { type: "string" },
-        payload: { type: "object", additionalProperties: true },
-      },
-    },
-    output_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["status", "entity_id"],
-      properties: {
-        status: { type: "string" },
-        entity_id: { type: "string" },
-      },
-    },
-  },
-
   {
     name: "kb.write_session_summary",
     description:
@@ -566,15 +510,20 @@ const TOOL_DEFINITIONS = [
     input_schema: {
       type: "object",
       additionalProperties: false,
-      required: ["tenant_id", "category", "key", "content"],
+      required: ["tenant_id", "category", "topic", "content"],
       properties: {
         tenant_id: { type: "string", minLength: 1 },
         category: { type: "string", minLength: 1 },
-        key: { type: "string", minLength: 1 },
+        topic: { type: "string", minLength: 1 },
         content: { type: "string", minLength: 1 },
         source: { type: "string" },
         confidence: { type: "number", minimum: 0, maximum: 1 },
-        governance_state: { type: "string", enum: ["draft", "pending", "approved", "rejected"], default: "draft" },
+        tier: { type: "string", enum: ["standard", "elevated", "critical"], default: "standard" },
+        governance_state: {
+          type: "string",
+          enum: ["staging", "draft", "pending", "approved", "rejected", "published", "archived"],
+          default: "staging",
+        },
         metadata: { type: "object", additionalProperties: true, default: {} },
       },
     },
@@ -591,7 +540,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "memory.search_org",
     description:
-      "Search organizational memory entries by category, key, or content. Supports partial text matching on key and content fields.",
+      "Search organizational memory entries by category, topic, or content. Supports partial text matching on topic and content fields.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -600,9 +549,9 @@ const TOOL_DEFINITIONS = [
       properties: {
         tenant_id: { type: "string", minLength: 1 },
         category: { type: "string" },
-        key: { type: "string" },
+        topic: { type: "string" },
         content: { type: "string" },
-        governance_state: { type: "string", enum: ["draft", "pending", "approved", "rejected"] },
+        governance_state: { type: "string", enum: ["staging", "draft", "pending", "approved", "rejected", "published", "archived"] },
         limit: { type: "integer", default: 20, maximum: 100 },
         offset: { type: "integer", default: 0 },
       },
@@ -617,14 +566,15 @@ const TOOL_DEFINITIONS = [
           items: {
             type: "object",
             additionalProperties: false,
-            required: ["id", "category", "key", "content", "created_at"],
+            required: ["id", "category", "topic", "content", "created_at"],
             properties: {
               id: { type: "string", format: "uuid" },
               category: { type: "string" },
-              key: { type: "string" },
+              topic: { type: "string" },
               content: { type: "string" },
-              source: { type: "string" },
+              source_session_id: { type: "string" },
               confidence: { type: "number" },
+              tier: { type: "string" },
               governance_state: { type: "string" },
               metadata: { type: "object" },
               created_at: { type: "string", format: "date-time" },
@@ -650,9 +600,20 @@ const TOOL_DEFINITIONS = [
         tenant_id: { type: "string", minLength: 1 },
         content_type: {
           type: "string",
-          enum: ["decision", "commitment", "insight", "risk", "solution",
-            "preference", "relationship", "context", "pattern",
-            "error_resolution", "skill_update", "external_signal"],
+          enum: [
+            "decision",
+            "commitment",
+            "insight",
+            "risk",
+            "solution",
+            "preference",
+            "relationship",
+            "context",
+            "pattern",
+            "error_resolution",
+            "skill_update",
+            "external_signal",
+          ],
         },
         title: { type: "string", minLength: 1 },
         body: { type: "string", minLength: 1 },
@@ -680,499 +641,6 @@ const TOOL_DEFINITIONS = [
       },
     },
   },
-  // Figma API tools (require FIGMA_ACCESS_TOKEN)
-  {
-    name: "figma.get_file",
-    description: "Fetch a Figma file's document tree, pages, and components.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key"],
-      properties: {
-        file_key: { type: "string", description: "Figma file key from the URL" },
-        depth: { type: "integer", default: 2, description: "Node tree depth" },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.get_components",
-    description: "List all published components in a Figma file.",
-    permissions: ["Admin", "Member", "Viewer"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key"],
-      properties: { file_key: { type: "string" } },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.get_node",
-    description: "Get a specific node (frame, component, etc.) from a Figma file.",
-    permissions: ["Admin", "Member", "Viewer"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key", "node_id"],
-      properties: {
-        file_key: { type: "string" },
-        node_id: { type: "string", description: "Node ID from Figma" },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.export_image",
-    description: "Export a Figma node as an image (PNG/SVG/PDF). Returns image URLs.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key", "node_id"],
-      properties: {
-        file_key: { type: "string" },
-        node_id: { type: "string" },
-        format: { type: "string", enum: ["png", "svg", "pdf", "jpg"], default: "png" },
-        scale: { type: "number", default: 1 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "figma.get_comments",
-    description: "Fetch all comments on a Figma file.",
-    permissions: ["Admin", "Member", "Viewer"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["file_key"],
-      properties: { file_key: { type: "string" } },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ════════════════════════════════════════════════════════════════════════════
-  // CONNECTOR TOOLS — External tool integrations via MCP
-  // ════════════════════════════════════════════════════════════════════════════
-
-  // ── CRM Connectors ──────────────────────────────────────────────────────
-  {
-    name: "crm.salesforce.get_contacts",
-    description: "Get contacts from Salesforce CRM.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-        offset: { type: "integer", minimum: 0, default: 0 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "crm.salesforce.get_accounts",
-    description: "Get accounts from Salesforce CRM.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "crm.salesforce.get_deals",
-    description: "Get deals/opportunities from Salesforce CRM.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        stage: { type: "string" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "crm.hubspot.get_contacts",
-    description: "Get contacts from HubSpot CRM.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "crm.hubspot.get_deals",
-    description: "Get deals from HubSpot CRM.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        stage: { type: "string" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── Email Connectors ────────────────────────────────────────────────────
-  {
-    name: "email.gmail.get_threads",
-    description: "Get email threads from Gmail.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        label: { type: "string", default: "INBOX" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "email.gmail.get_messages",
-    description: "Get messages from a Gmail thread.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id", "thread_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        thread_id: { type: "string", minLength: 1 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "email.outlook.get_messages",
-    description: "Get messages from Outlook.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        folder: { type: "string", default: "inbox" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── Chat Connectors ─────────────────────────────────────────────────────
-  {
-    name: "chat.slack.get_channels",
-    description: "Get channels from Slack.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "chat.slack.get_messages",
-    description: "Get messages from a Slack channel.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id", "channel_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        channel_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "chat.teams.get_channels",
-    description: "Get channels from Microsoft Teams.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── Docs Connectors ─────────────────────────────────────────────────────
-  {
-    name: "docs.notion.get_pages",
-    description: "Get pages from Notion.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        database_id: { type: "string" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "docs.notion.get_databases",
-    description: "Get databases from Notion.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "docs.googledrive.get_files",
-    description: "Get files from Google Drive.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        folder_id: { type: "string" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── Support Connectors ──────────────────────────────────────────────────
-  {
-    name: "support.zendesk.get_tickets",
-    description: "Get tickets from Zendesk.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        status: { type: "string", enum: ["open", "pending", "solved", "closed"] },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "support.intercom.get_conversations",
-    description: "Get conversations from Intercom.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        state: { type: "string", enum: ["open", "closed"] },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── Finance Connectors ──────────────────────────────────────────────────
-  {
-    name: "finance.quickbooks.get_invoices",
-    description: "Get invoices from QuickBooks.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        status: { type: "string", enum: ["paid", "unpaid", "overdue"] },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "finance.xero.get_invoices",
-    description: "Get invoices from Xero.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        status: { type: "string" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── GitHub Connector ────────────────────────────────────────────────────
-  {
-    name: "github.get_repos",
-    description: "Get repositories from GitHub.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "github.get_issues",
-    description: "Get issues from a GitHub repository.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id", "repo"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        repo: { type: "string", minLength: 1 },
-        state: { type: "string", enum: ["open", "closed", "all"] },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "github.get_prs",
-    description: "Get pull requests from a GitHub repository.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id", "repo"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        repo: { type: "string", minLength: 1 },
-        state: { type: "string", enum: ["open", "closed", "all"] },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── Calendar Connectors ─────────────────────────────────────────────────
-  {
-    name: "calendar.google.get_events",
-    description: "Get events from Google Calendar.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        calendar_id: { type: "string", default: "primary" },
-        time_min: { type: "string", format: "date-time" },
-        time_max: { type: "string", format: "date-time" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "calendar.outlook.get_events",
-    description: "Get events from Outlook Calendar.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
-  // ── Task/Project Connectors ─────────────────────────────────────────────
-  {
-    name: "project.jira.get_issues",
-    description: "Get issues from Jira.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        project: { type: "string" },
-        status: { type: "string" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-  {
-    name: "project.linear.get_issues",
-    description: "Get issues from Linear.",
-    permissions: ["Admin", "Member"],
-    input_schema: {
-      type: "object",
-      additionalProperties: false,
-      required: ["tenant_id"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        team: { type: "string" },
-        state: { type: "string" },
-        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
-      },
-    },
-    output_schema: { type: "object", additionalProperties: true },
-  },
-
   // ── Book of Projects (Institutional Knowledge) ──────────────────────────
   {
     name: "book.get_episodes",
@@ -1262,7 +730,6 @@ const TOOL_DEFINITIONS = [
     },
     output_schema: { type: "object", additionalProperties: true },
   },
-
 ] as const;
 
 // ============================================================================
@@ -1331,31 +798,6 @@ export const TopicUpsertInputSchema = z.object({
 
 export const TopicListInputSchema = z.object({
   tenant_id: z.string().min(1),
-});
-
-export const FigmaGetFileInputSchema = z.object({
-  file_key: z.string().min(1),
-  depth: z.number().int().min(0).max(4).default(2),
-});
-
-export const FigmaGetComponentsInputSchema = z.object({
-  file_key: z.string().min(1),
-});
-
-export const FigmaGetNodeInputSchema = z.object({
-  file_key: z.string().min(1),
-  node_id: z.string().min(1),
-});
-
-export const FigmaExportImageInputSchema = z.object({
-  file_key: z.string().min(1),
-  node_id: z.string().min(1),
-  format: z.enum(["png", "svg", "pdf", "jpg"]).default("png"),
-  scale: z.number().min(0.01).max(4).default(1),
-});
-
-export const FigmaGetCommentsInputSchema = z.object({
-  file_key: z.string().min(1),
 });
 
 // ============================================================================
@@ -1436,10 +878,10 @@ export async function verifyAuth(
   mcpKeyHeader: string | null,
   isServiceBinding: boolean,
   log: Log,
-  env: { 
-    MCP_CONNECTOR_API_KEY?: string; 
-    TRIAGE_BOT_API_KEY?: string; 
-    SUPABASE_URL?: string; 
+  env: {
+    MCP_CONNECTOR_API_KEY?: string;
+    TRIAGE_BOT_API_KEY?: string;
+    SUPABASE_URL?: string;
     SUPABASE_SERVICE_ROLE_KEY?: string;
     CF_ACCESS_TEAM_DOMAIN?: string;
     CF_ACCESS_AUD?: string;
@@ -1450,6 +892,14 @@ export async function verifyAuth(
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
   // Service-to-service requests (no auth header needed due to Cloudflare binding)
   if (isServiceBinding) {
+    const tenant_id = (tenantHeader || "").trim();
+    if (tenant_id) {
+      return {
+        tenant_id,
+        user_id: (userHeader || "").trim() || "service-account",
+        roles: ["Admin"],
+      };
+    }
     return {
       tenant_id: "service-account",
       user_id: "service-account",
@@ -1470,7 +920,7 @@ export async function verifyAuth(
       if (payload) {
         const actor = extractActorFromAccess(payload);
         const tenant_id = (tenantHeader || "").trim() || actor.email.split("@")[0] || "cf-access";
-        
+
         log.info("Cloudflare Access auth successful", {
           user_id: actor.user_id,
           email: actor.email,
@@ -1496,6 +946,38 @@ export async function verifyAuth(
   if (!token) {
     return null;
   }
+
+  // --- Start IntegrateWise OAuth Verification ---
+  if (token.split(".").length === 3) {
+    try {
+      const parts = token.split(".");
+      const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(b64));
+      const issuer = payload.iss || "";
+      const audience = payload.aud || "";
+
+      if (issuer.includes("auth.integratewise.")) {
+        const { verifyJWT } = await import("../../../gateway/src/lib/jwt");
+        const result = await verifyJWT(token, issuer, audience);
+        if (result.valid && result.payload) {
+          log.info("IntegrateWise OAuth token verification successful", {
+            tenant_id: result.payload.tenant_id,
+            user_id: result.payload.sub,
+          });
+          return {
+            tenant_id: result.payload.tenant_id,
+            user_id: result.payload.sub,
+            roles: [result.payload.role || "Member"],
+          };
+        } else {
+          log.warn("IntegrateWise OAuth token verification failed", { error: result.error });
+        }
+      }
+    } catch (e: any) {
+      log.debug("Not an IntegrateWise OAuth token or verification error", { error: e.message });
+    }
+  }
+  // --- End IntegrateWise OAuth Verification ---
 
   // Triage bot API key: grants TriageBot role + write access to protected tools
   if (env.TRIAGE_BOT_API_KEY && token === env.TRIAGE_BOT_API_KEY) {
@@ -1533,12 +1015,12 @@ export async function verifyAuth(
       env.SUPABASE_URL,
       env.SUPABASE_SERVICE_ROLE_KEY
     );
-    
+
     if (!result) {
       log.warn("JWT verification failed: invalid signature or missing Supabase config");
       return null;
     }
-    
+
     return result;
   } catch (error) {
     log.warn("Token verification failed", {
@@ -1554,11 +1036,13 @@ export async function verifyAuth(
  * All agents have read access to non-protected tools.
  */
 export function checkPermission(toolName: string, userRoles: string[]): boolean {
-  const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName) as {
-    name: string;
-    permissions: string[];
-    triage_bot_only?: boolean;
-  } | undefined;
+  const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName) as
+    | {
+        name: string;
+        permissions: string[];
+        triage_bot_only?: boolean;
+      }
+    | undefined;
   if (!tool) {
     return false;
   }
@@ -2188,94 +1672,6 @@ export async function topicList(
 }
 
 // ============================================================================
-// FIGMA API (direct to api.figma.com)
-// ============================================================================
-
-const FIGMA_API_BASE = "https://api.figma.com/v1";
-
-export async function handleFigmaInvoke(
-  toolName: string,
-  args: Record<string, unknown>,
-  figmaToken: string,
-  log: Log
-): Promise<unknown> {
-  const headers: Record<string, string> = {
-    "X-Figma-Token": figmaToken,
-  };
-
-  switch (toolName) {
-    case "figma.get_file": {
-      const { file_key, depth } = FigmaGetFileInputSchema.parse(args);
-      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}?depth=${depth ?? 2}`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.get_components": {
-      const { file_key } = FigmaGetComponentsInputSchema.parse(args);
-      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}/components`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.get_node": {
-      const { file_key, node_id } = FigmaGetNodeInputSchema.parse(args);
-      const res = await fetch(
-        `${FIGMA_API_BASE}/files/${file_key}/nodes?ids=${encodeURIComponent(node_id)}`,
-        { headers }
-      );
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.export_image": {
-      const { file_key, node_id, format, scale } = FigmaExportImageInputSchema.parse(args);
-      const params = new URLSearchParams({
-        ids: node_id,
-        format: format ?? "png",
-        scale: String(scale ?? 1),
-      });
-      const res = await fetch(`${FIGMA_API_BASE}/images/${file_key}?${params.toString()}`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    case "figma.get_comments": {
-      const { file_key } = FigmaGetCommentsInputSchema.parse(args);
-      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}/comments`, {
-        headers,
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
-        throw new Error(`Figma API error ${res.status}: ${errText}`);
-      }
-      return (await res.json()) as unknown;
-    }
-    default:
-      throw new Error(`Unknown Figma tool: ${toolName}`);
-  }
-}
-
-// ============================================================================
 // MEMORY LAYER HANDLERS
 // ============================================================================
 
@@ -2394,10 +1790,11 @@ export async function upsertOrg(
   const body = {
     tenant_id: input.tenant_id,
     category: input.category,
-    key: input.key,
+    topic: input.topic,
     content: input.content,
-    source: input.source || "mcp-connector",
+    source_session_id: input.source || "mcp-connector",
     confidence: input.confidence ?? 0.8,
+    tier: input.tier || "standard",
     governance_state: input.governance_state,
     metadata: input.metadata || {},
     updated_at: new Date().toISOString(),
@@ -2440,9 +1837,10 @@ export async function searchOrg(
   url.searchParams.set("select", "*");
   url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
   if (input.category) url.searchParams.set("category", `eq.${input.category}`);
-  if (input.key) url.searchParams.set("key", `ilike.*${input.key}*`);
+  if (input.topic) url.searchParams.set("topic", `ilike.*${input.topic}*`);
   if (input.content) url.searchParams.set("content", `ilike.*${input.content}*`);
-  if (input.governance_state) url.searchParams.set("governance_state", `eq.${input.governance_state}`);
+  if (input.governance_state)
+    url.searchParams.set("governance_state", `eq.${input.governance_state}`);
   url.searchParams.set("order", "updated_at.desc");
   url.searchParams.set("limit", String(input.limit));
   url.searchParams.set("offset", String(input.offset));
@@ -2467,9 +1865,10 @@ export async function searchOrg(
   countUrl.searchParams.set("select", "id");
   countUrl.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
   if (input.category) countUrl.searchParams.set("category", `eq.${input.category}`);
-  if (input.key) countUrl.searchParams.set("key", `ilike.*${input.key}*`);
+  if (input.topic) countUrl.searchParams.set("topic", `ilike.*${input.topic}*`);
   if (input.content) countUrl.searchParams.set("content", `ilike.*${input.content}*`);
-  if (input.governance_state) countUrl.searchParams.set("governance_state", `eq.${input.governance_state}`);
+  if (input.governance_state)
+    countUrl.searchParams.set("governance_state", `eq.${input.governance_state}`);
   const countRes = await fetch(countUrl.toString(), {
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -2491,9 +1890,18 @@ export async function searchOrg(
 export const ProposeMemoryInputSchema = z.object({
   tenant_id: z.string().min(1),
   content_type: z.enum([
-    "decision", "commitment", "insight", "risk", "solution",
-    "preference", "relationship", "context", "pattern",
-    "error_resolution", "skill_update", "external_signal",
+    "decision",
+    "commitment",
+    "insight",
+    "risk",
+    "solution",
+    "preference",
+    "relationship",
+    "context",
+    "pattern",
+    "error_resolution",
+    "skill_update",
+    "external_signal",
   ]),
   title: z.string().min(1),
   body: z.string().min(1),
@@ -2525,22 +1933,32 @@ export async function proposeMemory(
      confidence, reasoning_summary, evidence_count,
      ops_priority, ops_surface, created_at, updated_at)
      VALUES (?, ?, 'pending_review', 'manual', ?, ?, ?, ?, 'custom', '{}', '{}', ?, ?, ?, 0, 'medium', 'queue', ?, ?)`
-  ).bind(
-    id,
-    input.tenant_id,
-    input.target_entity_id || "manual",
-    input.target_entity_type || "memory",
-    JSON.stringify({ source: "memory.propose", source_context: input.source_context, tags: input.tags }),
-    id,
-    input.title,
-    input.confidence,
-    input.body,
-    input.evidence_chain?.length || 0,
-    now,
-    now
-  ).run();
+  )
+    .bind(
+      id,
+      input.tenant_id,
+      input.target_entity_id || "manual",
+      input.target_entity_type || "memory",
+      JSON.stringify({
+        source: "memory.propose",
+        source_context: input.source_context,
+        tags: input.tags,
+      }),
+      id,
+      input.title,
+      input.confidence,
+      input.body,
+      input.evidence_chain?.length || 0,
+      now,
+      now
+    )
+    .run();
 
-  log.info("memory.propose submitted", { id, content_type: input.content_type, title: input.title });
+  log.info("memory.propose submitted", {
+    id,
+    content_type: input.content_type,
+    title: input.title,
+  });
 
   return { id, status: "pending_review", created_at: now };
 }
@@ -2579,7 +1997,7 @@ export async function getEpisodes(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   return { episodes };
 }
 
@@ -2611,7 +2029,7 @@ export async function getEpisode(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   if (episodes.length === 0) throw new Error("Episode not found");
   return episodes[0];
 }
@@ -2620,7 +2038,13 @@ export async function getEpisode(
  * Tool: book.create_episode
  */
 export async function createEpisode(
-  input: { tenant_id: string; title: string; description?: string; entity_refs?: any[]; created_by: string },
+  input: {
+    tenant_id: string;
+    title: string;
+    description?: string;
+    entity_refs?: any[];
+    created_by: string;
+  },
   env: Bindings,
   _log: Log
 ): Promise<any> {
@@ -2633,13 +2057,13 @@ export async function createEpisode(
     tenant_id: input.tenant_id,
     title: input.title,
     description: input.description || null,
-    status: 'active',
+    status: "active",
     entity_refs: input.entity_refs || [],
     created_by: input.created_by,
   };
 
   const response = await fetch(url, {
-    method: 'POST',
+    method: "POST",
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
@@ -2653,7 +2077,7 @@ export async function createEpisode(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   _log.info("book.create_episode", { id: episodes[0].id, title: input.title });
   return episodes[0];
 }
@@ -2662,7 +2086,16 @@ export async function createEpisode(
  * Tool: book.add_primitive
  */
 export async function addPrimitive(
-  input: { tenant_id: string; episode_id: string; type: string; content: string; source?: string; confidence?: number; entity_refs?: any[]; created_by: string },
+  input: {
+    tenant_id: string;
+    episode_id: string;
+    type: string;
+    content: string;
+    source?: string;
+    confidence?: number;
+    entity_refs?: any[];
+    created_by: string;
+  },
   env: Bindings,
   _log: Log
 ): Promise<any> {
@@ -2683,7 +2116,7 @@ export async function addPrimitive(
   };
 
   const response = await fetch(url, {
-    method: 'POST',
+    method: "POST",
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
@@ -2697,8 +2130,12 @@ export async function addPrimitive(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const primitives = await response.json() as any[];
-  _log.info("book.add_primitive", { id: primitives[0].id, type: input.type, episode_id: input.episode_id });
+  const primitives = (await response.json()) as any[];
+  _log.info("book.add_primitive", {
+    id: primitives[0].id,
+    type: input.type,
+    episode_id: input.episode_id,
+  });
   return primitives[0];
 }
 
@@ -2732,7 +2169,7 @@ export async function searchByEntity(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   return { episodes };
 }
 
@@ -2954,38 +2391,6 @@ export async function invokeHandler(c: Context) {
       case "memory.propose": {
         const input = ProposeMemoryInputSchema.parse(request.tool.arguments);
         result = await proposeMemory(input, c.env as Bindings, log);
-        break;
-      }
-      case "figma.get_file":
-      case "figma.get_components":
-      case "figma.get_node":
-      case "figma.export_image":
-      case "figma.get_comments": {
-        const token = (c.env as Bindings).FIGMA_ACCESS_TOKEN;
-        if (!token) {
-          return c.json(
-            {
-              request_id: request.request_id,
-              status: "error",
-              tool: { name: request.tool.name },
-              error: {
-                code: "INTERNAL" as ErrorCode,
-                message: "Figma integration not configured. Set FIGMA_ACCESS_TOKEN on the Worker.",
-              },
-              meta: {
-                server_time: new Date().toISOString(),
-                trace_id: traceId,
-              },
-            },
-            503
-          );
-        }
-        result = await handleFigmaInvoke(
-          request.tool.name,
-          request.tool.arguments as Record<string, unknown>,
-          token,
-          log
-        );
         break;
       }
       default:

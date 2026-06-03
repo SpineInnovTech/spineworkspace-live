@@ -13,13 +13,9 @@ export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
 export const ACTIVE_SPINE_PROVIDER: SpineProvider =
   (import.meta.env.VITE_SPINE_PROVIDER as SpineProvider) || "spine-db";
 
-export const spineUrl =
-  import.meta.env.VITE_SPINE_URL ||
-  `https://${projectId}.supabase.co`;
+export const spineUrl = import.meta.env.VITE_SPINE_URL || `https://${projectId}.supabase.co`;
 
-const anonKey =
-  import.meta.env.VITE_SPINE_ANON_KEY ||
-  publicAnonKey;
+const anonKey = import.meta.env.VITE_SPINE_ANON_KEY || publicAnonKey;
 
 // Helper to decode Base64 obfuscated table names at runtime
 function decodeTable(name: string): string {
@@ -96,7 +92,7 @@ const MOCK_CONNECTORS = [
     sync_enabled: true,
     created_at: new Date(Date.now() - 15 * 86400000).toISOString(),
     updated_at: new Date().toISOString(),
-  }
+  },
 ];
 
 const MOCK_CHECKPOINTS = [
@@ -128,7 +124,7 @@ const MOCK_CHECKPOINTS = [
     started_at: new Date(Date.now() - 1 * 60000).toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
-  }
+  },
 ];
 
 const MOCK_QUARANTINE = [
@@ -155,7 +151,7 @@ const MOCK_QUARANTINE = [
     reason_detail: "Lead has no email or phone number - marked as invalid noise",
     payload: { company: "Unknown LLC", stage: "junk" },
     created_at: new Date(Date.now() - 20 * 60000).toISOString(),
-  }
+  },
 ];
 
 const MOCK_CURATION = [
@@ -166,13 +162,14 @@ const MOCK_CURATION = [
     governance_state: "proposed",
     source: "twin:reasoning",
     continuity_weight: 0.94,
-    content: "Customer Northwind Logistics has silent champion for 14 days. Recommending executive check-in proposal.",
+    content:
+      "Customer Northwind Logistics has silent champion for 14 days. Recommending executive check-in proposal.",
     entity_refs: [{ type: "account", id: "acc-northwind", name: "Northwind Logistics" }],
     hitl_required: true,
     hitl_reason: "High-priority memory recommendation: ARR at risk",
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
-  }
+  },
 ];
 
 const MOCK_SCHEMA = [
@@ -183,7 +180,7 @@ const MOCK_SCHEMA = [
     department: "CUSTOMER_SUCCESS",
     industry_relevance: ["SaaS", "Enterprise"],
     updated_at: new Date().toISOString(),
-  }
+  },
 ];
 
 // 2. Mock / Proxy database client driver
@@ -193,17 +190,25 @@ const mockOrProxyClient = {
       data: {
         session: {
           access_token: "mock-jwt-token",
-          user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } },
-        } as any
+          user: {
+            id: "user-mock-123",
+            email: "connect@integratewise.ai",
+            user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+          },
+        } as any,
       },
-      error: null
+      error: null,
     }),
     onAuthStateChange: (cb: any) => {
       // Auto-trigger signed in event to bootstrap UI instantly
       setTimeout(() => {
         cb("SIGNED_IN", {
           access_token: "mock-jwt-token",
-          user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } }
+          user: {
+            id: "user-mock-123",
+            email: "connect@integratewise.ai",
+            user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+          },
         });
       }, 50);
       return { data: { subscription: { unsubscribe: () => {} } } };
@@ -212,32 +217,40 @@ const mockOrProxyClient = {
       data: {
         session: {
           access_token: "mock-jwt-token",
-          user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } }
-        } as any
+          user: {
+            id: "user-mock-123",
+            email: "connect@integratewise.ai",
+            user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+          },
+        } as any,
       },
-      error: null
+      error: null,
     }),
     signUp: async () => ({ data: { user: { id: "user-mock-123" } as any }, error: null }),
     signOut: async () => ({ error: null }),
     getUser: async () => ({
       data: {
-        user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } } as any
+        user: {
+          id: "user-mock-123",
+          email: "connect@integratewise.ai",
+          user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+        } as any,
       },
-      error: null
+      error: null,
     }),
     refreshSession: async () => ({ data: { session: null }, error: null }),
     resetPasswordForEmail: async () => ({ data: {}, error: null }),
     updateUser: async () => ({ data: {}, error: null }),
     signInWithOAuth: async () => ({ data: {}, error: null }),
   },
-  
+
   // Pluggable routing: maps obfuscated tables to live mock dataset
   from: (table: string) => {
     const physicalTable = decodeTable(table);
     console.log(`[Spine Mock] Intercepted query: "${table}" -> "${physicalTable}"`);
-    
+
     let resultData: any[] = [];
-    
+
     switch (physicalTable) {
       case "connectors":
         resultData = MOCK_CONNECTORS;
@@ -260,7 +273,7 @@ const mockOrProxyClient = {
       default:
         resultData = [];
     }
-    
+
     return {
       select: (columns: string) => ({
         is: (col: string, val: any) => ({
@@ -275,11 +288,11 @@ const mockOrProxyClient = {
             eq: (col3: string, val3: any) => ({
               order: (col4: string, opt?: any) => ({
                 order: (col5: string, opt2?: any) => ({
-                  limit: (l: number) => Promise.resolve({ data: resultData, error: null })
-                })
-              })
-            })
-          })
+                  limit: (l: number) => Promise.resolve({ data: resultData, error: null }),
+                }),
+              }),
+            }),
+          }),
         }),
         eq: (col: string, val: any) => Promise.resolve({ data: resultData, error: null }),
         order: (col: string, opt?: any) => Promise.resolve({ data: resultData, error: null }),
@@ -296,7 +309,7 @@ const mockOrProxyClient = {
 // 3. Dynamic client router matching active VITE_SPINE_PROVIDER setting
 export const spineClient = (() => {
   console.log(`[Spine] Initializing Memory Substrate via provider: "${ACTIVE_SPINE_PROVIDER}"`);
-  
+
   switch (ACTIVE_SPINE_PROVIDER) {
     case "gateway-proxy":
     case "local-mock":

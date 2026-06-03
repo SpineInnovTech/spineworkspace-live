@@ -155,7 +155,7 @@ export async function syncTenantConnectedConnectors(
             ...connectorMetadata,
           },
         }
-      : { 
+      : {
           connected_connectors: nextConnectors,
           connector_metadata: connectorMetadata,
         };
@@ -187,15 +187,11 @@ export async function syncTenantConnectedConnectors(
           body: JSON.stringify(body),
         }
       )
-    : await restRequest(
-        params,
-        "/rest/v1/tenant_spine_config?on_conflict=tenant_id",
-        {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-          body: JSON.stringify(body),
-        }
-      );
+    : await restRequest(params, "/rest/v1/tenant_spine_config?on_conflict=tenant_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify(body),
+      });
 
   if (!response?.ok) {
     const message = response ? await response.text().catch(() => "") : "request failed";
@@ -206,9 +202,9 @@ export async function syncTenantConnectedConnectors(
 }
 
 export async function syncTenantConnectedConnector(
-  params: SchemaUpdaterEnv & { 
-    tenantId: string; 
-    connectorId: string; 
+  params: SchemaUpdaterEnv & {
+    tenantId: string;
+    connectorId: string;
     connected: boolean;
     flowType?: "A" | "B" | "C";
   }

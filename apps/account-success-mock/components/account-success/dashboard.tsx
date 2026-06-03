@@ -1,26 +1,26 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import AccountList from "./account-list"
-import AccountDetail from "./account-detail"
+import { useState } from "react";
+import AccountList from "./account-list";
+import AccountDetail from "./account-detail";
 
 export type Account = {
-  id: string
-  name: string
-  industry: string
-  arr: number
-  healthScore: number
-  healthLabel: "Healthy" | "At Risk" | "Critical"
-  csm: string
-  renewalDays: number
-  stage: string
-  npsScore: number
-  lastEngagement: string
-  openRisks: number
-  openTasks: number
-  apiHealth: number
-  expansion: number
-}
+  id: string;
+  name: string;
+  industry: string;
+  arr: number;
+  healthScore: number;
+  healthLabel: "Healthy" | "At Risk" | "Critical";
+  csm: string;
+  renewalDays: number;
+  stage: string;
+  npsScore: number;
+  lastEngagement: string;
+  openRisks: number;
+  openTasks: number;
+  apiHealth: number;
+  expansion: number;
+};
 
 const ACCOUNTS: Account[] = [
   {
@@ -125,15 +125,15 @@ const ACCOUNTS: Account[] = [
     apiHealth: 98.4,
     expansion: 22000,
   },
-]
+];
 
 export default function AccountSuccessDashboard() {
-  const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
+  const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
 
-  const totalArr = ACCOUNTS.reduce((s, a) => s + a.arr, 0)
-  const atRisk = ACCOUNTS.filter((a) => a.healthLabel !== "Healthy").length
-  const renewingSoon = ACCOUNTS.filter((a) => a.renewalDays <= 30).length
-  const totalExpansion = ACCOUNTS.reduce((s, a) => s + a.expansion, 0)
+  const totalArr = ACCOUNTS.reduce((s, a) => s + a.arr, 0);
+  const atRisk = ACCOUNTS.filter((a) => a.healthLabel !== "Healthy").length;
+  const renewingSoon = ACCOUNTS.filter((a) => a.renewalDays <= 30).length;
+  const totalExpansion = ACCOUNTS.reduce((s, a) => s + a.expansion, 0);
 
   return (
     <div className="flex h-full">
@@ -144,7 +144,10 @@ export default function AccountSuccessDashboard() {
       >
         {/* Header */}
         <div className="px-5 py-5 border-b" style={{ borderColor: "var(--border)" }}>
-          <h1 className="text-base font-semibold" style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}>
+          <h1
+            className="text-base font-semibold"
+            style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}
+          >
             Account Success
           </h1>
           <p className="text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>
@@ -153,7 +156,10 @@ export default function AccountSuccessDashboard() {
         </div>
 
         {/* Portfolio KPIs */}
-        <div className="grid grid-cols-2 gap-px border-b" style={{ borderColor: "var(--border)", background: "var(--border)" }}>
+        <div
+          className="grid grid-cols-2 gap-px border-b"
+          style={{ borderColor: "var(--border)", background: "var(--border)" }}
+        >
           {[
             { label: "Total ARR", value: `$${(totalArr / 1000).toFixed(0)}K` },
             { label: "Expansion Pipeline", value: `$${(totalExpansion / 1000).toFixed(0)}K` },
@@ -161,7 +167,9 @@ export default function AccountSuccessDashboard() {
             { label: "Renewing ≤ 30d", value: `${renewingSoon} accts`, alert: renewingSoon > 0 },
           ].map((kpi) => (
             <div key={kpi.label} className="px-4 py-3" style={{ background: "var(--card)" }}>
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>{kpi.label}</p>
+              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                {kpi.label}
+              </p>
               <p
                 className="text-lg font-semibold mt-0.5"
                 style={{ color: kpi.alert ? "var(--health-red)" : "var(--forest)" }}
@@ -173,19 +181,19 @@ export default function AccountSuccessDashboard() {
         </div>
 
         {/* Account List */}
-        <AccountList accounts={ACCOUNTS} selectedId={selectedAccount?.id} onSelect={setSelectedAccount} />
+        <AccountList
+          accounts={ACCOUNTS}
+          selectedId={selectedAccount?.id}
+          onSelect={setSelectedAccount}
+        />
       </div>
 
       {/* Right panel — account detail */}
       <div className="flex-1 overflow-y-auto h-full" style={{ background: "var(--paper)" }}>
-        {selectedAccount ? (
-          <AccountDetail account={selectedAccount} />
-        ) : (
-          <EmptyState />
-        )}
+        {selectedAccount ? <AccountDetail account={selectedAccount} /> : <EmptyState />}
       </div>
     </div>
-  )
+  );
 }
 
 function EmptyState() {
@@ -197,10 +205,13 @@ function EmptyState() {
       >
         ◎
       </div>
-      <h2 className="text-sm font-semibold" style={{ color: "var(--forest)" }}>Select an account</h2>
+      <h2 className="text-sm font-semibold" style={{ color: "var(--forest)" }}>
+        Select an account
+      </h2>
       <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-        Choose an account from the list to view its 15-layer intelligence graph — from contract metadata to AI-generated strategic insights.
+        Choose an account from the list to view its 15-layer intelligence graph — from contract
+        metadata to AI-generated strategic insights.
       </p>
     </div>
-  )
+  );
 }

@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import {
   ChevronRight,
   ChevronLeft,
@@ -26,13 +26,13 @@ import {
   GitBranch,
   Layers,
   Eye,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
-import { triageBotInsights, governanceEvents } from "@/lib/mock-data"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { triageBotInsights, governanceEvents } from "@/lib/mock-data";
 
-type PanelMode = "triage" | "twin"
-type TriageTab = "chat" | "insights" | "governance"
-type TwinTab = "threads" | "canvas" | "inspector"
+type PanelMode = "triage" | "twin";
+type TriageTab = "chat" | "insights" | "governance";
+type TwinTab = "threads" | "canvas" | "inspector";
 
 // ── Triage Bot messages (VueChat style) ──────────────────────────────────────
 
@@ -58,7 +58,7 @@ const triageMessages = [
     time: "7:10am",
     type: "action",
   },
-]
+];
 
 // ── Twin thread history (OpenWebUI style) ─────────────────────────────────────
 
@@ -68,7 +68,7 @@ const twinThreads = [
   { id: "t3", title: "Q2 pipeline forecast scenarios", time: "5 days ago", active: true },
   { id: "t4", title: "Vertex Inc proposal review", time: "2 weeks ago", active: false },
   { id: "t5", title: "Team delegation — overdue tasks", time: "Today 7:05am", active: false },
-]
+];
 
 const twinCanvasMessages = [
   {
@@ -86,7 +86,7 @@ const twinCanvasMessages = [
     text: "Pessimistic: $1.6M closed. This assumes Atlas Corp and Vertex Inc stall into Q3, and Meridian churns. To flip to base case ($2.1M), you need: (1) Atlas Corp decision by EOD today — +$120k, (2) Vertex proposal accepted this week — +$67.5k, (3) Meridian renewal secured — +$84k ARR retained. I recommend approving the Atlas Corp follow-up first.",
     time: "5 days ago",
   },
-]
+];
 
 // ── Governance signals ────────────────────────────────────────────────────────
 
@@ -96,7 +96,7 @@ const statusIcon = {
   blocked: <Ban className="h-3.5 w-3.5 text-red-500" />,
   flagged: <Flag className="h-3.5 w-3.5 text-amber-500" />,
   completed: <Activity className="h-3.5 w-3.5 text-[#8A9E94]" />,
-}
+};
 
 const statusStyle = {
   approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -104,28 +104,28 @@ const statusStyle = {
   blocked: "bg-red-50 text-red-700 border-red-200",
   flagged: "bg-amber-50 text-amber-700 border-amber-200",
   completed: "bg-[#F5F2EB] text-[#4A6458] border-[#DDD8CE]",
-}
+};
 
 const insightIcon = {
   risk: <AlertTriangle className="h-3.5 w-3.5 text-red-500 shrink-0 mt-0.5" />,
   opportunity: <Lightbulb className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />,
   pattern: <TrendingUp className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />,
   suggestion: <Sparkles className="h-3.5 w-3.5 text-[#1A3A2A] shrink-0 mt-0.5" />,
-}
+};
 
 const insightStyle = {
   risk: "bg-red-50 border-red-200",
   opportunity: "bg-emerald-50 border-emerald-200",
   pattern: "bg-amber-50 border-amber-200",
   suggestion: "bg-[#EAF0EC] border-[#C0D4C8]",
-}
+};
 
 export function TwinPanel() {
-  const [open, setOpen] = useState(false)
-  const [mode, setMode] = useState<PanelMode>("triage")
-  const [triageTab, setTriageTab] = useState<TriageTab>("chat")
-  const [twinTab, setTwinTab] = useState<TwinTab>("canvas")
-  const [input, setInput] = useState("")
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<PanelMode>("triage");
+  const [triageTab, setTriageTab] = useState<TriageTab>("chat");
+  const [twinTab, setTwinTab] = useState<TwinTab>("canvas");
+  const [input, setInput] = useState("");
 
   return (
     <>
@@ -163,7 +163,10 @@ export function TwinPanel() {
           className="flex items-center justify-between px-4 py-2.5 shrink-0"
           style={{ borderBottom: "1px solid #DDD8CE", background: "#0E2218" }}
         >
-          <div className="flex items-center gap-1 rounded-md p-0.5" style={{ background: "rgba(255,255,255,0.08)" }}>
+          <div
+            className="flex items-center gap-1 rounded-md p-0.5"
+            style={{ background: "rgba(255,255,255,0.08)" }}
+          >
             <button
               onClick={() => setMode("triage")}
               className={cn(
@@ -201,10 +204,7 @@ export function TwinPanel() {
         {mode === "triage" && (
           <div className="flex flex-col h-full min-h-0">
             {/* Tabs */}
-            <div
-              className="flex shrink-0"
-              style={{ borderBottom: "1px solid #DDD8CE" }}
-            >
+            <div className="flex shrink-0" style={{ borderBottom: "1px solid #DDD8CE" }}>
               {(["chat", "insights", "governance"] as TriageTab[]).map((tab) => (
                 <button
                   key={tab}
@@ -227,7 +227,10 @@ export function TwinPanel() {
             {/* Chat tab — VueChat style */}
             {triageTab === "chat" && (
               <div className="flex flex-col flex-1 min-h-0">
-                <div className="flex-1 overflow-y-auto p-4 space-y-4" style={{ background: "#FAF8F5" }}>
+                <div
+                  className="flex-1 overflow-y-auto p-4 space-y-4"
+                  style={{ background: "#FAF8F5" }}
+                >
                   {triageMessages.map((msg) => (
                     <div key={msg.id} className="flex gap-3">
                       {/* Bot avatar */}
@@ -242,11 +245,17 @@ export function TwinPanel() {
                           <span className="text-[11px] font-semibold" style={{ color: "#1A3A2A" }}>
                             Triage Bot
                           </span>
-                          <span className="text-[10px]" style={{ color: "#B8C8C0" }}>{msg.time}</span>
+                          <span className="text-[10px]" style={{ color: "#B8C8C0" }}>
+                            {msg.time}
+                          </span>
                           {msg.type === "risk" && (
                             <span
                               className="text-[10px] px-1.5 py-0.5 rounded-full"
-                              style={{ background: "#FDECEA", color: "#C0392B", border: "1px solid #FACAC4" }}
+                              style={{
+                                background: "#FDECEA",
+                                color: "#C0392B",
+                                border: "1px solid #FACAC4",
+                              }}
                             >
                               risk
                             </span>
@@ -254,7 +263,11 @@ export function TwinPanel() {
                           {msg.type === "opportunity" && (
                             <span
                               className="text-[10px] px-1.5 py-0.5 rounded-full"
-                              style={{ background: "#E8F3ED", color: "#2D6A4F", border: "1px solid #C0D8CA" }}
+                              style={{
+                                background: "#E8F3ED",
+                                color: "#2D6A4F",
+                                border: "1px solid #C0D8CA",
+                              }}
                             >
                               signal
                             </span>
@@ -286,7 +299,9 @@ export function TwinPanel() {
                   className="px-4 py-2 flex flex-wrap gap-2"
                   style={{ borderTop: "1px solid #DDD8CE", background: "#F5F2EB" }}
                 >
-                  <span className="text-[10px]" style={{ color: "#8A9E94" }}>Context:</span>
+                  <span className="text-[10px]" style={{ color: "#8A9E94" }}>
+                    Context:
+                  </span>
                   <span
                     className="text-[10px] rounded px-1.5 py-0.5 flex items-center gap-1"
                     style={{ background: "#EAF0EC", border: "1px solid #C0D4C8", color: "#1A3A2A" }}
@@ -308,10 +323,7 @@ export function TwinPanel() {
                 </div>
 
                 {/* Input */}
-                <div
-                  className="p-3 shrink-0"
-                  style={{ borderTop: "1px solid #DDD8CE" }}
-                >
+                <div className="p-3 shrink-0" style={{ borderTop: "1px solid #DDD8CE" }}>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -338,7 +350,10 @@ export function TwinPanel() {
 
             {/* Insights tab */}
             {triageTab === "insights" && (
-              <div className="flex-1 overflow-y-auto p-4 space-y-3" style={{ background: "#FAF8F5" }}>
+              <div
+                className="flex-1 overflow-y-auto p-4 space-y-3"
+                style={{ background: "#FAF8F5" }}
+              >
                 <p
                   className="text-[10px] font-semibold uppercase tracking-widest"
                   style={{ color: "#8A9E94" }}
@@ -352,7 +367,10 @@ export function TwinPanel() {
                   >
                     <div className="flex items-start gap-2">
                       {insightIcon[insight.type]}
-                      <p className="text-xs font-semibold leading-snug" style={{ color: "#1A3A2A" }}>
+                      <p
+                        className="text-xs font-semibold leading-snug"
+                        style={{ color: "#1A3A2A" }}
+                      >
                         {insight.title}
                       </p>
                     </div>
@@ -390,7 +408,10 @@ export function TwinPanel() {
 
             {/* Governance tab */}
             {triageTab === "governance" && (
-              <div className="flex-1 overflow-y-auto p-4 space-y-3" style={{ background: "#FAF8F5" }}>
+              <div
+                className="flex-1 overflow-y-auto p-4 space-y-3"
+                style={{ background: "#FAF8F5" }}
+              >
                 <p
                   className="text-[10px] font-semibold uppercase tracking-widest"
                   style={{ color: "#8A9E94" }}
@@ -425,7 +446,9 @@ export function TwinPanel() {
                         style={{ background: "#FBF5E8", border: "1px solid #E8D5A0" }}
                       >
                         <Shield className="h-3 w-3 shrink-0" style={{ color: "#B8943F" }} />
-                        <p className="text-[10px]" style={{ color: "#8A6A2A" }}>{evt.ruleApplied}</p>
+                        <p className="text-[10px]" style={{ color: "#8A6A2A" }}>
+                          {evt.ruleApplied}
+                        </p>
                       </div>
                     )}
                     {evt.detail && (
@@ -538,7 +561,10 @@ export function TwinPanel() {
               {/* Canvas — reasoning thread */}
               {twinTab === "canvas" && (
                 <div className="flex flex-col flex-1 min-h-0">
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4" style={{ background: "#FAF8F5" }}>
+                  <div
+                    className="flex-1 overflow-y-auto p-4 space-y-4"
+                    style={{ background: "#FAF8F5" }}
+                  >
                     {twinCanvasMessages.map((msg, i) => (
                       <div
                         key={i}
@@ -578,7 +604,9 @@ export function TwinPanel() {
                           </p>
                           <p
                             className="text-[10px] mt-1"
-                            style={{ color: msg.role === "twin" ? "#B8C8C0" : "rgba(255,255,255,0.4)" }}
+                            style={{
+                              color: msg.role === "twin" ? "#B8C8C0" : "rgba(255,255,255,0.4)",
+                            }}
                           >
                             {msg.time}
                           </p>
@@ -593,24 +621,31 @@ export function TwinPanel() {
                     >
                       <div className="flex items-center gap-2">
                         <GitBranch className="h-4 w-4" style={{ color: "#1A3A2A" }} />
-                        <p className="text-xs font-semibold" style={{ color: "#1A3A2A", fontFamily: "Georgia, serif" }}>
+                        <p
+                          className="text-xs font-semibold"
+                          style={{ color: "#1A3A2A", fontFamily: "Georgia, serif" }}
+                        >
                           Staged Playbook — Pipeline Recovery
                         </p>
                       </div>
                       <div className="space-y-2">
-                        {["Approve Atlas Corp follow-up email", "Delegate task #3 to James T.", "Review Meridian renewal brief"].map(
-                          (step, i) => (
-                            <div key={i} className="flex items-center gap-2">
-                              <div
-                                className="h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
-                                style={{ background: "#1A3A2A", color: "#FAF8F5" }}
-                              >
-                                {i + 1}
-                              </div>
-                              <p className="text-xs" style={{ color: "#1A3A2A" }}>{step}</p>
+                        {[
+                          "Approve Atlas Corp follow-up email",
+                          "Delegate task #3 to James T.",
+                          "Review Meridian renewal brief",
+                        ].map((step, i) => (
+                          <div key={i} className="flex items-center gap-2">
+                            <div
+                              className="h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                              style={{ background: "#1A3A2A", color: "#FAF8F5" }}
+                            >
+                              {i + 1}
                             </div>
-                          )
-                        )}
+                            <p className="text-xs" style={{ color: "#1A3A2A" }}>
+                              {step}
+                            </p>
+                          </div>
+                        ))}
                       </div>
                       <div className="flex gap-2 pt-1">
                         <button
@@ -649,10 +684,7 @@ export function TwinPanel() {
                           color: "#1A3A2A",
                         }}
                       />
-                      <button
-                        className="p-2 rounded-md"
-                        style={{ background: "#1A3A2A" }}
-                      >
+                      <button className="p-2 rounded-md" style={{ background: "#1A3A2A" }}>
                         <Send className="h-3.5 w-3.5" style={{ color: "#FAF8F5" }} />
                       </button>
                     </div>
@@ -662,7 +694,10 @@ export function TwinPanel() {
 
               {/* Inspector — context lineage */}
               {twinTab === "inspector" && (
-                <div className="flex-1 overflow-y-auto p-4 space-y-4" style={{ background: "#FAF8F5" }}>
+                <div
+                  className="flex-1 overflow-y-auto p-4 space-y-4"
+                  style={{ background: "#FAF8F5" }}
+                >
                   <div>
                     <p
                       className="text-[10px] font-semibold uppercase tracking-widest mb-2"
@@ -673,8 +708,16 @@ export function TwinPanel() {
                     <div className="space-y-1.5">
                       {[
                         { label: "Q2 Pipeline data", source: "Spine", type: "entity" },
-                        { label: "Atlas Corp — last 3 interactions", source: "Memory", type: "episodic" },
-                        { label: "Team forecast methodology", source: "Team workspace", type: "semantic" },
+                        {
+                          label: "Atlas Corp — last 3 interactions",
+                          source: "Memory",
+                          type: "episodic",
+                        },
+                        {
+                          label: "Team forecast methodology",
+                          source: "Team workspace",
+                          type: "semantic",
+                        },
                         { label: "Deal velocity model", source: "Analytics", type: "derived" },
                       ].map((ctx, i) => (
                         <div
@@ -682,12 +725,20 @@ export function TwinPanel() {
                           className="flex items-center justify-between rounded-md px-3 py-2"
                           style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
                         >
-                          <p className="text-xs" style={{ color: "#1A3A2A" }}>{ctx.label}</p>
+                          <p className="text-xs" style={{ color: "#1A3A2A" }}>
+                            {ctx.label}
+                          </p>
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px]" style={{ color: "#8A9E94" }}>{ctx.source}</span>
+                            <span className="text-[10px]" style={{ color: "#8A9E94" }}>
+                              {ctx.source}
+                            </span>
                             <span
                               className="text-[10px] px-1.5 py-0.5 rounded"
-                              style={{ background: "#EAF0EC", color: "#4A6458", border: "1px solid #C0D4C8" }}
+                              style={{
+                                background: "#EAF0EC",
+                                color: "#4A6458",
+                                border: "1px solid #C0D4C8",
+                              }}
                             >
                               {ctx.type}
                             </span>
@@ -704,18 +755,21 @@ export function TwinPanel() {
                       Rules Applied
                     </p>
                     <div className="space-y-1.5">
-                      {["Rule 4 — Outbound comms require approval", "Rule 18 — Discounts above 20% need review"].map(
-                        (rule, i) => (
-                          <div
-                            key={i}
-                            className="flex items-center gap-2 rounded-md px-3 py-2"
-                            style={{ background: "#FBF5E8", border: "1px solid #E8D5A0" }}
-                          >
-                            <Shield className="h-3 w-3 shrink-0" style={{ color: "#B8943F" }} />
-                            <p className="text-[11px]" style={{ color: "#8A6A2A" }}>{rule}</p>
-                          </div>
-                        )
-                      )}
+                      {[
+                        "Rule 4 — Outbound comms require approval",
+                        "Rule 18 — Discounts above 20% need review",
+                      ].map((rule, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center gap-2 rounded-md px-3 py-2"
+                          style={{ background: "#FBF5E8", border: "1px solid #E8D5A0" }}
+                        >
+                          <Shield className="h-3 w-3 shrink-0" style={{ color: "#B8943F" }} />
+                          <p className="text-[11px]" style={{ color: "#8A6A2A" }}>
+                            {rule}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   </div>
                   <div>
@@ -730,10 +784,16 @@ export function TwinPanel() {
                       style={{ background: "#FFFFFF", border: "1px solid #DDD8CE" }}
                     >
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-medium" style={{ color: "#1A3A2A" }}>Reasoner (edge)</p>
+                        <p className="text-xs font-medium" style={{ color: "#1A3A2A" }}>
+                          Reasoner (edge)
+                        </p>
                         <span
                           className="text-[10px] px-1.5 py-0.5 rounded"
-                          style={{ background: "#EAF0EC", color: "#2D6A4F", border: "1px solid #C0D8CA" }}
+                          style={{
+                            background: "#EAF0EC",
+                            color: "#2D6A4F",
+                            border: "1px solid #C0D8CA",
+                          }}
                         >
                           active
                         </span>
@@ -750,5 +810,5 @@ export function TwinPanel() {
         )}
       </aside>
     </>
-  )
+  );
 }

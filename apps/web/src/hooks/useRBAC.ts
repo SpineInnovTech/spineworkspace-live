@@ -53,7 +53,8 @@ export function useRBAC(resource?: string): RBACPermissions {
         } = await spineClient.auth.getUser();
         if (!user || cancelled) return;
 
-        const { data: roleData } = await spineClient.from("dXNlcl9yb2xlcw==")
+        const { data: roleData } = await spineClient
+          .from("dXNlcl9yb2xlcw==")
           .select("role:roles(name, permissions)")
           .eq("user_id", user.id);
 

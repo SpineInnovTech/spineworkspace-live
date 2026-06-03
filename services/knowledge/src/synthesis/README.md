@@ -25,6 +25,7 @@ The Synthesis Pipeline transforms raw CouchDB conversational memory into structu
 **Output:** `TriageClassification`
 
 Classifies a session into extraction candidates with:
+
 - Heuristic event classification (decision, action_item, insight, preference, doctrine_update)
 - Domain inference from content signals
 - Confidence scoring
@@ -36,6 +37,7 @@ Classifies a session into extraction candidates with:
 **Output:** `UnderstandingObject`
 
 Creates canonical draft knowledge objects with:
+
 - Structured content (title, summary, body, facts, decisions, actions, relationships)
 - Provenance chain linking back to source events
 - Lineage record for audit and versioning
@@ -49,6 +51,7 @@ Supports merging multiple objects into consolidated knowledge.
 **Output:** `PromotionResult`
 
 Decides promotion path:
+
 - **AUTO_APPROVED**: High confidence + safe domain + within rate limits
 - **HITL_REQUIRED**: Low confidence, governance domain, or daily cap reached
 - **REJECTED**: Contains rejection keywords (test/draft/temporary)
@@ -60,6 +63,7 @@ Decides promotion path:
 **Output:** Updated object with immutable audit trail
 
 Records:
+
 - Creation provenance
 - Promotion decisions
 - Merge history
@@ -77,6 +81,7 @@ Knowledge is organized by domain:
 ```
 
 Domains:
+
 - `executive`
 - `product`
 - `engineering`

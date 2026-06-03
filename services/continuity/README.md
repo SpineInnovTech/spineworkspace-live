@@ -17,31 +17,34 @@ Raw AI cognition / User sessions
 
 ## Endpoints
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | `/health` | Service health |
-| POST | `/v1/continuity/events` | Append event to session |
-| GET | `/v1/continuity/sessions` | List sessions (filterable) |
-| GET | `/v1/continuity/sessions/:id` | Read session + all events |
-| POST | `/v1/continuity/sessions/:id/resume` | Resume session (AI context) |
-| POST | `/v1/continuity/sessions/:id/close` | Close session, queue for triage |
-| POST | `/v1/continuity/sessions/:id/triage` | Apply triage decision |
-| POST | `/v1/continuity/search` | Search events by content |
-| DELETE | `/v1/continuity/sessions/:id` | Purge session (GDPR) |
+| Method | Path                                 | Purpose                         |
+| ------ | ------------------------------------ | ------------------------------- |
+| GET    | `/health`                            | Service health                  |
+| POST   | `/v1/continuity/events`              | Append event to session         |
+| GET    | `/v1/continuity/sessions`            | List sessions (filterable)      |
+| GET    | `/v1/continuity/sessions/:id`        | Read session + all events       |
+| POST   | `/v1/continuity/sessions/:id/resume` | Resume session (AI context)     |
+| POST   | `/v1/continuity/sessions/:id/close`  | Close session, queue for triage |
+| POST   | `/v1/continuity/sessions/:id/triage` | Apply triage decision           |
+| POST   | `/v1/continuity/search`              | Search events by content        |
+| DELETE | `/v1/continuity/sessions/:id`        | Purge session (GDPR)            |
 
 ## Document Model
 
 ### SessionEvent (append-only)
+
 - `_id`: `event:{type}:{timestamp}-{rand}`
 - `session_id`, `user_id`, `timestamp`, `source`, `content`
 - `_exp`: TTL timestamp (auto-purged by cron)
 
 ### SessionContainer (mutable index)
+
 - `_id`: `sess:{timestamp}-{rand}`
 - `event_count`, `status`, `last_event_at`, `triage_status`
 - Updated on every new event
 
 ### ContinuityCheckpoint (periodic snapshot)
+
 - `_id`: `checkpoint:{session}:{timestamp}`
 - `compressed_state`: JSON summary for fast AI resumption
 - `event_range`: [first_event, last_event] IDs
@@ -55,6 +58,7 @@ Raw AI cognition / User sessions
 ## Triage Integration
 
 When a session closes or reaches `MAX_EVENTS_PER_SESSION`:
+
 1. `triage_status` set to `"pending"`
 2. Message sent to `TASKS_QUEUE`
 3. Knowledge service (or Triage Bot) picks it up

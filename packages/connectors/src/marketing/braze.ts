@@ -36,7 +36,11 @@ export class BrazeConnector extends BaseConnector {
   private get client(): AxiosInstance {
     const base = (this.config.restEndpoint || "https://rest.iad-01.braze.com").replace(/\/$/, "");
     const key = this.config.apiKey || this.config.accessToken || "";
-    if (!key) throw new ConnectorError("Braze api_key or accessToken is required", new Error("Missing credentials"));
+    if (!key)
+      throw new ConnectorError(
+        "Braze api_key or accessToken is required",
+        new Error("Missing credentials")
+      );
     return axios.create({
       baseURL: base,
       headers: {

@@ -35,11 +35,16 @@ Tiers:
 
     // Step 1: AI Evaluation
     const evaluation = await step.do(`evaluate-lead-${task.taskId}`, async (): Promise<any> => {
-      const result = await this.think([{
-        role: "user",
-        content: `Evaluate this lead:\n${JSON.stringify(rawPayload, null, 2)}`
-      }], task);
-      
+      const result = await this.think(
+        [
+          {
+            role: "user",
+            content: `Evaluate this lead:\n${JSON.stringify(rawPayload, null, 2)}`,
+          },
+        ],
+        task
+      );
+
       try {
         const parsed = JSON.parse(result);
         return parsed;
@@ -54,25 +59,58 @@ Tiers:
     // Step 2: Formulate the Action Plan (Playbook)
     let actionPlan = [];
     if (evaluation.tier === "HOT") {
-      actionPlan.push({ type: "upsert", target: "crm_surface", intent: "upsert_lead", params: { ...rawPayload as object, status: "Qualified" } });
-      actionPlan.push({ type: "notify", target: "messaging_surface", intent: "notify_team", params: { priority: "urgent", message: `Hot Lead: ${evaluation.score} - ${evaluation.reason}` } });
-      actionPlan.push({ type: "create", target: "task_surface", intent: "create_task", params: { title: "Follow up with Hot Lead", priority: "high" } });
+      actionPlan.push({
+        type: "upsert",
+        target: "crm_surface",
+        intent: "upsert_lead",
+        params: { ...(rawPayload as object), status: "Qualified" },
+      });
+      actionPlan.push({
+        type: "notify",
+        target: "messaging_surface",
+        intent: "notify_team",
+        params: {
+          priority: "urgent",
+          message: `Hot Lead: ${evaluation.score} - ${evaluation.reason}`,
+        },
+      });
+      actionPlan.push({
+        type: "create",
+        target: "task_surface",
+        intent: "create_task",
+        params: { title: "Follow up with Hot Lead", priority: "high" },
+      });
     } else if (evaluation.tier === "WARM") {
-      actionPlan.push({ type: "upsert", target: "crm_surface", intent: "upsert_lead", params: { ...rawPayload as object, status: "Nurture" } });
-      actionPlan.push({ type: "create", target: "database_surface", intent: "create_record", params: { collection: "warm_leads", data: rawPayload } });
+      actionPlan.push({
+        type: "upsert",
+        target: "crm_surface",
+        intent: "upsert_lead",
+        params: { ...(rawPayload as object), status: "Nurture" },
+      });
+      actionPlan.push({
+        type: "create",
+        target: "database_surface",
+        intent: "create_record",
+        params: { collection: "warm_leads", data: rawPayload },
+      });
     } else {
-      actionPlan.push({ type: "create", target: "database_surface", intent: "create_record", params: { collection: "cold_leads", data: rawPayload } });
+      actionPlan.push({
+        type: "create",
+        target: "database_surface",
+        intent: "create_record",
+        params: { collection: "cold_leads", data: rawPayload },
+      });
     }
 
     return {
       agentId: this.agentId,
       output: {
         evaluation,
-        actionPlan
+        actionPlan,
       },
       confidence: 0.95,
       reasoning: `Lead scored as ${evaluation.tier} (${evaluation.score}).`,
-      nextAction: actionPlan.length > 0 ? "executor" : undefined
+      nextAction: actionPlan.length > 0 ? "executor" : undefined,
     };
   }
 }

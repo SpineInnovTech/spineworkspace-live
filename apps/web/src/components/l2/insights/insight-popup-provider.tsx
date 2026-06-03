@@ -25,9 +25,7 @@ const InsightPopupContext = createContext<InsightPopupContextValue | null>(null)
 export function useInsightPopupContext(): InsightPopupContextValue {
   const ctx = useContext(InsightPopupContext);
   if (!ctx) {
-    throw new Error(
-      "useInsightPopupContext must be used within InsightPopupProvider"
-    );
+    throw new Error("useInsightPopupContext must be used within InsightPopupProvider");
   }
   return ctx;
 }

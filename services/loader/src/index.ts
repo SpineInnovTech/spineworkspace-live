@@ -193,26 +193,26 @@ app.post("/nango/webhook", async (c) => {
 
   if (eventType === "auth.created") {
     // Write or update connector row in Supabase
-    const { error } = await sb
-      .from("connectors")
-      .upsert(
-        {
-          tenant_id: tenantId,
-          provider: providerConfigKey,
-          status: "connected",
-          auth_type: "oauth2",
-          sync_enabled: true,
-          nango_connection_id: connectionId,
-          connected_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "tenant_id,provider", ignoreDuplicates: false }
-      );
+    const { error } = await sb.from("connectors").upsert(
+      {
+        tenant_id: tenantId,
+        provider: providerConfigKey,
+        status: "connected",
+        auth_type: "oauth2",
+        sync_enabled: true,
+        nango_connection_id: connectionId,
+        connected_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "tenant_id,provider", ignoreDuplicates: false }
+    );
 
     if (error) {
       console.error(`[Loader:Nango] Failed to write connector row: ${error.message}`);
     } else {
-      console.log(`[Loader:Nango] Connector row written: ${providerConfigKey} for tenant ${tenantId}`);
+      console.log(
+        `[Loader:Nango] Connector row written: ${providerConfigKey} for tenant ${tenantId}`
+      );
 
       // Trigger Creamy sync immediately — don't wait for cron
       if (c.env.CONNECTOR_SYNC) {
@@ -246,12 +246,13 @@ app.post("/nango/webhook", async (c) => {
       .eq("tenant_id", tenantId)
       .eq("provider", providerConfigKey);
 
-    console.log(`[Loader:Nango] Connector disconnected: ${providerConfigKey} for tenant ${tenantId}`);
+    console.log(
+      `[Loader:Nango] Connector disconnected: ${providerConfigKey} for tenant ${tenantId}`
+    );
   }
 
   return c.json({ received: true });
 });
-
 
 /**
  * POST /internal/creamy
@@ -594,9 +595,9 @@ async function processCreamyLayer(
             tenant_id: pipelineMsg.tenant_id,
             source: pipelineMsg.source,
             source_type: pipelineMsg.source_type,
-            payload: pipelineMsg
-          }
-        })
+            payload: pipelineMsg,
+          },
+        }),
       });
     }
 
@@ -717,7 +718,7 @@ async function processBackgroundSync(
   }
 
   // Send to pipeline
-  if (env.MCP && extracted.length > 0) {
+  if (env.MCP && records.length > 0) {
     // Normalize phase for contract: "needed" → "full" (they're semantically equivalent)
     const normalizedPhase: "creamy" | "delta" | "full" =
       phase === "needed" ? "full" : phase === "delta" ? "delta" : "full";
@@ -756,9 +757,9 @@ async function processBackgroundSync(
             tenant_id: pipelineMsg.tenant_id,
             source: pipelineMsg.source,
             source_type: pipelineMsg.source_type,
-            payload: pipelineMsg
-          }
-        })
+            payload: pipelineMsg,
+          },
+        }),
       });
     }
     console.log(`[Loader] Sent ${records.length} records to pipeline from background sync`);

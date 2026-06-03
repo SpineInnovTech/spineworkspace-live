@@ -1,6 +1,7 @@
 # CouchDB Setup for Hermes Spine Memory
 
 ## Host
+
 - **URL**: `http://187.127.166.105:5984`
 - **Environment**: Hostinger VPS (external to Cloudflare)
 - **Access**: Basic Auth via `COUCHDB_USER` / `COUCHDB_PASSWORD`
@@ -41,6 +42,7 @@ curl -X PUT http://admin:password@187.127.166.105:5984/_config/admins/hermes -d 
 ```
 
 Store credentials in Doppler / Wrangler secrets:
+
 - `COUCHDB_URL`
 - `COUCHDB_USER`
 - `COUCHDB_PASSWORD`
@@ -48,6 +50,7 @@ Store credentials in Doppler / Wrangler secrets:
 ### 3. Database-per-Tenant / Namespace
 
 The memory substrate creates databases on demand:
+
 - `iw_mem_personal_{userId}` — personal twin memory
 - `iw_mem_org_{tenantId}` — shared org memory
 
@@ -67,6 +70,7 @@ CouchDB Community does not support native TTL. Cleanup strategies:
 ### 5. Indexes (Mango)
 
 The `ContinuityObjectStore.ensureStore()` method creates required indexes:
+
 - `idx-type-domain` — query by object type + domain
 - `idx-updated` — recent objects
 - `idx-user-scope` — user-scoped lookups

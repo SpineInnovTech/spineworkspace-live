@@ -55,7 +55,10 @@ export function resolveViews(
 
   for (const mod of projectedModules) {
     // Work view: modules matching user's primary department
-    if (mod.entityTypes.some((et) => et.startsWith(user.department)) || mod.id.includes(user.department)) {
+    if (
+      mod.entityTypes.some((et) => et.startsWith(user.department)) ||
+      mod.id.includes(user.department)
+    ) {
       workModules.push(mod);
       continue;
     }
@@ -120,7 +123,8 @@ export function resolveModules(
     if (!entitledProductIds.has(product.id)) continue;
 
     // Twin tier check
-    const userTwinLevel = tenant.twinTier === "full_twin" ? 3 : tenant.twinTier === "basic_twin" ? 2 : 1;
+    const userTwinLevel =
+      tenant.twinTier === "full_twin" ? 3 : tenant.twinTier === "basic_twin" ? 2 : 1;
     if (product.twin_tier > userTwinLevel) continue;
 
     for (const nav of product.nav_items || []) {

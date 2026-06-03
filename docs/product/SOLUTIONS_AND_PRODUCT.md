@@ -54,11 +54,11 @@ Experience Layer → Gateway → Workspace Runtime → External Connectivity →
 
 ### Three Data Paths
 
-| Path                   | Flow                                          | Purpose                             |
-| ---------------------- | --------------------------------------------- | ----------------------------------- |
-| Structured → Truth     | OAuth → Loader → Pipeline (8-stage) → Spine   | CRM, billing, support data          |
-| Unstructured → Context | OAuth → Loader → Pipeline → Spine + Knowledge | Emails, docs, meetings              |
-| AI Sessions → Governed Memory   | D1 Buffer → Triage → Triage Bot review → approved knowledge → Twin Workbench   | AI reasoning remains governed and never writes directly to Spine |
+| Path                          | Flow                                                                         | Purpose                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Structured → Truth            | OAuth → Loader → Pipeline (8-stage) → Spine                                  | CRM, billing, support data                                       |
+| Unstructured → Context        | OAuth → Loader → Pipeline → Spine + Knowledge                                | Emails, docs, meetings                                           |
+| AI Sessions → Governed Memory | D1 Buffer → Triage → Triage Bot review → approved knowledge → Twin Workbench | AI reasoning remains governed and never writes directly to Spine |
 
 ### Cognitive Layer (Think → Act → Govern)
 

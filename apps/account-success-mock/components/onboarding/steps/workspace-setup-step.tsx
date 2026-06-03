@@ -1,21 +1,24 @@
-"use client"
+"use client";
 
-import { useOnboarding } from "../onboarding-context"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Building2, UserPlus, Users } from "lucide-react"
+import { useOnboarding } from "../onboarding-context";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Building2, UserPlus, Users } from "lucide-react";
 
 export default function WorkspaceSetupStep() {
-  const { data, updateData, nextStep, prevStep } = useOnboarding()
+  const { data, updateData, nextStep, prevStep } = useOnboarding();
 
-  const isValid = data.workspaceName.trim().length > 0 && data.role.length > 0
+  const isValid = data.workspaceName.trim().length > 0 && data.role.length > 0;
 
   return (
     <div className="space-y-6">
       <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold" style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}>
+        <h2
+          className="text-2xl font-bold"
+          style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}
+        >
           Set Up Your Workspace
         </h2>
         <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
@@ -58,11 +61,7 @@ export default function WorkspaceSetupStep() {
               { value: "ops", label: "Revenue Ops" },
             ].map((option) => (
               <div key={option.value}>
-                <RadioGroupItem
-                  value={option.value}
-                  id={option.value}
-                  className="peer sr-only"
-                />
+                <RadioGroupItem value={option.value} id={option.value} className="peer sr-only" />
                 <label
                   htmlFor={option.value}
                   className="flex flex-col items-center justify-center rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
@@ -133,5 +132,5 @@ export default function WorkspaceSetupStep() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

@@ -24,7 +24,12 @@ export interface SignalAnalyzeRequest {
 export interface SignalAnalyzeResponse {
   signal_id: string;
   analysis: {
-    category: "churn_risk" | "expansion_opportunity" | "health_decline" | "engagement_spike" | "other";
+    category:
+      | "churn_risk"
+      | "expansion_opportunity"
+      | "health_decline"
+      | "engagement_spike"
+      | "other";
     confidence: number;
     severity: "low" | "medium" | "high" | "critical";
     reasoning: string;
@@ -122,7 +127,16 @@ function evaluateHealthDrop(data: Record<string, unknown>): TriggerResult {
     };
   }
 
-  return { triggered: false, category: "other", severity: "low", confidence: 0, reasoning: "", key_indicators: [], requires_approval: false, auto_execute: false };
+  return {
+    triggered: false,
+    category: "other",
+    severity: "low",
+    confidence: 0,
+    reasoning: "",
+    key_indicators: [],
+    requires_approval: false,
+    auto_execute: false,
+  };
 }
 
 function evaluateRenewalRisk(data: Record<string, unknown>): TriggerResult {
@@ -132,7 +146,8 @@ function evaluateRenewalRisk(data: Record<string, unknown>): TriggerResult {
   const mrr = num(data.mrr || data.monthly_recurring_revenue);
 
   if (days <= 30 && days >= 0) {
-    const severity: TriggerResult["severity"] = health < 70 ? "critical" : health < 85 ? "high" : "medium";
+    const severity: TriggerResult["severity"] =
+      health < 70 ? "critical" : health < 85 ? "high" : "medium";
     const confidence = health < 70 ? 0.95 : health < 85 ? 0.85 : 0.75;
 
     return {
@@ -143,7 +158,9 @@ function evaluateRenewalRisk(data: Record<string, unknown>): TriggerResult {
       reasoning: `Renewal in ${days} days. ${health > 0 ? `Health score is ${health}/100 — ${health < 70 ? "below safe threshold" : "moderate"}.` : "No health data available."} Renewal without engagement is the #1 cause of churn.`,
       key_indicators: [
         { name: "days_to_renewal", value: days, trend: "down" },
-        ...(health > 0 ? [{ name: "health_score", value: health, trend: health < 70 ? "down" : "stable" }] : []),
+        ...(health > 0
+          ? [{ name: "health_score", value: health, trend: health < 70 ? "down" : "stable" }]
+          : []),
         ...(mrr > 0 ? [{ name: "mrr", value: mrr, trend: "stable" }] : []),
       ] as SignalAnalyzeResponse["analysis"]["key_indicators"],
       action_type: "schedule_retention_call",
@@ -154,11 +171,21 @@ function evaluateRenewalRisk(data: Record<string, unknown>): TriggerResult {
     };
   }
 
-  return { triggered: false, category: "other", severity: "low", confidence: 0, reasoning: "", key_indicators: [], requires_approval: false, auto_execute: false };
+  return {
+    triggered: false,
+    category: "other",
+    severity: "low",
+    confidence: 0,
+    reasoning: "",
+    key_indicators: [],
+    requires_approval: false,
+    auto_execute: false,
+  };
 }
 
 function evaluateEngagementDrop(data: Record<string, unknown>): TriggerResult {
-  const lastActivity = data.last_activity_date || data.last_engagement_date || data.last_contact_date;
+  const lastActivity =
+    data.last_activity_date || data.last_engagement_date || data.last_contact_date;
   const days = daysSince(lastActivity);
   const health = num(data.health_score);
 
@@ -200,7 +227,16 @@ function evaluateEngagementDrop(data: Record<string, unknown>): TriggerResult {
     };
   }
 
-  return { triggered: false, category: "other", severity: "low", confidence: 0, reasoning: "", key_indicators: [], requires_approval: false, auto_execute: false };
+  return {
+    triggered: false,
+    category: "other",
+    severity: "low",
+    confidence: 0,
+    reasoning: "",
+    key_indicators: [],
+    requires_approval: false,
+    auto_execute: false,
+  };
 }
 
 function evaluateARRChange(data: Record<string, unknown>): TriggerResult {
@@ -247,7 +283,16 @@ function evaluateARRChange(data: Record<string, unknown>): TriggerResult {
     };
   }
 
-  return { triggered: false, category: "other", severity: "low", confidence: 0, reasoning: "", key_indicators: [], requires_approval: false, auto_execute: false };
+  return {
+    triggered: false,
+    category: "other",
+    severity: "low",
+    confidence: 0,
+    reasoning: "",
+    key_indicators: [],
+    requires_approval: false,
+    auto_execute: false,
+  };
 }
 
 function evaluateGoalAtRisk(data: Record<string, unknown>): TriggerResult {
@@ -274,7 +319,16 @@ function evaluateGoalAtRisk(data: Record<string, unknown>): TriggerResult {
     };
   }
 
-  return { triggered: false, category: "other", severity: "low", confidence: 0, reasoning: "", key_indicators: [], requires_approval: false, auto_execute: false };
+  return {
+    triggered: false,
+    category: "other",
+    severity: "low",
+    confidence: 0,
+    reasoning: "",
+    key_indicators: [],
+    requires_approval: false,
+    auto_execute: false,
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -331,7 +385,12 @@ export class SignalAnalyzer {
             type: best.action_type,
             description: best.action_description || best.action_type,
             priority: best.action_priority || 3,
-            estimated_impact: best.severity === "critical" ? "High — prevents churn" : best.severity === "high" ? "Medium — reduces risk" : "Low — monitors trend",
+            estimated_impact:
+              best.severity === "critical"
+                ? "High — prevents churn"
+                : best.severity === "high"
+                  ? "Medium — reduces risk"
+                  : "Low — monitors trend",
           }
         : undefined,
       requires_approval: best.requires_approval,

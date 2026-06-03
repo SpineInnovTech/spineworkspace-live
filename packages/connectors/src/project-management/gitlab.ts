@@ -94,7 +94,18 @@ export interface GitLabMergeRequest {
 export interface GitLabPipeline {
   id: number;
   iid: number;
-  status: "created" | "waiting_for_resource" | "preparing" | "pending" | "running" | "success" | "failed" | "canceled" | "skipped" | "manual" | "scheduled";
+  status:
+    | "created"
+    | "waiting_for_resource"
+    | "preparing"
+    | "pending"
+    | "running"
+    | "success"
+    | "failed"
+    | "canceled"
+    | "skipped"
+    | "manual"
+    | "scheduled";
   ref: string;
   sha: string;
   web_url: string;
@@ -256,14 +267,16 @@ export class GitLabConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Projects
   // ---------------------------------------------------------------------------
-  async listProjects(params?: GitLabListParams & {
-    membership?: boolean;
-    owned?: boolean;
-    visibility?: string;
-    search?: string;
-    with_issues_enabled?: boolean;
-    with_merge_requests_enabled?: boolean;
-  }): Promise<GitLabProject[]> {
+  async listProjects(
+    params?: GitLabListParams & {
+      membership?: boolean;
+      owned?: boolean;
+      visibility?: string;
+      search?: string;
+      with_issues_enabled?: boolean;
+      with_merge_requests_enabled?: boolean;
+    }
+  ): Promise<GitLabProject[]> {
     try {
       const response = await this.client.get("/projects", {
         params: { membership: true, per_page: params?.per_page || 20, ...params },
@@ -283,7 +296,10 @@ export class GitLabConnector extends BaseConnector {
     }
   }
 
-  async getProjectMembers(projectId: number | string, params?: GitLabListParams): Promise<GitLabMember[]> {
+  async getProjectMembers(
+    projectId: number | string,
+    params?: GitLabListParams
+  ): Promise<GitLabMember[]> {
     try {
       const response = await this.client.get(
         `/projects/${encodeURIComponent(String(projectId))}/members`,
@@ -565,7 +581,14 @@ export class GitLabConnector extends BaseConnector {
   // Webhooks
   // ---------------------------------------------------------------------------
   async listProjectHooks(projectId: number | string): Promise<
-    Array<{ id: number; url: string; push_events: boolean; issues_events: boolean; merge_requests_events: boolean; created_at: string }>
+    Array<{
+      id: number;
+      url: string;
+      push_events: boolean;
+      issues_events: boolean;
+      merge_requests_events: boolean;
+      created_at: string;
+    }>
   > {
     try {
       const response = await this.client.get(

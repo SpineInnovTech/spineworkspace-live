@@ -40,7 +40,8 @@ export function InsightBlock({
     info: "border-[#D5DAE5]",
   };
 
-  const badgeVariant = severity === "critical" ? "destructive" : severity === "high" ? "destructive" : "secondary";
+  const badgeVariant =
+    severity === "critical" ? "destructive" : severity === "high" ? "destructive" : "secondary";
 
   return (
     <Card className={cn("p-4 gap-3", severityColors[severity], className)}>

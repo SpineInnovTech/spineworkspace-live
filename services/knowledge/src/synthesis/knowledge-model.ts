@@ -195,7 +195,10 @@ export interface KnowledgeStore {
   // Triage working area
   saveTriageDraft(domain: KnowledgeDomain, object: unknown): Promise<string>;
   getTriageDraft(domain: KnowledgeDomain, objectId: string): Promise<unknown | null>;
-  listTriageDrafts(domain: KnowledgeDomain, opts?: { status?: string; limit?: number }): Promise<unknown[]>;
+  listTriageDrafts(
+    domain: KnowledgeDomain,
+    opts?: { status?: string; limit?: number }
+  ): Promise<unknown[]>;
 
   // Persisted knowledge
   savePersisted(domain: KnowledgeDomain, object: unknown): Promise<string>;

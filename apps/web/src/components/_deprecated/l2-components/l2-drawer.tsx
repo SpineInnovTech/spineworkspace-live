@@ -755,7 +755,9 @@ function SurfaceAct() {
       }
     }
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleApprove = async (id: string) => {
@@ -772,7 +774,12 @@ function SurfaceAct() {
   if (loading) {
     return (
       <div style={{ marginBottom: "24px" }}>
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500" style={{ marginBottom: "12px" }}>Action Queue</h3>
+        <h3
+          className="text-sm font-semibold uppercase tracking-wider text-gray-500"
+          style={{ marginBottom: "12px" }}
+        >
+          Action Queue
+        </h3>
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="p-5 border border-gray-200 rounded-xl bg-white animate-pulse">
@@ -788,7 +795,12 @@ function SurfaceAct() {
   if (items.length === 0) {
     return (
       <div style={{ marginBottom: "24px" }}>
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500" style={{ marginBottom: "12px" }}>Action Queue</h3>
+        <h3
+          className="text-sm font-semibold uppercase tracking-wider text-gray-500"
+          style={{ marginBottom: "12px" }}
+        >
+          Action Queue
+        </h3>
         <div className="p-8 text-center text-gray-400">
           <CheckSquare className="w-10 h-10 mx-auto mb-3 opacity-30" />
           <p className="text-sm font-medium">No pending actions</p>
@@ -800,17 +812,29 @@ function SurfaceAct() {
 
   return (
     <div style={{ marginBottom: "24px" }}>
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500" style={{ marginBottom: "12px" }}>Action Queue</h3>
+      <h3
+        className="text-sm font-semibold uppercase tracking-wider text-gray-500"
+        style={{ marginBottom: "12px" }}
+      >
+        Action Queue
+      </h3>
       <div className="space-y-3">
         {items.map((item: any) => {
           const s = actionStatus[item.id];
           return (
-            <div key={item.id} className="flex items-center justify-between p-5 border border-gray-200 rounded-xl bg-white">
+            <div
+              key={item.id}
+              className="flex items-center justify-between p-5 border border-gray-200 rounded-xl bg-white"
+            >
               <div className="flex items-center gap-3 flex-1">
                 <CheckSquare className="w-5 h-5 text-gray-400" />
                 <div>
-                  <p className="font-medium mb-1">{item.action_type || item.title || "Pending action"}</p>
-                  <p className="text-xs text-gray-500">{item.payload?.description || item.target_tool || ""}</p>
+                  <p className="font-medium mb-1">
+                    {item.action_type || item.title || "Pending action"}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {item.payload?.description || item.target_tool || ""}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -822,7 +846,11 @@ function SurfaceAct() {
                 ) : s === "approving" ? (
                   <Badge variant="secondary">Approving...</Badge>
                 ) : (
-                  <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => handleApprove(item.id)}>
+                  <Button
+                    size="sm"
+                    className="bg-indigo-600 hover:bg-indigo-700"
+                    onClick={() => handleApprove(item.id)}
+                  >
                     Approve
                   </Button>
                 )}
@@ -936,7 +964,9 @@ function SurfaceAudit() {
       }
     }
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function formatTime(ts: string): string {
@@ -955,7 +985,12 @@ function SurfaceAudit() {
   if (loading) {
     return (
       <div style={{ marginBottom: "24px" }}>
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500" style={{ marginBottom: "12px" }}>Audit Trail</h3>
+        <h3
+          className="text-sm font-semibold uppercase tracking-wider text-gray-500"
+          style={{ marginBottom: "12px" }}
+        >
+          Audit Trail
+        </h3>
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="p-4 bg-gray-50 rounded-lg border border-gray-200 animate-pulse">
@@ -971,7 +1006,12 @@ function SurfaceAudit() {
   if (entries.length === 0) {
     return (
       <div style={{ marginBottom: "24px" }}>
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500" style={{ marginBottom: "12px" }}>Audit Trail</h3>
+        <h3
+          className="text-sm font-semibold uppercase tracking-wider text-gray-500"
+          style={{ marginBottom: "12px" }}
+        >
+          Audit Trail
+        </h3>
         <div className="p-8 text-center text-gray-400">
           <FileText className="w-10 h-10 mx-auto mb-3 opacity-30" />
           <p className="text-sm">No audit entries yet</p>
@@ -982,14 +1022,24 @@ function SurfaceAudit() {
 
   return (
     <div style={{ marginBottom: "24px" }}>
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500" style={{ marginBottom: "12px" }}>Audit Trail</h3>
+      <h3
+        className="text-sm font-semibold uppercase tracking-wider text-gray-500"
+        style={{ marginBottom: "12px" }}
+      >
+        Audit Trail
+      </h3>
       <div className="space-y-3">
         {entries.map((log: any, i: number) => (
-          <div key={log.id || i} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <div
+            key={log.id || i}
+            className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200"
+          >
             <div className="flex-1">
               <p className="font-medium text-sm mb-1">{log.action || log.event || "Action"}</p>
               <div className="flex items-center gap-3">
-                <p className="text-xs text-gray-500">by {log.user_id || log.user || log.source || "System"}</p>
+                <p className="text-xs text-gray-500">
+                  by {log.user_id || log.user || log.source || "System"}
+                </p>
                 <Badge variant="outline" className="text-xs">
                   {log.source || log.type || "system"}
                 </Badge>

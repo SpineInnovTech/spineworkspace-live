@@ -454,7 +454,8 @@ import type { ExecutionRun } from "@/components/l2/approvals/execution-status-ca
  * Returns data shaped as ExecutionRun[] for the ExecutionStatusCard component.
  */
 async function fetchExecutionRuns(limit = 20): Promise<ExecutionRun[]> {
-  const { data, error } = await spineClient.from("actions")
+  const { data, error } = await spineClient
+    .from("actions")
     .select(
       "id, title, description, action_type, type, status, payload, parameters, priority, created_at, executed_at, approved_by, situation_id"
     )

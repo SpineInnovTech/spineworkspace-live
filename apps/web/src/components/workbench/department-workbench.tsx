@@ -197,7 +197,12 @@ export function DepartmentWorkbench({
                           fields={card.fields}
                           actions={
                             canAct
-                              ? [{ label: "Open", onClick: () => navigate(`/work/entity/${card.id}`) }]
+                              ? [
+                                  {
+                                    label: "Open",
+                                    onClick: () => navigate(`/work/entity/${card.id}`),
+                                  },
+                                ]
                               : []
                           }
                         />

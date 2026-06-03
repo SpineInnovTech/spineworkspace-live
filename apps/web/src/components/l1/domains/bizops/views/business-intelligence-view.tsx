@@ -31,7 +31,11 @@ const ENTITY_TYPES = [
 ] as const;
 
 export function BusinessIntelligenceView() {
-  const { data: batch, isLoading, refetch } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
+  const {
+    data: batch,
+    isLoading,
+    refetch,
+  } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
     limit: 200,
   });
 
@@ -165,7 +169,9 @@ export function BusinessIntelligenceView() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground py-2">No metrics tracked across departments</p>
+          <p className="text-sm text-muted-foreground py-2">
+            No metrics tracked across departments
+          </p>
         )}
       </CollapsibleSection>
 
@@ -183,7 +189,9 @@ export function BusinessIntelligenceView() {
               <div key={i.id || idx} className="border rounded-lg p-4 bg-card">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-medium">{i.title || i.content || i.insight_text || "Prediction"}</p>
+                    <p className="text-sm font-medium">
+                      {i.title || i.content || i.insight_text || "Prediction"}
+                    </p>
                     {i.summary && <p className="text-xs text-muted-foreground mt-1">{i.summary}</p>}
                   </div>
                   {i.confidence != null && (
@@ -201,7 +209,10 @@ export function BusinessIntelligenceView() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground py-2">No predictive insights yet. AI-generated predictions will appear here once data flows through the Spine.</p>
+          <p className="text-sm text-muted-foreground py-2">
+            No predictive insights yet. AI-generated predictions will appear here once data flows
+            through the Spine.
+          </p>
         )}
       </CollapsibleSection>
 
@@ -212,7 +223,8 @@ export function BusinessIntelligenceView() {
         count={insights.filter((i: any) => i.type === "trend" || i.category === "benchmark").length}
         countLabel="trends"
       >
-        {insights.filter((i: any) => i.type === "trend" || i.category === "benchmark").length > 0 ? (
+        {insights.filter((i: any) => i.type === "trend" || i.category === "benchmark").length >
+        0 ? (
           <div className="space-y-2">
             {insights
               .filter((i: any) => i.type === "trend" || i.category === "benchmark")
@@ -223,13 +235,19 @@ export function BusinessIntelligenceView() {
                   className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{i.title || i.content || i.insight_text || "Trend"}</span>
-                    {i.department && <p className="text-xs text-muted-foreground">{i.department}</p>}
+                    <span className="font-medium">
+                      {i.title || i.content || i.insight_text || "Trend"}
+                    </span>
+                    {i.department && (
+                      <p className="text-xs text-muted-foreground">{i.department}</p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {i.trend_direction && <TrendIndicator trend={i.trend_direction} />}
                     {i.benchmark_comparison && (
-                      <span className="text-xs text-muted-foreground">{i.benchmark_comparison}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {i.benchmark_comparison}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -255,7 +273,9 @@ export function BusinessIntelligenceView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{d.name || d.source_name || d.title || "Data Source"}</span>
+                  <span className="font-medium">
+                    {d.name || d.source_name || d.title || "Data Source"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[d.type, d.department].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -263,7 +283,8 @@ export function BusinessIntelligenceView() {
                 <div className="flex items-center gap-2 shrink-0">
                   {d.last_sync && (
                     <span className="text-xs text-muted-foreground">
-                      Synced {new Date(d.last_sync).toLocaleDateString("en-US", {
+                      Synced{" "}
+                      {new Date(d.last_sync).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         hour: "2-digit",
@@ -352,13 +373,28 @@ function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const s = status.toLowerCase();
   const color =
-    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "healthy" || s === "connected"
+    s === "active" ||
+    s === "running" ||
+    s === "live" ||
+    s === "enabled" ||
+    s === "on_track" ||
+    s === "healthy" ||
+    s === "connected"
       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
-      : s === "paused" || s === "pending" || s === "draft" || s === "in_progress" || s === "degraded"
+      : s === "paused" ||
+          s === "pending" ||
+          s === "draft" ||
+          s === "in_progress" ||
+          s === "degraded"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
         : s === "completed" || s === "done"
           ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-          : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk" || s === "disconnected" || s === "error"
+          : s === "failed" ||
+              s === "lost" ||
+              s === "blocked" ||
+              s === "at_risk" ||
+              s === "disconnected" ||
+              s === "error"
             ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
             : "bg-muted text-muted-foreground";
 
