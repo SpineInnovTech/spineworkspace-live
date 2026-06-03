@@ -116,6 +116,11 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 binding = "MCP"
 service = "integratewise-mcp-connector"
 
+# Intelligence service binding — pipeline can trigger intelligence events directly
+[[services]]
+binding = "INTELLIGENCE"
+service = "integratewise-intelligence"
+
 # AI Search Namespace Binding (for Continuity Ledger Items API)
 [[ai_search_namespaces]]
 binding = "AI_SEARCH"
