@@ -379,7 +379,7 @@ These are indicators, not the final architectural truth.
 - IntegrateWise MCP = connected (16 tools)
 - n8n Workflows = connected
 - Hermes Agent = connected
-- Spine DB memory schema = live (conversational_memory, org_memory)
+- Active Memory Layer = live on Cloudflare (D1, KV, AI Search) with Supabase (memory.* schema) as the Fortress backup
 - CouchDB = removed permanently
 
 ### Runtime-state references
