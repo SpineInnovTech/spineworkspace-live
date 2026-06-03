@@ -1566,37 +1566,19 @@ export default {
         profile = await fetchProfileByEmail(email, env);
       }
     } else {
-      // 2. Developer Fallback (Supabase Bearer Token for tests / dev mode)
-      const authHeader = request.headers.get("Authorization");
-      if (!authHeader?.startsWith("Bearer ")) {
-        return new Response(
-          JSON.stringify({
-            error: "Unauthorized: Missing Cf-Access-Jwt-Assertion or Bearer token",
-          }),
-          {
-            status: 401,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": corsOrigin,
-            },
-          }
-        );
-      }
-
-      const token = authHeader.replace("Bearer ", "");
-      const devUser = await verifySupabaseDevToken(token, env);
-      if (!devUser) {
-        return new Response(JSON.stringify({ error: "Invalid developer token" }), {
+      // 2. No CF Access token — reject (auth migration: Supabase dev fallback removed)
+      return new Response(
+        JSON.stringify({
+          error: "Unauthorized: Missing Cloudflare Access JWT. All requests require Cf-Access-Jwt-Assertion header.",
+        }),
+        {
           status: 401,
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": corsOrigin,
           },
-        });
-      }
-      user = { id: devUser.id, email: devUser.email || "" };
-      email = user.email || "";
-      profile = await fetchProfileById(user.id, env);
+        }
+      );
     }
 
     const profileTenantId = profile?.tenant_id || null;
@@ -1961,29 +1943,6 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
 }
 
 /**
- * Verify dev fallback Supabase auth token
- */
-async function verifySupabaseDevToken(
-  token: string,
-  env: Env
-): Promise<{ id: string; email?: string } | null> {
-  try {
-    const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      },
-    });
-
-    if (!userResponse.ok) return null;
-    return (await userResponse.json()) as { id: string; email?: string };
-  } catch (err) {
-    console.error("[Gateway] Supabase developer fallback auth verification failed:", err);
-    return null;
-  }
-}
-
-/**
  * Fetch profile metadata from Neon database/Supabase profiles using email
  */
 async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
@@ -2004,31 +1963,6 @@ async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
     return profiles[0] || null;
   } catch (err) {
     console.error("[Gateway] Failed to retrieve profile by email:", err);
-    return null;
-  }
-}
-
-/**
- * Fetch profile metadata from database using profile ID
- */
-async function fetchProfileById(id: string, env: Env): Promise<any> {
-  try {
-    const res = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=tenant_id,id,org_id,team_id,role&limit=1`,
-      {
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-          Accept: "application/json",
-        },
-      }
-    );
-
-    if (!res.ok) return null;
-    const profiles = (await res.json()) as any[];
-    return profiles[0] || null;
-  } catch (err) {
-    console.error("[Gateway] Failed to retrieve profile by ID:", err);
     return null;
   }
 }
