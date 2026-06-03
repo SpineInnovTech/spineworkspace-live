@@ -112,16 +112,21 @@ CORE MEMORY SUBSTRATE DUAL-WRITE SYNCHRONIZATION (AXIOM LOCKED JUNE 1, 2026):
   2. Filesystem Vault (permanent, persistent, offline markdown/text structure).
   The system maintains this dual-write alignment to preserve fully organized corporate memory.
 
-DECOUPLED TWIN ARCHITECTURE (TWIN 2.0 PRO):
-  The Twin Orchestrator (Mind) in services/intelligence is fully sandboxed from raw DB/Supabase.
-  Reads strictly through MorningContextBuilder (Edge-local parallel D1 SQLite/KV compiler) returning
-  the canonical MorningContext TypeScript contract payload. No direct raw SQL/DB connections.
+DATA DECOUPLING & ACTIVE MEMORY PLANE:
+  The active operational Memory Plane of IntegrateWise is hosted entirely on Cloudflare 
+  Edge infrastructure (D1 databases, KV namespaces, and Cloudflare AI Search).
+  The Twin Orchestrator (Mind) is sandboxed from raw DB connections and reads memory
+  edge-locally from D1/KV/AI Search (MorningContextBuilder).
+  Supabase remains the Fortress database of record for permanent synchronization, but is
+  never directly exposed to or queried by reasoning loops.
+  All writes go CF Worker first -> updates Supabase via CF MCP Worker -> propagates back to D1/KV.
 
 CLOUDFLARE LAYER:
-  D1 (integratewise-spine-cache)  Read-only Spine mirror. ID: ed1f534a-df1e-4783-8a74-8d6d70d067ff
+  D1 (integratewise-spine-cache)  Read-only Spine & Memory mirror. ID: ed1f534a-df1e-4783-8a74-8d6d70d067ff
   KV (CACHE)                      Hot entity cache. TTL 60-300s. ID: 18aa20dfeb304f0ba592d9070964dd31
   KV (SIGNAL_CACHE)               Signal cache. ID: 747166a3165444d1a9c9c8c54abbd93a
   KV (METRICS)                    Metrics. ID: e80ee409f5be4bf8a9556c0917c113e2
+  AI_SEARCH                       Continuity Ledger AI Search index (namespace: default)
   Queues: pipeline-process, knowledge-ingest, accelerator-trigger, intelligence-events, ops-dlq, signals
   Durable Objects: Folder Watcher (active), HITL sessions, schema generation jobs
 

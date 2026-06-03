@@ -121,9 +121,11 @@ Writes need validation, pipeline processing, audit logging, and downstream effec
 
 ---
 
-## Rule 3: CLOUDFLARE OPERATIONAL — Edge processing, not storage
+## Rule 3: CLOUDFLARE OPERATIONAL — The Active Memory Plane
 
-Cloudflare D1, KV, Queues, R2, and Durable Objects are operational infrastructure. They process, cache, and coordinate — they do NOT store canonical truth.
+Cloudflare D1, KV, Queues, R2, and AI Search represent the active operational **Memory Plane** of IntegrateWise. The Twin Orchestrator (Mind) is sandboxed from raw databases and reads Zod-validated context edge-locally from Cloudflare D1, KV, and AI Search (Continuity Ledger).
+
+Supabase remains the underlying **Fortress database of record** for permanent synchronization and auditability, but is never directly exposed to or queried by reasoning loops. All writes go Cloudflare Worker first, which updates Supabase via the CF MCP Worker and propagates to the D1/KV cache.
 
 ### Cloudflare Queues — Pipeline message processing
 
