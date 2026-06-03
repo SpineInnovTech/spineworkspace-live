@@ -510,18 +510,19 @@ const TOOL_DEFINITIONS = [
     input_schema: {
       type: "object",
       additionalProperties: false,
-      required: ["tenant_id", "category", "key", "content"],
+      required: ["tenant_id", "category", "topic", "content"],
       properties: {
         tenant_id: { type: "string", minLength: 1 },
         category: { type: "string", minLength: 1 },
-        key: { type: "string", minLength: 1 },
+        topic: { type: "string", minLength: 1 },
         content: { type: "string", minLength: 1 },
         source: { type: "string" },
         confidence: { type: "number", minimum: 0, maximum: 1 },
+        tier: { type: "string", enum: ["standard", "elevated", "critical"], default: "standard" },
         governance_state: {
           type: "string",
-          enum: ["draft", "pending", "approved", "rejected"],
-          default: "draft",
+          enum: ["staging", "draft", "pending", "approved", "rejected", "published", "archived"],
+          default: "staging",
         },
         metadata: { type: "object", additionalProperties: true, default: {} },
       },
@@ -539,7 +540,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "memory.search_org",
     description:
-      "Search organizational memory entries by category, key, or content. Supports partial text matching on key and content fields.",
+      "Search organizational memory entries by category, topic, or content. Supports partial text matching on topic and content fields.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -548,9 +549,9 @@ const TOOL_DEFINITIONS = [
       properties: {
         tenant_id: { type: "string", minLength: 1 },
         category: { type: "string" },
-        key: { type: "string" },
+        topic: { type: "string" },
         content: { type: "string" },
-        governance_state: { type: "string", enum: ["draft", "pending", "approved", "rejected"] },
+        governance_state: { type: "string", enum: ["staging", "draft", "pending", "approved", "rejected", "published", "archived"] },
         limit: { type: "integer", default: 20, maximum: 100 },
         offset: { type: "integer", default: 0 },
       },
@@ -565,14 +566,15 @@ const TOOL_DEFINITIONS = [
           items: {
             type: "object",
             additionalProperties: false,
-            required: ["id", "category", "key", "content", "created_at"],
+            required: ["id", "category", "topic", "content", "created_at"],
             properties: {
               id: { type: "string", format: "uuid" },
               category: { type: "string" },
-              key: { type: "string" },
+              topic: { type: "string" },
               content: { type: "string" },
-              source: { type: "string" },
+              source_session_id: { type: "string" },
               confidence: { type: "number" },
+              tier: { type: "string" },
               governance_state: { type: "string" },
               metadata: { type: "object" },
               created_at: { type: "string", format: "date-time" },
@@ -890,6 +892,14 @@ export async function verifyAuth(
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
   // Service-to-service requests (no auth header needed due to Cloudflare binding)
   if (isServiceBinding) {
+    const tenant_id = (tenantHeader || "").trim();
+    if (tenant_id) {
+      return {
+        tenant_id,
+        user_id: (userHeader || "").trim() || "service-account",
+        roles: ["Admin"],
+      };
+    }
     return {
       tenant_id: "service-account",
       user_id: "service-account",
@@ -936,6 +946,38 @@ export async function verifyAuth(
   if (!token) {
     return null;
   }
+
+  // --- Start IntegrateWise OAuth Verification ---
+  if (token.split(".").length === 3) {
+    try {
+      const parts = token.split(".");
+      const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(b64));
+      const issuer = payload.iss || "";
+      const audience = payload.aud || "";
+
+      if (issuer.includes("auth.integratewise.")) {
+        const { verifyJWT } = await import("../../../gateway/src/lib/jwt");
+        const result = await verifyJWT(token, issuer, audience);
+        if (result.valid && result.payload) {
+          log.info("IntegrateWise OAuth token verification successful", {
+            tenant_id: result.payload.tenant_id,
+            user_id: result.payload.sub,
+          });
+          return {
+            tenant_id: result.payload.tenant_id,
+            user_id: result.payload.sub,
+            roles: [result.payload.role || "Member"],
+          };
+        } else {
+          log.warn("IntegrateWise OAuth token verification failed", { error: result.error });
+        }
+      }
+    } catch (e: any) {
+      log.debug("Not an IntegrateWise OAuth token or verification error", { error: e.message });
+    }
+  }
+  // --- End IntegrateWise OAuth Verification ---
 
   // Triage bot API key: grants TriageBot role + write access to protected tools
   if (env.TRIAGE_BOT_API_KEY && token === env.TRIAGE_BOT_API_KEY) {
@@ -1748,10 +1790,11 @@ export async function upsertOrg(
   const body = {
     tenant_id: input.tenant_id,
     category: input.category,
-    key: input.key,
+    topic: input.topic,
     content: input.content,
-    source: input.source || "mcp-connector",
+    source_session_id: input.source || "mcp-connector",
     confidence: input.confidence ?? 0.8,
+    tier: input.tier || "standard",
     governance_state: input.governance_state,
     metadata: input.metadata || {},
     updated_at: new Date().toISOString(),
@@ -1794,7 +1837,7 @@ export async function searchOrg(
   url.searchParams.set("select", "*");
   url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
   if (input.category) url.searchParams.set("category", `eq.${input.category}`);
-  if (input.key) url.searchParams.set("key", `ilike.*${input.key}*`);
+  if (input.topic) url.searchParams.set("topic", `ilike.*${input.topic}*`);
   if (input.content) url.searchParams.set("content", `ilike.*${input.content}*`);
   if (input.governance_state)
     url.searchParams.set("governance_state", `eq.${input.governance_state}`);
@@ -1822,7 +1865,7 @@ export async function searchOrg(
   countUrl.searchParams.set("select", "id");
   countUrl.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
   if (input.category) countUrl.searchParams.set("category", `eq.${input.category}`);
-  if (input.key) countUrl.searchParams.set("key", `ilike.*${input.key}*`);
+  if (input.topic) countUrl.searchParams.set("topic", `ilike.*${input.topic}*`);
   if (input.content) countUrl.searchParams.set("content", `ilike.*${input.content}*`);
   if (input.governance_state)
     countUrl.searchParams.set("governance_state", `eq.${input.governance_state}`);
