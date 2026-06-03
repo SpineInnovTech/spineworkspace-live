@@ -4,9 +4,9 @@
   "description": "IntegrateWise Coda Pack — Control Surface for managing IW operations",
   "main": "pack.ts",
   "scripts": {
-    "build": "packs-sdk build",
-    "test": "packs-sdk test",
-    "deploy": "packs-sdk deploy",
+    "build": "packs build pack.ts",
+    "test": "packs validate pack.ts",
+    "deploy": "packs upload pack.ts",
     "template": "tsx template.ts"
   },
   "dependencies": {
