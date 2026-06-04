@@ -4,8 +4,9 @@ inclusion: auto
 
 # IntegrateWise — Master Steering Document
 
-**Version:** 3.3 | **Date:** May 28, 2026 | **Authority:** Nirmal (Founder)
-**Supersedes:** All prior steering files. v3.2 (May 27) → v3.3 (May 28) → v3.5 (docs sync) → v3.6 (surface model locked: Operational Workbench, Twin Workbench, Memory View; stale refs purged across 30+ docs)
+**Version:** 4.0 | **Date:** June 4, 2026 | **Authority:** Nirmal (Founder)
+**Supersedes:** All prior steering files. v3.6 → v4.0 (June 4, 2026): Surface architecture locked, memory access model finalized (R2 → Vectorize → org_memory), Entity 360 as first-class view and Twin's conceptual home, complete operational loop documented, /react split from /triage, CF Workflows confirmed as n8n replacement, Zero Trust live.
+**Canonical surface doc:** `docs/tech/SURFACE_ARCHITECTURE_CANONICAL.md`
 
 ---
 
@@ -439,11 +440,116 @@ Three locked doctrines govern how the surface is built:
 **Tool Absorption Doctrine** (`docs/tech/tool-absorption-doctrine.md`)
 
 - Absorb capabilities, not brands. Absorb interaction value, not interface bulk.
-- Tools: Affine (canvas), BookStack (canon), OpenWebUI (Twin), n8n (workflows), Beszel (health), LiteLLM (routing), Ollama (local), Agent Zero (execution).
+- Tools: Affine (canvas), BookStack (canon), OpenWebUI (Twin), Agent Zero (execution), Beszel (health), LiteLLM (routing), Ollama (local).
+- n8n is REMOVED. CF Workflows + CF Queues + Durable Objects replace it entirely.
 - Absorption is staged: External only → Integrated reference → Native-assisted → Native-primary.
 
 **8 Workbench Primitives:**
 Metric Tile, Entity Card, Insight Block, Timeline Stream, Governance Panel, Action Tile, Health Ring, Operational Canvas.
+
+---
+
+## 17b. The Surface Architecture (June 4, 2026 — LOCKED)
+
+**Canonical doc:** `docs/tech/SURFACE_ARCHITECTURE_CANONICAL.md`
+
+### The Left Panel — Navigation
+
+```
+Home         /desk        Morning brief. MorningContext API.
+Catch-Up     /inbox       Unified queue: alerts + proposals + communications.
+
+WORK:
+Runway       /build       Blockers, roadmap, priorities.
+Warm         /decide      Context prep. 12/14 dept views.
+Act          /run         Automations, playbooks, approvals.
+React        /react       Live alerts, incident queue. (DISTINCT from /triage)
+Repeat       /schedule    Templates, recurring schedules.
+Report       /grow        ARR, pipeline, metrics.
+Overdues     /tasks       Overdue actions.
+Horizon      /horizon     Week-in-a-view planner.
+
+Entity 360   /entity360   FIRST-CLASS VIEW. Moved OUT of L2 drawer.
+                          Full entity context: Spine + Memory + Signals.
+                          Where insights are generated and read.
+                          Twin conceptually lives here.
+
+ASSETS:
+Your Assets  /memory/personal  Personal + Conversational memory.
+                               Work/Personal mode toggle.
+Team Assets  /memory/org       Org memory. Promoted templates. Lineages.
+
+Twin         /twin        Full OpenWebUI hub. Two modes (see below).
+Integrations /connectors
+Settings     /settings
+Profile      Work | Personal toggle
+```
+
+### The Three Surfaces
+
+**Surface 1 — L1 Workbench** (left panel + main content)
+
+- Operating surface. Intelligence overlay slides up from bottom on trigger only.
+- Overlay slimmed: spine + context only. Everything else moved out.
+- Intelligence + Governance bench: REACT (signals) / ASSETS (triage docs inside) / HANDOVER
+
+**Surface 2 — Twin Workbench** (/twin)
+
+- MODE A: Sliding Cognitive Overlay — passive, pops up ONLY on critical signal or approval trigger
+- MODE B: Full OpenWebUI Hub — user-initiated, /twin route, full AI configuration
+- Execution: think + act + adjust live here (Agent Zero or OpenWebUI execution surface)
+
+**Surface 3 — Intelligence + Governance + Handover Bench** (L2 overlay)
+
+- Slimmed to: spine + context (data reference layer)
+- Moved out: knowledge → /memory, entity360 → /entity360, think+act+adjust → Twin/Agent Zero
+- Three systems inside: REACT (live signals) / ASSETS (triage docs + team knowledge) / HANDOVER
+
+### Entity 360 — The Cognitive Assembly Point
+
+Entity 360 is where Memory intersects with Spine without crossing over.
+Insights are generated here and only here.
+The Twin conceptually lives at this intersection.
+
+Assembly (parallel):
+
+```
+Promise.all([
+  D1 query (Spine — operational truth),
+  Vectorize query (Memory — semantic retrieval),
+  D1 query (Signals — recent, time-ordered)
+])
+```
+
+### The Memory Access Model
+
+Agents never access Supabase directly. Spine mirrors to D1. Memory mirrors to Vectorize.
+
+**Write path:**
+
+```
+File/proposal → folder-watcher → Triage Bot → R2 (raw content)
+→ Vectorize (embeddings) → CF Workflow → Supabase org_memory (via pipeline db-proxy)
+→ D1 mirror
+```
+
+**Read path (Twin):**
+
+```
+D1   → Spine data (structured, exact, fast)
+Vectorize → Memory (semantic, relevant, scaled)
+Never raw Supabase. Never raw R2.
+```
+
+### The Complete Operational Loop
+
+```
+Entity 360 assembled (D1 Spine + Vectorize memory + D1 signals)
+  → Twin reasons → generates insight → proposes action
+  → PATH A: auto-execute → Act service → tool → webhook → Spine updated → cycle
+  → PATH B: human approves OR updates directly → same outcome → cycle continues
+Either path closes. Either path updates the Spine. Loop never breaks.
+```
 
 ---
 

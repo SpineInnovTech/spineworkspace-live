@@ -108,6 +108,11 @@ name = "triage-workflow"
 binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
+[[workflows]]
+name = "bulk-cleanup-swarm"
+binding = "AGENT_COLONY"
+class_name = "BulkCleanupSwarmWorkflow"
+
 # --- Service Bindings (dev) ---
 [[services]]
 binding = "CONNECTOR"
@@ -233,6 +238,11 @@ name = "triage-workflow"
 binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
+[[env.test.workflows]]
+name = "bulk-cleanup-swarm"
+binding = "AGENT_COLONY"
+class_name = "BulkCleanupSwarmWorkflow"
+
 [[env.test.services]]
 binding = "CONNECTOR"
 service = "connector-test"
@@ -349,6 +359,11 @@ binding = "OPS_DLQ_QUEUE"
 name = "triage-workflow"
 binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
+
+[[env.prod.workflows]]
+name = "bulk-cleanup-swarm"
+binding = "AGENT_COLONY"
+class_name = "BulkCleanupSwarmWorkflow"
 
 [[env.prod.services]]
 binding = "CONNECTOR"

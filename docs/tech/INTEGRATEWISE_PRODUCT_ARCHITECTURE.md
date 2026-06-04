@@ -1,0 +1,985 @@
+# IntegrateWise — Product Architecture & Requirements
+
+> **Date:** June 4, 2026 | **Authority:** Nirmal (Founder) | **Version:** FINAL
+> **This is one document. It is complete. It contains everything.**
+
+---
+
+---
+
+# SECTION A — SYSTEMS ARCHITECTURE
+
+---
+
+## A1. What IntegrateWise Is
+
+A governed operational continuity and intelligence layer for organizations.
+It solves tool fragmentation (M×N integration) and vanishing reasoning (AI sessions that evaporate).
+
+**Architectural thesis:** Normalize everything. Hold one truth. Let the LLM reason over that truth.
+
+IntegrateWise owns memory. The user owns execution. MCP connects the two.
+
+---
+
+## A2. The System Components
+
+```
+COMPONENT       WHAT IT IS                              WHAT IT IS NOT
+────────────────────────────────────────────────────────────────────────────
+TWIN            The only agent. Model-agnostic.         Not Hermes. Not Claw.
+                Persistent. 6-layer memory.             Not a multi-agent swarm.
+                Runs on any LLM (parameter,             Not locked to any model.
+                not dependency).
+
+SPINE           Canonical operational truth.            Not memory. Not reasoning.
+                Supabase (fortress).                    Not accessed by agents directly.
+                Mirrored to D1 (edge, read-only).
+
+MCP             The protocol. Internal bus +            Not just external access.
+                external access. Unified.               Not a connector wrapper.
+                Gateway + MCP combined.
+
+ADK             Registry + cache.                       Not an orchestrator.
+                What agents/tools exist.                Not stateful. No memory.
+                "This call → this service."             No logs. No reasoning.
+                KV-speed TTL lookup.
+
+CF WORKFLOWS    Durable multi-step execution.           Not n8n. Not external.
+                step.do(). step.sleep().                Not a separate system.
+                waitForEvent(). Retry + backoff.
+
+PIPELINE        8-stage Normalizer.                     Not readable by users.
+                SOLE Supabase credential holder.        Not bypassed for writes.
+                Writes Spine. Nothing else does.
+
+TRIAGE BOT     CF Workflow. Scores proposals.           Not a Spine writer.
+                Sole writer to org_memory.              Not an executor.
+                Routes: approve / HITL / reject.
+
+ACT SERVICE     Executes approved actions.              Not a proposer.
+                Calls target tools. Reports result.     Not a reasoner.
+                Feeds back to Pipeline.
+
+NANGO           OAuth token management.                 Not business logic.
+                200+ providers. Auto-refresh.           Not accessed by Twin directly.
+                Connection UI for users.
+```
+
+---
+
+## A3. What Does NOT Exist
+
+```
+✗ Hermes           (removed — Twin replaces)
+✗ Claw             (removed — CF Workflows replaces)
+✗ n8n              (removed — CF native replaces)
+✗ Python           (zero, anywhere, no exceptions)
+✗ CouchDB          (removed — Supabase only)
+✗ Neon Postgres    (removed — D1 + Supabase)
+✗ Multi-agent swarm(one Twin only)
+✗ Direct Supabase access by agents (pipeline db-proxy only)
+✗ Insights floating in UI (Entity 360 only)
+✗ Memory in ADK    (ADK is stateless registry + cache)
+```
+
+---
+
+## A4. Storage Architecture
+
+```
+LAYER       TECHNOLOGY           PURPOSE                         ACCESS RULES
+──────────────────────────────────────────────────────────────────────────────
+R2          CF Object Storage    Raw document content            Cold. Source of truth for docs.
+                                                                 Never accessed by Twin.
+                                                                 Never queried directly.
+
+Supabase    Postgres (fortress)  Spine canonical truth +         Write: Pipeline only (db-proxy).
+                                 Memory governance metadata      Read: Never by agents.
+                                                                 Human browse: via D1 mirror.
+
+D1          CF SQLite (edge)     Spine mirror + signal store     Read: Twin reads Spine here.
+                                 + memory metadata mirror        Fast, structured, exact.
+                                                                 NOT for memory retrieval by Twin.
+
+Vectorize   CF AI Search         Memory embeddings               THE ONLY memory retrieval path
+                                 Semantic index                  for agents. Twin reads memory
+                                                                 here. Nowhere else.
+
+KV          CF KV               Hot cache (60-300s TTL)          Ephemeral. Entity cache.
+                                ADK routing cache                Signal cache. Connector status.
+                                                                 Never canonical truth.
+```
+
+---
+
+## A5. Memory Architecture
+
+### Two Distinct Paths
+
+```
+PATH 1 — RETRIEVAL (how Twin reads memory)
+  Vectorize (AI Search) ONLY.
+  Twin → semantic query → top K relevant entries → insight generation.
+  NOT from D1. NOT from Supabase. AI Search is the ONLY retrieval path for agents.
+
+PATH 2 — GOVERNANCE + BROWSE (how humans manage memory)
+  Supabase org_memory → governance_state, category, entity_refs, lineage_id
+  D1 metadata mirror → human browse UI (/memory route)
+  This path is for HUMANS, not the Twin.
+```
+
+### Write Path (Governed)
+
+```
+Source (file change / Twin proposal / document upload)
+  → Worker detects change (SHA-256 hash)
+  → Triage Bot scores (confidence + relevance + risk + conflict + quality)
+    ≥ 0.85 → auto-approve
+    0.60–0.84 → HITL (human review)
+    < 0.60 → reject
+  → R2 (raw content stored)
+  → Vectorize (chunks embedded, indexed)
+  → Supabase org_memory metadata (via pipeline db-proxy)
+  → D1 metadata mirror
+  All written on every approved entry. Atomic.
+```
+
+### Memory Types
+
+```
+PERSONAL MEMORY    Private to user. Behavioral patterns, preferences.
+                   Auto-promoted from conversational after 5+ sessions.
+                   Hard RLS boundary — no cross-user access.
+
+CONVERSATIONAL     Session logs. Auto-written every Twin session.
+                   Scratchpad. No governance needed.
+                   Promotion candidates surface from here.
+
+ORG MEMORY         Institutional knowledge. 8 categories:
+                   doctrine | decision | workflow | policy |
+                   insight | pattern | commitment | learning
+                   ONLY written by Triage Bot. Nothing else. Ever.
+                   Governed. Versioned. Append-only. Never deleted.
+```
+
+---
+
+## A6. Spine Architecture
+
+```
+SPINE IS OPERATIONAL TRUTH.
+  What is the health score of Acme right now? → Spine.
+  What deals are closing this month? → Spine.
+  What tasks are overdue? → Spine.
+
+SPINE IS NOT MEMORY.
+  What did we learn from the Acme escalation? → Memory (Vectorize).
+  What patterns have we seen? → Memory (Vectorize).
+
+WRITE PATH:
+  Source tool → Nango token → Connector → Loader (8 stages) →
+  Normalizer (8 stages) → Pipeline writes to Supabase → D1 mirror updated.
+  NOTHING ELSE WRITES TO SPINE. Pipeline is the sole credential holder.
+
+READ PATH (for Twin):
+  D1 only. Structured. Exact. Fast. Sub-10ms.
+  Twin NEVER reads Spine from Supabase directly.
+
+SCHEMA:
+  12 domains × 11 industry overlays = adaptive.
+  Spine Selector at onboarding determines which schema activates.
+  tenant_spine_config controls everything downstream.
+```
+
+---
+
+## A7. Security
+
+```
+CF Zero Trust:
+  4 public domains: gateway, ingress, pipeline, watcher
+  All downstream workers: service bindings only, zero internet exposure
+  MCP external: CF-Access-Client-Id + CF-Access-Client-Secret + x-tenant-id
+  Gateway validates Service Token ↔ tenant mapping (cross-tenant impersonation blocked)
+
+Auth:
+  Supabase PKCE (Google SSO / email+password)
+  RS256 JWT → Gateway validates → injects x-tenant-id, x-user-id, x-user-role
+  Internal workers: trust cf-worker header via service bindings
+```
+
+---
+
+## A8. The Complete Operational Loop
+
+```
+ENTITY 360 ASSEMBLED
+  D1 (Spine — operational truth)
+  + Vectorize (Memory — AI Search, semantic)
+  + D1 (Signals — recent, time-ordered)
+         │
+    TWIN REASONS
+    Generates insight. Proposes action.
+         │
+    ┌────┴────┐
+  PATH A    PATH B
+  Auto-     Human approves
+  execute   or updates directly
+    │         │
+    └────┬────┘
+         │
+  OPS EXECUTED
+  Act service → target tool (HubSpot, Jira, Salesforce, calendar)
+         │
+  SPINE UPDATED
+  Tool webhook → ingress → Normalizer → D1 + Supabase
+         │
+  MEMORY UPDATED (if learning generated)
+  Triage Bot → R2 → Vectorize → Supabase metadata → D1 mirror
+         │
+  NEXT ENTITY 360 ASSEMBLY REFLECTS CHANGES
+  Loop never breaks. Both paths close.
+```
+
+---
+
+## A9. Data Pipelines
+
+```
+FLOW A — Structured Truth (Repeat Loop)
+  Source tool → Nango → Connector → Loader → Normalizer → Spine
+  → D1 mirror → THINK_QUEUE → Twin reads
+  → Approved action → Act → tool updated → webhook → BACK TO START
+
+FLOW B — Context (No Repeat Loop)
+  Gmail/Slack/Drive/Docs → Connector → Loader → Knowledge service
+  → context_extractions → linked to entities → D1 → Twin reads via Entity 360
+  One-way enrichment. No loop back.
+
+FLOW C — Memory (Governed Write)
+  Twin session / proposal / document insight
+  → proposal_queue → Triage Bot → R2 → Vectorize → Supabase → D1
+  Never writes to Spine. Memory and Spine are permanently separate.
+
+SIGNAL GENERATION
+  Spine entity changes → SignalAnalyzer → D1 cross_data
+  → evaluateTriggers() → insight generated → visible at Entity 360
+```
+
+---
+
+## A10. The Twin
+
+```
+WHAT:     The only agent. Model-agnostic. Persistent.
+WHERE:    Conceptually lives at Entity 360 (Spine ∩ Memory intersection).
+HOW:      Reads assembled context. Reasons. Proposes. Never writes.
+
+6 MEMORY LAYERS (assembled at session start):
+  Layer 1: Skills — what Twin can do for this user's domain
+  Layer 2: Knowledge — org memory refs, KB entries (read via Vectorize)
+  Layer 3: Lineage — prior proposals, approvals, rejections
+  Layer 4: Doctrine — constitutional laws (hard-injected, non-negotiable)
+  Layer 5: Conversational — recent session turns
+  Layer 6: Evolutionary — personal behavioral patterns
+
+GOVERNANCE RULES:
+  1. Propose, never write
+  2. Evidence before opinion
+  3. Lineage immutable (proposals never deleted)
+  4. Memory boundary absolute (personal = user only, org = Triage Bot only)
+  5. Gateway policy (email/legal/financial/HR = always human_review)
+  6. No silent execution (auto-approve ONLY: ≥0.80 + personal + no conflict)
+
+10 TRIGGERS (evaluated against Entity 360):
+  1. health_drop (15+ points)
+  2. renewal_approaching (≤90 days)
+  3. engagement_drop (30+ days silence)
+  4. arr_change (±10%)
+  5. goal_at_risk (status = at_risk)
+  6. support_escalation (5+ open tickets)
+  7. stale_data (entity not updated)
+  8. memory_conflict (conflicting low-confidence decisions)
+  9. context_gap ($50k+ ARR with zero context)
+  10. signal_cluster (3+ critical/high firing together)
+```
+
+---
+
+## A11. Separation of Concerns (Hard Walls)
+
+```
+Spine ↔ Memory:        NEVER merge. Meet at Entity 360 (read-only assembly only).
+Agents ↔ Supabase:     NEVER direct. D1 for Spine. Vectorize for memory.
+Twin ↔ Writes:         NEVER direct. Always proposes. Governance decides.
+Triage Bot ↔ Spine:    NEVER. Triage Bot writes to Memory only. Pipeline writes to Spine.
+ADK ↔ State:           NEVER. Registry + cache. Stateless.
+R2 ↔ Twin:             NEVER. Twin reads Vectorize. R2 is cold storage.
+D1 ↔ Canonical:        NEVER. D1 is a mirror. Supabase is canonical.
+D1 ↔ Memory retrieval: NEVER for Twin. D1 metadata is for human browse only.
+```
+
+---
+
+---
+
+# SECTION B — PRODUCT REQUIREMENTS & TRAJECTORIES (PRT)
+
+---
+
+## B1. User Persona
+
+### Who the User Is
+
+```
+PRIMARY PERSONA: Operations Leader
+  Title: Founder / CEO / COO / VP Ops / CS Lead / RevOps Manager
+  Company: 10–500 employees, SaaS or services business
+  Tools: 5–30 SaaS tools connected (CRM, billing, project, support, comms)
+  Pain: opens 4 tabs to answer one question. Copies data between tools.
+        Starts every day not knowing what matters most.
+        AI conversations evaporate — same questions re-answered weekly.
+  Desire: open ONE thing. See what matters. Act. Move on.
+
+SECONDARY PERSONA: Account Manager / CSM / TAM
+  Title: Customer Success Manager / Technical Account Manager
+  Company: Managing 10–50 accounts
+  Pain: renewal surprises. Silent accounts churn. No prep for meetings.
+        Health scores in CRM are stale. Context is in email, not visible.
+  Desire: know which accounts need attention NOW. Get pre-briefed for meetings.
+          Never miss a renewal window. Never lose institutional memory about a client.
+```
+
+### How the User Behaves
+
+```
+MORNING (08:30):
+  Opens the app. Needs to know in 10 seconds:
+  - What's on fire (critical signals, overdue items)
+  - What's today (meetings, tasks, deadlines)
+  - What's ahead (commitments this week, renewals approaching)
+  Does NOT want: dashboards full of charts. Detailed reports. Configuration screens.
+  WANTS: a briefing. Like a chief of staff prepared it overnight.
+
+MID-MORNING (09:00–11:00):
+  Working through items. Responding to communications.
+  Needs: unified queue (emails + Slack + proposals in one place)
+  Needs: context when opening an account (full Entity 360 — what we know + what's happening)
+  Needs: AI that says "this is the same pattern as last year, escalate now" (not just scores)
+
+AFTERNOON (14:00–16:00):
+  Strategy + planning mode.
+  Needs: what's blocked? What needs a decision? What's the pipeline looking like?
+  Needs: week view. Department context. Metrics.
+
+END OF DAY (17:00):
+  Wrapping up. Logging outcomes.
+  Needs: meeting notes go somewhere useful (not lost in email)
+  Needs: next day's prep already staged
+  Needs: memory promoted (what was learned today becomes institutional knowledge)
+```
+
+### How the User Travels Through the System
+
+```
+/desk         → Morning briefing (MorningContext API)
+  ↓ taps signal
+/entity360    → Full account view (Spine + Memory + Signals assembled)
+  ↓ Twin proposes
+/twin (Mode A)→ Approves action (or opens full Mode B for deep work)
+  ↓ back to work
+/inbox        → Communications + proposals queue
+/build        → Blockers, priorities
+/run          → Approve playbooks, execute automations
+/grow         → Check metrics, ARR, pipeline
+/memory       → Browse what the system knows (org + personal)
+
+The user does NOT:
+  - Configure the system (system configures itself from Spine Selector)
+  - Edit raw data tables (entities are managed by connectors + normalizer)
+  - Train the AI (Twin learns from approvals/rejections automatically)
+  - Switch between multiple apps (one surface, one login, one left panel)
+```
+
+---
+
+## B2. How the System Gets Hydrated
+
+### First Hydration (Onboarding)
+
+```
+Stage 0   User visits integratewise.ai → books demo
+Stage 1   Nirmal demos live system (real data, not slides)
+Stage 2   User signs up (Google OAuth or email)
+Stage 3   Context questions:
+          - Use case: Personal / Work / Business
+          - Industry: SaaS, Healthcare, Retail, etc. (11 overlays)
+          - Department: Sales, CS, Marketing, Finance, etc.
+          - Company size: 1–10, 11–50, 51–200, 200+
+          - Primary goal: free text
+          - Workspace name
+Stage 4   Spine Selector (backend, invisible to user):
+          - Resolves domain key + industry overlay + context seed
+          - Creates tenant + workspace + RBAC + free subscription
+          - Writes tenant_spine_config (controls everything downstream)
+Stage 5   Connector Projection:
+          - Nango Connect UI shows domain-ranked connectors
+          - User selects tools → OAuth flow → connection established
+Stage 6   Creamy Layer (first data load):
+          - Source tool API → Nango token → Connector → Loader (8 stages)
+          - → Normalizer (8 stages) → Spine (Supabase + D1)
+          - User sees domain-specific progress messages
+          - Entity resolution, relationship graph forming in background
+Stage 7   L1 Dashboard loads with REAL Spine data
+          - Schema-matched workbench
+          - Domain projection applied
+          - No mock data. Ever.
+```
+
+### Continuous Hydration (After Onboarding)
+
+```
+DAILY SYNC:
+  Cron trigger (every 5 min) → Connector polls delta from tools
+  → Normalizer processes → Spine updated
+  → D1 mirror updated → KV invalidated
+  → Signals generated if entity state changed
+
+WEBHOOK SYNC:
+  Tool fires webhook → ingress.integratewise.ai (signature verified)
+  → Normalizer → Spine updated (near real-time)
+
+MANUAL ENTRY:
+  User creates entity in UI → via gateway → pipeline db-proxy → Spine
+
+DOCUMENT INGESTION:
+  User uploads file → knowledge service → context_extractions
+  → Linked to entities → available at Entity 360 (Vectorize retrieval)
+
+MEMORY INGESTION:
+  Filesystem vault (1,017+ docs) → memory-repo connector
+  → Triage Bot → R2 → Vectorize → Supabase → D1
+  Twin sessions → conversational_memory (auto)
+  Promotions → personal_memory or org_memory (governed)
+```
+
+---
+
+## B3. The Surfaces (Frontend)
+
+### Left Panel Navigation (The "One Surface" Doctrine)
+
+```
+HOME         /desk             What today looks like. Plan. Direction.
+CATCH-UP     /inbox            Alerts, decisions, system-drafted items.
+
+WORK:
+RUNWAY       /build            Blockers, roadmaps, priorities.
+WARM         /decide           Context prep. 12/14 department views.
+ACT          /run              Automations, playbooks, approvals, checklists.
+REACT        /react            Live system alerts, incident queues.
+REPEAT       /schedule         Templates, recurring automation schedules.
+REPORT       /grow             ARR, pipeline, strategic metrics.
+OVERDUES     /tasks            Overdue actions.
+HORIZON      /horizon          Week-in-a-view planner.
+
+ENTITY 360   /entity360        First-class view. Spine ∩ Memory. Insights live here.
+                               Twin's conceptual home. Not a drawer tab.
+
+ASSETS:
+YOUR ASSETS  /memory/personal  Personal + Conversational. Work/Personal toggle.
+TEAM ASSETS  /memory/org       Org memory. Templates. Lineages.
+
+TWIN         /twin             Full OpenWebUI hub. Model-agnostic. Two modes.
+INTEGRATIONS /connectors       Tool connections (Nango).
+SETTINGS     /settings         Tenant config.
+PROFILE                        Work | Personal toggle.
+```
+
+### Three Surfaces
+
+```
+SURFACE 1 — L1 Workbench (main content area)
+  Where the user works. Routes render here.
+  Intelligence overlay: bottom-to-top, ONLY on critical trigger. Passive otherwise.
+  Slimmed overlay: spine + context data reference only.
+
+SURFACE 2 — Twin Workbench (/twin)
+  MODE A — Sliding Overlay (passive)
+    Hidden by default. Pops up ONLY on critical signal or approval.
+    Dismisses when user acts.
+  MODE B — Full OpenWebUI Hub (user-initiated)
+    /twin route. Full-page. Chat + Skills + Tools + Memory + Workflows + Models.
+    Execution surface: think + act + adjust live here.
+    Agent Zero or OpenWebUI as runtime.
+
+SURFACE 3 — Intelligence + Governance + Handover (L2 overlay)
+  Bottom-to-top slide. What remains after slimming:
+    REACT    ← live signals, what's happening now
+    ASSETS   ← triage docs inside (evidence + reasoning = knowledge asset)
+    HANDOVER ← packaged playbooks for execution
+```
+
+### Entity 360 — The Cognitive Assembly Point
+
+```
+Route: /entity360/:entityId — first-class left panel view.
+
+Assembly (parallel):
+  D1 query    → Spine (operational truth)
+  Vectorize   → Memory (AI Search, semantic, top K)
+  D1 query    → Signals (time-ordered, recent)
+
+WHERE:
+  Memory intersects Spine WITHOUT crossing over.
+  Insights generated and read — NOWHERE ELSE.
+  Twin conceptually lives here.
+  User sees truth + knowledge in one view.
+```
+
+### L2 Component Migration (Old → New)
+
+```
+spine         → L2 overlay (stays)
+context       → L2 overlay (stays)
+knowledge     → /memory (Assets nav)
+entity360     → /entity360 (left panel, first-class view)
+think         → Twin Workbench
+act           → Twin Workbench / CF Workflows
+adjust        → Twin Workbench
+Twin panel    → Twin Workbench (removed from L2)
+AIChat        → Twin Workbench (removed from L2)
+```
+
+---
+
+## B4. Product Split & Paywall
+
+### Delivery Model
+
+L1 and L2 are built. Features ship as-is. One codebase. One deploy. Tiers gated by runtime feature flags.
+
+### Tier Structure
+
+```
+FREE:       /desk, /inbox, /tasks (limited). 1 connector. Entity 360 (read-only).
+            Manual data entry. No Twin. No memory. No AI Search.
+
+STARTER:    Full L1 (all routes). 3 connectors. Twin Mode A (reactive overlay).
+            Basic signals (10 triggers). Calendar workflow.
+
+PRO:        Twin Mode B (Full Hub). Unlimited connectors. Entity 360 + memory (Vectorize).
+            Memory (personal + org + conversational). AI Search.
+            CF Workflows. Proposal queue + HITL. /react.
+
+ENTERPRISE: External LLM (MCP endpoint per tenant). Custom domain.
+            Multi-workspace. SLA. Manual provisioning.
+```
+
+### Paywall Mechanism
+
+```
+tenant_spine_config.subscription_tier → free | starter | pro | enterprise
+Gateway reads tier → injects x-subscription-tier header
+Frontend reads tier → gates routes via feature flags
+Backend returns 403 if feature not in tier
+ONE codebase. ONE deploy. Runtime check only.
+```
+
+### Payment (Not Yet Wired)
+
+```
+EXISTS: services/billing/ (Stripe + Razorpay), POST /api/v1/subscriptions
+NEEDED: webhook → tier update, frontend gate (useSubscription()), upgrade UI, downgrade handling
+```
+
+---
+
+## B5. Backend Services (10 Deployed Workers)
+
+24 service directories exist in the monorepo. Post-consolidation (v3.6), they deploy as **10 Cloudflare Workers**:
+
+```
+SERVICE             ABSORBS                              CREDENTIAL
+────────────────────────────────────────────────────────────────────────────
+pipeline            normalizer, spine-v2                  SOLE Supabase holder.
+                    8-stage Normalizer. Spine writer.     db-proxy for all writes.
+
+intelligence        think, act, govern, agents,           Service binding to pipeline.
+                    agent-registry, hermes
+                    Signal engine. Proposals. HITL.
+
+connector           loader, mcp-connector, store          Nango key. R2 bucket.
+                    Nango OAuth. MCP server (16 tools).
+                    Webhook intake. File store.
+
+knowledge           (standalone)                          Service binding to pipeline.
+                    KB ingestion. Memory shim.
+                    Embedding coordination.
+
+workflow            (standalone)                          Service bindings to all.
+                    BFF. HITL gate (DO). Analytics.
+                    Stream gateway. Onboarding.
+
+gateway             (standalone)                          JWT validation. CF Zero Trust.
+                    Auth. Rate limiting. Routing.
+                    MCP combined. Single entry.
+
+connector-sync      (standalone)                          Nango key.
+                    Delta polling. Background sync.
+
+webhook-ingress     (standalone)                          Signature verification.
+                    External webhook intake.
+
+billing             (standalone)                          Stripe/Razorpay keys.
+                    Stripe + Razorpay.
+
+tenants             (standalone)                          Supabase (via pipeline).
+                    Tenant + user management. RBAC.
+```
+
+Other directories (continuity, folder-watcher, l2, admin, telemetry) exist as source but are either stubs, pending deployment, or absorbed into the above.
+
+### Queues (10 Active)
+
+```
+pipeline-process, signals, intelligence-events, knowledge-ingest,
+accelerator-trigger, intelligence-act, signals-dlq, pipeline-dlq,
+ops-dlq, knowledge-dlq
+```
+
+---
+
+## B6. Repos & Maintenance
+
+```
+REPO                            ROLE                    STACK           DEPLOY
+────────────────────────────────────────────────────────────────────────────────
+integratewise-live              Engine. All backend.    TS/CF Workers   Workers
+                                packages/ + services/
+
+Business Intelligence           BI Hub frontend.        TanStack/React  app.integratewise.ai
+Account Success & TAM           CS Hub frontend.        TanStack/React  accounts.integratewise.ai
+integratewise-ops               Ops surface.            Vue3/Nuxt       ops.integratewise.ai (internal)
+integratewise-docs              Public docs.            Static          docs.integratewise.ai
+```
+
+### Shared Packages (from integratewise-live/packages/)
+
+```
+@integratewise/types        TypeScript types, schemas (EXISTS)
+@integratewise/api-client   Gateway fetch wrapper, framework-agnostic (NEW)
+@integratewise/hooks        React Query wrappers for BI + AS (NEW)
+@integratewise/ui           Shared React components (NEW)
+@integratewise/adk          Registry + cache. Routing. (NEW)
+```
+
+### Independence
+
+```
+Each repo ships independently. Each builds independently.
+Shared logic in packages/ — fix once, all repos update.
+Gateway is the single API contract (OpenAPI spec).
+No repo blocks another. Different agents work in isolation.
+```
+
+---
+
+## B7. Phased Wiring (Priority Order)
+
+```
+WIRE 0    Apply 032_governed_proposals.sql to Supabase (P1 BLOCKER)
+WIRE 1    /desk → MorningContext API (morning-context-builder.ts is BUILT)
+WIRE 2    /inbox → HITL queue + engagement entities + signals
+WIRE 3    Twin Board → auto-activation + POST /api/v1/twin/chat
+WIRE 4    L2 overlay slim-down (remove Twin/AIChat, keep spine+context)
+WIRE 5    /entity360 → build as first-class view (D1 + Vectorize + D1)
+WIRE 6    /memory → personal_memory + org_memory + Vectorize search
+WIRE 7    /react → live signal queue (distinct from /triage)
+WIRE 8    Vectorize pipeline (R2 → chunk → embed → index)
+WIRE 9    Shared packages (api-client, hooks, ui)
+WIRE 10   External LLM (per-tenant MCP endpoint + CF Zero Trust token)
+WIRE 11   Five Connections (memory-repo, folder-watcher, continuity→Supabase, ops wiring, docs pipeline)
+WIRE 12   Paywall (Stripe/Razorpay webhook → tier → frontend gate)
+```
+
+---
+
+## B8. What's Already Built
+
+```
+✅ 8-stage Normalizer + Spine write (pipeline)
+✅ Think service + 10 twin triggers + evaluateTriggers()
+✅ Proposal lifecycle (govern, 9 routes, 8-state machine)
+✅ Act service
+✅ CF Workflow (TriageWorkflow — durable execution)
+✅ HITL gate Durable Object
+✅ Nango connector layer (30+ tools, OAuth, token refresh)
+✅ MCP server (16 tools)
+✅ Session capture (/v1/mcp/capture_session)
+✅ MorningContextBuilder (morning-context-builder.ts)
+✅ Zero Trust (CF Access, 4 public domains, service bindings)
+✅ memory.* tables (Supabase + D1 partial mirror)
+✅ Account Success views (27 — real data)
+✅ BizOps views (14 modules — real data)
+✅ Sidebar nav — projection-native
+✅ AI Insight popup system
+✅ All BI Hub routes (desk, twin, inbox, memory, triage, run, decide, build, grow, horizon)
+✅ All AS routes (dashboard, accounts, inbox, memory, tasks, twin)
+✅ TwinCopilot.tsx (ops — brain selector, dials, canvas, HITL)
+✅ memory.index.tsx (ops — Coda-style dual-pane memory hub)
+✅ run.tsx (ops — 4 Edge Agent grid, CLI sandbox, sync logs)
+✅ verify-architecture-alignment.ts (Zero Python + CouchDB audit)
+✅ Edge routing: pipeline.dev / gateway.dev / ingress.dev
+✅ services/billing (Stripe + Razorpay worker)
+```
+
+---
+
+---
+
+---
+
+# SECTION C — THE MEMORY LOOP (BUILD THIS FIRST)
+
+Everything else falls into place once the memory loop works.
+
+---
+
+## C1. Why Memory First
+
+```
+Without the memory loop:
+  - Every AI session starts cold
+  - Decisions made yesterday are invisible today
+  - Org knowledge stays in filesystem/Gemini brain (scattered, agent-specific)
+  - Twin cannot answer "what do we know about X" (Vectorize is empty)
+  - Entity 360 shows Spine only (operational truth without institutional context)
+  - Docs pipeline has nothing to publish
+
+With the memory loop:
+  - Every session starts with full context
+  - Decisions compound (yesterday's approval = today's knowledge)
+  - All AI agents (Gemini, Kimi, Kiro, Claude, ChatGPT) contribute to one memory
+  - Twin answers from real institutional knowledge
+  - Entity 360 shows Spine + Memory intersection (insights emerge)
+  - Docs pipeline has governed content to publish
+  - Progressive discussion between founder and agent becomes real
+```
+
+---
+
+## C2. The Memory Loop — Complete Specification
+
+```
+CONVERSATIONAL MEMORY → PROMOTION → ORG MEMORY → VECTORIZE → TWIN READS
+
+This is the only path. There is no shortcut. Org memory is ALWAYS formed
+from conversational memory. It is never written directly.
+```
+
+### The Loop
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                        THE MEMORY LOOP                                   │
+│                                                                          │
+│  1. CAPTURE                                                              │
+│     Any conversation (Twin session, external LLM, manual input)          │
+│     → memory.write_conversational (MCP tool)                             │
+│     → conversational_memory table (D1 + Supabase)                       │
+│     Automatic. No governance needed. This is the scratchpad.             │
+│                                                                          │
+│  2. IDENTIFY                                                             │
+│     Twin (or swarm agent) identifies something worth keeping:            │
+│     a decision, a pattern, a commitment, a learning, an insight          │
+│     Not everything gets promoted — only what has lasting value.           │
+│                                                                          │
+│  3. PROPOSE                                                              │
+│     → memory.propose (MCP tool)                                          │
+│     → D1 proposals table (Triage Bot queue)                              │
+│     Payload:                                                             │
+│       tenant_id, content_type, title, body                               │
+│       target_layer: "organisational" | "personal" | "entity"             │
+│       confidence: 0.0–1.0                                                │
+│       evidence_chain: [source references]                                │
+│       tags: [categories]                                                 │
+│                                                                          │
+│  4. GOVERN                                                               │
+│     Triage Bot (CF Workflow) scores on 5 dimensions:                     │
+│       confidence + relevance + risk + conflict + quality                  │
+│     ≥ 0.85 → auto-approve                                               │
+│     0.60–0.84 → HITL (human review in Governance bench)                  │
+│     < 0.60 → reject                                                     │
+│                                                                          │
+│  5. STORE                                                                │
+│     Approved entry written to THREE places atomically:                    │
+│       R2: raw content (cold, source of truth)                            │
+│       Supabase org_memory: metadata (via pipeline db-proxy)              │
+│       D1: metadata mirror (for human browse at /memory)                  │
+│                                                                          │
+│  6. INDEX                                                                │
+│     → Vectorize: chunk → embed → semantic index                          │
+│     → Entity linking: which entities does this relate to?                │
+│     → Now retrievable by Twin via AI Search                              │
+│                                                                          │
+│  7. RETRIEVE                                                             │
+│     Next Entity 360 assembly:                                            │
+│       Vectorize query → top K relevant memory for this entity            │
+│     Next Twin session:                                                   │
+│       Briefing includes newly promoted knowledge                         │
+│     The insight that was approved yesterday is context today.             │
+│                                                                          │
+│  LOOP CLOSES.                                                            │
+│  New session → new conversation → new promotable insights →              │
+│  new proposals → governance → store → index → retrieve → repeat.         │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## C3. The Initial Load (Using Agent Swarm)
+
+```
+SOURCE:
+  /Users/nirmal/Github/IntegrateWise - Memory/ (1,017+ docs)
+  /Users/nirmal/.gemini/antigravity/brain/ (18 sessions, architecture, wireframes)
+  /Users/nirmal/Github/integratewise-live/.kimi/ (3 transcripts)
+  All prior AI conversations that produced decisions
+
+TOOL:
+  BulkCleanupSwarmWorkflow (CF Workflow, durable)
+    → DataCleanerAgent: parse markdown, extract frontmatter, normalize
+    → EntityResolverAgent: match to Spine entities, assign entity_refs, deduplicate
+  Chunks of 5 records. Fan-out. Handles errors per chunk.
+
+SEQUENCE:
+
+STEP 1: INGEST AS CONVERSATIONAL
+  Memory-repo connector reads vault + AI session transcripts
+  Each document → memory.write_conversational (MCP)
+    session_id: "initial_load_{category}_{uuid}"
+    role: "system"
+    content: document body
+    metadata: { source, category, file_path, frontmatter }
+  → conversational_memory populated with raw historical content.
+
+STEP 2: SWARM CLEANS + RESOLVES
+  BulkCleanupSwarmWorkflow triggered per batch:
+    DataCleanerAgent: parse, normalize, extract structured data
+    EntityResolverAgent: match entities, assign spine_ids, deduplicate
+  Output: cleaned records with entity_refs and category assignments.
+
+STEP 3: PROMOTE VIA memory.propose
+  Each cleaned record that is decision/doctrine/pattern/commitment/learning:
+    memory.propose (MCP):
+      target_layer: "organisational"
+      content_type: from frontmatter category
+      confidence: 0.85 (pre-existing approved docs)
+      evidence_chain: [file_path, session_id]
+  → D1 proposals table filled.
+
+STEP 4: TRIAGE BOT PROCESSES
+  CF Workflow (TriageWorkflow):
+    ≥ 0.85 → auto-approve (initial load = pre-vetted)
+    Conflicts → human_review
+  Approved → org_memory written (R2 + Supabase + D1).
+
+STEP 5: VECTORIZE INDEXING
+  Every approved entry → R2 → chunk → embed → Vectorize index
+  Entity_refs + category stored as metadata in index.
+  Twin can now retrieve via AI Search.
+
+STEP 6: VERIFY
+  Entity 360 shows memory intersection for known entities.
+  Twin answers from org_memory via Vectorize.
+  /memory UI populated.
+  Memory loop is primed. Ongoing sessions compound from here.
+```
+
+---
+
+## C4. Ongoing Operations
+
+```
+EVERY TWIN SESSION:
+  Conversation → memory.write_conversational (auto)
+  Twin identifies promotable content → memory.propose
+  Triage Bot governs → approved → R2 → Vectorize → org_memory
+  Next session: Twin briefing includes the new knowledge
+
+EVERY EXTERNAL LLM SESSION:
+  Claude/ChatGPT via MCP → session captured → memory.write_conversational
+  If promotable → memory.propose → same governance pipeline
+
+EVERY DOCUMENT UPLOAD:
+  Knowledge service processes → context_extractions linked to entities
+  If promotable → memory.propose → same governance pipeline
+
+EVERY APPROVAL/REJECTION:
+  Approve → org_memory + Vectorize (knowledge compounds)
+  Reject → stored as rejected (lineage preserved, Twin learns)
+```
+
+---
+
+## C5. MCP Tools That Power the Memory Loop
+
+```
+memory.write_conversational   Capture to scratchpad         Stage 1 (Capture)
+memory.read_conversational    Read session context           (briefing assembly)
+memory.propose                Submit for promotion           Stage 3 (Propose)
+memory.search_org             Search approved org memory     Stage 7 (Retrieve)
+
+All exist. All deployed. All callable internally and externally via MCP.
+The loop requires ZERO new backend tools.
+```
+
+---
+
+## C6. Wiring Needed to Complete the Memory Loop
+
+```
+1. Memory-repo connector trigger (script exists → schedule + run)
+2. Gemini/Kimi transcript ingestion (same pattern as vault)
+3. BulkCleanupSwarmWorkflow endpoint invocation
+4. Vectorize pipeline (R2 → chunk → embed → index) — not yet wired
+5. Triage Bot auto-approve path verified with real data
+6. D1 metadata mirror sync (full org_memory)
+7. Entity 360 Vectorize query integration
+8. Twin session briefing reads from Vectorize (Layers 2+6)
+
+Priority: 1–5 first. Once memory flows through the full loop,
+everything downstream (UI, Entity 360, Twin briefing) just reads from it.
+```
+
+---
+
+## C7. This Conversation — Documented as Memory
+
+Decisions made in this session that must enter the loop:
+
+```
+D-2026-06-04-001: No Hermes, no Claw. Twin is the only agent. Model-agnostic.
+D-2026-06-04-002: No n8n. CF Workflows + CF Queues + DOs replace it.
+D-2026-06-04-003: ADK = registry + cache only. No state, no memory, no orchestration.
+D-2026-06-04-004: Insights live at Entity 360 only. Nowhere else.
+D-2026-06-04-005: Memory retrieved via AI Search (Vectorize) only. Not D1. Not Supabase.
+D-2026-06-04-006: Entity 360 is first-class left panel view. Not a drawer tab.
+D-2026-06-04-007: L2 slimmed to spine + context only. Everything else moved out.
+D-2026-06-04-008: Org memory ALWAYS formed from conversational memory. Never direct write.
+D-2026-06-04-009: Build memory loop FIRST. Everything else follows.
+D-2026-06-04-010: Paywall = runtime feature flags. One codebase. One deploy.
+
+When memory loop is built: these enter via memory.propose → Triage Bot → org_memory → Vectorize.
+Every future session will have these as context. This conversation never needs repeating.
+```
+
+---
+
+_No Hermes. No Claw. No n8n. No Python. No CouchDB. No Neon._
+_One Twin. Model-agnostic. One Spine. One protocol (MCP). One loop that never breaks._
+_Build the memory loop first. Everything else falls into place._
+_One document. Complete. Final._
