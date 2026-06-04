@@ -4,12 +4,19 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
+# ─── D1 Database (tenants, tenant_users, workspaces) ───
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+migrations_dir = "migrations"
+
 # ─── Secrets from Cloudflare Secrets Store ───
 # Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
 # NOTE: Tenants is embedded in Gateway (v3.6). These bindings are needed for
 #       standalone dev/deploy. Production uses Gateway's bindings.
 
-# --- Core infrastructure ---
+# --- Core infrastructure (Supabase for connectors table only) ---
 [[secrets_store_secrets]]
 binding = "SUPABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -19,11 +26,6 @@ secret_name = "SUPABASE_URL"
 binding = "SUPABASE_SERVICE_ROLE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
 
 [[secrets_store_secrets]]
 binding = "TOKEN_ENCRYPTION_KEY"
@@ -185,9 +187,21 @@ service = "integratewise-connector-sync"
 name = "integratewise-tenants-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+migrations_dir = "migrations"
+
 [env.production]
 name = "integratewise-tenants"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+migrations_dir = "migrations"
 
 [dev]
 inspector_port = 9257

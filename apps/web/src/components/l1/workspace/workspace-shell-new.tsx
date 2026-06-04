@@ -838,24 +838,24 @@ export function WorkspaceShellNew({
   return (
     <L2DrawerProvider>
       <div
-        className="flex h-screen w-screen overflow-hidden bg-[#F5F6FA] text-[#1B2544] font-sans"
-        style={{ fontFamily: "var(--font-sans)" }}
+        className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-iw-sans"
+        style={{ fontFamily: "var(--font-iw-sans)" }}
       >
         {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
-        <aside className="w-[260px] border-r border-[#E8ECF2] bg-white flex flex-col shrink-0 z-20">
+        <aside className="w-[260px] border-r border-border bg-card flex flex-col shrink-0 z-20">
           {/* Logo Area */}
-          <div className="h-16 flex items-center px-6 border-b border-[#E8ECF2] shrink-0">
+          <div className="h-16 flex items-center px-6 border-b border-border shrink-0">
             <LogoMark size={24} />
-            <span className="ml-2 font-bold text-[#1B2544] tracking-tight text-lg">
+            <span className="ml-2 font-bold text-foreground tracking-tight text-lg">
               IntegrateWise
             </span>
           </div>
 
           {/* Workspace / Domain Selector */}
-          <div className="p-4 border-b border-[#E8ECF2] shrink-0 relative">
+          <div className="p-4 border-b border-border shrink-0 relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="w-full flex items-center justify-between group hover:bg-[#F0F2F7] p-1.5 -m-1.5 rounded-lg transition-colors text-left"
+              className="w-full flex items-center justify-between group hover:bg-muted p-1.5 -m-1.5 rounded-lg transition-colors text-left"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -872,20 +872,20 @@ export function WorkspaceShellNew({
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="truncate text-[13px] font-bold text-[#1B2544]">
+                  <div className="truncate text-[13px] font-bold text-foreground">
                     {activeView === "PERSONAL" ? "Personal" : domainConfig.label}
                   </div>
-                  <div className="truncate text-[9px] text-[#7B8AAD] uppercase tracking-wider font-bold mt-0.5">
+                  <div className="truncate text-[9px] text-muted-foreground uppercase tracking-wider font-bold mt-0.5">
                     {activeView === "PERSONAL" ? "PRIVATE SPACE" : "WORKSPACE"}
                   </div>
                 </div>
               </div>
-              <ChevronDown className="w-4 h-4 text-[#7B8AAD] group-hover:text-[#1B2544] transition-colors" />
+              <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
             </button>
 
             {/* Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-white border border-[#E8ECF2] shadow-lg rounded-xl overflow-hidden z-50 py-1">
+              <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-card border border-border shadow-lg rounded-xl overflow-hidden z-50 py-1">
                 {/* Personal View (Available to everyone) */}
                 <button
                   onClick={() => {
@@ -894,16 +894,16 @@ export function WorkspaceShellNew({
                     setActivePath(DEFAULT_PERSONAL_PATH);
                     setIsDropdownOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "PERSONAL" ? "bg-[#F0F2F7]" : ""}`}
+                  className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "PERSONAL" ? "bg-muted" : ""}`}
                 >
                   <div className="w-6 h-6 rounded bg-linear-to-br from-purple-500 to-fuchsia-400 flex items-center justify-center text-xs shadow-sm">
                     🧑‍💻
                   </div>
                   <div>
-                    <div className="text-[12px] font-bold text-[#1B2544]">
+                    <div className="text-[12px] font-bold text-foreground">
                       {personalProduct?.display_name ?? "Personal"}
                     </div>
-                    <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+                    <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
                       Personal Space
                     </div>
                   </div>
@@ -918,7 +918,7 @@ export function WorkspaceShellNew({
                       setActivePath(DEFAULT_WORK_PATH);
                       setIsDropdownOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "WORK" ? "bg-[#F0F2F7]" : ""}`}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
                   >
                     <div
                       className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
@@ -927,10 +927,10 @@ export function WorkspaceShellNew({
                       {getDomainConfig(domain).icon}
                     </div>
                     <div>
-                      <div className="text-[12px] font-bold text-[#1B2544]">
+                      <div className="text-[12px] font-bold text-foreground">
                         {workProduct?.display_name ?? getDomainConfig(domain).label}
                       </div>
-                      <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+                      <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
                         Primary Work
                       </div>
                     </div>
@@ -945,7 +945,7 @@ export function WorkspaceShellNew({
                       setActivePath(DEFAULT_WORK_PATH);
                       setIsDropdownOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "WORK" ? "bg-[#F0F2F7]" : ""}`}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
                   >
                     <div
                       className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
@@ -954,10 +954,10 @@ export function WorkspaceShellNew({
                       {getDomainConfig(domain).icon}
                     </div>
                     <div>
-                      <div className="text-[12px] font-bold text-[#1B2544]">
+                      <div className="text-[12px] font-bold text-foreground">
                         {workProduct?.display_name ?? getDomainConfig(domain).label}
                       </div>
-                      <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+                      <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
                         Work
                       </div>
                     </div>
@@ -975,7 +975,7 @@ export function WorkspaceShellNew({
           <div className="flex-1 overflow-y-auto py-4 flex flex-col">
             {currentNav.map((section, idx) => (
               <div key={section.label || idx} className="mb-6 last:mb-0">
-                <div className="px-6 mb-2 text-[10px] font-bold text-[#9BA8C2] uppercase tracking-widest">
+                <div className="px-6 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                   {section.label}
                 </div>
                 <div className="space-y-0.5 px-3">
@@ -989,8 +989,8 @@ export function WorkspaceShellNew({
                         onClick={() => handleNavigate(item.path)}
                         className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
                           isActive
-                            ? "font-bold text-white bg-[#364789] shadow-sm"
-                            : "font-medium text-[#5F6E93] hover:bg-[#F0F2F7] hover:text-[#1B2544]"
+                            ? "font-bold text-primary-foreground bg-primary shadow-sm"
+                            : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                         }`}
                       >
                         <Icon
@@ -998,7 +998,7 @@ export function WorkspaceShellNew({
                         />
                         <span className="flex-1 text-left truncate">{item.label}</span>
                         {item.badge && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-[#F54476] text-white shadow-sm">
+                          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-destructive text-destructive-foreground shadow-sm">
                             {item.badge}
                           </span>
                         )}
@@ -1013,14 +1013,14 @@ export function WorkspaceShellNew({
             <div className="mt-6 px-3 pb-2 shrink-0">
               <button
                 onClick={() => setCommandPaletteOpen(true)}
-                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-[#F54476] hover:bg-[#F54476]/10 transition-colors"
-                style={{ background: "rgba(245, 68, 118, 0.05)" }}
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-destructive hover:bg-destructive/10 transition-colors"
+                style={{ background: "rgba(139, 32, 32, 0.05)" }}
               >
                 <div className="flex items-center gap-2.5">
                   <Zap className="w-4 h-4" />
                   <span>Intelligence</span>
                 </div>
-                <span className="text-[10px] bg-[#F54476]/10 px-1.5 py-0.5 rounded text-[#F54476] opacity-80">
+                <span className="text-[10px] bg-destructive/10 px-1.5 py-0.5 rounded text-destructive opacity-80">
                   ⌘J
                 </span>
               </button>
@@ -1028,21 +1028,21 @@ export function WorkspaceShellNew({
           </div>
 
           {/* Bottom Profile Block */}
-          <div className="p-4 border-t border-[#E8ECF2] shrink-0 bg-[#F8FAFC]">
+          <div className="p-4 border-t border-border shrink-0 bg-muted/40">
             <div className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity">
-              <div className="w-8 h-8 rounded-full bg-[#1B2544] flex items-center justify-center text-white text-[13px] font-bold shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[13px] font-bold shadow-inner">
                 {userName.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1">
-                <div className="text-[13px] font-bold text-[#1B2544] truncate">{userName}</div>
-                <div className="text-[9px] font-bold text-[#7B8AAD] uppercase tracking-wider truncate mt-0.5">
+                <div className="text-[13px] font-bold text-foreground truncate">{userName}</div>
+                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider truncate mt-0.5">
                   {department || "OPERATIONS LEAD"}
                 </div>
               </div>
             </div>
             <button
               onClick={onLogout}
-              className="flex items-center gap-2 text-[11px] font-bold text-[#7B8AAD] hover:text-[#1B2544] transition-colors pl-1 uppercase tracking-wider"
+              className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors pl-1 uppercase tracking-wider"
             >
               <LogOut className="w-3.5 h-3.5" />
               Back to Site
@@ -1053,12 +1053,12 @@ export function WorkspaceShellNew({
         {/* ─── RIGHT MAIN AREA ────────────────────────────────────────────────── */}
         <div className="flex-1 flex flex-col overflow-hidden relative">
           {/* Header */}
-          <header className="h-16 flex items-center justify-between px-8 border-b border-[#E8ECF2] bg-white shrink-0 z-10 transition-all">
+          <header className="h-16 flex items-center justify-between px-8 border-b border-border bg-card shrink-0 z-10 transition-all">
             {/* Left: Breadcrumbs */}
             <div className="flex items-center gap-2.5">
-              <span className="text-[#9BA8C2] font-semibold text-[13px]">Workspace</span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#D5DAE5]" />
-              <span className="text-[#1B2544] font-bold text-[13px]">
+              <span className="text-muted-foreground font-semibold text-[13px]">Workspace</span>
+              <ChevronRight className="w-3.5 h-3.5 text-border" />
+              <span className="text-foreground font-bold text-[13px]">
                 {moduleId === "dashboard"
                   ? "Home"
                   : moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace("-", " ")}
@@ -1070,11 +1070,11 @@ export function WorkspaceShellNew({
               {/* Search */}
               <button
                 onClick={() => setCommandPaletteOpen(true)}
-                className="flex items-center gap-2.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[#E8ECF2] bg-[#F8FAFC] text-[#5F6E93] hover:border-[#D5DAE5] transition-colors group"
+                className="flex items-center gap-2.5 pl-3 pr-1.5 py-1.5 rounded-full border border-border bg-muted/40 text-muted-foreground hover:border-border/80 transition-colors group"
               >
                 <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
                 <span className="text-[12.5px] font-medium mr-16">Search everything...</span>
-                <span className="text-[10px] font-bold bg-white text-[#5F6E93] border border-[#D5DAE5] shadow-sm rounded px-1.5 py-0.5">
+                <span className="text-[10px] font-bold bg-card text-muted-foreground border border-border shadow-sm rounded px-1.5 py-0.5">
                   ⌘K
                 </span>
               </button>
@@ -1082,7 +1082,7 @@ export function WorkspaceShellNew({
               {/* Governance */}
               <button
                 onClick={() => setGovernanceOverlayOpen(true)}
-                className="relative p-1.5 text-[#5F6E93] hover:text-[#1B2544] transition-colors"
+                className="relative p-1.5 text-muted-foreground hover:text-foreground transition-colors"
                 title="Governance"
               >
                 <Shield className="w-4 h-4" />
@@ -1091,12 +1091,12 @@ export function WorkspaceShellNew({
               {/* Notifications */}
               <button
                 onClick={() => setNotificationOpen(true)}
-                className="relative p-1.5 text-[#5F6E93] hover:text-[#1B2544] transition-colors"
+                className="relative p-1.5 text-muted-foreground hover:text-foreground transition-colors"
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
                 {signalCount > 0 && (
-                  <div className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F54476] border border-white flex items-center justify-center">
+                  <div className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-destructive border border-card flex items-center justify-center">
                     <span className="text-[9px] font-bold text-white">
                       {signalCount > 99 ? "99+" : signalCount}
                     </span>
@@ -1105,17 +1105,17 @@ export function WorkspaceShellNew({
               </button>
 
               {/* Pill Profile */}
-              <div className="flex items-center gap-2.5 pl-5 border-l border-[#E8ECF2] cursor-pointer group">
+              <div className="flex items-center gap-2.5 pl-5 border-l border-border cursor-pointer group">
                 <div className="flex flex-col items-end">
-                  <span className="text-[9px] font-bold text-[#7B8AAD] uppercase tracking-wider group-hover:text-[#1B2544] transition-colors">
+                  <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">
                     {department || "OPERATIONS LEAD"}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 border border-transparent group-hover:border-[#E8ECF2] transition-colors bg-[#F8FAFC]">
-                  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#4154A3] text-white text-[10px] font-bold shadow-sm">
+                <div className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 border border-transparent group-hover:border-border transition-colors bg-muted/40">
+                  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold shadow-sm">
                     {userName.charAt(0).toUpperCase()}
                   </div>
-                  <span className="text-[12.5px] font-bold text-[#1B2544]">{userName}</span>
+                  <span className="text-[12.5px] font-bold text-foreground">{userName}</span>
                 </div>
               </div>
             </div>

@@ -525,9 +525,9 @@ function SubSection({ title, children }: { title: string; children: React.ReactN
 function Entity360Surface({ entityType, entityId }: { entityType?: string; entityId?: string }) {
   return (
     <div className="space-y-4">
-      <div className="p-3 border rounded-lg bg-violet-50 dark:bg-violet-900/20">
-        <h3 className="font-semibold flex items-center gap-2">
-          <Crosshair className="h-5 w-5 text-violet-600" />
+      <div className="p-3 border border-iw-gold/20 rounded-lg bg-iw-gold-pale">
+        <h3 className="font-semibold flex items-center gap-2 text-iw-gold">
+          <Crosshair className="h-5 w-5 text-iw-gold" />
           Entity 360 — Unified Cross-Source View
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
@@ -705,9 +705,9 @@ function ActSurface({ onCloseAfterApproval }: { onCloseAfterApproval: () => void
 function TwinAgentSurface({ entityType, entityId }: { entityType?: string; entityId?: string }) {
   return (
     <div className="space-y-4">
-      <div className="p-3 border rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
-        <h3 className="font-semibold flex items-center gap-2">
-          <Users className="h-5 w-5 text-indigo-600" />
+      <div className="p-3 border border-iw-forest/20 rounded-lg bg-iw-forest/10">
+        <h3 className="font-semibold flex items-center gap-2 text-iw-forest">
+          <Users className="h-5 w-5 text-iw-forest" />
           Twin Agent &amp; Workflows
         </h3>
         <p className="text-sm text-muted-foreground mt-1">

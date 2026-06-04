@@ -401,15 +401,15 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#F5F3FB_0%,_#F2F4FA_45%,_#EEF2F8_100%)] flex flex-col font-sans">
+    <div className="min-h-screen bg-background flex flex-col font-iw-sans">
       <header className="px-8 py-6 w-full max-w-[1200px] mx-auto flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Logo width={112} />
           {currentStep < 4 && (
-            <span className="font-bold text-[#1E2A4A] text-base">Step {currentStep + 1} of 4</span>
+            <span className="font-bold text-foreground text-base">Step {currentStep + 1} of 4</span>
           )}
         </div>
-        <div className="text-[#7A8595] font-medium text-sm">
+        <div className="text-muted-foreground font-medium text-sm">
           {currentStep < 4 ? STEP_TIMINGS[currentStep] : STEP_TIMINGS[STEP_TIMINGS.length - 1]}
         </div>
       </header>
@@ -420,7 +420,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <div
               key={i}
               className={`h-1.5 flex-1 rounded-full ${
-                i <= currentStep ? "bg-[#3B82F6]" : "bg-[#E1E5EB]"
+                i <= currentStep ? "bg-primary" : "bg-border"
               }`}
             />
           ))}
@@ -428,7 +428,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       )}
 
       <main className="flex-1 w-full max-w-[1120px] mx-auto px-8 pb-20">
-        <div className="bg-white border border-[#E7EAF2] rounded-[24px] shadow-[0_16px_48px_-30px_rgba(27,37,68,0.28)] p-8 md:p-12 min-h-[500px] relative">
+        <div className="bg-card border border-border rounded-[24px] shadow-[0_16px_48px_-30px_rgba(12,12,12,0.08)] p-8 md:p-12 min-h-[500px] relative">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
@@ -446,7 +446,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm absolute bottom-8 left-8 right-8"
+              className="mt-6 p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm absolute bottom-8 left-8 right-8"
             >
               {error}
             </motion.div>

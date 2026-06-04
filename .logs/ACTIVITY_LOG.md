@@ -120,3 +120,64 @@ Discovered 7 disconnected points in the billing system and fixed all of them:
 - Deleted orphaned packages (os-ui, hub)
 - Fixed Figma secrets in .env.example
 - Created this activity log
+
+## June 4, 2026 — Kiro Session (Architecture + Memory Loop Wiring)
+
+### Commit: `bdfabca` feat(memory-loop): wire AI Search indexing + enable BulkCleanupSwarm
+
+**Architecture decisions made:**
+
+- D-001: No Hermes, no Claw. Twin is the only agent. Model-agnostic.
+- D-002: No n8n. CF Workflows + CF Queues + DOs replace it.
+- D-003: ADK = registry + cache only. Stateless.
+- D-004: Insights live at Entity 360 only.
+- D-005: Memory retrieved via AI Search (Vectorize) only. Not D1.
+- D-006: Entity 360 is first-class left panel view.
+- D-007: L2 slimmed to spine + context. Everything else moved out.
+- D-008: Org memory ALWAYS formed from conversational memory. Never direct.
+- D-009: Build memory loop FIRST. Everything else follows.
+- D-010: Paywall = runtime feature flags. One codebase. One deploy.
+
+**Code changes:**
+
+1. `services/intelligence/src/workflows/triage-workflow.ts`
+   - Added `index-to-ai-search` step after `promote-to-org-memory`
+   - Approved proposals now indexed to Vectorize automatically
+   - Memory loop: conversational → propose → govern → org_memory → AI Search
+2. `services/intelligence/wrangler.toml`
+   - Added `AGENT_COLONY` workflow binding (BulkCleanupSwarmWorkflow) in dev/test/prod
+   - Swarm is now deployable (was dead code without binding)
+3. `docs/tech/INTEGRATEWISE_PRODUCT_ARCHITECTURE.md`
+   - Complete canonical architecture document (Sections A + B + C)
+   - Systems, Product Requirements, Memory Loop — all in one file
+
+**Next wires needed:**
+
+- Memory-repo connector automation (scheduled trigger)
+- Vectorize pipeline verification with real data
+- /desk MorningContext wiring
+- /entity360 first-class view build
+
+### Commit: `405474d0` fix(memory-loop): align TriageWorkflow with DOC-09
+
+**Changes:**
+
+- TriageWorkflow now writes content to R2 (not Supabase) — DOC-09 Section 3 compliance
+- Supabase org_memory holds metadata only (governance_state, entity_refs, lineage, r2_key)
+- Vectorize metadata expanded: memory_id, entity_refs[], lineage_id, chunk_index, chunk_total
+- R2 bucket binding (`FILES`) added to intelligence service (Env type + wrangler.toml)
+- Atomic write: R2 (content) → Vectorize (index) → Supabase (metadata) → D1 (mirror)
+
+**DOC-09 alignment verified:**
+
+- ✅ Section 1 (Connected Graph): entity_refs in Vectorize metadata
+- ✅ Section 3 (Governed Write): R2 + Vectorize + Supabase + D1 atomic
+- ✅ Section 4.1 (Agent Retrieval): Vectorize only
+- ✅ Section 5 (Vectorize Spec): full metadata per vector
+- ✅ Section 8 (Hard Walls): Memory never writes to Spine, Spine never writes to Memory
+
+**Remaining gaps vs DOC-09:**
+
+- Chunking strategy for long entries (Section 5.1) — currently single-chunk only
+- Query construction (Section 5.3) — Twin query builder not yet implemented
+- R2 binding needs test/prod env entries in wrangler.toml

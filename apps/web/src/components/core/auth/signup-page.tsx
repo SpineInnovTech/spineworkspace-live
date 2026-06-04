@@ -93,11 +93,11 @@ export function SignUpPage({
   const displayError = validationError || error;
 
   return (
-    <div className="min-h-screen flex bg-brand-bg font-sans">
+    <div className="min-h-screen flex bg-background font-iw-sans">
       {/* Left — Brand Panel */}
-      <div className="hidden lg:flex lg:w-[480px] xl:w-[560px] bg-[#5A7AA0] flex-col justify-between p-12 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[480px] xl:w-[560px] bg-iw-forest flex-col justify-between p-12 relative overflow-hidden">
         {/* Subtle background concentric rings overlay */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none flex items-center justify-center">
+        <div className="absolute inset-0 opacity-[0.05] pointer-events-none flex items-center justify-center">
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
@@ -116,15 +116,15 @@ export function SignUpPage({
             <LogoMark size={28} color="#FFFFFF" />
             <span className="text-xl font-bold text-white tracking-tight">IntegrateWise</span>
           </div>
-          <p className="text-white/60 text-xs font-medium">AI-Native Integration Intelligence</p>
+          <p className="text-white/60 text-[10px] font-iw-mono uppercase tracking-wider">AI that thinks in context. Waits for approvals.</p>
         </div>
 
         <div className="relative z-10 space-y-8 mt-[-40px]">
           <div>
-            <h2 className="text-[36px] font-bold text-white leading-[1.15] tracking-tight mb-4">
+            <h2 className="text-[38px] font-iw-serif text-white leading-[1.15] tracking-tight mb-4">
               Start building your
               <br />
-              <span className="text-[#C97A8A]">Intelligence Spine.</span>
+              <span className="text-iw-gold">Intelligence Spine.</span>
             </h2>
             <p className="text-white/70 text-sm leading-relaxed max-w-sm">
               One Spine. All your tools connected. AI that works for your team — governed by humans,
@@ -140,7 +140,7 @@ export function SignUpPage({
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 + i * 0.1 }}
-                className="flex items-center gap-4 p-3 rounded-lg bg-white/3 border border-white/10 backdrop-blur-sm"
+                className="flex items-center gap-4 p-3 rounded-lg bg-white/5 border border-white/10 backdrop-blur-sm"
               >
                 <div className="w-10 h-10 rounded bg-white/10 flex items-center justify-center shrink-0">
                   <vp.icon className="w-5 h-5 text-white/80" />
@@ -169,15 +169,15 @@ export function SignUpPage({
         >
           {/* Mobile Logo fallback */}
           <div className="lg:hidden mb-10 flex items-center gap-3">
-            <LogoMark size={28} color="#5A7AA0" />
-            <span className="text-xl font-bold text-[#1B2544] tracking-tight">IntegrateWise</span>
+            <LogoMark size={28} color="#1A3A2A" />
+            <span className="text-xl font-bold text-foreground tracking-tight">IntegrateWise</span>
           </div>
 
           <div className="mb-6">
-            <h1 className="text-2xl font-bold text-[#1B2544] mb-2 tracking-tight">
+            <h1 className="text-2xl font-bold text-foreground mb-2 tracking-tight">
               Request Early Access
             </h1>
-            <p className="text-sm text-brand-gray-500">
+            <p className="text-sm text-muted-foreground">
               Tell us about yourself — our team will set up your workspace
             </p>
           </div>
@@ -185,15 +185,15 @@ export function SignUpPage({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Full Name */}
             <div>
-              <label className="text-xs font-bold text-[#475578] mb-1.5 block">Full Name</label>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">Full Name</label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-gray-400" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFullName(e.target.value)}
                   placeholder="e.g. Arun Kumar"
-                  className="w-full bg-white border border-brand-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all placeholder:text-brand-gray-400 text-brand-gray-900"
+                  className="w-full bg-card border border-border rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
                   required
                 />
               </div>
@@ -201,15 +201,15 @@ export function SignUpPage({
 
             {/* Email */}
             <div>
-              <label className="text-xs font-bold text-[#475578] mb-1.5 block">Work Email</label>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">Work Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-gray-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full bg-white border border-brand-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all placeholder:text-brand-gray-400 text-brand-gray-900"
+                  className="w-full bg-card border border-border rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
                   required
                 />
               </div>
@@ -217,21 +217,21 @@ export function SignUpPage({
 
             {/* Password */}
             <div>
-              <label className="text-xs font-bold text-[#475578] mb-1.5 block">Password</label>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 8 characters"
-                  className="w-full bg-white border border-brand-gray-200 rounded-lg pl-10 pr-10 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all placeholder:text-brand-gray-400 text-brand-gray-900"
+                  className="w-full bg-card border border-border rounded-lg pl-10 pr-10 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-gray-400 hover:text-brand-gray-600 focus:outline-none"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 hover:text-foreground focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -243,11 +243,11 @@ export function SignUpPage({
                     {[1, 2, 3, 4].map((i) => (
                       <div
                         key={i}
-                        className={`h-1 flex-1 rounded-full transition-all ${i <= passwordStrength.score ? passwordStrength.color : "bg-brand-gray-200"}`}
+                        className={`h-1 flex-1 rounded-full transition-all ${i <= passwordStrength.score ? passwordStrength.color : "bg-border"}`}
                       />
                     ))}
                   </div>
-                  <div className="text-[10px] text-brand-gray-400 font-medium">
+                  <div className="text-[10px] text-muted-foreground font-medium">
                     {passwordStrength.label}
                   </div>
                 </div>
@@ -256,22 +256,22 @@ export function SignUpPage({
 
             {/* Confirm Password */}
             <div>
-              <label className="text-xs font-bold text-[#475578] mb-1.5 block">
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">
                 Confirm Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your password"
-                  className={`w-full bg-white border rounded-lg pl-10 pr-10 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20 transition-all text-brand-gray-900 placeholder:text-brand-gray-400 ${
+                  className={`w-full bg-card border rounded-lg pl-10 pr-10 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all text-foreground placeholder:text-muted-foreground/60 ${
                     confirmPassword && confirmPassword !== password
-                      ? "border-brand-error focus:border-brand-error"
+                      ? "border-destructive focus:border-destructive"
                       : confirmPassword && confirmPassword === password
                         ? "border-[#10B981] focus:border-[#10B981]"
-                        : "border-brand-gray-200 focus:border-brand-primary"
+                        : "border-border focus:border-primary"
                   }`}
                   required
                 />
@@ -287,21 +287,21 @@ export function SignUpPage({
                 type="checkbox"
                 checked={agreedToTerms}
                 onChange={(e) => setAgreedToTerms(e.target.checked)}
-                className="mt-0.5 rounded border-brand-gray-300 text-brand-primary focus:ring-brand-primary"
+                className="mt-0.5 rounded border-border text-primary focus:ring-primary"
               />
-              <span className="text-xs text-brand-gray-500 leading-relaxed">
+              <span className="text-xs text-muted-foreground leading-relaxed">
                 I agree to the{" "}
-                <span className="text-brand-primary font-bold hover:underline">
+                <span className="text-primary font-bold hover:underline">
                   Terms of Service
                 </span>{" "}
                 and{" "}
-                <span className="text-brand-primary font-bold hover:underline">Privacy Policy</span>
+                <span className="text-primary font-bold hover:underline">Privacy Policy</span>
               </span>
             </label>
 
             {/* Error Message */}
             {displayError && (
-              <div className="bg-brand-error/10 border border-brand-error/20 rounded-lg px-3 py-2 text-xs text-brand-error">
+              <div className="bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2 text-xs text-destructive">
                 {displayError}
               </div>
             )}
@@ -310,7 +310,7 @@ export function SignUpPage({
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#5A7AA0] hover:bg-[#4A6A90] text-white font-medium py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+              className="w-full bg-primary hover:bg-iw-forest-bright text-primary-foreground font-medium py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -324,11 +324,11 @@ export function SignUpPage({
 
           {/* Social Divider */}
           <div className="flex items-center gap-3 my-8">
-            <div className="flex-1 h-px bg-brand-gray-200" />
-            <span className="text-[10px] text-brand-gray-400 uppercase font-bold tracking-wider">
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
               OR CONTINUE WITH
             </span>
-            <div className="flex-1 h-px bg-brand-gray-200" />
+            <div className="flex-1 h-px bg-border" />
           </div>
 
           {/* Social Logins */}
@@ -337,10 +337,10 @@ export function SignUpPage({
               type="button"
               onClick={() => onGoogleSignUp?.()}
               disabled={googleLoading}
-              className="flex items-center justify-center gap-2 bg-white border border-brand-gray-200 rounded-lg py-2.5 text-xs font-semibold text-brand-gray-800 hover:bg-brand-gray-50 transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-2 bg-card border border-border rounded-lg py-2.5 text-xs font-semibold text-foreground hover:bg-muted transition-all disabled:opacity-50"
             >
               {googleLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-brand-gray-400" />
+                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
               ) : (
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -367,10 +367,10 @@ export function SignUpPage({
               type="button"
               onClick={() => onGitHubSignUp?.()}
               disabled={githubLoading}
-              className="flex items-center justify-center gap-2 bg-white border border-brand-gray-200 rounded-lg py-2.5 text-xs font-semibold text-brand-gray-800 hover:bg-brand-gray-50 transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-2 bg-card border border-border rounded-lg py-2.5 text-xs font-semibold text-foreground hover:bg-muted transition-all disabled:opacity-50"
             >
               {githubLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-brand-gray-400" />
+                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
               ) : (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
@@ -381,9 +381,9 @@ export function SignUpPage({
           </div>
 
           {/* Login Link */}
-          <p className="text-center text-[13px] text-brand-gray-500 mt-8">
+          <p className="text-center text-[13px] text-muted-foreground mt-8">
             Already have an account?{" "}
-            <button onClick={onGoToLogin} className="text-[#C97A8A] font-semibold hover:underline">
+            <button onClick={onGoToLogin} className="text-iw-gold font-semibold hover:underline">
               Sign in
             </button>
           </p>

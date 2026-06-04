@@ -1,14 +1,14 @@
 /**
  * Tenant Context Resolver
  *
- * Resolves tenant context from request headers, subdomain, or JWT claims
+ * Resolves tenant context from request headers, subdomain, or JWT claims.
+ * Reads from D1 (integratewise-spine-cache) — no Neon, no Supabase auth.
  */
 
-import { neon } from "@neondatabase/serverless";
 import type { TenantContext, PlanLimits, Plan } from "./types";
 
 export interface Env {
-  DATABASE_URL: string;
+  DB: D1Database;
   ENVIRONMENT: string;
   CONNECTOR_SYNC?: Fetcher;
   // Supabase (for connectors table — holds OAuth tokens)
@@ -68,13 +68,6 @@ export function extractTenantId(request: Request): string | null {
     return subdomainMatch[1]; // This would need to be resolved to tenant ID via lookup
   }
 
-  // 3. JWT claim (would be implemented with actual JWT parsing)
-  // const jwt = request.headers.get('authorization')?.replace('Bearer ', '');
-  // if (jwt) {
-  //   const decoded = decodeJWT(jwt);
-  //   return decoded.tenant_id;
-  // }
-
   return null;
 }
 
@@ -117,7 +110,7 @@ export function getPlanLimits(plan: Plan): PlanLimits {
 }
 
 /**
- * Resolve tenant context from request
+ * Resolve tenant context from request — reads D1
  */
 export async function resolveTenantContext(request: Request, env: Env): Promise<TenantContext> {
   const tenantId = extractTenantId(request);
@@ -126,37 +119,23 @@ export async function resolveTenantContext(request: Request, env: Env): Promise<
     throw new Error("Tenant ID not found in request");
   }
 
-  const sql = neon(env.DATABASE_URL);
+  const tenant = await env.DB.prepare(`SELECT id, plan, status, settings FROM tenants WHERE id = ?`)
+    .bind(tenantId)
+    .first<{ id: string; plan: string; status: string; settings: string }>();
 
-  // Fetch tenant + subscription
-  const result = await sql`
-    SELECT 
-      t.id,
-      t.plan,
-      t.status,
-      t.settings,
-      s.plan as subscription_plan,
-      s.status as subscription_status,
-      s.current_period_end
-    FROM tenants t
-    LEFT JOIN subscriptions s ON t.id = s.tenant_id AND s.status = 'active'
-    WHERE t.id = ${tenantId}
-    LIMIT 1
-  `;
-
-  if (!result || result.length === 0) {
+  if (!tenant) {
     throw new Error(`Tenant not found: ${tenantId}`);
   }
 
-  const tenant = result[0] as any;
-  const plan = (tenant.subscription_plan || tenant.plan) as Plan;
+  const plan = (tenant.plan || "personal") as Plan;
   const limits = getPlanLimits(plan);
+  const settings = tenant.settings ? JSON.parse(tenant.settings) : {};
 
   // Get default workspace ID (or from header)
   const workspaceId = request.headers.get("x-workspace-id") || "default";
 
   // Get enabled features from settings
-  const features = tenant.settings?.features || [];
+  const features: string[] = settings?.features || [];
 
   return {
     tenantId: tenant.id,
@@ -164,23 +143,17 @@ export async function resolveTenantContext(request: Request, env: Env): Promise<
     plan,
     limits,
     features,
-    settings: tenant.settings || {},
+    settings,
   };
 }
 
 /**
- * Get tenant by slug (for subdomain resolution)
+ * Get tenant by slug (for subdomain resolution) — reads D1
  */
 export async function getTenantBySlug(slug: string, env: Env): Promise<string | null> {
-  const sql = neon(env.DATABASE_URL);
+  const row = await env.DB.prepare(`SELECT id FROM tenants WHERE slug = ?`)
+    .bind(slug)
+    .first<{ id: string }>();
 
-  const result = await sql`
-    SELECT id FROM tenants WHERE slug = ${slug} LIMIT 1
-  `;
-
-  if (!result || result.length === 0) {
-    return null;
-  }
-
-  return (result[0] as any).id;
+  return row?.id ?? null;
 }
