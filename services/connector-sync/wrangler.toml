@@ -1,7 +1,7 @@
 # Universal Connector Sync Worker
 # Handles scheduled and on-demand syncs for ALL connector providers.
 # Replaces the HubSpot-only sync with a multi-provider sync engine.
-name = "integratewise-connector-sync"
+name = "connector-sync"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-10"
@@ -39,7 +39,7 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 # Service bindings
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "connector"
 
 # Cron: sync all active connectors every 6 hours
 # NOTE: Removed from this worker due to free plan limit (5 cron triggers max).
@@ -48,19 +48,32 @@ service = "integratewise-connector"
 # crons = ["0 */6 * * *"]
 
 [vars]
-ENVIRONMENT = "production"
+ENVIRONMENT = "dev"
 FULL_SYNC_DELAY_DAYS = "3"
 
-[env.staging]
-name = "integratewise-connector-sync-staging"
+[env.test]
+name = "connector-sync-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-[env.staging.vars]
-ENVIRONMENT = "staging"
+
+[env.test.vars]
+ENVIRONMENT = "test"
 FULL_SYNC_DELAY_DAYS = "3"
 
-[env.production]
-name = "integratewise-connector-sync"
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
+[env.prod]
+name = "connector-sync-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+FULL_SYNC_DELAY_DAYS = "3"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
 
 [dev]
 inspector_port = 9244

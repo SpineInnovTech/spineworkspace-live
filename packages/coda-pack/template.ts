@@ -635,6 +635,6 @@ export async function buildOrSyncDoc(docIdOverride?: string): Promise<string> {
 
 // ─── RUN (CLI mode) ──────────────────────────────────────────────────────────
 
-if (require.main === module) {
+if (typeof require !== "undefined" && typeof module !== "undefined" && require.main === module) {
   buildOrSyncDoc().catch(console.error);
 }

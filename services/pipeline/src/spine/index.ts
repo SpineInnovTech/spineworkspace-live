@@ -356,101 +356,75 @@ async function writeToSpine(
   const target = getSpineTarget(resolved);
   const now = new Date().toISOString();
 
-  // Schema-dependent validation: warn if entity_type is not canonical
-  const { isCanonical } = validateEntityType(entity.entity_type);
-  if (!isCanonical && !target) {
-    console.warn(
-      `[spine-v2] writeToSpine: entity_type "${entity.entity_type}" → "${resolved}" is not canonical and has no table routing. Writing to public.entities fallback.`
+  if (!target) {
+    throw new Error(
+      `[spine] Unmapped entity type: "${entity.entity_type}" (resolved: "${resolved}"). Enforcing strict schema-based write.`
     );
   }
 
-  if (target) {
-    const schemaClient = getSupabase(env, tenantId, target.schema);
+  const schemaClient = getSupabase(env, tenantId, target.schema);
 
-    // Build the row: tenant_id + mapped data fields + timestamps.
-    // Use Option A: matching keys from payload are mapped to columns;
-    // the full payload is also stored in a metadata overflow column if the table has one.
-    const row: Record<string, any> = {
-      tenant_id: tenantId,
-      updated_at: now,
+  // Build the row: tenant_id + mapped data fields + timestamps.
+  // Use Option A: matching keys from payload are mapped to columns;
+  // the full payload is also stored in a metadata overflow column if the table has one.
+  const row: Record<string, any> = {
+    tenant_id: tenantId,
+    updated_at: now,
+  };
+
+  // Ensure the schema table PK exists for deterministic upserts.
+  // We treat source_id as the canonical connector-level identity.
+  row[target.pk] = entity.source_id || entity.data?.id || crypto.randomUUID();
+
+  // Map name field to the appropriate column
+  if (resolved === "account") row.account_name = entity.name;
+  else if (resolved === "contact") row.full_name = entity.name;
+  else if (resolved === "org_memory") row.title = entity.name;
+  else row.name = entity.name;
+
+  // Spread data fields — only those matching table columns will be accepted by Supabase;
+  // unknown columns are silently ignored by the REST API.
+  for (const [k, v] of Object.entries(entity.data || {})) {
+    if (k !== "tenant_id" && k !== target.pk) {
+      row[k] = v;
+    }
+  }
+
+  const { data, error } = await schemaClient
+    .from(target.table)
+    .upsert(row, { onConflict: `tenant_id,${target.pk}`, ignoreDuplicates: false })
+    .select(target.pk);
+
+  if (!error && data?.[0]) {
+    const first = data[0] as Record<string, any>;
+    return {
+      target: `${target.schema}.${target.table}`,
+      id: first[target.pk] ?? null,
+      fallback: false,
     };
-
-    // Ensure the schema table PK exists for deterministic upserts.
-    // We treat source_id as the canonical connector-level identity.
-    row[target.pk] = entity.source_id || entity.data?.id || crypto.randomUUID();
-
-    // Map name field to the appropriate column
-    if (resolved === "account") row.account_name = entity.name;
-    else if (resolved === "contact") row.full_name = entity.name;
-    else if (resolved === "org_memory") row.title = entity.name;
-    else row.name = entity.name;
-
-    // Spread data fields — only those matching table columns will be accepted by Supabase;
-    // unknown columns are silently ignored by the REST API.
-    for (const [k, v] of Object.entries(entity.data || {})) {
-      if (k !== "tenant_id" && k !== target.pk) {
-        row[k] = v;
-      }
-    }
-
-    const { data, error } = await schemaClient
-      .from(target.table)
-      .upsert(row, { onConflict: `tenant_id,${target.pk}`, ignoreDuplicates: false })
-      .select(target.pk);
-
-    if (!error && data?.[0]) {
-      const first = data[0] as Record<string, any>;
-      return {
-        target: `${target.schema}.${target.table}`,
-        id: first[target.pk] ?? null,
-        fallback: false,
-      };
-    }
-
-    // If upsert fails (e.g. row doesn't have PK yet), try insert
-    if (error?.code === "23505" || error?.message?.includes("duplicate")) {
-      return { target: `${target.schema}.${target.table}`, id: null, fallback: false };
-    }
-
-    // Insert without onConflict for new entities
-    row.created_at = now;
-    const insertResult = await schemaClient.from(target.table).insert(row).select(target.pk);
-
-    if (insertResult.data?.[0]) {
-      const first = insertResult.data[0] as Record<string, any>;
-      return {
-        target: `${target.schema}.${target.table}`,
-        id: first[target.pk] ?? null,
-        fallback: false,
-      };
-    }
-
-    // If schema table write fails, fall through to public.entities
-    console.warn(
-      `[spine-v2] Schema write failed for ${target.schema}.${target.table}: ${insertResult.error?.message || error?.message}. Falling back to public.entities.`
-    );
   }
 
-  // Fallback: write to public.entities (backward compatibility)
-  const publicClient = getSupabase(env, tenantId, "public");
-  const { data: fbData } = await publicClient
-    .from("entities")
-    .upsert(
-      {
-        tenant_id: tenantId,
-        entity_type: resolved,
-        name: entity.name,
-        source: entity.source,
-        source_id: entity.source_id,
-        data: entity.data,
-        last_synced_at: now,
-        updated_at: now,
-      },
-      { onConflict: "tenant_id,source,source_id", ignoreDuplicates: false }
-    )
-    .select("id");
+  // If upsert fails (e.g. row doesn't have PK yet), try insert
+  if (error?.code === "23505" || error?.message?.includes("duplicate")) {
+    return { target: `${target.schema}.${target.table}`, id: null, fallback: false };
+  }
 
-  return { target: "public.entities", id: fbData?.[0]?.id || null, fallback: true };
+  // Insert without onConflict for new entities
+  row.created_at = now;
+  const insertResult = await schemaClient.from(target.table).insert(row).select(target.pk);
+
+  if (insertResult.data?.[0]) {
+    const first = insertResult.data[0] as Record<string, any>;
+    return {
+      target: `${target.schema}.${target.table}`,
+      id: first[target.pk] ?? null,
+      fallback: false,
+    };
+  }
+
+  throw new Error(
+    `[spine] Schema write failed for ${target.schema}.${target.table}: ${insertResult.error?.message || error?.message}`
+  );
 }
 
 // ── Worker Entry Point ───────────────────────────────────────────────────────
@@ -459,8 +433,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const tenantId = request.headers.get("x-tenant-id") || "";
-    const json = (h: Record<string, any>) =>
-      new Response(JSON.stringify(h), { headers: { "Content-Type": "application/json" } });
+    const json = (h: Record<string, any>, status = 200) =>
+      new Response(JSON.stringify(h), { status, headers: { "Content-Type": "application/json" } });
 
     // Health check
     if (url.pathname === "/health") {
@@ -593,64 +567,99 @@ export default {
 
     // ── READ: Entities list ──
     if (url.pathname === "/api/entities" && request.method === "GET") {
-      const supabase = getSupabase(env, tenantId);
       const entityType = url.searchParams.get("type");
       const limit = parseInt(url.searchParams.get("limit") || "50");
       const offset = parseInt(url.searchParams.get("offset") || "0");
 
-      // If entity type is mapped, read from the correct schema table
-      if (entityType) {
-        const target = getSpineTarget(entityType);
-        if (target) {
-          const schemaClient = getSupabase(env, tenantId, target.schema);
-          const { data, error, count } = await schemaClient
-            .from(target.table)
-            .select("*", { count: "exact" })
-            .eq("tenant_id", tenantId)
-            .order("updated_at", { ascending: false })
-            .range(offset, offset + limit - 1);
-
-          if (!error)
-            return json({
-              entities: data,
-              total: count,
-              source: `${target.schema}.${target.table}`,
-            });
-        }
+      if (!entityType) {
+        return json({ error: "Entity type parameter ('type') is required to list schema-isolated entities." }, 400);
       }
 
-      // Fallback: read from public.entities
-      let query = supabase
-        .from("entities")
+      const target = getSpineTarget(entityType);
+      if (!target) {
+        return json({ error: `Unmapped entity type: "${entityType}".` }, 400);
+      }
+
+      const schemaClient = getSupabase(env, tenantId, target.schema);
+      const { data, error, count } = await schemaClient
+        .from(target.table)
         .select("*", { count: "exact" })
         .eq("tenant_id", tenantId)
         .order("updated_at", { ascending: false })
         .range(offset, offset + limit - 1);
 
-      if (entityType) query = query.eq("entity_type", entityType);
+      if (error) {
+        return json({ error: error.message }, 500);
+      }
 
-      const { data, error, count } = await query;
-      if (error) return json({ error: error.message });
-
-      return json({ entities: data, total: count, source: "public.entities" });
+      return json({
+        entities: data,
+        total: count,
+        source: `${target.schema}.${target.table}`,
+      });
     }
 
     // ── READ: Single entity ──
     if (url.pathname.startsWith("/api/entities/") && request.method === "GET") {
-      const entityId = url.pathname.split("/").pop();
-      const supabase = getSupabase(env, tenantId);
-      const { data, error } = await supabase
-        .from("entities")
+      const parts = url.pathname.split("/").filter(Boolean); // e.g. ["api", "entities", "account", "uuid"] or ["api", "entities", "uuid"]
+      
+      let entityType: string | null = null;
+      let entityId: string | null = null;
+
+      if (parts.length >= 4) {
+        // Path is /api/entities/:entityType/:id
+        entityType = parts[2];
+        entityId = parts[3];
+      } else if (parts.length === 3) {
+        // Path is /api/entities/:id (no type provided in URL)
+        entityId = parts[2];
+        // Check if type is passed via query param e.g. ?type=account
+        entityType = url.searchParams.get("type");
+      }
+
+      if (!entityId) {
+        return new Response(JSON.stringify({ error: "Entity ID is required." }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (!entityType) {
+        return new Response(
+          JSON.stringify({ error: "Entity type is required to retrieve a schema-isolated entity." }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      const target = getSpineTarget(entityType);
+      if (!target) {
+        return new Response(
+          JSON.stringify({ error: `Unmapped entity type: "${entityType}".` }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      const schemaClient = getSupabase(env, tenantId, target.schema);
+      const { data, error } = await schemaClient
+        .from(target.table)
         .select("*")
-        .eq("id", entityId)
+        .eq(target.pk, entityId)
         .eq("tenant_id", tenantId)
         .single();
 
-      if (error)
+      if (error) {
         return new Response(JSON.stringify({ error: error.message }), {
           status: 404,
           headers: { "Content-Type": "application/json" },
         });
+      }
+
       return json(data);
     }
 

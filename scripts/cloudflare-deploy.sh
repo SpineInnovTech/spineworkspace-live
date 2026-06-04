@@ -32,20 +32,32 @@ NC='\033[0m' # No Color
 
 # Arguments
 TARGET=${1:-frontend}
-ENV=${2:-production}
+ENV=${2:-staging}
 
 # Normalize environment
 if [ "$ENV" == "prod" ] || [ "$ENV" == "production" ]; then
-    ENV_SHORT="prd"
+    ENV="prod"
+    ENV_SHORT="prod"
     CF_BRANCH="main"
     DOPPLER_CONFIG="prd_web"
-elif [ "$ENV" == "stg" ] || [ "$ENV" == "staging" ]; then
-    ENV_SHORT="stg"
+    
+    # Enforce Policy: No direct production deployments of Workers from local terminals
+    if [ "$TARGET" = "workers" ] || [ "$TARGET" = "all" ] || [ "$TARGET" = "gateway" ]; then
+        if [ "${GITHUB_ACTIONS:-false}" != "true" ] && [ "${CI:-false}" != "true" ] && [ "${ALLOW_LOCAL_PROD_DEPLOY:-false}" != "true" ]; then
+            echo -e "${RED}Error: Direct production deployments of Workers from local terminal are blocked by policy.${NC}"
+            echo "   Please deploy to staging instead: $0 $TARGET staging"
+            echo "   Or set ALLOW_LOCAL_PROD_DEPLOY=true if you have explicit founder authorization."
+            exit 1
+        fi
+    fi
+elif [ "$ENV" == "stg" ] || [ "$ENV" == "staging" ] || [ "$ENV" == "test" ]; then
+    ENV="test"
+    ENV_SHORT="test"
     CF_BRANCH="staging"
     DOPPLER_CONFIG="stg_web"
 else
     echo -e "${RED}Error: Invalid environment '$ENV'${NC}"
-    echo "Valid: production, staging (or prod, stg)"
+    echo "Valid: production, staging, test (or prod, stg)"
     exit 1
 fi
 
@@ -108,6 +120,16 @@ deploy_frontend() {
     echo -e "${BLUE}▶ Building with Doppler secrets...${NC}"
     doppler run --config "$DOPPLER_CONFIG" --project integratewise -- pnpm build
     
+    # Enforce Pages branch protection policy (never deploy main/production directly)
+    if [ "$CF_BRANCH" == "main" ] || [ "$CF_BRANCH" == "production" ]; then
+        COMMIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo "latest")
+        SAFE_BRANCH="preview-${COMMIT_SHA}"
+        echo -e "${YELLOW}⚠️  Policy Violation: Direct Pages deployment to branch '${CF_BRANCH}' is prohibited.${NC}"
+        echo -e "${YELLOW}   Redirecting deployment to preview branch '${SAFE_BRANCH}'.${NC}"
+        echo -e "${YELLOW}   Production promotion must be performed manually via the Cloudflare Pages Dashboard.${NC}"
+        CF_BRANCH="$SAFE_BRANCH"
+    fi
+
     echo -e "${BLUE}▶ Deploying to Cloudflare Pages...${NC}"
     echo -e "   Project: ${YELLOW}$CF_PAGES_PROJECT${NC}"
     echo -e "   Branch:  ${YELLOW}$CF_BRANCH${NC}"
@@ -122,9 +144,6 @@ deploy_frontend() {
     echo ""
     echo -e "${GREEN}✅ Frontend deployed successfully!${NC}"
     echo -e "${CYAN}URL: https://$CF_BRANCH.$CF_PAGES_PROJECT.pages.dev${NC}"
-    if [ "$ENV_SHORT" == "prd" ]; then
-        echo -e "${CYAN}Production: https://integratewise.ai${NC}"
-    fi
 }
 
 deploy_worker() {
@@ -161,9 +180,14 @@ deploy_workers() {
     local SERVICES=(
         "services/pipeline/wrangler.toml"
         "services/connector/wrangler.toml"
+        "services/mcp-connector/wrangler.toml"
         "services/intelligence/wrangler.toml"
         "services/knowledge/wrangler.toml"
         "services/workflow/wrangler.toml"
+        "services/connector-sync/wrangler.toml"
+        "services/webhook-ingress/wrangler.toml"
+        "services/folder-watcher/wrangler.toml"
+        "services/continuity/wrangler.toml"
         "services/l2/wrangler.toml"
         "services/gateway/wrangler.toml"
     )

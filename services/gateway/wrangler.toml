@@ -4,6 +4,10 @@ main = "src/index.ts"
 compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
 
+# Custom domain for dev
+route = { pattern = "gateway.dev.integratewise.ai", custom_domain = true }
+
+
 # Observability — traces and logs
 [observability]
 enabled = true
@@ -195,40 +199,40 @@ ENABLE_SIGNALS = "true"
 # Service bindings to sibling Workers (dev instances)
 [[services]]
 binding = "PIPELINE"
-service = "pipeline-dev"
+service = "pipeline"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "intelligence-dev"
+service = "intelligence"
 
 # Additional service bindings (v3.6 consolidated model)
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "connector"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "connector-sync"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "workflow"
 
 [[services]]
 binding = "L2"
-service = "integratewise-l2"
+service = "l2"
 
 [[services]]
 binding = "WEBHOOK_INGRESS"
-service = "integratewise-webhook-ingress"
+service = "webhook-ingress"
 
 [[services]]
 binding = "FOLDER_WATCHER"
-service = "integratewise-folder-watcher"
+service = "folder-watcher"
 
 # AI binding (routes through AI Gateway in code)
 [ai]
@@ -260,7 +264,6 @@ binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
 
 # Custom domain for dev
-route = { pattern = "gateway.dev.integratewise.ai/*", custom_domain = true }
 
 [dev]
 inspector_port = 9246
@@ -273,13 +276,179 @@ port = 8786
 
 [env.test]
 name = "gateway-test"
-route = { pattern = "gateway.test.integratewise.ai/*", custom_domain = true }
+route = { pattern = "gateway.test.integratewise.ai", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
+TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "integratewise-ai-test"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
+
+# AI binding
+[env.test.ai]
+binding = "AI"
+
+# Secrets Store Secrets for test
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_WEBHOOK_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "HUBSPOT_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_WEBHOOK_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "SALESFORCE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_WEBHOOK_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "STRIPE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_WEBHOOK_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "RAZORPAY_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "RAZORPAY_WEBHOOK_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "SLACK_SIGNING_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_SIGNING_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "SLACK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "SLACK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "NOTION_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "NOTION_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "ASANA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "ASANA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "LINEAR_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "LINEAR_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "JIRA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "JIRA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "STRIPE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "STRIPE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -303,7 +472,7 @@ service = "knowledge-test"
 
 [[env.test.services]]
 binding = "BFF"
-service = "bff-test"
+service = "workflow-test"
 
 [[env.test.services]]
 binding = "L2"
@@ -348,13 +517,179 @@ id = "d610b2da55bf437ba90444f93077e1c6"
 
 [env.prod]
 name = "gateway-prod"
-route = { pattern = "gateway.integratewise.ai/*", custom_domain = true }
+route = { pattern = "gateway.integratewise.ai", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
+TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "integratewise-ai-prod"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
+
+# AI binding
+[env.prod.ai]
+binding = "AI"
+
+# Secrets Store Secrets for prod
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_WEBHOOK_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "HUBSPOT_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_WEBHOOK_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SALESFORCE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_WEBHOOK_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "STRIPE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_WEBHOOK_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "RAZORPAY_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "RAZORPAY_WEBHOOK_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SLACK_SIGNING_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_SIGNING_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SLACK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SLACK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "NOTION_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "NOTION_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "ASANA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "ASANA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "LINEAR_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "LINEAR_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "JIRA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "JIRA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "STRIPE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "STRIPE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
 [[env.prod.services]]
 binding = "PIPELINE"
@@ -378,7 +713,7 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "bff-prod"
+service = "workflow-prod"
 
 [[env.prod.services]]
 binding = "L2"

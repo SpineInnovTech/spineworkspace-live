@@ -1,4 +1,4 @@
-name = "integratewise-mcp-connector"
+name = "mcp-connector"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -88,15 +88,15 @@ id = "16510bf2287a45d8b24163ddafd3d302"
 # Service bindings (required for KB operations - artifiact upload via Knowledge service)
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "continuity"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
 # D1 for Flow C sessions / entity linking
 # NOTE: MCP-Connector is embedded in the Connector worker (v3.6). The Connector passes
@@ -107,7 +107,7 @@ database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [env.test]
-name = "integratewise-mcp-connector-test"
+name = "mcp-connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.test.kv_namespaces]]
@@ -139,15 +139,15 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge-test"
+service = "knowledge-test"
 
 [[env.test.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity-test"
+service = "continuity-test"
 
 [[env.test.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline-test"
+service = "pipeline-test"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -164,7 +164,7 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "CODA_API_TOKEN"
 
 [env.prod]
-name = "integratewise-mcp-connector-prod"
+name = "mcp-connector-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.prod.kv_namespaces]]
@@ -196,15 +196,15 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge-prod"
+service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity-prod"
+service = "continuity-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline-prod"
+service = "pipeline-prod"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
@@ -223,10 +223,4 @@ secret_name = "CODA_API_TOKEN"
 [dev]
 inspector_port = 9252
 port = 8792
-
-[[tail_consumers]]
-service = "integratewise-telemetry"
-
-[[env.staging.tail_consumers]]
-service = "integratewise-telemetry-staging"
 

@@ -15,7 +15,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import normalizerWorker from "../../normalizer/src/index";
-import spineWorker, { resolveEntityType, type SpineTarget } from "../../spine-v2/src/index";
+import spineWorker, { resolveEntityType, type SpineTarget } from "./spine/index";
 
 export interface Env {
   SUPABASE_URL: string;

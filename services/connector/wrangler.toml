@@ -1,6 +1,6 @@
 # Consolidated Connector Worker (v3.6 Architecture)
 # Merges: loader + mcp-connector + store
-name = "integratewise-connector"
+name = "connector"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -80,7 +80,7 @@ secret_name = "OPENCODE_API_KEY"
 
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "mcp-connector"
 
 
 [[queues.producers]]
@@ -126,24 +126,94 @@ bucket_name = "integratewise-files-prod"
 # Store triggers knowledge ingestion
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 # Connector-Sync: used by Loader scheduled() to trigger creamy sync for unsynced connectors
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "connector-sync"
 
 [env.test]
-name = "integratewise-connector-test"
+name = "connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.test.d1_databases]]
+binding = "EDGE_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.test.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "16510bf2287a45d8b24163ddafd3d302"
+
+[[env.test.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+
+[[env.test.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
 
 [[env.test.r2_buckets]]
 binding = "FILES"
 bucket_name = "integratewise-files-staging"
 
+[[env.test.services]]
+binding = "MCP"
+service = "mcp-connector-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+[[env.test.services]]
+binding = "CONNECTOR_SYNC"
+service = "connector-sync-test"
+
 [env.prod]
-name = "integratewise-connector-prod"
+name = "connector-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.prod.d1_databases]]
+binding = "EDGE_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "16510bf2287a45d8b24163ddafd3d302"
+
+[[env.prod.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
+
+[[env.prod.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"
+
+[[env.prod.services]]
+binding = "MCP"
+service = "mcp-connector-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "CONNECTOR_SYNC"
+service = "connector-sync-prod"
 
 [dev]
 inspector_port = 9245
