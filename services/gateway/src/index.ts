@@ -43,8 +43,11 @@ import {
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import { routeProjectionRequest } from "./projections";
+import { routeAuthRequest } from "./auth";
 
 export interface Env {
+  // D1 Database (auth + tenant resolution)
+  DB: D1Database;
   // Consolidated downstream Workers (v3.6: 5 external + L2)
   CONNECTOR: Fetcher;
   CONNECTOR_SYNC?: Fetcher;
@@ -92,11 +95,13 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
 type RouteTarget =
   | keyof Env
   | "INTERNAL_ADMIN"
+  | "INTERNAL_AUTH"
   | "INTERNAL_BILLING"
   | "INTERNAL_TENANTS"
   | "INTERNAL_SUPPORT"
   | "INTERNAL_PROJECTIONS";
 const ROUTES: [string, RouteTarget][] = [
+  ["/api/v1/auth", "INTERNAL_AUTH"],
   ["/api/v1/projections", "INTERNAL_PROJECTIONS"],
   ["/api/v1/billing", "INTERNAL_BILLING"],
   ["/api/v1/tenants", "INTERNAL_TENANTS"],
@@ -255,6 +260,8 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
   switch (target) {
     case "INTERNAL_ADMIN":
       return routeAdminRequest(request, env);
+    case "INTERNAL_AUTH":
+      return routeAuthRequest(request, env);
     case "INTERNAL_SUPPORT":
       return routeSupportRequest(request, env);
     case "INTERNAL_BILLING":
