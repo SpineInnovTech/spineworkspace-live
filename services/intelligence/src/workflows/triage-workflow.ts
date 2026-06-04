@@ -153,6 +153,35 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
             .run();
         }
       });
+
+      // Index to AI Search (Vectorize) — makes memory retrievable by Twin via semantic query
+      await step.do("index-to-ai-search", async () => {
+        const evaluation = evaluationResult.output.evaluation;
+        const category = mapClassificationToCategory(evaluation.classification);
+        const id = `om:triage:${taskId}`;
+
+        if (this.env.AI_SEARCH) {
+          try {
+            const aiSearch = this.env.AI_SEARCH.get("integratewise-knowledge");
+            if (aiSearch) {
+              await aiSearch.items.upload(id, payload, {
+                type: "org_memory",
+                tenant_id: tenantId,
+                category,
+                topic: evaluation.classification.intent || "triage-approved",
+                governance_state: "approved",
+                confidence: evaluationResult.confidence || 0.8,
+                source: "triage_workflow",
+                task_id: taskId,
+              });
+              console.log(`[TriageWorkflow] Indexed ${id} to AI Search`);
+            }
+          } catch (err: any) {
+            console.warn("[TriageWorkflow] AI Search indexing failed:", err.message);
+            // Non-blocking: memory is still in org_memory, just not yet searchable semantically
+          }
+        }
+      });
     }
 
     return {
