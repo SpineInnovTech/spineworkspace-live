@@ -12,33 +12,33 @@ Every authenticated request in IntegrateWise currently passes through Supabase A
 
 ### Auth Touchpoint Inventory
 
-| Layer | File | What It Does | Migration Action |
-|---|---|---|---|
-| **Frontend** | `apps/web/src/utils/spine/client.ts` | Creates Supabase client with PKCE auth flow, `autoRefreshToken`, `persistSession`, `detectSessionInUrl` | Replace with CF Access JWT auth |
-| **Frontend** | `apps/web/src/utils/supabase/client.ts` | Supabase client creation | Remove or repurpose |
-| **Frontend** | `apps/web/src/utils/supabase/info.tsx` | Supabase project ID + anon key | Remove |
-| **Frontend** | `apps/web/src/components/core/auth/auth-provider.tsx` | Auth provider wrapping app | Rewrite for CF Access |
-| **Frontend** | `apps/web/src/hooks/use-action-realtime.ts` | Realtime channel with Supabase | Keep (database, not auth) |
-| **Gateway** | `services/gateway/src/index.ts:66-67` | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` bindings | Remove after migration |
-| **Gateway** | `services/gateway/src/index.ts:1580` | `verifySupabaseDevToken()` call — dev fallback auth | Remove entirely |
-| **Gateway** | `services/gateway/src/index.ts:1959` | `verifySupabaseDevToken()` function definition | Remove entirely |
-| **Gateway** | `services/gateway/src/index.ts:1964` | `fetch(\`${SUPABASE_URL}/auth/v1/user\`)` — token verification | Replace with CF Access JWT verification |
-| **Gateway** | `services/gateway/src/index.ts:1985-2014` | Profile resolution via Supabase REST API | Move to CF Workers KV/D1 |
-| **MCP Connector** | `services/mcp-connector/src/handlers/tools.ts:31-32` | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` bindings | Keep — this is DATA access, not auth |
-| **MCP Connector** | `services/mcp-connector/src/lib/jwt-verify.ts` | Supabase JWT verification (243 lines) | Remove — replace with CF Access JWT |
-| **MCP Connector** | `services/mcp-connector/src/lib/access-auth.ts` | Cloudflare Access OAuth (223 lines) | Keep — this IS the target auth |
-| **Workflow** | `services/workflow/src/index.ts` (15+ locations) | `createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)` | Keep — database access, not auth |
-| **Pipeline** | `services/pipeline/src/index.ts` | `createClient` from Supabase | Keep — database access, only service with write creds |
-| **Spine-v2** | `services/spine-v2/src/index.ts` | `createClient` from Supabase | Keep — database access |
-| **Normalizer** | `services/normalizer/src/index.ts` | Dynamic `createClient` import | Keep — database access |
-| **Loader** | `services/loader/src/index.ts` | Dynamic `createClient` import | Keep — database access |
-| **Connector** | `services/connector/src/token-refresh.ts` | `createClient` for token refresh | Keep — database access |
-| **Connector** | `services/connector/src/routes/internal.ts` | Dynamic `createClient` import | Keep — database access |
-| **Packages** | `packages/supabase/src/server.ts` | Server-side Supabase client | Remove or repurpose |
-| **Packages** | `packages/supabase/src/client.ts` | Client-side Supabase client | Remove or repurpose |
-| **Packages** | `packages/supabase/src/hooks/index.ts` | Auth hooks (useAuth, useSession) | Rewrite for CF Access |
-| **Packages** | `packages/rbac/src/engine.ts` | `createClient` for RBAC queries | Keep — database access |
-| **Packages** | `packages/db/src/supabase.ts` | Database client | Keep — database access |
+| Layer             | File                                                  | What It Does                                                                                            | Migration Action                                      |
+| ----------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **Frontend**      | `apps/web/src/utils/spine/client.ts`                  | Creates Supabase client with PKCE auth flow, `autoRefreshToken`, `persistSession`, `detectSessionInUrl` | Replace with CF Access JWT auth                       |
+| **Frontend**      | `apps/web/src/utils/supabase/client.ts`               | Supabase client creation                                                                                | Remove or repurpose                                   |
+| **Frontend**      | `apps/web/src/utils/supabase/info.tsx`                | Supabase project ID + anon key                                                                          | Remove                                                |
+| **Frontend**      | `apps/web/src/components/core/auth/auth-provider.tsx` | Auth provider wrapping app                                                                              | Rewrite for CF Access                                 |
+| **Frontend**      | `apps/web/src/hooks/use-action-realtime.ts`           | Realtime channel with Supabase                                                                          | Keep (database, not auth)                             |
+| **Gateway**       | `services/gateway/src/index.ts:66-67`                 | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` bindings                                                   | Remove after migration                                |
+| **Gateway**       | `services/gateway/src/index.ts:1580`                  | `verifySupabaseDevToken()` call — dev fallback auth                                                     | Remove entirely                                       |
+| **Gateway**       | `services/gateway/src/index.ts:1959`                  | `verifySupabaseDevToken()` function definition                                                          | Remove entirely                                       |
+| **Gateway**       | `services/gateway/src/index.ts:1964`                  | `fetch(\`${SUPABASE_URL}/auth/v1/user\`)` — token verification                                          | Replace with CF Access JWT verification               |
+| **Gateway**       | `services/gateway/src/index.ts:1985-2014`             | Profile resolution via Supabase REST API                                                                | Move to CF Workers KV/D1                              |
+| **MCP Connector** | `services/mcp-connector/src/handlers/tools.ts:31-32`  | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` bindings                                                   | Keep — this is DATA access, not auth                  |
+| **MCP Connector** | `services/mcp-connector/src/lib/jwt-verify.ts`        | Supabase JWT verification (243 lines)                                                                   | Remove — replace with CF Access JWT                   |
+| **MCP Connector** | `services/mcp-connector/src/lib/access-auth.ts`       | Cloudflare Access OAuth (223 lines)                                                                     | Keep — this IS the target auth                        |
+| **Workflow**      | `services/workflow/src/index.ts` (15+ locations)      | `createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)`                                                 | Keep — database access, not auth                      |
+| **Pipeline**      | `services/pipeline/src/index.ts`                      | `createClient` from Supabase                                                                            | Keep — database access, only service with write creds |
+| **Spine-v2**      | `services/spine-v2/src/index.ts`                      | `createClient` from Supabase                                                                            | Keep — database access                                |
+| **Normalizer**    | `services/normalizer/src/index.ts`                    | Dynamic `createClient` import                                                                           | Keep — database access                                |
+| **Loader**        | `services/loader/src/index.ts`                        | Dynamic `createClient` import                                                                           | Keep — database access                                |
+| **Connector**     | `services/connector/src/token-refresh.ts`             | `createClient` for token refresh                                                                        | Keep — database access                                |
+| **Connector**     | `services/connector/src/routes/internal.ts`           | Dynamic `createClient` import                                                                           | Keep — database access                                |
+| **Packages**      | `packages/supabase/src/server.ts`                     | Server-side Supabase client                                                                             | Remove or repurpose                                   |
+| **Packages**      | `packages/supabase/src/client.ts`                     | Client-side Supabase client                                                                             | Remove or repurpose                                   |
+| **Packages**      | `packages/supabase/src/hooks/index.ts`                | Auth hooks (useAuth, useSession)                                                                        | Rewrite for CF Access                                 |
+| **Packages**      | `packages/rbac/src/engine.ts`                         | `createClient` for RBAC queries                                                                         | Keep — database access                                |
+| **Packages**      | `packages/db/src/supabase.ts`                         | Database client                                                                                         | Keep — database access                                |
 
 ### What Is Auth vs. What Is Data Access
 
@@ -137,6 +137,7 @@ This is the simplest migration step:
 4. Keep dev auth as a separate mechanism (e.g., CF Access service tokens for local dev)
 
 **Files to change:**
+
 - `services/gateway/src/index.ts` — Remove function + call site
 
 ### Phase 3: Replace MCP Connector JWT Verification
@@ -148,6 +149,7 @@ Replace `jwt-verify.ts` (Supabase JWT verification) with CF Access JWT verificat
 3. The existing `access-auth.ts` (Cloudflare Access OAuth, 223 lines) already implements the target pattern
 
 **Files to change:**
+
 - `services/mcp-connector/src/lib/jwt-verify.ts` — Delete
 - `services/mcp-connector/src/index.ts` — Update auth middleware
 
@@ -160,6 +162,7 @@ Currently the gateway resolves profiles by calling Supabase REST API with the au
 3. Remove `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` from Gateway bindings
 
 **Files to change:**
+
 - `services/gateway/src/index.ts` — Replace `fetchProfileById()` and `fetchProfileByEmail()` with KV/D1 reads
 - `services/gateway/wrangler.toml` — Add KV/D1 binding for profiles
 - `services/pipeline/src/index.ts` — Add profile write to KV/D1 on user creation/update
@@ -176,6 +179,7 @@ Replace Supabase PKCE auth with CF Access:
 6. Frontend sends JWT to Gateway with every API call
 
 **Files to change:**
+
 - `apps/web/src/utils/spine/client.ts` — Remove Supabase client creation
 - `apps/web/src/utils/supabase/` — Remove directory
 - `apps/web/src/components/core/auth/auth-provider.tsx` — Rewrite
@@ -193,13 +197,13 @@ Replace Supabase PKCE auth with CF Access:
 
 ## Risk Assessment
 
-| Risk | Mitigation |
-|---|---|
-| Breaking login for existing users | Keep Supabase auth running in parallel during migration; switchover only after CF Access is verified |
-| CF Access not supporting all MCP client auth patterns | Test with Cursor, Claude Desktop, and custom agents before cutover |
-| Profile resolution latency increase (KV vs Supabase REST) | KV reads are sub-millisecond; this is actually faster |
-| Dev workflow disruption | Keep dev auth separate; do not require CF Access for local development |
-| Token refresh for long-lived sessions | CF Access handles session management; no custom refresh needed |
+| Risk                                                      | Mitigation                                                                                           |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Breaking login for existing users                         | Keep Supabase auth running in parallel during migration; switchover only after CF Access is verified |
+| CF Access not supporting all MCP client auth patterns     | Test with Cursor, Claude Desktop, and custom agents before cutover                                   |
+| Profile resolution latency increase (KV vs Supabase REST) | KV reads are sub-millisecond; this is actually faster                                                |
+| Dev workflow disruption                                   | Keep dev auth separate; do not require CF Access for local development                               |
+| Token refresh for long-lived sessions                     | CF Access handles session management; no custom refresh needed                                       |
 
 ---
 

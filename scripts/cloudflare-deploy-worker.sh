@@ -8,7 +8,12 @@
 set -euo pipefail
 
 SERVICE="${1:?Usage: $0 <service> [env]. Service: pipeline|connector|intelligence|knowledge|bff|l2|gateway}"
-ENV="${2:-production}"
+ENV="${2:-prod}"
+if [ "$ENV" = "production" ]; then
+  ENV="prod"
+elif [ "$ENV" = "staging" ]; then
+  ENV="test"
+fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

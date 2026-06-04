@@ -29,6 +29,7 @@ export type Bindings = {
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key (memory writes, KB writes)
   DB?: D1Database; // Spine read cache
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
+  PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   // Spine-native routing
@@ -194,7 +195,10 @@ const TOOL_DEFINITIONS = [
       required: ["artifact_id", "gcs_uri", "created_at"],
       properties: {
         artifact_id: { type: "string" },
-        gcs_uri: { type: "string", description: "R2 storage URI (legacy field name retained for API compat)" },
+        gcs_uri: {
+          type: "string",
+          description: "R2 storage URI (legacy field name retained for API compat)",
+        },
         metadata_ref: { type: "string", description: "D1 spine_events row reference" },
         created_at: { type: "string", format: "date-time" },
         signed_url: { type: "string", description: "R2 signed URL for direct retrieval" },
@@ -240,7 +244,10 @@ const TOOL_DEFINITIONS = [
       properties: {
         article_id: { type: "string" },
         artifact_id: { type: "string" },
-        gcs_uri: { type: "string", description: "R2 storage URI (legacy field name retained for API compat)" },
+        gcs_uri: {
+          type: "string",
+          description: "R2 storage URI (legacy field name retained for API compat)",
+        },
         metadata_ref: { type: "string", description: "D1 spine_events row reference" },
         updated_at: { type: "string", format: "date-time" },
         signed_url: { type: "string", description: "R2 signed URL for direct retrieval" },
@@ -249,7 +256,8 @@ const TOOL_DEFINITIONS = [
   },
   {
     name: "kb.get_artifact",
-    description: "Fetch artifact metadata and access pointers (R2 URI and optional signed URL). Reads from D1 kb_artifacts.",
+    description:
+      "Fetch artifact metadata and access pointers (R2 URI and optional signed URL). Reads from D1 kb_artifacts.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -274,7 +282,10 @@ const TOOL_DEFINITIONS = [
         topics: { type: "array", items: { type: "string" } },
         created_at: { type: "string", format: "date-time" },
         updated_at: { type: "string", format: "date-time" },
-        gcs_uri: { type: "string", description: "R2 storage URI (legacy field name retained for API compat)" },
+        gcs_uri: {
+          type: "string",
+          description: "R2 storage URI (legacy field name retained for API compat)",
+        },
         signed_url: { type: "string", description: "R2 signed URL for direct retrieval" },
         source: { type: "string", description: "ai_relay|manual|workflow" },
       },
@@ -554,7 +565,10 @@ const TOOL_DEFINITIONS = [
         category: { type: "string" },
         topic: { type: "string" },
         content: { type: "string" },
-        governance_state: { type: "string", enum: ["staging", "draft", "pending", "approved", "rejected", "published", "archived"] },
+        governance_state: {
+          type: "string",
+          enum: ["staging", "draft", "pending", "approved", "rejected", "published", "archived"],
+        },
         limit: { type: "integer", default: 20, maximum: 100 },
         offset: { type: "integer", default: 0 },
       },
@@ -735,7 +749,8 @@ const TOOL_DEFINITIONS = [
   },
   {
     name: "coda.sync_ops_plan",
-    description: "Sync and publish the beautified Coda templates representing the 5 Connections (SI Plan) to Coda. Updates existing pages/tables in the document.",
+    description:
+      "Sync and publish the beautified Coda templates representing the 5 Connections (SI Plan) to Coda. Updates existing pages/tables in the document.",
     permissions: ["Admin", "Member"],
     input_schema: {
       type: "object",
@@ -743,8 +758,14 @@ const TOOL_DEFINITIONS = [
       required: ["tenant_id"],
       properties: {
         tenant_id: { type: "string", minLength: 1 },
-        coda_api_token: { type: "string", description: "Optional Coda API token. Falls back to server secrets if omitted." },
-        coda_doc_id: { type: "string", description: "Optional document ID. If omitted, a new document is created." },
+        coda_api_token: {
+          type: "string",
+          description: "Optional Coda API token. Falls back to server secrets if omitted.",
+        },
+        coda_doc_id: {
+          type: "string",
+          description: "Optional document ID. If omitted, a new document is created.",
+        },
       },
     },
     output_schema: {
@@ -955,7 +976,9 @@ export const UpsertOrgInputSchema = z.object({
   source: z.string().optional(),
   confidence: z.number().min(0).max(1).optional(),
   tier: z.enum(["standard", "elevated", "critical"]).default("standard"),
-  governance_state: z.enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"]).default("staging"),
+  governance_state: z
+    .enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"])
+    .default("staging"),
   metadata: z.record(z.unknown()).optional(),
 });
 
@@ -964,7 +987,9 @@ export const SearchOrgInputSchema = z.object({
   category: z.string().optional(),
   topic: z.string().optional(),
   content: z.string().optional(),
-  governance_state: z.enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"]).optional(),
+  governance_state: z
+    .enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"])
+    .optional(),
   limit: z.number().int().min(1).max(100).default(20),
   offset: z.number().int().min(0).default(0),
 });
@@ -1012,7 +1037,9 @@ export const SearchByEntityInputSchema = z.object({
 export const ReadPersonalInputSchema = z.object({
   tenant_id: z.string().min(1),
   user_id: z.string().min(1),
-  category: z.enum(["preference", "behavior", "context", "decision", "note", "bookmark"]).optional(),
+  category: z
+    .enum(["preference", "behavior", "context", "decision", "note", "bookmark"])
+    .optional(),
   limit: z.number().int().min(1).max(100).default(20),
   offset: z.number().int().min(0).default(0),
 });
@@ -1845,6 +1872,41 @@ export async function topicList(
 // MEMORY LAYER HANDLERS
 // ============================================================================
 
+async function queryDbProxy(
+  env: Bindings,
+  table: string,
+  method: "POST" | "PATCH" | "DELETE",
+  queryStr?: string,
+  payload?: any,
+  headers?: Record<string, string>
+): Promise<any> {
+  const pipeline = env.PIPELINE;
+  if (!pipeline) {
+    throw new Error("Pipeline service binding not available for db-proxy writes");
+  }
+
+  const response = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      table,
+      method,
+      query: queryStr,
+      payload,
+      headers,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`db-proxy error: ${response.status} - ${errText}`);
+  }
+
+  return response.json();
+}
+
 /**
  * Tool: memory.write_conversational
  */
@@ -1853,6 +1915,27 @@ export async function writeConversational(
   env: Bindings,
   log: Log
 ): Promise<{ id: string; created_at: string }> {
+  if (env.PIPELINE) {
+    const body = {
+      tenant_id: input.tenant_id,
+      session_id: input.session_id,
+      user_id: input.user_id,
+      role: input.role,
+      content: input.content,
+      model: input.model || null,
+      metadata: input.metadata || {},
+    };
+    try {
+      const data = await queryDbProxy(env, "memory.conversational_memory", "POST", undefined, body);
+      const rows = Array.isArray(data) ? data : [data];
+      if (!rows[0]) throw new Error("No data returned from db-proxy insert");
+      return rows[0];
+    } catch (err: any) {
+      log.error("memory.write_conversational failed", { error: err.message });
+      throw err;
+    }
+  }
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase not configured");
   }
@@ -1897,6 +1980,55 @@ export async function readConversational(
   env: Bindings,
   log: Log
 ): Promise<{ items: unknown[]; count: number }> {
+  if (env.DB) {
+    try {
+      let query = "SELECT * FROM conversational_memory WHERE tenant_id = ?";
+      const params: any[] = [input.tenant_id];
+      if (input.session_id) {
+        query += " AND session_id = ?";
+        params.push(input.session_id);
+      }
+      if (input.user_id) {
+        query += " AND user_id = ?";
+        params.push(input.user_id);
+      }
+      query += " ORDER BY created_at ASC LIMIT ? OFFSET ?";
+      params.push(input.limit, input.offset);
+
+      const stmt = env.DB.prepare(query);
+      const { results } = await stmt.bind(...params).all();
+
+      const items = (results || []).map((row: any) => {
+        if (row.metadata && typeof row.metadata === "string") {
+          try {
+            row.metadata = JSON.parse(row.metadata);
+          } catch {}
+        }
+        return row;
+      });
+
+      // Count query
+      let countQuery = "SELECT COUNT(*) as count FROM conversational_memory WHERE tenant_id = ?";
+      const countParams: any[] = [input.tenant_id];
+      if (input.session_id) {
+        countQuery += " AND session_id = ?";
+        countParams.push(input.session_id);
+      }
+      if (input.user_id) {
+        countQuery += " AND user_id = ?";
+        countParams.push(input.user_id);
+      }
+      const countRes = await env.DB.prepare(countQuery)
+        .bind(...countParams)
+        .first<{ count: number }>();
+      const count = countRes?.count ?? items.length;
+
+      return { items, count };
+    } catch (err: any) {
+      log.warn("D1 read_conversational failed, falling back to Supabase", { error: err.message });
+    }
+  }
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase not configured");
   }
@@ -1952,6 +2084,32 @@ export async function upsertOrg(
   env: Bindings,
   log: Log
 ): Promise<{ id: string; updated_at: string }> {
+  if (env.PIPELINE) {
+    const body = {
+      tenant_id: input.tenant_id,
+      category: input.category,
+      topic: input.topic,
+      content: input.content,
+      source_session_id: input.source || "mcp-connector",
+      confidence: input.confidence ?? 0.8,
+      tier: input.tier || "standard",
+      governance_state: input.governance_state,
+      metadata: input.metadata || {},
+      updated_at: new Date().toISOString(),
+    };
+    try {
+      const data = await queryDbProxy(env, "memory.org_memory", "POST", undefined, body, {
+        Prefer: "resolution=merge-duplicates,return=representation",
+      });
+      const rows = Array.isArray(data) ? data : [data];
+      if (!rows[0]) throw new Error("No data returned from db-proxy upsert");
+      return rows[0];
+    } catch (err: any) {
+      log.error("memory.upsert_org failed", { error: err.message });
+      throw err;
+    }
+  }
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase not configured");
   }
@@ -1999,6 +2157,76 @@ export async function searchOrg(
   env: Bindings,
   log: Log
 ): Promise<{ items: unknown[]; count: number }> {
+  if (env.DB) {
+    try {
+      let query = "SELECT * FROM org_memory WHERE tenant_id = ?";
+      const params: any[] = [input.tenant_id];
+      if (input.category) {
+        query += " AND category = ?";
+        params.push(input.category);
+      }
+      if (input.topic) {
+        query += " AND topic LIKE ?";
+        params.push(`%${input.topic}%`);
+      }
+      if (input.content) {
+        query += " AND content LIKE ?";
+        params.push(`%${input.content}%`);
+      }
+      if (input.governance_state) {
+        query += " AND governance_state = ?";
+        params.push(input.governance_state);
+      }
+      query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?";
+      params.push(input.limit, input.offset);
+
+      const stmt = env.DB.prepare(query);
+      const { results } = await stmt.bind(...params).all();
+
+      const items = (results || []).map((row: any) => {
+        if (row.metadata && typeof row.metadata === "string") {
+          try {
+            row.metadata = JSON.parse(row.metadata);
+          } catch {}
+        }
+        if (row.related_entity_ids && typeof row.related_entity_ids === "string") {
+          try {
+            row.related_entity_ids = JSON.parse(row.related_entity_ids);
+          } catch {}
+        }
+        return row;
+      });
+
+      // Count query
+      let countQuery = "SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?";
+      const countParams: any[] = [input.tenant_id];
+      if (input.category) {
+        countQuery += " AND category = ?";
+        countParams.push(input.category);
+      }
+      if (input.topic) {
+        countQuery += " AND topic LIKE ?";
+        countParams.push(`%${input.topic}%`);
+      }
+      if (input.content) {
+        countQuery += " AND content LIKE ?";
+        countParams.push(`%${input.content}%`);
+      }
+      if (input.governance_state) {
+        countQuery += " AND governance_state = ?";
+        countParams.push(input.governance_state);
+      }
+      const countRes = await env.DB.prepare(countQuery)
+        .bind(...countParams)
+        .first<{ count: number }>();
+      const count = countRes?.count ?? items.length;
+
+      return { items, count };
+    } catch (err: any) {
+      log.warn("D1 searchOrg read failed, falling back to Supabase", { error: err.message });
+    }
+  }
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase not configured");
   }
@@ -2353,8 +2581,37 @@ export async function searchByEntity(
 export async function readPersonal(
   input: z.infer<typeof ReadPersonalInputSchema>,
   env: Bindings,
-  _log: Log
+  log: Log
 ): Promise<{ items: any[]; count: number }> {
+  if (env.DB) {
+    try {
+      let query = "SELECT * FROM personal_memory WHERE tenant_id = ? AND user_id = ?";
+      const params: any[] = [input.tenant_id, input.user_id];
+      if (input.category) {
+        query += " AND category = ?";
+        params.push(input.category);
+      }
+      query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+      params.push(input.limit, input.offset);
+
+      const stmt = env.DB.prepare(query);
+      const { results } = await stmt.bind(...params).all();
+
+      const items = (results || []).map((row: any) => {
+        if (row.metadata && typeof row.metadata === "string") {
+          try {
+            row.metadata = JSON.parse(row.metadata);
+          } catch {}
+        }
+        return row;
+      });
+
+      return { items, count: items.length };
+    } catch (err: any) {
+      log.warn("D1 read_personal failed, falling back to Supabase", { error: err.message });
+    }
+  }
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase not configured");
   }
@@ -2390,8 +2647,31 @@ export async function readPersonal(
 export async function writePersonal(
   input: z.infer<typeof WritePersonalInputSchema>,
   env: Bindings,
-  _log: Log
+  log: Log
 ): Promise<{ id: string; created_at: string }> {
+  if (env.PIPELINE) {
+    const createdAt = new Date().toISOString();
+    const body = {
+      tenant_id: input.tenant_id,
+      user_id: input.user_id,
+      topic: input.topic,
+      category: input.category,
+      content: input.content,
+      metadata: input.metadata || {},
+      created_at: createdAt,
+      updated_at: createdAt,
+    };
+    try {
+      const data = await queryDbProxy(env, "memory.personal_memory", "POST", undefined, body);
+      const rows = Array.isArray(data) ? data : [data];
+      if (!rows[0]) throw new Error("No data returned from db-proxy insert");
+      return rows[0];
+    } catch (err: any) {
+      log.error("memory.write_personal failed", { error: err.message });
+      throw err;
+    }
+  }
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase not configured");
   }
@@ -2688,7 +2968,9 @@ export async function invokeHandler(c: Context) {
         const input = SyncOpsPlanInputSchema.parse(request.tool.arguments);
         const apiToken = input.coda_api_token || (c.env as Bindings).CODA_API_TOKEN;
         if (!apiToken) {
-          throw new Error("Coda API Token is not configured. Please provide it in the arguments or set it as worker secret.");
+          throw new Error(
+            "Coda API Token is not configured. Please provide it in the arguments or set it as worker secret."
+          );
         }
         process.env.CODA_API_TOKEN = apiToken;
         if (input.coda_doc_id) {

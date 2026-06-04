@@ -25,6 +25,7 @@ type Bindings = {
   KNOWLEDGE_SERVICE_URL?: string; // Day 2: Knowledge service for embedding
   KNOWLEDGE: Fetcher; // Service binding to integratewise-knowledge
   CONTINUITY?: Fetcher; // Service binding to integratewise-continuity
+  PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
   ENVIRONMENT: string;
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key
   MCP_CONNECTOR_API_KEY?: string;

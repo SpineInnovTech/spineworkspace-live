@@ -55,6 +55,8 @@ interface Env {
   TASKS_QUEUE?: Queue;
   MCP_CONNECTOR?: Fetcher;
   TRIAGE_BOT_API_KEY?: string;
+  DB: D1Database;
+  PIPELINE: Fetcher;
 }
 
 function getConfig(env: Env) {
@@ -68,7 +70,12 @@ function getConfig(env: Env) {
 }
 
 function sb(env: Env) {
-  return { url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_KEY };
+  return {
+    url: env.SUPABASE_URL,
+    serviceRoleKey: env.SUPABASE_SERVICE_KEY,
+    DB: env.DB,
+    PIPELINE: env.PIPELINE,
+  };
 }
 
 // ============================================================================

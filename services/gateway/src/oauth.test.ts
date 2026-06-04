@@ -5,15 +5,21 @@ import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 function createMockEnv(overrides: Record<string, unknown> = {}) {
   const store = new Map<string, string>();
   return {
-    CONNECTOR: { fetch: vi.fn(() => new Response(JSON.stringify({ status: "ok" }), { status: 200 })) },
+    CONNECTOR: {
+      fetch: vi.fn(() => new Response(JSON.stringify({ status: "ok" }), { status: 200 })),
+    },
     RATE_LIMITS: {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),
     },
     SESSIONS: {
       get: vi.fn(async (key: string) => store.get(key) || null),
-      put: vi.fn(async (key: string, value: string) => { store.set(key, value); }),
-      delete: vi.fn(async (key: string) => { store.delete(key); }),
+      put: vi.fn(async (key: string, value: string) => {
+        store.set(key, value);
+      }),
+      delete: vi.fn(async (key: string) => {
+        store.delete(key);
+      }),
       _store: store,
     },
     SUPABASE_URL: "https://test.supabase.co",
@@ -36,13 +42,15 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
   describe("OAuth Authorization Server Metadata", () => {
     it("should return correct OAuth metadata", async () => {
       const env = createMockEnv();
-      const req = new Request("https://auth.integratewise.ai/.well-known/oauth-authorization-server");
-      
+      const req = new Request(
+        "https://auth.integratewise.ai/.well-known/oauth-authorization-server"
+      );
+
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Type")).toBe("application/json");
-      
-      const body = await res.json() as any;
+
+      const body = (await res.json()) as any;
       expect(body.issuer).toBe("https://auth.integratewise.ai");
       expect(body.token_endpoint).toBe("https://auth.integratewise.ai/oauth/token");
       expect(body.jwks_uri).toBe("https://auth.integratewise.ai/.well-known/jwks.json");
@@ -51,11 +59,11 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
     it("should return JWKS containing the public key", async () => {
       const env = createMockEnv();
       const req = new Request("https://auth.integratewise.ai/.well-known/jwks.json");
-      
+
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
-      
-      const body = await res.json() as any;
+
+      const body = (await res.json()) as any;
       expect(body.keys).toBeDefined();
       expect(body.keys[0].kid).toBe(PUBLIC_JWK.kid);
       expect(body.keys[0].alg).toBe("RS256");
@@ -66,12 +74,14 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
   describe("OAuth Consent UI", () => {
     it("should render authorize consent page", async () => {
       const env = createMockEnv();
-      const req = new Request("https://auth.integratewise.ai/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.com/callback&scope=mcp:tools&state=abc");
-      
+      const req = new Request(
+        "https://auth.integratewise.ai/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.com/callback&scope=mcp:tools&state=abc"
+      );
+
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Type")).toBe("text/html");
-      
+
       const html = await res.text();
       expect(html).toContain("Authorize MCP Connection");
       expect(html).toContain("tenant-iw-101");
@@ -95,7 +105,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
 
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(302);
-      
+
       const location = res.headers.get("Location");
       expect(location).toBeDefined();
       const locUrl = new URL(location!);
@@ -116,25 +126,28 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
   describe("OAuth Token Exchange", () => {
     it("should exchange code for signed RS256 token", async () => {
       const env = createMockEnv();
-      
+
       // Seed a code in the session store
       const code = "code_test_123";
-      await env.SESSIONS.put(`oauth_code:${code}`, JSON.stringify({
-        tenant_id: "tenant-test-999",
-        scope: "mcp:tools",
-        expires_at: Date.now() + 600000
-      }));
+      await env.SESSIONS.put(
+        `oauth_code:${code}`,
+        JSON.stringify({
+          tenant_id: "tenant-test-999",
+          scope: "mcp:tools",
+          expires_at: Date.now() + 600000,
+        })
+      );
 
       const req = new Request("https://auth.integratewise.ai/oauth/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.com/callback`
+        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.com/callback`,
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
-      
-      const body = await res.json() as any;
+
+      const body = (await res.json()) as any;
       expect(body.access_token).toBeDefined();
       expect(body.token_type).toBe("Bearer");
       expect(body.expires_in).toBe(3600);
@@ -153,11 +166,11 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
     it("should return protected resource metadata", async () => {
       const env = createMockEnv();
       const req = new Request("https://mcp.integratewise.ai/.well-known/oauth-protected-resource");
-      
+
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
-      
-      const body = await res.json() as any;
+
+      const body = (await res.json()) as any;
       expect(body.resource).toBe("https://mcp.integratewise.ai");
       expect(body.authorization_servers[0]).toBe("https://auth.integratewise.ai");
     });
@@ -168,18 +181,20 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
     it("should return 401 challenge when token is missing", async () => {
       const env = createMockEnv();
       const req = new Request("https://mcp.integratewise.ai/tools");
-      
+
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(401);
-      expect(res.headers.get("WWW-Authenticate")).toBe('Bearer resource_metadata="https://mcp.integratewise.ai/.well-known/oauth-protected-resource"');
+      expect(res.headers.get("WWW-Authenticate")).toBe(
+        'Bearer resource_metadata="https://mcp.integratewise.ai/.well-known/oauth-protected-resource"'
+      );
     });
 
     it("should return 401 challenge when token is invalid", async () => {
       const env = createMockEnv();
       const req = new Request("https://mcp.integratewise.ai/tools", {
-        headers: { Authorization: "Bearer invalid-token-str" }
+        headers: { Authorization: "Bearer invalid-token-str" },
       });
-      
+
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(401);
       expect(res.headers.get("WWW-Authenticate")).toContain("error=");
@@ -187,7 +202,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
 
     it("should forward to connector when token is valid", async () => {
       const env = createMockEnv();
-      
+
       // Generate a valid signed token
       const token = await signJWT({
         iss: "https://auth.integratewise.ai",
@@ -196,13 +211,13 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
         tenant_id: "tenant-test-101",
         role: "Member",
         scope: "mcp:tools",
-        exp: Math.floor(Date.now() / 1000) + 3600
+        exp: Math.floor(Date.now() / 1000) + 3600,
       });
 
       const req = new Request("https://mcp.integratewise.ai/tools", {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
       expect(env.CONNECTOR.fetch).toHaveBeenCalledTimes(1);

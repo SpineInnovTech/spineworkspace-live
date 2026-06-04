@@ -12,17 +12,26 @@ function mapClassificationToCategory(classification: any): string {
   if (!classification) return "General";
   const docType = (classification.doc_type || "").toLowerCase();
   const workflowType = (classification.workflow_type || "").toLowerCase();
-  
-  if (docType.includes("lead") || workflowType.includes("sales") || workflowType.includes("marketing")) {
+
+  if (
+    docType.includes("lead") ||
+    workflowType.includes("sales") ||
+    workflowType.includes("marketing")
+  ) {
     return "Sales & Marketing";
   }
   if (docType.includes("document") || docType.includes("policy") || docType.includes("wiki")) {
     return "Operations & Wiki";
   }
-  if (docType.includes("code") || docType.includes("api") || workflowType.includes("engineering") || workflowType.includes("development")) {
+  if (
+    docType.includes("code") ||
+    docType.includes("api") ||
+    workflowType.includes("engineering") ||
+    workflowType.includes("development")
+  ) {
     return "Engineering";
   }
-  
+
   return classification.doc_type || classification.workflow_type || "General";
 }
 
@@ -129,7 +138,18 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
                governance_state = 'approved',
                updated_at = excluded.updated_at`
           )
-            .bind(id, tenantId, record.topic, category, payload, record.confidence, taskId, record.metadata, now, now)
+            .bind(
+              id,
+              tenantId,
+              record.topic,
+              category,
+              payload,
+              record.confidence,
+              taskId,
+              record.metadata,
+              now,
+              now
+            )
             .run();
         }
       });

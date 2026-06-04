@@ -22,6 +22,15 @@ service = "integratewise-knowledge"
 binding = "MCP_CONNECTOR"
 service = "integratewise-mcp-connector"
 
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
 # Queue for async triage promotion
 [[queues.producers]]
 binding = "TASKS_QUEUE"
@@ -30,3 +39,51 @@ queue = "continuity-triage"
 # Cron trigger for TTL cleanup
 [[triggers]]
 crons = ["0 */6 * * *"]
+
+# ═══════════════════════════════════════════════
+# TEST ENVIRONMENT
+# Deploy: wrangler deploy --env=test
+# ═══════════════════════════════════════════════
+[env.test]
+name = "integratewise-continuity-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge-test"
+
+[[env.test.services]]
+binding = "MCP_CONNECTOR"
+service = "integratewise-mcp-connector-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline-test"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+# ═══════════════════════════════════════════════
+# PROD ENVIRONMENT
+# Deploy: wrangler deploy --env=prod
+# ═══════════════════════════════════════════════
+[env.prod]
+name = "integratewise-continuity-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge-prod"
+
+[[env.prod.services]]
+binding = "MCP_CONNECTOR"
+service = "integratewise-mcp-connector-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline-prod"
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
