@@ -65,6 +65,7 @@ export interface Env {
   GOVERN?: Fetcher; // Self-reference for Think → Govern routing
   PIPELINE?: Fetcher; // Act service: re-ingestion to pipeline (KT Note §11)
   D1: D1Database;
+  FILES?: R2Bucket; // R2 object storage — memory content (DOC-09 Section 3)
   AGENT_COLONY: Workflow;
   TRIAGE_WORKFLOW: Workflow;
   AI_SEARCH: any; // Cloudflare AI Search bindings

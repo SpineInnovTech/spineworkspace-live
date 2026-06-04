@@ -143,6 +143,11 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "AI_SEARCH"
 namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
 
+# R2 bucket — memory content storage (DOC-09 Section 3)
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"
+
 # Custom domain for dev
 
 # Dev environment

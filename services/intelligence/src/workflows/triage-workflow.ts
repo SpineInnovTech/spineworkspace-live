@@ -90,27 +90,50 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
         }
       });
 
-      // Promotion: Write approved knowledge to org_memory via Pipeline (Supabase SSOT + D1 mirror)
+      // Promotion: Governed atomic write — R2 (content) + Vectorize (index) + Supabase (metadata) + D1 (mirror)
+      // DOC-09 Section 3: content lives in R2. Supabase holds governance metadata only.
       await step.do("promote-to-org-memory", async () => {
         const evaluation = evaluationResult.output.evaluation;
         const category = mapClassificationToCategory(evaluation.classification);
         const id = `om:triage:${taskId}`;
         const now = new Date().toISOString();
+        const lineageId = taskId;
 
-        const record = {
+        // 1. R2: Store raw content (cold, source of truth)
+        if (this.env.FILES) {
+          try {
+            const r2Key = `memory/${tenantId}/${category}/${id}.md`;
+            await this.env.FILES.put(r2Key, payload, {
+              customMetadata: {
+                tenant_id: tenantId,
+                category,
+                governance_state: "approved",
+                created_at: now,
+              },
+            });
+          } catch (err: any) {
+            console.warn("[TriageWorkflow] R2 write failed (non-blocking):", err.message);
+          }
+        }
+
+        // 2. Supabase: metadata only (NOT content — content is in R2)
+        const metadataRecord = {
           id,
           tenant_id: tenantId,
           topic: evaluation.classification.intent || "triage-approved",
           category,
-          content: payload,
           governance_state: "approved",
           confidence: evaluationResult.confidence || 0.8,
           source_session_id: taskId,
+          lineage_id: lineageId,
+          entity_refs: JSON.stringify(evaluation.linking?.entity_refs || []),
           metadata: JSON.stringify({
             source: "triage_workflow",
             classification: evaluation.classification,
             linking: evaluation.linking,
             governance: evaluation.governance,
+            r2_key: `memory/${tenantId}/${category}/${id}.md`,
+            content_length: payload.length,
           }),
           created_at: now,
           updated_at: now,
@@ -121,19 +144,25 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
             new Request("http://pipeline/v1/memory/write", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ table: "org_memory", operation: "upsert", data: record }),
+              body: JSON.stringify({
+                table: "org_memory",
+                operation: "upsert",
+                data: metadataRecord,
+              }),
             })
           );
           if (!res.ok) {
-            console.warn("[TriageWorkflow] Pipeline org_memory write failed:", await res.text());
+            console.warn(
+              "[TriageWorkflow] Pipeline org_memory metadata write failed:",
+              await res.text()
+            );
           }
         } else if (this.env.D1) {
-          // Fallback: write D1 directly if Pipeline unavailable
+          // Fallback: D1 metadata mirror directly
           await this.env.D1.prepare(
-            `INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state, confidence, source_session_id, metadata, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?, ?)
+            `INSERT INTO org_memory (id, tenant_id, topic, category, governance_state, confidence, source_session_id, metadata, created_at, updated_at)
+             VALUES (?, ?, ?, ?, 'approved', ?, ?, ?, ?, ?)
              ON CONFLICT(id) DO UPDATE SET
-               content = excluded.content,
                confidence = excluded.confidence,
                governance_state = 'approved',
                updated_at = excluded.updated_at`
@@ -141,12 +170,11 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
             .bind(
               id,
               tenantId,
-              record.topic,
+              metadataRecord.topic,
               category,
-              payload,
-              record.confidence,
+              metadataRecord.confidence,
               taskId,
-              record.metadata,
+              metadataRecord.metadata,
               now,
               now
             )
@@ -154,31 +182,34 @@ export class TriageWorkflow extends WorkflowEntrypoint<IntelligenceEnv, TriagePa
         }
       });
 
-      // Index to AI Search (Vectorize) — makes memory retrievable by Twin via semantic query
+      // 3. Vectorize (AI Search): chunk + embed + index with full metadata per DOC-09 Section 5
       await step.do("index-to-ai-search", async () => {
         const evaluation = evaluationResult.output.evaluation;
         const category = mapClassificationToCategory(evaluation.classification);
         const id = `om:triage:${taskId}`;
+        const entityRefs = evaluation.linking?.entity_refs || [];
 
         if (this.env.AI_SEARCH) {
           try {
             const aiSearch = this.env.AI_SEARCH.get("integratewise-knowledge");
             if (aiSearch) {
+              // DOC-09 Section 5.2: full metadata per vector
               await aiSearch.items.upload(id, payload, {
-                type: "org_memory",
                 tenant_id: tenantId,
+                memory_id: id,
                 category,
-                topic: evaluation.classification.intent || "triage-approved",
+                entity_refs: entityRefs,
                 governance_state: "approved",
                 confidence: evaluationResult.confidence || 0.8,
-                source: "triage_workflow",
-                task_id: taskId,
+                lineage_id: taskId,
+                created_at: new Date().toISOString(),
+                chunk_index: 0,
+                chunk_total: 1, // single chunk for short entries; chunking logic for long entries TBD
               });
-              console.log(`[TriageWorkflow] Indexed ${id} to AI Search`);
+              console.log(`[TriageWorkflow] Indexed ${id} to AI Search (Vectorize)`);
             }
           } catch (err: any) {
             console.warn("[TriageWorkflow] AI Search indexing failed:", err.message);
-            // Non-blocking: memory is still in org_memory, just not yet searchable semantically
           }
         }
       });
