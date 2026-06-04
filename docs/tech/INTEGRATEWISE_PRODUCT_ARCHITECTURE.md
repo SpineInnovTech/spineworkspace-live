@@ -1038,12 +1038,154 @@ IW GOVERNANCE (the trust layer):
 
 ---
 
-## D3. Positioning Statement
+## D3. IW Governance Workbench
+
+IW Governance is NOT merely an approval queue.
+It is the collaborative operating layer where Real Twin and Digital Twin **engage together**.
+
+### Purpose
+
+```
+Work is coordinated.
+Decisions are reviewed.
+Procedures evolve.
+Knowledge accumulates.
+Actions are governed.
+Outcomes are recorded.
+```
+
+The Governance Workbench sits between thinking and acting.
+
+### Core Principle
+
+```
+The Digital Twin does not primarily CHAT.
+The Digital Twin primarily WORKS.
+
+The shared task board is the primary collaboration surface.
+Chat remains available as a supporting interaction, but:
+  Tasks, Proposals, Decisions, and Outcomes
+are the primary objects of collaboration.
+```
+
+### Governance Workbench Structure
+
+```
+1. SHARED TASK BOARD (center of collaboration)
+   Both Real Twin and Digital Twin interact through the same board.
+
+   Task Sources:
+     Human users, Digital Twin, Signals, Workflows, Connectors, External systems
+
+   Task Structure:
+     Goal, Description, Context, Related Entities, Related Documents,
+     Procedures, Knowledge References, Status, Priority, Assignee,
+     Due Date, History, Outcomes
+
+   Digital Twin may: create tasks, update tasks, suggest priorities,
+     identify blockers, recommend next actions, detect duplicate work,
+     link related knowledge, attach supporting evidence
+
+   Real Twin may: create tasks, update tasks, approve/reject recommendations,
+     assign work, close work, provide judgment
+
+2. PROPOSAL QUEUE
+   Every recommendation from Digital Twin enters here.
+
+   Examples: process changes, workflow updates, memory promotions,
+     escalation recommendations, new procedures, automation suggestions,
+     strategic recommendations
+
+   States: Draft → Pending Review → Approved → Rejected → Deferred → Executed
+
+   Every proposal contains:
+     Confidence score, Risk score, Evidence, Source context,
+     Impact estimate, Linked entities
+
+3. DECISION LEDGER
+   Permanent record of decisions.
+
+   Records: what, why, who approved, supporting evidence,
+     expected outcome, actual outcome
+
+   Decisions become organizational memory after governance review.
+
+4. MEMORY PROMOTION QUEUE
+   Controls what becomes institutional knowledge.
+
+   Sources: conversations, tasks, procedures, decisions, documents, workflows
+
+   Flow:
+     Conversational Memory → Proposal → Governance Review
+     → Organizational Memory → Book of Records
+
+5. PROCEDURE EVOLUTION
+   Users attach procedures to tasks.
+   Digital Twin proposes improvements.
+   Changes enter Governance. Real Twin approves or rejects.
+   Approved procedures become governed organizational knowledge.
+
+   Example:
+     Current: Review account → Schedule meeting → Send summary
+     Proposed: Review account → Analyze support history → Check expansion signals
+              → Schedule meeting → Generate briefing → Send summary
+
+6. OUTCOME TRACKING
+   Every completed task generates outcomes.
+   States: Successful, Failed, Partial Success, Escalated, Deferred
+
+   Outcomes linked to: Entities, Procedures, Decisions, Signals, Memory
+   Creates continuity and learning.
+
+7. AUDIT & LINEAGE
+   Every action recorded: who created, who modified, who approved,
+   what changed, when, why.
+
+   Nothing enters organizational memory without lineage.
+```
+
+### Relationship With Other Pillars
+
+```
+GOVERNANCE ↔ SPINE:
+  Governance references Spine entities but does not replace the Spine.
+  Spine: entities, relationships, signals, operational truth.
+  Governance: tasks, proposals, decisions, procedures, approvals, outcomes.
+
+GOVERNANCE ↔ MEMORY:
+  Governance controls promotion INTO memory.
+  Memory preserves continuity. Governance controls trust.
+  Nothing enters org_memory without governance approval.
+
+GOVERNANCE ↔ TWIN:
+  Digital Twin continuously: monitors tasks, reads context, reads memory,
+  reads Spine entities, identifies risks, suggests actions, maintains continuity.
+  The Twin NEVER bypasses Governance.
+
+GOVERNANCE ↔ WORKSPACE:
+  IW Workspace — where the Real Twin works.
+  IW Twin — the Digital Twin.
+  IW Governance — where the Real Twin and Digital Twin engage TOGETHER.
+```
+
+### The Core Relationship
+
+```
+Shared Tasks. Shared Decisions. Shared Accountability. Shared Continuity.
+
+The Real Twin decides.
+The Digital Twin assists.
+Governance records, controls, and evolves the collaboration.
+```
+
+---
+
+## D3b. Positioning Statement
 
 > IW Workspace is where you work. IW Twin is your Digital Twin.
-> IW Governance is the trust between you.
+> IW Governance is where you engage together.
 
-> Real Twin and Digital Twin. Working together through shared context, memory, and governance.
+> Real Twin and Digital Twin. Working together through shared tasks, memory, and governance.
 
 ---
 
