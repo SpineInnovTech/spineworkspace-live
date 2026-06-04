@@ -88,29 +88,29 @@ export function OAuthCallbackPage() {
   }, [finishRedirect, provider, searchParams]);
 
   return (
-    <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
+    <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
       <div className="text-center space-y-4 max-w-md px-6">
         {status === "processing" && (
           <>
-            <Loader2 className="w-12 h-12 animate-spin text-emerald-500 mx-auto" />
-            <h2 className="text-xl text-white font-semibold">Connecting {provider}...</h2>
-            <p className="text-white/60 text-sm">{message}</p>
+            <Loader2 className="w-12 h-12 animate-spin text-iw-forest mx-auto" />
+            <h2 className="text-xl text-foreground font-semibold">Connecting {provider}...</h2>
+            <p className="text-muted-foreground text-sm font-iw-mono">{message}</p>
           </>
         )}
         {status === "success" && (
           <>
-            <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto" />
-            <h2 className="text-xl text-white font-semibold">Connected!</h2>
-            <p className="text-white/60 text-sm">{message}</p>
-            <p className="text-white/40 text-xs">Redirecting to workspace...</p>
+            <CheckCircle className="w-12 h-12 text-iw-forest mx-auto" />
+            <h2 className="text-xl text-foreground font-semibold">Connected!</h2>
+            <p className="text-muted-foreground text-sm font-iw-mono">{message}</p>
+            <p className="text-muted-foreground/60 text-xs">Redirecting to workspace...</p>
           </>
         )}
         {status === "error" && (
           <>
-            <XCircle className="w-12 h-12 text-red-500 mx-auto" />
-            <h2 className="text-xl text-white font-semibold">Connection Failed</h2>
-            <p className="text-white/60 text-sm">{message}</p>
-            <p className="text-white/40 text-xs">Redirecting...</p>
+            <XCircle className="w-12 h-12 text-destructive mx-auto" />
+            <h2 className="text-xl text-foreground font-semibold">Connection Failed</h2>
+            <p className="text-muted-foreground text-sm font-iw-mono">{message}</p>
+            <p className="text-muted-foreground/60 text-xs">Redirecting...</p>
           </>
         )}
       </div>

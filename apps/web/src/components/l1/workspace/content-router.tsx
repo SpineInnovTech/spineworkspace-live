@@ -31,15 +31,15 @@ class ModuleErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="flex items-center justify-center h-full p-12">
-          <div className="text-center space-y-4 max-w-md">
-            <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto">
+          <div className="text-center space-y-4 max-w-md font-iw-sans">
+            <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
               <span className="text-3xl">⚠️</span>
             </div>
-            <div className="font-medium text-[#5F6E93]">Failed to load module</div>
-            <div className="text-xs text-[#7B8AAD]">{this.props.moduleId}</div>
+            <div className="font-medium text-muted-foreground">Failed to load module</div>
+            <div className="text-xs text-muted-foreground/80 font-iw-mono">{this.props.moduleId}</div>
             <button
               onClick={() => this.setState({ hasError: false })}
-              className="px-4 py-2 bg-[#4154A3] text-white rounded-lg text-sm hover:opacity-90"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:bg-iw-forest-bright transition-colors"
             >
               Retry
             </button>
@@ -475,11 +475,11 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
 function LoadingSkeleton() {
   return (
     <div className="p-6 space-y-4 animate-pulse">
-      <div className="h-8 w-1/3 rounded bg-[#D5DAE5]" />
-      <div className="h-32 rounded bg-white shadow-sm ring-1 ring-[#E8ECF2]" />
+      <div className="h-8 w-1/3 rounded bg-muted" />
+      <div className="h-32 rounded bg-card border border-border shadow-xs" />
       <div className="grid grid-cols-3 gap-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-24 rounded bg-white shadow-sm ring-1 ring-[#E8ECF2]" />
+          <div key={i} className="h-24 rounded bg-card border border-border shadow-xs" />
         ))}
       </div>
     </div>
@@ -488,12 +488,12 @@ function LoadingSkeleton() {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex items-center justify-center h-full p-12">
+    <div className="flex items-center justify-center h-full p-12 font-iw-sans">
       <div className="text-center space-y-4 max-w-md">
-        <div className="w-14 h-14 rounded-full bg-white shadow-sm ring-1 ring-[#E8ECF2] flex items-center justify-center mx-auto">
+        <div className="w-14 h-14 rounded-full bg-card border border-border flex items-center justify-center mx-auto shadow-xs">
           <span className="text-3xl opacity-60">📊</span>
         </div>
-        <div className="font-medium text-[#5F6E93]">{message}</div>
+        <div className="font-medium text-muted-foreground">{message}</div>
       </div>
     </div>
   );
@@ -539,16 +539,16 @@ export function ContentRouter({
 
   if (!componentLoader) {
     return (
-      <div className="flex items-center justify-center h-full p-12">
+      <div className="flex items-center justify-center h-full p-12 font-iw-sans">
         <div className="text-center space-y-4 max-w-md">
-          <div className="w-14 h-14 rounded-full bg-white shadow-sm ring-1 ring-[#E8ECF2] flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-full bg-card border border-border flex items-center justify-center mx-auto shadow-xs">
             <span className="text-3xl opacity-60">🔍</span>
           </div>
-          <div className="font-medium text-[#5F6E93]">Module not found</div>
-          <div className="rounded bg-white px-3 py-2 font-mono text-xs text-[#7B8AAD] ring-1 ring-[#E8ECF2]">
+          <div className="font-medium text-muted-foreground">Module not found</div>
+          <div className="rounded bg-muted px-3 py-2 font-iw-mono text-xs text-muted-foreground/80 border border-border">
             {domain} / {moduleId}
           </div>
-          <div className="text-xs text-[#7B8AAD]">
+          <div className="text-xs text-muted-foreground/80">
             Use the sidebar or ⌘K to navigate to an available module
           </div>
         </div>
@@ -566,13 +566,13 @@ export function ContentRouter({
 
     if (!canAccess) {
       return (
-        <div className="flex items-center justify-center h-full p-12">
+        <div className="flex items-center justify-center h-full p-12 font-iw-sans">
           <div className="text-center space-y-4 max-w-md">
-            <div className="w-14 h-14 rounded-full bg-white shadow-sm ring-1 ring-[#E8ECF2] flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-full bg-card border border-border flex items-center justify-center mx-auto shadow-xs">
               <span className="text-3xl opacity-60">🔒</span>
             </div>
-            <div className="font-medium text-[#5F6E93]">Not entitled</div>
-            <div className="text-xs text-[#7B8AAD]">
+            <div className="font-medium text-muted-foreground">Not entitled</div>
+            <div className="text-xs text-muted-foreground/80">
               This module is not available in your current plan or role.
             </div>
           </div>

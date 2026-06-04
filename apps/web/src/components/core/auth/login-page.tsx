@@ -40,9 +40,9 @@ export function LoginPage({
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F4F5F8]">
+    <div className="min-h-screen flex bg-background font-iw-sans">
       {/* Left — Brand Panel */}
-      <div className="hidden lg:flex lg:w-[480px] xl:w-[520px] bg-gradient-to-br from-[#1E2A4A] to-[#3F5185] flex-col justify-between p-10 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[480px] xl:w-[520px] bg-iw-forest flex-col justify-between p-10 relative overflow-hidden">
         <div className="absolute inset-0 opacity-5">
           {[...Array(6)].map((_, i) => (
             <div
@@ -66,14 +66,14 @@ export function LoginPage({
               Integrate<span className="text-white/70">Wise</span>
             </span>
           </div>
-          <p className="text-white/40 text-xs">AI-Native Integration Intelligence</p>
+          <p className="text-white/60 text-[10px] font-iw-mono uppercase tracking-wider">AI that thinks in context. Waits for approvals.</p>
         </div>
 
         <div className="relative z-10 space-y-6">
-          <h2 className="text-3xl font-bold text-white leading-tight">
+          <h2 className="text-3xl font-iw-serif text-white leading-tight">
             Unify your tools.
             <br />
-            <span className="text-[#F54476]">Amplify your growth.</span>
+            <span className="text-iw-gold">Amplify your growth.</span>
           </h2>
           <p className="text-white/60 text-sm leading-relaxed max-w-sm">
             Connect every tool in your stack. IntegrateWise turns fragmented data into goal-aligned
@@ -124,29 +124,29 @@ export function LoginPage({
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-2 mb-8">
             <Logo width={32} />
-            <span className="text-lg font-bold text-[#1E2A4A]">
-              Integrate<span className="text-[#F54476]">Wise</span>
+            <span className="text-lg font-bold text-foreground">
+              Integrate<span className="text-iw-gold">Wise</span>
             </span>
           </div>
 
           <div className="mb-8">
-            <h1 className="text-2xl font-bold text-[#1E2A4A] mb-1">Welcome back</h1>
-            <p className="text-sm text-slate-500">Sign in to your workspace</p>
+            <h1 className="text-2xl font-bold text-foreground mb-1">Welcome back</h1>
+            <p className="text-sm text-muted-foreground">Sign in to your workspace</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1.5 block">Email</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
                   autoComplete="email"
-                  className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3F5185]/20 focus:border-[#3F5185] transition-all"
+                  className="w-full bg-card border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
                   required
                 />
               </div>
@@ -154,22 +154,22 @@ export function LoginPage({
 
             {/* Password */}
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1.5 block">Password</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3F5185]/20 focus:border-[#3F5185] transition-all"
+                  className="w-full bg-card border border-border rounded-xl pl-10 pr-10 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -182,7 +182,7 @@ export function LoginPage({
                 type="button"
                 onClick={() => onForgotPassword(email)}
                 disabled={!email || forgotLoading}
-                className="text-xs text-[#3F5185] font-medium hover:underline disabled:opacity-50"
+                className="text-xs text-primary font-medium hover:underline disabled:opacity-50"
               >
                 {forgotLoading ? "Sending..." : "Forgot password?"}
               </button>
@@ -190,7 +190,7 @@ export function LoginPage({
 
             {/* Error */}
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700">
+              <div className="bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2 text-xs text-destructive">
                 {error}
               </div>
             )}
@@ -199,7 +199,7 @@ export function LoginPage({
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#4A5FAF] hover:bg-[#3E529D] text-white font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full bg-primary hover:bg-iw-forest-bright text-primary-foreground font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -213,9 +213,9 @@ export function LoginPage({
 
           {/* Divider */}
           <div className="flex items-center gap-3 my-6">
-            <div className="flex-1 h-px bg-slate-200" />
-            <span className="text-[10px] text-slate-400 uppercase font-bold">or continue with</span>
-            <div className="flex-1 h-px bg-slate-200" />
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-[10px] text-muted-foreground uppercase font-bold">or continue with</span>
+            <div className="flex-1 h-px bg-border" />
           </div>
 
           {/* Social */}
@@ -224,7 +224,7 @@ export function LoginPage({
               type="button"
               onClick={onGoogleLogin}
               disabled={googleLoading}
-              className="flex items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl py-2 text-sm font-medium hover:bg-slate-50 transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-2 bg-card border border-border rounded-xl py-2 text-sm font-medium hover:bg-muted transition-all disabled:opacity-50 text-foreground"
             >
               {googleLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -238,16 +238,16 @@ export function LoginPage({
               type="button"
               onClick={onGitHubLogin}
               disabled={githubLoading}
-              className="flex items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl py-2 text-sm font-medium hover:bg-slate-50 transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-2 bg-card border border-border rounded-xl py-2 text-sm font-medium hover:bg-muted transition-all disabled:opacity-50 text-foreground"
             >
               {githubLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "GitHub"}
             </button>
           </div>
 
           {/* Sign up */}
-          <p className="text-center text-sm text-slate-500 mt-6">
+          <p className="text-center text-sm text-muted-foreground mt-6">
             Don't have an account?{" "}
-            <button onClick={onSignUp} className="text-[#F54476] font-semibold hover:underline">
+            <button onClick={onSignUp} className="text-iw-gold font-semibold hover:underline">
               Request Early Access
             </button>
           </p>

@@ -3,11 +3,13 @@
  *
  * Multi-tenant context resolution, tenant CRUD, invitation system,
  * SSO configuration, and tenant management API for IntegrateWise.
+ *
+ * Storage: D1 (integratewise-spine-cache) for tenants, tenant_users, workspaces.
+ * Connector OAuth tokens remain in Supabase (connectors table).
  */
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { neon } from "@neondatabase/serverless";
 import { getSerializableCatalog } from "@integratewise/connectors";
 import {
   syncTenantConnectedConnector,
@@ -58,12 +60,6 @@ async function triggerInitialConnectorHydration(
  */
 async function initializeD1Buffer(tenantId: string, provider: string, _env: Env): Promise<void> {
   console.log(`[connectors] Initializing D1 buffer for ${provider} (tenant: ${tenantId})`);
-
-  // Flow C connectors don't trigger immediate sync
-  // They buffer data in D1 and go through Triage → Knowledge UI
-  // The actual data flow happens via MCP/AI interactions
-  // Buffering is provisioned dynamically via the edge D1 SQLite tables.
-
   console.log(`[connectors] D1 buffer initialized for ${provider} (Flow C - no immediate sync)`);
 }
 
@@ -72,7 +68,7 @@ app.use("*", cors());
 
 // Health check
 app.get("/health", (c) => {
-  return c.json({ status: "ok", service: "tenants", version: "v1.0" });
+  return c.json({ status: "ok", service: "tenants", version: "2.0", storage: "d1" });
 });
 
 // ============================================================================
@@ -129,41 +125,94 @@ app.get("/limits/:plan", (c) => {
 });
 
 // ============================================================================
-// TENANT CRUD
+// TENANT CRUD (D1)
 // ============================================================================
+
+/**
+ * POST /v1/tenants
+ * Create a new tenant (signup flow — CF edge creates user first per D-011)
+ */
+app.post("/v1/tenants", async (c) => {
+  const body = await c.req.json();
+  const { name, slug, plan = "personal", email } = body;
+
+  if (!name || !slug || !email) {
+    return c.json({ error: "name, slug, and email are required" }, 400);
+  }
+
+  // Check slug uniqueness
+  const existing = await c.env.DB.prepare(`SELECT id FROM tenants WHERE slug = ?`)
+    .bind(slug)
+    .first();
+
+  if (existing) {
+    return c.json({ error: "Slug already taken" }, 409);
+  }
+
+  const tenantId = crypto.randomUUID();
+  const userId = crypto.randomUUID();
+  const workspaceId = crypto.randomUUID();
+  const now = new Date().toISOString();
+
+  // Batch: create tenant + owner user + default workspace atomically
+  const batch = [
+    c.env.DB.prepare(
+      `INSERT INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'active', '{}', '{}', ?, ?)`
+    ).bind(tenantId, name, slug, plan, now, now),
+
+    c.env.DB.prepare(
+      `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'owner', 'active', '{}', ?, ?)`
+    ).bind(userId, tenantId, email, name, now, now),
+
+    c.env.DB.prepare(
+      `INSERT INTO workspaces (id, tenant_id, name, type, settings, created_at, updated_at)
+       VALUES (?, ?, 'Default', 'production', '{}', ?, ?)`
+    ).bind(workspaceId, tenantId, now, now),
+  ];
+
+  await c.env.DB.batch(batch);
+
+  return c.json(
+    {
+      success: true,
+      tenant: { id: tenantId, name, slug, plan, status: "active" },
+      user: { id: userId, email, role: "owner" },
+      workspace: { id: workspaceId, name: "Default", type: "production" },
+    },
+    201
+  );
+});
 
 /**
  * GET /v1/tenants/:tenantId
  * Get full tenant details
  */
 app.get("/v1/tenants/:tenantId", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
 
-  // Tenants can only access their own data
   if (requestingTenantId && requestingTenantId !== tenantId) {
     return c.json({ error: "Access denied" }, 403);
   }
 
   try {
-    const result = await sql`
-      SELECT 
-        t.*,
-        s.plan as subscription_plan,
-        s.status as subscription_status,
-        s.current_period_end,
-        s.trial_end
-      FROM tenants t
-      LEFT JOIN subscriptions s ON t.id = s.tenant_id AND s.status IN ('active', 'trialing')
-      WHERE t.id = ${tenantId}
-    `;
+    const tenant = await c.env.DB.prepare(`SELECT * FROM tenants WHERE id = ?`)
+      .bind(tenantId)
+      .first();
 
-    if (!result || result.length === 0) {
+    if (!tenant) {
       return c.json({ error: "Tenant not found" }, 404);
     }
 
-    return c.json({ tenant: result[0] });
+    return c.json({
+      tenant: {
+        ...tenant,
+        settings: tenant.settings ? JSON.parse(tenant.settings as string) : {},
+        metadata: tenant.metadata ? JSON.parse(tenant.metadata as string) : {},
+      },
+    });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
   }
@@ -174,47 +223,50 @@ app.get("/v1/tenants/:tenantId", async (c) => {
  * Update tenant settings (self-service)
  */
 app.patch("/v1/tenants/:tenantId", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
   const body = await c.req.json();
 
-  // Tenants can only update their own data
   if (requestingTenantId !== tenantId) {
     return c.json({ error: "Access denied" }, 403);
   }
 
-  // Self-service updates are limited
   const allowedFields = ["name", "settings", "metadata"];
-  const updates: string[] = [];
+  const setClauses: string[] = [];
   const values: any[] = [];
 
   for (const [key, value] of Object.entries(body)) {
     if (allowedFields.includes(key)) {
-      updates.push(`${key} = $${values.length + 1}`);
+      setClauses.push(`${key} = ?`);
       values.push(key === "settings" || key === "metadata" ? JSON.stringify(value) : value);
     }
   }
 
-  if (updates.length === 0) {
+  if (setClauses.length === 0) {
     return c.json({ error: "No valid fields to update" }, 400);
   }
 
+  setClauses.push(`updated_at = ?`);
+  values.push(new Date().toISOString());
+  values.push(tenantId);
+
   try {
-    updates.push(`updated_at = NOW()`);
-    values.push(tenantId);
+    await c.env.DB.prepare(`UPDATE tenants SET ${setClauses.join(", ")} WHERE id = ?`)
+      .bind(...values)
+      .run();
 
-    const query = `UPDATE tenants SET ${updates.join(", ")} WHERE id = $${values.length} RETURNING *`;
-    const result = await sql(query, values);
+    const updated = await c.env.DB.prepare(`SELECT * FROM tenants WHERE id = ?`)
+      .bind(tenantId)
+      .first();
 
-    return c.json({ success: true, tenant: result[0] });
+    return c.json({ success: true, tenant: updated });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
   }
 });
 
 // ============================================================================
-// WORKSPACE MANAGEMENT
+// WORKSPACE MANAGEMENT (D1)
 // ============================================================================
 
 /**
@@ -222,7 +274,6 @@ app.patch("/v1/tenants/:tenantId", async (c) => {
  * List workspaces for a tenant
  */
 app.get("/v1/tenants/:tenantId/workspaces", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
 
@@ -231,13 +282,13 @@ app.get("/v1/tenants/:tenantId/workspaces", async (c) => {
   }
 
   try {
-    const workspaces = await sql`
-      SELECT * FROM workspaces 
-      WHERE tenant_id = ${tenantId}
-      ORDER BY created_at DESC
-    `;
+    const { results } = await c.env.DB.prepare(
+      `SELECT * FROM workspaces WHERE tenant_id = ? ORDER BY created_at DESC`
+    )
+      .bind(tenantId)
+      .all();
 
-    return c.json({ workspaces });
+    return c.json({ workspaces: results });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
   }
@@ -248,7 +299,6 @@ app.get("/v1/tenants/:tenantId/workspaces", async (c) => {
  * Create a new workspace
  */
 app.post("/v1/tenants/:tenantId/workspaces", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
   const body = await c.req.json();
@@ -265,11 +315,14 @@ app.post("/v1/tenants/:tenantId/workspaces", async (c) => {
 
   try {
     const workspaceId = crypto.randomUUID();
+    const now = new Date().toISOString();
 
-    await sql`
-      INSERT INTO workspaces (id, tenant_id, name, type, settings)
-      VALUES (${workspaceId}, ${tenantId}, ${name}, ${type}, ${JSON.stringify(settings)})
-    `;
+    await c.env.DB.prepare(
+      `INSERT INTO workspaces (id, tenant_id, name, type, settings, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(workspaceId, tenantId, name, type, JSON.stringify(settings), now, now)
+      .run();
 
     return c.json(
       {
@@ -288,7 +341,6 @@ app.post("/v1/tenants/:tenantId/workspaces", async (c) => {
  * Delete a workspace
  */
 app.delete("/v1/tenants/:tenantId/workspaces/:workspaceId", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const workspaceId = c.req.param("workspaceId");
   const requestingTenantId = c.req.header("x-tenant-id");
@@ -298,19 +350,19 @@ app.delete("/v1/tenants/:tenantId/workspaces/:workspaceId", async (c) => {
   }
 
   try {
-    // Check if it's the only workspace
-    const count = await sql`
-      SELECT COUNT(*) as total FROM workspaces WHERE tenant_id = ${tenantId}
-    `;
+    const count = await c.env.DB.prepare(
+      `SELECT COUNT(*) as total FROM workspaces WHERE tenant_id = ?`
+    )
+      .bind(tenantId)
+      .first<{ total: number }>();
 
-    if (parseInt(count[0]?.total || "0") <= 1) {
+    if ((count?.total ?? 0) <= 1) {
       return c.json({ error: "Cannot delete the only workspace" }, 400);
     }
 
-    await sql`
-      DELETE FROM workspaces 
-      WHERE id = ${workspaceId} AND tenant_id = ${tenantId}
-    `;
+    await c.env.DB.prepare(`DELETE FROM workspaces WHERE id = ? AND tenant_id = ?`)
+      .bind(workspaceId, tenantId)
+      .run();
 
     return c.json({ success: true, deleted: true });
   } catch (error: any) {
@@ -319,7 +371,7 @@ app.delete("/v1/tenants/:tenantId/workspaces/:workspaceId", async (c) => {
 });
 
 // ============================================================================
-// USER INVITATION SYSTEM
+// USER INVITATION SYSTEM (D1)
 // ============================================================================
 
 /**
@@ -327,7 +379,6 @@ app.delete("/v1/tenants/:tenantId/workspaces/:workspaceId", async (c) => {
  * List users for a tenant
  */
 app.get("/v1/tenants/:tenantId/users", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
 
@@ -336,12 +387,18 @@ app.get("/v1/tenants/:tenantId/users", async (c) => {
   }
 
   try {
-    const users = await sql`
-      SELECT id, email, name, avatar_url, status, last_seen_at, metadata, created_at
-      FROM tenant_users 
-      WHERE tenant_id = ${tenantId}
-      ORDER BY created_at DESC
-    `;
+    const { results } = await c.env.DB.prepare(
+      `SELECT id, email, name, avatar_url, role, status, last_seen_at, metadata, created_at
+       FROM tenant_users WHERE tenant_id = ? ORDER BY created_at DESC`
+    )
+      .bind(tenantId)
+      .all();
+
+    // Parse metadata JSON for each user
+    const users = results.map((u: any) => ({
+      ...u,
+      metadata: u.metadata ? JSON.parse(u.metadata) : {},
+    }));
 
     return c.json({ users });
   } catch (error: any) {
@@ -354,7 +411,6 @@ app.get("/v1/tenants/:tenantId/users", async (c) => {
  * Invite a new user to the tenant
  */
 app.post("/v1/tenants/:tenantId/invitations", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
   const body = await c.req.json();
@@ -372,11 +428,13 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
   try {
     // Check plan limits
     const context = await resolveTenantContext(c.req.raw, c.env);
-    const currentUserCount = await sql`
-      SELECT COUNT(*) as total FROM tenant_users WHERE tenant_id = ${tenantId}
-    `;
+    const countRow = await c.env.DB.prepare(
+      `SELECT COUNT(*) as total FROM tenant_users WHERE tenant_id = ?`
+    )
+      .bind(tenantId)
+      .first<{ total: number }>();
 
-    if (parseInt(currentUserCount[0]?.total || "0") >= context.limits.users) {
+    if ((countRow?.total ?? 0) >= context.limits.users) {
       return c.json(
         {
           error: "User limit reached for your plan",
@@ -388,11 +446,13 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
     }
 
     // Check if user already exists
-    const existing = await sql`
-      SELECT id FROM tenant_users WHERE tenant_id = ${tenantId} AND email = ${email}
-    `;
+    const existing = await c.env.DB.prepare(
+      `SELECT id FROM tenant_users WHERE tenant_id = ? AND email = ?`
+    )
+      .bind(tenantId, email)
+      .first();
 
-    if (existing.length > 0) {
+    if (existing) {
       return c.json({ error: "User already exists in this tenant" }, 409);
     }
 
@@ -400,21 +460,19 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
     const invitationToken = crypto.randomUUID();
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
-    // Create user with invited status
     const userId = crypto.randomUUID();
-    const metadata = {
-      role,
+    const now = new Date().toISOString();
+    const metadata = JSON.stringify({
       invitation_token: invitationToken,
       invitation_expires_at: expiresAt.toISOString(),
-    };
+    });
 
-    await sql`
-      INSERT INTO tenant_users (id, tenant_id, email, name, status, metadata)
-      VALUES (${userId}, ${tenantId}, ${email}, ${name || null}, 'invited', ${JSON.stringify(metadata)})
-    `;
-
-    // In production, send invitation email here
-    // await sendInvitationEmail(email, invitationToken, tenantId);
+    await c.env.DB.prepare(
+      `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'invited', ?, ?, ?)`
+    )
+      .bind(userId, tenantId, email, name || null, role, metadata, now, now)
+      .run();
 
     return c.json(
       {
@@ -425,7 +483,6 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
           role,
           status: "invited",
           expires_at: expiresAt.toISOString(),
-          // Include token only for testing; in production, send via email
           token: invitationToken,
         },
       },
@@ -441,9 +498,7 @@ app.post("/v1/tenants/:tenantId/invitations", async (c) => {
  * Accept an invitation (public endpoint)
  */
 app.post("/v1/invitations/accept", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const body = await c.req.json();
-
   const { token, name } = body;
 
   if (!token) {
@@ -451,37 +506,39 @@ app.post("/v1/invitations/accept", async (c) => {
   }
 
   try {
-    // Find user with this invitation token
-    const result = await sql`
-      SELECT * FROM tenant_users 
-      WHERE status = 'invited' 
-      AND metadata->>'invitation_token' = ${token}
-    `;
+    // Find user with this invitation token — D1 doesn't have JSON operators,
+    // so we scan invited users and check metadata in app layer
+    const { results } = await c.env.DB.prepare(
+      `SELECT * FROM tenant_users WHERE status = 'invited'`
+    ).all();
 
-    if (!result || result.length === 0) {
+    const user = results.find((u: any) => {
+      const meta = u.metadata ? JSON.parse(u.metadata as string) : {};
+      return meta.invitation_token === token;
+    }) as any | undefined;
+
+    if (!user) {
       return c.json({ error: "Invalid or expired invitation" }, 404);
     }
 
-    const user = result[0] as any;
-    const expiresAt = new Date(user.metadata?.invitation_expires_at);
+    const meta = JSON.parse(user.metadata || "{}");
+    const expiresAt = new Date(meta.invitation_expires_at);
 
     if (expiresAt < new Date()) {
       return c.json({ error: "Invitation has expired" }, 410);
     }
 
-    // Activate user
-    const updatedMetadata = { ...user.metadata };
-    delete updatedMetadata.invitation_token;
-    delete updatedMetadata.invitation_expires_at;
+    // Activate user — clear invitation fields
+    const updatedMeta = { ...meta };
+    delete updatedMeta.invitation_token;
+    delete updatedMeta.invitation_expires_at;
 
-    await sql`
-      UPDATE tenant_users 
-      SET status = 'active', 
-          name = COALESCE(${name}, name),
-          metadata = ${JSON.stringify(updatedMetadata)},
-          updated_at = NOW()
-      WHERE id = ${user.id}
-    `;
+    const now = new Date().toISOString();
+    await c.env.DB.prepare(
+      `UPDATE tenant_users SET status = 'active', name = COALESCE(?, name), metadata = ?, updated_at = ? WHERE id = ?`
+    )
+      .bind(name || null, JSON.stringify(updatedMeta), now, user.id)
+      .run();
 
     return c.json({
       success: true,
@@ -502,7 +559,6 @@ app.post("/v1/invitations/accept", async (c) => {
  * Remove a user from the tenant
  */
 app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const userId = c.req.param("userId");
   const requestingTenantId = c.req.header("x-tenant-id");
@@ -512,28 +568,28 @@ app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
     return c.json({ error: "Access denied" }, 403);
   }
 
-  // Users cannot remove themselves
   if (requestingUserId === userId) {
     return c.json({ error: "Cannot remove yourself" }, 400);
   }
 
   try {
-    // Check if user is the owner
-    const user = await sql`
-      SELECT metadata FROM tenant_users WHERE id = ${userId} AND tenant_id = ${tenantId}
-    `;
+    const user = await c.env.DB.prepare(
+      `SELECT role FROM tenant_users WHERE id = ? AND tenant_id = ?`
+    )
+      .bind(userId, tenantId)
+      .first<{ role: string }>();
 
-    if (user.length === 0) {
+    if (!user) {
       return c.json({ error: "User not found" }, 404);
     }
 
-    if ((user[0] as any).metadata?.role === "owner") {
+    if (user.role === "owner") {
       return c.json({ error: "Cannot remove the tenant owner" }, 400);
     }
 
-    await sql`
-      DELETE FROM tenant_users WHERE id = ${userId} AND tenant_id = ${tenantId}
-    `;
+    await c.env.DB.prepare(`DELETE FROM tenant_users WHERE id = ? AND tenant_id = ?`)
+      .bind(userId, tenantId)
+      .run();
 
     return c.json({ success: true, deleted: true });
   } catch (error: any) {
@@ -542,7 +598,7 @@ app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
 });
 
 // ============================================================================
-// SSO CONFIGURATION
+// SSO CONFIGURATION (D1 — stored in tenants.settings JSON)
 // ============================================================================
 
 /**
@@ -550,7 +606,6 @@ app.delete("/v1/tenants/:tenantId/users/:userId", async (c) => {
  * Get SSO configuration for a tenant
  */
 app.get("/v1/tenants/:tenantId/sso", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
 
@@ -559,15 +614,16 @@ app.get("/v1/tenants/:tenantId/sso", async (c) => {
   }
 
   try {
-    const result = await sql`
-      SELECT settings->'sso' as sso FROM tenants WHERE id = ${tenantId}
-    `;
+    const row = await c.env.DB.prepare(`SELECT settings FROM tenants WHERE id = ?`)
+      .bind(tenantId)
+      .first<{ settings: string }>();
 
-    if (!result || result.length === 0) {
+    if (!row) {
       return c.json({ error: "Tenant not found" }, 404);
     }
 
-    const sso = (result[0] as any)?.sso || { enabled: false };
+    const settings = row.settings ? JSON.parse(row.settings) : {};
+    const sso = settings.sso || { enabled: false };
 
     // Mask sensitive data
     if (sso.client_secret) {
@@ -585,7 +641,6 @@ app.get("/v1/tenants/:tenantId/sso", async (c) => {
  * Configure SSO for a tenant (enterprise feature)
  */
 app.put("/v1/tenants/:tenantId/sso", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
   const body = await c.req.json();
@@ -612,13 +667,13 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
 
   const {
     enabled = false,
-    provider, // 'okta', 'azure_ad', 'google', 'saml'
+    provider,
     domain,
     client_id,
     client_secret,
     issuer_url,
     metadata_url,
-    enforce = false, // Force all users to use SSO
+    enforce = false,
   } = body;
 
   const ssoConfig = {
@@ -634,16 +689,21 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
   };
 
   try {
-    await sql`
-      UPDATE tenants 
-      SET settings = jsonb_set(COALESCE(settings, '{}')::jsonb, '{sso}', ${JSON.stringify(ssoConfig)}::jsonb),
-          updated_at = NOW()
-      WHERE id = ${tenantId}
-    `;
+    // Read current settings, merge SSO in
+    const row = await c.env.DB.prepare(`SELECT settings FROM tenants WHERE id = ?`)
+      .bind(tenantId)
+      .first<{ settings: string }>();
+
+    const settings = row?.settings ? JSON.parse(row.settings) : {};
+    settings.sso = ssoConfig;
+
+    const now = new Date().toISOString();
+    await c.env.DB.prepare(`UPDATE tenants SET settings = ?, updated_at = ? WHERE id = ?`)
+      .bind(JSON.stringify(settings), now, tenantId)
+      .run();
 
     // Mask secret in response
     const responseConfig = { ...ssoConfig, client_secret: "********" };
-
     return c.json({ success: true, sso: responseConfig });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
@@ -651,7 +711,7 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
 });
 
 // ============================================================================
-// USAGE & LIMITS
+// USAGE & LIMITS (D1)
 // ============================================================================
 
 /**
@@ -659,7 +719,6 @@ app.put("/v1/tenants/:tenantId/sso", async (c) => {
  * Get usage metrics for a tenant
  */
 app.get("/v1/tenants/:tenantId/usage", async (c) => {
-  const sql = neon(c.env.DATABASE_URL);
   const tenantId = c.req.param("tenantId");
   const requestingTenantId = c.req.header("x-tenant-id");
 
@@ -670,42 +729,22 @@ app.get("/v1/tenants/:tenantId/usage", async (c) => {
   try {
     const context = await resolveTenantContext(c.req.raw, c.env);
 
-    // Get current usage
-    const usage = await sql`
-      SELECT 
-        (SELECT COUNT(*) FROM tenant_users WHERE tenant_id = ${tenantId} AND status = 'active') as users,
-        (SELECT COUNT(*) FROM connectors WHERE tenant_id = ${tenantId}) as connectors,
-        (SELECT COUNT(*) FROM iq_sessions WHERE tenant_id = ${tenantId} AND created_at > NOW() - INTERVAL '30 days') as ai_sessions_30d
-    `;
+    const userCount = await c.env.DB.prepare(
+      `SELECT COUNT(*) as total FROM tenant_users WHERE tenant_id = ? AND status = 'active'`
+    )
+      .bind(tenantId)
+      .first<{ total: number }>();
 
-    const currentUsage = (usage[0] as any) || { users: 0, connectors: 0, ai_sessions_30d: 0 };
+    const users = userCount?.total ?? 0;
 
     return c.json({
       plan: context.plan,
       limits: context.limits,
       usage: {
         users: {
-          current: parseInt(currentUsage.users),
+          current: users,
           limit: context.limits.users,
-          percentage: Math.round((parseInt(currentUsage.users) / context.limits.users) * 100),
-        },
-        connectors: {
-          current: parseInt(currentUsage.connectors),
-          limit: context.limits.connectors,
-          percentage:
-            context.limits.connectors === Infinity
-              ? 0
-              : Math.round((parseInt(currentUsage.connectors) / context.limits.connectors) * 100),
-        },
-        ai_sessions: {
-          current: parseInt(currentUsage.ai_sessions_30d),
-          limit: context.limits.aiSessions,
-          percentage:
-            context.limits.aiSessions === Infinity
-              ? 0
-              : Math.round(
-                  (parseInt(currentUsage.ai_sessions_30d) / context.limits.aiSessions) * 100
-                ),
+          percentage: Math.round((users / context.limits.users) * 100),
         },
       },
     });
@@ -716,6 +755,7 @@ app.get("/v1/tenants/:tenantId/usage", async (c) => {
 
 // ============================================================================
 // CONNECTOR OAUTH & STATUS (Phase 1 — Token Circuit)
+// Connector tokens stay in Supabase (connectors table). Not migrated to D1.
 // ============================================================================
 
 /**
@@ -726,10 +766,6 @@ function supabaseAdmin(env: Env) {
   const url = env.SUPABASE_URL;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   return {
-    async query(_sql: string, _params?: Record<string, unknown>) {
-      // Use Supabase REST API (PostgREST) for simple ops
-      throw new Error("Use rpc/rest helpers below");
-    },
     /** SELECT rows from a table with filters */
     async select(table: string, filters: Record<string, string>, columns = "*") {
       const filterParts = Object.entries(filters).map(([k, v]) => `${k}=eq.${v}`);
@@ -781,7 +817,6 @@ function supabaseAdmin(env: Env) {
 
 /**
  * Build token endpoint configuration from OAuth registry
- * Supports all 51 connectors with Flow A/B/C classification
  */
 function buildTokenEndpoint(provider: string, config: any) {
   const getBody = (code: string, redirectUri: string, clientId: string, clientSecret: string) => {
@@ -793,7 +828,6 @@ function buildTokenEndpoint(provider: string, config: any) {
       code,
     };
 
-    // Provider-specific overrides
     switch (provider) {
       case "slack":
         return {
@@ -813,38 +847,19 @@ function buildTokenEndpoint(provider: string, config: any) {
     }
   };
 
-  // Handle subdomain placeholders
   let url = config.endpoints.token;
-  if (url.includes("{subdomain}")) {
-    // Will be replaced at request time
-    url = url.replace("{subdomain}", "SUBDOMAIN");
-  }
-  if (url.includes("{site}")) {
-    url = url.replace("{site}", "SITE");
-  }
-  if (url.includes("{munchkinId}")) {
-    url = url.replace("{munchkinId}", "MUNCHKIN");
-  }
-  if (url.includes("{shop}")) {
-    url = url.replace("{shop}", "SHOP");
-  }
-  if (url.includes("{host}")) {
-    url = url.replace("{host}", "HOST");
-  }
-  if (url.includes("{region}")) {
-    url = url.replace("{region}", "REGION");
-  }
-  if (url.includes("{server}")) {
-    url = url.replace("{server}", "SERVER");
-  }
+  url = url
+    .replace("{subdomain}", "SUBDOMAIN")
+    .replace("{site}", "SITE")
+    .replace("{munchkinId}", "MUNCHKIN")
+    .replace("{shop}", "SHOP")
+    .replace("{host}", "HOST")
+    .replace("{region}", "REGION")
+    .replace("{server}", "SERVER");
 
   return { url, getBody };
 }
 
-/**
- * Dynamically build TOKEN_ENDPOINTS from OAuth registry
- * Covers all 51 connectors classified into Flows A/B/C
- */
 const TOKEN_ENDPOINTS: Record<
   string,
   {
@@ -858,32 +873,24 @@ const TOKEN_ENDPOINTS: Record<
   }
 > = (() => {
   const endpoints: Record<string, any> = {};
-
   for (const [provider, config] of Object.entries(OAUTH_REGISTRY)) {
     if (config.authType === "oauth2") {
       endpoints[provider] = buildTokenEndpoint(provider, config);
     }
   }
-
   return endpoints;
 })();
 
 /**
  * OAuth Environment Variable Mapping
- * Maps provider names to their CLIENT_ID and CLIENT_SECRET env vars
- * Covers all 51 connectors across Flows A/B/C
  */
 const OAUTH_ENV_MAP: Record<string, [string, string]> = {
-  // Flow A - Structured (35 connectors)
-  // CRM
   salesforce: ["SALESFORCE_CLIENT_ID", "SALESFORCE_CLIENT_SECRET"],
   hubspot: ["HUBSPOT_CLIENT_ID", "HUBSPOT_CLIENT_SECRET"],
   pipedrive: ["PIPEDRIVE_CLIENT_ID", "PIPEDRIVE_CLIENT_SECRET"],
   "zoho-crm": ["ZOHO_CLIENT_ID", "ZOHO_CLIENT_SECRET"],
   freshsales: ["FRESHSALES_CLIENT_ID", "FRESHSALES_CLIENT_SECRET"],
   close: ["CLOSE_API_KEY", ""],
-
-  // Support
   zendesk: ["ZENDESK_CLIENT_ID", "ZENDESK_CLIENT_SECRET"],
   freshdesk: ["FRESHDESK_CLIENT_ID", "FRESHDESK_CLIENT_SECRET"],
   front: ["FRONT_CLIENT_ID", "FRONT_CLIENT_SECRET"],
@@ -893,16 +900,12 @@ const OAUTH_ENV_MAP: Record<string, [string, string]> = {
   "whatsapp-business": ["WHATSAPP_BUSINESS_CLIENT_ID", "WHATSAPP_BUSINESS_CLIENT_SECRET"],
   crisp: ["CRISP_CLIENT_ID", "CRISP_CLIENT_SECRET"],
   drift: ["DRIFT_CLIENT_ID", "DRIFT_CLIENT_SECRET"],
-
-  // Billing
   stripe: ["STRIPE_CLIENT_ID", "STRIPE_CLIENT_SECRET"],
   chargebee: ["CHARGEBEE_API_KEY", "CHARGEBEE_SITE"],
   paddle: ["PADDLE_API_KEY", "PADDLE_VENDOR_ID"],
   quickbooks: ["QUICKBOOKS_CLIENT_ID", "QUICKBOOKS_CLIENT_SECRET"],
   xero: ["XERO_CLIENT_ID", "XERO_CLIENT_SECRET"],
   freshbooks: ["FRESHBOOKS_CLIENT_ID", "FRESHBOOKS_CLIENT_SECRET"],
-
-  // Marketing
   "hubspot-marketing": ["HUBSPOT_CLIENT_ID", "HUBSPOT_CLIENT_SECRET"],
   mailchimp: ["MAILCHIMP_CLIENT_ID", "MAILCHIMP_CLIENT_SECRET"],
   marketo: ["MARKETO_CLIENT_ID", "MARKETO_CLIENT_SECRET"],
@@ -911,38 +914,25 @@ const OAUTH_ENV_MAP: Record<string, [string, string]> = {
   sendgrid: ["SENDGRID_API_KEY", ""],
   "customer-io": ["CUSTOMERIO_SITE_ID", "CUSTOMERIO_API_KEY"],
   klaviyo: ["KLAVIYO_CLIENT_ID", "KLAVIYO_CLIENT_SECRET"],
-
-  // Analytics
   "google-analytics": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
   mixpanel: ["MIXPANEL_API_KEY", "MIXPANEL_API_SECRET"],
   amplitude: ["AMPLITUDE_API_KEY", "AMPLITUDE_SECRET_KEY"],
   heap: ["HEAP_APP_ID", "HEAP_API_KEY"],
   tableau: ["TABLEAU_CLIENT_ID", "TABLEAU_CLIENT_SECRET"],
   metabase: ["METABASE_API_KEY", "METABASE_INSTANCE_URL"],
-
-  // Project
   jira: ["JIRA_CLIENT_ID", "JIRA_CLIENT_SECRET"],
   asana: ["ASANA_CLIENT_ID", "ASANA_CLIENT_SECRET"],
   linear: ["LINEAR_CLIENT_ID", "LINEAR_CLIENT_SECRET"],
   monday: ["MONDAY_CLIENT_ID", "MONDAY_CLIENT_SECRET"],
   clickup: ["CLICKUP_CLIENT_ID", "CLICKUP_CLIENT_SECRET"],
   trello: ["TRELLO_API_KEY", "TRELLO_API_TOKEN"],
-
-  // Engineering
   github: ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
   gitlab: ["GITLAB_CLIENT_ID", "GITLAB_CLIENT_SECRET"],
   bitbucket: ["BITBUCKET_CLIENT_ID", "BITBUCKET_CLIENT_SECRET"],
-
-  // Commerce
   shopify: ["SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"],
   woocommerce: ["WOOCOMMERCE_CONSUMER_KEY", "WOOCOMMERCE_CONSUMER_SECRET"],
   bigcommerce: ["BIGCOMMERCE_CLIENT_ID", "BIGCOMMERCE_CLIENT_SECRET"],
-
-  // HR
   bamboohr: ["BAMBOOHR_CLIENT_ID", "BAMBOOHR_CLIENT_SECRET"],
-
-  // Flow B - Context (13 connectors)
-  // Communication
   gmail: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
   outlook: ["OUTLOOK_CLIENT_ID", "OUTLOOK_CLIENT_SECRET"],
   slack: ["SLACK_CLIENT_ID", "SLACK_CLIENT_SECRET"],
@@ -950,25 +940,17 @@ const OAUTH_ENV_MAP: Record<string, [string, string]> = {
   discord: ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"],
   zoom: ["ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET"],
   "google-calendar": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
-
-  // Productivity
   notion: ["NOTION_CLIENT_ID", "NOTION_CLIENT_SECRET"],
   "google-drive": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
   dropbox: ["DROPBOX_CLIENT_ID", "DROPBOX_CLIENT_SECRET"],
   onedrive: ["ONEDRIVE_CLIENT_ID", "ONEDRIVE_CLIENT_SECRET"],
   airtable: ["AIRTABLE_CLIENT_ID", "AIRTABLE_CLIENT_SECRET"],
   calendly: ["CALENDLY_CLIENT_ID", "CALENDLY_CLIENT_SECRET"],
-
-  // Flow C - AI (3 connectors)
   "ai-chat": ["AI_CHAT_API_KEY", ""],
   mcp: ["MCP_API_KEY", ""],
   openai: ["OPENAI_API_KEY", ""],
 };
 
-/**
- * Resolve OAuth client credentials from env for a given provider.
- * Supports all 51 connectors with proper fallback handling.
- */
 function getOAuthCreds(
   provider: string,
   env: Env
@@ -983,7 +965,6 @@ function getOAuthCreds(
   const clientId = (env as any)[idVar];
   const clientSecret = (env as any)[secretVar];
 
-  // API key-based connectors may only need one value
   if (!clientId && !clientSecret) {
     return null;
   }
@@ -996,15 +977,12 @@ function getOAuthCreds(
 
 /**
  * Build authorization URL builder for a provider
- * Dynamically constructs OAuth URLs from registry config
  */
 function buildAuthUrlBuilder(provider: string, config: any) {
   return (clientId: string, redirectUri: string, state: string): string => {
-    const scopes = config.scopes?.join(config.provider === "google" ? " " : " ") || "";
+    const scopes = config.scopes?.join(" ") || "";
     let authorizeUrl = config.endpoints.authorize;
 
-    // Replace subdomain/placeholder variables
-    // These will be replaced with actual values from user settings during OAuth flow
     authorizeUrl = authorizeUrl
       .replace("{subdomain}", "SUBDOMAIN")
       .replace("{site}", "SITE")
@@ -1014,7 +992,6 @@ function buildAuthUrlBuilder(provider: string, config: any) {
       .replace("{region}", "REGION")
       .replace("{server}", "SERVER");
 
-    // Build query params
     const params = new URLSearchParams();
     params.set("client_id", clientId);
     params.set("redirect_uri", redirectUri);
@@ -1022,14 +999,9 @@ function buildAuthUrlBuilder(provider: string, config: any) {
     params.set("response_type", "code");
 
     if (config.authType === "oauth2") {
-      if (scopes) {
-        params.set("scope", scopes);
-      }
-      if (config.pkce) {
-        params.set("code_challenge_method", "S256");
-      }
+      if (scopes) params.set("scope", scopes);
+      if (config.pkce) params.set("code_challenge_method", "S256");
 
-      // Provider-specific additional params
       const googleProviders = [
         "google",
         "gmail",
@@ -1055,36 +1027,21 @@ function buildAuthUrlBuilder(provider: string, config: any) {
   };
 }
 
-/**
- * Dynamically build AUTH_URLS from OAuth registry
- * Covers all 51 connectors with proper Flow A/B/C routing
- */
 const AUTH_URLS: Record<string, (clientId: string, redirectUri: string, state: string) => string> =
   (() => {
     const urls: Record<string, any> = {};
-
     for (const [provider, config] of Object.entries(OAUTH_REGISTRY)) {
       if (config.authType === "oauth2" && config.endpoints.authorize) {
         urls[provider] = buildAuthUrlBuilder(provider, config);
       }
     }
-
     return urls;
   })();
 
-/**
- * GET /v1/connectors/:provider/authorize
- * Generates OAuth authorization URL and returns it (frontend redirects).
- * Generates a CSRF state token stored ephemerally.
- */
-/**
- * Provider ids that have OAuth authorize + token exchange wired
- * All 51 connectors classified into Flows A/B/C
- */
 const OAUTH_READY_PROVIDERS = new Set(Object.keys(AUTH_URLS));
 
 /**
- * Get connector statistics for monitoring
+ * GET /v1/connectors/stats
  */
 app.get("/v1/connectors/stats", async (c) => {
   return c.json({
@@ -1097,13 +1054,15 @@ app.get("/v1/connectors/stats", async (c) => {
   });
 });
 
+/**
+ * GET /v1/connectors/:provider/authorize
+ */
 app.get("/v1/connectors/:provider/authorize", async (c) => {
   const provider = c.req.param("provider");
   const origin = c.req.query("origin") || c.req.header("X-Origin") || "https://integratewise.ai";
   const userId = c.req.header("x-user-id") || c.req.header("x-spine-context-user-id");
   const tenantId = c.req.header("x-tenant-id") || c.req.header("x-spine-context-tenant-id");
 
-  // Catalog-only / not yet wired: return structured response so frontend can show "Coming soon"
   if (!OAUTH_READY_PROVIDERS.has(provider)) {
     return c.json({
       authUrl: null,
@@ -1124,12 +1083,10 @@ app.get("/v1/connectors/:provider/authorize", async (c) => {
     return c.json({ error: `OAuth credentials not configured for ${provider}` }, 500);
   }
 
-  // Generate CSRF state token and store server-side in KV (include user/tenant for callback)
   const state = crypto.randomUUID();
   const redirectUri = `${origin}/oauth/callback/${provider}`;
   const authUrl = buildUrl(creds.clientId, redirectUri, state);
 
-  // Store state in KV with 10-minute TTL; include user_id and tenant_id for callback (redirect has no auth headers)
   if (c.env.OAUTH_STATE_KV) {
     await c.env.OAUTH_STATE_KV.put(
       `oauth_state:${state}`,
@@ -1149,7 +1106,6 @@ app.get("/v1/connectors/:provider/authorize", async (c) => {
 
 /**
  * GET /v1/connectors/:provider/callback
- * OAuth callback — exchanges code for tokens, stores in Supabase `connectors` table.
  */
 app.get("/v1/connectors/:provider/callback", async (c) => {
   const provider = c.req.param("provider");
@@ -1158,7 +1114,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
   const error = c.req.query("error");
   const origin = c.req.header("X-Origin") || "https://integratewise.ai";
 
-  // Error from provider
   if (error) {
     return c.json(
       { error: `OAuth denied: ${error}` },
@@ -1170,7 +1125,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
     return c.json({ error: "Missing authorization code" }, 400);
   }
 
-  // CSRF state verification — always required
   if (!state) {
     return c.json(
       { error: "Missing state parameter — possible CSRF" },
@@ -1198,7 +1152,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
     } catch {
       /* ignore */
     }
-    // Delete used state to prevent replay
     await c.env.OAUTH_STATE_KV.delete(`oauth_state:${state}`);
   }
 
@@ -1212,11 +1165,9 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
     return c.json({ error: `OAuth credentials not configured for ${provider}` }, 500);
   }
 
-  // Must match redirect_uri used in authorize (so provider accepts token exchange)
   const redirectUri = `${origin}/oauth/callback/${provider}`;
 
   try {
-    // --- Token Exchange ---
     const tokenBody = tokenConfig.getBody(code, redirectUri, creds.clientId, creds.clientSecret);
 
     const isNotion = provider === "notion";
@@ -1224,11 +1175,8 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       "Content-Type":
         provider === "github" ? "application/json" : "application/x-www-form-urlencoded",
     };
-    if (provider === "github") {
-      tokenHeaders["Accept"] = "application/json";
-    }
+    if (provider === "github") tokenHeaders["Accept"] = "application/json";
     if (isNotion) {
-      // Notion uses Basic auth
       tokenHeaders["Authorization"] = `Basic ${btoa(`${creds.clientId}:${creds.clientSecret}`)}`;
       tokenHeaders["Content-Type"] = "application/json";
     }
@@ -1258,7 +1206,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
 
     const tokens: any = await tokenRes.json();
 
-    // Normalize token fields (each provider returns different shapes)
     const accessToken = tokens.access_token || tokens.authed_user?.access_token;
     const refreshToken = tokens.refresh_token || null;
     const expiresIn = tokens.expires_in ? Number(tokens.expires_in) : null;
@@ -1269,7 +1216,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
         : tokens.scope
       : [];
 
-    // Provider-specific identity extraction
     let providerUserId: string | null = null;
     let providerWorkspaceId: string | null = null;
     let providerWorkspaceName: string | null = null;
@@ -1304,10 +1250,7 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
     } else if (provider === "github") {
       const installationId =
         tokens.installation?.id || tokens.installation_id || c.req.query("installation_id");
-      if (installationId) {
-        providerWorkspaceId = String(installationId);
-      }
-      // Fetch user profile to get ID
+      if (installationId) providerWorkspaceId = String(installationId);
       try {
         const userRes = await fetch("https://api.github.com/user", {
           headers: { Authorization: `Bearer ${accessToken}`, "User-Agent": "IntegrateWise" },
@@ -1321,7 +1264,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       }
     }
 
-    // User/tenant from state (OAuth redirect has no auth headers) or from request headers
     const userId =
       stateUserId ?? c.req.header("x-user-id") ?? c.req.header("x-spine-context-user-id");
     const tenantId =
@@ -1337,11 +1279,9 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       );
     }
 
-    // --- Store Tokens ---
     const sb = supabaseAdmin(c.env);
     const expiresAt = expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null;
 
-    // Encrypt tokens before storage
     const encryptedAccessToken = await encryptToken(accessToken, c.env.TOKEN_ENCRYPTION_KEY);
     const encryptedRefreshToken = refreshToken
       ? await encryptToken(refreshToken, c.env.TOKEN_ENCRYPTION_KEY)
@@ -1351,7 +1291,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
     const metadata: Record<string, unknown> = {
       connected_at: new Date().toISOString(),
       raw_scopes: tokens.scope,
-      // Store client credentials for token refresh (client_id is public, client_secret encrypted)
       client_id: creds.clientId,
       enc_client_secret: creds.clientSecret
         ? await encryptToken(creds.clientSecret, c.env.TOKEN_ENCRYPTION_KEY)
@@ -1364,13 +1303,13 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
           : typeof tokens.instanceUrl === "string"
             ? tokens.instanceUrl
             : null;
-      if (instanceUrl) {
-        metadata.instance_url = instanceUrl;
+      if (instanceUrl) metadata.instance_url = instanceUrl;
+      if (providerWorkspaceId) {
+        metadata.salesforce_orgs = [
+          { org_id: providerWorkspaceId, org_name: providerWorkspaceName },
+        ];
+        metadata.primary_salesforce_org_id = providerWorkspaceId;
       }
-    }
-    if (provider === "salesforce" && providerWorkspaceId) {
-      metadata.salesforce_orgs = [{ org_id: providerWorkspaceId, org_name: providerWorkspaceName }];
-      metadata.primary_salesforce_org_id = providerWorkspaceId;
     }
 
     await sb.upsert(
@@ -1395,12 +1334,7 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       "tenant_id,user_id,provider,provider_workspace_id"
     );
 
-    // ------------------------------------------------------------------
     // Installation-id → tenant bindings (for webhook tenant resolution)
-    // ------------------------------------------------------------------
-    // Webhook payload signatures generally do not cover query params. For multi-tenant
-    // apps (Slack, GitHub Apps, etc.), we must resolve tenant from signed identifiers
-    // in the body (workspace/portal/installation IDs) mapped to tenant.
     if (tenantId && c.env.CONNECTOR_STATUS) {
       try {
         if (provider === "slack" && providerWorkspaceId) {
@@ -1409,7 +1343,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
             tenantId
           );
         }
-
         if (provider === "hubspot") {
           const portalId =
             (tokens?.hub_id as string | number | undefined) ??
@@ -1419,14 +1352,12 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
             await c.env.CONNECTOR_STATUS.put(`hubspot:portal:${String(portalId)}:tenant`, tenantId);
           }
         }
-
         if (provider === "github" && providerWorkspaceId) {
           await c.env.CONNECTOR_STATUS.put(
             `github:installation:${providerWorkspaceId}:tenant`,
             tenantId
           );
         }
-
         if (provider === "salesforce" && providerWorkspaceId) {
           await c.env.CONNECTOR_STATUS.put(
             `salesforce:org:${providerWorkspaceId}:tenant`,
@@ -1438,12 +1369,9 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       }
     }
 
-    // --- FLOW CLASSIFICATION ---
-    // Classify connector into Flow A/B/C for routing
+    // Flow classification
     const flowType = classifyConnector(provider);
     const flowDescription = getFlowTypeDescription(flowType);
-
-    // Add flow classification to metadata
     metadata.flow_type = flowType;
     metadata.flow_description = flowDescription;
     metadata.routing = flowType === "A" ? "pipeline" : flowType === "B" ? "knowledge" : "d1-buffer";
@@ -1462,9 +1390,7 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
         console.warn(`[connectors] Failed to update tenant schema config for ${provider}:`, error);
       }
 
-      // Trigger initial hydration based on flow type
       if (flowType === "A" || flowType === "B") {
-        // Flow A/B: Trigger creamy sync → Pipeline → Spine
         c.executionCtx.waitUntil(
           triggerInitialConnectorHydration(c.env, tenantId, provider).catch((error) => {
             console.error(
@@ -1474,7 +1400,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
           })
         );
       } else if (flowType === "C") {
-        // Flow C: Initialize D1 buffer (never direct to Spine)
         c.executionCtx.waitUntil(
           initializeD1Buffer(tenantId, provider, c.env).catch((error) => {
             console.error(`[connectors] Failed to initialize D1 buffer for ${provider}:`, error);
@@ -1485,7 +1410,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
 
     console.log(`[connectors] ✅ ${provider} connected for user ${userId} (Flow ${flowType})`);
 
-    // Redirect back to integrations page with success and flow info
     return c.json(
       {
         success: true,
@@ -1511,7 +1435,6 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
 
 /**
  * POST /v1/connectors/:provider/disconnect
- * Revokes connection — clears tokens, sets status to 'disconnected'.
  */
 app.post("/v1/connectors/:provider/disconnect", async (c) => {
   const provider = c.req.param("provider");
@@ -1524,7 +1447,6 @@ app.post("/v1/connectors/:provider/disconnect", async (c) => {
 
   try {
     const sb = supabaseAdmin(c.env);
-    // Use formal connector state machine: "paused" for user-initiated disconnect
     const targetStatus: ConnectorFormalStatus = "paused";
     await sb.update(
       "connectors",
@@ -1565,7 +1487,6 @@ app.post("/v1/connectors/:provider/disconnect", async (c) => {
 
 /**
  * GET /v1/connectors/:provider/status
- * Returns current connection status for a single provider.
  */
 app.get("/v1/connectors/:provider/status", async (c) => {
   const provider = c.req.param("provider");
@@ -1600,7 +1521,6 @@ app.get("/v1/connectors/:provider/status", async (c) => {
 
 /**
  * GET /v1/connectors/list
- * Returns all connectors for the authenticated user.
  */
 app.get("/v1/connectors/list", async (c) => {
   const userId = c.req.header("x-user-id") || c.req.header("x-spine-context-user-id");
@@ -1625,9 +1545,6 @@ app.get("/v1/connectors/list", async (c) => {
 
 /**
  * GET /v1/connectors/catalog
- * Returns the available connector catalog (id, name, domain, category, authType, authReady) for discovery.
- * authReady: true if OAuth authorize/callback is wired for this provider.
- * Query params: departments=Sales,Marketing&industries=SaaS / Technology (comma-separated for filtering).
  */
 app.get("/v1/connectors/catalog", async (c) => {
   try {
@@ -1637,7 +1554,6 @@ app.get("/v1/connectors/catalog", async (c) => {
 
     let filteredCatalog = catalog;
 
-    // Filter by departments if specified
     if (departmentsParam) {
       const deptFilter = new Set(departmentsParam.split(",").map((d) => d.trim()));
       filteredCatalog = filteredCatalog.filter(
@@ -1645,7 +1561,6 @@ app.get("/v1/connectors/catalog", async (c) => {
       );
     }
 
-    // Filter by industries if specified
     if (industriesParam) {
       const industryFilter = new Set(industriesParam.split(",").map((i) => i.trim()));
       filteredCatalog = filteredCatalog.filter(
@@ -1676,7 +1591,6 @@ export async function tenantMiddleware(request: Request, env: Env): Promise<Resp
   try {
     const context = await resolveTenantContext(request, env);
 
-    // Add tenant context to request headers for downstream services
     const newHeaders = new Headers(request.headers);
     newHeaders.set("x-tenant-id", context.tenantId);
     newHeaders.set("x-workspace-id", context.workspaceId);

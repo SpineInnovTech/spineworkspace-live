@@ -16,7 +16,6 @@
     "@integratewise/connectors": "workspace:*",
     "@integratewise/lib": "workspace:*",
     "@integratewise/types": "workspace:*",
-    "@neondatabase/serverless": "^0.10.4",
     "hono": "^4.12.4",
     "zod": "^3.24.0"
   },

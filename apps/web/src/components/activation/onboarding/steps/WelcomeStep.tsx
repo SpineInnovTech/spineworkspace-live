@@ -21,27 +21,27 @@ const USE_CASES = [
     label: "Personal",
     description: "Organize personal work",
     icon: Users,
-    iconClass: "text-[#9333EA]",
-    selectedBorder: "border-[#9333EA]",
-    selectedBg: "bg-[#F7F1FF]",
+    iconClass: "text-iw-gold",
+    selectedBorder: "border-iw-gold",
+    selectedBg: "bg-iw-gold/5",
   },
   {
     id: "work" as const,
     label: "Work",
     description: "Professional workflow",
     icon: Briefcase,
-    iconClass: "text-[#2563EB]",
-    selectedBorder: "border-[#2563EB]",
-    selectedBg: "bg-[#F1F6FF]",
+    iconClass: "text-iw-forest",
+    selectedBorder: "border-primary",
+    selectedBg: "bg-primary/5",
   },
   {
     id: "business" as const,
     label: "Business",
     description: "Company data & workflows",
     icon: Building2,
-    iconClass: "text-[#16A34A]",
-    selectedBorder: "border-[#16A34A]",
-    selectedBg: "bg-[#F0FAF3]",
+    iconClass: "text-iw-slate",
+    selectedBorder: "border-iw-slate",
+    selectedBg: "bg-iw-slate/5",
   },
 ];
 
@@ -55,18 +55,18 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
   };
 
   return (
-    <div className="max-w-5xl mx-auto w-full pt-2">
+    <div className="max-w-5xl mx-auto w-full pt-2 font-iw-sans">
       <div className="text-center mb-10">
         <div className="inline-flex items-center justify-center mb-6">
           <Logo width={132} />
         </div>
-        <h2 className="text-[28px] md:text-[36px] leading-[1.06] font-extrabold text-[#19233B] mb-3 tracking-[-0.02em]">
+        <h2 className="text-[28px] md:text-[36px] leading-[1.06] font-iw-serif text-primary mb-3 tracking-[-0.02em]">
           Welcome to IntegrateWise
         </h2>
-        <p className="text-[16px] md:text-[18px] leading-[1.14] font-medium text-[#3F4F67] mb-2">
+        <p className="text-[16px] md:text-[18px] leading-[1.14] font-medium text-muted-foreground mb-2">
           Your adaptive knowledge workspace
         </p>
-        <p className="text-[15px] text-[#3B4A63] font-semibold mt-4">
+        <p className="text-[15px] text-foreground font-semibold mt-4">
           How will you use IntegrateWise?
         </p>
       </div>
@@ -83,13 +83,13 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
                 onClick={() => setSelected(useCase.id)}
                 className={`min-h-[160px] rounded-2xl border-2 px-7 py-6 text-center transition-all duration-200 ${
                   isSelected
-                    ? `${useCase.selectedBorder} ${useCase.selectedBg} shadow-[0_12px_36px_-28px_rgba(27,37,68,0.34)]`
-                    : "border-[#D8DEE8] bg-white hover:border-[#BFCBDE]"
+                    ? `${useCase.selectedBorder} ${useCase.selectedBg} shadow-xs`
+                    : "border-border bg-card hover:border-muted-foreground/50"
                 }`}
               >
                 <Icon className={`w-9 h-9 mx-auto mb-4 ${useCase.iconClass}`} strokeWidth={2} />
-                <div className="text-[18px] font-semibold text-[#19233B] mb-2">{useCase.label}</div>
-                <div className="text-[14px] text-[#465977] leading-[1.3]">
+                <div className="text-[18px] font-semibold text-foreground mb-2">{useCase.label}</div>
+                <div className="text-[14px] text-muted-foreground leading-[1.3]">
                   {useCase.description}
                 </div>
               </button>
@@ -103,8 +103,8 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
         disabled={!selected}
         className={`w-full h-[48px] rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold transition-all ${
           selected
-            ? "bg-[#2A5BE8] text-white hover:bg-[#234FD1]"
-            : "bg-[#A8B7F2] text-white/85 cursor-not-allowed"
+            ? "bg-primary text-primary-foreground hover:bg-iw-forest-bright"
+            : "bg-muted text-muted-foreground cursor-not-allowed border border-border"
         }`}
       >
         Continue
