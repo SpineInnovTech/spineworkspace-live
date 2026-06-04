@@ -194,7 +194,7 @@ SCHEMA:
 
 ---
 
-## A7. Security
+## A7. Security & Auth
 
 ```
 CF Zero Trust:
@@ -203,9 +203,18 @@ CF Zero Trust:
   MCP external: CF-Access-Client-Id + CF-Access-Client-Secret + x-tenant-id
   Gateway validates Service Token ↔ tenant mapping (cross-tenant impersonation blocked)
 
-Auth:
-  Supabase PKCE (Google SSO / email+password)
-  RS256 JWT → Gateway validates → injects x-tenant-id, x-user-id, x-user-role
+Auth (two-stage, per D-011):
+  INITIAL USERS (CF edge only, no Supabase):
+    D1 creates tenant + user at signup (no Supabase involved)
+    Gateway issues JWT from D1 tenant record
+    Injects: x-tenant-id, x-user-id, x-user-role
+    Promotion to Supabase: manual decision after reviewing usage patterns.
+
+  PROMOTED USERS (after review):
+    Supabase auth (Google SSO / email+password / PKCE)
+    Full Supabase RLS + fortress backup
+    Same gateway JWT flow — downstream workers don't know the difference.
+
   Internal workers: trust cf-worker header via service bindings
 ```
 
@@ -427,11 +436,13 @@ Stage 5   Connector Projection:
           - Nango Connect UI shows domain-ranked connectors
           - User selects tools → OAuth flow → connection established
 Stage 6   Creamy Layer (first data load):
+          - SPINE SCHEMA HYDRATION (validate entity types against tenant_spine_config)
           - Source tool API → Nango token → Connector → Loader (8 stages)
-          - → Normalizer (8 stages) → Spine (Supabase + D1)
+          - → Normalizer (8 stages) → Spine D1 (edge cache)
           - User sees domain-specific progress messages
           - Entity resolution, relationship graph forming in background
-Stage 7   L1 Dashboard loads with REAL Spine data
+          - NO SUPABASE for initial users — D1 only (per D-011)
+Stage 7   L1 Dashboard loads with REAL Spine data from D1
           - Schema-matched workbench
           - Domain projection applied
           - No mock data. Ever.
@@ -514,11 +525,12 @@ SURFACE 2 — Twin Workbench (/twin)
     Execution surface: think + act + adjust live here.
     Agent Zero or OpenWebUI as runtime.
 
-SURFACE 3 — Intelligence + Governance + Handover (L2 overlay)
-  Bottom-to-top slide. What remains after slimming:
-    REACT    ← live signals, what's happening now
-    ASSETS   ← triage docs inside (evidence + reasoning = knowledge asset)
-    HANDOVER ← packaged playbooks for execution
+SURFACE 3 — IW Governance Workbench (see Section D3 for full spec)
+  NOT merely an approval queue. The collaborative operating layer.
+  Shared Task Board + Proposal Queue + Decision Ledger +
+  Memory Promotion + Procedure Evolution + Outcome Tracking + Audit.
+  Where Real Twin and Digital Twin ENGAGE TOGETHER.
+  Primary collaboration through tasks, not chat.
 ```
 
 ### Entity 360 — The Cognitive Assembly Point
@@ -555,6 +567,43 @@ AIChat        → Twin Workbench (removed from L2)
 ---
 
 ## B4. Product Split & Paywall
+
+### Phase 1 Product (Ships Immediately — Three Workbenches)
+
+```
+WORKBENCH 1: Account Success
+  For: CSM / TAM users
+  Views: 27 Account Success views (built, real data)
+  Intelligence: NONE in Phase 1
+  Connectors: Nango + MCP connected
+  Auth: CF edge (D1 tenant/user, no Supabase)
+
+WORKBENCH 2: Business Ops
+  For: Founder / CEO / COO / Ops users
+  Views: 14 BizOps modules (built, real data)
+  Intelligence: NONE in Phase 1
+  Connectors: Nango + MCP connected
+  Auth: CF edge (D1 tenant/user, no Supabase)
+
+WORKBENCH 3: Customer Zero (IntegrateWise internal)
+  For: Nirmal
+  Views: ALL (AS + BizOps + Ops + full system)
+  Intelligence: Full (Twin, memory, governance)
+  Connectors: All connected
+  Auth: CF edge (full access)
+
+PHASE 1 INCLUDES:
+  ✅ Three workbenches (AS + BizOps + Customer Zero)
+  ✅ Nango setup (OAuth connections)
+  ✅ MCP connected (tools accessible)
+  ✅ Auth: CF edge only (D1 tenant/user)
+  ✅ Data from D1 hard cache (Cloudflare only)
+
+  ✗ NO intelligence for external users (AS + BizOps)
+  ✗ NO Twin for external users
+  ✗ NO memory loop for external users
+  ✗ NO Supabase auth (CF edge handles it)
+```
 
 ### Delivery Model
 
@@ -635,8 +684,8 @@ webhook-ingress     (standalone)                          Signature verification
 billing             (standalone)                          Stripe/Razorpay keys.
                     Stripe + Razorpay.
 
-tenants             (standalone)                          Supabase (via pipeline).
-                    Tenant + user management. RBAC.
+tenants             (standalone)                          D1 (edge-first, no Supabase).
+                    Tenant + user management. RBAC.       Promotes to Supabase on review.
 ```
 
 Other directories (continuity, folder-watcher, l2, admin, telemetry) exist as source but are either stubs, pending deployment, or absorbed into the above.
