@@ -6,6 +6,9 @@ main = "src/index.ts"
 compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
 
+# Custom domain for dev
+route = { pattern = "intelligence.dev.integratewise.ai", custom_domain = true }
+
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]
 enabled = true
@@ -108,19 +111,19 @@ class_name = "TriageWorkflow"
 # --- Service Bindings (dev) ---
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "connector"
 
 [[services]]
 binding = "WORKFLOW"
-service = "integratewise-bff"
+service = "workflow"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
 [[services]]
 binding = "GOVERN"
@@ -136,7 +139,6 @@ binding = "AI_SEARCH"
 namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
 
 # Custom domain for dev
-route = { pattern = "intelligence.dev.integratewise.ai/*", custom_domain = true }
 
 # Dev environment
 [dev]
@@ -150,7 +152,7 @@ port = 8788
 
 [env.test]
 name = "intelligence-test"
-route = { pattern = "intelligence.test.integratewise.ai/*", custom_domain = true }
+route = { pattern = "intelligence.test.integratewise.ai", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -158,6 +160,41 @@ AI_GATEWAY_ID = "integratewise-ai-test"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
+
+# AI binding
+[env.test.ai]
+binding = "AI"
+
+# Secrets Store Secrets for test
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
 
 [[env.test.vectorize]]
 binding = "VECTOR_INDEX"
@@ -202,7 +239,7 @@ service = "connector-test"
 
 [[env.test.services]]
 binding = "WORKFLOW"
-service = "bff-test"
+service = "workflow-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -232,7 +269,7 @@ namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
 
 [env.prod]
 name = "intelligence-prod"
-route = { pattern = "intelligence.integratewise.ai/*", custom_domain = true }
+route = { pattern = "intelligence.integratewise.ai", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
@@ -240,6 +277,41 @@ AI_GATEWAY_ID = "integratewise-ai-prod"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
+
+# AI binding
+[env.prod.ai]
+binding = "AI"
+
+# Secrets Store Secrets for prod
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
 
 [[env.prod.vectorize]]
 binding = "VECTOR_INDEX"
@@ -284,7 +356,7 @@ service = "connector-prod"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
-service = "bff-prod"
+service = "workflow-prod"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"

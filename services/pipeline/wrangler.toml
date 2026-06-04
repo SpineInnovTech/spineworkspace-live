@@ -7,6 +7,9 @@ main = "src/index.ts"
 compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
 
+# Custom domain for dev
+route = { pattern = "pipeline.dev.integratewise.ai", custom_domain = true }
+
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]
 enabled = true
@@ -71,19 +74,19 @@ service = "pipeline"
 
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "workflow"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "mcp-connector"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+service = "intelligence"
 
 # --- D1 edge cache (dev) ---
 [[d1_databases]]
@@ -115,15 +118,11 @@ binding = "AI_SEARCH"
 namespace = "default"
 
 # Custom domain for dev
-route = { pattern = "pipeline.dev.integratewise.ai/*", custom_domain = true }
 
 # Dev environment
 [dev]
 inspector_port = 9254
 port = 8794
-
-[[tail_consumers]]
-service = "integratewise-telemetry"
 
 # ═══════════════════════════════════════════════
 # TEST ENVIRONMENT
@@ -132,7 +131,7 @@ service = "integratewise-telemetry"
 
 [env.test]
 name = "pipeline-test"
-route = { pattern = "pipeline.test.integratewise.ai/*", custom_domain = true }
+route = { pattern = "pipeline.test.integratewise.ai", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -180,7 +179,7 @@ service = "pipeline-test"
 
 [[env.test.services]]
 binding = "BFF"
-service = "bff-test"
+service = "workflow-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -188,7 +187,7 @@ service = "knowledge-test"
 
 [[env.test.services]]
 binding = "MCP"
-service = "mcp-test"
+service = "mcp-connector-test"
 
 [[env.test.services]]
 binding = "INTELLIGENCE"
@@ -219,9 +218,6 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 binding = "AI_SEARCH"
 namespace = "default"
 
-[[env.test.tail_consumers]]
-service = "integratewise-telemetry-test"
-
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
 # Deploy: wrangler deploy --env=prod
@@ -229,7 +225,7 @@ service = "integratewise-telemetry-test"
 
 [env.prod]
 name = "pipeline-prod"
-route = { pattern = "pipeline.integratewise.ai/*", custom_domain = true }
+route = { pattern = "pipeline.integratewise.ai", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
@@ -277,7 +273,7 @@ service = "pipeline-prod"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "bff-prod"
+service = "workflow-prod"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -285,7 +281,7 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "MCP"
-service = "mcp-prod"
+service = "mcp-connector-prod"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
@@ -315,6 +311,3 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 [[env.prod.ai_search_namespaces]]
 binding = "AI_SEARCH"
 namespace = "default"
-
-[[env.prod.tail_consumers]]
-service = "integratewise-telemetry"

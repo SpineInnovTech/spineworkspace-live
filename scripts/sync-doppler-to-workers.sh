@@ -14,7 +14,7 @@ set -e
 # Usage:
 #   ./sync-doppler-to-workers.sh              # Sync all services (production)
 #   ./sync-doppler-to-workers.sh staging       # Sync all services (staging)
-#   ./sync-doppler-to-workers.sh production spine-v2  # Sync one service
+#   ./sync-doppler-to-workers.sh production pipeline  # Sync one service
 # ============================================================================
 
 PROJECT="integratewise"
@@ -23,39 +23,31 @@ TARGET_SERVICE="${2:-}"
 
 # Normalize env name to Doppler prefix
 case "$TARGET_ENV" in
-  production|prd) DOPPLER_PREFIX="prd" ; WRANGLER_ENV="production" ;;
-  staging|stg)    DOPPLER_PREFIX="stg" ; WRANGLER_ENV="staging" ;;
-  dev|development) DOPPLER_PREFIX="dev" ; WRANGLER_ENV="development" ;;
+  production|prd) DOPPLER_PREFIX="prd" ; WRANGLER_ENV="prod" ;;
+  staging|stg|test) DOPPLER_PREFIX="stg" ; WRANGLER_ENV="test" ;;
+  dev|development) DOPPLER_PREFIX="dev" ; WRANGLER_ENV="" ;;
   *) echo "❌ Unknown environment: $TARGET_ENV"; exit 1 ;;
 esac
 
 echo "🔄 Syncing Doppler → Cloudflare Workers"
 echo "========================================"
-echo "  Environment : $WRANGLER_ENV (Doppler prefix: ${DOPPLER_PREFIX}_)"
+echo "  Environment : ${WRANGLER_ENV:-default} (Doppler prefix: ${DOPPLER_PREFIX}_)"
 [ -n "$TARGET_SERVICE" ] && echo "  Service     : $TARGET_SERVICE"
 echo ""
 
-# All Worker services (NOT web-unified — it uses Cloudflare Pages)
+# All active Worker services (v3.6 consolidated)
 ALL_SERVICES=(
-  spine-v2
-  loader
-  normalizer
-  cognitive-brain
-  stream-gateway
-  memory-consolidator
-  workflow
-  agents
-  knowledge
-  tenants
-  admin
-  billing
-  govern
-  act
-  think
-  views
+  pipeline
+  connector
   mcp-connector
-  store
-  iq-hub
+  intelligence
+  knowledge
+  workflow
+  connector-sync
+  webhook-ingress
+  folder-watcher
+  continuity
+  l2
   gateway
 )
 
@@ -123,9 +115,14 @@ for service in "${SERVICES[@]}"; do
     fi
 
     echo "  → $key"
-    echo "$value" | wrangler secret put "$key" \
-      --env "$WRANGLER_ENV" \
-      -c "$wrangler_toml" 2>/dev/null || true
+    if [ -n "$WRANGLER_ENV" ]; then
+      echo "$value" | wrangler secret put "$key" \
+        --env "$WRANGLER_ENV" \
+        -c "$wrangler_toml" 2>/dev/null || true
+    else
+      echo "$value" | wrangler secret put "$key" \
+        -c "$wrangler_toml" 2>/dev/null || true
+    fi
   done
 
   echo "  ✅ Synced $service"
@@ -139,4 +136,4 @@ echo "  ✅ Synced: $SYNCED   ⚠️ Skipped: $FAILED"
 echo "════════════════════════════════════════"
 echo ""
 echo "Verify with:"
-echo "  wrangler secret list --env $WRANGLER_ENV -c services/spine-v2/wrangler.toml"
+echo "  wrangler secret list --env \$WRANGLER_ENV -c services/pipeline/wrangler.toml"

@@ -1,4 +1,4 @@
-name = "integratewise-folder-watcher"
+name = "folder-watcher"
 main = "src/index.ts"
 compatibility_date = "2024-04-05"
 
@@ -15,15 +15,23 @@ new_sqlite_classes = ["FolderWatcherDO"]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
-[env.production]
-name = "integratewise-folder-watcher"
+[env.test]
+name = "folder-watcher-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[[env.production.routes]]
+[[env.test.routes]]
+pattern = "watcher.test.integratewise.ai"
+custom_domain = true
+
+[env.prod]
+name = "folder-watcher-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.prod.routes]]
 pattern = "watcher.integratewise.ai"
 custom_domain = true
 
 [[routes]]
-pattern = "watcher.integratewise.ai"
+pattern = "watcher.dev.integratewise.ai"
 custom_domain = true
 

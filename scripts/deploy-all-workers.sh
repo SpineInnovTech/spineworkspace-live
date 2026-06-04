@@ -12,10 +12,18 @@
 
 set -euo pipefail
 
-DEPLOY_ENV="${1:-prod}"
-if [ "$DEPLOY_ENV" = "production" ]; then
+DEPLOY_ENV="${1:-dev}"
+
+if [ "$DEPLOY_ENV" = "production" ] || [ "$DEPLOY_ENV" = "prod" ]; then
   DEPLOY_ENV="prod"
-elif [ "$DEPLOY_ENV" = "staging" ]; then
+  # Enforce Policy: No direct production deployments of Workers from local terminals
+  if [ "${GITHUB_ACTIONS:-false}" != "true" ] && [ "${CI:-false}" != "true" ] && [ "${ALLOW_LOCAL_PROD_DEPLOY:-false}" != "true" ]; then
+    echo "❌ Error: Direct production deployments of Workers from local terminal are blocked by policy."
+    echo "   Please deploy to staging/test instead: $0 staging"
+    echo "   Or set ALLOW_LOCAL_PROD_DEPLOY=true if you have explicit founder authorization."
+    exit 1
+  fi
+elif [ "$DEPLOY_ENV" = "staging" ] || [ "$DEPLOY_ENV" = "test" ]; then
   DEPLOY_ENV="test"
 fi
 TARGET_SERVICE="${2:-all}"
@@ -24,27 +32,17 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 # Deploy order: downstream first, gateway last (v3.6 consolidated Workers)
-# All services with wrangler.toml that have [env.production] or top-level name
 SERVICES=(
-  normalizer
-  loader
-  spine-v2
-  connector-sync
   pipeline
   connector
-  act
-  govern
-  think
-  knowledge
-  intelligence
   mcp-connector
+  intelligence
+  knowledge
   workflow
+  connector-sync
   webhook-ingress
-  billing
-  store
-  admin
-  tenants
-  agents
+  folder-watcher
+  continuity
   l2
   gateway
 )

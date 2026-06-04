@@ -1,4 +1,4 @@
-name = "integratewise-knowledge"
+name = "knowledge"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -79,11 +79,11 @@ secret_name = "OPENCODE_API_KEY"
 
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "mcp-connector"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
 [[d1_databases]]
 binding = "DB"
@@ -123,17 +123,17 @@ bindings = [
 
 [[migrations]]
 tag = "v1-memory-consolidator"
-new_classes = ["MemoryConsolidator"]
+new_sqlite_classes = ["MemoryConsolidator"]
 
 # Service bindings for consolidator
 [[services]]
 binding = "THINK"
-service = "integratewise-intelligence"
+service = "intelligence"
 
 # IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions (session list for consolidation)
 [[services]]
 binding = "IQ_HUB"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 # Workers AI for Triage bot (session/memory triage after MCP capture)
 [ai]
@@ -148,8 +148,31 @@ index_name = "intelligence-embeddings"
 # crons = ["0 * * * *"]
 
 [env.test]
-name = "integratewise-knowledge-test"
+name = "knowledge-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.test.kv_namespaces]]
+binding = "STATE"
+id = "d546c00b8ee84d0497e4a4b3ac661db8"
+
+[[env.test.queues.consumers]]
+queue = "knowledge-ingest"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.test.queues.consumers]]
+queue = "memory-consolidation-tasks"
+max_batch_size = 5
+max_batch_timeout = 60
+
+[[env.test.queues.producers]]
+queue = "memory-consolidation-tasks"
+binding = "TASKS_QUEUE"
 
 [[env.test.r2_buckets]]
 binding = "FILES"
@@ -157,23 +180,216 @@ bucket_name = "integratewise-files-staging"
 
 [[env.test.services]]
 binding = "MCP"
-service = "integratewise-mcp-connector-test"
+service = "mcp-connector-test"
 
 [[env.test.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline-test"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "THINK"
+service = "intelligence-test"
+
+[[env.test.services]]
+binding = "IQ_HUB"
+service = "knowledge-test"
+
+# AI binding for test
+[env.test.ai]
+binding = "AI"
+
+# Vectorize binding for test
+[[env.test.vectorize]]
+binding = "VECTORIZE_INDEX"
+index_name = "intelligence-embeddings"
+
+# Durable Objects for test
+[env.test.durable_objects]
+bindings = [
+  { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
+]
+
+# Secrets Store Secrets for test
+[[env.test.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
+[[env.test.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
+
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "VERCEL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "VERCEL_TOKEN"
+
+[[env.test.secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[env.test.secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
 
 [env.prod]
-name = "integratewise-knowledge-prod"
+name = "knowledge-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.kv_namespaces]]
+binding = "STATE"
+id = "d546c00b8ee84d0497e4a4b3ac661db8"
+
+[[env.prod.queues.consumers]]
+queue = "knowledge-ingest"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.consumers]]
+queue = "memory-consolidation-tasks"
+max_batch_size = 5
+max_batch_timeout = 60
+
+[[env.prod.queues.producers]]
+queue = "memory-consolidation-tasks"
+binding = "TASKS_QUEUE"
+
+[[env.prod.r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"
 
 [[env.prod.services]]
 binding = "MCP"
-service = "integratewise-mcp-connector-prod"
+service = "mcp-connector-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline-prod"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "THINK"
+service = "intelligence-prod"
+
+[[env.prod.services]]
+binding = "IQ_HUB"
+service = "knowledge-prod"
+
+# AI binding for prod
+[env.prod.ai]
+binding = "AI"
+
+# Vectorize binding for prod
+[[env.prod.vectorize]]
+binding = "VECTORIZE_INDEX"
+index_name = "intelligence-embeddings"
+
+# Durable Objects for prod
+[env.prod.durable_objects]
+bindings = [
+  { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
+]
+
+# Secrets Store Secrets for prod
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "VERCEL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "VERCEL_TOKEN"
+
+[[env.prod.secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
+
+[[env.prod.services]]
+binding = "THINK"
+service = "intelligence-prod"
+
+[[env.prod.services]]
+binding = "IQ_HUB"
+service = "knowledge-prod"
 
 [dev]
 inspector_port = 9249

@@ -93,11 +93,11 @@ describe("Spine v2 Service", () => {
 
   describe("POST /api/write", () => {
     it("should upsert entities and invalidate cache", async () => {
-      const entityChain = chainMock({ data: [{ id: "e-1" }], error: null });
+      const entityChain = chainMock({ data: [{ account_id: "e-1" }], error: null });
       const auditChain = chainMock({ data: null, error: null });
 
       mockSupabaseFrom.mockImplementation((table: string) => {
-        if (table === "entities") return entityChain;
+        if (table === "account") return entityChain;
         if (table === "audit_log") return auditChain;
         return chainMock();
       });

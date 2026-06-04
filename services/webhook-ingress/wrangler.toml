@@ -1,4 +1,4 @@
-name = "integratewise-webhook-ingress"
+name = "webhook-ingress"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -8,20 +8,20 @@ compatibility_flags = ["nodejs_compat"]
 
 [[services]]
 binding = "MCP"
-service = "integratewise-mcp-connector"
+service = "mcp-connector"
 
 
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "workflow"
 
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "connector"
 
 [[services]]
 binding = "FOLDER_WATCHER"
-service = "integratewise-folder-watcher"
+service = "folder-watcher"
 
 # Pipeline queue — webhook data enters the 8-stage normalization pipeline
 [[queues.producers]]
@@ -35,54 +35,67 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 
 # Secrets (configured via wrangler secret or Doppler)
 [vars]
-ENVIRONMENT = "production"
+ENVIRONMENT = "dev"
 
-[env.staging]
-name = "integratewise-webhook-ingress-staging"
+[env.test]
+name = "webhook-ingress-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-[[env.staging.services]]
+
+[[env.test.routes]]
+pattern = "ingress.test.integratewise.ai"
+custom_domain = true
+
+[[env.test.services]]
 binding = "BFF"
-service = "integratewise-bff-staging"
-[[env.staging.services]]
+service = "workflow-test"
+
+[[env.test.services]]
 binding = "CONNECTOR"
-service = "integratewise-connector-staging"
-[[env.staging.services]]
+service = "connector-test"
+
+[[env.test.services]]
 binding = "FOLDER_WATCHER"
-service = "integratewise-folder-watcher-staging"
-[[env.staging.kv_namespaces]]
+service = "folder-watcher-test"
+
+[[env.test.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
-[env.staging.vars]
-ENVIRONMENT = "staging"
 
-[env.production]
-name = "integratewise-webhook-ingress"
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[env.prod]
+name = "webhook-ingress-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[[env.production.routes]]
+[[env.prod.routes]]
 pattern = "ingress.integratewise.ai"
 custom_domain = true
 
-[[env.production.services]]
+[[env.prod.services]]
 binding = "BFF"
-service = "integratewise-bff"
-[[env.production.services]]
+service = "workflow-prod"
+
+[[env.prod.services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
-[[env.production.services]]
+service = "connector-prod"
+
+[[env.prod.services]]
 binding = "FOLDER_WATCHER"
-service = "integratewise-folder-watcher"
-[[env.production.kv_namespaces]]
+service = "folder-watcher-prod"
+
+[[env.prod.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
-[env.production.vars]
-ENVIRONMENT = "production"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
 
 [dev]
 inspector_port = 9259
 port = 8799
 
 [[routes]]
-pattern = "ingress.integratewise.ai"
+pattern = "ingress.dev.integratewise.ai"
 custom_domain = true
 

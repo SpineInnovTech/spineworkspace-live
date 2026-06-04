@@ -1,4 +1,4 @@
-name = "integratewise-continuity"
+name = "continuity"
 main = "src/index.ts"
 compatibility_date = "2024-12-30"
 compatibility_flags = ["nodejs_compat"]
@@ -16,15 +16,15 @@ CHECKPOINT_INTERVAL = "50"
 # Service bindings
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 [[services]]
 binding = "MCP_CONNECTOR"
-service = "integratewise-mcp-connector"
+service = "mcp-connector"
 
 [[services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
 [[d1_databases]]
 binding = "DB"
@@ -45,19 +45,19 @@ crons = ["0 */6 * * *"]
 # Deploy: wrangler deploy --env=test
 # ═══════════════════════════════════════════════
 [env.test]
-name = "integratewise-continuity-test"
+name = "continuity-test"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge-test"
+service = "knowledge-test"
 
 [[env.test.services]]
 binding = "MCP_CONNECTOR"
-service = "integratewise-mcp-connector-test"
+service = "mcp-connector-test"
 
 [[env.test.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline-test"
+service = "pipeline-test"
 
 [[env.test.d1_databases]]
 binding = "DB"
@@ -69,19 +69,19 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 # Deploy: wrangler deploy --env=prod
 # ═══════════════════════════════════════════════
 [env.prod]
-name = "integratewise-continuity-prod"
+name = "continuity-prod"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge-prod"
+service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
-service = "integratewise-mcp-connector-prod"
+service = "mcp-connector-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline-prod"
+service = "pipeline-prod"
 
 [[env.prod.d1_databases]]
 binding = "DB"

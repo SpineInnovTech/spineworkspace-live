@@ -24,7 +24,7 @@ vi.mock("../../normalizer/src/index", () => ({
   },
 }));
 
-vi.mock("../../spine-v2/src/index", () => ({
+vi.mock("./spine/index", () => ({
   default: { fetch: spineFetch },
   getSpineTarget: vi.fn(() => null),
   resolveEntityType: vi.fn((value: string) => value),

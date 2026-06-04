@@ -44,7 +44,7 @@ LOG_FILE="/tmp/deploy-${DEPLOYMENT_ID}.log"
 
 # Default values
 TARGET="frontend"
-ENV="production"
+ENV="staging"
 SKIP_TESTS=false
 DRY_RUN=false
 FORCE=false
@@ -74,12 +74,12 @@ done
 
 # Normalize environment
 if [[ "$ENV" == "prod" || "$ENV" == "production" ]]; then
-    ENV_SHORT="prd"
+    ENV_SHORT="prod"
     CF_BRANCH="main"
     DOPPLER_CONFIG="prd_web"
     IS_PRODUCTION=true
-elif [[ "$ENV" == "stg" || "$ENV" == "staging" ]]; then
-    ENV_SHORT="stg"
+elif [[ "$ENV" == "stg" || "$ENV" == "staging" || "$ENV" == "test" ]]; then
+    ENV_SHORT="test"
     CF_BRANCH="staging"
     DOPPLER_CONFIG="stg_web"
     IS_PRODUCTION=false
@@ -323,6 +323,16 @@ deploy_frontend() {
         return 0
     fi
     
+    # Enforce Pages branch protection policy (never deploy main/production directly)
+    if [[ "$CF_BRANCH" == "main" || "$CF_BRANCH" == "production" ]]; then
+        COMMIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo "latest")
+        SAFE_BRANCH="preview-${COMMIT_SHA}"
+        log_warning "⚠️  Policy Violation: Direct Pages deployment to branch '${CF_BRANCH}' is prohibited."
+        log_warning "   Redirecting deployment to preview branch '${SAFE_BRANCH}'."
+        log_warning "   Production promotion must be performed manually via the Cloudflare Pages Dashboard."
+        CF_BRANCH="$SAFE_BRANCH"
+    fi
+
     log_step "Deploying to Cloudflare Pages..."
     log "  Project: integratewise"
     log "  Branch: $CF_BRANCH"
@@ -396,9 +406,14 @@ deploy_workers() {
     local SERVICES=(
         "pipeline"
         "connector"
+        "mcp-connector"
         "intelligence"
         "knowledge"
         "workflow"
+        "connector-sync"
+        "webhook-ingress"
+        "folder-watcher"
+        "continuity"
         "l2"
         "gateway"
     )
@@ -511,14 +526,24 @@ main() {
     log "Dry Run:       ${CYAN}$DRY_RUN${NC}"
     log ""
     
-    # Production confirmation
-    if [[ "$IS_PRODUCTION" == true && "$FORCE" == false && "$DRY_RUN" == false ]]; then
-        log "${YELLOW}⚠️  You are about to deploy to PRODUCTION${NC}"
-        read -p "Are you sure? Type 'deploy' to confirm: " -r
-        log ""
-        if [[ ! $REPLY == "deploy" ]]; then
-            log "Deployment cancelled"
-            exit 0
+    # Production confirmation & Local Guard
+    if [[ "$IS_PRODUCTION" == true && "$DRY_RUN" == false ]]; then
+        # Check if running locally (not in CI)
+        if [[ "${GITHUB_ACTIONS:-false}" != "true" && "${CI:-false}" != "true" && "${ALLOW_LOCAL_PROD_DEPLOY:-false}" != "true" ]]; then
+            log_error "❌ Error: Direct production deployments of Workers from local terminal are blocked by policy."
+            log "   Please deploy to staging/test instead: $0 --env=staging"
+            log "   Or set ALLOW_LOCAL_PROD_DEPLOY=true if you have explicit founder authorization."
+            exit 1
+        fi
+        
+        if [[ "$FORCE" == false ]]; then
+            log "${YELLOW}⚠️  You are about to deploy to PRODUCTION${NC}"
+            read -p "Are you sure? Type 'deploy' to confirm: " -r
+            log ""
+            if [[ ! $REPLY == "deploy" ]]; then
+                log "Deployment cancelled"
+                exit 0
+            fi
         fi
     fi
     
