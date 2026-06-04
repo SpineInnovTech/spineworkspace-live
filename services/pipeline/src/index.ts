@@ -195,7 +195,7 @@ async function syncDbProxyWriteToEdge(
 
   try {
     if (method === "DELETE") {
-      const ids = rows.map(r => r.id).filter(Boolean);
+      const ids = rows.map((r) => r.id).filter(Boolean);
       if (ids.length === 0) return;
 
       const validTables = [
@@ -208,11 +208,12 @@ async function syncDbProxyWriteToEdge(
         "search_history",
         "session_containers",
         "session_events",
-        "continuity_checkpoints"
+        "continuity_checkpoints",
       ];
       if (validTables.includes(targetTable)) {
         const placeholders = ids.map((_, i) => `?${i + 1}`).join(", ");
-        await db.prepare(`DELETE FROM ${targetTable} WHERE id IN (${placeholders})`)
+        await db
+          .prepare(`DELETE FROM ${targetTable} WHERE id IN (${placeholders})`)
           .bind(...ids)
           .run();
         console.log(`[EdgeSync] Deleted ${ids.length} rows from D1 table ${targetTable}`);
@@ -229,8 +230,9 @@ async function syncDbProxyWriteToEdge(
       };
 
       if (targetTable === "conversational_memory") {
-        await db.prepare(
-          `INSERT INTO conversational_memory (
+        await db
+          .prepare(
+            `INSERT INTO conversational_memory (
             id, tenant_id, session_id, role, content, model, tokens_in, tokens_out, embedding, metadata, created_at,
             promotion_status, promoted_to, promoted_id, promotion_decided_by, promotion_decided_at, importance_score, lineage_ref, department
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)
@@ -253,30 +255,33 @@ async function syncDbProxyWriteToEdge(
             importance_score = excluded.importance_score,
             lineage_ref = excluded.lineage_ref,
             department = excluded.department`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.session_id,
-          row.role,
-          row.content,
-          row.model || null,
-          row.tokens_in || 0,
-          row.tokens_out || 0,
-          serialize(row.embedding),
-          serialize(row.metadata),
-          row.created_at,
-          row.promotion_status || "not_promoted",
-          row.promoted_to || null,
-          row.promoted_id || null,
-          row.promotion_decided_by || null,
-          row.promotion_decided_at || null,
-          row.importance_score || 0.5,
-          row.lineage_ref || null,
-          row.department || null
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.session_id,
+            row.role,
+            row.content,
+            row.model || null,
+            row.tokens_in || 0,
+            row.tokens_out || 0,
+            serialize(row.embedding),
+            serialize(row.metadata),
+            row.created_at,
+            row.promotion_status || "not_promoted",
+            row.promoted_to || null,
+            row.promoted_id || null,
+            row.promotion_decided_by || null,
+            row.promotion_decided_at || null,
+            row.importance_score || 0.5,
+            row.lineage_ref || null,
+            row.department || null
+          )
+          .run();
       } else if (targetTable === "org_memory") {
-        await db.prepare(
-          `INSERT INTO org_memory (
+        await db
+          .prepare(
+            `INSERT INTO org_memory (
             id, tenant_id, topic, category, content, source_session_id, governance_state, confidence, embedding, metadata, created_at, updated_at,
             related_entity_ids, related_departments, access_scope, lineage_ref, tier
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)
@@ -297,28 +302,31 @@ async function syncDbProxyWriteToEdge(
             access_scope = excluded.access_scope,
             lineage_ref = excluded.lineage_ref,
             tier = excluded.tier`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.topic,
-          row.category,
-          row.content,
-          row.source_session_id || null,
-          row.governance_state || "staging",
-          row.confidence || 0.8,
-          serialize(row.embedding),
-          serialize(row.metadata),
-          row.created_at,
-          row.updated_at,
-          serialize(row.related_entity_ids),
-          serialize(row.related_departments),
-          row.access_scope || "org",
-          row.lineage_ref || null,
-          row.tier || "standard"
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.topic,
+            row.category,
+            row.content,
+            row.source_session_id || null,
+            row.governance_state || "staging",
+            row.confidence || 0.8,
+            serialize(row.embedding),
+            serialize(row.metadata),
+            row.created_at,
+            row.updated_at,
+            serialize(row.related_entity_ids),
+            serialize(row.related_departments),
+            row.access_scope || "org",
+            row.lineage_ref || null,
+            row.tier || "standard"
+          )
+          .run();
       } else if (targetTable === "personal_memory") {
-        await db.prepare(
-          `INSERT INTO personal_memory (
+        await db
+          .prepare(
+            `INSERT INTO personal_memory (
             id, tenant_id, user_id, topic, category, content, metadata, embedding, created_at, updated_at
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
           ON CONFLICT(id) DO UPDATE SET
@@ -331,21 +339,24 @@ async function syncDbProxyWriteToEdge(
             embedding = excluded.embedding,
             created_at = excluded.created_at,
             updated_at = excluded.updated_at`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.user_id,
-          row.topic,
-          row.category,
-          row.content,
-          serialize(row.metadata),
-          serialize(row.embedding),
-          row.created_at,
-          row.updated_at
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.user_id,
+            row.topic,
+            row.category,
+            row.content,
+            serialize(row.metadata),
+            serialize(row.embedding),
+            row.created_at,
+            row.updated_at
+          )
+          .run();
       } else if (targetTable === "triage_results") {
-        await db.prepare(
-          `INSERT INTO triage_results (
+        await db
+          .prepare(
+            `INSERT INTO triage_results (
             id, tenant_id, message_id, platform, priority, category, summary, recommended_action, approval_status, approved_by, approved_at, created_at,
             related_entity_ids, resolved_entity_id, governance_decision_id, lineage_ref, agent_id, agent_version, resolution_status, resolved_by, resolved_at,
             resolution_notes, promoted_to_org_memory, promoted_at
@@ -374,35 +385,38 @@ async function syncDbProxyWriteToEdge(
             resolution_notes = excluded.resolution_notes,
             promoted_to_org_memory = excluded.promoted_to_org_memory,
             promoted_at = excluded.promoted_at`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.message_id || null,
-          row.platform || null,
-          row.priority || null,
-          row.category || null,
-          row.summary || null,
-          row.recommended_action || null,
-          row.approval_status || "pending",
-          row.approved_by || null,
-          row.approved_at || null,
-          row.created_at,
-          serialize(row.related_entity_ids),
-          row.resolved_entity_id || null,
-          row.governance_decision_id || null,
-          row.lineage_ref || null,
-          row.agent_id || "triage_bot",
-          row.agent_version || null,
-          row.resolution_status || "open",
-          row.resolved_by || null,
-          row.resolved_at || null,
-          row.resolution_notes || null,
-          row.promoted_to_org_memory || null,
-          row.promoted_at || null
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.message_id || null,
+            row.platform || null,
+            row.priority || null,
+            row.category || null,
+            row.summary || null,
+            row.recommended_action || null,
+            row.approval_status || "pending",
+            row.approved_by || null,
+            row.approved_at || null,
+            row.created_at,
+            serialize(row.related_entity_ids),
+            row.resolved_entity_id || null,
+            row.governance_decision_id || null,
+            row.lineage_ref || null,
+            row.agent_id || "triage_bot",
+            row.agent_version || null,
+            row.resolution_status || "open",
+            row.resolved_by || null,
+            row.resolved_at || null,
+            row.resolution_notes || null,
+            row.promoted_to_org_memory || null,
+            row.promoted_at || null
+          )
+          .run();
       } else if (targetTable === "document_chunks") {
-        await db.prepare(
-          `INSERT INTO document_chunks (
+        await db
+          .prepare(
+            `INSERT INTO document_chunks (
             id, tenant_id, file_id, version_id, session_id, chunk_index, chunk_type, content, content_hash, char_start, char_end, token_count,
             parent_chunk_id, source_type, source_name, source_url, entity_type, entity_id, created_at, updated_at
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)
@@ -423,31 +437,34 @@ async function syncDbProxyWriteToEdge(
             entity_type = excluded.entity_type,
             entity_id = excluded.entity_id,
             updated_at = excluded.updated_at`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.file_id || null,
-          row.version_id || null,
-          row.session_id || null,
-          row.chunk_index || 0,
-          row.chunk_type || "text",
-          row.content,
-          row.content_hash,
-          row.char_start || null,
-          row.char_end || null,
-          row.token_count || null,
-          row.parent_chunk_id || null,
-          row.source_type,
-          row.source_name || null,
-          row.source_url || null,
-          row.entity_type || null,
-          row.entity_id || null,
-          row.created_at,
-          row.updated_at
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.file_id || null,
+            row.version_id || null,
+            row.session_id || null,
+            row.chunk_index || 0,
+            row.chunk_type || "text",
+            row.content,
+            row.content_hash,
+            row.char_start || null,
+            row.char_end || null,
+            row.token_count || null,
+            row.parent_chunk_id || null,
+            row.source_type,
+            row.source_name || null,
+            row.source_url || null,
+            row.entity_type || null,
+            row.entity_id || null,
+            row.created_at,
+            row.updated_at
+          )
+          .run();
       } else if (targetTable === "search_history") {
-        await db.prepare(
-          `INSERT INTO search_history (
+        await db
+          .prepare(
+            `INSERT INTO search_history (
             id, tenant_id, user_id, query_text, query_embedding, search_type, top_k, filters, result_count, result_ids, relevance_scores, duration_ms, source_service, correlation_id, created_at
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
           ON CONFLICT(id) DO UPDATE SET
@@ -464,26 +481,29 @@ async function syncDbProxyWriteToEdge(
             duration_ms = excluded.duration_ms,
             source_service = excluded.source_service,
             correlation_id = excluded.correlation_id`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.user_id || null,
-          row.query_text,
-          serialize(row.query_embedding),
-          row.search_type || "hybrid",
-          row.top_k || 10,
-          serialize(row.filters),
-          row.result_count || 0,
-          serialize(row.result_ids),
-          serialize(row.relevance_scores),
-          row.duration_ms || null,
-          row.source_service || null,
-          row.correlation_id || null,
-          row.created_at
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.user_id || null,
+            row.query_text,
+            serialize(row.query_embedding),
+            row.search_type || "hybrid",
+            row.top_k || 10,
+            serialize(row.filters),
+            row.result_count || 0,
+            serialize(row.result_ids),
+            serialize(row.relevance_scores),
+            row.duration_ms || null,
+            row.source_service || null,
+            row.correlation_id || null,
+            row.created_at
+          )
+          .run();
       } else if (targetTable === "chunking_config") {
-        await db.prepare(
-          `INSERT INTO chunking_config (
+        await db
+          .prepare(
+            `INSERT INTO chunking_config (
             id, tenant_id, source_type, file_type, chunk_size, chunk_overlap, min_chunk_size, max_chunk_size, strategy, preserve_headers, preserve_lists, preserve_code_blocks, is_active, priority, created_at, updated_at
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
           ON CONFLICT(id) DO UPDATE SET
@@ -501,27 +521,30 @@ async function syncDbProxyWriteToEdge(
             is_active = excluded.is_active,
             priority = excluded.priority,
             updated_at = excluded.updated_at`
-        ).bind(
-          row.id,
-          row.tenant_id || null,
-          row.source_type || null,
-          row.file_type || null,
-          row.chunk_size || 512,
-          row.chunk_overlap || 50,
-          row.min_chunk_size || 100,
-          row.max_chunk_size || 1000,
-          row.strategy || "semantic",
-          row.preserve_headers ? 1 : 0,
-          row.preserve_lists ? 1 : 0,
-          row.preserve_code_blocks ? 1 : 0,
-          row.is_active ? 1 : 0,
-          row.priority || 0,
-          row.created_at,
-          row.updated_at
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id || null,
+            row.source_type || null,
+            row.file_type || null,
+            row.chunk_size || 512,
+            row.chunk_overlap || 50,
+            row.min_chunk_size || 100,
+            row.max_chunk_size || 1000,
+            row.strategy || "semantic",
+            row.preserve_headers ? 1 : 0,
+            row.preserve_lists ? 1 : 0,
+            row.preserve_code_blocks ? 1 : 0,
+            row.is_active ? 1 : 0,
+            row.priority || 0,
+            row.created_at,
+            row.updated_at
+          )
+          .run();
       } else if (targetTable === "session_containers") {
-        await db.prepare(
-          `INSERT INTO session_containers (
+        await db
+          .prepare(
+            `INSERT INTO session_containers (
             id, tenant_id, user_id, account_id, started_at, last_event_at, event_count, status, tags, summary, triage_status, triage_outcome, metadata, created_at, updated_at
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
           ON CONFLICT(id) DO UPDATE SET
@@ -538,26 +561,29 @@ async function syncDbProxyWriteToEdge(
             triage_outcome = excluded.triage_outcome,
             metadata = excluded.metadata,
             updated_at = excluded.updated_at`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.user_id,
-          row.account_id || null,
-          row.started_at,
-          row.last_event_at,
-          row.event_count || 0,
-          row.status || "active",
-          serialize(row.tags),
-          row.summary || null,
-          row.triage_status || null,
-          row.triage_outcome || null,
-          serialize(row.metadata),
-          row.created_at,
-          row.updated_at
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.user_id,
+            row.account_id || null,
+            row.started_at,
+            row.last_event_at,
+            row.event_count || 0,
+            row.status || "active",
+            serialize(row.tags),
+            row.summary || null,
+            row.triage_status || null,
+            row.triage_outcome || null,
+            serialize(row.metadata),
+            row.created_at,
+            row.updated_at
+          )
+          .run();
       } else if (targetTable === "session_events") {
-        await db.prepare(
-          `INSERT INTO session_events (
+        await db
+          .prepare(
+            `INSERT INTO session_events (
             id, tenant_id, session_id, user_id, account_id, event_type, source, content, metadata, lineage, seq, created_at
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
           ON CONFLICT(tenant_id, id) DO UPDATE SET
@@ -570,23 +596,26 @@ async function syncDbProxyWriteToEdge(
             metadata = excluded.metadata,
             lineage = excluded.lineage,
             seq = excluded.seq`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.session_id,
-          row.user_id,
-          row.account_id || null,
-          row.event_type,
-          row.source,
-          serialize(row.content),
-          serialize(row.metadata),
-          serialize(row.lineage),
-          row.seq || null,
-          row.created_at
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.session_id,
+            row.user_id,
+            row.account_id || null,
+            row.event_type,
+            row.source,
+            serialize(row.content),
+            serialize(row.metadata),
+            serialize(row.lineage),
+            row.seq || null,
+            row.created_at
+          )
+          .run();
       } else if (targetTable === "continuity_checkpoints") {
-        await db.prepare(
-          `INSERT INTO continuity_checkpoints (
+        await db
+          .prepare(
+            `INSERT INTO continuity_checkpoints (
             id, tenant_id, session_id, user_id, checkpoint_at, event_range, compressed_state, model_context_window, created_at
           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
           ON CONFLICT(id) DO UPDATE SET
@@ -597,17 +626,19 @@ async function syncDbProxyWriteToEdge(
             event_range = excluded.event_range,
             compressed_state = excluded.compressed_state,
             model_context_window = excluded.model_context_window`
-        ).bind(
-          row.id,
-          row.tenant_id,
-          row.session_id,
-          row.user_id,
-          row.checkpoint_at,
-          serialize(row.event_range),
-          row.compressed_state || null,
-          row.model_context_window || null,
-          row.created_at
-        ).run();
+          )
+          .bind(
+            row.id,
+            row.tenant_id,
+            row.session_id,
+            row.user_id,
+            row.checkpoint_at,
+            serialize(row.event_range),
+            row.compressed_state || null,
+            row.model_context_window || null,
+            row.created_at
+          )
+          .run();
       }
     }
     console.log(`[EdgeSync] Synced ${rows.length} rows to D1 table ${targetTable}`);
@@ -1899,14 +1930,7 @@ export default {
 
         // Edge sync mirrored tables asynchronously
         if (method !== "GET" && env.CACHE_DB && Array.isArray(data)) {
-          _ctx.waitUntil(
-            syncDbProxyWriteToEdge(
-              env.CACHE_DB,
-              body.table,
-              method,
-              data
-            )
-          );
+          _ctx.waitUntil(syncDbProxyWriteToEdge(env.CACHE_DB, body.table, method, data));
         }
 
         return json(data);
@@ -1934,7 +1958,10 @@ export default {
           "triage_results",
         ];
         if (!validTables.includes(table)) {
-          return json({ error: `Invalid table: ${table}. Valid: ${validTables.join(", ")}` }, { status: 400 });
+          return json(
+            { error: `Invalid table: ${table}. Valid: ${validTables.join(", ")}` },
+            { status: 400 }
+          );
         }
         if (!data) {
           return json({ error: "data is required" }, { status: 400 });
@@ -1961,9 +1988,7 @@ export default {
 
           // Mirror delete to D1
           if (env.CACHE_DB) {
-            _ctx.waitUntil(
-              syncDbProxyWriteToEdge(env.CACHE_DB, table, "DELETE", rows)
-            );
+            _ctx.waitUntil(syncDbProxyWriteToEdge(env.CACHE_DB, table, "DELETE", rows));
           }
           return json({ success: true, deleted: ids.length });
         }
@@ -1977,7 +2002,9 @@ export default {
             Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
             "Content-Type": "application/json",
             Prefer: "return=representation",
-            ...(operation === "upsert" ? { Prefer: "return=representation,resolution=merge-duplicates" } : {}),
+            ...(operation === "upsert"
+              ? { Prefer: "return=representation,resolution=merge-duplicates" }
+              : {}),
           },
           body: JSON.stringify(rows.length === 1 ? rows[0] : rows),
         });
@@ -1990,9 +2017,7 @@ export default {
 
         // Mirror write to D1 edge cache
         if (env.CACHE_DB && Array.isArray(written)) {
-          _ctx.waitUntil(
-            syncDbProxyWriteToEdge(env.CACHE_DB, table, "UPSERT", written)
-          );
+          _ctx.waitUntil(syncDbProxyWriteToEdge(env.CACHE_DB, table, "UPSERT", written));
         }
 
         return json({ success: true, data: written });

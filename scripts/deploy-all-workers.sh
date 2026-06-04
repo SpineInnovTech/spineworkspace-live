@@ -12,7 +12,12 @@
 
 set -euo pipefail
 
-DEPLOY_ENV="${1:-production}"
+DEPLOY_ENV="${1:-prod}"
+if [ "$DEPLOY_ENV" = "production" ]; then
+  DEPLOY_ENV="prod"
+elif [ "$DEPLOY_ENV" = "staging" ]; then
+  DEPLOY_ENV="test"
+fi
 TARGET_SERVICE="${2:-all}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

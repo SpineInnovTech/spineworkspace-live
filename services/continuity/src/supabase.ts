@@ -1,13 +1,9 @@
 /**
- * Supabase Client — PostgREST wrapper for continuity service
+ * Supabase Client & Database Shim — wrapper for continuity service
  *
- * Pure fetch-based. Works in Cloudflare Workers.
- * Replaces couchdb.ts. No external drivers.
- *
- * Tables (memory schema):
- *   session_containers — session lifecycle
- *   session_events — append-only event log
- *   continuity_checkpoints — periodic snapshots
+ * Intercepts database calls and routes:
+ *   - reads (select/selectOne) locally to D1 SQLite edge cache.
+ *   - writes (insert/update/delete) through Pipeline db-proxy.
  */
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -15,6 +11,8 @@
 export interface SupabaseConfig {
   url: string;
   serviceRoleKey: string;
+  DB?: D1Database;
+  PIPELINE?: Fetcher;
 }
 
 interface PostgrestResponse<T> {
@@ -22,6 +20,60 @@ interface PostgrestResponse<T> {
   error: { message: string; code: string; details: string } | null;
   status: number;
   count: number | null;
+}
+
+// ─── PostgREST Query Parsing for SQLite ─────────────────────────────────────
+
+function parsePostgrestQuery(
+  table: string,
+  params?: Record<string, any>
+): { sql: string; values: any[] } {
+  const clauses: string[] = [];
+  const values: any[] = [];
+  let limitStr = "";
+  let orderStr = "";
+
+  const targetTable = table.replace("memory.", "").replace("public.", "");
+
+  if (params) {
+    for (const [key, val] of Object.entries(params)) {
+      if (val === undefined || val === null) continue;
+      const valStr = String(val);
+
+      if (key === "limit") {
+        limitStr = `LIMIT ${parseInt(valStr)}`;
+      } else if (key === "order") {
+        const [field, dir] = valStr.split(".");
+        orderStr = `ORDER BY ${field} ${dir === "desc" ? "DESC" : "ASC"}`;
+      } else if (key === "select") {
+        // ignore select projections for D1 wildcard queries
+      } else if (valStr.startsWith("eq.")) {
+        clauses.push(`${key} = ?`);
+        values.push(valStr.substring(3));
+      } else if (valStr.startsWith("neq.")) {
+        clauses.push(`${key} != ?`);
+        values.push(valStr.substring(4));
+      } else if (valStr.startsWith("in.")) {
+        const inVals = valStr
+          .substring(3)
+          .replace(/^\(|\)$/g, "")
+          .split(",");
+        const placeholders = inVals.map(() => "?").join(", ");
+        clauses.push(`${key} IN (${placeholders})`);
+        values.push(...inVals);
+      } else if (valStr === "is.null") {
+        clauses.push(`${key} IS NULL`);
+      } else {
+        clauses.push(`${key} = ?`);
+        values.push(valStr);
+      }
+    }
+  }
+
+  const whereClause = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+  const sql = `SELECT * FROM ${targetTable} ${whereClause} ${orderStr} ${limitStr}`.trim();
+
+  return { sql, values };
 }
 
 // ─── Core Fetch ─────────────────────────────────────────────────────────────
@@ -69,6 +121,41 @@ async function supabaseFetch<T>(
   return { data: JSON.parse(text) as T, error: null, status: res.status, count };
 }
 
+// ─── DB Proxy Helper ────────────────────────────────────────────────────────
+
+async function queryDbProxy(
+  config: SupabaseConfig,
+  table: string,
+  method: "POST" | "PATCH" | "DELETE",
+  queryStr?: string,
+  payload?: any
+): Promise<any> {
+  const pipeline = config.PIPELINE;
+  if (!pipeline) {
+    throw new Error("Pipeline service binding not available for db-proxy writes");
+  }
+
+  const response = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      table,
+      method,
+      query: queryStr,
+      payload,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`db-proxy error: ${response.status} - ${errText}`);
+  }
+
+  return response.json();
+}
+
 // ─── Query Builder ──────────────────────────────────────────────────────────
 
 export function buildQuery(params: Record<string, string | number | boolean | undefined>): string {
@@ -85,6 +172,19 @@ export async function insert<T>(
   table: string,
   rows: Record<string, unknown> | Record<string, unknown>[]
 ): Promise<{ data: T[] | null; error: string | null }> {
+  if (config.PIPELINE) {
+    try {
+      const data = await queryDbProxy(config, table, "POST", undefined, rows);
+      return {
+        data: Array.isArray(data) ? (data as T[]) : ([data] as unknown as T[]),
+        error: null,
+      };
+    } catch (err: any) {
+      console.error(`[db-shim:insert] db-proxy insert failed on ${table}: ${err.message}`);
+      return { data: null, error: err.message };
+    }
+  }
+
   const { data, error } = await supabaseFetch<T[]>(config, table, {
     method: "POST",
     body: JSON.stringify(rows),
@@ -103,6 +203,19 @@ export async function update<T>(
     .map(([k, v]) => `${k}=eq.${v}`)
     .join("&");
 
+  if (config.PIPELINE) {
+    try {
+      const data = await queryDbProxy(config, table, "PATCH", filterQuery, values);
+      return {
+        data: Array.isArray(data) ? (data as T[]) : ([data] as unknown as T[]),
+        error: null,
+      };
+    } catch (err: any) {
+      console.error(`[db-shim:update] db-proxy update failed on ${table}: ${err.message}`);
+      return { data: null, error: err.message };
+    }
+  }
+
   const { data, error } = await supabaseFetch<T[]>(config, `${table}?${filterQuery}`, {
     method: "PATCH",
     body: JSON.stringify(values),
@@ -117,6 +230,43 @@ export async function select<T>(
   params?: Record<string, string | number | boolean | undefined>,
   opts?: { count?: "exact" | "planned" | "estimated" }
 ): Promise<{ data: T[] | null; error: string | null; count: number | null }> {
+  if (config.DB) {
+    try {
+      const { sql, values } = parsePostgrestQuery(table, params);
+      const stmt = config.DB.prepare(sql);
+      const { results } = await stmt.bind(...values).all();
+
+      const data = (results || []).map((row: any) => {
+        const mapped = { ...row };
+        for (const [k, v] of Object.entries(mapped)) {
+          if (typeof v === "string" && (v.startsWith("{") || v.startsWith("["))) {
+            try {
+              mapped[k] = JSON.parse(v);
+            } catch {}
+          }
+        }
+        return mapped;
+      }) as unknown as T[];
+
+      let count: number | null = null;
+      if (opts?.count) {
+        const countSql = sql
+          .replace(/SELECT\s+\*\s+FROM/i, "SELECT COUNT(*) as cnt FROM")
+          .replace(/ORDER BY.*/i, "")
+          .replace(/LIMIT.*/i, "");
+        const countRes = await config.DB.prepare(countSql)
+          .bind(...values)
+          .first<{ cnt: number }>();
+        count = countRes?.cnt ?? null;
+      }
+
+      return { data, error: null, count };
+    } catch (err: any) {
+      console.error(`[db-shim:select] D1 select query failed on ${table}: ${err.message}`);
+      return { data: null, error: err.message, count: null };
+    }
+  }
+
   const query = params ? buildQuery(params) : "";
   const { data, error, count } = await supabaseFetch<T[]>(
     config,
@@ -131,6 +281,32 @@ export async function selectOne<T>(
   table: string,
   params: Record<string, string | number | boolean | undefined>
 ): Promise<{ data: T | null; error: string | null }> {
+  if (config.DB) {
+    try {
+      const queryParams = { ...params, limit: 1 };
+      const { sql, values } = parsePostgrestQuery(table, queryParams);
+      const row = await config.DB.prepare(sql)
+        .bind(...values)
+        .first();
+
+      if (!row) return { data: null, error: null };
+
+      const mapped = { ...row } as any;
+      for (const [k, v] of Object.entries(mapped)) {
+        if (typeof v === "string" && (v.startsWith("{") || v.startsWith("["))) {
+          try {
+            mapped[k] = JSON.parse(v);
+          } catch {}
+        }
+      }
+
+      return { data: mapped as T, error: null };
+    } catch (err: any) {
+      console.error(`[db-shim:selectOne] D1 selectOne failed on ${table}: ${err.message}`);
+      return { data: null, error: err.message };
+    }
+  }
+
   const query = buildQuery(params);
   const { data, error } = await supabaseFetch<T>(config, `${table}?${query}&limit=1`);
   const row = Array.isArray(data) ? data[0] || null : data;
@@ -145,6 +321,16 @@ export async function deleteRows(
   const filterQuery = Object.entries(filter)
     .map(([k, v]) => `${k}=eq.${v}`)
     .join("&");
+
+  if (config.PIPELINE) {
+    try {
+      await queryDbProxy(config, table, "DELETE", filterQuery);
+      return { error: null };
+    } catch (err: any) {
+      console.error(`[db-shim:deleteRows] db-proxy delete failed on ${table}: ${err.message}`);
+      return { error: err.message };
+    }
+  }
 
   const { error } = await supabaseFetch(config, `${table}?${filterQuery}`, { method: "DELETE" });
   return { error: error?.message || null };

@@ -772,11 +772,11 @@ export default {
     const path = url.pathname;
     const hostname = url.hostname;
 
-    const allowedOrigins = env.ALLOWED_ORIGINS
+    let allowedOrigins = env.ALLOWED_ORIGINS
       ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
       : [];
-    const requestOrigin = request.headers.get("Origin") || "";
-    const corsOrigin = allowedOrigins.includes(requestOrigin)
+    let requestOrigin = request.headers.get("Origin") || "";
+    let corsOrigin = allowedOrigins.includes(requestOrigin)
       ? requestOrigin
       : allowedOrigins[0] || "*";
 
@@ -795,7 +795,10 @@ export default {
       }
 
       // Serve OAuth metadata
-      if (path === "/.well-known/oauth-authorization-server" || path === "/.well-known/openid-configuration") {
+      if (
+        path === "/.well-known/oauth-authorization-server" ||
+        path === "/.well-known/openid-configuration"
+      ) {
         const metadata = {
           issuer: `https://${hostname}`,
           authorization_endpoint: `https://${hostname}/oauth/authorize`,
@@ -1014,7 +1017,11 @@ export default {
       
       <div class="scope-box">
         <div class="scope-title">Requested Scopes</div>
-        ${scope.split(" ").filter(Boolean).map(s => `<div class="scope-item">${s}</div>`).join("")}
+        ${scope
+          .split(" ")
+          .filter(Boolean)
+          .map((s) => `<div class="scope-item">${s}</div>`)
+          .join("")}
       </div>
       
       <div class="actions">
@@ -1045,7 +1052,7 @@ export default {
 
         // Generate authorization code (valid for 10 minutes)
         const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
-        
+
         const store = env.OAUTH_STATE_KV || env.SESSIONS;
         if (store) {
           const codeData = {
@@ -1073,7 +1080,7 @@ export default {
             body[key] = value.toString();
           }
         } else {
-          body = await request.json().catch(() => ({}));
+          body = (await request.json().catch(() => ({}))) as Record<string, string>;
         }
 
         const grant_type = body.grant_type;
@@ -1083,19 +1090,28 @@ export default {
         if (grant_type === "authorization_code") {
           const code = body.code;
           if (!code) {
-            return new Response(JSON.stringify({ error: "invalid_request", error_description: "Missing code" }), {
-              status: 400,
-              headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-            });
+            return new Response(
+              JSON.stringify({ error: "invalid_request", error_description: "Missing code" }),
+              {
+                status: 400,
+                headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+              }
+            );
           }
 
           const store = env.OAUTH_STATE_KV || env.SESSIONS;
           const cachedRaw = store ? await store.get(`oauth_code:${code}`) : null;
           if (!cachedRaw) {
-            return new Response(JSON.stringify({ error: "invalid_grant", error_description: "Invalid or expired authorization code" }), {
-              status: 400,
-              headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-            });
+            return new Response(
+              JSON.stringify({
+                error: "invalid_grant",
+                error_description: "Invalid or expired authorization code",
+              }),
+              {
+                status: 400,
+                headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+              }
+            );
           }
 
           const cached = JSON.parse(cachedRaw);
@@ -1128,20 +1144,23 @@ export default {
         };
 
         const access_token = await signJWT(payload, env.OAUTH_PRIVATE_KEY);
-        
-        return new Response(JSON.stringify({
-          access_token,
-          token_type: "Bearer",
-          expires_in,
-          scope,
-        }), {
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-            "Cache-Control": "no-store",
-            "Pragma": "no-cache",
-          },
-        });
+
+        return new Response(
+          JSON.stringify({
+            access_token,
+            token_type: "Bearer",
+            expires_in,
+            scope,
+          }),
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+              "Cache-Control": "no-store",
+              Pragma: "no-cache",
+            },
+          }
+        );
       }
 
       return new Response("Not Found", { status: 404 });
@@ -1153,9 +1172,7 @@ export default {
       if (path === "/.well-known/oauth-protected-resource") {
         const metadata = {
           resource: `https://${hostname}`,
-          authorization_servers: [
-            `https://${hostname.replace("mcp.", "auth.")}`
-          ],
+          authorization_servers: [`https://${hostname.replace("mcp.", "auth.")}`],
           scopes_supported: [
             "mcp:tools",
             "mcp:resources",
@@ -1174,7 +1191,7 @@ export default {
       }
 
       // Intercept MCP routes
-      const isMcpPath = 
+      const isMcpPath =
         path === "/tools" ||
         path.startsWith("/tools/") ||
         path === "/invoke" ||
@@ -1190,14 +1207,17 @@ export default {
       if (isMcpPath) {
         const authHeader = request.headers.get("Authorization");
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          return new Response(JSON.stringify({ error: "unauthorized", message: "Bearer token required" }), {
-            status: 401,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": corsOrigin,
-              "WWW-Authenticate": `Bearer resource_metadata="https://${hostname}/.well-known/oauth-protected-resource"`,
-            },
-          });
+          return new Response(
+            JSON.stringify({ error: "unauthorized", message: "Bearer token required" }),
+            {
+              status: 401,
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": corsOrigin,
+                "WWW-Authenticate": `Bearer resource_metadata="https://${hostname}/.well-known/oauth-protected-resource"`,
+              },
+            }
+          );
         }
 
         const token = authHeader.replace("Bearer ", "");
@@ -1288,13 +1308,9 @@ export default {
     }
 
     // 🔵 API ROUTES - Continue with existing gateway logic
-    const allowedOrigins = env.ALLOWED_ORIGINS
-      ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
-      : [];
-    const requestOrigin = request.headers.get("Origin") || "";
-    const corsOrigin = allowedOrigins.includes(requestOrigin)
-      ? requestOrigin
-      : allowedOrigins[0] || "";
+    allowedOrigins = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : [];
+    requestOrigin = request.headers.get("Origin") || "";
+    corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0] || "";
 
     // CORS preflight
     if (request.method === "OPTIONS") {
@@ -1569,7 +1585,8 @@ export default {
       // 2. No CF Access token — reject (auth migration: Supabase dev fallback removed)
       return new Response(
         JSON.stringify({
-          error: "Unauthorized: Missing Cloudflare Access JWT. All requests require Cf-Access-Jwt-Assertion header.",
+          error:
+            "Unauthorized: Missing Cloudflare Access JWT. All requests require Cf-Access-Jwt-Assertion header.",
         }),
         {
           status: 401,

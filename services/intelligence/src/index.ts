@@ -848,14 +848,19 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
         );
         if (!pipelineRes.ok) {
           const err = await pipelineRes.json();
-          return new Response(JSON.stringify(err), { status: pipelineRes.status, headers: { "Content-Type": "application/json" } });
+          return new Response(JSON.stringify(err), {
+            status: pipelineRes.status,
+            headers: { "Content-Type": "application/json" },
+          });
         }
       } else {
         // Fallback: write D1 directly if Pipeline unavailable
         await env.D1.prepare(
           `INSERT INTO personal_memory (id, tenant_id, user_id, topic, category, content, metadata, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        ).bind(id, tenantId, userId, title, category, content, record.metadata, now, now).run();
+        )
+          .bind(id, tenantId, userId, title, category, content, record.metadata, now, now)
+          .run();
       }
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
@@ -943,19 +948,28 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
           new Request("http://pipeline/v1/memory/write", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ table: "conversational_memory", operation: "insert", data: record }),
+            body: JSON.stringify({
+              table: "conversational_memory",
+              operation: "insert",
+              data: record,
+            }),
           })
         );
         if (!pipelineRes.ok) {
           const err = await pipelineRes.json();
-          return new Response(JSON.stringify(err), { status: pipelineRes.status, headers: { "Content-Type": "application/json" } });
+          return new Response(JSON.stringify(err), {
+            status: pipelineRes.status,
+            headers: { "Content-Type": "application/json" },
+          });
         }
       } else {
         // Fallback: write D1 directly if Pipeline unavailable
         await env.D1.prepare(
           `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-        ).bind(id, tenantId, session_id, model, role, content, record.metadata, now).run();
+        )
+          .bind(id, tenantId, session_id, model, role, content, record.metadata, now)
+          .run();
       }
 
       return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {

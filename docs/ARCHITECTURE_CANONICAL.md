@@ -180,10 +180,11 @@ The operational rule is therefore simple and final: all external MCP traffic ent
 > IntegrateWise treats Cloudflare Access as the authentication membrane for all external machine traffic, the Gateway as the tenant and capability router for all authenticated requests, and Cloudflare Service Bindings as the private execution path for internal services. External MCP clients must authenticate with Service Auth credentials so JSON-RPC and SSE connections remain machine-safe; internal Workers never use the public MCP hostname and instead communicate through private bindings inside Cloudflare’s runtime. This separation is the governing rule of the ecosystem: perimeter authentication at Access, tenant enforcement in the Gateway, and private coordination inside the platform.
 
 ### Security Terminology
-*   **Access membrane**: The Cloudflare Access boundary where external machine callers are authenticated before entering IntegrateWise.
-*   **Gateway**: The tenant-aware routing and authorization layer that decides what an authenticated caller may see or do.
-*   **Private nervous system**: The internal Worker-to-Worker execution path implemented through Service Bindings or Workers RPC.
-*   **Spine-aligned ingress**: The rule that every external call enters through one governed perimeter before touching tenant memory, tools, or records.
+
+- **Access membrane**: The Cloudflare Access boundary where external machine callers are authenticated before entering IntegrateWise.
+- **Gateway**: The tenant-aware routing and authorization layer that decides what an authenticated caller may see or do.
+- **Private nervous system**: The internal Worker-to-Worker execution path implemented through Service Bindings or Workers RPC.
+- **Spine-aligned ingress**: The rule that every external call enters through one governed perimeter before touching tenant memory, tools, or records.
 
 ---
 
@@ -215,12 +216,12 @@ mcp.integratewise.ai (Gateway validates token → tenant scope → MCP tools)
 
 Four components make this work:
 
-| Component | Role |
-|---|---|
-| MCP Resource Server (`mcp.integratewise.ai`) | Serves MCP endpoints + Protected Resource Metadata |
-| Authorization Server (`auth.integratewise.ai`) | OAuth discovery, authorize, token, dynamic client registration |
-| Protected Resource Metadata | `/.well-known/oauth-protected-resource` with `resource`, `authorization_servers`, `scopes_supported` |
-| Bearer Token Validation | Gateway validates issuer, audience, expiry, scopes before exposing tenant-scoped tools |
+| Component                                      | Role                                                                                                 |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| MCP Resource Server (`mcp.integratewise.ai`)   | Serves MCP endpoints + Protected Resource Metadata                                                   |
+| Authorization Server (`auth.integratewise.ai`) | OAuth discovery, authorize, token, dynamic client registration                                       |
+| Protected Resource Metadata                    | `/.well-known/oauth-protected-resource` with `resource`, `authorization_servers`, `scopes_supported` |
+| Bearer Token Validation                        | Gateway validates issuer, audience, expiry, scopes before exposing tenant-scoped tools               |
 
 ### What Must Exist on the MCP Host
 
@@ -256,7 +257,6 @@ The most practical production path for IntegrateWise:
 - [ ] Enforce audience = `https://mcp.integratewise.ai`.
 - [ ] Enforce tenant authorization after token validation.
 - [ ] Keep internal services on Service Bindings.
-
 
 ---
 
@@ -308,14 +308,14 @@ Queue + Routing layer
 
 ### Repository Contributions
 
-| Repository | What It Contributes |
-|---|---|
-| IntegrateWise - Memory | The substrate — canonical memory vault that the folder monitor feeds into and the Twin reads from |
-| integratewise-live | The engine — pipeline, memory, governance, billing, connectors, 25 CF Workers |
-| integratewise-ops | The operational truth — proven working surfaces, 28 connected systems, founder view |
-| IntegrateWise Folder Monitor | The intake pipe — files, events, changes enter the system here |
-| integratewise-docs | Public documentation site |
-| integratewise-marketing | Marketing site with Sanity CMS |
+| Repository                   | What It Contributes                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| IntegrateWise - Memory       | The substrate — canonical memory vault that the folder monitor feeds into and the Twin reads from |
+| integratewise-live           | The engine — pipeline, memory, governance, billing, connectors, 25 CF Workers                     |
+| integratewise-ops            | The operational truth — proven working surfaces, 28 connected systems, founder view               |
+| IntegrateWise Folder Monitor | The intake pipe — files, events, changes enter the system here                                    |
+| integratewise-docs           | Public documentation site                                                                         |
+| integratewise-marketing      | Marketing site with Sanity CMS                                                                    |
 
 ---
 

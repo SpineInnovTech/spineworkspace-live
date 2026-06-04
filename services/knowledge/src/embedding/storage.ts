@@ -1,10 +1,10 @@
 /**
  * Embedding Storage
  *
- * Handles persistence of embeddings to the database with pgvector.
+ * Handles persistence of embeddings to the database via Pipeline db-proxy.
+ * Also performs dual-writes to Cloudflare Vectorize and Cloudflare AI Search.
  */
 
-import { neon } from "@neondatabase/serverless";
 import type { Chunk } from "../chunking";
 import { formatForPgVector } from "./service";
 
@@ -50,6 +50,46 @@ export interface StoreChunkOptions {
 }
 
 // ============================================================================
+// DB Proxy Helper
+// ============================================================================
+
+async function queryDbProxy(
+  env: any,
+  table: string,
+  method: "GET" | "POST" | "PATCH" | "DELETE",
+  query?: string,
+  payload?: any,
+  headers?: Record<string, string>
+): Promise<any> {
+  const pipeline = env?.PIPELINE || env;
+  const url = typeof pipeline === "string" ? pipeline : "http://pipeline/api/v1/db-proxy";
+
+  const init: RequestInit = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      table,
+      method,
+      query,
+      payload,
+      headers,
+    }),
+  };
+
+  const response =
+    typeof pipeline === "string" ? await fetch(url, init) : await pipeline.fetch(url, init);
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`db-proxy error: ${response.status} - ${errText}`);
+  }
+
+  return response.json();
+}
+
+// ============================================================================
 // Chunk Storage
 // ============================================================================
 
@@ -57,138 +97,121 @@ export interface StoreChunkOptions {
  * Store chunks in the database
  */
 export async function storeChunks(
-  dbUrl: string,
+  env: any,
   chunks: Chunk[],
   options: StoreChunkOptions
 ): Promise<string[]> {
-  const sql = neon(dbUrl);
-  const chunkIds: string[] = [];
+  if (chunks.length === 0) return [];
 
-  for (const chunk of chunks) {
-    try {
-      const result = await sql`
-        INSERT INTO document_chunks (
-          tenant_id,
-          chunk_index,
-          chunk_type,
-          content,
-          content_hash,
-          char_start,
-          char_end,
-          token_count,
-          source_type,
-          source_name,
-          entity_type,
-          entity_id,
-          file_id,
-          session_id
-        ) VALUES (
-          ${options.tenantId}::uuid,
-          ${chunk.metadata.chunkIndex},
-          ${chunk.metadata.chunkType},
-          ${chunk.content},
-          ${chunk.contentHash},
-          ${chunk.metadata.charStart || null},
-          ${chunk.metadata.charEnd || null},
-          ${chunk.metadata.tokenCount || null},
-          ${options.sourceType},
-          ${options.sourceName || null},
-          ${options.entityType || null},
-          ${options.entityId || null},
-          ${options.fileId ? options.fileId : null}::uuid,
-          ${options.sessionId ? options.sessionId : null}::uuid
-        )
-        ON CONFLICT (tenant_id, content_hash) DO UPDATE SET
-          updated_at = NOW()
-        RETURNING id
-      `;
+  const payload = chunks.map((chunk) => ({
+    tenant_id: options.tenantId,
+    chunk_index: chunk.metadata.chunkIndex,
+    chunk_type: chunk.metadata.chunkType,
+    content: chunk.content,
+    content_hash: chunk.contentHash,
+    char_start: chunk.metadata.charStart || null,
+    char_end: chunk.metadata.charEnd || null,
+    token_count: chunk.metadata.tokenCount || null,
+    source_type: options.sourceType,
+    source_name: options.sourceName || null,
+    entity_type: options.entityType || null,
+    entity_id: options.entityId || null,
+    file_id: options.fileId || null,
+    session_id: options.sessionId || null,
+  }));
 
-      chunkIds.push(result[0].id);
-    } catch (error: any) {
-      console.error(`Failed to store chunk ${chunk.metadata.chunkIndex}:`, error.message);
-      throw error;
-    }
+  try {
+    const results = await queryDbProxy(
+      env,
+      "knowledge.document_chunks",
+      "POST",
+      undefined,
+      payload,
+      {
+        Prefer: "resolution=merge-duplicates,return=representation",
+      }
+    );
+    return results.map((r: any) => r.id);
+  } catch (error: any) {
+    console.error("Failed to store chunks:", error.message);
+    throw error;
   }
-
-  return chunkIds;
 }
 
 /**
  * Get chunks by IDs
  */
-export async function getChunksByIds(dbUrl: string, chunkIds: string[]): Promise<StoredChunk[]> {
-  const sql = neon(dbUrl);
+export async function getChunksByIds(env: any, chunkIds: string[]): Promise<StoredChunk[]> {
+  if (chunkIds.length === 0) return [];
 
-  const results = await sql`
-    SELECT 
-      id, tenant_id, content, content_hash,
-      chunk_index, chunk_type, char_start, char_end, token_count,
-      source_type, source_name, entity_type, entity_id,
-      file_id, session_id
-    FROM document_chunks
-    WHERE id = ANY(${chunkIds}::uuid[])
-  `;
+  try {
+    const results = await queryDbProxy(
+      env,
+      "knowledge.document_chunks",
+      "GET",
+      `select=id,tenant_id,content,content_hash,chunk_index,chunk_type,char_start,char_end,token_count,source_type,source_name,entity_type,entity_id,file_id,session_id&id=in.(${chunkIds.join(",")})`
+    );
 
-  return results.map((r) => ({
-    id: r.id,
-    tenantId: r.tenant_id,
-    content: r.content,
-    contentHash: r.content_hash,
-    chunkIndex: r.chunk_index,
-    chunkType: r.chunk_type,
-    charStart: r.char_start,
-    charEnd: r.char_end,
-    tokenCount: r.token_count,
-    sourceType: r.source_type,
-    sourceName: r.source_name,
-    entityType: r.entity_type,
-    entityId: r.entity_id,
-    fileId: r.file_id,
-    sessionId: r.session_id,
-  }));
+    return results.map((r: any) => ({
+      id: r.id,
+      tenantId: r.tenant_id,
+      content: r.content,
+      contentHash: r.content_hash,
+      chunkIndex: r.chunk_index,
+      chunkType: r.chunk_type,
+      charStart: r.char_start,
+      charEnd: r.char_end,
+      tokenCount: r.token_count,
+      sourceType: r.source_type,
+      sourceName: r.source_name,
+      entityType: r.entity_type,
+      entityId: r.entity_id,
+      fileId: r.file_id,
+      sessionId: r.session_id,
+    }));
+  } catch (error: any) {
+    console.error("Failed to get chunks by ids:", error.message);
+    throw error;
+  }
 }
 
 /**
  * Get chunks without embeddings (for backfill)
  */
 export async function getChunksWithoutEmbeddings(
-  dbUrl: string,
+  env: any,
   tenantId: string,
   limit: number = 100
 ): Promise<StoredChunk[]> {
-  const sql = neon(dbUrl);
+  try {
+    const results = await queryDbProxy(
+      env,
+      "knowledge.document_chunks",
+      "GET",
+      `select=id,tenant_id,content,content_hash,chunk_index,chunk_type,char_start,char_end,token_count,source_type,source_name,entity_type,entity_id,file_id,session_id,chunk_embeddings!left(id)&tenant_id=eq.${tenantId}&chunk_embeddings.id=is.null&order=created_at.desc&limit=${limit}`
+    );
 
-  const results = await sql`
-    SELECT 
-      dc.id, dc.tenant_id, dc.content, dc.content_hash,
-      dc.chunk_index, dc.chunk_type, dc.char_start, dc.char_end, dc.token_count,
-      dc.source_type, dc.source_name, dc.entity_type, dc.entity_id,
-      dc.file_id, dc.session_id
-    FROM document_chunks dc
-    LEFT JOIN chunk_embeddings ce ON ce.chunk_id = dc.id
-    WHERE dc.tenant_id = ${tenantId}::uuid
-    AND ce.id IS NULL
-    ORDER BY dc.created_at DESC
-    LIMIT ${limit}
-  `;
-
-  return results.map((r) => ({
-    id: r.id,
-    tenantId: r.tenant_id,
-    content: r.content,
-    contentHash: r.content_hash,
-    chunkIndex: r.chunk_index,
-    chunkType: r.chunk_type,
-    charStart: r.char_start,
-    charEnd: r.char_end,
-    tokenCount: r.token_count,
-    sourceType: r.source_type,
-    sourceName: r.source_name,
-    entityType: r.entity_type,
-    entityId: r.entity_id,
-    fileId: r.file_id,
-    sessionId: r.session_id,
-  }));
+    return results.map((r: any) => ({
+      id: r.id,
+      tenantId: r.tenant_id,
+      content: r.content,
+      contentHash: r.content_hash,
+      chunkIndex: r.chunk_index,
+      chunkType: r.chunk_type,
+      charStart: r.char_start,
+      charEnd: r.char_end,
+      tokenCount: r.token_count,
+      sourceType: r.source_type,
+      sourceName: r.source_name,
+      entityType: r.entity_type,
+      entityId: r.entity_id,
+      fileId: r.file_id,
+      sessionId: r.session_id,
+    }));
+  } catch (error: any) {
+    console.error("Failed to get chunks without embeddings:", error.message);
+    throw error;
+  }
 }
 
 // ============================================================================
@@ -199,7 +222,7 @@ export async function getChunksWithoutEmbeddings(
  * Store embeddings in the database
  */
 export async function storeEmbeddings(
-  dbUrl: string,
+  env: any,
   tenantId: string,
   embeddings: Array<{
     chunkId: string;
@@ -207,42 +230,60 @@ export async function storeEmbeddings(
     model: string;
   }>
 ): Promise<string[]> {
-  const sql = neon(dbUrl);
-  const embeddingIds: string[] = [];
+  if (embeddings.length === 0) return [];
 
-  for (const emb of embeddings) {
-    const vectorStr = formatForPgVector(emb.embedding);
+  // 1. Write to Supabase via db-proxy
+  const payload = embeddings.map((emb) => ({
+    tenant_id: tenantId,
+    chunk_id: emb.chunkId,
+    embedding: formatForPgVector(emb.embedding),
+    model_name: emb.model,
+    dimensions: emb.embedding.length,
+  }));
 
-    const result = await sql`
-      INSERT INTO chunk_embeddings (
-        tenant_id,
-        chunk_id,
-        embedding,
-        model_name,
-        dimensions
-      ) VALUES (
-        ${tenantId}::uuid,
-        ${emb.chunkId}::uuid,
-        ${vectorStr}::vector,
-        ${emb.model},
-        ${emb.embedding.length}
-      )
-      ON CONFLICT (chunk_id, model_name) DO UPDATE SET
-        embedding = EXCLUDED.embedding
-      RETURNING id
-    `;
+  try {
+    const results = await queryDbProxy(
+      env,
+      "knowledge.chunk_embeddings",
+      "POST",
+      undefined,
+      payload,
+      {
+        Prefer: "resolution=merge-duplicates,return=representation",
+      }
+    );
 
-    embeddingIds.push(result[0].id);
+    // 2. Also write to CF Vectorize if bound in the environment
+    if (env?.VECTORIZE_INDEX) {
+      try {
+        const vectors = embeddings.map((emb) => ({
+          id: emb.chunkId,
+          values: emb.embedding,
+          metadata: {
+            tenant_id: tenantId,
+            model: emb.model,
+          },
+        }));
+        await env.VECTORIZE_INDEX.upsert(vectors);
+        console.log(`[Vectorize] Upserted ${vectors.length} vectors to CF Vectorize`);
+      } catch (vecErr: any) {
+        console.error(`[Vectorize] Failed to upsert to CF Vectorize: ${vecErr.message}`);
+        // Do not fail the write if Vectorize upsert fails
+      }
+    }
+
+    return results.map((r: any) => r.id);
+  } catch (error: any) {
+    console.error("Failed to store embeddings:", error.message);
+    throw error;
   }
-
-  return embeddingIds;
 }
 
 /**
  * Store session embeddings
  */
 export async function storeSessionEmbedding(
-  dbUrl: string,
+  env: any,
   tenantId: string,
   sessionId: string,
   embeddingType: "summary" | "memory" | "tool_call" | "full_session",
@@ -250,32 +291,61 @@ export async function storeSessionEmbedding(
   embedding: number[],
   model: string = "text-embedding-3-small"
 ): Promise<string> {
-  const sql = neon(dbUrl);
-  const vectorStr = formatForPgVector(embedding);
+  // 1. Write to Supabase via db-proxy
+  const payload = {
+    tenant_id: tenantId,
+    session_id: sessionId,
+    embedding_type: embeddingType,
+    content_embedded: contentEmbedded,
+    embedding: formatForPgVector(embedding),
+    model_name: model,
+  };
 
-  const result = await sql`
-    INSERT INTO session_embeddings (
-      tenant_id,
-      session_id,
-      embedding_type,
-      content_embedded,
-      embedding,
-      model_name
-    ) VALUES (
-      ${tenantId}::uuid,
-      ${sessionId}::uuid,
-      ${embeddingType},
-      ${contentEmbedded},
-      ${vectorStr}::vector,
-      ${model}
-    )
-    ON CONFLICT (session_id, embedding_type) DO UPDATE SET
-      content_embedded = EXCLUDED.content_embedded,
-      embedding = EXCLUDED.embedding
-    RETURNING id
-  `;
+  try {
+    const results = await queryDbProxy(
+      env,
+      "knowledge.session_embeddings",
+      "POST",
+      undefined,
+      payload,
+      {
+        Prefer: "resolution=merge-duplicates,return=representation",
+      }
+    );
 
-  return result[0].id;
+    // 2. Also write to CF AI Search if bound in the environment
+    if (env?.AI_SEARCH) {
+      try {
+        const instance = env.AI_SEARCH.get("integratewise-knowledge");
+        const docId = `session-${sessionId}-${embeddingType}`;
+        const markdown = `
+# Session ${sessionId} (${embeddingType})
+- Session ID: ${sessionId}
+- Embedding Type: ${embeddingType}
+- Tenant ID: ${tenantId}
+
+${contentEmbedded}
+`.trim();
+
+        await instance.items.upload(`${docId}.md`, markdown, {
+          metadata: {
+            session_id: sessionId,
+            embedding_type: embeddingType,
+            tenant_id: tenantId,
+          },
+        });
+        console.log(`[AISearch] Uploaded session embedding ${docId} to AI Search`);
+      } catch (aiErr: any) {
+        console.error(`[AISearch] Failed to upload to AI Search: ${aiErr.message}`);
+        // Do not fail the write if AI Search upload fails
+      }
+    }
+
+    return results[0].id;
+  } catch (error: any) {
+    console.error("Failed to store session embedding:", error.message);
+    throw error;
+  }
 }
 
 // ============================================================================
@@ -286,7 +356,7 @@ export async function storeSessionEmbedding(
  * Process and store document: chunk + embed + store
  */
 export async function processAndStoreDocument(
-  dbUrl: string,
+  env: any,
   content: string,
   options: StoreChunkOptions & {
     embedder: {
@@ -303,7 +373,6 @@ export async function processAndStoreDocument(
   totalChunks: number;
   totalTokens: number;
 }> {
-  // Import chunker dynamically to avoid circular deps
   const { chunkDocument } = await import("../chunking");
 
   // 1. Chunk the document
@@ -313,7 +382,7 @@ export async function processAndStoreDocument(
   });
 
   // 2. Store chunks
-  const chunkIds = await storeChunks(dbUrl, chunkResult.chunks, options);
+  const chunkIds = await storeChunks(env, chunkResult.chunks, options);
 
   // 3. Generate embeddings
   const texts = chunkResult.chunks.map((c) => c.content);
@@ -326,7 +395,7 @@ export async function processAndStoreDocument(
     model: embeddingResult.model,
   }));
 
-  const embeddingIds = await storeEmbeddings(dbUrl, options.tenantId, embeddingsToStore);
+  const embeddingIds = await storeEmbeddings(env, options.tenantId, embeddingsToStore);
 
   return {
     chunkIds,
@@ -340,7 +409,7 @@ export async function processAndStoreDocument(
  * Backfill embeddings for chunks that don't have them
  */
 export async function backfillEmbeddings(
-  dbUrl: string,
+  env: any,
   tenantId: string,
   embedder: {
     embedBatch: (texts: string[]) => Promise<{
@@ -354,7 +423,7 @@ export async function backfillEmbeddings(
   let failed = 0;
 
   while (true) {
-    const chunks = await getChunksWithoutEmbeddings(dbUrl, tenantId, batchSize);
+    const chunks = await getChunksWithoutEmbeddings(env, tenantId, batchSize);
 
     if (chunks.length === 0) break;
 
@@ -368,7 +437,7 @@ export async function backfillEmbeddings(
         model: result.model,
       }));
 
-      await storeEmbeddings(dbUrl, tenantId, embeddingsToStore);
+      await storeEmbeddings(env, tenantId, embeddingsToStore);
       processed += chunks.length;
     } catch (error) {
       console.error("Backfill batch failed:", error);

@@ -22,7 +22,7 @@ export const PUBLIC_JWK = {
   e: "AQAB",
   kid: "iw-oauth-key-1",
   alg: "RS256",
-  use: "sig"
+  use: "sig",
 };
 
 // Default Private JWK (fallback for dev/staging).
@@ -39,7 +39,7 @@ export const DEFAULT_PRIVATE_JWK = {
   qi: "ebfxD62OtmMD_8G8WzYG57NUdSIpOBtOyOa1gL1xpXVupOBQ-n8GHGISPqX__mIqMmoLgJ-sGxQY8Cx-uyfI2jFOa_4K32cKHG3BlQruKtGRIFSl7f4KwZ5u6ZjdhH_MQ-mJSynuFZ9KW9yJFEPVizYKy_zZ3ttdHwugrXtlVNQ",
   kid: "iw-oauth-key-1",
   alg: "RS256",
-  use: "sig"
+  use: "sig",
 };
 
 // Base64URL encoding/decoding helper utilities
@@ -81,17 +81,17 @@ export async function signJWT(
   privateJwkJson?: string
 ): Promise<string> {
   const privateJwk = privateJwkJson ? JSON.parse(privateJwkJson) : DEFAULT_PRIVATE_JWK;
-  
+
   const header = {
     alg: "RS256",
     typ: "JWT",
-    kid: privateJwk.kid || "iw-oauth-key-1"
+    kid: privateJwk.kid || "iw-oauth-key-1",
   };
 
-  const fullPayload: JWTPayload = {
+  const fullPayload = {
     ...payload,
-    iat: Math.floor(Date.now() / 1000)
-  };
+    iat: Math.floor(Date.now() / 1000),
+  } as JWTPayload;
 
   const headerB64 = base64UrlEncode(JSON.stringify(header));
   const payloadB64 = base64UrlEncode(JSON.stringify(fullPayload));
@@ -107,11 +107,7 @@ export async function signJWT(
     ["sign"]
   );
 
-  const signatureBuffer = await crypto.subtle.sign(
-    "RSASSA-PKCS1-v1_5",
-    cryptoKey,
-    dataBytes
-  );
+  const signatureBuffer = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cryptoKey, dataBytes);
 
   const signatureB64 = arrayBufferToBase64Url(signatureBuffer);
   return `${signingData}.${signatureB64}`;

@@ -133,16 +133,16 @@ service = "integratewise-knowledge"
 binding = "CONNECTOR_SYNC"
 service = "integratewise-connector-sync"
 
-[env.staging]
-name = "integratewise-connector-staging"
+[env.test]
+name = "integratewise-connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[[env.staging.r2_buckets]]
+[[env.test.r2_buckets]]
 binding = "FILES"
 bucket_name = "integratewise-files-staging"
 
-[env.production]
-name = "integratewise-connector"
+[env.prod]
+name = "integratewise-connector-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]

@@ -8,7 +8,7 @@
  */
 
 import { Hono } from "hono";
-import { neon } from "@neondatabase/serverless";
+import { neonShim as neon } from "./db-shim";
 import { z } from "zod";
 import { cors } from "hono/cors";
 import { enforceTenantLimits, getTenantAllowedEntityTypes } from "@integratewise/connector-utils";
@@ -136,7 +136,7 @@ function getEmbedder(env: Bindings): EmbeddingService {
 
 function getSearchService(env: Bindings): SearchService {
   const embedder = getEmbedder(env);
-  return createSearchService(env.DATABASE_URL, embedder);
+  return createSearchService(env, embedder);
 }
 
 // ============================================================================
@@ -215,7 +215,7 @@ app.get("/v1/knowledge/inbox", async (c) => {
   const offset = Number(c.req.query("offset")) || 0;
 
   try {
-    const sql = neon(c.env.DATABASE_URL);
+    const sql = neon(c.env);
     const rows = await sql`
             SELECT id, message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, created_at
             FROM triage_results
@@ -385,7 +385,7 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
       );
     }
 
-    const sql = neon(c.env.DATABASE_URL);
+    const sql = neon(c.env);
 
     // Get current triage item
     const existing = await sql`
@@ -476,7 +476,7 @@ app.get("/v1/triage/approved", async (c) => {
   const limit = Math.min(parseInt(c.req.query("limit") || "100", 10), 500);
 
   try {
-    const sql = neon(c.env.DATABASE_URL);
+    const sql = neon(c.env);
 
     let query = sql`
       SELECT id, message_id, platform, content, priority, category, confidence, 
@@ -808,7 +808,7 @@ app.get("/v1/knowledge/topics", async (c) => {
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
   }
 
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     const topics = await sql`
@@ -869,7 +869,7 @@ app.get("/v1/knowledge/memories", async (c) => {
   }
 
   const q = c.req.query("q");
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     let memories;
@@ -933,7 +933,7 @@ app.get("/v1/context/:entityId", async (c) => {
 
   const entityId = c.req.param("entityId");
   const limit = parseInt(c.req.query("limit") || "10");
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     const items = await sql`
@@ -976,7 +976,7 @@ app.get("/v1/memories", async (c) => {
 
   const entityId = c.req.query("entity_id");
   const limit = parseInt(c.req.query("limit") || "15");
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     const memories = await sql`
@@ -1015,7 +1015,7 @@ app.post("/v1/knowledge/topics", async (c) => {
   if (!tenantId)
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
 
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
   let body: any;
   try {
     body = await c.req.json();
@@ -1046,7 +1046,7 @@ app.put("/v1/knowledge/topics/:id", async (c) => {
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
 
   const topicId = c.req.param("id");
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
   let body: any;
   try {
     body = await c.req.json();
@@ -1077,7 +1077,7 @@ app.delete("/v1/knowledge/topics/:id", async (c) => {
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
 
   const topicId = c.req.param("id");
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     await sql`DELETE FROM consolidated_memories WHERE id = ${topicId} AND tenant_id = ${tenantId}`;
@@ -1097,7 +1097,7 @@ app.get("/v1/knowledge/documents", async (c) => {
   if (!tenantId)
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
 
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     const docs = await sql`
@@ -1144,7 +1144,7 @@ app.get("/v1/triage/status", async (c) => {
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
   }
 
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     // Count sessions and consolidated memories for this tenant
@@ -1217,7 +1217,7 @@ app.post("/v1/triage/run", async (c) => {
   });
 
   // ── Real consolidation: read approved triage items, group, summarize, store ──
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   // 1. Determine time window based on type
   const now = new Date();
@@ -1495,7 +1495,7 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
   });
 
   try {
-    const sql = neon(c.env.DATABASE_URL);
+    const sql = neon(c.env);
     await sql`
             INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, approval_status, created_at, updated_at)
             VALUES (${sessionId}, 'integratewise_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, ${triageConfidence}, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture", auto_approved: autoApproved })}, ${approvalStatus}, NOW(), NOW())
@@ -1560,7 +1560,7 @@ app.get("/v1/triage/approved", async (c) => {
   const limit = Math.min(Number(c.req.query("limit")) || 500, 500);
 
   try {
-    const sql = neon(c.env.DATABASE_URL);
+    const sql = neon(c.env);
     const rows = await sql`
             SELECT id, message_id, platform, content, priority, category, metadata, created_at
             FROM triage_results
@@ -1597,7 +1597,7 @@ app.get("/v1/triage/results", async (c) => {
   const limit = Math.min(Number(c.req.query("limit")) || 50, 100);
   const offset = Number(c.req.query("offset")) || 0;
 
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     // triage_results: tenant_id is in metadata JSONB
@@ -1657,7 +1657,7 @@ app.patch("/v1/triage/:id", async (c) => {
   const userId = c.req.header("x-user-id") || "system";
 
   try {
-    const sql = neon(c.env.DATABASE_URL);
+    const sql = neon(c.env);
     const updated = await sql`
             UPDATE triage_results
             SET approval_status = ${approvalStatus},
@@ -1707,7 +1707,7 @@ app.get("/v1/knowledge/processing-status/:id", async (c) => {
   }
 
   const fileId = c.req.param("id");
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     const rows = await sql`
@@ -1784,7 +1784,7 @@ app.post("/v1/knowledge/extraction-feedback", async (c) => {
     );
   }
 
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     const feedbackId = generateUUID();
@@ -1823,7 +1823,7 @@ app.post("/v1/knowledge/reprocess/:id", async (c) => {
   }
 
   const fileId = c.req.param("id");
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
 
   try {
     // Get the file and its latest content
@@ -1894,7 +1894,7 @@ const LegacyIngestSchema = z.object({
 
 app.post("/v1/knowledge/ingest", async (c) => {
   const correlationId = getCorrelationId(c);
-  const sql = neon(c.env.DATABASE_URL);
+  const sql = neon(c.env);
   try {
     const body = await c.req.json();
     const result = LegacyIngestSchema.safeParse(body);

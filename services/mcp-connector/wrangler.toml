@@ -94,6 +94,10 @@ service = "integratewise-knowledge"
 binding = "CONTINUITY"
 service = "integratewise-continuity"
 
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
 # D1 for Flow C sessions / entity linking
 # NOTE: MCP-Connector is embedded in the Connector worker (v3.6). The Connector passes
 # env.EDGE_DB as env.DB at runtime. This standalone D1 binding is for dev/testing only.
@@ -102,60 +106,116 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[env.staging]
-name = "integratewise-mcp-connector-staging"
+[env.test]
+name = "integratewise-mcp-connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[env.production]
-name = "integratewise-mcp-connector"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-
-[[env.production.kv_namespaces]]
+[[env.test.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
 id = "16510bf2287a45d8b24163ddafd3d302"
 
-[[env.production.queues.producers]]
+[[env.test.queues.producers]]
 queue = "knowledge-ingest"
 binding = "KNOWLEDGE_QUEUE"
 
-[[env.production.queues.producers]]
+[[env.test.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
-[[env.production.secrets_store_secrets]]
+[[env.test.secrets_store_secrets]]
 binding = "SUPABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_URL"
 
-[[env.production.secrets_store_secrets]]
+[[env.test.secrets_store_secrets]]
 binding = "SUPABASE_SERVICE_ROLE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
-[[env.production.d1_databases]]
+[[env.test.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[env.production.services]]
+[[env.test.services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "integratewise-knowledge-test"
 
-[[env.production.services]]
+[[env.test.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "integratewise-continuity-test"
 
-[env.production.vars]
-ENVIRONMENT = "production"
+[[env.test.services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline-test"
+
+[env.test.vars]
+ENVIRONMENT = "test"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 
-# Add missing secrets to production env
-[[env.production.secrets_store_secrets]]
+[[env.test.secrets_store_secrets]]
 binding = "GITHUB_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_WEBHOOK_SECRET"
 
-[[env.production.secrets_store_secrets]]
+[[env.test.secrets_store_secrets]]
+binding = "CODA_API_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CODA_API_TOKEN"
+
+[env.prod]
+name = "integratewise-mcp-connector-prod"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.prod.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "16510bf2287a45d8b24163ddafd3d302"
+
+[[env.prod.queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge-prod"
+
+[[env.prod.services]]
+binding = "CONTINUITY"
+service = "integratewise-continuity-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline-prod"
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_WEBHOOK_SECRET"
+
+[[env.prod.secrets_store_secrets]]
 binding = "CODA_API_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "CODA_API_TOKEN"
