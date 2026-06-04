@@ -87,28 +87,79 @@ NANGO           OAuth token management.                 Not business logic.
 
 ## A4. Storage Architecture
 
+### The CF Edge Stack (Complete — Runs Full Product Without Supabase)
+
 ```
-LAYER       TECHNOLOGY           PURPOSE                         ACCESS RULES
+PRIMITIVE    TECHNOLOGY           PURPOSE                         ROLE
 ──────────────────────────────────────────────────────────────────────────────
-R2          CF Object Storage    Raw document content            Cold. Source of truth for docs.
-                                                                 Never accessed by Twin.
-                                                                 Never queried directly.
+D1           CF SQLite (edge)     Structured data at edge         Spine entities, signals,
+                                                                  tenant/user records, metadata,
+                                                                  memory governance metadata.
 
-Supabase    Postgres (fortress)  Spine canonical truth +         Write: Pipeline only (db-proxy).
-                                 Memory governance metadata      Read: Never by agents.
-                                                                 Human browse: via D1 mirror.
+R2           CF Object Storage    Raw content (cold)              Documents, memory content,
+                                                                  file uploads. Source of truth
+                                                                  for all raw content.
 
-D1          CF SQLite (edge)     Spine mirror + signal store     Read: Twin reads Spine here.
-                                 + memory metadata mirror        Fast, structured, exact.
-                                                                 NOT for memory retrieval by Twin.
+Vectorize    CF AI Search         Embeddings + semantic index     THE ONLY memory retrieval
+                                                                  path for agents/Twin.
 
-Vectorize   CF AI Search         Memory embeddings               THE ONLY memory retrieval path
-                                 Semantic index                  for agents. Twin reads memory
-                                                                 here. Nowhere else.
+KV           CF KV                Hot cache (60-300s TTL)         Session state, connector status,
+                                                                  ADK routing, subscription tier,
+                                                                  entity cache.
 
-KV          CF KV               Hot cache (60-300s TTL)          Ephemeral. Entity cache.
-                                ADK routing cache                Signal cache. Connector status.
-                                                                 Never canonical truth.
+Queues       CF Queues            Async processing                pipeline-process, sync,
+                                                                  intelligence-events, knowledge.
+
+DOs          Durable Objects      Stateful long-lived sessions    HITL gate, folder watcher,
+                                                                  stream gateway.
+```
+
+### Two Operational Modes
+
+```
+INITIAL USERS (Full CF Edge Stack — no Supabase):
+  Spine:       D1 (entities, relationships, signals)
+  Memory:      R2 (content) + Vectorize (retrieval) + D1 (metadata)
+  Auth:        D1 (tenant/user records) + KV (session cache)
+  Sync:        Queues + KV (status tracking)
+  Files:       R2 (uploads, documents)
+  State:       DOs (HITL, sessions)
+
+  This IS the full product. Nothing missing.
+  No external database. All Cloudflare-native.
+
+PROMOTED USERS (CF Edge Stack + Supabase fortress):
+  Same edge stack for speed (D1 + KV + R2 + Vectorize + Queues + DOs)
+  PLUS: Supabase as canonical backup + durability layer
+  Pipeline writes to BOTH: D1 (edge) + Supabase (fortress)
+  If D1 is lost: rebuild from Supabase. Nothing lost.
+  Promotion: manual decision by Nirmal after reviewing usage patterns.
+```
+
+### Access Rules
+
+```
+LAYER       WHO READS                    WHO WRITES
+──────────────────────────────────────────────────────────────────────────────
+D1          Twin (Spine data)            Pipeline only (Spine writes)
+            Human (browse metadata)      Tenants service (user/tenant records)
+            Gateway (tenant resolution)  Triage Bot (memory metadata)
+
+R2          Never directly by Twin       Triage Bot (approved memory content)
+            Knowledge service (embed)    Knowledge service (document uploads)
+
+Vectorize   Twin (memory retrieval)      Triage Bot (after R2 write, indexes)
+            ONLY retrieval path for      Knowledge service (embeddings)
+            agent memory access
+
+KV          Gateway (session, tier)      Any service (ephemeral cache)
+            ADK (routing lookup)         Auto-expires (TTL-based)
+            Connector-sync (status)
+
+Queues      Consumer workers             Producer workers (any service)
+
+DOs         HITL consumers               HITL producers
+            Stream clients               Webhook processors
 ```
 
 ---
@@ -169,27 +220,28 @@ ORG MEMORY         Institutional knowledge. 8 categories:
 
 ```
 SPINE IS OPERATIONAL TRUTH.
-  What is the health score of Acme right now? → Spine.
-  What deals are closing this month? → Spine.
-  What tasks are overdue? → Spine.
+  What is the health score of Acme right now? → Spine (D1).
+  What deals are closing this month? → Spine (D1).
+  What tasks are overdue? → Spine (D1).
 
 SPINE IS NOT MEMORY.
   What did we learn from the Acme escalation? → Memory (Vectorize).
   What patterns have we seen? → Memory (Vectorize).
 
 WRITE PATH:
-  Source tool → Nango token → Connector → Loader (8 stages) →
-  Normalizer (8 stages) → Pipeline writes to Supabase → D1 mirror updated.
-  NOTHING ELSE WRITES TO SPINE. Pipeline is the sole credential holder.
+  Source tool → Nango token → Connector → SPINE SCHEMA HYDRATION
+  → Loader (8 stages) → Normalizer (8 stages) → Pipeline writes to D1.
+  For promoted users: Pipeline also writes to Supabase (dual-write).
+  NOTHING ELSE WRITES TO SPINE. Pipeline is the sole writer.
 
 READ PATH (for Twin):
   D1 only. Structured. Exact. Fast. Sub-10ms.
-  Twin NEVER reads Spine from Supabase directly.
+  Twin NEVER reads from Supabase. D1 IS the Spine for agents.
 
 SCHEMA:
   12 domains × 11 industry overlays = adaptive.
   Spine Selector at onboarding determines which schema activates.
-  tenant_spine_config controls everything downstream.
+  tenant_spine_config (D1) controls everything downstream.
 ```
 
 ---
@@ -325,8 +377,12 @@ Twin ↔ Writes:         NEVER direct. Always proposes. Governance decides.
 Triage Bot ↔ Spine:    NEVER. Triage Bot writes to Memory only. Pipeline writes to Spine.
 ADK ↔ State:           NEVER. Registry + cache. Stateless.
 R2 ↔ Twin:             NEVER. Twin reads Vectorize. R2 is cold storage.
-D1 ↔ Canonical:        NEVER. D1 is a mirror. Supabase is canonical.
 D1 ↔ Memory retrieval: NEVER for Twin. D1 metadata is for human browse only.
+                        Twin reads memory from Vectorize. Period.
+
+CF Edge stack IS the product for initial users.
+Supabase IS the fortress backup for promoted users.
+Both paths: downstream workers see the same data.
 ```
 
 ---
