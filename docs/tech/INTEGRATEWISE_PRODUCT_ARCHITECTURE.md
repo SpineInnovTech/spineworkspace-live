@@ -979,7 +979,236 @@ Every future session will have these as context. This conversation never needs r
 
 ---
 
+---
+
+# SECTION D — PRODUCT PILLARS & CONTINUITY BRIDGE
+
+---
+
+## D1. The Three Product Pillars
+
+```
+IW WORKSPACE     Where the Real Twin works.
+IW TWIN          The Digital Twin.
+IW GOVERNANCE    The trust between them.
+```
+
+---
+
+## D2. Real Twin vs Digital Twin
+
+```
+REAL TWIN (the user):
+  Works in IW Workspace.
+  Makes decisions.
+  Approves or declines proposals.
+  Connects tools.
+  Reviews insights at Entity 360.
+  The human. The authority. The source of intent.
+
+DIGITAL TWIN (the AI):
+  A continuously evolving representation of the user's work, context,
+  memory, relationships, commitments, and operating patterns.
+
+  Reads from Spine (operational truth).
+  Reads from Memory (institutional knowledge via Vectorize).
+  Reasons across both.
+  Learns through continuity (sessions compound, patterns promote).
+  Proposes actions.
+  Never bypasses Governance.
+
+  Model-agnostic. Runs on any LLM. The model is a parameter, not a dependency.
+  Not a chat interface — a true continuity layer synchronized with operational reality.
+
+IW GOVERNANCE (the trust layer):
+  Sits between Real Twin and Digital Twin.
+
+  Real Twin       ↕ Governance       ↕ Digital Twin
+
+  Everything proposed by the Digital Twin is:
+    Proposed → Scored → Approved → Recorded
+  before execution.
+
+  Nothing crosses without governance.
+  Triage Bot scores confidence.
+  Proposal queue holds pending actions.
+  HITL gate for uncertain decisions.
+  The boundary. The trust. The audit trail.
+```
+
+---
+
+## D3. Positioning Statement
+
+> IW Workspace is where you work. IW Twin is your Digital Twin.
+> IW Governance is the trust between you.
+
+> Real Twin and Digital Twin. Working together through shared context, memory, and governance.
+
+---
+
+## D4. IW Continuity Bridge (The Core Product Engine)
+
+The bridge is not MCP. MCP is a protocol adapter. The bridge is the normalization +
+continuity + governance layer that sits above any protocol.
+
+```
+IW CONTINUITY BRIDGE
+  ├── Loader (universal intake — any source, any format)
+  ├── Normalizer (8-stage, LLM-in-the-loop)
+  ├── Entity Resolution (one Person across HubSpot + Jira + Gmail)
+  ├── Trait Detection (18 traits, 7 resource types)
+  ├── Spine Cache (D1 — operational truth at edge)
+  ├── Delta Sync (cursor-based, schema-driven)
+  ├── Webhook Processing (real-time intake)
+  ├── Memory Linking (entity_refs to Spine entities)
+  └── Protocol Adapters
+        ├── MCP (Claude, ChatGPT, Perplexity, any MCP client)
+        ├── REST (browser apps, internal services)
+        ├── GraphQL (future)
+        └── Future protocols
+```
+
+### Why "Continuity Bridge" Not "MCP Bridge"
+
+```
+MCP is one protocol. It will be superseded or versioned.
+The bridge is permanent. The normalization is permanent.
+Entity Resolution is permanent. Trait Detection is permanent.
+
+Workato, Zapier, Composio — they route data.
+IntegrateWise normalizes, resolves, governs, remembers.
+
+The continuity is the moat.
+The normalization is the moat.
+The governed memory is the moat.
+MCP is just one door into the house.
+```
+
+### What Sits Above Protocol
+
+```
+Protocol layer (MCP / REST / GraphQL)
+       ↕
+GOVERNANCE (Zero Trust + Triage Bot + Proposal Queue + HITL)
+       ↕
+CONTINUITY BRIDGE (Loader + Normalizer + Entity Resolution + Spine Cache)
+       ↕
+MEMORY (R2 + Vectorize + governed org_memory)
+       ↕
+TOOLS (50+ connectors via Nango + adapters)
+```
+
+---
+
+## D5. Connection Paths (Corrected — No Supabase for Initial Users)
+
+Per D-011: CF edge creates user first. Supabase only after promotion (usage review, Nirmal decides).
+
+### Onboarding Sequence
+
+```
+Signup → Role + Department + Industry
+  → Schema Selection (writes D1 tenant_spine_config)
+  → Connector Projection (Nango Connect UI)
+  → Auth Flow (Nango handles OAuth)
+  → SPINE SCHEMA HYDRATION
+  → Loader → Normalizer → Spine D1 (creamy initial load)
+  → Dashboard loads with real data
+```
+
+### Three Connection Paths
+
+```
+PATH 1 — NANGO (OAuth, Nango holds tokens)
+  User connects tool → Nango handles OAuth + token storage + refresh.
+  Metadata: D1 tenant_spine_config.connector_configs
+  Status: KV CONNECTOR_STATUS
+  Data flow:
+    SPINE SCHEMA HYDRATION (validate entity types against config)
+    → getConnectionToken() → adapter
+    → Loader → Normalizer → Spine D1
+  Supabase: NOT INVOLVED. Nango holds tokens. D1 holds config. KV holds status.
+
+PATH 2 — API WRAPPER (non-MCP tools, REST APIs wrapped by us)
+  Auth: API Key in D1 or Nango for OAuth ones.
+  Same pipeline:
+    SPINE SCHEMA HYDRATION
+    → Loader → Normalizer → Spine D1
+  ALL data — API calls, AI connectors, internal apps — goes through Loader → Normalizer.
+  NOTHING reaches Spine D1 without the pipeline.
+
+PATH 3 — NATIVE MCP (tools that speak MCP protocol natively)
+  Claude / ChatGPT / Perplexity / Agent frameworks → mcp.integratewise.ai
+  Auth: CF Zero Trust (Service Token) or Bearer JWT
+  These are READERS + GOVERNED WRITERS:
+    Read: D1 Spine + Vectorize Memory (via MCP tools)
+    Write: memory.propose → Triage Bot → governed path
+  Native MCP clients DO NOT go through Loader/Normalizer — data is already structured.
+  They speak to Spine directly through the MCP protocol adapter.
+  But: NO non-MCP connector calls our MCP directly. Only native MCP speakers.
+```
+
+### The Hard Rules
+
+```
+ALL NON-MCP DATA INGESTION follows ONE path:
+  Source → Schema Hydration → Loader → Normalizer → Spine D1
+
+NOTHING touches Spine D1 without Loader → Normalizer. Period.
+NOTHING reads from Spine without going through MCP + ADK (for agents).
+  Or REST (for frontends via gateway).
+
+NATIVE MCP CLIENTS can call mcp.integratewise.ai directly.
+  They read from Spine + Memory. They propose through governance.
+  This is correct because MCP protocol IS already normalized/structured.
+
+NON-MCP CONNECTORS never call our MCP. They go through Loader → Normalizer.
+  API Wrapper path. Always.
+
+MCP = MCP (protocol adapter) + ADK (registry + cache)
+  Together: the agent-facing interface to the Continuity Bridge.
+  ADK resolves routing. MCP provides the protocol. Both stateless.
+```
+
+### What Is NOT Needed (Removed)
+
+```
+✗ Supabase connectors table (Nango holds tokens)
+✗ token-refresh.ts direct Supabase reads (Nango handles refresh)
+✗ Direct OAuth in tenants service for new users (use Nango)
+✗ @supabase/supabase-js for connector auth (Nango replaces)
+```
+
+---
+
+## D6. The Publishable Asset — IW Continuity Bridge
+
+```
+WHAT WE CAN PUBLISH:
+  Combined Loader + Normalizer + Spine Cache as a standalone bridge.
+  Open or commercial — available for any user globally.
+
+WHAT IT DOES:
+  Any system → Continuity Bridge → Normalized Spine
+  Then: any MCP client (ChatGPT, Claude, Perplexity, custom agents)
+  can read from the Spine through the MCP protocol adapter.
+
+WHY IT MATTERS:
+  Right now: ChatGPT can call tools, but has no continuity.
+  With IW Bridge: ChatGPT reads from a continuously synchronized,
+  normalized context layer. It remembers. It has operational truth.
+
+THIS IS THE WEDGE:
+  Not "connect tools to MCP" (commodity).
+  "Connect any system ONCE. Every AI operates from the same normalized continuity layer."
+  That is much harder to copy.
+```
+
+---
+
 _No Hermes. No Claw. No n8n. No Python. No CouchDB. No Neon._
-_One Twin. Model-agnostic. One Spine. One protocol (MCP). One loop that never breaks._
+_One Twin. Model-agnostic. One Spine. One protocol adapter (MCP). One loop that never breaks._
+_Real Twin and Digital Twin. Working together through shared context, memory, and governance._
 _Build the memory loop first. Everything else falls into place._
 _One document. Complete. Final._
