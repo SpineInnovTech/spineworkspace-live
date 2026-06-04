@@ -387,6 +387,84 @@ Both paths: downstream workers see the same data.
 
 ---
 
+## A12. Known Gaps & Mitigations
+
+### Concern 1 — Vectorize Cold-Start
+
+Until WIRE 8 (Vectorize pipeline) is live, Entity 360 serves Spine data only.
+Twin memory layers 2 and 6 are empty. The system functions but is significantly
+less useful without semantic memory retrieval. WIRE 8 is the highest-value wire
+after the memory loop capture path (C2 stages 1-5).
+
+### Concern 2 — D1 Recovery for Initial Users
+
+For initial users (no Supabase), D1 is the only copy. If D1 is corrupted or lost,
+data is gone. Mitigation: Pipeline writes a lightweight R2 backup of every Spine
+write as a JSON line file per tenant per day. This is not Supabase-level durability,
+but provides a recovery path.
+
+```
+Pipeline write to D1 → also appends to R2: spine-backup/{tenant_id}/{date}.jsonl
+Recovery: replay JSONL into D1 from R2 backup.
+Cost: ~$0. R2 writes are free. Storage is pennies.
+```
+
+### Concern 3 — R2 → Vectorize Non-Atomic Write
+
+True atomicity across R2 + Vectorize + D1 is not achievable in one transaction.
+If Vectorize indexing fails after R2 write, content exists but is invisible to Twin.
+
+Mitigation: reindex job.
+
+```
+Scheduled (daily or on-demand):
+  Scan R2 memory/{tenant_id}/ keys
+  Compare against Vectorize metadata (memory_id index)
+  Any R2 key missing from Vectorize → re-chunk, re-embed, re-index
+  Idempotent. Safe to run repeatedly.
+```
+
+### Concern 4 — Gateway as Single Point
+
+Gateway handles: auth, rate limiting, MCP routing, Zero Trust, tenant resolution.
+If Gateway fails, nothing works. Mitigations:
+
+- CF Workers have built-in global redundancy (deployed to 300+ edge locations)
+- Gateway is stateless — no single-instance failure mode
+- Circuit breaker: if downstream service binding times out, gateway returns
+  503 with retry-after header (not a hang)
+- Health probes on all downstream services (/health endpoints)
+- Fallback: critical D1 reads (tenant resolution) can be cached in KV with
+  30-second TTL — survives brief D1 hiccups
+
+### Concern 5 — Initial Memory Load Backpressure
+
+1,017+ documents proposed simultaneously could overwhelm the live governance queue.
+Mitigation: separate queue + rate limiting.
+
+```
+Initial load uses: BULK_MEMORY_QUEUE (separate from live pipeline-process queue)
+Rate: max 10 concurrent proposals (step.do() concurrency limit in CF Workflow)
+Priority: lower than live operations (live queue always processed first)
+Isolation: bulk load never blocks real-time signals or user proposals
+```
+
+### Concern 6 — Intelligence Worker Think vs Act Isolation
+
+Think (proposal generation) and Act (execution) have inverse failure modes.
+Both live in the same worker but consume from different queues:
+
+```
+intelligence-events queue → Think (proposal generation)
+intelligence-act queue    → Act (execution)
+
+Separate queue consumers = separate CPU budgets.
+Act spike doesn't starve Think. Think failure doesn't block Act.
+Already architected this way via CF Queue consumer bindings.
+```
+
+---
+
 ---
 
 # SECTION B — PRODUCT REQUIREMENTS & TRAJECTORIES (PRT)
