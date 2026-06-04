@@ -42,6 +42,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
+import { routeProjectionRequest } from "./projections";
 
 export interface Env {
   // Consolidated downstream Workers (v3.6: 5 external + L2)
@@ -93,8 +94,10 @@ type RouteTarget =
   | "INTERNAL_ADMIN"
   | "INTERNAL_BILLING"
   | "INTERNAL_TENANTS"
-  | "INTERNAL_SUPPORT";
+  | "INTERNAL_SUPPORT"
+  | "INTERNAL_PROJECTIONS";
 const ROUTES: [string, RouteTarget][] = [
+  ["/api/v1/projections", "INTERNAL_PROJECTIONS"],
   ["/api/v1/billing", "INTERNAL_BILLING"],
   ["/api/v1/tenants", "INTERNAL_TENANTS"],
   ["/api/v1/support", "INTERNAL_SUPPORT"],
@@ -256,6 +259,8 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
       return routeSupportRequest(request, env);
     case "INTERNAL_BILLING":
       return routeBillingRequest(request, env);
+    case "INTERNAL_PROJECTIONS":
+      return routeProjectionRequest(request, env);
     case "CONNECTOR":
       return routeConnectorRequest(request, env);
     case "INTELLIGENCE":
