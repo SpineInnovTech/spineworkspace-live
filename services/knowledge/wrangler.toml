@@ -3,6 +3,7 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
+find_additional_modules = true
 
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]
@@ -42,48 +43,13 @@ secret_name = "OPENROUTER_API_KEY"
 
 # Consumes knowledge ingestion
 
-[[secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-
-[[secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "VERCEL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "VERCEL_TOKEN"
-
-[[secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
-
 [[services]]
 binding = "MCP"
-service = "mcp-connector"
+service = "integratewise-mcp-connector"
 
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "integratewise-pipeline"
 
 [[d1_databases]]
 binding = "DB"
@@ -128,12 +94,12 @@ new_sqlite_classes = ["MemoryConsolidator"]
 # Service bindings for consolidator
 [[services]]
 binding = "THINK"
-service = "intelligence"
+service = "integratewise-intelligence"
 
 # IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions (session list for consolidation)
 [[services]]
 binding = "IQ_HUB"
-service = "knowledge"
+service = "integratewise-knowledge"
 
 # Workers AI for Triage bot (session/memory triage after MCP capture)
 [ai]
@@ -141,7 +107,7 @@ binding = "AI"
 
 [[vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "intelligence-embeddings"
+index_name = "integratewise-knowledge"
 
 # Triage Center AI: hourly, daily, weekly consolidation schedules
 # [triggers]
@@ -201,7 +167,7 @@ binding = "AI"
 # Vectorize binding for test
 [[env.test.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "intelligence-embeddings"
+index_name = "integratewise-knowledge"
 
 # Durable Objects for test
 [env.test.durable_objects]
@@ -231,39 +197,9 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
 
 [[env.test.secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-
-[[env.test.secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "VERCEL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "VERCEL_TOKEN"
-
-[[env.test.secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-
-[[env.test.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
 
 [env.prod]
 name = "knowledge-prod"
@@ -319,7 +255,7 @@ binding = "AI"
 # Vectorize binding for prod
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "intelligence-embeddings"
+index_name = "integratewise-knowledge"
 
 # Durable Objects for prod
 [env.prod.durable_objects]
@@ -349,39 +285,9 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
 
 [[env.prod.secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-
-[[env.prod.secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "VERCEL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "VERCEL_TOKEN"
-
-[[env.prod.secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-
-[[env.prod.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
 
 [[env.prod.services]]
 binding = "THINK"
