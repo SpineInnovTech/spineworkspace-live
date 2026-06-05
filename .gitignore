@@ -64,7 +64,7 @@ scripts/neon-schema-export.sql
 # direnv (cross-repo isolation)
 .direnv/
 .envrc.local
-.iw/
+.iw/secrets.json
 
 # AI Runtime State — NEVER commit
 .claude/
