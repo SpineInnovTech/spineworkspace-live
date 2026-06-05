@@ -4,17 +4,17 @@
 name = "integratewise-pipeline"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
-compatibility_date = "2026-06-03"
-compatibility_flags = ["nodejs_compat"]
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat_v2"]
 find_additional_modules = true
+
+# Custom domain for dev
+routes = [{ pattern = "pipeline.dev.integratewise.ai", custom_domain = true }]
 
 # Resolve cross-service imports (normalizer uses hono/zod from outside pipeline dir)
 [alias]
 hono = "./node_modules/hono"
 zod = "./node_modules/zod"
-
-# Custom domain for dev
-route = { pattern = "pipeline.dev.integratewise.ai", custom_domain = true }
 
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]
@@ -79,6 +79,10 @@ binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
 [[services]]
+binding = "MCP"
+service = "integratewise-mcp-connector"
+
+[[services]]
 binding = "INTELLIGENCE"
 service = "integratewise-intelligence"
 
@@ -92,6 +96,10 @@ migrations_dir = "migrations"
 # --- KV hot entity cache (dev) ---
 [[kv_namespaces]]
 binding = "CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[kv_namespaces]]
+binding = "KV_CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
 [[kv_namespaces]]
@@ -130,7 +138,7 @@ port = 8794
 
 [env.test]
 name = "pipeline-test"
-route = { pattern = "pipeline.test.integratewise.ai", custom_domain = true }
+routes = [{ pattern = "pipeline.test.integratewise.ai", custom_domain = true }]
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -224,7 +232,7 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 
 [env.prod]
 name = "pipeline-prod"
-route = { pattern = "pipeline.integratewise.ai", custom_domain = true }
+routes = [{ pattern = "pipeline.integratewise.ai", custom_domain = true }]
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

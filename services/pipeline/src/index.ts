@@ -16,11 +16,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import normalizerWorker from "../../normalizer/src/index";
 import spineWorker, { resolveEntityType, type SpineTarget } from "./spine/index";
+import { indexOrgMemoryBulk } from "./memory-indexer";
 
 export interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
-  SPINE: Fetcher;
+  SPINE?: Fetcher;
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
   ACCELERATOR_QUEUE: Queue;
@@ -39,8 +40,8 @@ export interface Env {
   ENABLE_SIGNALS?: string;
   SYNC_SECRET?: string;
   TRIAGE_BOT_API_KEY?: string; // Triage Bot is the sole writer to memory
-  SPINE_STORAGE: R2Bucket;
-  AI_SEARCH: any; // Cloudflare AI Search Namespace binding
+  SPINE_STORAGE?: R2Bucket;
+  AI_SEARCH?: any; // Cloudflare AI Search Namespace binding (optional — degrades gracefully)
 }
 
 type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
@@ -62,7 +63,9 @@ interface SchemaFieldRecord {
  */
 async function uploadContinuityEvent(env: Env, payload: any, tenantId: string): Promise<string> {
   if (!env.AI_SEARCH) {
-    throw new Error("AI_SEARCH binding is not configured. Cannot write continuity event.");
+    // AI_SEARCH not bound — skip continuity event (non-fatal)
+    console.warn("[pipeline] AI_SEARCH not configured, skipping continuity event");
+    return "skipped-no-ai-search";
   }
 
   // Use the specific instance we have configured
@@ -1656,7 +1659,6 @@ export default {
 
     // ── BULK MEMORY INDEX (one-shot or scheduled) ──
     if (url.pathname === "/v1/memory/index-bulk" && request.method === "POST") {
-      const { indexOrgMemoryBulk } = await import("./memory-indexer");
       const body = (await request.json().catch(() => ({}))) as { tenant_id?: string };
       const tenantId = body.tenant_id || request.headers.get("x-tenant-id") || undefined;
       const result = await indexOrgMemoryBulk(env as any, tenantId);
