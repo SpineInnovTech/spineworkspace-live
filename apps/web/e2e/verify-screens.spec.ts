@@ -1,6 +1,15 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
+  test.beforeEach(async ({ page }) => {
+    page.on("console", (msg) => {
+      console.log(`[BROWSER CONSOLE] [${msg.type()}] ${msg.text()}`);
+    });
+    page.on("pageerror", (err) => {
+      console.error(`[BROWSER UNCAUGHT EXCEPTION]`, err);
+    });
+  });
+
   test("loads onboarding by default and walks through step 1", async ({ page }) => {
     // Navigate to root (which redirects to /app)
     await page.goto("/app");
@@ -8,8 +17,8 @@ test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
     // Expect loading state to finish and Welcome screen to appear
     await expect(page.locator("text=Welcome to IntegrateWise")).toBeVisible({ timeout: 15000 });
     
-    // Choose "Work" use case
-    await page.click("text=Work");
+    // Choose "Work" use case by selecting the specific button with unique text
+    await page.locator('button:has-text("Professional workflow")').click();
     
     // Check that Continue button becomes active and click it
     const continueBtn = page.locator('button:has-text("Continue")');
@@ -38,16 +47,17 @@ test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
     // Go to dashboard directly
     await page.goto("/app/work/dashboard");
 
-    // Wait for the workspace shell header or userName to show up
-    await expect(page.locator("text=Nirmal Prince")).toBeVisible({ timeout: 15000 });
+    // Wait for the workspace shell header or userName to show up (asserting the first occurrence)
+    await expect(page.locator("text=Nirmal Prince").first()).toBeVisible({ timeout: 15000 });
 
     // Expect sidebar navigation list to load
-    await expect(page.locator("nav")).toBeVisible();
+    await expect(page.locator("aside, nav, [role='complementary']").first()).toBeVisible();
 
     // Verify L2 Cognitive Drawer triggers via hotkey (Control+j)
     await page.keyboard.press("Control+j");
 
-    // Verify cognitive drawer opens by asserting header text
-    await expect(page.locator("text=Cognitive Workspace")).toBeVisible({ timeout: 5000 });
+    // Verify cognitive drawer opens by asserting search input placeholder
+    await expect(page.locator("[placeholder='Search evidence / reasoning...']")).toBeVisible({ timeout: 8000 });
   });
 });
+

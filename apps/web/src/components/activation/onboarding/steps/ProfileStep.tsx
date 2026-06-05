@@ -124,31 +124,23 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
   const canContinue = industry && department;
 
   return (
-    <div className="max-w-5xl mx-auto w-full pt-2">
+    <div className="max-w-5xl mx-auto w-full pt-2 font-iw-sans">
       <div className="text-center mb-10">
-        <h2 className="text-[28px] md:text-[36px] leading-[1.08] font-extrabold text-[#19233B] mb-3 tracking-[-0.02em]">
+        <h2 className="text-[28px] md:text-[36px] leading-[1.08] font-iw-serif text-primary mb-3 tracking-[-0.02em]">
           Tell us about yourself
         </h2>
-        <p className="text-[16px] md:text-[18px] leading-[1.12] text-[#3F4F67] font-medium">
+        <p className="text-[16px] md:text-[18px] leading-[1.12] text-muted-foreground font-medium">
           This configures your adaptive Spine schema
-        </p>
-      </div>
-
-      <div className="flex items-center gap-2.5 p-4 bg-[#F6F1FF] border border-[#D8C7FF] rounded-2xl mb-7">
-        <Database className="w-4 h-4 text-[#7E22CE] shrink-0" />
-        <p className="text-[13px] md:text-[14px] text-[#6D28D9]">
-          BFF upserts <strong>tenant_spine_config</strong> in real-time as you make selections
-          (industry + department + entities + schema)
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
         <div>
-          <label className="block text-sm font-semibold text-[#2A3442] mb-2">Industry</label>
+          <label className="block text-sm font-semibold text-foreground mb-2">Industry</label>
           <select
             value={industry}
             onChange={(e) => handleIndustryChange(e.target.value)}
-            className="w-full px-4 h-[48px] border border-[#CCD4E2] rounded-xl focus:ring-2 focus:ring-[#4F73F4]/20 focus:border-[#4F73F4] outline-none bg-white text-[14px] text-[#2A3442]"
+            className="w-full px-4 h-[48px] border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-card text-[14px] text-foreground"
           >
             <option value="">Select...</option>
             {INDUSTRIES.map((ind) => (
@@ -160,11 +152,11 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#2A3442] mb-2">Department</label>
+          <label className="block text-sm font-semibold text-foreground mb-2">Department</label>
           <select
             value={department}
             onChange={(e) => handleDepartmentChange(e.target.value)}
-            className="w-full px-4 h-[48px] border border-[#CCD4E2] rounded-xl focus:ring-2 focus:ring-[#4F73F4]/20 focus:border-[#4F73F4] outline-none bg-white text-[14px] text-[#2A3442]"
+            className="w-full px-4 h-[48px] border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-card text-[14px] text-foreground"
           >
             <option value="">Select...</option>
             {DEPARTMENT_GROUPS.map((group) => (
@@ -180,11 +172,11 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#2A3442] mb-2">Company Size</label>
+          <label className="block text-sm font-semibold text-foreground mb-2">Company Size</label>
           <select
             value={companySize}
             onChange={(e) => setCompanySize(e.target.value)}
-            className="w-full px-4 h-[48px] border border-[#CCD4E2] rounded-xl focus:ring-2 focus:ring-[#4F73F4]/20 focus:border-[#4F73F4] outline-none bg-white text-[14px] text-[#2A3442]"
+            className="w-full px-4 h-[48px] border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-card text-[14px] text-foreground"
           >
             {COMPANY_SIZES.map((size) => (
               <option key={size.id} value={size.id}>
@@ -196,9 +188,9 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
       </div>
 
       {spineInitialized && (
-        <div className="flex items-center gap-2 p-3 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl mb-6 animate-in fade-in duration-300">
-          <div className="w-2 h-2 bg-[#10B981] rounded-full" />
-          <p className="text-sm text-[#047857]">
+        <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl mb-6 animate-in fade-in duration-300">
+          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+          <p className="text-sm text-emerald-600 font-medium">
             Spine schema configured for{" "}
             <strong>{INDUSTRIES.find((i) => i.id === industry)?.label}</strong> +{" "}
             <strong>
@@ -211,7 +203,7 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
       <div className="flex items-center gap-3 mt-8">
         <button
           onClick={onBack}
-          className="h-[48px] min-w-[100px] flex items-center justify-center gap-2 px-5 text-[#4C5D78] border border-[#D3DCEA] hover:border-[#BFC9DA] font-semibold rounded-xl bg-white transition-all text-sm"
+          className="h-[48px] min-w-[100px] flex items-center justify-center gap-2 px-5 text-foreground border border-border hover:bg-muted font-semibold rounded-xl bg-card transition-all text-sm"
         >
           <ChevronLeft className="w-4 h-4" />
           Back
@@ -222,12 +214,12 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
           disabled={!canContinue || isSubmitting}
           className={`h-[48px] flex-1 flex items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition-all ${
             canContinue && !isSubmitting
-              ? "bg-[#2A5BE8] text-white hover:bg-[#234FD1]"
-              : "bg-[#A8B7F2] text-white/85 cursor-not-allowed"
+              ? "bg-primary text-primary-foreground hover:bg-iw-forest-bright"
+              : "bg-muted text-muted-foreground cursor-not-allowed border border-border"
           }`}
         >
           {isSubmitting ? (
-            <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <span className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
           ) : (
             <>
               Continue
@@ -242,15 +234,11 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
           onClick={() =>
             onComplete({ industry: "OTHER", department: "OPERATIONS", companySize: "51-200" })
           }
-          className="text-sm font-semibold text-[#96A3B8] hover:text-[#4A67D8] transition-colors"
+          className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
         >
           Skip for now
         </button>
       </div>
-
-      <p className="text-center text-[12px] text-[#9AA5B3] mt-8">
-        Optimized 4-screen flow (43% reduction from 7 screens) · ~3-4 min completion · L0 Onboarding
-      </p>
     </div>
   );
 }

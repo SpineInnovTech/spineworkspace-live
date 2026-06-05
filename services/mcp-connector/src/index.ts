@@ -26,6 +26,7 @@ type Bindings = {
   KNOWLEDGE: Fetcher; // Service binding to integratewise-knowledge
   CONTINUITY?: Fetcher; // Service binding to integratewise-continuity
   PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
+  PIPELINE_QUEUE?: Queue; // Queue producer binding
   ENVIRONMENT: string;
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key
   MCP_CONNECTOR_API_KEY?: string;

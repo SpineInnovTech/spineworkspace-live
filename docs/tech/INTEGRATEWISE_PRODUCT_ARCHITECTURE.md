@@ -1442,58 +1442,117 @@ Signup → Role + Department + Industry
   → Dashboard loads with real data
 ```
 
-### Three Connection Paths
+### Three Connection Paths — Unified
 
 ```
-PATH 1 — NANGO (OAuth, Nango holds tokens)
-  User connects tool → Nango handles OAuth + token storage + refresh.
-  Metadata: D1 tenant_spine_config.connector_configs
-  Status: KV CONNECTOR_STATUS
-  Data flow:
-    SPINE SCHEMA HYDRATION (validate entity types against config)
-    → getConnectionToken() → adapter
-    → Loader → Normalizer → Spine D1
-  Supabase: NOT INVOLVED. Nango holds tokens. D1 holds config. KV holds status.
+HOW DATA ENTERS THE SPINE (Three Channels)
 
-PATH 2 — API WRAPPER (non-MCP tools, REST APIs wrapped by us)
-  Auth: API Key in D1 or Nango for OAuth ones.
-  Same pipeline:
-    SPINE SCHEMA HYDRATION
-    → Loader → Normalizer → Spine D1
-  ALL data — API calls, AI connectors, internal apps — goes through Loader → Normalizer.
-  NOTHING reaches Spine D1 without the pipeline.
+CHANNEL 1 — VIA CONNECTOR (pull-based, Nango-managed OAuth)
+  User connects a tool (HubSpot, Jira, Stripe, etc.)
+  → Nango handles OAuth + token storage + refresh
+  → connector-sync polls delta (cron every 5 min)
+  → OR webhook-ingress receives real-time event
+  → SPINE SCHEMA HYDRATION (validate entity types against tenant_spine_config)
+  → Loader (8 stages) → Normalizer (8 stages) → Spine D1
+  
+  This is the standard path for 30+ supported tools.
+  Auth: Nango holds tokens. D1 holds config. KV holds status.
 
-PATH 3 — NATIVE MCP (tools that speak MCP protocol natively)
-  Claude / ChatGPT / Perplexity / Agent frameworks → mcp.integratewise.ai
-  Auth: CF Zero Trust (Service Token) or Bearer JWT
-  These are READERS + GOVERNED WRITERS:
-    Read: D1 Spine + Vectorize Memory (via MCP tools)
-    Write: memory.propose → Triage Bot → governed path
-  Native MCP clients DO NOT go through Loader/Normalizer — data is already structured.
-  They speak to Spine directly through the MCP protocol adapter.
-  But: NO non-MCP connector calls our MCP directly. Only native MCP speakers.
+CHANNEL 2 — VIA API WRAPPER (non-MCP tools, REST APIs wrapped by us)
+  Two sub-paths:
+  
+  2A — Nango-authed (tool supports OAuth, we wrap it)
+    Same as Channel 1 but for tools without native connector adapters.
+    Auth via Nango → API call → response wrapped →
+    SPINE SCHEMA HYDRATION → Loader → Normalizer → Spine D1
+  
+  2B — API Router / Key-based (tool uses API key, no OAuth)
+    Auth: API key stored in D1 (tenant config) or KV
+    Our wrapper calls tool API → response →
+    SPINE SCHEMA HYDRATION → Loader → Normalizer → Spine D1
+  
+  HARD RULE: ALL non-MCP data ingestion goes through Loader → Normalizer.
+  Nothing touches Spine without the pipeline. Period.
+
+CHANNEL 3 — VIA MCP (protocol-native, two sub-paths)
+
+  3A — API WRAPPER over MCP (MCP as transport, data still normalizes)
+    External system pushes data via MCP protocol (tool calls)
+    BUT the data is raw/unstructured from source tools.
+    → Routed to Loader → Normalizer → Spine D1
+    Same pipeline. MCP is just the transport.
+    Example: a custom integration that speaks MCP but pushes CRM records.
+    
+  3B — NATIVE MCP (true protocol-native speakers)
+    Claude / ChatGPT / Perplexity / Agent frameworks → mcp.integratewise.ai
+    Auth: CF Zero Trust Service Token + Bearer JWT
+    These are READERS + GOVERNED WRITERS:
+      Read: D1 Spine + Vectorize Memory (via spine.*, memory.* MCP tools)
+      Write: memory.propose → Triage Bot → governed path
+    
+    Native MCP clients DO NOT go through Loader/Normalizer.
+    WHY: data is already structured/normalized by protocol definition.
+    They speak directly to the Spine through the protocol adapter.
+    
+    BUT: they NEVER write to Spine directly.
+    They can only: read Spine, read Memory, propose to governance.
 ```
 
-### The Hard Rules
+### The Complete Map
 
 ```
-ALL NON-MCP DATA INGESTION follows ONE path:
-  Source → Schema Hydration → Loader → Normalizer → Spine D1
+SOURCE                    AUTH                CHANNEL     PIPELINE?        SPINE WRITE?
+─────────────────────────────────────────────────────────────────────────────────────────
+HubSpot, Jira, Stripe    Nango OAuth         1           YES (full)       Loader→Norm→D1
+Gmail, Slack, Drive       Nango OAuth         1           YES (full)       Loader→Norm→D1
+Custom REST API (OAuth)   Nango OAuth         2A          YES (full)       Loader→Norm→D1
+Custom REST API (key)     API key (D1/KV)     2B          YES (full)       Loader→Norm→D1
+MCP wrapper (raw data)    MCP + Zero Trust    3A          YES (full)       Loader→Norm→D1
+Claude/ChatGPT (native)   MCP + Zero Trust    3B          NO (native)      READ ONLY + propose
+Perplexity (native)       MCP + Zero Trust    3B          NO (native)      READ ONLY + propose
+Custom agent (native)     MCP + Zero Trust    3B          NO (native)      READ ONLY + propose
+User manual entry         Gateway JWT         2B          YES (via proxy)  Loader→Norm→D1
+Document upload           Gateway JWT         —           Knowledge svc    R2→Vectorize (not Spine)
+```
 
-NOTHING touches Spine D1 without Loader → Normalizer. Period.
-NOTHING reads from Spine without going through MCP + ADK (for agents).
-  Or REST (for frontends via gateway).
+### The Hard Rules (Crystallized)
 
-NATIVE MCP CLIENTS can call mcp.integratewise.ai directly.
-  They read from Spine + Memory. They propose through governance.
-  This is correct because MCP protocol IS already normalized/structured.
+```
+1. ALL non-MCP data → Loader → Normalizer → Spine D1. No exceptions.
+2. MCP as wrapper (3A) still goes through Loader → Normalizer. MCP is just transport.
+3. Native MCP speakers (3B) are READERS + GOVERNED PROPOSERS. Never Spine writers.
+4. NOTHING writes to Spine D1 without the pipeline. Pipeline is the sole writer.
+5. Native MCP clients DO NOT call connectors. They call Spine/Memory MCP tools.
+6. Non-MCP connectors NEVER call our MCP server. They go through their channel.
+7. Schema Hydration happens BEFORE Loader (validates entity types against config).
+```
 
-NON-MCP CONNECTORS never call our MCP. They go through Loader → Normalizer.
-  API Wrapper path. Always.
+### What This Means for the ADK + MCP Gateway
 
-MCP = MCP (protocol adapter) + ADK (registry + cache)
-  Together: the agent-facing interface to the Continuity Bridge.
-  ADK resolves routing. MCP provides the protocol. Both stateless.
+```
+MCP GATEWAY (mcp.integratewise.ai)
+  │
+  ├── READS (anyone with valid auth):
+  │     spine.entity.get    → D1
+  │     spine.entity.list   → D1
+  │     spine.entity.search → D1
+  │     signal.list         → D1
+  │     memory.search_org   → Vectorize
+  │     memory.read_conversational → D1
+  │
+  ├── GOVERNED WRITES (propose only):
+  │     memory.propose      → D1 proposals → Triage Bot
+  │     memory.write_conversational → D1 (auto, no governance)
+  │     proposal.approve    → governance gate
+  │     proposal.reject     → governance gate
+  │
+  └── INGEST (3A path — MCP as wrapper, still normalizes):
+        connector.push_raw  → Loader → Normalizer → Spine D1
+        (for tools that speak MCP but push raw source data)
+
+ADK (stateless registry + cache):
+  "Which service handles this tool call?" → KV lookup → route
+  No memory. No state. No logs. KV-speed TTL.
 ```
 
 ### What Is NOT Needed (Removed)
@@ -1532,8 +1591,120 @@ THIS IS THE WEDGE:
 
 ---
 
+## D7. The Spine Abstraction Principle
+
+```
+THE SPINE ABSTRACTION PRINCIPLE
+
+Once a tool is connected to IntegrateWise:
+  - No AI agent ever reads from that tool directly again.
+  - The tool exists as a write-only data source to the Spine.
+  - Spine Cache is the query target. Always. For every agent.
+  - Agents read from Spine Cache in <10ms, rather than slow, rate-limited tool APIs.
+  - Agents do not hold credentials to tools. Credentials live in Nango.
+
+For tools not yet connected:
+  - Spine returns "connector_not_available" with a connect_url.
+  - Agents cannot route around Spine or establish stateless direct channels.
+```
+
+### The Inbound/Outbound Inversion
+
+```
+Inbound (Tool -> Spine Ingestion):
+  Tool Webhook/Sync -> Gateway -> Connector -> Loader -> Normalizer -> Spine D1
+
+Outbound (Agent -> Spine Consumption):
+  Agent -> MCP Server -> Gateway -> Spine Cache (D1/KV/Vectorize) -> Agent
+```
+
+---
+
+## D8. Three-Channel MCP Split
+
+To prevent context pollution, the MCP interface exposes three distinct channels:
+
+1. **Memory MCP (Institutional Knowledge)**
+   - Target: Vectorize (pgvector)
+   - Scope: Read-only promoted/approved org memory and personal behavior rules.
+2. **Session MCP (Operational Context)**
+   - Target: D1 Edge tables + KV Hot Cache (Entity 360)
+   - Scope: Active session state, working entities, and current brief details.
+3. **Tool MCP (Execution & Actions)**
+   - Target: BFF Hono / Gateway Hops
+   - Scope: Propose memories, trigger syncs, dispatch playbooks.
+
+---
+
+## D9. Loader & Normalizer Stages
+
+### The 8-Stage Loader (Universal Ingest Pipeline)
+
+```
+S1 Analyzer   — Computes SHA-256 payload fingerprint and wraps in Ingestion Envelope.
+S2 Classifier — Detects data_kind (entity, activity, event, file) and checks PII sensitivity.
+S3 Filter     — Checks idempotency via fingerprint logs. Validates tenant schema.
+S4 Refiner    — Splits composite payloads, normalizes key names, resolves target domains.
+S5 Extractor  — Maps fields to canonical schema structure (CRM, Billing, Eng, etc.).
+S6 Validator  — Executes required field audits and data type checks (warning vs error).
+S7 Split Router— Computes write targets (Spine vs. R2 Context vs. Audit logs).
+S8 Writers    — Writes payload to target storage and enqueues Normalizer processing.
+```
+
+### The 6-Stage Normalizer (Truth & Context Linkage)
+
+```
+NA0 Schema Detector      — Prunes data fields to tenant's adaptive schema bounds.
+NA1 Canonical Transformer — Formats and transforms field traits.
+NA2 SSOT Binder          — Injects or resolves stable UUIDs for resolved records.
+NA3 Lineage Manager      — Records source tool provenance, sync times, and trace IDs.
+NA4 Relation Binder      — Maps related IDs from source keys to Spine UUIDs (e.g. contact.company_id -> account UUID).
+NA5 Spine Publisher      — Publishes structured entity to D1 Cache and context payload to Knowledge Queue.
+```
+
+---
+
+## D10. Edge-Case Lifecycles
+
+### 1. New Connection Post-Onboarding
+Connecting a new tool via the Nango Connect UI immediately triggers a delta sync pull (bypassing the 5-minute cron queue) to hydrate the new entity types and update the `tenant_spine_config` within the 12×11 matrix.
+
+### 2. Detailed Ingest Queue States (`CONNECTOR_STATUS` KV)
+* `not_connected`
+* `oauth_pending`
+* `oauth_complete` (Nango holds tokens, sync not started)
+* `syncing_initial` (Creamy initial load in progress)
+* `sync_complete` (Spine contains baseline data, dashboard ready)
+* `sync_error` (Identifies the failed loader/normalizer stage)
+* `syncing_delta` (Background poll active)
+
+### 3. Knowledge Ingestion Ordering
+If context files (Drive, Slack messages) reference entities not yet synced to Spine, the linking is deferred to a background `entity-linker` job to prevent orphaned context records.
+
+### 4. Entity Eviction & Soft Deletes
+Deleted records in HubSpot/Salesforce are not hard-deleted from Spine. Instead, they are marked with a soft delete tombstone flag (`is_deleted = true`) to prevent the Twin from proposing operations on ghost entities.
+
+### 5. Reindex Reverse Verification
+The reindex job verifies Vectorize embeddings against R2. If an embedding exists in Vectorize but the corresponding raw doc is missing from R2, it is flagged as `orphaned_vector` for manual review.
+
+### 6. Personal Memory Auto-Promotion Thresholds
+A behavioral pattern or context rule candidate is auto-promoted to personal memory when it occurs in **5 or more distinct sessions** within a rolling 30-day window, with a pattern detection confidence score **≥ 0.70**.
+
+### 7. Triage Bot Initial Load Scoring
+To prevent raw data ingestion from flooding the approved `org_memory`, the initial load documents are scored dynamically by document category:
+* **Architecture Docs:** base confidence **0.90**
+* **Meeting Transcripts:** base confidence **0.70**
+* **Work Notes:** base confidence **0.75**
+
+### 8. Gateway vs. Governance Boundaries
+* **Gateway:** Auth, Zero Trust, rate limits, CORS, context packaging. (Enforcer)
+* **Governance (Triage Bot):** Proposal workflow, scoring, conflict detection, HITL approvals. (Decision Engine)
+
+---
+
 _No Hermes. No Claw. No n8n. No Python. No CouchDB. No Neon._
 _One Twin. Model-agnostic. One Spine. One protocol adapter (MCP). One loop that never breaks._
 _Real Twin and Digital Twin. Working together through shared context, memory, and governance._
 _Build the memory loop first. Everything else falls into place._
 _One document. Complete. Final._
+
