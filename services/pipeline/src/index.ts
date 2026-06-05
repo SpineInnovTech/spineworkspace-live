@@ -1654,6 +1654,15 @@ export default {
       );
     }
 
+    // ── BULK MEMORY INDEX (one-shot or scheduled) ──
+    if (url.pathname === "/v1/memory/index-bulk" && request.method === "POST") {
+      const { indexOrgMemoryBulk } = await import("./memory-indexer");
+      const body = (await request.json().catch(() => ({}))) as { tenant_id?: string };
+      const tenantId = body.tenant_id || request.headers.get("x-tenant-id") || undefined;
+      const result = await indexOrgMemoryBulk(env as any, tenantId);
+      return json(result);
+    }
+
     // ── STRICT TENANT BOUNDARY GUARD ──
     // The pipeline is the exclusive gateway to the Supabase SSOT.
     // Except for internal system routes, EVERY request MUST have a valid tenant context.
