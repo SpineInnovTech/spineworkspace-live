@@ -40,7 +40,8 @@ export async function indexOrgMemoryBulk(
   tenantId?: string
 ): Promise<{ indexed: number; errors: number; skipped: number }> {
   if (!env.AI_SEARCH) {
-    throw new Error("AI_SEARCH binding not configured");
+    console.warn("[MemoryIndexer] AI_SEARCH binding not configured — skipping");
+    return { indexed: 0, errors: 0, skipped: 0 };
   }
   if (!env.CACHE_DB) {
     throw new Error("CACHE_DB (D1) binding not configured");

@@ -7,6 +7,7 @@ import {
   ALL_CANONICAL_ENTITY_TYPES,
 } from "@integratewise/types";
 import { assembleEntity360, assembleEntity360Batch } from "./entity360-assembler.js";
+import { vaultWrite } from "./vault";
 import type { Entity360Request, Entity360BatchRequest } from "@integratewise/types";
 
 export interface Env {
@@ -403,7 +404,6 @@ async function writeToSpine(
     // Write to encrypted vault — spine_vault is the ONLY Spine store for D1-first users.
     // No plaintext entity data in D1. Ever.
     if (env.CACHE_DB && (env as any).SPINE_ENCRYPTION_KEY) {
-      const { vaultWrite } = await import("./vault");
       const spineEntity = {
         id: resolvedId,
         tenant_id: tenantId,
