@@ -39,6 +39,7 @@ interface SpineMcpEnv {
   SPINE_ENCRYPTION_KEY: string;
   VECTORIZE: VectorizeIndex;
   CACHE: KVNamespace;
+  MCP_SERVICE_SECRET: string; // Shared secret between Gateway↔MCP (CF Secrets Store)
 }
 
 interface SpineMcpActor {
@@ -48,12 +49,117 @@ interface SpineMcpActor {
   role: string;
   tier: string; // free | starter | pro | enterprise
   connected_sources: string[];
+  /** Set by token validation — proves caller went through Gateway auth */
+  _authenticated: boolean;
 }
 
 interface SchemaProjection {
   allowed_entity_types: string[];
   connected_connectors: string[];
   tier: string;
+}
+
+// ─── MCP Access Gate ─────────────────────────────────────────────────────────
+
+/**
+ * Validates that the caller has a legitimate MCP service token.
+ *
+ * Token flow:
+ *   Client authenticates via CF Zero Trust (Service Token headers)
+ *   → Gateway validates → issues short-lived MCP access token (HMAC-signed)
+ *   → Client passes token to MCP server
+ *   → MCP server verifies HMAC signature against MCP_SERVICE_SECRET
+ *
+ * Without valid token: 401. No exceptions.
+ * This prevents raw connections that bypass Gateway auth.
+ */
+async function validateMcpToken(
+  token: string,
+  secret: string,
+  tenantId: string
+): Promise<{ valid: boolean; reason?: string }> {
+  if (!token || !secret) {
+    return { valid: false, reason: "Missing MCP access token" };
+  }
+
+  // Token format: base64(payload).base64(hmac)
+  const parts = token.split(".");
+  if (parts.length !== 2) {
+    return { valid: false, reason: "Malformed token" };
+  }
+
+  const [payloadB64, sigB64] = parts;
+
+  // Verify HMAC
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+
+  const sigBytes = Uint8Array.from(atob(sigB64), (c) => c.charCodeAt(0));
+  const valid = await crypto.subtle.verify("HMAC", key, sigBytes, enc.encode(payloadB64));
+
+  if (!valid) {
+    return { valid: false, reason: "Invalid signature" };
+  }
+
+  // Decode payload and check expiry + tenant match
+  try {
+    const payload = JSON.parse(atob(payloadB64)) as {
+      tenant_id: string;
+      user_id: string;
+      exp: number;
+    };
+
+    if (Date.now() > payload.exp) {
+      return { valid: false, reason: "Token expired" };
+    }
+
+    if (payload.tenant_id !== tenantId) {
+      return { valid: false, reason: "Tenant mismatch" };
+    }
+
+    return { valid: true };
+  } catch {
+    return { valid: false, reason: "Payload decode failed" };
+  }
+}
+
+/**
+ * Issue an MCP access token (called by Gateway after auth).
+ * Short-lived (15 min). Tenant-scoped. HMAC-signed.
+ */
+export async function issueMcpToken(
+  secret: string,
+  tenantId: string,
+  userId: string,
+  ttlMs = 15 * 60 * 1000
+): Promise<string> {
+  const payload = {
+    tenant_id: tenantId,
+    user_id: userId,
+    exp: Date.now() + ttlMs,
+    iat: Date.now(),
+  };
+
+  const payloadB64 = btoa(JSON.stringify(payload));
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(payloadB64));
+  const sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
+
+  return `${payloadB64}.${sigB64}`;
 }
 
 // ─── Schema Resolver ─────────────────────────────────────────────────────────
