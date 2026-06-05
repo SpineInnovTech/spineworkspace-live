@@ -123,15 +123,48 @@ function errorResponse(
 // ============================================================================
 
 function getEmbedder(env: Bindings): EmbeddingService {
-  // Prefer OpenRouter if API key is available
+  // Primary: Use Cloudflare Workers AI (free, no API key needed)
+  // The AI binding generates embeddings via @cf/baai/bge-base-en-v1.5
+  if ((env as any).AI) {
+    // Return a Workers AI-backed embedder that matches the EmbeddingService interface
+    return {
+      embed: async (text: string) => {
+        const ai = (env as any).AI;
+        const result = await ai.run("@cf/baai/bge-base-en-v1.5", { text: [text] });
+        const embedding = result?.data?.[0] || new Array(768).fill(0);
+        // Pad to 1536 dims for Vectorize compatibility (or use as-is if index is 768)
+        const padded =
+          embedding.length < 1536
+            ? [...embedding, ...new Array(1536 - embedding.length).fill(0)]
+            : embedding;
+        return { embedding: padded };
+      },
+      embedBatch: async (texts: string[]) => {
+        const ai = (env as any).AI;
+        const result = await ai.run("@cf/baai/bge-base-en-v1.5", { text: texts });
+        return (result?.data || []).map((emb: number[], i: number) => {
+          const padded =
+            emb.length < 1536 ? [...emb, ...new Array(1536 - emb.length).fill(0)] : emb;
+          return {
+            id: crypto.randomUUID(),
+            text: texts[i],
+            embedding: padded,
+            tokenCount: 0,
+            model: "bge-base-en-v1.5",
+          };
+        });
+      },
+    } as any;
+  }
+  // Fallback: OpenRouter if API key is available
   if (env.OPENROUTER_API_KEY) {
     return createOpenRouterEmbedder(env.OPENROUTER_API_KEY);
   }
-  // Fallback to direct OpenAI API
+  // Fallback: Direct OpenAI API
   if (env.OPENAI_API_KEY) {
     return createOpenAIEmbedder(env.OPENAI_API_KEY);
   }
-  throw new Error("No AI API key configured. Set OPENROUTER_API_KEY or OPENAI_API_KEY.");
+  throw new Error("No AI provider configured. Ensure Workers AI binding (env.AI) is present.");
 }
 
 function getSearchService(env: Bindings): SearchService {

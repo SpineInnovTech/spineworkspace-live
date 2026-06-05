@@ -1,11 +1,17 @@
 # Consolidated Pipeline Worker (v3.6 Architecture)
 # Merges: normalizer + spine-v2
 # SECURITY: This is the ONLY service with Spine write credentials
-name = "pipeline"
+name = "integratewise-pipeline"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
+find_additional_modules = true
+
+# Resolve cross-service imports (normalizer uses hono/zod from outside pipeline dir)
+[alias]
+hono = "./node_modules/hono"
+zod = "./node_modules/zod"
 
 # Custom domain for dev
 route = { pattern = "pipeline.dev.integratewise.ai", custom_domain = true }
@@ -69,24 +75,12 @@ binding = "SIGNAL_QUEUE"
 
 # --- Service Bindings (dev) ---
 [[services]]
-binding = "SPINE"
-service = "pipeline"
-
-[[services]]
-binding = "BFF"
-service = "workflow"
-
-[[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
-
-[[services]]
-binding = "MCP"
-service = "mcp-connector"
+service = "integratewise-knowledge"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "intelligence"
+service = "integratewise-intelligence"
 
 # --- D1 edge cache (dev) ---
 [[d1_databases]]
@@ -112,10 +106,15 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 binding = "SCHEMA_CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
-# AI Search Namespace Binding (dev)
-[[ai_search_namespaces]]
-binding = "AI_SEARCH"
-namespace = "default"
+# AI Search Namespace Binding — REMOVED (unsupported in wrangler 4.76)
+# Configure via dashboard if needed. Using Workers AI directly for embeddings.
+# [[ai_search_namespaces]]
+# binding = "AI_SEARCH"
+# namespace = "default"
+
+# Workers AI binding
+[ai]
+binding = "AI"
 
 # Custom domain for dev
 
@@ -214,9 +213,9 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 binding = "SCHEMA_CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
-[[env.test.ai_search_namespaces]]
-binding = "AI_SEARCH"
-namespace = "default"
+# [[env.test.ai_search_namespaces]]
+# binding = "AI_SEARCH"
+# namespace = "default"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
@@ -308,6 +307,6 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 binding = "SCHEMA_CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
-[[env.prod.ai_search_namespaces]]
-binding = "AI_SEARCH"
-namespace = "default"
+# [[env.prod.ai_search_namespaces]]
+# binding = "AI_SEARCH"
+# namespace = "default"
