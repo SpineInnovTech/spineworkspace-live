@@ -339,6 +339,25 @@ function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabase
 // Writes to the correct schema.table based on entity_type.
 // Falls back to public.entities for unmapped types.
 
+function getDomainForType(type: string): "decide" | "build" | "grow" | "run" | "cross" {
+  const t = type.toLowerCase();
+  if (
+    ["okr", "strategic_objective", "business_context", "kpi", "decision", "commitment"].includes(t)
+  ) {
+    return "decide";
+  }
+  if (["task", "workflow", "document", "blocker", "calendar_event"].includes(t)) {
+    return "build";
+  }
+  if (["account", "contact", "opportunity", "ticket", "renewal", "risk"].includes(t)) {
+    return "grow";
+  }
+  if (["ops_metric", "ops_metrics"].includes(t)) {
+    return "run";
+  }
+  return "cross";
+}
+
 interface InboundEntity {
   entity_type: string;
   name: string;
@@ -360,6 +379,35 @@ async function writeToSpine(
     throw new Error(
       `[spine] Unmapped entity type: "${entity.entity_type}" (resolved: "${resolved}"). Enforcing strict schema-based write.`
     );
+  }
+
+  // Check if tenant is free/personal plan
+  let isFreeOrPersonal = false;
+  if (env.CACHE_DB) {
+    try {
+      const tenant = await env.CACHE_DB
+        .prepare("SELECT plan FROM tenants WHERE id = ?")
+        .bind(tenantId)
+        .first<{ plan: string }>();
+      if (tenant?.plan === "free" || tenant?.plan === "personal" || tenantId === "tenant-iw-101") {
+        isFreeOrPersonal = true;
+      }
+    } catch (err) {
+      console.warn(`[spine] Failed to query tenant plan from D1:`, err);
+    }
+  }
+
+  const resolvedId = entity.source_id || entity.data?.id || crypto.randomUUID();
+
+  if (isFreeOrPersonal) {
+    // Bypass Supabase write completely. Just return the generated/resolved ID.
+    // The parent caller (index.ts) is already configured to automatically mirror
+    // this write into the local D1 cache tables (entity_cache & domain_data) and KV.
+    return {
+      target: `${target.schema}.${target.table}`,
+      id: resolvedId,
+      fallback: false,
+    };
   }
 
   const schemaClient = getSupabase(env, tenantId, target.schema);
@@ -468,11 +516,27 @@ export default {
 
       const tid = body.tenant_id || tenantId;
 
+      // Check if tenant is free/personal plan
+      let isFreeOrPersonal = false;
+      if (env.CACHE_DB) {
+        try {
+          const tenant = await env.CACHE_DB
+            .prepare("SELECT plan FROM tenants WHERE id = ?")
+            .bind(tid)
+            .first<{ plan: string }>();
+          if (tenant?.plan === "free" || tenant?.plan === "personal" || tid === "tenant-iw-101") {
+            isFreeOrPersonal = true;
+          }
+        } catch (err) {
+          console.warn(`[spine] Failed to query tenant plan from D1:`, err);
+        }
+      }
+
       const writePromises = body.entities.map(async (entity) => {
         const e = { ...entity, entity_type: entity.entity_type || entityType };
         const result = await writeToSpine(env, tid, e);
 
-        if (e.data && typeof e.data === "object") {
+        if (e.data && typeof e.data === "object" && !isFreeOrPersonal) {
           await observeAdaptiveSchemaFields({
             supabaseUrl: env.SUPABASE_URL,
             serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -489,22 +553,57 @@ export default {
 
       const results = await Promise.all(writePromises);
 
-      const publicClient = getSupabase(env, tid, "public");
+      if (isFreeOrPersonal && env.CACHE_DB) {
+        // Write audit log to D1
+        await env.CACHE_DB.prepare(
+          `CREATE TABLE IF NOT EXISTS audit_log (
+            id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            actor_entity_id TEXT,
+            target_id TEXT,
+            target_type TEXT,
+            approval_id TEXT,
+            meta TEXT,
+            created_at TEXT NOT NULL
+          )`
+        ).run().catch(() => {});
 
-      const { error } = await publicClient.from("audit_log").insert({
-        tenant_id: tid,
-        action: "spine.routed_write",
-        resource_type: "pipeline",
-        resource_id: body.trace_id || null,
-        metadata: {
-          count: body.entities.length,
-          trace_id: body.trace_id,
-          targets: results.map((r) => r.target),
-          fallbacks: results.filter((r) => r.fallback).length,
-        },
-      });
-      if (error) {
-        // Audit log should never block the write-path.
+        const auditId = `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const now = new Date().toISOString();
+        await env.CACHE_DB.prepare(
+          `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
+           VALUES (?, ?, ?, 'pipeline', ?, 'pipeline', ?, ?)`
+        ).bind(
+          auditId,
+          tid,
+          "spine.routed_write",
+          body.trace_id || null,
+          JSON.stringify({
+            count: body.entities.length,
+            trace_id: body.trace_id,
+            targets: results.map((r) => r.target),
+            fallbacks: results.filter((r) => r.fallback).length,
+          }),
+          now
+        ).run().catch(() => {});
+      } else {
+        const publicClient = getSupabase(env, tid, "public");
+        const { error } = await publicClient.from("audit_log").insert({
+          tenant_id: tid,
+          action: "spine.routed_write",
+          resource_type: "pipeline",
+          resource_id: body.trace_id || null,
+          metadata: {
+            count: body.entities.length,
+            trace_id: body.trace_id,
+            targets: results.map((r) => r.target),
+            fallbacks: results.filter((r) => r.fallback).length,
+          },
+        });
+        if (error) {
+          // Audit log should never block the write-path.
+        }
       }
 
       return json({ written: results.length, results });
@@ -520,13 +619,30 @@ export default {
       };
 
       const tid = body.tenant_id || tenantId;
+
+      // Check if tenant is free/personal plan
+      let isFreeOrPersonal = false;
+      if (env.CACHE_DB) {
+        try {
+          const tenant = await env.CACHE_DB
+            .prepare("SELECT plan FROM tenants WHERE id = ?")
+            .bind(tid)
+            .first<{ plan: string }>();
+          if (tenant?.plan === "free" || tenant?.plan === "personal" || tid === "tenant-iw-101") {
+            isFreeOrPersonal = true;
+          }
+        } catch (err) {
+          console.warn(`[spine] Failed to query tenant plan from D1:`, err);
+        }
+      }
+
       const results: Array<{ target: string; id: string | null; fallback: boolean }> = [];
 
       for (const entity of body.entities) {
         const result = await writeToSpine(env, tid, entity);
         results.push(result);
 
-        if (entity.data && typeof entity.data === "object") {
+        if (entity.data && typeof entity.data === "object" && !isFreeOrPersonal) {
           await observeAdaptiveSchemaFields({
             supabaseUrl: env.SUPABASE_URL,
             serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -540,21 +656,55 @@ export default {
         await env.CACHE.delete(`entity:${tid}:${entity.source}:${entity.source_id}`);
       }
 
-      const publicClient = getSupabase(env, tid, "public");
+      if (isFreeOrPersonal && env.CACHE_DB) {
+        // Write audit log to D1
+        await env.CACHE_DB.prepare(
+          `CREATE TABLE IF NOT EXISTS audit_log (
+            id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            actor_entity_id TEXT,
+            target_id TEXT,
+            target_type TEXT,
+            approval_id TEXT,
+            meta TEXT,
+            created_at TEXT NOT NULL
+          )`
+        ).run().catch(() => {});
 
-      const { error } = await publicClient.from("audit_log").insert({
-        tenant_id: tid,
-        action: "entities.upserted",
-        resource_type: "pipeline",
-        resource_id: body.trace_id || null,
-        metadata: {
-          count: body.entities.length,
-          trace_id: body.trace_id,
-          source: body.entities[0]?.source,
-        },
-      });
-      if (error) {
-        // Audit log should never block the write-path.
+        const auditId = `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const now = new Date().toISOString();
+        await env.CACHE_DB.prepare(
+          `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
+           VALUES (?, ?, ?, 'pipeline', ?, 'pipeline', ?, ?)`
+        ).bind(
+          auditId,
+          tid,
+          "entities.upserted",
+          body.trace_id || null,
+          JSON.stringify({
+            count: body.entities.length,
+            trace_id: body.trace_id,
+            source: body.entities[0]?.source,
+          }),
+          now
+        ).run().catch(() => {});
+      } else {
+        const publicClient = getSupabase(env, tid, "public");
+        const { error } = await publicClient.from("audit_log").insert({
+          tenant_id: tid,
+          action: "entities.upserted",
+          resource_type: "pipeline",
+          resource_id: body.trace_id || null,
+          metadata: {
+            count: body.entities.length,
+            trace_id: body.trace_id,
+            source: body.entities[0]?.source,
+          },
+        });
+        if (error) {
+          // Audit log should never block the write-path.
+        }
       }
 
       return json({ written: results.length, results });
@@ -578,6 +728,57 @@ export default {
       const target = getSpineTarget(entityType);
       if (!target) {
         return json({ error: `Unmapped entity type: "${entityType}".` }, 400);
+      }
+
+      // Check if tenant is free/personal plan
+      let isFreeOrPersonal = false;
+      if (env.CACHE_DB) {
+        try {
+          const tenant = await env.CACHE_DB
+            .prepare("SELECT plan FROM tenants WHERE id = ?")
+            .bind(tenantId)
+            .first<{ plan: string }>();
+          if (tenant?.plan === "free" || tenant?.plan === "personal" || tenantId === "tenant-iw-101") {
+            isFreeOrPersonal = true;
+          }
+        } catch {}
+      }
+
+      if (isFreeOrPersonal && env.CACHE_DB) {
+        const domain = getDomainForType(entityType);
+        const tableName = `${domain}_data`;
+        const countRes = await env.CACHE_DB.prepare(
+          `SELECT COUNT(*) as total FROM ${tableName} WHERE type = ? AND tenant_id = ?`
+        )
+          .bind(entityType, tenantId)
+          .first<{ total: number }>();
+        const total = countRes?.total || 0;
+
+        const d1Rows = await env.CACHE_DB.prepare(
+          `SELECT * FROM ${tableName} WHERE type = ? AND tenant_id = ? ORDER BY updated_at DESC LIMIT ? OFFSET ?`
+        )
+          .bind(entityType, tenantId, limit, offset)
+          .all<any>();
+
+        const entities = (d1Rows.results || []).map(row => {
+          const parsedData = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
+          return {
+            id: row.id,
+            tenant_id: tenantId,
+            entity_type: entityType,
+            source: row.source_tool,
+            source_id: row.source_id,
+            updated_at: row.updated_at,
+            created_at: row.created_at,
+            ...parsedData
+          };
+        });
+
+        return json({
+          entities,
+          total,
+          source: `D1.${tableName}`,
+        });
       }
 
       const schemaClient = getSupabase(env, tenantId, target.schema);
@@ -645,6 +846,49 @@ export default {
         );
       }
 
+      // Check if tenant is free/personal plan
+      let isFreeOrPersonal = false;
+      if (env.CACHE_DB) {
+        try {
+          const tenant = await env.CACHE_DB
+            .prepare("SELECT plan FROM tenants WHERE id = ?")
+            .bind(tenantId)
+            .first<{ plan: string }>();
+          if (tenant?.plan === "free" || tenant?.plan === "personal" || tenantId === "tenant-iw-101") {
+            isFreeOrPersonal = true;
+          }
+        } catch {}
+      }
+
+      if (isFreeOrPersonal && env.CACHE_DB) {
+        const domain = getDomainForType(entityType);
+        const tableName = `${domain}_data`;
+        const row = await env.CACHE_DB.prepare(
+          `SELECT * FROM ${tableName} WHERE id = ? AND tenant_id = ? LIMIT 1`
+        )
+          .bind(entityId, tenantId)
+          .first<any>();
+
+        if (!row) {
+          return new Response(JSON.stringify({ error: "Entity not found" }), {
+            status: 404,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        const parsedData = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
+        return json({
+          id: row.id,
+          tenant_id: tenantId,
+          entity_type: entityType,
+          source: row.source_tool,
+          source_id: row.source_id,
+          updated_at: row.updated_at,
+          created_at: row.created_at,
+          ...parsedData
+        });
+      }
+
       const schemaClient = getSupabase(env, tenantId, target.schema);
       const { data, error } = await schemaClient
         .from(target.table)
@@ -665,8 +909,48 @@ export default {
 
     // ── READ: Signals ──
     if (url.pathname === "/api/signals" && request.method === "GET") {
-      const supabase = getSupabase(env, tenantId);
       const status = url.searchParams.get("status") || "active";
+
+      // Check if tenant is free/personal plan
+      let isFreeOrPersonal = false;
+      if (env.CACHE_DB) {
+        try {
+          const tenant = await env.CACHE_DB
+            .prepare("SELECT plan FROM tenants WHERE id = ?")
+            .bind(tenantId)
+            .first<{ plan: string }>();
+          if (tenant?.plan === "free" || tenant?.plan === "personal" || tenantId === "tenant-iw-101") {
+            isFreeOrPersonal = true;
+          }
+        } catch {}
+      }
+
+      if (isFreeOrPersonal && env.CACHE_DB) {
+        const d1Res = await env.CACHE_DB.prepare(
+          "SELECT * FROM signal_cache WHERE tenant_id = ? ORDER BY updated_at DESC LIMIT 20"
+        )
+          .bind(tenantId)
+          .all<any>();
+        
+        const signals = (d1Res.results || []).map(row => {
+          const parsedData = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
+          return {
+            id: row.id,
+            tenant_id: tenantId,
+            signal_type: row.signal_type,
+            severity: row.severity,
+            entity_id: row.entity_id,
+            status: "active",
+            updated_at: row.updated_at,
+            created_at: row.updated_at,
+            ...parsedData
+          };
+        });
+
+        return json({ signals });
+      }
+
+      const supabase = getSupabase(env, tenantId);
       const { data, error } = await supabase
         .from("signals")
         .select("*")
@@ -681,6 +965,56 @@ export default {
 
     // ── READ: Dashboard stats ──
     if (url.pathname === "/api/dashboard" && request.method === "GET") {
+      // Check if tenant is free/personal plan
+      let isFreeOrPersonal = false;
+      if (env.CACHE_DB) {
+        try {
+          const tenant = await env.CACHE_DB
+            .prepare("SELECT plan FROM tenants WHERE id = ?")
+            .bind(tenantId)
+            .first<{ plan: string }>();
+          if (tenant?.plan === "free" || tenant?.plan === "personal" || tenantId === "tenant-iw-101") {
+            isFreeOrPersonal = true;
+          }
+        } catch {}
+      }
+
+      if (isFreeOrPersonal && env.CACHE_DB) {
+        const entitiesCountRes = await env.CACHE_DB.prepare(
+          "SELECT COUNT(*) as total FROM entity_cache WHERE tenant_id = ?"
+        )
+          .bind(tenantId)
+          .first<{ total: number }>();
+        
+        const signalsCountRes = await env.CACHE_DB.prepare(
+          "SELECT COUNT(*) as total FROM signal_cache WHERE tenant_id = ?"
+        )
+          .bind(tenantId)
+          .first<{ total: number }>();
+
+        const approvalsCountRes = await env.CACHE_DB.prepare(
+          "SELECT COUNT(*) as total FROM governance_data WHERE type = 'approval' AND status = 'pending'"
+        )
+          .first<{ total: number }>();
+
+        const connectorsRes = await env.CACHE_DB.prepare(
+          "SELECT tool_name, status, records_synced as entity_count, last_sync_at FROM governance_data WHERE type = 'sync_status'"
+        )
+          .all<any>();
+
+        return json({
+          entity_count: entitiesCountRes?.total || 0,
+          active_signals: signalsCountRes?.total || 0,
+          pending_approvals: approvalsCountRes?.total || 0,
+          connectors: (connectorsRes.results || []).map(r => ({
+            tool_name: r.tool_name,
+            status: r.status || "connected",
+            entity_count: r.entity_count || 0,
+            last_sync_at: r.last_sync_at,
+          })),
+        });
+      }
+
       const supabase = getSupabase(env, tenantId);
       const [entities, signals, actions, connectors] = await Promise.all([
         supabase
@@ -719,6 +1053,7 @@ export default {
         SUPABASE_URL: env.SUPABASE_URL,
         SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
         CACHE: env.CACHE,
+        CACHE_DB: env.CACHE_DB,
       });
       return json(result);
     }
@@ -733,6 +1068,7 @@ export default {
           SUPABASE_URL: env.SUPABASE_URL,
           SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
           CACHE: env.CACHE,
+          CACHE_DB: env.CACHE_DB,
         }
       );
       return json(result);
@@ -746,6 +1082,7 @@ export default {
         SUPABASE_URL: env.SUPABASE_URL,
         SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
         CACHE: env.CACHE,
+        CACHE_DB: env.CACHE_DB,
       });
       return json(result);
     }

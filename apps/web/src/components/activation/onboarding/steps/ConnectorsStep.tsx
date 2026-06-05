@@ -83,10 +83,10 @@ const FLOW_CATEGORIES: FlowCategory[] = [
     label: "Structured Data",
     flowType: "A",
     flowLabel: "Flow A",
-    flowColor: "text-[#2563EB]",
-    flowPillClass: "bg-[#E8F0FF] text-[#2563EB]",
+    flowColor: "text-iw-gold",
+    flowPillClass: "bg-iw-gold/10 text-iw-gold",
     selectedClass:
-      "border-[#2563EB] bg-[#EEF4FF] text-[#1E2A4A] shadow-[0_12px_26px_-24px_rgba(37,99,235,0.45)]",
+      "border-primary bg-primary/5 text-foreground shadow-xs",
     icon: Database,
     matchFlowType: "A",
   },
@@ -95,10 +95,10 @@ const FLOW_CATEGORIES: FlowCategory[] = [
     label: "Unstructured Data",
     flowType: "B",
     flowLabel: "Flow B",
-    flowColor: "text-[#7C3AED]",
-    flowPillClass: "bg-[#F2E9FF] text-[#7C3AED]",
+    flowColor: "text-iw-forest",
+    flowPillClass: "bg-iw-forest/10 text-iw-forest",
     selectedClass:
-      "border-[#8B5CF6] bg-[#F5F0FF] text-[#1E2A4A] shadow-[0_12px_26px_-24px_rgba(124,58,237,0.45)]",
+      "border-primary bg-primary/5 text-foreground shadow-xs",
     icon: FileText,
     matchFlowType: "B",
   },
@@ -107,10 +107,10 @@ const FLOW_CATEGORIES: FlowCategory[] = [
     label: "AI Chats",
     flowType: "C",
     flowLabel: "Flow C",
-    flowColor: "text-[#16A34A]",
-    flowPillClass: "bg-[#E9F9EF] text-[#16A34A]",
+    flowColor: "text-iw-slate",
+    flowPillClass: "bg-iw-slate/10 text-iw-slate",
     selectedClass:
-      "border-[#22C55E] bg-[#F1FAF4] text-[#1E2A4A] shadow-[0_12px_26px_-24px_rgba(34,197,94,0.45)]",
+      "border-primary bg-primary/5 text-foreground shadow-xs",
     icon: Sparkles,
     matchFlowType: "C",
   },
@@ -304,38 +304,38 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto w-full pt-2 flex flex-col items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-[#2563EB] mb-4" />
-        <p className="text-[#3F4F67] text-sm">Loading available connectors...</p>
+      <div className="max-w-5xl mx-auto w-full pt-2 flex flex-col items-center justify-center py-20 font-iw-sans">
+        <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+        <p className="text-muted-foreground text-sm">Loading available connectors...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="max-w-5xl mx-auto w-full pt-2">
+      <div className="max-w-5xl mx-auto w-full pt-2 font-iw-sans">
         <div className="flex flex-col items-center justify-center py-12 px-6">
-          <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mb-4">
-            <AlertCircle className="w-8 h-8 text-red-500" />
+          <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
+            <AlertCircle className="w-8 h-8 text-destructive" />
           </div>
-          <h3 className="text-xl font-bold text-[#19233B] mb-2">Unable to Load Connectors</h3>
-          <p className="text-[#3F4F67] text-center mb-6 max-w-md">{error}</p>
+          <h3 className="text-xl font-bold text-foreground mb-2">Unable to Load Connectors</h3>
+          <p className="text-muted-foreground text-center mb-6 max-w-md">{error}</p>
           <div className="flex gap-3">
             <button
               onClick={() => window.location.reload()}
-              className="h-[44px] px-6 rounded-xl bg-[#2563EB] text-white font-semibold hover:bg-[#1E56E5] transition-all flex items-center gap-2"
+              className="h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-iw-forest-bright transition-all flex items-center gap-2"
             >
               <ArrowRight className="w-4 h-4 rotate-180" />
               Retry
             </button>
             <button
               onClick={handleSkip}
-              className="h-[44px] px-6 rounded-xl border-2 border-[#D6DEE9] text-[#4E5E77] font-semibold hover:border-[#BFCBDE] transition-all"
+              className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted bg-card transition-all"
             >
               Skip for Now
             </button>
           </div>
-          <p className="text-xs text-[#93A0B4] mt-6 text-center max-w-md">
+          <p className="text-xs text-muted-foreground mt-6 text-center max-w-md">
             You can connect tools later from the workspace settings
           </p>
         </div>
@@ -344,12 +344,12 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto w-full pt-2">
+    <div className="max-w-5xl mx-auto w-full pt-2 font-iw-sans">
       <div className="text-center mb-8">
-        <h2 className="text-[28px] md:text-[36px] leading-[1.08] font-extrabold text-[#19233B] mb-3 tracking-[-0.02em]">
+        <h2 className="text-[28px] md:text-[36px] leading-[1.08] font-iw-serif text-primary mb-3 tracking-[-0.02em]">
           Connect your data sources
         </h2>
-        <p className="text-[16px] md:text-[18px] leading-[1.12] text-[#3F4F67] font-medium">
+        <p className="text-[16px] md:text-[18px] leading-[1.12] text-muted-foreground font-medium">
           Select tools to integrate (you can add more later)
         </p>
       </div>
@@ -363,7 +363,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
             <div key={category.id}>
               <div className="flex items-center gap-2 mb-3">
                 <Icon className={`w-4 h-4 ${category.flowColor}`} />
-                <span className="font-semibold text-[#2A3442] text-sm">{category.label}</span>
+                <span className="font-semibold text-foreground text-sm">{category.label}</span>
                 <span
                   className={`text-xs px-2 py-0.5 rounded-full font-semibold ${category.flowPillClass}`}
                 >
@@ -384,12 +384,12 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                       onClick={() => toggleConnector(c.id, category.flowType)}
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
-                      className={`min-h-[48px] px-4 py-2 rounded-xl border-2 text-[14px] font-semibold transition-all duration-200 flex flex-col items-center justify-center gap-1 ${
+                      className={`min-h-[48px] px-4 py-2 rounded-xl border text-[14px] font-semibold transition-all duration-200 flex flex-col items-center justify-center gap-1 ${
                         isSelected
                           ? category.selectedClass
                           : isAlreadyConnected
-                            ? "border-green-300 bg-green-50 text-[#1E2A4A]"
-                            : "border-[#D6DEE9] bg-white text-[#4E5E77] hover:border-[#BFCBDE]"
+                            ? "border-emerald-300 bg-emerald-500/10 text-emerald-800"
+                            : "border-border bg-card text-muted-foreground hover:border-muted-foreground/50"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -400,7 +400,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                           <Check className="w-4 h-4" strokeWidth={3} />
                         )}
                         {isAlreadyConnected && !isSelected && (
-                          <Check className="w-3.5 h-3.5 text-green-600" strokeWidth={3} />
+                          <Check className="w-3.5 h-3.5 text-emerald-600" strokeWidth={3} />
                         )}
                         {c.name}
                       </span>
@@ -415,8 +415,8 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                   isAlreadyConnected
-                                    ? "bg-blue-100 text-blue-700"
-                                    : "bg-gray-100 text-gray-500"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : "bg-muted text-muted-foreground"
                                 }`}
                               >
                                 Webhooks
@@ -426,8 +426,8 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                   isAlreadyConnected
-                                    ? "bg-purple-100 text-purple-700"
-                                    : "bg-gray-100 text-gray-500"
+                                    ? "bg-amber-100 text-amber-700"
+                                    : "bg-muted text-muted-foreground"
                                 }`}
                               >
                                 MCP
@@ -446,9 +446,9 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
       </div>
 
       {selectedCount > 0 && (
-        <div className="flex items-center gap-2 p-3 bg-[#EEF4FF] border border-[#CDE0FF] rounded-xl mb-6">
-          <div className="w-2 h-2 bg-[#2563EB] rounded-full" />
-          <p className="text-sm text-[#1D4ED8]">
+        <div className="flex items-center gap-2 p-3 bg-primary/5 border border-primary/10 rounded-xl mb-6">
+          <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+          <p className="text-sm text-primary">
             <strong>
               {selectedCount} connector{selectedCount !== 1 ? "s" : ""} selected
             </strong>{" "}
@@ -460,7 +460,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
       <div className="flex items-center gap-3 mt-8">
         <button
           onClick={onBack}
-          className="h-[48px] min-w-[100px] flex items-center justify-center gap-2 px-5 text-[#4C5D78] border border-[#D3DCEA] hover:border-[#BFC9DA] font-semibold rounded-xl bg-white transition-all text-sm"
+          className="h-[48px] min-w-[100px] flex items-center justify-center gap-2 px-5 text-foreground border border-border hover:bg-muted font-semibold rounded-xl bg-card transition-all text-sm"
         >
           <ChevronLeft className="w-4 h-4" />
           Back
@@ -471,8 +471,8 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
           disabled={isSubmitting}
           className={`h-[48px] flex-1 rounded-xl text-[15px] font-bold transition-all flex items-center justify-center gap-2 ${
             isSubmitting
-              ? "bg-[#A8B7F2] text-white/90 cursor-not-allowed"
-              : "bg-gradient-to-r from-[#1E56E5] to-[#7C3AED] text-white hover:brightness-95"
+              ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+              : "bg-primary text-primary-foreground hover:bg-iw-forest-bright"
           }`}
         >
           {isSubmitting ? (
@@ -489,7 +489,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
       <div className="text-center mt-6">
         <button
           onClick={handleSkip}
-          className="text-sm font-semibold text-[#93A0B4] hover:text-[#4A67D8] transition-colors"
+          className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
         >
           Skip — I'll connect tools later
         </button>

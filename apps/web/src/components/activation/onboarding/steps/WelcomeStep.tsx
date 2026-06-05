@@ -9,7 +9,6 @@
 
 import React, { useState } from "react";
 import { Users, Briefcase, Building2, ArrowRight } from "lucide-react";
-import { Logo } from "@/components/common/brand/logo";
 
 interface WelcomeStepProps {
   onComplete: (data: { useCase: "personal" | "work" | "business" }) => void;
@@ -57,9 +56,6 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
   return (
     <div className="max-w-5xl mx-auto w-full pt-2 font-iw-sans">
       <div className="text-center mb-10">
-        <div className="inline-flex items-center justify-center mb-6">
-          <Logo width={132} />
-        </div>
         <h2 className="text-[28px] md:text-[36px] leading-[1.06] font-iw-serif text-primary mb-3 tracking-[-0.02em]">
           Welcome to IntegrateWise
         </h2>

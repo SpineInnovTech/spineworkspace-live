@@ -1556,6 +1556,25 @@ export default {
     }
 
     let email = "";
+    const authHeader = request.headers.get("Authorization");
+    const isPublicAuthRoute =
+      path === "/api/v1/auth/signup" ||
+      path === "/api/v1/auth/login" ||
+      path === "/api/v1/auth/signup/" ||
+      path === "/api/v1/auth/login/";
+
+    if (isPublicAuthRoute) {
+      // Route public auth request directly
+      for (const [prefix, target] of ROUTES) {
+        if (url.pathname.startsWith(prefix)) {
+          const response = await routeRequest(request, env, target);
+          const corsResponse = new Response(response.body, response);
+          corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+          return corsResponse;
+        }
+      }
+    }
+
     let user = { id: "", email: "" };
     let profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
 
@@ -1593,12 +1612,64 @@ export default {
         // Query profile for external custom domains
         profile = await fetchProfileByEmail(email, env);
       }
+    } else if (authHeader && authHeader.startsWith("Bearer ")) {
+      // 2. Standard JWT Bearer token fallback (Initial Users / Local Dev)
+      const token = authHeader.replace("Bearer ", "");
+      const result = await verifyJWT(
+        token,
+        "https://auth.integratewise.ai",
+        "https://app.integratewise.ai"
+      );
+
+      if (!result.valid || !result.payload) {
+        return new Response(JSON.stringify({ error: `Invalid Authorization Token: ${result.error || "unknown"}` }), {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      }
+
+      const payload = result.payload;
+      user = { id: payload.sub || "", email: (payload as any).email || "" };
+      
+      const tenantsDb = env.DB || null;
+      if (tenantsDb) {
+        try {
+          const dbProfile = await tenantsDb
+            .prepare(`SELECT role, tenant_id FROM tenant_users WHERE id = ?`)
+            .bind(user.id)
+            .first<{ role: string; tenant_id: string }>();
+
+          profile = {
+            tenant_id: (dbProfile?.tenant_id || payload.tenant_id || null) as any,
+            org_id: null,
+            team_id: null,
+            role: dbProfile?.role || payload.role || "member",
+          };
+        } catch {
+          profile = {
+            tenant_id: (payload.tenant_id || null) as any,
+            org_id: null,
+            team_id: null,
+            role: payload.role || "member",
+          };
+        }
+      } else {
+        profile = {
+          tenant_id: (payload.tenant_id || null) as any,
+          org_id: null,
+          team_id: null,
+          role: payload.role || "member",
+        };
+      }
     } else {
-      // 2. No CF Access token — reject (auth migration: Supabase dev fallback removed)
+      // 3. No token present
       return new Response(
         JSON.stringify({
           error:
-            "Unauthorized: Missing Cloudflare Access JWT. All requests require Cf-Access-Jwt-Assertion header.",
+            "Unauthorized: Missing JWT. All requests require Cf-Access-Jwt-Assertion or Authorization header.",
         }),
         {
           status: 401,

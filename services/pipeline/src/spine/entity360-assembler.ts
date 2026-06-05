@@ -38,6 +38,7 @@ interface AssemblerEnv {
   SUPABASE_SERVICE_ROLE_KEY: string;
   CACHE?: KVNamespace;
   KNOWLEDGE?: Fetcher;
+  CACHE_DB?: D1Database;
 }
 
 const DEFAULT_LIMITS = {
@@ -48,6 +49,27 @@ const DEFAULT_LIMITS = {
 };
 
 const CACHE_TTL = 60; // 60 seconds
+
+/*
+function getDomainForType(type: string): "decide" | "build" | "grow" | "run" | "cross" {
+  const t = type.toLowerCase();
+  if (
+    ["okr", "strategic_objective", "business_context", "kpi", "decision", "commitment"].includes(t)
+  ) {
+    return "decide";
+  }
+  if (["task", "workflow", "document", "blocker", "calendar_event"].includes(t)) {
+    return "build";
+  }
+  if (["account", "contact", "opportunity", "ticket", "renewal", "risk"].includes(t)) {
+    return "grow";
+  }
+  if (["ops_metric", "ops_metrics"].includes(t)) {
+    return "run";
+  }
+  return "cross";
+}
+*/
 
 /**
  * Assemble a single Entity 360
@@ -76,8 +98,24 @@ export async function assembleEntity360(
   }
 
   try {
+    // Check if tenant is free/personal plan
+    let isFreeOrPersonal = false;
+    if (env.CACHE_DB) {
+      try {
+        const tenant = await env.CACHE_DB
+          .prepare("SELECT plan FROM tenants WHERE id = ?")
+          .bind(req.tenant_id)
+          .first<{ plan: string }>();
+        if (tenant?.plan === "free" || tenant?.plan === "personal" || req.tenant_id === "tenant-iw-101") {
+          isFreeOrPersonal = true;
+        }
+      } catch {
+        // fallback
+      }
+    }
+
     // 1. Fetch truth (always needed — it tells us entity_type)
-    const truth = await fetchTruth(env, req.tenant_id, req.spine_id);
+    const truth = await fetchTruth(env, req.tenant_id, req.spine_id, isFreeOrPersonal);
     if (!truth) {
       return { success: false, error: `Entity not found: ${req.spine_id}` };
     }
@@ -90,23 +128,27 @@ export async function assembleEntity360(
             req.tenant_id,
             req.spine_id,
             truth.data.entity_type as string,
-            limits.context
+            limits.context,
+            isFreeOrPersonal
           )
         : emptyContext(),
       layers.includes("signals")
-        ? fetchSignals(env, req.tenant_id, req.spine_id, limits.signals)
+        ? fetchSignals(env, req.tenant_id, req.spine_id, limits.signals, isFreeOrPersonal)
         : emptySignals(),
       layers.includes("memory")
-        ? fetchMemory(env, req.tenant_id, req.spine_id, limits.memory)
+        ? fetchMemory(env, req.tenant_id, req.spine_id, limits.memory, isFreeOrPersonal)
         : emptyMemory(),
-      layers.includes("goals") ? fetchGoals(env, req.tenant_id, req.spine_id) : emptyGoals(),
+      layers.includes("goals")
+        ? fetchGoals(env, req.tenant_id, req.spine_id, isFreeOrPersonal)
+        : emptyGoals(),
       layers.includes("relationships")
         ? fetchRelationships(
             env,
             req.tenant_id,
             req.spine_id,
             truth.data.entity_type as string,
-            limits.relationships
+            limits.relationships,
+            isFreeOrPersonal
           )
         : emptyRelationships(),
     ]);
@@ -205,8 +247,42 @@ async function supabaseQuery(
 async function fetchTruth(
   env: AssemblerEnv,
   tenantId: string,
-  spineId: string
+  spineId: string,
+  isFreeOrPersonal: boolean
 ): Promise<Entity360Truth | null> {
+  if (isFreeOrPersonal && env.CACHE_DB) {
+    const row = await env.CACHE_DB.prepare(
+      "SELECT * FROM entity_cache WHERE id = ? AND tenant_id = ? LIMIT 1"
+    )
+      .bind(spineId, tenantId)
+      .first<any>();
+
+    if (!row) return null;
+
+    const entityType = resolveEntityType(row.type || "unknown");
+    const target = getSpineTarget(entityType);
+    const parsedData = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
+    const updatedAt = row.updated_at || new Date().toISOString();
+    const ageMs = Date.now() - new Date(updatedAt).getTime();
+
+    return {
+      data: {
+        id: row.id,
+        tenant_id: row.tenant_id,
+        entity_type: entityType,
+        source: row.source_tool,
+        source_id: row.source_id,
+        updated_at: updatedAt,
+        ...parsedData,
+      },
+      source_table: target?.table || "entities",
+      source_schema: target?.schema || "public",
+      updated_at: updatedAt,
+      freshness: ageMs < 3600000 ? "live" : ageMs < 86400000 ? "recent" : "stale",
+      sources: row.source_tool ? [row.source_tool] : [],
+    };
+  }
+
   // Try entities table first (has entity_type for routing)
   const rows = await supabaseQuery(env, "entities", {
     id: `eq.${spineId}`,
@@ -239,8 +315,40 @@ async function fetchContext(
   tenantId: string,
   spineId: string,
   _entityType: string,
-  limit: number
+  limit: number,
+  isFreeOrPersonal: boolean
 ): Promise<Entity360Context> {
+  if (isFreeOrPersonal && env.CACHE_DB) {
+    try {
+      const d1Res = await env.CACHE_DB.prepare(
+        `SELECT c.* FROM cross_data c
+         JOIN link_data l ON (l.source_id = c.id OR l.target_id = c.id)
+         WHERE c.type = 'context_extraction' AND c.tenant_id = ? 
+           AND (l.source_id = ? OR l.target_id = ?)
+         ORDER BY c.created_at DESC LIMIT ?`
+      )
+        .bind(tenantId, spineId, spineId, limit)
+        .all<any>();
+
+      const recent = (d1Res.results || []).map((r) => {
+        const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        return {
+          id: r.id,
+          type: data.type || "document",
+          title: r.name || data.title || "Untitled",
+          summary: data.summary || "",
+          source: r.source_tool || data.source || "unknown",
+          created_at: r.created_at,
+          relevance: data.relevance || 0.8,
+        };
+      });
+
+      return { recent, total_count: recent.length };
+    } catch {
+      return emptyContext();
+    }
+  }
+
   // Try Knowledge service first
   if (env.KNOWLEDGE) {
     try {
@@ -296,8 +404,47 @@ async function fetchSignals(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
-  limit: number
+  limit: number,
+  isFreeOrPersonal: boolean
 ): Promise<Entity360Signals> {
+  if (isFreeOrPersonal && env.CACHE_DB) {
+    try {
+      const d1Res = await env.CACHE_DB.prepare(
+        "SELECT * FROM signal_cache WHERE entity_id = ? AND tenant_id = ? ORDER BY updated_at DESC LIMIT ?"
+      )
+        .bind(spineId, tenantId, limit)
+        .all<any>();
+
+      const active: Entity360Signal[] = (d1Res.results || []).map((r) => {
+        const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        return {
+          id: r.id,
+          type: r.signal_type || "unknown",
+          severity: r.severity || "info",
+          title: data.title || "Signal",
+          description: data.description || "",
+          evidence: (data.key_indicators || []).map((ind: string) => ({
+            type: "pattern" as const,
+            source: data.generated_by || "system",
+            description: ind,
+          })),
+          confidence: data.confidence || 0.5,
+          created_at: r.updated_at,
+          generated_by: data.generated_by || "pipeline",
+        };
+      });
+
+      const summary = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
+      for (const s of active) {
+        if (s.severity in summary) summary[s.severity as keyof typeof summary]++;
+      }
+
+      return { active, summary };
+    } catch {
+      return emptySignals();
+    }
+  }
+
   const rows = await supabaseQuery(env, "signals", {
     entity_id: `eq.${spineId}`,
     tenant_id: `eq.${tenantId}`,
@@ -326,7 +473,7 @@ async function fetchSignals(
 
   const summary = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
   for (const s of active) {
-    if (s.severity in summary) summary[s.severity]++;
+    if (s.severity in summary) summary[s.severity as keyof typeof summary]++;
   }
 
   return { active, summary };
@@ -337,8 +484,40 @@ async function fetchMemory(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
-  limit: number
+  limit: number,
+  isFreeOrPersonal: boolean
 ): Promise<Entity360Memory> {
+  if (isFreeOrPersonal && env.CACHE_DB) {
+    try {
+      const d1Res = await env.CACHE_DB.prepare(
+        `SELECT c.* FROM cross_data c
+         JOIN link_data l ON (l.source_id = c.id OR l.target_id = c.id)
+         WHERE c.type = 'org_memory' AND c.tenant_id = ? 
+           AND (l.source_id = ? OR l.target_id = ?)
+         ORDER BY c.created_at DESC LIMIT ?`
+      )
+        .bind(tenantId, spineId, spineId, limit)
+        .all<any>();
+
+      const recent = (d1Res.results || []).map((r) => {
+        const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        return {
+          id: r.id,
+          type: data.memory_type || "insight",
+          content: r.name || data.content || "",
+          confidence: data.confidence || 0.8,
+          source: r.source_tool || data.source || "ai_extracted",
+          created_at: r.created_at,
+          expires_at: data.expires_at || null,
+        };
+      });
+
+      return { recent, total_count: recent.length };
+    } catch {
+      return emptyMemory();
+    }
+  }
+
   // Try Knowledge service for memories
   if (env.KNOWLEDGE) {
     try {
@@ -396,8 +575,48 @@ async function fetchMemory(
 async function fetchGoals(
   env: AssemblerEnv,
   tenantId: string,
-  spineId: string
+  spineId: string,
+  isFreeOrPersonal: boolean
 ): Promise<Entity360Goals> {
+  if (isFreeOrPersonal && env.CACHE_DB) {
+    try {
+      const d1Res = await env.CACHE_DB.prepare(
+        `SELECT g.* FROM decide_data g
+         LEFT JOIN link_data l ON (l.source_id = g.id OR l.target_id = g.id)
+         WHERE g.type = 'goal' AND g.tenant_id = ? 
+           AND (l.source_id = ? OR l.target_id = ? OR g.owner = ?)
+         ORDER BY g.created_at DESC LIMIT 10`
+      )
+        .bind(tenantId, spineId, spineId, spineId)
+        .all<any>();
+
+      const active: Entity360Goal[] = (d1Res.results || []).map((r) => {
+        const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        return {
+          id: r.id,
+          title: r.name || data.title || "Goal",
+          status: r.status || "active",
+          progress: r.progress || 0,
+          target_date: r.due_date || data.target_date,
+        };
+      });
+
+      const atRisk = active.filter((g) => g.status === "at_risk").length;
+      const health =
+        active.length === 0
+          ? ("no_goals" as const)
+          : atRisk > active.length / 2
+            ? ("off_track" as const)
+            : atRisk > 0
+              ? ("at_risk" as const)
+              : ("on_track" as const);
+
+      return { active, health };
+    } catch {
+      return emptyGoals();
+    }
+  }
+
   const rows = await supabaseQuery(env, "goals", {
     or: `(entity_id.eq.${spineId},account_id.eq.${spineId})`,
     tenant_id: `eq.${tenantId}`,
@@ -433,9 +652,70 @@ async function fetchRelationships(
   tenantId: string,
   spineId: string,
   entityType: string,
-  limit: number
+  limit: number,
+  isFreeOrPersonal: boolean
 ): Promise<Entity360Relationships> {
   const result: Entity360Relationships = { children: [], related: [] };
+
+  if (isFreeOrPersonal && env.CACHE_DB) {
+    try {
+      if (entityType === "contact") {
+        const row = await env.CACHE_DB.prepare(
+          "SELECT data FROM entity_cache WHERE id = ? AND tenant_id = ? LIMIT 1"
+        )
+          .bind(spineId, tenantId)
+          .first<any>();
+        
+        if (row) {
+          const data = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
+          const accountId = data.account_id || data.company_id;
+          if (accountId) {
+            const parentAcc = await env.CACHE_DB.prepare(
+              "SELECT id, data FROM entity_cache WHERE id = ? AND tenant_id = ? LIMIT 1"
+            )
+              .bind(accountId, tenantId)
+              .first<any>();
+            if (parentAcc) {
+              const parentData = typeof parentAcc.data === "string" ? JSON.parse(parentAcc.data) : parentAcc.data || {};
+              result.parent = {
+                spine_id: parentAcc.id,
+                entity_type: "account",
+                display_name: parentData.name || parentData.company || "Account",
+              };
+            }
+          }
+        }
+      }
+
+      if (entityType === "account") {
+        const d1Res = await env.CACHE_DB.prepare(
+          `SELECT id, data FROM entity_cache 
+           WHERE tenant_id = ? AND type = 'contact' AND (
+             data LIKE ?
+           ) LIMIT ?`
+        )
+          .bind(tenantId, `%${spineId}%`, limit)
+          .all<any>();
+        
+        const children = (d1Res.results || []).filter(r => {
+          const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+          return data.account_id === spineId || data.company_id === spineId;
+        }).map(r => {
+          const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+          return {
+            spine_id: r.id,
+            entity_type: "contact",
+            display_name: data.name || data.full_name || "Contact",
+          };
+        });
+
+        result.children = children;
+      }
+    } catch {
+      // ignore
+    }
+    return result;
+  }
 
   // For contacts, find parent account
   if (entityType === "contact") {

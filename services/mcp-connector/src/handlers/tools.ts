@@ -30,6 +30,7 @@ export type Bindings = {
   DB?: D1Database; // Spine read cache
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
   PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
+  PIPELINE_QUEUE?: Queue; // Queue producer binding
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   // Spine-native routing
@@ -1905,6 +1906,69 @@ async function queryDbProxy(
   }
 
   return response.json();
+}
+
+export const PushRawInputSchema = z.object({
+  tenant_id: z.string(),
+  source: z.string(),
+  source_type: z.enum(["loader_creamy", "loader_delta", "loader_full", "webhook", "manual"]).default("manual"),
+  entity_type: z.string(),
+  source_id: z.string(),
+  payload: z.record(z.any()),
+  phase: z.enum(["creamy", "delta", "full"]).optional(),
+  trace_id: z.string().optional(),
+});
+
+export async function pushRaw(
+  input: z.infer<typeof PushRawInputSchema>,
+  env: Bindings,
+  log: Log
+): Promise<{ success: boolean; trace_id: string; message_id: string }> {
+  if (!env.PIPELINE_QUEUE) {
+    throw new Error("PIPELINE_QUEUE binding is not configured.");
+  }
+
+  const traceId = input.trace_id || crypto.randomUUID();
+  const receivedAt = new Date().toISOString();
+
+  // Construct standard PipelineQueueMessage
+  const message = {
+    message_version: 1,
+    stage: "analyze",
+    source: input.source,
+    source_type: input.source_type,
+    tenant_id: input.tenant_id,
+    payload: {
+      _entity_type: input.entity_type,
+      _source_id: input.source_id,
+      _tenant_id: input.tenant_id,
+      ...input.payload,
+    },
+    metadata: {
+      trace_id: traceId,
+      attempt: 1,
+      received_at: receivedAt,
+      extracted_at: receivedAt,
+      phase: input.phase || "creamy",
+    },
+  };
+
+  // Enqueue message
+  await env.PIPELINE_QUEUE.send(message);
+
+  log.info("connector.push_raw enqueued message successfully", {
+    tenant_id: input.tenant_id,
+    source: input.source,
+    entity_type: input.entity_type,
+    source_id: input.source_id,
+    trace_id: traceId,
+  });
+
+  return {
+    success: true,
+    trace_id: traceId,
+    message_id: traceId,
+  };
 }
 
 /**

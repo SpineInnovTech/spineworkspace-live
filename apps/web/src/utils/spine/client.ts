@@ -21,10 +21,37 @@ const anonKey = import.meta.env.VITE_SPINE_ANON_KEY || publicAnonKey;
 function decodeTable(name: string): string {
   try {
     if (/^[a-zA-Z0-9+/=]+$/.test(name) && name.length % 4 === 0) {
-      return atob(name);
+      const decoded = atob(name);
+      if (/^[a-zA-Z0-9_]+$/.test(decoded)) {
+        return decoded;
+      }
     }
   } catch {}
   return name;
+}
+
+// Helper to wrap result data in a chainable thenable mock query
+function makeMockQuery(data: any) {
+  const promise = Promise.resolve({ data, error: null });
+  const result: any = {
+    then: (onfulfilled?: any, onrejected?: any) => promise.then(onfulfilled, onrejected),
+    catch: (onrejected?: any) => promise.catch(onrejected),
+    single: () => makeMockQuery(Array.isArray(data) ? (data[0] || null) : data),
+    eq: (col: string, val: any) => result,
+    neq: (col: string, val: any) => result,
+    gt: (col: string, val: any) => result,
+    gte: (col: string, val: any) => result,
+    lt: (col: string, val: any) => result,
+    lte: (col: string, val: any) => result,
+    like: (col: string, val: any) => result,
+    ilike: (col: string, val: any) => result,
+    is: (col: string, val: any) => result,
+    in: (col: string, val: any) => result,
+    or: (filters: string) => result,
+    order: (col: string, opt?: any) => result,
+    limit: (l: number) => result,
+  };
+  return result;
 }
 
 // 1. Direct database client initialization
@@ -252,6 +279,58 @@ const mockOrProxyClient = {
     let resultData: any[] = [];
 
     switch (physicalTable) {
+      case "profiles":
+        resultData = [
+          {
+            role: "owner",
+            department: "CUSTOMER_SUCCESS",
+            tenant_id: "tenant-iw-101",
+            org_role: "CS Lead",
+          },
+        ];
+        break;
+      case "tenant_spine_config":
+        resultData = [
+          {
+            tenant_id: "tenant-iw-101",
+            industry_vertical: "SAAS_TECH",
+            industry_subsector: "saas",
+            depth_matrix: { SAAS_TECH: { CUSTOMER_SUCCESS: 3 } },
+            twin_tier: "full_twin",
+          },
+        ];
+        break;
+      case "tenant_products":
+        resultData = [
+          { product_id: "prod-cs-dashboard", status: "active" },
+          { product_id: "prod-cs-accounts", status: "active" },
+        ];
+        break;
+      case "product_catalog":
+        resultData = [
+          {
+            id: "prod-cs-dashboard",
+            name: "CS Dashboard",
+            surface: "CUSTOMER_SUCCESS",
+            twin_tier: 1,
+            entity_types: ["account"],
+            nav_items: [
+              { id: "dashboard", label: "Dashboard", path: "/work/dashboard", icon: "layout" },
+            ],
+          },
+        ];
+        break;
+      case "entity_type_map":
+        resultData = [
+          {
+            entity_type: "account",
+            architecture: "A",
+            department_mapping: "CUSTOMER_SUCCESS",
+            label: "Accounts",
+            icon: "users",
+          },
+        ];
+        break;
       case "connectors":
         resultData = MOCK_CONNECTORS;
         break;
@@ -275,35 +354,20 @@ const mockOrProxyClient = {
     }
 
     return {
-      select: (columns: string) => ({
-        is: (col: string, val: any) => ({
-          order: (col2: string, opt?: any) => ({
-            limit: (l: number) => Promise.resolve({ data: resultData, error: null }),
-            limit_value: resultData,
-          }),
-          order_value: resultData,
-        }),
-        in: (col: string, val: any) => ({
-          gte: (col2: string, val2: any) => ({
-            eq: (col3: string, val3: any) => ({
-              order: (col4: string, opt?: any) => ({
-                order: (col5: string, opt2?: any) => ({
-                  limit: (l: number) => Promise.resolve({ data: resultData, error: null }),
-                }),
-              }),
-            }),
-          }),
-        }),
-        eq: (col: string, val: any) => Promise.resolve({ data: resultData, error: null }),
-        order: (col: string, opt?: any) => Promise.resolve({ data: resultData, error: null }),
-      }),
-      update: (data: any) => ({
-        eq: (col: string, val: any) => Promise.resolve({ data: null, error: null }),
-      }),
-      insert: (data: any) => Promise.resolve({ data: null, error: null }),
-      upsert: (data: any) => Promise.resolve({ data: null, error: null }),
+      select: (columns: string) => makeMockQuery(resultData),
+      update: (data: any) => makeMockQuery(null),
+      insert: (data: any) => makeMockQuery(null),
+      upsert: (data: any) => makeMockQuery(null),
     };
   },
+  channel: (name: string) => {
+    const mockChannel = {
+      on: (event: string, filter: any, callback: any) => mockChannel,
+      subscribe: () => mockChannel,
+    };
+    return mockChannel as any;
+  },
+  removeChannel: (channel: any) => Promise.resolve(),
 };
 
 // 3. Dynamic client router matching active VITE_SPINE_PROVIDER setting
