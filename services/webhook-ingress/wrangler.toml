@@ -99,3 +99,12 @@ port = 8799
 pattern = "ingress.dev.integratewise.ai"
 custom_domain = true
 
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1

@@ -78,3 +78,12 @@ service = "connector-prod"
 [dev]
 inspector_port = 9244
 port = 8784
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
