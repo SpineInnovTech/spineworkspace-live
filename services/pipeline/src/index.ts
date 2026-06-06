@@ -21,6 +21,7 @@ import { indexOrgMemoryBulk } from "./memory-indexer";
 export interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
+  SERVICE_SECRET?: string; // Internal auth — rejects external requests without this
   SPINE?: Fetcher;
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
@@ -1644,7 +1645,7 @@ export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
-    // Health check for consolidated worker
+    // Health check — public (for monitoring)
     if (url.pathname === "/health") {
       return new Response(
         JSON.stringify({
@@ -1655,6 +1656,23 @@ export default {
         }),
         { headers: { "Content-Type": "application/json" } }
       );
+    }
+
+    // ── SERVICE AUTH GATE ──
+    // Pipeline is internal-only. Requests must come via service binding (cf-worker header)
+    // OR carry the SERVICE_SECRET. Health check is the only public endpoint.
+    const cfWorkerHeader = request.headers.get("cf-worker");
+    const serviceSecret =
+      request.headers.get("x-service-secret") ||
+      request.headers.get("authorization")?.replace("Bearer ", "");
+    const isServiceBinding = !!cfWorkerHeader; // Service bindings inject this automatically
+    const isValidSecret = env.SERVICE_SECRET && serviceSecret === env.SERVICE_SECRET;
+
+    if (!isServiceBinding && !isValidSecret) {
+      return new Response(JSON.stringify({ error: "Unauthorized. Pipeline is internal-only." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // ── BULK MEMORY INDEX (one-shot or scheduled) ──
