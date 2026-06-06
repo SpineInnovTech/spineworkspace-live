@@ -205,40 +205,42 @@ ENABLE_SIGNALS = "true"
 # Service bindings to sibling Workers (dev instances)
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "integratewise-pipeline"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "intelligence"
+service = "integratewise-intelligence"
 
 # Additional service bindings (v3.6 consolidated model)
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "integratewise-mcp-connector"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
-service = "connector-sync"
+service = "integratewise-connector-sync"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "integratewise-knowledge"
 
 [[services]]
 binding = "BFF"
-service = "workflow"
+service = "integratewise-bff"
 
 [[services]]
 binding = "L2"
-service = "l2"
+service = "integratewise-l2"
 
 [[services]]
 binding = "WEBHOOK_INGRESS"
-service = "webhook-ingress"
+service = "integratewise-webhook-ingress"
 
-[[services]]
-binding = "FOLDER_WATCHER"
-service = "folder-watcher"
+# NOTE: FOLDER_WATCHER binding removed — folder-watcher worker not yet deployed.
+# Re-add once folder-watcher is live on Cloudflare.
+# [[services]]
+# binding = "FOLDER_WATCHER"
+# service = "folder-watcher"
 
 # AI binding (routes through AI Gateway in code)
 [ai]
@@ -488,9 +490,10 @@ service = "l2-test"
 binding = "WEBHOOK_INGRESS"
 service = "webhook-ingress-test"
 
-[[env.test.services]]
-binding = "FOLDER_WATCHER"
-service = "folder-watcher-test"
+# NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
+# [[env.test.services]]
+# binding = "FOLDER_WATCHER"
+# service = "folder-watcher-test"
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMITS"
@@ -729,9 +732,10 @@ service = "l2-prod"
 binding = "WEBHOOK_INGRESS"
 service = "webhook-ingress-prod"
 
-[[env.prod.services]]
-binding = "FOLDER_WATCHER"
-service = "folder-watcher-prod"
+# NOTE: FOLDER_WATCHER binding removed — folder-watcher-prod worker not yet deployed.
+# [[env.prod.services]]
+# binding = "FOLDER_WATCHER"
+# service = "folder-watcher-prod"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"

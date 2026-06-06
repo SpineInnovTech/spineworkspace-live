@@ -1,8 +1,9 @@
-name = "mcp-connector"
+name = "integratewise-mcp-connector"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
 
 # Local dev: optional vars (secrets from .dev.vars or Secrets Store)
 [vars]
@@ -11,6 +12,21 @@ ENVIRONMENT = "development"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
+
+
+
+
+
+
+
+
+# Triage bot write access — add TRIAGE_BOT_API_KEY via: wrangler secret put TRIAGE_BOT_API_KEY
+
+# MCP sessions -> knowledge queue
+
+
+
+
 [[secrets_store_secrets]]
 binding = "SUPABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -22,54 +38,9 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
 [[secrets_store_secrets]]
-binding = "GITHUB_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_WEBHOOK_SECRET"
-
-[[secrets_store_secrets]]
-binding = "CODA_API_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CODA_API_TOKEN"
-
-# Triage bot write access — add TRIAGE_BOT_API_KEY via: wrangler secret put TRIAGE_BOT_API_KEY
-
-# MCP sessions -> knowledge queue
-
-[[secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-
-[[secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "VERCEL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "VERCEL_TOKEN"
-
-[[secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-
-[[secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
-
 
 [[queues.producers]]
 queue = "knowledge-ingest"
@@ -88,7 +59,7 @@ id = "16510bf2287a45d8b24163ddafd3d302"
 # Service bindings (required for KB operations - artifiact upload via Knowledge service)
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "integratewise-knowledge"
 
 [[services]]
 binding = "CONTINUITY"
@@ -96,7 +67,7 @@ service = "continuity"
 
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "integratewise-pipeline"
 
 # D1 for Flow C sessions / entity linking
 # NOTE: MCP-Connector is embedded in the Connector worker (v3.6). The Connector passes
@@ -123,14 +94,8 @@ queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
 [[env.test.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
 
 [[env.test.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
 [[env.test.d1_databases]]
 binding = "DB"
@@ -154,14 +119,8 @@ ENVIRONMENT = "test"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 
 [[env.test.secrets_store_secrets]]
-binding = "GITHUB_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_WEBHOOK_SECRET"
 
 [[env.test.secrets_store_secrets]]
-binding = "CODA_API_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CODA_API_TOKEN"
 
 [env.prod]
 name = "mcp-connector-prod"
@@ -180,14 +139,8 @@ queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
 [[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
 
 [[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
 [[env.prod.d1_databases]]
 binding = "DB"
@@ -211,16 +164,19 @@ ENVIRONMENT = "prod"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 
 [[env.prod.secrets_store_secrets]]
-binding = "GITHUB_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_WEBHOOK_SECRET"
 
 [[env.prod.secrets_store_secrets]]
-binding = "CODA_API_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CODA_API_TOKEN"
 
 [dev]
 inspector_port = 9252
 port = 8792
 
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1

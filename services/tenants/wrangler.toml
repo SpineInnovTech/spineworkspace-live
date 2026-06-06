@@ -206,3 +206,12 @@ migrations_dir = "migrations"
 [dev]
 inspector_port = 9257
 port = 8797
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
