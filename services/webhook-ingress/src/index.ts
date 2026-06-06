@@ -39,6 +39,8 @@ interface Env {
   GITHUB_WEBHOOK_SECRET?: string;
   /** Optional: Slack signing secret for /webhooks/slack* signature verification */
   SLACK_SIGNING_SECRET?: string;
+  /** Nango webhook HMAC secret */
+  NANGO_WEBHOOK_SECRET?: string;
   /** Runtime env name (wrangler var) */
   ENVIRONMENT?: string;
 }
@@ -502,8 +504,119 @@ app.post("/webhooks/github", async (c) => {
 });
 
 // =============================================================================
+// NANGO WEBHOOK HANDLER
+// =============================================================================
+
+/**
+ * Nango sends webhooks after connection events (sync complete, auth refresh, errors).
+ * Signature: HMAC-SHA256 of body using NANGO_WEBHOOK_SECRET, sent as X-Nango-Signature.
+ *
+ * Events:
+ * - connection.created: new tool connected → trigger creamy layer
+ * - sync.success: delta sync completed
+ * - sync.error: sync failed
+ * - connection.deleted: tool disconnected
+ */
+app.post("/webhooks/nango", async (c) => {
+  try {
+    const body = await c.req.text();
+    const signature = c.req.header("X-Nango-Signature") || c.req.header("x-nango-signature");
+    const nangoSecret = (c.env as any).NANGO_WEBHOOK_SECRET;
+
+    // Verify signature if secret is configured
+    if (nangoSecret) {
+      if (!signature) {
+        console.error("[Nango Webhook] Missing signature header");
+        return c.json({ error: "Missing signature" }, 401);
+      }
+
+      const isValid = await verifyNangoSignature(body, signature, nangoSecret);
+      if (!isValid) {
+        console.error("[Nango Webhook] Invalid signature");
+        return c.json({ error: "Invalid signature" }, 401);
+      }
+    }
+
+    const payload = JSON.parse(body);
+    const eventType = payload.type || payload.event || "unknown";
+    const connectionId = payload.connectionId || payload.connection_id;
+    const provider = payload.provider || payload.providerConfigKey || "unknown";
+
+    // Resolve tenant from connection ID (format: tenant_id or custom mapping)
+    const tenantId = connectionId || "iw-customer-zero";
+
+    console.log(`[Nango Webhook] ${eventType} from ${provider} for tenant ${tenantId}`);
+
+    // Update connector status in KV
+    if (c.env.CONNECTOR_STATUS) {
+      const statusKey = `sync:${tenantId}:${provider}`;
+      const statusMap: Record<string, string> = {
+        "connection.created": "oauth_complete",
+        "sync.success": "sync_complete",
+        "sync.error": "sync_error",
+        "connection.deleted": "not_connected",
+      };
+      const newStatus = statusMap[eventType] || "syncing_delta";
+      await c.env.CONNECTOR_STATUS.put(
+        statusKey,
+        JSON.stringify({
+          provider,
+          status: newStatus,
+          lastEvent: eventType,
+          lastEventAt: new Date().toISOString(),
+        }),
+        { expirationTtl: 30 * 24 * 60 * 60 }
+      );
+    }
+
+    // Forward to pipeline for processing
+    if (eventType === "connection.created" || eventType === "sync.success") {
+      await forwardToPipeline(c.env, tenantId, provider, `nango.${eventType}`, payload);
+    }
+
+    // Log webhook
+    if (c.env.WEBHOOK_LOG) {
+      await c.env.WEBHOOK_LOG.put(
+        `webhook:${tenantId}:nango:${Date.now()}`,
+        JSON.stringify({ eventType, provider, connectionId, timestamp: new Date().toISOString() }),
+        { expirationTtl: 7 * 24 * 60 * 60 }
+      );
+    }
+
+    return c.json({ received: true, event: eventType, provider });
+  } catch (err: any) {
+    console.error("[Nango Webhook] Error:", err.message);
+    return c.json({ error: "Processing failed" }, 500);
+  }
+});
+
+// =============================================================================
 // UTILITY FUNCTIONS
 // =============================================================================
+
+/**
+ * Verify Nango webhook signature (HMAC-SHA256).
+ */
+async function verifyNangoSignature(
+  body: string,
+  signature: string,
+  secret: string
+): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
+  const computed = Array.from(new Uint8Array(mac))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  // Nango may send hex or base64 — check both
+  return signature === computed || signature === btoa(String.fromCharCode(...new Uint8Array(mac)));
+}
 
 /**
  * Forward webhook data to the 8-stage normalization pipeline.
