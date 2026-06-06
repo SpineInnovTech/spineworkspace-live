@@ -18,44 +18,35 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 
 ---
 
-## The Four Layers
+## The decoupled architectural layers:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │  FRONTEND (React App)                                           │
 │                                                                 │
-│  Reads: Spine DB Direct (RLS)                                   │
+│  Reads: Edge Low-Latency Cache (D1, KV)                         │
 │  Writes: Gateway API (validation + pipeline)                    │
-│  Auth: Spine DB Auth (PKCE, JWT)                                │
-│  Realtime: Spine DB Realtime (subscriptions)                    │
+│  Auth: Spine Gateway Auth (JWT)                                 │
 │                                                                 │
 ├─────────────────────────────────────────────────────────────────┤
 │  GATEWAY (Cloudflare Worker)                                    │
 │                                                                 │
 │  Writes that need validation, pipeline, or multi-service        │
 │  External API calls (OAuth, connector sync)                     │
-│  Webhook ingestion                                              │
-│  Rate limiting, CORS, auth verification for external callers    │
+│  Webhook ingestion & Rate limiting                              │
 │                                                                 │
 ├─────────────────────────────────────────────────────────────────┤
-│  CLOUDFLARE OPERATIONAL (D1, KV, Queues, R2, Durable Objects)   │
+│  ACTIVE MEMORY PLANE (D1, KV, Queues, Durable Objects)           │
 │                                                                 │
-│  Pipeline message processing (Queues)                           │
-│  Edge cache (KV) — rate limits, sessions, signal cache          │
-│  Fingerprint dedup (D1) — idempotency keys                      │
-│  File storage (R2) — documents, exports                         │
-│  Real-time coordination (Durable Objects) — signals, presence   │
+│  Sandboxed Edge operational database layer                      │
+│  Low-latency read/write for internal Twin reasoning loops       │
 │                                                                 │
 ├─────────────────────────────────────────────────────────────────┤
-│  SPINE_DB (PostgreSQL + RLS + Realtime + Auth)                  │
+│  CORE MEMORY SUBSTRATE (Supabase DB + Filesystem Vault)         │
 │                                                                 │
-│  Single Source of Truth — ALL canonical data lives here          │
-│  Spine tables (entities, signals, goals, relationships)         │
-│  Department schemas (cs.*, sales.*, finance.*, etc.)            │
-│  Knowledge (consolidated_memories, context_extractions)         │
-│  Governance (audit_log, policies, approvals)                    │
-│  Auth (users, sessions, roles)                                  │
-│                                                                 │
+│  Fortress Database of Record (relational & pgvector)            │
+│  Mirrored and persistent storage synchronized from Edge         │
+│  Accessed by external clients via the Continuity Bridge MCP     │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
