@@ -5,8 +5,9 @@
  * route dispatching, and webhook signature verification.
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { createHmac } from "node:crypto";
+import { signJWT } from "./lib/jwt";
 
 // =============================================================================
 // MOCKS
@@ -30,6 +31,44 @@ vi.mock("../../tenants/src/index", () => ({
 }));
 
 import gateway from "./index";
+
+let validToken: string;
+let tokenNoTenant: string;
+let tokenTenantA: string;
+
+beforeAll(async () => {
+  validToken = await signJWT({
+    iss: "https://auth.integratewise.ai",
+    aud: "https://app.integratewise.ai",
+    sub: "user-1",
+    email: "user@test.com",
+    tenant_id: "t1",
+    role: "member",
+    scope: "mcp:tools",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  });
+
+  tokenNoTenant = await signJWT({
+    iss: "https://auth.integratewise.ai",
+    aud: "https://app.integratewise.ai",
+    sub: "user-1",
+    email: "user@test.com",
+    role: "member",
+    scope: "mcp:tools",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  });
+
+  tokenTenantA = await signJWT({
+    iss: "https://auth.integratewise.ai",
+    aud: "https://app.integratewise.ai",
+    sub: "user-1",
+    email: "user@test.com",
+    tenant_id: "tenant-A",
+    role: "member",
+    scope: "mcp:tools",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  });
+});
 
 // =============================================================================
 // HELPERS
@@ -213,7 +252,7 @@ describe("Gateway", () => {
       mockSupabaseAuth({ id: "user-1" }, { role: "member" } as any);
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
-        headers: { Authorization: "Bearer valid-token" },
+        headers: { Authorization: `Bearer ${tokenNoTenant}` },
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
@@ -227,7 +266,7 @@ describe("Gateway", () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "tenant-1", role: "member" });
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
-        headers: { Authorization: "Bearer valid-token" },
+        headers: { Authorization: `Bearer ${validToken}` },
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
@@ -245,7 +284,7 @@ describe("Gateway", () => {
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
         headers: {
-          Authorization: "Bearer valid-token",
+          Authorization: `Bearer ${tokenTenantA}`,
           "x-tenant-id": "tenant-B",
         },
       });
@@ -262,7 +301,7 @@ describe("Gateway", () => {
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
         headers: {
-          Authorization: "Bearer valid-token",
+          Authorization: `Bearer ${tokenNoTenant}`,
           "x-tenant-id": "tenant-fake",
         },
       });
@@ -281,7 +320,7 @@ describe("Gateway", () => {
 
       const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
         headers: {
-          Authorization: "Bearer valid-token",
+          Authorization: `Bearer ${validToken}`,
           "cf-connecting-ip": "1.2.3.4",
         },
       });
@@ -298,7 +337,7 @@ describe("Gateway", () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
       const env = createMockEnv();
       const req = new Request(`https://gateway.integratewise.ai${path}`, {
-        headers: { Authorization: "Bearer valid-token" },
+        headers: { Authorization: `Bearer ${validToken}` },
       });
 
       await gateway.fetch(req, env, createMockCtx());
@@ -326,10 +365,20 @@ describe("Gateway", () => {
         { tenant_id: "t1", role: "member" }
       );
       const env = createMockEnv();
+      const supportToken = await signJWT({
+        iss: "https://auth.integratewise.ai",
+        aud: "https://app.integratewise.ai",
+        sub: "user-1",
+        email: "customer@test.com",
+        tenant_id: "t1",
+        role: "member",
+        scope: "mcp:tools",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
       const req = new Request("https://gateway.integratewise.ai/api/v1/support/tickets", {
         method: "POST",
         headers: {
-          Authorization: "Bearer valid-token",
+          Authorization: `Bearer ${supportToken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -365,7 +414,7 @@ describe("Gateway", () => {
       const req = new Request(
         "https://gateway.integratewise.ai/api/v1/connectors/zendesk/sync-status",
         {
-          headers: { Authorization: "Bearer valid-token" },
+          headers: { Authorization: `Bearer ${validToken}` },
         }
       );
 
@@ -397,7 +446,7 @@ describe("Gateway", () => {
       const req = new Request(
         "https://gateway.integratewise.ai/api/v1/connectors/zendesk/sync-status",
         {
-          headers: { Authorization: "Bearer valid-token" },
+          headers: { Authorization: `Bearer ${validToken}` },
         }
       );
 
@@ -420,7 +469,7 @@ describe("Gateway", () => {
         }),
       });
       const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/sync-status", {
-        headers: { Authorization: "Bearer valid-token" },
+        headers: { Authorization: `Bearer ${validToken}` },
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
@@ -436,7 +485,7 @@ describe("Gateway", () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/nonexistent", {
-        headers: { Authorization: "Bearer valid-token" },
+        headers: { Authorization: `Bearer ${validToken}` },
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());

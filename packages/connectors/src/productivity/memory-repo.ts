@@ -47,7 +47,7 @@ export class MemoryRepoConnector extends BaseConnector {
    */
   async testConnection(): Promise<boolean> {
     try {
-      const vaultPath = this.config.vaultPath || "/Users/nirmal/Github/IntegrateWise - Memory";
+      const vaultPath = this.config.vaultPath || "/Users/nirmal/.iw-memory";
       return fs.existsSync(vaultPath) && fs.statSync(vaultPath).isDirectory();
     } catch {
       return false;
@@ -58,7 +58,7 @@ export class MemoryRepoConnector extends BaseConnector {
    * Recursively scan the local filesystem vault and retrieve all memory documents
    */
   async scanVault(): Promise<MemoryDocument[]> {
-    const vaultPath = this.config.vaultPath || "/Users/nirmal/Github/IntegrateWise - Memory";
+    const vaultPath = this.config.vaultPath || "/Users/nirmal/.iw-memory";
     const documents: MemoryDocument[] = [];
 
     if (!fs.existsSync(vaultPath)) {

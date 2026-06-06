@@ -6,7 +6,7 @@ const fetch = require("node-fetch");
 
 // Configuration
 const WATCH_DIR =
-  process.env.IW_MEMORY_DIR || path.join(process.env.HOME, "Github", "IntegrateWise - Memory");
+  process.env.IW_MEMORY_DIR || "/Users/nirmal/.iw-memory";
 const WEBHOOK_URL =
   process.env.WEBHOOK_INGRESS_URL || "http://localhost:8799/webhooks/folder-monitor";
 const AUTH_KEY = process.env.FOLDER_WATCHER_KEY; // Must match the secret in webhook-ingress

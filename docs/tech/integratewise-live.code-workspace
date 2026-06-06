@@ -24,6 +24,9 @@
     {
       "path": "../../../integratewise-docs",
     },
+    {
+      "path": "../../../org-mem.bookofprojects-integratewise",
+    },
   ],
   "settings": {
     "window.autoDetectColorScheme": true,
