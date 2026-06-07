@@ -279,11 +279,12 @@ function KnowledgeBoard({ boardId, canApprove }: { boardId: BoardId; canApprove:
 // ─── Main Knowledge Workbench ───────────────────────────────────────────────
 
 import { OrgMemoryView } from "./org-memory-view";
+import { DocumentGovernanceWorkbench } from "./document-governance-workbench";
 
 export function KnowledgeWorkbench() {
   const { user, tenant, canApprove, isLoading } = useProjection();
   const [activeBoard, setActiveBoard] = useState<BoardId>("governance");
-  const [activeTab, setActiveTab] = useState<"boards" | "memory">("boards");
+  const [activeTab, setActiveTab] = useState<"boards" | "documents" | "memory">("boards");
   const [activeMemoryView, setActiveMemoryView] = useState<
     "overview" | "org" | "conversational" | "personal"
   >("overview");
@@ -338,8 +339,9 @@ export function KnowledgeWorkbench() {
             if (v === "boards") setActiveMemoryView("overview");
           }}
         >
-          <TabsList className="grid w-full grid-cols-2 max-w-xs">
+          <TabsList className="grid w-full grid-cols-3 max-w-md">
             <TabsTrigger value="boards">Boards</TabsTrigger>
+            <TabsTrigger value="documents">Document Registry</TabsTrigger>
             <TabsTrigger value="memory">My Memory</TabsTrigger>
           </TabsList>
         </Tabs>
@@ -347,7 +349,11 @@ export function KnowledgeWorkbench() {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-6 pb-6">
-        {activeTab === "boards" ? (
+        {activeTab === "documents" ? (
+          <div className="-mx-6 -mb-6 h-[calc(100%+1.5rem)]">
+            <DocumentGovernanceWorkbench />
+          </div>
+        ) : activeTab === "boards" ? (
           <div className="space-y-6 pt-4">
             {/* Board Switcher */}
             <div className="flex gap-2 overflow-x-auto pb-2">

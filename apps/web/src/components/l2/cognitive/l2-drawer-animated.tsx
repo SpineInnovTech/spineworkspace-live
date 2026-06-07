@@ -33,7 +33,7 @@ import {
   ThinkPanel,
   WorkflowsPanel,
 } from "@/components/l2/cognitive/panels";
-import { AIChat } from "@/components/l2/ai-chat";
+import { TwinInsightsSurface } from "@/components/l2/insights/twin-insights-surface";
 import type { CTXEnum } from "@/components/l2/spine/types";
 
 type L2Surface =
@@ -114,7 +114,7 @@ const SURFACES: SurfaceDef[] = [
   { id: "think", label: "HITL (Think)", icon: Brain, flow: "c" },
   { id: "act", label: "Act", icon: Zap, flow: "c" },
   { id: "adjust", label: "Adjust", icon: RefreshCw, flow: "c" },
-  { id: "twin", label: "Twin Agent", icon: Users, flow: "c" },
+  { id: "twin", label: "Twin Insights", icon: Sparkles, flow: "c" },
 ];
 
 const FLOW_AB_SURFACES = SURFACES.filter((s) => s.flow === "ab");
@@ -491,16 +491,14 @@ function SurfaceContent({
         </div>
       );
     case "twin":
-      if (entityId && entityId !== "current") {
-        return (
-          <AIChat
-            activeCtx={domain || ("CTX_CS" as CTXEnum)}
-            entityId={entityId}
-            entityName={entityName}
-          />
-        );
-      }
-      return <TwinAgentSurface entityType={entityType} entityId={entityId} />;
+      return (
+        <TwinInsightsSurface
+          entityType={entityType}
+          entityId={entityId}
+          entityName={entityName}
+          domain={domain}
+        />
+      );
     default:
       return null;
   }

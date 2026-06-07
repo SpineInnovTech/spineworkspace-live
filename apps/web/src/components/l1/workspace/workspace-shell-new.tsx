@@ -72,6 +72,8 @@ import {
   FilePen,
   HeartPulse,
   ChevronDown,
+  Bot,
+  ExternalLink,
 } from "lucide-react";
 import { LogoMark } from "@/components/common/brand/logo";
 import { CommandPalette } from "../navigation/command-palette";
@@ -91,8 +93,8 @@ import { DemoDataBanner } from "./demo-data-banner";
 // ─── Stream C: Surface Shells ───────────────────────────────────────────────
 import { PersonalShell } from "@/components/shells/PersonalShell";
 import { WorkShell } from "@/components/shells/WorkShell";
-import { TwinSidebar } from "@/components/shells/shared/TwinSidebar";
 import { GovernanceOverlay } from "@/components/shells/shared/GovernanceOverlay";
+import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
 import { InsightPopupProvider } from "@/components/l2/insights/insight-popup-provider";
 import type { InsightPopup } from "@/components/l2/insights/types";
 import type { DepartmentWorkbenchMetric } from "@/components/workbench/department-workbench";
@@ -287,11 +289,7 @@ export function WorkspaceShellNew({
   const [signalCount, setSignalCount] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  // Insight popup → Twin Sidebar entity focus
-  const [twinEntityFocus, setTwinEntityFocus] = useState<{
-    entityId?: string;
-    entityName?: string;
-  }>({});
+
 
   // Fetch signal count for notification badge
   useEffect(() => {
@@ -453,11 +451,15 @@ export function WorkspaceShellNew({
   }, []);
 
   const handleInsightAskTwin = useCallback((popup: InsightPopup) => {
-    // Focus Twin on the entity from the insight
-    if (popup.entityId) {
-      setTwinEntityFocus({ entityId: popup.entityId, entityName: popup.entityName });
-    }
-  }, []);
+    openTwinWorkbench({
+      entityId: popup.entityId,
+      entityType: popup.entityType,
+      entityName: popup.entityName,
+      domain: contentDomain,
+      insightTitle: popup.title,
+      source: "insight",
+    });
+  }, [contentDomain]);
 
   // ─── Workbench config mapping (domain → DepartmentWorkbench props) ─────────
   const workbenchConfig = useMemo(() => {
@@ -1009,16 +1011,31 @@ export function WorkspaceShellNew({
               </div>
             ))}
 
-            {/* Special Intelligence Shortcut */}
-            <div className="mt-6 px-3 pb-2 shrink-0">
+            {/* L2 insights + L3 Twin workbench */}
+            <div className="mt-6 px-3 pb-2 shrink-0 space-y-1">
               <button
-                onClick={() => setCommandPaletteOpen(true)}
+                onClick={() =>
+                  openTwinWorkbench({
+                    domain: contentDomain,
+                    source: "sidebar",
+                  })
+                }
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-primary hover:bg-primary/10 transition-colors border border-primary/20"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Bot className="w-4 h-4" />
+                  <span>Twin</span>
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+              </button>
+              <button
+                onClick={() => window.dispatchEvent(new CustomEvent("open-cognitive-layer"))}
                 className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-destructive hover:bg-destructive/10 transition-colors"
                 style={{ background: "rgba(139, 32, 32, 0.05)" }}
               >
                 <div className="flex items-center gap-2.5">
                   <Zap className="w-4 h-4" />
-                  <span>Intelligence</span>
+                  <span>Insights (L2)</span>
                 </div>
                 <span className="text-[10px] bg-destructive/10 px-1.5 py-0.5 rounded text-destructive opacity-80">
                   ⌘J
@@ -1151,14 +1168,6 @@ export function WorkspaceShellNew({
                 )}
               </main>
             </InsightPopupProvider>
-
-            {/* Twin Sidebar — persistent, context-aware */}
-            <TwinSidebar
-              viewScope={activeView === "PERSONAL" ? "personal" : "work"}
-              department={department}
-              entityId={twinEntityFocus.entityId}
-              entityName={twinEntityFocus.entityName}
-            />
           </div>
         </div>
 

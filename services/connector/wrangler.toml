@@ -117,8 +117,8 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
 
-# Optional: MCP auth and Figma. Set in Dashboard or: wrangler secret put MCP_CONNECTOR_API_KEY; wrangler secret put FIGMA_ACCESS_TOKEN
-# MCP_CONNECTOR_API_KEY = Bearer/X-MCP-Key for /tools and /invoke. FIGMA_ACCESS_TOKEN = Figma PAT for figma.* tools.
+# Optional MCP auth: wrangler secret put MCP_CONNECTOR_API_KEY
+# MCP_CONNECTOR_API_KEY = Bearer/X-MCP-Key for /tools and /invoke.
 
 
 # --- Service bindings (external) ---

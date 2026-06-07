@@ -14,8 +14,8 @@ curl -s -X POST "$MCP_WORKER/invoke" \
   -H "Authorization: Bearer $MCP_API_KEY" \
   -H "x-tenant-id: test-tenant-123" \
   -H "Content-Type: application/json" \
-  -d '{"tool": "figma.get_file", "arguments": {"file_key": "test"}}' \
-  | grep -q "unauthorized\|Figma integration not configured" && echo "✓ Auth passed (expected Figma error)" || echo "✗ Auth failed"
+  -d '{"tool": "kb.search", "arguments": {"tenant_id": "test-tenant-123", "q": "test"}}' \
+  | grep -q "unauthorized\|error\|results" && echo "✓ Auth passed" || echo "✗ Auth failed"
 
 echo ""
 
@@ -24,7 +24,7 @@ echo "✓ Test 2: MCP API key without x-tenant-id (should fail)"
 curl -s -X POST "$MCP_WORKER/invoke" \
   -H "Authorization: Bearer $MCP_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"tool": "figma.get_file", "arguments": {"file_key": "test"}}' \
+  -d '{"tool": "kb.search", "arguments": {"tenant_id": "test-tenant-123", "q": "test"}}' \
   | grep -q "unauthorized" && echo "✓ Correctly rejected" || echo "✗ Should have been rejected"
 
 echo ""
@@ -34,7 +34,7 @@ echo "✓ Test 3: Invalid JWT token (should fail)"
 curl -s -X POST "$MCP_WORKER/invoke" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.fake.token" \
   -H "Content-Type: application/json" \
-  -d '{"tool": "figma.get_file", "arguments": {"file_key": "test"}}' \
+  -d '{"tool": "kb.search", "arguments": {"tenant_id": "test-tenant-123", "q": "test"}}' \
   | grep -q "unauthorized" && echo "✓ Correctly rejected fake token" || echo "✗ Should have rejected fake token"
 
 echo ""

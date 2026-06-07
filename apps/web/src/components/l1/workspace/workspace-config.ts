@@ -889,6 +889,12 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "twin", label: "Twin", icon: "MessageSquare", path: "/work/twin" },
           { id: "knowledge", label: "Knowledge", icon: "BookOpen", path: "/work/knowledge" },
+          {
+            id: "document-governance",
+            label: "Document Governance",
+            icon: "Shield",
+            path: "/work/document-governance",
+          },
           { id: "workflows", label: "Workflows", icon: "GitBranch", path: "/work/workflows" },
           { id: "settings", label: "Settings", icon: "Settings", path: "/work/settings" },
         ],
