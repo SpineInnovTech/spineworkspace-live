@@ -16,15 +16,15 @@ CHECKPOINT_INTERVAL = "50"
 # Service bindings
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "integratewise-knowledge"
 
 [[services]]
 binding = "MCP_CONNECTOR"
-service = "mcp-connector"
+service = "integratewise-mcp-connector"
 
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "integratewise-pipeline"
 
 [[d1_databases]]
 binding = "DB"
@@ -37,7 +37,7 @@ binding = "TASKS_QUEUE"
 queue = "continuity-triage"
 
 # Cron trigger for TTL cleanup
-[[triggers]]
+[triggers]
 crons = ["0 */6 * * *"]
 
 # ═══════════════════════════════════════════════

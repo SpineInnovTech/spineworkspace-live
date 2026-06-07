@@ -1683,6 +1683,72 @@ export default {
       return json(result);
     }
 
+    // ── TWIN TOOL SERVER: org + conversational memory search (SERVICE_SECRET) ──
+    if (url.pathname === "/v1/memory/org-search" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) return json({ error: "x-tenant-id required" }, 400);
+      if (!env.CACHE_DB) return json({ error: "CACHE_DB not configured" }, 500);
+
+      const q = (url.searchParams.get("q") || "").trim();
+      const limit = Math.min(parseInt(url.searchParams.get("limit") || "10", 10), 50);
+      const offset = Math.max(parseInt(url.searchParams.get("offset") || "0", 10), 0);
+
+      let query =
+        "SELECT id, topic, category, content, governance_state, created_at, updated_at FROM org_memory WHERE tenant_id = ? AND governance_state = 'approved'";
+      const params: (string | number)[] = [tenantId];
+      if (q) {
+        query += " AND (content LIKE ? OR topic LIKE ?)";
+        const like = `%${q}%`;
+        params.push(like, like);
+      }
+      query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?";
+      params.push(limit, offset);
+
+      const result = await env.CACHE_DB.prepare(query)
+        .bind(...params)
+        .all();
+      const rows = result.results || [];
+      return json({
+        success: true,
+        data: rows,
+        count: rows.length,
+        offset,
+        limit,
+        has_more: rows.length === limit,
+      });
+    }
+
+    if (url.pathname === "/v1/memory/conversational-search" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) return json({ error: "x-tenant-id required" }, 400);
+      if (!env.CACHE_DB) return json({ error: "CACHE_DB not configured" }, 500);
+
+      const q = (url.searchParams.get("q") || "").trim();
+      const hours = parseInt(url.searchParams.get("hours") || "0", 10);
+      const limit = Math.min(parseInt(url.searchParams.get("limit") || "10", 10), 50);
+
+      let query =
+        "SELECT id, session_id, model, role, content, created_at FROM conversational_memory WHERE tenant_id = ?";
+      const params: (string | number)[] = [tenantId];
+
+      if (hours > 0) {
+        const cutoff = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+        query += " AND created_at >= ?";
+        params.push(cutoff);
+      }
+      if (q) {
+        query += " AND content LIKE ?";
+        params.push(`%${q}%`);
+      }
+      query += " ORDER BY created_at DESC LIMIT ?";
+      params.push(limit);
+
+      const result = await env.CACHE_DB.prepare(query)
+        .bind(...params)
+        .all();
+      return json({ success: true, data: result.results || [], count: result.results?.length || 0 });
+    }
+
     // ── STRICT TENANT BOUNDARY GUARD ──
     // The pipeline is the exclusive gateway to the Supabase SSOT.
     // Except for internal system routes, EVERY request MUST have a valid tenant context.

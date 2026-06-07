@@ -1,4 +1,5 @@
 export { KnowledgeWorkbench } from "./KnowledgeWorkbench";
+export { DocumentGovernanceWorkbench } from "./document-governance-workbench";
 export {
   useKnowledgeRegistry,
   useBoardStats,

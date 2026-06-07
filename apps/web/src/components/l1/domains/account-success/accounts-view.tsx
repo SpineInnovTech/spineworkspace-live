@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { getHealthColor, getHealthLabel, type CSMAccount } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
 import type { EngagementLog } from "./csm-intelligence-data";
 
 type ViewLayout = "grid" | "list" | "kanban";
@@ -488,19 +489,13 @@ function AccountDetailDrawer({
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => {
-                  window.dispatchEvent(
-                    new CustomEvent("iw:cognitive:open", {
-                      detail: {
-                        surface: "twin",
-                        entityId: acc.id,
-                        entityType: "account",
-                        entityName: acc.name,
-                        domain: "CTX_CS",
-                        title: `Twin Chat · ${acc.name}`,
-                        relatedContext: `${acc.tier} account · ${acc.industry}`,
-                      },
-                    })
-                  );
+                  openTwinWorkbench({
+                    entityId: acc.id,
+                    entityType: "account",
+                    entityName: acc.name,
+                    domain: "CTX_CS",
+                    source: "l1",
+                  });
                   onClose();
                 }}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-900/50 transition-colors"

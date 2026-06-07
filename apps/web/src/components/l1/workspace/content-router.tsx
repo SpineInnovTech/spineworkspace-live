@@ -285,6 +285,10 @@ const FINANCE_MAP: Record<string, () => Promise<any>> = {
   "finance-today": financeModules.financeToday,
   "finance-queue": financeModules.financeStrategy,
   "finance-decisions": financeModules.financeDecisions,
+  "data-governance": () =>
+    import("@/components/l1/knowledge/document-governance-workbench").then((m) => ({
+      default: m.DocumentGovernanceWorkbench,
+    })),
   subscriptions: genericModules.billing,
   "ai-chat": genericModules.aiChat,
 };
@@ -433,6 +437,14 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     knowledge: () =>
       import("@/components/l1/knowledge/KnowledgeWorkbench").then((m) => ({
         default: m.KnowledgeWorkbench,
+      })),
+    "data-governance": () =>
+      import("@/components/l1/knowledge/document-governance-workbench").then((m) => ({
+        default: m.DocumentGovernanceWorkbench,
+      })),
+    "document-governance": () =>
+      import("@/components/l1/knowledge/document-governance-workbench").then((m) => ({
+        default: m.DocumentGovernanceWorkbench,
       })),
     // Adaptive Product Views (Business Ops Surface)
     "compliance-vault": bizopsDomainModules.complianceVault,

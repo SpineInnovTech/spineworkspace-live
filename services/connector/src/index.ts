@@ -29,8 +29,6 @@ export interface Env {
   ENVIRONMENT?: string;
   /** Optional: MCP API key for /tools and /invoke (Bearer or X-MCP-Key). */
   MCP_CONNECTOR_API_KEY?: string;
-  /** Optional: Figma Personal Access Token for figma.* tools. */
-  FIGMA_ACCESS_TOKEN?: string;
   /** Nango secret key — used for Connect session creation and token retrieval */
   NANGO_SECRET_KEY?: string;
   /** Nango webhook secret — used to verify webhook signatures */
@@ -114,13 +112,12 @@ export default {
         headers: request.headers,
         body: request.method !== "GET" && request.body ? request.body : undefined,
       });
-      // MCP app expects DB (D1); connector exposes EDGE_DB. Pass FIGMA_ACCESS_TOKEN and MCP_CONNECTOR_API_KEY through.
+      // MCP app expects DB (D1); connector exposes EDGE_DB.
       const mcpEnv = {
         ...env,
         DB: env.EDGE_DB,
         ENVIRONMENT: env.ENVIRONMENT ?? "production",
         MCP_CONNECTOR_API_KEY: env.MCP_CONNECTOR_API_KEY,
-        FIGMA_ACCESS_TOKEN: env.FIGMA_ACCESS_TOKEN,
       };
       return mcpApp.fetch(mcpRequest, mcpEnv as Parameters<typeof mcpApp.fetch>[1], ctx);
     }

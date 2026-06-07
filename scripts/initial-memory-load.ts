@@ -32,7 +32,6 @@ const FOLDER_TO_CATEGORY: Record<string, string> = {
   "06 Finance Legal HR": "policy",
   "07 Resources & Knowledge Base": "learning",
   "08 External Communications": "workflow",
-  "09 Archives & Retention": "learning",
   "10 AI": "doctrine",
 };
 
@@ -67,8 +66,9 @@ async function walkDir(dir: string, files: string[] = []): Promise<string[]> {
   for (const entry of entries) {
     const fullPath = join(dir, entry.name);
     if (entry.isDirectory()) {
-      // Skip hidden dirs and node_modules
+      // Skip hidden dirs, node_modules, and legacy Archive dump yard (09 — reclassify via functional manifest)
       if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+      if (/^09\s+archives/i.test(entry.name)) continue;
       await walkDir(fullPath, files);
     } else if (entry.isFile()) {
       const ext = extname(entry.name).toLowerCase();
@@ -107,7 +107,6 @@ function resolveDepartment(relativePath: string): string {
     "06 Finance Legal HR": "finance",
     "07 Resources & Knowledge Base": "knowledge",
     "08 External Communications": "communications",
-    "09 Archives & Retention": "archives",
     "10 AI": "ai",
   };
 
