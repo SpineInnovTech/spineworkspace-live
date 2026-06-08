@@ -263,10 +263,12 @@ Auth (unified — Cloudflare; supersedes the two-stage Supabase model):
     Injects:  x-tenant-id, x-user-id, x-user-role
     Zero Supabase auth. (Supabase is the fortress DATA record only — never auth.)
 
-  DATA PROMOTION (separate concern from auth):
-    Initial users:  D1-edge only (tenant + user created at signup).
-    Promoted users: + Supabase fortress backup (DATA durability + RLS).
-    Auth is IDENTICAL for both — downstream workers don't know the difference.
+  DATA TIER (separate concern from auth — usage-gated, NOT chosen at signup):
+    Initial users:  D1-edge ONLY. No Supabase. Every user starts here.
+    Allocation:     Supabase fortress is ALLOTTED based on usage (data volume /
+                    durability need / tier), never provisioned at signup.
+    Promoted users: + Supabase fortress backup (DATA durability + RLS) once allotted.
+    Auth is IDENTICAL across both tiers — downstream workers don't know the difference.
 
   Internal workers: trust cf-worker header via service bindings
 ```
