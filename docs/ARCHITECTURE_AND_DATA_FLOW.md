@@ -632,5 +632,191 @@ ALL FIVE LAYERS:
 
 ---
 
+## End-to-End Data Flow — Complete Trace
+
+This is the canonical end-to-end trace: one real-world event followed through **every hop**, from the moment a tool changes to the moment the user sees the Twin act on it. Every arrow is a real network/storage boundary. Timing is representative of the live system.
+
+### Trace A — Inbound Event → Twin Acts (the full loop)
+
+```
+SCENARIO: A deal in HubSpot stalls. Acme Corp's renewal opportunity sits
+          in "negotiation" for 21 days with no activity. Watch it travel.
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 0  SOURCE CHANGE                                              t = 0ms
+─────────────────────────────────────────────────────────────────────────────
+  HubSpot: opportunity.last_activity_date crosses 21-day threshold.
+  HubSpot fires webhook → Nango (Nango holds the OAuth token, not us).
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 1  INGESTION MEMBRANE                                         t ≈ 40ms
+─────────────────────────────────────────────────────────────────────────────
+  Nango → webhook-ingress worker
+    • Signature verified (HMAC) — reject if invalid
+    • Payload is raw HubSpot JSON (source-shaped, untrusted)
+    • Enqueued to pipeline-process queue (decouples intake from compute)
+    • Returns 200 immediately (never blocks the source)
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 2  NORMALIZER (8 stages, source identity dies here)          t ≈ 120ms
+─────────────────────────────────────────────────────────────────────────────
+  pipeline worker consumes pipeline-process:
+    Stage 1  Parse + provenance tag        (where it came from, recorded once)
+    Stage 2  Trait detection (LLM)         "this is a deal/opportunity"
+    Stage 3  Resource-type resolution (LLM) opportunity → canonical Opportunity
+    Stage 4  Entity resolution (LLM)       HubSpot company → existing Acme Corp
+                                           (same Person/Org across all tools)
+    Stage 5  Relationship hydration        link Opportunity → Account → Owner
+    Stage 6  Field mapping (LLM)           source fields → Spine schema
+    Stage 7  Validate vs tenant_spine_config
+    Stage 8  Emit MCP tool calls (NOT a JSON blob)
+
+  >>> After Stage 8, the word "HubSpot" no longer exists in the data. <<<
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 3  SPINE WRITE (the only writer)                             t ≈ 180ms
+─────────────────────────────────────────────────────────────────────────────
+  pipeline → spine_vault (D1)
+    • Row sealed with AES-256-GCM (opaque k,v,t,c columns)
+    • SPINE_ENCRYPTION_KEY from CF Secrets Store
+    • Old state diffed against new state → CHANGE DETECTED
+    • spine_ingest_log updated (idempotency — same event never double-writes)
+    • KV hot cache for entity:acme-corp INVALIDATED
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 4  SIGNAL GENERATION                                         t ≈ 210ms
+─────────────────────────────────────────────────────────────────────────────
+  State change → intelligence worker (Govern/Signals)
+    • Emits signal: { type: deal_stalled, entity: acme-corp,
+                      severity: medium, confidence: 0.82 }
+    • Written to D1 signals table (time-ordered)
+    • Pushed to signals queue + SIGNAL_CACHE (KV)
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 5  TWIN REASONS                                              t ≈ 400ms
+─────────────────────────────────────────────────────────────────────────────
+  intelligence worker (Think) assembles Entity 360:
+    READ  D1 spine_vault     → Acme operational truth (deal, account, owner)
+    READ  AI Search          → memory: "Delphi Q3 stall, resolved by exec call"
+    READ  D1 signals         → this + prior signals, time-ordered
+         │
+    Agent Zero + Grok-4.3 reason over the assembled context:
+    "Deal stalled 21d. Matches Delphi 2024 pattern. That was resolved by
+     an executive check-in within 7 days. Confidence 0.87."
+         │
+    Generates a PROPOSAL (not an action yet):
+    { action: schedule_exec_checkin, entity: acme-corp, due: +7d }
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 6  AWARENESS GATE (does the user even see it?)               t ≈ 410ms
+─────────────────────────────────────────────────────────────────────────────
+  Signal checked against the user's awareness profile (L2):
+    signal.type (deal_stalled) ∈ profile.signal_entitlements?   → YES (Sales)
+    signal.confidence (0.82)   > profile.threshold (0.75 mgr)?  → YES
+         │
+    BOTH true → L2 overlay is allowed to manifest.
+    (If EITHER false → signal is logged, user is NOT interrupted.)
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 7  SURFACE — L2 OVERLAY                                      t ≈ 430ms
+─────────────────────────────────────────────────────────────────────────────
+  cognitive-triggers.tsx (running inside L1 workbench) receives signal:
+    Drawer slides up over whatever the user is doing:
+      "Acme Corp deal stalled 21 days. I've seen this before.
+       Want me to schedule an executive check-in?  [Open Twin ↗] [Dismiss]"
+    Panels shown = profile.panel_entitlements (spine + context for a manager).
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 8  USER DECISION                                             t = human
+─────────────────────────────────────────────────────────────────────────────
+  PATH A — confidence ≥ auto-threshold AND policy allows → auto-execute
+  PATH B — user clicks [Open Twin ↗] → L3 → reviews reasoning → [Approve]
+         (Twin NEVER writes to Spine directly. It proposes. Human/policy governs.)
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 9  EXECUTION (handed off, not run on our servers)            t ≈ +200ms
+─────────────────────────────────────────────────────────────────────────────
+  Approved → intelligence (Act) builds a PLAYBOOK (JSON):
+    { steps: [ create_calendar_event, draft_exec_email ] }
+    • For Customer Zero: executed on our own ops infra.
+    • For external users: playbook handed to their local agent/client.
+    • Target tool reached via Nango token (we never see the raw credential).
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 10  SPINE UPDATES FROM THE ACTION (loop back to Step 1)      t ≈ +1s
+─────────────────────────────────────────────────────────────────────────────
+  The action creates a calendar event → that tool fires its own webhook →
+  webhook-ingress → Normalizer → spine_vault. The system learns its own act.
+
+─────────────────────────────────────────────────────────────────────────────
+STEP 11  MEMORY COMPOUNDS                                         t ≈ +1.2s
+─────────────────────────────────────────────────────────────────────────────
+  If a learning was generated ("exec check-in resolves stalled enterprise deals"):
+    memory.propose (MCP) → Triage Bot scores:
+      ≥ 0.85 auto-approve | 0.60–0.84 HITL | < 0.60 reject
+    Approved → R2 (raw) + AI Search (embedded) + D1 (metadata)
+    Dual-write → .iw-memory filesystem vault (Customer Zero)
+         │
+    NEXT time any deal stalls, Step 5 retrieves THIS learning.
+    The system is permanently smarter. It never starts cold again.
+
+─────────────────────────────────────────────────────────────────────────────
+LOOP CLOSED.  Source → Spine → Signal → Reason → Surface → Act → Spine → Memory
+─────────────────────────────────────────────────────────────────────────────
+```
+
+### Trace B — Outbound Query → Rendered View (user pulls)
+
+```
+SCENARIO: User opens their Work dashboard. Where does every pixel come from?
+
+  1. BROWSER          User loads /work/dashboard (apps/web, Forest+Paper)
+        │             React Query fires GET /v1/morning-context
+        ▼
+  2. GATEWAY          gateway.dev.integratewise.ai            t ≈ 20ms
+        │             • CF Access JWT verified (Google/GitHub SSO)
+        │             • x-tenant-id resolved + injected
+        │             • Rate limit checked
+        │             • Routes to BFF
+        ▼
+  3. BFF              Assembles MorningContext                 t ≈ 60ms
+        │             Parallel reads (all tenant-scoped, WHERE tenant_id = ?):
+        │               ├─ KV CACHE        hot entities (60–300s TTL)  ~5ms
+        │               ├─ D1 spine_vault  signals + entities         ~30ms
+        │               └─ AI Search       relevant memory             ~40ms
+        ▼
+  4. DECRYPT          Spine rows unsealed (AES-256-GCM) in-worker
+        │             Only this worker boundary ever sees plaintext.
+        ▼
+  5. SHAPE            { signals[], entities[], commitments[], briefing }
+        │             Returned as one typed payload (packages/types contract)
+        ▼
+  6. RENDER           Dashboard paints real data                t ≈ 120ms total
+        │             KPI strip, AI Attention panel, signal cards — all live.
+        ▼
+  7. TWIN SPEAKS      L1 surfaces the briefing first:
+                      "Morning. Three things need you today..."
+
+  NO surface ever queries a source tool. NO surface ever touches Supabase.
+  Every read is: gateway → worker → D1/KV/AI-Search → decrypt → shape → render.
+```
+
+### The Two Directions, One Substrate
+
+```
+  INBOUND  (Trace A):  World changes  → Spine learns → Twin acts
+  OUTBOUND (Trace B):  User asks      → Spine answers → Surface renders
+
+  Both directions cross the SAME boundaries in opposite order.
+  Both are gated by the SAME auth (CF Access JWT + x-tenant-id).
+  Both read/write the SAME encrypted Spine (D1 spine_vault).
+  Neither ever touches a source tool or Supabase directly.
+
+  Source tools → Normalizer → Spine → (everything else).
+  That single funnel is why connecting once is enough, forever.
+```
+
+---
+
 _One Twin. One Spine. One Memory. One Protocol (MCP). One Loop._
 _Normalize once, render anywhere. The system never starts cold._
