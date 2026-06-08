@@ -335,16 +335,37 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
 │  │                                                                        │  │
-│  │  Step 1: LANDING         → integratewise.ai (marketing)                │  │
-│  │  Step 2: SIGNUP          → CF Access (Google / GitHub OAuth)           │  │
-│  │  Step 3: CONTEXT         → domain, industry, department, size, goal    │  │
-│  │  Step 4: SPINE SELECTOR  → resolves tenant_spine_config (invisible)    │  │
-│  │  Step 5: CONNECTORS      → Nango Connect UI (domain-ranked)           │  │
-│  │  Step 6: CREAMY LAYER    → 5 records fetch → Loader → Normalizer      │  │
-│  │  Step 7: DASHBOARD       → L1 loads with REAL Spine data              │  │
+│  │  SCREEN 1: LOGIN            (1. Login.png)                             │  │
+│  │    CF Access → Google or GitHub OAuth                                  │  │
+│  │    No password. No email form. One-click SSO.                          │  │
 │  │                                                                        │  │
-│  │  Time to first value: <2 minutes                                      │  │
-│  │  After step 7: user is in L1. Never returns to L0 unless new tool.    │  │
+│  │  SCREEN 2: WELCOME          (Stage 1)                                  │  │
+│  │    "Welcome to IntegrateWise" — sets expectation ~15s                  │  │
+│  │                                                                        │  │
+│  │  SCREEN 3: PROFILE          (Stage 2.1 → 2.3)                         │  │
+│  │    Use case: Personal / Work / Business                                │  │
+│  │    Industry: SaaS, Healthcare, Retail, etc. (11 overlays)             │  │
+│  │    Department: Sales, CS, Marketing, Finance, etc. (12 domains)       │  │
+│  │    Company size: 1-10, 11-50, 51-200, 200+                            │  │
+│  │    Primary goal: free text  ~30s                                       │  │
+│  │                                                                        │  │
+│  │  SCREEN 4: GOALS            (Stage 3)                                  │  │
+│  │    What do you want to achieve?  ~25s                                  │  │
+│  │    → Spine Selector runs (invisible, resolves schema)                  │  │
+│  │    → Writes tenant_spine_config to D1                                  │  │
+│  │                                                                        │  │
+│  │  SCREEN 5: CONNECTORS       (Stage 4)                                  │  │
+│  │    Domain-ranked connector list (Nango Connect UI)  ~45s               │  │
+│  │    User clicks "Connect HubSpot" → Nango OAuth → done                 │  │
+│  │    → Creamy layer fires (5 records → Loader → Normalizer → Vault)     │  │
+│  │                                                                        │  │
+│  │  SCREEN 6+: LOADING → DASHBOARD                                       │  │
+│  │    AI Loader animation while creamy syncs                              │  │
+│  │    → L1 loads with REAL Spine data (7-12.png)                         │  │
+│  │                                                                        │  │
+│  │  Total time: ~2 minutes. After: user is in L1. Never returns to L0.   │  │
+│  │  Code: apps/web/src/components/activation/onboarding/OnboardingFlow.tsx│  │
+│  │  Steps: WelcomeStep → ProfileStep → GoalsStep → ConnectorsStep        │  │
 │  │                                                                        │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
