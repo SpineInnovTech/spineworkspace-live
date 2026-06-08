@@ -13,8 +13,19 @@ import { toolsHandler, invokeHandler } from "./handlers/tools";
 // Coda proxy removed — Coda is a connector, not an MCP tool. See D2026-05-27-001.
 import { createMcpServer, type McpActor } from "./mcp-server";
 import { handleMcpRequest } from "./mcp-transport";
+import {
+  authorizationServerMetadata,
+  protectedResourceMetadata,
+  jwksDocument,
+  renderAuthorizeConsentHtml,
+  handleAuthorizeConfirm,
+  handleTokenExchange,
+  type OAuthAuthServerEnv,
+} from "./lib/oauth-auth-server";
+import { oauthResourceMiddleware } from "./lib/oauth-middleware";
+import { resolveOAuthResource, wwwAuthenticateChallenge } from "./lib/oauth-constants";
 
-type Bindings = {
+type Bindings = OAuthAuthServerEnv & {
   KB_BUCKET?: string;
   GCS_PROJECT_ID?: string;
   FIRESTORE_PROJECT_ID?: string;
@@ -40,6 +51,7 @@ type Bindings = {
   // Cloudflare Access OAuth
   CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "integratewise.cloudflareaccess.com"
   CF_ACCESS_AUD?: string; // Application Audience (AUD) tag from Access
+  MCP_OAUTH_REQUIRED?: string; // "true" | "false" — require Bearer on protected MCP paths
 };
 
 type Variables = {
@@ -78,6 +90,9 @@ app.use("*", async (c, next) => {
   c.res.headers.set("x-request-id", requestId);
 });
 
+// OAuth resource-server gate (401 + WWW-Authenticate on protected MCP paths)
+app.use("*", oauthResourceMiddleware);
+
 // Rate limiting middleware for /invoke endpoint
 app.use("/invoke", async (c, next) => {
   const ip = c.req.header("cf-connecting-ip") || "unknown";
@@ -114,17 +129,75 @@ app.use("/invoke", async (c, next) => {
 });
 
 // ============================================================================
+// OAUTH DISCOVERY & AUTHORIZATION SERVER
+// ============================================================================
+
+app.get("/.well-known/oauth-protected-resource", (c) => {
+  const url = new URL(c.req.url);
+  return c.json(protectedResourceMetadata(url, c.env), 200, {
+    "Access-Control-Allow-Origin": "*",
+  });
+});
+
+app.get("/.well-known/oauth-authorization-server", (c) => {
+  const url = new URL(c.req.url);
+  return c.json(authorizationServerMetadata(url, c.env), 200, {
+    "Access-Control-Allow-Origin": "*",
+  });
+});
+
+app.get("/.well-known/openid-configuration", (c) => {
+  const url = new URL(c.req.url);
+  return c.json(authorizationServerMetadata(url, c.env), 200, {
+    "Access-Control-Allow-Origin": "*",
+  });
+});
+
+app.get("/.well-known/jwks.json", (c) => {
+  return c.json(jwksDocument(), 200, {
+    "Access-Control-Allow-Origin": "*",
+  });
+});
+
+app.get("/oauth/authorize", (c) => {
+  const url = new URL(c.req.url);
+  const redirect_uri = url.searchParams.get("redirect_uri");
+  if (!redirect_uri) {
+    return c.text("Missing redirect_uri parameter", 400);
+  }
+
+  return c.html(
+    renderAuthorizeConsentHtml({
+      client_id: url.searchParams.get("client_id"),
+      redirect_uri,
+      state: url.searchParams.get("state"),
+      scope: url.searchParams.get("scope") || "",
+    })
+  );
+});
+
+app.post("/oauth/authorize/confirm", (c) => handleAuthorizeConfirm(c.req.raw, c.env));
+app.post("/oauth/token", (c) => handleTokenExchange(c.req.raw, c.env));
+
+// ============================================================================
 // ROOT & HEALTH ENDPOINTS
 // ============================================================================
 
 // Root endpoint
 app.get("/", (c) => {
+  const url = new URL(c.req.url);
+  const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
   return c.json({
     name: "IntegrateWise MCP Tool Server",
     version: "1.0.0",
     status: "ok",
     protocol: "mcp-2025-03-26",
+    auth: "oauth2",
     mcp: "/mcp",
+    oauth: {
+      protected_resource: `${resource}/.well-known/oauth-protected-resource`,
+      authorization_server: `${resource}/.well-known/oauth-authorization-server`,
+    },
     endpoints: {
       tools: "/tools",
       invoke: "/invoke",
@@ -170,11 +243,15 @@ app.get("/health", (c) => {
 
 // MCP server configuration endpoint
 app.get("/config/mcp-server", (c) => {
+  const url = new URL(c.req.url);
+  const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
   return c.json({
     mcp_server: {
       protocol: "mcp-2025-03-26",
       discovery: "standard",
-      providers: ["claude", "chatgpt", "perplexity"],
+      auth: "oauth2",
+      oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
+      providers: ["claude", "chatgpt", "perplexity", "cursor"],
       description: "IntegrateWise MCP server endpoint for AI provider integration",
       purpose: "Multi-system tool orchestration and connector discovery",
     },
@@ -756,7 +833,20 @@ app.all("/mcp", async (c) => {
   );
 
   if (!auth) {
-    return c.json({ error: "Unauthorized" }, 401);
+    const url = new URL(c.req.url);
+    const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
+    const hasToken = Boolean(authHeader?.startsWith("Bearer ") || mcpKeyHeader);
+    return c.json(
+      { error: hasToken ? "invalid_token" : "unauthorized", message: "Bearer token required" },
+      401,
+      {
+        "WWW-Authenticate": wwwAuthenticateChallenge(
+          resource,
+          hasToken ? "invalid_token" : undefined,
+          hasToken ? "Missing or invalid Authorization header" : undefined
+        ),
+      }
+    );
   }
 
   const actor: McpActor = {

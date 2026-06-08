@@ -29,6 +29,9 @@
       "gallery": "https://api.mcp.github.com",
       "version": "0.30.3"
     },
+    "integratewise": {
+      "url": "https://mcp.integratewise.ai/mcp"
+    },
     "integratewise-cloud": {
       "type": "stdio",
       "command": "node",
@@ -62,7 +65,7 @@
       "id": "integratewise_mcp_url",
       "type": "promptString",
       "description": "IntegrateWise MCP base URL (default: https://gateway.integratewise.ai/api/v1/connector)",
-      "default": "https://gateway.integratewise.ai/api/v1/connector"
+      "default": "https://mcp.integratewise.ai"
     },
     {
       "id": "integratewise_mcp_token",

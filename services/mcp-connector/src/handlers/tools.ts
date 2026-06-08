@@ -1154,7 +1154,7 @@ export async function verifyAuth(
       const issuer = payload.iss || "";
       const audience = payload.aud || "";
 
-      if (issuer.includes("auth.integratewise.")) {
+      if (issuer.includes("integratewise.")) {
         const { verifyJWT } = await import("../../../gateway/src/lib/jwt");
         const result = await verifyJWT(token, issuer, audience);
         if (result.valid && result.payload) {
@@ -2848,14 +2848,23 @@ export async function invokeHandler(c: Context) {
   const authHeader = c.req.header("Authorization");
   const mcpKeyHeader = c.req.header("X-MCP-Key");
   const isServiceBinding = c.req.header("cf-worker") !== undefined;
+  const env = c.env as Bindings;
   const auth = await verifyAuth(
     authHeader || null,
     mcpKeyHeader || null,
     isServiceBinding,
     log,
-    { MCP_CONNECTOR_API_KEY: (c.env as Bindings).MCP_CONNECTOR_API_KEY },
+    {
+      MCP_CONNECTOR_API_KEY: env.MCP_CONNECTOR_API_KEY,
+      TRIAGE_BOT_API_KEY: env.TRIAGE_BOT_API_KEY,
+      SUPABASE_URL: env.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+      CF_ACCESS_TEAM_DOMAIN: env.CF_ACCESS_TEAM_DOMAIN,
+      CF_ACCESS_AUD: env.CF_ACCESS_AUD,
+    },
     c.req.header("x-tenant-id") || null,
-    c.req.header("x-user-id") || null
+    c.req.header("x-user-id") || null,
+    c.req.header("CF-Access-JWT-Assertion") || null
   );
 
   if (!auth) {
