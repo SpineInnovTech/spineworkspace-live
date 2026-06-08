@@ -148,6 +148,80 @@ WHAT A USER NEEDS TO ACCESS THE BRIDGE (the full access stack)
   external agents) are the keys that unlock it. No single key works alone.
 ```
 
+---
+
+## The Full Vertical Stack (canonical, top to bottom)
+
+```
+TOOLS / SYSTEMS / DOCUMENTS / PEOPLE
+  HubSpot · Stripe · Jira · Slack · Gmail · Drive · GitHub
+  Notion · Salesforce · Intercom · Linear · ERP
+        │
+        ▼
+NANGO AUTH                 OAuth vault & token layer (Workers never see raw tokens)
+        │
+        ▼
+CONNECTOR-SYNC             Immediate (on connect) + scheduled (5-min delta) sync
+        │
+        ▼
+LOADER                     Source-specific extraction (8 stages)
+        │
+        ▼
+NORMALIZER                 Canonical entity transformation (8 stages)
+                           ── tool identity dies here. Source forgotten. ──
+        │
+        ▼
+SPINE — Operational Truth (SSOT)
+  Entities · Relationships · Activities · Signals · Metrics · Context
+  RULE: Tools write to Spine. Nothing else writes operational truth.
+        │
+        ▼
+MAIN MEMORY — Organizational Knowledge (governed · versioned · persistent)
+  Decisions · Commitments · Learnings · Policies · Playbooks
+  Conversations · Assets · Documents
+        │
+        ▼
+SPINE CACHE — Prepared AI Context (fast · read-optimized · AI-optimized)
+  Entity 360 Views · Context Packs · Session Views · Working Sets
+  Summaries · Recent Activity
+        │
+        ▼
+CONTINUITY BRIDGE — MCP · Gateway · ADK · Policy · Auth · Routing
+        ├──────────────┬──────────────┐
+        ▼              ▼              ▼
+   Memory MCP      Session MCP     Tool MCP
+   (knowledge      (working        (capabilities,
+    retrieval)      state)          governed actions)
+        │
+        ▼
+TWIN — Claude · ChatGPT · Gemini · Open WebUI · Agent Zero · Custom Agents
+  ALL READ THROUGH THE BRIDGE. NEVER DIRECTLY FROM TOOLS.
+        │
+        ▼
+HUMAN OPERATING MODEL (what the human does)
+  L1 Workspace   → Work       (operate)
+  L2 Awareness   → Notice     (attention)
+  L3 Twin        → Reason     (think)
+  L4 Governance  → Decide     (approve / reject / promote)
+  L5 Execution   → Act        (run the approved playbook)
+  L6 Library     → Remember   (consult the institutional record)
+```
+
+> **Two layer taxonomies — do not conflate:**
+>
+> - **UI / product layers (L0–L4)** describe how the product is _built and
+>   rendered_: L0 Onboarding · L1 Workspace · L2 Awareness overlay · L3 Twin
+>   (Open WebUI) · L4 Memory projection. See "The Five Layers" below.
+> - **Human Operating Model (L1–L6)** describes what the _human does_:
+>   Work · Notice · Reason · Decide · Act · Remember.
+>
+> **Governance reconciliation:** the "approval is governed, never in chat" rule
+> still holds. In the Human Operating Model, approval/promotion is the **L4
+> Governance (Decide)** step; execution of an approved action is **L5 (Act)**.
+> The Twin (L3 Reason) only _proposes_. It never decides or acts on its own.
+
+---
+
 ```
 CHANNEL 1 — VIA CONNECTOR (pull-based, Nango OAuth)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
