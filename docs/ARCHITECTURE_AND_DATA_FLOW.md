@@ -198,27 +198,29 @@ TWIN — Claude · ChatGPT · Gemini · Open WebUI · Agent Zero · Custom Agent
   ALL READ THROUGH THE BRIDGE. NEVER DIRECTLY FROM TOOLS.
         │
         ▼
-HUMAN OPERATING MODEL (what the human does)
-  L1 Workspace   → Work       (operate)
-  L2 Awareness   → Notice     (attention)
-  L3 Twin        → Reason     (think)
-  L4 Governance  → Decide     (approve / reject / promote)
-  L5 Execution   → Act        (run the approved playbook)
-  L6 Library     → Remember   (consult the institutional record)
+HUMAN OPERATING MODEL (what the human does — H-series)
+  H1 Work       (operate)    — primarily on L1 Workspace
+  H2 Notice     (attention)  — primarily on L2 Awareness
+  H3 Reason     (think)      — primarily on L3 Twin
+  H4 Decide     (approve / reject / promote) — governance surfaces
+  H5 Act        (run the approved playbook)  — execution surfaces
+  H6 Remember   (consult the institutional record) — L4 Library
 ```
 
-> **Two layer taxonomies — do not conflate:**
+> **Two layer taxonomies — never conflate (Terminology Rule):**
 >
-> - **UI / product layers (L0–L4)** describe how the product is _built and
->   rendered_: L0 Onboarding · L1 Workspace · L2 Awareness overlay · L3 Twin
->   (Open WebUI) · L4 Memory projection. See "The Five Layers" below.
-> - **Human Operating Model (L1–L6)** describes what the _human does_:
->   Work · Notice · Reason · Decide · Act · Remember.
+> - **L-series = Product Layers** (how IntegrateWise is _built_ — surfaces):
+>   L0 Infrastructure · L1 Workspace · L2 Awareness · L3 Twin · L4 Library.
+>   Answers "where am I / what surface am I using?"
+> - **H-series = Human Operating Model** (what the human _does_ — cognitive stages):
+>   H1 Work · H2 Notice · H3 Reason · H4 Decide · H5 Act · H6 Remember.
+>   Answers "what am I doing?"
+> - Never use L-series for a cognitive stage. Never use H-series for a surface.
 >
-> **Governance reconciliation:** the "approval is governed, never in chat" rule
-> still holds. In the Human Operating Model, approval/promotion is the **L4
-> Governance (Decide)** step; execution of an approved action is **L5 (Act)**.
-> The Twin (L3 Reason) only _proposes_. It never decides or acts on its own.
+> **Governance reconciliation:** Approval is part of **H4 Decide**. The approval
+> _UI is surfaced through L2 Awareness_ — the stage and the surface are different
+> things. The Twin (H3 Reason) only _proposes_; it never decides (H4) or acts
+> (H5) on its own. "Never approve in chat" holds: chat is not an audit trail.
 
 ---
 
