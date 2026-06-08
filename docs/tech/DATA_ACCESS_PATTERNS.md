@@ -113,9 +113,15 @@ Writes need validation, pipeline processing, audit logging, and downstream effec
 
 ## Rule 3: CLOUDFLARE OPERATIONAL — The Active Memory Plane
 
-Cloudflare D1, KV, Queues, R2, and AI Search represent the active operational **Memory Plane** of IntegrateWise. The Twin Orchestrator (Mind) is sandboxed from raw databases and reads Zod-validated context edge-locally from Cloudflare D1, KV, and AI Search (Continuity Ledger).
+Cloudflare D1 (`spine_vault`), KV, Queues, R2, and AI Search represent the active operational **Memory Plane** of IntegrateWise. The Twin Workspace reads Zod-validated context edge-locally from this plane.
 
-Supabase remains the underlying **Fortress database of record** for permanent synchronization and auditability, but is never directly exposed to or queried by reasoning loops. All writes go Cloudflare Worker first, which updates Supabase via the CF MCP Worker and propagates to the D1/KV cache.
+Supabase and the Filesystem Vault remain the underlying **Core Memory Substrate** for permanent synchronization, external client access (via MCP), and auditability. Internal reasoning loops are sandboxed from Supabase. All writes go Cloudflare Worker first, then update Supabase via the CF MCP Worker and propagate back.
+
+### The Three Data Channels:
+* **Channel 1 — Via Connector (Pull-Based)**: Source Tool (e.g. HubSpot) $\rightarrow$ Nango OAuth $\rightarrow$ Schema Ingress validation $\rightarrow$ Loader $\rightarrow$ Normalizer $\rightarrow$ D1 `spine_vault` (AES-256-GCM encrypted).
+* **Channel 2A — Via MCP (API Wrapper)**: Raw unstructured push data transits loader and normalizer before spine insertion.
+* **Channel 2B — Via MCP (Structured)**: External clients (Claude, Agent Zero) query `mcp.integratewise.ai` directly to read D1 `spine_vault` and write via `memory.propose` (bypassing normalizers).
+* **Channel 3 — Knowledge Ingestion**: Document uploads/Slack threads run through the Knowledge service, creating `context_extractions` in R2 and AI Search. This enriches Entity 360 but does not write to Spine.
 
 ### Cloudflare Queues — Pipeline message processing
 
@@ -140,32 +146,56 @@ Supabase remains the underlying **Fortress database of record** for permanent sy
 | KV Namespace     | What it caches                            | TTL  | Source of truth              |
 | ---------------- | ----------------------------------------- | ---- | ---------------------------- |
 | RATE_LIMITS      | IP rate limit counters                    | 60s  | Ephemeral (no SSOT)          |
-| SESSIONS         | Active session tokens                     | 24h  | Spine DB auth.sessions       |
-| CONNECTOR_STATUS | Connector install status, tenant mappings | 5min | Spine DB connectors table    |
-| SIGNAL_CACHE     | Recent signals for fast read              | 60s  | Spine DB signals table       |
+| SESSIONS         | Active session tokens                     | 24h  | `spine_vault` auth.sessions  |
+| CONNECTOR_STATUS | Connector install status, tenant mappings | 5min | `spine_vault` connectors     |
+| SIGNAL_CACHE     | Recent signals for fast read              | 60s  | `spine_vault` signals        |
 | METRICS          | Service health metrics                    | 30s  | Ephemeral                    |
 | WEBHOOK_LOG      | Webhook dedup keys                        | 24h  | Ephemeral (idempotency only) |
 
-**Rule:** KV is a read-through cache. If KV misses, read from Spine DB. Never write to KV as the primary store. KV data can be lost or evicted — that is fine because Spine DB has the truth.
+**Rule:** KV is a read-through cache. If KV misses, read from D1 `spine_vault`. Never write to KV as the primary store. KV data can be lost or evicted — that is fine because D1 has the truth.
 
-### Cloudflare D1 — Edge operational DB
+### Cloudflare D1 — Edge operational DB (`spine_vault`)
+
+* **Reads**: Twin (reads structured Spine context), human (browses metadata at `/memory`), gateway (resolves tenant ID).
+* **Writes**: Pipeline (Spine writes), Tenants service (user/tenant credentials), Triage Bot (memory metadata).
 
 | Usage                       | Purpose                                       | Source of truth                                       |
 | --------------------------- | --------------------------------------------- | ----------------------------------------------------- |
+| Spine Storage               | Encrypted tenant entities, signals, and goals | D1 is authoritative for active operational data      |
 | Fingerprint dedup           | Content-hash keys for idempotency in pipeline | D1 is authoritative for dedup keys only               |
-| Merge candidates            | Identity resolution candidate pairs           | Spine DB (D1 is edge cache)                           |
-| AI memories (Flow C buffer) | Temporary storage before triage approval      | D1 is buffer, Spine DB consolidated_memories is truth |
+| Merge candidates            | Identity resolution candidate pairs           | D1 matches, Supabase mirrors candidate pairs          |
+| AI memories (Flow C buffer) | Temporary storage before triage approval      | D1 is buffer, Supabase org_memory is truth            |
 
-**Rule:** D1 is edge-local operational storage. It holds transient data that supports pipeline processing. Canonical data always ends up in Spine DB.
+#### Two Operational Modes:
+1. **Initial Users (CF Edge Stack only)**: D1 is the sole database. In case of D1 corruption, the system recovers by replaying JSONL backups stored in R2: `spine-backup/{tenant_id}/{date}.jsonl`.
+2. **Promoted Users (Edge + Supabase)**: The Pipeline dual-writes to D1 and Supabase. Supabase acts as the Fortress database of record.
 
-### Cloudflare R2 — File storage
+---
+
+### Cloudflare R2 — File storage (Cold Store)
+
+* **Reads**: Knowledge service (extracts content for embedding), human downloads. Twin **never** reads from R2 directly.
+* **Writes**: Triage Bot (approved memory markdown content), Knowledge service (document uploads).
 
 | Usage            | Purpose                                                              |
 | ---------------- | -------------------------------------------------------------------- |
 | Document uploads | PDFs, images, exports stored in R2                                   |
-| Metadata         | Stored in Spine DB (context_extractions table) with R2 key reference |
+| Metadata         | Stored in D1 (context_extractions table) with R2 key reference       |
 
-**Rule:** R2 stores blobs. Spine DB stores metadata and references. Frontend reads metadata from Spine DB, fetches blob from R2 via presigned URL.
+---
+
+### Cloudflare Vectorize — Semantic Index (AI Search)
+
+* **Reads**: Twin (semantic queries for memory retrieval). **This is the only memory retrieval path for the Twin.**
+* **Writes**: Triage Bot (indexes approved R2 entries), Knowledge service (indexes uploaded document embeddings).
+
+#### R2 $\rightarrow$ Vectorize Reindexing Cron:
+To mitigate non-atomic write failures across R2 and Vectorize, a daily scheduled cron job:
+1. Scans R2 `memory/{tenant_id}/` keys.
+2. Compares keys against Vectorize metadata `memory_id` entries.
+3. Chunks, embeds, and indexes any missing R2 records into Vectorize.
+
+---
 
 ### Cloudflare Durable Objects — Real-time coordination
 
