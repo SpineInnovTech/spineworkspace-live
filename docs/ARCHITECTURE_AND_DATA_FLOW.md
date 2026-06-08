@@ -331,82 +331,42 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
 │  L1 — WORKSPACE (integratewise-live/apps/web)                               │
-│  Where you WORK. All routes. One surface. Forest + Paper.                    │
+│  Where you WORK. One domain + Personal. Forest + Paper.                      │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
 │  │ LEFT NAV          │  MAIN CANVAS                                       │  │
 │  │                   │                                                    │  │
-│  │ 12 DEPARTMENTS:   │  Each domain has its own views:                    │  │
+│  │ PERSONAL          │  The user always sees their Personal view:         │  │
+│  │  • Home           │    hub-home, today, bookmarks, knowledge,          │  │
+│  │  • Today          │    decisions, founder-projects (if founder)         │  │
+│  │  • Bookmarks      │                                                    │  │
+│  │  • Knowledge      │                                                    │  │
+│  │  • Decisions      │                                                    │  │
 │  │                   │                                                    │  │
-│  │ Customer Success  │  43 views: dashboard, accounts, at-risk, renewals, │  │
-│  │                   │  health, risk-matrix, success-plans, engagements,  │  │
-│  │                   │  meetings, tasks, strategic-objectives, value-     │  │
-│  │                   │  streams, capabilities, api-portfolio, platform,   │  │
-│  │                   │  initiatives, people-team, stakeholder-outcomes,   │  │
-│  │                   │  contacts, documents, insights, intelligence,      │  │
-│  │                   │  kanban, cs-today, executive-dashboard...          │  │
-│  │                   │                                                    │  │
-│  │ BizOps            │  29 views: dashboard, strategic-hub, founder-ops,  │  │
-│  │                   │  crm, marketing, operations-center, analytics,     │  │
-│  │                   │  CEO/COO/CIO views, knowledge, legal, HR,         │  │
-│  │                   │  partnerships, workflows, tasks, clients...        │  │
-│  │                   │                                                    │  │
-│  │ Sales             │  2 views: dashboard, salesops-views                │  │
-│  │                   │                                                    │  │
-│  │ RevOps            │  4 views: dashboard, decision-log, pending-review  │  │
-│  │                   │                                                    │  │
-│  │ Marketing         │  7 views: dashboard, campaigns, email-studio,      │  │
-│  │                   │  attribution, social, forms                        │  │
-│  │                   │                                                    │  │
-│  │ Product & Eng     │  13 views: dashboard, sprints, features, bugs,     │  │
-│  │                   │  releases, roadmap, analytics, feedback, tasks     │  │
-│  │                   │                                                    │  │
-│  │ Finance           │  5 views: dashboard, revenue, expenses, invoices   │  │
-│  │                   │                                                    │  │
-│  │ Service           │  9 views: dashboard, tickets, SLA, customers,      │  │
-│  │                   │  knowledge, satisfaction, analytics                │  │
-│  │                   │                                                    │  │
-│  │ Procurement       │  3 views: dashboard, renewals                      │  │
-│  │                   │                                                    │  │
-│  │ IT Admin          │  2 views: dashboard, it-admin-views                │  │
-│  │                   │                                                    │  │
-│  │ Education         │  3 views: dashboard, at-risk, student-teacher      │  │
-│  │                   │                                                    │  │
-│  │ Personal          │  11 views: dashboard, hub-home, hub-today,         │  │
-│  │                   │  founder-today, founder-decisions, founder-         │  │
-│  │                   │  projects, knowledge-hub, bookmarks, whats-new     │  │
-│  │                   │                                                    │  │
-│  │ ─────────         │  ─────────────────────────────────────────────     │  │
-│  │ TOTAL: 131 VIEWS  │  Across 12 departments. All built.                 │  │
-│  │                   │  No mock data. Real Spine data via gateway.         │  │
 │  │ ─────────         │                                                    │  │
+│  │                   │                                                    │  │
+│  │ WORK (one domain) │  The user sees ONE department view:                │  │
+│  │  (resolved from   │                                                    │  │
+│  │   user.department)│  If CSM → Customer Success views (43)              │  │
+│  │                   │  If Sales → Sales views (2)                        │  │
+│  │  • Dashboard      │  If Marketing → Marketing views (7)               │  │
+│  │  • [domain views] │  If Engineer → Product & Eng views (13)           │  │
+│  │  • Tasks          │  If Finance → Finance views (5)                   │  │
+│  │  • ...            │  If Founder → BizOps views (29)                   │  │
+│  │                   │                                                    │  │
+│  │ ─────────         │  ONE domain. Not all 12. Not a picker.            │  │
 │  │ CONNECTORS        │  /connectors   Nango Connect                       │  │
 │  │ SETTINGS          │  /settings     Tenant config                       │  │
-│  │ BRIDGE            │  /bridge       IW Bridge dashboard                 │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
-│  Domain driven by: tenant_spine_config.domain_key (12 × 11 industry matrix) │
-│  Views driven by: workspace-config.ts workNavigation per domain              │
+│  131 views exist across 12 departments × 11 industry overlays.               │
+│  But each user sees only: Personal + their ONE department.                   │
+│                                                                              │
+│  Resolved by: tenant_users.department → workspace-config.ts                  │
+│  The sidebar loads ONE domain's workNavigation. Nothing else.                │
 │  Data: gateway.dev.integratewise.ai → D1 spine_vault (encrypted)            │
 │  Auth: CF Access (Google/GitHub) → Gateway JWT                               │
 │  Design: Forest + Paper tokens (--iw-forest, --iw-paper, --iw-gold)         │
-│                                                                              │
-│  VIEW ALLOCATION (per user):                                                 │
-│    Every user gets exactly TWO views:                                        │
-│      PERSONAL — hub-home, today, bookmarks, knowledge, decisions             │
-│      WORK     — their ONE department's views only                            │
-│                                                                              │
-│    CSM         → Personal + Customer Success (43 views)                      │
-│    Sales Rep   → Personal + Sales (2 views)                                  │
-│    Marketer    → Personal + Marketing (7 views)                              │
-│    Engineer    → Personal + Product & Eng (13 views)                         │
-│    Finance     → Personal + Finance (5 views)                                │
-│    Ops Lead    → Personal + Service/IT (9-2 views)                           │
-│    Founder     → Personal + BizOps (29 views — sees everything)              │
-│                                                                              │
-│    NOT everyone sees 131 views. Only Personal + their department.            │
-│    Driven by: tenant_users.role + tenant_users.department                    │
-│    Resolved at login → workspace-config loads ONE domain config.             │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
                               │
