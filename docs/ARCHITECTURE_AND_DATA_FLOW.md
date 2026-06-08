@@ -7,7 +7,8 @@
 > **Changelog v1.1 (2026-06-09):** reframed product as the IW Continuity Bridge
 > (Twin reads via continuity-tool-server → pipeline; MCP is the external door);
 > standardized MCP tool count to 20; auth migrated to CF Access + Gateway JWT
-> (Supabase is fortress DATA only).
+> (Supabase is fortress DATA only); clarified Supabase is usage-allocated —
+> promoted tenants only, initial users run edge-only on D1.
 
 ---
 
@@ -345,6 +346,8 @@ STEP 4 — SPINE WRITE (the only Supabase-credentialed path)         t ≈ 260ms
   Component:  services/pipeline → spine_vault (D1, AES-256-GCM sealed)
   Write:      opaque columns (k,v,t,c). SPINE_ENCRYPTION_KEY in CF Secrets.
   Mirror:     dual-write → Supabase (record of truth) via CF MCP Worker
+              — PROMOTED tenants only. Edge-only/initial users skip this;
+                D1 + R2 spine-backup is their record of truth.
   Cache:      KV CACHE entry for this entity invalidated (forces fresh read)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -406,8 +409,8 @@ STEP 11 — MEMORY COMPOUNDS (loop closes on the cognitive side)     t ≈ +3s
   Twin learned: "Re-engagement touch resolved a stalled deal for this segment."
   Path:       memory.propose (MCP) → proposals (D1) → Triage Bot (CF Workflow)
   Govern:     ≥0.85 auto-approve | 0.60–0.84 HITL | <0.60 reject
-  Dual-write: R2 (raw) + AI Search (embedded, free bge-base) + D1 (metadata)
-              + Supabase org_memory (record of truth) + filesystem vault
+  Dual-write: R2 (raw) + AI Search (embedded, free bge-base) + D1 (record of truth)
+              + filesystem vault + Supabase org_memory (PROMOTED tenants only)
   No archive: stored as active, or supersedes a prior entry (with lineage).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -422,7 +425,7 @@ RESULT — NEXT TIME IS SMARTER
 
 ```
   tool change → Nango → ingress → Loader → Normalizer (identity erased)
-    → spine_vault (D1, encrypted) + Supabase mirror → signal → intelligence
+    → spine_vault (D1, encrypted) + Supabase mirror (promoted) → signal → intelligence
     → Entity 360 (Spine + Memory + Signals) → Twin reasons → proposal
     → L2 overlay (gated) → user approves → Act → tool updated (via Nango)
     → webhook → Spine re-syncs → memory.propose → Triage → AI Search + vault
@@ -433,7 +436,7 @@ RESULT — NEXT TIME IS SMARTER
 
 ```
   D1 spine_vault     STEP 4  (write), STEP 6 (read), STEP 10 (re-write)
-  Supabase           STEP 4, 11      (record of truth, dual-write mirror)
+  Supabase           STEP 4, 11      (record of truth — PROMOTED tenants only)
   KV CACHE           STEP 4 (invalidate), STEP 7 (fast signal read)
   KV SIGNAL_CACHE    STEP 5  (write), STEP 7 (read)
   Queues             STEP 2 (pipeline-process), STEP 5 (signals)
@@ -555,6 +558,17 @@ EXTERNAL USERS (customers):
     Tenant isolation: x-tenant-id on every query, D1 WHERE tenant_id = ?
     Spine vault encrypted per-tenant (same key for now, per-key later)
     No cross-tenant data leakage possible
+
+  STORAGE TIER (Supabase is usage-allocated, NOT default):
+    EDGE-ONLY (initial users): D1 + KV + R2 (spine-backup) + Vectorize.
+                               NO Supabase. Full product runs at the edge.
+                               D1 is the record of truth; R2 JSONL is the replay path.
+    PROMOTED (usage-earned):   adds Supabase (fortress) as durable record + sync,
+                               triggered by data volume / retention / compliance / plan.
+                               D1 becomes rebuildable from Supabase. Dual-write begins.
+    Promotion is one-way (backfill R2+D1 → Supabase, then enable dual-write).
+    Customer Zero (Nirmal) is a promoted/enterprise tenant. See
+    docs/tech/MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md §7.7.
 ```
 
 ---

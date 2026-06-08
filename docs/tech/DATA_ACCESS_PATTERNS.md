@@ -115,13 +115,13 @@ Writes need validation, pipeline processing, audit logging, and downstream effec
 
 Cloudflare D1 (`spine_vault`), KV, Queues, R2, and AI Search represent the active operational **Memory Plane** of IntegrateWise. The Twin Workspace reads Zod-validated context edge-locally from this plane.
 
-Supabase and the Filesystem Vault remain the underlying **Core Memory Substrate** for permanent synchronization, external client access (via MCP), and auditability. Internal reasoning loops are sandboxed from Supabase. All writes go Cloudflare Worker first, then update Supabase via the CF MCP Worker and propagate back.
+For **promoted tenants**, Supabase (fortress) and the Filesystem Vault serve as the underlying **Core Memory Substrate** for permanent synchronization, external client access (via MCP), and auditability. Supabase is **usage-allocated, not default**: initial/edge-only tenants run entirely on D1 + KV + R2 + AI Search (D1 is their record of truth, R2 spine-backup is the replay path) and have **no Supabase footprint**. Supabase is added only when a tenant is promoted (data volume / retention / compliance / plan). Internal reasoning loops are always sandboxed from Supabase. All writes go Cloudflare Worker first; for promoted tenants they also update Supabase via the CF MCP Worker and propagate back. See `docs/tech/MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md` §7.7.
 
 ### The Three Data Channels:
 
 - **Channel 1 — Via Connector (Pull-Based)**: Source Tool (e.g. HubSpot) $\rightarrow$ Nango OAuth $\rightarrow$ Schema Ingress validation $\rightarrow$ Loader $\rightarrow$ Normalizer $\rightarrow$ D1 `spine_vault` (AES-256-GCM encrypted).
 - **Channel 2A — Via MCP (API Wrapper)**: Raw unstructured push data transits loader and normalizer before spine insertion.
-- **Channel 2B — Via MCP (Structured)**: External clients (Claude, Agent Zero) query `mcp.integratewise.ai` directly to read D1 `spine_vault` and write via `memory.propose` (bypassing normalizers).
+- **Channel 2B — Via MCP (Structured)**: EXTERNAL clients (Claude, ChatGPT, 3rd-party agents) query `mcp.integratewise.ai` directly to read D1 `spine_vault` and write via `memory.propose` (bypassing normalizers). The Twin/Agent Zero does NOT use this path — it reads via the IW Continuity Bridge (`continuity-tool-server → pipeline`); MCP is the external door.
 - **Channel 3 — Knowledge Ingestion**: Document uploads/Slack threads run through the Knowledge service, creating `context_extractions` in R2 and AI Search. This enriches Entity 360 but does not write to Spine.
 
 ### Cloudflare Queues — Pipeline message processing

@@ -13,6 +13,7 @@
 **v1.1 (2026-06-09) — Clarified Canonical Architecture**
 
 - Completed Sections 3–8 covering the governed write flow and execution path.
+- Clarified Supabase is **usage-allocated** (promoted tenants only). Initial users run edge-only on D1; Supabase is a usage-earned durability upgrade, not a base dependency. Added §7.7 Tenant storage tiers.
 - Standardized the canonical tool count to **20** across all architecture documents.
 - Clarified the Continuity Bridge ↔ MCP relationship:
   - MCP is the interface.
@@ -134,10 +135,11 @@ two doors. No contradiction.
 ```
 MAIN MEMORY        Durable, governed, versioned, complete. Append-oriented.
                    Never queried directly by an LLM or agent.
-                   = Supabase (fortress / record of truth)
-                   + R2 (raw content, backups, spine-backup JSONL)
-                   + D1 (metadata rows)
+                   = R2 (raw content, backups, spine-backup JSONL)
+                   + D1 (durable metadata + record of truth for edge-only tenants)
                    + filesystem vault (.iw-memory dual-write)
+                   + Supabase (fortress) — USAGE-ALLOCATED, promoted tenants only
+                     (see §7.7; initial users do NOT get Supabase)
 
 SPINE CACHE        Prepared DATA context built for agent consumption. Fast (<10ms).
                    Rebuildable from Main Memory. Safe to evict.
@@ -455,14 +457,16 @@ states — this distinction prevents the "connected but empty Entity 360" bug.
 
 ## 7. Memory Architecture
 
-### 7.1 Three memory types (Supabase memory.\* + D1 mirror)
+### 7.1 Three memory types
 
 ```
 conversational_memory   Raw sessions (Twin, external LLM, manual). role: user|assistant|system.
 org_memory              Promoted institutional knowledge. governance_state: staging|approved|published.
 personal_memory         Behavioral patterns. category: preference|behavior|context|decision.
 
-All: RLS enabled · tenant_id isolation · pgvector similarity.
+All: tenant_id isolation · pgvector / Vectorize similarity.
+Edge-only tenants: these live in D1 + Vectorize. Promoted tenants additionally
+mirror to Supabase memory.* (RLS-enabled) as the durable record. See §7.7.
 ```
 
 ### 7.2 The memory loop (Flow C — governed)
@@ -476,8 +480,8 @@ All: RLS enabled · tenant_id isolation · pgvector similarity.
                 0.60 – 0.84     → HITL (human review in L2)
                 < 0.60          → reject
 5. STORE     Approved → DUAL-WRITE to:
-                R2 (raw) + AI Search (embedded) + D1 (metadata)
-                + Supabase org_memory (record of truth) + filesystem vault (.iw-memory)
+                R2 (raw) + AI Search (embedded) + D1 (record of truth) + filesystem vault (.iw-memory)
+                + Supabase org_memory — ONLY for promoted tenants (see §7.7)
 6. RETRIEVE  Next session: Twin reads via Memory MCP (semantic). Entity 360 intersects with Spine.
 
 LOOP CLOSES. Knowledge compounds. Nothing starts cold.
@@ -529,9 +533,37 @@ REINDEX JOB (R2 ↔ Vectorize consistency — runs both directions):
    Idempotent. Trigger: daily cron (owning worker pinned) + on-demand admin endpoint.
 ```
 
----
+### 7.7 Tenant storage tiers — Supabase is usage-allocated, not default
 
-## 8. Sole-Writer Discipline (D1)
+Supabase (the fortress / durable relational record of truth) is **not** handed to
+every tenant. It is **allocated based on usage**. Initial users run entirely on the
+Cloudflare edge; Supabase is provisioned only when a tenant is **promoted**.
+
+```
+EDGE-ONLY (default — every new / initial user):
+  Storage:   D1 (record of truth for this tenant) + KV + R2 (spine-backup JSONL)
+             + Vectorize / AI Search (memory).
+  Supabase:  NONE. Not provisioned. Not required.
+  Durability: R2 spine-backup/{tenant_id}/{date}.jsonl is the replay path.
+  Rationale: low cost, instant, full product works at the edge.
+
+PROMOTED (usage-allocated — graduated tenants):
+  Trigger:   crossing a usage threshold — data volume, retention need,
+             compliance/audit requirement, or plan tier (typically Pro+).
+  Storage:   EDGE-ONLY stack, PLUS Supabase (memory.* + relational fortress)
+             added as the durable record of truth + cross-region sync.
+  Durability: D1 becomes rebuildable from the Supabase fortress.
+  Writes:    dual-write begins (edge + Supabase via the CF MCP Worker, the
+             sole Supabase credential holder).
+
+PROMOTION (one-way, governed):
+  Edge-only → Promoted is a backfill: replay R2 spine-backup + D1 into Supabase,
+  then enable dual-write. No tenant is downgraded automatically.
+```
+
+> **Rule:** never describe Supabase as a dependency of the base product. The base
+> product is edge-native. Supabase is a usage-earned durability upgrade. An
+> edge-only tenant is fully functional with zero Supabase footprint.
 
 ```
 Pipeline is the sole writer to SPINE tables.
@@ -718,7 +750,7 @@ record of truth. If it is wiped, nothing is lost — it rebuilds from Main Memor
 
 ```
 BUILD (on demand or on write):
-  Main Memory (Supabase + R2 + D1 + vault)
+  Main Memory (D1 + R2 + Vectorize; Supabase for promoted tenants)
     → assemble Entity 360 (entity + relationships + signals + memory matches)
     → seal into D1 edge (spine_vault, AES-256-GCM) + KV (hot) + Vectorize index
     → ready to serve in <10ms
