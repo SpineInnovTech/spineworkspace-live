@@ -461,8 +461,17 @@ states — this distinction prevents the "connected but empty Entity 360" bug.
 
 ```
 conversational_memory   Raw sessions (Twin, external LLM, manual). role: user|assistant|system.
-org_memory              Promoted institutional knowledge. governance_state: staging|approved|published.
+                        THE SOURCE. Everything else derives from here.
+org_memory              Promoted institutional knowledge — DERIVED from conversational_memory
+                        via propose → govern (§7.2). NEVER written directly.
+                        governance_state: staging|approved|published.
 personal_memory         Behavioral patterns. category: preference|behavior|context|decision.
+
+Lineage (one direction):
+  conversation → conversational_memory → propose → Triage → org_memory
+              → (projection) → docs / Entity 360 / AI Search index
+  org_memory is always a governed promotion of conversational_memory. No agent or
+  human writes org_memory directly; it is earned through governance.
 
 All: tenant_id isolation · pgvector / Vectorize similarity.
 Edge-only tenants: these live in D1 + Vectorize. Promoted tenants additionally
