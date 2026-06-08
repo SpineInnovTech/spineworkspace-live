@@ -1,0 +1,600 @@
+# IntegrateWise — MCP + ADK + Routing + Spine Cache + Memory Architecture
+
+> **Date:** June 8, 2026 | **Authority:** Nirmal (Founder) | **Version:** FINAL (1.0)
+> **Status:** LIVE — MCP server (20 tools), Spine, and memory loop responding
+> **Scope:** The read/consumption stack and the governed write stack, end to end.
+> Companion to `docs/ARCHITECTURE_AND_DATA_FLOW.md` (system-wide flow) and
+> `ARCHITECTURE_DECISIONS.md` (decision log).
+
+---
+
+## 0. The One Sentence
+
+The LLM never reads from tools. The LLM never reads from Main Memory.
+The LLM only ever reads from **Spine Cache**, assembled on demand from Main
+Memory, delivered via **MCP**, resolved by the **ADK** against the tenant's
+schema. Tools push to Spine once. Agents pull from Spine forever.
+
+> The product is the **IW Continuity Bridge**. MCP + ADK + Gateway + Spine
+> Cache + Memory are the layers that make the Bridge work. Connect an AI to the
+> Bridge once; every authorized source becomes normalized, governed, and
+> remembered. M×N tool connections collapse to 1:N.
+
+---
+
+## 1. The Layered Model (canonical)
+
+Two directions of flow over the same layers. Read them separately.
+
+```
+                    ┌─────────────────────────────────────────┐
+                    │                 LLM                       │
+                    │   (Twin runtime — Open WebUI, model-      │
+                    │    agnostic: Grok / Claude / GPT / local) │
+                    └───────────────────┬───────────────────────┘
+                                        │
+                    ┌───────────────────▼───────────────────────┐
+                    │                 ADK                        │
+                    │   Capability resolution. Planning hints.   │
+                    │   Stateless. No memory. Schema-aware.      │
+                    └───────────────────┬───────────────────────┘
+                                        │
+                    ┌───────────────────▼───────────────────────┐
+                    │               GATEWAY                      │
+                    │   Auth · Policy · Routing · Rate limiting  │
+                    │   Tenant resolution · Context assembly     │
+                    └───────────────────┬───────────────────────┘
+                                        │
+                    ┌───────────────────▼───────────────────────┐
+                    │           MCP INTERFACE (3 channels)       │
+                    │   Memory MCP   Session MCP   Tool MCP       │
+                    └───────────────────┬───────────────────────┘
+                                        │
+                    ┌───────────────────▼───────────────────────┐
+                    │              SPINE CACHE                   │
+                    │   Prepared AI context (fast, ephemeral)    │
+                    │   D1 edge · KV · Vectorize / AI Search     │
+                    └───────────────────┬───────────────────────┘
+                                        │
+                    ┌───────────────────▼───────────────────────┐
+                    │              MAIN MEMORY                   │
+                    │   Durable record of truth (never queried   │
+                    │   directly by agents)                      │
+                    │   Supabase (fortress) · R2 (raw) ·         │
+                    │   D1 metadata · filesystem vault           │
+                    └────────────────────────────────────────────┘
+```
+
+- **CONSUMPTION PATH (LLM reads context):**
+  `Main Memory → Spine Cache → MCP → Gateway → ADK → LLM`
+- **WRITE PATH (data + knowledge enters):**
+  `Tool → Nango → Connector → Loader → Normalizer → [Governance] → Main Memory + Spine Cache → MCP invalidation`
+
+The Gateway is **first** on the inbound (write) direction and **between MCP and
+ADK** on the outbound (LLM-initiated) direction. Both are correct; they are
+different directions of the same pipe.
+
+---
+
+## 2. Layer Responsibilities (hard boundaries)
+
+```
+MAIN MEMORY        Durable, governed, versioned, complete. Append-oriented.
+                   Never queried directly by an LLM or agent.
+                   = Supabase (fortress / record of truth)
+                   + R2 (raw content, backups, spine-backup JSONL)
+                   + D1 (metadata rows)
+                   + filesystem vault (.iw-memory dual-write)
+
+SPINE CACHE        Prepared context built for agent consumption. Fast (<10ms).
+                   Rebuildable from Main Memory. Safe to evict.
+                   = D1 edge (spine_vault, encrypted) + KV (hot) + Vectorize/AI Search
+
+MCP INTERFACE      Three channels, one protocol. The only surface an agent calls.
+                   Memory MCP · Session MCP · Tool MCP.
+
+GATEWAY            Auth, policy enforcement, routing, rate limiting, tenant
+                   resolution, context assembly. NOT governance.
+
+ADK                Capability → implementation resolution. Schema validation
+                   for spine.entity.*. Stateless. No persistent memory.
+
+LLM / TWIN         Reasoning runtime. Reads Spine Cache only. Proposes, never
+                   writes to Spine. Model is a parameter.
+```
+
+**The walls that must never be crossed:**
+
+1. LLM ↔ Tools: NEVER direct (once a tool is connected, Spine is the query target).
+2. LLM ↔ Main Memory: NEVER direct (only Spine Cache).
+3. ADK ↔ State: NEVER (ADK is stateless; planning is hints, not memory).
+4. Agent ↔ Spine write: NEVER direct (propose → govern → Pipeline writes).
+5. Chat ↔ Approval: NEVER (approval UI lives in L2, never in chat — chat is not an audit trail).
+
+---
+
+## 3. MCP Interface — Three Channels
+
+MCP is not one thing. Memory queries, session-state queries, and tool execution
+are fundamentally different operations that happen to share a protocol.
+
+```
+MEMORY MCP        Reads institutional knowledge. Semantic.
+                  Source: Vectorize / AI Search (inside Main Memory).
+                  Tools: memory.search_org, memory.read_conversational,
+                         memory.read_personal
+                  Caching: NONE for org memory reads — always fresh
+                  (post-promotion entries must be visible immediately).
+
+SESSION MCP       Reads current working state. Operational.
+                  Source: KV + D1 (Spine Cache).
+                  Tools: signal.list, spine.entity.get, spine.entity.list,
+                         spine.entity.search, task.list
+                  Caching: KV hot cache, 30–300s TTL.
+
+TOOL MCP          Executes capabilities. Governed.
+                  Tools: memory.propose, memory.write_conversational,
+                         proposal.approve*, proposal.reject*, task.dispatch,
+                         connector.write, book.*, kb.*
+                  Writes route through governance. Never direct to Spine.
+                  (* approval EXECUTION is governed; the approval DECISION UI
+                     is L2-only, never chat — see §2 wall 5.)
+```
+
+### MCP access (live)
+
+```
+Endpoint:   https://mcp.integratewise.ai
+Auth:       Authorization: Bearer <MCP_CONNECTOR_API_KEY>   (or X-MCP-Key)
+            validated against MCP_CONNECTOR_API_KEY (CF Secrets Store)
+Tenant:     x-tenant-id: <tenant>            e.g. iw-customer-zero
+Zero Trust: CF Access service token for external agents
+            (CF-Access-Client-Id + CF-Access-Client-Secret)
+Tool count: 20 (memory.* · spine.* · signal.* · task.* · proposal.* · book.* · kb.*)
+```
+
+> **SECURITY:** MCP keys are referenced by name only. They live in
+> `~/.iw/secrets.json` and Cloudflare Secrets Store. Never commit a key value,
+> never echo it in chat or logs. Rotate via `wrangler secret put
+MCP_CONNECTOR_API_KEY` and update the Open WebUI tool config with the new value.
+
+### Token exchange gate
+
+External MCP clients cannot open a raw connection. The Gateway performs a token
+exchange that enforces the capability contract at the protocol boundary — this
+is what prevents an agent from bypassing the ADK and hitting a service directly.
+
+---
+
+## 4. Gateway — Policy, Not Governance
+
+```
+GATEWAY DOES:
+  • Auth: validate D1 edge JWT (RS256, 24h) OR CF Access service token + HMAC
+  • Tenant resolution: inject x-tenant-id on every downstream call
+  • Policy enforcement: is THIS agent authorized to see THIS data? (plan tier)
+  • Routing: bind to downstream workers (pipeline, intelligence, knowledge, connector)
+  • Rate limiting
+  • Context assembly: stitch Entity 360 (Spine + Memory + Signals) for a read
+
+GATEWAY DOES NOT:
+  • Govern memory promotion (that's Triage Bot / Governance layer)
+  • Write to Spine (that's Pipeline)
+  • Hold tool credentials (those are in Nango)
+```
+
+### Resilience (single-point mitigations)
+
+```
+  • CF Workers global redundancy: 300+ edge locations, stateless by design
+  • KV-cached tenant resolution: buffers a D1 hiccup
+  • On binding timeout: return 503 + Retry-After; ADK circuit breaker trips
+  • Fallback read path exists at the ADK layer (see §5 fallback chain)
+```
+
+---
+
+## 5. ADK — The Capability Resolver (the MuleSoft of AI)
+
+MuleSoft: stable API contract (RAML) + swappable routing (Anypoint) + changing
+backends. IntegrateWise applies the same one layer up: stable **capability
+contract** (MCP tools) + swappable routing (ADK) + changing Spine/Memory/services.
+
+The client declares a _capability it needs_; it never names an implementation.
+If storage or a connector changes, the ADK resolves differently and the client
+is unchanged. The contract holds.
+
+### 5.1 Capability grammar
+
+```
+Format:  <domain>.<resource>.<operation>
+
+domain      ∈ { spine, memory, signal, task, proposal, connector }
+resource    ∈ { entity, memory, signal, task, proposal, connector }
+operation   ∈ { get, list, search, create, write, propose,
+                approve, reject, dispatch }
+
+Examples:
+  spine.entity.get        spine.entity.list     spine.entity.search
+  spine.entity.create     memory.search_org     memory.propose
+  memory.write_conversational                    signal.list
+  task.dispatch           proposal.approve       proposal.reject
+  connector.write
+```
+
+Schema validation (§5.4) applies to `spine.entity.*` ONLY. `memory.*`,
+`signal.*`, `task.*`, `proposal.*` are schema-agnostic and bypass it.
+
+### 5.2 Resource types (8)
+
+```
+1. entity      Person, Company, Opportunity, Account, ...
+2. activity    Calls, emails, meetings, touches
+3. event       State changes, webhooks, transitions
+4. metric      ARR, health, scores, counts
+5. file        R2 objects (documents, attachments)
+6. task        Work items, dispatched jobs
+7. proposal    Governance queue items
+8. memory      Governed Vectorize/AI Search entries
+               (distinct from file: different storage, governance, retrieval;
+                reads ALWAYS fresh — never KV-cached)
+```
+
+### 5.3 Route destination types (4)
+
+```
+LOCAL_D1        D1 edge read (Spine Cache). entity/signal/task lookups.
+VECTOR_INDEX    Vectorize / AI Search. memory.* semantic reads.
+REMOTE_WORKER   Service binding (intelligence, knowledge, connector).
+NANGO_PROXY     Live pass-through to a tool via Nango token (rare; write/act).
+```
+
+### 5.4 Schema binding — dynamic, not static
+
+The ADK binds to the existing schema system in `@integratewise/types`
+(`DOMAIN_SPINE_CONFIG` + `INDUSTRY_SPINE_BASE` via `SchemaAccessor`):
+**12 departments × 11 industry overlays, 130+ canonical entity types.**
+
+> Superseded: the early static "8 resource types × 18 traits" model was
+> CS-biased. Traits are now the `priority_fields` of each canonical entity type,
+> resolved per the active tenant's department + industry. One schema definition,
+> one place to update, all departments inherited automatically. (This is the
+> DataWeave equivalent — the repeatable normalization IP.)
+
+```
+v1 resolution mode: static.
+  SchemaAccessor() with no KV/DB params resolves from DOMAIN_SPINE_CONFIG +
+  INDUSTRY_SPINE_BASE in-process. Zero network cost. Schema changes ship on
+  redeploy. resolveSchema(tenantId, department, industry) is async by
+  signature but resolves synchronously in static mode.
+
+  IMPORTANT: resolveSchema MUST apply BOTH the department config AND the
+  industry overlay. A Healthcare CS tenant must not be validated against the
+  SaaS CS schema. Cross-industry overlay is mandatory (see test matrix §10).
+```
+
+### 5.5 Field policy
+
+```
+READS:   STRIP fields not in the tenant's priority_fields from the response.
+WRITES:  REJECT (400) unknown fields in the write payload.
+         Prevents context pollution at the ingress point.
+```
+
+### 5.6 Resolution algorithm
+
+```
+1. Parse capability → { domain, resource, operation }
+2. Load tenant config from KV (5-min TTL): plan_tier, domain_key, industry_overlay
+3. PLAN GATE: plan_tier >= capability.min_tier ?
+      No  → 403 PLAN_INSUFFICIENT { upgrade_url }
+4. SCHEMA (spine.entity.* only):
+      schema = SchemaAccessor.resolveSchema(tenant, domain_key, industry_overlay)
+      validate entity_type ∈ schema ; filter/reject fields per §5.5
+5. CONNECTOR STATUS (capabilities needing a connector):
+      not_connected   → 403 CONNECTOR_NOT_AVAILABLE { connect_url }
+      syncing_initial → 202 CONNECTOR_SYNCING { syncing:true, progress, data:nulls }
+      sync_complete   → proceed
+6. ROUTE to destination (LOCAL_D1 → ... → fallback chain)
+7. Return typed CapabilityResponse
+```
+
+### 5.7 Fallback chain (reads)
+
+```
+D1 index lookup → D1 full scan → Supabase (PROMOTED tenants only) → 404
+  (Pipeline is NEVER a read fallback — it is the write service only.)
+```
+
+### 5.8 Tiered TTL
+
+```
+Capability registry (what capabilities exist)     24h    — changes on deploy
+Tenant capability config (what this tenant can do) 5min   — changes on upgrade/connect
+CONNECTOR_STATUS (what's live right now)           30s    — changes during sync
+Org memory reads                                   none   — always fresh
+```
+
+### 5.9 Failure taxonomy (every consumer handles these identically)
+
+```
+404 CAPABILITY_NOT_FOUND     Not in registry. Do not retry.
+403 PLAN_INSUFFICIENT        Tier too low. Response carries upgrade_url.
+403 CONNECTOR_NOT_AVAILABLE  Not connected. Response carries connect_url.
+202 CONNECTOR_SYNCING        Connected but syncing_initial. Cached/placeholder
+                             data + syncing:true. NEVER fabricated metrics —
+                             computed fields are null with a "syncing" note.
+503 RESOLVER_DEGRADED        KV + D1 fallback failed. Retry-After header.
+                             Gateway circuit breaker trips.
+```
+
+### 5.10 Min-tier map (capability gating)
+
+```
+FREE:       spine.entity.get/list (read-only, limited routes), 1 connector
+STARTER:    + signal.list, basic Twin (Mode A), 3 connectors
+PRO:        + memory.search_org, memory.propose, proposal.*, connector.write,
+            CF Workflows, full Twin (Mode B), unlimited connectors, full memory
+ENTERPRISE: + external LLM MCP endpoint per tenant, custom domain, multi-workspace
+```
+
+> `connector.write` min_tier = **pro** (NOT enterprise). Pro users must be able
+> to execute approved Twin proposals or the governance loop breaks for the
+> largest non-enterprise segment. Enterprise gates the external MCP endpoint.
+
+---
+
+## 6. Spine Cache — Prepared Context
+
+Spine Cache is everything between Main Memory and the MCP interface. It exists
+so the LLM gets sub-10ms, normalized, assembled context without ever touching
+the durable record.
+
+```
+D1 (integratewise-spine-cache)   Read-optimized Spine + Memory mirror.
+  spine_vault                    Entities, encrypted (AES-256-GCM, opaque k,v,t,c).
+                                 SPINE_ENCRYPTION_KEY in CF Secrets.
+  org_memory (metadata)          governance_state: staging|approved|published
+  conversational_memory          Twin chat sessions
+  signals                        time-ordered state changes
+  tenant_spine_config            per-tenant entity manifest (from onboarding)
+
+KV
+  CACHE                          hot entity cache, 60–300s
+  SIGNAL_CACHE                   signal cache
+  METRICS                        counters
+  (tenant resolution cache)      buffers D1 hiccups
+
+Vectorize / AI Search            semantic index over governed memory
+  AI_SEARCH (bge-base, free)     auto-embed; the Twin's institutional recall
+```
+
+**Entity 360** is the assembly moment: Spine (operational truth from D1) +
+Memory (institutional knowledge from Vectorize/AI Search) + Signals (time-ordered
+recent events) composed into one session view, served via Session MCP.
+
+```
+Spine wins on conflict. If a cache mirror (e.g. an OWUI Knowledge collection)
+disagrees with org_memory in D1/Supabase, the durable record is correct.
+Cache layers are retrieval accelerators, never sources of truth.
+```
+
+### CONNECTOR_STATUS state machine
+
+The cache's freshness depends on connector lifecycle. The frontend and the ADK
+both read this.
+
+```
+not_connected
+   → oauth_pending          (Nango flow open)
+   → oauth_complete         (token held; first sync not started)
+   → syncing_initial        (creamy layer: 5 records in flight — show progress)
+   → sync_complete          (Spine has data — dashboard/Entity 360 may load)
+   → syncing_delta          (background 5-min cron — transparent to user)
+   → sync_error             (failed — surface which stage)
+
+Stored in KV CONNECTOR_STATUS. "connected" and "data-populated" are different
+states — this distinction prevents the "connected but empty Entity 360" bug.
+```
+
+---
+
+## 7. Memory Architecture
+
+### 7.1 Three memory types (Supabase memory.\* + D1 mirror)
+
+```
+conversational_memory   Raw sessions (Twin, external LLM, manual). role: user|assistant|system.
+org_memory              Promoted institutional knowledge. governance_state: staging|approved|published.
+personal_memory         Behavioral patterns. category: preference|behavior|context|decision.
+
+All: RLS enabled · tenant_id isolation · pgvector similarity.
+```
+
+### 7.2 The memory loop (Flow C — governed)
+
+```
+1. CAPTURE   Any conversation → memory.write_conversational → conversational_memory
+2. IDENTIFY  Twin spots something worth keeping (decision, pattern, commitment, learning)
+3. PROPOSE   memory.propose → proposals (D1) → Triage Bot queue
+4. GOVERN    Triage Bot scores (confidence · relevance · risk · conflict · quality):
+                ≥ 0.85          → auto-approve
+                0.60 – 0.84     → HITL (human review in L2)
+                < 0.60          → reject
+5. STORE     Approved → DUAL-WRITE to:
+                R2 (raw) + AI Search (embedded) + D1 (metadata)
+                + Supabase org_memory (record of truth) + filesystem vault (.iw-memory)
+6. RETRIEVE  Next session: Twin reads via Memory MCP (semantic). Entity 360 intersects with Spine.
+
+LOOP CLOSES. Knowledge compounds. Nothing starts cold.
+```
+
+### 7.3 Personal memory auto-promotion (precise rule)
+
+```
+Candidate surfaces when the SAME behavioral pattern appears in 5+ DISTINCT
+sessions within a rolling 30-day window, at confidence ≥ 0.70. Then it enters
+the propose → govern path like any other promotion. (Not "after 5 sessions.")
+```
+
+### 7.4 Initial / bulk load scoring (not flat 0.85)
+
+```
+Run a cleaner pass FIRST (normalize, extract, quality-score). Then base
+confidence by document category, not a blanket value:
+  architecture/  → 0.90   transcripts/ → 0.70   notes/ → 0.75
+Propose only above a quality threshold. Route via BULK_MEMORY_QUEUE
+(separate from pipeline-process; max ~10 concurrent; lower priority than live
+ops) so bulk promotion never creates backpressure on the live loop.
+```
+
+### 7.5 No-archive rule (constitutional)
+
+```
+The Knowledge Store has no archive folder. Content is:
+  • active, or
+  • superseded (with lineage to the superseding entry), or
+  • rejected (with reason).
+AI may never dump content into an archive. It proposes UPDATE or SUPERSEDE —
+never hides content. (Constitutional rule D-2026-06-05-013.)
+```
+
+### 7.6 Durability & repair (Main Memory)
+
+```
+D1-FIRST tenants (edge-only): Pipeline appends every Spine write to
+   R2: spine-backup/{tenant_id}/{date}.jsonl  → replay path if D1 is lost.
+   (Define retention: e.g. 30 daily snapshots, weekly beyond.)
+
+PROMOTED tenants: D1 rebuildable from Supabase fortress.
+
+REINDEX JOB (R2 ↔ Vectorize consistency — runs both directions):
+   FORWARD: R2 keys missing from Vectorize → re-chunk, re-embed, re-index.
+   REVERSE: Vectorize memory_ids missing from R2 → reconstruct if possible,
+            else flag "orphaned — content unrecoverable" for human review.
+   Idempotent. Trigger: daily cron (owning worker pinned) + on-demand admin endpoint.
+```
+
+---
+
+## 8. Sole-Writer Discipline (D1)
+
+```
+Pipeline is the sole writer to SPINE tables.
+Tenants service writes TENANT / USER / WORKSPACE tables.
+Triage Bot writes MEMORY METADATA tables.
+No other service writes to D1 for any purpose.
+
+All Spine writes terminate at the CF MCP Worker — the ONLY holder of the
+Supabase credential. Writes go: CF Worker → CF MCP Worker → Supabase → propagate to D1/KV.
+```
+
+---
+
+## 9. The Spine Abstraction Principle (the moat)
+
+```
+BEFORE:  Claude → Tool A (direct, stateless), Claude → Tool B (direct) ...
+         3 agents × 10 tools = 30 connections. No shared truth. No memory.
+
+AFTER:   All tools → Spine (normalize once).
+         Claude → Spine (never touches the tool).
+         Any agent → Spine via the Continuity Bridge.
+         10 tools × 1 Spine = 10 connections, forever. One truth, shared memory.
+
+CONTINUITY BRIDGE WEDGE:
+  An AI already connected to N tools connects to the Bridge ONCE. Every
+  AUTHORIZED source it touches becomes normalized + governed + remembered.
+  No migration. No tool replacement. One connection improves everything.
+
+CASE TREE (agent asks "what is Acme's MRR?"):
+  Connected, in Spine        → MCP → ADK → D1 → answer (<10ms). Tool untouched.
+  Connected, sync 8m old     → KV cache returns last-synced state. Spine is truth.
+  NOT connected              → 403 CONNECTOR_NOT_AVAILABLE { connect_url }.
+                               Agent CANNOT route around Spine to the tool.
+  Connected, unauthorized    → 403 PLAN_INSUFFICIENT { upgrade_url }.
+
+Tool identity dies at the Normalizer. After Stage 8, the source tool name no
+longer exists in the data. Spine stores the nature, not the label.
+```
+
+---
+
+## 10. Build & Verification
+
+### 10.1 Build order (do not invert)
+
+```
+Phase 1  packages/adk/          CapabilityRequest/Response, RouteResolver,
+                                KV cache wrapper (3 TTL tiers), CapabilityResolver.
+                                Static SchemaAccessor binding. Unit tests pass.
+Phase 2  services/gateway/      Resolver middleware. plan_tier gate.
+                                Intercept /api/v1/capabilities/* and MCP /tools.
+                                Inject validated headers; prune/reject per §5.5.
+Phase 3  Fallback modes         CONNECTOR_STATUS handling; D1 index → scan →
+                                Supabase (promoted) → 404 chain.
+Phase 4  E2E                    Live connector via NANGO_PROXY vs D1 cache hit.
+```
+
+Gateway middleware comes ONLY after the package builds clean and tests pass.
+
+### 10.2 Cross-industry test matrix (mandatory)
+
+```
+CUSTOMER_SUCCESS × SAAS        → standard CS entities + priority_fields
+CUSTOMER_SUCCESS × HEALTHCARE  → patient/provider entities (overlay applied)
+FINANCE × SAAS                 → subscription / MRR entities
+FINANCE × RETAIL               → inventory / POS entities
+```
+
+Passing all four proves `resolveSchema` applies the industry overlay, not just
+the department config.
+
+### 10.3 End-to-end demo checks (Twin via MCP)
+
+```
+1. "What is the Spine Abstraction Principle?"   → Memory MCP (org/AI Search)
+2. "What ADK decisions were made?"              → org_memory governance entries
+3. "What is Acme's health score?"               → Session MCP → Spine D1
+4. "Good morning, brief me."                    → Entity 360 assembly (Spine+Memory+Signals)
+```
+
+---
+
+## 11. Live State (as of June 8, 2026)
+
+```
+✅ mcp.integratewise.ai            20 tools. Auth: Bearer <key> + x-tenant-id.
+✅ gateway.dev.integratewise.ai    healthy, routing all services
+✅ pipeline.dev.integratewise.ai   secured (SERVICE_SECRET), sole Spine writer
+✅ continuity worker               deployed (Twin ↔ pipeline runtime read path)
+✅ Twin (Open WebUI + Grok-4.3)    live on Hostinger; Agent Zero + Continuity tools connected
+✅ packages/adk                    CapabilityResolver, registry, SpineCache — built
+✅ memory.read_conversational      ~1,959 entries accessible (verified)
+✅ memory.search_org               returns governed decisions (verified)
+
+WATCH ITEMS:
+  • Rotate MCP_CONNECTOR_API_KEY (key value was exposed in chat history).
+  • AI_SEARCH binding on pipeline: confirm full org-memory embed (paginate the
+    bulk reindex; partial index is worse than none).
+  • Frontend VITE_API_BASE_URL = https://gateway.dev.integratewise.ai (real Spine, no seed).
+  • R2 backup retention policy + reindex job owner/cron — pin before GA.
+```
+
+---
+
+## 12. Decisions Referenced
+
+```
+D-2026-06-04-003..006   ADK capability resolver (capability→implementation)
+D-2026-06-05-006        ADK binds DOMAIN_SPINE_CONFIG, not static 8×18
+D-2026-06-05-007        connector.write min_tier = pro
+D-2026-06-05-012        Unified agent memory referencing + fallback hierarchy
+D-2026-06-05-013        No-archive rule (active / superseded / rejected only)
+D-2026-06-06-003        Governance hard rule — approve UI in L2, never chat
+```
+
+---
+
+_Normalize once, render anywhere. The LLM only ever sees Spine Cache._
+_One Twin. One Spine. One Memory. One Bridge. One Loop._
