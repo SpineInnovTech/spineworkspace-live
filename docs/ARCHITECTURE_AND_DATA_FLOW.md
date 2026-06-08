@@ -336,28 +336,77 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
 │  │ LEFT NAV          │  MAIN CANVAS                                       │  │
 │  │                   │                                                    │  │
-│  │ HOME              │  /desk         Morning briefing                    │  │
-│  │ CATCH-UP          │  /inbox        Unified queue                       │  │
-│  │ ─────────         │  /entity360    Spine ∩ Memory ∩ Signals            │  │
-│  │ RUNWAY            │  /build        Blockers, priorities                │  │
-│  │ WARM              │  /decide       Department context prep             │  │
-│  │ ACT               │  /run          Playbooks, automations              │  │
-│  │ REACT             │  /react        Live alerts                         │  │
-│  │ REPEAT            │  /schedule     Recurring templates                 │  │
-│  │ REPORT            │  /grow         Metrics, ARR, pipeline              │  │
-│  │ OVERDUES          │  /tasks        Overdue actions                     │  │
-│  │ HORIZON           │  /horizon      Week planner                        │  │
-│  │ ─────────         │                                                    │  │
-│  │ ENTITY 360        │  First-class view. Twin's home.                    │  │
+│  │ 12 DEPARTMENTS:   │  Each domain has its own views:                    │  │
+│  │                   │                                                    │  │
+│  │ Customer Success  │  43 views: dashboard, accounts, at-risk, renewals, │  │
+│  │                   │  health, risk-matrix, success-plans, engagements,  │  │
+│  │                   │  meetings, tasks, strategic-objectives, value-     │  │
+│  │                   │  streams, capabilities, api-portfolio, platform,   │  │
+│  │                   │  initiatives, people-team, stakeholder-outcomes,   │  │
+│  │                   │  contacts, documents, insights, intelligence,      │  │
+│  │                   │  kanban, cs-today, executive-dashboard...          │  │
+│  │                   │                                                    │  │
+│  │ BizOps            │  29 views: dashboard, strategic-hub, founder-ops,  │  │
+│  │                   │  crm, marketing, operations-center, analytics,     │  │
+│  │                   │  CEO/COO/CIO views, knowledge, legal, HR,         │  │
+│  │                   │  partnerships, workflows, tasks, clients...        │  │
+│  │                   │                                                    │  │
+│  │ Sales             │  2 views: dashboard, salesops-views                │  │
+│  │                   │                                                    │  │
+│  │ RevOps            │  4 views: dashboard, decision-log, pending-review  │  │
+│  │                   │                                                    │  │
+│  │ Marketing         │  7 views: dashboard, campaigns, email-studio,      │  │
+│  │                   │  attribution, social, forms                        │  │
+│  │                   │                                                    │  │
+│  │ Product & Eng     │  13 views: dashboard, sprints, features, bugs,     │  │
+│  │                   │  releases, roadmap, analytics, feedback, tasks     │  │
+│  │                   │                                                    │  │
+│  │ Finance           │  5 views: dashboard, revenue, expenses, invoices   │  │
+│  │                   │                                                    │  │
+│  │ Service           │  9 views: dashboard, tickets, SLA, customers,      │  │
+│  │                   │  knowledge, satisfaction, analytics                │  │
+│  │                   │                                                    │  │
+│  │ Procurement       │  3 views: dashboard, renewals                      │  │
+│  │                   │                                                    │  │
+│  │ IT Admin          │  2 views: dashboard, it-admin-views                │  │
+│  │                   │                                                    │  │
+│  │ Education         │  3 views: dashboard, at-risk, student-teacher      │  │
+│  │                   │                                                    │  │
+│  │ Personal          │  11 views: dashboard, hub-home, hub-today,         │  │
+│  │                   │  founder-today, founder-decisions, founder-         │  │
+│  │                   │  projects, knowledge-hub, bookmarks, whats-new     │  │
+│  │                   │                                                    │  │
+│  │ ─────────         │  ─────────────────────────────────────────────     │  │
+│  │ TOTAL: 131 VIEWS  │  Across 12 departments. All built.                 │  │
+│  │                   │  No mock data. Real Spine data via gateway.         │  │
 │  │ ─────────         │                                                    │  │
 │  │ CONNECTORS        │  /connectors   Nango Connect                       │  │
 │  │ SETTINGS          │  /settings     Tenant config                       │  │
 │  │ BRIDGE            │  /bridge       IW Bridge dashboard                 │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
-│  Data: gateway.dev.integratewise.ai (D1 Spine, encrypted vault)              │
-│  Auth: D1 edge JWT                                                           │
-│  Projection: tenant_spine_config.domain_key drives what appears              │
+│  Domain driven by: tenant_spine_config.domain_key (12 × 11 industry matrix) │
+│  Views driven by: workspace-config.ts workNavigation per domain              │
+│  Data: gateway.dev.integratewise.ai → D1 spine_vault (encrypted)            │
+│  Auth: CF Access (Google/GitHub) → Gateway JWT                               │
+│  Design: Forest + Paper tokens (--iw-forest, --iw-paper, --iw-gold)         │
+│                                                                              │
+│  VIEW ALLOCATION (per user):                                                 │
+│    Every user gets exactly TWO views:                                        │
+│      PERSONAL — hub-home, today, bookmarks, knowledge, decisions             │
+│      WORK     — their ONE department's views only                            │
+│                                                                              │
+│    CSM         → Personal + Customer Success (43 views)                      │
+│    Sales Rep   → Personal + Sales (2 views)                                  │
+│    Marketer    → Personal + Marketing (7 views)                              │
+│    Engineer    → Personal + Product & Eng (13 views)                         │
+│    Finance     → Personal + Finance (5 views)                                │
+│    Ops Lead    → Personal + Service/IT (9-2 views)                           │
+│    Founder     → Personal + BizOps (29 views — sees everything)              │
+│                                                                              │
+│    NOT everyone sees 131 views. Only Personal + their department.            │
+│    Driven by: tenant_users.role + tenant_users.department                    │
+│    Resolved at login → workspace-config loads ONE domain config.             │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
                               │
