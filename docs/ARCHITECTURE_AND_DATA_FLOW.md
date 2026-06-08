@@ -251,6 +251,157 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 
 ---
 
+## End-to-End Data Flow — One Complete Trace
+
+This is the full round trip. A single change in an external tool, followed all the
+way through every component, until the user sees it, acts on it, the tool is
+updated, and the system gets smarter. Every hop names the real component, the
+endpoint or binding, and the table it touches.
+
+```
+EVENT: A deal in a connected CRM goes quiet. No reply in 14 days.
+        (Tool-agnostic — could be any connector. Spine never knows the source.)
+```
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — CHANGE DETECTED AT SOURCE                                  t = 0ms
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Source tool fires a webhook OR connector-sync delta poll picks up the change.
+    • Webhook path:  tool → Nango → webhook-ingress (signature verified)
+    • Poll path:     connector-sync 5-min cron → Nango token → tool API → delta
+  Component:  services/webhook-ingress  OR  services/connector-sync
+  Auth:       Nango holds the OAuth token. Worker never sees raw credentials.
+  Output:     raw event envelope { provider, connection_id, payload, tenant_id }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — INTAKE MEMBRANE                                            t ≈ 40ms
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Raw envelope enqueued to pipeline-process queue (isolated per tenant shard).
+  Component:  services/connector (Loader — universal intake membrane)
+  Action:     provenance tagged, idempotency key written to spine_ingest_log
+  Guarantee:  same event twice = one write (dedup on spine_ingest_log)
+  Queue:      pipeline-process  →  (DLQ: ops-dlq on repeated failure)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — NORMALIZATION (8 stages, source identity erased)          t ≈ 200ms
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Component:  services/pipeline (Normalizer, consolidated)
+  Stages:     1 parse → 2 trait-detect* → 3 resolve-type* → 4 entity-resolve*
+              5 relationship-link → 6 enrich* → 7 validate → 8 emit
+              (* = LLM-in-the-loop, Workers AI / x.ai)
+  Identity:   "CRM Deal" → resolved to canonical Opportunity entity.
+              The tool name dies here. Spine stores the nature, not the label.
+  Output:     MCP tool calls (not JSON blobs) → spine writer
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4 — SPINE WRITE (the only Supabase-credentialed path)         t ≈ 260ms
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Component:  services/pipeline → spine_vault (D1, AES-256-GCM sealed)
+  Write:      opaque columns (k,v,t,c). SPINE_ENCRYPTION_KEY in CF Secrets.
+  Mirror:     dual-write → Supabase (record of truth) via CF MCP Worker
+  Cache:      KV CACHE entry for this entity invalidated (forces fresh read)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 5 — SIGNAL GENERATED (state changed)                          t ≈ 300ms
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Pipeline detects: deal stalled, last_activity > 14d → emits signal.
+  Queue:      signals  →  services/intelligence
+  Signal:     { type: "deal_stalled", entity_id, severity, confidence: 0.82 }
+  Cache:      SIGNAL_CACHE (KV) updated, time-ordered
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 6 — TWIN REASONS (Think)                                      t ≈ 600ms
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Component:  services/intelligence (Think + Act + Govern consolidated)
+  Assembles:  Entity 360 = D1 Spine (operational) + AI Search (memory)
+                          + D1 Signals (time-ordered)
+  Reasons:    Grok-4.3 / Agent Zero — "Pattern matches prior stalled deals.
+              Resolved historically by a re-engagement touch within 5 days."
+  Output:     a PROPOSAL (not an action). { proposed_action, confidence: 0.82 }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 7 — SURFACED TO USER (L2 overlay)                             t ≈ 650ms
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Awareness gate:  signal.type ∈ user.signal_entitlements? confidence > threshold?
+                   (Sales user, threshold 0.75; 0.82 > 0.75 → YES)
+  Frontend:   apps/web → cognitive-triggers.tsx → l2-drawer-animated.tsx
+  Path:       browser → gateway.dev.integratewise.ai/v1/signals → KV/D1
+  User sees:  drawer slides up — "Deal with Acme has gone quiet. Suggest a
+              re-engagement touch." [Open Twin ↗] [Dismiss]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 8 — USER DECIDES (HITL governance)                            t = human
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  User clicks Open Twin → L3 (twin.integratewise.ai) → reviews full reasoning.
+  Two paths:
+    PATH A — auto (confidence ≥ 0.85, pre-approved class): executes immediately
+    PATH B — human approves in Governance Workbench → approval recorded in D1
+  Auth:       CF Access JWT + Gateway → x-tenant-id injected on every call
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 9 — EXECUTION (Act → handoff or self-host)                    t ≈ +1s
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Component:  services/intelligence (Act)
+  Customer Zero:  Act executes directly (we control engine + ops machines).
+  External user:  Twin hands off a PLAYBOOK (JSON) → user's local agent runs it.
+                  (Execution boundary axiom — no centralized customer execution.)
+  Target:     re-engagement touch written back to source tool via Nango token.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 10 — SPINE RE-SYNCS (loop closes on the operational side)     t ≈ +2s
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The action changed the source tool → tool fires webhook → STEP 1 again.
+  webhook-ingress → Normalizer → spine_vault updated → entity reflects the touch.
+  KV cache invalidated. Next Entity 360 assembly shows the new state.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 11 — MEMORY COMPOUNDS (loop closes on the cognitive side)     t ≈ +3s
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Twin learned: "Re-engagement touch resolved a stalled deal for this segment."
+  Path:       memory.propose (MCP) → proposals (D1) → Triage Bot (CF Workflow)
+  Govern:     ≥0.85 auto-approve | 0.60–0.84 HITL | <0.60 reject
+  Dual-write: R2 (raw) + AI Search (embedded, free bge-base) + D1 (metadata)
+              + Supabase org_memory (record of truth) + filesystem vault
+  No archive: stored as active, or supersedes a prior entry (with lineage).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RESULT — NEXT TIME IS SMARTER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Next stalled deal → STEP 6 retrieves this learning from AI Search (0.9+ match)
+  → Twin proposes the proven fix with higher confidence → may auto-execute.
+  The system never starts cold. Both loops — operational and cognitive — close.
+```
+
+### One-line summary of the round trip
+
+```
+  tool change → Nango → ingress → Loader → Normalizer (identity erased)
+    → spine_vault (D1, encrypted) + Supabase mirror → signal → intelligence
+    → Entity 360 (Spine + Memory + Signals) → Twin reasons → proposal
+    → L2 overlay (gated) → user approves → Act → tool updated (via Nango)
+    → webhook → Spine re-syncs → memory.propose → Triage → AI Search + vault
+    → next time: retrieved, higher confidence, often auto.
+```
+
+### Where each storage layer enters the trace
+
+```
+  D1 spine_vault     STEP 4  (write), STEP 6 (read), STEP 10 (re-write)
+  Supabase           STEP 4, 11      (record of truth, dual-write mirror)
+  KV CACHE           STEP 4 (invalidate), STEP 7 (fast signal read)
+  KV SIGNAL_CACHE    STEP 5  (write), STEP 7 (read)
+  Queues             STEP 2 (pipeline-process), STEP 5 (signals)
+  AI Search          STEP 6 (memory read), STEP 11 (embed write)
+  R2                 STEP 11 (raw memory + backup)
+  D1 proposals       STEP 11 (Triage Bot queue)
+  D1 spine_ingest_log STEP 2 (idempotency)
+  Filesystem vault   STEP 11 (dual-write, .iw-memory)
+  Nango              STEP 1, 9 (token vault, never exposed to Workers)
+```
+
+---
+
 ## Security Boundary Map
 
 ```
