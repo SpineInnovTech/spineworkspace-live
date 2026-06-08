@@ -90,11 +90,19 @@ GOVERNANCE
   Approval UI lives in L2 only — never in chat/voice (chat is not an audit trail).
   No archive: content is active, superseded (with lineage), or rejected (with reason).
 
-HUMAN OPERATING MODEL (6 layers — what the human does)
-  L1 Work · L2 Notice · L3 Reason · L4 Decide (Governance) · L5 Act (Execution) · L6 Remember.
-  Distinct from the UI/product layers (L0–L4: Onboarding/Workspace/Awareness/Twin/Memory).
-  Twin (Reason) proposes only; Decide (L4) approves/promotes; Act (L5) runs the playbook.
+HUMAN OPERATING MODEL (H-series — what the human does)
+  H1 Work · H2 Notice · H3 Reason · H4 Decide · H5 Act · H6 Remember.
+  Distinct from the L-series product layers (L0 Infrastructure · L1 Workspace ·
+  L2 Awareness · L3 Twin · L4 Library). Twin (H3 Reason) proposes only; H4 Decide
+  approves/promotes; H5 Act runs the playbook.
   See `docs/ARCHITECTURE_AND_DATA_FLOW.md` → "The Full Vertical Stack".
+
+TERMINOLOGY RULE (locked)
+  L-series = Product Layers (surfaces: where am I?).
+  H-series = Human Operating Model (cognitive stages: what am I doing?).
+  Never use L-series to describe a cognitive stage.
+  Never use H-series to describe a product surface.
+  Approval is H4 Decide; its UI is surfaced through L2 Awareness — not the same thing.
 
 CONTEXT (three distinct meanings — do not conflate)
   Gateway context = request envelope (auth + tenant + policy).
