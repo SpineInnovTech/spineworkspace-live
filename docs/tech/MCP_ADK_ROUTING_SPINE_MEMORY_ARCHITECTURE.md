@@ -27,42 +27,42 @@ schema. Tools push to Spine once. Agents pull from Spine forever.
 Two directions of flow over the same layers. Read them separately.
 
 ```
-                    ┌─────────────────────────────────────────┐
-                    │                 LLM                       │
-                    │   (Twin runtime — Open WebUI, model-      │
-                    │    agnostic: Grok / Claude / GPT / local) │
-                    └───────────────────┬───────────────────────┘
-                                        │
-                    ┌───────────────────▼───────────────────────┐
-                    │                 ADK                        │
-                    │   Capability resolution. Planning hints.   │
-                    │   Stateless. No memory. Schema-aware.      │
-                    └───────────────────┬───────────────────────┘
-                                        │
-                    ┌───────────────────▼───────────────────────┐
-                    │               GATEWAY                      │
-                    │   Auth · Policy · Routing · Rate limiting  │
-                    │   Tenant resolution · Context assembly     │
-                    └───────────────────┬───────────────────────┘
-                                        │
-                    ┌───────────────────▼───────────────────────┐
-                    │           MCP INTERFACE (3 channels)       │
-                    │   Memory MCP   Session MCP   Tool MCP       │
-                    └───────────────────┬───────────────────────┘
-                                        │
-                    ┌───────────────────▼───────────────────────┐
-                    │              SPINE CACHE                   │
-                    │   Prepared AI context (fast, ephemeral)    │
-                    │   D1 edge · KV · Vectorize / AI Search     │
-                    └───────────────────┬───────────────────────┘
-                                        │
-                    ┌───────────────────▼───────────────────────┐
-                    │              MAIN MEMORY                   │
-                    │   Durable record of truth (never queried   │
-                    │   directly by agents)                      │
-                    │   Supabase (fortress) · R2 (raw) ·         │
-                    │   D1 metadata · filesystem vault           │
-                    └────────────────────────────────────────────┘
+              ┌────────────────────────────────────────────┐
+              │                   LLM                       │
+              │   (Twin runtime — Open WebUI, model-        │
+              │    agnostic: Grok / Claude / GPT / local)   │
+              └─────────────────────┬──────────────────────┘
+                                    │
+              ┌─────────────────────▼──────────────────────┐
+              │                   ADK                       │
+              │   Capability resolution. Planning hints.    │
+              │   Stateless. No memory. Zero I/O.           │
+              └─────────────────────┬──────────────────────┘
+                                    │
+              ┌─────────────────────▼──────────────────────┐
+              │                 GATEWAY                     │
+              │   Auth · Policy · Routing · Rate limiting   │
+              │   Tenant resolution · Request assembly      │
+              └─────────────────────┬──────────────────────┘
+                                    │
+              ┌─────────────────────▼──────────────────────┐
+              │           MCP INTERFACE (3 channels)        │
+              │   Memory MCP   Session MCP   Tool MCP       │
+              └─────────────────────┬──────────────────────┘
+                                    │
+              ┌─────────────────────▼──────────────────────┐
+              │                SPINE CACHE                  │
+              │   Prepared AI data context (fast, <10ms)    │
+              │   D1 edge · KV · Vectorize / AI Search      │
+              └─────────────────────┬──────────────────────┘
+                                    │
+              ┌─────────────────────▼──────────────────────┐
+              │                MAIN MEMORY                  │
+              │   Durable record of truth (never queried    │
+              │   directly by agents)                       │
+              │   Supabase (fortress) · R2 (raw) ·          │
+              │   D1 metadata · filesystem vault            │
+              └─────────────────────────────────────────────┘
 ```
 
 - **CONSUMPTION PATH (LLM reads context):**
@@ -73,6 +73,50 @@ Two directions of flow over the same layers. Read them separately.
 The Gateway is **first** on the inbound (write) direction and **between MCP and
 ADK** on the outbound (LLM-initiated) direction. Both are correct; they are
 different directions of the same pipe.
+
+> **How this maps to the IW Continuity Bridge.** This document describes the
+> _internal composition_ of the Bridge. The Twin's runtime client — the
+> `continuity-tool-server` — is what speaks the Memory/Session MCP channels into
+> `services/pipeline` and the Spine Cache. So "the LLM reads via MCP" (this doc)
+> and "the Twin reads via the IW Continuity Bridge" (`ARCHITECTURE_AND_DATA_FLOW.md`)
+> are the same statement at two levels of zoom: MCP is the _interface_, the
+> Continuity Bridge is the _composed product_. The public `mcp.integratewise.ai`
+> endpoint is the same interface exposed to **external** agents (Claude, ChatGPT)
+> that live outside the Bridge.
+
+> **Why ADK sits above Gateway on LLM-initiated calls is safe:** the ADK is
+> pure and stateless — it does **zero I/O** (no D1, KV, or network reads). It
+> only parses the capability name and resolves it against the in-process schema.
+> No tenant data is touched until the request passes the Gateway auth/policy
+> gate immediately below it. Capability resolution on an unauthenticated request
+> reveals nothing and changes nothing.
+
+> **Reconciling "MCP" with the IW Continuity Bridge:** the Twin does not open a
+> raw connection to the public MCP server. It reaches this stack through the
+> **IW Continuity Bridge** (`continuity-tool-server → pipeline`), which is the
+> Twin's client into the MCP/Session channel described here. In other words:
+> MCP is the **internal interface**; the Bridge is the **composition** that wraps
+> auth + gateway + MCP + continuity into one experience. The public
+> `mcp.integratewise.ai` endpoint is the same interface exposed to **external**
+> agents (Claude, ChatGPT) that sit outside the Bridge. See
+> `docs/ARCHITECTURE_AND_DATA_FLOW.md`.
+
+**ADK before Gateway is safe.** On an LLM-initiated call the first hop is ADK,
+which sits "above" Gateway in the diagram. ADK does zero I/O and holds no state —
+it only resolves a capability name to an implementation and emits planning hints.
+No tenant data is touched and no side effect occurs until the request crosses the
+Gateway, where auth, tenant resolution, and policy are enforced. Capability
+resolution on an unauthenticated request reveals nothing and changes nothing.
+
+**The Bridge ↔ MCP relationship (reconciles `ARCHITECTURE_AND_DATA_FLOW.md`).**
+The product is the IW Continuity Bridge. MCP is the _internal interface_ the
+Bridge exposes; it is not a separate product. The Twin reaches this interface
+through its `continuity-tool-server`, which is the Twin's MCP/Session client into
+the Bridge (`continuity-tool-server → pipeline → Spine Cache`). The public
+endpoint `mcp.integratewise.ai` is the _same interface_ exposed to EXTERNAL
+agents (Claude, ChatGPT). So: Twin → Continuity Bridge (internal MCP/Session
+channel); external agents → `mcp.integratewise.ai` (public MCP). One interface,
+two doors. No contradiction.
 
 ---
 
@@ -86,7 +130,7 @@ MAIN MEMORY        Durable, governed, versioned, complete. Append-oriented.
                    + D1 (metadata rows)
                    + filesystem vault (.iw-memory dual-write)
 
-SPINE CACHE        Prepared context built for agent consumption. Fast (<10ms).
+SPINE CACHE        Prepared DATA context built for agent consumption. Fast (<10ms).
                    Rebuildable from Main Memory. Safe to evict.
                    = D1 edge (spine_vault, encrypted) + KV (hot) + Vectorize/AI Search
 
@@ -94,10 +138,11 @@ MCP INTERFACE      Three channels, one protocol. The only surface an agent calls
                    Memory MCP · Session MCP · Tool MCP.
 
 GATEWAY            Auth, policy enforcement, routing, rate limiting, tenant
-                   resolution, context assembly. NOT governance.
+                   resolution, REQUEST assembly (auth + tenant + policy envelope).
+                   NOT governance. NOT data context (that is Spine Cache).
 
 ADK                Capability → implementation resolution. Schema validation
-                   for spine.entity.*. Stateless. No persistent memory.
+                   for spine.entity.*. Stateless. Zero I/O. No persistent memory.
 
 LLM / TWIN         Reasoning runtime. Reads Spine Cache only. Proposes, never
                    writes to Spine. Model is a parameter.
@@ -598,3 +643,185 @@ D-2026-06-06-003        Governance hard rule — approve UI in L2, never chat
 
 _Normalize once, render anywhere. The LLM only ever sees Spine Cache._
 _One Twin. One Spine. One Memory. One Bridge. One Loop._
+
+---
+
+## 3. The MCP Interface — Three Channels, One Protocol
+
+MCP is the only surface an agent ever calls. It is split into three channels by
+concern. All three share the same auth, the same tenant isolation, and the same
+"read from Spine Cache, propose into governance" contract.
+
+```
+MEMORY MCP      Durable knowledge. Org memory, learnings, doctrine, decisions.
+                Read: assembled from Spine Cache (semantic via AI Search).
+                Write: PROPOSE only → Triage Bot → governed path.
+
+SESSION MCP     Conversational continuity. The "did we talk about this" channel.
+                Read: prior turns, session summaries, personal patterns.
+                Write: append conversational turns (low-stakes, not governed).
+                This is the Twin's continuity-tool-server channel.
+
+TOOL MCP        Capability invocation. "Do a thing in the world."
+                Read: entity state from Spine Cache (spine.entity.get, signal.list).
+                Write: NEVER direct to Spine. Emits a PLAYBOOK or a PROPOSAL.
+                Execution boundary applies (customer agent runs the playbook).
+```
+
+**Channel rules:**
+
+- A read on any channel is served from **Spine Cache**, never Main Memory, never a tool.
+- A write on Memory/Tool MCP is a **proposal**, not a commit. Only the Pipeline writes.
+- Session MCP appends are the one low-stakes write that skips governance (they are
+  conversational record, not institutional truth) but they still never touch Spine.
+- All three channels are tenant-scoped by the `x-tenant-id` injected at the Gateway.
+
+---
+
+## 4. ADK — Capability Resolution (stateless)
+
+The ADK (`@integratewise/adk`) turns a stable **capability name** into a concrete
+**implementation** at call time. Tools change; capabilities do not.
+
+```
+LLM asks for:        capability = "entity.health.assess"
+ADK resolves:        → implementation bound to tenant schema + plan tier
+                     → returns { tool_ref, schema, planning_hints }
+ADK does NOT:        call the tool, read memory, hold state, or authenticate
+```
+
+- **CapabilityRegistry** — the catalog of stable capabilities (the 20 MCP tools map here).
+- **CapabilityResolver** — picks the implementation for this tenant/tier/context.
+- **AgentRegistry** — which agent persona/skill owns which capability.
+- **SpineCache (client)** — read-through helper; ADK hands the resolved ref down,
+  it does not fetch.
+
+Because the ADK is pure and stateless, it can run before the Gateway on
+LLM-initiated calls (see §1). Resolution is hints; nothing is committed until the
+Gateway authenticates and the request reaches MCP → Spine Cache.
+
+---
+
+## 5. Spine Cache — Build, Serve, Invalidate
+
+Spine Cache is the **only** thing an agent reads. It is prepared context, not the
+record of truth. If it is wiped, nothing is lost — it rebuilds from Main Memory.
+
+```
+BUILD (on demand or on write):
+  Main Memory (Supabase + R2 + D1 + vault)
+    → assemble Entity 360 (entity + relationships + signals + memory matches)
+    → seal into D1 edge (spine_vault, AES-256-GCM) + KV (hot) + Vectorize index
+    → ready to serve in <10ms
+
+SERVE:
+  MCP read → Spine Cache hit (KV first, D1 edge next, Vectorize for semantic)
+    → never falls through to Main Memory on the hot path
+
+INVALIDATE (on write path):
+  Pipeline writes entity → KV CACHE key evicted for that entity
+    → next read rebuilds that slice from Main Memory
+    → SIGNAL_CACHE updated if state changed
+
+EVICTION:
+  KV TTL 60–300s (hot). D1 edge is durable mirror. Safe to evict anytime.
+  Rebuild cost is bounded: one Entity 360 assembly per cold entity.
+```
+
+**Guarantee:** Spine Cache is always rebuildable and always behind MCP. No agent
+ever sees a cache miss as an error — it sees a slightly slower read.
+
+---
+
+## 6. The Governed Write Path (propose → govern → write)
+
+No agent writes to Spine. Ever. The only writer is the Pipeline. Everything an
+agent "wants to remember" or "wants to change" is a **proposal** that must clear
+governance first.
+
+```
+1. PROPOSE      Agent calls memory.propose / emits a Tool MCP proposal.
+                → D1 proposals table (Triage Bot queue). Nothing is true yet.
+
+2. GOVERN       Triage Bot (CF Workflow) scores confidence:
+                   ≥ 0.85   auto-approve
+                   0.60–0.84 HITL — surfaced in L2, NOT in chat
+                   < 0.60   reject (with reason, no silent drop)
+
+3. WRITE        On approve → Pipeline writes:
+                   Main Memory: Supabase (truth) + R2 (raw) + D1 (metadata)
+                                + filesystem vault (.iw-memory dual-write)
+                   Spine Cache: rebuilt slice + MCP invalidation
+
+4. NO ARCHIVE   A write is either ACTIVE, or SUPERSEDES a prior entry (with
+                lineage), or is REJECTED (with reason). Nothing is hidden or
+                dumped. (Constitutional rule D-2026-06-05-013.)
+```
+
+**Wall 5 restated:** approval lives in L2 (the governance surface), never in chat.
+Chat is not an audit trail. A proposal approved in conversation is not approved.
+
+---
+
+## 7. The 20 Tools (capability surface)
+
+Grouped by MCP channel. Names are the stable capability surface; the ADK binds
+each to a tenant-specific implementation.
+
+```
+MEMORY MCP
+  memory.search_org            semantic search over org memory
+  memory.read_org              read a specific org memory entry
+  memory.propose               propose a new/updated org memory entry (governed)
+  memory.read_conversational   read prior conversational turns
+  memory.write_conversational  append a conversational turn (low-stakes)
+  memory.read_personal         read personal patterns/preferences
+  memory.list_decisions        list governance decisions (lineage)
+
+SESSION MCP
+  session.get_context          assemble session context (continuity)
+  session.summarize            summarize a session into a durable note (proposes)
+  session.list_recent          recent sessions for this tenant/user
+
+TOOL MCP
+  spine.entity.get             read a single entity (Entity 360 slice)
+  spine.entity.search          find entities by trait/type/relationship
+  spine.relationship.list      graph relations for an entity
+  signal.list                  time-ordered signals for an entity/tenant
+  signal.get                   read a single signal
+  proposal.create              create an action proposal (governed)
+  proposal.status              check a proposal's governance state
+  book.list                    book-of-projects entries (read)
+  kb.search                    knowledge base semantic search
+  playbook.handoff             emit a PLAYBOOK (JSON) for local execution
+```
+
+> Count check: this list is the canonical 20. Keep it in sync with
+> `ARCHITECTURE_AND_DATA_FLOW.md` (MCP SERVER box) if tools are added or removed.
+
+---
+
+## 8. Failure Modes & Degradation
+
+```
+SPINE CACHE COLD/EVICTED   → rebuild from Main Memory. Slower read, never an error.
+MAIN MEMORY UNREACHABLE    → reads still served from Spine Cache (last good state).
+                             Writes queue; proposals hold in D1 until Supabase returns.
+GOVERNANCE BACKLOG         → proposals wait in queue. Nothing auto-commits below 0.85.
+                             No silent writes. The wall holds under load.
+MCP AUTH FAILURE           → request rejected at Gateway. ADK hints already discarded
+                             (zero I/O, nothing leaked).
+NANGO TOKEN EXPIRED        → connector-sync refreshes; write path pauses for that
+                             source only. Spine Cache serves last known entity state.
+MODEL/LLM DOWN OR SWAPPED  → model is a parameter. Twin falls back to another model;
+                             Spine Cache, MCP, and Memory are unaffected.
+```
+
+**Invariant under every failure:** an agent never reads stale-as-error, never
+writes ungoverned, and never reaches a tool or Main Memory directly. The walls in
+§2 hold even when components are degraded.
+
+---
+
+_The LLM reads Spine Cache. The Pipeline writes Main Memory. Governance stands
+between them. The Bridge makes it feel like one mind._

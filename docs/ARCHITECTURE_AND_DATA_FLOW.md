@@ -49,7 +49,7 @@
 │          │                     │                    │                           │
 │  ┌───────▼─────────────────────▼────────────────────▼──────────────────┐       │
 │  │                    MCP SERVER (mcp.integratewise.ai)                 │       │
-│  │              18 tools | Auth: Bearer + CF Access                     │       │
+│  │              20 tools | Auth: Bearer + CF Access                     │       │
 │  │     memory.* │ spine.* │ book.* │ kb.* │ proposal.*                 │       │
 │  └─────────────────────────────────────────────────────────────────────┘       │
 │                                                                                  │
@@ -475,7 +475,7 @@ RESULT — NEXT TIME IS SMARTER
 ```
   gateway.dev.integratewise.ai       ✅ ALIVE (all services healthy)
   pipeline.dev.integratewise.ai      ✅ ALIVE (secured, SERVICE_SECRET)
-  mcp.integratewise.ai               ✅ ALIVE (18 tools, auth required)
+  mcp.integratewise.ai               ✅ ALIVE (20 tools, auth required)
   integratewise-knowledge             ✅ ALIVE (Workers AI embeddings)
   integratewise-intelligence          ✅ ALIVE
   integratewise-mcp-connector         ✅ ALIVE
