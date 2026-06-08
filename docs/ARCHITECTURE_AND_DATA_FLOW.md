@@ -166,13 +166,16 @@ CHANNEL 2A — VIA MCP (API wrapper, raw data needs normalization)
 
 CHANNEL 2B — VIA MCP (native speakers, already structured)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Claude / ChatGPT / Agent Zero → mcp.integratewise.ai
-    → Auth: CF Access + HMAC token
+  EXTERNAL agents (Claude / ChatGPT / 3rd-party) → mcp.integratewise.ai
+    → Auth: CF Access service token + HMAC token
     → READERS + GOVERNED PROPOSERS:
         Read: D1 Spine (operational truth) + Vectorize/AI Search (memory)
         Write: memory.propose → Triage Bot → governed path ONLY
     → DO NOT go through Loader/Normalizer (already structured)
     → CANNOT write to Spine directly
+    → NOTE: the Twin (Agent Zero) does NOT use this path — it reads via the
+      IW Continuity Bridge (continuity-tool-server → pipeline). MCP is for
+      agents OUTSIDE the Bridge reaching the same Spine.
 
 
 CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
