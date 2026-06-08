@@ -325,9 +325,32 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 
 ---
 
-## The Four Layers — Complete Product Map
+## The Five Layers — Complete Product Map
 
 ```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  L0 — ONBOARDING (integratewise-live/apps/web)                              │
+│  Entry point. Setup. First value in <2 minutes.                              │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │                                                                        │  │
+│  │  Step 1: LANDING         → integratewise.ai (marketing)                │  │
+│  │  Step 2: SIGNUP          → CF Access (Google / GitHub OAuth)           │  │
+│  │  Step 3: CONTEXT         → domain, industry, department, size, goal    │  │
+│  │  Step 4: SPINE SELECTOR  → resolves tenant_spine_config (invisible)    │  │
+│  │  Step 5: CONNECTORS      → Nango Connect UI (domain-ranked)           │  │
+│  │  Step 6: CREAMY LAYER    → 5 records fetch → Loader → Normalizer      │  │
+│  │  Step 7: DASHBOARD       → L1 loads with REAL Spine data              │  │
+│  │                                                                        │  │
+│  │  Time to first value: <2 minutes                                      │  │
+│  │  After step 7: user is in L1. Never returns to L0 unless new tool.    │  │
+│  │                                                                        │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
 │  L1 — WORKSPACE (integratewise-live/apps/web)                               │
@@ -506,17 +529,18 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 └──────────────────────────────────────────────────────────────────────────────┘
 
 
-ALL FOUR LAYERS:
+ALL FIVE LAYERS:
   Read from the same Spine (D1 encrypted vault)
   Use the same gateway (gateway.dev.integratewise.ai)
   Share one Memory (org_memory, conversational, personal)
-  Authenticated by the same JWT
+  Authenticated by the same JWT (CF Access)
   Connected via MCP (mcp.integratewise.ai)
 
-  L1 = where you WORK
-  L2 = what INTERRUPTS you (awareness-driven)
-  L3 = where you THINK (Twin runtime)
-  L4 = where you KNOW (library projection)
+  L0 = how you ENTER (onboarding → first value)
+  L1 = where you WORK (Personal + Work toggle)
+  L2 = what INTERRUPTS you (awareness-driven overlay)
+  L3 = where you THINK (Twin runtime, voice, full reasoning)
+  L4 = where you KNOW (library projection, Coda)
 ```
 
 ---
