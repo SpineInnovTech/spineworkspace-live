@@ -50,7 +50,13 @@ Only the **filter, sanitization depth, and destination/gate** differ.
 ## 2. The publication pipeline (end to end)
 
 ```
-SOURCE (record of truth)
+UPSTREAM (how the source itself is earned)
+  conversation → conversational_memory (raw capture)
+              → propose → Triage (govern) → org_memory (approved/published)
+  org_memory is NEVER authored directly. It is the governed promotion of
+  conversational_memory. Docs project only from this earned layer.
+
+SOURCE (record of truth for projection)
   org_memory WHERE governance_state = 'approved' | 'published'
   (D1 / Supabase fortress for promoted tenants; filesystem vault mirror)
         │
