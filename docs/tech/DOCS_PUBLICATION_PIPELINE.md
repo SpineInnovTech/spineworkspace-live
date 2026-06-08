@@ -81,7 +81,23 @@ PUBLISH (GitHub API → integratewise-docs)
 BUILD & SERVE
   PUBLIC   → docs.integratewise.ai            (Cloudflare, public)
   INTERNAL → docs.integratewise.ai/internal   (Cloudflare + CF Access team gate)
+        │
+        ▼
+INDEX (AI Search — derived retrieval, not a source)
+  • embed each published page → AI Search / Vectorize
+  • namespace by classification:  docs-public  |  docs-internal
+  • metadata: slug, classification, tenant scope, governance_state, lineage
+  • retrieval is access-scoped: internal namespace only reachable by gated
+    (CF Access) agents/users; public namespace open to any authorized reader
+  • re-embed on re-projection; drop on supersede/takedown (lineage preserved)
 ```
+
+> AI Search is a **derived index of the published projection**, never authored
+> directly. org_memory remains the source of truth; the rendered page is the
+> projection; the embedding is a retrieval accelerator. If the AI Search index is
+> wiped it rebuilds from the published pages — same rebuildable-cache discipline
+> as Spine Cache. This is what lets the Twin answer "what do our docs say about X"
+> via `kb.search` / `memory.search_org` without ever reading the docs repo directly.
 
 > The transform/publish stages run inside `services/pipeline` (or a dedicated
 > `docs-publish` consumer bound to it) so the **sole-writer** rule holds: the
@@ -146,6 +162,9 @@ To align existing drifted public docs (v1.1 facts), use the promotion package:
 • Sanitization is a hard gate before publish — depth set by classification.
 • Internal surface is CF Access gated; public surface is open.
 • Document Manifest is the index (carries classification); updated by the pipeline.
+• AI Search is a DERIVED retrieval index of published pages (namespaced
+  docs-public / docs-internal), never a source of truth; access-scoped by
+  classification; rebuildable from the published projection.
 • Same governance model as the Spine: propose → govern → promote → publish.
 ```
 
@@ -161,6 +180,8 @@ PENDING (Phase 4 — Docs):
   □ sanitization gate (per-track scrub: internal vs public) in transform
   □ CF Access gate on the internal docs surface (docs.integratewise.ai/internal)
   □ governance_state lifecycle: approved → published flip on publish
+  □ AI Search indexing of published pages (namespaces: docs-public / docs-internal;
+    access-scoped retrieval; re-embed on re-projection; drop on supersede)
   □ wire docs build to consume the projected output only (both tracks)
 ```
 
