@@ -29,19 +29,19 @@ const ROLES = [
   {
     id: "admin",
     label: "Admin",
-    color: "bg-red-100 text-red-700",
+    color: "bg-iw-red/10 text-iw-red",
     permissions: ["Full access", "RBAC management", "Billing", "Data export"],
   },
   {
     id: "manager",
     label: "Manager",
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-iw-slate/10 text-iw-slate",
     permissions: ["Team data", "Reports", "Integrations", "Approval workflows"],
   },
   {
     id: "member",
     label: "Member",
-    color: "bg-emerald-100 text-emerald-700",
+    color: "bg-iw-forest/10 text-iw-forest",
     permissions: ["Own data", "Shared dashboards", "Intelligence insights"],
   },
   {
@@ -129,7 +129,7 @@ export function SettingsPage() {
                             key={i}
                             className="flex items-center gap-1.5 text-xs text-muted-foreground"
                           >
-                            <Check className="w-3 h-3 text-emerald-500" />
+                            <Check className="w-3 h-3 text-iw-forest-bright" />
                             {p}
                           </div>
                         ))}
@@ -214,10 +214,10 @@ export function SettingsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <div
-                        className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${rule.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
+                        className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${rule.status === "active" ? "bg-iw-forest/5 text-iw-forest" : "bg-iw-gold/5 text-iw-gold"}`}
                       >
                         <div
-                          className={`w-1.5 h-1.5 rounded-full ${rule.status === "active" ? "bg-emerald-500" : "bg-amber-500"}`}
+                          className={`w-1.5 h-1.5 rounded-full ${rule.status === "active" ? "bg-iw-forest-bright" : "bg-iw-gold"}`}
                         />
                         {rule.status}
                       </div>

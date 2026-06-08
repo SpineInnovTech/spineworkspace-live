@@ -49,18 +49,18 @@ export function ServiceAnalyticsView() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
-          { label: "CSAT Score", value: `${summary.csatScore || 87}%`, color: "text-green-600" },
+          { label: "CSAT Score", value: `${summary.csatScore || 87}%`, color: "text-iw-forest-mid" },
           {
             label: "Avg Response",
             value: `${summary.avgResponseTime || 45}m`,
-            color: "text-blue-600",
+            color: "text-iw-slate-mid",
           },
           {
             label: "Resolution Rate",
             value: `${summary.firstContactResolution || 62}%`,
-            color: "text-purple-600",
+            color: "text-iw-slate-mid",
           },
-          { label: "Open Tickets", value: summary.openTickets || 24, color: "text-amber-600" },
+          { label: "Open Tickets", value: summary.openTickets || 24, color: "text-iw-gold" },
         ].map((kpi) => (
           <div key={kpi.label} className="rounded-lg border p-4">
             <div className="text-xs text-muted-foreground">{kpi.label}</div>

@@ -31,7 +31,7 @@ export function InsightsView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -122,9 +122,9 @@ export function InsightsView() {
                     {ins.status === "New" ? (
                       <Sparkles className="w-4 h-4" style={{ color: "#9C27B0" }} />
                     ) : ins.status === "Actioned" ? (
-                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <CheckCircle2 className="w-4 h-4 text-iw-forest-bright" />
                     ) : ins.status === "Acknowledged" ? (
-                      <Eye className="w-4 h-4 text-amber-500" />
+                      <Eye className="w-4 h-4 text-iw-gold" />
                     ) : (
                       <X className="w-4 h-4 text-gray-400" />
                     )}
@@ -180,7 +180,7 @@ export function InsightsView() {
                 <span className="text-muted-foreground">Linked:</span>
                 {ins.linkedMetric && (
                   <span
-                    className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                    className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {ins.linkedMetric}
@@ -188,7 +188,7 @@ export function InsightsView() {
                 )}
                 {ins.linkedRisk && (
                   <span
-                    className="px-1.5 py-0.5 rounded bg-red-500/10 text-red-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-red/10 text-iw-red"
                     style={{ fontWeight: 500 }}
                   >
                     {ins.linkedRisk}
@@ -196,7 +196,7 @@ export function InsightsView() {
                 )}
                 {ins.linkedInitiative && (
                   <span
-                    className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {ins.linkedInitiative}
@@ -204,7 +204,7 @@ export function InsightsView() {
                 )}
                 {ins.linkedObjective && (
                   <span
-                    className="px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {ins.linkedObjective}

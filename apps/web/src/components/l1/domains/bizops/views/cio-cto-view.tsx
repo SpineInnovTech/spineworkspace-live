@@ -44,7 +44,7 @@ export function CIOCTOView() {
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div>
         <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Cpu className="h-5 w-5 text-cyan-600" /> CIO/CTO Dashboard
+          <Cpu className="h-5 w-5 text-iw-forest-bright" /> CIO/CTO Dashboard
         </h2>
         <p className="text-sm text-muted-foreground">Technology landscape</p>
       </div>
@@ -59,7 +59,7 @@ export function CIOCTOView() {
           label="Active Incidents"
           value={activeIncidents.length}
           icon={<Shield className="h-4 w-4" />}
-          color={activeIncidents.length > 0 ? "text-red-500" : "text-green-500"}
+          color={activeIncidents.length > 0 ? "text-iw-red" : "text-iw-forest-bright"}
         />
         <KPI
           label="Tech Metrics"
@@ -70,7 +70,7 @@ export function CIOCTOView() {
           label="Tech Signals"
           value={techSignals.length}
           icon={<Zap className="h-4 w-4" />}
-          color="text-purple-500"
+          color="text-iw-slate-mid"
         />
       </div>
 
@@ -94,7 +94,7 @@ export function CIOCTOView() {
                     <td className="py-2">{w.name || w.title || "Workflow"}</td>
                     <td className="text-right">
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-full ${w.status === "active" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}
+                        className={`text-xs px-2 py-0.5 rounded-full ${w.status === "active" ? "bg-iw-forest/10 text-iw-forest" : "bg-gray-100 text-gray-700"}`}
                       >
                         {w.status || "active"}
                       </span>
@@ -113,7 +113,7 @@ export function CIOCTOView() {
       {techSignals.length > 0 && (
         <div className="border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-            <Zap className="h-4 w-4 text-purple-500" /> Technology Signals
+            <Zap className="h-4 w-4 text-iw-slate-mid" /> Technology Signals
           </h3>
           {techSignals.slice(0, 5).map((s: any, i: number) => (
             <div key={i} className="py-2 border-b last:border-0 text-sm">

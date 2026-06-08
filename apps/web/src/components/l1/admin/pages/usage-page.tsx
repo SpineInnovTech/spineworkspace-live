@@ -70,7 +70,7 @@ export function AdminUsagePage() {
       key: "storageDelta",
       header: "Storage Δ",
       render: (row) => (
-        <span className={cn(row.storageDelta >= 0 ? "text-green-600" : "text-red-600")}>
+        <span className={cn(row.storageDelta >= 0 ? "text-iw-forest-mid" : "text-iw-red")}>
           {row.storageDelta >= 0 ? "+" : ""}
           {row.storageDelta.toFixed(2)} GB
         </span>
@@ -104,7 +104,7 @@ export function AdminUsagePage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900 text-sm">
+        <div className="rounded-xl border border-iw-red/20 bg-iw-red/5 p-4 text-iw-red/90 text-sm">
           {error}
         </div>
       )}
@@ -123,7 +123,7 @@ export function AdminUsagePage() {
                     <span
                       className={cn(
                         "flex items-center text-xs",
-                        metric.trend > 0 ? "text-green-600" : "text-red-600"
+                        metric.trend > 0 ? "text-iw-forest-mid" : "text-iw-red"
                       )}
                     >
                       {metric.trend > 0 ? (
@@ -179,7 +179,7 @@ export function AdminUsagePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <AlertTriangle className="h-5 w-5 text-iw-gold" />
               Usage Alerts
             </CardTitle>
             <CardDescription>Notifications about usage thresholds</CardDescription>
@@ -195,8 +195,8 @@ export function AdminUsagePage() {
                     className={cn(
                       "flex items-center justify-between rounded-lg border p-3",
                       alert.severity === "critical"
-                        ? "border-red-200 bg-red-50"
-                        : "border-amber-200 bg-amber-50"
+                        ? "border-iw-red/20 bg-iw-red/5"
+                        : "border-iw-gold/20 bg-iw-gold/5"
                     )}
                   >
                     <div className="flex items-center gap-3">

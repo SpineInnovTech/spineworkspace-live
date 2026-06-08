@@ -82,8 +82,8 @@ function CSInsightCard({
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
-              <Zap className="w-4 h-4 text-amber-600" />
+            <div className="w-8 h-8 bg-iw-gold/10 rounded-lg flex items-center justify-center">
+              <Zap className="w-4 h-4 text-iw-gold" />
             </div>
             <div>
               <Badge variant="secondary" className="mb-1 text-xs">
@@ -236,7 +236,7 @@ export function CSTodayView() {
       {insights.length > 0 && (
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-500" />
+            <Zap className="w-5 h-5 text-iw-gold" />
             AI Insights for Today
           </h2>
           <div className="space-y-4">
@@ -255,7 +255,7 @@ export function CSTodayView() {
       {/* HITL Action Queue — actions awaiting your decision */}
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <ClipboardList className="w-5 h-5 text-amber-600" />
+          <ClipboardList className="w-5 h-5 text-iw-gold" />
           Action Queue
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -295,7 +295,7 @@ export function CSTodayView() {
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
             <Card>
               <CardContent className="p-4 text-center">
-                <Users className="w-8 h-8 text-blue-500 mx-auto mb-2" />
+                <Users className="w-8 h-8 text-iw-slate-mid mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">{activeAccounts}</div>
                 <div className="text-sm text-gray-600">Active Accounts</div>
               </CardContent>
@@ -303,7 +303,7 @@ export function CSTodayView() {
 
             <Card>
               <CardContent className="p-4 text-center">
-                <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
+                <AlertTriangle className="w-8 h-8 text-iw-red mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">{atRiskAccounts}</div>
                 <div className="text-sm text-gray-600">At Risk</div>
               </CardContent>
@@ -311,7 +311,7 @@ export function CSTodayView() {
 
             <Card>
               <CardContent className="p-4 text-center">
-                <Heart className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                <Heart className="w-8 h-8 text-iw-forest-bright mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">
                   {avgHealth > 0 ? `${avgHealth}%` : "\u2014"}
                 </div>
@@ -321,7 +321,7 @@ export function CSTodayView() {
 
             <Card>
               <CardContent className="p-4 text-center">
-                <ClipboardList className="w-8 h-8 text-orange-500 mx-auto mb-2" />
+                <ClipboardList className="w-8 h-8 text-iw-gold-light mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">{openTasks}</div>
                 <div className="text-sm text-gray-600">Open Tasks</div>
               </CardContent>
@@ -329,7 +329,7 @@ export function CSTodayView() {
 
             <Card>
               <CardContent className="p-4 text-center">
-                <RefreshCw className="w-8 h-8 text-purple-500 mx-auto mb-2" />
+                <RefreshCw className="w-8 h-8 text-iw-slate-mid mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">{renewalsThisMonth}</div>
                 <div className="text-sm text-gray-600">Renewals (30d)</div>
               </CardContent>
@@ -356,8 +356,8 @@ export function CSTodayView() {
             <Card className="border-l-4 border-l-red-500">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="w-5 h-5 text-red-500" />
-                  <span className="text-sm font-semibold text-red-700">
+                  <AlertTriangle className="w-5 h-5 text-iw-red" />
+                  <span className="text-sm font-semibold text-iw-red">
                     Critical: {criticalAccounts.length} account
                     {criticalAccounts.length !== 1 ? "s" : ""} need
                     {criticalAccounts.length === 1 ? "s" : ""} immediate attention
@@ -373,7 +373,7 @@ export function CSTodayView() {
                 </p>
                 <button
                   onClick={() => navigate("/app/work/at-risk", { replace: true })}
-                  className="text-sm font-medium text-red-600 hover:text-red-700"
+                  className="text-sm font-medium text-iw-red hover:text-iw-red"
                 >
                   Review Now →
                 </button>
@@ -383,8 +383,8 @@ export function CSTodayView() {
             <Card className="border-l-4 border-l-green-500">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-sm font-semibold text-green-700">No critical accounts</span>
+                  <CheckCircle className="w-5 h-5 text-iw-forest-bright" />
+                  <span className="text-sm font-semibold text-iw-forest">No critical accounts</span>
                 </div>
                 <p className="text-sm text-gray-600">
                   All accounts are above the critical health threshold.
@@ -397,8 +397,8 @@ export function CSTodayView() {
             <Card className="border-l-4 border-l-amber-500">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <RefreshCw className="w-5 h-5 text-amber-500" />
-                  <span className="text-sm font-semibold text-amber-700">
+                  <RefreshCw className="w-5 h-5 text-iw-gold" />
+                  <span className="text-sm font-semibold text-iw-gold">
                     {upcomingRenewals.length} renewal{upcomingRenewals.length !== 1 ? "s" : ""} due
                     in next 14 days
                   </span>
@@ -413,7 +413,7 @@ export function CSTodayView() {
                 </p>
                 <button
                   onClick={() => navigate("/app/work/renewals", { replace: true })}
-                  className="text-sm font-medium text-amber-600 hover:text-amber-700"
+                  className="text-sm font-medium text-iw-gold hover:text-iw-gold"
                 >
                   View Renewals →
                 </button>
@@ -423,8 +423,8 @@ export function CSTodayView() {
             <Card className="border-l-4 border-l-green-500">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-sm font-semibold text-green-700">No imminent renewals</span>
+                  <CheckCircle className="w-5 h-5 text-iw-forest-bright" />
+                  <span className="text-sm font-semibold text-iw-forest">No imminent renewals</span>
                 </div>
                 <p className="text-sm text-gray-600">No renewals due within the next 14 days.</p>
               </CardContent>

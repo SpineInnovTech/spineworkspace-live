@@ -135,7 +135,7 @@ export function FileUploadHandler({
       case "success":
         return (
           <div className="text-center">
-            <CheckCircle className="w-12 h-12 text-green-600 mx-auto mb-4" />
+            <CheckCircle className="w-12 h-12 text-iw-forest-mid mx-auto mb-4" />
             <h3 className="font-semibold text-gray-900 mb-2">Upload Complete!</h3>
             <p className="text-sm text-gray-500 mb-4">
               Successfully ingested {uploadedCount} records into The Spine
@@ -156,9 +156,9 @@ export function FileUploadHandler({
       case "error":
         return (
           <div className="text-center">
-            <AlertCircle className="w-12 h-12 text-red-600 mx-auto mb-4" />
+            <AlertCircle className="w-12 h-12 text-iw-red mx-auto mb-4" />
             <h3 className="font-semibold text-gray-900 mb-2">Upload Failed</h3>
-            <p className="text-sm text-red-600 mb-4">{error}</p>
+            <p className="text-sm text-iw-red mb-4">{error}</p>
             <Button
               variant="outline"
               onClick={() => {

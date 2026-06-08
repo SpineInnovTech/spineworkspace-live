@@ -37,7 +37,7 @@ export function KnowledgeHub() {
     <div className="h-full flex flex-col overflow-hidden">
       <div className="shrink-0 border-b px-6 py-4">
         <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
-          <Brain className="w-5 h-5 text-emerald-600" /> Knowledge Hub
+          <Brain className="w-5 h-5 text-iw-forest-mid" /> Knowledge Hub
         </h2>
         <p className="text-xs text-muted-foreground mb-4">
           Approval-Based Personal Memory — verified knowledge from AI Sessions
@@ -212,7 +212,7 @@ function TriageInbox() {
       </div>
 
       {/* Approval-Based Personal Memory explainer */}
-      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 flex items-start gap-2">
+      <div className="p-3 rounded-lg bg-iw-forest/5 border border-iw-forest/20 text-xs text-iw-forest flex items-start gap-2">
         <Shield className="w-4 h-4 shrink-0 mt-0.5" />
         <div>
           <p className="font-medium">Approval-Based Personal Memory</p>
@@ -231,13 +231,13 @@ function TriageInbox() {
             <div key={item.id} className="p-4 border rounded-lg bg-card">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-purple-500" />
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                  <Zap className="w-4 h-4 text-iw-slate-mid" />
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-iw-slate-mid/10 text-iw-slate">
                     {item.platform || item.source || "AI"}
                   </span>
                   {item.priority && (
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full ${item.priority === "high" ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-700"}`}
+                      className={`text-xs px-2 py-0.5 rounded-full ${item.priority === "high" ? "bg-iw-red/10 text-iw-red" : "bg-gray-100 text-gray-700"}`}
                     >
                       {item.priority}
                     </span>
@@ -262,7 +262,7 @@ function TriageInbox() {
                     (e: string, i: number) => (
                       <span
                         key={i}
-                        className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700"
+                        className="text-[10px] px-2 py-0.5 rounded-full bg-iw-slate/10 text-iw-slate"
                       >
                         {e}
                       </span>
@@ -274,7 +274,7 @@ function TriageInbox() {
                 <button
                   onClick={() => resolve(item.id, "approve")}
                   disabled={resolving === item.id}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-iw-forest-mid text-white hover:bg-iw-forest-mid disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                 </button>
@@ -341,7 +341,7 @@ function SessionsList() {
                 {s.topics.map((t: string) => (
                   <span
                     key={t}
-                    className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700"
+                    className="text-[10px] px-2 py-0.5 rounded-full bg-iw-slate/10 text-iw-slate"
                   >
                     {t}
                   </span>

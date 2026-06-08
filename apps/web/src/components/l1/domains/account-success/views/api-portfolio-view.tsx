@@ -52,8 +52,8 @@ export function ApiPortfolioView() {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
-          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-sm text-red-500">Failed to load API data</p>
+          <AlertTriangle className="w-8 h-8 text-iw-red mx-auto mb-2" />
+          <p className="text-sm text-iw-red">Failed to load API data</p>
           <p className="text-xs text-muted-foreground mt-1">{error}</p>
         </div>
       </div>
@@ -122,15 +122,15 @@ export function ApiPortfolioView() {
         {total > 0 && (
           <div className="h-2 bg-muted rounded-full overflow-hidden flex">
             <div
-              className="h-full bg-emerald-500 transition-all"
+              className="h-full bg-iw-forest-bright transition-all"
               style={{ width: `${(healthy / total) * 100}%` }}
             />
             <div
-              className="h-full bg-amber-500 transition-all"
+              className="h-full bg-iw-gold transition-all"
               style={{ width: `${(warning / total) * 100}%` }}
             />
             <div
-              className="h-full bg-red-500 transition-all"
+              className="h-full bg-iw-red transition-all"
               style={{ width: `${((critical + offline) / total) * 100}%` }}
             />
           </div>
@@ -297,11 +297,11 @@ export function ApiPortfolioView() {
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1.5">
                         {a.healthStatus === "Healthy" ? (
-                          <Wifi className="w-3.5 h-3.5 text-green-500" />
+                          <Wifi className="w-3.5 h-3.5 text-iw-forest-bright" />
                         ) : a.healthStatus === "Warning" ? (
-                          <Activity className="w-3.5 h-3.5 text-amber-500" />
+                          <Activity className="w-3.5 h-3.5 text-iw-gold" />
                         ) : (
-                          <WifiOff className="w-3.5 h-3.5 text-red-500" />
+                          <WifiOff className="w-3.5 h-3.5 text-iw-red" />
                         )}
                         <span
                           className="text-[10px]"
@@ -316,7 +316,7 @@ export function ApiPortfolioView() {
                         {a.linkedStrategicObjectives.map((o) => (
                           <span
                             key={o}
-                            className="text-[8px] px-1 py-0.5 rounded bg-green-500/10 text-green-600"
+                            className="text-[8px] px-1 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                             style={{ fontWeight: 500 }}
                           >
                             {o}

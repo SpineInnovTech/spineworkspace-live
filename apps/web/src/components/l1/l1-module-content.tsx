@@ -79,10 +79,10 @@ import { OpsAnalyticsView } from "./domains/bizops/analytics-view";
 import { CampaignsView } from "./domains/marketing/campaigns-view";
 
 const STATUS_DOT: Record<GoalStatus, string> = {
-  ON_TRACK: "bg-emerald-500",
-  AT_RISK: "bg-amber-500",
-  OFF_TRACK: "bg-red-500",
-  EXCEEDED: "bg-blue-500",
+  ON_TRACK: "bg-iw-forest-bright",
+  AT_RISK: "bg-iw-gold",
+  OFF_TRACK: "bg-iw-red",
+  EXCEEDED: "bg-iw-slate-mid",
   NOT_STARTED: "bg-gray-400",
 };
 
@@ -287,7 +287,7 @@ function CardGridView({
             {entityGoals.map((eg: any) => (
               <Badge key={eg.goalId} variant="outline" className="text-[9px] gap-1">
                 <div
-                  className={`w-1.5 h-1.5 rounded-full ${eg.impact === "HIGH" ? "bg-emerald-500" : eg.impact === "MEDIUM" ? "bg-amber-500" : "bg-gray-400"}`}
+                  className={`w-1.5 h-1.5 rounded-full ${eg.impact === "HIGH" ? "bg-iw-forest-bright" : eg.impact === "MEDIUM" ? "bg-iw-gold" : "bg-gray-400"}`}
                 />
                 {eg.goalName}
               </Badge>
@@ -318,7 +318,7 @@ function CardGridView({
                   </div>
                   <Badge
                     variant="secondary"
-                    className={`text-[9px] ${item.status === "active" || item.status === "completed" ? "bg-emerald-50 text-emerald-700" : item.status === "at_risk" ? "bg-amber-50 text-amber-700" : ""}`}
+                    className={`text-[9px] ${item.status === "active" || item.status === "completed" ? "bg-iw-forest/5 text-iw-forest" : item.status === "at_risk" ? "bg-iw-gold/5 text-iw-gold" : ""}`}
                   >
                     {item.status || "Synced"}
                   </Badge>
@@ -336,14 +336,14 @@ function CardGridView({
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-muted-foreground">Health</span>
                       <span
-                        className={`font-bold ${item.healthScore >= 80 ? "text-emerald-600" : item.healthScore >= 60 ? "text-amber-600" : "text-red-600"}`}
+                        className={`font-bold ${item.healthScore >= 80 ? "text-iw-forest-mid" : item.healthScore >= 60 ? "text-iw-gold" : "text-iw-red"}`}
                       >
                         {item.healthScore}%
                       </span>
                     </div>
                     <Progress
                       value={item.healthScore}
-                      className={`h-1 ${item.healthScore < 60 ? "[&>div]:bg-red-500" : item.healthScore < 80 ? "[&>div]:bg-amber-500" : ""}`}
+                      className={`h-1 ${item.healthScore < 60 ? "[&>div]:bg-iw-red" : item.healthScore < 80 ? "[&>div]:bg-iw-gold" : ""}`}
                     />
                   </div>
                 )}
@@ -543,7 +543,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                       className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-secondary/50 transition-all cursor-pointer group"
                     >
                       <div
-                        className={`w-2 h-2 rounded-full shrink-0 ${t.priority === "critical" ? "bg-red-500" : t.priority === "high" ? "bg-amber-500" : t.priority === "medium" ? "bg-blue-500" : "bg-gray-300"}`}
+                        className={`w-2 h-2 rounded-full shrink-0 ${t.priority === "critical" ? "bg-iw-red" : t.priority === "high" ? "bg-iw-gold" : t.priority === "medium" ? "bg-iw-slate-mid" : "bg-gray-300"}`}
                       />
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium truncate">{t.task}</div>
@@ -593,7 +593,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                     >
                       <div className="flex items-start gap-2">
                         <div
-                          className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${item.type === "success" ? "bg-emerald-500" : item.type === "warning" ? "bg-amber-500" : "bg-blue-500"}`}
+                          className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${item.type === "success" ? "bg-iw-forest-bright" : item.type === "warning" ? "bg-iw-gold" : "bg-iw-slate-mid"}`}
                         />
                         <div className="flex-1">
                           <p className="text-[11px] leading-relaxed">{item.text}</p>
@@ -622,7 +622,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                           <Target className="w-3.5 h-3.5 text-[#3F5185]" />
                         </div>
                         <div
-                          className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-emerald-600" : "text-red-600"}`}
+                          className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-iw-forest-mid" : "text-iw-red"}`}
                         >
                           {kpi.trend >= 0 ? (
                             <ArrowUpRight className="w-3 h-3" />
@@ -730,7 +730,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] font-bold">{item.value}</span>
                           <div
-                            className={`w-1.5 h-1.5 rounded-full ${item.ok ? "bg-emerald-400" : "bg-amber-400"}`}
+                            className={`w-1.5 h-1.5 rounded-full ${item.ok ? "bg-iw-forest-bright/80" : "bg-iw-gold-light"}`}
                           />
                         </div>
                       </div>
@@ -758,8 +758,8 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
             <div className="grid grid-cols-3 gap-3 mb-2">
               <Card className="border-none shadow-sm">
                 <CardContent className="p-3 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center">
-                    <Building2 className="w-4 h-4 text-emerald-600" />
+                  <div className="w-9 h-9 rounded-lg bg-iw-forest/5 flex items-center justify-center">
+                    <Building2 className="w-4 h-4 text-iw-forest-mid" />
                   </div>
                   <div>
                     <div className="text-xl font-bold">{summary.totalCustomers}</div>
@@ -771,11 +771,11 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
               </Card>
               <Card className="border-none shadow-sm">
                 <CardContent className="p-3 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center">
-                    <AlertTriangle className="w-4 h-4 text-red-600" />
+                  <div className="w-9 h-9 rounded-lg bg-iw-red/5 flex items-center justify-center">
+                    <AlertTriangle className="w-4 h-4 text-iw-red" />
                   </div>
                   <div>
-                    <div className="text-xl font-bold text-red-600">{summary.atRiskAccounts}</div>
+                    <div className="text-xl font-bold text-iw-red">{summary.atRiskAccounts}</div>
                     <div className="text-[9px] text-muted-foreground uppercase font-bold">
                       At Risk
                     </div>
@@ -784,8 +784,8 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
               </Card>
               <Card className="border-none shadow-sm">
                 <CardContent className="p-3 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center">
-                    <DollarSign className="w-4 h-4 text-blue-600" />
+                  <div className="w-9 h-9 rounded-lg bg-iw-slate/5 flex items-center justify-center">
+                    <DollarSign className="w-4 h-4 text-iw-slate-mid" />
                   </div>
                   <div>
                     <div className="text-xl font-bold">${(summary.totalARR / 1e6).toFixed(2)}M</div>
@@ -856,7 +856,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
               ].map((acc, i) => (
                 <Card
                   key={i}
-                  className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-red-200" : ""}`}
+                  className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-iw-red/20" : ""}`}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between mb-3">
@@ -868,7 +868,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                         </div>
                       </div>
                       <Badge
-                        className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-emerald-50 text-emerald-700" : acc.health >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"}`}
+                        className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-iw-forest/5 text-iw-forest" : acc.health >= 60 ? "bg-iw-gold/5 text-iw-gold" : "bg-iw-red/5 text-iw-red"}`}
                       >
                         {acc.health}%
                       </Badge>
@@ -884,7 +884,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                       </div>
                       <Progress
                         value={acc.health}
-                        className={`h-1 ${acc.health < 60 ? "[&>div]:bg-red-500" : acc.health < 80 ? "[&>div]:bg-amber-500" : ""}`}
+                        className={`h-1 ${acc.health < 60 ? "[&>div]:bg-iw-red" : acc.health < 80 ? "[&>div]:bg-iw-gold" : ""}`}
                       />
                     </div>
                     {acc.signals.length > 0 && (

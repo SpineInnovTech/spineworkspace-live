@@ -243,7 +243,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
             <Badge
               variant="secondary"
-              className="text-[10px] uppercase tracking-widest bg-emerald-100 text-emerald-700"
+              className="text-[10px] uppercase tracking-widest bg-iw-forest/10 text-iw-forest"
             >
               All Systems
             </Badge>
@@ -272,7 +272,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                         to={item.href}
                         className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm transition-all ${
                           active
-                            ? "bg-indigo-600/10 text-indigo-700 border border-indigo-200"
+                            ? "bg-iw-slate-mid/10 text-iw-slate border border-iw-slate/20"
                             : "text-slate-600 hover:bg-slate-100"
                         }`}
                       >
@@ -282,7 +282,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                         </span>
                         <span className="flex items-center gap-1">
                           {item.isNew && (
-                            <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded">
+                            <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-iw-forest/10 text-iw-forest rounded">
                               NEW
                             </span>
                           )}
@@ -302,9 +302,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <Separator />
         <div className="p-4">
           <div className="rounded-lg bg-gradient-to-br from-indigo-50 to-purple-50 p-3 text-xs">
-            <p className="font-semibold text-indigo-700">🏴‍☠️ Buried Treasures</p>
+            <p className="font-semibold text-iw-slate">🏴‍☠️ Buried Treasures</p>
             <p className="text-slate-600 mt-1">37 systems documented</p>
-            <Link to="/admin/home" className="text-indigo-600 hover:underline mt-2 inline-block">
+            <Link to="/admin/home" className="text-iw-slate hover:underline mt-2 inline-block">
               View full inventory →
             </Link>
           </div>
@@ -323,7 +323,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Badge>
               <Badge
                 variant="outline"
-                className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200"
+                className="text-xs bg-iw-forest/5 text-iw-forest border-iw-forest/20"
               >
                 17 Services ✓
               </Badge>
@@ -337,7 +337,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Link>
               <button className="relative p-2 text-slate-500 hover:text-indigo-600" title="Alerts">
                 <Bell className="h-5 w-5" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-emerald-500 rounded-full" />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-iw-forest-bright rounded-full" />
               </button>
             </div>
           </div>

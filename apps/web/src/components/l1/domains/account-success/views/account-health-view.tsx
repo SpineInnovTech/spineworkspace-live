@@ -107,8 +107,8 @@ export function AccountHealthView() {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
-          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-sm text-red-500">Failed to load health data</p>
+          <AlertTriangle className="w-8 h-8 text-iw-red mx-auto mb-2" />
+          <p className="text-sm text-iw-red">Failed to load health data</p>
           <p className="text-xs text-muted-foreground mt-1">{error}</p>
         </div>
       </div>
@@ -173,19 +173,19 @@ export function AccountHealthView() {
                 <div className="flex-1">
                   <div className="h-2 bg-white/20 rounded-full overflow-hidden flex">
                     <div
-                      className="h-full bg-emerald-400"
+                      className="h-full bg-iw-forest-bright/80"
                       style={{
                         width: `${summary.total > 0 ? (summary.healthy / summary.total) * 100 : 0}%`,
                       }}
                     />
                     <div
-                      className="h-full bg-amber-400"
+                      className="h-full bg-iw-gold-light"
                       style={{
                         width: `${summary.total > 0 ? (summary.atRisk / summary.total) * 100 : 0}%`,
                       }}
                     />
                     <div
-                      className="h-full bg-red-400"
+                      className="h-full bg-iw-red/60"
                       style={{
                         width: `${summary.total > 0 ? (summary.critical / summary.total) * 100 : 0}%`,
                       }}
@@ -195,7 +195,7 @@ export function AccountHealthView() {
               </div>
               <div className="flex gap-3 mt-2 text-[11px]">
                 <span className="text-emerald-200">{summary.healthy} Healthy</span>
-                <span className="text-amber-200">{summary.atRisk} At-Risk</span>
+                <span className="text-iw-gold-pale">{summary.atRisk} At-Risk</span>
                 <span className="text-red-200">{summary.critical} Critical</span>
               </div>
             </div>
@@ -207,7 +207,7 @@ export function AccountHealthView() {
                 <span className="text-4xl font-bold">{summary.declining}</span>
                 <span className="text-sm text-white/60 pb-1">accounts</span>
               </div>
-              <div className="flex items-center gap-1 mt-2 text-xs text-amber-200">
+              <div className="flex items-center gap-1 mt-2 text-xs text-iw-gold-pale">
                 <TrendingDown size={12} />
                 <span>Health score dropped in last 3 months</span>
               </div>
@@ -278,11 +278,11 @@ export function AccountHealthView() {
           const hLabel = getHealthLabel(account.healthScore);
           const trendIcon =
             account.healthScoreTrend3M === "Improving" ? (
-              <TrendingUp size={13} className="text-emerald-500" />
+              <TrendingUp size={13} className="text-iw-forest-bright" />
             ) : account.healthScoreTrend3M === "Declining" ? (
-              <TrendingDown size={13} className="text-red-500" />
+              <TrendingDown size={13} className="text-iw-red" />
             ) : (
-              <Minus size={13} className="text-amber-500" />
+              <Minus size={13} className="text-iw-gold" />
             );
 
           return (

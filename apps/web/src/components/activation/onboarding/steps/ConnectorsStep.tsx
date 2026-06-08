@@ -385,7 +385,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                         isSelected
                           ? category.selectedClass
                           : isAlreadyConnected
-                            ? "border-emerald-300 bg-emerald-500/10 text-emerald-800"
+                            ? "border-emerald-300 bg-iw-forest-bright/10 text-emerald-800"
                             : "border-border bg-card text-muted-foreground hover:border-muted-foreground/50"
                       }`}
                     >
@@ -397,7 +397,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                           <Check className="w-4 h-4" strokeWidth={3} />
                         )}
                         {isAlreadyConnected && !isSelected && (
-                          <Check className="w-3.5 h-3.5 text-emerald-600" strokeWidth={3} />
+                          <Check className="w-3.5 h-3.5 text-iw-forest-mid" strokeWidth={3} />
                         )}
                         {c.name}
                       </span>
@@ -412,7 +412,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                   isAlreadyConnected
-                                    ? "bg-emerald-100 text-emerald-700"
+                                    ? "bg-iw-forest/10 text-iw-forest"
                                     : "bg-muted text-muted-foreground"
                                 }`}
                               >
@@ -423,7 +423,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                   isAlreadyConnected
-                                    ? "bg-amber-100 text-amber-700"
+                                    ? "bg-iw-gold/10 text-iw-gold"
                                     : "bg-muted text-muted-foreground"
                                 }`}
                               >

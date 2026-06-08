@@ -31,8 +31,8 @@ import { type CTXEnum, type ViewMode } from "@/components/l2/spine/types";
 
 const STATUS_DOT: Record<GoalStatus, string> = {
   ON_TRACK: "bg-[#4154A3]",
-  AT_RISK: "bg-amber-500",
-  OFF_TRACK: "bg-red-500",
+  AT_RISK: "bg-iw-gold",
+  OFF_TRACK: "bg-iw-red",
   EXCEEDED: "bg-[#EB4379]",
   NOT_STARTED: "bg-gray-400",
 };
@@ -59,15 +59,15 @@ const DEFAULT_SUMMARY = {
 // No hardcoded mock — new tenants see empty state until data flows in.
 
 const PRIORITY_DOT: Record<string, string> = {
-  critical: "bg-red-500",
-  high: "bg-amber-500",
+  critical: "bg-iw-red",
+  high: "bg-iw-gold",
   medium: "bg-[#4154A3]",
   low: "bg-gray-300",
 };
 
 const FEED_DOT: Record<string, string> = {
   success: "bg-[#4154A3]",
-  warning: "bg-amber-500",
+  warning: "bg-iw-gold",
   info: "bg-[#EB4379]",
 };
 
@@ -303,7 +303,7 @@ function PersonalView({ summary, projection }: { summary: any; projection: any }
                 >
                   <div className="flex items-start gap-2">
                     <div
-                      className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${FEED_DOT[item.type] || "bg-blue-500"}`}
+                      className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${FEED_DOT[item.type] || "bg-iw-slate-mid"}`}
                     />
                     <div className="flex-1">
                       <p className="text-[11px] leading-relaxed">{item.text}</p>
@@ -336,7 +336,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
                     <Target className="w-3.5 h-3.5 text-[#3F5185]" />
                   </div>
                   <div
-                    className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-[#4154A3]" : "text-red-600"}`}
+                    className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-[#4154A3]" : "text-iw-red"}`}
                   >
                     {kpi.trend >= 0 ? (
                       <ArrowUpRight className="w-3 h-3" />
@@ -442,7 +442,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] font-bold">{item.value}</span>
                     <div
-                      className={`w-1.5 h-1.5 rounded-full ${item.ok ? "bg-page-accent-light" : "bg-amber-400"}`}
+                      className={`w-1.5 h-1.5 rounded-full ${item.ok ? "bg-page-accent-light" : "bg-iw-gold-light"}`}
                     />
                   </div>
                 </div>
@@ -500,11 +500,11 @@ function AccountsProjectView({ summary, projection }: { summary: any; projection
           },
           {
             icon: AlertTriangle,
-            color: "bg-red-50",
-            iconColor: "text-red-600",
+            color: "bg-iw-red/5",
+            iconColor: "text-iw-red",
             value: summary.atRiskAccounts,
             label: "At Risk",
-            valueColor: "text-red-600",
+            valueColor: "text-iw-red",
           },
           {
             icon: DollarSign,
@@ -545,7 +545,7 @@ function AccountsProjectView({ summary, projection }: { summary: any; projection
           accounts.map((acc, i) => (
             <Card
               key={i}
-              className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-red-200" : "border-page-border-light"}`}
+              className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-iw-red/20" : "border-page-border-light"}`}
             >
               <CardContent className="p-4">
                 <div className="flex items-start justify-between mb-3">
@@ -557,7 +557,7 @@ function AccountsProjectView({ summary, projection }: { summary: any; projection
                     </div>
                   </div>
                   <Badge
-                    className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-page-primary/10 text-page-primary" : acc.health >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"}`}
+                    className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-page-primary/10 text-page-primary" : acc.health >= 60 ? "bg-iw-gold/5 text-iw-gold" : "bg-iw-red/5 text-iw-red"}`}
                   >
                     {acc.health}%
                   </Badge>
@@ -573,7 +573,7 @@ function AccountsProjectView({ summary, projection }: { summary: any; projection
                   </div>
                   <Progress
                     value={acc.health}
-                    className={`h-1 ${acc.health < 60 ? "[&>div]:bg-red-500" : acc.health < 80 ? "[&>div]:bg-amber-500" : ""}`}
+                    className={`h-1 ${acc.health < 60 ? "[&>div]:bg-iw-red" : acc.health < 80 ? "[&>div]:bg-iw-gold" : ""}`}
                   />
                 </div>
                 {acc.signals.length > 0 && (

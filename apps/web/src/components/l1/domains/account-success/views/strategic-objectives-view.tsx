@@ -29,7 +29,7 @@ export function StrategicObjectivesView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -231,7 +231,7 @@ export function StrategicObjectivesView() {
               {o.linkedCapabilities.map((c) => (
                 <span
                   key={c}
-                  className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {c}
@@ -240,7 +240,7 @@ export function StrategicObjectivesView() {
               {o.linkedValueStreams.map((v) => (
                 <span
                   key={v}
-                  className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {v}
@@ -249,7 +249,7 @@ export function StrategicObjectivesView() {
               {o.linkedInitiatives.map((i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700"
+                  className="px-1.5 py-0.5 rounded bg-iw-gold/10 text-iw-gold"
                   style={{ fontWeight: 500 }}
                 >
                   {i}
@@ -258,7 +258,7 @@ export function StrategicObjectivesView() {
               {o.linkedMetrics.map((m) => (
                 <span
                   key={m}
-                  className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {m}

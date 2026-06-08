@@ -32,7 +32,7 @@ export function CapabilitiesView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -167,7 +167,7 @@ export function CapabilitiesView() {
                   >
                     {level === c.currentMaturityNum && (
                       <div
-                        className="absolute -top-4 left-1/2 -translate-x-1/2 text-[8px] text-blue-500"
+                        className="absolute -top-4 left-1/2 -translate-x-1/2 text-[8px] text-iw-slate-mid"
                         style={{ fontWeight: 700 }}
                       >
                         Now
@@ -176,7 +176,7 @@ export function CapabilitiesView() {
                     {level === c.targetMaturityNum &&
                       c.targetMaturityNum !== c.currentMaturityNum && (
                         <div
-                          className="absolute -top-4 left-1/2 -translate-x-1/2 text-[8px] text-blue-400"
+                          className="absolute -top-4 left-1/2 -translate-x-1/2 text-[8px] text-iw-slate-mid/80"
                           style={{ fontWeight: 700 }}
                         >
                           Target
@@ -239,7 +239,7 @@ export function CapabilitiesView() {
               {c.linkedStrategicObjectives.map((o) => (
                 <span
                   key={o}
-                  className="px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {o}
@@ -248,7 +248,7 @@ export function CapabilitiesView() {
               {c.supportingValueStreams.map((v) => (
                 <span
                   key={v}
-                  className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {v}
@@ -257,7 +257,7 @@ export function CapabilitiesView() {
               {c.linkedMetrics.map((m) => (
                 <span
                   key={m}
-                  className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {m}

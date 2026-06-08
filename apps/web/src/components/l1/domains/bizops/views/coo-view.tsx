@@ -68,7 +68,7 @@ export function COOView() {
           label="Ops Signals"
           value={opsSignals.length}
           icon={<Zap className="h-4 w-4" />}
-          color="text-purple-500"
+          color="text-iw-slate-mid"
         />
       </div>
 
@@ -87,7 +87,7 @@ export function COOView() {
                 </p>
               </div>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full ${init.status === "active" ? "bg-green-100 text-green-700" : init.status === "blocked" ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-700"}`}
+                className={`text-xs px-2 py-0.5 rounded-full ${init.status === "active" ? "bg-iw-forest/10 text-iw-forest" : init.status === "blocked" ? "bg-iw-red/10 text-iw-red" : "bg-gray-100 text-gray-700"}`}
               >
                 {init.status || "active"}
               </span>
@@ -109,7 +109,7 @@ export function COOView() {
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-blue-500 rounded-full"
+                  className="h-full bg-iw-slate-mid rounded-full"
                   style={{
                     width: `${Math.min(100, ((kpi.current || 0) / (kpi.target || 100)) * 100)}%`,
                   }}

@@ -115,7 +115,7 @@ export function StudentTeacherAtRiskView() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
                     <div
-                      className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-700 text-sm shrink-0"
+                      className="w-10 h-10 rounded-full bg-iw-red/10 flex items-center justify-center text-iw-red text-sm shrink-0"
                       style={{ fontWeight: 700 }}
                     >
                       {(s.student_name || "?").charAt(0).toUpperCase()}

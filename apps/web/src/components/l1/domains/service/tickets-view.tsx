@@ -13,17 +13,17 @@ import { useHydrateDomainTable } from "@/components/core/hydration/use-hydrate-p
 import { Badge } from "@/components/ui/badge";
 
 const STATUS_COLORS: Record<string, string> = {
-  open: "bg-blue-100 text-blue-700",
-  "in-progress": "bg-amber-100 text-amber-700",
-  waiting: "bg-purple-100 text-purple-700",
-  resolved: "bg-green-100 text-green-700",
+  open: "bg-iw-slate/10 text-iw-slate",
+  "in-progress": "bg-iw-gold/10 text-iw-gold",
+  waiting: "bg-iw-slate-mid/10 text-iw-slate",
+  resolved: "bg-iw-forest/10 text-iw-forest",
   closed: "bg-gray-100 text-gray-500",
 };
 
 const PRIORITY_ICONS: Record<string, string> = {
-  critical: "text-red-500",
-  high: "text-orange-500",
-  medium: "text-amber-500",
+  critical: "text-iw-red",
+  high: "text-iw-gold-light",
+  medium: "text-iw-gold",
   low: "text-gray-400",
 };
 

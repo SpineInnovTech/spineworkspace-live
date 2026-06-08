@@ -32,7 +32,7 @@ export function EngagementLogView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -194,7 +194,7 @@ export function EngagementLogView() {
                 {e.linkedStrategicObjectives.map((s) => (
                   <span
                     key={s}
-                    className="px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {s}
@@ -203,7 +203,7 @@ export function EngagementLogView() {
                 {e.linkedInitiatives.map((i) => (
                   <span
                     key={i}
-                    className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700"
+                    className="px-1.5 py-0.5 rounded bg-iw-gold/10 text-iw-gold"
                     style={{ fontWeight: 500 }}
                   >
                     {i}

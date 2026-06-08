@@ -75,7 +75,7 @@ export function PersonalDashboard() {
       <ReadinessBar department="personal" />
 
       {/* Hero Greeting */}
-      <div className="bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-purple-500/20 rounded-xl p-6">
+      <div className="bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-iw-slate-mid/20 rounded-xl p-6">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl mb-1" style={{ fontWeight: 600 }}>
@@ -94,7 +94,7 @@ export function PersonalDashboard() {
           </div>
           {totalConnected > 0 && (
             <div className="flex items-center gap-2 bg-card/50 backdrop-blur px-3 py-1.5 rounded-lg">
-              <Flame className="w-4 h-4 text-orange-500" />
+              <Flame className="w-4 h-4 text-iw-gold-light" />
               <span className="text-sm" style={{ fontWeight: 600 }}>
                 {totalConnected} connected
               </span>

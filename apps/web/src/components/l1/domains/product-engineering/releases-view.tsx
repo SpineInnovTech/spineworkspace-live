@@ -160,15 +160,15 @@ const typeIcon: Record<string, React.ElementType> = {
 };
 
 const typeBadgeColor: Record<string, string> = {
-  added: "text-emerald-400 border-emerald-400/30 bg-emerald-400/10",
-  fixed: "text-amber-400 border-amber-400/30 bg-amber-400/10",
-  changed: "text-blue-400 border-blue-400/30 bg-blue-400/10",
-  removed: "text-red-400 border-red-400/30 bg-red-400/10",
+  added: "text-iw-forest-bright/80 border-iw-forest-bright/60/30 bg-iw-forest-bright/80/10",
+  fixed: "text-iw-gold-light border-amber-400/30 bg-iw-gold-light/10",
+  changed: "text-iw-slate-mid/80 border-iw-slate-mid/60/30 bg-iw-slate-mid/70/10",
+  removed: "text-iw-red/70 border-iw-red/60/30 bg-iw-red/60/10",
 };
 
 const statusColor: Record<string, string> = {
-  deployed: "text-green-400",
-  "in-testing": "text-blue-400",
+  deployed: "text-iw-forest-bright/80",
+  "in-testing": "text-iw-slate-mid/80",
   planned: "text-slate-400",
 };
 
@@ -232,11 +232,11 @@ export default function ReleasesView() {
         <p className="text-slate-400 mt-1">Track releases, deployments, and what shipped</p>
         <div className="flex items-center gap-4 mt-3 text-sm text-slate-500">
           <span className="flex items-center gap-1">
-            <CheckCircle className="w-3.5 h-3.5 text-green-400" />{" "}
+            <CheckCircle className="w-3.5 h-3.5 text-iw-forest-bright/80" />{" "}
             {CHANGELOG.filter((c) => c.status === "deployed").length} deployed
           </span>
           <span className="flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 text-emerald-400" />{" "}
+            <Zap className="w-3.5 h-3.5 text-iw-forest-bright/80" />{" "}
             {CHANGELOG.reduce(
               (n, c) => n + c.sections.reduce((s, sec) => s + sec.items.length, 0),
               0

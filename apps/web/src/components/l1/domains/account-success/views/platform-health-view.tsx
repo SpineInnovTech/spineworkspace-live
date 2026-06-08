@@ -24,7 +24,7 @@ export function PlatformHealthView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -156,9 +156,9 @@ export function PlatformHealthView() {
                 </div>
                 <div className="flex items-center gap-1">
                   {m.trendIsGood ? (
-                    <TrendingUp className="w-4 h-4 text-green-500" />
+                    <TrendingUp className="w-4 h-4 text-iw-forest-bright" />
                   ) : (
-                    <TrendingDown className="w-4 h-4 text-red-500" />
+                    <TrendingDown className="w-4 h-4 text-iw-red" />
                   )}
                 </div>
               </div>
@@ -195,7 +195,7 @@ export function PlatformHealthView() {
                 {m.linkedStrategicObjectives.map((s) => (
                   <span
                     key={s}
-                    className="px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {s}
@@ -203,7 +203,7 @@ export function PlatformHealthView() {
                 ))}
                 {m.linkedCapability && (
                   <span
-                    className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {m.linkedCapability}
@@ -211,7 +211,7 @@ export function PlatformHealthView() {
                 )}
                 {m.linkedValueStream && (
                   <span
-                    className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {m.linkedValueStream}

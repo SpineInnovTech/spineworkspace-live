@@ -82,9 +82,9 @@ export function ObservabilityPage() {
         <span
           className={
             s.latencyMs > 500
-              ? "text-amber-600 font-medium"
+              ? "text-iw-gold font-medium"
               : s.latencyMs > 1000
-                ? "text-rose-600 font-medium"
+                ? "text-iw-red font-medium"
                 : ""
           }
         >
@@ -97,7 +97,7 @@ export function ObservabilityPage() {
       header: "Error Rate",
       className: "w-[110px]",
       render: (s) => (
-        <span className={s.errorRate > 0 ? "text-rose-600 font-medium" : "text-emerald-600"}>
+        <span className={s.errorRate > 0 ? "text-iw-red font-medium" : "text-iw-forest-mid"}>
           {(s.errorRate * 100).toFixed(1)}%
         </span>
       ),
@@ -133,7 +133,7 @@ export function ObservabilityPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900 text-sm">
+        <div className="rounded-xl border border-iw-red/20 bg-iw-red/5 p-4 text-iw-red/90 text-sm">
           {error}
         </div>
       ) : null}
@@ -143,24 +143,24 @@ export function ObservabilityPage() {
           <p className="text-xs uppercase tracking-widest text-slate-400">Total Services</p>
           <p className="text-2xl font-bold mt-2">{loading ? "…" : services.length}</p>
         </Card>
-        <Card className="p-4 bg-emerald-50 border-emerald-200">
-          <p className="text-xs uppercase tracking-widest text-emerald-600">Healthy</p>
-          <p className="text-2xl font-bold mt-2 text-emerald-700">
+        <Card className="p-4 bg-iw-forest/5 border-iw-forest/20">
+          <p className="text-xs uppercase tracking-widest text-iw-forest-mid">Healthy</p>
+          <p className="text-2xl font-bold mt-2 text-iw-forest">
             {loading
               ? "…"
               : (summary?.healthy ?? services.filter((s) => s.status === "healthy").length)}
           </p>
         </Card>
-        <Card className="p-4 bg-amber-50 border-amber-200">
-          <p className="text-xs uppercase tracking-widest text-amber-600">Degraded</p>
-          <p className="text-2xl font-bold mt-2 text-amber-700">
+        <Card className="p-4 bg-iw-gold/5 border-iw-gold/20">
+          <p className="text-xs uppercase tracking-widest text-iw-gold">Degraded</p>
+          <p className="text-2xl font-bold mt-2 text-iw-gold">
             {loading
               ? "…"
               : (summary?.degraded ?? services.filter((s) => s.status === "degraded").length)}
           </p>
         </Card>
-        <Card className="p-4 bg-rose-50 border-rose-200">
-          <p className="text-xs uppercase tracking-widest text-rose-600">Unhealthy</p>
+        <Card className="p-4 bg-iw-red/5 border-iw-red/20">
+          <p className="text-xs uppercase tracking-widest text-iw-red">Unhealthy</p>
           <p className="text-2xl font-bold mt-2 text-rose-700">
             {loading
               ? "…"

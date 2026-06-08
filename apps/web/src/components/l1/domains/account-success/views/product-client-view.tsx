@@ -182,8 +182,8 @@ function getClientAdoption(accountId: string, data: ReturnType<typeof useProduct
 // ─── Trend icon helper ─────────────────────────────────────────────────────
 
 function TrendIcon({ trend }: { trend: string }) {
-  if (trend === "Improving") return <TrendingUp className="w-3.5 h-3.5 text-green-500" />;
-  if (trend === "Declining") return <TrendingDown className="w-3.5 h-3.5 text-red-500" />;
+  if (trend === "Improving") return <TrendingUp className="w-3.5 h-3.5 text-iw-forest-bright" />;
+  if (trend === "Declining") return <TrendingDown className="w-3.5 h-3.5 text-iw-red" />;
   return <Minus className="w-3.5 h-3.5 text-muted-foreground" />;
 }
 
@@ -260,7 +260,7 @@ export function ProductClientView() {
       {/* Header */}
       <div>
         <h1 className="text-xl text-foreground flex items-center gap-2" style={{ fontWeight: 700 }}>
-          <Sparkles className="w-5 h-5 text-blue-500" /> Product-Client Intelligence
+          <Sparkles className="w-5 h-5 text-iw-slate-mid" /> Product-Client Intelligence
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
           How our product is being used, how it helps clients grow, and where co-growth
@@ -329,9 +329,9 @@ export function ProductClientView() {
 
       {/* ─── Growth Signals Strip ────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl border border-green-500/20 bg-green-500/5 p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center">
-            <ArrowUpRight className="w-5 h-5 text-green-500" />
+        <div className="rounded-xl border border-green-500/20 bg-iw-forest-bright/5 p-4 flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-iw-forest-bright/10 flex items-center justify-center">
+            <ArrowUpRight className="w-5 h-5 text-iw-forest-bright" />
           </div>
           <div>
             <p className="text-sm text-foreground" style={{ fontWeight: 600 }}>
@@ -342,9 +342,9 @@ export function ProductClientView() {
             </p>
           </div>
         </div>
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center">
-            <Target className="w-5 h-5 text-amber-500" />
+        <div className="rounded-xl border border-iw-gold/20 bg-iw-gold/5 p-4 flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-iw-gold/10 flex items-center justify-center">
+            <Target className="w-5 h-5 text-iw-gold" />
           </div>
           <div>
             <p className="text-sm text-foreground" style={{ fontWeight: 600 }}>
@@ -355,9 +355,9 @@ export function ProductClientView() {
             </p>
           </div>
         </div>
-        <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
-            <ArrowDownRight className="w-5 h-5 text-red-500" />
+        <div className="rounded-xl border border-iw-red/20 bg-iw-red/5 p-4 flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-iw-red/10 flex items-center justify-center">
+            <ArrowDownRight className="w-5 h-5 text-iw-red" />
           </div>
           <div>
             <p className="text-sm text-foreground" style={{ fontWeight: 600 }}>
@@ -695,7 +695,7 @@ export function ProductClientView() {
                                 {o.linkedMetrics.map((mId) => (
                                   <span
                                     key={mId}
-                                    className="text-[8px] px-1 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                                    className="text-[8px] px-1 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                                     style={{ fontWeight: 500 }}
                                   >
                                     {mId}
@@ -855,7 +855,7 @@ export function ProductClientView() {
               </div>
               <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-blue-500"
+                  className="h-full rounded-full bg-iw-slate-mid"
                   style={{ width: `${(cd.avgMaturity / 5) * 100}%` }}
                 />
               </div>

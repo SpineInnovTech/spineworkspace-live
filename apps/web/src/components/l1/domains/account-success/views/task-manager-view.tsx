@@ -21,7 +21,7 @@ export function TaskManagerView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -114,7 +114,7 @@ export function TaskManagerView() {
               {filtered.map((t) => (
                 <tr
                   key={t.taskId}
-                  className={`border-b border-border/50 hover:bg-secondary/20 transition-colors ${t.status === "Overdue" ? "bg-red-500/[0.03]" : ""}`}
+                  className={`border-b border-border/50 hover:bg-secondary/20 transition-colors ${t.status === "Overdue" ? "bg-iw-red/[0.03]" : ""}`}
                 >
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export function TaskManagerView() {
                   <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{t.owner}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     <div className="flex items-center gap-1">
-                      {t.status === "Overdue" && <AlertTriangle className="w-3 h-3 text-red-500" />}
+                      {t.status === "Overdue" && <AlertTriangle className="w-3 h-3 text-iw-red" />}
                       <span
                         style={{
                           fontWeight: 500,
@@ -183,7 +183,7 @@ export function TaskManagerView() {
                     <div className="flex items-center gap-1">
                       {t.linkedRisk && (
                         <span
-                          className="text-[9px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-600"
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-iw-red/10 text-iw-red"
                           style={{ fontWeight: 500 }}
                         >
                           {t.linkedRisk}
@@ -191,7 +191,7 @@ export function TaskManagerView() {
                       )}
                       {t.linkedInitiative && (
                         <span
-                          className="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                           style={{ fontWeight: 500 }}
                         >
                           {t.linkedInitiative}
@@ -199,7 +199,7 @@ export function TaskManagerView() {
                       )}
                       {t.linkedObjective && (
                         <span
-                          className="text-[9px] px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                           style={{ fontWeight: 500 }}
                         >
                           {t.linkedObjective}
@@ -207,7 +207,7 @@ export function TaskManagerView() {
                       )}
                       {t.linkedMetric && (
                         <span
-                          className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                           style={{ fontWeight: 500 }}
                         >
                           {t.linkedMetric}

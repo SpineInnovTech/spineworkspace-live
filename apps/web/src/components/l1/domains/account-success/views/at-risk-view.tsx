@@ -205,8 +205,8 @@ export function CSAtRiskView() {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
-          <ShieldAlert className="w-8 h-8 text-red-500 mx-auto mb-2" />
-          <p className="text-sm text-red-500">Failed to load account data</p>
+          <ShieldAlert className="w-8 h-8 text-iw-red mx-auto mb-2" />
+          <p className="text-sm text-iw-red">Failed to load account data</p>
           <p className="text-xs text-muted-foreground mt-1">{error}</p>
         </div>
       </div>
@@ -505,7 +505,7 @@ export function CSAtRiskView() {
                                         setRejectReason("");
                                       }}
                                       disabled={isRejecting || !rejectReason.trim()}
-                                      className="text-[11px] px-2 py-1 rounded bg-red-500 text-white hover:bg-red-600 disabled:opacity-50"
+                                      className="text-[11px] px-2 py-1 rounded bg-iw-red text-white hover:bg-iw-red disabled:opacity-50"
                                     >
                                       {isRejecting ? "..." : "Confirm Reject"}
                                     </button>
@@ -544,7 +544,7 @@ export function CSAtRiskView() {
                               </div>
                             )}
                             {proposal.status === "approved" && (
-                              <span className="inline-block mt-2 text-[10px] font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded">
+                              <span className="inline-block mt-2 text-[10px] font-medium text-iw-forest-mid bg-iw-forest/5 px-2 py-0.5 rounded">
                                 Approved — awaiting execution
                               </span>
                             )}

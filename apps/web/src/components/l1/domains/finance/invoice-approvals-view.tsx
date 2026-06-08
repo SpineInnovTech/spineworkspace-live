@@ -163,7 +163,7 @@ export function InvoiceApprovalsView() {
                 </span>
                 <Badge
                   variant="secondary"
-                  className="bg-green-500/15 text-green-700 dark:text-green-400"
+                  className="bg-iw-forest-bright/15 text-iw-forest dark:text-iw-forest-bright/80"
                 >
                   Approved
                 </Badge>

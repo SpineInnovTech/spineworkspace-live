@@ -177,7 +177,7 @@ function InsightsPanel({ insights }: { insights: any[] }) {
   return (
     <div className="border rounded-lg overflow-hidden">
       <div className="px-4 py-3 bg-muted/50 border-b flex items-center gap-2">
-        <Zap className="h-4 w-4 text-amber-500" />
+        <Zap className="h-4 w-4 text-iw-gold" />
         <span className="font-medium text-sm">AI Insights</span>
         <span className="text-xs text-muted-foreground ml-auto">{insights.length}</span>
       </div>
@@ -219,11 +219,11 @@ function TwinBadge({ tier }: { tier: string }) {
     },
     basic_twin: {
       label: "Basic Twin",
-      className: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
+      className: "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90 dark:text-iw-slate-mid/60",
     },
     full_twin: {
       label: "Full Twin + TruthLayer",
-      className: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300",
+      className: "bg-iw-slate-mid/10 text-iw-slate dark:bg-iw-slate-mid/90 dark:text-iw-slate-mid/60",
     },
   };
   const c = config[tier] ?? config.no_twin;
@@ -283,7 +283,7 @@ export function ProductView({ productId, catalog, title, subtitle }: ProductView
   }
 
   if (error) {
-    return <div className="flex items-center justify-center h-64 text-red-500">Error: {error}</div>;
+    return <div className="flex items-center justify-center h-64 text-iw-red">Error: {error}</div>;
   }
 
   return (

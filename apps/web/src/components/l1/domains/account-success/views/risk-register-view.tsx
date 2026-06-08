@@ -25,7 +25,7 @@ export function RiskRegisterView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -197,7 +197,7 @@ export function RiskRegisterView() {
             <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
               {r.affectedCapability && (
                 <span
-                  className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {r.affectedCapability}
@@ -206,7 +206,7 @@ export function RiskRegisterView() {
               {r.affectedApis.map((a) => (
                 <span
                   key={a}
-                  className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {a}

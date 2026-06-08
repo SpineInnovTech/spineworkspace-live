@@ -29,7 +29,7 @@ export function ValueStreamsView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -78,7 +78,7 @@ export function ValueStreamsView() {
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Total Business Value
           </p>
-          <p className="text-xl mt-1 text-green-500" style={{ fontWeight: 700 }}>
+          <p className="text-xl mt-1 text-iw-forest-bright" style={{ fontWeight: 700 }}>
             {formatCurrency(totalValue)}
           </p>
         </div>
@@ -86,7 +86,7 @@ export function ValueStreamsView() {
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Avg Cycle Time Reduction
           </p>
-          <p className="text-xl mt-1 text-blue-500" style={{ fontWeight: 700 }}>
+          <p className="text-xl mt-1 text-iw-slate-mid" style={{ fontWeight: 700 }}>
             {avgReduction}%
           </p>
         </div>
@@ -115,7 +115,7 @@ export function ValueStreamsView() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                  <Zap className="w-4 h-4 text-iw-gold flex-shrink-0" />
                   <p className="text-sm text-foreground" style={{ fontWeight: 600 }}>
                     {v.valueStreamName}
                   </p>
@@ -136,7 +136,7 @@ export function ValueStreamsView() {
                 >
                   Risk: {v.operationalRiskLevel}
                 </span>
-                <span className="text-xs text-green-500" style={{ fontWeight: 700 }}>
+                <span className="text-xs text-iw-forest-bright" style={{ fontWeight: 700 }}>
                   {formatCurrency(v.totalBusinessValueUsd)}
                 </span>
               </div>
@@ -157,23 +157,23 @@ export function ValueStreamsView() {
                     {v.cycleTimeBaselineHours}h
                   </p>
                 </div>
-                <ArrowDown className="w-3 h-3 text-green-500 rotate-[-90deg]" />
+                <ArrowDown className="w-3 h-3 text-iw-forest-bright rotate-[-90deg]" />
                 <div className="text-center">
                   <p className="text-[9px] text-muted-foreground">Current</p>
                   <p className="text-sm text-foreground" style={{ fontWeight: 700 }}>
                     {v.cycleTimeCurrentHours}h
                   </p>
                 </div>
-                <ArrowDown className="w-3 h-3 text-blue-500 rotate-[-90deg]" />
+                <ArrowDown className="w-3 h-3 text-iw-slate-mid rotate-[-90deg]" />
                 <div className="text-center">
                   <p className="text-[9px] text-muted-foreground">Target</p>
-                  <p className="text-sm text-blue-500" style={{ fontWeight: 600 }}>
+                  <p className="text-sm text-iw-slate-mid" style={{ fontWeight: 600 }}>
                     {v.cycleTimeTargetHours}h
                   </p>
                 </div>
-                <div className="ml-auto text-center px-3 py-1 rounded-lg bg-green-500/10">
-                  <p className="text-[9px] text-green-600">Reduction</p>
-                  <p className="text-sm text-green-500" style={{ fontWeight: 700 }}>
+                <div className="ml-auto text-center px-3 py-1 rounded-lg bg-iw-forest-bright/10">
+                  <p className="text-[9px] text-iw-forest-mid">Reduction</p>
+                  <p className="text-sm text-iw-forest-bright" style={{ fontWeight: 700 }}>
                     {v.cycleTimeReductionPercent}%
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export function ValueStreamsView() {
               {v.linkedStrategicObjectives.map((o) => (
                 <span
                   key={o}
-                  className="px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {o}
@@ -237,7 +237,7 @@ export function ValueStreamsView() {
               {v.enabledMuleSoftCapabilities.map((c) => (
                 <span
                   key={c}
-                  className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {c}
@@ -246,7 +246,7 @@ export function ValueStreamsView() {
               {v.linkedMetrics.map((m) => (
                 <span
                   key={m}
-                  className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {m}

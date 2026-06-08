@@ -136,16 +136,16 @@ export default function CustomDashboard({ dashboardId, context = {} }: CustomDas
           <div className="flex items-center gap-2 mb-1">
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest border-blue-500/30 text-blue-500 bg-blue-500/5"
+              className="text-[10px] font-black uppercase tracking-widest border-iw-slate-mid/30 text-iw-slate-mid bg-iw-slate-mid/5"
             >
               <Zap className="w-3 h-3 mr-1" />
               Live Intelligence
             </Badge>
             <div
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${isConnected ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"}`}
+              className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${isConnected ? "bg-iw-forest-bright/10 text-iw-forest-bright" : "bg-iw-red/10 text-iw-red"}`}
             >
               <div
-                className={`w-1.5 h-1.5 rounded-full ${isConnected ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`}
+                className={`w-1.5 h-1.5 rounded-full ${isConnected ? "bg-iw-forest-bright animate-pulse" : "bg-iw-red"}`}
               ></div>
               <span className="text-[10px] font-bold">
                 {isConnected ? `${presence.length} active` : "Offline"}
@@ -207,11 +207,11 @@ export default function CustomDashboard({ dashboardId, context = {} }: CustomDas
       {/* AI Insights Ribbon */}
       <div className="mb-8 p-1 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-blue-500/20 rounded-2xl">
         <div className="bg-white/80 dark:bg-gray-950/80 backdrop-blur-md rounded-xl p-4 flex items-start gap-4 border border-white/20">
-          <div className="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
+          <div className="w-10 h-10 rounded-xl bg-iw-slate-mid text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
             <Brain className="w-6 h-6" />
           </div>
           <div className="flex-1">
-            <h3 className="text-sm font-black uppercase tracking-widest text-blue-500 flex items-center gap-2">
+            <h3 className="text-sm font-black uppercase tracking-widest text-iw-slate-mid flex items-center gap-2">
               Cognitive Insights
               <Sparkles className="w-3 h-3 animate-pulse" />
             </h3>
@@ -223,7 +223,7 @@ export default function CustomDashboard({ dashboardId, context = {} }: CustomDas
                     className="flex-1 min-w-[300px] flex items-center gap-3 p-3 rounded-lg bg-secondary/30 border border-border/40 group cursor-pointer hover:bg-secondary/50 transition-colors"
                   >
                     <div
-                      className={`p-2 rounded-lg ${insight.severity === "high" ? "bg-rose-500/10 text-rose-500" : "bg-indigo-500/10 text-indigo-500"}`}
+                      className={`p-2 rounded-lg ${insight.severity === "high" ? "bg-iw-red/10 text-iw-red" : "bg-iw-slate-mid/10 text-indigo-500"}`}
                     >
                       {insight.severity === "high" ? (
                         <AlertTriangle className="w-4 h-4" />
@@ -369,7 +369,7 @@ function WidgetRenderer({
           <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">
             {data.label}
           </div>
-          <div className="text-xs font-bold text-emerald-500 mt-2 flex items-center justify-center gap-1">
+          <div className="text-xs font-bold text-iw-forest-bright mt-2 flex items-center justify-center gap-1">
             <TrendingUp className="w-3 h-3" />
             {data.trend}
           </div>
@@ -391,7 +391,7 @@ function WidgetRenderer({
             <div className="text-right">
               <Badge
                 variant="outline"
-                className="text-[9px] font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 bg-emerald-500/5"
+                className="text-[9px] font-black uppercase tracking-widest text-iw-forest-bright border-emerald-500/20 bg-iw-forest-bright/5"
               >
                 {Math.round((data.confidence || 0) * 100)}% Confidence
               </Badge>
@@ -401,7 +401,7 @@ function WidgetRenderer({
             {data.factors?.map((f: any, i: number) => (
               <div key={i} className="flex items-center justify-between text-[10px] font-bold">
                 <span className="text-muted-foreground">{f.factor}</span>
-                <span className={f.impact > 0 ? "text-emerald-500" : "text-rose-500"}>
+                <span className={f.impact > 0 ? "text-iw-forest-bright" : "text-iw-red"}>
                   {f.impact > 0 ? "+" : ""}
                   {Math.round(f.impact * 100)}%
                 </span>
@@ -418,7 +418,7 @@ function WidgetRenderer({
             {data.values.map((value: number, index: number) => (
               <div key={index} className="flex-1 flex flex-col items-center group cursor-pointer">
                 <div
-                  className="bg-blue-500/20 group-hover:bg-blue-500 w-full rounded-t-sm transition-all"
+                  className="bg-iw-slate-mid/20 group-hover:bg-iw-slate-mid w-full rounded-t-sm transition-all"
                   style={{ height: `${(value / 100) * 80}px` }}
                 ></div>
                 <span className="text-[8px] font-black text-muted-foreground mt-2 uppercase tracking-tighter">

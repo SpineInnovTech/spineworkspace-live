@@ -159,10 +159,10 @@ const DEFAULT_SECTIONS: PaneSection[] = [
 ];
 
 const CATEGORY_LABELS: Record<string, { label: string; color: string }> = {
-  metrics: { label: "Metrics & Goals", color: "bg-blue-100 text-blue-700" },
-  work: { label: "Work & Tasks", color: "bg-emerald-100 text-emerald-700" },
-  intelligence: { label: "Intelligence", color: "bg-purple-100 text-purple-700" },
-  data: { label: "Data & Insights", color: "bg-amber-100 text-amber-700" },
+  metrics: { label: "Metrics & Goals", color: "bg-iw-slate/10 text-iw-slate" },
+  work: { label: "Work & Tasks", color: "bg-iw-forest/10 text-iw-forest" },
+  intelligence: { label: "Intelligence", color: "bg-iw-slate-mid/10 text-iw-slate" },
+  data: { label: "Data & Insights", color: "bg-iw-gold/10 text-iw-gold" },
 };
 
 export function ProfilePage() {
@@ -200,7 +200,7 @@ export function ProfilePage() {
                   <Badge className="bg-[#3F5185]/10 text-[#3F5185] border-0 text-[10px]">
                     {spine.role || "Admin"}
                   </Badge>
-                  <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[10px]">
+                  <Badge className="bg-iw-forest/5 text-iw-forest border-0 text-[10px]">
                     {goalsCtx?.orgType || "PRODUCT"} Org
                   </Badge>
                 </div>
@@ -298,7 +298,7 @@ export function ProfilePage() {
                       </Button>
                     )}
                     {!editMode && (
-                      <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-bold">
+                      <div className="flex items-center gap-1 text-[10px] text-iw-forest-mid font-bold">
                         <Eye className="w-3 h-3" />
                         Active
                       </div>

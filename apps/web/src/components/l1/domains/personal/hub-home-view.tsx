@@ -118,7 +118,7 @@ export function HubHomeView() {
             value={upcomingEvents.length.toString()}
             sub={upcomingEvents.length > 0 ? "Next 24h" : "No events scheduled"}
             icon={<Activity className="w-5 h-5" />}
-            colorClass="text-amber-400 bg-amber-400/10"
+            colorClass="text-iw-gold-light bg-iw-gold-light/10"
           />
         </div>
 

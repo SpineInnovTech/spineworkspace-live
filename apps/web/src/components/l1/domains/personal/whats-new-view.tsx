@@ -65,9 +65,9 @@ const RECENT_CHANGES: ChangeEntry[] = [
 ];
 
 const typeColors: Record<string, string> = {
-  major: "text-red-400 border-red-400/30 bg-red-400/10",
-  minor: "text-emerald-400 border-emerald-400/30 bg-emerald-400/10",
-  patch: "text-blue-400 border-blue-400/30 bg-blue-400/10",
+  major: "text-iw-red/70 border-iw-red/60/30 bg-iw-red/60/10",
+  minor: "text-iw-forest-bright/80 border-iw-forest-bright/60/30 bg-iw-forest-bright/80/10",
+  patch: "text-iw-slate-mid/80 border-iw-slate-mid/60/30 bg-iw-slate-mid/70/10",
 };
 
 function formatDate(dateStr: string): string {
@@ -164,7 +164,7 @@ export function WhatsNewView() {
                   <div
                     className={`absolute left-1.5 top-1.5 w-3 h-3 rounded-full border-2 ${
                       ri === 0
-                        ? "bg-emerald-400 border-emerald-400/50"
+                        ? "bg-iw-forest-bright/80 border-iw-forest-bright/60/50"
                         : "bg-slate-700 border-slate-600"
                     }`}
                   />

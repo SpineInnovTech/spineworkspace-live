@@ -24,10 +24,10 @@ function SuggestedCard({
     <div className="l2-suggested-card rounded-xl p-6 mb-6 border">
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
-          <Zap className="w-6 h-6 text-amber-400" />
+          <Zap className="w-6 h-6 text-iw-gold-light" />
         </div>
         <div className="flex-1 min-w-0">
-          <span className="text-xs font-semibold text-amber-400/90 uppercase tracking-wide">
+          <span className="text-xs font-semibold text-iw-gold-light/90 uppercase tracking-wide">
             Suggested by IntegrateWise
           </span>
           <h2 className="text-lg font-bold text-white mt-2 mb-2">{insight.title}</h2>

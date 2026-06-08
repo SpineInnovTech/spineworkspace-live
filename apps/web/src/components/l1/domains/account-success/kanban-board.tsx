@@ -54,9 +54,9 @@ function TaskCard({ task, onMove }: TaskCardProps) {
                     className={cn(
                       "text-xs",
                       task.dueDays < 0
-                        ? "text-red-500"
+                        ? "text-iw-red"
                         : task.dueDays === 0
-                          ? "text-amber-500"
+                          ? "text-iw-gold"
                           : "text-muted-foreground"
                     )}
                   >
@@ -113,9 +113,9 @@ function KanbanColumn({ title, status, tasks, onMove, count }: KanbanColumnProps
 
   const columnColors: Record<TaskStatus, string> = {
     todo: "bg-slate-100 dark:bg-slate-900",
-    "in-progress": "bg-blue-50 dark:bg-blue-950/20",
-    overdue: "bg-amber-50 dark:bg-amber-950/20",
-    done: "bg-green-50 dark:bg-green-950/20",
+    "in-progress": "bg-iw-slate/5 dark:bg-iw-slate/95/20",
+    overdue: "bg-iw-gold/5 dark:bg-iw-gold/95/20",
+    done: "bg-iw-forest/5 dark:bg-iw-forest/95/20",
   };
 
   return (

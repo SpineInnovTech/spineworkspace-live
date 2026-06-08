@@ -97,32 +97,32 @@ export function HumanResourcesView() {
           label="Active Employees"
           value={activeEmployees.length}
           icon={<Users className="h-4 w-4" />}
-          color="text-blue-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI
           label="Open Positions"
           value={openRequisitions.length}
           icon={<Briefcase className="h-4 w-4" />}
-          color="text-purple-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI
           label="In Onboarding"
           value={inProgressOnboarding.length}
           icon={<GraduationCap className="h-4 w-4" />}
-          color="text-emerald-600"
+          color="text-iw-forest-mid"
         />
         <MiniKPI
           label="Pending Reviews"
           value={pendingReviews.length}
           icon={<Star className="h-4 w-4" />}
-          color="text-amber-600"
+          color="text-iw-gold"
         />
       </div>
 
       {/* Team Composition */}
       <CollapsibleSection
         title="Team Composition"
-        icon={<Users className="h-4 w-4 text-blue-600" />}
+        icon={<Users className="h-4 w-4 text-iw-slate-mid" />}
         count={employees.length}
         countLabel="employees"
         defaultOpen
@@ -198,7 +198,7 @@ export function HumanResourcesView() {
       {/* Hiring Pipeline */}
       <CollapsibleSection
         title="Hiring Pipeline"
-        icon={<UserPlus className="h-4 w-4 text-purple-600" />}
+        icon={<UserPlus className="h-4 w-4 text-iw-slate-mid" />}
         count={requisitions.length}
         countLabel="requisitions"
         defaultOpen
@@ -241,7 +241,7 @@ export function HumanResourcesView() {
       {/* Onboarding */}
       <CollapsibleSection
         title="Onboarding"
-        icon={<GraduationCap className="h-4 w-4 text-emerald-600" />}
+        icon={<GraduationCap className="h-4 w-4 text-iw-forest-mid" />}
         count={onboarding.length}
         countLabel="checklists"
       >
@@ -275,7 +275,7 @@ export function HumanResourcesView() {
       {/* Performance Reviews */}
       <CollapsibleSection
         title="Performance Reviews"
-        icon={<Star className="h-4 w-4 text-amber-600" />}
+        icon={<Star className="h-4 w-4 text-iw-gold" />}
         count={reviews.length}
         countLabel="reviews"
       >
@@ -296,7 +296,7 @@ export function HumanResourcesView() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {r.rating != null && (
-                    <span className="text-xs font-semibold text-amber-600">{r.rating}/5</span>
+                    <span className="text-xs font-semibold text-iw-gold">{r.rating}/5</span>
                   )}
                   {r.due_date && (
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -320,7 +320,7 @@ export function HumanResourcesView() {
       {/* Utilization */}
       <CollapsibleSection
         title="Team Utilization"
-        icon={<BarChart3 className="h-4 w-4 text-cyan-600" />}
+        icon={<BarChart3 className="h-4 w-4 text-iw-forest-bright" />}
         count={resources.length}
         countLabel="records"
       >
@@ -340,10 +340,10 @@ export function HumanResourcesView() {
                   <div
                     className={`h-full rounded-full ${
                       (r.utilization || r.allocation_percent || 0) >= 90
-                        ? "bg-red-500"
+                        ? "bg-iw-red"
                         : (r.utilization || r.allocation_percent || 0) >= 70
-                          ? "bg-yellow-500"
-                          : "bg-green-500"
+                          ? "bg-iw-gold"
+                          : "bg-iw-forest-bright"
                     }`}
                     style={{
                       width: `${Math.min(r.utilization || r.allocation_percent || 0, 100)}%`,
@@ -435,17 +435,17 @@ function StatusBadge({ status }: { status?: string }) {
     s === "enabled" ||
     s === "on_track" ||
     s === "employed"
-      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+      ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/20 dark:text-iw-forest-bright/80"
       : s === "paused" || s === "pending" || s === "draft" || s === "in_progress"
-        ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
+        ? "bg-iw-gold/10 text-iw-gold dark:bg-iw-gold/90/20 dark:text-iw-gold-light"
         : s === "completed" || s === "done" || s === "won" || s === "submitted"
-          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+          ? "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/20 dark:text-iw-slate-mid/80"
           : s === "failed" ||
               s === "lost" ||
               s === "blocked" ||
               s === "at_risk" ||
               s === "terminated"
-            ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+            ? "bg-iw-red/10 text-iw-red dark:bg-iw-red/90/20 dark:text-iw-red/70"
             : "bg-muted text-muted-foreground";
 
   return <span className={`text-xs px-1.5 py-0.5 rounded ${color}`}>{status}</span>;
