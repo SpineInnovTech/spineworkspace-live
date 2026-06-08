@@ -79,9 +79,11 @@ WRITE DISCIPLINE
 
 PUBLIC + INTERNAL DOCS (governed projections)
   ALL docs — internal (engineering/product/ops) and public (docs.integratewise.ai)
-  — are governed PROJECTIONS of org_memory, published THROUGH the pipeline
-  (propose → govern → promote → project → publish). integratewise-docs is an
-  OUTPUT repo — never hand-edited. Pipeline is the sole writer of every projection.
+  — are governed PROJECTIONS of org_memory, published by a dedicated docs-publish
+  service (propose → govern → promote → project → publish). NOT via services/pipeline
+  (the Spine writer) — docs are not Spine entities. integratewise-docs is an
+  OUTPUT repo — never hand-edited. The docs-publish service is the only writer of
+  the projection.
   Classification decides the surface: internal → CF Access gated; public → open.
   Every page traces to an approved org_memory entry.
   See `docs/tech/DOCS_PUBLICATION_PIPELINE.md`.
