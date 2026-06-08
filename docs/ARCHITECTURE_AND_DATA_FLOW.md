@@ -418,26 +418,38 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
 │  │                                                                        │  │
-│  │  ┌─────────────────────────────────────────────────────────────────┐   │  │
-│  │  │  [signal indicator]  Acme health dropped 18pts  [→ Entity 360]  │   │  │
-│  │  └─────────────────────────────────────────────────────────────────┘   │  │
+│  │  WHAT TRIGGERS IT:                                                     │  │
+│  │    Signal arrives → checked against user's awareness profile            │  │
+│  │    signal.type IN profile.signal_entitlements?                          │  │
+│  │    signal.confidence > profile.threshold?                               │  │
+│  │    Both YES → overlay manifests with entitled panels                   │  │
+│  │    Either NO → user is never interrupted                               │  │
 │  │                                                                        │  │
-│  │  ┌──────────────────────┐  ┌──────────────────────┐                   │  │
-│  │  │ SPINE PANEL          │  │ CONTEXT PANEL         │                   │  │
-│  │  │ Entity: Acme Corp    │  │ Last contact: 23d ago │                   │  │
-│  │  │ Health: 64 ↓         │  │ Open tickets: 3       │                   │  │
-│  │  │ ARR: $240K           │  │ Renewal: 47 days      │                   │  │
-│  │  │ Tier: Enterprise     │  │ CSM: unassigned       │                   │  │
-│  │  └──────────────────────┘  └──────────────────────┘                   │  │
+│  │  WHAT APPEARS (depends on awareness profile):                          │  │
+│  │    panels: profile.panel_entitlements (spine, context, or both)         │  │
+│  │    signal: the triggering signal title + severity                       │  │
+│  │    action: [Open Twin ↗] to go deeper, [Dismiss] to close             │  │
 │  │                                                                        │  │
-│  │  [Open Twin ↗]  [Dismiss]                                             │  │
+│  │  WHO SEES WHAT:                                                        │  │
+│  │    Founder (threshold 0.65) — sees weak signals, all panels            │  │
+│  │    Manager (threshold 0.75) — sees medium+ signals, both panels        │  │
+│  │    Member  (threshold 0.85) — sees strong signals, context only        │  │
+│  │    Viewer  (threshold 0.95) — almost never interrupted                 │  │
+│  │                                                                        │  │
+│  │  SIGNAL ENTITLEMENTS BY DEPARTMENT:                                    │  │
+│  │    CS:      renewal_risk, health_drop, escalation, engagement_drop     │  │
+│  │    Sales:   pipeline_risk, deal_stalled, competitor, executive_change   │  │
+│  │    Founder: revenue_risk, strategic_escalation, hiring_risk, cash      │  │
+│  │    Eng:     incident, deploy_failure, sprint_risk                      │  │
+│  │                                                                        │  │
+│  │  PROVISIONED AT USER CREATION:                                         │  │
+│  │    User → Role → Department → Awareness Profile → stored in D1/KV     │  │
+│  │    cognitive-triggers.tsx reads profile, evaluates signals at runtime   │  │
 │  │                                                                        │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
-│  Triggered by: awareness profile (role → threshold → signal entitlements)    │
-│  Shows only: spine-panel + context-panel (entitled panels)                   │
-│  Fires only when: signal.confidence > profile.threshold                      │
-│  Founder sees weak signals (0.65). Junior sees only critical (0.90).         │
+│  L2 is NOT provisioned as a page. NOT "enable L2" or "open L2."             │
+│  It is the Twin manifesting inside whatever workbench the user is using.     │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
                               │
