@@ -21,10 +21,10 @@
 │                    VITE_API_BASE_URL = gateway.dev.integratewise.ai              │
 │                                                                                  │
 │  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                    TWIN (Agent Zero + Open WebUI)                         │   │
-│  │                    Hostinger | Grok-4.3 | x.ai Voice                      │   │
-│  │                    Tools: Agent Zero + Continuity Memory                  │   │
-│  │                    Reads via MCP → mcp.integratewise.ai                   │   │
+│  │            TWIN  —  the IW CONTINUITY BRIDGE (the product)                │   │
+│  │            Agent Zero + Open WebUI | Grok-4.3 | x.ai Voice "eve"          │   │
+│  │            Hostinger | continuity-tool-server → pipeline                  │   │
+│  │            Reaches Spine via the Bridge. MCP + auth gate access to it.    │   │
 │  └──────────────────────────────────────────────────────────────────────────┘   │
 └──────────────────────────────────────────────────────────────────────────────────┘
                                      │
@@ -104,7 +104,42 @@
 
 ---
 
-## Data Flow — Three Channels
+## The Product Is the IW Continuity Bridge
+
+The thing a user actually buys and uses is the **IW Continuity Bridge** — the
+continuity of context across every tool, every session, every agent. The Twin
+(Agent Zero + Open WebUI + Grok-4.3 + x.ai voice) is the _surface_ of the Bridge.
+The Spine, Memory, and connectors are the _substance_ behind it.
+
+The Bridge is what makes the system never start cold: it carries your context
+forward so your AI speaks first, every time.
+
+```
+WHAT THE BRIDGE IS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  IW Continuity Bridge = the live link between the user's Twin and the Spine.
+  Runtime path:  Twin (Hostinger) → continuity-tool-server → services/pipeline
+                 → Spine (D1 vault) + Memory (AI Search) + Signals
+  It is NOT the raw MCP server. MCP is one transport underneath the Bridge.
+  The Bridge composes auth + gateway + MCP + continuity into one experience.
+
+
+WHAT A USER NEEDS TO ACCESS THE BRIDGE (the full access stack)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. IDENTITY        CF Access SSO (Google or GitHub). No password.
+  2. SESSION JWT     Gateway issues/validates JWT → injects x-tenant-id.
+                     (Updated: D1 edge JWT + CF Access. Zero Supabase auth.)
+  3. TENANT          Active tenant with hydrated tenant_spine_config (from L0).
+  4. GATEWAY         gateway.dev.integratewise.ai — every call routes through it.
+  5. CONTINUITY      continuity-tool-server bridges the Twin to pipeline/Spine.
+                     (This is the runtime read path — not the public MCP server.)
+  6. MCP (optional)  mcp.integratewise.ai — for EXTERNAL agents (Claude, ChatGPT)
+                     reaching the same Spine. Auth: CF Access service token + HMAC.
+  7. ENTITLEMENTS    Plan tier + awareness profile gate which layers/signals show.
+
+  In short: the Bridge is the product; auth + gateway + continuity + (MCP for
+  external agents) are the keys that unlock it. No single key works alone.
+```
 
 ```
 CHANNEL 1 — VIA CONNECTOR (pull-based, Nango OAuth)
@@ -232,7 +267,8 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
   5. DASHBOARD       → Real data from D1 (user sees something in <10 seconds)
   6. FULL BACKFILL   → Background (Mode 3, agent swarm, isolated queue)
   7. ONGOING SYNC    → Webhooks + 5-min delta cron (Mode 2)
-  8. TWIN ACTIVATES  → Reads from Spine + Memory via MCP
+  8. TWIN ACTIVATES  → Reads Spine + Memory via the IW Continuity Bridge
+                       (continuity-tool-server → pipeline). MCP is the external path.
 ```
 
 ---
@@ -721,9 +757,9 @@ EXTERNAL USERS (customers):
 │  Runtime: Agent Zero + Open WebUI                                            │
 │  Model: Grok-4.3 (default) — swappable to any LLM                          │
 │  Voice: x.ai (Kokoro TTS + Whisper STT)                                     │
-│  Data: reads from Spine via MCP (mcp.integratewise.ai)                      │
+│  Data: reads Spine via the IW Continuity Bridge (continuity → pipeline)      │
 │  Memory: 6 layers assembled at session start                                 │
-│  Tools: spine.*, memory.*, book.* (18 MCP tools)                            │
+│  Tools: spine.*, memory.*, book.* (exposed through the Bridge; MCP for ext.) │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
                               │
@@ -772,7 +808,7 @@ ALL FIVE LAYERS:
   Use the same gateway (gateway.dev.integratewise.ai)
   Share one Memory (org_memory, conversational, personal)
   Authenticated by the same JWT (CF Access)
-  Connected via MCP (mcp.integratewise.ai)
+  Connected via the IW Continuity Bridge (MCP underneath; mcp.integratewise.ai for external agents)
 
   L0 = how you ENTER (onboarding → first value)
   L1 = where you WORK (Personal + Work toggle)
@@ -969,5 +1005,5 @@ SCENARIO: User opens their Work dashboard. Where does every pixel come from?
 
 ---
 
-_One Twin. One Spine. One Memory. One Protocol (MCP). One Loop._
+_One Twin. One Spine. One Memory. One Bridge (IW Continuity Bridge). One Loop._
 _Normalize once, render anywhere. The system never starts cold._
