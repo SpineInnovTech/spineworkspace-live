@@ -1,26 +1,49 @@
-# IntegrateWise — Public Docs Publication Pipeline (docs.integratewise.ai)
+# IntegrateWise — Docs Publication Pipeline (internal + public)
 
-> **Version:** 1.0 | **Date:** 2026-06-09 | **Status:** Canonical (design + doctrine)
+> **Version:** 1.1 | **Date:** 2026-06-09 | **Status:** Canonical (design + doctrine)
 > **Authority:** Nirmal (Founder)
 > **Implements:** AGENTS.md "Connection 5 — Live → BrandDocumentations → integratewise-docs"
 > **Companions:** `ARCHITECTURE_INDEX.md`, `MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md`
 
 ---
 
-## 1. Principle — Public docs are a governed projection, published via the pipeline
+## 1. Principle — ALL docs are a governed projection, published via the pipeline
 
-`docs.integratewise.ai` is **not** a freeform content repo. It is the approved,
-public subset of org_memory, rendered through the same governed pipeline that
-writes the Spine. The discipline is identical to Spine writes:
+Both **internal** docs (engineering / product / ops reference) and **public** docs
+(`docs.integratewise.ai`) are projections of org_memory, rendered through the same
+governed pipeline that writes the Spine. Neither is hand-published. The only
+difference between them is **classification** → which decides the access gate and
+the sanitization level. The path is identical:
 
 ```
-No agent (and no human) hand-publishes a public doc.
+No agent (and no human) hand-publishes a doc — internal or public.
 Content is PROPOSED → GOVERNED → PROMOTED → PROJECTED → PUBLISHED.
-The Pipeline is the sole writer of the published projection.
+The Pipeline is the sole writer of every published projection.
 ```
 
-This is why direct edits to `integratewise-docs/` are forbidden (its AGENTS.md
-Hard Rule 1). The repo is an **output**, not an input.
+The docs repos are **outputs**, not inputs. Edits happen at the source
+(org_memory), never in the rendered repo.
+
+---
+
+## 2. Two tracks, one pipeline — routed by classification
+
+```
+classification = internal                  classification = public
+  ─────────────────────────                  ─────────────────────────
+  Audience: team / operators / agents        Audience: anyone
+  Surface:  internal docs portal             Surface: docs.integratewise.ai
+            (CF Access gated)                           (public, no auth)
+  Repo:     integratewise-docs/docs/internal integratewise-docs/docs/ (public)
+  Sanitize: strip secrets + raw credentials  strip secrets + PII + internal IDs
+            (internal IDs/arch allowed)                 + tenant data + internal-only arch
+  Gate:     CF Access (team identity)         none (public)
+  Threshold: approved + classification=internal  approved + classification=public
+                                                 + public-sanitization PASSED
+```
+
+Same Triage governance. Same Pipeline writer. Same no-archive + lineage rules.
+Only the **filter, sanitization depth, and destination/gate** differ.
 
 ---
 
@@ -32,56 +55,65 @@ SOURCE (record of truth)
   (D1 / Supabase fortress for promoted tenants; filesystem vault mirror)
         │
         ▼
-SELECT (publishable subset)
-  Filter: classification = public  AND  governance_state IN (approved, published)
-  Exclude: internal, staging, rejected, superseded-without-replacement
+SELECT (publishable subset — by classification)
+  PUBLIC track:   classification = public   AND governance_state IN (approved, published)
+  INTERNAL track: classification = internal AND governance_state IN (approved, published)
+  Exclude (both): staging, rejected, superseded-without-replacement
         │
         ▼
 TRANSFORM (services/pipeline — docs projection stage)
   • render org_memory entries → doc pages (frontmatter + body)
   • resolve lineage (supersedes / superseded_by) into version notes
-  • sanitize: strip secrets, internal IDs, tenant data, PII
-  • map to Document Manifest entry (slug, section, nav order)
+  • sanitize by track:
+      PUBLIC   → strip secrets + PII + internal IDs + tenant data + internal-only arch
+      INTERNAL → strip secrets + raw credentials (internal IDs/arch allowed)
+  • map to Document Manifest entry (slug, section, nav order, classification)
         │
         ▼
 PUBLISH (GitHub API → integratewise-docs)
-  • Pipeline commits rendered pages to integratewise-docs via GitHub API
+  • Pipeline commits rendered pages via GitHub API:
+      PUBLIC   → integratewise-docs/docs/        (public site root)
+      INTERNAL → integratewise-docs/docs/internal/ (CF Access gated)
   • Updates IntegrateWise_Document_Manifest.md (the docs index)
   • Marks source org_memory entry governance_state = 'published'
         │
         ▼
 BUILD & SERVE
-  integratewise-docs static build → docs.integratewise.ai (Cloudflare)
+  PUBLIC   → docs.integratewise.ai            (Cloudflare, public)
+  INTERNAL → docs.integratewise.ai/internal   (Cloudflare + CF Access team gate)
 ```
 
 > The transform/publish stages run inside `services/pipeline` (or a dedicated
 > `docs-publish` consumer bound to it) so the **sole-writer** rule holds: the
-> Pipeline is the only writer of both the Spine and the published doc projection.
+> Pipeline is the only writer of both the Spine and every published doc projection
+> (internal and public).
 
 ---
 
-## 3. Governance gate (same Triage Bot, public threshold)
+## 3. Governance gate (same Triage Bot, classification-aware threshold)
 
 ```
-PROPOSE    memory.propose with classification=public → proposals (D1)
-GOVERN     Triage Bot scores. Public docs require:
+PROPOSE    memory.propose with classification ∈ {internal, public} → proposals (D1)
+GOVERN     Triage Bot scores. Both tracks require:
              • governance_state = approved
-             • classification = public
-             • sanitization check PASSED (no secrets / PII / internal IDs)
+             • classification set (internal | public)
+             • sanitization check PASSED for that track
+                 internal → no secrets / raw credentials
+                 public   → no secrets / PII / internal IDs / tenant data
            ≥ 0.85 auto-approve · 0.60–0.84 HITL (L2) · < 0.60 reject
-PROMOTE    approved → eligible for projection
-PUBLISH    Pipeline projects → integratewise-docs → docs.integratewise.ai
+PROMOTE    approved → eligible for projection on its track
+PUBLISH    Pipeline projects → integratewise-docs → internal or public surface
            → source entry flipped to governance_state = published
 ```
 
-No public doc exists without a promoted, governed org_memory entry behind it.
+No doc — internal or public — exists without a promoted, governed org_memory entry.
 
 ---
 
-## 4. No-archive + lineage (carried into public docs)
+## 4. No-archive + lineage (carried into all docs)
 
 ```
-Public pages inherit the no-archive rule (D-2026-06-05-013):
+Every page (internal + public) inherits the no-archive rule (D-2026-06-05-013):
   • active        → published and current
   • superseded    → replaced; old page shows "replaced by [X]" with lineage link
   • rejected      → never published
@@ -91,7 +123,7 @@ explicit governed takedown decision (logged with reason).
 
 ---
 
-## 5. Update flow (how a public doc changes)
+## 5. Update flow (how a doc changes — internal or public)
 
 ```
 1. Edit happens at the SOURCE (org_memory), never in integratewise-docs.
@@ -108,11 +140,12 @@ To align existing drifted public docs (v1.1 facts), use the promotion package:
 ## 6. Invariants
 
 ```
-• Pipeline is the sole writer of the published doc projection.
-• integratewise-docs is an OUTPUT repo — never hand-edited.
-• Every public page traces to an approved/published org_memory entry.
-• Sanitization (secrets/PII/internal IDs) is a hard gate before publish.
-• Document Manifest is the index; updated by the pipeline, not by hand.
+• Pipeline is the sole writer of every published doc projection (internal + public).
+• integratewise-docs is an OUTPUT repo — never hand-edited (internal or public).
+• Every page (internal or public) traces to an approved/published org_memory entry.
+• Sanitization is a hard gate before publish — depth set by classification.
+• Internal surface is CF Access gated; public surface is open.
+• Document Manifest is the index (carries classification); updated by the pipeline.
 • Same governance model as the Spine: propose → govern → promote → publish.
 ```
 
@@ -123,14 +156,17 @@ To align existing drifted public docs (v1.1 facts), use the promotion package:
 ```
 PENDING (Phase 4 — Docs):
   □ docs-publish projection stage in services/pipeline (org_memory → pages)
+  □ classification routing (internal → /docs/internal gated; public → /docs)
   □ GitHub API publish step (commit to integratewise-docs + Manifest update)
-  □ sanitization gate (secrets/PII/internal-ID scrub) in transform
+  □ sanitization gate (per-track scrub: internal vs public) in transform
+  □ CF Access gate on the internal docs surface (docs.integratewise.ai/internal)
   □ governance_state lifecycle: approved → published flip on publish
-  □ wire docs.integratewise.ai build to consume the projected output only
+  □ wire docs build to consume the projected output only (both tracks)
 ```
 
 ---
 
-_Public docs are the approved public subset of org_memory, projected through the
-Pipeline. Connect once, govern once, publish the truth. The repo is the output,
-never the input._
+_All docs — internal and public — are projections of org_memory, published through
+the Pipeline. Same governance, one writer; classification decides the gate and the
+sanitization depth. Connect once, govern once, publish the truth. The repo is the
+output, never the input._
