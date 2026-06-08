@@ -77,6 +77,13 @@ WRITE DISCIPLINE
   Pipeline is the sole writer to Spine tables.
   Agents propose; Triage Bot governs; Pipeline writes. No agent writes Spine.
 
+PUBLIC DOCS (docs.integratewise.ai)
+  Public docs are a governed PROJECTION of org_memory, published THROUGH the
+  pipeline (propose → govern → promote → project → publish). integratewise-docs
+  is an OUTPUT repo — never hand-edited. Pipeline is the sole writer of the
+  published projection. Every page traces to an approved org_memory entry.
+  See `docs/tech/DOCS_PUBLICATION_PIPELINE.md`.
+
 GOVERNANCE
   Approval UI lives in L2 only — never in chat/voice (chat is not an audit trail).
   No archive: content is active, superseded (with lineage), or rejected (with reason).
@@ -96,6 +103,7 @@ CONTEXT (three distinct meanings — do not conflate)
 | System-wide flow + layers (L0–L4)        | `docs/ARCHITECTURE_AND_DATA_FLOW.md`                           | 1.1      |
 | Read/write stack (MCP·ADK·Spine·Memory)  | `docs/tech/MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md`       | 1.1      |
 | Deployment + endpoints + 20-tool surface | `docs/tech/CONTINUITY_BRIDGE_DEPLOYMENT_STATUS.md`             | 1.1      |
+| Public docs publication pipeline         | `docs/tech/DOCS_PUBLICATION_PIPELINE.md`                       | 1.0      |
 | Auth migration (complete)                | `docs/tech/AUTH_MIGRATION_DESIGN.md`                           | COMPLETE |
 | Product architecture + requirements      | `docs/tech/INTEGRATEWISE_PRODUCT_ARCHITECTURE.md`              | —        |
 | Frontend layer map (views→routes→APIs)   | `docs/FRONTEND_LAYER_MAP.md`                                   | 1.0      |
