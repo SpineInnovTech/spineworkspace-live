@@ -1,0 +1,327 @@
+# IntegrateWise — Overall Architecture & Data Flow
+
+> **Date:** June 7, 2026 | **Authority:** Nirmal (Founder) | **Version:** 1.0
+> **Status:** LIVE — all services deployed and responding
+
+---
+
+## System Architecture
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                           USER SURFACES                                          │
+│                                                                                  │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌──────────────────────┐   │
+│  │ BI Hub      │  │ Acc Success │  │  Ops Board  │  │ Knowledge Store      │   │
+│  │ (TanStack)  │  │ (TanStack)  │  │  (Vue3)     │  │ (Book of Projects)   │   │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────────┬───────────┘   │
+│         │                │                │                     │               │
+│         └────────────────┴────────────────┴─────────────────────┘               │
+│                                    │                                             │
+│                    VITE_API_BASE_URL = gateway.dev.integratewise.ai              │
+│                                                                                  │
+│  ┌──────────────────────────────────────────────────────────────────────────┐   │
+│  │                    TWIN (Agent Zero + Open WebUI)                         │   │
+│  │                    Hostinger | Grok-4.3 | x.ai Voice                      │   │
+│  │                    Tools: Agent Zero + Continuity Memory                  │   │
+│  │                    Reads via MCP → mcp.integratewise.ai                   │   │
+│  └──────────────────────────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                         CLOUDFLARE EDGE (The Brain)                              │
+│                                                                                  │
+│  ┌─────────────────────────────────────────────────────────────┐                │
+│  │                    GATEWAY                                   │                │
+│  │            gateway.dev.integratewise.ai                      │                │
+│  │    Auth (D1 JWT) │ Routing │ Rate Limiting │ Zero Trust      │                │
+│  └────────┬──────────┬──────────┬──────────┬──────────┬────────┘                │
+│           │          │          │          │          │                          │
+│     ┌─────▼────┐┌───▼────┐┌───▼─────┐┌──▼────┐┌───▼──────┐                   │
+│     │ PIPELINE ││INTELLI-││KNOWLEDGE││ BFF   ││ WEBHOOK  │                    │
+│     │          ││GENCE   ││         ││       ││ INGRESS  │                    │
+│     │8-stage   ││Think   ││Embedding││Tasks  ││Nango     │                    │
+│     │Normalizer││Act     ││Triage   ││Decide ││HubSpot   │                    │
+│     │SOLE Spine││Govern  ││Search   ││HITL   ││Stripe    │                    │
+│     │writer    ││Signals ││Memory   ││       ││Slack     │                    │
+│     └────┬─────┘└────────┘└────┬────┘└───────┘└────┬─────┘                    │
+│          │                     │                    │                           │
+│  ┌───────▼─────────────────────▼────────────────────▼──────────────────┐       │
+│  │                    MCP SERVER (mcp.integratewise.ai)                 │       │
+│  │              18 tools | Auth: Bearer + CF Access                     │       │
+│  │     memory.* │ spine.* │ book.* │ kb.* │ proposal.*                 │       │
+│  └─────────────────────────────────────────────────────────────────────┘       │
+│                                                                                  │
+│  ┌───────────────────────────────────────────────────────────────┐              │
+│  │                    ADK (Capability Resolver)                   │              │
+│  │    @integratewise/adk | Capability → Implementation routing   │              │
+│  │    Agent Registry | Spine Cache | Tier Gating | Fallback      │              │
+│  └───────────────────────────────────────────────────────────────┘              │
+│                                                                                  │
+│  ┌───────────────────────────────────────────────────────────────┐              │
+│  │                    CONNECTOR-SYNC                              │              │
+│  │    26 providers | 3 modes (creamy/delta/full)                  │              │
+│  │    Schema-driven | Cursor-based | Queue-isolated              │              │
+│  └───────────────────────────────────────────────────────────────┘              │
+│                                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    STORAGE LAYER                                         │    │
+│  │                                                                          │    │
+│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐  ┌─────────┐    │    │
+│  │  │    D1    │  │    KV    │  │    R2    │  │Vectorize│  │AI Search│    │    │
+│  │  │spine_vault│  │hot cache │  │cold store│  │1536-dim │  │bge-base │    │    │
+│  │  │(encrypted)│  │60-300s   │  │documents │  │semantic │  │auto-embed│    │    │
+│  │  │entities  │  │signals   │  │backups   │  │index    │  │free     │    │    │
+│  │  │memory    │  │connector │  │memory raw│  │         │  │         │    │    │
+│  │  │tenant    │  │ADK route │  │          │  │         │  │         │    │    │
+│  │  └──────────┘  └──────────┘  └──────────┘  └─────────┘  └─────────┘    │    │
+│  │                                                                          │    │
+│  │  ┌──────────────────────────────────────────┐                            │    │
+│  │  │              QUEUES (10)                  │                            │    │
+│  │  │  pipeline-process | signals | knowledge  │                            │    │
+│  │  │  intelligence-events | accelerator       │                            │    │
+│  │  │  intelligence-act | *-dlq (4)            │                            │    │
+│  │  └──────────────────────────────────────────┘                            │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+│                                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    NANGO (OAuth Token Vault)                             │    │
+│  │    200+ providers | Token refresh | Connection UI                        │    │
+│  │    Holds ALL tool credentials. Workers never see raw tokens.             │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+└──────────────────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                         EXTERNAL TOOLS (Data Sources)                            │
+│                                                                                  │
+│  HubSpot │ Salesforce │ Jira │ Stripe │ Slack │ Gmail │ GitHub │ ...            │
+│                                                                                  │
+│  Tool identity dies at the Normalizer. Spine never knows the source.            │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Data Flow — Three Channels
+
+```
+CHANNEL 1 — VIA CONNECTOR (pull-based, Nango OAuth)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Source Tool (HubSpot, Jira, etc.)
+    → Nango handles OAuth + token refresh
+    → Connector-sync polls delta (5 min) OR webhook fires
+    → SPINE SCHEMA HYDRATION (validate against tenant_spine_config)
+    → Loader (8 stages)
+    → Normalizer (8 stages) — source identity erased here
+    → Pipeline writes to spine_vault (AES-256-GCM encrypted)
+    → D1 entity available
+    → KV cache invalidated
+    → Signal generated if state changed
+
+
+CHANNEL 2A — VIA MCP (API wrapper, raw data needs normalization)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  External system pushes via MCP protocol
+    → Data is raw/unstructured from source
+    → Routed to Loader → Normalizer → spine_vault
+    → Same pipeline as Channel 1 (MCP is just transport)
+
+
+CHANNEL 2B — VIA MCP (native speakers, already structured)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Claude / ChatGPT / Agent Zero → mcp.integratewise.ai
+    → Auth: CF Access + HMAC token
+    → READERS + GOVERNED PROPOSERS:
+        Read: D1 Spine (operational truth) + Vectorize/AI Search (memory)
+        Write: memory.propose → Triage Bot → governed path ONLY
+    → DO NOT go through Loader/Normalizer (already structured)
+    → CANNOT write to Spine directly
+
+
+CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Document upload / Gmail context / Slack threads
+    → Knowledge service processes
+    → context_extractions linked to entities via entity_refs
+    → R2 (raw) + AI Search (embedded, free)
+    → DOES NOT write to Spine. Enriches Entity 360 only.
+```
+
+---
+
+## Data Flow — The Memory Loop
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                        THE MEMORY LOOP                                   │
+│                                                                          │
+│  1. CAPTURE                                                              │
+│     Any conversation (Twin session, external LLM, manual input)          │
+│     → memory.write_conversational (MCP tool)                             │
+│     → conversational_memory table (D1)                                   │
+│                                                                          │
+│  2. IDENTIFY                                                             │
+│     Twin identifies something worth keeping:                             │
+│     a decision, pattern, commitment, learning, insight                   │
+│                                                                          │
+│  3. PROPOSE                                                              │
+│     → memory.propose (MCP tool)                                          │
+│     → D1 proposals table (Triage Bot queue)                              │
+│                                                                          │
+│  4. GOVERN                                                               │
+│     Triage Bot (CF Workflow) scores:                                     │
+│     ≥ 0.85 → auto-approve                                               │
+│     0.60–0.84 → HITL (human review)                                     │
+│     < 0.60 → reject                                                     │
+│                                                                          │
+│  5. STORE                                                                │
+│     R2 (raw) + AI Search (embedded) + D1 (metadata)                     │
+│                                                                          │
+│  6. RETRIEVE                                                             │
+│     Next session: Twin reads via AI Search (semantic)                    │
+│     Entity 360: memory assembled with Spine data                        │
+│                                                                          │
+│  LOOP CLOSES. Knowledge compounds. Nothing starts cold.                 │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Data Flow — The Operational Loop
+
+```
+  ENTITY 360 ASSEMBLED
+    D1 (Spine — operational truth, encrypted vault)
+    + AI Search (Memory — semantic retrieval)
+    + D1 (Signals — time-ordered)
+           │
+      TWIN REASONS (Agent Zero + Grok-4.3)
+      Generates insight. Proposes action. Speaks first.
+           │
+      ┌────┴────┐
+    PATH A    PATH B
+    Auto-     Human approves
+    execute   in Governance Workbench
+      │         │
+      └────┬────┘
+           │
+    OPS EXECUTED
+    Act service → target tool (via Nango token)
+           │
+    SPINE UPDATED
+    Tool webhook → ingress → Normalizer → spine_vault
+           │
+    MEMORY UPDATED (if learning generated)
+    memory.propose → Triage Bot → R2 → AI Search → D1
+           │
+    NEXT ENTITY 360 REFLECTS CHANGES
+    Loop never breaks. Both paths close.
+```
+
+---
+
+## Data Flow — Connection Sequence (New User)
+
+```
+  1. SIGNUP          → D1 tenant + user created (edge JWT issued)
+  2. ONBOARDING      → Context questions → Spine Selector → tenant_spine_config
+  3. CONNECT TOOL    → Nango OAuth flow → connection established
+  4. CREAMY LAYER    → 5 records fetched immediately → Loader → Normalizer → Vault
+  5. DASHBOARD       → Real data from D1 (user sees something in <10 seconds)
+  6. FULL BACKFILL   → Background (Mode 3, agent swarm, isolated queue)
+  7. ONGOING SYNC    → Webhooks + 5-min delta cron (Mode 2)
+  8. TWIN ACTIVATES  → Reads from Spine + Memory via MCP
+```
+
+---
+
+## Data Flow — Returning User
+
+```
+  1. LOGIN           → Gateway validates JWT → x-tenant-id injected
+  2. /desk           → MorningContext: signals + entities + commitments from D1
+  3. TWIN BRIEFS     → Speaks first: "Morning. Three things today..."
+  4. SIGNALS FIRE    → Health drop / renewal / escalation → Twin proposes
+  5. USER ACTS       → Approve/reject in Governance Workbench
+  6. EXECUTION       → Act service → tool updated → webhook → Spine updated
+  7. MEMORY COMPOUNDS→ session → promote → org_memory → next session smarter
+```
+
+---
+
+## Security Boundary Map
+
+```
+  PUBLIC (internet-accessible):
+    gateway.dev.integratewise.ai/health
+    gateway.dev.integratewise.ai/v1/* (JWT required)
+    mcp.integratewise.ai (CF Access + HMAC required)
+
+  INTERNAL ONLY (service bindings, not internet-routable):
+    pipeline (SERVICE_SECRET gate)
+    intelligence
+    knowledge
+    connector
+    bff
+    webhook-ingress (signature verification)
+
+  ENCRYPTED AT REST:
+    spine_vault (AES-256-GCM, opaque structure)
+    SPINE_ENCRYPTION_KEY in CF Secrets Store
+
+  TOKEN MANAGEMENT:
+    ALL tool tokens in Nango (never in Workers)
+    Infrastructure secrets in CF Secrets Store
+    User auth: D1 edge JWT (RS256, 24h expiry)
+    MCP auth: CF Access service token + HMAC (15-min TTL)
+```
+
+---
+
+## Live URLs
+
+```
+  gateway.dev.integratewise.ai       ✅ ALIVE (all services healthy)
+  pipeline.dev.integratewise.ai      ✅ ALIVE (secured, SERVICE_SECRET)
+  mcp.integratewise.ai               ✅ ALIVE (18 tools, auth required)
+  integratewise-knowledge             ✅ ALIVE (Workers AI embeddings)
+  integratewise-intelligence          ✅ ALIVE
+  integratewise-mcp-connector         ✅ ALIVE
+  bff/workflow                        ✅ ALIVE
+  webhook-ingress                     ✅ ALIVE
+  continuity                          ✅ ALIVE (new)
+  Twin (Open WebUI)                   ✅ ALIVE (Hostinger, Grok-4.3)
+```
+
+---
+
+## The Spine Abstraction Principle
+
+```
+  BEFORE IntegrateWise:
+    Claude → HubSpot (direct, stateless, no memory)
+    ChatGPT → HubSpot (direct, stateless, no memory)
+    3 agents × 10 tools = 30 connections. No shared truth.
+
+  AFTER IntegrateWise:
+    All tools → Spine (one normalized truth, once)
+    Claude → Spine via MCP (never touches HubSpot)
+    ChatGPT → Spine via MCP (never touches HubSpot)
+    10 tools × 1 Spine = 10 connections total. Forever.
+    All agents see same truth. Memory persists across all.
+
+  ONCE A TOOL IS CONNECTED:
+    No AI agent ever reads from that tool directly again.
+    Spine IS the tool, normalized.
+    Agents don't know which tool data came from.
+    All credentials live in Nango, accessed only by connector layer.
+
+  "Connect once. Your AI speaks first."
+```
+
+---
+
+_One Twin. One Spine. One Memory. One Protocol (MCP). One Loop._
+_Normalize once, render anywhere. The system never starts cold._
