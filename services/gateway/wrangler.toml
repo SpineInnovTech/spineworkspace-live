@@ -526,7 +526,10 @@ id = "d610b2da55bf437ba90444f93077e1c6"
 
 [env.prod]
 name = "gateway-prod"
-route = { pattern = "gateway.integratewise.ai", custom_domain = true }
+routes = [
+  { pattern = "gateway.integratewise.ai", custom_domain = true },
+  { pattern = "auth.integratewise.ai", custom_domain = true },
+]
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
