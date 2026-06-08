@@ -376,7 +376,7 @@ These are indicators, not the final architectural truth.
 ### Runtime state (May 2026)
 
 - 22+ CF Workers deployed
-- IntegrateWise MCP = connected (16 tools)
+- IntegrateWise MCP = connected (20 tools)
 - n8n Workflows = connected
 - Hermes Agent = connected
 - Active Memory Layer = live on Cloudflare (D1, KV, AI Search) with Supabase (memory.\* schema) as the Fortress backup

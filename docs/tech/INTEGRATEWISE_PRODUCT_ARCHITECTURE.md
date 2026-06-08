@@ -255,17 +255,18 @@ CF Zero Trust:
   MCP external: CF-Access-Client-Id + CF-Access-Client-Secret + x-tenant-id
   Gateway validates Service Token ↔ tenant mapping (cross-tenant impersonation blocked)
 
-Auth (two-stage, per D-011):
-  INITIAL USERS (CF edge only, no Supabase):
-    D1 creates tenant + user at signup (no Supabase involved)
-    Gateway issues JWT from D1 tenant record
-    Injects: x-tenant-id, x-user-id, x-user-role
-    Promotion to Supabase: manual decision after reviewing usage patterns.
+Auth (unified — Cloudflare; supersedes the two-stage Supabase model):
+  ALL USERS:
+    Identity: Cloudflare Access SSO (Google + GitHub). No password.
+    Session:  Gateway validates CF Access JWT, resolves tenant from D1,
+              issues/propagates Gateway JWT (RS256).
+    Injects:  x-tenant-id, x-user-id, x-user-role
+    Zero Supabase auth. (Supabase is the fortress DATA record only — never auth.)
 
-  PROMOTED USERS (after review):
-    Supabase auth (Google SSO / email+password / PKCE)
-    Full Supabase RLS + fortress backup
-    Same gateway JWT flow — downstream workers don't know the difference.
+  DATA PROMOTION (separate concern from auth):
+    Initial users:  D1-edge only (tenant + user created at signup).
+    Promoted users: + Supabase fortress backup (DATA durability + RLS).
+    Auth is IDENTICAL for both — downstream workers don't know the difference.
 
   Internal workers: trust cf-worker header via service bindings
 ```
@@ -794,7 +795,7 @@ intelligence        think, act, govern, agents,           Service binding to pip
                     Signal engine. Proposals. HITL.
 
 connector           loader, mcp-connector, store          Nango key. R2 bucket.
-                    Nango OAuth. MCP server (16 tools).
+                    Nango OAuth. MCP server (20 tools).
                     Webhook intake. File store.
 
 knowledge           (standalone)                          Service binding to pipeline.
@@ -899,7 +900,7 @@ WIRE 12   Paywall (Stripe/Razorpay webhook → tier → frontend gate)
 ✅ CF Workflow (TriageWorkflow — durable execution)
 ✅ HITL gate Durable Object
 ✅ Nango connector layer (30+ tools, OAuth, token refresh)
-✅ MCP server (16 tools)
+✅ MCP server (20 tools)
 ✅ Session capture (/v1/mcp/capture_session)
 ✅ MorningContextBuilder (morning-context-builder.ts)
 ✅ Zero Trust (CF Access, 4 public domains, service bindings)

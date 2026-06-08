@@ -1,12 +1,18 @@
 # Auth Migration Design: Supabase Auth → Cloudflare Zero Trust
 
-**Status:** DESIGN — Ready for implementation  
+**Status:** COMPLETE — Cloudflare Access (Google + GitHub) + Gateway D1 JWT is live. Zero Supabase auth.  
 **Authority:** Nirmal, Founder  
-**Date:** June 3, 2026
+**Date:** June 3, 2026 (migrated; updated 2026-06-09)
+
+> **Outcome:** All authentication now flows through Cloudflare Access SSO and the
+> Gateway-issued D1 JWT (RS256). `auth-provider.tsx` was rewritten with zero
+> Supabase auth imports. Supabase remains ONLY the fortress DATA record of truth
+> (RLS, durability) — it is never an auth path. The inventory below is retained
+> as the historical migration record.
 
 ---
 
-## Current State
+## Current State (historical — pre-migration)
 
 Every authenticated request in IntegrateWise currently passes through Supabase Auth in some form. The migration target is Cloudflare Zero Trust (Access) for all authentication, with the Gateway remaining the single point of tenant resolution and authorization.
 
