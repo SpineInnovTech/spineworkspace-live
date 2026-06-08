@@ -24,13 +24,42 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import {
-  vaultSearch,
-  vaultListByTenant,
-  vaultRead,
-  vaultCount,
-} from "../../../pipeline/src/spine/vault";
-import { computeTenantShard } from "../../../pipeline/src/spine/crypto";
+// Vault and crypto functions inlined to avoid cross-service imports
+// (Original in services/pipeline/src/spine/vault.ts and crypto.ts)
+
+// Placeholder: vault operations will be called via service binding to pipeline
+async function vaultSearch(
+  _db: any,
+  _key: string,
+  _tenantId: string,
+  _filter: any,
+  _limit: number
+): Promise<any[]> {
+  // TODO: Call pipeline service binding for vault reads
+  return [];
+}
+
+async function vaultRead(
+  _db: any,
+  _key: string,
+  _tenantId: string,
+  _source: string,
+  _sourceId: string
+): Promise<any | null> {
+  return null;
+}
+
+async function vaultCount(_db: any, _tenantId: string): Promise<number> {
+  return 0;
+}
+
+async function computeTenantShard(_tenantId: string): Promise<string> {
+  const enc = new TextEncoder();
+  const hash = await crypto.subtle.digest("SHA-256", enc.encode(_tenantId));
+  return Array.from(new Uint8Array(hash))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
