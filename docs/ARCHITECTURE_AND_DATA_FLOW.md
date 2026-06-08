@@ -331,42 +331,54 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
 │  L1 — WORKSPACE (integratewise-live/apps/web)                               │
-│  Where you WORK. One domain + Personal. Forest + Paper.                      │
+│  Where you WORK. Personal + Work toggle. Forest + Paper.                     │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
 │  │ LEFT NAV          │  MAIN CANVAS                                       │  │
 │  │                   │                                                    │  │
-│  │ PERSONAL          │  The user always sees their Personal view:         │  │
-│  │  • Home           │    hub-home, today, bookmarks, knowledge,          │  │
-│  │  • Today          │    decisions, founder-projects (if founder)         │  │
-│  │  • Bookmarks      │                                                    │  │
-│  │  • Knowledge      │                                                    │  │
-│  │  • Decisions      │                                                    │  │
+│  │ [🧑‍💻 Personal]     │  WorkspaceView = "PERSONAL" | "WORK"               │  │
+│  │ [🏢 Work    ]     │  Toggle in sidebar header. Two modes.              │  │
 │  │                   │                                                    │  │
-│  │ ─────────         │                                                    │  │
+│  │ ═══════════════   │  ═══════════════════════════════════════════════    │  │
 │  │                   │                                                    │  │
-│  │ WORK (one domain) │  The user sees ONE department view:                │  │
-│  │  (resolved from   │                                                    │  │
-│  │   user.department)│  If CSM → Customer Success views (43)              │  │
-│  │                   │  If Sales → Sales views (2)                        │  │
-│  │  • Dashboard      │  If Marketing → Marketing views (7)               │  │
-│  │  • [domain views] │  If Engineer → Product & Eng views (13)           │  │
-│  │  • Tasks          │  If Finance → Finance views (5)                   │  │
-│  │  • ...            │  If Founder → BizOps views (29)                   │  │
+│  │ PERSONAL VIEW:    │  /personal/*                                       │  │
+│  │  • Dashboard      │  Personal Dashboard                                │  │
+│  │  • Today          │  Hub Today (what's on your plate)                  │  │
+│  │  • Tasks          │  Your tasks                                        │  │
+│  │  • Calendar       │  Your meetings                                     │  │
+│  │  • Notes          │  Personal notes                                    │  │
+│  │  • Projects       │  Your projects                                     │  │
+│  │  • Knowledge Hub  │  Personal knowledge                                │  │
+│  │  • Bookmarks      │  Saved items                                       │  │
+│  │  • What's New     │  System updates                                    │  │
+│  │  • AI Chat        │  Quick Twin access                                 │  │
 │  │                   │                                                    │  │
-│  │ ─────────         │  ONE domain. Not all 12. Not a picker.            │  │
+│  │ ═══════════════   │  ═══════════════════════════════════════════════    │  │
+│  │                   │                                                    │  │
+│  │ WORK VIEW:        │  /work/*                                           │  │
+│  │  (ONE domain,     │  Resolved from user.department at login.           │  │
+│  │   resolved from   │  Loads that domain's workNavigation only.          │  │
+│  │   user.department)│                                                    │  │
+│  │                   │  Example (if CSM):                                 │  │
+│  │  • Dashboard      │    accounts, today, tasks, meetings, renewals,     │  │
+│  │  • [domain nav]   │    risk-matrix, at-risk, health-scores,            │  │
+│  │  • ...            │    api-portfolio, platform-health...               │  │
+│  │                   │                                                    │  │
+│  │                   │  Example (if Sales):                               │  │
+│  │                   │    pipeline, pipeline-kanban, deals, contacts,     │  │
+│  │                   │    activities, forecasting, quotes, sequences...   │  │
+│  │                   │                                                    │  │
+│  │ ═══════════════   │                                                    │  │
 │  │ CONNECTORS        │  /connectors   Nango Connect                       │  │
 │  │ SETTINGS          │  /settings     Tenant config                       │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
-│  131 views exist across 12 departments × 11 industry overlays.               │
-│  But each user sees only: Personal + their ONE department.                   │
-│                                                                              │
+│  12 domains × 11 industry overlays = 131 total views built.                  │
+│  Each user sees: Personal (10 items) + ONE domain's work views.              │
 │  Resolved by: tenant_users.department → workspace-config.ts                  │
-│  The sidebar loads ONE domain's workNavigation. Nothing else.                │
 │  Data: gateway.dev.integratewise.ai → D1 spine_vault (encrypted)            │
 │  Auth: CF Access (Google/GitHub) → Gateway JWT                               │
-│  Design: Forest + Paper tokens (--iw-forest, --iw-paper, --iw-gold)         │
+│  Design: Forest + Paper (--iw-forest, --iw-paper, --iw-gold)                │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
                               │
