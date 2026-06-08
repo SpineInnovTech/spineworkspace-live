@@ -1,10 +1,36 @@
 # IntegrateWise — MCP + ADK + Routing + Spine Cache + Memory Architecture
 
-> **Date:** June 8, 2026 | **Authority:** Nirmal (Founder) | **Version:** FINAL (1.0)
-> **Status:** LIVE — MCP server (20 tools), Spine, and memory loop responding
+> **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.1
+> **Status:** Canonical | LIVE — MCP server (20 tools), Spine, and memory loop responding
 > **Scope:** The read/consumption stack and the governed write stack, end to end.
 > Companion to `docs/ARCHITECTURE_AND_DATA_FLOW.md` (system-wide flow) and
 > `ARCHITECTURE_DECISIONS.md` (decision log).
+
+---
+
+## Changelog
+
+**v1.1 (2026-06-09) — Clarified Canonical Architecture**
+
+- Completed Sections 3–8 covering the governed write flow and execution path.
+- Standardized the canonical tool count to **20** across all architecture documents.
+- Clarified the Continuity Bridge ↔ MCP relationship:
+  - MCP is the interface.
+  - Continuity Bridge is the composed product.
+  - Internal access via `continuity-tool-server`.
+  - External access via `mcp.integratewise.ai`.
+- Clarified ADK placement above Gateway:
+  - Stateless capability resolution only.
+  - No tenant access. No data access. No I/O before Gateway authorization.
+- Clarified Gateway responsibility:
+  - Request assembly (auth + tenant + policy envelope).
+  - Data context remains the responsibility of Spine Cache.
+- Removed duplicate explanatory notes introduced during parallel edits.
+- Aligned the architecture narrative with the rendered system diagram.
+
+**v1.0 — Initial Canonical Architecture**
+
+- Layered model, hard boundaries, and the five walls.
 
 ---
 
