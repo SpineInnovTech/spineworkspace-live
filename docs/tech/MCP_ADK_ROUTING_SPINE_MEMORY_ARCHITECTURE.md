@@ -84,23 +84,6 @@ different directions of the same pipe.
 > endpoint is the same interface exposed to **external** agents (Claude, ChatGPT)
 > that live outside the Bridge.
 
-> **Why ADK sits above Gateway on LLM-initiated calls is safe:** the ADK is
-> pure and stateless — it does **zero I/O** (no D1, KV, or network reads). It
-> only parses the capability name and resolves it against the in-process schema.
-> No tenant data is touched until the request passes the Gateway auth/policy
-> gate immediately below it. Capability resolution on an unauthenticated request
-> reveals nothing and changes nothing.
-
-> **Reconciling "MCP" with the IW Continuity Bridge:** the Twin does not open a
-> raw connection to the public MCP server. It reaches this stack through the
-> **IW Continuity Bridge** (`continuity-tool-server → pipeline`), which is the
-> Twin's client into the MCP/Session channel described here. In other words:
-> MCP is the **internal interface**; the Bridge is the **composition** that wraps
-> auth + gateway + MCP + continuity into one experience. The public
-> `mcp.integratewise.ai` endpoint is the same interface exposed to **external**
-> agents (Claude, ChatGPT) that sit outside the Bridge. See
-> `docs/ARCHITECTURE_AND_DATA_FLOW.md`.
-
 **ADK before Gateway is safe.** On an LLM-initiated call the first hop is ADK,
 which sits "above" Gateway in the diagram. ADK does zero I/O and holds no state —
 it only resolves a capability name to an implementation and emits planning hints.
