@@ -116,7 +116,9 @@ export function SignUpPage({
             <LogoMark size={28} color="#FFFFFF" />
             <span className="text-xl font-bold text-white tracking-tight">IntegrateWise</span>
           </div>
-          <p className="text-white/60 text-[10px] font-iw-mono uppercase tracking-wider">AI that thinks in context. Waits for approvals.</p>
+          <p className="text-white/60 text-[10px] font-iw-mono uppercase tracking-wider">
+            AI that thinks in context. Waits for approvals.
+          </p>
         </div>
 
         <div className="relative z-10 space-y-8 mt-[-40px]">
@@ -185,7 +187,9 @@ export function SignUpPage({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Full Name */}
             <div>
-              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">Full Name</label>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">
+                Full Name
+              </label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
@@ -201,7 +205,9 @@ export function SignUpPage({
 
             {/* Email */}
             <div>
-              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">Work Email</label>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">
+                Work Email
+              </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
@@ -217,7 +223,9 @@ export function SignUpPage({
 
             {/* Password */}
             <div>
-              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">Password</label>
+              <label className="text-xs font-bold text-muted-foreground mb-1.5 block">
+                Password
+              </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
@@ -291,10 +299,7 @@ export function SignUpPage({
               />
               <span className="text-xs text-muted-foreground leading-relaxed">
                 I agree to the{" "}
-                <span className="text-primary font-bold hover:underline">
-                  Terms of Service
-                </span>{" "}
-                and{" "}
+                <span className="text-primary font-bold hover:underline">Terms of Service</span> and{" "}
                 <span className="text-primary font-bold hover:underline">Privacy Policy</span>
               </span>
             </label>

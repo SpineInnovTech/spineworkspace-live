@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Bot, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { AIChat } from "@/components/l2/ai-chat";
+import { AIChat } from "@/components/_deprecated/l2-removed/ai-chat";
 import { type CTXEnum } from "@/components/l2/spine/types";
 import { cn } from "@/lib/utils";
 

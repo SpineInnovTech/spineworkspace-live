@@ -1,24 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowLeft,
-  Check,
-  Eye,
-  FileText,
-  Link2,
-  Pencil,
-  Save,
-} from "lucide-react";
+import { ArrowLeft, Check, Eye, FileText, Link2, Pencil, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { DocumentPriority, DocumentRegistryEntry, DocumentStatus } from "./document-governance-types";
+import type {
+  DocumentPriority,
+  DocumentRegistryEntry,
+  DocumentStatus,
+} from "./document-governance-types";
 
 function renderMarkdown(md: string): string {
-  const escaped = md
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  const escaped = md.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   return escaped
     .split("\n")
@@ -99,10 +92,7 @@ export function DocumentWikiEditor({ doc, notes, onBack, onSave }: DocumentWikiE
             </button>
           ))}
         </div>
-        <Button
-          onClick={handleSave}
-          className="bg-[#1a3a2a] hover:bg-[#2d5a3d] text-[#e8e0d0]"
-        >
+        <Button onClick={handleSave} className="bg-[#1a3a2a] hover:bg-[#2d5a3d] text-[#e8e0d0]">
           {saved ? <Check className="w-4 h-4 mr-1" /> : <Save className="w-4 h-4 mr-1" />}
           {saved ? "Saved" : "Save"}
         </Button>
@@ -195,7 +185,9 @@ export function DocumentWikiEditor({ doc, notes, onBack, onSave }: DocumentWikiE
           )}
 
           {(mode === "preview" || mode === "split") && (
-            <div className={cn("flex flex-col overflow-hidden", mode === "split" ? "w-1/2" : "w-full")}>
+            <div
+              className={cn("flex flex-col overflow-hidden", mode === "split" ? "w-1/2" : "w-full")}
+            >
               <div className="px-4 py-2 border-b border-[#e6e0d0] text-[10px] font-bold uppercase tracking-wider text-[#6b6556] bg-[#faf8f3] flex items-center gap-1.5">
                 <Link2 className="w-3 h-3" />
                 Wiki Preview

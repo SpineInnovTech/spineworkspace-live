@@ -5,9 +5,9 @@
  */
 import { useState, useMemo } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
-import { PendingApprovalsCard } from "@/components/l2/approvals/pending-approvals-card";
-import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
-import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
+import { PendingApprovalsCard } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";
+import { ApprovalModal } from "@/components/_deprecated/l2-removed/approvals/approval-modal";
+import type { PendingApproval } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";
 import { useL2Recommendations, useL2Decide } from "@/hooks/use-l2";
 import type { L2Recommendation } from "@/lib/l2-client";
 

@@ -50,7 +50,9 @@ export const router = createBrowserRouter([
                   className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
                   style={{ borderColor: "var(--iw-forest)" }}
                 />
-                <p className="text-muted-foreground text-sm font-iw-mono">Loading IntegrateWise...</p>
+                <p className="text-muted-foreground text-sm font-iw-mono">
+                  Loading IntegrateWise...
+                </p>
               </div>
             </div>
           }

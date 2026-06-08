@@ -814,7 +814,7 @@ export function MemoryPanelEnhanced({ entityType, entityId }: PanelProps): React
 }
 
 // Import new L2 panels
-import { ContextPanel } from "./context-panel";
+import { ContextPanel } from "@/components/l2/cognitive/panels/context-panel";
 import { ThinkPanel } from "./think-panel";
 import { PolicyPanel } from "./policy-panel";
 import { CorrectRedoPanel } from "./correct-redo-panel";

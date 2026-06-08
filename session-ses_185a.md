@@ -3801,7 +3801,7 @@ Let me analyze the conversation history and update the anchored summary accordin
 - `packages/connectors/src/lib/nango.ts` — Nango token management
 - `packages/coda-pack/package.json` — **FIXED**: scripts now use `packs` binary (not `packs-sdk`)
 - `packages/coda-pack/pack.ts` — Coda pack manifest (validates clean)
-- `services/mcp-connector/src/handlers/tools.ts` — **FIXED**: KB descriptions updated (R2/D1/Supabase), org_memory Zod schemas fixed (topic/tier/governance_state), book._ Zod schemas added, personal_memory Zod schemas + TOOL_DEFINITIONS added. \*\*INVOKE SWITCH STILL NEEDS book._ and personal_memory cases.\*\*
+- `services/mcp-connector/src/handlers/tools.ts` — **FIXED**: KB descriptions updated (R2/D1/Supabase), org*memory Zod schemas fixed (topic/tier/governance_state), book.* Zod schemas added, personal*memory Zod schemas + TOOL_DEFINITIONS added. \*\*INVOKE SWITCH STILL NEEDS book.* and personal_memory cases.\*\*
 - `services/mcp-connector/src/handlers/spine-tools.ts` — Spine-native tool implementations
 - `services/mcp-connector/src/lib/access-auth.ts` — Cloudflare Access OAuth (223 lines) — KEEP
 - `services/mcp-connector/src/lib/jwt-verify.ts` — Supabase JWT verification (243 lines) — **TO REMOVE** in auth Phase 3
@@ -7894,10 +7894,10 @@ Now I have the complete picture. Here is the actual execution flow traced from c
 ```
 
 /api/v1/billing/_ -> INTERNAL_BILLING (billingApp.fetch)
-/api/v1/tenants/_ -> INTERNAL_TENANTS (tenantsApp.fetch)
-/api/v1/support/_ -> INTERNAL_SUPPORT (adminApp.fetch, path-rewritten)
+/api/v1/tenants/_ -> INTERNAL*TENANTS (tenantsApp.fetch)
+/api/v1/support/* -> INTERNAL*SUPPORT (adminApp.fetch, path-rewritten)
 /api/v1/analytics -> BFF
-/api/v1/agents/_ -> INTELLIGENCE
+/api/v1/agents/* -> INTELLIGENCE
 /api/v1/connectors/_ -> CONNECTOR (with special OAuth/status/list sub-routes)
 /api/v1/connector/_ -> CONNECTOR
 /api/v1/loader/_ -> CONNECTOR
@@ -8024,8 +8024,8 @@ This is the **consolidated** connector (v3.6) that merges loader + mcp-connector
 /api/v1/connector -> Health info (GET only)
 /internal/_ -> internalRoutes.fetch()
 /api/v1/loader/_ -> loaderWorker.fetch() (path rewritten: /api/v1/loader/_ -> /internal/_)
-/api/v1/connector/{mcp_path} -> mcpApp.fetch() (strips prefix, maps EDGE_DB -> DB)
-/files/_, /upload/_ -> storeApp.fetch()
+/api/v1/connector/{mcp*path} -> mcpApp.fetch() (strips prefix, maps EDGE_DB -> DB)
+/files/*, /upload/\_ -> storeApp.fetch()
 /api/v1/connector/execute -> POST only: executes tool via loaderWorker, re-ingests result to PIPELINE_QUEUE
 /nango/webhook -> POST only: forwarded to loaderWorker
 /default -> loaderWorker.fetch() (catch-all)
@@ -8078,18 +8078,18 @@ This is the **consolidated** pipeline (v3.6) that merges normalizer + spine-v2. 
 /api/v1/pipeline/entities -> GET: D1 domain-partitioned query (bypasses Supabase)
 /api/v1/pipeline/entities/batch -> POST: batch D1 queries
 /api/v1/pipeline/entities/counts -> GET: entity type counts from D1
-/api/v1/pipeline/links -> GET/POST: link_data table in D1
+/api/v1/pipeline/links -> GET/POST: link*data table in D1
 /api/v1/pipeline/spine/{type} -> D1 domain query (compat route)
 /api/v1/pipeline/spine/{type}/schema -> Supabase spine_schema_registry
 /api/v1/pipeline/spine/{type}/{id}/completeness -> D1 + schema completeness
 /api/v1/continuity/ingest -> POST: uploads markdown to AI Search
 /api/v1/db-proxy -> POST: Supabase PostgREST proxy (zero trust)
-/api/write, /v1/spine/_ (POST) -> Spine WRITE: spineWorker.fetch() + D1 edge mirror
+/api/write, /v1/spine/* (POST) -> Spine WRITE: spineWorker.fetch() + D1 edge mirror
 /api/entities/_, /api/entity/_ -> spineWorker.fetch() (reads)
 /api/signals/_ -> spineWorker.fetch()
 /api/dashboard/_ -> spineWorker.fetch()
 /v1/spine/entities -> D1 or spineWorker fallback
-/spine/_ -> spineWorker.fetch()
+/spine/\_ -> spineWorker.fetch()
 /api/v1/memory/\* -> spineWorker.fetch()
 /default -> normalizerWorker.fetch()
 
@@ -8139,16 +8139,16 @@ This is the **consolidated** intelligence (v3.6) that merges think + act + gover
 
 /health -> Health check
 /v1/memory/evolution -> POST: upload evolutionary memory to AI Search
-/v1/memory/kanban-snapshot -> POST: compile kanban snapshot from D1 task_data
-/act/_ -> actApp.fetch() (action execution)
+/v1/memory/kanban-snapshot -> POST: compile kanban snapshot from D1 task*data
+/act/* -> actApp.fetch() (action execution)
 /policies/_, /approve/_, /audit/_, /govern/_ -> governApp.fetch() (policy engine)
 /v1/proposals/_ -> governApp.fetch() (proposal management)
 /v1/memory/_ -> handleMemory() -- D1 reads/writes
 /v1/ops/_ -> handleOps() -- sync status, metrics in D1
-/v1/swarm/_ -> handleSwarm() -- bulk cleanup via AGENT_COLONY Workflow
-/v1/triage/_ -> handleTriage() -- autonomous triage via TRIAGE_WORKFLOW
-/v1/knowledge/_ -> handleKnowledge() -- D1 org_memory reads
-/colony/_, /agents/_ -> agentsApp.fetch() (agent colony)
+/v1/swarm/_ -> handleSwarm() -- bulk cleanup via AGENT*COLONY Workflow
+/v1/triage/* -> handleTriage() -- autonomous triage via TRIAGE*WORKFLOW
+/v1/knowledge/* -> handleKnowledge() -- D1 org*memory reads
+/colony/*, /agents/_ -> agentsApp.fetch() (agent colony)
 /v1/cognitive/_, /v1/brainstorm, /v1/decisions, /v1/trust, /v1/simulation, /v1/drift, /v1/twin, /v1/insights
 -> cognitiveBrain.fetch() (Flow C context-to-truth, brainstorm, digital twin)
 /default -> thinkWorker.fetch() (signals, intelligence, accelerators)
@@ -8565,11 +8565,11 @@ The `handleMemory()` function (line 798) reads directly from D1:
 ```
 
 Personal memory: env.D1.prepare("SELECT _ FROM personal_memory WHERE tenant_id = ? AND user_id = ?")
-Conversational: env.D1.prepare("SELECT _ FROM conversational_memory WHERE tenant_id = ?")
-Org memory: env.D1.prepare("SELECT _ FROM org_memory WHERE tenant_id = ?")
-Episodes: env.D1.prepare("SELECT _ FROM cross_data WHERE type = 'episode' ...")
-Learnings: env.D1.prepare("SELECT _ FROM cross_data WHERE type = 'learning' ...")
-Proposals: env.D1.prepare("SELECT _ FROM governance_data WHERE type = 'approval' ...")
+Conversational: env.D1.prepare("SELECT _ FROM conversational*memory WHERE tenant_id = ?")
+Org memory: env.D1.prepare("SELECT * FROM org*memory WHERE tenant_id = ?")
+Episodes: env.D1.prepare("SELECT * FROM cross*data WHERE type = 'episode' ...")
+Learnings: env.D1.prepare("SELECT * FROM cross*data WHERE type = 'learning' ...")
+Proposals: env.D1.prepare("SELECT * FROM governance_data WHERE type = 'approval' ...")
 Stats: env.D1.prepare("SELECT COUNT(\*) FROM personal_memory / conversational_memory / org_memory")
 
 ```
@@ -8617,11 +8617,11 @@ kb.topic_list → SELECT FROM kb_topic_policies WHERE ... (D1, line 1816)
 **Memory Tool Reads (Supabase directly):**
 ```
 
-memory.read_conversational → Supabase PostgREST /rest/v1/conversational_memory (line 1904)
+memory.read*conversational → Supabase PostgREST /rest/v1/conversational_memory (line 1904)
 memory.search_org → Supabase PostgREST /rest/v1/org_memory (line 2006)
 memory.read_personal → Supabase PostgREST /rest/v1/personal_memory (line 2362)
 book.get_episodes → Supabase PostgREST /rest/v1/episodes (line 2152)
-book.get_episode → Supabase PostgREST /rest/v1/episodes?select=_,primitives(_) (line 2186)
+book.get_episode → Supabase PostgREST /rest/v1/episodes?select=*,primitives(\_) (line 2186)
 book.search_by_entity → Supabase PostgREST /rest/v1/episodes (line 2324)
 
 ```

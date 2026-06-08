@@ -123,10 +123,7 @@ export function useDocumentGovernance() {
     });
   }, []);
 
-  const getNotes = useCallback(
-    (docId: string) => overrides[docId]?.notes || "",
-    [overrides]
-  );
+  const getNotes = useCallback((docId: string) => overrides[docId]?.notes || "", [overrides]);
 
   return {
     documents,

@@ -36,7 +36,9 @@ class ModuleErrorBoundary extends Component<
               <span className="text-3xl">⚠️</span>
             </div>
             <div className="font-medium text-muted-foreground">Failed to load module</div>
-            <div className="text-xs text-muted-foreground/80 font-iw-mono">{this.props.moduleId}</div>
+            <div className="text-xs text-muted-foreground/80 font-iw-mono">
+              {this.props.moduleId}
+            </div>
             <button
               onClick={() => this.setState({ hasError: false })}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:bg-iw-forest-bright transition-colors"

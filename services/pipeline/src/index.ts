@@ -41,7 +41,8 @@ export interface Env {
   ENABLE_SIGNALS?: string;
   SYNC_SECRET?: string;
   TRIAGE_BOT_API_KEY?: string; // Triage Bot is the sole writer to memory
-  SPINE_STORAGE?: R2Bucket;
+  SPINE_STORAGE: R2Bucket;
+  SPINE_ENCRYPTION_KEY: string;
   AI_SEARCH?: any; // Cloudflare AI Search Namespace binding (optional — degrades gracefully)
 }
 
@@ -1686,8 +1687,8 @@ export default {
     // ── TWIN TOOL SERVER: org + conversational memory search (SERVICE_SECRET) ──
     if (url.pathname === "/v1/memory/org-search" && request.method === "GET") {
       const tenantId = request.headers.get("x-tenant-id");
-      if (!tenantId) return json({ error: "x-tenant-id required" }, 400);
-      if (!env.CACHE_DB) return json({ error: "CACHE_DB not configured" }, 500);
+      if (!tenantId) return json({ error: "x-tenant-id required" }, { status: 400 });
+      if (!env.CACHE_DB) return json({ error: "CACHE_DB not configured" }, { status: 500 });
 
       const q = (url.searchParams.get("q") || "").trim();
       const limit = Math.min(parseInt(url.searchParams.get("limit") || "10", 10), 50);
@@ -1720,8 +1721,8 @@ export default {
 
     if (url.pathname === "/v1/memory/conversational-search" && request.method === "GET") {
       const tenantId = request.headers.get("x-tenant-id");
-      if (!tenantId) return json({ error: "x-tenant-id required" }, 400);
-      if (!env.CACHE_DB) return json({ error: "CACHE_DB not configured" }, 500);
+      if (!tenantId) return json({ error: "x-tenant-id required" }, { status: 400 });
+      if (!env.CACHE_DB) return json({ error: "CACHE_DB not configured" }, { status: 500 });
 
       const q = (url.searchParams.get("q") || "").trim();
       const hours = parseInt(url.searchParams.get("hours") || "0", 10);
@@ -1746,7 +1747,11 @@ export default {
       const result = await env.CACHE_DB.prepare(query)
         .bind(...params)
         .all();
-      return json({ success: true, data: result.results || [], count: result.results?.length || 0 });
+      return json({
+        success: true,
+        data: result.results || [],
+        count: result.results?.length || 0,
+      });
     }
 
     // ── STRICT TENANT BOUNDARY GUARD ──
@@ -2232,7 +2237,7 @@ export default {
     }
 
     // Default: normalizer handles pipeline status/monitoring
-    return normalizerWorker.fetch(request, env);
+    return normalizerWorker.fetch(request, env as any);
   },
 
   /**

@@ -1454,23 +1454,23 @@ CHANNEL 1 — VIA CONNECTOR (pull-based, Nango-managed OAuth)
   → OR webhook-ingress receives real-time event
   → SPINE SCHEMA HYDRATION (validate entity types against tenant_spine_config)
   → Loader (8 stages) → Normalizer (8 stages) → Spine D1
-  
+
   This is the standard path for 30+ supported tools.
   Auth: Nango holds tokens. D1 holds config. KV holds status.
 
 CHANNEL 2 — VIA API WRAPPER (non-MCP tools, REST APIs wrapped by us)
   Two sub-paths:
-  
+
   2A — Nango-authed (tool supports OAuth, we wrap it)
     Same as Channel 1 but for tools without native connector adapters.
     Auth via Nango → API call → response wrapped →
     SPINE SCHEMA HYDRATION → Loader → Normalizer → Spine D1
-  
+
   2B — API Router / Key-based (tool uses API key, no OAuth)
     Auth: API key stored in D1 (tenant config) or KV
     Our wrapper calls tool API → response →
     SPINE SCHEMA HYDRATION → Loader → Normalizer → Spine D1
-  
+
   HARD RULE: ALL non-MCP data ingestion goes through Loader → Normalizer.
   Nothing touches Spine without the pipeline. Period.
 
@@ -1482,18 +1482,18 @@ CHANNEL 3 — VIA MCP (protocol-native, two sub-paths)
     → Routed to Loader → Normalizer → Spine D1
     Same pipeline. MCP is just the transport.
     Example: a custom integration that speaks MCP but pushes CRM records.
-    
+
   3B — NATIVE MCP (true protocol-native speakers)
     Claude / ChatGPT / Perplexity / Agent frameworks → mcp.integratewise.ai
     Auth: CF Zero Trust Service Token + Bearer JWT
     These are READERS + GOVERNED WRITERS:
       Read: D1 Spine + Vectorize Memory (via spine.*, memory.* MCP tools)
       Write: memory.propose → Triage Bot → governed path
-    
+
     Native MCP clients DO NOT go through Loader/Normalizer.
     WHY: data is already structured/normalized by protocol definition.
     They speak directly to the Spine through the protocol adapter.
-    
+
     BUT: they NEVER write to Spine directly.
     They can only: read Spine, read Memory, propose to governance.
 ```
@@ -1667,38 +1667,47 @@ NA5 Spine Publisher      — Publishes structured entity to D1 Cache and context
 ## D10. Edge-Case Lifecycles
 
 ### 1. New Connection Post-Onboarding
+
 Connecting a new tool via the Nango Connect UI immediately triggers a delta sync pull (bypassing the 5-minute cron queue) to hydrate the new entity types and update the `tenant_spine_config` within the 12×11 matrix.
 
 ### 2. Detailed Ingest Queue States (`CONNECTOR_STATUS` KV)
-* `not_connected`
-* `oauth_pending`
-* `oauth_complete` (Nango holds tokens, sync not started)
-* `syncing_initial` (Creamy initial load in progress)
-* `sync_complete` (Spine contains baseline data, dashboard ready)
-* `sync_error` (Identifies the failed loader/normalizer stage)
-* `syncing_delta` (Background poll active)
+
+- `not_connected`
+- `oauth_pending`
+- `oauth_complete` (Nango holds tokens, sync not started)
+- `syncing_initial` (Creamy initial load in progress)
+- `sync_complete` (Spine contains baseline data, dashboard ready)
+- `sync_error` (Identifies the failed loader/normalizer stage)
+- `syncing_delta` (Background poll active)
 
 ### 3. Knowledge Ingestion Ordering
+
 If context files (Drive, Slack messages) reference entities not yet synced to Spine, the linking is deferred to a background `entity-linker` job to prevent orphaned context records.
 
 ### 4. Entity Eviction & Soft Deletes
+
 Deleted records in HubSpot/Salesforce are not hard-deleted from Spine. Instead, they are marked with a soft delete tombstone flag (`is_deleted = true`) to prevent the Twin from proposing operations on ghost entities.
 
 ### 5. Reindex Reverse Verification
+
 The reindex job verifies Vectorize embeddings against R2. If an embedding exists in Vectorize but the corresponding raw doc is missing from R2, it is flagged as `orphaned_vector` for manual review.
 
 ### 6. Personal Memory Auto-Promotion Thresholds
+
 A behavioral pattern or context rule candidate is auto-promoted to personal memory when it occurs in **5 or more distinct sessions** within a rolling 30-day window, with a pattern detection confidence score **≥ 0.70**.
 
 ### 7. Triage Bot Initial Load Scoring
+
 To prevent raw data ingestion from flooding the approved `org_memory`, the initial load documents are scored dynamically by document category:
-* **Architecture Docs:** base confidence **0.90**
-* **Meeting Transcripts:** base confidence **0.70**
-* **Work Notes:** base confidence **0.75**
+
+- **Architecture Docs:** base confidence **0.90**
+- **Meeting Transcripts:** base confidence **0.70**
+- **Work Notes:** base confidence **0.75**
 
 ### 8. Gateway vs. Governance Boundaries
-* **Gateway:** Auth, Zero Trust, rate limits, CORS, context packaging. (Enforcer)
-* **Governance (Triage Bot):** Proposal workflow, scoring, conflict detection, HITL approvals. (Decision Engine)
+
+- **Gateway:** Auth, Zero Trust, rate limits, CORS, context packaging. (Enforcer)
+- **Governance (Triage Bot):** Proposal workflow, scoring, conflict detection, HITL approvals. (Decision Engine)
 
 ---
 
@@ -1707,4 +1716,3 @@ _One Twin. Model-agnostic. One Spine. One protocol adapter (MCP). One loop that 
 _Real Twin and Digital Twin. Working together through shared context, memory, and governance._
 _Build the memory loop first. Everything else falls into place._
 _One document. Complete. Final._
-

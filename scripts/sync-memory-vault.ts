@@ -37,22 +37,22 @@ function parseFrontmatter(content: string) {
   const fmText = match[1];
   const bodyText = match[2];
   const frontmatter: Record<string, any> = {};
-  fmText.split('\n').forEach(line => {
-    const parts = line.split(':');
+  fmText.split("\n").forEach((line) => {
+    const parts = line.split(":");
     if (parts.length >= 2) {
       const key = parts[0].trim();
-      const val = parts.slice(1).join(':').trim();
-      if (val === 'true') frontmatter[key] = true;
-      else if (val === 'false') frontmatter[key] = false;
-      else if (!isNaN(Number(val)) && val !== '') frontmatter[key] = Number(val);
-      else if (val.startsWith('[') && val.endsWith(']')) {
+      const val = parts.slice(1).join(":").trim();
+      if (val === "true") frontmatter[key] = true;
+      else if (val === "false") frontmatter[key] = false;
+      else if (!isNaN(Number(val)) && val !== "") frontmatter[key] = Number(val);
+      else if (val.startsWith("[") && val.endsWith("]")) {
         try {
           frontmatter[key] = JSON.parse(val.replace(/'/g, '"'));
         } catch {
           frontmatter[key] = val;
         }
       } else {
-        frontmatter[key] = val.replace(/^['"]|['"]$/g, '');
+        frontmatter[key] = val.replace(/^['"]|['"]$/g, "");
       }
     }
   });
@@ -84,7 +84,7 @@ async function walkDir(dir: string, files: string[] = []): Promise<string[]> {
 // execute batch via wrangler d1 execute
 function executeBatch(statements: string[], label: string): void {
   if (statements.length === 0) return;
-  const tmpFile = `/tmp/iw_sync_batch_${Date.now()}_${Math.floor(Math.random()*1000)}.sql`;
+  const tmpFile = `/tmp/iw_sync_batch_${Date.now()}_${Math.floor(Math.random() * 1000)}.sql`;
   const content = statements.join("\n");
   require("node:fs").writeFileSync(tmpFile, content, "utf-8");
 
@@ -124,7 +124,7 @@ async function main() {
     total_org: 0,
     decisions: {},
     conversational: {},
-    org: {}
+    org: {},
   };
 
   // 1. Process Decisions
@@ -160,9 +160,9 @@ async function main() {
             source: "decisions_log",
             file_name: filename,
             proposed_by: frontmatter.proposed_by || "system",
-            date: frontmatter.date || now.split('T')[0],
+            date: frontmatter.date || now.split("T")[0],
             session: frontmatter.session || "manual",
-            entity_refs: frontmatter.entity_refs || []
+            entity_refs: frontmatter.entity_refs || [],
           };
 
           const stmt = `INSERT OR REPLACE INTO org_memory (id, tenant_id, topic, category, content, source_session_id, governance_state, version, metadata, created_at, updated_at)
@@ -172,10 +172,10 @@ async function main() {
       }
 
       indexData.decisions[filename] = {
-        date: frontmatter.date || new Date().toISOString().split('T')[0],
+        date: frontmatter.date || new Date().toISOString().split("T")[0],
         agent: frontmatter.proposed_by || "system",
         decision_count: fileDecisionCount,
-        topics: fileTopics
+        topics: fileTopics,
       };
     }
   }
@@ -193,7 +193,7 @@ async function main() {
     const id = `cm-${hash.slice(0, 16)}`;
     const now = new Date().toISOString();
 
-    const sessionId = filename.replace(/\.(md|txt|json)$/i, '');
+    const sessionId = filename.replace(/\.(md|txt|json)$/i, "");
     const stmt = `INSERT OR IGNORE INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
       VALUES ('${escapeSQL(id)}', '${TENANT_ID}', '${escapeSQL(sessionId)}', 'session_ingest', 'user', '${escapeSQL(content)}', '${escapeSQL(JSON.stringify({ source: "conversational_vault", file_name: filename }))}', '${now}');`;
     sqlStatements.push(stmt);
@@ -203,7 +203,7 @@ async function main() {
       id,
       session_id: sessionId,
       size_bytes: content.length,
-      synced_at: now
+      synced_at: now,
     };
   }
   indexData.total_conversational = convCount;
@@ -220,7 +220,7 @@ async function main() {
     const hash = createHash("sha256").update(content).digest("hex");
     const id = `om-${hash.slice(0, 16)}`;
     const now = new Date().toISOString();
-    const title = frontmatter.title || filename.replace(/\.(md|txt)$/i, '').replace(/[-_]/g, ' ');
+    const title = frontmatter.title || filename.replace(/\.(md|txt)$/i, "").replace(/[-_]/g, " ");
 
     const category = frontmatter.category || "insight";
     const department = frontmatter.department || "general";
@@ -236,7 +236,7 @@ async function main() {
       category,
       department,
       size_bytes: content.length,
-      synced_at: now
+      synced_at: now,
     };
   }
   indexData.total_org = orgCount;
@@ -253,7 +253,10 @@ async function main() {
     const BATCH_SIZE = 20;
     for (let i = 0; i < sqlStatements.length; i += BATCH_SIZE) {
       const batch = sqlStatements.slice(i, i + BATCH_SIZE);
-      executeBatch(batch, `Batch ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(sqlStatements.length / BATCH_SIZE)}`);
+      executeBatch(
+        batch,
+        `Batch ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(sqlStatements.length / BATCH_SIZE)}`
+      );
     }
   } else {
     console.log("\n✓ No database sync statements needed.");

@@ -18,7 +18,6 @@ import {
   computeTenantShard,
   importKey,
   type SpineEntity,
-  type SealedEnvelope,
 } from "./crypto";
 
 // ─── D1 Table Management ────────────────────────────────────────────────────

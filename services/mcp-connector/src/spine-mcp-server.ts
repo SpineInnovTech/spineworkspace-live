@@ -23,7 +23,6 @@ import {
   ListToolsRequestSchema,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
 // Vault and crypto functions inlined to avoid cross-service imports
 // (Original in services/pipeline/src/spine/vault.ts and crypto.ts)
 
@@ -51,14 +50,6 @@ async function vaultRead(
 
 async function vaultCount(_db: any, _tenantId: string): Promise<number> {
   return 0;
-}
-
-async function computeTenantShard(_tenantId: string): Promise<string> {
-  const enc = new TextEncoder();
-  const hash = await crypto.subtle.digest("SHA-256", enc.encode(_tenantId));
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -89,74 +80,6 @@ interface SchemaProjection {
 }
 
 // ─── MCP Access Gate ─────────────────────────────────────────────────────────
-
-/**
- * Validates that the caller has a legitimate MCP service token.
- *
- * Token flow:
- *   Client authenticates via CF Zero Trust (Service Token headers)
- *   → Gateway validates → issues short-lived MCP access token (HMAC-signed)
- *   → Client passes token to MCP server
- *   → MCP server verifies HMAC signature against MCP_SERVICE_SECRET
- *
- * Without valid token: 401. No exceptions.
- * This prevents raw connections that bypass Gateway auth.
- */
-async function validateMcpToken(
-  token: string,
-  secret: string,
-  tenantId: string
-): Promise<{ valid: boolean; reason?: string }> {
-  if (!token || !secret) {
-    return { valid: false, reason: "Missing MCP access token" };
-  }
-
-  // Token format: base64(payload).base64(hmac)
-  const parts = token.split(".");
-  if (parts.length !== 2) {
-    return { valid: false, reason: "Malformed token" };
-  }
-
-  const [payloadB64, sigB64] = parts;
-
-  // Verify HMAC
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["verify"]
-  );
-
-  const sigBytes = Uint8Array.from(atob(sigB64), (c) => c.charCodeAt(0));
-  const valid = await crypto.subtle.verify("HMAC", key, sigBytes, enc.encode(payloadB64));
-
-  if (!valid) {
-    return { valid: false, reason: "Invalid signature" };
-  }
-
-  // Decode payload and check expiry + tenant match
-  try {
-    const payload = JSON.parse(atob(payloadB64)) as {
-      tenant_id: string;
-      user_id: string;
-      exp: number;
-    };
-
-    if (Date.now() > payload.exp) {
-      return { valid: false, reason: "Token expired" };
-    }
-
-    if (payload.tenant_id !== tenantId) {
-      return { valid: false, reason: "Tenant mismatch" };
-    }
-
-    return { valid: true };
-  } catch {
-    return { valid: false, reason: "Payload decode failed" };
-  }
-}
 
 /**
  * Issue an MCP access token (called by Gateway after auth).
@@ -555,7 +478,7 @@ async function dispatchSpineTool(
 
 // ─── Embedding Helper ────────────────────────────────────────────────────────
 
-async function generateEmbedding(env: SpineMcpEnv, text: string): Promise<number[]> {
+async function generateEmbedding(_env: SpineMcpEnv, text: string): Promise<number[]> {
   // Use Cloudflare AI for embeddings (bge-base-en-v1.5 produces 768-dim,
   // but we're using 1536-dim Vectorize index — so use text-embedding-ada-002 compatible)
   // For now, generate a placeholder that can be replaced with real embedding call
@@ -563,7 +486,6 @@ async function generateEmbedding(env: SpineMcpEnv, text: string): Promise<number
   const encoder = new TextEncoder();
   const data = encoder.encode(text);
   const hash = await crypto.subtle.digest("SHA-256", data);
-  const arr = new Float32Array(hash);
 
   // Expand to 1536 dimensions (placeholder — replace with real embedding)
   const embedding = new Array(1536).fill(0);

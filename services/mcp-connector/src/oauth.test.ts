@@ -58,7 +58,11 @@ describe("MCP Connector - OAuth Resource Server", () => {
   });
 
   it("returns 401 with WWW-Authenticate when /tools has no token", async () => {
-    const res = await app.request("https://mcp.integratewise.ai/tools", { method: "GET" }, createOAuthEnv());
+    const res = await app.request(
+      "https://mcp.integratewise.ai/tools",
+      { method: "GET" },
+      createOAuthEnv()
+    );
 
     expect(res.status).toBe(401);
     expect(res.headers.get("WWW-Authenticate")).toContain("resource_metadata=");
@@ -95,7 +99,11 @@ describe("MCP Connector - OAuth Resource Server", () => {
     const code = "code_test_oauth";
     await env.MCP_IDEMPOTENCY.put(
       `oauth_code:${code}`,
-      JSON.stringify({ tenant_id: "integratewise", scope: "mcp:tools", expires_at: Date.now() + 600000 })
+      JSON.stringify({
+        tenant_id: "integratewise",
+        scope: "mcp:tools",
+        expires_at: Date.now() + 600000,
+      })
     );
 
     const res = await app.request(

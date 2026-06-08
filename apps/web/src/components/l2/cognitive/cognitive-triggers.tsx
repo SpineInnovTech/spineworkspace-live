@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useCallback, useState } from "react";
-import { useL2Drawer } from "./l2-drawer-animated";
+import { useL2Drawer, type L2Surface } from "./l2-drawer-animated";
 import { toast } from "sonner";
 
 // ─── Awareness Profile Types ────────────────────────────────────────────────
@@ -190,7 +190,7 @@ export function useCognitiveTriggers() {
           trigger: "twin",
           contextType: "signal",
           contextId: signal.entity_id || signal.id,
-          requestedSurface: profile.panel_entitlements[0] || "context",
+          requestedSurface: (profile.panel_entitlements[0] as L2Surface) || "context",
         });
       }, 500);
     },

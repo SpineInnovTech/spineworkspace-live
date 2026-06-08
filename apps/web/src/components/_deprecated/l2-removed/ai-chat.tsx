@@ -30,8 +30,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { useSpine } from "./spine/spine-client";
-import { type CTXEnum } from "./spine/types";
+import { useSpine } from "@/components/l2/spine/spine-client";
+import { type CTXEnum } from "@/components/l2/spine/types";
 import { cognitive } from "@/lib/api-client";
 
 // ─── Types ──────────────────────────────────────────────────────────────────

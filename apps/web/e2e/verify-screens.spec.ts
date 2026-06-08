@@ -16,20 +16,22 @@ test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
 
     // Expect loading state to finish and Welcome screen to appear
     await expect(page.locator("text=Welcome to IntegrateWise")).toBeVisible({ timeout: 15000 });
-    
+
     // Choose "Work" use case by selecting the specific button with unique text
     await page.locator('button:has-text("Professional workflow")').click();
-    
+
     // Check that Continue button becomes active and click it
     const continueBtn = page.locator('button:has-text("Continue")');
     await expect(continueBtn).toBeEnabled();
     await continueBtn.click();
-    
+
     // Check that we moved to Step 2 (Profile screen)
     await expect(page.locator("text=Step 2 of 4")).toBeVisible();
   });
 
-  test("loads workspace dashboard directly with mock completed onboarding state", async ({ page }) => {
+  test("loads workspace dashboard directly with mock completed onboarding state", async ({
+    page,
+  }) => {
     // Inject onboarding completed state to bypass onboarding flow
     await page.addInitScript(() => {
       localStorage.setItem(
@@ -57,7 +59,8 @@ test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
     await page.keyboard.press("Control+j");
 
     // Verify cognitive drawer opens by asserting search input placeholder
-    await expect(page.locator("[placeholder='Search evidence / reasoning...']")).toBeVisible({ timeout: 8000 });
+    await expect(page.locator("[placeholder='Search evidence / reasoning...']")).toBeVisible({
+      timeout: 8000,
+    });
   });
 });
-

@@ -111,7 +111,6 @@ export async function handleAuthorizeConfirm(
   request: Request,
   env: OAuthAuthServerEnv
 ): Promise<Response> {
-  const url = new URL(request.url);
   const formData = await request.formData();
   const redirect_uri = formData.get("redirect_uri")?.toString();
   const state = formData.get("state")?.toString() || "";

@@ -219,7 +219,10 @@ export function DocumentGovernanceWorkbench() {
                 )}
               >
                 {item.dotColor ? (
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ background: item.dotColor }} />
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ background: item.dotColor }}
+                  />
                 ) : (
                   <span className="w-4 text-center text-xs opacity-70">◉</span>
                 )}

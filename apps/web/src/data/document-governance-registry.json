@@ -7,9 +7,7 @@
     "description": "What IntegrateWise is, who it is for, what it does. Derived from Product Document v1.0.",
     "status": "locked",
     "priority": "critical",
-    "tags": [
-      "product"
-    ],
+    "tags": ["product"],
     "linked": "Product Doc v1.0",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -23,10 +21,7 @@
     "description": "Landing page copy, feature sections, hero messaging, CTAs. Sourced from One-Pager and Product Document.",
     "status": "pending",
     "priority": "critical",
-    "tags": [
-      "gtm",
-      "product"
-    ],
+    "tags": ["gtm", "product"],
     "linked": "One-Pager, Product Doc v1.0",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -40,9 +35,7 @@
     "description": "Detailed documentation for each feature — User Workbench, Twin, Memory Views, MCP, Watchers, AI Connectors.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "product"
-    ],
+    "tags": ["product"],
     "linked": "Architecture Doc v3.0",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -56,9 +49,7 @@
     "description": "Pricing tiers, what is included at each level, usage-based components.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "gtm"
-    ],
+    "tags": ["gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -72,9 +63,7 @@
     "description": "MCP endpoints, authentication, request/response schemas, rate limits, error codes.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "Architecture Doc v3.0 §4",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -88,9 +77,7 @@
     "description": "Client SDKs for connecting to IntegrateWise from external applications.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -104,10 +91,7 @@
     "description": "How to connect specific tools — CRM, support desk, communication platforms, documentation systems.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "product",
-      "eng"
-    ],
+    "tags": ["product", "eng"],
     "linked": "Architecture Doc v3.0 §4-6",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -121,9 +105,7 @@
     "description": "Get from zero to first connected tool in under 10 minutes.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "product"
-    ],
+    "tags": ["product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -137,9 +119,7 @@
     "description": "Step-by-step guides for common use cases.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "product"
-    ],
+    "tags": ["product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -153,10 +133,7 @@
     "description": "Public-facing architecture overview. Non-sensitive version of Architecture Doc.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "arch",
-      "product"
-    ],
+    "tags": ["arch", "product"],
     "linked": "Architecture Doc v3.0",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -170,9 +147,7 @@
     "description": "What changed in each release.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -186,9 +161,7 @@
     "description": "Detailed technical changelog for developers.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -202,9 +175,7 @@
     "description": "One-pagers, battle cards, objection handling, demo scripts.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "gtm"
-    ],
+    "tags": ["gtm"],
     "linked": "One-Pager",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -218,10 +189,7 @@
     "description": "Public-safe investor presentation. No sensitive metrics.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "gtm",
-      "strategy"
-    ],
+    "tags": ["gtm", "strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -235,9 +203,7 @@
     "description": "Logo files, color palette, typography, usage guidelines.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "gtm"
-    ],
+    "tags": ["gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -251,10 +217,7 @@
     "description": "Customer stories including the $8M account proof point.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "gtm",
-      "product"
-    ],
+    "tags": ["gtm", "product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -268,9 +231,7 @@
     "description": "Campaign briefs, content calendar, launch plans.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "gtm"
-    ],
+    "tags": ["gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -284,10 +245,7 @@
     "description": "Planned features and improvements.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "product",
-      "gtm"
-    ],
+    "tags": ["product", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -301,10 +259,7 @@
     "description": "Product walkthroughs, feature demos.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "gtm",
-      "product"
-    ],
+    "tags": ["gtm", "product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -318,10 +273,7 @@
     "description": "How IntegrateWise handles security — data isolation, access control, encryption.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "eng",
-      "arch"
-    ],
+    "tags": ["eng", "arch"],
     "linked": "Architecture Doc v3.0 §12",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -335,9 +287,7 @@
     "description": "GDPR, SOC2 readiness, data residency, privacy policy.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -351,10 +301,7 @@
     "description": "Frequently asked questions.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "product",
-      "gtm"
-    ],
+    "tags": ["product", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -368,9 +315,7 @@
     "description": "Troubleshooting guides, known issues.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "product"
-    ],
+    "tags": ["product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -384,9 +329,7 @@
     "description": "Searchable repository of articles.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "product"
-    ],
+    "tags": ["product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -400,9 +343,7 @@
     "description": "How to participate in the community.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "gtm"
-    ],
+    "tags": ["gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -416,9 +357,7 @@
     "description": "Integration marketplace listings.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "gtm"
-    ],
+    "tags": ["gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -432,10 +371,7 @@
     "description": "Deep-dive papers on memory, governance, continuity.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -449,9 +385,7 @@
     "description": "Open-source components, contribution guidelines.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -465,9 +399,7 @@
     "description": "How partners integrate and co-sell.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "gtm"
-    ],
+    "tags": ["gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -481,10 +413,7 @@
     "description": "Complete technical architecture. Spine, pipelines, MCP, surfaces, governance, security.",
     "status": "locked",
     "priority": "critical",
-    "tags": [
-      "arch",
-      "eng"
-    ],
+    "tags": ["arch", "eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -498,10 +427,7 @@
     "description": "Deep dive into the Spine — storage layers, access patterns, persistence guarantees.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "arch",
-      "eng"
-    ],
+    "tags": ["arch", "eng"],
     "linked": "Architecture Doc v3.0 §9",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -515,10 +441,7 @@
     "description": "Entity schemas, relationship graphs, field definitions.",
     "status": "inprogress",
     "priority": "high",
-    "tags": [
-      "eng",
-      "arch"
-    ],
+    "tags": ["eng", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -532,9 +455,7 @@
     "description": "Service-to-service APIs. Spine read/write, memory promotion, governance gate.",
     "status": "inprogress",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -548,9 +469,7 @@
     "description": "VPS layout, Docker networks, Cloudflare Workers, storage topology.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -564,9 +483,7 @@
     "description": "How watchers work — detection, fetch, normalization, error handling.",
     "status": "drafted",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -580,9 +497,7 @@
     "description": "Internal automation — triggers, schedules, promotion flows, writeback logic.",
     "status": "inprogress",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -596,9 +511,7 @@
     "description": "How to deploy, update, rollback.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -612,9 +525,7 @@
     "description": "Scaling, failover, monitoring, alerting.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -628,9 +539,7 @@
     "description": "Provider configs — Hostinger, Cloudflare, Supabase, Infisical, OpenRouter.",
     "status": "drafted",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -644,10 +553,7 @@
     "description": "Provider costs, optimization, budget tracking.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy",
-      "eng"
-    ],
+    "tags": ["strategy", "eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -661,9 +567,7 @@
     "description": "Incident response, escalation paths, post-mortem templates.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -677,9 +581,7 @@
     "description": "Common failure modes, diagnostic steps, resolution patterns.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -693,9 +595,7 @@
     "description": "Internal monitoring — system health, pipeline status, error rates.",
     "status": "inprogress",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -709,10 +609,7 @@
     "description": "How the Twin reasons — skill architecture, model orchestration, Hermes engine.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "arch",
-      "eng"
-    ],
+    "tags": ["arch", "eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -726,10 +623,7 @@
     "description": "Approval gates, lineage tracking, policy enforcement, promotion rules.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "arch",
-      "eng"
-    ],
+    "tags": ["arch", "eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -743,10 +637,7 @@
     "description": "Multi-model reasoning, skill invocation, handoff to user's agentic claw.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "arch",
-      "eng"
-    ],
+    "tags": ["arch", "eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -760,9 +651,7 @@
     "description": "Prompt construction, system prompts, skill prompts, context management.",
     "status": "inprogress",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -776,9 +665,7 @@
     "description": "Guardrails, output validation, drift detection, content safety.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -792,10 +679,7 @@
     "description": "How the system prevents AI drift — memory anchoring, context reconstruction.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "eng",
-      "arch"
-    ],
+    "tags": ["eng", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -809,10 +693,7 @@
     "description": "Rules governing promotion from conversational to personal or organisational.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "eng",
-      "arch"
-    ],
+    "tags": ["eng", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -826,9 +707,7 @@
     "description": "Performance measurement — accuracy, relevance, governance compliance.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -842,9 +721,7 @@
     "description": "Access control, data handling, secret rotation, incident response.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -858,9 +735,7 @@
     "description": "Role-based access, memory boundary enforcement, API auth.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -874,9 +749,7 @@
     "description": "What triggers approval, who approves, escalation paths.",
     "status": "drafted",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -890,9 +763,7 @@
     "description": "Standard operating procedures for daily work.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -906,9 +777,7 @@
     "description": "Market research, competitive analysis, technology evaluation.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -922,10 +791,7 @@
     "description": "Features in experimentation — hypotheses, prototypes, results.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng",
-      "product"
-    ],
+    "tags": ["eng", "product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -939,9 +805,7 @@
     "description": "Request for Comments on significant engineering decisions.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -955,9 +819,7 @@
     "description": "Key decisions from internal meetings.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -971,9 +833,7 @@
     "description": "How new team members get up to speed.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -987,9 +847,7 @@
     "description": "Team structure, roles, responsibilities.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1003,9 +861,7 @@
     "description": "Testing strategy, test plans, quality gates.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1019,9 +875,7 @@
     "description": "File structure, naming conventions, documentation hierarchy.",
     "status": "drafted",
     "priority": "medium",
-    "tags": [
-      "eng"
-    ],
+    "tags": ["eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1035,9 +889,7 @@
     "description": "Where IntegrateWise is going. Long-term vision for memory-native operating systems.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1051,10 +903,7 @@
     "description": "The CSM/architect convergence. The $8M account. Why this matters.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1068,10 +917,7 @@
     "description": "Core beliefs — memory-first, governance-by-default, model-independence.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "product"
-    ],
+    "tags": ["strategy", "product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1085,9 +931,7 @@
     "description": "How IntegrateWise operates — doctrines, standards, quality bars.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1101,10 +945,7 @@
     "description": "The story IntegrateWise tells. Key messages, positioning language.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1118,10 +959,7 @@
     "description": "What to build, in what order, for whom.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "strategy",
-      "product"
-    ],
+    "tags": ["strategy", "product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1135,10 +973,7 @@
     "description": "How IntegrateWise reaches the market.",
     "status": "pending",
     "priority": "critical",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1152,10 +987,7 @@
     "description": "Pricing model, revenue streams, unit economics.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1169,10 +1001,7 @@
     "description": "ICP definition, persona mapping, segment prioritization.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1186,10 +1015,7 @@
     "description": "Who else is in the space. Where IntegrateWise differs.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1203,10 +1029,7 @@
     "description": "Feature-by-feature comparison with alternatives.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1220,10 +1043,7 @@
     "description": "Category definition, positioning statement.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1237,10 +1057,7 @@
     "description": "Onboarding flow, time-to-value, expansion triggers.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "product"
-    ],
+    "tags": ["strategy", "product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1254,9 +1071,7 @@
     "description": "Why users stay. Stickiness, switching costs, memory lock-in.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1270,10 +1085,7 @@
     "description": "Moving upmarket. Enterprise requirements, certifications, procurement.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1287,9 +1099,7 @@
     "description": "Growing beyond initial ICP. New segments, verticals, use cases.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1303,10 +1113,7 @@
     "description": "Model independence, provider abstraction, reasoning architecture.",
     "status": "drafted",
     "priority": "critical",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1320,10 +1127,7 @@
     "description": "Product to platform evolution. Extension points, ecosystem.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1337,10 +1141,7 @@
     "description": "Connector ecosystem growth. Partners, community, marketplace.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1354,10 +1155,7 @@
     "description": "Multi-tenant, role-based, organizational policies, compliance.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1371,10 +1169,7 @@
     "description": "Supporting multi-agent ecosystems. Orchestration model.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1388,10 +1183,7 @@
     "description": "How memory evolves — new types, sharing, cross-org, memory markets.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1405,10 +1197,7 @@
     "description": "How continuity extends — new providers, connections, surfaces.",
     "status": "drafted",
     "priority": "medium",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1422,10 +1211,7 @@
     "description": "Abstraction across AI providers — routing, fallback, cost.",
     "status": "drafted",
     "priority": "medium",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1439,10 +1225,7 @@
     "description": "Certifications, compliance frameworks, trust signals.",
     "status": "drafted",
     "priority": "high",
-    "tags": [
-      "strategy",
-      "eng"
-    ],
+    "tags": ["strategy", "eng"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1456,10 +1239,7 @@
     "description": "Product, engineering, platform roadmaps. What ships when.",
     "status": "pending",
     "priority": "critical",
-    "tags": [
-      "strategy",
-      "product"
-    ],
+    "tags": ["strategy", "product"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1473,10 +1253,7 @@
     "description": "Which partners, partner program, co-sell and co-build.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy",
-      "gtm"
-    ],
+    "tags": ["strategy", "gtm"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1490,9 +1267,7 @@
     "description": "Potential acquisitions — connectors, memory startups, complementary tools.",
     "status": "pending",
     "priority": "low",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1506,9 +1281,7 @@
     "description": "Fundraising strategy, use of funds, milestones.",
     "status": "pending",
     "priority": "high",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1522,9 +1295,7 @@
     "description": "Strategic risks — market, technical, competitive, execution.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1538,10 +1309,7 @@
     "description": "3-5 year architecture direction. Distributed memory, federated Spine, edge.",
     "status": "drafted",
     "priority": "medium",
-    "tags": [
-      "strategy",
-      "arch"
-    ],
+    "tags": ["strategy", "arch"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1555,9 +1323,7 @@
     "description": "Ongoing research — market sizing, trends, user patterns.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,
@@ -1571,9 +1337,7 @@
     "description": "Adjacent opportunities enabled by the memory layer.",
     "status": "pending",
     "priority": "medium",
-    "tags": [
-      "strategy"
-    ],
+    "tags": ["strategy"],
     "linked": "",
     "owner": "IntegrateWise LLP",
     "schema_version": 1,

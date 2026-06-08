@@ -36,7 +36,7 @@ function makeMockQuery(data: any) {
   const result: any = {
     then: (onfulfilled?: any, onrejected?: any) => promise.then(onfulfilled, onrejected),
     catch: (onrejected?: any) => promise.catch(onrejected),
-    single: () => makeMockQuery(Array.isArray(data) ? (data[0] || null) : data),
+    single: () => makeMockQuery(Array.isArray(data) ? data[0] || null : data),
     eq: (col: string, val: any) => result,
     neq: (col: string, val: any) => result,
     gt: (col: string, val: any) => result,

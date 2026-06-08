@@ -54,32 +54,62 @@ export interface SidebarNavItem {
   dotColor?: string;
 }
 
-export const DOCUMENT_VIEWS: Record<
-  DocumentViewId,
-  { title: string; description: string }
-> = {
+export const DOCUMENT_VIEWS: Record<DocumentViewId, { title: string; description: string }> = {
   all: {
     title: "All Documents",
     description: "Complete document governance across public, internal, and strategy",
   },
-  public: { title: "Public Docs", description: "Customer-facing and ecosystem-visible information" },
-  "public-product": { title: "Product & Website", description: "Product overview, website, features, pricing" },
+  public: {
+    title: "Public Docs",
+    description: "Customer-facing and ecosystem-visible information",
+  },
+  "public-product": {
+    title: "Product & Website",
+    description: "Product overview, website, features, pricing",
+  },
   "public-docs": { title: "Documentation", description: "API docs, integration guides, tutorials" },
-  "public-gtm": { title: "GTM & Sales", description: "Sales collateral, case studies, brand assets" },
-  "public-support": { title: "Support & Community", description: "Security, compliance, FAQ, knowledge base" },
+  "public-gtm": {
+    title: "GTM & Sales",
+    description: "Sales collateral, case studies, brand assets",
+  },
+  "public-support": {
+    title: "Support & Community",
+    description: "Security, compliance, FAQ, knowledge base",
+  },
   internal: { title: "Internal Docs", description: "Operational and proprietary knowledge" },
-  "internal-arch": { title: "Architecture & Engineering", description: "System architecture, data models, infrastructure" },
+  "internal-arch": {
+    title: "Architecture & Engineering",
+    description: "System architecture, data models, infrastructure",
+  },
   "internal-ops": { title: "Operations & DevOps", description: "Deployment, runbooks, monitoring" },
-  "internal-ai": { title: "AI & Cognition", description: "Cognitive layer, governance, agent orchestration" },
+  "internal-ai": {
+    title: "AI & Cognition",
+    description: "Cognitive layer, governance, agent orchestration",
+  },
   "internal-org": { title: "Organizational", description: "SOPs, onboarding, org structure" },
   strategy: { title: "Strategy Docs", description: "Decision-making and competitive thinking" },
-  "strategy-vision": { title: "Vision & Direction", description: "Vision, founder thesis, messaging" },
-  "strategy-market": { title: "Market & GTM Strategy", description: "Product strategy, monetization, positioning" },
-  "strategy-platform": { title: "Platform & Technical Strategy", description: "AI, platform, memory, continuity strategies" },
-  "status-locked": { title: "Locked Documents", description: "Finalized and approved — source of truth" },
+  "strategy-vision": {
+    title: "Vision & Direction",
+    description: "Vision, founder thesis, messaging",
+  },
+  "strategy-market": {
+    title: "Market & GTM Strategy",
+    description: "Product strategy, monetization, positioning",
+  },
+  "strategy-platform": {
+    title: "Platform & Technical Strategy",
+    description: "AI, platform, memory, continuity strategies",
+  },
+  "status-locked": {
+    title: "Locked Documents",
+    description: "Finalized and approved — source of truth",
+  },
   "status-drafted": { title: "Drafted Documents", description: "Written but not yet finalized" },
   "status-inprogress": { title: "In Progress", description: "Actively being worked on" },
-  "status-pending": { title: "Pending Documents", description: "Not yet created — awaiting prioritization" },
+  "status-pending": {
+    title: "Pending Documents",
+    description: "Not yet created — awaiting prioritization",
+  },
 };
 
 export const SUBCATEGORY_LABELS: Record<string, string> = {

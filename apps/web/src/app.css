@@ -17,29 +17,29 @@ body,
    * ============================================================ */
 
   /* Paper Base (Backgrounds) */
-  --iw-paper: #F4F0E8;
-  --iw-paper-warm: #EBE5D8;
-  --iw-paper-deep: #E0D9C8;
+  --iw-paper: #f4f0e8;
+  --iw-paper-warm: #ebe5d8;
+  --iw-paper-deep: #e0d9c8;
 
   /* Ink (Texts) */
-  --iw-ink: #0C0C0C;
+  --iw-ink: #0c0c0c;
 
   /* Forest (Primary Green) */
-  --iw-forest: #1A3A2A;
-  --iw-forest-mid: #2D5A3D;
-  --iw-forest-bright: #3D7A50;
+  --iw-forest: #1a3a2a;
+  --iw-forest-mid: #2d5a3d;
+  --iw-forest-bright: #3d7a50;
 
   /* Gold (Accents) */
-  --iw-gold: #B8943F;
-  --iw-gold-light: #D4AC5A;
-  --iw-gold-pale: #F0E0B0;
+  --iw-gold: #b8943f;
+  --iw-gold-light: #d4ac5a;
+  --iw-gold-pale: #f0e0b0;
 
   /* Neutrals & Accents */
-  --iw-slate: #1A2E4A;
-  --iw-slate-mid: #2A4A6A;
-  --iw-red: #8B2020;
-  --iw-rule: #C4BAA8;
-  --iw-rule-light: #D8D0C0;
+  --iw-slate: #1a2e4a;
+  --iw-slate-mid: #2a4a6a;
+  --iw-red: #8b2020;
+  --iw-rule: #c4baa8;
+  --iw-rule-light: #d8d0c0;
 
   /* Semantic Mappings */
   --background: var(--iw-paper);
@@ -48,22 +48,22 @@ body,
   --card-foreground: var(--iw-ink);
   --popover: var(--iw-paper-warm);
   --popover-foreground: var(--iw-ink);
-  
+
   --primary: var(--iw-forest);
   --primary-foreground: var(--iw-paper);
-  
+
   --secondary: var(--iw-paper-warm);
   --secondary-foreground: var(--iw-ink);
-  
+
   --muted: var(--iw-paper-deep);
   --muted-foreground: var(--iw-slate);
-  
+
   --accent: var(--iw-gold);
   --accent-foreground: var(--iw-ink);
-  
+
   --destructive: var(--iw-red);
   --destructive-foreground: var(--iw-paper);
-  
+
   --border: var(--iw-rule);
   --input: transparent;
   --input-background: var(--iw-paper-warm);
@@ -209,7 +209,8 @@ body,
   --font-iw-mono: "IBM Plex Mono", monospace;
 
   /* Standard overrides */
-  --font-sans: "Instrument Sans", "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    "Instrument Sans", "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
 
   /* Custom Borders */
@@ -229,7 +230,12 @@ body,
     -moz-osx-font-smoothing: grayscale;
     background-image: var(--background-image-tactile-noise);
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     text-wrap: balance;
   }
   p {
@@ -289,7 +295,7 @@ html {
   border: 2.5px solid rgba(26, 58, 42, 0.5); /* Forest Green (1a3a2a) border */
 }
 .glass-card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 1px;
   border-radius: inherit;

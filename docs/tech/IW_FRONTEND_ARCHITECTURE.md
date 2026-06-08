@@ -121,17 +121,17 @@ per route/context. Each store calls ONE endpoint that returns everything it need
 
 ```typescript
 // Pattern: one projection endpoint per workbench view
-const morningContext = await $fetch('/api/v1/projections/morning-context', {
-  headers: { 'x-tenant-id': tenantId }
-})
+const morningContext = await $fetch("/api/v1/projections/morning-context", {
+  headers: { "x-tenant-id": tenantId },
+});
 
 const entity360 = await $fetch(`/api/v1/projections/entity360/${entityId}`, {
-  headers: { 'x-tenant-id': tenantId }
-})
+  headers: { "x-tenant-id": tenantId },
+});
 
-const governanceBoard = await $fetch('/api/v1/projections/governance/board', {
-  headers: { 'x-tenant-id': tenantId }
-})
+const governanceBoard = await $fetch("/api/v1/projections/governance/board", {
+  headers: { "x-tenant-id": tenantId },
+});
 ```
 
 ### API Base
@@ -401,153 +401,168 @@ iw-workspace/
 ```typescript
 // types/entity.ts
 export interface Entity {
-  id: string
-  name: string
-  healthScore: number          // 0-100
-  healthTrend: 'up' | 'down' | 'stable'
-  arr: number                  // annual recurring revenue in cents
-  tier: 'enterprise' | 'pro' | 'starter' | 'free'
-  renewalDate: string          // ISO date
-  openTickets: number
-  lastActivity: string         // ISO date
-  csm: string                  // assigned CSM name
-  domain: string               // company domain
-  industry: string
+  id: string;
+  name: string;
+  healthScore: number; // 0-100
+  healthTrend: "up" | "down" | "stable";
+  arr: number; // annual recurring revenue in cents
+  tier: "enterprise" | "pro" | "starter" | "free";
+  renewalDate: string; // ISO date
+  openTickets: number;
+  lastActivity: string; // ISO date
+  csm: string; // assigned CSM name
+  domain: string; // company domain
+  industry: string;
 }
 
 // types/signal.ts
 export interface Signal {
-  id: string
-  entityId: string
-  entityName: string
-  type: 'health_drop' | 'renewal_approaching' | 'engagement_drop' |
-        'arr_change' | 'support_escalation' | 'signal_cluster' |
-        'goal_at_risk' | 'stale_data' | 'memory_conflict' | 'context_gap'
-  severity: 'critical' | 'high' | 'medium' | 'low'
-  title: string
-  body: string
-  evidence: string[]
-  createdAt: string            // ISO date
+  id: string;
+  entityId: string;
+  entityName: string;
+  type:
+    | "health_drop"
+    | "renewal_approaching"
+    | "engagement_drop"
+    | "arr_change"
+    | "support_escalation"
+    | "signal_cluster"
+    | "goal_at_risk"
+    | "stale_data"
+    | "memory_conflict"
+    | "context_gap";
+  severity: "critical" | "high" | "medium" | "low";
+  title: string;
+  body: string;
+  evidence: string[];
+  createdAt: string; // ISO date
 }
 
 // types/proposal.ts
 export interface Proposal {
-  id: string
-  entityId: string
-  entityName: string
-  title: string
-  body: string
-  confidence: number           // 0.0-1.0
-  risk: number                 // 0.0-1.0
-  category: string
-  evidence: string[]
-  state: 'pending' | 'approved' | 'rejected' | 'deferred' | 'executed'
-  proposedBy: 'twin' | 'human' | 'system'
-  createdAt: string
+  id: string;
+  entityId: string;
+  entityName: string;
+  title: string;
+  body: string;
+  confidence: number; // 0.0-1.0
+  risk: number; // 0.0-1.0
+  category: string;
+  evidence: string[];
+  state: "pending" | "approved" | "rejected" | "deferred" | "executed";
+  proposedBy: "twin" | "human" | "system";
+  createdAt: string;
 }
 
 // types/memory.ts
 export interface MemoryEntry {
-  id: string
-  category: 'doctrine' | 'decision' | 'workflow' | 'policy' |
-            'insight' | 'pattern' | 'commitment' | 'learning'
-  title: string
-  body: string
-  entityRefs: string[]
-  confidence: number
-  governanceState: 'staging' | 'approved' | 'published'
-  source: string
-  createdAt: string
+  id: string;
+  category:
+    | "doctrine"
+    | "decision"
+    | "workflow"
+    | "policy"
+    | "insight"
+    | "pattern"
+    | "commitment"
+    | "learning";
+  title: string;
+  body: string;
+  entityRefs: string[];
+  confidence: number;
+  governanceState: "staging" | "approved" | "published";
+  source: string;
+  createdAt: string;
 }
 
 // types/task.ts
 export interface Task {
-  id: string
-  title: string
-  description: string
-  owner: 'human' | 'twin' | 'team'
-  status: 'pending' | 'in_progress' | 'verification' | 'completed' | 'deferred'
-  priority: 'critical' | 'high' | 'medium' | 'low'
-  entityRefs: string[]
-  procedures: Procedure[]
-  knowledgeRefs: string[]
-  outcomes: Outcome[]
-  assignee: string
-  dueDate: string
-  createdAt: string
-  updatedAt: string
+  id: string;
+  title: string;
+  description: string;
+  owner: "human" | "twin" | "team";
+  status: "pending" | "in_progress" | "verification" | "completed" | "deferred";
+  priority: "critical" | "high" | "medium" | "low";
+  entityRefs: string[];
+  procedures: Procedure[];
+  knowledgeRefs: string[];
+  outcomes: Outcome[];
+  assignee: string;
+  dueDate: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Procedure {
-  id: string
-  step: number
-  description: string
-  completed: boolean
+  id: string;
+  step: number;
+  description: string;
+  completed: boolean;
 }
 
 export interface Outcome {
-  id: string
-  result: 'successful' | 'failed' | 'partial' | 'escalated' | 'deferred'
-  notes: string
-  createdAt: string
+  id: string;
+  result: "successful" | "failed" | "partial" | "escalated" | "deferred";
+  notes: string;
+  createdAt: string;
 }
 
 // types/morning-context.ts
 export interface MorningContext {
-  signals: Signal[]            // ranked by urgency
-  agenda: AgendaItem[]         // time-ordered
-  commitments: Commitment[]    // due this week
-  renewals: RenewalItem[]      // ≤90 days
-  proposalsPending: number     // count
-  proposalsPreview: Proposal[] // top 3
+  signals: Signal[]; // ranked by urgency
+  agenda: AgendaItem[]; // time-ordered
+  commitments: Commitment[]; // due this week
+  renewals: RenewalItem[]; // ≤90 days
+  proposalsPending: number; // count
+  proposalsPreview: Proposal[]; // top 3
 }
 
 export interface AgendaItem {
-  id: string
-  title: string
-  startTime: string
-  endTime: string
-  attendees: string[]
-  entityRef?: string
-  type: 'meeting' | 'task' | 'deadline'
+  id: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  attendees: string[];
+  entityRef?: string;
+  type: "meeting" | "task" | "deadline";
 }
 
 export interface Commitment {
-  id: string
-  description: string
-  dueDate: string
-  entityRef: string
-  entityName: string
-  status: 'on_track' | 'at_risk' | 'overdue'
+  id: string;
+  description: string;
+  dueDate: string;
+  entityRef: string;
+  entityName: string;
+  status: "on_track" | "at_risk" | "overdue";
 }
 
 export interface RenewalItem {
-  entityId: string
-  entityName: string
-  renewalDate: string
-  daysRemaining: number
-  healthScore: number
-  arr: number
+  entityId: string;
+  entityName: string;
+  renewalDate: string;
+  daysRemaining: number;
+  healthScore: number;
+  arr: number;
 }
 
 // types/governance.ts
 export interface GovernanceBoard {
-  tasks: Task[]
-  proposals: Proposal[]
-  decisionsRecent: Decision[]
-  promotionsPending: MemoryEntry[]
+  tasks: Task[];
+  proposals: Proposal[];
+  decisionsRecent: Decision[];
+  promotionsPending: MemoryEntry[];
 }
 
 export interface Decision {
-  id: string
-  title: string
-  body: string
-  approvedBy: string
-  evidence: string[]
-  expectedOutcome: string
-  actualOutcome?: string
-  entityRefs: string[]
-  createdAt: string
+  id: string;
+  title: string;
+  body: string;
+  approvedBy: string;
+  evidence: string[];
+  expectedOutcome: string;
+  actualOutcome?: string;
+  entityRefs: string[];
+  createdAt: string;
 }
 ```
 

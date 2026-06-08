@@ -1622,18 +1622,21 @@ export default {
       );
 
       if (!result.valid || !result.payload) {
-        return new Response(JSON.stringify({ error: `Invalid Authorization Token: ${result.error || "unknown"}` }), {
-          status: 401,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": corsOrigin,
-          },
-        });
+        return new Response(
+          JSON.stringify({ error: `Invalid Authorization Token: ${result.error || "unknown"}` }),
+          {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
       }
 
       const payload = result.payload;
       user = { id: payload.sub || "", email: (payload as any).email || "" };
-      
+
       const tenantsDb = env.DB || null;
       if (tenantsDb) {
         try {
