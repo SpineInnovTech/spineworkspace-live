@@ -7,18 +7,21 @@
 
 ---
 
-## 1. Principle — ALL docs are a governed projection, published via the pipeline
+## 1. Principle — ALL docs are a governed projection, published by a dedicated docs-publish service
 
 Both **internal** docs (engineering / product / ops reference) and **public** docs
-(`docs.integratewise.ai`) are projections of org_memory, rendered through the same
-governed pipeline that writes the Spine. Neither is hand-published. The only
-difference between them is **classification** → which decides the access gate and
-the sanitization level. The path is identical:
+(`docs.integratewise.ai`) are projections of org_memory, rendered by a dedicated
+**docs-publish service** — **NOT** through `services/pipeline`. The Spine pipeline
+is the sole writer of the **Spine only**; docs are not Spine entities, so they
+never traverse the normalizer/Spine path. Neither doc track is hand-published.
+The only difference between them is **classification** → which decides the access
+gate and the sanitization level. The path is identical:
 
 ```
 No agent (and no human) hand-publishes a doc — internal or public.
 Content is PROPOSED → GOVERNED → PROMOTED → PROJECTED → PUBLISHED.
-The Pipeline is the sole writer of every published projection.
+The docs-publish service is the only writer of the published projection.
+(The Spine pipeline is NOT in the docs path.)
 ```
 
 The docs repos are **outputs**, not inputs. Edits happen at the source
@@ -26,7 +29,7 @@ The docs repos are **outputs**, not inputs. Edits happen at the source
 
 ---
 
-## 2. Two tracks, one pipeline — routed by classification
+## 2. Two tracks, one publication path — routed by classification
 
 ```
 classification = internal                  classification = public
@@ -42,12 +45,12 @@ classification = internal                  classification = public
                                                  + public-sanitization PASSED
 ```
 
-Same Triage governance. Same Pipeline writer. Same no-archive + lineage rules.
+Same Triage governance. Same docs-publish writer. Same no-archive + lineage rules.
 Only the **filter, sanitization depth, and destination/gate** differ.
 
 ---
 
-## 2. The publication pipeline (end to end)
+## 2. The publication flow (end to end)
 
 ```
 UPSTREAM (how the source itself is earned)
@@ -67,7 +70,7 @@ SELECT (publishable subset — by classification)
   Exclude (both): staging, rejected, superseded-without-replacement
         │
         ▼
-TRANSFORM (services/pipeline — docs projection stage)
+TRANSFORM (docs-publish service — NOT services/pipeline)
   • render org_memory entries → doc pages (frontmatter + body)
   • resolve lineage (supersedes / superseded_by) into version notes
   • sanitize by track:
@@ -77,7 +80,7 @@ TRANSFORM (services/pipeline — docs projection stage)
         │
         ▼
 PUBLISH (GitHub API → integratewise-docs)
-  • Pipeline commits rendered pages via GitHub API:
+  • docs-publish service commits rendered pages via GitHub API:
       PUBLIC   → integratewise-docs/docs/        (public site root)
       INTERNAL → integratewise-docs/docs/internal/ (CF Access gated)
   • Updates IntegrateWise_Document_Manifest.md (the docs index)
@@ -105,10 +108,11 @@ INDEX (AI Search — derived retrieval, not a source)
 > as Spine Cache. This is what lets the Twin answer "what do our docs say about X"
 > via `kb.search` / `memory.search_org` without ever reading the docs repo directly.
 
-> The transform/publish stages run inside `services/pipeline` (or a dedicated
-> `docs-publish` consumer bound to it) so the **sole-writer** rule holds: the
-> Pipeline is the only writer of both the Spine and every published doc projection
-> (internal and public).
+> The transform/publish stages run in a dedicated **docs-publish service**
+> (a standalone worker / knowledge-service job), **never** in `services/pipeline`.
+> The Spine pipeline writes the **Spine only**; the docs-publish service writes the
+> **doc projection only**. Two separate writers, two separate domains — docs are a
+> projection of governed org_memory, not Spine entities.
 
 ---
 
@@ -124,7 +128,7 @@ GOVERN     Triage Bot scores. Both tracks require:
                  public   → no secrets / PII / internal IDs / tenant data
            ≥ 0.85 auto-approve · 0.60–0.84 HITL (L2) · < 0.60 reject
 PROMOTE    approved → eligible for projection on its track
-PUBLISH    Pipeline projects → integratewise-docs → internal or public surface
+PUBLISH    docs-publish service projects → integratewise-docs → internal or public surface
            → source entry flipped to governance_state = published
 ```
 
@@ -150,7 +154,7 @@ explicit governed takedown decision (logged with reason).
 ```
 1. Edit happens at the SOURCE (org_memory), never in integratewise-docs.
 2. Re-propose → Triage → approve.
-3. Pipeline re-projects the page (new version; old version linked as lineage).
+3. docs-publish service re-projects the page (new version; old version linked as lineage).
 4. Manifest updated. Site rebuilds. docs.integratewise.ai reflects the change.
 
 To align existing drifted public docs (v1.1 facts), use the promotion package:
@@ -162,12 +166,13 @@ To align existing drifted public docs (v1.1 facts), use the promotion package:
 ## 6. Invariants
 
 ```
-• Pipeline is the sole writer of every published doc projection (internal + public).
+• The docs-publish service is the only writer of the published projection (internal + public).
+  It is NOT services/pipeline; the Spine pipeline writes the Spine only.
 • integratewise-docs is an OUTPUT repo — never hand-edited (internal or public).
 • Every page (internal or public) traces to an approved/published org_memory entry.
 • Sanitization is a hard gate before publish — depth set by classification.
 • Internal surface is CF Access gated; public surface is open.
-• Document Manifest is the index (carries classification); updated by the pipeline.
+• Document Manifest is the index (carries classification); updated by the docs-publish service.
 • AI Search is a DERIVED retrieval index of published pages (namespaced
   docs-public / docs-internal), never a source of truth; access-scoped by
   classification; rebuildable from the published projection.
@@ -180,7 +185,7 @@ To align existing drifted public docs (v1.1 facts), use the promotion package:
 
 ```
 PENDING (Phase 4 — Docs):
-  □ docs-publish projection stage in services/pipeline (org_memory → pages)
+  □ standalone docs-publish worker (NOT services/pipeline) — org_memory → pages
   □ classification routing (internal → /docs/internal gated; public → /docs)
   □ GitHub API publish step (commit to integratewise-docs + Manifest update)
   □ sanitization gate (per-track scrub: internal vs public) in transform
@@ -193,7 +198,7 @@ PENDING (Phase 4 — Docs):
 
 ---
 
-_All docs — internal and public — are projections of org_memory, published through
-the Pipeline. Same governance, one writer; classification decides the gate and the
-sanitization depth. Connect once, govern once, publish the truth. The repo is the
-output, never the input._
+_All docs — internal and public — are projections of org_memory, published by the
+dedicated docs-publish service (NOT the Spine pipeline). Same governance, one
+docs writer; classification decides the gate and the sanitization depth. Connect
+once, govern once, publish the truth. The repo is the output, never the input._
