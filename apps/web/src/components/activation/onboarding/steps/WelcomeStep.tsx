@@ -84,7 +84,9 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
                 }`}
               >
                 <Icon className={`w-9 h-9 mx-auto mb-4 ${useCase.iconClass}`} strokeWidth={2} />
-                <div className="text-[18px] font-semibold text-foreground mb-2">{useCase.label}</div>
+                <div className="text-[18px] font-semibold text-foreground mb-2">
+                  {useCase.label}
+                </div>
                 <div className="text-[14px] text-muted-foreground leading-[1.3]">
                   {useCase.description}
                 </div>

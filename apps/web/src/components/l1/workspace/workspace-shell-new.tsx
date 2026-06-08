@@ -289,8 +289,6 @@ export function WorkspaceShellNew({
   const [signalCount, setSignalCount] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-
-
   // Fetch signal count for notification badge
   useEffect(() => {
     const fetchCount = async () => {
@@ -450,16 +448,19 @@ export function WorkspaceShellNew({
     setGovernanceOverlayOpen(true);
   }, []);
 
-  const handleInsightAskTwin = useCallback((popup: InsightPopup) => {
-    openTwinWorkbench({
-      entityId: popup.entityId,
-      entityType: popup.entityType,
-      entityName: popup.entityName,
-      domain: contentDomain,
-      insightTitle: popup.title,
-      source: "insight",
-    });
-  }, [contentDomain]);
+  const handleInsightAskTwin = useCallback(
+    (popup: InsightPopup) => {
+      openTwinWorkbench({
+        entityId: popup.entityId,
+        entityType: popup.entityType,
+        entityName: popup.entityName,
+        domain: contentDomain,
+        insightTitle: popup.title,
+        source: "insight",
+      });
+    },
+    [contentDomain]
+  );
 
   // ─── Workbench config mapping (domain → DepartmentWorkbench props) ─────────
   const workbenchConfig = useMemo(() => {

@@ -37,6 +37,9 @@ export type Bindings = {
   INTELLIGENCE_URL?: string; // Fallback URL for intelligence worker (signals, proposals)
   SERVICE_SECRET?: string; // Internal service auth
   CODA_API_TOKEN?: string; // Coda API Secret token
+  // Cloudflare Access OAuth
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  CF_ACCESS_AUD?: string;
 };
 
 function readBooleanFlag(value: unknown): boolean {
@@ -1911,7 +1914,9 @@ async function queryDbProxy(
 export const PushRawInputSchema = z.object({
   tenant_id: z.string(),
   source: z.string(),
-  source_type: z.enum(["loader_creamy", "loader_delta", "loader_full", "webhook", "manual"]).default("manual"),
+  source_type: z
+    .enum(["loader_creamy", "loader_delta", "loader_full", "webhook", "manual"])
+    .default("manual"),
   entity_type: z.string(),
   source_id: z.string(),
   payload: z.record(z.any()),

@@ -102,11 +102,14 @@ export async function assembleEntity360(
     let isFreeOrPersonal = false;
     if (env.CACHE_DB) {
       try {
-        const tenant = await env.CACHE_DB
-          .prepare("SELECT plan FROM tenants WHERE id = ?")
+        const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
           .bind(req.tenant_id)
           .first<{ plan: string }>();
-        if (tenant?.plan === "free" || tenant?.plan === "personal" || req.tenant_id === "tenant-iw-101") {
+        if (
+          tenant?.plan === "free" ||
+          tenant?.plan === "personal" ||
+          req.tenant_id === "tenant-iw-101"
+        ) {
           isFreeOrPersonal = true;
         }
       } catch {
@@ -665,7 +668,7 @@ async function fetchRelationships(
         )
           .bind(spineId, tenantId)
           .first<any>();
-        
+
         if (row) {
           const data = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
           const accountId = data.account_id || data.company_id;
@@ -676,7 +679,10 @@ async function fetchRelationships(
               .bind(accountId, tenantId)
               .first<any>();
             if (parentAcc) {
-              const parentData = typeof parentAcc.data === "string" ? JSON.parse(parentAcc.data) : parentAcc.data || {};
+              const parentData =
+                typeof parentAcc.data === "string"
+                  ? JSON.parse(parentAcc.data)
+                  : parentAcc.data || {};
               result.parent = {
                 spine_id: parentAcc.id,
                 entity_type: "account",
@@ -696,18 +702,20 @@ async function fetchRelationships(
         )
           .bind(tenantId, `%${spineId}%`, limit)
           .all<any>();
-        
-        const children = (d1Res.results || []).filter(r => {
-          const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
-          return data.account_id === spineId || data.company_id === spineId;
-        }).map(r => {
-          const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
-          return {
-            spine_id: r.id,
-            entity_type: "contact",
-            display_name: data.name || data.full_name || "Contact",
-          };
-        });
+
+        const children = (d1Res.results || [])
+          .filter((r) => {
+            const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+            return data.account_id === spineId || data.company_id === spineId;
+          })
+          .map((r) => {
+            const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+            return {
+              spine_id: r.id,
+              entity_type: "contact",
+              display_name: data.name || data.full_name || "Contact",
+            };
+          });
 
         result.children = children;
       }

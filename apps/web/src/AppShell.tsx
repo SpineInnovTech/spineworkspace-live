@@ -56,7 +56,7 @@ import { useActionRealtime } from "@/hooks/use-action-realtime";
 
 // Spine + Goal Framework
 import { SpineProvider, useSpine } from "@/components/l2/spine/spine-client";
-import { GoalProvider } from "@/components/l2/goal-framework/goal-context";
+import { GoalProvider } from "@/components/_deprecated/l2-removed/goal-framework/goal-context";
 
 // Core App Components
 import { LoginPage } from "@/components/core/auth/login-page";
@@ -296,7 +296,7 @@ function WorkspaceApp() {
       getAccessToken: () => authRef.current.accessToken,
       getTenantId: () => {
         const user = authRef.current.user;
-        return user?.user_metadata?.tenant_id || user?.app_metadata?.tenant_id || "";
+        return user?.tenant_id || "";
       },
       getUserId: () => authRef.current.user?.id || null,
       getViewContext: () => {
@@ -342,12 +342,7 @@ function WorkspaceApp() {
       const restoredDomain = (
         validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS"
       ) as Domain;
-      setUserName(
-        source?.userName ||
-          auth.user.user_metadata?.name ||
-          auth.user.email?.split("@")[0] ||
-          "User"
-      );
+      setUserName(source?.userName || auth.user.name || auth.user.email?.split("@")[0] || "User");
       setUseCase(source?.useCase || "work");
       setDomain(restoredDomain);
       setUserRole(source?.userRole || source?.domain || "CUSTOMER_SUCCESS");
@@ -369,8 +364,8 @@ function WorkspaceApp() {
       // (where signUp already does a refresh loop) and OAuth signup (where
       // the user returns via redirect and tenant_id may not be in the JWT yet).
       setUserName(
-        auth.user.user_metadata?.name ||
-          auth.user.user_metadata?.full_name ||
+        auth.user.name ||
+          (auth.user.user_metadata as any)?.full_name ||
           auth.user.email?.split("@")[0] ||
           "User"
       );
@@ -487,7 +482,7 @@ function WorkspaceApp() {
         validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS"
       ) as Domain;
 
-      setUserName(source?.userName || auth.user.user_metadata?.name || "User");
+      setUserName(source?.userName || auth.user.name || "User");
       setUseCase(source?.useCase || "work");
       setDomain(restoredDomain);
       setUserRole(source?.userRole || source?.domain || restoredDomain);
@@ -605,11 +600,7 @@ function WorkspaceApp() {
       }
       return (
         <GoalProvider initialOrgType="PRODUCT">
-          <TenantProvider
-            initialTenantId={
-              auth.user?.user_metadata?.tenant_id || auth.user?.app_metadata?.tenant_id || undefined
-            }
-          >
+          <TenantProvider initialTenantId={auth.user?.tenant_id || undefined}>
             <HydrationFabric
               initialContext={{
                 domain,
@@ -617,10 +608,7 @@ function WorkspaceApp() {
                 department,
                 userName,
                 connectedApps: Object.values(connectors).filter(Boolean) as string[],
-                tenantId:
-                  auth.user?.user_metadata?.tenant_id ||
-                  auth.user?.app_metadata?.tenant_id ||
-                  "default",
+                tenantId: auth.user?.tenant_id || "default",
               }}
             >
               <WorkspaceShellNew

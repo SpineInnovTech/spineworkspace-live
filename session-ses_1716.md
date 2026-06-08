@@ -8,7 +8,7 @@
 
 ## User
 
-total loc 
+total loc
 
 ---
 
@@ -21,6 +21,7 @@ The user is asking about "total loc" which likely means they want to know the to
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "find /Users/nirmal/Github/integratewise-live -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" -o -name \"*.json\" -o -name \"*.md\" -o -name \"*.yaml\" -o -name \"*.yml\" -o -name \"*.toml\" -o -name \"*.html\" -o -name \"*.css\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | xargs wc -l 2>/dev/null | tail -1",
@@ -29,6 +30,7 @@ The user is asking about "total loc" which likely means they want to know the to
 ```
 
 **Output:**
+
 ```
   133217 total
 
@@ -50,7 +52,7 @@ The repository contains **133,217 lines of code** across all source files (TypeS
 
 ## User
 
-youn are not goign through the code, code is differnt than the docs base 
+youn are not goign through the code, code is differnt than the docs base
 
 ---
 
@@ -63,6 +65,7 @@ I need to explore the actual codebase structure to understand what files exist a
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls -la /Users/nirmal/Github/integratewise-live",
@@ -71,6 +74,7 @@ I need to explore the actual codebase structure to understand what files exist a
 ```
 
 **Output:**
+
 ```
 total 6416
 drwxr-xr-x@ 86 nirmal  staff    2752 Jun  3 20:05 .
@@ -169,6 +173,7 @@ drwxr-xr-x@  3 nirmal  staff      96 Jun  3 14:26 vitest-stubs
 _Thinking:_
 
 The user wants me to go through the actual codebase structure. Let me explore the key directories to understand the real structure. I need to look at:
+
 1. The `services` directory (which should contain the Cloudflare Workers)
 2. The `packages` directory (which should contain shared packages)
 3. The `apps` directory (which might contain the frontend)
@@ -178,6 +183,7 @@ Let me start by exploring these directories.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls -la /Users/nirmal/Github/integratewise-live/services",
@@ -186,6 +192,7 @@ Let me start by exploring these directories.
 ```
 
 **Output:**
+
 ```
 total 32
 drwxr-xr-x@ 28 nirmal  staff    896 Jun  2 05:08 .
@@ -230,6 +237,7 @@ The user wants to see the actual code structure. Let me check the services direc
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls -la /Users/nirmal/Github/integratewise-live/packages",
@@ -238,6 +246,7 @@ The user wants to see the actual code structure. Let me check the services direc
 ```
 
 **Output:**
+
 ```
 total 32
 drwxr-xr-x@ 23 nirmal  staff    736 Jun  2 20:15 .
@@ -277,6 +286,7 @@ The user wants me to count the actual lines of code in the repository, not just 
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "find /Users/nirmal/Github/integratewise-live/services -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" | head -20",
@@ -285,6 +295,7 @@ The user wants me to count the actual lines of code in the repository, not just 
 ```
 
 **Output:**
+
 ```
 /Users/nirmal/Github/integratewise-live/services/continuity/src/types.ts
 /Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts
@@ -320,6 +331,7 @@ The user is right - I need to actually count the lines of code in the repository
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" | xargs wc -l 2>/dev/null | tail -1",
@@ -328,6 +340,7 @@ The user is right - I need to actually count the lines of code in the repository
 ```
 
 **Output:**
+
 ```
   621235 total
 
@@ -344,6 +357,7 @@ The user is saying that the code is different from the documentation. Let me loo
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls -la /Users/nirmal/Github/integratewise-live/services/think",
@@ -352,6 +366,7 @@ The user is saying that the code is different from the documentation. Let me loo
 ```
 
 **Output:**
+
 ```
 total 336
 drwxr-xr-x@ 14 nirmal  staff     448 Jun  3 17:14 .
@@ -382,6 +397,7 @@ I need to count the lines of code more accurately. Let me check the services and
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | xargs wc -l 2>/dev/null | tail -1",
@@ -390,6 +406,7 @@ I need to count the lines of code more accurately. Let me check the services and
 ```
 
 **Output:**
+
 ```
   549422 total
 
@@ -406,6 +423,7 @@ The user is right - I need to actually count the lines of code in the repository
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" -not -name \"*.test.*\" -not -name \"*.spec.*\" | xargs wc -l 2>/dev/null | tail -1",
@@ -414,6 +432,7 @@ The user is right - I need to actually count the lines of code in the repository
 ```
 
 **Output:**
+
 ```
   541294 total
 
@@ -430,6 +449,7 @@ The user is right - I need to actually count the lines of code in the repository
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "find /Users/nirmal/Github/integratewise-live/services /Users/nirmal/Github/integratewise-live/packages /Users/nirmal/Github/integratewise-live/apps -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" -o -name \"*.jsx\" \\) -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" -not -path \"*/dist/*\" -not -path \"*/build/*\" | wc -l",
@@ -438,6 +458,7 @@ The user is right - I need to actually count the lines of code in the repository
 ```
 
 **Output:**
+
 ```
     1197
 
@@ -454,6 +475,7 @@ Let me break this down by service and package to give a more useful summary.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "echo \"=== SERVICES ===\" && for d in /Users/nirmal/Github/integratewise-live/services/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-25s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
@@ -462,6 +484,7 @@ Let me break this down by service and package to give a more useful summary.
 ```
 
 **Output:**
+
 ```
 === SERVICES ===
 mcp-connector             143082
@@ -495,6 +518,7 @@ telemetry                 79
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "echo \"=== PACKAGES ===\" && for d in /Users/nirmal/Github/integratewise-live/packages/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-35s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
@@ -503,6 +527,7 @@ telemetry                 79
 ```
 
 **Output:**
+
 ```
 === PACKAGES ===
 connectors                          27833
@@ -530,6 +555,7 @@ config                              45
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "echo \"=== APPS ===\" && for d in /Users/nirmal/Github/integratewise-live/apps/*/; do name=$(basename \"$d\"); count=$(find \"$d\" -type f \\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.js\" \\) -not -path \"*/node_modules/*\" -not -path \"*/dist/*\" | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}'); [ -n \"$count\" ] && [ \"$count\" != \"0\" ] && printf \"%-25s %s\\n\" \"$name\" \"$count\"; done | sort -t' ' -k2 -rn",
@@ -538,6 +564,7 @@ config                              45
 ```
 
 **Output:**
+
 ```
 === APPS ===
 web                       141687
@@ -559,6 +586,7 @@ The user is asking about total lines of code, but they mentioned that the code i
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "echo \"=== TOTAL LINES OF CODE ===\" && echo \"Services:  $(find /Users/nirmal/Github/integratewise-live/services -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\" && echo \"Packages:  $(find /Users/nirmal/Github/integratewise-live/packages -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\" && echo \"Apps:      $(find /Users/nirmal/Github/integratewise-live/apps -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \\) -not -path '*/node_modules/*' -not -path '*/dist/*' | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}')\"",
@@ -567,6 +595,7 @@ The user is asking about total lines of code, but they mentioned that the code i
 ```
 
 **Output:**
+
 ```
 === TOTAL LINES OF CODE ===
 Services:  331114
@@ -585,32 +614,32 @@ The user wants the total lines of code. Let me add these up and give a clean sum
 
 **549,422 lines** of TS/JS across 1,197 source files.
 
-| Area | LOC |
-|------|-----|
+| Area              | LOC     |
+| ----------------- | ------- |
 | **Services** (25) | 331,114 |
-| **Packages** (21) | 62,422 |
-| **Apps** (5) | 164,261 |
+| **Packages** (21) | 62,422  |
+| **Apps** (5)      | 164,261 |
 
 **Top 10 by size:**
 
-| Component | LOC |
-|-----------|-----|
-| mcp-connector | 143,082 |
-| apps/web | 141,687 |
-| workflow | 47,935 |
-| knowledge | 47,299 |
-| connectors (pkg) | 27,833 |
-| account-success-mock | 22,186 |
-| spine-v2 | 21,148 |
-| admin | 12,831 |
-| types (pkg) | 13,117 |
-| think | 9,932 |
+| Component            | LOC     |
+| -------------------- | ------- |
+| mcp-connector        | 143,082 |
+| apps/web             | 141,687 |
+| workflow             | 47,935  |
+| knowledge            | 47,299  |
+| connectors (pkg)     | 27,833  |
+| account-success-mock | 22,186  |
+| spine-v2             | 21,148  |
+| admin                | 12,831  |
+| types (pkg)          | 13,117  |
+| think                | 9,932   |
 
 ---
 
 ## User
 
-i did not ask the lines of code but from the code obtain the whole connectiity and derive the system i said 
+i did not ask the lines of code but from the code obtain the whole connectiity and derive the system i said
 
 ---
 
@@ -621,6 +650,7 @@ _Thinking:_
 The user is asking me to analyze the actual codebase to understand the system connectivity and derive the architecture from the code itself, rather than relying on documentation. They want me to look at how services connect to each other, what APIs they expose, how data flows, etc.
 
 Let me explore the codebase systematically to understand:
+
 1. Service entry points and their routes/exports
 2. How services communicate with each other
 3. Database connections and data flow
@@ -629,6 +659,7 @@ Let me explore the codebase systematically to understand:
 6. Authentication patterns
 
 I should focus on:
+
 - Service entry points (index.ts files)
 - Route definitions
 - Queue producers/consumers
@@ -643,6 +674,7 @@ I'll analyze the actual codebase to derive the real system connectivity. Let me 
 **Tool: task**
 
 **Input:**
+
 ```json
 {
   "description": "Analyze service entry points",
@@ -652,6 +684,7 @@ I'll analyze the actual codebase to derive the real system connectivity. Let me 
 ```
 
 **Output:**
+
 ```
 task_id: ses_16f84fdbcffeDt2tDVhb3ascbs (for resuming to continue this task if needed)
 
@@ -1002,6 +1035,7 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 ### Queue Flow Diagram
 
 ```
+
                     ┌──────────────────────────────────────────┐
                     │            QUEUE: pipeline-process         │
                     │   Producers: pipeline, connector,         │
@@ -1018,10 +1052,12 @@ Now I have all the data needed to compile a comprehensive structured summary. He
                            │          │           │
             ┌──────────────┘          │           └──────────────┐
             ▼                         ▼                          ▼
-  ┌─────────────────┐    ┌──────────────────────┐    ┌─────────────────────┐
-  │
+
+┌─────────────────┐ ┌──────────────────────┐ ┌─────────────────────┐
+│
 </task_result>
-```
+
+````
 
 **Tool: task**
 
@@ -1032,9 +1068,10 @@ Now I have all the data needed to compile a comprehensive structured summary. He
   "prompt": "Analyze the integratewise-live codebase to trace queue-based communication and data flow patterns.\n\n1. Search for all queue producer and consumer patterns across the codebase:\n   - grep for `queue.send`, `queue.batchSend`, `env.*_QUEUE`, `messageQueue`, `createQueue`\n   - grep for `queue()`, `handleQueue`, `queueHandler` in service entry points\n\n2. Search for inter-service HTTP calls:\n   - grep for `fetch(` patterns that call other worker URLs\n   - grep for patterns like `integratewise-*.workers.dev`\n\n3. Search for shared state patterns:\n   - grep for KV get/put operations to understand caching\n   - grep for D1 batch/exec operations\n   - grep for Supabase client usage\n\n4. Look at the packages that are shared between services:\n   - Read packages/types/src/ to understand shared contracts\n   - Read packages/lib/src/ to understand shared utilities\n   - Read packages/api/src/ to understand API patterns\n\nReturn a detailed map of:\n- Which services produce to which queues\n- Which services consume from which queues\n- What data flows through each queue\n- What shared state exists",
   "subagent_type": "explore"
 }
-```
+````
 
 **Output:**
+
 ```
 task_id: ses_16f84f1eaffep5h37iw2gXTwAZ (for resuming to continue this task if needed)
 
@@ -1239,6 +1276,7 @@ There are **10 distinct Cloudflare Queues** defined across the codebase:
 All inter-service communication within Cloudflare uses **service bindings** (not external HTTP). The key call graph:
 
 ```
+
 gateway ──→ pipeline, intelligence, connector, connector-sync, knowledge, bff, l2, webhook-ingress, folder-watcher
 pipeline ──→ pipeline (self), bff, knowledge, mcp-connector, intelligence
 intelligence ──→ connector, bff/workflow, knowledge, pipeline, intelligence/govern
@@ -1250,6 +1288,7 @@ hermes ──→ pipeline, knowledge, intelligence/think, intelligence/act, cont
 workflow/bff ──→ pipeline, connector, knowledge, intelligence/think, intelligence/act
 folder-watcher ──→ (PIPELINE_QUEUE only)
 webhook-ingress ──→ mcp-connector, bff, connector, folder-watcher, (PIPELINE_QUEUE)
+
 ```
 
 External HTTP calls (non-service-binding):
@@ -1339,6 +1378,7 @@ Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPAB
 ## 9. DATA FLOW DIAGRAM (End-to-End)
 
 ```
+
                         EXTERNAL SOURCES
                               │
           ┌───────────────────┼───────────────────┐
@@ -1376,42 +1416,44 @@ Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPAB
     └──┬───┘ └─┬──┘ └─┬──┘ └─┬─┘ └────┬─────┘
        │       │      │      │         │
        ▼       ▼      ▼      ▼         ▼
-  ┌────────┐┌──────┐┌──────┐┌──────┐┌──────────┐
-  │intelli-││intell││intell││intell││ knowledge │
-  │gence   ││igence││igence││igence││ (KB+embed)│
-  │(signals)│(events)│(accel)│(ops-dlq)│          │
-  └───┬────┘└──┬───┘└──┬───┘└──────┘└─────┬────┘
-      │        │       │                   │
-      ▼        ▼       ▼                   ▼
-  ┌──────────────────────┐         ┌──────────────┐
-  │ Intelligence Service  │         │ Neon DB      │
-  │ (Think+Act+Govern)   │         │ (knowledge_  │
-  │                       │         │  documents)  │
-  │ Creates Proposals     │         └──────────────┘
-  │ Runs SignalAnalyzer   │
-  │ Governs Actions       │
-  └───────────┬───────────┘
-              │
-              ▼
-  ┌──────────────────────┐
-  │ workflow/BFF          │
-  │ HITL Approval Gate    │
-  │                       │
-  │ approve → ACT_QUEUE   │
-  │ deny → decision_memory│
-  └───────────┬───────────┘
-              │
-              ▼
-  ┌──────────────────────┐     ┌─────────────────┐
-  │ intelligence/act      │────▶│ Hermes Executor  │
-  │ (execution)           │     │ (n8n / DO / queue)│
-  └──────────────────────┘     └────────┬────────┘
-                                        │
-                                        ▼
-                               ┌─────────────────┐
-                               │ OUTCOMES_QUEUE   │
-                               │ (self-consume)   │
-                               └─────────────────┘
+
+┌────────┐┌──────┐┌──────┐┌──────┐┌──────────┐
+│intelli-││intell││intell││intell││ knowledge │
+│gence ││igence││igence││igence││ (KB+embed)│
+│(signals)│(events)│(accel)│(ops-dlq)│ │
+└───┬────┘└──┬───┘└──┬───┘└──────┘└─────┬────┘
+│ │ │ │
+▼ ▼ ▼ ▼
+┌──────────────────────┐ ┌──────────────┐
+│ Intelligence Service │ │ Neon DB │
+│ (Think+Act+Govern) │ │ (knowledge\_ │
+│ │ │ documents) │
+│ Creates Proposals │ └──────────────┘
+│ Runs SignalAnalyzer │
+│ Governs Actions │
+└───────────┬───────────┘
+│
+▼
+┌──────────────────────┐
+│ workflow/BFF │
+│ HITL Approval Gate │
+│ │
+│ approve → ACT_QUEUE │
+│ deny → decision_memory│
+└───────────┬───────────┘
+│
+▼
+┌──────────────────────┐ ┌─────────────────┐
+│ intelligence/act │────▶│ Hermes Executor │
+│ (execution) │ │ (n8n / DO / queue)│
+└──────────────────────┘ └────────┬────────┘
+│
+▼
+┌─────────────────┐
+│ OUTCOMES_QUEUE │
+│ (self-consume) │
+└─────────────────┘
+
 ```
 
 ---
@@ -1439,6 +1481,7 @@ Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPAB
 **Tool: task**
 
 **Input:**
+
 ```json
 {
   "description": "Analyze webhook and gateway flow",
@@ -1448,6 +1491,7 @@ Supabase (integratewise-4a649) is accessed by many services via REST API (`SUPAB
 ```
 
 **Output:**
+
 ```
 task_id: ses_16f84e79bffei8TETXJ5JLdr02 (for resuming to continue this task if needed)
 
@@ -1581,63 +1625,75 @@ The Gateway is the **sole entry point** for all external requests. It operates a
 
 ### 2.1 Cloudflare Zero Trust (Primary - Production)
 ```
+
 Request → Cf-Access-Jwt-Assertion header
-  ↓
+↓
 Gateway verifies JWT against Cloudflare JWKS certs
-  (https://{teamDomain}.cloudflareaccess.com/cdn-cgi/access/certs)
-  ↓
+(https://{teamDomain}.cloudflareaccess.com/cdn-cgi/access/certs)
+↓
 Extract email from JWT payload
-  ↓
+↓
 Domain matching:
-  - integratewise.ai domain → auto-assign tenant (tenant-iw-101)
-  - External domain → query Supabase profiles table
+
+- integratewise.ai domain → auto-assign tenant (tenant-iw-101)
+- External domain → query Supabase profiles table
   ↓
-Inject headers: x-tenant-id, x-user-id, x-user-role, x-org-id, x-team-id, x-user-email
+  Inject headers: x-tenant-id, x-user-id, x-user-role, x-org-id, x-team-id, x-user-email
   ↓
-Route to downstream service
+  Route to downstream service
+
 ```
 
 ### 2.2 IntegrateWise OAuth 2.0 (MCP Clients)
 ```
+
 Client → auth.integratewise.ai/.well-known/oauth-authorization-server
-  ↓
+↓
 Authorization Code Flow:
-  1. Client → /oauth/authorize (consent form)
-  2. User approves → /oauth/authorize/confirm (generates code)
-  3. Client → /oauth/token (exchanges code for JWT)
+
+1. Client → /oauth/authorize (consent form)
+2. User approves → /oauth/authorize/confirm (generates code)
+3. Client → /oauth/token (exchanges code for JWT)
 
 Client Credentials Flow:
-  1. Client → /oauth/token (with client credentials)
-  2. Returns signed RS256 JWT (1 hour expiry)
-  ↓
-JWT contains: iss, aud, sub, tenant_id, role, scope, exp
-  ↓
-Client uses JWT → mcp.integratewise.ai (Bearer token)
-  ↓
-Gateway validates JWT signature and audience
-  ↓
-Enriches headers and routes to connector
+
+1. Client → /oauth/token (with client credentials)
+2. Returns signed RS256 JWT (1 hour expiry)
+   ↓
+   JWT contains: iss, aud, sub, tenant_id, role, scope, exp
+   ↓
+   Client uses JWT → mcp.integratewise.ai (Bearer token)
+   ↓
+   Gateway validates JWT signature and audience
+   ↓
+   Enriches headers and routes to connector
+
 ```
 
 ### 2.3 MCP API Key Authentication
 ```
+
 Request → Authorization: Bearer <MCP_KEY> or X-MCP-Key: <key>
-  ↓
+↓
 MCP Connector verifies against MCP_CONNECTOR_API_KEY secret
-  ↓
+↓
 Requires x-tenant-id header for tenant isolation
-  ↓
+↓
 Grants Admin + Member roles
+
 ```
 
 ### 2.4 Cloudflare Access Service Tokens (MCP Bypass)
 ```
+
 Client sends:
-  - CF-Access-Client-Id: <service-token-client-id>
-  - CF-Access-Client-Secret: <service-token-client-secret>
-  - x-tenant-id: <tenant-id>
+
+- CF-Access-Client-Id: <service-token-client-id>
+- CF-Access-Client-Secret: <service-token-client-secret>
+- x-tenant-id: <tenant-id>
   ↓
-Bypasses interactive login for external MCP clients
+  Bypasses interactive login for external MCP clients
+
 ```
 
 ### 2.5 Webhook Signature Verification
@@ -1651,11 +1707,13 @@ Each provider uses its own verification scheme:
 
 ### 2.6 Service-to-Service (Internal)
 ```
+
 Cloudflare Service Bindings → no auth header needed
-  ↓
+↓
 Gateway adds cf-worker header
-  ↓
+↓
 MCP Connector trusts requests with cf-worker header
+
 ```
 
 ---
@@ -1745,86 +1803,94 @@ MCP Connector trusts requests with cf-worker header
 
 ### 4.1 External Webhook Flow
 ```
+
 External System (HubSpot/Salesforce/Stripe/GitHub)
-  ↓
+↓
 Gateway verifies signature (per-provider HMAC)
-  ↓
+↓
 Webhook Ingress receives verified request
-  ↓
+↓
 Resolves tenant (from query, portal ID, org ID, or installation ID)
-  ↓
+↓
 Idempotency check (WEBHOOK_LOG KV - 7 day TTL)
-  ↓
+↓
 Process event + Update CONNECTOR_STATUS KV
-  ↓
+↓
 Forward to PIPELINE_QUEUE (8-stage normalization)
-  ↓
+↓
 Broadcast real-time update to BFF (SignalStreamDO)
-  ↓
+↓
 Return success response
+
 ```
 
 ### 4.2 OAuth Connection Flow
 ```
+
 User clicks "Connect" in UI
-  ↓
+↓
 Frontend → /api/v1/connectors/:provider/authorize
-  ↓
+↓
 Gateway → Tenants Service (OAuth implementation)
-  ↓
+↓
 Nango Connect session created (POST /internal/nango/session)
-  ↓
+↓
 User completes OAuth in Nango UI
-  ↓
+↓
 Nango → POST /nango/webhook (auth.created)
-  ↓
+↓
 Loader writes connector row to Supabase
-  ↓
+↓
 Triggers Creamy sync via CONNECTOR_SYNC service
-  ↓
+↓
 Schema-driven extraction (only allowed entity types)
-  ↓
+↓
 Results → PIPELINE_QUEUE → 8-stage normalization → Spine
+
 ```
 
 ### 4.3 Data Synchronization Flow
 ```
+
 Cron (every 5 min) or Manual Trigger
-  ↓
+↓
 Loader checks CONNECTOR_STATUS KV for unsynced connectors
-  ↓
+↓
 Reads tenant_spine_config for allowed entity types
-  ↓
+↓
 Resolves access token (Nango-first, legacy fallback)
-  ↓
+↓
 universalSync() → connector-specific API calls
-  ↓
+↓
 Schema filter: only keep allowed entity types
-  ↓
+↓
 Send to PIPELINE_QUEUE with trace metadata
-  ↓
+↓
 Pipeline processes through 8 stages
-  ↓
+↓
 Results written to D1/KV (edge) and Supabase (SSOT)
+
 ```
 
 ### 4.4 MCP Tool Invocation Flow
 ```
+
 AI Client (Claude/ChatGPT/Perplexity)
-  ↓
+↓
 Authentication (CF Access JWT / OAuth JWT / MCP API Key)
-  ↓
+↓
 Rate limiting (100 req/min per IP)
-  ↓
+↓
 Tool discovery (GET /tools) or invocation (POST /invoke)
-  ↓
+↓
 Permission check (role-based: Admin/Member/Viewer/TriageBot)
-  ↓
+↓
 Tenant isolation validation
-  ↓
+↓
 Execute tool (KB operations, memory writes, Book of Projects)
-  ↓
+↓
 Response with correlation_id for tracing
+
 ```
 
 ---
@@ -1851,6 +1917,7 @@ _Thinking:_
 The user wants me to analyze the actual codebase to understand the system connectivity and derive the architecture from the code itself, rather than relying on documentation. I've now gathered comprehensive information from the three agent tasks.
 
 Let me synthesize all this information into a clear, structured report that shows:
+
 1. The real service topology (not what docs say, but what code actually does)
 2. Queue-based communication patterns
 3. Data flow
@@ -1919,6 +1986,7 @@ Based on thorough analysis of the actual codebase, here is the **real system con
 ## Queue-Based Communication (10 Active Queues)
 
 ### Core Flow: `pipeline-process`
+
 ```
                     ┌──────────────────────────────────────────┐
                     │            QUEUE: pipeline-process         │
@@ -1982,6 +2050,7 @@ Based on thorough analysis of the actual codebase, here is the **real system con
 ## Data Flow Summary
 
 ### 1. External Data Ingestion
+
 ```
 External System (HubSpot/Salesforce/Stripe/GitHub)
     ↓
@@ -1995,6 +2064,7 @@ PIPELINE_QUEUE → 8-stage normalization → Spine (D1/KV + Supabase)
 ```
 
 ### 2. Connector Sync Flow
+
 ```
 Cron (5 min) or Manual Trigger
     ↓
@@ -2008,6 +2078,7 @@ Fan-out to: signals, intelligence-events, knowledge-ingest, accelerator-trigger
 ```
 
 ### 3. MCP Tool Invocation Flow
+
 ```
 AI Client (Claude/ChatGPT/Perplexity)
     ↓
@@ -2027,6 +2098,7 @@ Response with correlation_id for tracing
 ```
 
 ### 4. Intelligence Cognition Flow
+
 ```
 Signals (from pipeline S8)
     ↓
@@ -2046,6 +2118,7 @@ Execution outcomes → PIPELINE_QUEUE (writeback to Spine)
 ## Authentication Flow
 
 ### 1. Cloudflare Zero Trust (Primary - Production)
+
 ```
 Request → Cf-Access-Jwt-Assertion header
     ↓
@@ -2063,6 +2136,7 @@ Route to downstream service
 ```
 
 ### 2. IntegrateWise OAuth 2.0 (MCP Clients)
+
 ```
 Client → auth.integratewise.ai/.well-known/oauth-authorization-server
     ↓
@@ -2085,6 +2159,7 @@ Enriches headers and routes to connector
 ```
 
 ### 3. Service-to-Service (Internal)
+
 ```
 Cloudflare Service Bindings → no auth header needed
     ↓
@@ -2098,21 +2173,24 @@ MCP Connector trusts requests with cf-worker header
 ## Shared State
 
 ### Cloudflare Resources
-| Resource | Binding | Purpose | Services |
-|----------|---------|---------|----------|
-| **D1** | `integratewise-spine-cache` | Edge Spine SSOT | pipeline, connector, intelligence, knowledge, continuity |
-| **KV: CACHE** | `18aa20df...` | Hot entity cache (TTL 300s) | pipeline |
-| **KV: SIGNAL_CACHE** | `747166a3...` | Signal cache (TTL 3600s) | pipeline, gateway |
-| **KV: METRICS** | `e80ee409...` | Pipeline metrics (TTL 86400s) | pipeline, gateway |
-| **KV: CONNECTOR_STATUS** | `f7a3d773...` | Connector status + tenant mappings | webhook-ingress, connector-sync, loader, gateway |
-| **KV: MCP_IDEMPOTENCY** | `16510bf2...` | MCP idempotency checks | mcp-connector, loader |
-| **KV: RATE_LIMITS** | `8f61d841...` | Rate limiting | gateway |
-| **KV: SESSIONS** | `508ba759...` | OAuth session cache | gateway |
-| **R2: FILES** | `integratewise-files-prod` | File storage | connector, knowledge |
-| **Vectorize** | `intelligence-embeddings` | Vector embeddings | intelligence, knowledge |
+
+| Resource                 | Binding                     | Purpose                            | Services                                                 |
+| ------------------------ | --------------------------- | ---------------------------------- | -------------------------------------------------------- |
+| **D1**                   | `integratewise-spine-cache` | Edge Spine SSOT                    | pipeline, connector, intelligence, knowledge, continuity |
+| **KV: CACHE**            | `18aa20df...`               | Hot entity cache (TTL 300s)        | pipeline                                                 |
+| **KV: SIGNAL_CACHE**     | `747166a3...`               | Signal cache (TTL 3600s)           | pipeline, gateway                                        |
+| **KV: METRICS**          | `e80ee409...`               | Pipeline metrics (TTL 86400s)      | pipeline, gateway                                        |
+| **KV: CONNECTOR_STATUS** | `f7a3d773...`               | Connector status + tenant mappings | webhook-ingress, connector-sync, loader, gateway         |
+| **KV: MCP_IDEMPOTENCY**  | `16510bf2...`               | MCP idempotency checks             | mcp-connector, loader                                    |
+| **KV: RATE_LIMITS**      | `8f61d841...`               | Rate limiting                      | gateway                                                  |
+| **KV: SESSIONS**         | `508ba759...`               | OAuth session cache                | gateway                                                  |
+| **R2: FILES**            | `integratewise-files-prod`  | File storage                       | connector, knowledge                                     |
+| **Vectorize**            | `intelligence-embeddings`   | Vector embeddings                  | intelligence, knowledge                                  |
 
 ### Supabase (integratewise-4a649)
+
 All services write to Supabase via REST API (not direct DB connection):
+
 - **Pipeline**: spine entities via PostgREST
 - **MCP Connector**: conversational_memory, org_memory, personal_memory, episodes
 - **Continuity**: session_containers, conversational_memory
@@ -2145,4 +2223,3 @@ All services write to Supabase via REST API (not direct DB connection):
 10. **Model Fallback Chain**: AI routes use `modelSwitchFetch` for automatic provider failover.
 
 ---
-

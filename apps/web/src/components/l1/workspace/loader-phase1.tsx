@@ -205,8 +205,7 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
       }
 
       // Get tenant ID from auth context
-      const tenantId =
-        auth.user?.user_metadata?.tenant_id || auth.user?.app_metadata?.tenant_id || "default";
+      const tenantId = auth.user?.tenant_id || "default";
 
       const response = await fetch(`${apiBase}/api/v1/pipeline/process`, {
         method: "POST",
@@ -341,11 +340,7 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
                     {/* Icon */}
                     <div
                       className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                        isActive
-                          ? "bg-primary/10"
-                          : isCompleted
-                            ? "bg-iw-gold/10"
-                            : "bg-muted"
+                        isActive ? "bg-primary/10" : isCompleted ? "bg-iw-gold/10" : "bg-muted"
                       }`}
                     >
                       {isCompleted ? (

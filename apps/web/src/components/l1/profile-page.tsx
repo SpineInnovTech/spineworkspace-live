@@ -32,7 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSpine } from "@/components/l2/spine/spine-client";
-import { useGoalsSafe } from "@/components/l2/goal-framework/goal-context";
+import { useGoalsSafe } from "@/components/_deprecated/l2-removed/goal-framework/goal-context";
 
 interface PaneSection {
   id: string;

@@ -23,8 +23,30 @@ import { SpinePanel, ContextPanel } from "@/components/l2/cognitive/panels";
 import { TwinInsightsSurface } from "@/components/l2/insights/twin-insights-surface";
 import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
 import type { CTXEnum } from "@/components/l2/spine/types";
+import {
+  SignalsPanel,
+  KnowledgePanel,
+  ThinkPanel,
+  MemoryPanel,
+  CorrectRedoPanel,
+  PolicyPanel,
+  EvidencePanel,
+  AuditPanel,
+  ProactiveTwinPanel,
+  WorkflowsPanel,
+} from "@/components/_deprecated/l2-removed/panels-index-full";
 
-type L2Surface = "spine" | "context" | "twin-handoff";
+export type L2Surface =
+  | "spine"
+  | "context"
+  | "knowledge"
+  | "entity360"
+  | "think"
+  | "act"
+  | "adjust"
+  | "twin"
+  | "twin-handoff"
+  | "signals";
 
 type DrawerHeight = "standard" | "deep" | "fullscreen";
 type TriggerSource =
@@ -34,7 +56,8 @@ type TriggerSource =
   | "agent"
   | "evidence"
   | "approval"
-  | "system";
+  | "system"
+  | "twin";
 
 interface OpenDrawerParams {
   trigger: TriggerSource;

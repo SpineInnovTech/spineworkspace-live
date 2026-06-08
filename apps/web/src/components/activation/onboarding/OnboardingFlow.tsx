@@ -279,8 +279,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
       // Auto-create free subscription for this tenant
       try {
-        const tenantId =
-          user?.user_metadata?.tenant_id || user?.app_metadata?.tenant_id || undefined;
+        const tenantId = user?.tenant_id || undefined;
         if (tenantId) {
           await apiFetch(
             "/api/v1/subscriptions",
@@ -313,8 +312,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           domain,
           department,
           useCase: data.useCase as any,
-          userName:
-            data.workspaceName || user.user_metadata?.name || user.email?.split("@")[0] || "User",
+          userName: data.workspaceName || user.name || user.email?.split("@")[0] || "User",
         });
       }
 

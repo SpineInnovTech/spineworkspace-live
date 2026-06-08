@@ -36,7 +36,8 @@ export const workflowCanvas = () =>
   import("@/components/l1/domains/bizops/workflow-canvas-view").then((m) => ({
     default: m.WorkflowCanvas,
   }));
-export const aiChat = () => import("@/components/l2/ai-chat").then((m) => ({ default: m.AIChat }));
+export const aiChat = () =>
+  import("@/components/_deprecated/l2-removed/ai-chat").then((m) => ({ default: m.AIChat }));
 
 // ─── Admin / IT Views (used by IT_ADMIN domain) ────────────────────────────
 export const userManagement = () => import("@/components/l1/admin/user-management");
@@ -73,7 +74,8 @@ export const founderDecisions = () =>
   import("@/components/l1/domains/personal/founder-decisions-view");
 export const knowledgeHub = () => import("@/components/l1/domains/personal/knowledge-hub-view");
 export const whatsNew = () => import("@/components/l1/domains/personal/whats-new-view");
-export const documentStorage = () => import("@/components/l2/document-storage/document-storage");
+export const documentStorage = () =>
+  import("@/components/_deprecated/l2-removed/document-storage/document-storage");
 export const bookmarks = () => import("@/components/l1/domains/personal/bookmarks-view");
 
 // ─── Hydration Fabric Admin (system-wide) ───────────────────────────────────

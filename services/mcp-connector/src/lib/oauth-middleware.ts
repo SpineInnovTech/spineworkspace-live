@@ -4,7 +4,7 @@
 
 import type { Context, Next } from "hono";
 import { verifyAuth } from "../handlers/tools";
-import type { Log } from "./logging";
+import type { StructuredLog as Log } from "./logging";
 import {
   isProtectedMcpPath,
   resolveOAuthResource,
@@ -70,9 +70,7 @@ export async function oauthResourceMiddleware(
   );
 
   if (!auth) {
-    const hasToken = Boolean(
-      authHeader?.startsWith("Bearer ") || mcpKeyHeader
-    );
+    const hasToken = Boolean(authHeader?.startsWith("Bearer ") || mcpKeyHeader);
     const challenge = wwwAuthenticateChallenge(
       resource,
       hasToken ? "invalid_token" : undefined,

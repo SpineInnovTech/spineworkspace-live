@@ -66,7 +66,9 @@ export function LoginPage({
               Integrate<span className="text-white/70">Wise</span>
             </span>
           </div>
-          <p className="text-white/60 text-[10px] font-iw-mono uppercase tracking-wider">AI that thinks in context. Waits for approvals.</p>
+          <p className="text-white/60 text-[10px] font-iw-mono uppercase tracking-wider">
+            AI that thinks in context. Waits for approvals.
+          </p>
         </div>
 
         <div className="relative z-10 space-y-6">
@@ -137,7 +139,9 @@ export function LoginPage({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
             <div>
-              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Email</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">
+                Email
+              </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
@@ -154,7 +158,9 @@ export function LoginPage({
 
             {/* Password */}
             <div>
-              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">Password</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">
+                Password
+              </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
@@ -214,7 +220,9 @@ export function LoginPage({
           {/* Divider */}
           <div className="flex items-center gap-3 my-6">
             <div className="flex-1 h-px bg-border" />
-            <span className="text-[10px] text-muted-foreground uppercase font-bold">or continue with</span>
+            <span className="text-[10px] text-muted-foreground uppercase font-bold">
+              or continue with
+            </span>
             <div className="flex-1 h-px bg-border" />
           </div>
 

@@ -446,7 +446,7 @@ export function useGatewayHealth() {
 // ─── Execution Status (direct Supabase read from actions table) ─────────────
 
 import { spineClient } from "@/utils/spine/client";
-import type { ExecutionRun } from "@/components/l2/approvals/execution-status-card";
+import type { ExecutionRun } from "@/components/_deprecated/l2-removed/approvals/execution-status-card";
 
 /**
  * Fetches recent action executions from the `actions` table.

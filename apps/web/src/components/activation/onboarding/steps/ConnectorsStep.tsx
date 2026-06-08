@@ -85,8 +85,7 @@ const FLOW_CATEGORIES: FlowCategory[] = [
     flowLabel: "Flow A",
     flowColor: "text-iw-gold",
     flowPillClass: "bg-iw-gold/10 text-iw-gold",
-    selectedClass:
-      "border-primary bg-primary/5 text-foreground shadow-xs",
+    selectedClass: "border-primary bg-primary/5 text-foreground shadow-xs",
     icon: Database,
     matchFlowType: "A",
   },
@@ -97,8 +96,7 @@ const FLOW_CATEGORIES: FlowCategory[] = [
     flowLabel: "Flow B",
     flowColor: "text-iw-forest",
     flowPillClass: "bg-iw-forest/10 text-iw-forest",
-    selectedClass:
-      "border-primary bg-primary/5 text-foreground shadow-xs",
+    selectedClass: "border-primary bg-primary/5 text-foreground shadow-xs",
     icon: FileText,
     matchFlowType: "B",
   },
@@ -109,8 +107,7 @@ const FLOW_CATEGORIES: FlowCategory[] = [
     flowLabel: "Flow C",
     flowColor: "text-iw-slate",
     flowPillClass: "bg-iw-slate/10 text-iw-slate",
-    selectedClass:
-      "border-primary bg-primary/5 text-foreground shadow-xs",
+    selectedClass: "border-primary bg-primary/5 text-foreground shadow-xs",
     icon: Sparkles,
     matchFlowType: "C",
   },

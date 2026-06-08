@@ -15,8 +15,8 @@ import {
   listPendingApprovals,
   approveAction,
   rejectAction,
-} from "@/components/l2/approvals/approvals-api";
-import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
+} from "@/components/_deprecated/l2-removed/approvals/approvals-api";
+import type { PendingApproval } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";
 import type { GovernanceItem } from "@/components/workbench/primitives";
 
 // ─── Mapping: PendingApproval → GovernanceItem ─────────────────────────────────

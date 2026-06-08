@@ -65,36 +65,36 @@ const SI_PLAN_ROWS_DATA = [
     component: "packages/connectors/memory-repo",
     status: "Staging",
     owner: "Hermes",
-    goal: "Flow B sync: IntegrateWise Memory filesystem vault → Neon knowledge_documents database"
+    goal: "Flow B sync: IntegrateWise Memory filesystem vault → Neon knowledge_documents database",
   },
   {
     name: "Connection 2: Folder Monitor → Live",
     component: "services/folder-watcher",
     status: "Active / Pending macOS bridge",
     owner: "Nirmal",
-    goal: "Folder watcher Durable Object + macOS local chokidar monitor daemon bridge to intake pipeline"
+    goal: "Folder watcher Durable Object + macOS local chokidar monitor daemon bridge to intake pipeline",
   },
   {
     name: "Connection 3: CouchDB → Supabase",
     component: "services/continuity & services/intelligence",
     status: "In Progress",
     owner: "Hermes",
-    goal: "Rewrite continuity & intelligence caching and states from CouchDB to Supabase conversational, org, and personal memory tables"
+    goal: "Rewrite continuity & intelligence caching and states from CouchDB to Supabase conversational, org, and personal memory tables",
   },
   {
     name: "Connection 4: Live → integratewise-ops",
     component: "integratewise-ops / gateway API",
     status: "In Progress",
     owner: "Nirmal",
-    goal: "Wire the REST API gateway proposal queue and actions to the Vue3 ops dashboard panel"
+    goal: "Wire the REST API gateway proposal queue and actions to the Vue3 ops dashboard panel",
   },
   {
     name: "Connection 5: Live → BrandDoc",
     component: "integratewise-docs publication pipeline",
     status: "Pending",
     owner: "Hermes",
-    goal: "Establish automatic documentation publication: org_memory (governance_state = approved) → BrandDoc transformer → docs site via GitHub API"
-  }
+    goal: "Establish automatic documentation publication: org_memory (governance_state = approved) → BrandDoc transformer → docs site via GitHub API",
+  },
 ];
 
 // ─── MAIN BUILDER ────────────────────────────────────────────────────────────
@@ -103,15 +103,15 @@ async function main() {
 
   // Target Page IDs (from the duplicated document)
   const pages = {
-    summary: "canvas-KgS7xJ6-GB",       // Executive summary
-    research: "canvas-CSscRpt0oa",      // Account research
-    teamPlan: "canvas-fFrzVsM0OO",      // Account team plan
-    meetingNotes: "canvas-OYpggo5sCh",  // Meeting Notes
-    executive: "canvas-YXxz3O3CSt"      // Executive
+    summary: "canvas-KgS7xJ6-GB", // Executive summary
+    research: "canvas-CSscRpt0oa", // Account research
+    teamPlan: "canvas-fFrzVsM0OO", // Account team plan
+    meetingNotes: "canvas-OYpggo5sCh", // Meeting Notes
+    executive: "canvas-YXxz3O3CSt", // Executive
   };
 
   // Build the 5 connection table rows
-  const siPlanRowsHtml = SI_PLAN_ROWS_DATA.map(conn => {
+  const siPlanRowsHtml = SI_PLAN_ROWS_DATA.map((conn) => {
     let statusColor = "#374151";
     let statusBg = "#f3f4f6";
     if (conn.status.includes("Active") || conn.status.includes("Progress")) {

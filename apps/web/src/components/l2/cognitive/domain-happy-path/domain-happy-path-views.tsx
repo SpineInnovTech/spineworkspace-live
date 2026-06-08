@@ -10,9 +10,9 @@ import { useAuth } from "@/components/core/auth/auth-provider";
 import {
   PendingApprovalsCard,
   mockApprovals,
-} from "@/components/l2/approvals/pending-approvals-card";
-import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
-import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
+} from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";
+import { ApprovalModal } from "@/components/_deprecated/l2-removed/approvals/approval-modal";
+import type { PendingApproval } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";
 import {
   useL2Insights,
   useL2DismissInsight,

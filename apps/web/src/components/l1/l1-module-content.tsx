@@ -43,9 +43,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { DocumentStorage } from "@/components/l2/document-storage/document-storage";
-import { useGoalsSafe } from "@/components/l2/goal-framework/goal-context";
-import { type GoalStatus } from "@/components/l2/goal-framework/goal-schema";
+import { DocumentStorage } from "@/components/_deprecated/l2-removed/document-storage/document-storage";
+import { useGoalsSafe } from "@/components/_deprecated/l2-removed/goal-framework/goal-context";
+import { type GoalStatus } from "@/components/_deprecated/l2-removed/goal-framework/goal-schema";
 import {
   BarChart,
   Bar,

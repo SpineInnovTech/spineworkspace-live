@@ -25,8 +25,8 @@ import {
   User,
   Briefcase,
 } from "lucide-react";
-import { useGoalsSafe } from "@/components/l2/goal-framework/goal-context";
-import { type GoalStatus } from "@/components/l2/goal-framework/goal-schema";
+import { useGoalsSafe } from "@/components/_deprecated/l2-removed/goal-framework/goal-context";
+import { type GoalStatus } from "@/components/_deprecated/l2-removed/goal-framework/goal-schema";
 import { type CTXEnum, type ViewMode } from "@/components/l2/spine/types";
 
 const STATUS_DOT: Record<GoalStatus, string> = {
