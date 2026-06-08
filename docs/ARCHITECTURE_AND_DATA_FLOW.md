@@ -297,6 +297,72 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 
 ---
 
+## Customer Zero vs External Users
+
+```
+CUSTOMER ZERO (IntegrateWise running on IntegrateWise):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Tenant:     iw-customer-zero
+  User:       Nirmal (owner, BizOps domain, threshold 0.65)
+  Plan:       enterprise (all features unlocked)
+
+  L0: Completed (tools connected, schema hydrated)
+  L1: BizOps workbench (29 views) + Personal (all founder views)
+  L2: All signals, all panels, weak signal threshold (0.65)
+  L3: Twin with Grok voice (eve), full Agent Zero + all tools
+  L4: Coda projection (12 org memory entries, growing)
+
+  ADDITIONAL (Customer Zero only):
+    • integratewise-ops (Vue3 ops board) — internal control surface
+    • .iw-memory global vault — filesystem memory substrate
+    • All AI agents (Kiro, Claude, Gemini, Kimi) contribute to ONE memory
+    • Agent swarm for bulk operations (BulkCleanupSwarmWorkflow)
+    • Full system observability (all worker logs)
+    • Direct D1 access (wrangler CLI)
+
+  PURPOSE:
+    Run IntegrateWise to operate IntegrateWise.
+    Every surface is a real operational node.
+    The product dogfoods itself daily.
+
+
+EXTERNAL USERS (customers):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Tenant:     auto-generated UUID per signup
+  Plan:       free → starter → pro → enterprise (tier-gated)
+
+  L0: Standard onboarding (Login → Profile → Goals → Connectors)
+  L1: Personal + ONE department only (their role determines domain)
+  L2: Awareness-profile-driven (threshold based on role)
+  L3: Twin (shared OWUI instance at twin.integratewise.ai)
+  L4: Coda projection (their org memory, tenant-isolated)
+
+  THEY DO NOT HAVE:
+    ✗ integratewise-ops access
+    ✗ .iw-memory vault access
+    ✗ D1 CLI access
+    ✗ Multi-agent contribution to memory
+    ✗ Agent swarm access
+    ✗ System observability
+    ✗ Other tenants' data (hard RLS)
+
+  TIER GATING:
+    FREE:       L0 + L1 (limited routes, 1 connector, no Twin, no memory)
+    STARTER:    L0 + L1 (full) + L2 (basic signals) + 3 connectors
+    PRO:        All layers (L0-L4) + unlimited connectors + full memory
+    ENTERPRISE: All + external MCP endpoint + custom domain + multi-workspace
+
+  MULTI-TENANCY:
+    All users share same infrastructure (D1, workers, OWUI instance)
+    Tenant isolation: x-tenant-id on every query, D1 WHERE tenant_id = ?
+    Spine vault encrypted per-tenant (same key for now, per-key later)
+    No cross-tenant data leakage possible
+```
+
+---
+
 ## The Spine Abstraction Principle
 
 ```
