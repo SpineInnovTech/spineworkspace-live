@@ -323,5 +323,170 @@ CHANNEL 3 — KNOWLEDGE INGESTION (documents, not Spine)
 
 ---
 
+---
+
+## The Four Layers — Complete Product Map
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  L1 — WORKSPACE (integratewise-live/apps/web)                               │
+│  Where you WORK. All routes. One surface. Forest + Paper.                    │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │ LEFT NAV          │  MAIN CANVAS                                       │  │
+│  │                   │                                                    │  │
+│  │ HOME              │  /desk         Morning briefing                    │  │
+│  │ CATCH-UP          │  /inbox        Unified queue                       │  │
+│  │ ─────────         │  /entity360    Spine ∩ Memory ∩ Signals            │  │
+│  │ RUNWAY            │  /build        Blockers, priorities                │  │
+│  │ WARM              │  /decide       Department context prep             │  │
+│  │ ACT               │  /run          Playbooks, automations              │  │
+│  │ REACT             │  /react        Live alerts                         │  │
+│  │ REPEAT            │  /schedule     Recurring templates                 │  │
+│  │ REPORT            │  /grow         Metrics, ARR, pipeline              │  │
+│  │ OVERDUES          │  /tasks        Overdue actions                     │  │
+│  │ HORIZON           │  /horizon      Week planner                        │  │
+│  │ ─────────         │                                                    │  │
+│  │ ENTITY 360        │  First-class view. Twin's home.                    │  │
+│  │ ─────────         │                                                    │  │
+│  │ CONNECTORS        │  /connectors   Nango Connect                       │  │
+│  │ SETTINGS          │  /settings     Tenant config                       │  │
+│  │ BRIDGE            │  /bridge       IW Bridge dashboard                 │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+│  Data: gateway.dev.integratewise.ai (D1 Spine, encrypted vault)              │
+│  Auth: D1 edge JWT                                                           │
+│  Projection: tenant_spine_config.domain_key drives what appears              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  L2 — DRAWER (same app, passive overlay)                                     │
+│  The Twin's AWARENESS manifesting. Not a page. A service.                    │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │                                                                        │  │
+│  │  ┌─────────────────────────────────────────────────────────────────┐   │  │
+│  │  │  [signal indicator]  Acme health dropped 18pts  [→ Entity 360]  │   │  │
+│  │  └─────────────────────────────────────────────────────────────────┘   │  │
+│  │                                                                        │  │
+│  │  ┌──────────────────────┐  ┌──────────────────────┐                   │  │
+│  │  │ SPINE PANEL          │  │ CONTEXT PANEL         │                   │  │
+│  │  │ Entity: Acme Corp    │  │ Last contact: 23d ago │                   │  │
+│  │  │ Health: 64 ↓         │  │ Open tickets: 3       │                   │  │
+│  │  │ ARR: $240K           │  │ Renewal: 47 days      │                   │  │
+│  │  │ Tier: Enterprise     │  │ CSM: unassigned       │                   │  │
+│  │  └──────────────────────┘  └──────────────────────┘                   │  │
+│  │                                                                        │  │
+│  │  [Open Twin ↗]  [Dismiss]                                             │  │
+│  │                                                                        │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+│  Triggered by: awareness profile (role → threshold → signal entitlements)    │
+│  Shows only: spine-panel + context-panel (entitled panels)                   │
+│  Fires only when: signal.confidence > profile.threshold                      │
+│  Founder sees weak signals (0.65). Junior sees only critical (0.90).         │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  L3 — OPEN WEBUI + AGENT ZERO (twin.integratewise.ai / Hostinger)           │
+│  Where you THINK. The Twin's full surface. Voice-first.                      │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │ LEFT PANEL       │ CENTER CANVAS              │ RIGHT RAIL             │  │
+│  │                  │                            │                        │  │
+│  │ MODEL            │ REASONING STREAM           │ AGENT ZERO             │  │
+│  │ • grok-4.3 ●    │                            │                        │  │
+│  │                  │ [CONTEXT LOAD]             │ TASK TREE              │  │
+│  │ CONTEXT          │ Loaded Entity 360 for     │ ✓ Load Spine    12ms   │  │
+│  │ • Acme Corp      │ Acme Corp. 847 entities,  │ ✓ Query memory  84ms   │  │
+│  │ • Health: 64 ↓   │ 12 memory entries.        │ ● Generate...  running │  │
+│  │ • ARR: $240K     │                            │ ○ Submit       pending │  │
+│  │                  │ [REASONING]                │                        │  │
+│  │ MEMORY           │ Health dropped 18 pts.     │ TOOL CALLS             │  │
+│  │ • Skills ●       │ Pattern: same as Delphi   │ spine.entity.get  ✓    │  │
+│  │ • Knowledge 847  │ Q3 2024. Resolved by      │ memory.search    ✓    │  │
+│  │ • Lineage 23     │ executive outreach in 7d. │ signal.list      ✓    │  │
+│  │ • Doctrine ●     │ Confidence: 0.87          │                        │  │
+│  │ • Conv 12 turns  │                            │ MEMORY READS           │  │
+│  │ • Evolve 4       │ [PROPOSAL]                │ "Delphi pattern" 0.91  │  │
+│  │                  │ Schedule executive check-  │ "Proactive"     0.87  │  │
+│  │ SKILLS           │ in with Acme this week.   │                        │  │
+│  │ • Health analysis│ [Approve] [Edit] [Defer]  │                        │  │
+│  │ • Renewal risk   │                            │                        │  │
+│  │ • Exec briefing  │ ─────────────────────     │                        │  │
+│  │                  │ [Instruct Twin...]         │                        │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+│  Runtime: Agent Zero + Open WebUI                                            │
+│  Model: Grok-4.3 (default) — swappable to any LLM                          │
+│  Voice: x.ai (Kokoro TTS + Whisper STT)                                     │
+│  Data: reads from Spine via MCP (mcp.integratewise.ai)                      │
+│  Memory: 6 layers assembled at session start                                 │
+│  Tools: spine.*, memory.*, book.* (18 MCP tools)                            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  L4 — CODA (external tool, projection surface)                              │
+│  Where you KNOW. The library. Tree + Node + Graph.                           │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │ DEPARTMENTS          │  ORG MEMORY (functional view)                   │  │
+│  │                      │                                                 │  │
+│  │ ● Strategy           │  HOW WE THINK          HOW WE DECIDE           │  │
+│  │ ● Product            │  ┌────────────────┐    ┌────────────────┐      │  │
+│  │ ● Marketing          │  │ Doctrine (12)  │    │ Decisions (34) │      │  │
+│  │ ● Sales              │  │ Patterns (7)   │    │ Commitments(15)│      │  │
+│  │ ● Customer Success   │  │ Insights (21)  │    │ Policies (5)   │      │  │
+│  │ ● Operations         │  └────────────────┘    └────────────────┘      │  │
+│  │ ● Finance            │                                                 │  │
+│  │ ● AI & Platform      │  HOW WE WORK           HOW WE LEARN            │  │
+│  │ ● People             │  ┌────────────────┐    ┌────────────────┐      │  │
+│  │ ● Data               │  │ Workflows (8)  │    │ Learnings (43) │      │  │
+│  │ ● Legal              │  │ Playbooks      │    │ Episodes       │      │  │
+│  │ ● Security           │  │ Procedures     │    │ Post-mortems   │      │  │
+│  │ ● Partnerships       │  └────────────────┘    └────────────────┘      │  │
+│  │ ● Innovation         │                                                 │  │
+│  │                      │  ─────────────────────────────────────────      │  │
+│  │ GRAPH RELATIONS      │                                                 │  │
+│  │ depends_on →         │  RECENT NODES                                   │  │
+│  │ influences →         │  ● "No Archive" (doctrine, Jun 5)              │  │
+│  │ leads_to →           │  ● "Unified memory" (decision, Jun 5)          │  │
+│  │                      │  ● "ADK = registry" (decision, Jun 4)          │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+│  Tool: Coda (MCP integration: coda.sync_ops_plan)                           │
+│  Sync: D1 org_memory → Coda tables (via sync-org-memory.ts)                 │
+│  View: Departments → Functional quadrants → Nodes with graph relations      │
+│  Truth: Spine. Coda is the window. If Coda disappears, nothing lost.         │
+│  No archive. Everything active or superseded (with lineage).                 │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+ALL FOUR LAYERS:
+  Read from the same Spine (D1 encrypted vault)
+  Use the same gateway (gateway.dev.integratewise.ai)
+  Share one Memory (org_memory, conversational, personal)
+  Authenticated by the same JWT
+  Connected via MCP (mcp.integratewise.ai)
+
+  L1 = where you WORK
+  L2 = what INTERRUPTS you (awareness-driven)
+  L3 = where you THINK (Twin runtime)
+  L4 = where you KNOW (library projection)
+```
+
+---
+
 _One Twin. One Spine. One Memory. One Protocol (MCP). One Loop._
 _Normalize once, render anywhere. The system never starts cold._
