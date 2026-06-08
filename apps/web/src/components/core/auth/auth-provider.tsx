@@ -1,20 +1,22 @@
 /**
- * Auth Provider — Manages Supabase session state
+ * Auth Provider — Cloudflare Access + Gateway JWT
  *
- * Handles:
- * - Session persistence (auto-restore on page load)
- * - OAuth callback detection (PKCE code exchange)
- * - Auth state change listener
- * - Login / Signup / Logout / Google OAuth methods
+ * NO SUPABASE. Auth is handled entirely by:
+ * 1. Cloudflare Access (Google/GitHub OAuth at the edge)
+ * 2. Gateway /api/v1/auth/* endpoints (D1 user management, JWT issuance)
+ *
+ * Flow:
+ *   User visits app → CF Access intercepts if not authenticated
+ *   → User picks Google or GitHub → CF Access handles OAuth
+ *   → Sets Cf-Access-Jwt-Assertion cookie
+ *   → Frontend calls /api/v1/auth/me → Gateway reads Access JWT
+ *   → Gateway finds/creates user in D1 → returns app JWT
+ *   → Frontend stores JWT, uses for all API calls
  */
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-import { spineClient } from "@/utils/spine/client";
-import { projectId, publicAnonKey } from "@/utils/spine/info";
-import type { SpineSession as Session, SpineUser as User } from "@/utils/spine/client";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
-/** Onboarding metadata stored in user_metadata for returning users */
 export interface OnboardingMetadata {
   onboarding_complete: boolean;
   domain?: string;
@@ -26,34 +28,63 @@ export interface OnboardingMetadata {
   useCase?: "personal" | "work" | "business";
 }
 
+interface User {
+  id: string;
+  email: string;
+  name?: string;
+  role?: string;
+  tenant_id?: string;
+  app_metadata?: Record<string, any>;
+  user_metadata?: OnboardingMetadata;
+}
+
+interface Session {
+  access_token: string;
+  user: User;
+  expires_at?: number;
+}
+
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
   loading: boolean;
   error: string;
-  /** Email/password sign in */
   signIn: (email: string, password: string) => Promise<boolean>;
-  /** Email/password sign up (calls server endpoint) */
   signUp: (name: string, email: string, password: string) => Promise<boolean>;
-  /** Google OAuth sign in */
   signInWithGoogle: () => Promise<void>;
-  /** GitHub OAuth sign in */
   signInWithGitHub: () => Promise<void>;
-  /** Sign out */
   signOut: () => Promise<void>;
-  /** Update user metadata (e.g. onboarding_complete) */
   updateUser: (data: Partial<OnboardingMetadata>) => Promise<boolean>;
-  /** Reset password - send reset link to email */
   resetPassword: (email: string) => Promise<boolean>;
-  /** Force session refresh — picks up server-side metadata written by DB triggers (e.g. tenant_id) */
   refreshSession: () => Promise<Session | null>;
-  /** Clear any auth error */
   clearError: () => void;
-  /** Access token for authorized server requests */
   accessToken: string | null;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const TOKEN_KEY = "iw_token";
+const USER_KEY = "iw_user";
+
+// ─── API Helpers ────────────────────────────────────────────────────────────
+
+async function apiCall(path: string, options: RequestInit = {}): Promise<any> {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...((options.headers as Record<string, string>) || {}),
+  };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(data.error || data.message || `Request failed (${res.status})`);
+  }
+  return data;
+}
 
 // ─── Provider ───────────────────────────────────────────────────────────────
 
@@ -62,52 +93,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // ── Initialize: restore session + listen for changes ──────────────────
+  // Restore session from localStorage or CF Access cookie
   useEffect(() => {
     let mounted = true;
 
-    // 1. Check for existing session
     const initSession = async () => {
       try {
-        const {
-          data: { session: existingSession },
-          error: sessionError,
-        } = await spineClient.auth.getSession();
-        if (sessionError) {
-          console.error("[AuthProvider] Session restore error:", sessionError.message);
+        // Check localStorage for existing token
+        const storedToken = localStorage.getItem(TOKEN_KEY);
+        const storedUser = localStorage.getItem(USER_KEY);
+
+        if (storedToken && storedUser) {
+          // Validate token is still good
+          try {
+            const user = await apiCall("/api/v1/auth/me");
+            if (mounted) {
+              const sess: Session = { access_token: storedToken, user };
+              setSession(sess);
+              localStorage.setItem(USER_KEY, JSON.stringify(user));
+            }
+          } catch {
+            // Token expired — clear and try CF Access
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(USER_KEY);
+          }
         }
-        if (mounted) {
-          setSession(existingSession);
-          setLoading(false);
+
+        // If no stored session, try CF Access (cookie-based)
+        if (!localStorage.getItem(TOKEN_KEY) && API_BASE) {
+          try {
+            const data = await apiCall("/api/v1/auth/me");
+            if (data.token) {
+              localStorage.setItem(TOKEN_KEY, data.token);
+              localStorage.setItem(USER_KEY, JSON.stringify(data));
+              if (mounted) {
+                setSession({ access_token: data.token, user: data });
+              }
+            }
+          } catch {
+            // Not authenticated via CF Access either — that's fine, show login
+          }
         }
       } catch (err) {
-        console.error("[AuthProvider] Unexpected error restoring session:", err);
-        if (mounted) setLoading(false);
+        console.error("[AuthProvider] Init error:", err);
       }
+      if (mounted) setLoading(false);
     };
 
     initSession();
-
-    // 2. Listen for auth state changes (handles OAuth callback automatically)
-    const {
-      data: { subscription },
-    } = spineClient.auth.onAuthStateChange((event, newSession) => {
-      console.log("[AuthProvider] Auth state change:", event);
-      if (mounted) {
-        setSession(newSession);
-        setLoading(false);
-
-        // Clean up URL after OAuth callback (remove ?code= query params)
-        if (event === "SIGNED_IN" && window.location.search.includes("code=")) {
-          const cleanUrl = window.location.origin + "/app";
-          window.history.replaceState({}, "", cleanUrl);
-        }
-      }
-    });
-
     return () => {
       mounted = false;
-      subscription.unsubscribe();
     };
   }, []);
 
@@ -115,238 +150,120 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string): Promise<boolean> => {
     setError("");
     try {
-      const { data, error: signInError } = await spineClient.auth.signInWithPassword({
-        email,
-        password,
+      const data = await apiCall("/api/v1/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
       });
 
-      if (signInError) {
-        console.error("[AuthProvider] Sign in error:", signInError.message);
-        setError(signInError.message);
-        return false;
-      }
-
-      setSession(data.session);
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(USER_KEY, JSON.stringify(data));
+      setSession({ access_token: data.token, user: data });
       return true;
     } catch (err: any) {
-      const msg = err?.message || "Unexpected error during sign in";
-      console.error("[AuthProvider] Sign in exception:", msg);
-      setError(msg);
+      setError(err.message);
       return false;
     }
   }, []);
 
-  // ── Force Session Refresh ───────────────────────────────────────────
-  // Re-fetches the JWT from Supabase to pick up server-side metadata changes
-  // (e.g. tenant_id written by the handle_new_user DB trigger).
-  const refreshSession = useCallback(async (): Promise<Session | null> => {
-    try {
-      const { data, error: refreshError } = await spineClient.auth.refreshSession();
-      if (refreshError) {
-        console.error("[AuthProvider] Session refresh error:", refreshError.message);
-        return null;
-      }
-      if (data?.session) {
-        setSession(data.session);
-      }
-      return data?.session ?? null;
-    } catch (err: any) {
-      console.error("[AuthProvider] Session refresh exception:", err?.message);
-      return null;
-    }
-  }, []);
-
-  // ── Email/Password Sign Up (via server) ───────────────────────────────
-  // Signup: by default we use Supabase Auth directly.
-  // If you need tenant provisioning or custom metadata wiring, set
-  // `VITE_SUPABASE_SIGNUP_FUNCTION` to a Supabase Edge Function path (e.g. "signup")
-  // and we'll call that first, then sign the user in.
+  // ── Email/Password Sign Up ────────────────────────────────────────────
   const signUp = useCallback(
     async (name: string, email: string, password: string): Promise<boolean> => {
       setError("");
       try {
-        const signupFunction = (import.meta.env.VITE_SUPABASE_SIGNUP_FUNCTION || "").trim();
-        if (signupFunction) {
-          const serverUrl = `https://${projectId}.spineClient.co/functions/v1/${signupFunction}`;
-          const res = await fetch(serverUrl, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${publicAnonKey}`,
-            },
-            body: JSON.stringify({ name, email, password }),
-          });
+        const data = await apiCall("/api/v1/auth/signup", {
+          method: "POST",
+          body: JSON.stringify({ email, password, name }),
+        });
 
-          const result = await res.json().catch(() => ({}));
-
-          if (!res.ok) {
-            const errMsg = (result as any)?.error || `Sign up failed (${res.status})`;
-            console.error("[AuthProvider] Sign up server error:", errMsg);
-            setError(errMsg);
-            return false;
-          }
-        } else {
-          const { error: signUpError } = await spineClient.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                name,
-              },
-            },
-          });
-
-          if (signUpError) {
-            console.error("[AuthProvider] Sign up error:", signUpError.message);
-            setError(signUpError.message);
-            return false;
-          }
-        }
-
-        // After signup, auto sign in
-        const signedIn = await signIn(email, password);
-
-        if (signedIn) {
-          // RACE CONDITION FIX: The DB trigger (handle_new_user) writes tenant_id
-          // to auth.users.raw_app_meta_data AFTER the user row is created. The JWT
-          // from signIn() was minted before that write landed, so app_metadata in
-          // the session is stale. Refresh until tenant_id appears (max 3s).
-          for (let attempt = 0; attempt < 6; attempt++) {
-            const refreshed = await refreshSession();
-            if (refreshed?.user?.app_metadata?.tenant_id) {
-              console.log("[AuthProvider] tenant_id resolved after", attempt + 1, "refresh(es)");
-              break;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 500));
-          }
-        }
-
-        return signedIn;
+        localStorage.setItem(TOKEN_KEY, data.token);
+        localStorage.setItem(USER_KEY, JSON.stringify(data));
+        setSession({ access_token: data.token, user: data });
+        return true;
       } catch (err: any) {
-        const msg = err?.message || "Network error during sign up";
-        console.error("[AuthProvider] Sign up exception:", msg);
-        setError(msg);
+        setError(err.message);
         return false;
       }
     },
-    [signIn, refreshSession]
+    []
   );
 
-  // ── Google OAuth Sign In ──────────────────────────────────────────────
+  // ── Google OAuth (via CF Access) ──────────────────────────────────────
   const signInWithGoogle = useCallback(async () => {
-    setError("");
-    try {
-      // Redirect back to /app after Google auth (unified routing)
-      const redirectTo = window.location.origin + "/app";
-
-      const { error: oauthError } = await spineClient.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          queryParams: {
-            access_type: "offline",
-            prompt: "consent",
-          },
-        },
-      });
-
-      if (oauthError) {
-        console.error("[AuthProvider] Google OAuth error:", oauthError.message);
-        setError(oauthError.message);
-      }
-      // Browser will redirect — no need to handle response here
-    } catch (err: any) {
-      const msg = err?.message || "Unexpected error starting Google login";
-      console.error("[AuthProvider] Google OAuth exception:", msg);
-      setError(msg);
-    }
+    // CF Access handles this. Redirect to the Access login page.
+    // When the user completes Google auth, they come back authenticated.
+    const accessLoginUrl = `${API_BASE}/cdn-cgi/access/login`;
+    window.location.href = accessLoginUrl;
   }, []);
 
-  // ── GitHub OAuth Sign In ──────────────────────────────────────────────
+  // ── GitHub OAuth (via CF Access) ──────────────────────────────────────
   const signInWithGitHub = useCallback(async () => {
-    setError("");
-    try {
-      // Redirect back to /app after GitHub auth (unified routing)
-      const redirectTo = window.location.origin + "/app";
-
-      const { error: oauthError } = await spineClient.auth.signInWithOAuth({
-        provider: "github",
-        options: {
-          redirectTo,
-          scopes: "read:user user:email",
-        },
-      });
-
-      if (oauthError) {
-        console.error("[AuthProvider] GitHub OAuth error:", oauthError.message);
-        setError(oauthError.message);
-      }
-      // Browser will redirect — no need to handle response here
-    } catch (err: any) {
-      const msg = err?.message || "Unexpected error starting GitHub login";
-      console.error("[AuthProvider] GitHub OAuth exception:", msg);
-      setError(msg);
-    }
+    // Same as Google — CF Access handles the OAuth
+    const accessLoginUrl = `${API_BASE}/cdn-cgi/access/login`;
+    window.location.href = accessLoginUrl;
   }, []);
 
   // ── Sign Out ──────────────────────────────────────────────────────────
   const signOut = useCallback(async () => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    setSession(null);
+    // Also clear CF Access session
+    const logoutUrl = `${API_BASE}/cdn-cgi/access/logout`;
+    window.location.href = logoutUrl;
+  }, []);
+
+  // ── Refresh Session ───────────────────────────────────────────────────
+  const refreshSession = useCallback(async (): Promise<Session | null> => {
     try {
-      const { error: signOutError } = await spineClient.auth.signOut();
-      if (signOutError) {
-        console.error("[AuthProvider] Sign out error:", signOutError.message);
+      const data = await apiCall("/api/v1/auth/me");
+      if (data.token) {
+        localStorage.setItem(TOKEN_KEY, data.token);
       }
-      setSession(null);
-    } catch (err: any) {
-      console.error("[AuthProvider] Sign out exception:", err?.message);
-      setSession(null);
+      localStorage.setItem(USER_KEY, JSON.stringify(data));
+      const sess: Session = {
+        access_token: data.token || localStorage.getItem(TOKEN_KEY) || "",
+        user: data,
+      };
+      setSession(sess);
+      return sess;
+    } catch {
+      return null;
     }
   }, []);
+
+  // ── Update User ───────────────────────────────────────────────────────
+  const updateUser = useCallback(
+    async (data: Partial<OnboardingMetadata>): Promise<boolean> => {
+      try {
+        await apiCall("/api/v1/auth/update", {
+          method: "PATCH",
+          body: JSON.stringify(data),
+        });
+        await refreshSession();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [refreshSession]
+  );
 
   // ── Reset Password ────────────────────────────────────────────────────
   const resetPassword = useCallback(async (email: string): Promise<boolean> => {
-    setError("");
     try {
-      const { error: resetError } = await spineClient.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + "/app?reset=1",
+      await apiCall("/api/v1/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ email }),
       });
-
-      if (resetError) {
-        console.error("[AuthProvider] Reset password error:", resetError.message);
-        setError(resetError.message);
-        return false;
-      }
-
       return true;
     } catch (err: any) {
-      const msg = err?.message || "Unexpected error sending reset link";
-      console.error("[AuthProvider] Reset password exception:", msg);
-      setError(msg);
+      setError(err.message);
       return false;
     }
   }, []);
 
-  // ── Clear Error ───────────────────────────────────────────────────────
   const clearError = useCallback(() => setError(""), []);
 
-  // ── Update User Metadata ──────────────────────────────────────────────
-  const updateUser = useCallback(async (data: Partial<OnboardingMetadata>): Promise<boolean> => {
-    try {
-      const { error: updateError } = await spineClient.auth.updateUser({
-        data: data as Record<string, unknown>,
-      });
-      if (updateError) {
-        console.error("[AuthProvider] Update user error:", updateError.message);
-        return false;
-      }
-      return true;
-    } catch (err: any) {
-      console.error("[AuthProvider] Update user exception:", err?.message);
-      return false;
-    }
-  }, []);
-
-  // ── Value ─────────────────────────────────────────────────────────────
   const value: AuthContextValue = {
     session,
     user: session?.user ?? null,
@@ -374,3 +291,6 @@ export function useAuth() {
   if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
   return ctx;
 }
+
+// ─── Re-exports for compatibility ───────────────────────────────────────────
+export type { Session as SpineSession, User as SpineUser };
