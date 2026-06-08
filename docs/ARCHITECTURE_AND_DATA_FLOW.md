@@ -1,7 +1,13 @@
 # IntegrateWise — Overall Architecture & Data Flow
 
-> **Date:** June 7, 2026 | **Authority:** Nirmal (Founder) | **Version:** 1.0
-> **Status:** LIVE — all services deployed and responding
+> **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.1
+> **Status:** Canonical | LIVE — all services deployed and responding
+> **Auth:** Cloudflare Access (Google + GitHub) + Gateway D1 JWT. Zero Supabase auth.
+>
+> **Changelog v1.1 (2026-06-09):** reframed product as the IW Continuity Bridge
+> (Twin reads via continuity-tool-server → pipeline; MCP is the external door);
+> standardized MCP tool count to 20; auth migrated to CF Access + Gateway JWT
+> (Supabase is fortress DATA only).
 
 ---
 
