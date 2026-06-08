@@ -198,29 +198,27 @@ TWIN — Claude · ChatGPT · Gemini · Open WebUI · Agent Zero · Custom Agent
   ALL READ THROUGH THE BRIDGE. NEVER DIRECTLY FROM TOOLS.
         │
         ▼
-HUMAN OPERATING MODEL (what the human does — H-series)
-  H1 Work       (operate)    — primarily on L1 Workspace
-  H2 Notice     (attention)  — primarily on L2 Awareness
-  H3 Reason     (think)      — primarily on L3 Twin
-  H4 Decide     (approve / reject / promote) — governance surfaces
-  H5 Act        (run the approved playbook)  — execution surfaces
-  H6 Remember   (consult the institutional record) — L4 Library
+HUMAN OPERATING MODEL (what the human does — U-series)
+  U1 Work       (operate)    — primarily on S1 Workspace
+  U2 Notice     (attention)  — primarily on S2 Awareness
+  U3 Reason     (think)      — primarily on S3 Twin
+  U4 Decide     (approve / reject / promote) — governance surfaces
+  U5 Act        (run the approved playbook)  — execution surfaces
+  U6 Remember   (consult the institutional record) — S4 Library
 ```
 
-> **Two layer taxonomies — never conflate (Terminology Rule):**
+> **Four orthogonal path-series — never collapse to one layer number.**
+> Full definitions + cross-mapping: `docs/tech/CANONICAL_TAXONOMY.md`.
 >
-> - **L-series = Product Layers** (how IntegrateWise is _built_ — surfaces):
->   L0 Infrastructure · L1 Workspace · L2 Awareness · L3 Twin · L4 Library.
->   Answers "where am I / what surface am I using?"
-> - **H-series = Human Operating Model** (what the human _does_ — cognitive stages):
->   H1 Work · H2 Notice · H3 Reason · H4 Decide · H5 Act · H6 Remember.
->   Answers "what am I doing?"
-> - Never use L-series for a cognitive stage. Never use H-series for a surface.
+> - **S-series = System Architecture** (surfaces): S0 Infrastructure · S1 Workspace ·
+>   S2 Awareness · S3 Twin · S4 Library. (The "L1–L4" UI table = S1–S4.)
+> - **U-series = Human Operating Model** (stages): U1 Work · U2 Notice · U3 Reason ·
+>   U4 Decide · U5 Act · U6 Remember.
+> - **V-series = View Path** (render modes). **CZ-series = Customer Zero Path** (self-run loop).
 >
-> **Governance reconciliation:** Approval is part of **H4 Decide**. The approval
-> _UI is surfaced through L2 Awareness_ — the stage and the surface are different
-> things. The Twin (H3 Reason) only _proposes_; it never decides (H4) or acts
-> (H5) on its own. "Never approve in chat" holds: chat is not an audit trail.
+> **Governance:** Approval is the **U4 Decide** stage; its UI is surfaced on the
+> **S2 Awareness** surface; never in **S3 Twin** chat. The Twin (U3 Reason) only
+> _proposes_ — it never Decides (U4) or Acts (U5). Chat is not an audit trail.
 
 ---
 
