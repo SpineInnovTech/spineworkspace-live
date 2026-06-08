@@ -165,8 +165,8 @@ LLM / TWIN         Reasoning runtime. Reads Spine Cache only. Proposes, never
 2. LLM ↔ Main Memory: NEVER direct (only Spine Cache).
 3. ADK ↔ State: NEVER (ADK is stateless; planning is hints, not memory).
 4. Agent ↔ Spine write: NEVER direct (propose → govern → Pipeline writes).
-5. Chat ↔ Approval: NEVER. Approval is the **H4 Decide** stage; its UI is surfaced
-   through **L2 Awareness**, never in chat/voice — chat is not an audit trail.
+5. Chat ↔ Approval: NEVER. Approval is the **U4 Decide** stage; its UI is surfaced
+   on the **S2 Awareness** surface, never in S3 Twin chat/voice — chat is not an audit trail.
 
 ---
 
@@ -809,9 +809,9 @@ governance first.
                 dumped. (Constitutional rule D-2026-06-05-013.)
 ```
 
-**Wall 5 restated:** approval is the **H4 Decide** stage, surfaced through the
-**L2 Awareness** governance surface — never in chat. (L = product surface,
-H = human stage; see ARCHITECTURE_INDEX.md Terminology Rule.) Chat is not an audit
+**Wall 5 restated:** approval is the **U4 Decide** stage, surfaced on the
+**S2 Awareness** surface — never in S3 Twin chat. (S = system surface,
+U = human stage; see `docs/tech/CANONICAL_TAXONOMY.md`.) Chat is not an audit
 trail. A proposal approved in conversation is not approved.
 
 ---

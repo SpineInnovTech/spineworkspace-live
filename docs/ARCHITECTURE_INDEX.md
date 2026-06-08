@@ -90,19 +90,21 @@ GOVERNANCE
   Approval UI lives in L2 only — never in chat/voice (chat is not an audit trail).
   No archive: content is active, superseded (with lineage), or rejected (with reason).
 
-HUMAN OPERATING MODEL (H-series — what the human does)
-  H1 Work · H2 Notice · H3 Reason · H4 Decide · H5 Act · H6 Remember.
-  Distinct from the L-series product layers (L0 Infrastructure · L1 Workspace ·
-  L2 Awareness · L3 Twin · L4 Library). Twin (H3 Reason) proposes only; H4 Decide
-  approves/promotes; H5 Act runs the playbook.
-  See `docs/ARCHITECTURE_AND_DATA_FLOW.md` → "The Full Vertical Stack".
+HUMAN OPERATING MODEL (U-series — what the human does)
+  U1 Work · U2 Notice · U3 Reason · U4 Decide · U5 Act · U6 Remember.
+  Twin (U3 Reason) proposes only; U4 Decide approves/promotes; U5 Act runs the playbook.
+  See `docs/tech/CANONICAL_TAXONOMY.md`.
 
-TERMINOLOGY RULE (locked)
-  L-series = Product Layers (surfaces: where am I?).
-  H-series = Human Operating Model (cognitive stages: what am I doing?).
-  Never use L-series to describe a cognitive stage.
-  Never use H-series to describe a product surface.
-  Approval is H4 Decide; its UI is surfaced through L2 Awareness — not the same thing.
+TAXONOMY RULE (locked — four orthogonal paths, never collapse to one L-number)
+  S-series = System Architecture  (surfaces; "where / what surface?")
+             S0 Infrastructure · S1 Workspace · S2 Awareness · S3 Twin · S4 Library
+  U-series = Human Operating Model (cognitive stages; "what am I doing?")
+             U1 Work · U2 Notice · U3 Reason · U4 Decide · U5 Act · U6 Remember
+  V-series = View Path             (render modes; "how is it displayed?")
+  CZ-series = Customer Zero Path   (self-operation loop; "how IW runs itself?")
+  Approval = U4 Decide; UI on S2 Awareness; never in S3 Twin chat.
+  (Supersedes the H-series naming. The "L1–L4" UI surface table = S1–S4.)
+  Full definitions + cross-mapping: `docs/tech/CANONICAL_TAXONOMY.md`.
 
 CONTEXT (three distinct meanings — do not conflate)
   Gateway context = request envelope (auth + tenant + policy).
@@ -120,6 +122,7 @@ CONTEXT (three distinct meanings — do not conflate)
 | Read/write stack (MCP·ADK·Spine·Memory)     | `docs/tech/MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md`       | 1.1      |
 | Deployment + endpoints + 20-tool surface    | `docs/tech/CONTINUITY_BRIDGE_DEPLOYMENT_STATUS.md`             | 1.1      |
 | Docs publication pipeline (internal+public) | `docs/tech/DOCS_PUBLICATION_PIPELINE.md`                       | 1.1      |
+| Canonical taxonomy (S/U/V/CZ paths)         | `docs/tech/CANONICAL_TAXONOMY.md`                              | 1.0      |
 | Auth migration (complete)                   | `docs/tech/AUTH_MIGRATION_DESIGN.md`                           | COMPLETE |
 | Product architecture + requirements         | `docs/tech/INTEGRATEWISE_PRODUCT_ARCHITECTURE.md`              | —        |
 | Frontend layer map (views→routes→APIs)      | `docs/FRONTEND_LAYER_MAP.md`                                   | 1.0      |
