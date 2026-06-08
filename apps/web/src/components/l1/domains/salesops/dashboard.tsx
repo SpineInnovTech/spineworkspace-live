@@ -260,7 +260,7 @@ export function SalesOpsDashboard() {
             return (
               <div
                 key={rep.name}
-                className={`p-3 rounded-lg text-center ${i === 0 ? "bg-amber-500/5 border border-amber-500/20" : "bg-secondary/50"}`}
+                className={`p-3 rounded-lg text-center ${i === 0 ? "bg-iw-gold/5 border border-iw-gold/20" : "bg-secondary/50"}`}
               >
                 <div className="text-xl mb-1">{medals[i] || `#${i + 1}`}</div>
                 <div

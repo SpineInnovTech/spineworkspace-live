@@ -78,7 +78,7 @@ export function UsersAdminPage() {
       header: "Member",
       render: (u) => (
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-9 w-9 rounded-xl bg-indigo-600/10 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-iw-slate-mid/10 text-iw-slate flex items-center justify-center text-xs font-bold shrink-0">
             {initials(u.name)}
           </div>
           <div className="min-w-0">
@@ -131,7 +131,7 @@ export function UsersAdminPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900 text-sm">
+        <div className="rounded-xl border border-iw-red/20 bg-iw-red/5 p-4 text-iw-red/90 text-sm">
           {error}
         </div>
       ) : null}

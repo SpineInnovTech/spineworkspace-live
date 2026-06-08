@@ -425,9 +425,9 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
 
           {/* API Status Box */}
           {apiError && (
-            <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-lg p-3 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-yellow-600 shrink-0 mt-0.5" />
-              <div className="text-xs text-yellow-700">
+            <div className="bg-iw-gold/5 border border-iw-gold/20 rounded-lg p-3 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-iw-gold shrink-0 mt-0.5" />
+              <div className="text-xs text-iw-gold">
                 <strong>Note:</strong> Pipeline API not available. Using simulated loading — your
                 data will sync once backend is deployed.
               </div>

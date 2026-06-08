@@ -73,9 +73,9 @@ export default function FabricAdminView() {
           <CardContent>
             <div className="flex items-center gap-2">
               {status.initialized ? (
-                <CheckCircle className="w-5 h-5 text-green-500" />
+                <CheckCircle className="w-5 h-5 text-iw-forest-bright" />
               ) : (
-                <Clock className="w-5 h-5 text-amber-500 animate-pulse" />
+                <Clock className="w-5 h-5 text-iw-gold animate-pulse" />
               )}
               <span className="text-lg font-semibold">
                 {status.initialized ? "Online" : "Initializing"}
@@ -151,7 +151,7 @@ export default function FabricAdminView() {
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-2.5 h-2.5 rounded-full ${providerHealth.healthy ? "bg-green-500" : "bg-red-500"}`}
+                      className={`w-2.5 h-2.5 rounded-full ${providerHealth.healthy ? "bg-iw-forest-bright" : "bg-iw-red"}`}
                     />
                     <div>
                       <div className="text-sm font-medium capitalize">
@@ -236,15 +236,15 @@ export default function FabricAdminView() {
       </Card>
 
       {status.error && (
-        <Card className="border-red-200">
+        <Card className="border-iw-red/20">
           <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2 text-red-600">
+            <CardTitle className="text-base flex items-center gap-2 text-iw-red">
               <AlertTriangle className="w-4 h-4" />
               Fabric Error
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-red-600">{status.error}</p>
+            <p className="text-sm text-iw-red">{status.error}</p>
           </CardContent>
         </Card>
       )}

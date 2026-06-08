@@ -28,7 +28,7 @@ export function PeopleTeamView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -123,7 +123,7 @@ export function PeopleTeamView() {
                 </div>
               </div>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full ${p.activeStatus === "Active" ? "bg-green-500/10 text-green-600" : "bg-gray-500/10 text-gray-500"}`}
+                className={`text-[10px] px-2 py-0.5 rounded-full ${p.activeStatus === "Active" ? "bg-iw-forest-bright/10 text-iw-forest-mid" : "bg-gray-500/10 text-gray-500"}`}
                 style={{ fontWeight: 600 }}
               >
                 {p.activeStatus}
@@ -167,7 +167,7 @@ export function PeopleTeamView() {
                 </div>
 
                 {p.atRiskAccountCount > 0 && (
-                  <div className="flex items-center gap-1.5 text-[10px] text-red-500 bg-red-500/5 px-2 py-1 rounded-lg">
+                  <div className="flex items-center gap-1.5 text-[10px] text-iw-red bg-iw-red/5 px-2 py-1 rounded-lg">
                     <AlertTriangle className="w-3 h-3" />
                     <span style={{ fontWeight: 600 }}>
                       {p.atRiskAccountCount} account{p.atRiskAccountCount > 1 ? "s" : ""} at risk

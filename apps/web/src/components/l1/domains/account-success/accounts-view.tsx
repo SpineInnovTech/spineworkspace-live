@@ -65,7 +65,7 @@ export function AccountsView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load accounts: {error}
       </div>
     );
@@ -498,7 +498,7 @@ function AccountDetailDrawer({
                   });
                   onClose();
                 }}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-900/50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-iw-slate/5 text-iw-slate hover:bg-indigo-100 dark:bg-iw-slate/90/30 dark:text-indigo-300 dark:hover:bg-iw-slate/90/50 transition-colors"
                 title="Open Digital Twin scoped to this account"
               >
                 <Bot className="w-3.5 h-3.5" />

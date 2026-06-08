@@ -25,10 +25,10 @@ import {
 
 function RenewalCard({ renewal }: { renewal: ProjectionRenewal }) {
   const statusConfig = {
-    onTrack: { label: "On Track", color: "bg-green-500" },
-    atRisk: { label: "At Risk", color: "bg-amber-500" },
-    critical: { label: "Critical", color: "bg-red-500" },
-    closedWon: { label: "Renewed", color: "bg-blue-500" },
+    onTrack: { label: "On Track", color: "bg-iw-forest-bright" },
+    atRisk: { label: "At Risk", color: "bg-iw-gold" },
+    critical: { label: "Critical", color: "bg-iw-red" },
+    closedWon: { label: "Renewed", color: "bg-iw-slate-mid" },
     closedLost: { label: "Churned", color: "bg-gray-500" },
   } as const;
 
@@ -64,7 +64,7 @@ function RenewalCard({ renewal }: { renewal: ProjectionRenewal }) {
               <span
                 className={cn(
                   renewal.daysUntilRenewal != null && renewal.daysUntilRenewal <= 7
-                    ? "text-red-500 font-medium"
+                    ? "text-iw-red font-medium"
                     : "text-muted-foreground"
                 )}
               >
@@ -86,8 +86,8 @@ function RenewalCard({ renewal }: { renewal: ProjectionRenewal }) {
             </div>
 
             {renewal.expansionPotential > 0 && (
-              <div className="mt-3 p-2 rounded bg-green-50 dark:bg-green-950/20 text-xs">
-                <span className="text-green-600 font-medium flex items-center gap-1">
+              <div className="mt-3 p-2 rounded bg-iw-forest/5 dark:bg-iw-forest/95/20 text-xs">
+                <span className="text-iw-forest-mid font-medium flex items-center gap-1">
                   <TrendingUp className="w-3 h-3" />
                   {formatCurrency(renewal.expansionPotential)} expansion potential
                 </span>
@@ -154,7 +154,7 @@ export function RenewalsView() {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <div className="text-center space-y-2">
-          <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
+          <AlertCircle className="w-10 h-10 text-iw-red mx-auto" />
           <h3 className="font-semibold">Failed to load renewals</h3>
           <p className="text-sm text-muted-foreground">
             {error instanceof Error ? error.message : "Unknown error"}
@@ -190,19 +190,19 @@ export function RenewalsView() {
           {
             label: "At Risk ARR",
             value: formatCurrency(stats.atRiskARR),
-            icon: <AlertCircle className="w-4 h-4 text-red-500" />,
-            className: "text-red-500",
+            icon: <AlertCircle className="w-4 h-4 text-iw-red" />,
+            className: "text-iw-red",
           },
           {
             label: "Expansion Potential",
             value: formatCurrency(stats.expansionPotential),
-            icon: <TrendingUp className="w-4 h-4 text-green-500" />,
-            className: "text-green-500",
+            icon: <TrendingUp className="w-4 h-4 text-iw-forest-bright" />,
+            className: "text-iw-forest-bright",
           },
           {
             label: "Avg Confidence",
             value: `${stats.avgConfidence}%`,
-            icon: <CheckCircle className="w-4 h-4 text-blue-500" />,
+            icon: <CheckCircle className="w-4 h-4 text-iw-slate-mid" />,
             className: "",
           },
         ].map((card) => (

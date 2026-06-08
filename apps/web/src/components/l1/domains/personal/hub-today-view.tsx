@@ -42,11 +42,11 @@ function SuggestedByIntegrateWiseCard({
     <div className="l2-suggested-card rounded-xl p-6 mb-8 border">
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
-          <Zap className="w-6 h-6 text-amber-400" />
+          <Zap className="w-6 h-6 text-iw-gold-light" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-6">
-            <span className="text-xs font-semibold text-amber-400/90 uppercase tracking-wide">
+            <span className="text-xs font-semibold text-iw-gold-light/90 uppercase tracking-wide">
               Suggested by IntegrateWise
             </span>
           </div>
@@ -158,7 +158,7 @@ export function HubTodayView() {
           <div className="l2-suggested-card rounded-xl p-6 mb-8 border">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                <Zap className="w-6 h-6 text-amber-400" />
+                <Zap className="w-6 h-6 text-iw-gold-light" />
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-lg font-bold text-white mb-2">AI Insights</h2>
@@ -200,10 +200,10 @@ export function HubTodayView() {
                 </div>
               </div>
 
-              <div className="rounded-xl p-6 border-l-4 border-amber-500 bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors">
+              <div className="rounded-xl p-6 border-l-4 border-iw-gold bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors">
                 <div className="flex items-center gap-2 mb-3">
-                  <Target className="w-5 h-5 text-amber-500" />
-                  <span className="text-xs font-semibold text-amber-500 uppercase">Pending</span>
+                  <Target className="w-5 h-5 text-iw-gold" />
+                  <span className="text-xs font-semibold text-iw-gold uppercase">Pending</span>
                 </div>
                 <h3 className="font-bold text-white mb-2">
                   {pendingTasks.length} open task{pendingTasks.length !== 1 ? "s" : ""}

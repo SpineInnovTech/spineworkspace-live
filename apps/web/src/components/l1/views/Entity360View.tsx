@@ -61,12 +61,12 @@ interface Entity360Data {
 }
 
 const LAYER_CONFIG = {
-  truth: { icon: Database, label: "Truth", color: "text-blue-600", bg: "bg-blue-50" },
-  context: { icon: FileText, label: "Context", color: "text-purple-600", bg: "bg-purple-50" },
-  signals: { icon: Zap, label: "Signals", color: "text-amber-600", bg: "bg-amber-50" },
-  memory: { icon: Brain, label: "Memory", color: "text-emerald-600", bg: "bg-emerald-50" },
-  goals: { icon: Target, label: "Goals", color: "text-indigo-600", bg: "bg-indigo-50" },
-  relationships: { icon: Users, label: "Relationships", color: "text-rose-600", bg: "bg-rose-50" },
+  truth: { icon: Database, label: "Truth", color: "text-iw-slate-mid", bg: "bg-iw-slate/5" },
+  context: { icon: FileText, label: "Context", color: "text-iw-slate-mid", bg: "bg-iw-slate-mid/5" },
+  signals: { icon: Zap, label: "Signals", color: "text-iw-gold", bg: "bg-iw-gold/5" },
+  memory: { icon: Brain, label: "Memory", color: "text-iw-forest-mid", bg: "bg-iw-forest/5" },
+  goals: { icon: Target, label: "Goals", color: "text-iw-slate", bg: "bg-iw-slate/5" },
+  relationships: { icon: Users, label: "Relationships", color: "text-iw-red", bg: "bg-iw-red/5" },
 };
 
 export default function Entity360View({ entityId, onBack }: Entity360ViewProps) {
@@ -121,7 +121,7 @@ export default function Entity360View({ entityId, onBack }: Entity360ViewProps) 
   const insights = data.insights || [];
   const healthScore = e.truth.data.health_score || e.truth.data.healthScore;
   const healthColor =
-    healthScore >= 70 ? "text-emerald-600" : healthScore >= 40 ? "text-amber-500" : "text-red-500";
+    healthScore >= 70 ? "text-iw-forest-mid" : healthScore >= 40 ? "text-iw-gold" : "text-iw-red";
 
   const tabs = [
     { id: "truth", count: Object.keys(e.truth.data).length },
@@ -159,7 +159,7 @@ export default function Entity360View({ entityId, onBack }: Entity360ViewProps) 
                   {e.entity_type}
                 </span>
                 <span
-                  className={`text-xs px-2.5 py-1 rounded-full ${e.truth.freshness === "live" ? "bg-emerald-100 text-emerald-700" : e.truth.freshness === "recent" ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"}`}
+                  className={`text-xs px-2.5 py-1 rounded-full ${e.truth.freshness === "live" ? "bg-iw-forest/10 text-iw-forest" : e.truth.freshness === "recent" ? "bg-iw-gold/10 text-iw-gold" : "bg-iw-red/10 text-iw-red"}`}
                 >
                   {e.truth.freshness}
                 </span>
@@ -185,15 +185,15 @@ export default function Entity360View({ entityId, onBack }: Entity360ViewProps) 
         {insights.length > 0 && (
           <div className="space-y-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <Brain className="w-4 h-4 text-purple-500" /> Twin Insights ({insights.length})
+              <Brain className="w-4 h-4 text-iw-slate-mid" /> Twin Insights ({insights.length})
             </h3>
             {insights.map((insight: any) => {
               const isExpanded = expandedInsight === insight.id;
               const sevColors: Record<string, string> = {
-                critical: "bg-red-50 border-red-200 text-red-800",
-                high: "bg-orange-50 border-orange-200 text-orange-800",
-                medium: "bg-yellow-50 border-yellow-200 text-yellow-800",
-                low: "bg-blue-50 border-blue-200 text-blue-800",
+                critical: "bg-iw-red/5 border-iw-red/20 text-red-800",
+                high: "bg-iw-gold/5 border-iw-gold-light/20 text-orange-800",
+                medium: "bg-iw-gold/5 border-iw-gold/20 text-iw-gold",
+                low: "bg-iw-slate/5 border-iw-slate/20 text-blue-800",
                 info: "bg-gray-50 border-gray-200 text-gray-800",
               };
               return (
@@ -233,13 +233,13 @@ export default function Entity360View({ entityId, onBack }: Entity360ViewProps) 
                         <p className="text-xs font-semibold opacity-60 uppercase">Why it matters</p>
                         <p className="text-sm">{insight.why}</p>
                       </div>
-                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-                        <p className="text-xs font-semibold text-emerald-700">Recommended action</p>
-                        <p className="text-xs text-emerald-600 mt-0.5">{insight.action}</p>
+                      <div className="p-3 rounded-lg bg-iw-forest/5 border border-iw-forest/20">
+                        <p className="text-xs font-semibold text-iw-forest">Recommended action</p>
+                        <p className="text-xs text-iw-forest-mid mt-0.5">{insight.action}</p>
                       </div>
-                      <div className="p-3 rounded-lg bg-red-50 border border-red-200">
-                        <p className="text-xs font-semibold text-red-700">Risk if ignored</p>
-                        <p className="text-xs text-red-600 mt-0.5">{insight.risk_if_ignored}</p>
+                      <div className="p-3 rounded-lg bg-iw-red/5 border border-iw-red/20">
+                        <p className="text-xs font-semibold text-iw-red">Risk if ignored</p>
+                        <p className="text-xs text-iw-red mt-0.5">{insight.risk_if_ignored}</p>
                       </div>
                       {insight.evidence?.length > 0 && (
                         <div>
@@ -268,7 +268,7 @@ export default function Entity360View({ entityId, onBack }: Entity360ViewProps) 
                       <div className="flex items-center gap-2">
                         <div className="flex-1 h-1.5 bg-black/10 rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${insight.confidence >= 0.8 ? "bg-emerald-500" : insight.confidence >= 0.6 ? "bg-amber-500" : "bg-red-500"}`}
+                            className={`h-full rounded-full ${insight.confidence >= 0.8 ? "bg-iw-forest-bright" : insight.confidence >= 0.6 ? "bg-iw-gold" : "bg-iw-red"}`}
                             style={{ width: `${insight.confidence * 100}%` }}
                           />
                         </div>
@@ -416,10 +416,10 @@ function ContextTab({ items, total }: { items: any[]; total: number }) {
 
 function SignalsTab({ signals, summary }: { signals: any[]; summary: Record<string, number> }) {
   const sevColors: Record<string, string> = {
-    critical: "text-red-600 bg-red-50",
-    high: "text-orange-600 bg-orange-50",
-    medium: "text-amber-600 bg-amber-50",
-    low: "text-blue-600 bg-blue-50",
+    critical: "text-iw-red bg-iw-red/5",
+    high: "text-iw-gold bg-iw-gold/5",
+    medium: "text-iw-gold bg-iw-gold/5",
+    low: "text-iw-slate-mid bg-iw-slate/5",
     info: "text-gray-600 bg-gray-50",
   };
   return (
@@ -503,9 +503,9 @@ function MemoryTab({ items, total }: { items: any[]; total: number }) {
 
 function GoalsTab({ goals, health }: { goals: any[]; health: string }) {
   const healthColors: Record<string, string> = {
-    on_track: "text-emerald-600",
-    at_risk: "text-amber-500",
-    off_track: "text-red-500",
+    on_track: "text-iw-forest-mid",
+    at_risk: "text-iw-gold",
+    off_track: "text-iw-red",
     no_goals: "text-gray-400",
   };
   return (
@@ -521,14 +521,14 @@ function GoalsTab({ goals, health }: { goals: any[]; health: string }) {
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium">{g.title}</p>
             <span
-              className={`text-xs px-2 py-0.5 rounded-full capitalize ${g.status === "active" ? "bg-emerald-100 text-emerald-700" : g.status === "at_risk" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-700"}`}
+              className={`text-xs px-2 py-0.5 rounded-full capitalize ${g.status === "active" ? "bg-iw-forest/10 text-iw-forest" : g.status === "at_risk" ? "bg-iw-gold/10 text-iw-gold" : "bg-gray-100 text-gray-700"}`}
             >
               {g.status}
             </span>
           </div>
           <div className="h-1.5 bg-muted rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full ${g.progress >= 70 ? "bg-emerald-500" : g.progress >= 40 ? "bg-amber-500" : "bg-red-500"}`}
+              className={`h-full rounded-full ${g.progress >= 70 ? "bg-iw-forest-bright" : g.progress >= 40 ? "bg-iw-gold" : "bg-iw-red"}`}
               style={{ width: `${g.progress || 0}%` }}
             />
           </div>

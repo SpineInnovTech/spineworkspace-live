@@ -34,7 +34,7 @@ export function FeatureBagSidebar() {
               </div>
               <button
                 onClick={() => removeItem(item.id)}
-                className="text-red-400 hover:text-red-600 text-xs ml-2"
+                className="text-iw-red/70 hover:text-red-600 text-xs ml-2"
                 aria-label={`Remove ${item.label}`}
               >
                 Remove

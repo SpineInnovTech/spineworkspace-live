@@ -31,7 +31,7 @@ export function InitiativesView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -100,7 +100,7 @@ export function InitiativesView() {
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Expected Annual Benefit
           </p>
-          <p className="text-xl mt-1 text-green-500" style={{ fontWeight: 700 }}>
+          <p className="text-xl mt-1 text-iw-forest-bright" style={{ fontWeight: 700 }}>
             {formatCurrency(totalExpectedBenefit)}
           </p>
         </div>
@@ -108,7 +108,7 @@ export function InitiativesView() {
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Realized Value
           </p>
-          <p className="text-xl mt-1 text-blue-500" style={{ fontWeight: 700 }}>
+          <p className="text-xl mt-1 text-iw-slate-mid" style={{ fontWeight: 700 }}>
             {formatCurrency(totalRealized)}
           </p>
         </div>
@@ -177,10 +177,10 @@ export function InitiativesView() {
                 return (
                   <div key={phase} className="flex-1 flex flex-col items-center gap-0.5">
                     <div
-                      className={`h-1.5 w-full rounded-full ${isPast ? "bg-green-500" : isActive ? "bg-blue-500" : "bg-secondary"}`}
+                      className={`h-1.5 w-full rounded-full ${isPast ? "bg-iw-forest-bright" : isActive ? "bg-iw-slate-mid" : "bg-secondary"}`}
                     />
                     <span
-                      className={`text-[7px] ${isActive ? "text-blue-500 font-semibold" : "text-muted-foreground/50"}`}
+                      className={`text-[7px] ${isActive ? "text-iw-slate-mid font-semibold" : "text-muted-foreground/50"}`}
                     >
                       {phase}
                     </span>
@@ -211,7 +211,7 @@ export function InitiativesView() {
                 <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
                   Expected Benefit
                 </p>
-                <p className="text-xs text-green-500" style={{ fontWeight: 600 }}>
+                <p className="text-xs text-iw-forest-bright" style={{ fontWeight: 600 }}>
                   {formatCurrency(ini.expectedAnnualBenefitUsd)}/yr
                 </p>
               </div>
@@ -219,7 +219,7 @@ export function InitiativesView() {
                 <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
                   Realized
                 </p>
-                <p className="text-xs text-blue-500" style={{ fontWeight: 600 }}>
+                <p className="text-xs text-iw-slate-mid" style={{ fontWeight: 600 }}>
                   {formatCurrency(ini.realizedAnnualBenefitUsd)}/yr
                 </p>
               </div>
@@ -247,7 +247,7 @@ export function InitiativesView() {
               {ini.linkedStrategicObjectives.map((o) => (
                 <span
                   key={o}
-                  className="px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {o}
@@ -256,7 +256,7 @@ export function InitiativesView() {
               {ini.linkedCapabilities.map((c) => (
                 <span
                   key={c}
-                  className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {c}
@@ -265,7 +265,7 @@ export function InitiativesView() {
               {ini.linkedMetrics.map((m) => (
                 <span
                   key={m}
-                  className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {m}
@@ -274,7 +274,7 @@ export function InitiativesView() {
             </div>
 
             {ini.blockers && (
-              <div className="flex items-start gap-1.5 text-[10px] text-red-500 bg-red-500/5 px-2 py-1.5 rounded-lg">
+              <div className="flex items-start gap-1.5 text-[10px] text-iw-red bg-iw-red/5 px-2 py-1.5 rounded-lg">
                 <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
                 <span>{ini.blockers}</span>
               </div>

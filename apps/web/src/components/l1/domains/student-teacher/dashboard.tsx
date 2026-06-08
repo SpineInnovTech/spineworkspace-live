@@ -141,7 +141,7 @@ export function StudentTeacherDashboard() {
                   key={s.student_id || i}
                   className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary/50 transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-700 text-xs font-bold">
+                  <div className="w-8 h-8 rounded-full bg-iw-red/10 flex items-center justify-center text-iw-red text-xs font-bold">
                     {(s.student_name || "?").charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">

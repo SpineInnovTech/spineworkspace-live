@@ -175,13 +175,13 @@ export function FounderOpsView() {
           label="MRR"
           value={mrr > 0 ? `$${(mrr / 1000).toFixed(0)}K` : "$0"}
           icon={<DollarSign className="h-4 w-4" />}
-          color="text-green-600"
+          color="text-iw-forest-mid"
         />
         <MiniKPI
           label="Pipeline"
           value={pipeline > 0 ? `$${(pipeline / 1000).toFixed(0)}K` : "$0"}
           icon={<TrendingUp className="h-4 w-4" />}
-          color="text-blue-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI label="Clients" value={accounts.length} icon={<Users className="h-4 w-4" />} />
         <MiniKPI
@@ -193,19 +193,19 @@ export function FounderOpsView() {
           label="Tasks"
           value={`${openTasks.length}${overdueTasks.length ? ` (${overdueTasks.length} overdue)` : ""}`}
           icon={<CheckCircle2 className="h-4 w-4" />}
-          color={overdueTasks.length > 0 ? "text-orange-500" : undefined}
+          color={overdueTasks.length > 0 ? "text-iw-gold-light" : undefined}
         />
         <MiniKPI
           label="Campaigns"
           value={`${activeCampaigns.length} active`}
           icon={<Megaphone className="h-4 w-4" />}
-          color="text-pink-600"
+          color="text-iw-red/80"
         />
         <MiniKPI
           label="Workflows"
           value={`${runningWorkflows.length} running`}
           icon={<GitBranch className="h-4 w-4" />}
-          color="text-purple-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI
           label="OKR Progress"
@@ -213,10 +213,10 @@ export function FounderOpsView() {
           icon={<Target className="h-4 w-4" />}
           color={
             avgOkrProgress >= 70
-              ? "text-green-600"
+              ? "text-iw-forest-mid"
               : avgOkrProgress >= 40
-                ? "text-yellow-600"
-                : "text-red-500"
+                ? "text-iw-gold"
+                : "text-iw-red"
           }
         />
         <MiniKPI
@@ -228,7 +228,7 @@ export function FounderOpsView() {
           label="AI Signals"
           value={allSignals.length}
           icon={<Zap className="h-4 w-4" />}
-          color="text-purple-500"
+          color="text-iw-slate-mid"
         />
       </div>
 
@@ -236,7 +236,7 @@ export function FounderOpsView() {
       {allSignals.length > 0 && (
         <div className="border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-            <Zap className="h-4 w-4 text-purple-500" /> What needs your attention
+            <Zap className="h-4 w-4 text-iw-slate-mid" /> What needs your attention
             <span className="text-xs text-muted-foreground font-normal ml-auto">
               {allSignals.length} signal{allSignals.length !== 1 ? "s" : ""}
             </span>
@@ -247,17 +247,17 @@ export function FounderOpsView() {
                 key={s.id || idx}
                 className={`p-3 border rounded-lg text-sm ${
                   s.source === "cognitive"
-                    ? "bg-purple-50 dark:bg-purple-900/10 border-purple-200 dark:border-purple-800"
+                    ? "bg-iw-slate-mid/5 dark:bg-iw-slate-mid/90/10 border-purple-200 dark:border-purple-800"
                     : s.severity === "critical"
-                      ? "bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800"
-                      : "bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800"
+                      ? "bg-iw-red/5 dark:bg-iw-red/90/10 border-iw-red/20 dark:border-iw-red/80"
+                      : "bg-iw-gold/5 dark:bg-amber-900/10 border-iw-gold/20 dark:border-amber-800"
                 }`}
               >
                 <div className="flex items-start gap-2">
                   {s.source === "cognitive" ? (
-                    <Zap className="h-3.5 w-3.5 text-purple-500 mt-0.5 shrink-0" />
+                    <Zap className="h-3.5 w-3.5 text-iw-slate-mid mt-0.5 shrink-0" />
                   ) : (
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-500 mt-0.5 shrink-0" />
+                    <AlertTriangle className="h-3.5 w-3.5 text-iw-gold mt-0.5 shrink-0" />
                   )}
                   <div>
                     <p className="font-medium">{s.text}</p>
@@ -273,7 +273,7 @@ export function FounderOpsView() {
       {/* Sales & Pipeline */}
       <CollapsibleSection
         title="Sales & Pipeline"
-        icon={<Briefcase className="h-4 w-4 text-blue-600" />}
+        icon={<Briefcase className="h-4 w-4 text-iw-slate-mid" />}
         count={openDeals.length}
         countLabel="open deals"
         defaultOpen
@@ -338,7 +338,7 @@ export function FounderOpsView() {
       {/* Marketing & Campaigns */}
       <CollapsibleSection
         title="Marketing & Campaigns"
-        icon={<Megaphone className="h-4 w-4 text-pink-600" />}
+        icon={<Megaphone className="h-4 w-4 text-iw-red/80" />}
         count={campaigns.length}
         countLabel="campaigns"
       >
@@ -378,7 +378,7 @@ export function FounderOpsView() {
       {/* Strategic Goals — OKRs + KPIs */}
       <CollapsibleSection
         title="Strategic Goals"
-        icon={<Target className="h-4 w-4 text-purple-600" />}
+        icon={<Target className="h-4 w-4 text-iw-slate-mid" />}
         count={okrs.length + kpis.length}
         countLabel="goals & KPIs"
       >
@@ -403,10 +403,10 @@ export function FounderOpsView() {
                     <div
                       className={`h-full rounded-full ${
                         (okr.progress || okr.progress_percent || 0) >= 70
-                          ? "bg-green-500"
+                          ? "bg-iw-forest-bright"
                           : (okr.progress || okr.progress_percent || 0) >= 40
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
+                            ? "bg-iw-gold"
+                            : "bg-iw-red"
                       }`}
                       style={{
                         width: `${Math.min(okr.progress || okr.progress_percent || 0, 100)}%`,
@@ -450,7 +450,7 @@ export function FounderOpsView() {
       {/* Operations — Workflows, Projects, Cross-dept Initiatives */}
       <CollapsibleSection
         title="Operations"
-        icon={<GitBranch className="h-4 w-4 text-indigo-600" />}
+        icon={<GitBranch className="h-4 w-4 text-iw-slate" />}
         count={workflows.length + projects.length + initiatives.length}
         countLabel="items"
       >
@@ -495,7 +495,7 @@ export function FounderOpsView() {
                   {p.progress_percent != null && (
                     <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-indigo-500 rounded-full"
+                        className="h-full bg-iw-slate-mid rounded-full"
                         style={{ width: `${Math.min(p.progress_percent, 100)}%` }}
                       />
                     </div>
@@ -540,7 +540,7 @@ export function FounderOpsView() {
       {/* Client Health */}
       <CollapsibleSection
         title="Client Health"
-        icon={<Users className="h-4 w-4 text-emerald-600" />}
+        icon={<Users className="h-4 w-4 text-iw-forest-mid" />}
         count={accounts.length}
         countLabel="clients"
         defaultOpen
@@ -567,10 +567,10 @@ export function FounderOpsView() {
                     <span
                       className={`font-medium text-xs px-1.5 py-0.5 rounded ${
                         (a.health_score || 50) >= 70
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+                          ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/20 dark:text-iw-forest-bright/80"
                           : (a.health_score || 50) >= 40
-                            ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
-                            : "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+                            ? "bg-iw-gold/10 text-iw-gold dark:bg-iw-gold/90/20 dark:text-iw-gold-light"
+                            : "bg-iw-red/10 text-iw-red dark:bg-iw-red/90/20 dark:text-iw-red/70"
                       }`}
                     >
                       {a.health_score ?? "—"}
@@ -587,7 +587,7 @@ export function FounderOpsView() {
       {/* Tasks & Activity */}
       <CollapsibleSection
         title="Tasks & Activity"
-        icon={<CheckCircle2 className="h-4 w-4 text-amber-600" />}
+        icon={<CheckCircle2 className="h-4 w-4 text-iw-gold" />}
         count={openTasks.length}
         countLabel="open tasks"
       >
@@ -658,7 +658,7 @@ export function FounderOpsView() {
       {/* Resources & Metrics */}
       <CollapsibleSection
         title="Resources & Metrics"
-        icon={<BarChart3 className="h-4 w-4 text-cyan-600" />}
+        icon={<BarChart3 className="h-4 w-4 text-iw-forest-bright" />}
         count={opsMetrics.length + resources.length}
         countLabel="items"
       >
@@ -806,13 +806,13 @@ function StatusBadge({ status }: { status?: string }) {
   const s = status.toLowerCase();
   const color =
     s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track"
-      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+      ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/20 dark:text-iw-forest-bright/80"
       : s === "paused" || s === "pending" || s === "draft"
-        ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
+        ? "bg-iw-gold/10 text-iw-gold dark:bg-iw-gold/90/20 dark:text-iw-gold-light"
         : s === "completed" || s === "done" || s === "won"
-          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+          ? "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/20 dark:text-iw-slate-mid/80"
           : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk"
-            ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+            ? "bg-iw-red/10 text-iw-red dark:bg-iw-red/90/20 dark:text-iw-red/70"
             : "bg-muted text-muted-foreground";
 
   return <span className={`text-xs px-1.5 py-0.5 rounded ${color}`}>{status}</span>;
@@ -821,10 +821,10 @@ function StatusBadge({ status }: { status?: string }) {
 function TrendIndicator({ trend }: { trend: string }) {
   const t = trend.toLowerCase();
   if (t === "up" || t === "increasing" || t === "positive") {
-    return <TrendingUp className="h-3 w-3 text-green-500" />;
+    return <TrendingUp className="h-3 w-3 text-iw-forest-bright" />;
   }
   if (t === "down" || t === "decreasing" || t === "negative") {
-    return <TrendingUp className="h-3 w-3 text-red-500 rotate-180" />;
+    return <TrendingUp className="h-3 w-3 text-iw-red rotate-180" />;
   }
   return <Activity className="h-3 w-3 text-muted-foreground" />;
 }

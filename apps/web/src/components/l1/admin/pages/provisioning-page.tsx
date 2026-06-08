@@ -102,7 +102,7 @@ export function ProvisioningPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-indigo-600" />
+                  <ShieldCheck className="h-5 w-5 text-iw-slate" />
                   <h2 className="text-sm font-semibold">Single Sign-On (SSO)</h2>
                 </div>
                 <p className="text-sm text-slate-600 mt-1">
@@ -135,7 +135,7 @@ export function ProvisioningPage() {
                     onClick={() => setState((s) => ({ ...s, ssoProvider: p.key }))}
                     className={`text-left rounded-xl border p-4 transition-colors ${
                       active
-                        ? "border-indigo-200 bg-indigo-50"
+                        ? "border-iw-slate/20 bg-iw-slate/5"
                         : "border-slate-200 bg-white hover:bg-slate-50"
                     }`}
                   >
@@ -180,7 +180,7 @@ export function ProvisioningPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-indigo-600" />
+                  <Users className="h-5 w-5 text-iw-slate" />
                   <h2 className="text-sm font-semibold">SCIM Provisioning</h2>
                 </div>
                 <p className="text-sm text-slate-600 mt-1">
@@ -330,7 +330,7 @@ export function ProvisioningPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Link2 className="h-5 w-5 text-indigo-600" />
+                  <Link2 className="h-5 w-5 text-iw-slate" />
                   <h2 className="text-sm font-semibold">Invite links</h2>
                 </div>
                 <p className="text-sm text-slate-600 mt-1">

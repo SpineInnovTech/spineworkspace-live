@@ -99,7 +99,7 @@ export default function SettingsView() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <Bell className="w-4 h-4 text-amber-500" />
+              <Bell className="w-4 h-4 text-iw-gold" />
               Notifications
             </CardTitle>
           </CardHeader>
@@ -125,7 +125,7 @@ export default function SettingsView() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <Database className="w-4 h-4 text-blue-500" />
+              <Database className="w-4 h-4 text-iw-slate-mid" />
               Data Preferences
             </CardTitle>
           </CardHeader>
@@ -151,7 +151,7 @@ export default function SettingsView() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <HeartPulse className="w-4 h-4 text-green-500" />
+              <HeartPulse className="w-4 h-4 text-iw-forest-bright" />
               Health Score Thresholds
             </CardTitle>
           </CardHeader>
@@ -159,17 +159,17 @@ export default function SettingsView() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="rounded-lg border p-4">
                 <div className="text-xs text-muted-foreground">Healthy</div>
-                <div className="text-2xl font-semibold text-green-600 mt-1">&ge; 80</div>
+                <div className="text-2xl font-semibold text-iw-forest-mid mt-1">&ge; 80</div>
                 <div className="text-xs text-muted-foreground mt-1">No action required</div>
               </div>
               <div className="rounded-lg border p-4">
                 <div className="text-xs text-muted-foreground">At Risk</div>
-                <div className="text-2xl font-semibold text-amber-600 mt-1">60 – 79</div>
+                <div className="text-2xl font-semibold text-iw-gold mt-1">60 – 79</div>
                 <div className="text-xs text-muted-foreground mt-1">Monitor closely</div>
               </div>
               <div className="rounded-lg border p-4">
                 <div className="text-xs text-muted-foreground">Critical</div>
-                <div className="text-2xl font-semibold text-red-600 mt-1">&lt; 60</div>
+                <div className="text-2xl font-semibold text-iw-red mt-1">&lt; 60</div>
                 <div className="text-xs text-muted-foreground mt-1">Immediate intervention</div>
               </div>
             </div>
@@ -179,7 +179,7 @@ export default function SettingsView() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <Users className="w-4 h-4 text-purple-500" />
+              <Users className="w-4 h-4 text-iw-slate-mid" />
               Team & Access
             </CardTitle>
           </CardHeader>
@@ -200,7 +200,7 @@ export default function SettingsView() {
                   L2 cognitive overlay permissions
                 </div>
               </div>
-              <Badge className="bg-purple-100 text-purple-700">Full Access</Badge>
+              <Badge className="bg-iw-slate-mid/10 text-iw-slate">Full Access</Badge>
             </div>
             <div className="flex items-center justify-between py-2">
               <div>
@@ -209,7 +209,7 @@ export default function SettingsView() {
                   Connected systems feeding the CSM model
                 </div>
               </div>
-              <Badge className="bg-blue-100 text-blue-700">
+              <Badge className="bg-iw-slate/10 text-iw-slate">
                 {connectedApps.length > 0 ? `${connectedApps.length} Connected` : "None"}
               </Badge>
             </div>
@@ -219,7 +219,7 @@ export default function SettingsView() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <Globe className="w-4 h-4 text-cyan-500" />
+              <Globe className="w-4 h-4 text-iw-forest-bright" />
               Integrations
             </CardTitle>
           </CardHeader>
@@ -238,7 +238,7 @@ export default function SettingsView() {
                   className="flex items-center justify-between py-2 border-b last:border-0"
                 >
                   <div className="text-sm font-medium">{app.name || app.id}</div>
-                  <span className="text-xs font-medium capitalize text-green-600">connected</span>
+                  <span className="text-xs font-medium capitalize text-iw-forest-mid">connected</span>
                 </div>
               ))
             )}

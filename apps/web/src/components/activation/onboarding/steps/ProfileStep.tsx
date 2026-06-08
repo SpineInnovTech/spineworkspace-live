@@ -188,9 +188,9 @@ export function ProfileStep({ onComplete, onBack, onSpineInit }: ProfileStepProp
       </div>
 
       {spineInitialized && (
-        <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl mb-6 animate-in fade-in duration-300">
-          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-          <p className="text-sm text-emerald-600 font-medium">
+        <div className="flex items-center gap-2 p-3 bg-iw-forest-bright/10 border border-emerald-500/20 rounded-xl mb-6 animate-in fade-in duration-300">
+          <div className="w-2 h-2 bg-iw-forest-bright rounded-full animate-pulse" />
+          <p className="text-sm text-iw-forest-mid font-medium">
             Spine schema configured for{" "}
             <strong>{INDUSTRIES.find((i) => i.id === industry)?.label}</strong> +{" "}
             <strong>

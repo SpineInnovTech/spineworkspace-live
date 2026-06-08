@@ -107,7 +107,7 @@ export function StrategyLeadershipView() {
           label="OKRs"
           value={okrs.length}
           icon={<Target className="h-4 w-4" />}
-          color="text-purple-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI
           label="Avg Progress"
@@ -115,30 +115,30 @@ export function StrategyLeadershipView() {
           icon={<TrendingUp className="h-4 w-4" />}
           color={
             avgOkrProgress >= 70
-              ? "text-green-600"
+              ? "text-iw-forest-mid"
               : avgOkrProgress >= 40
-                ? "text-yellow-600"
-                : "text-red-500"
+                ? "text-iw-gold"
+                : "text-iw-red"
           }
         />
         <MiniKPI
           label="Milestones"
           value={`${completedMilestones.length}/${milestones.length}`}
           icon={<CheckCircle2 className="h-4 w-4" />}
-          color="text-blue-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI
           label="Board Updates"
           value={boardUpdates.length}
           icon={<Users className="h-4 w-4" />}
-          color="text-indigo-600"
+          color="text-iw-slate"
         />
       </div>
 
       {/* OKRs & Strategic Objectives */}
       <CollapsibleSection
         title="Strategic Goals & OKRs"
-        icon={<Target className="h-4 w-4 text-purple-600" />}
+        icon={<Target className="h-4 w-4 text-iw-slate-mid" />}
         count={okrs.length + strategicObjectives.length}
         countLabel="items"
         defaultOpen
@@ -163,10 +163,10 @@ export function StrategyLeadershipView() {
                     <div
                       className={`h-full rounded-full ${
                         (okr.progress || okr.progress_percent || 0) >= 70
-                          ? "bg-green-500"
+                          ? "bg-iw-forest-bright"
                           : (okr.progress || okr.progress_percent || 0) >= 40
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
+                            ? "bg-iw-gold"
+                            : "bg-iw-red"
                       }`}
                       style={{
                         width: `${Math.min(okr.progress || okr.progress_percent || 0, 100)}%`,
@@ -211,7 +211,7 @@ export function StrategyLeadershipView() {
       {/* Milestones */}
       <CollapsibleSection
         title="Milestone Tracker"
-        icon={<Calendar className="h-4 w-4 text-blue-600" />}
+        icon={<Calendar className="h-4 w-4 text-iw-slate-mid" />}
         count={milestones.length}
         countLabel="milestones"
         defaultOpen
@@ -287,7 +287,7 @@ export function StrategyLeadershipView() {
       {/* Board Communications */}
       <CollapsibleSection
         title="Board & Investor Communications"
-        icon={<MessageSquare className="h-4 w-4 text-indigo-600" />}
+        icon={<MessageSquare className="h-4 w-4 text-iw-slate" />}
         count={boardUpdates.length + investorComms.length}
         countLabel="communications"
       >
@@ -362,7 +362,7 @@ export function StrategyLeadershipView() {
       {/* Company Context */}
       <CollapsibleSection
         title="Company Context"
-        icon={<Landmark className="h-4 w-4 text-emerald-600" />}
+        icon={<Landmark className="h-4 w-4 text-iw-forest-mid" />}
         count={businessContext.length}
         countLabel="items"
       >
@@ -467,13 +467,13 @@ function StatusBadge({ status }: { status?: string }) {
     s === "enabled" ||
     s === "on_track" ||
     s === "achieved"
-      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+      ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/20 dark:text-iw-forest-bright/80"
       : s === "paused" || s === "pending" || s === "draft" || s === "upcoming"
-        ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
+        ? "bg-iw-gold/10 text-iw-gold dark:bg-iw-gold/90/20 dark:text-iw-gold-light"
         : s === "completed" || s === "done" || s === "won" || s === "sent"
-          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+          ? "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/20 dark:text-iw-slate-mid/80"
           : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk"
-            ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+            ? "bg-iw-red/10 text-iw-red dark:bg-iw-red/90/20 dark:text-iw-red/70"
             : "bg-muted text-muted-foreground";
 
   return <span className={`text-xs px-1.5 py-0.5 rounded ${color}`}>{status}</span>;

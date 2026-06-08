@@ -39,8 +39,8 @@ function BizOpsInsightCard({
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Zap className="w-4 h-4 text-blue-600" />
+            <div className="w-8 h-8 bg-iw-slate/10 rounded-lg flex items-center justify-center">
+              <Zap className="w-4 h-4 text-iw-slate-mid" />
             </div>
             <div>
               <Badge variant="secondary" className="mb-1 text-xs">
@@ -149,37 +149,37 @@ export function BizOpsTodayView() {
       icon: Briefcase,
       value: activeProjects.length || counts.project || 0,
       label: "Active Projects",
-      color: "text-blue-500",
+      color: "text-iw-slate-mid",
     },
     {
       icon: AlertTriangle,
       value: criticalInsights.length,
       label: "Critical Signals",
-      color: "text-red-500",
+      color: "text-iw-red",
     },
     {
       icon: GitBranch,
       value: activeWorkflows,
       label: "Workflows",
-      color: "text-purple-500",
+      color: "text-iw-slate-mid",
     },
     {
       icon: CheckCircle,
       value: tasksDueToday.length,
       label: "Tasks Due Today",
-      color: "text-amber-500",
+      color: "text-iw-gold",
     },
     {
       icon: Activity,
       value: counts.ops_metric || 0,
       label: "Tracked Metrics",
-      color: "text-green-500",
+      color: "text-iw-forest-bright",
     },
     {
       icon: TrendingUp,
       value: `${openTasks.length} open`,
       label: "Total Tasks",
-      color: "text-cyan-500",
+      color: "text-iw-forest-bright",
     },
   ];
 
@@ -199,7 +199,7 @@ export function BizOpsTodayView() {
       {insights.length > 0 && (
         <div className="mb-8">
           <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Zap className="w-5 h-5 text-blue-500" />
+            <Zap className="w-5 h-5 text-iw-slate-mid" />
             AI Insights for Today
           </h2>
           <div className="space-y-4">
@@ -237,8 +237,8 @@ export function BizOpsTodayView() {
             <Card className="border-l-4 border-l-red-500">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="w-5 h-5 text-red-500" />
-                  <span className="text-sm font-semibold text-red-700">
+                  <AlertTriangle className="w-5 h-5 text-iw-red" />
+                  <span className="text-sm font-semibold text-iw-red">
                     {criticalInsights.length} critical signal
                     {criticalInsights.length !== 1 ? "s" : ""} need attention
                   </span>
@@ -257,8 +257,8 @@ export function BizOpsTodayView() {
             <Card className="border-l-4 border-l-amber-500">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Briefcase className="w-5 h-5 text-amber-500" />
-                  <span className="text-sm font-semibold text-amber-700">
+                  <Briefcase className="w-5 h-5 text-iw-gold" />
+                  <span className="text-sm font-semibold text-iw-gold">
                     {atRiskProjects.length} project{atRiskProjects.length !== 1 ? "s" : ""} at risk
                   </span>
                 </div>
@@ -277,8 +277,8 @@ export function BizOpsTodayView() {
             <Card className="border-l-4 border-l-green-500 col-span-full">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-sm font-semibold text-green-700">
+                  <CheckCircle className="w-5 h-5 text-iw-forest-bright" />
+                  <span className="text-sm font-semibold text-iw-forest">
                     All clear — no critical actions needed right now
                   </span>
                 </div>

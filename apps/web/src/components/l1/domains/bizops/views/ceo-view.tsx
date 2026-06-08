@@ -37,29 +37,29 @@ export function CEOView() {
         <BigCard
           label="ARR"
           value={`$${(totalArr / 1000000).toFixed(1)}M`}
-          icon={<DollarSign className="h-5 w-5 text-green-600" />}
+          icon={<DollarSign className="h-5 w-5 text-iw-forest-mid" />}
         />
         <BigCard
           label="Pipeline"
           value={`$${(pipeline / 1000000).toFixed(1)}M`}
-          icon={<TrendingUp className="h-5 w-5 text-blue-600" />}
+          icon={<TrendingUp className="h-5 w-5 text-iw-slate-mid" />}
         />
         <BigCard
           label="Customers"
           value={accounts.length}
-          icon={<Users className="h-5 w-5 text-indigo-600" />}
+          icon={<Users className="h-5 w-5 text-iw-slate" />}
         />
         <BigCard
           label="OKR Progress"
           value={`${avgOkrProgress}%`}
-          icon={<Target className="h-5 w-5 text-purple-600" />}
+          icon={<Target className="h-5 w-5 text-iw-slate-mid" />}
         />
       </div>
 
       {criticalSignals.length > 0 && (
-        <div className="border rounded-lg p-4 border-red-200 bg-red-50 dark:bg-red-900/10">
+        <div className="border rounded-lg p-4 border-iw-red/20 bg-iw-red/5 dark:bg-iw-red/90/10">
           <h3 className="text-sm font-semibold flex items-center gap-2 mb-3">
-            <AlertTriangle className="h-4 w-4 text-red-500" /> Critical Signals
+            <AlertTriangle className="h-4 w-4 text-iw-red" /> Critical Signals
           </h3>
           {criticalSignals.slice(0, 5).map((s: any, i: number) => (
             <div key={i} className="py-2 border-b last:border-0 text-sm">
@@ -80,7 +80,7 @@ export function CEOView() {
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${(okr.progress || 0) >= 70 ? "bg-green-500" : (okr.progress || 0) >= 40 ? "bg-yellow-500" : "bg-red-500"}`}
+                  className={`h-full rounded-full ${(okr.progress || 0) >= 70 ? "bg-iw-forest-bright" : (okr.progress || 0) >= 40 ? "bg-iw-gold" : "bg-iw-red"}`}
                   style={{ width: `${okr.progress || 0}%` }}
                 />
               </div>

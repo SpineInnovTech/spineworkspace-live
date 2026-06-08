@@ -87,17 +87,17 @@ function MetricCard({
             {trend && trendLabel && (
               <div className="flex items-center gap-1 mt-2">
                 {trend === "up" ? (
-                  <TrendingUp className="w-3 h-3 text-green-500" />
+                  <TrendingUp className="w-3 h-3 text-iw-forest-bright" />
                 ) : trend === "down" ? (
-                  <TrendingDown className="w-3 h-3 text-red-500" />
+                  <TrendingDown className="w-3 h-3 text-iw-red" />
                 ) : null}
                 <span
                   className={cn(
                     "text-xs",
                     trend === "up"
-                      ? "text-green-500"
+                      ? "text-iw-forest-bright"
                       : trend === "down"
-                        ? "text-red-500"
+                        ? "text-iw-red"
                         : "text-muted-foreground"
                   )}
                 >
@@ -142,17 +142,17 @@ function InsightCard({
   onAct,
 }: InsightCardProps) {
   const typeConfig = {
-    success: { icon: CheckSquare, color: "text-green-500", bg: "bg-green-50 dark:bg-green-950/20" },
+    success: { icon: CheckSquare, color: "text-iw-forest-bright", bg: "bg-iw-forest/5 dark:bg-iw-forest/95/20" },
     warning: {
       icon: AlertTriangle,
-      color: "text-amber-500",
-      bg: "bg-amber-50 dark:bg-amber-950/20",
+      color: "text-iw-gold",
+      bg: "bg-iw-gold/5 dark:bg-iw-gold/95/20",
     },
-    risk: { icon: AlertTriangle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-950/20" },
+    risk: { icon: AlertTriangle, color: "text-iw-red", bg: "bg-iw-red/5 dark:bg-iw-red/95/20" },
     opportunity: {
       icon: Lightbulb,
-      color: "text-purple-500",
-      bg: "bg-purple-50 dark:bg-purple-950/20",
+      color: "text-iw-slate-mid",
+      bg: "bg-iw-slate-mid/5 dark:bg-iw-slate-mid/95/20",
     },
   };
 
@@ -213,20 +213,20 @@ interface TodayItemProps {
 
 function TodayItem({ type, title, time, priority, details }: TodayItemProps) {
   const typeConfig = {
-    meeting: { icon: Users, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/20" },
-    task: { icon: CheckSquare, color: "text-green-500", bg: "bg-green-50 dark:bg-green-950/20" },
-    deadline: { icon: Clock, color: "text-red-500", bg: "bg-red-50 dark:bg-red-950/20" },
-    milestone: { icon: Target, color: "text-purple-500", bg: "bg-purple-50 dark:bg-purple-950/20" },
+    meeting: { icon: Users, color: "text-iw-slate-mid", bg: "bg-iw-slate/5 dark:bg-iw-slate/95/20" },
+    task: { icon: CheckSquare, color: "text-iw-forest-bright", bg: "bg-iw-forest/5 dark:bg-iw-forest/95/20" },
+    deadline: { icon: Clock, color: "text-iw-red", bg: "bg-iw-red/5 dark:bg-iw-red/95/20" },
+    milestone: { icon: Target, color: "text-iw-slate-mid", bg: "bg-iw-slate-mid/5 dark:bg-iw-slate-mid/95/20" },
   };
 
   const config = typeConfig[type];
   const Icon = config.icon;
 
   const priorityColors = {
-    critical: "text-red-600 bg-red-50 dark:bg-red-950/20",
-    high: "text-red-500 bg-red-50 dark:bg-red-950/20",
-    medium: "text-amber-500 bg-amber-50 dark:bg-amber-950/20",
-    low: "text-blue-500 bg-blue-50 dark:bg-blue-950/20",
+    critical: "text-iw-red bg-iw-red/5 dark:bg-iw-red/95/20",
+    high: "text-iw-red bg-iw-red/5 dark:bg-iw-red/95/20",
+    medium: "text-iw-gold bg-iw-gold/5 dark:bg-iw-gold/95/20",
+    low: "text-iw-slate-mid bg-iw-slate/5 dark:bg-iw-slate/95/20",
   };
 
   return (
@@ -322,7 +322,7 @@ export function ExecutiveDashboardWired() {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <div className="text-center space-y-4">
-          <AlertTriangle className="w-12 h-12 text-red-500 mx-auto" />
+          <AlertTriangle className="w-12 h-12 text-iw-red mx-auto" />
           <div>
             <h3 className="font-semibold">Failed to load dashboard</h3>
             <p className="text-sm text-muted-foreground mt-1">
@@ -356,7 +356,7 @@ export function ExecutiveDashboardWired() {
                 <span>•</span>
                 <span>{formatCurrency(primaryAccount.arr)} ARR</span>
                 <span>•</span>
-                <span className="text-green-500">{coverageLabel(accountsSection)}</span>
+                <span className="text-iw-forest-bright">{coverageLabel(accountsSection)}</span>
               </div>
             </>
           ) : (
@@ -377,7 +377,7 @@ export function ExecutiveDashboardWired() {
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Confidence</p>
-                <p className="font-semibold text-green-500">
+                <p className="font-semibold text-iw-forest-bright">
                   {formatPercent(primaryAccount.renewalConfidence)}
                 </p>
               </div>
@@ -515,7 +515,7 @@ export function ExecutiveDashboardWired() {
         {/* AI Insights */}
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-purple-500" />
+            <Sparkles className="w-5 h-5 text-iw-slate-mid" />
             <h3 className="font-semibold">AI Insights</h3>
           </div>
           {isLoading ? (
@@ -558,7 +558,7 @@ export function ExecutiveDashboardWired() {
         {/* Today's Agenda */}
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-blue-500" />
+            <Calendar className="w-5 h-5 text-iw-slate-mid" />
             <h3 className="font-semibold">Upcoming Tasks</h3>
           </div>
           <Card>

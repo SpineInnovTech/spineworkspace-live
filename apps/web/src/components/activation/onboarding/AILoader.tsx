@@ -109,14 +109,14 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
           transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
           className="absolute inset-0"
         >
-          <Sparkles className="w-5 h-5 text-yellow-400 absolute -top-1 -right-1" />
+          <Sparkles className="w-5 h-5 text-iw-gold-light absolute -top-1 -right-1" />
         </motion.div>
         <motion.div
           animate={{ rotate: -360 }}
           transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
           className="absolute inset-0"
         >
-          <Database className="w-4 h-4 text-blue-400 absolute -bottom-1 -left-1" />
+          <Database className="w-4 h-4 text-iw-slate-mid/80 absolute -bottom-1 -left-1" />
         </motion.div>
       </div>
 
@@ -170,7 +170,7 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="text-red-500 text-sm text-center"
+          className="text-iw-red text-sm text-center"
         >
           {error}
         </motion.div>

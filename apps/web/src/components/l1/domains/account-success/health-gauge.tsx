@@ -115,9 +115,9 @@ export function HealthBadge({
   className,
 }: HealthBadgeProps) {
   const getStatus = (s: number) => {
-    if (s >= 7) return { label: "Healthy", color: "bg-green-500", text: "text-white" };
-    if (s >= 5) return { label: "At Risk", color: "bg-amber-500", text: "text-white" };
-    return { label: "Critical", color: "bg-red-500", text: "text-white" };
+    if (s >= 7) return { label: "Healthy", color: "bg-iw-forest-bright", text: "text-white" };
+    if (s >= 5) return { label: "At Risk", color: "bg-iw-gold", text: "text-white" };
+    return { label: "Critical", color: "bg-iw-red", text: "text-white" };
   };
 
   const status = getStatus(score);

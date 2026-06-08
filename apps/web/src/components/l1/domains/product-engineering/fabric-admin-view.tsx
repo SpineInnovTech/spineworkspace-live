@@ -19,14 +19,14 @@ export default function FabricAdminView() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Database className="w-5 h-5 text-blue-400" />
+              <Database className="w-5 h-5 text-iw-slate-mid/80" />
               Database Status
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Primary database connection</span>
-              <Badge className="text-green-400">Healthy</Badge>
+              <Badge className="text-iw-forest-bright/80">Healthy</Badge>
             </div>
           </CardContent>
         </Card>
@@ -34,14 +34,14 @@ export default function FabricAdminView() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Network className="w-5 h-5 text-green-400" />
+              <Network className="w-5 h-5 text-iw-forest-bright/80" />
               Network Configuration
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between">
               <span className="text-slate-400">API gateway routing</span>
-              <Badge className="text-green-400">Operational</Badge>
+              <Badge className="text-iw-forest-bright/80">Operational</Badge>
             </div>
           </CardContent>
         </Card>
@@ -49,14 +49,14 @@ export default function FabricAdminView() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-purple-400" />
+              <Shield className="w-5 h-5 text-iw-slate-mid/80" />
               Security Settings
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Authentication protocols</span>
-              <Badge className="text-blue-400">Configured</Badge>
+              <Badge className="text-iw-slate-mid/80">Configured</Badge>
             </div>
           </CardContent>
         </Card>

@@ -23,7 +23,7 @@ export function StakeholderOutcomesView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -138,7 +138,7 @@ export function StakeholderOutcomesView() {
                 {o.linkedStrategicObjectives.map((s) => (
                   <span
                     key={s}
-                    className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {s}
@@ -147,7 +147,7 @@ export function StakeholderOutcomesView() {
                 {o.linkedValueStreams.map((v) => (
                   <span
                     key={v}
-                    className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600"
+                    className="px-1.5 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate-mid"
                     style={{ fontWeight: 500 }}
                   >
                     {v}

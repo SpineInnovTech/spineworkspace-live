@@ -52,8 +52,8 @@ export function KnowledgeView() {
               className="rounded-lg border p-4 hover:shadow-sm transition-shadow cursor-pointer"
             >
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded bg-blue-50 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <FileText className="w-4 h-4 text-blue-600" />
+                <div className="w-8 h-8 rounded bg-iw-slate/5 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <FileText className="w-4 h-4 text-iw-slate-mid" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-medium">{article.title || "Untitled"}</div>

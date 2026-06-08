@@ -93,8 +93,8 @@ export function AdminEditFlow<T extends Record<string, any>>(props: {
               <div
                 className={`text-xs rounded-lg border p-3 ${
                   result.ok
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                    : "border-rose-200 bg-rose-50 text-rose-900"
+                    ? "border-iw-forest/20 bg-iw-forest/5 text-emerald-900"
+                    : "border-iw-red/20 bg-iw-red/5 text-iw-red/90"
                 }`}
               >
                 {result.ok ? "Saved" : "Failed"}

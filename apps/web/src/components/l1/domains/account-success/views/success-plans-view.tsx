@@ -23,7 +23,7 @@ export function SuccessPlansView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -119,16 +119,16 @@ export function SuccessPlansView() {
                 <div className="space-y-1">
                   {s.keyInitiatives.map((k, i) => (
                     <div key={i} className="flex items-center gap-1.5 text-xs text-foreground">
-                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-iw-slate-mid flex-shrink-0" />
                       {k}
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-red-500/5 border border-red-500/20">
+              <div className="p-3 rounded-lg bg-iw-red/5 border border-iw-red/20">
                 <p
-                  className="text-[9px] uppercase tracking-wider text-red-500 mb-1.5"
+                  className="text-[9px] uppercase tracking-wider text-iw-red mb-1.5"
                   style={{ fontWeight: 600 }}
                 >
                   Top 3 Risks
@@ -136,7 +136,7 @@ export function SuccessPlansView() {
                 <div className="space-y-1">
                   {s.top3Risks.map((r, i) => (
                     <div key={i} className="flex items-center gap-1.5 text-xs text-foreground">
-                      <AlertTriangle className="w-3 h-3 text-red-400 flex-shrink-0" />
+                      <AlertTriangle className="w-3 h-3 text-iw-red/70 flex-shrink-0" />
                       {r}
                     </div>
                   ))}
@@ -190,7 +190,7 @@ export function SuccessPlansView() {
               {s.linkedStrategicObjectives.map((o) => (
                 <span
                   key={o}
-                  className="px-1.5 py-0.5 rounded bg-green-500/10 text-green-600"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {o}
@@ -199,7 +199,7 @@ export function SuccessPlansView() {
               {s.linkedInitiatives.map((i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700"
+                  className="px-1.5 py-0.5 rounded bg-iw-gold/10 text-iw-gold"
                   style={{ fontWeight: 500 }}
                 >
                   {i}
@@ -208,7 +208,7 @@ export function SuccessPlansView() {
               {s.linkedMetrics.map((m) => (
                 <span
                   key={m}
-                  className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                  className="px-1.5 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                   style={{ fontWeight: 500 }}
                 >
                   {m}

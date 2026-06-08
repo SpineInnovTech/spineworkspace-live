@@ -63,7 +63,7 @@ export function AdminBillingPage() {
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-900 text-sm">
+        <div className="rounded-xl border border-iw-red/20 bg-iw-red/5 p-4 text-iw-red/90 text-sm">
           {error}
         </div>
       ) : null}

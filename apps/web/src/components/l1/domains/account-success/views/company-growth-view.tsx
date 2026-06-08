@@ -269,7 +269,7 @@ export function CompanyGrowthView() {
       {/* Header */}
       <div>
         <h1 className="text-xl text-foreground flex items-center gap-2" style={{ fontWeight: 700 }}>
-          <Building2 className="w-5 h-5 text-emerald-500" /> Company Growth & Operations
+          <Building2 className="w-5 h-5 text-iw-forest-bright" /> Company Growth & Operations
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
           Revenue health, client portfolio, category growth, team productivity, and daily operations
@@ -362,19 +362,19 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
             Renewal Pipeline
           </h3>
           <div className="grid grid-cols-3 gap-3">
-            <div className="text-center p-3 rounded-lg bg-red-500/5 border border-red-500/20">
+            <div className="text-center p-3 rounded-lg bg-iw-red/5 border border-iw-red/20">
               <p className="text-lg" style={{ fontWeight: 700, color: "#ef4444" }}>
                 {m.criticalRenewals.length}
               </p>
               <p className="text-[9px] text-muted-foreground uppercase">Critical</p>
             </div>
-            <div className="text-center p-3 rounded-lg bg-amber-500/5 border border-amber-500/20">
+            <div className="text-center p-3 rounded-lg bg-iw-gold/5 border border-iw-gold/20">
               <p className="text-lg" style={{ fontWeight: 700, color: "#f59e0b" }}>
                 {formatCurrency(m.renewalARRNext30)}
               </p>
               <p className="text-[9px] text-muted-foreground uppercase">ARR due 30d</p>
             </div>
-            <div className="text-center p-3 rounded-lg bg-blue-500/5 border border-blue-500/20">
+            <div className="text-center p-3 rounded-lg bg-iw-slate-mid/5 border border-iw-slate-mid/20">
               <p className="text-lg" style={{ fontWeight: 700, color: "#3b82f6" }}>
                 {formatCurrency(m.renewalARRNext90)}
               </p>
@@ -429,7 +429,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                 Risks
               </p>
               <div className="flex items-center gap-2">
-                <Shield className="w-8 h-8 text-red-500/60" />
+                <Shield className="w-8 h-8 text-iw-red/60" />
                 <div>
                   <p className="text-lg" style={{ fontWeight: 700, color: "#ef4444" }}>
                     {m.criticalRisks}
@@ -446,7 +446,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                 Initiatives
               </p>
               <div className="flex items-center gap-2">
-                <CheckCircle className="w-8 h-8 text-green-500/60" />
+                <CheckCircle className="w-8 h-8 text-iw-forest-bright/60" />
                 <div>
                   <p className="text-lg" style={{ fontWeight: 700, color: "#22c55e" }}>
                     {m.onTrackInit}/{m.totalInitiatives}
@@ -472,7 +472,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                   <span style={{ fontWeight: 600 }}>{formatCurrency(m.totalInvestment)}</span>
                 </div>
                 <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                  <div className="h-full rounded-full bg-blue-500" style={{ width: "100%" }} />
+                  <div className="h-full rounded-full bg-iw-slate-mid" style={{ width: "100%" }} />
                 </div>
               </div>
               <div className="flex-1">
@@ -484,7 +484,7 @@ function OverviewTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                 </div>
                 <div className="h-2 rounded-full bg-secondary overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-emerald-500"
+                    className="h-full rounded-full bg-iw-forest-bright"
                     style={{
                       width: `${Math.round((m.totalRealizedBenefit / m.totalExpectedBenefit) * 100)}%`,
                     }}
@@ -739,9 +739,9 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1">
                         {a.healthScoreTrend3M === "Improving" ? (
-                          <TrendingUp className="w-3 h-3 text-green-500" />
+                          <TrendingUp className="w-3 h-3 text-iw-forest-bright" />
                         ) : a.healthScoreTrend3M === "Declining" ? (
-                          <TrendingDown className="w-3 h-3 text-red-500" />
+                          <TrendingDown className="w-3 h-3 text-iw-red" />
                         ) : (
                           <Minus className="w-3 h-3 text-muted-foreground" />
                         )}
@@ -945,7 +945,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                       </span>
                       {t.linkedObjective && (
                         <span
-                          className="text-[8px] px-1 py-0.5 rounded bg-green-500/10 text-green-600"
+                          className="text-[8px] px-1 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                           style={{ fontWeight: 500 }}
                         >
                           {t.linkedObjective}
@@ -953,7 +953,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                       )}
                       {t.linkedMetric && (
                         <span
-                          className="text-[8px] px-1 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                          className="text-[8px] px-1 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                           style={{ fontWeight: 500 }}
                         >
                           {t.linkedMetric}
@@ -1019,7 +1019,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                       {e.linkedStrategicObjectives.map((s) => (
                         <span
                           key={s}
-                          className="text-[8px] px-1 py-0.5 rounded bg-green-500/10 text-green-600"
+                          className="text-[8px] px-1 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                           style={{ fontWeight: 500 }}
                         >
                           {s}
@@ -1075,7 +1075,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                 <div className="flex gap-1 flex-wrap">
                   {ins.linkedObjective && (
                     <span
-                      className="text-[8px] px-1 py-0.5 rounded bg-green-500/10 text-green-600"
+                      className="text-[8px] px-1 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                       style={{ fontWeight: 500 }}
                     >
                       {ins.linkedObjective}
@@ -1083,7 +1083,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                   )}
                   {ins.linkedMetric && (
                     <span
-                      className="text-[8px] px-1 py-0.5 rounded bg-cyan-500/10 text-cyan-700"
+                      className="text-[8px] px-1 py-0.5 rounded bg-iw-forest-bright/10 text-iw-forest-mid"
                       style={{ fontWeight: 500 }}
                     >
                       {ins.linkedMetric}
@@ -1091,7 +1091,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                   )}
                   {ins.linkedRisk && (
                     <span
-                      className="text-[8px] px-1 py-0.5 rounded bg-red-500/10 text-red-600"
+                      className="text-[8px] px-1 py-0.5 rounded bg-iw-red/10 text-iw-red"
                       style={{ fontWeight: 500 }}
                     >
                       {ins.linkedRisk}
@@ -1099,7 +1099,7 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                   )}
                   {ins.linkedInitiative && (
                     <span
-                      className="text-[8px] px-1 py-0.5 rounded bg-amber-500/10 text-amber-700"
+                      className="text-[8px] px-1 py-0.5 rounded bg-iw-gold/10 text-iw-gold"
                       style={{ fontWeight: 500 }}
                     >
                       {ins.linkedInitiative}

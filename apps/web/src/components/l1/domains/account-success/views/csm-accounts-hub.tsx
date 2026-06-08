@@ -105,13 +105,13 @@ export function CSMAccountsHub() {
           title="Open Risks"
           value={openRisks.length}
           icon={<AlertTriangle className="h-4 w-4" />}
-          color="text-orange-500"
+          color="text-iw-gold-light"
         />
         <StatCard
           title="Renewals (30d)"
           value={renewals30d.length}
           icon={<Activity className="h-4 w-4" />}
-          color="text-blue-500"
+          color="text-iw-slate-mid"
         />
       </div>
 
@@ -121,7 +121,7 @@ export function CSMAccountsHub() {
           title="Avg Health Score"
           value={avgHealth}
           icon={<Heart className="h-4 w-4" />}
-          color={avgHealth >= 70 ? "text-green-500" : "text-orange-500"}
+          color={avgHealth >= 70 ? "text-iw-forest-bright" : "text-iw-gold-light"}
         />
         <StatCard
           title="Total ARR"
@@ -171,7 +171,7 @@ export function CSMAccountsHub() {
                   ${(account.arr / 1000).toFixed(0)}K ARR
                 </span>
                 <span
-                  className={`text-sm font-bold ${account.healthScore >= 70 ? "text-green-600" : account.healthScore >= 40 ? "text-orange-500" : "text-red-500"}`}
+                  className={`text-sm font-bold ${account.healthScore >= 70 ? "text-iw-forest-mid" : account.healthScore >= 40 ? "text-iw-gold-light" : "text-iw-red"}`}
                 >
                   {account.healthScore}
                 </span>
@@ -189,13 +189,13 @@ export function CSMAccountsHub() {
       {insights.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold flex items-center gap-2 mb-3">
-            <Zap className="h-4 w-4 text-purple-500" /> AI Signals
+            <Zap className="h-4 w-4 text-iw-slate-mid" /> AI Signals
           </h3>
           <div className="space-y-2">
             {insights.slice(0, 5).map((insight: any, i: number) => (
               <div
                 key={i}
-                className="p-3 border rounded-lg text-sm bg-purple-50 dark:bg-purple-900/10"
+                className="p-3 border rounded-lg text-sm bg-iw-slate-mid/5 dark:bg-iw-slate-mid/90/10"
               >
                 {insight.title || insight.content || insight.summary || "Signal detected"}
               </div>

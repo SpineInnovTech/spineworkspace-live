@@ -23,9 +23,9 @@ const likelihoods = ["high", "medium", "low"] as const;
 const impacts = ["high", "medium", "low"] as const;
 
 const severityMatrix: Record<string, Record<string, string>> = {
-  low: { low: "bg-green-100", medium: "bg-yellow-100", high: "bg-orange-100" },
-  medium: { low: "bg-yellow-100", medium: "bg-orange-100", high: "bg-red-100" },
-  high: { low: "bg-orange-100", medium: "bg-red-100", high: "bg-red-200" },
+  low: { low: "bg-iw-forest/10", medium: "bg-iw-gold/10", high: "bg-iw-gold-light/10" },
+  medium: { low: "bg-iw-gold/10", medium: "bg-iw-gold-light/10", high: "bg-iw-red/10" },
+  high: { low: "bg-iw-gold-light/10", medium: "bg-iw-red/10", high: "bg-red-200" },
 };
 
 function getSeverityLabel(likelihood: string, impact: string) {
@@ -38,16 +38,16 @@ function getSeverityLabel(likelihood: string, impact: string) {
 function RiskCard({ risk }: { risk: ProjectionRisk }) {
   const severity = getSeverityLabel(risk.likelihood, risk.impact);
   const severityColors = {
-    Critical: "text-red-600 bg-red-50 border-red-200",
-    High: "text-orange-600 bg-orange-50 border-orange-200",
-    Medium: "text-yellow-600 bg-yellow-50 border-yellow-200",
-    Low: "text-green-600 bg-green-50 border-green-200",
+    Critical: "text-iw-red bg-iw-red/5 border-iw-red/20",
+    High: "text-iw-gold bg-iw-gold/5 border-iw-gold-light/20",
+    Medium: "text-iw-gold bg-iw-gold/5 border-iw-gold/20",
+    Low: "text-iw-forest-mid bg-iw-forest/5 border-iw-forest/20",
   };
 
   const statusColors = {
-    active: "text-red-500",
-    mitigating: "text-amber-500",
-    resolved: "text-green-500",
+    active: "text-iw-red",
+    mitigating: "text-iw-gold",
+    resolved: "text-iw-forest-bright",
   };
 
   return (
@@ -109,7 +109,7 @@ export function RiskMatrixView() {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <div className="text-center space-y-2">
-          <AlertTriangle className="w-10 h-10 text-red-500 mx-auto" />
+          <AlertTriangle className="w-10 h-10 text-iw-red mx-auto" />
           <h3 className="font-semibold">Failed to load risk matrix</h3>
           <p className="text-sm text-muted-foreground">
             {error instanceof Error ? error.message : "Unknown error"}

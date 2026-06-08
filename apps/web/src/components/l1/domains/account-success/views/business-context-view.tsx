@@ -31,7 +31,7 @@ export function BusinessContextView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -124,7 +124,7 @@ export function BusinessContextView() {
                         Cloud Strategy
                       </p>
                       <div className="flex items-center gap-1.5">
-                        <Cloud className="w-3 h-3 text-blue-500" />
+                        <Cloud className="w-3 h-3 text-iw-slate-mid" />
                         <p className="text-xs text-foreground">{b.cloudStrategy}</p>
                       </div>
                     </div>
@@ -136,7 +136,7 @@ export function BusinessContextView() {
                         Data Classification
                       </p>
                       <div className="flex items-center gap-1.5">
-                        <Shield className="w-3 h-3 text-amber-500" />
+                        <Shield className="w-3 h-3 text-iw-gold" />
                         <p className="text-xs text-foreground">{b.dataClassification}</p>
                       </div>
                     </div>
@@ -153,7 +153,7 @@ export function BusinessContextView() {
                       <div className="space-y-1">
                         {b.keyBusinessChallenges.map((c, i) => (
                           <div key={i} className="flex items-center gap-2 text-xs text-foreground">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-iw-gold flex-shrink-0" />
                             {c}
                           </div>
                         ))}
@@ -169,7 +169,7 @@ export function BusinessContextView() {
                       <div className="space-y-1">
                         {b.strategicPrioritiesCustomer.map((p, i) => (
                           <div key={i} className="flex items-center gap-2 text-xs text-foreground">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-iw-slate-mid flex-shrink-0" />
                             {p}
                           </div>
                         ))}

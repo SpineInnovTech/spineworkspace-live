@@ -154,11 +154,11 @@ function KnowledgeCard({
 }) {
   const stateColor =
     item.governance_state === "published"
-      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+      ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/20 dark:text-iw-forest-bright/80"
       : item.governance_state === "approved"
-        ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+        ? "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/20 dark:text-iw-slate-mid/80"
         : item.governance_state === "staging"
-          ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
+          ? "bg-iw-gold/10 text-iw-gold dark:bg-iw-gold/90/20 dark:text-iw-gold-light"
           : "bg-muted text-muted-foreground";
 
   return (

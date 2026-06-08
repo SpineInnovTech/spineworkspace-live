@@ -103,11 +103,11 @@ export function DuplicateResolutionView() {
 
   const confidenceColor = (c: number) =>
     c >= 0.9
-      ? "text-red-600"
+      ? "text-iw-red"
       : c >= 0.7
-        ? "text-orange-600"
+        ? "text-iw-gold"
         : c >= 0.5
-          ? "text-yellow-600"
+          ? "text-iw-gold"
           : "text-gray-500";
 
   return (
@@ -116,7 +116,7 @@ export function DuplicateResolutionView() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
-            <GitMerge className="h-5 w-5 text-purple-600" />
+            <GitMerge className="h-5 w-5 text-iw-slate-mid" />
             Identity Resolution
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -192,7 +192,7 @@ export function DuplicateResolutionView() {
           <div className="text-center py-12 text-muted-foreground">Loading candidates...</div>
         ) : candidates.length === 0 ? (
           <div className="text-center py-12">
-            <CheckCircle2 className="h-10 w-10 mx-auto mb-3 text-green-500 opacity-50" />
+            <CheckCircle2 className="h-10 w-10 mx-auto mb-3 text-iw-forest-bright opacity-50" />
             <p className="text-sm text-muted-foreground">No {filter} candidates</p>
           </div>
         ) : (
@@ -209,7 +209,7 @@ export function DuplicateResolutionView() {
                     {/* Entity A */}
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-medium px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/30 dark:text-iw-slate-mid/60">
                           {c.source_a}
                         </span>
                         <span className="text-xs text-muted-foreground">{c.entity_type}</span>
@@ -221,7 +221,7 @@ export function DuplicateResolutionView() {
                     {/* Entity B */}
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-medium px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded bg-iw-slate-mid/10 text-iw-slate dark:bg-iw-slate-mid/90/30 dark:text-iw-slate-mid/60">
                           {c.source_b}
                         </span>
                       </div>
@@ -245,7 +245,7 @@ export function DuplicateResolutionView() {
                     {matchedFields.map((f: string) => (
                       <span
                         key={f}
-                        className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+                        className="text-xs px-2 py-0.5 rounded-full bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/30 dark:text-green-300"
                       >
                         {f}
                       </span>
@@ -259,7 +259,7 @@ export function DuplicateResolutionView() {
                     <button
                       onClick={() => resolve(c.id, "merge")}
                       disabled={resolving === c.id}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-iw-forest-mid text-white hover:bg-iw-forest-mid disabled:opacity-50 transition-colors"
                     >
                       <GitMerge className="h-3.5 w-3.5" />
                       Merge

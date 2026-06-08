@@ -35,7 +35,7 @@ export function ContactsView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load contacts: {error}
       </div>
     );

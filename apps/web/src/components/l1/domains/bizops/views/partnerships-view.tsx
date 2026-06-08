@@ -97,32 +97,32 @@ export function PartnershipsView() {
           label="Active Partners"
           value={activePartners.length}
           icon={<Handshake className="h-4 w-4" />}
-          color="text-blue-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI
           label="Open Co-Sell"
           value={openCoSell.length}
           icon={<Target className="h-4 w-4" />}
-          color="text-purple-600"
+          color="text-iw-slate-mid"
         />
         <MiniKPI
           label="Co-Sell Revenue"
           value={totalPartnerRevenue > 0 ? `$${(totalPartnerRevenue / 1000).toFixed(0)}K` : "$0"}
           icon={<DollarSign className="h-4 w-4" />}
-          color="text-emerald-600"
+          color="text-iw-forest-mid"
         />
         <MiniKPI
           label="Alliances"
           value={alliances.length}
           icon={<Globe className="h-4 w-4" />}
-          color="text-indigo-600"
+          color="text-iw-slate"
         />
       </div>
 
       {/* Partner Relationships */}
       <CollapsibleSection
         title="Partner Relationships"
-        icon={<Handshake className="h-4 w-4 text-blue-600" />}
+        icon={<Handshake className="h-4 w-4 text-iw-slate-mid" />}
         count={partners.length}
         countLabel="partners"
         defaultOpen
@@ -159,7 +159,7 @@ export function PartnershipsView() {
       {/* Co-Sell Pipeline */}
       <CollapsibleSection
         title="Co-Sell Pipeline"
-        icon={<Target className="h-4 w-4 text-purple-600" />}
+        icon={<Target className="h-4 w-4 text-iw-slate-mid" />}
         count={coSellOpps.length}
         countLabel="opportunities"
         defaultOpen
@@ -216,7 +216,7 @@ export function PartnershipsView() {
                     </p>
                   </div>
                   {o.value != null && (
-                    <span className="text-xs font-semibold text-green-600 shrink-0">
+                    <span className="text-xs font-semibold text-iw-forest-mid shrink-0">
                       ${(o.value / 1000).toFixed(0)}K
                     </span>
                   )}
@@ -232,7 +232,7 @@ export function PartnershipsView() {
       {/* Ecosystem Map */}
       <CollapsibleSection
         title="Ecosystem Mapping"
-        icon={<Globe className="h-4 w-4 text-indigo-600" />}
+        icon={<Globe className="h-4 w-4 text-iw-slate" />}
         count={ecosystemMaps.length}
         countLabel="maps"
       >
@@ -269,7 +269,7 @@ export function PartnershipsView() {
       {/* Partner Performance */}
       <CollapsibleSection
         title="Partner Performance"
-        icon={<TrendingUp className="h-4 w-4 text-emerald-600" />}
+        icon={<TrendingUp className="h-4 w-4 text-iw-forest-mid" />}
         count={partnerMetrics.length}
         countLabel="metrics"
       >
@@ -374,17 +374,17 @@ function StatusBadge({ status }: { status?: string }) {
     s === "enabled" ||
     s === "on_track" ||
     s === "engaged"
-      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+      ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/20 dark:text-iw-forest-bright/80"
       : s === "paused" || s === "pending" || s === "draft" || s === "in_progress"
-        ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
+        ? "bg-iw-gold/10 text-iw-gold dark:bg-iw-gold/90/20 dark:text-iw-gold-light"
         : s === "completed" || s === "done" || s === "won" || s === "closed_won"
-          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+          ? "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/20 dark:text-iw-slate-mid/80"
           : s === "failed" ||
               s === "lost" ||
               s === "blocked" ||
               s === "at_risk" ||
               s === "closed_lost"
-            ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+            ? "bg-iw-red/10 text-iw-red dark:bg-iw-red/90/20 dark:text-iw-red/70"
             : "bg-muted text-muted-foreground";
 
   return <span className={`text-xs px-1.5 py-0.5 rounded ${color}`}>{status}</span>;
@@ -393,10 +393,10 @@ function StatusBadge({ status }: { status?: string }) {
 function TrendIndicator({ trend }: { trend: string }) {
   const t = trend.toLowerCase();
   if (t === "up" || t === "increasing" || t === "positive") {
-    return <TrendingUp className="h-3 w-3 text-green-500" />;
+    return <TrendingUp className="h-3 w-3 text-iw-forest-bright" />;
   }
   if (t === "down" || t === "decreasing" || t === "negative") {
-    return <TrendingUp className="h-3 w-3 text-red-500 rotate-180" />;
+    return <TrendingUp className="h-3 w-3 text-iw-red rotate-180" />;
   }
   return <Activity className="h-3 w-3 text-muted-foreground" />;
 }

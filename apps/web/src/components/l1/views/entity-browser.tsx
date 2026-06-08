@@ -85,10 +85,10 @@ export function EntityBrowser({ onSelectEntity }: EntityBrowserProps) {
     !score
       ? "text-muted-foreground"
       : score >= 70
-        ? "text-emerald-600"
+        ? "text-iw-forest-mid"
         : score >= 40
-          ? "text-amber-500"
-          : "text-red-500";
+          ? "text-iw-gold"
+          : "text-iw-red";
 
   return (
     <div className="h-full flex flex-col overflow-hidden">

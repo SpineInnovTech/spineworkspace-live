@@ -67,7 +67,7 @@ export function StrategicAccountSuccess() {
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div>
         <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Target className="h-5 w-5 text-indigo-600" /> Strategic Account Success
+          <Target className="h-5 w-5 text-iw-slate" /> Strategic Account Success
         </h2>
         <p className="text-sm text-muted-foreground">Executive view — VP CS / CCO</p>
       </div>
@@ -78,25 +78,25 @@ export function StrategicAccountSuccess() {
           label="Total ARR"
           value={`$${(totalArr / 1000000).toFixed(1)}M`}
           icon={<DollarSign className="h-5 w-5" />}
-          color="text-green-600"
+          color="text-iw-forest-mid"
         />
         <BigStat
           label="Logo Retention"
           value={`${logoRetention}%`}
           icon={<Shield className="h-5 w-5" />}
-          color={logoRetention >= 90 ? "text-green-600" : "text-orange-500"}
+          color={logoRetention >= 90 ? "text-iw-forest-mid" : "text-iw-gold-light"}
         />
         <BigStat
           label="Avg Health"
           value={avgHealth}
           icon={<Heart className="h-5 w-5" />}
-          color={avgHealth >= 70 ? "text-green-600" : "text-orange-500"}
+          color={avgHealth >= 70 ? "text-iw-forest-mid" : "text-iw-gold-light"}
         />
         <BigStat
           label="ARR Renewing 90d"
           value={`$${(renewalArr / 1000).toFixed(0)}K`}
           icon={<Calendar className="h-5 w-5" />}
-          color="text-blue-600"
+          color="text-iw-slate-mid"
         />
       </div>
 
@@ -109,7 +109,7 @@ export function StrategicAccountSuccess() {
               <span className="text-xs w-28 truncate">{name}</span>
               <div className="flex-1 h-5 bg-muted rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-indigo-500 rounded-full"
+                  className="h-full bg-iw-slate-mid rounded-full"
                   style={{ width: `${(data.arr / maxIndustryArr) * 100}%` }}
                 />
               </div>
@@ -126,16 +126,16 @@ export function StrategicAccountSuccess() {
         <div className="border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Initiative Portfolio</h3>
           <div className="grid grid-cols-3 gap-2 mb-3">
-            <div className="text-center p-2 bg-green-50 dark:bg-green-900/20 rounded">
-              <p className="text-lg font-bold text-green-600">{activeInitiatives.length}</p>
+            <div className="text-center p-2 bg-iw-forest/5 dark:bg-iw-forest/90/20 rounded">
+              <p className="text-lg font-bold text-iw-forest-mid">{activeInitiatives.length}</p>
               <p className="text-xs text-muted-foreground">Active</p>
             </div>
-            <div className="text-center p-2 bg-red-50 dark:bg-red-900/20 rounded">
-              <p className="text-lg font-bold text-red-600">{blockedInitiatives.length}</p>
+            <div className="text-center p-2 bg-iw-red/5 dark:bg-iw-red/90/20 rounded">
+              <p className="text-lg font-bold text-iw-red">{blockedInitiatives.length}</p>
               <p className="text-xs text-muted-foreground">Blocked</p>
             </div>
-            <div className="text-center p-2 bg-blue-50 dark:bg-blue-900/20 rounded">
-              <p className="text-lg font-bold text-blue-600">{initiatives.length}</p>
+            <div className="text-center p-2 bg-iw-slate/5 dark:bg-iw-slate/90/20 rounded">
+              <p className="text-lg font-bold text-iw-slate-mid">{initiatives.length}</p>
               <p className="text-xs text-muted-foreground">Total</p>
             </div>
           </div>
@@ -153,7 +153,7 @@ export function StrategicAccountSuccess() {
         {/* Renewals at Risk */}
         <div className="border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-orange-500" /> Renewals at Risk
+            <AlertTriangle className="h-4 w-4 text-iw-gold-light" /> Renewals at Risk
           </h3>
           {renewals90d.filter((a) => a.healthScore < 70).length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">
@@ -174,7 +174,7 @@ export function StrategicAccountSuccess() {
                     </p>
                   </div>
                   <span
-                    className={`text-sm font-bold ${a.healthScore < 40 ? "text-red-500" : "text-orange-500"}`}
+                    className={`text-sm font-bold ${a.healthScore < 40 ? "text-iw-red" : "text-iw-gold-light"}`}
                   >
                     {a.healthScore}
                   </span>

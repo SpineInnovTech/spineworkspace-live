@@ -40,7 +40,7 @@ export function IntelligenceCenter() {
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div>
         <h2 className="text-xl font-semibold flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-blue-600" /> Intelligence Center
+          <BarChart3 className="h-5 w-5 text-iw-slate-mid" /> Intelligence Center
         </h2>
         <p className="text-sm text-muted-foreground">Portfolio management for CS leaders</p>
       </div>
@@ -51,7 +51,7 @@ export function IntelligenceCenter() {
           label="Avg Health"
           value={avgHealth}
           icon={<Heart className="h-4 w-4" />}
-          color={avgHealth >= 70 ? "text-green-500" : "text-orange-500"}
+          color={avgHealth >= 70 ? "text-iw-forest-bright" : "text-iw-gold-light"}
         />
         <KPI
           label="Total ARR"
@@ -62,7 +62,7 @@ export function IntelligenceCenter() {
           label="At-Risk"
           value={`${atRisk.length} ($${(atRiskArr / 1000).toFixed(0)}K)`}
           icon={<AlertTriangle className="h-4 w-4" />}
-          color="text-orange-500"
+          color="text-iw-gold-light"
         />
         <KPI
           label="Renewals 30d"
@@ -73,13 +73,13 @@ export function IntelligenceCenter() {
           label="Open Risks"
           value={risks.length}
           icon={<AlertTriangle className="h-4 w-4" />}
-          color="text-red-500"
+          color="text-iw-red"
         />
         <KPI
           label="AI Signals"
           value={insights.length}
           icon={<Zap className="h-4 w-4" />}
-          color="text-purple-500"
+          color="text-iw-slate-mid"
         />
       </div>
 
@@ -89,7 +89,7 @@ export function IntelligenceCenter() {
         <div className="flex h-6 rounded-full overflow-hidden">
           {healthy.length > 0 && (
             <div
-              className="bg-green-500"
+              className="bg-iw-forest-bright"
               style={{ width: `${(healthy.length / accounts.length) * 100}%` }}
               title={`Healthy: ${healthy.length}`}
             />
@@ -103,7 +103,7 @@ export function IntelligenceCenter() {
           )}
           {critical.length > 0 && (
             <div
-              className="bg-red-500"
+              className="bg-iw-red"
               style={{ width: `${(critical.length / accounts.length) * 100}%` }}
               title={`Critical: ${critical.length}`}
             />
@@ -111,13 +111,13 @@ export function IntelligenceCenter() {
         </div>
         <div className="flex justify-between mt-2 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-green-500" /> Healthy ({healthy.length})
+            <span className="w-2 h-2 rounded-full bg-iw-forest-bright" /> Healthy ({healthy.length})
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-orange-400" /> At Risk ({atRisk.length})
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-red-500" /> Critical ({critical.length})
+            <span className="w-2 h-2 rounded-full bg-iw-red" /> Critical ({critical.length})
           </span>
         </div>
       </div>
@@ -159,13 +159,13 @@ export function IntelligenceCenter() {
                         <td className="py-2 font-medium">{csm.fullName}</td>
                         <td className="text-right">{csmAccounts.length}</td>
                         <td
-                          className={`text-right font-medium ${csmHealth >= 70 ? "text-green-600" : "text-orange-500"}`}
+                          className={`text-right font-medium ${csmHealth >= 70 ? "text-iw-forest-mid" : "text-iw-gold-light"}`}
                         >
                           {csmHealth}
                         </td>
                         <td className="text-right">${(csmArr / 1000).toFixed(0)}K</td>
                         <td
-                          className={`text-right ${csmAtRisk > 0 ? "text-red-500 font-medium" : ""}`}
+                          className={`text-right ${csmAtRisk > 0 ? "text-iw-red font-medium" : ""}`}
                         >
                           {csmAtRisk}
                         </td>
@@ -194,7 +194,7 @@ export function IntelligenceCenter() {
                 </p>
               </div>
               <span
-                className={`text-sm font-bold ${a.healthScore < 40 ? "text-red-500" : "text-orange-500"}`}
+                className={`text-sm font-bold ${a.healthScore < 40 ? "text-iw-red" : "text-iw-gold-light"}`}
               >
                 {a.healthScore}
               </span>

@@ -22,8 +22,8 @@ import {
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const trendIcon = (trend: string) => {
-  if (trend === "Improving") return <TrendingUp className="w-3 h-3 text-green-500" />;
-  if (trend === "Declining") return <TrendingDown className="w-3 h-3 text-red-500" />;
+  if (trend === "Improving") return <TrendingUp className="w-3 h-3 text-iw-forest-bright" />;
+  if (trend === "Declining") return <TrendingDown className="w-3 h-3 text-iw-red" />;
   return <Minus className="w-3 h-3 text-muted-foreground" />;
 };
 
@@ -47,7 +47,7 @@ export function AccountMasterView() {
     );
   if (error)
     return (
-      <div className="flex items-center justify-center h-64 text-red-500">
+      <div className="flex items-center justify-center h-64 text-iw-red">
         Failed to load data: {error}
       </div>
     );
@@ -270,7 +270,7 @@ function AccountRow({
         </td>
         <td className="px-3 py-2.5">
           <span
-            className={`${a.daysToRenewal <= 30 ? "text-red-500" : a.daysToRenewal <= 90 ? "text-amber-500" : "text-foreground"}`}
+            className={`${a.daysToRenewal <= 30 ? "text-iw-red" : a.daysToRenewal <= 90 ? "text-iw-gold" : "text-foreground"}`}
             style={{ fontWeight: 500 }}
           >
             {a.daysToRenewal}d
