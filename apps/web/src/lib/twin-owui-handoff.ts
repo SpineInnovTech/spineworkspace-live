@@ -122,7 +122,9 @@ function buildInitialPrompt(ctx: TwinHandoffContext): string | undefined {
   }
 
   if (ctx.personal) {
-    const cats = (ctx.personalCategories || ["preference", "behavior", "context", "decision"]).join(", ");
+    const cats = (ctx.personalCategories || ["preference", "behavior", "context", "decision"]).join(
+      ", "
+    );
     return `${envelope}/personal\n\nFounder personal mode. Surface relevant personal_memory (${cats}) + current Spine context. Help me operate my day across all connected tools through the unified memory.`;
   }
 
@@ -142,7 +144,8 @@ export function buildTwinOwuiUrl(ctx: TwinHandoffContext = {}): string {
   if (ctx.domain) url.searchParams.set("iw_domain", ctx.domain);
   if (ctx.source) url.searchParams.set("iw_source", ctx.source);
   if (ctx.personal) url.searchParams.set("iw_personal", "true");
-  if (ctx.personalCategories?.length) url.searchParams.set("iw_personal_categories", ctx.personalCategories.join(","));
+  if (ctx.personalCategories?.length)
+    url.searchParams.set("iw_personal_categories", ctx.personalCategories.join(","));
 
   const prompt = buildInitialPrompt(ctx);
   if (prompt) url.searchParams.set("iw_prompt", prompt);
@@ -153,6 +156,43 @@ export function buildTwinOwuiUrl(ctx: TwinHandoffContext = {}): string {
 /** Open L3 Twin Workbench in a new tab with synced context. */
 export function openTwinWorkbench(ctx: TwinHandoffContext = {}): void {
   writeTwinHandoffContext(ctx);
-  const target = buildTwinOwuiUrl(ctx);
-  window.open(target, "iw_twin_workbench", "noopener,noreferrer");
+
+  // Attempt gateway handoff for secure session creation.
+  // Falls back to direct URL open if handoff fails (e.g., offline, no auth).
+  _handoffViaBridge(ctx).catch(() => {
+    // Fallback: direct URL open (legacy path — no launch JWT, no server session)
+    const target = buildTwinOwuiUrl(ctx);
+    window.open(target, "iw_twin_workbench", "noopener,noreferrer");
+  });
+}
+
+/**
+ * Secure handoff via Gateway: POST /v1/twin/handoff
+ * Creates server-side session + one-time launch JWT.
+ * Opens Twin with the server-provided URL (includes token + session params).
+ */
+async function _handoffViaBridge(ctx: TwinHandoffContext): Promise<void> {
+  const { gatewayClient } = await import("./gateway-client");
+
+  const response = await gatewayClient.post<{
+    success: boolean;
+    twinUrl: string;
+    sessionId: string;
+    contextKey: string;
+    expiresAt: string;
+  }>("/v1/twin/handoff", {
+    source: ctx.source || "l1",
+    domain: ctx.domain || "general",
+    entityId: ctx.entityId,
+    entityType: ctx.entityType,
+    entityName: ctx.entityName,
+    insightTitle: ctx.insightTitle,
+    prompt: ctx.prompt,
+  });
+
+  if (response.success && response.twinUrl) {
+    window.open(response.twinUrl, "iw_twin_workbench", "noopener,noreferrer");
+  } else {
+    throw new Error("Handoff response missing twinUrl");
+  }
 }
