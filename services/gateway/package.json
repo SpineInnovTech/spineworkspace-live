@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@integratewise/adk": "workspace:*",
     "@integratewise/connector-contracts": "workspace:*",
     "@integratewise/connector-utils": "workspace:*",
     "@integratewise/types": "workspace:*",

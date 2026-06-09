@@ -1499,6 +1499,110 @@ export default {
       );
     }
 
+    // ═══════════════════════════════════════════════════════════════════════════
+    // ADK Capabilities API — exposes the capability resolver for introspection
+    // and plan-tier gating. Authenticated endpoint.
+    // ═══════════════════════════════════════════════════════════════════════════
+    if (url.pathname === "/api/v1/capabilities" && request.method === "GET") {
+      const authHeader = request.headers.get("Authorization");
+      const tenantId = getTenantId(request);
+      if (!authHeader || !tenantId) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      }
+      const tenantRow = await env.DB.prepare(
+        "SELECT subscription_tier FROM tenant_spine_config WHERE tenant_id = ?"
+      )
+        .bind(tenantId)
+        .first<{ subscription_tier: string }>();
+      const tier = tenantRow?.subscription_tier || "free";
+
+      const { CapabilityRegistry, BUILTIN_CAPABILITIES } = await import("@integratewise/adk");
+      const registry = new CapabilityRegistry(BUILTIN_CAPABILITIES);
+      const available = registry.list(tier);
+
+      return new Response(
+        JSON.stringify({
+          tier,
+          capabilities: available.map((c: any) => ({
+            name: c.name,
+            description: c.description,
+            min_tier: c.min_tier,
+            channel: c.channel,
+          })),
+        }),
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        }
+      );
+    }
+
+    if (url.pathname === "/api/v1/capabilities/resolve" && request.method === "POST") {
+      const authHeader = request.headers.get("Authorization");
+      const tenantId = getTenantId(request);
+      if (!authHeader || !tenantId) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      }
+      const body = (await request.json().catch(() => null)) as any;
+      if (!body?.capability) {
+        return new Response(JSON.stringify({ error: "Missing 'capability' in body" }), {
+          status: 400,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      }
+      const { createResolver } = await import("@integratewise/adk");
+      const resolver = createResolver(env.SESSIONS);
+      const tenantCtx = await resolver.getTenantContext(tenantId, env.DB);
+      if (!tenantCtx) {
+        return new Response(JSON.stringify({ error: "Tenant not found" }), {
+          status: 404,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      }
+      const userId = request.headers.get("x-user-id") || "system";
+      const role = request.headers.get("x-user-role") || "member";
+      const routingCtx = resolver.buildContext(tenantCtx, userId, role);
+
+      const result = await resolver.resolve({
+        capability: body.capability,
+        arguments: body.arguments || {},
+        context: routingCtx,
+      });
+      const status = result.resolved
+        ? 200
+        : result.error === "PLAN_INSUFFICIENT"
+          ? 403
+          : result.error === "CAPABILITY_NOT_FOUND"
+            ? 404
+            : result.error === "CONNECTOR_SYNCING"
+              ? 202
+              : 403;
+      return new Response(JSON.stringify(result), {
+        status,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
+
     if (
       (url.pathname === "/api/v1/public/contact" || url.pathname === "/api/v1/public/newsletter") &&
       request.method === "POST"
