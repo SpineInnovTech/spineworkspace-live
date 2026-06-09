@@ -2,7 +2,7 @@
 
 ## Status
 
-**n8n is currently UNREACHABLE** on Hostinger VPS (`187.127.166.105:5678`).
+**n8n is currently UNREACHABLE** on the VPS (`<N8N_VPS_HOST>:5678`).
 Connection test returned `000` (connection refused/timeout).
 
 ## Architecture
@@ -59,11 +59,11 @@ Body: { active: true | false }
 
 ## Environment Variables
 
-| Variable            | Value                         | Purpose            |
-| ------------------- | ----------------------------- | ------------------ |
-| `N8N_BASE_URL`      | `http://187.127.166.105:5678` | n8n instance URL   |
-| `N8N_API_KEY`       | (Cloudflare Secret)           | API authentication |
-| `N8N_FALLBACK_MODE` | `durable_object`              | Fallback strategy  |
+| Variable            | Value                        | Purpose            |
+| ------------------- | ---------------------------- | ------------------ |
+| `N8N_BASE_URL`      | `http://<N8N_VPS_HOST>:5678` | n8n instance URL   |
+| `N8N_API_KEY`       | (Cloudflare Secret)          | API authentication |
+| `N8N_FALLBACK_MODE` | `durable_object`             | Fallback strategy  |
 
 ## Fallback Strategy
 
@@ -139,7 +139,7 @@ async function isN8nHealthy(env) {
 1. **Investigate Hostinger VPS**: Check if n8n container is running
 
    ```bash
-   ssh user@187.127.166.105
+   ssh user@<N8N_VPS_HOST>
    docker ps | grep n8n
    docker logs n8n --tail 100
    ```

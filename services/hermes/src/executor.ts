@@ -198,7 +198,7 @@ async function executeViaN8n(
 ): Promise<ExecutionOutcome> {
   addLineageStep(task, "n8n", "execution_start", "running");
 
-  const baseUrl = env.N8N_BASE_URL || "http://187.127.166.105:5678";
+  const baseUrl = env.N8N_BASE_URL || "http://localhost:5678";
   const apiKey = env.N8N_API_KEY || "";
 
   // Map actionType to n8n workflow ID (configurable via KV)

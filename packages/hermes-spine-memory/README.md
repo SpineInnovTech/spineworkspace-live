@@ -21,7 +21,7 @@ pnpm add @integratewise/hermes-spine-memory
 import { CouchDbClient, ContinuityObjectStore, routeTwinMemory } from "@integratewise/hermes-spine-memory";
 
 const client = new CouchDbClient({
-  url: "http://187.127.166.105:5984",
+  url: process.env.COUCHDB_URL!,
   username: "hermes",
   password: process.env.COUCHDB_PASSWORD!,
 });

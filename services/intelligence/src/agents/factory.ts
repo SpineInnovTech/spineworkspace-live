@@ -10,6 +10,7 @@ import {
 } from "./general";
 import { LeadQualificationAgent } from "./specialized/lead-qualification";
 import { CsmOrchestratorAgent } from "./specialized/csm-orchestrator";
+import { TwinOrchestratorAgent } from "./specialized/twin-orchestrator";
 import { DataCleanerAgent, EntityResolverAgent } from "./swarm/cleaner";
 
 export const AGENT_GARDEN_REGISTRY = [
@@ -69,7 +70,15 @@ export const AGENT_GARDEN_REGISTRY = [
     type: "meta",
     description:
       "Aggregates health data to prioritize daily Customer Success workloads and identify revenue risks.",
-    inputs: ["health_data"],
+    inputs: ["health_data", "account"],
+  },
+  {
+    id: "twin_orchestrator",
+    name: "Twin Orchestrator (2.0 Pro)",
+    type: "meta",
+    description:
+      "Unified Mind. Consumes MorningContext or account-scoped Entity 360 and produces Daily Brief + governed Playbook for Customer Zero / CS and general use.",
+    inputs: ["objective", "context", "morningContext", "account"],
   },
   {
     id: "data_cleaner",
@@ -99,6 +108,7 @@ export function getAgentFactory(
     executor: (env) => new ExecutorAgent(env),
     lead_qualification: (env) => new LeadQualificationAgent(env),
     csm_orchestrator: (env) => new CsmOrchestratorAgent(env),
+    twin_orchestrator: (env) => new TwinOrchestratorAgent(env),
     data_cleaner: (env) => new DataCleanerAgent(env),
     entity_resolver: (env) => new EntityResolverAgent(env),
   };

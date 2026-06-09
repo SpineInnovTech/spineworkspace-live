@@ -12,7 +12,10 @@ import * as path from "path";
 
 const MCP_WORKER =
   process.env.MCP_WORKER || "https://integratewise-mcp-connector.connect-a1b.workers.dev";
-const MCP_API_KEY = process.env.MCP_API_KEY || "svc_bellcurve";
+const MCP_API_KEY = process.env.MCP_API_KEY;
+if (!MCP_API_KEY) {
+  throw new Error("MCP_API_KEY env var is required (your MCP connector key). Do not hardcode it.");
+}
 const FIGMA_FILE_KEY = process.env.FIGMA_FILE_KEY || "YOUR_FILE_KEY";
 
 // Map Figma properties to CSS/Tailwind

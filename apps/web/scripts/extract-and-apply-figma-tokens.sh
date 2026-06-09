@@ -23,7 +23,10 @@ fi
 
 FIGMA_FILE_KEY=$1
 MCP_WORKER="https://integratewise-mcp-connector.connect-a1b.workers.dev"
-MCP_API_KEY="svc_bellcurve"
+if [ -z "$MCP_API_KEY" ]; then
+  echo "❌ Error: MCP_API_KEY env var is required (your MCP connector key). Do not hardcode it."
+  exit 1
+fi
 
 echo "📥 Fetching design tokens from Figma..."
 echo "File Key: $FIGMA_FILE_KEY"
