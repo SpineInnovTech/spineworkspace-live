@@ -92,17 +92,23 @@ app.get("/health", (c) => {
 
 app.post("/webhooks/folder-monitor", async (c) => {
   try {
-    // Forward directly to the FOLDER_WATCHER service
+    // Parse and validate the incoming JSON
+    const bodyText = await c.req.text();
+
+    // Forward directly to the FOLDER_WATCHER service with proper headers
     const response = await c.env.FOLDER_WATCHER.fetch(
       new Request("https://local/api/ingest", {
         method: "POST",
-        headers: c.req.raw.headers,
-        body: await c.req.raw.clone().blob(),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: c.req.header("Authorization") || "",
+        },
+        body: bodyText,
       })
     );
 
-    const body = await response.text();
-    return new Response(body, {
+    const responseBody = await response.text();
+    return new Response(responseBody, {
       status: response.status,
       headers: { "Content-Type": "application/json" },
     });

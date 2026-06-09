@@ -110,7 +110,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0A0A0A;font-family:
 <div class="arch-box" style="font-size:15px;line-height:2">
 <span class="highlight-line">Tools</span> → Nango → Connector Sync/Webhooks → Loader → Normalizer → <span class="highlight-line">Cloudflare Spine</span>
 → Signals + Memory + Intelligence → <span class="highlight-line">IW Continuity Bridge</span>
-→ L1/L2/L3/L4 Surfaces → Human Approves → Act → <span class="highlight-line">Tools → Spine Updates Again</span></div>
+→ L1/L2/L3/L4 Surfaces → Human Approves → Act → <span class="highlight-line">Tools → Spine Updates Again</span>
+→ <span class="highlight-line">Browser Agent</span> (Playwright, VPS) → Snapshot → Act → Verify → Spine learns</div>
 </div>
 <div style="position:absolute;left:var(--pad);top:540px;width:calc(100% - var(--pad)*2);z-index:10">
 <div style="font-family:var(--sans);font-size:22px;color:var(--ink-soft);line-height:1.5;font-weight:300">The system never starts cold because every session, signal, decision, and memory<br>loops back into the Spine and Memory substrate.</div>
@@ -145,6 +146,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0A0A0A;font-family:
 ┌─────────────────────────────────────────────────────────────────┐
 │                   IW CONTINUITY BRIDGE                          │
 │  OpenWebUI → continuity-tool-server → Gateway → Pipeline        │
+│  Browser Agent (Playwright on VPS, cua-driver pattern)          │
 │  The Bridge is the product. MCP is the external door.           │
 └───────────────────────────────┬─────────────────────────────────┘
                                 │
@@ -180,7 +182,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0A0A0A;font-family:
 <div class="serif-display" style="font-size:clamp(56px,7vw,110px);color:#F4EFE4">The IW Continuity<br><em style="font-style:italic;color:var(--lime)">Bridge</em></div>
 </div>
 <div style="position:absolute;left:var(--pad);top:560px;width:calc(100% - var(--pad)*2);z-index:10">
-<div style="font-family:var(--sans);font-size:22px;color:rgba(244,239,228,.75);line-height:1.6;max-width:900px">The Bridge gives every user and every AI agent continuous context across:<br><br><span style="color:var(--lime)">tools · sessions · departments · decisions · signals · memory · playbooks · approvals</span></div>
+<div style="font-family:var(--sans);font-size:22px;color:rgba(244,239,228,.75);line-height:1.6;max-width:900px">The Bridge gives every user and every AI agent continuous context across:<br><br><span style="color:var(--lime)">tools · sessions · departments · decisions · signals · memory · playbooks · approvals · browser execution</span></div>
 </div>
 <div style="position:absolute;left:var(--pad);top:830px;width:calc(100% - var(--pad)*2);z-index:10">
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
@@ -500,7 +502,11 @@ pipeline_risk · incident · cash_risk · strategic_escalation</div>
 <div class="arch-box" style="font-size:13px;line-height:1.7;background:rgba(244,239,228,.06);border-color:rgba(244,239,228,.18)">
 Customer Zero: Act executes directly (we control engine + ops machines)
 External user: Twin hands off PLAYBOOK (JSON) → user's local agent runs it
-(Execution boundary axiom — no centralized customer execution)</div>
+(Execution boundary axiom — no centralized customer execution)
+
+Browser Agent: governance-gated execution on VPS (Playwright)
+snapshot → act → verify invariant. Requires x-proposal-id in production.
+cua-driver pattern: DOM element_index addressing, never CSS selectors.</div>
 </div>
 <div class="footer-rule light"></div>
 <div class="footer-left light">Architecture · v1.1</div>
@@ -681,7 +687,8 @@ twin.integratewise.ai (CF Access)</div>
 pipeline (SERVICE_SECRET gate)
 intelligence · knowledge · connector-sync
 webhook-ingress (signature verification)
-bff · continuity-tool-server</div>
+bff · continuity-tool-server
+browser-agent (Playwright, VPS, x-iw-browser-key)</div>
 </div>
 <div style="position:absolute;left:var(--pad);top:480px;width:calc(100% - var(--pad)*2);z-index:10">
 <div style="font-family:var(--mono);font-size:13px;letter-spacing:.15em;color:var(--forest);text-transform:uppercase;font-weight:600;margin-bottom:14px">Protected Secrets</div>
@@ -754,7 +761,7 @@ MCP HMAC/service tokens in Cloudflare Secrets</div>
 <div style="position:absolute;left:var(--pad);top:930px;max-width:900px;width:calc(100% - var(--pad)*2);z-index:10">
 <div style="font-family:var(--mono);font-size:14px;letter-spacing:.18em;color:rgba(244,239,228,.55);text-transform:uppercase;margin-bottom:14px">Architecture · v1.1 · June 2026</div>
 <div style="font-family:var(--serif);font-size:42px;color:#F4EFE4;line-height:1.1;letter-spacing:-.02em">IW Continuity Bridge</div>
-<div style="font-family:var(--sans);font-size:18px;color:rgba(244,239,228,.7);line-height:1.5;margin-top:12px;max-width:780px">IntegrateWise is an edge-native continuity system.<br>Cloudflare is the edge. D1 is the Spine. The Bridge is the product.</div>
+<div style="font-family:var(--sans);font-size:18px;color:rgba(244,239,228,.7);line-height:1.5;margin-top:12px;max-width:780px">IntegrateWise is an edge-native continuity system.<br>Cloudflare is the edge. D1 is the Spine. The Bridge is the product.<br>Every agent session follows the Continuity Protocol: read lineage → execute → handoff → triage.</div>
 </div>
 <div class="footer-rule light"></div>
 <div class="footer-left light">IntegrateWise · Continuity Infrastructure for AI · 2026</div>

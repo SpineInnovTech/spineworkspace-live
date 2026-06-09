@@ -32,7 +32,9 @@
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.107.0",
+    "chokidar": "^3.5.3",
     "lefthook": "^1.7.0",
+    "node-fetch": "2",
     "pg": "^8.20.0",
     "prettier": "^3.4.2",
     "turbo": "^2.0.0",
