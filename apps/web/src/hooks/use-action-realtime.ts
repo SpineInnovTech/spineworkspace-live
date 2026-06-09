@@ -10,12 +10,16 @@
  *
  * Architecture: Supabase Realtime → frontend push (no polling needed for status changes).
  * The useExecutionStatus hook still polls as a fallback for missed events.
+ *
+ * Note: In gateway-proxy mode, realtime subscriptions are handled via SSE, not Supabase channels.
  */
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { spineClient } from "@/utils/spine/client";
-import type { RealtimeChannel } from "@supabase/supabase-js";
+
+// Generic channel type compatible with both Supabase and gateway-proxy modes
+type RealtimeChannel = any;
 
 type ActionRow = {
   id: string;

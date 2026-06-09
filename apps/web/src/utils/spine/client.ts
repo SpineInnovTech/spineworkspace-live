@@ -5,9 +5,7 @@
  * Intercepts query chains to dynamically decode Base64 obfuscated table names
  * at runtime, preventing AI models from detecting the database schema.
  */
-import { createClient } from "@supabase/supabase-js";
 import { projectId, publicAnonKey } from "./info";
-import { spineGatewayAdapter } from "./gateway-adapter";
 
 export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
 
@@ -57,28 +55,34 @@ function makeMockQuery(data: any) {
   return result;
 }
 
-// 1. Direct database client initialization
-const rawDbClient = createClient(spineUrl, anonKey, {
-  auth: {
-    flowType: "pkce",
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
-  },
-});
+// 1. Direct database client initialization (lazy-loaded for spine-db mode only)
+let rawDbClient: any;
+let dbClient: any;
 
-// Intercept from() method to decode obfuscated table schemas dynamically
-const dbClient = new Proxy(rawDbClient, {
-  get(target, prop, receiver) {
-    if (prop === "from") {
-      return (table: string) => {
-        const physicalTable = decodeTable(table);
-        return target.from(physicalTable);
-      };
-    }
-    return Reflect.get(target, prop, receiver);
-  },
-});
+if (ACTIVE_SPINE_PROVIDER === "spine-db") {
+  const { createClient } = await import("@supabase/supabase-js");
+  rawDbClient = createClient(spineUrl, anonKey, {
+    auth: {
+      flowType: "pkce",
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+  });
+
+  // Intercept from() method to decode obfuscated table schemas dynamically
+  dbClient = new Proxy(rawDbClient, {
+    get(target, prop, receiver) {
+      if (prop === "from") {
+        return (table: string) => {
+          const physicalTable = decodeTable(table);
+          return target.from(physicalTable);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+}
 
 // ─── HIGH-FIDELITY SANDBOX DATA SIMULATION ENGINE ────────────────────────────
 // Fills the "local-mock" driver with rich real-time simulation records
@@ -374,12 +378,13 @@ const mockOrProxyClient = {
 };
 
 // 3. Dynamic client router matching active VITE_SPINE_PROVIDER setting
-export const spineClient = (() => {
+export const spineClient = await (async () => {
   console.log(`[Spine] Initializing Memory Substrate via provider: "${ACTIVE_SPINE_PROVIDER}"`);
 
   switch (ACTIVE_SPINE_PROVIDER) {
     case "gateway-proxy":
       // Routes through CF Gateway via SpineGatewayAdapter — zero Supabase at runtime (R13)
+      const { spineGatewayAdapter } = await import("./gateway-adapter");
       return spineGatewayAdapter as unknown as typeof dbClient;
     case "local-mock":
       return mockOrProxyClient as unknown as typeof dbClient;
@@ -389,4 +394,17 @@ export const spineClient = (() => {
   }
 })();
 
-export type { Session as SpineSession, User as SpineUser } from "@supabase/supabase-js";
+// Type exports — generic types compatible with all providers
+export type SpineSession = {
+  access_token: string;
+  user: SpineUser;
+  refresh_token?: string;
+  expires_at?: number;
+};
+
+export type SpineUser = {
+  id: string;
+  email: string;
+  user_metadata?: Record<string, any>;
+  app_metadata?: Record<string, any>;
+};
