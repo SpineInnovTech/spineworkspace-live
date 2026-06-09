@@ -1,178 +1,456 @@
 /**
- * Onboarding API Integration
+ * Onboarding API Integration (CF Gateway)
  *
- * Connects the 6-step onboarding flow to backend services:
- * - Step 1 (Identity): Creates tenant + workspace via tenants worker
- * - Step 2 (Domain): Configures domain schema via gateway
- * - Step 3 (Role/RBAC): Assigns role + permissions via tenants worker
- * - Step 4 (Connectors): Initiates OAuth via connector worker
- * - Step 5 (AI Loader): Uploads files via knowledge worker
- * - Step 6 (Activate): Activates workspace via workflow BFF
+ * Implements 4-step onboarding flow API calls routed through GatewayHttpClient:
+ *   Step 1: initializeWorkspace → POST /api/v1/workspace/initialize
+ *   Step 2: configureProfile → configure-domain + configure-rbac
+ *   Step 3: authorizeConnector → OAuth redirect + callback
+ *   Step 4: activateWorkspace → POST /api/v1/workspace/activate
+ *
+ * Each step integrates with OnboardingMachine for state tracking:
+ *   - Sets step to loading before API call
+ *   - Sets step data on success + advances
+ *   - Sets step error on failure
+ *   - Persistence handled automatically by OnboardingMachine (localStorage)
+ *
+ * Retry logic: retryCurrentStep() resets status to idle → caller re-invokes step function.
+ *
+ * Requirements: R4 (Onboarding Flow via CF Gateway), R11 (Connector OAuth Flow)
  */
 
-import { apiFetch, connector, knowledge } from "@/lib/api-client";
+import { gatewayClient } from "./gateway-client";
+import {
+  type OnboardingMachine,
+  type Step1Data,
+  type Step2Data,
+  type Step3Data,
+  type Step4Data,
+  getOnboardingMachine,
+} from "./onboarding";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
-export interface CreateTenantParams {
-  userName: string;
-  organizationName?: string;
-  workspaceName?: string;
-  teamSize?: string;
-  department?: string;
-  email?: string;
+export interface InitializeWorkspaceParams {
+  domain: string;
+  userMetadata?: Record<string, unknown>;
 }
 
-export interface CreateTenantResult {
+export interface InitializeWorkspaceResult {
   tenantId: string;
   workspaceId: string;
-  slug: string;
+  slug?: string;
 }
 
-export interface ConfigureDomainParams {
+export interface ConfigureProfileParams {
   domain: string;
-  modules?: string[];
-}
-
-export interface ConfigureRBACParams {
+  industry?: string;
   role: string;
-  workspacePreference: "WORK" | "PERSONAL" | "BOTH";
   department?: string;
 }
 
-export interface ActivateWorkspaceParams {
-  userName: string;
-  domain: string;
-  role: string;
-  workspacePreference: "WORK" | "PERSONAL" | "BOTH";
-  department?: string;
-  connectors: { crm?: string; task?: string; workspace?: string };
-  uploadedFileIds?: string[];
+export interface AuthorizeConnectorResult {
+  authUrl: string;
+  state: string;
+}
+
+export interface ConnectorCallbackParams {
+  provider: string;
+  code: string;
+  state: string;
 }
 
 export interface ActivateWorkspaceResult {
-  workspaceUrl: string;
-  initialPath: string;
-  hydrationStatus: "pending" | "hydrating" | "ready";
+  workspaceUrl?: string;
+  initialPath?: string;
+  hydrationStatus?: "pending" | "hydrating" | "ready";
 }
 
-// ─── Step 1: Create Tenant ──────────────────────────────────────────────────
+// ─── Session Storage Keys ────────────────────────────────────────────────────
 
-export async function createTenant(params: CreateTenantParams): Promise<CreateTenantResult> {
-  return await apiFetch<CreateTenantResult>(
-    "/api/v1/workspace/initialize",
-    {
-      method: "POST",
-      body: {
-        name: params.organizationName || `${params.userName}'s Workspace`,
-        workspace_name: params.workspaceName || "Default Workspace",
-        owner_name: params.userName,
-        owner_email: params.email,
-        team_size: params.teamSize,
-        department: params.department,
-      },
-    },
-    "CreateTenant"
-  );
-}
+const OAUTH_STATE_KEY = "iw_oauth_state";
+const OAUTH_PROVIDER_KEY = "iw_oauth_provider";
 
-// ─── Step 2: Configure Domain ───────────────────────────────────────────────
+// ─── Step 1: Initialize Workspace ────────────────────────────────────────────
 
-export async function configureDomain(
-  tenantId: string,
-  domain: string,
-  modules?: string[]
-): Promise<void> {
-  await apiFetch(
-    "/api/v1/workspace/configure-domain",
-    {
-      method: "POST",
-      body: { tenantId, domain, modules },
-    },
-    "ConfigureDomain"
-  );
-}
+/**
+ * Step 1: Creates the workspace/tenant via CF Gateway.
+ *
+ * Flow:
+ *  1. Sets step 1 to loading
+ *  2. POST /api/v1/workspace/initialize { domain, user_metadata }
+ *  3. On success: sets step 1 data, advances to step 2
+ *  4. On error: sets step 1 error
+ */
+export async function initializeWorkspace(
+  machine: OnboardingMachine,
+  params: InitializeWorkspaceParams
+): Promise<InitializeWorkspaceResult> {
+  machine.setStepLoading(1);
 
-// ─── Step 3: Configure RBAC ─────────────────────────────────────────────────
-
-export async function configureRBAC(tenantId: string, params: ConfigureRBACParams): Promise<void> {
-  await apiFetch(
-    "/api/v1/workspace/configure-rbac",
-    {
-      method: "POST",
-      body: { tenantId, ...params },
-    },
-    "ConfigureRBAC"
-  );
-}
-
-// ─── Step 4: Initiate Connector OAuth ───────────────────────────────────────
-
-export async function initiateConnectorOAuth(
-  provider: string
-): Promise<{ authUrl: string; state: string } | null> {
-  const result = await connector.authorize(provider);
-  if (!result?.authUrl || !result?.state || result?.authReady === false) {
-    return null;
-  }
-  sessionStorage.setItem("oauth_state", result.state);
-  return { authUrl: result.authUrl, state: result.state };
-}
-
-// ─── Step 5: Upload Files for Ingestion ─────────────────────────────────────
-
-export async function uploadForIngestion(files: File[], tenantId: string): Promise<string[]> {
-  const uploadedIds: string[] = [];
-  const errors: string[] = [];
-
-  for (const file of files) {
-    try {
-      const result = await knowledge.upload(file, {
-        source: "onboarding",
-        tenant_id: tenantId,
-      });
-      if (result?.id) {
-        uploadedIds.push(result.id);
+  try {
+    const result = await gatewayClient.post<InitializeWorkspaceResult>(
+      "/api/v1/workspace/initialize",
+      {
+        domain: params.domain,
+        user_metadata: params.userMetadata,
       }
-    } catch {
-      errors.push(file.name);
+    );
+
+    const stepData: Step1Data = {
+      domain: params.domain,
+      userMetadata: params.userMetadata,
+    };
+
+    machine.setStepSuccess(1, stepData);
+    machine.advanceStep();
+
+    return result;
+  } catch (err: unknown) {
+    const message = extractErrorMessage(err);
+    machine.setStepError(1, message);
+    throw err;
+  }
+}
+
+// ─── Step 2: Configure Profile (Domain + RBAC) ──────────────────────────────
+
+/**
+ * Step 2: Configures domain schema and RBAC role assignment.
+ *
+ * Flow:
+ *  1. Sets step 2 to loading
+ *  2. Calls both configure-domain and configure-rbac in parallel
+ *  3. On success of both: sets step 2 data, advances to step 3
+ *  4. On error of either: sets step 2 error
+ */
+export async function configureProfile(
+  machine: OnboardingMachine,
+  params: ConfigureProfileParams
+): Promise<void> {
+  machine.setStepLoading(2);
+
+  try {
+    await Promise.all([
+      gatewayClient.post("/api/v1/workspace/configure-domain", {
+        domain: params.domain,
+        industry: params.industry,
+      }),
+      gatewayClient.post("/api/v1/workspace/configure-rbac", {
+        role: params.role,
+        department: params.department,
+      }),
+    ]);
+
+    const stepData: Step2Data = {
+      domain: params.domain,
+      industry: params.industry,
+      role: params.role,
+      department: params.department,
+    };
+
+    machine.setStepSuccess(2, stepData);
+    machine.advanceStep();
+  } catch (err: unknown) {
+    const message = extractErrorMessage(err);
+    machine.setStepError(2, message);
+    throw err;
+  }
+}
+
+// ─── Step 3: Connector OAuth ─────────────────────────────────────────────────
+
+/**
+ * Step 3a: Initiates OAuth authorization for a connector provider.
+ *
+ * Flow:
+ *  1. Calls GET /api/v1/connectors/{provider}/authorize
+ *  2. Stores OAuth state in sessionStorage for CSRF validation
+ *  3. Redirects user to provider's OAuth consent page
+ *
+ * Note: Does NOT set step loading here — the redirect leaves the page.
+ * On return (callback), handleConnectorCallback completes the flow.
+ */
+export async function authorizeConnector(
+  machine: OnboardingMachine,
+  provider: string
+): Promise<AuthorizeConnectorResult | null> {
+  // Update connector state to track pending provider
+  machine.updateConnectorState({ pendingProvider: provider });
+
+  try {
+    const result = await gatewayClient.get<{
+      authUrl: string | null;
+      state: string | null;
+      provider: string;
+      authReady?: boolean;
+    }>(`/api/v1/connectors/${provider}/authorize`, {
+      origin: typeof window !== "undefined" ? window.location.origin : "",
+    });
+
+    if (!result?.authUrl || !result?.state) {
+      machine.updateConnectorState({ pendingProvider: undefined });
+      return null;
+    }
+
+    // Store state for CSRF validation on callback
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem(OAUTH_STATE_KEY, result.state);
+      sessionStorage.setItem(OAUTH_PROVIDER_KEY, provider);
+    }
+
+    return { authUrl: result.authUrl, state: result.state };
+  } catch (err: unknown) {
+    const message = extractErrorMessage(err);
+    machine.setStepError(3, message);
+    machine.updateConnectorState({ pendingProvider: undefined });
+    throw err;
+  }
+}
+
+/**
+ * Step 3b: Handles the OAuth callback after user returns from provider.
+ *
+ * Flow:
+ *  1. Validates state parameter against stored value (CSRF check)
+ *  2. Calls GET /api/v1/connectors/{provider}/callback?code&state
+ *  3. On success: updates connected providers in step 3 data
+ *  4. On error: sets step 3 error
+ */
+export async function handleConnectorCallback(
+  machine: OnboardingMachine,
+  params: ConnectorCallbackParams
+): Promise<void> {
+  // CSRF validation: compare callback state with stored state
+  const storedState =
+    typeof sessionStorage !== "undefined" ? sessionStorage.getItem(OAUTH_STATE_KEY) : null;
+
+  if (storedState && storedState !== params.state) {
+    const error = "OAuth state mismatch — possible CSRF attack. Please retry the connection.";
+    machine.setStepError(3, error);
+    clearOAuthSessionState();
+    throw new Error(error);
+  }
+
+  machine.setStepLoading(3);
+
+  try {
+    await gatewayClient.get(`/api/v1/connectors/${params.provider}/callback`, {
+      code: params.code,
+      state: params.state,
+    });
+
+    // Update connected providers list
+    const currentStep3 = machine.getStepState(3);
+    const connectedProviders = [...(currentStep3.data?.connectedProviders || [])];
+    if (!connectedProviders.includes(params.provider)) {
+      connectedProviders.push(params.provider);
+    }
+
+    const stepData: Step3Data = {
+      connectedProviders,
+      pendingProvider: undefined,
+      syncStatus: {
+        ...(currentStep3.data?.syncStatus || {}),
+        [params.provider]: "pending",
+      },
+    };
+
+    machine.setStepSuccess(3, stepData);
+    clearOAuthSessionState();
+  } catch (err: unknown) {
+    const message = extractErrorMessage(err);
+    machine.setStepError(3, message);
+    clearOAuthSessionState();
+    throw err;
+  }
+}
+
+/**
+ * Step 3c: Marks step 3 complete and advances (when user is done connecting providers).
+ * Called when user clicks "Continue" / "Skip" on the connectors step.
+ */
+export function finalizeConnectorStep(machine: OnboardingMachine): void {
+  const currentStep3 = machine.getStepState(3);
+
+  // If already successful, just advance
+  if (currentStep3.status === "success") {
+    machine.advanceStep();
+    return;
+  }
+
+  // Mark success with whatever providers are connected (can be empty = skipped)
+  const stepData: Step3Data = {
+    connectedProviders: currentStep3.data?.connectedProviders || [],
+    syncStatus: currentStep3.data?.syncStatus || {},
+  };
+
+  machine.setStepSuccess(3, stepData);
+  machine.advanceStep();
+}
+
+/**
+ * Update sync status for a specific connector provider.
+ * Called by Creamy Layer polling (task 9) to reflect pipeline progress.
+ */
+export function updateConnectorSyncStatus(
+  machine: OnboardingMachine,
+  provider: string,
+  status: "pending" | "syncing" | "completed" | "failed"
+): void {
+  machine.updateConnectorState({
+    syncStatus: {
+      ...(machine.getStepState(3).data?.syncStatus || {}),
+      [provider]: status,
+    },
+  });
+}
+
+// ─── Step 4: Activate Workspace ──────────────────────────────────────────────
+
+/**
+ * Step 4: Finalizes workspace activation.
+ *
+ * Flow:
+ *  1. Sets step 4 to loading
+ *  2. POST /api/v1/workspace/activate
+ *  3. On success: marks step 4 complete, advances (triggers flow_completed)
+ *  4. On error: sets step 4 error
+ */
+export async function activateWorkspace(
+  machine: OnboardingMachine
+): Promise<ActivateWorkspaceResult> {
+  machine.setStepLoading(4);
+
+  try {
+    const result = await gatewayClient.post<ActivateWorkspaceResult>(
+      "/api/v1/workspace/activate",
+      {}
+    );
+
+    const stepData: Step4Data = {
+      activated: true,
+      workspaceUrl: result.workspaceUrl,
+    };
+
+    machine.setStepSuccess(4, stepData);
+    machine.advanceStep(); // Triggers flow_completed event
+
+    // Clear persisted onboarding state on successful activation
+    machine.clear();
+
+    return result;
+  } catch (err: unknown) {
+    const message = extractErrorMessage(err);
+    machine.setStepError(4, message);
+    throw err;
+  }
+}
+
+// ─── Retry Logic ─────────────────────────────────────────────────────────────
+
+/**
+ * Retry the current step's API call.
+ *
+ * Resets the current step to idle via OnboardingMachine.retryCurrentStep(),
+ * then re-executes the appropriate step function.
+ *
+ * The caller must provide the original params for the step being retried.
+ */
+export async function retryCurrentStep(
+  machine: OnboardingMachine,
+  stepParams: {
+    step1?: InitializeWorkspaceParams;
+    step2?: ConfigureProfileParams;
+    step3Provider?: string;
+    step3Callback?: ConnectorCallbackParams;
+  }
+): Promise<void> {
+  machine.retryCurrentStep();
+
+  const step = machine.currentStep;
+
+  switch (step) {
+    case 1:
+      if (stepParams.step1) {
+        await initializeWorkspace(machine, stepParams.step1);
+      }
+      break;
+    case 2:
+      if (stepParams.step2) {
+        await configureProfile(machine, stepParams.step2);
+      }
+      break;
+    case 3:
+      if (stepParams.step3Callback) {
+        await handleConnectorCallback(machine, stepParams.step3Callback);
+      } else if (stepParams.step3Provider) {
+        await authorizeConnector(machine, stepParams.step3Provider);
+      }
+      break;
+    case 4:
+      await activateWorkspace(machine);
+      break;
+  }
+}
+
+// ─── Resume On Reload ────────────────────────────────────────────────────────
+
+/**
+ * Resume onboarding flow from persisted state.
+ *
+ * The OnboardingMachine constructor already restores from localStorage.
+ * This function checks if there's an in-progress OAuth callback that
+ * needs to be completed (user redirected back from provider).
+ *
+ * Call this on page load when the onboarding route is active.
+ */
+export function resumeOnboarding(userId: string): {
+  machine: OnboardingMachine;
+  hasPendingCallback: boolean;
+  pendingProvider?: string;
+} {
+  const machine = getOnboardingMachine(userId);
+
+  // Check for pending OAuth callback (user returned from provider redirect)
+  const pendingProvider =
+    typeof sessionStorage !== "undefined" ? sessionStorage.getItem(OAUTH_PROVIDER_KEY) : null;
+
+  return {
+    machine,
+    hasPendingCallback: !!pendingProvider,
+    pendingProvider: pendingProvider || undefined,
+  };
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function extractErrorMessage(err: unknown): string {
+  if (err && typeof err === "object") {
+    if ("message" in err && typeof (err as { message: unknown }).message === "string") {
+      return (err as { message: string }).message;
     }
   }
+  return "An unexpected error occurred. Please try again.";
+}
 
-  if (errors.length > 0 && uploadedIds.length === 0) {
-    throw new Error(`Failed to upload files: ${errors.join(", ")}`);
+function clearOAuthSessionState(): void {
+  if (typeof sessionStorage !== "undefined") {
+    sessionStorage.removeItem(OAUTH_STATE_KEY);
+    sessionStorage.removeItem(OAUTH_PROVIDER_KEY);
   }
-
-  return uploadedIds;
 }
 
-// ─── Step 6: Activate Workspace ─────────────────────────────────────────────
+// ─── Legacy Exports (used by existing components) ────────────────────────────
 
-export async function activateWorkspace(
-  tenantId: string,
-  params: ActivateWorkspaceParams
-): Promise<ActivateWorkspaceResult> {
-  return await apiFetch<ActivateWorkspaceResult>(
-    "/api/v1/workspace/activate",
-    {
-      method: "POST",
-      body: {
-        tenantId,
-        ...params,
-      },
-    },
-    "ActivateWorkspace"
-  );
-}
-
-// ─── Workspace Readiness Check ──────────────────────────────────────────────
-
+/**
+ * Check if the workspace is ready after activation.
+ * Used by WorkplaceLoading component for polling readiness.
+ */
 export async function checkWorkspaceReady(tenantId: string): Promise<boolean> {
   try {
-    const result = await apiFetch<{ ready: boolean; status?: string }>(
-      `/api/v1/workspace/ready?tenantId=${encodeURIComponent(tenantId)}`,
-      {},
-      "CheckWorkspaceReady"
+    const result = await gatewayClient.get<{ ready: boolean; status?: string }>(
+      "/api/v1/workspace/ready",
+      { tenantId }
     );
     return result?.ready === true;
   } catch {
@@ -180,108 +458,10 @@ export async function checkWorkspaceReady(tenantId: string): Promise<boolean> {
   }
 }
 
-export function pollWorkspaceReady(
-  tenantId: string,
-  onReady: () => void,
-  onError: (error: Error) => void,
-  intervalMs = 2000,
-  timeoutMs = 60000
-): () => void {
-  let active = true;
-  const startTime = Date.now();
-
-  const check = async () => {
-    if (!active) return;
-
-    if (Date.now() - startTime > timeoutMs) {
-      onError(new Error("Workspace readiness check timed out. Please refresh and try again."));
-      return;
-    }
-
-    try {
-      const ready = await checkWorkspaceReady(tenantId);
-      if (ready && active) {
-        onReady();
-        return;
-      }
-    } catch (err) {
-      if (active) {
-        onError(err instanceof Error ? err : new Error("Failed to check workspace readiness"));
-        return;
-      }
-    }
-
-    if (active) {
-      setTimeout(check, intervalMs);
-    }
-  };
-
-  check();
-
-  return () => {
-    active = false;
-  };
-}
-
-// ─── KV Connector State Hydration ───────────────────────────────────────────
-
+/**
+ * Trigger connector hydration after workspace activation.
+ * Non-critical — will retry on next app load if it fails.
+ */
 export async function triggerConnectorHydration(): Promise<void> {
-  await apiFetch("/api/v1/workspace/hydrate-connectors", { method: "POST" }, "HydrateConnectors");
-}
-
-// ─── Convenience: Full Onboarding Sequence ──────────────────────────────────
-
-export async function runOnboardingSequence(data: {
-  userName: string;
-  email?: string;
-  organizationName?: string;
-  workspaceName?: string;
-  teamSize?: string;
-  department?: string;
-  domain: string;
-  role: string;
-  workspacePreference: "WORK" | "PERSONAL" | "BOTH";
-  connectors: { crm?: string; task?: string; workspace?: string };
-  uploadedFiles?: File[];
-}): Promise<{ tenantId: string; activation: ActivateWorkspaceResult }> {
-  const tenant = await createTenant({
-    userName: data.userName,
-    email: data.email,
-    organizationName: data.organizationName,
-    workspaceName: data.workspaceName,
-    teamSize: data.teamSize,
-    department: data.department,
-  });
-
-  await Promise.all([
-    configureDomain(tenant.tenantId, data.domain),
-    configureRBAC(tenant.tenantId, {
-      role: data.role,
-      workspacePreference: data.workspacePreference,
-      department: data.department,
-    }),
-  ]);
-
-  let uploadedFileIds: string[] = [];
-  if (data.uploadedFiles?.length) {
-    uploadedFileIds = await uploadForIngestion(data.uploadedFiles, tenant.tenantId);
-  }
-
-  const activation = await activateWorkspace(tenant.tenantId, {
-    userName: data.userName,
-    domain: data.domain,
-    role: data.role,
-    workspacePreference: data.workspacePreference,
-    department: data.department,
-    connectors: data.connectors,
-    uploadedFileIds,
-  });
-
-  try {
-    await triggerConnectorHydration();
-  } catch {
-    // non-blocking: hydration will retry on next app load
-  }
-
-  return { tenantId: tenant.tenantId, activation };
+  await gatewayClient.post("/api/v1/workspace/hydrate-connectors", {});
 }

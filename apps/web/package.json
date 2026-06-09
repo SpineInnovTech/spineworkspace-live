@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "figma:tokens": "node scripts/extract-figma-tokens.js"
+    "figma:tokens": "node scripts/extract-figma-tokens.js",
+    "check:no-supabase": "VITE_SPINE_PROVIDER=gateway-proxy tsx scripts/check-no-supabase.ts"
   },
   "dependencies": {
     "@integratewise/config": "workspace:*",
