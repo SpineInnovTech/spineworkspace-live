@@ -43,6 +43,7 @@ import {
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import { routeProjectionRequest } from "./projections";
+import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 
 export interface Env {
@@ -806,7 +807,7 @@ export default {
         });
       }
 
-      // Serve OAuth metadata
+      // Serve OAuth metadata (local — no proxy needed, references this domain)
       if (
         path === "/.well-known/oauth-authorization-server" ||
         path === "/.well-known/openid-configuration"
@@ -815,6 +816,7 @@ export default {
           issuer: `https://${hostname}`,
           authorization_endpoint: `https://${hostname}/oauth/authorize`,
           token_endpoint: `https://${hostname}/oauth/token`,
+          revocation_endpoint: `https://${hostname}/oauth/revoke`,
           jwks_uri: `https://${hostname}/.well-known/jwks.json`,
           scopes_supported: [
             "mcp:tools",
@@ -825,8 +827,12 @@ export default {
             "memory:write",
           ],
           response_types_supported: ["code"],
-          grant_types_supported: ["authorization_code", "client_credentials"],
-          token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic"],
+          grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
+          token_endpoint_auth_methods_supported: [
+            "client_secret_post",
+            "client_secret_basic",
+            "none",
+          ],
         };
         return new Response(JSON.stringify(metadata), {
           headers: {
@@ -846,333 +852,22 @@ export default {
         });
       }
 
-      // Serve authorize (Consent Form UI)
-      if (path === "/oauth/authorize") {
-        const response_type = url.searchParams.get("response_type");
-        const client_id = url.searchParams.get("client_id");
-        const redirect_uri = url.searchParams.get("redirect_uri");
-        const state = url.searchParams.get("state");
-        const scope = url.searchParams.get("scope") || "";
+      // ─── OAuth Endpoints: Proxy to MCP Connector ───────────────────────────
+      // MCP connector holds D1 client registry, refresh token logic, and crypto keys.
+      // Gateway proxies /oauth/* traffic so both auth.integratewise.ai and
+      // mcp.integratewise.ai serve the same OAuth flow.
+      if (path.startsWith("/oauth/")) {
+        const proxyHeaders = new Headers(request.headers);
+        proxyHeaders.set("x-forwarded-host", hostname);
+        proxyHeaders.set("x-forwarded-by", "integratewise-gateway");
 
-        if (!redirect_uri) {
-          return new Response("Missing redirect_uri parameter", { status: 400 });
-        }
-
-        // Render beautiful, glassmorphic consent form
-        const html = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IntegrateWise - Authorize Access</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Outfit', sans-serif;
-      background: radial-gradient(circle at 50% 50%, #0d0f1a 0%, #05060b 100%);
-      color: #f3f4f6;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      overflow: hidden;
-    }
-    .container {
-      background: rgba(13, 16, 28, 0.45);
-      backdrop-filter: blur(16px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      padding: 40px;
-      width: 420px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      text-align: center;
-      animation: fadeIn 0.6s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .logo {
-      font-size: 28px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #a78bfa 0%, #6366f1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 24px;
-      letter-spacing: -0.5px;
-    }
-    h1 {
-      font-size: 22px;
-      font-weight: 600;
-      margin-bottom: 12px;
-      color: #ffffff;
-    }
-    p {
-      color: #9ca3af;
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 30px;
-    }
-    .scope-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 24px;
-      text-align: left;
-    }
-    .scope-title {
-      font-weight: 600;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #818cf8;
-      margin-bottom: 8px;
-    }
-    .scope-item {
-      font-size: 13px;
-      color: #d1d5db;
-      margin: 4px 0;
-      display: flex;
-      align-items: center;
-    }
-    .scope-item::before {
-      content: "•";
-      color: #6366f1;
-      font-weight: bold;
-      display: inline-block;
-      width: 1em;
-      margin-left: 4px;
-    }
-    .input-group {
-      margin-bottom: 24px;
-      text-align: left;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #9ca3af;
-      margin-bottom: 8px;
-    }
-    input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px 16px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 14px;
-      transition: all 0.3s;
-    }
-    input:focus {
-      outline: none;
-      border-color: #6366f1;
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
-    }
-    .actions {
-      display: flex;
-      gap: 12px;
-    }
-    button {
-      flex: 1;
-      padding: 14px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.3s;
-      font-family: inherit;
-    }
-    .btn-approve {
-      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
-      border: none;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-    }
-    .btn-approve:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
-    }
-    .btn-deny {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #9ca3af;
-    }
-    .btn-deny:hover {
-      background: rgba(255, 255, 255, 0.03);
-      color: #f3f4f6;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="logo">IntegrateWise</div>
-    <h1>Authorize MCP Connection</h1>
-    <p>An AI assistant is requesting access to your workspace tools and memory.</p>
-    
-    <form method="POST" action="/oauth/authorize/confirm">
-      <input type="hidden" name="client_id" value="${client_id || ""}">
-      <input type="hidden" name="redirect_uri" value="${redirect_uri}">
-      <input type="hidden" name="state" value="${state || ""}">
-      <input type="hidden" name="scope" value="${scope}">
-      
-      <div class="input-group">
-        <label for="tenant_id">Tenant ID Context</label>
-        <input type="text" id="tenant_id" name="tenant_id" placeholder="e.g. tenant-iw-101" required value="tenant-iw-101">
-      </div>
-      
-      <div class="scope-box">
-        <div class="scope-title">Requested Scopes</div>
-        ${scope
-          .split(" ")
-          .filter(Boolean)
-          .map((s) => `<div class="scope-item">${s}</div>`)
-          .join("")}
-      </div>
-      
-      <div class="actions">
-        <button type="button" class="btn-deny" onclick="window.location.href='${redirect_uri}?error=access_denied${state ? `&state=${state}` : ""}'">Cancel</button>
-        <button type="submit" class="btn-approve">Approve Access</button>
-      </div>
-    </form>
-  </div>
-</body>
-</html>
-        `;
-        return new Response(html, {
-          headers: { "Content-Type": "text/html" },
+        const proxyRequest = new Request(request.url, {
+          method: request.method,
+          headers: proxyHeaders,
+          body: request.body,
         });
-      }
 
-      // Handle authorize confirmation (form submit)
-      if (path === "/oauth/authorize/confirm" && request.method === "POST") {
-        const formData = await request.formData();
-        const redirect_uri = formData.get("redirect_uri")?.toString();
-        const state = formData.get("state")?.toString() || "";
-        const tenant_id = formData.get("tenant_id")?.toString();
-        const scope = formData.get("scope")?.toString() || "";
-
-        if (!redirect_uri || !tenant_id) {
-          return new Response("Missing redirect_uri or tenant_id", { status: 400 });
-        }
-
-        // Generate authorization code (valid for 10 minutes)
-        const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
-
-        const store = env.OAUTH_STATE_KV || env.SESSIONS;
-        if (store) {
-          const codeData = {
-            tenant_id,
-            scope,
-            expires_at: Date.now() + 10 * 60 * 1000,
-          };
-          await store.put(`oauth_code:${code}`, JSON.stringify(codeData), { expirationTtl: 600 });
-        }
-
-        const redirectUrl = new URL(redirect_uri);
-        redirectUrl.searchParams.set("code", code);
-        if (state) redirectUrl.searchParams.set("state", state);
-
-        return Response.redirect(redirectUrl.toString(), 302);
-      }
-
-      // Handle token exchange
-      if (path === "/oauth/token" && request.method === "POST") {
-        let body: Record<string, string> = {};
-        const contentType = request.headers.get("Content-Type") || "";
-        if (contentType.includes("application/x-www-form-urlencoded")) {
-          const formData = await request.formData();
-          for (const [key, value] of formData.entries()) {
-            body[key] = value.toString();
-          }
-        } else {
-          body = (await request.json().catch(() => ({}))) as Record<string, string>;
-        }
-
-        const grant_type = body.grant_type;
-        let tenant_id = "";
-        let scope = "";
-
-        if (grant_type === "authorization_code") {
-          const code = body.code;
-          if (!code) {
-            return new Response(
-              JSON.stringify({ error: "invalid_request", error_description: "Missing code" }),
-              {
-                status: 400,
-                headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-              }
-            );
-          }
-
-          const store = env.OAUTH_STATE_KV || env.SESSIONS;
-          const cachedRaw = store ? await store.get(`oauth_code:${code}`) : null;
-          if (!cachedRaw) {
-            return new Response(
-              JSON.stringify({
-                error: "invalid_grant",
-                error_description: "Invalid or expired authorization code",
-              }),
-              {
-                status: 400,
-                headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-              }
-            );
-          }
-
-          const cached = JSON.parse(cachedRaw);
-          tenant_id = cached.tenant_id;
-          scope = cached.scope;
-
-          if (store) {
-            await store.delete(`oauth_code:${code}`);
-          }
-        } else if (grant_type === "client_credentials") {
-          tenant_id = request.headers.get("x-tenant-id") || body.tenant_id || "tenant-iw-101";
-          scope = body.scope || "mcp:tools mcp:resources";
-        } else {
-          return new Response(JSON.stringify({ error: "unsupported_grant_type" }), {
-            status: 400,
-            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-          });
-        }
-
-        // Generate signed JWT RS256 token
-        const expires_in = 3600; // 1 hour
-        const payload = {
-          iss: `https://${hostname}`,
-          aud: `https://${hostname.replace("auth.", "mcp.")}`,
-          sub: "mcp-client",
-          tenant_id,
-          role: "Member",
-          scope,
-          exp: Math.floor(Date.now() / 1000) + expires_in,
-        };
-
-        const access_token = await signJWT(payload, env.OAUTH_PRIVATE_KEY);
-
-        return new Response(
-          JSON.stringify({
-            access_token,
-            token_type: "Bearer",
-            expires_in,
-            scope,
-          }),
-          {
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
-              "Cache-Control": "no-store",
-              Pragma: "no-cache",
-            },
-          }
-        );
+        return env.CONNECTOR.fetch(proxyRequest);
       }
 
       return new Response("Not Found", { status: 404 });
@@ -1255,6 +950,7 @@ export default {
         enrichedHeaders.set("x-tenant-id", payload.tenant_id);
         enrichedHeaders.set("x-user-id", payload.sub);
         enrichedHeaders.set("x-user-role", payload.role);
+        enrichedHeaders.set("x-oauth-scope", payload.scope || "");
         enrichedHeaders.set("cf-worker", "integratewise-gateway"); // internal trust assertion
 
         const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
@@ -1849,6 +1545,17 @@ export default {
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
+
+    // ─── Twin Handoff (POST /v1/twin/handoff) ─────────────────────────────
+    if (
+      (url.pathname === "/v1/twin/handoff" || url.pathname === "/api/v1/twin/handoff") &&
+      request.method === "POST"
+    ) {
+      const handoffResponse = await handleTwinHandoff(enrichedRequest, env);
+      const corsHandoff = new Response(handoffResponse.body, handoffResponse);
+      corsHandoff.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      return corsHandoff;
+    }
 
     // Route to downstream service (consolidated or internal)
     for (const [prefix, target] of ROUTES) {
