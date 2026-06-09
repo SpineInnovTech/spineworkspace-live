@@ -39,14 +39,15 @@ awareness layer, the governed memory loop, and the Spine abstraction.
 ```
 Purpose:    DO WORK
 Owner:      IntegrateWise (apps/web)
+Nav:        Sections in the left nav (Desk, Inbox, Entity360, domains, tasks, etc.)
+Status:     ALREADY BUILT — 12 domains × 20-47 views each, wired to Spine
 Contains:   Desk · Inbox · Entity360 · Tasks · Pipeline · Projects
             Reports · Approvals · Actions · Triage · Domain Views (12)
 
-This is where users spend most of their day.
-Open WebUI should never try to own this.
+Open WebUI does not own this. These are nav sections in apps/web.
 ```
 
-**Code:** `apps/web/src/components/l1/` (12 domains × 20-47 views each)
+**Code:** `apps/web/src/components/l1/` (12 domains × views)
 **Shell:** `workspace-shell-new.tsx` (Personal / Work toggle)
 **Data:** `useSpineProjection` → gateway → D1 spine_vault (real Spine data, no mock)
 
@@ -57,25 +58,18 @@ Open WebUI should never try to own this.
 ```
 Purpose:    NOTICE
 Owner:      IntegrateWise (apps/web)
+Nav:        Sections in the left nav (Signals, Insights, Scoring, Evidence, Triage)
+Status:     SPLIT OUT — now nav sections, not just a bottom drawer
 Contains:   Signals · Scoring · Predictions · Insights · Evidence
             Lineage · Readiness · Triage · Governance Queue
 
-This is the real moat.
+This is the real moat. Nav sections in the same app.
+The overlay drawer ALSO exists for urgent signals that interrupt work.
 ```
 
-If IntegrateWise disappeared and only Open WebUI remained:
-
-- Signals disappear
-- Scoring disappears
-- Predictions disappear
-- Entity awareness disappears
-- Governance disappears
-
-**The intelligence lives here. Not in the chat.**
-
-**Code:** `apps/web/src/components/l2/` (cognitive/, insights/, signals/, spine/, evidence/)
-**Trigger:** `cognitive-triggers.tsx` — role-based thresholds (founder 0.65, manager 0.75, member 0.85, viewer 0.95)
-**Surface:** Bottom-up overlay (drawer). Slides up on signal match. Shows evidence + [Open Twin ↗]
+**Code:** `apps/web/src/components/l2/` (cognitive/, insights/, signals/, spine/)
+**Trigger:** `cognitive-triggers.tsx` — role-based thresholds still fire the drawer
+**Nav sections:** Signals, Insights, Evidence, Triage — accessible from left nav directly
 
 ---
 
@@ -83,22 +77,81 @@ If IntegrateWise disappeared and only Open WebUI remained:
 
 ```
 Purpose:    THINK
-Owner:      Open WebUI + Agent Zero + Continuity Bridge
+Owner:      Open WebUI (DEPLOYED INSTANCE — we don't build it)
+Nav:        Section in the left nav (Twin) — links/embeds to OWUI
+Status:     LIVE at twin.integratewise.ai (Hostinger)
 Contains:   Conversation · Voice · Planning · Reasoning · Research
             Execution · Playbooks · Tool Usage · Briefings
 
 The Twin is the Conversation Layer for the Spine.
-Not the source of truth.
-Not the governance system.
-Not the memory system.
-Just the reasoning surface.
+OWUI is a deployed instance we USE. Not code we maintain.
 ```
 
-**Runtime:** Open WebUI (Hostinger) + Agent Zero + Grok-4.3 + x.ai voice "eve"
-**URL:** twin.integratewise.ai (primary), twin.operations.integratewise.ai (ops-branded, aspirational)
-**Bridge:** continuity-tool-server → pipeline → Spine (D1 + AI Search)
-**Tools (4 servers):** continuity-tool-server, agentzero-tool-server, iw-gateway-tool-server, iw-mcp-bridge
-**Handoff:** `twin-owui-handoff.ts` (L2 → L3 with entity/insight/personal context)
+**Runtime:** Open WebUI instance (deployed, Hostinger)
+**URL:** twin.integratewise.ai
+**Integration:** iframe embed in apps/web OR external link from nav
+**Bridge:** continuity-tool-server → pipeline → Spine
+
+---
+
+### L4 — Library (Memory)
+
+```
+Purpose:    KNOW
+Owner:      IntegrateWise (apps/web)
+Nav:        Sections in the left nav (Org Memory, Personal, Decisions, Doctrine, Knowledge)
+Status:     BUILT — memory views wired to Spine
+Contains:   Org Memory · Personal Memory · Book of Projects · Doctrine
+            Decisions · Research · Playbooks · Knowledge Assets
+
+The permanent memory substrate. Nav sections in the same app.
+The Twin reads from it. The Twin does not own it.
+```
+
+**Code:** `apps/web/src/components/l1/knowledge/` + memory views
+**Projection:** Also syncs to Coda (L4 external) via `coda-pack/sync-org-memory.ts`
+
+---
+
+## The Left Nav Structure (one app, all layers)
+
+```
+LEFT NAV — apps/web
+─────────────────────────────────────────
+  L1 WORK
+    Desk            /desk
+    Inbox           /inbox
+    Entity 360      /entity360
+    [Domain views]  /work/*
+    Tasks           /work/tasks
+    Projects        /work/projects
+    Reports         /work/grow
+
+  L2 AWARENESS
+    Signals         /signals
+    Insights        /insights
+    Triage          /triage
+    Evidence        /evidence
+
+  L3 TWIN
+    Twin            /twin  (embeds/links OWUI)
+
+  L4 MEMORY
+    Org Memory      /memory/org
+    Personal        /memory/personal
+    Decisions       /memory/decisions
+    Knowledge       /knowledge
+
+  SYSTEM
+    Connectors      /connectors
+    Settings        /settings
+    Profile         (toggle)
+─────────────────────────────────────────
+```
+
+All four layers are **nav sections in one app**. Not four separate apps.
+Not four separate surfaces. One left nav. One shell. One surface.
+L3 is the only external link (OWUI deployed instance).
 
 #### What Open WebUI Provides (must use)
 

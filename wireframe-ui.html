@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IntegrateWise — UI Wireframe (L1-L4 Nav)</title>
+    <style>
+      :root {
+        --iw-forest: #1a3a2a;
+        --iw-forest-light: #2d5a3f;
+        --iw-paper: #f4f0e8;
+        --iw-paper-dark: #ebe5d9;
+        --iw-gold: #b8943f;
+        --iw-gold-dim: #8b7030;
+        --iw-ink: #1c1c1c;
+        --iw-ink-soft: #4a4a4a;
+        --iw-red: #c0392b;
+        --iw-amber: #d4881a;
+        --iw-green: #27ae60;
+        --iw-blue: #2980b9;
+        --nav-width: 220px;
+        --nav-collapsed: 56px;
+        --topbar-height: 48px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: var(--iw-paper);
+        color: var(--iw-ink);
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════ */
+      /* LAYOUT: Nav + TopBar + Main */
+      /* ═══════════════════════════════════════════════════════════════════════ */
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--nav-width) 1fr;
+        grid-template-rows: var(--topbar-height) 1fr;
+        height: 100vh;
+      }
+
+      /* ─── LEFT NAV ─────────────────────────────────────────────────────── */
+
+      .nav {
+        grid-row: 1 / -1;
+        background: var(--iw-forest);
+        color: var(--iw-paper);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        padding: 12px 0;
+      }
+
+      .nav-logo {
+        padding: 8px 16px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: var(--iw-gold);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        margin-bottom: 8px;
+      }
+
+      .nav-section {
+        padding: 8px 12px 4px;
+        font-size: 9px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: rgba(244, 240, 232, 0.4);
+        margin-top: 8px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 16px;
+        font-size: 13px;
+        cursor: pointer;
+        border-radius: 6px;
+        margin: 1px 8px;
+        transition: background 0.15s;
+      }
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .nav-item.active {
+        background: rgba(184, 148, 63, 0.15);
+        color: var(--iw-gold);
+      }
+      .nav-item .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .nav-item .dot.green {
+        background: var(--iw-green);
+      }
+      .nav-item .dot.amber {
+        background: var(--iw-amber);
+      }
+      .nav-item .dot.red {
+        background: var(--iw-red);
+      }
+      .nav-item .dot.blue {
+        background: var(--iw-blue);
+      }
+
+      .nav-badge {
+        margin-left: auto;
+        background: rgba(192, 57, 43, 0.8);
+        color: white;
+        font-size: 10px;
+        padding: 1px 5px;
+        border-radius: 8px;
+        font-weight: 600;
+      }
+
+      .nav-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.06);
+        margin: 8px 16px;
+      }
+
+      /* ─── TOP BAR ──────────────────────────────────────────────────────── */
+
+      .topbar {
+        background: var(--iw-paper-dark);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        gap: 16px;
+      }
+
+      .topbar-breadcrumb {
+        font-size: 13px;
+        color: var(--iw-ink-soft);
+      }
+      .topbar-breadcrumb strong {
+        color: var(--iw-ink);
+        font-weight: 600;
+      }
+
+      .topbar-right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .topbar-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--iw-ink-soft);
+      }
+      .topbar-status .pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--iw-green);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .topbar-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--iw-forest);
+        color: var(--iw-gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      /* ─── MAIN CONTENT ──────────────────────────────────────────────────── */
+
+      .main {
+        overflow-y: auto;
+        padding: 24px 28px;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════ */
+      /* DESK VIEW (Morning Brief) */
+      /* ═══════════════════════════════════════════════════════════════════════ */
+
+      .desk-header {
+        margin-bottom: 20px;
+      }
+      .desk-header h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--iw-ink);
+      }
+      .desk-header p {
+        font-size: 13px;
+        color: var(--iw-ink-soft);
+        margin-top: 4px;
+      }
+
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .kpi-card {
+        background: white;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .kpi-card .kpi-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--iw-ink-soft);
+      }
+      .kpi-card .kpi-value {
+        font-size: 22px;
+        font-weight: 700;
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi-card .kpi-trend {
+        font-size: 11px;
+        margin-top: 2px;
+      }
+      .kpi-card .kpi-trend.up {
+        color: var(--iw-green);
+      }
+      .kpi-card .kpi-trend.down {
+        color: var(--iw-red);
+      }
+
+      .sections-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+      }
+
+      .section-card {
+        background: white;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 8px;
+        padding: 16px 20px;
+      }
+      .section-card h3 {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--iw-ink-soft);
+        margin-bottom: 12px;
+      }
+
+      .signal-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        font-size: 13px;
+      }
+      .signal-item:last-child {
+        border-bottom: none;
+      }
+      .signal-item .severity {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .signal-item .severity.critical {
+        background: var(--iw-red);
+      }
+      .signal-item .severity.high {
+        background: var(--iw-amber);
+      }
+      .signal-item .severity.medium {
+        background: var(--iw-blue);
+      }
+      .signal-item .entity {
+        font-weight: 600;
+        color: var(--iw-ink);
+      }
+      .signal-item .desc {
+        color: var(--iw-ink-soft);
+      }
+      .signal-item .time {
+        margin-left: auto;
+        font-size: 11px;
+        color: rgba(0, 0, 0, 0.35);
+      }
+
+      .proposal-item {
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      }
+      .proposal-item:last-child {
+        border-bottom: none;
+      }
+      .proposal-item .proposal-title {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .proposal-item .proposal-meta {
+        font-size: 11px;
+        color: var(--iw-ink-soft);
+        margin-top: 3px;
+      }
+      .proposal-item .proposal-actions {
+        margin-top: 6px;
+        display: flex;
+        gap: 6px;
+      }
+      .proposal-item .proposal-actions button {
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .proposal-item .proposal-actions .approve {
+        background: var(--iw-green);
+        color: white;
+      }
+      .proposal-item .proposal-actions .reject {
+        background: rgba(0, 0, 0, 0.06);
+        color: var(--iw-ink-soft);
+      }
+
+      .renewal-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        font-size: 13px;
+      }
+      .renewal-item .health {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        width: 28px;
+        text-align: center;
+      }
+      .renewal-item .health.good {
+        color: var(--iw-green);
+      }
+      .renewal-item .health.warn {
+        color: var(--iw-amber);
+      }
+      .renewal-item .health.bad {
+        color: var(--iw-red);
+      }
+      .renewal-item .days {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--iw-ink-soft);
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════ */
+      /* L2 DRAWER (awareness overlay — slides up on signal) */
+      /* ═══════════════════════════════════════════════════════════════════════ */
+
+      .l2-drawer {
+        position: fixed;
+        bottom: 0;
+        left: var(--nav-width);
+        right: 0;
+        height: 200px;
+        background: white;
+        border-top: 2px solid var(--iw-gold);
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        padding: 16px 24px;
+        gap: 20px;
+        z-index: 100;
+        transform: translateY(0);
+        transition: transform 0.3s ease;
+      }
+      .l2-drawer.hidden {
+        transform: translateY(100%);
+      }
+
+      .l2-signal-detail {
+        flex: 1;
+      }
+      .l2-signal-detail h4 {
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .l2-signal-detail h4 .severity {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--iw-red);
+      }
+      .l2-signal-detail p {
+        font-size: 13px;
+        color: var(--iw-ink-soft);
+        margin-top: 8px;
+        line-height: 1.5;
+      }
+
+      .l2-evidence {
+        flex: 1;
+        border-left: 1px solid rgba(0, 0, 0, 0.06);
+        padding-left: 20px;
+      }
+      .l2-evidence h5 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--iw-ink-soft);
+        margin-bottom: 8px;
+      }
+      .l2-evidence .evidence-item {
+        font-size: 12px;
+        padding: 4px 0;
+        color: var(--iw-ink-soft);
+      }
+
+      .l2-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        justify-content: center;
+        min-width: 140px;
+      }
+      .l2-actions button {
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .l2-actions .twin-btn {
+        background: var(--iw-forest);
+        color: var(--iw-gold);
+      }
+      .l2-actions .dismiss-btn {
+        background: rgba(0, 0, 0, 0.04);
+        color: var(--iw-ink-soft);
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════ */
+      /* RESPONSIVE */
+      /* ═══════════════════════════════════════════════════════════════════════ */
+
+      @media (max-width: 1024px) {
+        .shell {
+          grid-template-columns: var(--nav-collapsed) 1fr;
+        }
+        .nav-item span,
+        .nav-section,
+        .nav-logo span {
+          display: none;
+        }
+        .nav-logo {
+          padding: 8px;
+          text-align: center;
+        }
+        .nav-item {
+          justify-content: center;
+          padding: 10px;
+        }
+        .kpi-strip {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .sections-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- ═══════════════ LEFT NAV ═══════════════ -->
+      <nav class="nav">
+        <div class="nav-logo">◆ <span>IntegrateWise</span></div>
+
+        <!-- L1 — WORK -->
+        <div class="nav-section">Work</div>
+        <div class="nav-item active"><span class="dot green"></span><span>Desk</span></div>
+        <div class="nav-item">
+          <span class="dot"></span><span>Inbox</span><span class="nav-badge">3</span>
+        </div>
+        <div class="nav-item"><span class="dot"></span><span>Entity 360</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Accounts</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Tasks</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Pipeline</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Projects</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Reports</span></div>
+
+        <div class="nav-divider"></div>
+
+        <!-- L2 — AWARENESS -->
+        <div class="nav-section">Awareness</div>
+        <div class="nav-item">
+          <span class="dot red"></span><span>Signals</span><span class="nav-badge">5</span>
+        </div>
+        <div class="nav-item"><span class="dot amber"></span><span>Insights</span></div>
+        <div class="nav-item">
+          <span class="dot"></span><span>Triage</span><span class="nav-badge">2</span>
+        </div>
+        <div class="nav-item"><span class="dot"></span><span>Evidence</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Scoring</span></div>
+
+        <div class="nav-divider"></div>
+
+        <!-- L3 — TWIN -->
+        <div class="nav-section">Twin</div>
+        <div class="nav-item"><span class="dot blue"></span><span>Open Twin</span></div>
+
+        <div class="nav-divider"></div>
+
+        <!-- L4 — MEMORY -->
+        <div class="nav-section">Memory</div>
+        <div class="nav-item"><span class="dot"></span><span>Org Memory</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Personal</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Decisions</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Knowledge</span></div>
+
+        <div class="nav-divider"></div>
+
+        <!-- SYSTEM -->
+        <div class="nav-section">System</div>
+        <div class="nav-item"><span class="dot green"></span><span>Connectors</span></div>
+        <div class="nav-item"><span class="dot"></span><span>Settings</span></div>
+      </nav>
+
+      <!-- ═══════════════ TOP BAR ═══════════════ -->
+      <header class="topbar">
+        <div class="topbar-breadcrumb"><strong>Desk</strong> · Morning Brief</div>
+        <div class="topbar-right">
+          <div class="topbar-status">
+            <div class="pulse"></div>
+            Spine live · 2,988 entities
+          </div>
+          <div class="topbar-avatar">NP</div>
+        </div>
+      </header>
+
+      <!-- ═══════════════ MAIN CONTENT — DESK VIEW ═══════════════ -->
+      <main class="main">
+        <div class="desk-header">
+          <h1>Good morning, Nirmal.</h1>
+          <p>Tuesday, June 10 · 5 signals · 2 proposals pending · 3 renewals in window</p>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">ARR</div>
+            <div class="kpi-value">$1.2M</div>
+            <div class="kpi-trend up">↑ 8% MoM</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pipeline</div>
+            <div class="kpi-value">$340K</div>
+            <div class="kpi-trend up">↑ 12%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Customers</div>
+            <div class="kpi-value">47</div>
+            <div class="kpi-trend up">↑ 3 this month</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Health Avg</div>
+            <div class="kpi-value">74</div>
+            <div class="kpi-trend down">↓ from 78</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Open Signals</div>
+            <div class="kpi-value">5</div>
+            <div class="kpi-trend down">↑ 2 new today</div>
+          </div>
+        </div>
+
+        <!-- Sections Grid -->
+        <div class="sections-grid">
+          <!-- Signals -->
+          <div class="section-card">
+            <h3>Today's Signals</h3>
+            <div class="signal-item">
+              <div class="severity critical"></div>
+              <span class="entity">Acme Corp</span>
+              <span class="desc">— Health dropped 18pts (82→64)</span>
+              <span class="time">2h ago</span>
+            </div>
+            <div class="signal-item">
+              <div class="severity critical"></div>
+              <span class="entity">Northwind</span>
+              <span class="desc">— Renewal in 12 days, champion silent</span>
+              <span class="time">overnight</span>
+            </div>
+            <div class="signal-item">
+              <div class="severity high"></div>
+              <span class="entity">Helix Systems</span>
+              <span class="desc">— 3 escalated tickets in 48h</span>
+              <span class="time">6h ago</span>
+            </div>
+            <div class="signal-item">
+              <div class="severity high"></div>
+              <span class="entity">Orion Labs</span>
+              <span class="desc">— Engagement drop: 34 days silence</span>
+              <span class="time">1d ago</span>
+            </div>
+            <div class="signal-item">
+              <div class="severity medium"></div>
+              <span class="entity">Brightwave</span>
+              <span class="desc">— NPS score declined to 6</span>
+              <span class="time">3d ago</span>
+            </div>
+          </div>
+
+          <!-- Proposals + Renewals -->
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <!-- Proposals -->
+            <div class="section-card">
+              <h3>Proposals Pending</h3>
+              <div class="proposal-item">
+                <div class="proposal-title">Schedule exec check-in with Acme</div>
+                <div class="proposal-meta">Confidence: 0.87 · Evidence: 3 prior cases</div>
+                <div class="proposal-actions">
+                  <button class="approve">Approve</button>
+                  <button class="reject">Reject</button>
+                </div>
+              </div>
+              <div class="proposal-item">
+                <div class="proposal-title">Re-engagement outreach for Orion</div>
+                <div class="proposal-meta">Confidence: 0.79 · Evidence: engagement pattern</div>
+                <div class="proposal-actions">
+                  <button class="approve">Approve</button>
+                  <button class="reject">Reject</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Renewals -->
+            <div class="section-card">
+              <h3>Renewals in Window</h3>
+              <div class="renewal-item">
+                <span class="health warn">64</span>
+                <span class="entity">Acme Corp</span>
+                <span class="days">47 days</span>
+              </div>
+              <div class="renewal-item">
+                <span class="health bad">51</span>
+                <span class="entity">Northwind</span>
+                <span class="days">12 days</span>
+              </div>
+              <div class="renewal-item">
+                <span class="health good">82</span>
+                <span class="entity">Brightwave</span>
+                <span class="days">78 days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ═══════════════ L2 DRAWER (awareness overlay) ═══════════════ -->
+      <div class="l2-drawer" id="l2drawer">
+        <div class="l2-signal-detail">
+          <h4><span class="severity"></span> Acme Corp — Health Critical</h4>
+          <p>
+            Health dropped 18 points in 14 days (82→64). Champion inactive 23 days. Pattern matches
+            Delphi Corp pre-churn (Q3 2024). 3 open tickets, renewal in 47 days.
+          </p>
+        </div>
+        <div class="l2-evidence">
+          <h5>Evidence</h5>
+          <div class="evidence-item">• Last contact: 23 days ago (Sarah Chen)</div>
+          <div class="evidence-item">• Support tickets: 3 open, 2 escalated</div>
+          <div class="evidence-item">• Prior pattern: Delphi resolved w/ exec outreach in 7d</div>
+          <div class="evidence-item">• ARR at risk: $84,000</div>
+        </div>
+        <div class="l2-actions">
+          <button class="twin-btn">Open Twin ↗</button>
+          <button class="dismiss-btn">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Toggle L2 drawer on signal click
+      document.querySelectorAll(".signal-item").forEach((item) => {
+        item.style.cursor = "pointer";
+        item.addEventListener("click", () => {
+          document.getElementById("l2drawer").classList.toggle("hidden");
+        });
+      });
+
+      // Dismiss L2 drawer
+      document.querySelector(".dismiss-btn")?.addEventListener("click", () => {
+        document.getElementById("l2drawer").classList.add("hidden");
+      });
+    </script>
+  </body>
+</html>
