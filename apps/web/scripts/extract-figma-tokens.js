@@ -17,7 +17,10 @@ import * as path from "path";
 
 const MCP_WORKER =
   process.env.MCP_WORKER || "https://integratewise-mcp-connector.bellcurve.workers.dev";
-const MCP_API_KEY = process.env.MCP_API_KEY || "svc_bellcurve";
+const MCP_API_KEY = process.env.MCP_API_KEY;
+if (!MCP_API_KEY) {
+  throw new Error("MCP_API_KEY env var is required (your MCP connector key). Do not hardcode it.");
+}
 
 async function callMcpTool(tool, args) {
   const response = await fetch(`${MCP_WORKER}/invoke`, {

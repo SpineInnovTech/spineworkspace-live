@@ -70,10 +70,11 @@ export default defineConfig({
     port: 3000,
     open: true,
     proxy: {
-      // Dev proxy to CouchDB memory substrate on Hostinger VPS
+      // Dev proxy to the memory substrate backend.
+      // Set VITE_COUCHDB_PROXY_TARGET in your local env; defaults to localhost.
       // In production, this is routed through the Cloudflare Worker gateway.
       "/couchdb": {
-        target: "http://187.127.166.105:5984",
+        target: process.env.VITE_COUCHDB_PROXY_TARGET || "http://localhost:5984",
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/couchdb/, ""),
       },

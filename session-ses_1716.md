@@ -1293,7 +1293,7 @@ webhook-ingress ──→ mcp-connector, bff, connector, folder-watcher, (PIPELI
 
 External HTTP calls (non-service-binding):
 - **mcp-connector** → `integratewise-intelligence.connect-a1b.workers.dev` (fallback URL)
-- **hermes** → n8n VPS at `http://187.127.166.105:5678` (workflow execution)
+- **hermes** → n8n VPS at `http://<N8N_VPS_HOST>:5678` (workflow execution)
 
 ---
 

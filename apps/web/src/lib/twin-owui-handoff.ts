@@ -8,7 +8,31 @@
 
 export const TWIN_OWUI_BASE_URL =
   (import.meta.env.VITE_TWIN_OWUI_URL as string | undefined)?.replace(/\/$/, "") ||
-  "https://twin.operations.integratewise.ai";
+  "https://twin.integratewise.ai";
+
+/**
+ * OPERATIONS / FIRST-WIN TWIN (general startup ops on IW)
+ * --------------------------------------------------------
+ * Set VITE_TWIN_OWUI_URL=https://twin.operations.integratewise.ai (or pass at runtime)
+ * to target the dedicated ops-branded L3 Twin instance.
+ *
+ * This is the surface for running the company's own operations (CS, TAM, daily signals,
+ * triage, account health, etc.) on top of IW — the "IW on IW first win".
+ *
+ * Current production L3 (full Open WebUI + Agent Zero + voice) is at
+ * https://twin.integratewise.ai (Hostinger).
+ *
+ * To make twin.operations.integratewise.ai resolve and serve the Twin:
+ *   1. Add custom domain in CF for the subdomain (or a Worker with route).
+ *   2. Either point Hostinger site to it, or deploy a thin CF Worker that
+ *      redirects/passes the handoff params (iw_context, iw_prompt, etc.) to
+ *      the real Twin while injecting ops context from Spine/MCP.
+ *
+ * When the ops Twin is live, it must read context exclusively via MCP →
+ * Spine (no direct tool calls), per the ideal operating state.
+ *
+ * See: CONTINUITY_BRIDGE_DEPLOYMENT_STATUS.md and MCP_ADK docs.
+ */
 
 export type TwinHandoffSource = "l1" | "l2" | "insight" | "sidebar" | "command";
 
@@ -23,6 +47,10 @@ export interface TwinHandoffContext {
   insightTitle?: string;
   source?: TwinHandoffSource;
   l1Path?: string;
+  /** Founder personal mode: include personal_memory + preferences */
+  personal?: boolean;
+  /** Specific personal categories to surface (preference, behavior, context, decision) */
+  personalCategories?: string[];
 }
 
 const HANDOFF_STORAGE_KEY = "iw_twin_handoff_v1";
@@ -67,6 +95,8 @@ function buildHandoffEnvelope(ctx: TwinHandoffContext): string {
     domain: ctx.domain,
     insight_title: ctx.insightTitle,
     source: ctx.source,
+    personal: ctx.personal || false,
+    personal_categories: ctx.personalCategories,
   })}\n\n`;
 }
 
@@ -91,6 +121,11 @@ function buildInitialPrompt(ctx: TwinHandoffContext): string | undefined {
     return `${envelope}/handoff\n\nOpened Twin Workbench from ${ctx.source}. What should I focus on in this workspace?`;
   }
 
+  if (ctx.personal) {
+    const cats = (ctx.personalCategories || ["preference", "behavior", "context", "decision"]).join(", ");
+    return `${envelope}/personal\n\nFounder personal mode. Surface relevant personal_memory (${cats}) + current Spine context. Help me operate my day across all connected tools through the unified memory.`;
+  }
+
   return undefined;
 }
 
@@ -106,6 +141,8 @@ export function buildTwinOwuiUrl(ctx: TwinHandoffContext = {}): string {
   if (ctx.entityName) url.searchParams.set("iw_entity_name", ctx.entityName);
   if (ctx.domain) url.searchParams.set("iw_domain", ctx.domain);
   if (ctx.source) url.searchParams.set("iw_source", ctx.source);
+  if (ctx.personal) url.searchParams.set("iw_personal", "true");
+  if (ctx.personalCategories?.length) url.searchParams.set("iw_personal_categories", ctx.personalCategories.join(","));
 
   const prompt = buildInitialPrompt(ctx);
   if (prompt) url.searchParams.set("iw_prompt", prompt);

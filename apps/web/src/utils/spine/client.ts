@@ -13,9 +13,9 @@ export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
 export const ACTIVE_SPINE_PROVIDER: SpineProvider =
   (import.meta.env.VITE_SPINE_PROVIDER as SpineProvider) || "spine-db";
 
-export const spineUrl = import.meta.env.VITE_SPINE_URL || `https://${projectId}.supabase.co`;
+export const spineUrl = import.meta.env.VITE_SPINE_URL || (projectId ? `https://${projectId}.supabase.co` : "https://placeholder-project.supabase.co");
 
-const anonKey = import.meta.env.VITE_SPINE_ANON_KEY || publicAnonKey;
+const anonKey = import.meta.env.VITE_SPINE_ANON_KEY || publicAnonKey || "placeholder-anon-key";
 
 // Helper to decode Base64 obfuscated table names at runtime
 function decodeTable(name: string): string {
