@@ -36,9 +36,19 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "TASKS_QUEUE"
 queue = "continuity-triage"
 
-# Cron trigger for TTL cleanup
+# Queue consumer for continuity-triage
+[[queues.consumers]]
+queue = "continuity-triage"
+max_batch_size = 10
+max_batch_timeout = 30
+
+# Cron triggers for L0.5 Operating Layer
 [triggers]
-crons = ["0 */6 * * *"]
+crons = [
+  "0 7 * * *",      # Morning brief at 7am (MorningBriefWorkflow)
+  "0 0 * * *",      # Daily reindex + backup at midnight
+  "0 */6 * * *"     # TTL cleanup every 6 hours
+]
 
 # ═══════════════════════════════════════════════
 # TEST ENVIRONMENT

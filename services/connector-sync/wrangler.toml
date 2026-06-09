@@ -1,7 +1,7 @@
 # Universal Connector Sync Worker
 # Handles scheduled and on-demand syncs for ALL connector providers.
 # Replaces the HubSpot-only sync with a multi-provider sync engine.
-name = "connector-sync"
+name = "integratewise-connector-sync"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-10"
@@ -39,13 +39,12 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 # Service bindings
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "integratewise-connector"
 
-# Cron: sync all active connectors every 6 hours
-# NOTE: Removed from this worker due to free plan limit (5 cron triggers max).
-# Cleanup runs via the scheduled handler when triggered externally.
-# [triggers]
-# crons = ["0 */6 * * *"]
+# Cron: sync all active connectors every hour (webhook-driven for real-time)
+# Real-time syncs triggered by Nango webhooks at /webhooks/nango
+[triggers]
+crons = ["0 * * * *"]
 
 [vars]
 ENVIRONMENT = "dev"
@@ -61,7 +60,7 @@ FULL_SYNC_DELAY_DAYS = "3"
 
 [[env.test.services]]
 binding = "CONNECTOR"
-service = "connector-test"
+service = "integratewise-connector-test"
 
 [env.prod]
 name = "connector-sync-prod"
@@ -73,7 +72,7 @@ FULL_SYNC_DELAY_DAYS = "3"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "integratewise-connector-prod"
 
 [dev]
 inspector_port = 9244

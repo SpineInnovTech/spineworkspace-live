@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@integratewise/types": "workspace:*",
     "hono": "^4.12.4"
   },
   "devDependencies": {

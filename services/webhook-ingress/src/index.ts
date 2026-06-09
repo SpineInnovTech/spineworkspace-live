@@ -16,7 +16,30 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { resolveEntityTypeAlias } from "@integratewise/types";
+
+// Inline entity type alias resolution (avoids bundling issues)
+function resolveEntityTypeAlias(raw: string): string {
+  const aliases: Record<string, string> = {
+    contact: "person",
+    lead: "person",
+    user: "person",
+    customer: "person",
+    deal: "opportunity",
+    ticket: "support_ticket",
+    issue: "support_ticket",
+    task: "activity",
+    event: "activity",
+    meeting: "activity",
+    call: "activity",
+    email: "activity",
+    note: "activity",
+    pull_request: "code_change",
+    commit: "code_change",
+    push: "code_change",
+  };
+  const lower = raw.toLowerCase().replace(/[-\s]/g, "_");
+  return aliases[lower] || lower;
+}
 
 interface Env {
   // Service bindings

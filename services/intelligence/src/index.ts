@@ -69,6 +69,7 @@ export interface Env {
   AGENT_COLONY: Workflow;
   TRIAGE_WORKFLOW: Workflow;
   AI_SEARCH: any; // Cloudflare AI Search bindings
+  OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
 }
@@ -99,11 +100,121 @@ export default {
         JSON.stringify({
           status: "ok",
           service: "intelligence",
-          components: ["think", "act", "govern", "agents"],
+          components: ["think", "act", "govern", "agents", "ai-router"],
+          ai: {
+            workers_ai: "available",
+            openrouter: "configured",
+            gateway: env.AI_GATEWAY_ID || "not-configured",
+          },
           ts: Date.now(),
         }),
         { headers: { "Content-Type": "application/json" } }
       );
+    }
+
+    // TEST: Manual morning brief trigger
+    if (url.pathname === "/v1/test/morning-brief" && request.method === "POST") {
+      try {
+        await handleMorningBriefTrigger(env);
+        return new Response(
+          JSON.stringify({ success: true, message: "Morning brief generated (check logs)" }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // TEST: AI Search RAG query
+    if (url.pathname === "/v1/test/rag" && request.method === "POST") {
+      try {
+        const { routeAI } = await import("./lib/ai-router");
+        const body = (await request.json()) as { question: string; tier?: string };
+
+        const response = await routeAI(
+          {
+            prompt: body.question,
+            systemPrompt:
+              "You are an expert on IntegrateWise. Answer using the provided context from the knowledge base.",
+            useRAG: true,
+            tier: (body.tier as any) || "fast",
+            maxTokens: 500,
+          },
+          env as any
+        );
+
+        return new Response(JSON.stringify({ success: true, data: response }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // OpenRouter Agent endpoint for Twin orchestration
+    if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
+      try {
+        const body = (await request.json()) as {
+          model?: string;
+          messages: Array<{ role: string; content: string }>;
+          temperature?: number;
+          max_tokens?: number;
+          transforms?: string[];
+          route?: string;
+        };
+
+        // Use OpenRouter agent routing (ecosystem agent)
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://integratewise.ai",
+            "X-Title": "IntegrateWise Twin Orchestrator",
+          },
+          body: JSON.stringify({
+            model: body.model || "openai/gpt-oss-120b:free",
+            messages: body.messages,
+            temperature: body.temperature || 0.7,
+            max_tokens: body.max_tokens || 1000,
+            transforms: body.transforms || ["middleware"],
+            route: body.route || "ecosystem", // Use ecosystem agent
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`OpenRouter agent failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const content = data.choices?.[0]?.message?.content || "";
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            content,
+            model: data.model,
+            provider: "openrouter-agent",
+            usage: data.usage,
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
     }
 
     // Evolutionary Memory ingestion route
@@ -1594,4 +1705,82 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
     status: 404,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+// ============================================================================
+// L0.5 Operating Layer: Scheduled Cron Triggers
+// ============================================================================
+
+async function handleMorningBriefTrigger(env: Env): Promise<void> {
+  console.log("[Intelligence MorningBrief] Starting 7am brief generation");
+
+  try {
+    // Get pending signals and tasks from D1
+    const signalsResult = await env.D1.prepare(
+      "SELECT COUNT(*) as count FROM signals WHERE processed = 0"
+    ).first<{ count: number }>();
+
+    const tasksResult = await env.D1.prepare(
+      "SELECT COUNT(*) as count FROM task_data WHERE status != 'completed'"
+    ).first<{ count: number }>();
+
+    const signalCount = signalsResult?.count || 0;
+    const taskCount = tasksResult?.count || 0;
+
+    // Generate brief using AI Router
+    const { routeAI, AIPrompts } = await import("./lib/ai-router");
+    const brief = await routeAI(AIPrompts.morningBrief(signalCount, taskCount), env);
+
+    console.log("[Intelligence MorningBrief] Generated:", brief.content);
+    console.log(
+      `[Intelligence MorningBrief] Provider: ${brief.provider}, Model: ${brief.model}, Cached: ${brief.cached}`
+    );
+
+    // TODO: Store brief in D1 or send to Knowledge service
+    // For now: log it
+  } catch (err: any) {
+    console.error("[Intelligence MorningBrief] Failed:", err.message);
+  }
+}
+
+async function handleSignalSweep(env: Env): Promise<void> {
+  console.log("[Intelligence SignalSweep] Starting 6-hour signal analysis sweep");
+
+  try {
+    // TODO: Wire to SignalWorkflow when ready
+    // For now: query unprocessed signals from D1 and process
+
+    const unprocessedSignals = await env.D1.prepare(
+      "SELECT * FROM signals WHERE processed = 0 AND created_at > datetime('now', '-6 hours') LIMIT 100"
+    ).all();
+
+    console.log(
+      `[Intelligence SignalSweep] Found ${unprocessedSignals.results.length} unprocessed signals`
+    );
+
+    // TODO: Process signals via SignalWorkflow
+    console.log("[Intelligence SignalSweep] TODO: Wire to SignalWorkflow for processing");
+  } catch (err: any) {
+    console.error("[Intelligence SignalSweep] Failed:", err.message);
+  }
+}
+
+// Export scheduled handler for cron triggers
+export async function scheduled(event: ScheduledEvent, env: Env): Promise<void> {
+  const cron = event.cron;
+  console.log(`[Intelligence Scheduled] Triggered: ${cron}`);
+
+  // 7am Morning Brief
+  if (cron === "0 7 * * *") {
+    await handleMorningBriefTrigger(env);
+    return;
+  }
+
+  // 6-hour Signal Analysis Sweep
+  if (cron === "0 */6 * * *") {
+    await handleSignalSweep(env);
+    return;
+  }
+
+  console.warn(`[Intelligence Scheduled] Unknown cron pattern: ${cron}`);
 }

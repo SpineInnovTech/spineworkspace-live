@@ -644,10 +644,80 @@ app.delete("/v1/continuity/sessions/:id", async (c) => {
 });
 
 // ============================================================================
-// Scheduled: TTL Cleanup (Cron trigger)
+// Scheduled: L0.5 Operating Layer Cron Triggers
 // ============================================================================
 
-export async function handleScheduled(_event: ScheduledEvent, env: Env): Promise<void> {
+export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
+  const cron = event.cron;
+  console.log(`[Continuity Scheduled] Triggered: ${cron}`);
+
+  // 7am Morning Brief
+  if (cron === "0 7 * * *") {
+    await handleMorningBrief(env);
+    return;
+  }
+
+  // Midnight Reindex + Backup
+  if (cron === "0 0 * * *") {
+    await handleDailyBackup(env);
+    return;
+  }
+
+  // 6-hour TTL Cleanup
+  if (cron === "0 */6 * * *") {
+    await handleTTLCleanup(env);
+    return;
+  }
+
+  console.warn(`[Continuity Scheduled] Unknown cron pattern: ${cron}`);
+}
+
+async function handleMorningBrief(env: Env): Promise<void> {
+  console.log("[Continuity MorningBrief] Starting 7am brief generation");
+
+  try {
+    // TODO: Wire to MorningBriefWorkflow when ready
+    // For now: trigger brief generation via Knowledge service
+    if (env.KNOWLEDGE) {
+      await env.KNOWLEDGE.fetch(
+        new Request("http://knowledge/v1/brief/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "morning",
+            timestamp: new Date().toISOString(),
+          }),
+        })
+      );
+      console.log("[Continuity MorningBrief] Triggered brief generation");
+    }
+  } catch (err: any) {
+    console.error("[Continuity MorningBrief] Failed:", err.message);
+  }
+}
+
+async function handleDailyBackup(env: Env): Promise<void> {
+  console.log("[Continuity Backup] Starting daily reindex + backup");
+
+  try {
+    const db = sb(env);
+
+    // 1. Count sessions for stats
+    const { data: stats } = await select<{ count: number }>(db, "memory.session_containers", {
+      select: "count(*)",
+    });
+
+    console.log(`[Continuity Backup] Total sessions: ${stats?.[0]?.count || 0}`);
+
+    // TODO: Replace with AI Search when available (PRIORITY 4)
+    // For now: basic backup complete message
+    console.log("[Continuity Backup] D1 → R2 export pending AI Search migration");
+  } catch (err: any) {
+    console.error("[Continuity Backup] Failed:", err.message);
+  }
+}
+
+async function handleTTLCleanup(env: Env): Promise<void> {
   const config = getConfig(env);
   const db = sb(env);
   const cutoffDate = new Date();
@@ -810,4 +880,123 @@ async function promoteSessionToKnowledge(
   }
 }
 
+// ============================================================================
+// Queue Handler: continuity-triage
+// ============================================================================
+
+export async function queue(
+  batch: MessageBatch<{
+    type: string;
+    tenant_id: string;
+    session_id: string;
+    event_count?: number;
+  }>,
+  env: Env
+): Promise<void> {
+  console.log(`[Continuity Queue] Processing ${batch.messages.length} messages`);
+
+  for (const message of batch.messages) {
+    try {
+      const { type, tenant_id, session_id, event_count } = message.body;
+
+      if (type === "session_ready_for_triage") {
+        await handleTriageRequest(env, tenant_id, session_id, event_count);
+        message.ack();
+      } else {
+        console.warn(`[Continuity Queue] Unknown message type: ${type}`);
+        message.ack(); // Ack unknown types to prevent retry
+      }
+    } catch (err: any) {
+      console.error(`[Continuity Queue] Message processing failed:`, err.message);
+      message.retry();
+    }
+  }
+}
+
+async function handleTriageRequest(
+  env: Env,
+  tenantId: string,
+  sessionId: string,
+  eventCount?: number
+): Promise<void> {
+  console.log(`[Continuity Triage] Processing session ${sessionId} (${eventCount} events)`);
+
+  try {
+    const db = sb(env);
+
+    // Fetch session
+    const { data: session } = await selectOne<SessionContainer>(db, "memory.session_containers", {
+      id: sessionId,
+      tenant_id: tenantId,
+    });
+
+    if (!session) {
+      console.error(`[Continuity Triage] Session ${sessionId} not found`);
+      return;
+    }
+
+    // Fetch events
+    const { data: events } = await select<SessionEvent>(db, "memory.session_events", {
+      session_id: `eq.${sessionId}`,
+      tenant_id: `eq.${tenantId}`,
+      order: "created_at.asc",
+      limit: "1000",
+    });
+
+    if (!events || events.length === 0) {
+      console.warn(`[Continuity Triage] No events found for session ${sessionId}`);
+      return;
+    }
+
+    // Auto-triage logic (placeholder — replace with AI analysis)
+    const shouldPromote = events.length > 50; // Simple rule for now
+
+    if (shouldPromote) {
+      // Promote to knowledge
+      const decision: TriageDecision = {
+        session_id: sessionId,
+        outcome: "promote_to_knowledge",
+        reason: "Auto-promoted: high-value session with significant event count",
+        approved_by: "triage-bot",
+      };
+
+      await promoteSessionToKnowledge(env, tenantId, sessionId, decision);
+
+      // Update session status
+      await update(
+        db,
+        "memory.session_containers",
+        { id: sessionId },
+        {
+          triage_status: "approved",
+          triage_outcome: "promote_to_knowledge",
+          updated_at: nowIso(),
+        }
+      );
+
+      console.log(`[Continuity Triage] Session ${sessionId} promoted to knowledge`);
+    } else {
+      // Retain as ephemeral
+      await update(
+        db,
+        "memory.session_containers",
+        { id: sessionId },
+        {
+          triage_status: "approved",
+          triage_outcome: "retain_ephemeral",
+          updated_at: nowIso(),
+        }
+      );
+
+      console.log(`[Continuity Triage] Session ${sessionId} retained as ephemeral`);
+    }
+  } catch (err: any) {
+    console.error(`[Continuity Triage] Failed for session ${sessionId}:`, err.message);
+    throw err; // Retry on failure
+  }
+}
+
 export default app;
+
+// Export scheduled handler for Cloudflare Workers cron triggers
+export { handleScheduled as scheduled };

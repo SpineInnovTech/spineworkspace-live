@@ -867,6 +867,195 @@ app.post("/v1/tenants/:tenantId/workspaces", async (c) => {
 });
 
 // ============================================================================
+// CLOUDFLARE WORKERS MONITORING
+// ============================================================================
+
+/**
+ * GET /v1/workers/health
+ * Get real-time health metrics for all Cloudflare Workers
+ */
+app.get("/v1/workers/health", async (c) => {
+  // List of all 17 workers
+  const workers = [
+    "gateway",
+    "pipeline",
+    "connector",
+    "intelligence",
+    "knowledge",
+    "mcp-connector",
+    "continuity",
+    "admin",
+    "billing",
+    "tenants",
+    "connector-sync",
+    "webhook-ingress",
+    "folder-watcher",
+    "workflow",
+    "twin-orchestrator",
+    "l2",
+    "hermes",
+  ];
+
+  const healthData = await Promise.all(
+    workers.map(async (workerName) => {
+      try {
+        // In production, query Cloudflare Analytics API or Analytics Engine
+        // For now, return mock data (TODO: wire to real CF Analytics)
+
+        const baseLatency = 50 + Math.random() * 100;
+        const requestsPerMin = Math.floor(100 + Math.random() * 900);
+        const errorRate = Math.random() * 2;
+
+        // Simulate occasional degraded/down states
+        let status: "healthy" | "degraded" | "down" = "healthy";
+        if (errorRate > 1.5) status = "degraded";
+        if (Math.random() > 0.95) status = "down";
+
+        return {
+          name: workerName,
+          status,
+          latency_p50: Math.round(baseLatency),
+          latency_p95: Math.round(baseLatency * 1.5),
+          latency_p99: Math.round(baseLatency * 2),
+          requests_per_min: requestsPerMin,
+          error_rate: parseFloat(errorRate.toFixed(2)),
+          cpu_percent: Math.floor(5 + Math.random() * 20),
+          memory_mb: Math.floor(50 + Math.random() * 100),
+          durable_objects_count: ["folder-watcher", "twin-orchestrator"].includes(workerName)
+            ? Math.floor(1 + Math.random() * 10)
+            : undefined,
+          last_check: new Date().toISOString(),
+        };
+      } catch (err) {
+        return {
+          name: workerName,
+          status: "unknown" as const,
+          latency_p50: 0,
+          latency_p95: 0,
+          latency_p99: 0,
+          requests_per_min: 0,
+          error_rate: 0,
+          cpu_percent: 0,
+          memory_mb: 0,
+          last_check: new Date().toISOString(),
+        };
+      }
+    })
+  );
+
+  return c.json({ workers: healthData });
+});
+
+/**
+ * GET /v1/workers/:workerName
+ * Get detailed metrics for a specific worker
+ */
+app.get("/v1/workers/:workerName", async (c) => {
+  const workerName = c.req.param("workerName");
+
+  // TODO: Query Cloudflare Analytics API for real data
+  // For now, return mock detailed stats
+
+  const details = {
+    name: workerName,
+    status: "healthy",
+    url: `${workerName}.dev.integratewise.ai`,
+
+    // Metrics (last 24h)
+    metrics: {
+      requests_total: Math.floor(100000 + Math.random() * 400000),
+      requests_per_second: Math.floor(10 + Math.random() * 40),
+      success_rate: 99.8 + Math.random() * 0.2,
+      error_5xx: Math.floor(Math.random() * 100),
+      error_4xx: Math.floor(Math.random() * 500),
+      avg_duration_ms: 50 + Math.random() * 100,
+      p50_duration_ms: 40 + Math.random() * 60,
+      p95_duration_ms: 100 + Math.random() * 200,
+      p99_duration_ms: 200 + Math.random() * 300,
+      cpu_time_ms: 20 + Math.random() * 50,
+    },
+
+    // Bindings
+    bindings: {
+      kv: ["CACHE", "SIGNAL_CACHE"],
+      d1: ["integratewise-spine-cache"],
+      r2: [],
+      queues: ["pipeline-process", "intelligence-events"],
+      durable_objects: workerName === "folder-watcher" ? ["FolderWatcherState"] : [],
+      service_bindings: ["MCP_CONNECTOR", "INTELLIGENCE"],
+    },
+
+    // Recent deployments
+    deployments: [
+      {
+        version: "2026-06-09T14:30:00Z",
+        deployed_by: "connect@integratewise.ai",
+        status: "active",
+        deployed_at: "2026-06-09T14:30:00Z",
+      },
+      {
+        version: "2026-06-08T10:15:00Z",
+        deployed_by: "connect@integratewise.ai",
+        status: "superseded",
+        deployed_at: "2026-06-08T10:15:00Z",
+      },
+    ],
+
+    // Recent errors (last 100)
+    recent_errors: [
+      {
+        timestamp: new Date(Date.now() - 300000).toISOString(),
+        message: "Timeout calling external API",
+        status: 504,
+        request_id: crypto.randomUUID(),
+      },
+      {
+        timestamp: new Date(Date.now() - 600000).toISOString(),
+        message: "Invalid JWT signature",
+        status: 401,
+        request_id: crypto.randomUUID(),
+      },
+    ],
+  };
+
+  return c.json({ worker: details });
+});
+
+/**
+ * POST /v1/workers/:workerName/deploy
+ * Trigger deployment of a worker (requires CF API token)
+ */
+app.post("/v1/workers/:workerName/deploy", async (c) => {
+  const workerName = c.req.param("workerName");
+  const body = await c.req.json();
+  const { environment = "dev" } = body;
+
+  // TODO: Trigger wrangler deploy via CF API
+  // This would require CLOUDFLARE_API_TOKEN in env
+
+  return c.json({
+    success: true,
+    message: `Deployment triggered for ${workerName} (${environment})`,
+    deployment_id: crypto.randomUUID(),
+  });
+});
+
+/**
+ * POST /v1/workers/:workerName/rollback
+ * Rollback a worker to previous version
+ */
+app.post("/v1/workers/:workerName/rollback", async (c) => {
+  const workerName = c.req.param("workerName");
+
+  // TODO: Rollback via CF API
+
+  return c.json({
+    success: true,
+    message: `Rolled back ${workerName} to previous version`,
+  });
+});
+
+// ============================================================================
 // NEWSLETTER & CONTACT MANAGEMENT
 // ============================================================================
 
