@@ -793,7 +793,11 @@ const TOOL_DEFINITIONS = [
       required: ["tenant_id", "coda_doc_id"],
       properties: {
         tenant_id: { type: "string", minLength: 1 },
-        user_id: { type: "string", description: "Optional user for personal docs (e.g. founder personal OS). Defaults to tenant owner." },
+        user_id: {
+          type: "string",
+          description:
+            "Optional user for personal docs (e.g. founder personal OS). Defaults to tenant owner.",
+        },
         coda_doc_id: { type: "string", minLength: 1 },
         coda_api_token: {
           type: "string",
@@ -801,7 +805,8 @@ const TOOL_DEFINITIONS = [
         },
         is_personal: {
           type: "boolean",
-          description: "If true, connect as personal L4 for founder OS (ties to .iw-memory personal_memory).",
+          description:
+            "If true, connect as personal L4 for founder OS (ties to .iw-memory personal_memory).",
         },
         doc_name: {
           type: "string",
@@ -1219,7 +1224,7 @@ export async function verifyAuth(
   tenantHeader: string | null,
   userHeader: string | null,
   cfAccessToken?: string | null
-): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
+): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string } | null> {
   // Service-to-service requests (no auth header needed due to Cloudflare binding)
   if (isServiceBinding) {
     const tenant_id = (tenantHeader || "").trim();
@@ -1298,6 +1303,7 @@ export async function verifyAuth(
             tenant_id: result.payload.tenant_id,
             user_id: result.payload.sub,
             roles: [result.payload.role || "Member"],
+            scope: result.payload.scope || undefined,
           };
         } else {
           log.warn("IntegrateWise OAuth token verification failed", { error: result.error });
@@ -1373,13 +1379,19 @@ export function checkPermission(toolName: string, userRoles: string[]): boolean 
         triage_bot_only?: boolean;
       }
     | undefined;
+
+  // Tool not in legacy TOOL_DEFINITIONS — allow if user has Member or Admin role
+  // (Spine tools, signal tools, proposal tools are defined in mcp-server.ts MCP_TOOL_DEFINITIONS)
   if (!tool) {
-    return false;
+    return (
+      userRoles.includes("Member") || userRoles.includes("Admin") || userRoles.includes("TriageBot")
+    );
   }
 
-  // Write-protected tools: only triage bot can execute
+  // Write-protected tools: TriageBot OR Admin can execute
+  // (Admin = Customer Zero / founder operations via OAuth client_credentials)
   if (tool.triage_bot_only) {
-    return userRoles.includes("TriageBot");
+    return userRoles.includes("TriageBot") || userRoles.includes("Admin");
   }
 
   // Read/default tools: any permitted role
@@ -2113,61 +2125,36 @@ export async function writeConversational(
   env: Bindings,
   log: Log
 ): Promise<{ id: string; created_at: string }> {
-  if (env.PIPELINE) {
-    const body = {
-      tenant_id: input.tenant_id,
-      session_id: input.session_id,
-      user_id: input.user_id,
-      role: input.role,
-      content: input.content,
-      model: input.model || null,
-      metadata: input.metadata || {},
-    };
-    try {
-      const data = await queryDbProxy(env, "memory.conversational_memory", "POST", undefined, body);
-      const rows = Array.isArray(data) ? data : [data];
-      if (!rows[0]) throw new Error("No data returned from db-proxy insert");
-      return rows[0];
-    } catch (err: any) {
-      log.error("memory.write_conversational failed", { error: err.message });
-      throw err;
-    }
+  // Write to D1 directly (edge-local, no Supabase dependency for writes)
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
-  }
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
 
-  const url = `${env.SUPABASE_URL}/rest/v1/conversational_memory`;
-  const body = {
+  await env.DB.prepare(
+    `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      id,
+      input.tenant_id,
+      input.session_id,
+      input.model || input.user_id || "mcp",
+      input.role,
+      input.content,
+      JSON.stringify(input.metadata || {}),
+      now
+    )
+    .run();
+
+  log.info("memory.write_conversational → D1", {
+    id,
     tenant_id: input.tenant_id,
     session_id: input.session_id,
-    user_id: input.user_id,
-    role: input.role,
-    content: input.content,
-    model: input.model || null,
-    metadata: input.metadata || {},
-  };
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify(body),
   });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    log.error("memory.write_conversational failed", { status: response.status, error: errText });
-    throw new Error(`Supabase error ${response.status}: ${errText}`);
-  }
-
-  const rows = (await response.json()) as Array<{ id: string; created_at: string }>;
-  return rows[0];
+  return { id, created_at: now };
 }
 
 /**
@@ -2190,7 +2177,7 @@ export async function readConversational(
         query += " AND user_id = ?";
         params.push(input.user_id);
       }
-      query += " ORDER BY created_at ASC LIMIT ? OFFSET ?";
+      query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
       params.push(input.limit, input.offset);
 
       const stmt = env.DB.prepare(query);
@@ -3211,17 +3198,19 @@ export async function invokeHandler(c: Context) {
         await (c.env as any).DB.prepare(
           `INSERT OR REPLACE INTO personal_memory (id, tenant_id, user_id, category, title, content, metadata, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        ).bind(
-          `coda-conn-${input.coda_doc_id}`,
-          input.tenant_id,
-          userId,
-          "connector",
-          `Coda Doc: ${input.doc_name || input.coda_doc_id}`,
-          `Connected Coda document for ${scope} L4 projection.`,
-          JSON.stringify(connectionRecord),
-          new Date().toISOString(),
-          new Date().toISOString()
-        ).run();
+        )
+          .bind(
+            `coda-conn-${input.coda_doc_id}`,
+            input.tenant_id,
+            userId,
+            "connector",
+            `Coda Doc: ${input.doc_name || input.coda_doc_id}`,
+            `Connected Coda document for ${scope} L4 projection.`,
+            JSON.stringify(connectionRecord),
+            new Date().toISOString(),
+            new Date().toISOString()
+          )
+          .run();
         // Optionally trigger initial sync
         process.env.CODA_API_TOKEN = apiToken;
         process.env.CODA_DOC_ID = input.coda_doc_id;
@@ -3230,7 +3219,12 @@ export async function invokeHandler(c: Context) {
           status: "connected",
           doc_url: `https://coda.io/d/${docId}`,
           connected_as: scope,
-          mcp_tools_available: ["coda.read_page", "coda.sync_memory_to_doc", "memory.read_personal", "memory.search_org"],
+          mcp_tools_available: [
+            "coda.read_page",
+            "coda.sync_memory_to_doc",
+            "memory.read_personal",
+            "memory.search_org",
+          ],
         };
         break;
       }
@@ -3241,15 +3235,19 @@ export async function invokeHandler(c: Context) {
           throw new Error("Coda API Token not configured for read_page.");
         }
         // Use Coda API to fetch page content (proxied via MCP, no direct client calls)
-        const pageRes = await fetch(`https://coda.io/apis/v1/docs/${input.coda_doc_id}/pages/${encodeURIComponent(input.page_id_or_name)}`, {
-          headers: { Authorization: `Bearer ${apiToken}` },
-        });
+        const pageRes = await fetch(
+          `https://coda.io/apis/v1/docs/${input.coda_doc_id}/pages/${encodeURIComponent(input.page_id_or_name)}`,
+          {
+            headers: { Authorization: `Bearer ${apiToken}` },
+          }
+        );
         if (!pageRes.ok) {
           throw new Error(`Coda read failed: ${pageRes.status}`);
         }
-        const pageData = await pageRes.json() as any;
+        const pageData = (await pageRes.json()) as any;
         // For content, may need to fetch the page content separately or use export; simplified here
-        const content = pageData.content || pageData.name || "Page content (use coda.sync for full)";
+        const content =
+          pageData.content || pageData.name || "Page content (use coda.sync for full)";
         result = {
           page_id: pageData.id || input.page_id_or_name,
           title: pageData.name || input.page_id_or_name,

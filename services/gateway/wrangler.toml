@@ -705,35 +705,35 @@ secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "integratewise-pipeline"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
-service = "intelligence-prod"
+service = "integratewise-intelligence"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "integratewise-mcp-connector"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "connector-sync-prod"
+service = "integratewise-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "integratewise-knowledge"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "workflow-prod"
+service = "integratewise-bff"
 
 [[env.prod.services]]
 binding = "L2"
-service = "l2-prod"
+service = "integratewise-l2"
 
 [[env.prod.services]]
 binding = "WEBHOOK_INGRESS"
-service = "webhook-ingress-prod"
+service = "integratewise-webhook-ingress"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-prod worker not yet deployed.
 # [[env.prod.services]]
@@ -763,3 +763,8 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 [[env.prod.kv_namespaces]]
 binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"

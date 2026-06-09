@@ -1,201 +1,178 @@
 #!/usr/bin/env node
 /**
- * IntegrateWise MCP stdio bridge: translates MCP JSON-RPC (stdio) to cloud REST
- * (GET /tools, POST /invoke). Use with Cursor MCP so the agent can list and call
- * IntegrateWise tools (Knowledge Bank, session) on cloud.
+ * IntegrateWise MCP stdio bridge — translates MCP JSON-RPC (stdio) to the
+ * cloud MCP server at https://mcp.integratewise.ai via native MCP protocol.
  *
- * Env: INTEGRATEWISE_MCP_URL (base, e.g. https://gateway.integratewise.ai/api/v1/connector),
- *      INTEGRATEWISE_MCP_TOKEN (Bearer), INTEGRATEWISE_TENANT_ID, INTEGRATEWISE_USER_ID (optional).
+ * Features:
+ *   - Auto-acquires OAuth token via client_credentials grant
+ *   - Auto-refreshes token before expiry (no manual token management)
+ *   - Passes all MCP JSON-RPC methods through to the cloud server
+ *
+ * Env:
+ *   INTEGRATEWISE_MCP_URL    Base URL (default: https://mcp.integratewise.ai)
+ *   INTEGRATEWISE_MCP_TOKEN  Static Bearer token (optional, skips OAuth if set)
+ *   INTEGRATEWISE_TENANT_ID  Tenant ID for client_credentials grant
+ *   INTEGRATEWISE_CLIENT_ID  OAuth client_id (default: kiro-iw)
+ *   INTEGRATEWISE_SCOPE      OAuth scope (default: mcp:tools mcp:resources memory:read memory:write tenant:read)
  */
 
-import { createInterface } from 'readline';
-import { randomUUID } from 'crypto';
+import { createInterface } from "readline";
 
-const BASE = (process.env.INTEGRATEWISE_MCP_URL || '').trim() || 'https://gateway.integratewise.ai/api/v1/connector';
-const TOKEN = (process.env.INTEGRATEWISE_MCP_TOKEN || '').trim();
-const TENANT_ID = (process.env.INTEGRATEWISE_TENANT_ID || '').trim();
-const USER_ID = (process.env.INTEGRATEWISE_USER_ID || '').trim() || 'mcp-bridge-user';
+const BASE = (process.env.INTEGRATEWISE_MCP_URL || "https://mcp.integratewise.ai").replace(
+  /\/$/,
+  ""
+);
+const STATIC_TOKEN = (process.env.INTEGRATEWISE_MCP_TOKEN || "").trim();
+const TENANT_ID = (process.env.INTEGRATEWISE_TENANT_ID || "integratewise").trim();
+const CLIENT_ID = (process.env.INTEGRATEWISE_CLIENT_ID || "kiro-iw").trim();
+const SCOPE = (
+  process.env.INTEGRATEWISE_SCOPE || "mcp:tools mcp:resources memory:read memory:write tenant:read"
+).trim();
+
+let cachedToken = STATIC_TOKEN || "";
+let tokenExpiresAt = STATIC_TOKEN ? Infinity : 0;
 
 function log(...args) {
-  const msg = ['[integratewise-mcp-bridge]', ...args].join(' ');
-  process.stderr.write(msg + '\n');
+  process.stderr.write(["[iw-mcp-bridge]", ...args].join(" ") + "\n");
 }
 
 function send(obj) {
-  process.stdout.write(JSON.stringify(obj) + '\n');
+  process.stdout.write(JSON.stringify(obj) + "\n");
 }
 
-async function fetchTools() {
-  const url = `${BASE.replace(/\/$/, '')}/tools`;
-  const res = await fetch(url, {
-    headers: {
-      Authorization: TOKEN ? `Bearer ${TOKEN}` : '',
-      'x-tenant-id': TENANT_ID,
-      Accept: 'application/json',
-    },
-  });
-  if (!res.ok) {
-    const t = await res.text();
-    throw new Error(`GET /tools failed: ${res.status} ${t}`);
+/**
+ * Get a valid Bearer token. Uses static token if configured,
+ * otherwise acquires via client_credentials and caches.
+ */
+async function getToken() {
+  const now = Math.floor(Date.now() / 1000);
+  // Refresh 60s before expiry
+  if (cachedToken && now < tokenExpiresAt - 60) {
+    return cachedToken;
   }
+
+  if (STATIC_TOKEN) {
+    cachedToken = STATIC_TOKEN;
+    tokenExpiresAt = Infinity;
+    return cachedToken;
+  }
+
+  log("Acquiring OAuth token via client_credentials...");
+  const res = await fetch(`${BASE}/oauth/token`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "x-tenant-id": TENANT_ID,
+    },
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      client_id: CLIENT_ID,
+      scope: SCOPE,
+    }).toString(),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Token exchange failed: ${res.status} ${text}`);
+  }
+
   const data = await res.json();
-  return data.tools || [];
+  cachedToken = data.access_token;
+  tokenExpiresAt = now + (data.expires_in || 3600);
+  log(`Token acquired, expires in ${data.expires_in}s`);
+  return cachedToken;
 }
 
-async function invokeTool(name, args) {
-  const url = `${BASE.replace(/\/$/, '')}/invoke`;
-  const body = {
-    request_id: randomUUID(),
-    actor: {
-      tenant_id: TENANT_ID,
-      user_id: USER_ID,
-      roles: ['Admin', 'Member'],
-    },
-    tool: { name, arguments: args || {} },
-  };
-  const res = await fetch(url, {
-    method: 'POST',
+/**
+ * Forward a JSON-RPC request to the cloud MCP server.
+ */
+async function forwardToCloud(msg) {
+  const token = await getToken();
+  const res = await fetch(`${BASE}/`, {
+    method: "POST",
     headers: {
-      Authorization: TOKEN ? `Bearer ${TOKEN}` : '',
-      'x-tenant-id': TENANT_ID,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify(msg),
   });
-  const data = await res.json().catch(() => ({}));
+
   if (!res.ok) {
-    throw new Error(data?.error?.message || `POST /invoke failed: ${res.status}`);
+    const text = await res.text();
+    return {
+      jsonrpc: "2.0",
+      id: msg.id ?? null,
+      error: { code: -32000, message: `Cloud MCP error: ${res.status} ${text}` },
+    };
   }
-  return data;
+
+  return await res.json();
 }
 
-function mapCloudToolToMCP(t) {
-  return {
-    name: t.name,
-    description: t.description || t.name,
-    inputSchema: t.input_schema || { type: 'object', properties: {} },
-  };
-}
-
-function handleToolsList(id) {
-  fetchTools()
-    .then((tools) => {
-      send({
-        jsonrpc: '2.0',
-        id,
-        result: {
-          tools: tools.map(mapCloudToolToMCP),
-        },
-      });
-    })
-    .catch((err) => {
-      log('tools/list error', err.message);
-      send({
-        jsonrpc: '2.0',
-        id,
-        error: { code: -32603, message: err.message },
-      });
-    });
-}
-
-function handleToolsCall(id, params) {
-  const name = params?.name;
-  const args = params?.arguments || {};
-  if (!name) {
-    send({ jsonrpc: '2.0', id, error: { code: -32602, message: 'Missing tool name' } });
-    return;
-  }
-  invokeTool(name, args)
-    .then((data) => {
-      const content = [];
-      if (data.result?.content) {
-        content.push(...data.result.content);
-      } else if (data.result != null) {
-        content.push({ type: 'text', text: JSON.stringify(data.result) });
-      }
-      if (data.error) {
-        content.push({ type: 'text', text: `Error: ${data.error.message || JSON.stringify(data.error)}` });
-      }
-      send({
-        jsonrpc: '2.0',
-        id,
-        result: {
-          content: content.length ? content : [{ type: 'text', text: JSON.stringify(data) }],
-          isError: data.status === 'error',
-        },
-      });
-    })
-    .catch((err) => {
-      log('tools/call error', err.message);
-      send({
-        jsonrpc: '2.0',
-        id,
-        result: {
-          content: [{ type: 'text', text: err.message }],
-          isError: true,
-        },
-      });
-    });
-}
-
-function handleInitialize(id, params) {
+/**
+ * Handle initialize locally (client expects immediate response with server info).
+ */
+function handleInitialize(id) {
   send({
-    jsonrpc: '2.0',
+    jsonrpc: "2.0",
     id,
     result: {
-      protocolVersion: '2024-11-05',
-      capabilities: {
-        tools: {},
-      },
+      protocolVersion: "2025-03-26",
+      capabilities: { tools: {} },
       serverInfo: {
-        name: 'integratewise-cloud',
-        version: '1.0.0',
+        name: "integratewise-cloud",
+        version: "2.0.0",
       },
     },
   });
 }
 
-function handleRequest(msg) {
-  const id = msg.id;
+/**
+ * Process incoming JSON-RPC message from stdio.
+ */
+async function handleMessage(msg) {
   const method = msg.method;
-  const params = msg.params || {};
-  if (method === 'initialize') {
-    handleInitialize(id, params);
+  const id = msg.id;
+
+  // Notifications — no response needed
+  if (method === "notifications/initialized" || method === "notifications/cancelled") {
     return;
   }
-  if (method === 'tools/list') {
-    handleToolsList(id);
+
+  // Initialize handled locally for speed
+  if (method === "initialize") {
+    handleInitialize(id);
     return;
   }
-  if (method === 'tools/call') {
-    handleToolsCall(id, params);
-    return;
+
+  // Everything else (tools/list, tools/call, etc.) forwards to cloud
+  try {
+    const response = await forwardToCloud(msg);
+    send(response);
+  } catch (err) {
+    log("Error forwarding to cloud:", err.message);
+    send({
+      jsonrpc: "2.0",
+      id: id ?? null,
+      error: { code: -32603, message: err.message },
+    });
   }
-  if (method === 'notifications/initialized' || method === 'notifications/cancelled') {
-    return;
-  }
-  send({
-    jsonrpc: '2.0',
-    id,
-    error: { code: -32601, message: `Method not supported: ${method}` },
-  });
 }
 
 function main() {
-  if (!TOKEN || !TENANT_ID) {
-    log('INTEGRATEWISE_MCP_TOKEN and INTEGRATEWISE_TENANT_ID are required. Set in env or Cursor MCP inputs.');
-  }
+  log(`Bridge started → ${BASE}`);
+  log(`Client: ${CLIENT_ID}, Tenant: ${TENANT_ID}`);
+
   const rl = createInterface({ input: process.stdin, terminal: false });
-  rl.on('line', (line) => {
+  rl.on("line", (line) => {
     let msg;
     try {
       msg = JSON.parse(line);
     } catch {
       return;
     }
-    if (msg?.jsonrpc === '2.0' && msg.method !== undefined) {
-      handleRequest(msg);
+    if (msg?.jsonrpc === "2.0" && msg.method !== undefined) {
+      handleMessage(msg);
     }
   });
 }

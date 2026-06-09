@@ -12,10 +12,21 @@ import React from "react";
 // Import ErrorBoundary from AppShell
 import { ErrorBoundary } from "@/AppShell";
 
+// Auth guard for protected routes
+const ProtectedRoute = React.lazy(() =>
+  import("@/components/core/auth/ProtectedRoute").then((m) => ({
+    default: m.ProtectedRoute,
+  }))
+);
+
 const AppShell = React.lazy(() => import("@/AppShell"));
+const MockUnifiedShellPage = React.lazy(() =>
+  import("@/AppShell").then((m) => ({ default: m.MockUnifiedShell }))
+);
 const OAuthCallbackPage = React.lazy(
   () => import("@/components/connectivity/connectors/oauth-callback")
 );
+const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
 
 // Simple 404 for app domain
 const NotFound = () => (
@@ -57,13 +68,34 @@ export const router = createBrowserRouter([
             </div>
           }
         >
-          <AppShell />
+          <ProtectedRoute>
+            <AppShell />
+          </ProtectedRoute>
         </React.Suspense>
       </ErrorBoundary>
     ),
   },
 
-  // OAuth callbacks
+  // Auth callback (CF Gateway OAuth 2.0)
+  {
+    path: "/auth/callback",
+    element: (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-background flex items-center justify-center">
+            <div
+              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: "var(--iw-forest)" }}
+            />
+          </div>
+        }
+      >
+        <AuthCallbackPage />
+      </React.Suspense>
+    ),
+  },
+
+  // OAuth callbacks (connector-level)
   {
     path: "/oauth/callback/:provider",
     element: (
@@ -78,6 +110,30 @@ export const router = createBrowserRouter([
         }
       >
         <OAuthCallbackPage />
+      </React.Suspense>
+    ),
+  },
+
+  // Dev-only: UnifiedShell preview — NO AUTH REQUIRED
+  // Navigate to /dev/unified/work/dashboard to preview the new shell.
+  // Remove this route before going to production.
+  {
+    path: "/dev/unified/*",
+    element: (
+      <React.Suspense
+        fallback={
+          <div
+            className="min-h-screen flex items-center justify-center"
+            style={{ background: "#1A3A2A" }}
+          >
+            <div
+              className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: "#B8943F" }}
+            />
+          </div>
+        }
+      >
+        <MockUnifiedShellPage />
       </React.Suspense>
     ),
   },

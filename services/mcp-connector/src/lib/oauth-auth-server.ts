@@ -1,10 +1,19 @@
 /**
- * Minimal OAuth 2.0 authorization server for MCP clients.
+ * OAuth 2.0 authorization server for MCP clients.
  * Issues RS256 JWTs via the shared gateway JWT helper.
+ * Supports: authorization_code, client_credentials, refresh_token grants.
+ * Client registry backed by D1 (oauth_clients table).
  */
 
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
+import {
+  getClient,
+  verifyClientSecret,
+  isRedirectUriAllowed,
+  resolveScopes,
+} from "./oauth-clients";
+import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
 
 type OAuthStore = {
   get(key: string): Promise<string | null>;
@@ -18,6 +27,7 @@ export type OAuthAuthServerEnv = {
   OAUTH_PRIVATE_KEY?: string;
   OAUTH_STATE_KV?: OAuthStore;
   MCP_IDEMPOTENCY?: OAuthStore;
+  DB?: D1Database;
 };
 
 function oauthStore(env: OAuthAuthServerEnv): OAuthStore | undefined {
@@ -44,7 +54,7 @@ export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
     jwks_uri: `${issuer}/.well-known/jwks.json`,
     scopes_supported: [...MCP_OAUTH_SCOPES],
     response_types_supported: ["code"],
-    grant_types_supported: ["authorization_code", "client_credentials"],
+    grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
     token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic", "none"],
   };
 }
@@ -97,7 +107,7 @@ export function renderAuthorizeConsentHtml(params: {
       <input type="hidden" name="state" value="${state || ""}">
       <input type="hidden" name="scope" value="${scope}">
       <label>Tenant ID
-        <input name="tenant_id" required placeholder="integratewise" value="integratewise">
+        <input name="tenant_id" required placeholder="iw-customer-zero" value="iw-customer-zero">
       </label>
       <div class="scopes">Scopes: ${scope || MCP_OAUTH_SCOPES.join(" ")}</div>
       <button type="submit">Authorize</button>
@@ -112,6 +122,7 @@ export async function handleAuthorizeConfirm(
   env: OAuthAuthServerEnv
 ): Promise<Response> {
   const formData = await request.formData();
+  const clientId = formData.get("client_id")?.toString() || "";
   const redirect_uri = formData.get("redirect_uri")?.toString();
   const state = formData.get("state")?.toString() || "";
   const tenant_id = formData.get("tenant_id")?.toString();
@@ -121,14 +132,28 @@ export async function handleAuthorizeConfirm(
     return new Response("Missing redirect_uri or tenant_id", { status: 400 });
   }
 
+  // Validate client against D1 registry if DB is available
+  let resolvedScope = scope;
+  if (env.DB && clientId) {
+    const client = await getClient(env.DB, clientId);
+    if (client) {
+      if (!isRedirectUriAllowed(client, redirect_uri)) {
+        return new Response("Invalid redirect_uri for this client", { status: 400 });
+      }
+      resolvedScope = resolveScopes(client, scope);
+    }
+    // If client not found in DB, still allow (backward compat for unregistered clients)
+  }
+
   const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
   const store = oauthStore(env);
   if (store) {
     await store.put(
       `oauth_code:${code}`,
       JSON.stringify({
+        client_id: clientId,
         tenant_id,
-        scope,
+        scope: resolvedScope,
         expires_at: Date.now() + 10 * 60 * 1000,
       }),
       { expirationTtl: 600 }
@@ -164,6 +189,37 @@ export async function handleTokenExchange(
   const grant_type = body.grant_type;
   let tenant_id = "";
   let scope = "";
+  let clientId = body.client_id || "";
+
+  // Client authentication (Basic auth or body params)
+  const authHeader = request.headers.get("Authorization") || "";
+  let clientSecret = body.client_secret || "";
+  if (authHeader.startsWith("Basic ")) {
+    const decoded = atob(authHeader.slice(6));
+    const colonIdx = decoded.indexOf(":");
+    if (colonIdx > 0) {
+      clientId = decodeURIComponent(decoded.slice(0, colonIdx));
+      clientSecret = decodeURIComponent(decoded.slice(colonIdx + 1));
+    }
+  }
+
+  // Validate client if D1 is available and client_id is provided
+  if (env.DB && clientId) {
+    const client = await getClient(env.DB, clientId);
+    if (client) {
+      // Verify secret if provided
+      if (clientSecret) {
+        const secretValid = await verifyClientSecret(client, clientSecret);
+        if (!secretValid) {
+          return jsonError(401, "invalid_client", "Client authentication failed");
+        }
+      }
+      // Verify grant type is allowed
+      if (!client.grant_types.includes(grant_type || "")) {
+        return jsonError(400, "unauthorized_client", "Grant type not allowed for this client");
+      }
+    }
+  }
 
   if (grant_type === "authorization_code") {
     const code = body.code;
@@ -180,10 +236,43 @@ export async function handleTokenExchange(
     const cached = JSON.parse(cachedRaw);
     tenant_id = cached.tenant_id;
     scope = cached.scope;
+    clientId = cached.client_id || clientId;
     if (store) await store.delete(`oauth_code:${code}`);
   } else if (grant_type === "client_credentials") {
     tenant_id = request.headers.get("x-tenant-id") || body.tenant_id || "integratewise";
     scope = body.scope || "mcp:tools mcp:resources";
+
+    // For client_credentials, resolve scopes against client registry
+    if (env.DB && clientId) {
+      const client = await getClient(env.DB, clientId);
+      if (client) {
+        scope = resolveScopes(client, scope);
+        tenant_id = client.tenant_id;
+      }
+    }
+  } else if (grant_type === "refresh_token") {
+    const refreshToken = body.refresh_token;
+    if (!refreshToken) {
+      return jsonError(400, "invalid_request", "Missing refresh_token");
+    }
+
+    if (!env.DB) {
+      return jsonError(500, "server_error", "Refresh tokens require D1 database");
+    }
+
+    const record = await consumeRefreshToken(env.DB, refreshToken);
+    if (!record) {
+      return jsonError(400, "invalid_grant", "Invalid, expired, or revoked refresh token");
+    }
+
+    // Verify client_id matches the one that issued the refresh token
+    if (clientId && clientId !== record.client_id) {
+      return jsonError(400, "invalid_grant", "Refresh token does not belong to this client");
+    }
+
+    tenant_id = record.tenant_id;
+    scope = record.scopes;
+    clientId = record.client_id;
   } else {
     return jsonError(400, "unsupported_grant_type", "Grant type not supported");
   }
@@ -193,31 +282,44 @@ export async function handleTokenExchange(
     {
       iss: issuer,
       aud: audience,
-      sub: body.client_id || "mcp-client",
+      sub: clientId || "mcp-client",
       tenant_id,
-      role: "Member",
+      role: grant_type === "client_credentials" ? "Admin" : "Member",
       scope,
       exp: Math.floor(Date.now() / 1000) + expires_in,
     },
     env.OAUTH_PRIVATE_KEY
   );
 
-  return new Response(
-    JSON.stringify({
-      access_token,
-      token_type: "Bearer",
-      expires_in,
-      scope,
-    }),
-    {
-      headers: {
-        "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "no-store",
-        Pragma: "no-cache",
-      },
-    }
-  );
+  // Issue refresh token if D1 is available (for authorization_code and refresh_token grants)
+  let refresh_token: string | undefined;
+  if (env.DB && (grant_type === "authorization_code" || grant_type === "refresh_token")) {
+    refresh_token = await issueRefreshToken(env.DB, {
+      client_id: clientId || "mcp-client",
+      tenant_id,
+      scopes: scope,
+    });
+  }
+
+  const responseBody: Record<string, unknown> = {
+    access_token,
+    token_type: "Bearer",
+    expires_in,
+    scope,
+  };
+
+  if (refresh_token) {
+    responseBody.refresh_token = refresh_token;
+  }
+
+  return new Response(JSON.stringify(responseBody), {
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "no-store",
+      Pragma: "no-cache",
+    },
+  });
 }
 
 function jsonError(status: number, error: string, error_description: string) {

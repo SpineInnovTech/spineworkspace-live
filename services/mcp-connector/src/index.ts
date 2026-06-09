@@ -179,11 +179,41 @@ app.get("/oauth/authorize", (c) => {
 app.post("/oauth/authorize/confirm", (c) => handleAuthorizeConfirm(c.req.raw, c.env));
 app.post("/oauth/token", (c) => handleTokenExchange(c.req.raw, c.env));
 
+// OAuth 2.0 Token Revocation (RFC 7009)
+app.post("/oauth/revoke", async (c) => {
+  const contentType = c.req.header("Content-Type") || "";
+  let body: Record<string, string> = {};
+  if (contentType.includes("application/x-www-form-urlencoded")) {
+    const formData = await c.req.formData();
+    for (const [key, value] of formData.entries()) {
+      body[key] = value.toString();
+    }
+  } else {
+    body = (await c.req.json().catch(() => ({}))) as Record<string, string>;
+  }
+
+  const token = body.token;
+  if (!token) {
+    return c.json({ error: "invalid_request", error_description: "Missing token" }, 400);
+  }
+
+  // Only refresh tokens can be revoked (access tokens are stateless JWTs)
+  if (token.startsWith("rt_") && c.env.DB) {
+    const { revokeRefreshToken } = await import("./lib/oauth-refresh");
+    await revokeRefreshToken(c.env.DB, token);
+  }
+
+  // Per RFC 7009: always return 200 regardless of whether token was found
+  return c.json({ revoked: true }, 200, {
+    "Access-Control-Allow-Origin": "*",
+  });
+});
+
 // ============================================================================
 // ROOT & HEALTH ENDPOINTS
 // ============================================================================
 
-// Root endpoint
+// Root endpoint — GET returns server info, POST handles MCP protocol
 app.get("/", (c) => {
   const url = new URL(c.req.url);
   const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
@@ -193,12 +223,12 @@ app.get("/", (c) => {
     status: "ok",
     protocol: "mcp-2025-03-26",
     auth: "oauth2",
-    mcp: "/mcp",
     oauth: {
       protected_resource: `${resource}/.well-known/oauth-protected-resource`,
       authorization_server: `${resource}/.well-known/oauth-authorization-server`,
     },
     endpoints: {
+      mcp: "/",
       tools: "/tools",
       invoke: "/invoke",
       health: "/health",
@@ -803,7 +833,8 @@ app.post("/v1/mcp/capture_session", async (c) => {
 // STANDARD MCP PROTOCOL ENDPOINT
 // ============================================================================
 
-app.all("/mcp", async (c) => {
+// MCP protocol handler — reused at both POST / and /mcp
+async function handleMcpEndpoint(c: any): Promise<Response> {
   const log = c.get("log");
 
   // Auth for MCP transport: Cloudflare Access > API key > JWT
@@ -853,11 +884,18 @@ app.all("/mcp", async (c) => {
     tenant_id: auth.tenant_id,
     user_id: auth.user_id,
     roles: auth.roles,
+    scope: auth.scope,
   };
 
   const server = createMcpServer(actor, c.env as any, log);
   return handleMcpRequest(c.req.raw, server);
-});
+}
+
+// Mount MCP at root (POST /) — clients use https://mcp.integratewise.ai
+app.post("/", handleMcpEndpoint);
+
+// Keep /mcp for backward compatibility
+app.all("/mcp", handleMcpEndpoint);
 
 // Catch-all for unknown routes
 app.all("*", (c) => {

@@ -65,6 +65,7 @@ import { SignUpPage } from "@/components/core/auth/signup-page";
 import { OnboardingFlow } from "@/components/activation/onboarding/OnboardingFlow";
 import { LoaderPhase1 } from "@/components/l1/workspace/loader-phase1";
 import { WorkspaceShellNew } from "@/components/l1/workspace/workspace-shell-new";
+import { UnifiedShell } from "@/components/shells/UnifiedShell";
 import { HydrationFabric } from "@/components/core/hydration";
 import { HelpWidget } from "@/components/common/support/help-widget";
 import { TenantProvider } from "@/contexts/tenant-context";
@@ -590,6 +591,39 @@ function WorkspaceApp() {
       );
     case "workspace": {
       const p = location.pathname;
+
+      // ── Option C: UnifiedShell at /app/unified/* ───────────────────────
+      // Parallel route — zero impact on existing /app/work/* shell.
+      // Kill switch: remove this block and the import above.
+      if (p.startsWith("/app/unified")) {
+        return (
+          <GoalProvider initialOrgType="PRODUCT">
+            <TenantProvider initialTenantId={auth.user?.tenant_id || undefined}>
+              <HydrationFabric
+                initialContext={{
+                  domain,
+                  role: userRole,
+                  department,
+                  userName,
+                  connectedApps: Object.values(connectors).filter(Boolean) as string[],
+                  tenantId: auth.user?.tenant_id || "default",
+                }}
+              >
+                <UnifiedShell
+                  domain={domain}
+                  userName={userName}
+                  department={department}
+                  userRole={userRole}
+                  onLogout={handleLogout}
+                  useCase={useCase}
+                />
+              </HydrationFabric>
+            </TenantProvider>
+          </GoalProvider>
+        );
+      }
+
+      // ── Existing shell (untouched) ─────────────────────────────────────
       let initialPath: string | undefined;
       if (p === "/app/settings") {
         initialPath = "/work/settings";
@@ -684,6 +718,45 @@ function MockWorkspaceApp() {
   }
 
   return null;
+}
+
+// ─── Mock Unified Shell (auth-free dev preview) ──────────────
+// Accessible at /dev/unified/* — no login required.
+// Shows UnifiedShell with Nirmal / CUSTOMER_SUCCESS defaults.
+export function MockUnifiedShell() {
+  const handleLogout = useCallback(() => {
+    console.log("[MockUnifiedShell] Logout clicked");
+  }, []);
+
+  return (
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <GoalProvider initialOrgType="PRODUCT">
+          <TenantProvider initialTenantId="mock-tenant">
+            <HydrationFabric
+              initialContext={{
+                domain: "CUSTOMER_SUCCESS",
+                role: "CUSTOMER_SUCCESS",
+                department: "Customer Success",
+                userName: "Nirmal",
+                connectedApps: [],
+                tenantId: "mock-tenant",
+              }}
+            >
+              <UnifiedShell
+                domain="CUSTOMER_SUCCESS"
+                userName="Nirmal"
+                department="Customer Success"
+                userRole="CUSTOMER_SUCCESS"
+                onLogout={handleLogout}
+                useCase="business"
+              />
+            </HydrationFabric>
+          </TenantProvider>
+        </GoalProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
 }
 
 // ─── AppShell (exported as default for lazy loading) ─────────

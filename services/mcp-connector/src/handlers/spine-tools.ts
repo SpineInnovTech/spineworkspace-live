@@ -185,7 +185,56 @@ export async function signalList(
   env: Bindings,
   log: Log
 ): Promise<unknown> {
-  // Route to intelligence worker via internal service binding or fetch
+  // Direct D1 read from spine-cache (ADK: fastest path for reads)
+  if (env.DB) {
+    try {
+      let query = "SELECT * FROM signals WHERE tenant_id = ?";
+      const params: any[] = [input.tenant_id];
+
+      if (input.status && input.status !== "all") {
+        if (input.status === "pending_review") {
+          query += " AND processed = 0";
+        } else if (input.status === "approved") {
+          query += " AND processed = 1";
+        }
+      }
+
+      query += " ORDER BY created_at DESC LIMIT ?";
+      params.push(input.limit);
+
+      const result = await env.DB.prepare(query)
+        .bind(...params)
+        .all();
+      const rows = (result.results || []).map((row: any) => {
+        let payload: any = {};
+        try {
+          payload = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload || {};
+        } catch {
+          /* leave empty */
+        }
+
+        return {
+          id: row.id,
+          tenant_id: row.tenant_id,
+          signal_type: row.signal_type,
+          workspace: row.workspace,
+          source_entity_id: row.source_entity_id,
+          processed: row.processed,
+          proposal_id: row.proposal_id,
+          payload,
+          created_at: row.created_at,
+        };
+      });
+
+      log.info("signal.list (D1 direct)", { tenant_id: input.tenant_id, count: rows.length });
+      return { signals: rows, count: rows.length };
+    } catch (dbErr: any) {
+      log.warn("signal.list D1 query failed, falling back to service", { error: dbErr.message });
+      // Fall through to service call
+    }
+  }
+
+  // Fallback: Route to intelligence worker
   const intelligenceUrl =
     env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
 
@@ -205,11 +254,7 @@ export async function signalList(
   }
 
   const data = (await res.json()) as any;
-  log.info("signal.list", {
-    tenant_id: input.tenant_id,
-    count: data.signals?.length || 0,
-  });
-
+  log.info("signal.list", { tenant_id: input.tenant_id, count: data.signals?.length || 0 });
   return data;
 }
 
@@ -226,6 +271,60 @@ export async function proposalList(
   env: Bindings,
   log: Log
 ): Promise<unknown> {
+  // Direct D1 read from spine-cache (ADK: fastest path for reads)
+  if (env.DB) {
+    try {
+      let query = "SELECT * FROM proposals WHERE tenant_id = ?";
+      const params: any[] = [input.tenant_id];
+
+      if (input.status) {
+        const statuses = input.status.split(",").map((s) => s.trim());
+        if (statuses.length === 1) {
+          query += " AND status = ?";
+          params.push(statuses[0]);
+        } else {
+          query += ` AND status IN (${statuses.map(() => "?").join(",")})`;
+          params.push(...statuses);
+        }
+      } else {
+        // Default: pending_review + approved
+        query += " AND status IN ('pending_review', 'approved')";
+      }
+
+      query += " ORDER BY created_at DESC LIMIT ?";
+      params.push(input.limit);
+
+      const result = await env.DB.prepare(query)
+        .bind(...params)
+        .all();
+      const rows = (result.results || []).map((row: any) => ({
+        id: row.id,
+        tenant_id: row.tenant_id,
+        status: row.status,
+        action_type: row.action_type,
+        action_description: row.action_description,
+        confidence: row.confidence,
+        reasoning_summary: row.reasoning_summary,
+        originating_entity_type: row.originating_entity_type,
+        originating_entity_id: row.originating_entity_id,
+        ops_priority: row.ops_priority,
+        ops_surface: row.ops_surface,
+        reviewed_by: row.reviewed_by,
+        reviewed_at: row.reviewed_at,
+        review_notes: row.review_notes,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+      }));
+
+      log.info("proposal.list (D1 direct)", { tenant_id: input.tenant_id, count: rows.length });
+      return { proposals: rows, count: rows.length };
+    } catch (dbErr: any) {
+      log.warn("proposal.list D1 query failed, falling back to service", { error: dbErr.message });
+      // Fall through to service call
+    }
+  }
+
+  // Fallback: Route to intelligence/govern worker
   const intelligenceUrl =
     env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
 
@@ -246,11 +345,7 @@ export async function proposalList(
   }
 
   const data = (await res.json()) as any;
-  log.info("proposal.list", {
-    tenant_id: input.tenant_id,
-    count: data.count || 0,
-  });
-
+  log.info("proposal.list", { tenant_id: input.tenant_id, count: data.count || 0 });
   return data;
 }
 
@@ -350,25 +445,30 @@ export async function semanticSearch(
   env: Bindings,
   log: Log
 ): Promise<unknown> {
-  // Route to knowledge service for semantic search
+  // Route to knowledge service for semantic search (POST /knowledge/search)
   if (!env.KNOWLEDGE) {
     throw new Error("Knowledge service binding not available");
   }
 
-  const req = new Request(
-    `http://internal/knowledge/search?tenant_id=${encodeURIComponent(
-      input.tenant_id
-    )}&q=${encodeURIComponent(input.q)}&limit=${input.limit}`,
-    {
-      headers: {
-        "x-tenant-id": input.tenant_id,
-      },
-    }
-  );
+  const req = new Request("http://internal/knowledge/search", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-tenant-id": input.tenant_id,
+    },
+    body: JSON.stringify({
+      query: input.q,
+      type: "hybrid",
+      top_k: input.limit,
+      entity_type: input.entity_type,
+      approved_only: false,
+    }),
+  });
 
   const res = await env.KNOWLEDGE.fetch(req);
   if (!res.ok) {
-    throw new Error(`Knowledge service error: ${res.status}`);
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Knowledge service error: ${res.status} ${errText}`.trim());
   }
 
   const data = (await res.json()) as any;

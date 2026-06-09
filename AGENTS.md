@@ -1,7 +1,7 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
-> Last updated: 2026-06-03
-> Version: 2.2.0
+> Last updated: 2026-06-09
+> Version: 2.3.0
 > Supersedes: All prior versions (April 2026 and earlier)
 > Authority: Nirmal (Founder) + Hermes (Operator)
 
@@ -74,6 +74,14 @@ services/
   l2            ← Active Entity 360 & high-order cognitive overlay schemas.
   hermes        ← Active Hermes agent runtime utility.
   admin         ← Active admin endpoints and migration control panel.
+
+  -- DEPLOYED JUNE 9, 2026 --
+  MCP OAuth 2.0             ← Live. RS256 JWTs, D1 client registry, refresh tokens, scope enforcement.
+                               Endpoint: https://mcp.integratewise.ai (POST / = MCP protocol)
+                               OAuth: /oauth/authorize, /oauth/token, /oauth/revoke
+                               Discovery: /.well-known/oauth-authorization-server
+                               Grant types: authorization_code, client_credentials, refresh_token
+                               Gateway proxy: auth.integratewise.ai/oauth/* → MCP connector
 
   -- CONSOLIDATED / DEPRECATED IN v3.6 --
   normalizer    ← DEPRECATED (Merged into pipeline)
@@ -151,10 +159,10 @@ Connection 2: Folder Monitor → Live
   services/folder-watcher (active Durable Object, macOS monitor bridge pending)
   chokidar on ops Mac → CF Queue → webhook-ingress → pipeline
 
-Connection 3: CouchDB → Supabase (internal migration)
-  services/continuity and services/intelligence: rewrite to Supabase
+Connection 3: Continuity + Intelligence → Supabase Memory
+  services/continuity and services/intelligence: DONE (Supabase memory tables live)
   Tables: conversational_memory, org_memory, personal_memory
-  spine_ingest_log: idempotency for Flow A
+  CouchDB: REMOVED PERMANENTLY. No references.
 
 Connection 4: Live → integratewise-ops
   No new backend. Wire existing REST API to ops controller board.
@@ -241,6 +249,31 @@ chat-vue-main                        ACTIVE — AI chatbot templates & chat app
 
 ---
 
+## MCP OAUTH 2.0 (DEPLOYED JUNE 9, 2026)
+
+```
+  Server URL: https://mcp.integratewise.ai (POST / for MCP protocol, GET / for info)
+  OAuth Discovery: https://mcp.integratewise.ai/.well-known/oauth-authorization-server
+  Token Endpoint: https://mcp.integratewise.ai/oauth/token
+  JWKS: https://mcp.integratewise.ai/.well-known/jwks.json
+
+  Grant Types: authorization_code, client_credentials, refresh_token
+  Scopes: mcp:tools, mcp:resources, tenant:read, tenant:write, memory:read, memory:write
+  Token Format: RS256 JWT (1hr access, 30d refresh)
+
+  Client Registry: D1 oauth_clients table (integratewise-spine-cache)
+  Refresh Tokens: D1 oauth_refresh_tokens (hashed, rotated on use)
+  Scope Enforcement: per-tool filtering in oauth-scopes.ts
+
+  Gateway Integration: auth.integratewise.ai proxies /oauth/* to MCP connector via service binding.
+  Gateway validates tokens at edge for mcp.integratewise.ai traffic, enriches headers, forwards.
+
+  Any MCP-compatible AI client (ChatGPT, Claude, Cursor, Kiro, Perplexity) connects via standard OAuth 2.0.
+  18 tools exposed: kb.*, memory.*, spine.*, signal.*, proposal.*, search.*
+```
+
+---
+
 ## WRANGLER AUTH — CRITICAL PITFALL
 
 ```
@@ -257,28 +290,50 @@ Correct pattern:
 
 ---
 
-## MCP SERVER AUTHENTICATION & ZERO TRUST (NO OAUTH)
+## MCP SERVER AUTHENTICATION — NATIVE OAUTH 2.0 (DEPLOYED JUNE 9, 2026)
+
+The MCP server implements native OAuth 2.0 (RFC 6749). No more "does not implement OAuth" errors.
 
 ```
-Interactive OAuth is handled exclusively by Cloudflare Zero Trust (Access).
-The MCP server itself does NOT implement native OAuth endpoints.
+Endpoint: https://mcp.integratewise.ai
 
-Why Clients Fail:
-When an external MCP client (like Cursor or Claude Desktop) hits https://mcp.integratewise.ai,
-Cloudflare Access intercepts the request and redirects it to the interactive login HTML page.
-The client tries to parse the response as JSON/SSE and throws:
-"Error fetching OAuth configuration / MCP server does not implement OAuth"
+OAuth Discovery:
+  https://mcp.integratewise.ai/.well-known/oauth-authorization-server
+  https://mcp.integratewise.ai/.well-known/oauth-protected-resource
+  https://mcp.integratewise.ai/.well-known/jwks.json
 
-How to Resolve (Service Tokens):
-To bypass the interactive web login, configure your MCP client to send Cloudflare Access Service Token headers:
+Grant Types:
+  authorization_code  — Interactive browser consent (AI clients: Claude, ChatGPT, Cursor, Kiro)
+  client_credentials  — Machine-to-machine (headless, no browser)
+  refresh_token       — 30-day rotation, SHA-256 hashed in D1
 
-1. Headers to Include:
-   CF-Access-Client-Id: <your-service-token-client-id>
-   CF-Access-Client-Secret: <your-service-token-client-secret>
-   x-tenant-id: <your-tenant-id>
+Token Format: RS256 JWT (1-hour TTL)
+  Claims: iss, aud, sub, tenant_id, role, scope, exp, iat
+  Key pair: services/gateway/src/lib/jwt.ts (PUBLIC_JWK + DEFAULT_PRIVATE_JWK)
 
-2. Standard Authentication (Gated behind Zero Trust):
-   Authorization: Bearer <your-mcp-api-key>   (or X-MCP-Key: <key>)
+Scopes: mcp:tools, mcp:resources, tenant:read, tenant:write, memory:read, memory:write
+Scope Enforcement: Tool-level gating in services/mcp-connector/src/lib/oauth-scopes.ts
+
+Client Registry: D1 table oauth_clients (integratewise-spine-cache)
+  Validates: client_id, client_secret_hash, redirect_uris, allowed_scopes, grant_types
+
+Auth Cascade (verifyAuth in mcp-connector):
+  1. Service binding (cf-worker header) → Admin
+  2. Cloudflare Access JWT → Member
+  3. IntegrateWise OAuth JWT (iss contains "integratewise.") → role + scope from token
+  4. Triage Bot API key → TriageBot + Admin
+  5. MCP Connector API key → Admin
+  6. Supabase JWT → tenant from claims
+
+Gateway Integration:
+  auth.integratewise.ai/oauth/* → proxies to MCP connector (CONNECTOR service binding)
+  mcp.integratewise.ai → Gateway validates JWT at edge, enriches headers, forwards to connector
+
+Client Configuration (any MCP client):
+  Server URL:    https://mcp.integratewise.ai
+  Authorize URL: https://mcp.integratewise.ai/oauth/authorize
+  Token URL:     https://mcp.integratewise.ai/oauth/token
+  Scope:         mcp:tools mcp:resources
 ```
 
 ---

@@ -84,7 +84,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
 
       const html = await res.text();
       expect(html).toContain("Authorize MCP Connection");
-      expect(html).toContain("tenant-iw-101");
+      expect(html).toContain("iw-customer-zero");
     });
   });
 

@@ -56,6 +56,7 @@ import {
   proposalReject,
   semanticSearch,
 } from "./handlers/spine-tools";
+import { hasToolScope, filterToolsByScope } from "./lib/oauth-scopes";
 
 // ---------------------------------------------------------------------------
 // MCP Tool Definitions (official schema format)
@@ -500,6 +501,7 @@ export interface McpActor {
   tenant_id: string;
   user_id: string;
   roles: string[];
+  scope?: string; // OAuth scopes from the access token
 }
 
 export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Server {
@@ -516,17 +518,36 @@ export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Serve
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    return { tools: MCP_TOOL_DEFINITIONS };
+    // Filter tool list based on actor's OAuth scopes
+    const visibleTools = filterToolsByScope(MCP_TOOL_DEFINITIONS, actor.scope);
+    return { tools: visibleTools };
   });
 
   server.setRequestHandler(CallToolRequestSchema, async (req: any) => {
     const { name, arguments: args } = req.params;
 
-    // Permission check
+    // Permission check (role-based)
     if (!checkPermission(name, actor.roles)) {
       return {
         content: [
           { type: "text", text: JSON.stringify({ error: "Forbidden: insufficient permissions" }) },
+        ],
+        isError: true,
+      };
+    }
+
+    // Scope check (OAuth scope-based)
+    if (!hasToolScope(name, actor.scope)) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              error: "Forbidden: insufficient scope",
+              required: "See oauth-scopes.ts for tool→scope mapping",
+              granted: actor.scope || "(none)",
+            }),
+          },
         ],
         isError: true,
       };
