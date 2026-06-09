@@ -28,18 +28,42 @@ CZ-series Customer Zero Path      "how does IW run itself?"       (self-operatio
 S0 Infrastructure   Nango · Connector-sync · Loader · Normalizer · Spine ·
                     Main Memory · Spine Cache · Continuity Bridge (Gateway · ADK · Auth)
                     — invisible to users.
-S1 Workspace        /desk · /entity360 · /inbox · /build · /run · /grow · /tasks ·
-                    /horizon · /decide · /react — the WORK surface.
-S2 Awareness        Drawer · Signals · Notifications · Twin Presence ·
-                    HITL approval UI — the ATTENTION surface.
-S3 Twin             Open WebUI runtime · Voice · Agent Zero · MCP tools ·
-                    Reasoning · Planning · Simulation — the THINKING surface.
-S4 Library          Coda · Knowledge graph · Tree/Node · Memory browser —
-                    the KNOWLEDGE surface.
+
+S1 Workspace        Owner: IntegrateWise
+                    Purpose: DO WORK
+                    /desk · /entity360 · /inbox · /build · /run · /grow · /tasks ·
+                    /horizon · /decide · /react · 12 domain views
+                    Contains: Desk · Inbox · Entity360 · Tasks · Pipeline · Projects ·
+                    Reports · Approvals · Actions · Triage · Domain Views
+                    This is where users spend their day. OWUI never owns this.
+
+S2 Awareness        Owner: IntegrateWise
+                    Purpose: NOTICE
+                    Drawer · Signals · Scoring · Predictions · Insights · Evidence ·
+                    Lineage · Readiness · Triage · Governance Queue
+                    THIS IS THE MOAT. If IW disappears and only OWUI remains,
+                    signals, scoring, predictions, entity awareness, and governance
+                    all disappear. The intelligence lives here, not in the chat.
+
+S3 Twin             Owner: Open WebUI (runtime) + IntegrateWise (intelligence via Bridge)
+                    Purpose: THINK
+                    Open WebUI · Agent Zero · Grok-4.3 · x.ai voice "eve" ·
+                    MCP tools · Reasoning · Planning · Playbooks · Briefings
+                    The Twin is the CONVERSATION LAYER for the Spine.
+                    Not the source of truth. Not the governance system.
+                    Not the memory system. Just the reasoning surface.
+
+S4 Library          Owner: IntegrateWise
+                    Purpose: KNOW
+                    Coda · Org Memory · Personal Memory · Book of Projects ·
+                    Doctrine · Decisions · Research · Knowledge Assets
+                    The permanent memory substrate.
+                    The Twin reads from it. The Twin does not own it.
 ```
 
-> The "this is final" product surface table (L1 Workspace · L2 Awareness ·
-> L3 Twin · L4 Library) is exactly S1–S4. All surfaces read from Spine Cache.
+> The product surface table (L1–L4) = S1–S4. All surfaces read from Spine Cache.
+> Open WebUI powers the Twin. IntegrateWise powers the intelligence.
+> See: `docs/tech/LAYER_OWNERSHIP_AND_TWIN_RUNTIME.md` for full ownership doctrine.
 
 ---
 
