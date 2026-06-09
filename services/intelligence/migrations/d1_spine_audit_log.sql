@@ -20,29 +20,29 @@ CREATE TABLE spine_audit_log (
   session_id TEXT NOT NULL,
   
   -- Spine operation details
-  event TEXT NOT NULL CHECK(event IN ('spine_read', 'spine_write', 'spine_search', 'spine_list')),
+  event TEXT NOT NULL,
   entity_type TEXT NOT NULL,
   entity_id TEXT,
   
   -- Access method
-  via TEXT NOT NULL CHECK(via IN ('mcp', 'pipeline', 'direct')),
+  via TEXT NOT NULL,
   tool TEXT,
   
   -- Write-specific fields
-  operation TEXT CHECK(operation IN ('create', 'update', 'delete')),
+  operation TEXT,
   fields_changed TEXT, -- JSON array
   
   -- Search/List-specific fields
   query TEXT,
-  limit INTEGER,
-  offset INTEGER,
+  query_limit INTEGER,
+  query_offset INTEGER,
   results_count INTEGER,
   
   -- Tenant isolation
   tenant_id TEXT NOT NULL,
   
   -- Result tracking
-  result TEXT NOT NULL CHECK(result IN ('success', 'error', 'denied')),
+  result TEXT NOT NULL,
   error_message TEXT,
   
   -- Performance monitoring
