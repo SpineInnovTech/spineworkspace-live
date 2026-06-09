@@ -9,6 +9,13 @@ compatibility_flags = ["nodejs_compat"]
 # Custom domain for dev
 route = { pattern = "intelligence.dev.integratewise.ai", custom_domain = true }
 
+# Cron triggers for L0.5 Operating Layer
+[triggers]
+crons = [
+  "0 7 * * *",      # Morning brief at 7am (MorningBriefWorkflow)
+  "0 */6 * * *"     # Signal analysis sweep every 6 hours
+]
+
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]
 enabled = true
@@ -19,36 +26,37 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-# Secrets from Cloudflare Secrets Store — see docs/SECRETS_STORE_SETUP.md
-[[secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-
-[[secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-
-[[secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-
+# NOTE: Phase 1 - OpenRouter API key (free tier)
 [[secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-[[secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
+# Optional API keys (commented out for Phase 1)
+# [[secrets_store_secrets]]
+# binding = "OPENAI_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENAI_API_KEY"
+
+# [[secrets_store_secrets]]
+# binding = "GITHUB_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GITHUB_TOKEN"
+
+# [[secrets_store_secrets]]
+# binding = "GOOGLE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_API_KEY"
+
+# [[secrets_store_secrets]]
+# binding = "XAI_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "XAI_API_KEY"
+
+# [[secrets_store_secrets]]
+# binding = "OPENCODE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENCODE_API_KEY"
 
 # ═══════════════════════════════════════════════
 # DEFAULT = DEV
@@ -64,9 +72,10 @@ ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
 
 # Vectorize binding (same index name across envs, isolated by metadata)
-[[vectorize]]
-binding = "VECTOR_INDEX"
-index_name = "intelligence-embeddings"
+# NOTE: Commenting out - moving to AI Search (Phase 3)
+# [[vectorize]]
+# binding = "VECTOR_INDEX"
+# index_name = "intelligence-embeddings"
 
 # AI binding
 [ai]
@@ -99,6 +108,10 @@ queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
 [[queues.producers]]
+queue = "intelligence-act"
+binding = "INTELLIGENCE_ACT_QUEUE"
+
+[[queues.producers]]
 queue = "ops-dlq"
 binding = "OPS_DLQ_QUEUE"
 
@@ -116,19 +129,19 @@ class_name = "BulkCleanupSwarmWorkflow"
 # --- Service Bindings (dev) ---
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "integratewise-connector"
 
 [[services]]
 binding = "WORKFLOW"
-service = "workflow"
+service = "integratewise-workflow"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "integratewise-knowledge"
 
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "integratewise-pipeline"
 
 [[services]]
 binding = "GOVERN"
@@ -141,7 +154,7 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
+namespace = "integratewise-intelligence"
 
 # R2 bucket — memory content storage (DOC-09 Section 3)
 [[r2_buckets]]
@@ -175,40 +188,41 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 [env.test.ai]
 binding = "AI"
 
-# Secrets Store Secrets for test
-[[env.test.secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-
-[[env.test.secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-
+# Secrets Store Secrets for test (Phase 1 - OpenRouter)
 [[env.test.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-[[env.test.secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
+# Optional API keys (commented out for Phase 1)
+# [[env.test.secrets_store_secrets]]
+# binding = "OPENAI_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENAI_API_KEY"
+#
+# [[env.test.secrets_store_secrets]]
+# binding = "GITHUB_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GITHUB_TOKEN"
+#
+# [[env.test.secrets_store_secrets]]
+# binding = "GOOGLE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_API_KEY"
+#
+# [[env.test.secrets_store_secrets]]
+# binding = "XAI_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "XAI_API_KEY"
+#
+# [[env.test.secrets_store_secrets]]
+# binding = "OPENCODE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENCODE_API_KEY"
 
-[[env.test.vectorize]]
-binding = "VECTOR_INDEX"
-index_name = "intelligence-embeddings"
+# [[env.test.vectorize]]
+# binding = "VECTOR_INDEX"
+# index_name = "intelligence-embeddings"
 
 [[env.test.queues.consumers]]
 queue = "intelligence-events"
@@ -233,6 +247,10 @@ max_batch_timeout = 30
 [[env.test.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "intelligence-act"
+binding = "INTELLIGENCE_ACT_QUEUE"
 
 [[env.test.queues.producers]]
 queue = "ops-dlq"
@@ -275,7 +293,7 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.test.ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
+namespace = "integratewise-intelligence"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
@@ -297,40 +315,41 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 [env.prod.ai]
 binding = "AI"
 
-# Secrets Store Secrets for prod
-[[env.prod.secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
-
-[[env.prod.secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
-
+# Secrets Store Secrets for prod (Phase 1 - OpenRouter)
 [[env.prod.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-[[env.prod.secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
+# Optional API keys (commented out for Phase 1)
+# [[env.prod.secrets_store_secrets]]
+# binding = "OPENAI_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENAI_API_KEY"
+#
+# [[env.prod.secrets_store_secrets]]
+# binding = "GITHUB_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GITHUB_TOKEN"
+#
+# [[env.prod.secrets_store_secrets]]
+# binding = "GOOGLE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_API_KEY"
+#
+# [[env.prod.secrets_store_secrets]]
+# binding = "XAI_API_KEY"
+# store_id =="1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "XAI_API_KEY"
+#
+# [[env.prod.secrets_store_secrets]]
+# binding = "OPENCODE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENCODE_API_KEY"
 
-[[env.prod.vectorize]]
-binding = "VECTOR_INDEX"
-index_name = "intelligence-embeddings"
+# [[env.prod.vectorize]]
+# binding = "VECTOR_INDEX"
+# index_name = "intelligence-embeddings"
 
 [[env.prod.queues.consumers]]
 queue = "intelligence-events"
@@ -355,6 +374,10 @@ max_batch_timeout = 30
 [[env.prod.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "intelligence-act"
+binding = "INTELLIGENCE_ACT_QUEUE"
 
 [[env.prod.queues.producers]]
 queue = "ops-dlq"
@@ -397,4 +420,4 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[env.prod.ai_search_namespaces]]
 binding = "AI_SEARCH"
-namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
+namespace = "integratewise-intelligence"

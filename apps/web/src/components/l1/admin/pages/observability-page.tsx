@@ -1,217 +1,384 @@
 "use client";
 
-import * as React from "react";
-
-import { DataTable, type DataTableColumn } from "@/components/l1/admin/data-table";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Server,
+  Clock,
+  Zap,
+  Database,
+  Radio,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useAdminApi } from "@/components/l1/admin/use-admin-api";
-import type { ServiceHealthMetric } from "@/types/admin";
-import { RefreshCw, Activity, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Link } from "react-router";
 
-type ObservabilityResponse = {
-  success: boolean;
-  data: {
-    services: ServiceHealthMetric[];
-    total: number;
-    summary?: {
-      healthy: number;
-      degraded: number;
-      unhealthy: number;
-      avgLatencyMs: number;
-    };
-  };
-};
+// All 17 Cloudflare Workers in the system
+const CLOUDFLARE_WORKERS = [
+  {
+    name: "gateway",
+    displayName: "CF Gateway",
+    description: "API gateway, JWT validation, rate limiting",
+    url: "gateway.dev.integratewise.ai",
+    critical: true,
+  },
+  {
+    name: "pipeline",
+    displayName: "Pipeline (Normalizer)",
+    description: "8-stage data pipeline, sole Spine writer",
+    url: "integratewise-pipeline.connect-a1b.workers.dev",
+    critical: true,
+  },
+  {
+    name: "connector",
+    displayName: "Connector (Intake)",
+    description: "Connector OAuth, data ingestion, storage",
+    url: "integratewise-connector.connect-a1b.workers.dev",
+    critical: true,
+  },
+  {
+    name: "intelligence",
+    displayName: "Intelligence (Mind)",
+    description: "AI router, reasoning, OpenRouter/Workers AI",
+    url: "intelligence.dev.integratewise.ai",
+    critical: true,
+  },
+  {
+    name: "knowledge",
+    displayName: "Knowledge",
+    description: "KB ingestion, org_memory, publication",
+    url: "integratewise-knowledge.connect-a1b.workers.dev",
+    critical: false,
+  },
+  {
+    name: "mcp-connector",
+    displayName: "MCP Connector",
+    description: "18 MCP tools, OAuth 2.0, JWKS",
+    url: "mcp.integratewise.ai",
+    critical: true,
+  },
+  {
+    name: "continuity",
+    displayName: "Continuity",
+    description: "Session state, conversational memory cache",
+    url: "continuity.dev.integratewise.ai",
+    critical: false,
+  },
+  {
+    name: "admin",
+    displayName: "Admin",
+    description: "Tenant/user/workspace CRUD, admin API",
+    url: "admin.dev.integratewise.ai",
+    critical: false,
+  },
+  {
+    name: "billing",
+    displayName: "Billing",
+    description: "Stripe/Razorpay, subscriptions, usage tracking",
+    url: "billing.dev.integratewise.ai",
+    critical: true,
+  },
+  {
+    name: "tenants",
+    displayName: "Tenants",
+    description: "Context resolution, RBAC, SSO config",
+    url: "tenants.dev.integratewise.ai",
+    critical: true,
+  },
+  {
+    name: "connector-sync",
+    displayName: "Connector Sync",
+    description: "Delta polling, background sync orchestration",
+    url: "connector-sync.dev.integratewise.ai",
+    critical: false,
+  },
+  {
+    name: "webhook-ingress",
+    displayName: "Webhook Ingress",
+    description: "Webhook intake membrane (Nango/Stripe events)",
+    url: "webhook-ingress.dev.integratewise.ai",
+    critical: false,
+  },
+  {
+    name: "folder-watcher",
+    displayName: "Folder Watcher",
+    description: "Durable Object filesystem monitor",
+    url: "folder-watcher.dev.integratewise.ai",
+    critical: false,
+  },
+  {
+    name: "workflow",
+    displayName: "Workflow",
+    description: "Workflow orchestration triggers (Queues)",
+    url: "workflow.dev.integratewise.ai",
+    critical: false,
+  },
+  {
+    name: "twin-orchestrator",
+    displayName: "Twin Orchestrator",
+    description: "Cognitive orchestrator (observe, reason, propose)",
+    url: "twin.dev.integratewise.ai",
+    critical: true,
+  },
+  {
+    name: "l2",
+    displayName: "L2 (Awareness)",
+    description: "Entity 360, high-order cognitive overlay",
+    url: "l2.dev.integratewise.ai",
+    critical: false,
+  },
+  {
+    name: "hermes",
+    displayName: "Hermes",
+    description: "Agent runtime utility",
+    url: "hermes.dev.integratewise.ai",
+    critical: false,
+  },
+];
+
+interface WorkerHealth {
+  name: string;
+  status: "healthy" | "degraded" | "down";
+  latency_p50: number;
+  latency_p95: number;
+  latency_p99: number;
+  requests_per_min: number;
+  error_rate: number;
+  cpu_percent: number;
+  memory_mb: number;
+  durable_objects_count?: number;
+  last_check: string;
+}
 
 export function ObservabilityPage() {
-  const { data, loading, error, reload } = useAdminApi<ObservabilityResponse>(
-    "/api/admin/observability"
-  );
-  const services = data?.data.services ?? [];
-  const summary = data?.data.summary;
+  // Fetch worker health from admin API
+  const { data: healthData, isLoading } = useQuery({
+    queryKey: ["admin", "workers", "health"],
+    queryFn: async () => {
+      const response = await fetch("/api/v1/admin/workers/health", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to fetch worker health");
+      return response.json() as Promise<{ workers: WorkerHealth[] }>;
+    },
+    refetchInterval: 10000, // Refresh every 10 seconds
+  });
 
-  type ServiceRow = ServiceHealthMetric & { id: string };
-  const rows: ServiceRow[] = React.useMemo(
-    () => services.map((s) => ({ ...s, id: s.service })),
-    [services]
-  );
+  const workers = healthData?.workers || [];
 
-  const cols: Array<DataTableColumn<ServiceRow>> = [
-    {
-      key: "service",
-      header: "Service",
-      render: (s) => (
-        <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-slate-400" />
-          <span className="font-medium">{s.service}</span>
-        </div>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      className: "w-[140px]",
-      render: (s) => (
-        <Badge
-          variant={
-            s.status === "healthy"
-              ? "default"
-              : s.status === "degraded"
-                ? "secondary"
-                : "destructive"
-          }
-          className="flex items-center gap-1 w-fit"
-        >
-          {s.status === "healthy" ? (
-            <CheckCircle2 className="h-3 w-3" />
-          ) : s.status === "degraded" ? (
-            <AlertTriangle className="h-3 w-3" />
-          ) : (
-            <XCircle className="h-3 w-3" />
-          )}
-          {s.status}
-        </Badge>
-      ),
-    },
-    {
-      key: "latencyMs",
-      header: "Latency",
-      className: "w-[110px]",
-      render: (s) => (
-        <span
-          className={
-            s.latencyMs > 500
-              ? "text-iw-gold font-medium"
-              : s.latencyMs > 1000
-                ? "text-iw-red font-medium"
-                : ""
-          }
-        >
-          {s.latencyMs}ms
-        </span>
-      ),
-    },
-    {
-      key: "errorRate",
-      header: "Error Rate",
-      className: "w-[110px]",
-      render: (s) => (
-        <span className={s.errorRate > 0 ? "text-iw-red font-medium" : "text-iw-forest-mid"}>
-          {(s.errorRate * 100).toFixed(1)}%
-        </span>
-      ),
-    },
-    {
-      key: "updatedAt",
-      header: "Last Check",
-      className: "w-[180px]",
-      render: (s) => new Date(s.updatedAt).toLocaleTimeString(),
-    },
-  ];
+  // Calculate aggregate metrics
+  const healthyCount = workers.filter((w) => w.status === "healthy").length;
+  const degradedCount = workers.filter((w) => w.status === "degraded").length;
+  const downCount = workers.filter((w) => w.status === "down").length;
+  const totalRequests = workers.reduce((sum, w) => sum + (w.requests_per_min || 0), 0);
+  const avgErrorRate =
+    workers.length > 0
+      ? workers.reduce((sum, w) => sum + (w.error_rate || 0), 0) / workers.length
+      : 0;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-slate-400">Admin</p>
-          <h1 className="text-2xl font-semibold">Observability & Reliability</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Real-time service health for all 17 deployed Cloudflare Workers.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => reload?.()}
-          disabled={loading}
-          className="flex items-center gap-2"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-slate-900">Observability</h1>
+        <p className="text-slate-600 mt-1">
+          Real-time health and performance metrics for all Cloudflare Workers
+        </p>
       </div>
 
-      {error ? (
-        <div className="rounded-xl border border-iw-red/20 bg-iw-red/5 p-4 text-iw-red/90 text-sm">
-          {error}
-        </div>
-      ) : null}
+      {/* Aggregate Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Services</CardTitle>
+            <Server className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{CLOUDFLARE_WORKERS.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {healthyCount} healthy · {degradedCount} degraded · {downCount} down
+            </p>
+          </CardContent>
+        </Card>
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card className="p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-400">Total Services</p>
-          <p className="text-2xl font-bold mt-2">{loading ? "…" : services.length}</p>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Requests/min</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalRequests.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">Across all workers</p>
+          </CardContent>
         </Card>
-        <Card className="p-4 bg-iw-forest/5 border-iw-forest/20">
-          <p className="text-xs uppercase tracking-widest text-iw-forest-mid">Healthy</p>
-          <p className="text-2xl font-bold mt-2 text-iw-forest">
-            {loading
-              ? "…"
-              : (summary?.healthy ?? services.filter((s) => s.status === "healthy").length)}
-          </p>
-        </Card>
-        <Card className="p-4 bg-iw-gold/5 border-iw-gold/20">
-          <p className="text-xs uppercase tracking-widest text-iw-gold">Degraded</p>
-          <p className="text-2xl font-bold mt-2 text-iw-gold">
-            {loading
-              ? "…"
-              : (summary?.degraded ?? services.filter((s) => s.status === "degraded").length)}
-          </p>
-        </Card>
-        <Card className="p-4 bg-iw-red/5 border-iw-red/20">
-          <p className="text-xs uppercase tracking-widest text-iw-red">Unhealthy</p>
-          <p className="text-2xl font-bold mt-2 text-rose-700">
-            {loading
-              ? "…"
-              : (summary?.unhealthy ?? services.filter((s) => s.status === "down").length)}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-400">Avg Latency</p>
-          <p className="text-2xl font-bold mt-2">
-            {loading
-              ? "…"
-              : `${summary?.avgLatencyMs ?? Math.round(services.reduce((sum, s) => sum + s.latencyMs, 0) / services.length || 0)}ms`}
-          </p>
-        </Card>
-      </div>
 
-      <DataTable title="Service Health Status" rows={rows} columns={cols} />
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Error Rate</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{avgErrorRate.toFixed(2)}%</div>
+            <p className="text-xs text-muted-foreground">Average across all workers</p>
+          </CardContent>
+        </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-400 mb-3">Recently Deployed</p>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-600">integratewise-webhooks</span>
-              <Badge variant="outline" className="text-xs">
-                NEW
-              </Badge>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">System Health</CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">
+              {((healthyCount / CLOUDFLARE_WORKERS.length) * 100).toFixed(0)}%
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">integratewise-billing</span>
-              <Badge variant="outline" className="text-xs">
-                NEW
-              </Badge>
-            </div>
-          </div>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-400 mb-3">Quick Actions</p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm">
-              View Logs
-            </Button>
-            <Button variant="outline" size="sm">
-              Trace Explorer
-            </Button>
-            <Button variant="outline" size="sm">
-              Alert Rules
-            </Button>
-          </div>
+            <p className="text-xs text-muted-foreground">Workers operational</p>
+          </CardContent>
         </Card>
       </div>
+
+      {/* Workers List */}
+      <Tabs defaultValue="all" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="all">All Workers ({CLOUDFLARE_WORKERS.length})</TabsTrigger>
+          <TabsTrigger value="critical">
+            Critical ({CLOUDFLARE_WORKERS.filter((w) => w.critical).length})
+          </TabsTrigger>
+          <TabsTrigger value="degraded">Issues ({degradedCount + downCount})</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="all" className="space-y-4">
+          {CLOUDFLARE_WORKERS.map((worker) => {
+            const health = workers.find((w) => w.name === worker.name);
+            return <WorkerCard key={worker.name} worker={worker} health={health} />;
+          })}
+        </TabsContent>
+
+        <TabsContent value="critical" className="space-y-4">
+          {CLOUDFLARE_WORKERS.filter((w) => w.critical).map((worker) => {
+            const health = workers.find((w) => w.name === worker.name);
+            return <WorkerCard key={worker.name} worker={worker} health={health} />;
+          })}
+        </TabsContent>
+
+        <TabsContent value="degraded" className="space-y-4">
+          {CLOUDFLARE_WORKERS.filter((worker) => {
+            const health = workers.find((w) => w.name === worker.name);
+            return health && (health.status === "degraded" || health.status === "down");
+          }).map((worker) => {
+            const health = workers.find((w) => w.name === worker.name);
+            return <WorkerCard key={worker.name} worker={worker} health={health} />;
+          })}
+        </TabsContent>
+      </Tabs>
     </div>
+  );
+}
+
+function WorkerCard({
+  worker,
+  health,
+}: {
+  worker: (typeof CLOUDFLARE_WORKERS)[0];
+  health?: WorkerHealth;
+}) {
+  const status = health?.status || "unknown";
+  const statusColor = {
+    healthy: "text-green-600 bg-green-50",
+    degraded: "text-yellow-600 bg-yellow-50",
+    down: "text-red-600 bg-red-50",
+    unknown: "text-gray-600 bg-gray-50",
+  }[status];
+
+  const statusIcon = {
+    healthy: <CheckCircle2 className="h-4 w-4" />,
+    degraded: <AlertTriangle className="h-4 w-4" />,
+    down: <Radio className="h-4 w-4" />,
+    unknown: <Clock className="h-4 w-4" />,
+  }[status];
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-start justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">{worker.displayName}</CardTitle>
+              {worker.critical && (
+                <Badge variant="outline" className="text-xs bg-red-50 text-red-600 border-red-200">
+                  CRITICAL
+                </Badge>
+              )}
+              <Badge className={`text-xs ${statusColor}`}>
+                {statusIcon}
+                <span className="ml-1 capitalize">{status}</span>
+              </Badge>
+            </div>
+            <CardDescription>{worker.description}</CardDescription>
+            <p className="text-xs text-muted-foreground font-mono">{worker.url}</p>
+          </div>
+          <Link
+            to={`/admin/observability/${worker.name}`}
+            className="text-sm text-blue-600 hover:underline"
+          >
+            View Details →
+          </Link>
+        </div>
+      </CardHeader>
+
+      {health && (
+        <CardContent className="space-y-4">
+          {/* Metrics Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <p className="text-xs text-muted-foreground">Requests/min</p>
+              <p className="text-lg font-semibold">{health.requests_per_min.toLocaleString()}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Error Rate</p>
+              <p className="text-lg font-semibold">{health.error_rate.toFixed(2)}%</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Latency P95</p>
+              <p className="text-lg font-semibold">{health.latency_p95}ms</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">CPU</p>
+              <p className="text-lg font-semibold">{health.cpu_percent}%</p>
+            </div>
+          </div>
+
+          {/* Latency Distribution */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">P50: {health.latency_p50}ms</span>
+              <span className="text-muted-foreground">P95: {health.latency_p95}ms</span>
+              <span className="text-muted-foreground">P99: {health.latency_p99}ms</span>
+            </div>
+            <Progress value={(health.latency_p95 / 1000) * 100} className="h-2" />
+          </div>
+
+          {/* Durable Objects (if applicable) */}
+          {health.durable_objects_count !== undefined && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Database className="h-3 w-3" />
+              <span>{health.durable_objects_count} active Durable Objects</span>
+            </div>
+          )}
+
+          {/* Last Check */}
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Clock className="h-3 w-3" />
+            <span>Last check: {new Date(health.last_check).toLocaleTimeString()}</span>
+          </div>
+        </CardContent>
+      )}
+    </Card>
   );
 }

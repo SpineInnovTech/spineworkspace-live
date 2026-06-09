@@ -1,9 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
+import { processAuditLog, isAuditLogFile } from "./audit-handler";
 
 export interface Env {
   FOLDER_WATCHER_DO: DurableObjectNamespace;
   PIPELINE_QUEUE: Queue;
   FOLDER_WATCHER_KEY?: string;
+  SPINE_CACHE_DB: D1Database;
+  AI_SEARCH?: any; // Cloudflare AI Search binding
 }
 
 export class FolderWatcherDO extends DurableObject {
@@ -56,6 +59,23 @@ export class FolderWatcherDO extends DurableObject {
       // Send to Pipeline Queue for normalizer ingestion
       // We send a single event per file change
       for (const event of body.events) {
+        // Check if this is an audit log file
+        if (isAuditLogFile(event.path)) {
+          if (event.content) {
+            console.log(`[FolderWatcherDO] Detected audit log file: ${event.path}`);
+            try {
+              const result = await processAuditLog(event.content, event.path, this.env);
+              console.log(
+                `[FolderWatcherDO] Processed audit log: ${result.processed} events, ${result.errors} errors`
+              );
+            } catch (error) {
+              console.error(`[FolderWatcherDO] Failed to process audit log ${event.path}:`, error);
+            }
+          }
+          // Don't send audit logs to Pipeline Queue
+          continue;
+        }
+
         const payload = {
           _entity_type: "file",
           _source_id: event.path,

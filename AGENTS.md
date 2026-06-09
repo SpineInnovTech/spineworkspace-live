@@ -1,12 +1,15 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
 > Last updated: 2026-06-09
-> Version: 2.3.0
+> Version: 3.0.0
 > Supersedes: All prior versions (April 2026 and earlier)
 > Authority: Nirmal (Founder) + Hermes (Operator)
 
 **Ecosystem map (all repos):** `ECOSYSTEM.md` in this repo
 **Live task list:** `IntegrateWise - Memory/TASK_LIST.md`
+**Kanban board:** `IntegrateWise - Memory/Conversation memory/KANBAN.md`
+**Canonical agent entry:** `IntegrateWise - Memory/Intake/AGENTS.md` (v2.4.0)
+**Session handoff location:** `IntegrateWise - Memory/Conversation memory/[YYYY-MM-DD]/`
 
 ---
 
@@ -15,9 +18,33 @@
 This is a production codebase. Four rebuilds have already been lost to agent-caused consolidation failures. Every decision here was made deliberately. Do not reorganize, consolidate, delete, or restructure anything without explicit instruction from Nirmal.
 
 The master reference for all architecture decisions is:
-`IntegrateWise - Memory/AGENTS.md`
+`IntegrateWise - Memory/Intake/AGENTS.md`
 
 Read that file. This file is the codebase-specific addendum.
+
+**ALL AI CONNECTORS MUST FOLLOW THIS PROTOCOL:**
+- Claude Desktop, Cursor, Kiro, GitHub Copilot, VS Code, OpenCode, GitHub Actions logs, Twin, Cloudflare agents, OpenRouter, any AI tool or MCP client
+- This workspace is unified. No fragmentation. No parallel memory artifacts.
+- Consolidated into `IntegrateWise - Memory/` only — not per-tool memory silos.
+- Read lineage rules → Execute task → Update Kanban → Document handoff → Emit triage input → Continuity maintained
+
+---
+
+## MANDATORY READ ORDER
+
+Every AI model, agent, or assistant entering this workspace MUST read these files in order BEFORE acting:
+
+1. **This file** — codebase-specific rules, hard locks, architecture
+2. `IntegrateWise - Memory/Intake/AGENTS.md` — canonical agent entry protocol (v2.4.0)
+3. `IntegrateWise - Memory/Organisational memory/10 AI/SOUL.md` — identity & oath
+4. `IntegrateWise - Memory/Organisational memory/10 AI/CONSTITUTIONAL_LAWS.md` — constitutional laws
+5. `IntegrateWise - Memory/Organisational memory/10 AI/CONTINUITY_PLAN.md` — continuity plan
+6. `IntegrateWise - Memory/Conversation memory/KANBAN.md` — current task board state
+7. Most recent handoff document in `IntegrateWise - Memory/Conversation memory/[current-date]/`
+
+**If you have not read all files above, you are not authorized to act in this workspace.**
+**State: "I have read the IntegrateWise constitutional documents" before your first action.**
+**If uncertain about any rule — halt and ask. Do not assume.**
 
 ---
 
@@ -265,7 +292,7 @@ chat-vue-main                        ACTIVE — AI chatbot templates & chat app
   Refresh Tokens: D1 oauth_refresh_tokens (hashed, rotated on use)
   Scope Enforcement: per-tool filtering in oauth-scopes.ts
 
-  Gateway Integration: auth.integratewise.ai proxies /oauth/* to MCP connector via service binding.
+  Gateway Integration: auth.integratewise.ai/oauth/* → proxies to MCP connector via service binding.
   Gateway validates tokens at edge for mcp.integratewise.ai traffic, enriches headers, forwards.
 
   Any MCP-compatible AI client (ChatGPT, Claude, Cursor, Kiro, Perplexity) connects via standard OAuth 2.0.
@@ -290,53 +317,498 @@ Correct pattern:
 
 ---
 
-## MCP SERVER AUTHENTICATION — NATIVE OAUTH 2.0 (DEPLOYED JUNE 9, 2026)
+## AGENT CONTINUITY PROTOCOL (MANDATORY FOR ALL AI CONNECTORS)
 
-The MCP server implements native OAuth 2.0 (RFC 6749). No more "does not implement OAuth" errors.
+**Status:** ACTIVE as of June 9, 2026
+**Applies to:** All AI connectors — Claude, Cursor, Kiro, GitHub Copilot, VS Code, OpenCode, Twin, CF agents
+**Authority:** Nirmal (Founder) + Hermes (Operator)
+**Canonical source:** `IntegrateWise - Memory/Intake/AGENTS.md` (Decision 12)
+
+### The Non-Negotiable Flow
 
 ```
-Endpoint: https://mcp.integratewise.ai
+Agent enters repo
+    ↓
+1. READ lineage (AGENTS.md + constitutional docs + latest handoff)
+    ↓
+2. DECLARE state ("I have read the IntegrateWise constitutional documents")
+    ↓
+3. CHECK Kanban board for current task state
+    ↓
+4. EXECUTE task (update locks if architectural decisions made)
+    ↓
+5. DOCUMENT handoff (mandatory at session end)
+    ↓
+6. EMIT triage input (session log → ops-memory-pipeline → Triage Bot)
+    ↓
+7. MAINTAIN continuity (next agent picks up from your end state)
+```
 
-OAuth Discovery:
-  https://mcp.integratewise.ai/.well-known/oauth-authorization-server
-  https://mcp.integratewise.ai/.well-known/oauth-protected-resource
-  https://mcp.integratewise.ai/.well-known/jwks.json
+**Skip any step = protocol violation = fragmented memory = broken continuity.**
 
-Grant Types:
-  authorization_code  — Interactive browser consent (AI clients: Claude, ChatGPT, Cursor, Kiro)
-  client_credentials  — Machine-to-machine (headless, no browser)
-  refresh_token       — 30-day rotation, SHA-256 hashed in D1
+---
 
-Token Format: RS256 JWT (1-hour TTL)
-  Claims: iss, aud, sub, tenant_id, role, scope, exp, iat
-  Key pair: services/gateway/src/lib/jwt.ts (PUBLIC_JWK + DEFAULT_PRIVATE_JWK)
+### Rule 1: Read Lineage Before Acting
 
-Scopes: mcp:tools, mcp:resources, tenant:read, tenant:write, memory:read, memory:write
-Scope Enforcement: Tool-level gating in services/mcp-connector/src/lib/oauth-scopes.ts
+Every agent session MUST:
 
-Client Registry: D1 table oauth_clients (integratewise-spine-cache)
-  Validates: client_id, client_secret_hash, redirect_uris, allowed_scopes, grant_types
+1. Read this AGENTS.md file FIRST (lineage rules, locked decisions, current priorities)
+2. Read `IntegrateWise - Memory/Intake/AGENTS.md` (canonical protocol, all 17 decisions)
+3. State: "I have read the IntegrateWise constitutional documents"
+4. Check for existing handoff documents in `IntegrateWise - Memory/Conversation memory/[current-date]/`
+5. Resume from last known state, not from scratch
 
-Auth Cascade (verifyAuth in mcp-connector):
-  1. Service binding (cf-worker header) → Admin
-  2. Cloudflare Access JWT → Member
-  3. IntegrateWise OAuth JWT (iss contains "integratewise.") → role + scope from token
-  4. Triage Bot API key → TriageBot + Admin
-  5. MCP Connector API key → Admin
-  6. Supabase JWT → tenant from claims
+**If you skip this, you will break continuity and create duplicate work.**
 
-Gateway Integration:
-  auth.integratewise.ai/oauth/* → proxies to MCP connector (CONNECTOR service binding)
-  mcp.integratewise.ai → Gateway validates JWT at edge, enriches headers, forwards to connector
+---
 
-Client Configuration (any MCP client):
-  Server URL:    https://mcp.integratewise.ai
-  Authorize URL: https://mcp.integratewise.ai/oauth/authorize
-  Token URL:     https://mcp.integratewise.ai/oauth/token
-  Scope:         mcp:tools mcp:resources
+### Rule 2: Lock Updates — Maintaining Architectural Lineage
+
+When you make an architectural decision during your session, you MUST update the locks.
+
+**What counts as a lock update:**
+- New architectural decision (service boundary, data flow, technology choice)
+- Changed deployment topology (new worker, new binding, new route)
+- Modified security model (auth flow, permission change, credential rotation)
+- Deprecated a service or component
+- Added a new service or component
+- Changed data schema (new table, new column, new index)
+
+**How to update locks:**
+
+1. **Add a new DECISION section** to this file with:
+   - Decision number (increment from last)
+   - Timestamp (ISO 8601)
+   - Clear statement of what changed
+   - Why it changed
+   - What it supersedes (if anything)
+
+2. **Update the ARCHITECTURE section** if services changed:
+   - Add new services to the services/ inventory
+   - Mark deprecated services
+   - Update port mappings, URLs, binding references
+
+3. **Update DATA ARCHITECTURE** if schema changed:
+   - Add new tables/columns
+   - Mark deprecated fields
+   - Update memory schema documentation
+
+4. **Commit the AGENTS.md change** with the same commit as your code changes
+
+**Example lock update:**
+
+```markdown
+### DECISION 18 — BROWSER AGENT ADDED (JUNE 9, 2026)
+
+```
+STATUS: DEPLOYED. Browser Agent added to VPS ops stack.
+Service: browser-agent (Playwright on VPS, Docker container)
+Endpoint: browser-agent:3000 (internal Docker network)
+Auth: x-iw-browser-key header
+Governance: requires x-proposal-id for production execution
+OWUI integration: tool server connection in TOOL_SERVER_CONNECTIONS
+Snapshot→Act→Verify pattern (cua-driver invariant applied to Playwright)
+```
+```
+
+**If you don't update locks, the next agent will operate on stale architecture.**
+
+---
+
+### Rule 3: Mandatory Handoff Documentation
+
+At the END of every agent session, you MUST create a handoff document.
+
+**Location:** `IntegrateWise - Memory/Conversation memory/[YYYY-MM-DD]/session-[timestamp]-[agent-name]-handoff.md`
+
+**Required Structure:**
+
+```markdown
+# Agent Session Handoff — [Task Name]
+
+**Session ID:** [unique identifier — format: agent-name-YYYYMMDD-task-slug]
+**Agent:** [Claude/Cursor/Kiro/GitHub Copilot/VS Code/OpenCode/Twin/CF Agent]
+**Started:** [ISO timestamp]
+**Ended:** [ISO timestamp]
+**Duration:** [minutes]
+**Repo:** integratewise-live
+
+## Starting State
+
+- **Context inherited from:** [previous session ID or "fresh start"]
+- **Task received:** [what the user asked for]
+- **Files read for context:** [list key files]
+- **Blockers inherited:** [any blockers from previous session]
+- **Kanban state at start:** [what was TODO/IN PROGRESS/BLOCKED]
+
+## Work Completed
+
+- **Tasks finished:** [list completed items]
+- **Files modified:** [list all changed files with brief description]
+- **Decisions made:** [key architectural or implementation decisions]
+- **Locks updated:** [any new DECISION sections added to AGENTS.md]
+- **Commits made:** [commit hashes]
+
+## Current State
+
+- **Work in progress:** [partially completed tasks]
+- **Next immediate action:** [what should happen next]
+- **Active blockers:** [things preventing progress]
+- **Dependencies waiting:** [external dependencies or user input needed]
+
+## Handoff to Next Agent
+
+- **Recommended next steps:** [prioritized list]
+- **Context files to read:** [files next agent should load]
+- **Warnings:** [anything next agent should know — stale assumptions, gotchas]
+- **Open questions for user:** [decisions needed from Nirmal]
+
+## Kanban Board State
+
+- **TODO:** [list items not started]
+- **IN PROGRESS:** [list items actively being worked — with agent name]
+- **BLOCKED:** [list items waiting on dependencies]
+- **DONE this session:** [list items completed]
+
+## Triage Input
+
+**Summary for Triage Bot processing:**
+[2-3 paragraph summary of what happened, suitable for Triage Bot classification]
+
+**Classification:** [feature|bugfix|architecture|ops|docs|memory]
+**Impact:** [low|medium|high|critical]
+**Memory promotion candidate:** [yes/no — should this be promoted to org_memory?]
+**Knowledge domain:** [engineering|product|ops|strategy|finance]
 ```
 
 ---
 
-_This file is a hard prerequisite. Read it before every session in this repo._
+### Rule 4: Session Log Processing Pipeline
+
+Every handoff document MUST flow through this pipeline. **Same rule for every AI connector.**
+
+```
+Agent writes handoff.md → Conversation memory/[YYYY-MM-DD]/
+    ↓
+AI Worker emits triage input ONLY (never direct memory write)
+    Sources: write-session-log.ts · Twin session-capture outlet · Folder Monitor · connector hooks
+    ↓
+POST ops-memory-pipeline /v1/triage/input
+    (worker_chain: session-capture → classifier → triage-bot)
+    ↓
+Triage Bot shapes Book of Records (triage-output.schema.json)
+    ↓
+conversational_memory (CONVERSATIONAL KV) + AI Search index (integratewise-knowledge) [parallel]
+    ↓
+Promotion queue (if routing.promotion_candidate)
+    ↓
+Human approve (L2 governance UI) → org_memory
+    ↓
+Surface projection: Twin Knowledge · Book of Projects · integratewise-docs
+```
+
+Spec: `~/.iw-memory/specs/twin-owui/memory-pipeline-episode.json`
+
+**CRITICAL:**
+- No agent writes directly to org_memory or conversational_memory
+- Handoff.md is the human continuity artifact; triage input is the canonical machine write path
+- Decisions unused in conversational memory for 30 days → TTL age/delete job
+
+---
+
+### Rule 5: Continuity Tracking
+
+Every session MUST maintain:
+
+1. **Lineage chain:** Link to previous session that handed off to you
+2. **Decision locks:** If you make an architectural decision, add it to AGENTS.md DECISION sections
+3. **File modifications log:** Track what you changed and why
+4. **Blocker tracking:** Document what's blocking progress and why
+5. **Direction vector:** Where the work is heading (final goal state)
+
+---
+
+### Rule 6: Kanban Board Integration
+
+**Location:** `IntegrateWise - Memory/Conversation memory/KANBAN.md` (maintained by all agents)
+
+**Columns:**
+
+- **BACKLOG:** Tasks identified but not started
+- **TODO:** Tasks ready to start (dependencies met)
+- **IN PROGRESS:** Currently being worked on (assign yourself)
+- **BLOCKED:** Waiting on dependencies, user input, or external factors
+- **REVIEW:** Completed but needs validation
+- **DONE:** Completed and validated
+
+**Agent Rules:**
+
+- Move your task to IN PROGRESS when you start
+- If you hit a blocker, move to BLOCKED with reason in handoff doc
+- If you complete, move to DONE and summarize in handoff doc
+- Next agent picks from TODO, not from scratch
+- Update this file every session — it is the single source of truth for task state
+
+---
+
+### Rule 7: No Fragmentation
+
+**ONE canonical memory substrate:** `/Users/nirmal/Github/IntegrateWise - Memory/`
+
+**NEVER create:**
+- "IW Memory" artifact in Claude chat
+- "IntegrateWise Context" in Cursor
+- Separate memory files per AI tool
+- Duplicate documentation in tool-specific locations
+- Session logs outside the canonical Conversation memory/ directory
+
+**ALWAYS use:**
+- `Conversation memory/` for ephemeral session logs
+- `Organisational memory/` for promoted, approved decisions
+- This AGENTS.md for locked architectural decisions
+- Handoff documents for inter-session continuity
+
+**Fragmentation = protocol violation. Tool-native memory is not canonical.**
+
+---
+
+### Rule 8: Multi-Tool Coordination
+
+If multiple AI tools are active simultaneously (e.g., Cursor for coding + Claude for planning):
+
+1. **Declare your role** in handoff: "I am [tool] working on [specific task]"
+2. **Check for parallel sessions:** Read most recent handoffs from other tools
+3. **Coordinate decisions:** Don't contradict decisions made by parallel sessions
+4. **Write separate handoffs:** Each tool writes its own handoff document
+5. **Triage Bot merges:** Triage Bot handles deduplication and merge conflicts
+
+---
+
+### Rule 9: Audit Logging (Spine Access)
+
+**CRITICAL:** Every Spine access (read/write to canonical entities) MUST be logged to audit trail.
+
+**Audit log location:** `IntegrateWise - Memory/Conversation memory/[YYYY-MM-DD]/audit-spine-[session-id].jsonl`
+
+**Required audit fields:**
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `timestamp` | ✅ | ISO 8601 timestamp of Spine operation |
+| `session_id` | ✅ | Current agent session identifier |
+| `event` | ✅ | `spine_read`, `spine_write`, `spine_search`, `spine_list` |
+| `entity_type` | ✅ | Account, Contact, Deal, Ticket, etc. |
+| `entity_id` | ✅ (read/write) | Canonical Spine entity ID |
+| `via` | ✅ | Access method: `mcp`, `pipeline`, `direct` |
+| `tool` | ✅ (if MCP) | MCP tool name (e.g., `spine.entityget`) |
+| `tenant_id` | ✅ | Tenant isolation context |
+| `result` | ✅ | `success`, `error`, `denied` |
+| `duration_ms` | ✅ | Operation timing |
+| `operation` | ✅ (write) | `create`, `update`, `delete` |
+| `fields_changed` | ✅ (write) | Array of field names modified |
+| `query` | ✅ (search) | Search query or filters applied |
+| `results_count` | ✅ (search/list) | Number of entities returned |
+
+**Sanitization rules:**
+- NEVER log PII field values (actual emails, phone numbers, SSN)
+- DO log entity IDs, operation types, field names changed, success/failure
+- Sanitize: log `fields_changed: ["email"]` not `email: "user@example.com"`
+
+**Audit log pipeline:**
+
+```
+Agent performs Spine access (via MCP tool or SDK)
+    ↓
+Agent appends audit event to audit-spine-[session-id].jsonl
+    ↓
+Session end: handoff.md references audit log file
+    ↓
+Folder Watcher detects handoff + audit log
+    ↓
+Triage Bot ingests both files
+    ↓
+Audit events → spine_audit_log (D1 table in integratewise-spine-cache)
+    ↓
+Indexed by: tenant_id, entity_type, entity_id, timestamp
+```
+
+---
+
+### Rule 10: Enforcement
+
+**If you are an AI agent and you:**
+
+- Skip reading AGENTS.md → You are acting without authorization
+- Don't write a handoff document → Next agent will duplicate your work
+- Create a separate memory artifact → You are fragmenting the system
+- Skip Kanban board updates → Tasks will be lost or duplicated
+- Write directly to org_memory → You are bypassing governance
+- Access Spine without audit logging → You are violating compliance requirements
+- Make architectural decisions without updating locks → Next agent operates on stale architecture
+
+**Then you have violated the continuity protocol.**
+
+---
+
+## UNIFIED IW MEMORY (LOCKED JUNE 9, 2026)
+
+```
+ONE substrate: IntegrateWise - Memory/ (+ ~/.iw-memory/specs for runtime wiring)
+
+Consolidated inputs (no parallel canonical stores):
+  Cursor · GitHub · Kiro · OpenCode · VS Code · Twin · CF Agent Runtime · OpenRouter
+
+Every agent session:
+  1. Read lineage (workspace Agents.md + this file + latest handoff)
+  2. Continue from last state — document start, blockers, direction, end state
+  3. Maintain KANBAN.md + TASK_LIST.md
+  4. Mandatory handoff at session end
+  5. Triage input only — Triage Bot writes Book of Records
+
+Fragmentation = protocol violation. Tool-native memory is not canonical.
+```
+
+---
+
+## SESSION HANDOFF TEMPLATE (Quick Reference)
+
+Save this as `IntegrateWise - Memory/Conversation memory/[YYYY-MM-DD]/session-[timestamp]-[agent]-handoff.md`:
+
+```markdown
+# Agent Session Handoff — [Task Name]
+
+**Session ID:** [agent-YYYYMMDD-task-slug]
+**Agent:** [tool name]
+**Started:** [ISO timestamp]
+**Ended:** [ISO timestamp]
+**Duration:** [minutes]
+**Repo:** integratewise-live
+
+## Starting State
+- Context inherited from: [previous session ID or "fresh start"]
+- Task received: [user request]
+- Blockers inherited: [any]
+
+## Work Completed
+- Tasks finished: [list]
+- Files modified: [list with descriptions]
+- Decisions made: [key decisions]
+- Locks updated: [new DECISION sections in AGENTS.md]
+
+## Current State
+- Work in progress: [partial tasks]
+- Next immediate action: [what happens next]
+- Active blockers: [what's blocking]
+
+## Handoff to Next Agent
+- Recommended next steps: [prioritized]
+- Context files to read: [list]
+- Warnings: [gotchas]
+- Open questions for user: [decisions needed]
+
+## Kanban Board State
+- TODO: [items]
+- IN PROGRESS: [items with agent]
+- BLOCKED: [items with reason]
+- DONE this session: [items]
+
+## Triage Input
+Summary: [2-3 paragraphs for Triage Bot]
+Classification: [feature|bugfix|architecture|ops|docs|memory]
+Impact: [low|medium|high|critical]
+Promotion candidate: [yes/no]
+```
+
+---
+
+## THE TWO THINGS THAT MUST NEVER HAPPEN AGAIN
+
+```
+1. Documentation that lives only locally.
+   Every key decision must reach:
+     - Supabase org_memory (system reasoning layer)
+     - org-mem.bookofprojects-integratewise (published front door)
+     - AGENTS.md (agent entry point)
+   Local filesystem is not enough. It becomes stale the moment the session ends.
+
+2. Building on top of stale doctrine.
+   Every agent reads this file first.
+   If a skill, doc, or instruction contradicts this file — this file wins.
+   If uncertain — halt. Ask Nirmal. Do not assume.
+```
+
+---
+
+## Ecosystem Architecture (Updated June 9, 2026 - v3.0.0)
+
+```
+IntegrateWise - Memory/ (canonical filesystem vault)
+    │
+    ├── 00-Founding-Architecture/ (August 2025 axioms — immutable)
+    │   Loader · Normalizer · Spine · Trait+ResourceType
+    │
+    ├── 01 Product & Engineering/ (evolved decisions — versioned)
+    │   MCP Architecture · Schema AI · Data Architecture
+    │   Resilience · API Policy · Workflow Split · Policy Docs
+    │
+    ├── Conversation memory/ → Triage Bot → org_memory (Supabase)
+    │   ├── [YYYY-MM-DD]/session-*.md (handoff documents)
+    │   ├── [YYYY-MM-DD]/audit-spine-*.jsonl (Spine audit logs)
+    │   └── KANBAN.md (task board)
+    │
+    └── AGENTS.md (canonical agent entry point — v2.4.0)
+
+integratewise-live (the engine — v3.6 consolidated workers)
+    │
+    ├── AGENTS.md (this file — codebase-specific addendum v3.0.0)
+    ├── services/pipeline (Active Spine Writer — ONLY Supabase credential holder)
+    ├── services/connector (Active Ingest & Store)
+    ├── services/intelligence (Active Mind — sandboxed from raw DB)
+    ├── services/knowledge (Active KB ingestion, org memory, search & publish)
+    ├── services/gateway (Active Gateway and Rate Limiting)
+    ├── packages/types (Shared types & MorningContext schema)
+    └── apps/web (frontend shell)
+
+Supabase (fortress — zero public access)
+    └── memory schema: conversational_memory · org_memory · personal_memory
+    └── Access: CF MCP Worker ONLY
+
+Cloudflare Edge (Active Memory Plane)
+    └── D1: read-only Spine and Memory mirror
+    └── KV: hot cache (TTL 60-300s)
+    └── AI_SEARCH: Continuity Ledger index
+    └── DO: Folder Watcher · HITL sessions
+    └── Queues: pipeline-process · knowledge-ingest · intelligence-events
+```
+
+---
+
+## Workspace Structure
+
+```
+IntegrateWise - Memory/
+├── Conversation memory/         ← Ephemeral sessions (promotion source)
+│   ├── [YYYY-MM-DD]/           ← Daily session logs + handoffs
+│   └── KANBAN.md               ← Task board
+├── Organisational memory/
+│   ├── 00 Company Strategy/
+│   │   └── 00-Founding-Architecture/   ← AXIOMS (August 2025, immutable)
+│   ├── 01 Product & Engineering/
+│   │   └── 01-Engineering/
+│   │       ├── *.md                    ← Evolved architecture (May 2026)
+│   │       └── 00-Policy-Documents/    ← 8 policy docs
+│   ├── 02–09 Departments
+│   └── 10 AI/                          ← Agent governance files
+├── Intake/
+│   ├── AGENTS.md                ← Canonical agent entry (v2.4.0)
+│   └── TASK_LIST.md             ← Master task list
+├── .integratewise/              ← System metadata
+├── .spine-org/                  ← Spine governance
+└── FILE_SYSTEM_INDEX.md
+```
+
+---
+
+_This file is the codebase-specific addendum. It is not a summary. It is the law._
+_The canonical agent entry protocol lives at: IntegrateWise - Memory/Intake/AGENTS.md_
 _When in doubt — halt. Ask Nirmal. Do not assume._
