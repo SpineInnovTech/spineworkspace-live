@@ -1,8 +1,77 @@
 # IntegrateWise — Frontend Layer Map
 
-> **Version:** 1.0 | **Date:** June 7, 2026 | **Status:** FINAL
+> **Version:** 2.0 | **Date:** June 9, 2026 | **Status:** FINAL
 > **Repo:** integratewise-live/apps/web/
 > **Design:** Forest + Paper tokens (--iw-forest, --iw-paper, --iw-gold)
+> **Data Layer:** CF Gateway (`gateway.dev.integratewise.ai`) — zero Supabase frontend dependency
+> **Auth:** OAuth 2.0 via `auth.integratewise.ai` (RS256 JWT, 1hr access, 30d refresh)
+> **Provider:** `VITE_SPINE_PROVIDER=gateway-proxy` (live), `local-mock` (dev), `spine-db` (legacy)
+
+---
+
+## Frontend Infrastructure (CF Gateway Wiring — Complete June 9, 2026)
+
+All data flows through CF Workers. Zero direct Supabase from the browser.
+
+### Core Modules
+
+| Module              | Path                                 | Purpose                                                    |
+| ------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| AuthManager         | `src/lib/auth-manager.ts`            | OAuth 2.0 token lifecycle (PKCE, refresh, coalescing)      |
+| GatewayHttpClient   | `src/lib/gateway-client.ts`          | HTTP client (retry, 401/429/5xx, offline queue)            |
+| SpineGatewayAdapter | `src/utils/spine/gateway-adapter.ts` | Drop-in `spineClient` replacement via Gateway              |
+| SSE Client          | `src/lib/sse-client.ts`              | Real-time signals (exponential backoff + polling fallback) |
+| Query Client        | `src/lib/query-client.ts`            | TanStack Query singleton (30s stale, 5m GC)                |
+| Onboarding Machine  | `src/lib/onboarding.ts`              | 4-step state machine (localStorage persistence)            |
+| Onboarding API      | `src/lib/onboarding-api.ts`          | Step 1–4 API calls + retry + resume                        |
+
+### React Hooks
+
+| Hook                              | Path                             | Purpose                                |
+| --------------------------------- | -------------------------------- | -------------------------------------- |
+| `useAuth()`                       | `src/hooks/use-auth.ts`          | user, isAuthenticated, signIn, signOut |
+| `useHydration()`                  | `src/hooks/use-hydration.ts`     | Morning-context + delta invalidation   |
+| `useSyncProgress(provider)`       | `src/hooks/use-sync-progress.ts` | Creamy Layer polling (2s)              |
+| `usePublicFlags/Pricing/Status()` | `src/hooks/use-public-data.ts`   | No-auth landing page data              |
+| `useSSE()`                        | `src/hooks/use-sse.ts`           | Real-time signal subscription          |
+| `useGatewayQuery()`               | `src/hooks/use-gateway-query.ts` | TanStack + Gateway convenience         |
+
+### Contexts
+
+| Context         | Path                               | Purpose                                   |
+| --------------- | ---------------------------------- | ----------------------------------------- |
+| AuthProvider    | `src/contexts/auth-context.tsx`    | Auth state for all components             |
+| NetworkProvider | `src/contexts/network-context.tsx` | Offline detection + write failure surface |
+
+### Build Enforcement
+
+| Mechanism   | Path                                        | Purpose                                         |
+| ----------- | ------------------------------------------- | ----------------------------------------------- |
+| Vite Plugin | `vite-plugins/no-supabase-gateway-proxy.ts` | Fails build if Supabase in gateway-proxy bundle |
+| CI Script   | `scripts/check-no-supabase.ts`              | Post-build scan of dist/assets/\*.js            |
+
+### Auth Flow
+
+```
+User → auth.integratewise.ai/oauth/authorize (PKCE + state)
+     → OAuth consent
+     → /auth/callback?code=...&state=...
+     → AuthManager.handleCallback() → token pair
+     → Access token in memory, refresh in localStorage (iw_rt_{userId})
+     → Proactive refresh at exp - 5min
+     → On 401: single coalesced refresh → replay queued requests
+```
+
+### Data Flow (Authenticated)
+
+```
+Component → spineClient.from("table").select().eq() → SpineGatewayAdapter
+         → QueryBuilder collects filters → .then() resolves
+         → GatewayHttpClient.get(path, params)
+         → Authorization: Bearer {token}, x-tenant-id: {tenant}
+         → CF Gateway validates → D1/KV → response
+         → { data, error } (Supabase-compatible shape)
+```
 
 ---
 
@@ -223,21 +292,54 @@ All domains follow: `GET /api/v1/pipeline/entities?type={entity_type}` for entit
 
 All frontend calls go through `gateway.dev.integratewise.ai`:
 
-| Pattern                                     | Purpose             | Used By                     |
-| ------------------------------------------- | ------------------- | --------------------------- |
-| `GET /api/v1/projections/morning-context`   | Morning briefing    | L1 /desk                    |
-| `GET /api/v1/projections/entity360/:id`     | Full entity view    | L1 Entity 360, L2 panels    |
-| `GET /api/v1/projections/governance/board`  | Tasks + proposals   | L1 governance views         |
-| `GET /api/v1/projections/inbox`             | Unified queue       | L1 /inbox                   |
-| `GET /api/v1/pipeline/entities?type=X`      | Entity queries      | L1 all domain views         |
-| `GET /api/v1/intelligence/signals`          | Active signals      | L2 triggers, L1 today views |
-| `GET /api/v1/connector/list`                | Connector catalog   | L0 + L1 /connectors         |
-| `GET /api/v1/knowledge/memories`            | Org memory browse   | L1 knowledge views          |
-| `POST /api/v1/auth/login`                   | Email/password auth | L0                          |
-| `GET /api/v1/auth/me`                       | Session validation  | All layers                  |
-| `GET /api/v1/workspace/dashboard?domain=X`  | Domain dashboard    | L1 work dashboards          |
-| `GET /api/v1/workspace/bi/department/:dept` | Department data     | L1 BizOps views             |
+### Auth Endpoints (auth.integratewise.ai)
+
+| Pattern                | Purpose                       | Used By                                      |
+| ---------------------- | ----------------------------- | -------------------------------------------- |
+| `GET /oauth/authorize` | Initiate OAuth (PKCE + state) | AuthManager.signIn()                         |
+| `POST /oauth/token`    | Exchange code / refresh       | AuthManager.handleCallback(), refreshToken() |
+| `POST /oauth/revoke`   | Revoke refresh token          | AuthManager.signOut()                        |
+
+### Public Endpoints (no auth required)
+
+| Pattern                      | Purpose       | Used By            |
+| ---------------------------- | ------------- | ------------------ |
+| `GET /api/v1/public/flags`   | Feature flags | usePublicFlags()   |
+| `GET /api/v1/public/pricing` | Pricing data  | usePublicPricing() |
+| `GET /api/v1/public/status`  | System status | usePublicStatus()  |
+
+### Authenticated Endpoints
+
+| Pattern                                      | Purpose            | Used By                     |
+| -------------------------------------------- | ------------------ | --------------------------- |
+| `GET /api/v1/projections/morning-context`    | Morning briefing   | useHydration(), L1 /desk    |
+| `GET /api/v1/projections/entity360/:id`      | Full entity view   | L1 Entity 360, L2 panels    |
+| `GET /api/v1/projections/governance/board`   | Tasks + proposals  | L1 governance views         |
+| `GET /api/v1/projections/inbox`              | Unified queue      | L1 /inbox                   |
+| `GET /api/v1/pipeline/entities?type=X`       | Entity queries     | L1 all domain views         |
+| `GET /api/v1/pipeline/status?connector=X`    | Creamy Layer sync  | useSyncProgress()           |
+| `GET /api/v1/pipeline/delta-status`          | Delta check        | useHydration() background   |
+| `GET /api/v1/intelligence/signals`           | Active signals     | L2 triggers, L1 today views |
+| `GET /api/v1/connector/list`                 | Connector catalog  | L0 + L1 /connectors         |
+| `GET /api/v1/connectors/:provider/authorize` | OAuth redirect URL | Onboarding Step 3           |
+| `GET /api/v1/connectors/:provider/callback`  | OAuth callback     | Onboarding Step 3           |
+| `GET /api/v1/knowledge/memories`             | Org memory browse  | L1 knowledge views          |
+| `POST /api/v1/workspace/initialize`          | Create workspace   | Onboarding Step 1           |
+| `POST /api/v1/workspace/configure-domain`    | Domain config      | Onboarding Step 2           |
+| `POST /api/v1/workspace/configure-rbac`      | RBAC config        | Onboarding Step 2           |
+| `POST /api/v1/workspace/activate`            | Finalize setup     | Onboarding Step 4           |
+| `GET /api/v1/workspace/dashboard?domain=X`   | Domain dashboard   | L1 work dashboards          |
+| `GET /api/v1/workspace/bi/department/:dept`  | Department data    | L1 BizOps views             |
+| `GET /api/v1/auth/me`                        | Session validation | All layers                  |
+
+### Real-Time Endpoints
+
+| Pattern                         | Purpose             | Used By                              |
+| ------------------------------- | ------------------- | ------------------------------------ |
+| `GET /stream/signals`           | SSE signal delivery | sseClient / useSSE()                 |
+| `GET /stream/pipeline-progress` | SSE sync progress   | useSyncProgress() (optional upgrade) |
 
 ---
 
 _One app. Five layers. Personal + Work. Same Spine. Same gateway. Same memory._
+_Auth: OAuth 2.0 (RS256). Data: CF Gateway → D1/KV. Real-time: SSE. Zero Supabase frontend._

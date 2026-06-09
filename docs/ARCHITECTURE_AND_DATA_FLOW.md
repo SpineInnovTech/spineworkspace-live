@@ -1,14 +1,15 @@
 # IntegrateWise — Overall Architecture & Data Flow
 
-> **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.1
+> **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.2
 > **Status:** Canonical | LIVE — all services deployed and responding
 > **Auth:** Cloudflare Access (Google + GitHub) + Gateway D1 JWT. Zero Supabase auth.
+> **Frontend:** CF Gateway wiring COMPLETE (June 9, 2026). Zero Supabase frontend dependency.
 >
-> **Changelog v1.1 (2026-06-09):** reframed product as the IW Continuity Bridge
-> (Twin reads via continuity-tool-server → pipeline; MCP is the external door);
-> standardized MCP tool count to 20; auth migrated to CF Access + Gateway JWT
-> (Supabase is fortress DATA only); clarified Supabase is usage-allocated —
-> promoted tenants only, initial users run edge-only on D1.
+> **Changelog v1.2 (2026-06-09):** Frontend fully wired to CF Gateway. AuthManager
+> (OAuth 2.0 PKCE + token refresh), GatewayHttpClient (retry/offline), SpineGatewayAdapter
+> (drop-in spineClient replacement), SSE real-time, TanStack Query, onboarding API,
+> hydration hooks, network context, build-time Supabase enforcement all implemented.
+> 14/14 spec tasks complete. E2E tests added.
 
 ---
 
