@@ -13,6 +13,7 @@
  * Per: docs/tech/CLOUDFLARE_ZERO_TRUST_TWIN_OPENWEBUI_PROVISIONING.md §14
  */
 
+import { isCustomerZeroTenant } from "@integratewise/types";
 import { signJWT } from "./lib/jwt";
 import type { Env } from "./index";
 
@@ -102,6 +103,24 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
 
   if (!domain) {
     return json({ error: "Missing required field: domain" }, 400);
+  }
+
+  // Customer Zero always has Twin entitlement (enterprise dogfood tenant)
+  if (!isCustomerZeroTenant(tenantId)) {
+    try {
+      const tenantRow = await env.DB.prepare(`SELECT plan FROM tenants WHERE id = ?`)
+        .bind(tenantId)
+        .first<{ plan: string }>();
+      const plan = tenantRow?.plan || "free";
+      if (plan === "free") {
+        return json(
+          { error: "Twin not available on free plan. Upgrade to access L3 Twin Workbench." },
+          403
+        );
+      }
+    } catch {
+      /* proceed if plan lookup fails */
+    }
   }
 
   // ─── Resolve user profile from D1 ───────────────────────────────────────

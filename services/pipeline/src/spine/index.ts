@@ -5,6 +5,7 @@ import {
   validateEntityType,
   CANONICAL_ENTITY_TYPE_ALIASES,
   ALL_CANONICAL_ENTITY_TYPES,
+  resolveCustomerZeroTenantId,
 } from "@integratewise/types";
 import { assembleEntity360, assembleEntity360Batch } from "./entity360-assembler.js";
 import { vaultWrite } from "./vault";
@@ -390,7 +391,7 @@ async function writeToSpine(
       const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
         .bind(tenantId)
         .first<{ plan: string }>();
-      if (tenant?.plan === "free" || tenant?.plan === "personal" || tenantId === "tenant-iw-101") {
+      if (tenant?.plan === "free" || tenant?.plan === "personal") {
         isFreeOrPersonal = true;
       }
     } catch (err) {
@@ -545,7 +546,7 @@ export default {
           const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
             .bind(tid)
             .first<{ plan: string }>();
-          if (tenant?.plan === "free" || tenant?.plan === "personal" || tid === "tenant-iw-101") {
+          if (tenant?.plan === "free" || tenant?.plan === "personal") {
             isFreeOrPersonal = true;
           }
         } catch (err) {
@@ -653,7 +654,7 @@ export default {
           const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
             .bind(tid)
             .first<{ plan: string }>();
-          if (tenant?.plan === "free" || tenant?.plan === "personal" || tid === "tenant-iw-101") {
+          if (tenant?.plan === "free" || tenant?.plan === "personal") {
             isFreeOrPersonal = true;
           }
         } catch (err) {
@@ -770,11 +771,7 @@ export default {
           const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
             .bind(tenantId)
             .first<{ plan: string }>();
-          if (
-            tenant?.plan === "free" ||
-            tenant?.plan === "personal" ||
-            tenantId === "tenant-iw-101"
-          ) {
+          if (tenant?.plan === "free" || tenant?.plan === "personal") {
             isFreeOrPersonal = true;
           }
         } catch {}
@@ -888,11 +885,7 @@ export default {
           const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
             .bind(tenantId)
             .first<{ plan: string }>();
-          if (
-            tenant?.plan === "free" ||
-            tenant?.plan === "personal" ||
-            tenantId === "tenant-iw-101"
-          ) {
+          if (tenant?.plan === "free" || tenant?.plan === "personal") {
             isFreeOrPersonal = true;
           }
         } catch {}
@@ -956,11 +949,7 @@ export default {
           const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
             .bind(tenantId)
             .first<{ plan: string }>();
-          if (
-            tenant?.plan === "free" ||
-            tenant?.plan === "personal" ||
-            tenantId === "tenant-iw-101"
-          ) {
+          if (tenant?.plan === "free" || tenant?.plan === "personal") {
             isFreeOrPersonal = true;
           }
         } catch {}
@@ -1013,11 +1002,7 @@ export default {
           const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
             .bind(tenantId)
             .first<{ plan: string }>();
-          if (
-            tenant?.plan === "free" ||
-            tenant?.plan === "personal" ||
-            tenantId === "tenant-iw-101"
-          ) {
+          if (tenant?.plan === "free" || tenant?.plan === "personal") {
             isFreeOrPersonal = true;
           }
         } catch {}

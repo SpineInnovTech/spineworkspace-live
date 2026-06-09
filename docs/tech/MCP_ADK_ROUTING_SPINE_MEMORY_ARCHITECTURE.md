@@ -1,6 +1,6 @@
 # IntegrateWise — MCP + ADK + Routing + Spine Cache + Memory Architecture
 
-> **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.1
+> **Date:** 2026-06-09 | **Authority:** Nirmal (Founder) | **Version:** 1.2
 > **Status:** Canonical | LIVE — MCP server (20 tools), Spine, and memory loop responding
 > **Scope:** The read/consumption stack and the governed write stack, end to end.
 > Companion to `docs/ARCHITECTURE_AND_DATA_FLOW.md` (system-wide flow) and
@@ -9,6 +9,11 @@
 ---
 
 ## Changelog
+
+**v1.2 (2026-06-09) — Codebase Mapping & Implementation Status**
+
+- Mapped the architectural layers (ADK, MCP, Spine, Registry Cache, A2A/LLM Communication, Session Logs, and Voice) to their actual locations in the repository.
+- Documented implementation status and client/server mechanics for each component.
 
 **v1.1 (2026-06-09) — Clarified Canonical Architecture**
 
@@ -198,28 +203,40 @@ TOOL MCP          Executes capabilities. Governed.
                      is L2-only, never chat — see §2 wall 5.)
 ```
 
-### MCP access (live)
+### MCP access (live) — Native OAuth 2.0 (deployed June 9, 2026)
 
 ```
-Endpoint:   https://mcp.integratewise.ai
-Auth:       Authorization: Bearer <MCP_CONNECTOR_API_KEY>   (or X-MCP-Key)
-            validated against MCP_CONNECTOR_API_KEY (CF Secrets Store)
-Tenant:     x-tenant-id: <tenant>            e.g. iw-customer-zero
-Zero Trust: CF Access service token for external agents
-            (CF-Access-Client-Id + CF-Access-Client-Secret)
-Tool count: 20 (memory.* · spine.* · signal.* · task.* · proposal.* · book.* · kb.*)
+Endpoint:       https://mcp.integratewise.ai
+Protocol:       POST /  = MCP JSON-RPC protocol (no /mcp suffix needed)
+                GET /   = server info
+
+OAuth Discovery: https://mcp.integratewise.ai/.well-known/oauth-authorization-server
+Token Endpoint:  https://mcp.integratewise.ai/oauth/token
+JWKS:            https://mcp.integratewise.ai/.well-known/jwks.json
+
+Grant Types:    authorization_code, client_credentials, refresh_token
+Token Format:   RS256 JWT (1hr access, 30d refresh)
+Scopes:         mcp:tools, mcp:resources, tenant:read, tenant:write, memory:read, memory:write
+Client Registry: D1 oauth_clients table (integratewise-spine-cache)
+Scope Enforcement: per-tool filtering in oauth-scopes.ts
+
+Tool count:     20 (memory.* · spine.* · signal.* · task.* · proposal.* · book.* · kb.*)
 ```
 
-> **SECURITY:** MCP keys are referenced by name only. They live in
-> `~/.iw/secrets.json` and Cloudflare Secrets Store. Never commit a key value,
-> never echo it in chat or logs. Rotate via `wrangler secret put
-MCP_CONNECTOR_API_KEY` and update the Open WebUI tool config with the new value.
+Any MCP-compatible AI client (Claude, ChatGPT, Cursor, Kiro, Perplexity) connects
+via standard OAuth 2.0. No CF-Access-Client-Id/Secret workaround required — the
+MCP server now implements native OAuth endpoints directly.
+
+> **SECURITY:** OAuth client secrets and signing keys are referenced by name only.
+> They live in Cloudflare Secrets Store (D1 for client registry). Never commit
+> secret values, never echo them in chat or logs.
 
 ### Token exchange gate
 
-External MCP clients cannot open a raw connection. The Gateway performs a token
-exchange that enforces the capability contract at the protocol boundary — this
-is what prevents an agent from bypassing the ADK and hitting a service directly.
+The Gateway validates RS256 JWT tokens at the edge for `mcp.integratewise.ai`
+traffic, enriches headers (tenant, scopes), and forwards to the MCP connector via
+service binding. This enforces the capability contract at the protocol boundary —
+preventing an agent from bypassing the ADK and hitting a service directly.
 
 ---
 
@@ -227,7 +244,7 @@ is what prevents an agent from bypassing the ADK and hitting a service directly.
 
 ```
 GATEWAY DOES:
-  • Auth: validate D1 edge JWT (RS256, 24h) OR CF Access service token + HMAC
+  • Auth: validate RS256 JWT (OAuth 2.0 tokens from mcp.integratewise.ai)
   • Tenant resolution: inject x-tenant-id on every downstream call
   • Policy enforcement: is THIS agent authorized to see THIS data? (plan tier)
   • Routing: bind to downstream workers (pipeline, intelligence, knowledge, connector)
@@ -657,25 +674,36 @@ the department config.
 
 ---
 
-## 11. Live State (as of June 8, 2026)
+## 11. Live State & Codebase Mapping (as of June 9, 2026)
 
-```
-✅ mcp.integratewise.ai            20 tools. Auth: Bearer <key> + x-tenant-id.
-✅ gateway.dev.integratewise.ai    healthy, routing all services
-✅ pipeline.dev.integratewise.ai   secured (SERVICE_SECRET), sole Spine writer
-✅ continuity worker               deployed (Twin ↔ pipeline runtime read path)
-✅ Twin (Open WebUI + Grok-4.3)    live on Hostinger; Agent Zero + Continuity tools connected
-✅ packages/adk                    CapabilityResolver, registry, SpineCache — built
-✅ memory.read_conversational      ~1,959 entries accessible (verified)
-✅ memory.search_org               returns governed decisions (verified)
+The architecture is fully implemented across the following codebase locations:
+
+### 11.1 Component Directory Map
+
+| Architectural Layer           | Implementation Directory                                                                        | Active Status | Files & Entrypoints                                                                                                                                                                                              |
+| :---------------------------- | :---------------------------------------------------------------------------------------------- | :------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ADK (Capability Resolver)** | [packages/adk](file:///Users/nirmal/Github/integratewise-live/packages/adk)                     | Fully Active  | [`registry.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/registry.ts), [`resolver.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/resolver.ts)                       |
+| **MCP Tool Server**           | [services/mcp-connector](file:///Users/nirmal/Github/integratewise-live/services/mcp-connector) | Fully Active  | [`index.ts`](file:///Users/nirmal/Github/integratewise-live/services/mcp-connector/src/index.ts), [`tools.ts`](file:///Users/nirmal/Github/integratewise-live/services/mcp-connector/src/handlers/tools.ts)      |
+| **Registry & Spine Cache**    | [packages/adk/src](file:///Users/nirmal/Github/integratewise-live/packages/adk/src)             | Fully Active  | [`agent-registry.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/agent-registry.ts), [`spine-cache.ts`](file:///Users/nirmal/Github/integratewise-live/packages/adk/src/spine-cache.ts)     |
+| **Spine & Normalizer**        | [services/pipeline](file:///Users/nirmal/Github/integratewise-live/services/pipeline)           | Fully Active  | Normalizer pipeline [`src/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/pipeline/src/index.ts), [`src/spine/`](file:///Users/nirmal/Github/integratewise-live/services/pipeline/src/spine/) |
+| **Session Logs & Events**     | [services/continuity](file:///Users/nirmal/Github/integratewise-live/services/continuity)       | Fully Active  | [`src/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts), `memory.session_events` in Supabase/D1                                                                        |
+| **LLM Communication**         | [packages/lib](file:///Users/nirmal/Github/integratewise-live/packages/lib)                     | Fully Active  | Universal provider wrapper [`src/ai-provider.ts`](file:///Users/nirmal/Github/integratewise-live/packages/lib/src/ai-provider.ts)                                                                                |
+| **A2A Communication**         | [services/intelligence](file:///Users/nirmal/Github/integratewise-live/services/intelligence)   | Fully Active  | Sync delegate [`agents/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/intelligence/src/agents/index.ts), work-flows, and `http/mcp` client invocations                                       |
+| **Voice Interface**           | External (twin.integratewise.ai)                                                                | Fully Active  | Managed via L3 Open WebUI + Grok-4.3 + Kokoro TTS / Whisper STT                                                                                                                                                  |
+
+### 11.2 Verification Details
+
+- **mcp.integratewise.ai:** Native OAuth 2.0 (RS256 JWT). POST / = MCP JSON-RPC protocol. OAuth discovery at `/.well-known/oauth-authorization-server`. Any MCP-compatible AI client connects via standard OAuth.
+- **gateway.dev.integratewise.ai:** Active, routing all downstream services using D1/KV context enrichment.
+- **packages/adk:** Unit tests and schema validator (`SchemaAccessor` with DOMAIN_SPINE_CONFIG) check out cleanly.
+- **memory.read_conversational & search_org:** Integrated with Supabase/D1 and Vectorize semantic index.
 
 WATCH ITEMS:
-  • Rotate MCP_CONNECTOR_API_KEY (key value was exposed in chat history).
-  • AI_SEARCH binding on pipeline: confirm full org-memory embed (paginate the
-    bulk reindex; partial index is worse than none).
-  • Frontend VITE_API_BASE_URL = https://gateway.dev.integratewise.ai (real Spine, no seed).
-  • R2 backup retention policy + reindex job owner/cron — pin before GA.
-```
+• OAuth client secrets: rotate via D1 oauth_clients table; RS256 signing key via CF Secrets Store.
+• AI_SEARCH binding on pipeline: confirm full org-memory embed (paginate the
+bulk reindex; partial index is worse than none).
+• Frontend VITE_API_BASE_URL = https://gateway.dev.integratewise.ai (real Spine, no seed).
+• R2 backup retention policy + reindex job owner/cron — pin before GA.
 
 ---
 

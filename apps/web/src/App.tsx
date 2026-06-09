@@ -12,6 +12,7 @@
 import React from "react";
 import { RouterProvider } from "react-router";
 import { router } from "./routes";
+import { AuthProvider } from "@/contexts/auth-context";
 
 function RootFallback() {
   return (
@@ -71,9 +72,11 @@ class RootErrorBoundary extends React.Component<
 export default function App() {
   return (
     <RootErrorBoundary>
-      <React.Suspense fallback={<RootFallback />}>
-        <RouterProvider router={router} />
-      </React.Suspense>
+      <AuthProvider>
+        <React.Suspense fallback={<RootFallback />}>
+          <RouterProvider router={router} />
+        </React.Suspense>
+      </AuthProvider>
     </RootErrorBoundary>
   );
 }

@@ -45,6 +45,7 @@ import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 import { routeProjectionRequest } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
+import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -1396,17 +1397,16 @@ export default {
       email = verified.email;
       user = { id: `user-cf-${email.split("@")[0]}`, email };
 
-      // Domain-level auto-matching for Customer Zero (Google Workspace Integration)
+      // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
       const domain = email.split("@")[1];
       if (domain === "integratewise.ai") {
+        await ensureCustomerZeroMembership(env, email, user.id);
+        const cz = resolveCustomerZeroProfile(email);
         profile = {
-          tenant_id: "tenant-iw-101" as any,
-          org_id: "org-iw-001" as any,
-          team_id: "team-iw-001" as any,
-          role:
-            email === "connect@integratewise.ai" || email === "nirmal@integratewise.ai"
-              ? "owner"
-              : "admin",
+          tenant_id: cz.tenant_id as any,
+          org_id: cz.org_id as any,
+          team_id: cz.team_id as any,
+          role: cz.role,
         };
       } else {
         // Query profile for external custom domains

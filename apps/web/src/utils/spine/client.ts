@@ -128,7 +128,7 @@ const MOCK_CONNECTORS = [
 const MOCK_CHECKPOINTS = [
   {
     id: "cp-1",
-    tenant_id: "tenant-iw-101",
+    tenant_id: "iw-customer-zero",
     provider: "hubspot",
     entity_type: "contact",
     phase: "delta",
@@ -143,7 +143,7 @@ const MOCK_CHECKPOINTS = [
   },
   {
     id: "cp-2",
-    tenant_id: "tenant-iw-101",
+    tenant_id: "iw-customer-zero",
     provider: "github",
     entity_type: "pull_request",
     phase: "delta",
@@ -160,7 +160,7 @@ const MOCK_CHECKPOINTS = [
 const MOCK_QUARANTINE = [
   {
     id: "q-1",
-    tenant_id: "tenant-iw-101",
+    tenant_id: "iw-customer-zero",
     provider: "hubspot",
     entity_type: "deal",
     source_id: "deal_839012",
@@ -172,7 +172,7 @@ const MOCK_QUARANTINE = [
   },
   {
     id: "q-2",
-    tenant_id: "tenant-iw-101",
+    tenant_id: "iw-customer-zero",
     provider: "salesforce",
     entity_type: "lead",
     source_id: "lead_093128",
@@ -223,7 +223,7 @@ const mockOrProxyClient = {
           user: {
             id: "user-mock-123",
             email: "connect@integratewise.ai",
-            user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+            user_metadata: { name: "Nirmal Prince", tenant_id: "iw-customer-zero" },
           },
         } as any,
       },
@@ -237,7 +237,7 @@ const mockOrProxyClient = {
           user: {
             id: "user-mock-123",
             email: "connect@integratewise.ai",
-            user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+            user_metadata: { name: "Nirmal Prince", tenant_id: "iw-customer-zero" },
           },
         });
       }, 50);
@@ -250,7 +250,7 @@ const mockOrProxyClient = {
           user: {
             id: "user-mock-123",
             email: "connect@integratewise.ai",
-            user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+            user_metadata: { name: "Nirmal Prince", tenant_id: "iw-customer-zero" },
           },
         } as any,
       },
@@ -263,7 +263,7 @@ const mockOrProxyClient = {
         user: {
           id: "user-mock-123",
           email: "connect@integratewise.ai",
-          user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" },
+          user_metadata: { name: "Nirmal Prince", tenant_id: "iw-customer-zero" },
         } as any,
       },
       error: null,
@@ -287,7 +287,7 @@ const mockOrProxyClient = {
           {
             role: "owner",
             department: "CUSTOMER_SUCCESS",
-            tenant_id: "tenant-iw-101",
+            tenant_id: "iw-customer-zero",
             org_role: "CS Lead",
           },
         ];
@@ -295,7 +295,7 @@ const mockOrProxyClient = {
       case "tenant_spine_config":
         resultData = [
           {
-            tenant_id: "tenant-iw-101",
+            tenant_id: "iw-customer-zero",
             industry_vertical: "SAAS_TECH",
             industry_subsector: "saas",
             depth_matrix: { SAAS_TECH: { CUSTOMER_SUCCESS: 3 } },

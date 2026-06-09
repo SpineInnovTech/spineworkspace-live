@@ -129,6 +129,11 @@ Tokens:
 • MCP_CONNECTOR_API_KEY rotation — value was exposed in chat history; rotate.
 • twin.operations.integratewise.ai not yet provisioned (the handoff defaulted here, causing "not accessible").
   The ops Twin is the first-win surface for running general startup operations (CS portfolio, triage, desk signals, account health) on IW itself.
+• Gateway POST /v1/twin/handoff not yet implemented — L2→L3 uses interim client handoff (twin-owui-handoff.ts + IW_HANDOFF envelope).
+  Canonical provisioning spec: docs/tech/CLOUDFLARE_ZERO_TRUST_TWIN_OPENWEBUI_PROVISIONING.md §26.
+  Docs mirror: integratewise-docs/internal/architecture/twin-provisioning-and-handoff.md.
+• OpenWebUI trusted-header auth (WEBUI_AUTH_TRUSTED_*) not configured on VPS — OWUI still uses local auth.
+• Twin origin (Hostinger Traefik) not yet locked behind Cloudflare Access / Tunnel — required before trusted headers are safe.
 ```
 
 ---

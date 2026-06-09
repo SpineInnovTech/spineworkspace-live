@@ -242,7 +242,7 @@ All domains follow: `GET /api/v1/pipeline/entities?type={entity_type}` for entit
 
 ## L3 — OWUI (Twin Full Surface)
 
-**Purpose:** Where you THINK. Full reasoning. Voice. Agent execution.
+**Purpose:** Where you THINK. Full reasoning. Voice. Agent execution.re
 **URL:** `twin.integratewise.ai` (Hostinger)
 **Code:** `integratewise-ops/vps-operations-stack/openwebui/`
 **Embed:** `apps/web/src/components/l1/twin/twin-workbench.tsx` (iframe)
