@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
+import noSupabaseGatewayProxy from "./vite-plugins/no-supabase-gateway-proxy";
 import path from "path";
 
 // IntegrateWise Unified Frontend
@@ -10,7 +11,7 @@ import path from "path";
 export default defineConfig({
   // Support both Vite-native and Next-style public env vars during migration.
   envPrefix: ["VITE_", "NEXT_PUBLIC_"],
-  plugins: [tailwindcss(), react()],
+  plugins: [tailwindcss(), react(), noSupabaseGatewayProxy()],
   resolve: {
     extensions: [".js", ".jsx", ".ts", ".tsx", ".json"],
     alias: {

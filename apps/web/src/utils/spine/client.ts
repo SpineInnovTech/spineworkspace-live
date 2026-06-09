@@ -7,13 +7,16 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { projectId, publicAnonKey } from "./info";
+import { spineGatewayAdapter } from "./gateway-adapter";
 
 export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
 
 export const ACTIVE_SPINE_PROVIDER: SpineProvider =
   (import.meta.env.VITE_SPINE_PROVIDER as SpineProvider) || "spine-db";
 
-export const spineUrl = import.meta.env.VITE_SPINE_URL || (projectId ? `https://${projectId}.supabase.co` : "https://placeholder-project.supabase.co");
+export const spineUrl =
+  import.meta.env.VITE_SPINE_URL ||
+  (projectId ? `https://${projectId}.supabase.co` : "https://placeholder-project.supabase.co");
 
 const anonKey = import.meta.env.VITE_SPINE_ANON_KEY || publicAnonKey || "placeholder-anon-key";
 
@@ -376,6 +379,8 @@ export const spineClient = (() => {
 
   switch (ACTIVE_SPINE_PROVIDER) {
     case "gateway-proxy":
+      // Routes through CF Gateway via SpineGatewayAdapter — zero Supabase at runtime (R13)
+      return spineGatewayAdapter as unknown as typeof dbClient;
     case "local-mock":
       return mockOrProxyClient as unknown as typeof dbClient;
     case "spine-db":
