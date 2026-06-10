@@ -68,17 +68,6 @@ import * as financeModules from "@/components/activation/onboarding/role-domain/
 import * as productEngineeringModules from "@/components/activation/onboarding/role-domain/product-engineering/modules";
 import * as marketingModules from "@/components/activation/onboarding/role-domain/marketing/modules";
 
-import { ContinuityPage } from "@/pages/work/continuity";
-import { ExecutionPage } from "@/pages/work/execution";
-import { GovernancePage } from "@/components/l1/admin/pages/governance-page";
-
-const SHARED_COMMON_MAP: Record<string, () => Promise<any>> = {
-  continuity: async () => ({ default: ContinuityPage }),
-  execution: async () => ({ default: ExecutionPage }),
-  governance: async () => ({ default: GovernancePage }),
-};
-
-
 // ─── SHARED HELPERS ────────────────────────────────────────────────────────
 const lazyCache = new Map<string, React.LazyExoticComponent<React.ComponentType<any>>>();
 
@@ -162,6 +151,26 @@ const biDashboardLoader = () =>
   import("@/components/bi/bi-dashboard").then((m) => ({
     default: m.default,
   }));
+
+// ─── Dedicated Layer Workbenches (L4–L7) ─────────────────────────────────────
+// Doctrine (USER_SYSTEM_JOURNEY_BLUEPRINT.md): first-class routed workbenches,
+// available in EVERY domain. User intents: Remember / Plan / Execute / Govern.
+const LAYER_MODULES: Record<string, () => Promise<any>> = {
+  memory: () =>
+    import("@/components/layers/l4-memory-hub").then((m) => ({ default: m.L4MemoryHub })),
+  operations: () =>
+    import("@/components/layers/l5-operations-workbench").then((m) => ({
+      default: m.L5OperationsWorkbench,
+    })),
+  execution: () =>
+    import("@/components/layers/l6-execution-workbench").then((m) => ({
+      default: m.L6ExecutionWorkbench,
+    })),
+  governance: () =>
+    import("@/components/layers/l7-governance-workbench").then((m) => ({
+      default: m.L7GovernanceWorkbench,
+    })),
+};
 
 const CS_MAP: Record<string, () => Promise<any>> = {
   dashboard: csModules.dashboard,
@@ -481,19 +490,28 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
   };
 }
 
+// Every domain gets the dedicated L4–L7 layer workbenches (Remember /
+// Plan / Execute / Govern are universal intents, not domain features).
+const withLayerModules = (
+  map: Record<string, () => Promise<any>>
+): Record<string, () => Promise<any>> => ({
+  ...map,
+  ...LAYER_MODULES,
+});
+
 const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
-  CUSTOMER_SUCCESS: { ...CS_MAP, ...SHARED_COMMON_MAP },
-  SALES: { ...SALES_MAP, ...SHARED_COMMON_MAP },
-  MARKETING: { ...MARKETING_MAP, ...SHARED_COMMON_MAP },
-  REVOPS: { ...REVOPS_MAP, ...SHARED_COMMON_MAP },
-  PRODUCT_ENGINEERING: { ...PE_MAP, ...SHARED_COMMON_MAP },
-  FINANCE: { ...FINANCE_MAP, ...SHARED_COMMON_MAP },
-  SERVICE: { ...SERVICE_MAP, ...SHARED_COMMON_MAP },
-  PROCUREMENT: { ...PROCUREMENT_MAP, ...SHARED_COMMON_MAP },
-  IT_ADMIN: { ...IT_ADMIN_MAP, ...SHARED_COMMON_MAP },
-  STUDENT_TEACHER: { ...STUDENT_TEACHER_MAP, ...SHARED_COMMON_MAP },
-  BIZOPS: { ...buildBizOpsMap(), ...SHARED_COMMON_MAP },
-  PERSONAL: { ...PERSONAL_MAP, ...SHARED_COMMON_MAP },
+  CUSTOMER_SUCCESS: withLayerModules(CS_MAP),
+  SALES: withLayerModules(SALES_MAP),
+  MARKETING: withLayerModules(MARKETING_MAP),
+  REVOPS: withLayerModules(REVOPS_MAP),
+  PRODUCT_ENGINEERING: withLayerModules(PE_MAP),
+  FINANCE: withLayerModules(FINANCE_MAP),
+  SERVICE: withLayerModules(SERVICE_MAP),
+  PROCUREMENT: withLayerModules(PROCUREMENT_MAP),
+  IT_ADMIN: withLayerModules(IT_ADMIN_MAP),
+  STUDENT_TEACHER: withLayerModules(STUDENT_TEACHER_MAP),
+  BIZOPS: withLayerModules(buildBizOpsMap()),
+  PERSONAL: withLayerModules(PERSONAL_MAP),
 };
 
 // ─── UI COMPONENTS ────────────────────────────────────────────────────────

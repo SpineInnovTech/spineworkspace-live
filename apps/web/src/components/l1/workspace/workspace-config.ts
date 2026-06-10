@@ -962,13 +962,47 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
   },
 };
 
+// ─── DEDICATED LAYER WORKBENCHES (L4–L7) ───────────────────────────────────
+// Doctrine (USER_SYSTEM_JOURNEY_BLUEPRINT.md): L4 Memory, L5 Operations,
+// L6 Execution, L7 Governance are first-class routed workbenches available
+// in every domain. They map to the universal user intents:
+//   Remember → L4 · Plan → L5 · Execute → L6 · Govern → L7
+export const LAYER_NAV_SECTION: NavSection = {
+  label: "Layers",
+  items: [
+    { id: "memory", label: "Memory Hub", icon: "Brain", path: "/work/memory" },
+    { id: "operations", label: "Operations", icon: "GitBranch", path: "/work/operations" },
+    { id: "execution", label: "Execution", icon: "Zap", path: "/work/execution" },
+    { id: "governance", label: "Governance", icon: "Shield", path: "/work/governance" },
+  ],
+};
+
+const PERSONAL_LAYER_NAV_SECTION: NavSection = {
+  label: "Layers",
+  items: [
+    { id: "memory", label: "Memory Hub", icon: "Brain", path: "/personal/memory" },
+    { id: "governance", label: "Governance", icon: "Shield", path: "/personal/governance" },
+  ],
+};
+
+/** Append the layer section unless the nav already includes one */
+function withLayerNav(sections: NavSection[], layerSection: NavSection): NavSection[] {
+  if (sections.some((s) => s.label === "Layers")) return sections;
+  // Insert before the trailing "System" section when present
+  const systemIdx = sections.findIndex((s) => s.label === "System");
+  if (systemIdx >= 0) {
+    return [...sections.slice(0, systemIdx), layerSection, ...sections.slice(systemIdx)];
+  }
+  return [...sections, layerSection];
+}
+
 // ─── NAVIGATION GETTERS ────────────────────────────────────────────────────
 export function getPersonalNavigation(): NavSection[] {
-  return DOMAIN_CONFIGS.PERSONAL.workNavigation;
+  return withLayerNav(DOMAIN_CONFIGS.PERSONAL.workNavigation, PERSONAL_LAYER_NAV_SECTION);
 }
 
 export function getWorkNavigation(domain: Domain): NavSection[] {
-  return DOMAIN_CONFIGS[domain].workNavigation;
+  return withLayerNav(DOMAIN_CONFIGS[domain].workNavigation, LAYER_NAV_SECTION);
 }
 
 export function getDomainConfig(domain: Domain): DomainConfig {
