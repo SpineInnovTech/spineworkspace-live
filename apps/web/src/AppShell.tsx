@@ -501,7 +501,7 @@ function WorkspaceApp() {
         .catch((err) => console.error("[AppShell] Spine init after onboarding:", err));
     }
 
-    setStage("workspace");
+    setStage("loading");
   }, [auth.user, spine]);
 
   // Loader complete → Workspace

@@ -198,35 +198,124 @@ export async function resolveTenantAdaptiveSchema(params: {
   tenantId: string;
   forceRefresh?: boolean;
   requestedLens?: RoleLens;
+  db?: any;
 }): Promise<ResolvedAdaptiveSchema | null> {
-  const { supabaseUrl, serviceRoleKey, tenantId, forceRefresh, requestedLens } = params;
-  if (!tenantId || !supabaseUrl || !serviceRoleKey) return null;
+  const { supabaseUrl, serviceRoleKey, tenantId, forceRefresh, requestedLens, db } = params;
+  if (!tenantId) return null;
+  if (!db && (!supabaseUrl || !serviceRoleKey)) return null;
 
-  const cacheKey = `${tenantId}:${supabaseUrl}:${requestedLens || "auto"}`;
+  const cacheKey = `${tenantId}:${supabaseUrl || "local"}:${requestedLens || "auto"}`;
   const cached = schemaCache.get(cacheKey);
   if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
     return cached.value;
   }
 
-  const [tenantConfigRows, registryRows, expectedFieldRows] = await Promise.all([
-    fetchRestRows<TenantConfigRow>(
-      supabaseUrl,
-      serviceRoleKey,
-      `/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains,industry,connected_connectors,active_ctx`
-    ),
-    fetchRestRows<RegistryRow>(
-      supabaseUrl,
-      serviceRoleKey,
-      `/rest/v1/spine_schema_registry?tenant_id=eq.${encodeURIComponent(tenantId)}&select=entity_type,field_path,field_key`
-    ),
-    fetchRestRows<ExpectedFieldRow>(
-      supabaseUrl,
-      serviceRoleKey,
-      "/rest/v1/spine_expected_fields?select=entity_type,expected_fields"
-    ),
-  ]);
+  let tenantConfig: TenantConfigRow | undefined;
+  let registryRows: RegistryRow[] = [];
+  let expectedFieldRows: ExpectedFieldRow[] = [];
+  let dbFetchSuccess = false;
 
-  const tenantConfig = tenantConfigRows[0];
+  if (db) {
+    try {
+      const [configResult, registryResult, expectedResult] = await Promise.all([
+        db.prepare(
+          "SELECT domains, industry, connected_connectors, depth_matrix_snapshot FROM tenant_spine_config WHERE tenant_id = ?"
+        )
+          .bind(tenantId)
+          .first() as Promise<any>,
+        db.prepare(
+          "SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?"
+        )
+          .bind(tenantId)
+          .all() as Promise<any>,
+        db.prepare(
+          "SELECT entity_type, expected_fields FROM spine_expected_fields"
+        )
+          .all() as Promise<any>,
+      ]);
+
+      const configRow = configResult as {
+        domains: string;
+        industry: string | null;
+        connected_connectors: string;
+        depth_matrix_snapshot: string | null;
+      } | null;
+
+      const registryObj = registryResult as { results?: RegistryRow[] };
+      const expectedObj = expectedResult as { results?: { entity_type: string; expected_fields: string }[] };
+
+      if (configRow) {
+        let domains: string[] = [];
+        try {
+          domains = JSON.parse(configRow.domains) ?? [];
+        } catch {}
+
+        let connected_connectors: string[] = [];
+        try {
+          connected_connectors = JSON.parse(configRow.connected_connectors) ?? [];
+        } catch {}
+
+        let depth_matrix_snapshot: Record<string, unknown> = {};
+        if (configRow.depth_matrix_snapshot) {
+          try {
+            depth_matrix_snapshot = JSON.parse(configRow.depth_matrix_snapshot) ?? {};
+          } catch {}
+        }
+
+        // D1 table lacks active_ctx; resolve it from depth_matrix_snapshot or default to CTX_BIZOPS
+        const active_ctx = (depth_matrix_snapshot.active_ctx || depth_matrix_snapshot.activeCtx || "CTX_BIZOPS") as string;
+
+        tenantConfig = {
+          domains,
+          industry: configRow.industry,
+          connected_connectors,
+          active_ctx,
+        };
+
+        registryRows = registryObj.results || [];
+        expectedFieldRows = (expectedObj.results || []).map((row: any) => {
+          let expected_fields: unknown = [];
+          try {
+            expected_fields = JSON.parse(row.expected_fields);
+          } catch {}
+          return {
+            entity_type: row.entity_type,
+            expected_fields,
+          };
+        });
+
+        dbFetchSuccess = true;
+      }
+    } catch (err) {
+      console.warn("[adaptive-schema] D1 query failed, falling back to Supabase/REST:", err);
+    }
+  }
+
+  if (!dbFetchSuccess) {
+    if (!supabaseUrl || !serviceRoleKey) return null;
+    const [tenantConfigRows, registryRowsData, expectedFieldRowsData] = await Promise.all([
+      fetchRestRows<TenantConfigRow>(
+        supabaseUrl,
+        serviceRoleKey,
+        `/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains,industry,connected_connectors,active_ctx`
+      ),
+      fetchRestRows<RegistryRow>(
+        supabaseUrl,
+        serviceRoleKey,
+        `/rest/v1/spine_schema_registry?tenant_id=eq.${encodeURIComponent(tenantId)}&select=entity_type,field_path,field_key`
+      ),
+      fetchRestRows<ExpectedFieldRow>(
+        supabaseUrl,
+        serviceRoleKey,
+        "/rest/v1/spine_expected_fields?select=entity_type,expected_fields"
+      ),
+    ]);
+
+    tenantConfig = tenantConfigRows[0];
+    registryRows = registryRowsData;
+    expectedFieldRows = expectedFieldRowsData;
+  }
+
   const domains = Array.isArray(tenantConfig?.domains) ? tenantConfig.domains.filter(Boolean) : [];
   const domainKeys = normalizeAdaptiveSchemaDomains(domains);
   const connectedConnectors = Array.isArray(tenantConfig?.connected_connectors)

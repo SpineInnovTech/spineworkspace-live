@@ -19,6 +19,7 @@ import { getSerializableCatalog } from "@integratewise/connectors";
 export { SignalStreamDO, PresenceDO, RoomDO };
 
 export interface Env extends AnalyticsEnv {
+  DB: D1Database;
   CONNECTOR: Fetcher;
   SPINE: Fetcher;
   KNOWLEDGE: Fetcher;
@@ -1739,6 +1740,7 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
     supabaseUrl: env.SUPABASE_URL,
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
     tenantId,
+    db: env.DB,
   });
   const allowedEntityTypes =
     resolvedSchema?.allowedEntityTypes ??
