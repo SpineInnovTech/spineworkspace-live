@@ -1,19 +1,23 @@
 /**
- * Onboarding Flow - 4-Step Redesigned UI
+ * Onboarding Flow - Redesigned UI & Pipeline Sequence
  *
- * 4-Step Onboarding Journey:
- * 1. Welcome (use case: Personal/Work/Business)
- * 2. Profile (industry + department + company size) → Spine schema initialized immediately
- * 3. Goals & Workspace (goals + workspace creation)
- * 4. Connectors (data sources with Flow A/B/C) → OAuth + data ingestion triggered
+ * Pipeline Sequence:
+ * signup → welcome → profile (spine hydration) → goals → connector → [CF auth gate] → AI Loader (creamy) → Normalizer → Spine → User Workbench
+ *
+ * Steps:
+ * 0. Welcome (use case: Personal/Work/Business)
+ * 1. Profile (industry + department + company size) → Spine schema initialized immediately
+ * 2. Goals & Workspace (goals + workspace creation)
+ * 3. Connectors (data sources with Flow A/B/C) → OAuth + data ingestion triggered
+ * 4. AILoader (creamy layer extraction progress)
+ * 5. WorkplaceLoading (normalizer/spine/traits/ui stages)
  *
  * PRINCIPLE: Schema is Backend IP - Frontend NEVER sees entity_type, field names, or schema structure.
  */
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router";
-import { initializeSpine, completeOnboarding, type InitializeSpineRequest } from "@/api/workspace";
+import { initializeSpine, completeOnboarding } from "@/api/workspace";
 import { legacySpine } from "@/lib/api-client";
 import { apiFetch } from "@/lib/api-client";
 import { triggerConnectorHydration } from "@/lib/onboarding-api";
@@ -36,7 +40,7 @@ interface OnboardingData {
   workspaceName?: string;
   workspaceType?: string;
   connectors: Array<{ provider: string; flowType: "A" | "B" | "C" }>;
-  creamyJobId?: string;
+  creamyJobId?: string;  // job ID passed to AILoader for real-time progress
   spineInitialized?: boolean;
 }
 
@@ -95,7 +99,6 @@ interface OnboardingFlowProps {
 }
 
 export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
-  const navigate = useNavigate();
   const { user, updateUser } = useAuth();
   const storageKey = user?.id ? `iw_onboarding_draft_${user.id}` : null;
   const finishingRef = useRef(false);
@@ -209,6 +212,15 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     []
   );
 
+  /**
+   * handleConnectorsComplete — universal post-connector handler.
+   *
+   * All flows (A/B/C — data load, delta, synchronous) go through the same
+   * UI path: AILoader (creamy layer) → WorkplaceLoading (normalizer).
+   * No branching on flow type. Backend calls consolidated in handleWorkplaceReady.
+   *
+   * CF Zero Trust: API calls use the CF access token from authManager.
+   */
   const handleConnectorsComplete = useCallback(
     async (connectorsData: {
       connectors: Array<{ provider: string; flowType: "A" | "B" | "C" }>;
@@ -222,28 +234,23 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
         const domain = domainMap[department] || domainMap.default || "BIZOPS";
 
-        const initData: InitializeSpineRequest = {
+        // Initialize Spine schema + kick off sync jobs
+        const result = await initializeSpine({
           domain: domain as any,
           industry: data.industry,
           department,
           connectors: connectorsData.connectors,
-        };
+        });
 
-        const result = await initializeSpine(initData);
+        // Store connector data + any running job ID for AILoader
+        setData((prev) => ({
+          ...prev,
+          connectors: connectorsData.connectors,
+          creamyJobId: result.syncJobs?.[0]?.jobId,
+        }));
 
-        const flowAConnectors = connectorsData.connectors.filter((c) => c.flowType === "A");
-        const creamyJob = result.syncJobs?.find((j) => j.status === "running");
-        if (creamyJob && flowAConnectors.length > 0) {
-          setData((prev) => ({
-            ...prev,
-            creamyJobId: creamyJob.jobId,
-            connectors: connectorsData.connectors,
-          }));
-          setCurrentStep(4);
-        } else {
-          setData((prev) => ({ ...prev, connectors: connectorsData.connectors }));
-          setCurrentStep(5);
-        }
+        // Always: AILoader (creamy layer) → WorkplaceLoading (normalizer)
+        setCurrentStep(4);
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Failed to initialize workspace. Please try again.";
@@ -252,18 +259,26 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         setIsLoading(false);
       }
     },
-    [data.department, data.industry, data.useCase, data.workspaceName, user?.email]
+    [data.department, data.industry, data.useCase, user?.email]
   );
 
+  // AILoader → WorkplaceLoading (normalizer)
   const handleLoaderComplete = useCallback(() => {
     setCurrentStep(5);
   }, []);
 
+  /**
+   * handleWorkplaceReady — normalizer complete, finalize onboarding.
+   *
+   * Fires all backend calls, persists metadata to CF + localStorage,
+   * then calls onComplete() → AppShell sets stage to "workspace" directly.
+   */
   const handleWorkplaceReady = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
     try {
+      // 1. Mark onboarding complete on CF Gateway
       await completeOnboarding({
         preferences: {
           useCase: data.useCase,
@@ -277,30 +292,22 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         },
       });
 
-      // Auto-create free subscription for this tenant
-      try {
-        const tenantId = user?.tenant_id || undefined;
-        if (tenantId) {
-          await apiFetch(
-            "/api/v1/subscriptions",
-            {
-              method: "POST",
-              body: JSON.stringify({ tenantId, planId: "free" }),
-            },
-            "CreateFreeSubscription"
-          );
-        }
-      } catch {
-        // Non-blocking: subscription will be created on first billing check
-        console.warn("[Onboarding] Free subscription creation failed, will retry on app load");
+      // 2. Auto-provision free subscription (fire-and-forget)
+      const tenantId = user?.tenant_id;
+      if (tenantId) {
+        apiFetch(
+          "/api/v1/subscriptions",
+          { method: "POST", body: JSON.stringify({ tenantId, planId: "free" }) },
+          "CreateFreeSubscription"
+        ).catch(() => console.warn("[Onboarding] Free subscription deferred"));
       }
 
-      try {
-        await triggerConnectorHydration();
-      } catch {
-        // non-blocking: hydration will retry on next app load
-      }
+      // 3. Trigger connector hydration (fire-and-forget)
+      triggerConnectorHydration().catch(() =>
+        console.warn("[Onboarding] Hydration deferred to next app load")
+      );
 
+      // 4. Persist onboarding metadata — localStorage (instant) + CF Gateway sync
       if (user) {
         const useCase = data.useCase || "business";
         const department = data.department || "OPERATIONS";
@@ -316,17 +323,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         });
       }
 
+      // 5. Clear draft
       finishingRef.current = true;
       if (storageKey) {
-        try {
-          sessionStorage.removeItem(storageKey);
-        } catch {
-          /* ignore */
-        }
+        try { sessionStorage.removeItem(storageKey); } catch { /* ignore */ }
       }
 
+      // 6. Hand off → AppShell (stage → workspace, no extra LoaderPhase1)
       onComplete();
-      navigate("/app");
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to activate workspace. Please try again.";
@@ -334,10 +338,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [data, navigate, onComplete, storageKey, updateUser, user]);
+  }, [data, onComplete, storageKey, updateUser, user]);
 
   const handleBack = useCallback(() => {
-    if (currentStep > 0 && currentStep < 4) {
+    // Only allow back navigation through the 4 visible steps (0-3)
+    if (currentStep > 0 && currentStep <= 3) {
       setCurrentStep((prev) => prev - 1);
       if (currentStep === 2) {
         spineInitRef.current = false;

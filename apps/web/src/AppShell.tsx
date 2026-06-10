@@ -501,7 +501,7 @@ function WorkspaceApp() {
         .catch((err) => console.error("[AppShell] Spine init after onboarding:", err));
     }
 
-    setStage("loading");
+    setStage("workspace"); // AILoader + WorkplaceLoading (normalizer) already ran inside OnboardingFlow
   }, [auth.user, spine]);
 
   // Loader complete → Workspace
