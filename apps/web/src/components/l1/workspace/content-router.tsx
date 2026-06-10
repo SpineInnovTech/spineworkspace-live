@@ -68,6 +68,17 @@ import * as financeModules from "@/components/activation/onboarding/role-domain/
 import * as productEngineeringModules from "@/components/activation/onboarding/role-domain/product-engineering/modules";
 import * as marketingModules from "@/components/activation/onboarding/role-domain/marketing/modules";
 
+import { ContinuityPage } from "@/pages/work/continuity";
+import { ExecutionPage } from "@/pages/work/execution";
+import { GovernancePage } from "@/components/l1/admin/pages/governance-page";
+
+const SHARED_COMMON_MAP: Record<string, () => Promise<any>> = {
+  continuity: async () => ({ default: ContinuityPage }),
+  execution: async () => ({ default: ExecutionPage }),
+  governance: async () => ({ default: GovernancePage }),
+};
+
+
 // ─── SHARED HELPERS ────────────────────────────────────────────────────────
 const lazyCache = new Map<string, React.LazyExoticComponent<React.ComponentType<any>>>();
 
@@ -471,18 +482,18 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
 }
 
 const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
-  CUSTOMER_SUCCESS: CS_MAP,
-  SALES: SALES_MAP,
-  MARKETING: MARKETING_MAP,
-  REVOPS: REVOPS_MAP,
-  PRODUCT_ENGINEERING: PE_MAP,
-  FINANCE: FINANCE_MAP,
-  SERVICE: SERVICE_MAP,
-  PROCUREMENT: PROCUREMENT_MAP,
-  IT_ADMIN: IT_ADMIN_MAP,
-  STUDENT_TEACHER: STUDENT_TEACHER_MAP,
-  BIZOPS: buildBizOpsMap(),
-  PERSONAL: PERSONAL_MAP,
+  CUSTOMER_SUCCESS: { ...CS_MAP, ...SHARED_COMMON_MAP },
+  SALES: { ...SALES_MAP, ...SHARED_COMMON_MAP },
+  MARKETING: { ...MARKETING_MAP, ...SHARED_COMMON_MAP },
+  REVOPS: { ...REVOPS_MAP, ...SHARED_COMMON_MAP },
+  PRODUCT_ENGINEERING: { ...PE_MAP, ...SHARED_COMMON_MAP },
+  FINANCE: { ...FINANCE_MAP, ...SHARED_COMMON_MAP },
+  SERVICE: { ...SERVICE_MAP, ...SHARED_COMMON_MAP },
+  PROCUREMENT: { ...PROCUREMENT_MAP, ...SHARED_COMMON_MAP },
+  IT_ADMIN: { ...IT_ADMIN_MAP, ...SHARED_COMMON_MAP },
+  STUDENT_TEACHER: { ...STUDENT_TEACHER_MAP, ...SHARED_COMMON_MAP },
+  BIZOPS: { ...buildBizOpsMap(), ...SHARED_COMMON_MAP },
+  PERSONAL: { ...PERSONAL_MAP, ...SHARED_COMMON_MAP },
 };
 
 // ─── UI COMPONENTS ────────────────────────────────────────────────────────
