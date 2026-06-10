@@ -36,17 +36,16 @@ export function useActionRealtime() {
   const channelRef = useRef<RealtimeChannel | null>(null);
 
   useEffect(() => {
-    const channel = spineClient
-      .channel("actions-status")
-      .on<ActionRow>(
+    const channel = (spineClient.channel("actions-status") as any)
+      .on(
         "postgres_changes",
         {
           event: "UPDATE",
           schema: "public",
           table: "actions",
         },
-        (payload) => {
-          const row = payload.new;
+        (payload: any) => {
+          const row = payload.new as ActionRow;
           const oldRow = payload.old as Partial<ActionRow>;
 
           // Only react to status transitions
@@ -98,15 +97,15 @@ export function useActionRealtime() {
           queryClient.invalidateQueries({ queryKey: ["execution-status"] });
         }
       )
-      .on<ActionRow>(
+      .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
           table: "actions",
         },
-        (payload) => {
-          const row = payload.new;
+        (payload: any) => {
+          const row = payload.new as ActionRow;
           if (row.status === "proposed" || row.status === "pending_approval") {
             const title = row.title || row.action_type || row.type || "New action";
             toast.info(`New action proposed: ${title}`, {
