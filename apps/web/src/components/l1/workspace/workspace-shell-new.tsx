@@ -888,7 +888,7 @@ export function WorkspaceShellNew({
 
             {/* Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-card border border-border shadow-lg rounded-xl overflow-hidden z-50 py-1">
+              <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-card border border-border shadow-lg rounded-xl overflow-hidden z-50 py-1 max-h-[360px] overflow-y-auto">
                 {/* Personal View (Available to everyone) */}
                 <button
                   onClick={() => {
@@ -912,8 +912,8 @@ export function WorkspaceShellNew({
                   </div>
                 </button>
 
-                {useCase !== "business" ? (
-                  // Normal User: Only Personal and their primary Work Product
+                {domain !== "BIZOPS" ? (
+                  // Normal User (non-BIZOPS): Only Personal and their primary Work Domain
                   <button
                     onClick={() => {
                       setActiveView("WORK");
@@ -921,7 +921,7 @@ export function WorkspaceShellNew({
                       setActivePath(DEFAULT_WORK_PATH);
                       setIsDropdownOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" && activeDomain === domain ? "bg-muted" : ""}`}
                   >
                     <div
                       className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
@@ -939,32 +939,54 @@ export function WorkspaceShellNew({
                     </div>
                   </button>
                 ) : (
-                  // Business User: Same as normal — Personal + primary product
-                  // BizOps users get cross-department access via product nav items
-                  <button
-                    onClick={() => {
-                      setActiveView("WORK");
-                      setActiveDomain(domain);
-                      setActivePath(DEFAULT_WORK_PATH);
-                      setIsDropdownOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
-                  >
-                    <div
-                      className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
-                      style={{ background: getDomainConfig(domain).theme.accentGradient }}
-                    >
-                      {getDomainConfig(domain).icon}
+                  // Business Ops User (BIZOPS): Can switch between ALL work domains!
+                  <>
+                    <div className="px-4 py-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-wider border-b border-border/40 bg-muted/20">
+                      Select Workspace View
                     </div>
-                    <div>
-                      <div className="text-[12px] font-bold text-foreground">
-                        {workProduct?.display_name ?? getDomainConfig(domain).label}
-                      </div>
-                      <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
-                        Work
-                      </div>
-                    </div>
-                  </button>
+                    {([
+                      "BIZOPS",
+                      "CUSTOMER_SUCCESS",
+                      "SALES",
+                      "REVOPS",
+                      "MARKETING",
+                      "PRODUCT_ENGINEERING",
+                      "FINANCE",
+                      "SERVICE",
+                      "PROCUREMENT",
+                      "IT_ADMIN"
+                    ] as Domain[]).map((d) => {
+                      const cfg = getDomainConfig(d);
+                      const isCurrent = activeView === "WORK" && activeDomain === d;
+                      return (
+                        <button
+                          key={d}
+                          onClick={() => {
+                            setActiveView("WORK");
+                            setActiveDomain(d);
+                            setActivePath(DEFAULT_WORK_PATH);
+                            setIsDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${isCurrent ? "bg-muted" : ""}`}
+                        >
+                          <div
+                            className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
+                            style={{ background: cfg.theme.accentGradient }}
+                          >
+                            {cfg.icon}
+                          </div>
+                          <div>
+                            <div className="text-[12px] font-bold text-foreground">
+                              {cfg.label}
+                            </div>
+                            <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
+                              {d === "BIZOPS" ? "Primary Operations" : "Domain Projection"}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </>
                 )}
               </div>
             )}
