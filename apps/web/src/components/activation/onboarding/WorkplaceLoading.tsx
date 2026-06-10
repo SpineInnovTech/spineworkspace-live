@@ -28,25 +28,25 @@ interface LoadingStep {
 const INITIAL_STEPS: LoadingStep[] = [
   {
     id: "normalizer",
-    label: "Processing data...",
+    label: "Normalizing your data...",
     icon: <Sparkles className="w-5 h-5" />,
     status: "active",
   },
   {
-    id: "spine",
-    label: "Building knowledge graph...",
+    id: "spine_schema",
+    label: "Building Spine schema...",
     icon: <Building2 className="w-5 h-5" />,
     status: "pending",
   },
   {
-    id: "entities",
-    label: "Creating entities...",
+    id: "spine_traits",
+    label: "Wiring domain traits...",
     icon: <Users className="w-5 h-5" />,
     status: "pending",
   },
   {
-    id: "insights",
-    label: "Generating insights...",
+    id: "ui",
+    label: "Preparing your workbench...",
     icon: <FileText className="w-5 h-5" />,
     status: "pending",
   },
