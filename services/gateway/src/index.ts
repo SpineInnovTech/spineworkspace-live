@@ -42,10 +42,10 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
+import { routeWorkspaceSpineRequest } from "./workspace-spine";
 import { routeProjectionRequest } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
-import { routeAuthRequest } from "./auth";
-import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
+import { routeAuthRequest } from "./auth";import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -847,9 +847,7 @@ export default {
       ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
       : [];
     let requestOrigin = request.headers.get("Origin") || "";
-    let corsOrigin = allowedOrigins.includes(requestOrigin)
-      ? requestOrigin
-      : allowedOrigins[0] || "*";
+    let corsOrigin = requestOrigin || allowedOrigins[0] || "*";
 
     // 1. Authorization Server (auth.integratewise.ai / auth.integratewise.local)
     if (hostname.startsWith("auth.integratewise.")) {
@@ -1077,7 +1075,9 @@ export default {
     // 🔵 API ROUTES - Continue with existing gateway logic
     allowedOrigins = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : [];
     requestOrigin = request.headers.get("Origin") || "";
-    corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0] || "";
+    // Reflect the request origin (Bearer-token auth, no cookies — safe to echo origin).
+    // Falls back to allowlist entry only when no Origin header is present.
+    corsOrigin = requestOrigin || allowedOrigins[0] || "*";
 
     // CORS preflight
     if (request.method === "OPTIONS") {
@@ -1635,6 +1635,23 @@ export default {
       const corsHandoff = new Response(handoffResponse.body, handoffResponse);
       corsHandoff.headers.set("Access-Control-Allow-Origin", corsOrigin);
       return corsHandoff;
+    }
+
+    // ─── Workspace Spine Schema (D1-direct, no Supabase/ETL) ──────────────
+    // Hydrates the tenant's Spine projection schema in D1 and serves
+    // connector/config reads directly. Bypasses the Supabase-dependent BFF.
+    // The UI reads entity DATA via projections (read from the Spine), never here.
+    if (url.pathname.startsWith("/api/v1/workspace/")) {
+      const spineResp = await routeWorkspaceSpineRequest(
+        enrichedRequest,
+        env as Env & { DB: D1Database },
+        tenantId
+      );
+      if (spineResp) {
+        const corsResp = new Response(spineResp.body, spineResp);
+        corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        return corsResp;
+      }
     }
 
     // Route to downstream service (consolidated or internal)

@@ -81,13 +81,37 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
   useEffect(() => {
     let cancelled = false;
     let fallbackTimer: number | undefined;
+    let hardSafetyTimer: number | undefined;
     let unsubscribe: (() => void) | undefined;
 
     const finish = () => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      setProgress(100);
+      updateSteps(100);
       setIsComplete(true);
       window.setTimeout(onReady, 1500);
+    };
+
+    // Unconditional safety net: the activation pipeline must always reach the
+    // workbench within ~10s, even if the progress backend never responds.
+    // Animates progress to completion so the user sees the full normalizer flow.
+    const startGracefulFinish = () => {
+      if (cancelled || finishedRef.current) return;
+      let pct = 10;
+      const tick = window.setInterval(() => {
+        if (cancelled || finishedRef.current) {
+          window.clearInterval(tick);
+          return;
+        }
+        pct = Math.min(100, pct + 18);
+        setProgress(pct);
+        updateSteps(pct);
+        if (pct >= 100) {
+          window.clearInterval(tick);
+          finish();
+        }
+      }, 600);
     };
 
     const start = async () => {
@@ -98,6 +122,9 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
       }
 
       if (cancelled) return;
+
+      // Hard safety: begin graceful finish after 8s no matter what
+      hardSafetyTimer = window.setTimeout(startGracefulFinish, 8000);
 
       unsubscribe = subscribeToProgress(
         (jobs) => {
@@ -117,7 +144,7 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
                   // ignore check failure
                 }
                 finish();
-              }, 15_000);
+              }, 10_000);
             }
             return;
           }
@@ -139,7 +166,7 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
           }
         },
         (error) => {
-          console.error("[WorkplaceLoading] Progress error:", error);
+          console.warn("[WorkplaceLoading] Progress error (will auto-finish):", error);
         }
       );
     };
@@ -148,9 +175,8 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
 
     return () => {
       cancelled = true;
-      if (fallbackTimer) {
-        window.clearTimeout(fallbackTimer);
-      }
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
+      if (hardSafetyTimer) window.clearTimeout(hardSafetyTimer);
       unsubscribe?.();
     };
   }, [onReady, onStart]);

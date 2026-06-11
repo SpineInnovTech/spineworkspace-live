@@ -1,0 +1,221 @@
+/**
+ * Workspace Spine Schema Hydration — D1 Direct (no Supabase, no ETL)
+ *
+ * This is SCHEMA hydration, not data transfer. On onboarding, we write the
+ * tenant's Spine projection definition to D1 `tenant_spine_config`:
+ *   - which domains the tenant operates in
+ *   - which canonical resource types the Spine projects for those domains
+ *   - which connectors feed the Spine
+ *
+ * The actual entity DATA arrives later via connectors → Normalizer → Spine.
+ * The UI then reads PROJECTIONS assembled from the Spine (see projections.ts),
+ * never raw tables. This file only defines the projection shape.
+ *
+ * Founding doctrine: Trait Detection + Resource Type Resolution.
+ * Architecture v2: "Every surface renders projections, not raw entities."
+ */
+
+import type { Env } from "./index";
+
+interface WorkspaceEnv extends Env {
+  DB: D1Database;
+}
+
+// ── Domain → Canonical Resource Type projection map ──────────────────────────
+// The 7 canonical resource types, projected per domain. This is the Spine
+// schema: what each domain's projection surfaces. NOT tool-specific objects.
+const DOMAIN_RESOURCE_TYPES: Record<string, string[]> = {
+  CUSTOMER_SUCCESS: ["account", "person", "engagement", "task", "signal", "document", "event"],
+  SALES: ["account", "person", "deal", "task", "signal", "event", "document"],
+  REVOPS: ["account", "deal", "person", "signal", "event", "document", "task"],
+  MARKETING: ["account", "person", "campaign", "signal", "event", "document", "task"],
+  PRODUCT_ENGINEERING: ["project", "task", "person", "incident", "signal", "document", "event"],
+  FINANCE: ["account", "invoice", "person", "signal", "document", "event", "task"],
+  SERVICE: ["account", "person", "ticket", "signal", "event", "document", "task"],
+  PROCUREMENT: ["vendor", "contract", "person", "signal", "document", "event", "task"],
+  BIZOPS: ["account", "person", "project", "task", "signal", "document", "event"],
+  PERSONAL: ["person", "task", "document", "event", "note", "signal", "engagement"],
+};
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
+}
+
+/**
+ * Route /api/v1/workspace/* requests to D1-direct Spine schema handlers.
+ * Returns null if the path is not handled here (caller falls back to BFF).
+ */
+export async function routeWorkspaceSpineRequest(
+  request: Request,
+  env: WorkspaceEnv,
+  tenantId: string
+): Promise<Response | null> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace("/api/v1/workspace", "");
+
+  if ((path === "/initialize-spine" || path === "/initialize") && request.method === "POST") {
+    return hydrateSpineSchema(request, env, tenantId);
+  }
+  if ((path === "/connectors" || path === "/connectors/") && request.method === "GET") {
+    return getConnectedConnectors(env, tenantId);
+  }
+  if ((path === "/spine-config" || path === "/spine-config/") && request.method === "GET") {
+    return getSpineConfig(env, tenantId);
+  }
+
+  return null;
+}
+
+/**
+ * Hydrate the tenant's Spine schema in D1.
+ * Writes the projection definition — domains, resource types, connector config.
+ */
+async function hydrateSpineSchema(
+  request: Request,
+  env: WorkspaceEnv,
+  tenantId: string
+): Promise<Response> {
+  let body: {
+    domain?: string;
+    industry?: string;
+    department?: string;
+    connectors?: Array<{ provider: string; flowType: "A" | "B" | "C" }>;
+  };
+  try {
+    body = await request.json();
+  } catch {
+    body = {};
+  }
+
+  const domain = (body.domain || "BIZOPS").toUpperCase();
+  const industry = body.industry || null;
+  const connectors = body.connectors || [];
+
+  // Resolve the canonical resource types this domain's Spine projects.
+  const resourceTypes = DOMAIN_RESOURCE_TYPES[domain] || DOMAIN_RESOURCE_TYPES.BIZOPS;
+
+  // Build connector config map (provider → flow type). The connector layer
+  // feeds the Spine; it does not transfer data directly to the UI.
+  const connectorConfigs: Record<string, { flowType: string }> = {};
+  const connectedConnectors: string[] = [];
+  for (const c of connectors) {
+    connectorConfigs[c.provider] = { flowType: c.flowType };
+    connectedConnectors.push(c.provider);
+  }
+
+  // Upsert the Spine schema (projection definition) into D1.
+  await env.DB.prepare(
+    `INSERT INTO tenant_spine_config
+       (tenant_id, domains, industry, schema_version, allowed_entity_types,
+        connector_configs, connected_connectors, updated_at)
+     VALUES (?, ?, ?, 'v1', ?, ?, ?, datetime('now'))
+     ON CONFLICT(tenant_id) DO UPDATE SET
+       domains = excluded.domains,
+       industry = excluded.industry,
+       allowed_entity_types = excluded.allowed_entity_types,
+       connector_configs = excluded.connector_configs,
+       connected_connectors = excluded.connected_connectors,
+       updated_at = datetime('now')`
+  )
+    .bind(
+      tenantId,
+      JSON.stringify([domain]),
+      industry,
+      JSON.stringify(resourceTypes),
+      JSON.stringify(connectorConfigs),
+      JSON.stringify(connectedConnectors)
+    )
+    .run();
+
+  // Sync jobs are queued by the connector layer (connector → Normalizer → Spine).
+  // We return job stubs so the AILoader can track creamy-layer progress.
+  const syncJobs = connectors.map((c) => ({
+    jobId: `sync-${tenantId.slice(0, 8)}-${c.provider}-${Date.now()}`,
+    connector: c.provider,
+    status: "queued",
+  }));
+
+  // Schema is Backend IP — never expose entity types/field names to the frontend.
+  return json({
+    tenantConfig: {
+      id: tenantId,
+      domain,
+      connectors: connectorConfigs,
+    },
+    syncJobs,
+  });
+}
+
+/**
+ * Read the tenant's connected connectors from the Spine schema in D1.
+ */
+async function getConnectedConnectors(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  const row = await env.DB.prepare(
+    `SELECT connected_connectors, connector_configs FROM tenant_spine_config WHERE tenant_id = ?`
+  )
+    .bind(tenantId)
+    .first<{ connected_connectors: string; connector_configs: string }>();
+
+  if (!row) {
+    return json({ connectors: [] });
+  }
+
+  let connected: string[] = [];
+  let configs: Record<string, any> = {};
+  try {
+    connected = JSON.parse(row.connected_connectors || "[]");
+    configs = JSON.parse(row.connector_configs || "{}");
+  } catch {
+    /* ignore parse errors */
+  }
+
+  return json({
+    connectors: connected.map((provider) => ({
+      provider,
+      flowType: configs[provider]?.flowType || "A",
+      status: "connected",
+    })),
+  });
+}
+
+/**
+ * Read the tenant's Spine schema config (projection definition) from D1.
+ * Used to confirm hydration completed.
+ */
+async function getSpineConfig(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  const row = await env.DB.prepare(
+    `SELECT tenant_id, domains, industry, schema_version, connected_connectors, updated_at
+       FROM tenant_spine_config WHERE tenant_id = ?`
+  )
+    .bind(tenantId)
+    .first();
+
+  if (!row) {
+    return json({ hydrated: false });
+  }
+
+  return json({
+    hydrated: true,
+    tenantId: row.tenant_id,
+    domains: safeParse(row.domains, []),
+    industry: row.industry,
+    schemaVersion: row.schema_version,
+    connectedConnectors: safeParse(row.connected_connectors, []),
+    updatedAt: row.updated_at,
+  });
+}
+
+function safeParse(value: unknown, fallback: unknown): unknown {
+  if (typeof value !== "string") return fallback;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}

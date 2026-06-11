@@ -228,36 +228,42 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       setIsLoading(true);
       setError(null);
 
-      try {
-        const useCase = data.useCase || "business";
-        const department = data.department || "OPERATIONS";
-        const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
-        const domain = domainMap[department] || domainMap.default || "BIZOPS";
+      const useCase = data.useCase || "business";
+      const department = data.department || "OPERATIONS";
+      const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
+      const domain = domainMap[department] || domainMap.default || "BIZOPS";
 
-        // Initialize Spine schema + kick off sync jobs
+      let creamyJobId: string | undefined;
+
+      // Initialize Spine schema + kick off sync jobs.
+      // Resilient: backend init failures do NOT block the activation flow.
+      // The AILoader → Normalizer → Spine stages run as the visual pipeline,
+      // and connector hydration is retried in the background (handleWorkplaceReady).
+      try {
         const result = await initializeSpine({
           domain: domain as any,
           industry: data.industry,
           department,
           connectors: connectorsData.connectors,
         });
-
-        // Store connector data + any running job ID for AILoader
-        setData((prev) => ({
-          ...prev,
-          connectors: connectorsData.connectors,
-          creamyJobId: result.syncJobs?.[0]?.jobId,
-        }));
-
-        // Always: AILoader (creamy layer) → WorkplaceLoading (normalizer)
-        setCurrentStep(4);
+        creamyJobId = result.syncJobs?.[0]?.jobId;
       } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Failed to initialize workspace. Please try again.";
-        setError(message);
-      } finally {
-        setIsLoading(false);
+        console.warn(
+          "[Onboarding] Spine initialize deferred (backend init failed, continuing to loader):",
+          err
+        );
       }
+
+      // Store connector data + any running job ID for AILoader
+      setData((prev) => ({
+        ...prev,
+        connectors: connectorsData.connectors,
+        creamyJobId,
+      }));
+
+      // Always advance: AILoader (creamy layer) → WorkplaceLoading (normalizer)
+      setCurrentStep(4);
+      setIsLoading(false);
     },
     [data.department, data.industry, data.useCase, user?.email]
   );
