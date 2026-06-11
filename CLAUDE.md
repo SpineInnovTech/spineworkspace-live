@@ -1,4 +1,4 @@
-# IntegrateWise — Knowledge Workspace Agent Guide
+# IntegrateWise — IW Continuity Bridge Agent Guide
 
 > **Architecture v3.7 (June 2026 state)** — last updated June 11, 2026
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
@@ -8,9 +8,9 @@
 
 ## Repository Overview
 
-This is the **IntegrateWise** unified monorepo (`integratewise-live`) — a **Knowledge Workspace** built on the Spine, powered by governed AI.
+This is the **IntegrateWise** unified monorepo (`integratewise-live`). The product is the **IW Continuity Bridge** — the shared, normalized, governed memory across every AI, tool, and session, built on the Spine and powered by governed AI.
 
-> **Identity rule:** IntegrateWise is a Knowledge Workspace — NOT an OS, NOT a platform, NOT a tool. The Spine is the adaptive intelligence layer (synonyms: Adaptive Spine, Unified Intelligence Layer). Never say "IntegrateWise OS", "Cognitive OS", or "we are a platform" in code, comments, or docs.
+> **Identity rule (v3.7, 2026-06-12):** The product name is **IW Continuity Bridge**. It is NOT an OS, NOT a platform, NOT a tool — a bridge gives every AI and tool one continuous, governed context. The Spine is the adaptive intelligence layer underneath (synonyms: Adaptive Spine, Unified Intelligence Layer). Never say "IntegrateWise OS", "Cognitive OS", or "we are a platform" in code, comments, or docs. ("Knowledge Workspace" may be used as a plain-language descriptor, but the product name is Continuity Bridge.)
 
 **Infrastructure (LOCKED — v3.7, June 12 2026):** **100% Cloudflare** (Workers + Pages + Queues + D1 + KV + R2 + Vectorize + AI Search + Durable Objects). The product has **no Supabase, no dual-write, no CouchDB, no n8n, no OpenWebUI, no VPS.** Auth is CF Gateway credential auth (RS256 JWT), not Supabase. Twin runs entirely in Cloudflare (`services/iw-agent-runtime`). Deployment is Cloudflare-only — repo connected to GitHub; push to main triggers Pages + Workers; `wrangler deploy --config wrangler.toml` for workers. Secrets in Cloudflare Dashboard. **Ops-plane exception:** IntegrateWise's own operations (Customer Zero) may use Hostinger/VPS — that is internal ops, never the product. ⚠️ **Migration note:** ~71 files still reference Supabase (legacy); it is being removed — do not add new Supabase usage.
 
