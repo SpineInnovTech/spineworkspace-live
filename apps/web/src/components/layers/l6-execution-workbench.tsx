@@ -243,8 +243,8 @@ export function L6ExecutionWorkbench() {
   return (
     <LayerShell
       layer="L6"
-      title="Execution Workbench"
-      subtitle="Dispatch approved work · Monitor runs · Audit writeback"
+      title="Execution / Handoff Workbench"
+      subtitle="Dispatch approved work · Hand off playbooks · Monitor runs · Audit writeback"
       systemWire="S11 Act + S12 Writeback — behind the Govern gate"
       icon={<Zap className="w-5 h-5" />}
     >

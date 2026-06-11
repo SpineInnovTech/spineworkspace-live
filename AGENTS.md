@@ -180,9 +180,12 @@ Identity rule (v3.7, 2026-06-12): The product is the **IW Continuity Bridge** �
 User journey ≠ system journey. The user sees surfaces; the system sees stages.
 
 USER LAYERS (frontend):
-  L0 Onboarding            L1 Workspace Shell        L2 Intelligence Overlay (⌘J)
-  L3 Twin Workbench        L4 Memory Hub (Remember)  L5 Operations (Plan)
-  L6 Execution (Execute)   L7 Governance (Govern)
+  L0 Onboarding            L0.5 Always-On Operating Layer (system health/jobs/routing/policies/guardrails;
+                             no UI, outputs surface in L1/L2 — iw-agent-runtime crons + services/workflow)
+  L1 User Workbench        L2 Intelligence Overlay (⌘J Awareness Drawer)
+  L3 Twin Workbench (CF AI SDK — NO OpenWebUI/Agent Zero)
+  L4 Knowledge Workbench (Remember)   L5 Operations Workbench (Plan)
+  L6 Execution / Handoff Workbench (Execute)   L7 Governance Workbench (Govern)
 SYSTEM STAGES (backend, never user-visible): S1 Connectivity · S2 Loader · S3 Normalizer ·
   S4 Entity Resolution · S5 Spine Write · S6 Intelligence · S7 Memory · S8 Governance(HARD GATE) ·
   S9 Continuity Bridge · S10 Twin Runtime · S11 Execution · S12 Writeback.

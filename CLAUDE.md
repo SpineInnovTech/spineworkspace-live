@@ -61,7 +61,17 @@ integratewise-live/
 
 ## Architecture
 
-**Four Layers:** L0 (Onboarding) → L1 (Workspace Modules) → L2 (Cognitive Components) → L3 (Backend Engine)
+**Layer Stack (canonical — `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`):**
+
+- **L0 Onboarding** — identity, workspace, sources → Spine hydration (includes the "Building your Spine…" loader sub-step)
+- **L0.5 Always-On Operating Layer** — system health, jobs, routing, policies, guardrails, continuity. No UI; outputs surface in L1/L2. (`iw-agent-runtime` crons/DO alarms + `services/workflow`)
+- **L1 User Workbench** — Personal + Work role-scoped projections
+- **L2 Intelligence Overlay** — ⌘J Awareness Drawer (signals, approvals, context)
+- **L3 Twin Workbench** — custom Twin on Cloudflare AI SDK. NO OpenWebUI, NO Agent Zero (code migration pending)
+- **L4 Knowledge Workbench** — connected knowledge ecosystem (projection only; truth stays in Spine)
+- **L5 Operations Workbench** — plan execution sequences, track operational state
+- **L6 Execution / Handoff Workbench** — dispatch approved work / hand off playbooks
+- **L7 Governance Workbench** — approvals, proposals, promotions, evidence, audit (HARD GATE)
 
 **Engine Loop:** LOAD → NORMALIZE → STORE (Spine) → THINK → REVIEW & APPROVE (GOVERN) → ACT → REPEAT
 

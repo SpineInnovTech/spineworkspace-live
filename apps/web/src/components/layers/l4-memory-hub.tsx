@@ -178,7 +178,7 @@ export function L4MemoryHub() {
   return (
     <LayerShell
       layer="L4"
-      title="Memory Hub"
+      title="Knowledge Workbench"
       subtitle="Personal memory · Org memory · Decisions · Documents · Research"
       systemWire="S7 Memory Engine — knowledge + continuity"
       icon={<Brain className="w-5 h-5" />}
