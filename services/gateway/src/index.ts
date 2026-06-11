@@ -42,10 +42,15 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
-import { routeWorkspaceSpineRequest, getConnectorCatalog, getSpineEntities } from "./workspace-spine";
+import {
+  routeWorkspaceSpineRequest,
+  getConnectorCatalog,
+  getSpineEntities,
+} from "./workspace-spine";
 import { routeProjectionRequest } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
-import { routeAuthRequest } from "./auth";import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
+import { routeAuthRequest } from "./auth";
+import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -69,9 +74,10 @@ export interface Env {
   SIGNAL_CACHE?: KVNamespace;
   METRICS?: KVNamespace;
   OAUTH_STATE_KV?: KVNamespace;
-  // Secrets
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // @deprecated Supabase removed from gateway code paths (DECISION 22). Retained
+  // optionally only for legacy test mocks; no live gateway code reads these.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   ALLOWED_ORIGINS?: string;
   HUBSPOT_WEBHOOK_SECRET?: string;
   SALESFORCE_WEBHOOK_SECRET?: string;
@@ -84,6 +90,7 @@ export interface Env {
   CF_ACCESS_TEAM_DOMAIN?: string;
   FOLDER_WATCHER?: Fetcher;
   OAUTH_PRIVATE_KEY?: string;
+  ENVIRONMENT?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -392,12 +399,7 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
     );
   }
 
-  return resilientFetch(
-    "iw-agent-runtime",
-    env.AGENT_RUNTIME,
-    rewrittenRequest,
-    tenantId
-  );
+  return resilientFetch("iw-agent-runtime", env.AGENT_RUNTIME, rewrittenRequest, tenantId);
 }
 
 function routeIntelligenceRequest(request: Request, env: Env): Promise<Response> {
@@ -853,7 +855,7 @@ export default {
           headers: {
             "Access-Control-Allow-Origin": "*",
             "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+            "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
             "Access-Control-Max-Age": "86400",
           },
         });
@@ -1041,24 +1043,6 @@ export default {
           headers: { "Content-Type": "application/json" },
         });
       }
-      // Debug endpoint for secrets store diagnostics
-      if (path === "/debug/env") {
-        const supabaseUrl = env.SUPABASE_URL;
-        const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
-        return new Response(
-          JSON.stringify({
-            supabase_url_type: typeof supabaseUrl,
-            supabase_url_string: String(supabaseUrl),
-            supabase_url_json: JSON.stringify(supabaseUrl),
-            supabase_key_type: typeof supabaseKey,
-            supabase_key_prefix: supabaseKey ? String(supabaseKey).substring(0, 15) : "null",
-            env_keys: Object.keys(env).filter((k) => k.startsWith("SUPABASE")),
-          }),
-          {
-            headers: { "Content-Type": "application/json" },
-          }
-        );
-      }
       // Non-API routes return 404 in local dev (no origin to pass through to)
       return new Response("Not Found", { status: 404 });
     }
@@ -1084,7 +1068,7 @@ export default {
           "Access-Control-Allow-Origin": preflightOrigin,
           "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
           "Access-Control-Allow-Headers":
-            "Authorization, X-MCP-Key, Content-Type, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token",
+            "Authorization, X-MCP-Key, Content-Type, x-tenant-id, x-user-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token",
           "Access-Control-Allow-Credentials": "true",
           "Access-Control-Max-Age": "86400",
           Vary: "Origin",
@@ -1437,7 +1421,7 @@ export default {
         headers: {
           "Access-Control-Allow-Origin": requestOrigin || "*",
           "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
           "Access-Control-Max-Age": "86400",
         },
       });
@@ -1970,26 +1954,26 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
 }
 
 /**
- * Fetch profile metadata from Neon database/Supabase profiles using email
+ * Fetch profile metadata from D1 tenant_users using email.
+ * Migrated off Supabase (DECISION 22) — users live in D1 `tenant_users`
+ * (written by auth.ts signup). Mirrors the auth.ts login query.
+ * Returns the legacy profile shape; org_id/team_id are not modeled in D1 (null).
  */
 async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
+  const db = (env as any).DB as D1Database | undefined;
+  if (!db) return null;
   try {
-    const res = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/profiles?email=eq.${encodeURIComponent(email)}&select=tenant_id,id,org_id,team_id,role&limit=1`,
-      {
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-          Accept: "application/json",
-        },
-      }
-    );
+    const row = await db
+      .prepare(
+        `SELECT id, tenant_id, role FROM tenant_users WHERE email = ? AND status = 'active' LIMIT 1`
+      )
+      .bind(email)
+      .first<{ id: string; tenant_id: string; role: string }>();
 
-    if (!res.ok) return null;
-    const profiles = (await res.json()) as any[];
-    return profiles[0] || null;
+    if (!row) return null;
+    return { tenant_id: row.tenant_id, id: row.id, org_id: null, team_id: null, role: row.role };
   } catch (err) {
-    console.error("[Gateway] Failed to retrieve profile by email:", err);
+    console.error("[Gateway] Failed to retrieve profile by email from D1:", err);
     return null;
   }
 }
