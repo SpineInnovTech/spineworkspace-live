@@ -41,7 +41,7 @@
     },
     {
       "parameters": {
-        "text": "="📝 New LinkedIn Post Generated\\n\\n" + $json.post + "\\n\\nReview and post manually at: https://www.linkedin.com"",
+        "text": "=\"📝 New LinkedIn Post Generated\\n\\n\" + $json.post + \"\\n\\nReview and post manually at: https://www.linkedin.com\"",
         "otherOptions": {},
         "options": {}
       },
