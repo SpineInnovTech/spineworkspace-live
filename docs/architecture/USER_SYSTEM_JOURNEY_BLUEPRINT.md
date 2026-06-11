@@ -42,8 +42,11 @@ L0.5  Always-On Operating Layer  🟡 services/iw-agent-runtime (crons/DO alarms
 L1    User Workbench             ✅ apps/web/src/components/l1/workspace/workspace-shell-new.tsx
                                     (Personal + Work role-scoped projections)
 L2    Intelligence Overlay       ✅ apps/web/src/components/l2/cognitive/ (⌘J Awareness Drawer)
-L3    Twin Workbench             🟡 Custom Twin surface on Cloudflare AI SDK (iw-agent-runtime).
-                                    NO OpenWebUI, NO Agent Zero. (Code still has OWUI iframe — migration pending.)
+L3    Twin Workbench             🟡 NATIVE chat surface on the runtime (twin-workbench.tsx +
+                                    hooks/use-twin-chat.ts → POST /api/v1/cognitive/twin/:userId/chat SSE).
+                                    NO OpenWebUI, NO Agent Zero. Pending: reroute "Open Twin" entry points
+                                    (openTwinWorkbench/OWUI) in UnifiedShell, L2 drawer/insights, accounts,
+                                    workspace-shell to the native surface; voice + proposals-in-context.
 L4    Knowledge Workbench        🟡 Connected Knowledge Ecosystem (projection only; truth stays in Spine)
 L5    Operations Workbench       🟡 workbench panels exist; dedicated ops surface pending
 L6    Execution / Handoff Workbench  🟡 services/act shipped; dedicated execution/handoff UI pending

@@ -67,7 +67,7 @@ integratewise-live/
 - **L0.5 Always-On Operating Layer** — system health, jobs, routing, policies, guardrails, continuity. No UI; outputs surface in L1/L2. (`iw-agent-runtime` crons/DO alarms + `services/workflow`)
 - **L1 User Workbench** — Personal + Work role-scoped projections
 - **L2 Intelligence Overlay** — ⌘J Awareness Drawer (signals, approvals, context)
-- **L3 Twin Workbench** — custom Twin on Cloudflare AI SDK. NO OpenWebUI, NO Agent Zero (code migration pending)
+- **L3 Twin Workbench** — native chat surface on Cloudflare AI SDK runtime (`twin-workbench.tsx` + `hooks/use-twin-chat.ts`, streaming `POST /api/v1/cognitive/twin/:userId/chat`). NO OpenWebUI, NO Agent Zero. Pending: reroute remaining "Open Twin" entry points (which still open OWUI) to the native surface; add voice + proposals-in-context
 - **L4 Knowledge Workbench** — connected knowledge ecosystem (projection only; truth stays in Spine)
 - **L5 Operations Workbench** — plan execution sequences, track operational state
 - **L6 Execution / Handoff Workbench** — dispatch approved work / hand off playbooks
