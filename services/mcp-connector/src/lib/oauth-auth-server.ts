@@ -51,6 +51,7 @@ export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
     issuer,
     authorization_endpoint: `${issuer}/oauth/authorize`,
     token_endpoint: `${issuer}/oauth/token`,
+    registration_endpoint: `${issuer}/oauth/register`,
     jwks_uri: `${issuer}/.well-known/jwks.json`,
     scopes_supported: [...MCP_OAUTH_SCOPES],
     response_types_supported: ["code"],
