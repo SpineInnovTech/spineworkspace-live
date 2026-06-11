@@ -375,6 +375,23 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
   rewrittenUrl.pathname = rewrittenPath;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
 
+  if (env.ENVIRONMENT === "dev") {
+    // In local dev, service bindings can fail to connect automatically.
+    // Fall back to direct local HTTP routing to port 8788.
+    const devUrl = new URL(rewrittenRequest.url);
+    devUrl.protocol = "http:";
+    devUrl.host = "127.0.0.1:8788";
+    const devRequest = createForwardRequest(devUrl.toString(), rewrittenRequest);
+    return resilientFetch(
+      "iw-agent-runtime",
+      {
+        fetch: (req: Request) => fetch(req),
+      } as Fetcher,
+      devRequest,
+      tenantId
+    );
+  }
+
   return resilientFetch(
     "iw-agent-runtime",
     env.AGENT_RUNTIME,
@@ -1064,13 +1081,17 @@ export default {
 
     // CORS preflight
     if (request.method === "OPTIONS") {
+      // Reflect the requesting origin so browser apps (incl. localhost dev) pass preflight.
+      const preflightOrigin = requestOrigin || corsOrigin || "*";
       return new Response(null, {
         headers: {
-          "Access-Control-Allow-Origin": corsOrigin,
+          "Access-Control-Allow-Origin": preflightOrigin,
           "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
           "Access-Control-Allow-Headers":
             "Authorization, X-MCP-Key, Content-Type, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token",
+          "Access-Control-Allow-Credentials": "true",
           "Access-Control-Max-Age": "86400",
+          Vary: "Origin",
         },
       });
     }
@@ -1399,11 +1420,28 @@ export default {
 
     let email = "";
     const authHeader = request.headers.get("Authorization");
-    const isPublicAuthRoute =
+    const isAuthApiPath =
       path === "/api/v1/auth/signup" ||
       path === "/api/v1/auth/login" ||
       path === "/api/v1/auth/signup/" ||
-      path === "/api/v1/auth/login/";
+      path === "/api/v1/auth/login/" ||
+      path === "/api/v1/auth/me";
+    const isPublicAuthRoute =
+      isAuthApiPath &&
+      (request.method === "POST" || request.method === "GET" || request.method === "OPTIONS");
+
+    // CORS preflight for public auth routes — respond immediately
+    if (isAuthApiPath && request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": requestOrigin || "*",
+          "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+          "Access-Control-Max-Age": "86400",
+        },
+      });
+    }
 
     if (isPublicAuthRoute) {
       // Route public auth request directly
@@ -1411,7 +1449,8 @@ export default {
         if (url.pathname.startsWith(prefix)) {
           const response = await routeRequest(request, env, target);
           const corsResponse = new Response(response.body, response);
-          corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+          corsResponse.headers.set("Access-Control-Allow-Origin", requestOrigin || corsOrigin);
+          corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
           return corsResponse;
         }
       }

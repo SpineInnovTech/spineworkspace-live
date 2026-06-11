@@ -20,9 +20,13 @@ interface AuthContextValue {
   isLoading: boolean;
   /** Last auth error message, or null */
   error: string | null;
-  /** Initiate OAuth sign-in redirect */
-  signIn: () => Promise<void>;
-  /** Sign out — revoke and clear tokens */
+  /** Sign in (no args = show form signal; with args = direct login) */
+  signIn: (email?: string, password?: string) => Promise<void>;
+  /** Sign in with email + password directly */
+  signInWithCredentials: (email: string, password: string) => Promise<void>;
+  /** Sign up with email + password */
+  signUp: (email: string, password: string, name?: string) => Promise<void>;
+  /** Sign out — clear tokens */
   signOut: () => Promise<void>;
   /** Current access token (for direct use if needed) */
   accessToken: string | null;
@@ -99,13 +103,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // ── Actions ─────────────────────────────────────────────────────────────
 
-  const signIn = useCallback(async () => {
+  const signIn = useCallback(async (email?: string, password?: string) => {
     setError(null);
     try {
-      await authManager.signIn();
+      await authManager.signIn(email, password);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Sign-in failed";
       setError(message);
+      throw err;
+    }
+  }, []);
+
+  const signInWithCredentials = useCallback(async (email: string, password: string) => {
+    setError(null);
+    try {
+      await authManager.signInWithCredentials(email, password);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Sign-in failed";
+      setError(message);
+      throw err;
+    }
+  }, []);
+
+  const signUp = useCallback(async (email: string, password: string, name?: string) => {
+    setError(null);
+    try {
+      await authManager.signUp(email, password, name);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Sign-up failed";
+      setError(message);
+      throw err;
     }
   }, []);
 
@@ -129,6 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading,
     error,
     signIn,
+    signInWithCredentials,
+    signUp,
     signOut,
     accessToken,
   };

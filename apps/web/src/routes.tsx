@@ -12,13 +12,6 @@ import React from "react";
 // Import ErrorBoundary from AppShell
 import { ErrorBoundary } from "@/AppShell";
 
-// Auth guard for protected routes
-const ProtectedRoute = React.lazy(() =>
-  import("@/components/core/auth/ProtectedRoute").then((m) => ({
-    default: m.ProtectedRoute,
-  }))
-);
-
 const AppShell = React.lazy(() => import("@/AppShell"));
 const MockUnifiedShellPage = React.lazy(() =>
   import("@/AppShell").then((m) => ({ default: m.MockUnifiedShell }))
@@ -48,7 +41,7 @@ export const router = createBrowserRouter([
     element: <Navigate to="/app" replace />,
   },
 
-  // Main app shell - all routes handled internally
+  // Main app shell - handles its own auth gating (login/signup/onboarding/workspace stages)
   {
     path: "/app/*",
     element: (
@@ -68,9 +61,7 @@ export const router = createBrowserRouter([
             </div>
           }
         >
-          <ProtectedRoute>
-            <AppShell />
-          </ProtectedRoute>
+          <AppShell />
         </React.Suspense>
       </ErrorBoundary>
     ),
