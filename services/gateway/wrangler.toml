@@ -208,6 +208,10 @@ binding = "PIPELINE"
 service = "integratewise-pipeline"
 
 [[services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime"
+
+[[services]]
 binding = "INTELLIGENCE"
 service = "integratewise-intelligence"
 
@@ -463,6 +467,10 @@ binding = "PIPELINE"
 service = "pipeline-test"
 
 [[env.test.services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime-test"
+
+[[env.test.services]]
 binding = "INTELLIGENCE"
 service = "intelligence-test"
 
@@ -528,7 +536,7 @@ id = "d610b2da55bf437ba90444f93077e1c6"
 name = "gateway-prod"
 routes = [
   { pattern = "gateway.integratewise.ai", custom_domain = true },
-  { pattern = "auth.integratewise.ai", custom_domain = true },
+  "auth.integratewise.ai/*",
 ]
 
 [env.prod.vars]
@@ -703,37 +711,41 @@ binding = "ZOHO_CRM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
-[[env.prod.services]]
-binding = "PIPELINE"
-service = "integratewise-pipeline"
+# [[env.prod.services]]
+# binding = "PIPELINE"
+# service = "pipeline-prod"
 
-[[env.prod.services]]
-binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+# [[env.prod.services]]
+# binding = "INTELLIGENCE"
+# service = "intelligence-prod"
 
-[[env.prod.services]]
-binding = "CONNECTOR"
-service = "integratewise-mcp-connector"
+# [[env.prod.services]]
+# binding = "CONNECTOR"
+# service = "connector-prod"
 
-[[env.prod.services]]
-binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+# [[env.prod.services]]
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync-prod"
 
-[[env.prod.services]]
-binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+# [[env.prod.services]]
+# binding = "KNOWLEDGE"
+# service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "workflow-prod"
 
-[[env.prod.services]]
-binding = "L2"
-service = "integratewise-l2"
+# [[env.prod.services]]
+# binding = "L2"
+# service = "l2-prod"
 
-[[env.prod.services]]
-binding = "WEBHOOK_INGRESS"
-service = "integratewise-webhook-ingress"
+# [[env.prod.services]]
+# binding = "AGENT_RUNTIME"
+# service = "iw-agent-runtime-prod"
+
+# [[env.prod.services]]
+# binding = "WEBHOOK_INGRESS"
+# service = "webhook-ingress-prod"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-prod worker not yet deployed.
 # [[env.prod.services]]

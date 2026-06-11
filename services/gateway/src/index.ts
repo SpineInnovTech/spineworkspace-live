@@ -58,6 +58,7 @@ export interface Env {
   KNOWLEDGE: Fetcher;
   BFF: Fetcher;
   L2: Fetcher;
+  AGENT_RUNTIME: Fetcher;
   // Real-time Webhook Ingress
   WEBHOOK_INGRESS?: Fetcher; // Webhook ingestion and real-time broadcasting
   // KV
@@ -130,7 +131,8 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/brainstorm", "INTELLIGENCE"],
   ["/api/v1/knowledge", "KNOWLEDGE"],
   ["/api/v1/workspace", "BFF"],
-  ["/api/v1/cognitive/twin", "INTELLIGENCE"],
+  ["/api/v1/cognitive/twin", "AGENT_RUNTIME"],
+  ["/api/v1/cognitive/brain", "AGENT_RUNTIME"],
   ["/api/v1/cognitive/insights", "INTELLIGENCE"],
   ["/api/v1/cognitive/audit", "BFF"],
   ["/api/v1/cognitive/agents", "INTELLIGENCE"],
@@ -248,6 +250,7 @@ const TARGET_TO_SERVICE: Record<string, string> = {
   INTELLIGENCE: "integratewise-intelligence",
   KNOWLEDGE: "integratewise-knowledge",
   BFF: "integratewise-bff",
+  AGENT_RUNTIME: "iw-agent-runtime",
   L2: "integratewise-l2",
   WEBHOOK_INGRESS: "integratewise-webhook-ingress",
 };
@@ -280,6 +283,8 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
       return routeTenantsRequest(request, env);
     case "WEBHOOK_INGRESS":
       return routeWebhookIngressRequest(request, env);
+    case "AGENT_RUNTIME":
+      return routeAgentRuntimeRequest(request, env);
     default: {
       const fetcher = env[target] as Fetcher;
       const serviceName = TARGET_TO_SERVICE[target] || String(target);
@@ -341,6 +346,41 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
 
   // Route to webhook-ingress service
   return resilientFetch("integratewise-webhook-ingress", env.WEBHOOK_INGRESS, request);
+}
+
+function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let rewrittenPath = url.pathname;
+
+  const userId = request.headers.get("x-user-id") || "founder";
+  const tenantId = request.headers.get("x-tenant-id") || "iw-customer-zero";
+
+  // /api/v1/cognitive/twin/* -> /v1/twin/:userId/*
+  if (rewrittenPath.startsWith("/api/v1/cognitive/twin/")) {
+    const action = rewrittenPath.slice("/api/v1/cognitive/twin/".length);
+    rewrittenPath = `/v1/twin/${userId}/${action}`;
+  } else if (rewrittenPath === "/api/v1/cognitive/twin") {
+    rewrittenPath = `/v1/twin/${userId}`;
+  }
+
+  // /api/v1/cognitive/brain/* -> /do/brain/:tenant_id/*
+  if (rewrittenPath.startsWith("/api/v1/cognitive/brain/")) {
+    const action = rewrittenPath.slice("/api/v1/cognitive/brain/".length);
+    rewrittenPath = `/do/brain/${tenantId}/${action}`;
+  } else if (rewrittenPath === "/api/v1/cognitive/brain") {
+    rewrittenPath = `/do/brain/${tenantId}`;
+  }
+
+  const rewrittenUrl = new URL(request.url);
+  rewrittenUrl.pathname = rewrittenPath;
+  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
+
+  return resilientFetch(
+    "iw-agent-runtime",
+    env.AGENT_RUNTIME,
+    rewrittenRequest,
+    tenantId
+  );
 }
 
 function routeIntelligenceRequest(request: Request, env: Env): Promise<Response> {
@@ -817,6 +857,7 @@ export default {
           issuer: `https://${hostname}`,
           authorization_endpoint: `https://${hostname}/oauth/authorize`,
           token_endpoint: `https://${hostname}/oauth/token`,
+          registration_endpoint: `https://${hostname}/oauth/register`,
           revocation_endpoint: `https://${hostname}/oauth/revoke`,
           jwks_uri: `https://${hostname}/.well-known/jwks.json`,
           scopes_supported: [
