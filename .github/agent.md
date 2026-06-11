@@ -220,20 +220,20 @@ Processes structured tool data through the continuous intelligence cycle.
 
 ## 10. Infrastructure Stack
 
-| Layer                   | Service                    | Purpose                                                                                                          |
-| ----------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Compute**             | Cloudflare Workers         | API Gateway, pipeline stages, connector logic, engine services. Workers Paid plan; 50ms CPU limit; auto-scaling. |
-| **Queue**               | Cloudflare Queues          | Pipeline stage-to-stage messaging, DLQ, event bus. Dedicated queues per stage; batch size 10; max retries 3.     |
-| **Database**            | Neon PostgreSQL            | Spine (SSOT), Context Store, AI Chats Store, Audit Store. Serverless compute; auto-suspend; PITR enabled.        |
-| **Vector Search**       | pgvector on Neon           | Embedding storage and similarity search for Context Store. HNSW index; cosine distance.                          |
-| **Object Storage**      | Cloudflare R2              | Raw files, document blobs, archived sessions, evidence attachments. S3-compatible; no egress fees.               |
-| **Cache**               | Upstash Redis              | Rate limiting, session tokens, temporary computation results. Serverless; per-request pricing.                   |
-| **Durable State**       | Cloudflare Durable Objects | Hot Memory, real-time collaboration state, connection sessions. Per-object isolation; transactional.             |
-| **Cron / Scheduling**   | Cloudflare Cron Triggers   | Scheduled sync polling, accelerator recalculation, cleanup jobs. Minute-level granularity.                       |
-| **DNS / CDN**           | Cloudflare                 | Domain routing, SSL termination, DDoS protection, edge caching. Full proxy mode; WAF rules.                      |
-| **AI Inference**        | OpenRouter                 | AI calls for Sanity Scan, Think Engine, session summarization. Multi-model routing; fallback chains.             |
-| **Auth**                | Supabase Auth              | User authentication, JWT issuance, social login, MFA. RLS integration with Neon PostgreSQL.                      |
-| **Workflow Automation** | n8n (self-hosted)          | Internal operational workflows, email triage, notification routing. Hosted at n8n.integratewise.online.          |
+| Layer                   | Service                       | Purpose                                                                                                          |
+| ----------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Compute**             | Cloudflare Workers            | API Gateway, pipeline stages, connector logic, engine services. Workers Paid plan; 50ms CPU limit; auto-scaling. |
+| **Queue**               | Cloudflare Queues             | Pipeline stage-to-stage messaging, DLQ, event bus. Dedicated queues per stage; batch size 10; max retries 3.     |
+| **Database**            | Neon PostgreSQL               | Spine (SSOT), Context Store, AI Chats Store, Audit Store. Serverless compute; auto-suspend; PITR enabled.        |
+| **Vector Search**       | pgvector on Neon              | Embedding storage and similarity search for Context Store. HNSW index; cosine distance.                          |
+| **Object Storage**      | Cloudflare R2                 | Raw files, document blobs, archived sessions, evidence attachments. S3-compatible; no egress fees.               |
+| **Cache**               | Upstash Redis                 | Rate limiting, session tokens, temporary computation results. Serverless; per-request pricing.                   |
+| **Durable State**       | Cloudflare Durable Objects    | Hot Memory, real-time collaboration state, connection sessions. Per-object isolation; transactional.             |
+| **Cron / Scheduling**   | Cloudflare Cron Triggers      | Scheduled sync polling, accelerator recalculation, cleanup jobs. Minute-level granularity.                       |
+| **DNS / CDN**           | Cloudflare                    | Domain routing, SSL termination, DDoS protection, edge caching. Full proxy mode; WAF rules.                      |
+| **AI Inference**        | OpenRouter                    | AI calls for Sanity Scan, Think Engine, session summarization. Multi-model routing; fallback chains.             |
+| **Auth**                | Supabase Auth                 | User authentication, JWT issuance, social login, MFA. RLS integration with Neon PostgreSQL.                      |
+| **Workflow Automation** | Cloudflare Workflows + Queues | Internal operational workflows, email triage, notification routing. CF-native (`services/workflow`) — NOT n8n.   |
 
 ---
 

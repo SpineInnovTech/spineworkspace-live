@@ -86,7 +86,7 @@ They are implementation details behind gateway, MCP, loader, or other controlled
 | `integratewise-act`                            | Action execution — internal, reached via gateway.                 |
 | `integratewise-intelligence`                   | Schema AI — internal, reached via gateway.                        |
 | `integratewise-webhook-ingress`                | Reached via `hooks.integratewise.ai` (loader).                    |
-| `integratewise-workflow`                       | n8n triggering — internal.                                        |
+| `integratewise-workflow`                       | Cloudflare Workflows/Queues orchestration — internal (NOT n8n).   |
 | `integratewise-billing`                        | Stripe/Razorpay — internal, reached via gateway.                  |
 | `integratewise-tenants`                        | Tenant management — internal.                                     |
 | `integratewise-hermes`                         | Hermes agent — internal service binding.                          |

@@ -3,6 +3,8 @@
 pre-commit:
   parallel: true
   commands:
+    doctrine:
+      run: pnpm run check:doctrine
     format:
       run: pnpm run format:check
     lint:

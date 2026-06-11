@@ -361,10 +361,14 @@ They are part of the internal language of the system.
 | Action              | act service, workflows, agentic claw handoff                | hand off approved action to user's own stack for execution              |
 | Operational runtime | gateway, Cloudflare queues/KV/D1/R2/DOs                     | routing, cache, coordination, buffering, edge execution                 |
 
-### n8n and workflow execution
+### Workflow execution (Cloudflare Workflows)
 
-n8n is part of the workflow and execution fabric of the broader IntegrateWise doctrine.
-It matters because governed execution should remain visible and orchestrated rather than hidden inside ad-hoc tool actions.
+Cloudflare Workflows + Queues are the workflow and execution fabric of IntegrateWise
+(`services/workflow`). n8n is NOT used as IntegrateWise infrastructure — it is only ever
+a customer-owned tool that the Twin may hand a playbook to, or whose run traces the
+workbench absorbs for visibility.
+It matters because governed execution should remain visible and orchestrated rather
+than hidden inside ad-hoc tool actions.
 
 ---
 
@@ -377,7 +381,7 @@ These are indicators, not the final architectural truth.
 
 - 22+ CF Workers deployed
 - IntegrateWise MCP = connected (20 tools)
-- n8n Workflows = connected
+- Cloudflare Workflows/Queues = live (services/workflow)
 - Hermes Agent = connected
 - Active Memory Layer = live on Cloudflare (D1, KV, AI Search) with Supabase (memory.\* schema) as the Fortress backup
 - CouchDB = removed permanently

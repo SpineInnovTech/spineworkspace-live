@@ -1,7 +1,7 @@
 /**
  * knowledge-sync.ts
  * Instant dual-write: Open WebUI Knowledge + Firestore knowledge_entries
- * Triggered by: Hermes session writes, n8n workflows, continuity events
+ * Triggered by: Hermes session writes, Cloudflare Workflows, continuity events
  * Maintainer: Kimi
  * Doctrine: TypeScript only, no Python
  */

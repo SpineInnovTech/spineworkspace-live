@@ -1,12 +1,19 @@
 # IntegrateWise — Cloudflare Zero Trust → Twin/OpenWebUI Provisioning
 
+> ⚠️ **SUPERSEDED (v3.7, June 12 2026) — see AGENTS.md DECISION 22.**
+> The product Twin is **NOT** OpenWebUI/Agent Zero on a VPS. The Twin runs **entirely in Cloudflare**
+> (`services/iw-agent-runtime` — Cloudflare Agents SDK: TwinAgent + TenantBrainDO + TwinSessionDO).
+> No OpenWebUI, no Hostinger/VPS, no Supabase in the product. This doc is retained for historical
+> context on the Zero Trust identity flow only; ignore the OpenWebUI/Agent-Zero/Hostinger runtime parts.
+> Canonical: `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` + `AGENTS.md` (DECISION 22) + `CLAUDE.md`.
+
 > **Date:** 2026-06-09
-> **Status:** Canonical
+> **Status:** SUPERSEDED (was "Canonical")
 > **Scope:** User provisioning, session handoff, and trusted identity flow for L3 Twin / OpenWebUI
 > **Architecture:** Cloudflare Zero Trust already implemented
 > **Auth Authority:** Cloudflare Access + Gateway D1 JWT
 > **Runtime Authority:** IW Continuity Bridge
-> **Twin Surface:** Open WebUI + Agent Zero
+> **Twin Surface:** ~~Open WebUI + Agent Zero~~ → Cloudflare-native (iw-agent-runtime)
 > **Rule:** OpenWebUI is not the identity authority. It is a trusted downstream runtime.
 
 ---
@@ -963,26 +970,26 @@ This section maps the **canonical target** (sections 1–25) to what is **live i
 
 ### 26.1 Identity & Auth
 
-| Component | Target | Live today | Gap |
-| --------- | ------ | ---------- | --- |
-| Cloudflare Access SSO | Primary identity membrane | ✅ Implemented (Google + GitHub) | — |
-| Gateway CF JWT verification | Validates `Cf-Access-Jwt-Assertion` | ✅ `services/gateway/src/index.ts` | — |
-| Gateway D1 JWT + `x-tenant-id` | App session for L0–L2 | ✅ Live | — |
-| OpenWebUI trusted headers | `WEBUI_AUTH_TRUSTED_*` from gateway/proxy | ❌ Not in VPS compose | Add when Twin is CF-fronted |
-| OpenWebUI public signup disabled | No standalone Twin login | ⚠️ Partial — OWUI has local auth today | Lock when trusted-header path is live |
-| SCIM 2.0 | Enterprise lifecycle only | ❌ Not configured | P2 — optional |
+| Component                        | Target                                    | Live today                             | Gap                                   |
+| -------------------------------- | ----------------------------------------- | -------------------------------------- | ------------------------------------- |
+| Cloudflare Access SSO            | Primary identity membrane                 | ✅ Implemented (Google + GitHub)       | —                                     |
+| Gateway CF JWT verification      | Validates `Cf-Access-Jwt-Assertion`       | ✅ `services/gateway/src/index.ts`     | —                                     |
+| Gateway D1 JWT + `x-tenant-id`   | App session for L0–L2                     | ✅ Live                                | —                                     |
+| OpenWebUI trusted headers        | `WEBUI_AUTH_TRUSTED_*` from gateway/proxy | ❌ Not in VPS compose                  | Add when Twin is CF-fronted           |
+| OpenWebUI public signup disabled | No standalone Twin login                  | ⚠️ Partial — OWUI has local auth today | Lock when trusted-header path is live |
+| SCIM 2.0                         | Enterprise lifecycle only                 | ❌ Not configured                      | P2 — optional                         |
 
 ### 26.2 L2 → L3 Handoff (Continuity, not account creation)
 
-| Component | Target | Live today | Gap |
-| --------- | ------ | ---------- | --- |
-| `POST /v1/twin/handoff` (Gateway) | Server-side session + launch JWT | ❌ Not implemented | **P0** — see §14 |
-| `twin_sessions` / `twin_audit_events` (D1) | Session + audit trail | ❌ Tables not migrated | **P0** |
-| KV `twin:context:*` / `twin:session:*` | Hot context lookup | ❌ Not wired for Twin launch | **P0** |
-| Client handoff (`twin-owui-handoff.ts`) | Browser opens Twin with context | ✅ Live | Interim path — query params + `sessionStorage` |
-| `IW_HANDOFF:` envelope in prompt | L1/L2 context in first message | ✅ `iw-l1-handoff-inlet.py` filter on VPS |
-| `TwinInsightsSurface` → `openTwinWorkbench()` | L2 "Open Twin ↗" | ✅ `apps/web/src/components/l2/insights/twin-insights-surface.tsx` |
-| Server-derived tenant/role in handoff | Never trust browser | ❌ Client passes entity hints only today | Gateway handoff closes this |
+| Component                                     | Target                           | Live today                                                         | Gap                                            |
+| --------------------------------------------- | -------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------- |
+| `POST /v1/twin/handoff` (Gateway)             | Server-side session + launch JWT | ❌ Not implemented                                                 | **P0** — see §14                               |
+| `twin_sessions` / `twin_audit_events` (D1)    | Session + audit trail            | ❌ Tables not migrated                                             | **P0**                                         |
+| KV `twin:context:*` / `twin:session:*`        | Hot context lookup               | ❌ Not wired for Twin launch                                       | **P0**                                         |
+| Client handoff (`twin-owui-handoff.ts`)       | Browser opens Twin with context  | ✅ Live                                                            | Interim path — query params + `sessionStorage` |
+| `IW_HANDOFF:` envelope in prompt              | L1/L2 context in first message   | ✅ `iw-l1-handoff-inlet.py` filter on VPS                          |
+| `TwinInsightsSurface` → `openTwinWorkbench()` | L2 "Open Twin ↗"                 | ✅ `apps/web/src/components/l2/insights/twin-insights-surface.tsx` |
+| Server-derived tenant/role in handoff         | Never trust browser              | ❌ Client passes entity hints only today                           | Gateway handoff closes this                    |
 
 **Interim handoff (live):**
 
@@ -1008,40 +1015,40 @@ L1/L2 POST /v1/twin/handoff { entityId, domain, source }  (hints only)
 
 ### 26.3 L3 Runtime (Hostinger VPS)
 
-| Component | Target | Live today | Gap |
-| --------- | ------ | ---------- | --- |
-| `twin.integratewise.ai` | Primary L3 surface | ✅ Traefik + OWUI (`integratewise-ops/vps-operations-stack`) | — |
-| `twin.operations.integratewise.ai` | Ops-branded first-win Twin | ❌ DNS/route not provisioned | See CONTINUITY_BRIDGE_DEPLOYMENT_STATUS §8 |
-| `continuity-tool-server` | Bridge read path to pipeline | ✅ Container in openwebui compose | Extend for `session/resolve` |
-| `agentzero-tool-server` | Multi-step execution | ✅ Container live | — |
-| LiteLLM + Ollama fallback | Local models when cloud fails | ✅ `iw-ollama` + LiteLLM | — |
-| CF Tunnel / origin lock | No direct Hostinger bypass | ⚠️ Traefik on host :443 | Prefer CF Tunnel or origin firewall |
-| Infisical secrets wire | Runtime env from vault | ⚠️ Deployed, not wired to stack | `infisical-wire-stack.sh` |
+| Component                          | Target                        | Live today                                                   | Gap                                        |
+| ---------------------------------- | ----------------------------- | ------------------------------------------------------------ | ------------------------------------------ |
+| `twin.integratewise.ai`            | Primary L3 surface            | ✅ Traefik + OWUI (`integratewise-ops/vps-operations-stack`) | —                                          |
+| `twin.operations.integratewise.ai` | Ops-branded first-win Twin    | ❌ DNS/route not provisioned                                 | See CONTINUITY_BRIDGE_DEPLOYMENT_STATUS §8 |
+| `continuity-tool-server`           | Bridge read path to pipeline  | ✅ Container in openwebui compose                            | Extend for `session/resolve`               |
+| `agentzero-tool-server`            | Multi-step execution          | ✅ Container live                                            | —                                          |
+| LiteLLM + Ollama fallback          | Local models when cloud fails | ✅ `iw-ollama` + LiteLLM                                     | —                                          |
+| CF Tunnel / origin lock            | No direct Hostinger bypass    | ⚠️ Traefik on host :443                                      | Prefer CF Tunnel or origin firewall        |
+| Infisical secrets wire             | Runtime env from vault        | ⚠️ Deployed, not wired to stack                              | `infisical-wire-stack.sh`                  |
 
 ### 26.4 L2 Cognitive Layer (from `l2.zip` contract)
 
-| L2 surface | Maps to S-series | OWUI / Bridge role | Status |
-| ---------- | ---------------- | ------------------ | ------ |
-| Spine panel | S2 Awareness / evidence | `spine.entity.get` via continuity | ✅ Partial in drawer |
-| Context panel | S2 / think substrate | Entity 360 assembly | ✅ Live |
-| LiveSignalsStrip | S2 / U2 Notice | Signal cards in L1 shell | ✅ Live |
-| HITL / PendingApprovals | S2 / **U4 Decide** | Governance workbench — **not** OWUI chat | ✅ Live in L2 |
-| TwinInsightsSurface | S2 digest → S3 handoff | `openTwinWorkbench()` | ✅ Live |
-| Domain happy path (Today/Queue/Decisions) | S2 per-domain | Routes in workbench | ✅ Live |
-| SlidingPanel / cognitive triggers | S2 overlay | `cognitive-triggers.tsx` | ⚠️ Partial triggers |
+| L2 surface                                | Maps to S-series        | OWUI / Bridge role                       | Status               |
+| ----------------------------------------- | ----------------------- | ---------------------------------------- | -------------------- |
+| Spine panel                               | S2 Awareness / evidence | `spine.entity.get` via continuity        | ✅ Partial in drawer |
+| Context panel                             | S2 / think substrate    | Entity 360 assembly                      | ✅ Live              |
+| LiveSignalsStrip                          | S2 / U2 Notice          | Signal cards in L1 shell                 | ✅ Live              |
+| HITL / PendingApprovals                   | S2 / **U4 Decide**      | Governance workbench — **not** OWUI chat | ✅ Live in L2        |
+| TwinInsightsSurface                       | S2 digest → S3 handoff  | `openTwinWorkbench()`                    | ✅ Live              |
+| Domain happy path (Today/Queue/Decisions) | S2 per-domain           | Routes in workbench                      | ✅ Live              |
+| SlidingPanel / cognitive triggers         | S2 overlay              | `cognitive-triggers.tsx`                 | ⚠️ Partial triggers  |
 
 ### 26.5 Code References
 
-| Artifact | Path |
-| -------- | ---- |
-| Client handoff library | `integratewise-live/apps/web/src/lib/twin-owui-handoff.ts` |
+| Artifact                            | Path                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| Client handoff library              | `integratewise-live/apps/web/src/lib/twin-owui-handoff.ts`                         |
 | L2 Twin insights + Open Twin button | `integratewise-live/apps/web/src/components/l2/insights/twin-insights-surface.tsx` |
-| OWUI handoff inlet filter | `integratewise-ops/vps-operations-stack/openwebui/filters/iw-l1-handoff-inlet.py` |
-| VPS Twin compose | `integratewise-ops/vps-operations-stack/openwebui/docker-compose.yml` |
-| Continuity tool server | `integratewise-ops/vps-operations-stack/tool-servers/tool_server.py` |
-| Gateway CF Access verification | `integratewise-live/services/gateway/src/index.ts` |
-| L2 surface contract | `integratewise-docs/docs/internal/architecture/l2-twin-surface-contract.md` |
-| MCP / Bridge canon | `integratewise-docs/docs/internal/architecture/mcp-continuity-bridge.md` |
+| OWUI handoff inlet filter           | `integratewise-ops/vps-operations-stack/openwebui/filters/iw-l1-handoff-inlet.py`  |
+| VPS Twin compose                    | `integratewise-ops/vps-operations-stack/openwebui/docker-compose.yml`              |
+| Continuity tool server              | `integratewise-ops/vps-operations-stack/tool-servers/tool_server.py`               |
+| Gateway CF Access verification      | `integratewise-live/services/gateway/src/index.ts`                                 |
+| L2 surface contract                 | `integratewise-docs/docs/internal/architecture/l2-twin-surface-contract.md`        |
+| MCP / Bridge canon                  | `integratewise-docs/docs/internal/architecture/mcp-continuity-bridge.md`           |
 
 ### 26.6 Next implementation sequence
 

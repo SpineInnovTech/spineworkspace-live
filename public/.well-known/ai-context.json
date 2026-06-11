@@ -17,7 +17,7 @@
     ]
   },
   "ai_integration": {
-    "mcp_server": "https://n8n.integratewise.online/mcp",
+    "mcp_server": "https://mcp.integratewise.ai",
     "protocols": ["MCP"],
     "capabilities": [
       "Multi-system orchestration",

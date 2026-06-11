@@ -35,7 +35,7 @@ IntegrateWise is an operating environment, not a chatbot or dashboard. The imple
 | `integratewise-tenants`         | Tenant management                                                  | ✅ Live         |
 | `integratewise-store`           | KV/D1 operations                                                   | ✅ Live         |
 | `integratewise-continuity`      | Session continuity (migrating to Spine DB)                         | ⚠️ In migration |
-| `integratewise-workflow`        | n8n workflow triggering                                            | ✅ Live         |
+| `integratewise-workflow`        | Cloudflare Workflows/Queues orchestration (NOT n8n)                | ✅ Live         |
 | `integratewise-l2`              | Entity 360, cognitive overlays                                     | ✅ Live         |
 | `integratewise-admin`           | Admin utilities                                                    | ✅ Live         |
 | `integratewise-hermes`          | Hermes agent service binding                                       | ✅ Live         |
@@ -228,7 +228,7 @@ app.integratewise.ai
   1. **Playbook** — Standard operating procedures, runbooks, decision trees
   2. **Tools** — Deep links to native tools (HubSpot, Jira, Stripe, etc.)
   3. **KPIs** — Metrics and health indicators for the department
-  4. **Workflows** — Active n8n workflows, triggers, automations
+  4. **Workflows** — Active Cloudflare Workflows, triggers, automations
   5. **Actions** — Governance queue: pending proposals with approve/reject
   6. **Log** — Audit trail of all decisions and executions
 
@@ -270,7 +270,7 @@ app.integratewise.ai
 | Semantic Search       | ⚠️ Backend only | ❌                 | ⚠️ Backend only  | Partial         |
 | Department Playbooks  | ❌              | ⚠️ CS prototype    | ❌               | In build        |
 | Tool Deep Links       | ⚠️ Inline       | ✅ Tools panel     | ❌               | Partial         |
-| Workflow Triggers     | ❌              | ⚠️ n8n integration | ❌               | Partial         |
+| Workflow Triggers     | ❌              | ⚠️ CF Workflows    | ❌               | Partial         |
 
 ---
 
@@ -319,7 +319,7 @@ app.integratewise.ai
 │  │ - Runbook B  │  │  (Playbook: SOPs, decision trees)   │ │
 │  │ - Decision C │  │  (Tools: Deep links to HubSpot...)  │ │
 │  └──────────────┘  │  (KPIs: Metrics cards)              │ │
-│                    │  (Workflows: n8n trigger list)      │ │
+│                    │  (Workflows: CF Workflow trigger list) │ │
 │                    │  (Actions: Proposal queue)          │ │
 │                    │  (Log: Audit trail)                 │ │
 │                    └─────────────────────────────────────┘ │

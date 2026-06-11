@@ -861,14 +861,14 @@ export const brainstorm = {
     }),
 };
 
-/** MCP server configuration — n8n.integratewise.online (v3.6 Section 16.1) */
+/** MCP server configuration — mcp.integratewise.ai (MCP OAuth 2.0, deployed June 9, 2026) */
 export const mcp = {
   /** Canonical MCP server URL for AI provider integration */
-  serverUrl: (): string => "https://n8n.integratewise.online/mcp",
+  serverUrl: (): string => "https://mcp.integratewise.ai",
 
   /** MCP server connection metadata for AI providers */
   connectionInfo: () => ({
-    url: "https://n8n.integratewise.online/mcp",
+    url: "https://mcp.integratewise.ai",
     protocol: "sse" as const,
     discovery: "standard" as const,
     providers: ["claude", "chatgpt", "perplexity"] as const,
