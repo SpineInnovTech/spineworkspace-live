@@ -33,8 +33,8 @@ import type { ProjectedModule, ProjectedMetric } from "@/lib/projection";
 
 // Entity hooks (separate from projection — projection decides WHAT to fetch)
 import {
-  useSupabaseEntitiesBatch,
-  useSupabaseEntityCounts,
+  useSpineEntitiesBatch,
+  useSpineEntityCounts,
   useWorkspaceEntitiesBatch,
 } from "@/hooks/use-workspace-entities";
 
@@ -102,11 +102,11 @@ function WorkView({
   const navigate = useNavigate();
   const entityTypeNames = useMemo(() => entityTypes.map((e) => e.name), [entityTypes]);
 
-  // Entity data from Supabase
-  const { data: batchData, isLoading: entitiesLoading } = useSupabaseEntitiesBatch(
+  // Entity data from Spine
+  const { data: batchData, isLoading: entitiesLoading } = useSpineEntitiesBatch(
     entityTypeNames.slice(0, 4)
   );
-  const { counts } = useSupabaseEntityCounts(entityTypeNames.slice(0, 4));
+  const { counts } = useSpineEntityCounts(entityTypeNames.slice(0, 4));
 
   // Cross-department connector data (Goals, Metrics, Tools, Product)
   const { data: connectorBatch, isLoading: connectorsLoading } = useWorkspaceEntitiesBatch(

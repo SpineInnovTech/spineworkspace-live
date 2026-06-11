@@ -394,7 +394,7 @@ Sections:
 | Hook                        | Location                               | Purpose                           |
 | --------------------------- | -------------------------------------- | --------------------------------- |
 | `useWorkspaceEntitiesBatch` | `hooks/use-workspace-entities.ts`      | Batch fetch multiple entity types |
-| `useSupabaseEntityCounts`   | `hooks/use-workspace-entities.ts`      | Get entity counts by type         |
+| `useSpineEntityCounts`      | `hooks/use-workspace-entities.ts`      | Get entity counts by type         |
 | `useGovernanceQueue`        | `hooks/use-governance-queue.ts`        | HITL approval queue               |
 | `useL2Insights`             | `hooks/use-l2.ts`                      | L2 cognitive layer insights       |
 | `useProjection`             | `lib/projection/use-projection.ts`     | Role/dept/metric projection       |

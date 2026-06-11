@@ -55,7 +55,7 @@ import {
   type KnowledgeSearchResult,
   type KnowledgeTopic,
 } from "@/hooks/useCognitiveData";
-import { useSupabaseEntitiesBatch } from "@/hooks/use-supabase-entities";
+import { useSpineEntitiesBatch } from "@/hooks/use-spine-entities";
 
 interface PanelProps {
   entityId?: string;
@@ -81,7 +81,7 @@ export function SpinePanelEnhanced({
 }: PanelProps): React.ReactElement {
   const [selectedType, setSelectedType] = useState(initialType || "account");
   const [selectedEntity, setSelectedEntity] = useState<SpineEntity | null>(null);
-  const batchResult = useSupabaseEntitiesBatch([
+  const batchResult = useSpineEntitiesBatch([
     "account",
     "contact",
     "project",

@@ -1,9 +1,9 @@
 /**
- * use-supabase-entities.ts — Cloudflare Edge D1 Partitioned Spine reads
+ * use-spine-entities.ts — Cloudflare Edge D1 Partitioned Spine reads
  *
  * ARCHITECTURE CHANGE (Phase 4):
- *   useSupabaseEntities now queries the Edge Spine via the Gateway to bypass
- *   direct Supabase connections completely, ensuring sub-50ms reads.
+ *   useSpineEntities now queries the Edge Spine via the Gateway to bypass
+ *   direct Spine connections completely, ensuring sub-50ms reads.
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { apiFetch } from "@/lib/api-client";
@@ -11,14 +11,14 @@ import { apiFetch } from "@/lib/api-client";
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-export interface SupabaseEntitiesResult<T = any> {
+export interface SpineEntitiesResult<T = any> {
   data: T[];
   isLoading: boolean;
   error: string | null;
   refetch: () => void;
 }
 
-export interface SupabaseEntitiesBatchResult<T = any> {
+export interface SpineEntitiesBatchResult<T = any> {
   /** Keyed by entity type name (same key you passed in) */
   data: Record<string, T[]>;
   isLoading: boolean;
@@ -26,7 +26,7 @@ export interface SupabaseEntitiesBatchResult<T = any> {
   refetch: () => void;
 }
 
-export interface SupabaseEntityCountResult {
+export interface SpineEntityCountResult {
   counts: Record<string, number>;
   isLoading: boolean;
   error: string | null;
@@ -43,10 +43,10 @@ interface QueryOptions {
 // ---------------------------------------------------------------------------
 // Single entity type — drop-in replacement for useWorkspaceEntities
 // ---------------------------------------------------------------------------
-export function useSupabaseEntities<T = any>(
+export function useSpineEntities<T = any>(
   entityType: string,
   options?: QueryOptions
-): SupabaseEntitiesResult<T> {
+): SpineEntitiesResult<T> {
   const [data, setData] = useState<T[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -104,10 +104,10 @@ export function useSupabaseEntities<T = any>(
 // ---------------------------------------------------------------------------
 // Batch — multiple entity types in ONE API call
 // ---------------------------------------------------------------------------
-export function useSupabaseEntitiesBatch<T = any>(
+export function useSpineEntitiesBatch<T = any>(
   entityTypes: string[],
   options?: QueryOptions
-): SupabaseEntitiesBatchResult<T> {
+): SpineEntitiesBatchResult<T> {
   const [data, setData] = useState<Record<string, T[]>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -182,10 +182,10 @@ export function useSupabaseEntitiesBatch<T = any>(
 // ---------------------------------------------------------------------------
 // Entity counts — for dashboard KPI widgets
 // ---------------------------------------------------------------------------
-export function useSupabaseEntityCounts(
+export function useSpineEntityCounts(
   entityTypes: string[],
   options?: Pick<QueryOptions, "enabled">
-): SupabaseEntityCountResult {
+): SpineEntityCountResult {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

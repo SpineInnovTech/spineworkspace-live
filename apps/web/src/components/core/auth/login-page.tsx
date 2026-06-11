@@ -256,7 +256,7 @@ export function LoginPage({
           <p className="text-center text-sm text-muted-foreground mt-6">
             Don't have an account?{" "}
             <button onClick={onSignUp} className="text-iw-gold font-semibold hover:underline">
-              Request Early Access
+              Sign Up
             </button>
           </p>
         </motion.div>
