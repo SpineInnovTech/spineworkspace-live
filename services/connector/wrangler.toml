@@ -43,44 +43,44 @@ secret_name = "TOKEN_ENCRYPTION_KEY"
 
 # From loader: data → pipeline
 
-[[secrets_store_secrets]]
-binding = "GITHUB_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_TOKEN"
+# [[secrets_store_secrets]]
+# binding = "GITHUB_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GITHUB_TOKEN"
 
-[[secrets_store_secrets]]
-binding = "OPENAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENAI_API_KEY"
+# [[secrets_store_secrets]]
+# binding = "OPENAI_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENAI_API_KEY"
 
-[[secrets_store_secrets]]
-binding = "GOOGLE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_API_KEY"
+# [[secrets_store_secrets]]
+# binding = "GOOGLE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_API_KEY"
 
-[[secrets_store_secrets]]
-binding = "VERCEL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "VERCEL_TOKEN"
+# [[secrets_store_secrets]]
+# binding = "VERCEL_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "VERCEL_TOKEN"
 
-[[secrets_store_secrets]]
-binding = "XAI_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "XAI_API_KEY"
+# [[secrets_store_secrets]]
+# binding = "XAI_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "XAI_API_KEY"
 
 [[secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-[[secrets_store_secrets]]
-binding = "OPENCODE_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENCODE_API_KEY"
+# [[secrets_store_secrets]]
+# binding = "OPENCODE_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENCODE_API_KEY"
 
-[[services]]
-binding = "MCP"
-service = "mcp-connector"
+# [[services]]
+# binding = "MCP"
+# service = "mcp-connector"
 
 
 [[queues.producers]]
@@ -124,14 +124,14 @@ bucket_name = "integratewise-files-prod"
 # --- Service bindings (external) ---
 
 # Store triggers knowledge ingestion
-[[services]]
-binding = "KNOWLEDGE"
-service = "knowledge"
+# [[services]]
+# binding = "KNOWLEDGE"
+# service = "knowledge"
 
 # Connector-Sync: used by Loader scheduled() to trigger creamy sync for unsynced connectors
-[[services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync"
+# [[services]]
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync"
 
 [env.test]
 name = "connector-test"
@@ -203,17 +203,17 @@ binding = "KNOWLEDGE_QUEUE"
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
 
-[[env.prod.services]]
-binding = "MCP"
-service = "mcp-connector-prod"
+# [[env.prod.services]]
+# binding = "MCP"
+# service = "mcp-connector-prod"
 
-[[env.prod.services]]
-binding = "KNOWLEDGE"
-service = "knowledge-prod"
+# [[env.prod.services]]
+# binding = "KNOWLEDGE"
+# service = "knowledge-prod"
 
-[[env.prod.services]]
-binding = "CONNECTOR_SYNC"
-service = "connector-sync-prod"
+# [[env.prod.services]]
+# binding = "CONNECTOR_SYNC"
+# service = "connector-sync-prod"
 
 [dev]
 inspector_port = 9245

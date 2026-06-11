@@ -17,6 +17,7 @@ app.use("*", cors());
 
 app.use("*", async (c, next) => {
   const path = c.req.path;
+  console.log("[Runtime Middleware] Path:", path, "method:", c.req.method);
   if (path === "/health" || path === "/") {
     return await next();
   }
@@ -179,6 +180,209 @@ app.all("/do/brain/:tenant_id/*", async (c) => {
 // TwinAgent Dynamic Routes (/v1/twin/:userId/*)
 // ============================================================================
 
+// 1. Post Chat (Streams SSE by calling DO stub 'chat' method)
+app.post("/v1/twin/:userId/chat", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+  console.log("[Runtime Chat Router] Invoked for user:", userId, "tenant:", tenantId);
+  let params: any;
+  try {
+    params = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
+  const twin = c.env.TWIN_AGENT.get(id) as any;
+
+  // Initialize twin state
+  await twin.initTwin(userId, tenantId);
+
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (data: any) => {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+      };
+
+      try {
+        send({ type: "status", message: "Connecting to Twin..." });
+        send({ type: "status", message: "Retrieving context..." });
+
+        const result: any = await twin.chat({
+          message: params.message,
+          session_id: params.session_id,
+          use_knowledge: params.use_knowledge,
+        });
+
+        if (result.hasContext) {
+          send({
+            type: "context",
+            entity: { name: params.entity_id || "Customer Zero", type: "Account" },
+          });
+        }
+
+        // Stream the text reply in chunks to frontend for smooth visual typing effect
+        const reply = result.reply;
+        const chunkSize = 15;
+        for (let i = 0; i < reply.length; i += chunkSize) {
+          send({
+            type: "twin_chunk",
+            content: reply.slice(i, i + chunkSize),
+          });
+          await new Promise((resolve) => setTimeout(resolve, 8));
+        }
+
+        send({
+          type: "twin_complete",
+          entity: { name: params.entity_id || "Customer Zero", type: "Account" },
+        });
+
+        send({ type: "done" });
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      } catch (err: any) {
+        console.error("[Twin HTTP Chat Stream Error]:", err.message);
+        send({ type: "error", message: err.message || "Twin processing error" });
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      }
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive",
+    },
+  });
+});
+
+// 2. GET Proactive suggestions (Forward to Intelligence service)
+app.get("/v1/twin/:userId/proactive", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+  const url = new URL(c.req.url);
+
+  const forwardUrl = new URL(`/v1/twin/proactive${url.search}`, "http://internal");
+  const forwardReq = new Request(forwardUrl.toString(), {
+    method: "GET",
+    headers: {
+      ...c.req.header(),
+      "x-tenant-id": tenantId,
+      "x-user-id": userId,
+    },
+  });
+
+  return await c.env.INTELLIGENCE.fetch(forwardReq);
+});
+
+// 3. GET Memories (Forward to Intelligence service)
+app.get("/v1/twin/:userId/memories", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+  const url = new URL(c.req.url);
+
+  const forwardUrl = new URL(`/v1/twin/memories${url.search}`, "http://internal");
+  const forwardReq = new Request(forwardUrl.toString(), {
+    method: "GET",
+    headers: {
+      ...c.req.header(),
+      "x-tenant-id": tenantId,
+      "x-user-id": userId,
+    },
+  });
+
+  return await c.env.INTELLIGENCE.fetch(forwardReq);
+});
+
+// 4. POST Act (Forward to Intelligence service)
+app.post("/v1/twin/:userId/act", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+
+  const forwardUrl = new URL("/v1/twin/act", "http://internal");
+  const forwardReq = new Request(forwardUrl.toString(), {
+    method: "POST",
+    headers: {
+      ...c.req.header(),
+      "x-tenant-id": tenantId,
+      "x-user-id": userId,
+      "Content-Type": "application/json",
+    },
+    body: await c.req.blob(),
+  });
+
+  return await c.env.INTELLIGENCE.fetch(forwardReq);
+});
+
+// 5. GET Config (Forward to Intelligence service)
+app.get("/v1/twin/:userId/config", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+  const url = new URL(c.req.url);
+
+  const forwardUrl = new URL(`/v1/twin/config${url.search}`, "http://internal");
+  const forwardReq = new Request(forwardUrl.toString(), {
+    method: "GET",
+    headers: {
+      ...c.req.header(),
+      "x-tenant-id": tenantId,
+      "x-user-id": userId,
+    },
+  });
+
+  return await c.env.INTELLIGENCE.fetch(forwardReq);
+});
+
+// 6. POST Config (Forward to Intelligence service)
+app.post("/v1/twin/:userId/config", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+
+  const forwardUrl = new URL("/v1/twin/config", "http://internal");
+  const forwardReq = new Request(forwardUrl.toString(), {
+    method: "POST",
+    headers: {
+      ...c.req.header(),
+      "x-tenant-id": tenantId,
+      "x-user-id": userId,
+      "Content-Type": "application/json",
+    },
+    body: await c.req.blob(),
+  });
+
+  return await c.env.INTELLIGENCE.fetch(forwardReq);
+});
+
+// 7. GET State (Direct DO stub call)
+app.get("/v1/twin/:userId/state", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+
+  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
+  const twin = c.env.TWIN_AGENT.get(id) as any;
+
+  await twin.initTwin(userId, tenantId);
+  const state = await twin.getState();
+
+  return c.json(state);
+});
+
+// 8. GET Learned Profile (Direct DO stub call)
+app.get("/v1/twin/:userId/profile", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+
+  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
+  const twin = c.env.TWIN_AGENT.get(id) as any;
+
+  await twin.initTwin(userId, tenantId);
+  const profile = await twin.getLearnedProfile();
+
+  return c.json(profile);
+});
+
 app.all("/v1/twin/:userId/*", async (c) => {
   const tenantId = c.get("tenantId");
   const userId = c.req.param("userId");
@@ -189,9 +393,5 @@ app.all("/v1/twin/:userId/*", async (c) => {
 
   return await twin.fetch(c.req.raw);
 });
-
-// ============================================================================
-// Default Export (Cloudflare Worker)
-// ============================================================================
 
 export default app;

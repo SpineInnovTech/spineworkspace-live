@@ -129,16 +129,17 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     `);
   }
 
-  async onStart(props?: { user_id?: string; tenant_id?: string }) {
-    if (props?.user_id) {
-      this.setState({
-        ...this.state,
-        user_id: props.user_id,
-        tenant_id: props.tenant_id || this.state.tenant_id || this.env.DEFAULT_TENANT_ID,
-        updated_at: new Date().toISOString(),
-      });
-    }
+  @callable()
+  async initTwin(userId: string, tenantId: string) {
+    this.setState({
+      ...this.state,
+      user_id: userId,
+      tenant_id: tenantId,
+      updated_at: new Date().toISOString(),
+    });
+  }
 
+  async onStart() {
     try {
       await this.schedule("0 5 * * *", "dailyReflection", {
         user_id: this.state.user_id,
@@ -210,13 +211,17 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
       updated_at: now,
     });
 
-    // 7. Emit session event to Continuity
-    await emitTriageInput(this.env, tenantId, {
-      session_id: sessionId,
-      agent_id: `twin:${userId}`,
-      content: `User: ${params.message}\n\nTwin: ${result.reply}`,
-      kind: "twin_session",
-    });
+    // 7. Emit session event to Continuity (best-effort)
+    try {
+      await emitTriageInput(this.env, tenantId, {
+        session_id: sessionId,
+        agent_id: `twin:${userId}`,
+        content: `User: ${params.message}\n\nTwin: ${result.reply}`,
+        kind: "twin_session",
+      });
+    } catch (err: any) {
+      console.error("[Twin Agent] Failed to emit session event to Continuity:", err.message);
+    }
 
     // 8. Broadcast update
     this.broadcast(
@@ -271,12 +276,16 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
       updated_at: new Date().toISOString(),
     });
 
-    await emitTriageInput(this.env, tenantId, {
-      session_id: this.state.session_id || crypto.randomUUID(),
-      agent_id: `twin:${userId}`,
-      content: `Twin generated brief for ${userId}.\n\n${brief}`,
-      kind: "twin_session",
-    });
+    try {
+      await emitTriageInput(this.env, tenantId, {
+        session_id: this.state.session_id || crypto.randomUUID(),
+        agent_id: `twin:${userId}`,
+        content: `Twin generated brief for ${userId}.\n\n${brief}`,
+        kind: "twin_session",
+      });
+    } catch (err: any) {
+      console.error("[Twin Agent] Failed to emit morning brief event to Continuity:", err.message);
+    }
 
     this.broadcast(JSON.stringify({ type: "twin-brief", user_id: userId, brief }));
     return { brief, model: result.model };

@@ -61,9 +61,150 @@ const CATEGORY_TO_FLOW: Record<string, "A" | "B" | "C"> = {
   llm: "C",
 };
 
+const CONNECTOR_LOGOS: Record<string, { slug: string; color?: string }> = {
+  // CRM
+  salesforce: { slug: "salesforce", color: "00A1E0" },
+  hubspot: { slug: "hubspot", color: "FF7A59" },
+  pipedrive: { slug: "pipedrive", color: "00B67A" },
+  "zoho-crm": { slug: "zoho", color: "00A1E0" },
+  freshsales: { slug: "freshworks", color: "0052CC" },
+  close: { slug: "close", color: "00E676" },
+
+  // Support
+  zendesk: { slug: "zendesk", color: "03363D" },
+  intercom: { slug: "intercom", color: "0057FF" },
+  helpscout: { slug: "helpscout", color: "3197D6" },
+  front: { slug: "front", color: "000000" },
+  freshdesk: { slug: "freshworks", color: "0052CC" },
+  kustomer: { slug: "kustomer", color: "23A393" },
+
+  // Communication
+  slack: { slug: "slack", color: "4A154B" },
+  "microsoft-teams": { slug: "microsoftteams", color: "6264A7" },
+  zoom: { slug: "zoom", color: "2D8CFF" },
+  twilio: { slug: "twilio", color: "F22F46" },
+  discord: { slug: "discord", color: "5865F2" },
+  "whatsapp-business": { slug: "whatsapp", color: "25D366" },
+  gmail: { slug: "gmail", color: "EA4335" },
+  outlook: { slug: "microsoftoutlook", color: "0078D4" },
+  "google-calendar": { slug: "googlecalendar", color: "4285F4" },
+
+  // Marketing
+  "hubspot-marketing": { slug: "hubspot", color: "FF7A59" },
+  braze: { slug: "braze", color: "F52875" },
+  sendgrid: { slug: "sendgrid", color: "1A82E2" },
+  mailchimp: { slug: "mailchimp", color: "FFE01B" },
+  marketo: { slug: "marketo", color: "3B7CFF" },
+  "customer-io": { slug: "customerdotio", color: "FF6600" },
+  segment: { slug: "segment", color: "52ADC8" },
+
+  // Finance
+  quickbooks: { slug: "quickbooks", color: "2CA01C" },
+  xero: { slug: "xero", color: "13B5EA" },
+  freshbooks: { slug: "freshbooks", color: "0075FF" },
+  chargebee: { slug: "chargebee", color: "5423F2" },
+  stripe: { slug: "stripe", color: "635BFF" },
+  paddle: { slug: "paddle", color: "000000" },
+  tally: { slug: "tally", color: "0077B5" },
+  razorpay: { slug: "razorpay", color: "0B49CD" },
+
+  // Analytics
+  "google-analytics": { slug: "googleanalytics", color: "E37400" },
+  amplitude: { slug: "amplitude", color: "1F2329" },
+  heap: { slug: "heap", color: "4C00FF" },
+  mixpanel: { slug: "mixpanel", color: "4F46E5" },
+  metabase: { slug: "metabase", color: "509EE3" },
+  tableau: { slug: "tableau", color: "E8762D" },
+
+  // Engineering
+  github: { slug: "github", color: "181717" },
+  gitlab: { slug: "gitlab", color: "FC6D26" },
+  bitbucket: { slug: "bitbucket", color: "0052CC" },
+  jira: { slug: "jira", color: "0052CC" },
+  linear: { slug: "linear", color: "5E6AD2" },
+
+  // Productivity
+  notion: { slug: "notion", color: "000000" },
+  "google-drive": { slug: "googledrive", color: "4285F4" },
+  "google-sheets": { slug: "googlesheets", color: "34A853" },
+  dropbox: { slug: "dropbox", color: "0061FF" },
+  onedrive: { slug: "microsoftonedrive", color: "0078D4" },
+  airtable: { slug: "airtable", color: "185ADB" },
+  calendly: { slug: "calendly", color: "006BFF" },
+
+  // Commerce
+  shopify: { slug: "shopify", color: "7AB55C" },
+  woocommerce: { slug: "woocommerce", color: "96588A" },
+  bigcommerce: { slug: "bigcommerce", color: "121118" },
+  shiprocket: { slug: "shiprocket", color: "2F3E50" },
+
+  // AI
+  openai: { slug: "openai", color: "412991" },
+  cohere: { slug: "cohere", color: "323539" },
+
+  // Fallbacks & aliases
+  google: { slug: "google", color: "4285F4" },
+  googleads: { slug: "googleads", color: "4285F4" },
+  "google-ads": { slug: "googleads", color: "4285F4" },
+};
+
+function getConnectorLogoUrl(id: string): string {
+  const normalizedId = id.toLowerCase();
+  const config = CONNECTOR_LOGOS[normalizedId];
+  if (config) {
+    return `https://cdn.simpleicons.org/${config.slug}/${config.color || ""}`;
+  }
+  return `https://cdn.simpleicons.org/${normalizedId}`;
+}
+
+interface ConnectorLogoProps {
+  id: string;
+  name: string;
+  category?: string;
+  className?: string;
+}
+
+export function ConnectorLogo({ id, name, category, className = "w-4 h-4" }: ConnectorLogoProps) {
+  const [error, setError] = useState(false);
+
+  if (error) {
+    if (
+      category === "crm" ||
+      category === "accounting" ||
+      category === "billing" ||
+      category === "payments" ||
+      category === "ecommerce" ||
+      category === "analytics"
+    ) {
+      return <Database className={`${className} text-muted-foreground/70`} />;
+    }
+    if (
+      category === "docs" ||
+      category === "storage" ||
+      category === "productivity" ||
+      category === "project_management" ||
+      category === "source_control"
+    ) {
+      return <FileText className={`${className} text-muted-foreground/70`} />;
+    }
+    return <Sparkles className={`${className} text-muted-foreground/70`} />;
+  }
+
+  return (
+    <img
+      src={getConnectorLogoUrl(id)}
+      alt={`${name} logo`}
+      className={`${className} object-contain shrink-0`}
+      onError={() => setError(true)}
+    />
+  );
+}
+
+
 function getFlowForConnector(c: CatalogConnector): "A" | "B" | "C" {
   return CATEGORY_TO_FLOW[c.category || ""] || "A";
 }
+
 
 interface FlowCategory {
   id: string;
@@ -457,6 +598,12 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                         {isAlreadyConnected && !isSelected && (
                           <Check className="w-3.5 h-3.5 text-iw-forest-mid" strokeWidth={3} />
                         )}
+                        <ConnectorLogo
+                          id={c.id}
+                          name={c.name}
+                          category={c.category}
+                          className="w-4 h-4"
+                        />
                         {c.name}
                       </span>
                       {(() => {

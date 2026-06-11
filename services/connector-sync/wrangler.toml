@@ -22,10 +22,10 @@ secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 # DATABASE_URL removed — using PostgREST (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) instead
 
 # Queue for sync jobs (all providers)
-[[queues.consumers]]
-queue = "connector-sync"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "connector-sync"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 [[queues.producers]]
 queue = "connector-sync"
@@ -43,8 +43,8 @@ service = "integratewise-connector"
 
 # Cron: sync all active connectors every hour (webhook-driven for real-time)
 # Real-time syncs triggered by Nango webhooks at /webhooks/nango
-[triggers]
-crons = ["0 * * * *"]
+# [triggers]
+# crons = ["0 * * * *"]
 
 [vars]
 ENVIRONMENT = "dev"

@@ -10,11 +10,11 @@ compatibility_flags = ["nodejs_compat"]
 route = { pattern = "intelligence.dev.integratewise.ai", custom_domain = true }
 
 # Cron triggers for L0.5 Operating Layer
-[triggers]
-crons = [
-  "0 7 * * *",      # Morning brief at 7am (MorningBriefWorkflow)
-  "0 */6 * * *"     # Signal analysis sweep every 6 hours
-]
+# [triggers]
+# crons = [
+#   "0 7 * * *",      # Morning brief at 7am (MorningBriefWorkflow)
+#   "0 */6 * * *"     # Signal analysis sweep every 6 hours
+# ]
 
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]
@@ -82,25 +82,25 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 binding = "AI"
 
 # --- Queue Consumers (dev) ---
-[[queues.consumers]]
-queue = "intelligence-events"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "intelligence-events"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[queues.consumers]]
-queue = "intelligence-act"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "intelligence-act"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[queues.consumers]]
-queue = "ops-dlq"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "ops-dlq"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[queues.consumers]]
-queue = "signals"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "signals"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 # --- Queue Producers (dev) ---
 [[queues.producers]]
@@ -393,25 +393,25 @@ name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
-[[env.prod.services]]
-binding = "CONNECTOR"
-service = "connector-prod"
+# [[env.prod.services]]
+# binding = "CONNECTOR"
+# service = "connector-prod"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
 service = "workflow-prod"
 
-[[env.prod.services]]
-binding = "KNOWLEDGE"
-service = "knowledge-prod"
+# [[env.prod.services]]
+# binding = "KNOWLEDGE"
+# service = "knowledge-prod"
 
-[[env.prod.services]]
-binding = "PIPELINE"
-service = "pipeline-prod"
+# [[env.prod.services]]
+# binding = "PIPELINE"
+# service = "pipeline-prod"
 
-[[env.prod.services]]
-binding = "GOVERN"
-service = "intelligence-prod"
+# [[env.prod.services]]
+# binding = "GOVERN"
+# service = "intelligence-prod"
 
 [[env.prod.d1_databases]]
 binding = "D1"

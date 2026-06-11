@@ -38,15 +38,15 @@ LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 
 # --- Queue Consumers (dev) ---
-[[queues.consumers]]
-queue = "pipeline-process"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "pipeline-process"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[queues.consumers]]
-queue = "accelerator-trigger"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "accelerator-trigger"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 # --- Queue Producers (dev) ---
 [[queues.producers]]
