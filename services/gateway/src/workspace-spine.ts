@@ -224,135 +224,130 @@ function safeParse(value: unknown, fallback: unknown): unknown {
   }
 }
 
-// ── Connector Catalog (projection of available connectors) ───────────────────
+// ── Connector Catalog (DYNAMIC — sourced from Nango's live provider list) ────
 // The four supported connection mechanisms: mcp | ai_provider | nango | api_wrapper.
-// Nango brokers OAuth for 400+ SaaS APIs — it is the default mechanism for SaaS.
-// Each connector is mapped to the domains where it is relevant, so the tray
-// shows DOMAIN-RELEVANT connectors per the user's chosen department.
+// Nango brokers OAuth for 800+ SaaS APIs — we fetch its live catalog rather than
+// hardcoding tools. Each provider is mapped to IW domains via its Nango categories.
 type Mechanism = "mcp" | "ai_provider" | "nango" | "api_wrapper";
 
-interface CatalogEntry {
-  id: string;
+interface WorkspaceEnvNango extends WorkspaceEnv {
+  NANGO_SECRET_KEY?: string;
+  CONNECTOR_STATUS?: KVNamespace;
+}
+
+// Tools that connect via a native MCP server (override Nango default).
+const MCP_NATIVE = new Set(["jira", "github", "gitlab", "linear", "notion", "confluence"]);
+// AI / LLM providers connect via the AI Provider mechanism.
+const AI_PROVIDERS = new Set([
+  "openai", "anthropic", "google-gemini", "gemini", "mistral", "cohere", "perplexity", "groq", "openrouter",
+]);
+
+// Nango category → IW domains. Drives which department sees which connector.
+const CATEGORY_TO_DOMAINS: Record<string, string[]> = {
+  crm: ["CUSTOMER_SUCCESS", "SALES", "REVOPS"],
+  sales: ["SALES", "REVOPS"],
+  marketing: ["MARKETING"],
+  support: ["SERVICE", "CUSTOMER_SUCCESS"],
+  ticketing: ["SERVICE", "PRODUCT_ENGINEERING"],
+  accounting: ["FINANCE"],
+  payment: ["FINANCE", "REVOPS"],
+  invoicing: ["FINANCE"],
+  banking: ["FINANCE"],
+  analytics: ["REVOPS", "MARKETING", "PRODUCT_ENGINEERING", "BIZOPS"],
+  "dev-tools": ["PRODUCT_ENGINEERING"],
+  "source-control": ["PRODUCT_ENGINEERING"],
+  communication: ALL_DOMAINS_REF(),
+  productivity: ["BIZOPS", "PRODUCT_ENGINEERING"],
+  "knowledge-base": ["BIZOPS", "CUSTOMER_SUCCESS", "PRODUCT_ENGINEERING"],
+  "e-commerce": ["REVOPS", "FINANCE"],
+  hr: ["BIZOPS"],
+  ats: ["BIZOPS"],
+  legal: ["BIZOPS"],
+  storage: ALL_DOMAINS_REF(),
+  productivity_docs: ["BIZOPS"],
+};
+
+function ALL_DOMAINS_REF(): string[] {
+  return [
+    "CUSTOMER_SUCCESS", "SALES", "REVOPS", "MARKETING",
+    "PRODUCT_ENGINEERING", "FINANCE", "SERVICE", "PROCUREMENT", "BIZOPS",
+  ];
+}
+
+function flowForCategories(cats: string[]): "A" | "B" | "C" {
+  if (cats.some((c) => ["crm", "accounting", "payment", "billing", "e-commerce", "analytics", "banking"].includes(c))) return "A";
+  if (cats.includes("llm") || cats.includes("ai")) return "C";
+  return "B";
+}
+
+function mechanismForProvider(id: string, authMode: string): Mechanism {
+  if (AI_PROVIDERS.has(id)) return "ai_provider";
+  if (MCP_NATIVE.has(id)) return "mcp";
+  // Anything Nango brokers with an OAuth/API key auth mode → Nango.
+  if (authMode && authMode !== "NONE") return "nango";
+  return "api_wrapper";
+}
+
+interface NangoProvider {
   name: string;
-  category: string;
-  flowType: "A" | "B" | "C";
-  connectionMethod: Mechanism;
-  domains: string[]; // which domains surface this connector
-  capabilities: { auth: boolean; webhook: boolean; mcp: string[] };
+  display_name?: string;
+  categories?: string[];
+  auth_mode?: string;
 }
-
-// Domain codes used across onboarding.
-const ALL_DOMAINS = [
-  "CUSTOMER_SUCCESS",
-  "SALES",
-  "REVOPS",
-  "MARKETING",
-  "PRODUCT_ENGINEERING",
-  "FINANCE",
-  "SERVICE",
-  "PROCUREMENT",
-  "BIZOPS",
-];
-
-function n(
-  id: string,
-  name: string,
-  category: string,
-  flowType: "A" | "B" | "C",
-  method: Mechanism,
-  domains: string[],
-  caps?: Partial<{ auth: boolean; webhook: boolean; mcp: string[] }>
-): CatalogEntry {
-  return {
-    id,
-    name,
-    category,
-    flowType,
-    connectionMethod: method,
-    domains,
-    capabilities: { auth: caps?.auth ?? true, webhook: caps?.webhook ?? false, mcp: caps?.mcp ?? [] },
-  };
-}
-
-// Comprehensive catalog. Most SaaS tools connect via Nango (its 400+ catalog);
-// MCP-native tools via MCP; LLMs via AI Provider. Domains drive relevance.
-const CONNECTOR_CATALOG: CatalogEntry[] = [
-  // ── CRM (Flow A, Nango) ──
-  n("salesforce", "Salesforce", "crm", "A", "nango", ["CUSTOMER_SUCCESS", "SALES", "REVOPS"], { webhook: true }),
-  n("hubspot", "HubSpot", "crm", "A", "nango", ["CUSTOMER_SUCCESS", "SALES", "REVOPS", "MARKETING"], { webhook: true }),
-  n("pipedrive", "Pipedrive", "crm", "A", "nango", ["SALES", "REVOPS"], { webhook: true }),
-  n("zoho-crm", "Zoho CRM", "crm", "A", "nango", ["SALES", "CUSTOMER_SUCCESS"]),
-  n("freshsales", "Freshsales", "crm", "A", "nango", ["SALES"]),
-  n("close", "Close", "crm", "A", "nango", ["SALES"]),
-  n("gong", "Gong", "crm", "A", "nango", ["SALES", "REVOPS"]),
-  // ── Support / Service (Flow A, Nango) ──
-  n("zendesk", "Zendesk", "support", "A", "nango", ["CUSTOMER_SUCCESS", "SERVICE"], { webhook: true }),
-  n("intercom", "Intercom", "support", "A", "nango", ["CUSTOMER_SUCCESS", "SERVICE"], { webhook: true }),
-  n("freshdesk", "Freshdesk", "support", "A", "nango", ["SERVICE"]),
-  n("helpscout", "Help Scout", "support", "A", "nango", ["SERVICE", "CUSTOMER_SUCCESS"]),
-  n("front", "Front", "support", "A", "nango", ["SERVICE", "CUSTOMER_SUCCESS"]),
-  n("kustomer", "Kustomer", "support", "A", "nango", ["SERVICE"]),
-  // ── Finance / Billing / Payments (Flow A, Nango) ──
-  n("stripe", "Stripe", "payments", "A", "nango", ["FINANCE", "REVOPS"], { webhook: true }),
-  n("quickbooks", "QuickBooks", "accounting", "A", "nango", ["FINANCE"]),
-  n("xero", "Xero", "accounting", "A", "nango", ["FINANCE"]),
-  n("netsuite", "NetSuite", "accounting", "A", "nango", ["FINANCE", "PROCUREMENT"]),
-  n("chargebee", "Chargebee", "billing", "A", "nango", ["FINANCE", "REVOPS"]),
-  n("razorpay", "Razorpay", "payments", "A", "nango", ["FINANCE"]),
-  n("paddle", "Paddle", "billing", "A", "nango", ["FINANCE", "REVOPS"]),
-  // ── Marketing (Flow B, Nango) ──
-  n("marketo", "Marketo", "marketing", "B", "nango", ["MARKETING"]),
-  n("mailchimp", "Mailchimp", "marketing", "B", "nango", ["MARKETING"]),
-  n("braze", "Braze", "marketing", "B", "nango", ["MARKETING"]),
-  n("customer-io", "Customer.io", "marketing", "B", "nango", ["MARKETING"]),
-  n("sendgrid", "SendGrid", "marketing", "B", "nango", ["MARKETING"]),
-  n("segment", "Segment", "marketing", "B", "nango", ["MARKETING", "REVOPS"]),
-  // ── Analytics (Flow A, Nango) ──
-  n("google-analytics", "Google Analytics", "analytics", "A", "nango", ["MARKETING", "REVOPS", "BIZOPS"]),
-  n("amplitude", "Amplitude", "analytics", "A", "nango", ["PRODUCT_ENGINEERING", "MARKETING"]),
-  n("mixpanel", "Mixpanel", "analytics", "A", "nango", ["PRODUCT_ENGINEERING", "MARKETING"]),
-  n("tableau", "Tableau", "analytics", "A", "nango", ["BIZOPS", "FINANCE"]),
-  // ── Project / Engineering (Flow B, MCP-native) ──
-  n("jira", "Jira", "project_management", "B", "mcp", ["PRODUCT_ENGINEERING", "BIZOPS"], { mcp: ["mcp:tools", "mcp:resources"] }),
-  n("github", "GitHub", "source_control", "B", "mcp", ["PRODUCT_ENGINEERING"], { webhook: true, mcp: ["mcp:tools", "mcp:resources"] }),
-  n("gitlab", "GitLab", "source_control", "B", "mcp", ["PRODUCT_ENGINEERING"], { webhook: true, mcp: ["mcp:tools"] }),
-  n("linear", "Linear", "project_management", "B", "mcp", ["PRODUCT_ENGINEERING"], { webhook: true, mcp: ["mcp:tools"] }),
-  n("notion", "Notion", "docs", "B", "mcp", ["PRODUCT_ENGINEERING", "BIZOPS", "PROCUREMENT"], { mcp: ["mcp:tools", "mcp:resources"] }),
-  n("confluence", "Confluence", "docs", "B", "mcp", ["PRODUCT_ENGINEERING", "BIZOPS"], { mcp: ["mcp:tools"] }),
-  n("asana", "Asana", "project_management", "B", "nango", ["BIZOPS", "PRODUCT_ENGINEERING"], { webhook: true }),
-  // ── Communication (Flow B, Nango; some MCP tools) ──
-  n("slack", "Slack", "communication", "B", "nango", ALL_DOMAINS, { webhook: true, mcp: ["agent:reason", "agent:propose"] }),
-  n("microsoft-teams", "Microsoft Teams", "communication", "B", "nango", ALL_DOMAINS, { webhook: true }),
-  n("gmail", "Gmail", "communication", "B", "nango", ALL_DOMAINS, { webhook: true }),
-  n("outlook", "Outlook", "communication", "B", "nango", ALL_DOMAINS),
-  n("google-calendar", "Google Calendar", "communication", "B", "nango", ALL_DOMAINS),
-  n("zoom", "Zoom", "communication", "B", "nango", ["CUSTOMER_SUCCESS", "SALES", "SERVICE"]),
-  // ── Storage / Docs (Flow B, Nango) ──
-  n("google-drive", "Google Drive", "storage", "B", "nango", ALL_DOMAINS),
-  n("dropbox", "Dropbox", "storage", "B", "nango", ["BIZOPS", "PROCUREMENT"]),
-  n("onedrive", "OneDrive", "storage", "B", "nango", ["BIZOPS"]),
-  n("airtable", "Airtable", "productivity", "B", "nango", ["BIZOPS", "MARKETING"]),
-  // ── Procurement / Commerce (Flow A, Nango) ──
-  n("shopify", "Shopify", "ecommerce", "A", "nango", ["REVOPS", "FINANCE"], { webhook: true }),
-  n("coupa", "Coupa", "procurement", "A", "nango", ["PROCUREMENT", "FINANCE"]),
-  n("sap-ariba", "SAP Ariba", "procurement", "A", "nango", ["PROCUREMENT"]),
-  // ── AI Providers (Flow C, AI Provider) ──
-  n("openai", "OpenAI", "llm", "C", "ai_provider", ALL_DOMAINS),
-  n("openrouter", "OpenRouter", "llm", "C", "ai_provider", ALL_DOMAINS),
-  n("anthropic", "Anthropic", "llm", "C", "ai_provider", ALL_DOMAINS),
-  n("gemini", "Google Gemini", "llm", "C", "ai_provider", ALL_DOMAINS),
-];
 
 /**
- * Serve the connector catalog, mapped to the tenant's domain.
- * Returns domain-relevant connectors first, tagged by connection mechanism,
- * merged with the tenant's connected status from the Spine config.
+ * Fetch Nango's live provider catalog (cached in KV ~24h). Returns [] on failure.
+ */
+async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvider[]> {
+  const CACHE_KEY = "nango:providers:v1";
+  const kv = env.CONNECTOR_STATUS;
+  if (kv) {
+    const cached = await kv.get(CACHE_KEY);
+    if (cached) {
+      try {
+        const arr = JSON.parse(cached);
+        if (Array.isArray(arr) && arr.length) return arr;
+      } catch {
+        /* refetch */
+      }
+    }
+  }
+  if (!env.NANGO_SECRET_KEY) {
+    console.warn("[catalog] NANGO_SECRET_KEY missing at runtime");
+    return [];
+  }
+  try {
+    const res = await fetch("https://api.nango.dev/providers", {
+      headers: { Authorization: `Bearer ${env.NANGO_SECRET_KEY}` },
+    });
+    if (!res.ok) {
+      console.warn("[catalog] Nango providers fetch failed:", res.status);
+      return [];
+    }
+    const body = (await res.json()) as { data?: NangoProvider[] };
+    const providers = body.data || [];
+    console.log("[catalog] Nango providers fetched:", providers.length);
+    if (kv && providers.length) {
+      await kv.put(CACHE_KEY, JSON.stringify(providers), { expirationTtl: 86400 });
+    }
+    return providers;
+  } catch (err: any) {
+    console.warn("[catalog] Nango fetch error:", err?.message || err);
+    return [];
+  }
+}
+
+/**
+ * Serve the connector catalog, dynamically sourced from Nango and mapped to
+ * the tenant's domain. Tagged by connection mechanism. Merged with connected
+ * status from the Spine config. No hardcoded tool list.
  */
 export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  const e = env as WorkspaceEnvNango;
   let connected: string[] = [];
   let domains: string[] = [];
   try {
-    const row = await env.DB.prepare(
+    const row = await e.DB.prepare(
       `SELECT connected_connectors, domains FROM tenant_spine_config WHERE tenant_id = ?`
     )
       .bind(tenantId)
@@ -362,17 +357,58 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
       domains = JSON.parse(row.domains || "[]");
     }
   } catch {
-    /* no spine config yet — show all */
+    /* no spine config yet */
   }
 
   const activeDomain = domains[0];
+  const providers = await fetchNangoProviders(e);
 
-  // Domain-relevant first; if no domain resolved, return the full catalog.
-  const relevant = activeDomain
-    ? CONNECTOR_CATALOG.filter((c) => c.domains.includes(activeDomain))
-    : CONNECTOR_CATALOG;
+  // Map Nango providers → IW catalog entries with domain + mechanism.
+  let entries = providers.map((p) => {
+    const cats = p.categories || [];
+    const domainSet = new Set<string>();
+    for (const c of cats) {
+      for (const d of CATEGORY_TO_DOMAINS[c] || []) domainSet.add(d);
+    }
+    const popular = cats.includes("popular");
+    return {
+      id: p.name,
+      name: p.display_name || p.name,
+      category: cats[0] || "other",
+      flowType: flowForCategories(cats),
+      connectionMethod: mechanismForProvider(p.name, p.auth_mode || ""),
+      domains: [...domainSet],
+      popular,
+      capabilities: {
+        auth: (p.auth_mode || "NONE") !== "NONE",
+        webhook: false,
+        mcp: MCP_NATIVE.has(p.name) ? ["mcp:tools", "mcp:resources"] : [],
+      },
+    };
+  });
 
-  const connectors = relevant.map((c) => ({
+  // Always include AI providers (they aren't in Nango's OAuth catalog).
+  for (const ai of ["openai", "anthropic", "openrouter"]) {
+    if (!entries.some((x) => x.id === ai)) {
+      entries.push({
+        id: ai,
+        name: ai === "openai" ? "OpenAI" : ai === "anthropic" ? "Anthropic" : "OpenRouter",
+        category: "llm",
+        flowType: "C",
+        connectionMethod: "ai_provider",
+        domains: ALL_DOMAINS_REF(),
+        popular: true,
+        capabilities: { auth: true, webhook: false, mcp: [] },
+      });
+    }
+  }
+
+  // Domain-relevant filter; popular-first ordering; cap the tray sensibly.
+  let relevant = activeDomain ? entries.filter((c) => c.domains.includes(activeDomain)) : entries;
+  relevant.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
+  const capped = relevant.slice(0, 40);
+
+  const connectors = capped.map((c) => ({
     id: c.id,
     name: c.name,
     category: c.category,
@@ -384,7 +420,13 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
     supportedCapabilities: c.capabilities,
   }));
 
-  return json({ connectors, domain: activeDomain || null, total: connectors.length });
+  return json({
+    connectors,
+    domain: activeDomain || null,
+    total: connectors.length,
+    catalogSize: entries.length,
+    source: providers.length ? "nango" : "fallback",
+  });
 }
 
 /**
@@ -419,5 +461,60 @@ async function getWorkspaceProfile(env: WorkspaceEnv, tenantId: string): Promise
           hydratedAt: (cfg as any).updated_at,
         }
       : null,
+  });
+}
+
+/**
+ * Serve a creamy slice of Spine entities for the dashboard "first victory".
+ * Returns up to `limit` (default 5) high-signal entities for the tenant —
+ * the principle: never show an empty dashboard. Read from the Spine (D1),
+ * never a raw tool dump. Projection, not ETL.
+ */
+export async function getSpineEntities(
+  env: WorkspaceEnv,
+  tenantId: string,
+  opts?: { limit?: number; entityType?: string; workspace?: string }
+): Promise<Response> {
+  const limit = Math.min(opts?.limit ?? 5, 50); // creamy slice — first victory
+  const conds: string[] = ["tenant_id = ?", "status = 'active'"];
+  const binds: unknown[] = [tenantId];
+  if (opts?.entityType) {
+    conds.push("entity_type = ?");
+    binds.push(opts.entityType);
+  }
+  if (opts?.workspace) {
+    conds.push("workspace = ?");
+    binds.push(opts.workspace);
+  }
+
+  const rows = await env.DB.prepare(
+    `SELECT id, entity_type, name, display_name, email, status, workspace, metadata, updated_at
+       FROM entities WHERE ${conds.join(" AND ")}
+       ORDER BY updated_at DESC LIMIT ?`
+  )
+    .bind(...binds, limit)
+    .all();
+
+  const total = await env.DB.prepare(
+    `SELECT COUNT(*) as n FROM entities WHERE tenant_id = ? AND status = 'active'`
+  )
+    .bind(tenantId)
+    .first<{ n: number }>();
+
+  const entities = (rows.results || []).map((r: any) => ({
+    id: r.id,
+    type: r.entity_type,
+    name: r.display_name || r.name,
+    email: r.email || undefined,
+    workspace: r.workspace || undefined,
+    metadata: safeParse(r.metadata, {}),
+    updatedAt: r.updated_at,
+  }));
+
+  return json({
+    entities,
+    total: total?.n ?? entities.length,
+    creamy: (total?.n ?? 0) > entities.length,
+    limit,
   });
 }

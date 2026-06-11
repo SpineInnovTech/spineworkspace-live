@@ -219,10 +219,10 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
         animate={{ opacity: 1, y: 0 }}
         className="text-center mb-12"
       >
-        <h2 className="text-3xl font-bold text-[#1E2A4A] mb-2">
+        <h2 className="text-3xl font-bold text-foreground mb-2">
           {isComplete ? "Your workspace is ready!" : "Finalizing your workspace..."}
         </h2>
-        <p className="text-[#5F6E93]">
+        <p className="text-muted-foreground">
           {isComplete
             ? "Redirecting you to your personalized workspace"
             : "We are activating your first context, entities, and insights."}
@@ -239,19 +239,19 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
             transition={{ delay: index * 0.1 }}
             className={`flex items-center gap-4 p-4 rounded-xl transition-colors ${
               step.status === "active"
-                ? "bg-[#EEF4FF] border border-[#D2E2FF]"
+                ? "bg-iw-forest/5 border border-iw-forest/20"
                 : step.status === "completed"
-                  ? "bg-[#EEF9F2] border border-[#D8F1E2]"
-                  : "bg-[#F6F8FB] border border-[#E8EDF5]"
+                  ? "bg-iw-forest-bright/10 border border-iw-forest-bright/20"
+                  : "bg-muted border border-border"
             }`}
           >
             <div
               className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
                 step.status === "active"
-                  ? "bg-[#2A5BE8] text-white"
+                  ? "bg-iw-forest text-white"
                   : step.status === "completed"
-                    ? "bg-[#16A34A] text-white"
-                    : "bg-[#DFE5F0] text-[#8B99B0]"
+                    ? "bg-iw-forest-bright text-white"
+                    : "bg-muted-foreground/20 text-muted-foreground"
               }`}
             >
               {step.status === "completed" ? <CheckCircle2 className="w-5 h-5" /> : step.icon}
@@ -261,10 +261,10 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
               <p
                 className={`font-medium ${
                   step.status === "active"
-                    ? "text-[#1D4ED8]"
+                    ? "text-iw-forest"
                     : step.status === "completed"
-                      ? "text-[#15803D]"
-                      : "text-[#75839C]"
+                      ? "text-iw-forest-mid"
+                      : "text-muted-foreground"
                 }`}
               >
                 {step.label}
@@ -275,7 +275,7 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
               <motion.div
                 animate={{ opacity: [0.5, 1, 0.5] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
-                className="w-2 h-2 bg-[#2A5BE8] rounded-full"
+                className="w-2 h-2 bg-iw-forest rounded-full"
               />
             )}
           </motion.div>
@@ -284,13 +284,13 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
 
       {/* Overall progress bar */}
       <div className="w-full space-y-2">
-        <div className="flex justify-between text-sm text-[#6C7890]">
+        <div className="flex justify-between text-sm text-muted-foreground">
           <span>Overall progress</span>
           <span>{progress}%</span>
         </div>
-        <div className="h-2 bg-[#E8ECF4] rounded-full overflow-hidden">
+        <div className="h-2 bg-muted rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-[#2A5BE8] to-[#7C3AED] rounded-full"
+            className="h-full bg-gradient-to-r from-iw-forest to-iw-gold rounded-full"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.5, ease: "easeOut" }}
@@ -309,7 +309,7 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
           >
             <button
               onClick={onReady}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#1E56E5] to-[#7C3AED] text-white rounded-xl font-semibold hover:brightness-95 transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-iw-forest to-iw-gold text-white rounded-xl font-semibold hover:brightness-95 transition-colors"
             >
               Enter Workspace
               <ArrowRight className="w-4 h-4" />

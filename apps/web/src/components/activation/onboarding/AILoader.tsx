@@ -138,7 +138,7 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="w-24 h-24 rounded-full bg-gradient-to-br from-[#2A5BE8] to-[#7C3AED] flex items-center justify-center shadow-lg shadow-[#2A5BE8]/25"
+          className="w-24 h-24 rounded-full bg-gradient-to-br from-iw-forest to-iw-gold flex items-center justify-center shadow-lg shadow-iw-forest/25"
         >
           <Brain className="w-12 h-12 text-white" />
         </motion.div>
@@ -162,10 +162,10 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
 
       {/* Status text */}
       <div className="text-center space-y-2 max-w-xl">
-        <h3 className="text-2xl font-bold text-[#1E2A4A]">
+        <h3 className="text-2xl font-bold text-foreground">
           {progress?.status === "completed" ? "Analysis Complete!" : `Syncing ${connector}...`}
         </h3>
-        <p className="text-[#5F6E93]">
+        <p className="text-muted-foreground">
           {progress?.status === "completed"
             ? "Your workspace intelligence has been prepared."
             : currentMessage}
@@ -174,20 +174,20 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
 
       {/* Progress bar */}
       <div className="w-full max-w-md space-y-2">
-        <div className="flex justify-between text-sm text-[#6C7890]">
+        <div className="flex justify-between text-sm text-muted-foreground">
           <span>Progress</span>
           <span>{percentage}%</span>
         </div>
-        <div className="h-2 bg-[#E8ECF4] rounded-full overflow-hidden">
+        <div className="h-2 bg-muted rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-[#2A5BE8] to-[#7C3AED] rounded-full"
+            className="h-full bg-gradient-to-r from-iw-forest to-iw-gold rounded-full"
             initial={{ width: 0 }}
             animate={{ width: `${percentage}%` }}
             transition={{ duration: 0.5, ease: "easeOut" }}
           />
         </div>
         {progress && (
-          <p className="text-xs text-[#8A96AE] text-center">
+          <p className="text-xs text-muted-foreground/70 text-center">
             {progress.progress.processed} of {progress.progress.total} items processed
           </p>
         )}
@@ -198,7 +198,7 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2 text-sm text-[#42506A] bg-[#F3F6FB] border border-[#E2E8F4] px-4 py-2 rounded-full"
+          className="flex items-center gap-2 text-sm text-iw-forest-mid bg-iw-forest/5 border border-iw-forest/15 px-4 py-2 rounded-full"
         >
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>{progress.extractedCount} entities extracted</span>

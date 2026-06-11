@@ -42,7 +42,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
-import { routeWorkspaceSpineRequest, getConnectorCatalog } from "./workspace-spine";
+import { routeWorkspaceSpineRequest, getConnectorCatalog, getSpineEntities } from "./workspace-spine";
 import { routeProjectionRequest } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
@@ -1652,6 +1652,22 @@ export default {
         corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
         return corsResp;
       }
+    }
+
+    // ─── Dashboard creamy entities (D1-direct Spine read, "first victory") ─
+    // Returns ≤5 high-signal Spine entities so the dashboard is never empty.
+    if (url.pathname === "/api/v1/pipeline/entities" && request.method === "GET") {
+      const limit = Number(url.searchParams.get("limit") || "5");
+      const entityType = url.searchParams.get("type") || undefined;
+      const workspace = url.searchParams.get("workspace") || undefined;
+      const entResp = await getSpineEntities(env as Env & { DB: D1Database }, tenantId, {
+        limit,
+        entityType,
+        workspace,
+      });
+      const corsResp = new Response(entResp.body, entResp);
+      corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      return corsResp;
     }
 
     // Route to downstream service (consolidated or internal)
