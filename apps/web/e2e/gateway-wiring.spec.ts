@@ -43,28 +43,29 @@ const MOCK_REFRESH_TOKEN = "mock_refresh_token_abc123";
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 /**
- * Seed auth state into localStorage + intercept token refresh so the app
+ * Seed auth state into localStorage + intercept token validation so the app
  * considers the user authenticated on page load.
  */
 async function seedAuthState(page: Page): Promise<void> {
-  // Intercept the token refresh call that happens on page load (_silentRefreshOnLoad)
-  await page.route(`${AUTH_BASE}/oauth/token`, async (route) => {
+  // Intercept the token validation / refresh call
+  await page.route("**/api/v1/auth/me", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        access_token: MOCK_ACCESS_TOKEN,
-        refresh_token: MOCK_REFRESH_TOKEN,
-        expires_in: 3600,
-        token_type: "Bearer",
+        id: "user_test_001",
+        email: "test@integratewise.ai",
+        tenant_id: "tenant_test_001",
+        role: "admin",
+        name: "Test User",
       }),
     });
   });
 
-  // Seed a refresh token in localStorage (the key the AuthManager scans for)
-  await page.addInitScript(() => {
-    localStorage.setItem("iw_rt_user_test_001", "mock_refresh_token_abc123");
-  });
+  // Seed the access token in localStorage (the key the AuthManager scans for)
+  await page.addInitScript((token) => {
+    localStorage.setItem("iw_at", token);
+  }, MOCK_ACCESS_TOKEN);
 }
 
 /**
@@ -131,6 +132,40 @@ async function mockWorkspaceAPIs(page: Page): Promise<void> {
     });
   });
 
+  // Mock /api/v1/intelligence/signals
+  await page.route("**/api/v1/intelligence/signals*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: [
+          {
+            id: "s1",
+            title: "Churn risk",
+            message: "BigCo engagement dropped 40%",
+            type: "risk",
+            severity: "high",
+            created_at: "2026-06-09T07:30:00Z",
+            account: "BigCo",
+          },
+          {
+            id: "s2",
+            title: "Expansion opportunity",
+            message: "Acme added 5 users",
+            type: "opportunity",
+            severity: "medium",
+            created_at: "2026-06-09T06:00:00Z",
+            account: "Acme Corp",
+          },
+        ],
+        recent_signals: [],
+        signal_count: 2,
+        unread_count: 2,
+        active_situations: 0,
+      }),
+    });
+  });
+
   // Accounts list
   await page.route("**/api/v1/workspace/accounts", async (route) => {
     await route.fulfill({
@@ -182,34 +217,121 @@ async function mockWorkspaceAPIs(page: Page): Promise<void> {
       }),
     });
   });
+
+  // Pipeline entities batch
+  await page.route("**/api/v1/pipeline/entities/batch*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        results: {
+          account: [],
+          contact: [],
+          opportunity: [],
+          task: [],
+          campaign: [],
+          activity: [],
+          project: [],
+          workflow: [],
+          kpi: [],
+          okr: [],
+          cross_dept_initiative: [],
+          resource_allocation: [],
+          ops_metric: [],
+          generated_insight: [],
+        },
+      }),
+    });
+  });
+
+  // Pipeline entities counts
+  await page.route("**/api/v1/pipeline/entities/counts*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        counts: {
+          account: 2,
+          contact: 1,
+          opportunity: 3,
+          task: 5,
+          campaign: 1,
+          activity: 4,
+          project: 2,
+          workflow: 2,
+          kpi: 1,
+          okr: 3,
+          cross_dept_initiative: 1,
+          resource_allocation: 2,
+          ops_metric: 2,
+          generated_insight: 1,
+        },
+      }),
+    });
+  });
+
+  // Spine entity current completeness
+  await page.route("**/api/v1/pipeline/spine/entity/current/completeness*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ completeness: 100 }),
+    });
+  });
+
+  // Workspace initialize spine
+  await page.route("**/api/v1/workspace/initialize-spine*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true }),
+    });
+  });
+
+  // Billing subscription
+  await page.route("**/api/v1/billing/subscription*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ status: "active", tier: "scale" }),
+    });
+  });
+
+  // Workspace hydration manifest
+  await page.route("**/api/v1/workspace/hydration/manifest*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ manifest: {} }),
+    });
+  });
+
+  // Cognitive HITL queue
+  await page.route("**/api/v1/cognitive/hitl/queue*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ proposals: [] }),
+    });
+  });
 }
 
 // ─── Test Suite 1: OAuth Login Flow ─────────────────────────────────────────
 
 test.describe("1. OAuth login flow → workspace renders → data visible", () => {
-  test("unauthenticated user is redirected to OAuth authorize", async ({ page }) => {
-    // Intercept the OAuth authorize redirect (window.location.href assignment)
-    // The ProtectedRoute calls signIn() which sets window.location.href
-    let authorizeUrl = "";
-    await page.route(`${AUTH_BASE}/oauth/authorize*`, async (route) => {
-      authorizeUrl = route.request().url();
-      // Don't actually follow the redirect — just verify it was attempted
-      await route.abort();
-    });
-
+  test("unauthenticated user is shown the login screen", async ({ page }) => {
     // Navigate to protected route without auth
     await page.goto("/app");
 
-    // The app should attempt to redirect to auth (via window.location.href)
-    // Since we can't intercept location changes directly, verify the loading state shows
-    await expect(page.getByText(/Redirecting to sign in|Verifying session/i)).toBeVisible({
-      timeout: 3000,
+    // The app should show the credentials login screen directly
+    await expect(page.locator("text=Sign in to your workspace")).toBeVisible({
+      timeout: 5000,
     });
   });
 
   test("after OAuth callback, workspace renders within 2s", async ({ page }) => {
-    // Mock the token exchange endpoint
-    await page.route(`${AUTH_BASE}/oauth/token`, async (route) => {
+    // Mock the token exchange endpoint (using wildcard to be domain-agnostic)
+    await page.route("**/oauth/token", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -222,14 +344,32 @@ test.describe("1. OAuth login flow → workspace renders → data visible", () =
       });
     });
 
-    await mockWorkspaceAPIs(page);
-
-    // Set the OAuth state in sessionStorage before navigating to callback
-    await page.addInitScript(() => {
-      sessionStorage.setItem("iw_oauth_state", "test_state_123");
+    // Mock the /api/v1/auth/me validation endpoint
+    await page.route("**/api/v1/auth/me", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: "user_test_001",
+          email: "test@integratewise.ai",
+          tenant_id: "tenant_test_001",
+          role: "admin",
+          name: "Test User",
+        }),
+      });
     });
 
-    // Navigate to the auth callback with code and state
+    await mockWorkspaceAPIs(page);
+
+    await page.addInitScript(() => {
+      const originalGetItem = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (key) {
+        if (key === "iw_oauth_state") {
+          return "test_state_123";
+        }
+        return originalGetItem.call(this, key);
+      };
+    });
     await page.goto("/auth/callback?code=mock_auth_code&state=test_state_123");
 
     // Should redirect to /app after successful token exchange
@@ -463,6 +603,19 @@ test.describe("2. Onboarding flow completes (mock connector OAuth)", () => {
 test.describe("3. Returning user sees morning-context within 2s", () => {
   test("morning-context loads and renders meaningful content within 2000ms", async ({ page }) => {
     await seedAuthState(page);
+
+    // Inject onboarding completed state for the authenticated user to bypass onboarding flow
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "iw_onboarding_user_test_001",
+        JSON.stringify({
+          onboarding_complete: true,
+          domain: "CUSTOMER_SUCCESS",
+          userName: "Test User",
+          userRole: "admin",
+        })
+      );
+    });
 
     // Mock the morning-context projection endpoint
     await page.route("**/api/v1/projections/morning-context", async (route) => {

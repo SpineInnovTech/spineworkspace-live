@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from "react";
-import { useSupabaseEntityCounts } from "@/hooks/use-workspace-entities";
+import { useSpineEntityCounts } from "@/hooks/use-workspace-entities";
 import { useGovernanceQueue } from "@/hooks/use-governance-queue";
 import {
   MetricTile,
@@ -22,7 +22,7 @@ import { Users, Building2, TrendingUp, AlertTriangle, BookOpen, ExternalLink } f
 
 export function OrgView() {
   // Org-wide entity counts (all departments)
-  const { counts, isLoading } = useSupabaseEntityCounts([
+  const { counts, isLoading } = useSpineEntityCounts([
     "account",
     "contact",
     "opportunity",

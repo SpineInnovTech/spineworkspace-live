@@ -83,7 +83,7 @@ class SSEClient implements ISSEClient {
     this._baseUrl = (
       options.baseUrl ||
       import.meta.env.VITE_API_BASE_URL ||
-      "http://localhost:8787"
+      "http://localhost:8786"
     ).replace(/\/$/, "");
     this._maxReconnectBeforeFallback =
       options.maxReconnectBeforeFallback ?? DEFAULT_MAX_RECONNECT_BEFORE_FALLBACK;

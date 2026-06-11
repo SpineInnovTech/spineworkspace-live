@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from "react";
-import { useSupabaseEntities } from "@/hooks/use-workspace-entities";
+import { useSpineEntities } from "@/hooks/use-workspace-entities";
 import {
   MetricTile,
   EntityCard,
@@ -20,10 +20,10 @@ import { CheckCircle, Calendar, BookOpen, Brain } from "lucide-react";
 
 export function PersonalView() {
   // Personal tasks
-  const { data: tasks, isLoading: tasksLoading } = useSupabaseEntities("task", { limit: 5 });
+  const { data: tasks, isLoading: tasksLoading } = useSpineEntities("task", { limit: 5 });
 
   // Personal notes (using document entity type)
-  const { data: notes, isLoading: notesLoading } = useSupabaseEntities("document", { limit: 5 });
+  const { data: notes, isLoading: notesLoading } = useSpineEntities("document", { limit: 5 });
 
   const isLoading = tasksLoading || notesLoading;
 

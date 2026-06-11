@@ -21,7 +21,7 @@ import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router";
 import { Loader2, Users, Brain } from "lucide-react";
 import { useProjection } from "@/lib/projection";
-import { useSupabaseEntitiesBatch, useSupabaseEntityCounts } from "@/hooks/use-workspace-entities";
+import { useSpineEntitiesBatch, useSpineEntityCounts } from "@/hooks/use-workspace-entities";
 import { useGovernanceQueue } from "@/hooks/use-governance-queue";
 import {
   MetricTile,
@@ -70,8 +70,8 @@ export function DepartmentWorkbench({
   const { user, tenant, canAct, canApprove, isLoading, error } = useProjection();
   const [activeTab, setActiveTab] = useState("work");
 
-  const { data: batchData, isLoading: entitiesLoading } = useSupabaseEntitiesBatch(entityTypes);
-  const { counts } = useSupabaseEntityCounts(entityTypes);
+  const { data: batchData, isLoading: entitiesLoading } = useSpineEntitiesBatch(entityTypes);
+  const { counts } = useSpineEntityCounts(entityTypes);
   const { items: governanceItems, approve, reject } = useGovernanceQueue();
 
   const metricTiles = useMemo(

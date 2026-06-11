@@ -415,7 +415,7 @@ function createGatewayClient(): GatewayHttpClient {
     );
   }
 
-  return new GatewayHttpClient(baseUrl || "http://localhost:8787");
+  return new GatewayHttpClient(baseUrl || "http://localhost:8786");
 }
 
 export const gatewayClient: GatewayHttpClientInterface = createGatewayClient();

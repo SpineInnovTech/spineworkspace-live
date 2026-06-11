@@ -2,10 +2,10 @@
  * use-workspace-entities.ts — Workspace data hooks
  *
  * ARCHITECTURE CHANGE (Phase 4):
- *   useWorkspaceEntities now reads DIRECTLY from Supabase via RPC,
- *   bypassing the Gateway → BFF → Spine → Supabase chain entirely.
+ *   useWorkspaceEntities now reads DIRECTLY from Spine via RPC,
+ *   bypassing the Gateway → BFF → Spine → Spine chain entirely.
  *
- *   Old path:  apiFetch → Gateway → Workflow → Spine → Supabase  (10 HTTP hops)
+ *   Old path:  apiFetch → Gateway → Workflow → Spine → Spine  (10 HTTP hops)
  *   New path:  spineClient.rpc('get_workspace_entities')             (1 DB call)
  *
  *   The RPC function is SECURITY DEFINER — resolves tenant_id from profiles
@@ -13,26 +13,26 @@
  *
  * All 49 consumer files continue working with zero changes.
  *
- * @see apps/web/src/hooks/use-supabase-entities.ts  (core implementation)
+ * @see apps/web/src/hooks/use-spine-entities.ts  (core implementation)
  * @see sql-migrations/070_workspace_direct_reads.sql (RPC function)
  */
 import { useState, useEffect, useCallback } from "react";
 import { apiFetch } from "@/lib/api-client";
 import {
-  useSupabaseEntities,
-  useSupabaseEntitiesBatch,
-  useSupabaseEntityCounts,
-  type SupabaseEntitiesResult,
-  type SupabaseEntitiesBatchResult,
-  type SupabaseEntityCountResult,
-} from "./use-supabase-entities";
+  useSpineEntities,
+  useSpineEntitiesBatch,
+  useSpineEntityCounts,
+  type SpineEntitiesResult,
+  type SpineEntitiesBatchResult,
+  type SpineEntityCountResult,
+} from "./use-spine-entities";
 
 // Re-export the new hooks for consumers that want to use them directly
-export { useSupabaseEntities, useSupabaseEntitiesBatch, useSupabaseEntityCounts };
-export type { SupabaseEntitiesResult, SupabaseEntitiesBatchResult, SupabaseEntityCountResult };
+export { useSpineEntities, useSpineEntitiesBatch, useSpineEntityCounts };
+export type { SpineEntitiesResult, SpineEntitiesBatchResult, SpineEntityCountResult };
 
 // ---------------------------------------------------------------------------
-// useWorkspaceEntities — Now delegates to direct Supabase RPC
+// useWorkspaceEntities — Now delegates to direct Spine RPC
 // ---------------------------------------------------------------------------
 // Preserves the same API signature so all 49 consumer files work unchanged.
 // The `params` arg is accepted for backward compat but not used in direct reads
@@ -50,7 +50,7 @@ export function useWorkspaceEntities<T = any>(
   _params?: Record<string, string>
 ): UseWorkspaceEntitiesResult<T> {
   // Direct delegation — same return shape
-  return useSupabaseEntities<T>(entityType);
+  return useSpineEntities<T>(entityType);
 }
 
 // ---------------------------------------------------------------------------
@@ -67,18 +67,18 @@ export function useWorkspaceEntities<T = any>(
 export function useWorkspaceEntitiesBatch<T = any>(
   entityTypes: string[],
   options?: { limit?: number; offset?: number; enabled?: boolean }
-): SupabaseEntitiesBatchResult<T> {
-  return useSupabaseEntitiesBatch<T>(entityTypes, options);
+): SpineEntitiesBatchResult<T> {
+  return useSpineEntitiesBatch<T>(entityTypes, options);
 }
 
 // ---------------------------------------------------------------------------
 // useWorkspaceProjection — DEPRECATED (dead code, zero consumers)
-// Kept for backward compat; delegates to batch Supabase read.
+// Kept for backward compat; delegates to batch Spine read.
 // ---------------------------------------------------------------------------
 export function useWorkspaceProjection<T = any>(
   department: string
 ): UseWorkspaceEntitiesResult<T> & { projection: any } {
-  const result = useSupabaseEntities<T>(department);
+  const result = useSpineEntities<T>(department);
   return { ...result, projection: null };
 }
 

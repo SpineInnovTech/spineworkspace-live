@@ -21,7 +21,7 @@ import { useAuth } from "@/components/core/auth/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useL2Insights, useL2DismissInsight } from "@/hooks/use-l2";
-import { useSupabaseEntityCounts } from "@/hooks/use-supabase-entities";
+import { useSpineEntityCounts } from "@/hooks/use-spine-entities";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import type { L2Insight } from "@/lib/l2-client";
 
@@ -100,7 +100,7 @@ export function BizOpsTodayView() {
   const dismissMutation = useL2DismissInsight(l2Ctx);
 
   // Live entity counts — replaces hardcoded metrics
-  const { counts } = useSupabaseEntityCounts(["project", "workflow", "task", "ops_metric"]);
+  const { counts } = useSpineEntityCounts(["project", "workflow", "task", "ops_metric"]);
 
   // Fetch tasks and projects for priority actions computation
   const { data: batch } = useWorkspaceEntitiesBatch(["task", "project", "generated_insight"], {

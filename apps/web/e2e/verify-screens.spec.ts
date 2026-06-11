@@ -1,4 +1,79 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+// ─── Constants & Helpers ─────────────────────────────────────────────────────
+
+/** Fake JWT with valid structure (header.payload.signature) */
+function createMockJwt(claims: Record<string, unknown> = {}): string {
+  const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const payload = btoa(
+    JSON.stringify({
+      sub: "user_test_001",
+      email: "test@integratewise.ai",
+      tenant_id: "tenant_test_001",
+      role: "admin",
+      name: "Nirmal Prince",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      iat: Math.floor(Date.now() / 1000),
+      iss: "https://mcp.integratewise.ai",
+      ...claims,
+    })
+  );
+  const signature = btoa("mock_signature_for_testing");
+  return `${header}.${payload}.${signature}`;
+}
+
+const MOCK_ACCESS_TOKEN = createMockJwt();
+
+async function seedAuthState(page: Page): Promise<void> {
+  // Intercept the token validation / refresh call
+  await page.route("**/api/v1/auth/me", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: "user_test_001",
+        email: "test@integratewise.ai",
+        tenant_id: "tenant_test_001",
+        role: "admin",
+        name: "Nirmal Prince",
+      }),
+    });
+  });
+
+  // Seed the access token in localStorage (the key the AuthManager scans for)
+  await page.addInitScript((token) => {
+    localStorage.setItem("iw_at", token);
+  }, MOCK_ACCESS_TOKEN);
+}
+
+// Mock common workspace APIs to prevent E2E dashboard loading hangs
+async function mockWorkspaceDashboardAPIs(page: Page): Promise<void> {
+  await page.route("**/api/v1/workspace/today*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        summary: { health: { score: "95%" }, pipeline: { count: 5 }, tasks: { completed: 2, total: 5 } },
+        actions: [],
+        alerts: [],
+      }),
+    });
+  });
+  await page.route("**/api/v1/workspace/signals*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ signals: [], unread: 0 }),
+    });
+  });
+  await page.route("**/api/v1/pipeline/entities/counts*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ counts: { account: 10, contact: 5, opportunity: 2 } }),
+    });
+  });
+}
 
 test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
   test.beforeEach(async ({ page }) => {
@@ -11,6 +86,9 @@ test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
   });
 
   test("loads onboarding by default and walks through step 1", async ({ page }) => {
+    // Authenticate the user as a new user (no onboarding completed state)
+    await seedAuthState(page);
+
     // Navigate to root (which redirects to /app)
     await page.goto("/app");
 
@@ -32,10 +110,14 @@ test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
   test("loads workspace dashboard directly with mock completed onboarding state", async ({
     page,
   }) => {
-    // Inject onboarding completed state to bypass onboarding flow
+    // Authenticate the user
+    await seedAuthState(page);
+    await mockWorkspaceDashboardAPIs(page);
+
+    // Inject onboarding completed state for the authenticated user to bypass onboarding flow
     await page.addInitScript(() => {
       localStorage.setItem(
-        "iw_onboarding_user-mock-123",
+        "iw_onboarding_user_test_001",
         JSON.stringify({
           onboarding_complete: true,
           domain: "CUSTOMER_SUCCESS",

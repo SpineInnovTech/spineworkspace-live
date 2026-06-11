@@ -177,7 +177,7 @@ export function SignUpPage({
 
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-foreground mb-2 tracking-tight">
-              Request Early Access
+              Sign Up
             </h1>
             <p className="text-sm text-muted-foreground">
               Tell us about yourself — our team will set up your workspace
@@ -321,7 +321,7 @@ export function SignUpPage({
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  Request Early Access <ArrowRight className="w-4 h-4" />
+                  Sign Up <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
