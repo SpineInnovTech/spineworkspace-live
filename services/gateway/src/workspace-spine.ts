@@ -226,8 +226,9 @@ function safeParse(value: unknown, fallback: unknown): unknown {
 
 // ── Connector Catalog (projection of available connectors) ───────────────────
 // The four supported connection mechanisms: mcp | ai_provider | nango | api_wrapper.
-// This is canonical config (what IW can connect), merged with the tenant's
-// connected status from D1. Not a Supabase query.
+// Nango brokers OAuth for 400+ SaaS APIs — it is the default mechanism for SaaS.
+// Each connector is mapped to the domains where it is relevant, so the tray
+// shows DOMAIN-RELEVANT connectors per the user's chosen department.
 type Mechanism = "mcp" | "ai_provider" | "nango" | "api_wrapper";
 
 interface CatalogEntry {
@@ -236,61 +237,154 @@ interface CatalogEntry {
   category: string;
   flowType: "A" | "B" | "C";
   connectionMethod: Mechanism;
+  domains: string[]; // which domains surface this connector
   capabilities: { auth: boolean; webhook: boolean; mcp: string[] };
 }
 
+// Domain codes used across onboarding.
+const ALL_DOMAINS = [
+  "CUSTOMER_SUCCESS",
+  "SALES",
+  "REVOPS",
+  "MARKETING",
+  "PRODUCT_ENGINEERING",
+  "FINANCE",
+  "SERVICE",
+  "PROCUREMENT",
+  "BIZOPS",
+];
+
+function n(
+  id: string,
+  name: string,
+  category: string,
+  flowType: "A" | "B" | "C",
+  method: Mechanism,
+  domains: string[],
+  caps?: Partial<{ auth: boolean; webhook: boolean; mcp: string[] }>
+): CatalogEntry {
+  return {
+    id,
+    name,
+    category,
+    flowType,
+    connectionMethod: method,
+    domains,
+    capabilities: { auth: caps?.auth ?? true, webhook: caps?.webhook ?? false, mcp: caps?.mcp ?? [] },
+  };
+}
+
+// Comprehensive catalog. Most SaaS tools connect via Nango (its 400+ catalog);
+// MCP-native tools via MCP; LLMs via AI Provider. Domains drive relevance.
 const CONNECTOR_CATALOG: CatalogEntry[] = [
-  // CRM / Structured (Flow A) — OAuth via Nango
-  { id: "hubspot", name: "HubSpot", category: "crm", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
-  { id: "salesforce", name: "Salesforce", category: "crm", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
-  { id: "pipedrive", name: "Pipedrive", category: "crm", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: false, mcp: [] } },
-  // Finance / Billing (Flow A) — Nango
-  { id: "stripe", name: "Stripe", category: "payments", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
-  { id: "quickbooks", name: "QuickBooks", category: "accounting", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: false, mcp: [] } },
-  // Support (Flow A) — Nango
-  { id: "zendesk", name: "Zendesk", category: "support", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
-  { id: "intercom", name: "Intercom", category: "support", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
-  // Project / Eng (Flow B) — MCP native
-  { id: "jira", name: "Jira", category: "project_management", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: false, mcp: ["mcp:tools", "mcp:resources"] } },
-  { id: "github", name: "GitHub", category: "source_control", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: true, mcp: ["mcp:tools", "mcp:resources"] } },
-  { id: "linear", name: "Linear", category: "project_management", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: true, mcp: ["mcp:tools"] } },
-  { id: "notion", name: "Notion", category: "docs", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: false, mcp: ["mcp:tools", "mcp:resources"] } },
-  { id: "confluence", name: "Confluence", category: "docs", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: false, mcp: ["mcp:tools"] } },
-  // Communication (Flow B) — Nango (+ MCP tools)
-  { id: "slack", name: "Slack", category: "communication", flowType: "B", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: ["agent:reason", "agent:propose"] } },
-  { id: "gmail", name: "Gmail", category: "communication", flowType: "B", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
-  { id: "google-drive", name: "Google Drive", category: "storage", flowType: "B", connectionMethod: "nango", capabilities: { auth: true, webhook: false, mcp: [] } },
-  // AI providers (Flow C) — AI Provider mechanism
-  { id: "openai", name: "OpenAI", category: "llm", flowType: "C", connectionMethod: "ai_provider", capabilities: { auth: true, webhook: false, mcp: [] } },
-  { id: "openrouter", name: "OpenRouter", category: "llm", flowType: "C", connectionMethod: "ai_provider", capabilities: { auth: true, webhook: false, mcp: [] } },
-  { id: "anthropic", name: "Anthropic", category: "llm", flowType: "C", connectionMethod: "ai_provider", capabilities: { auth: true, webhook: false, mcp: [] } },
+  // ── CRM (Flow A, Nango) ──
+  n("salesforce", "Salesforce", "crm", "A", "nango", ["CUSTOMER_SUCCESS", "SALES", "REVOPS"], { webhook: true }),
+  n("hubspot", "HubSpot", "crm", "A", "nango", ["CUSTOMER_SUCCESS", "SALES", "REVOPS", "MARKETING"], { webhook: true }),
+  n("pipedrive", "Pipedrive", "crm", "A", "nango", ["SALES", "REVOPS"], { webhook: true }),
+  n("zoho-crm", "Zoho CRM", "crm", "A", "nango", ["SALES", "CUSTOMER_SUCCESS"]),
+  n("freshsales", "Freshsales", "crm", "A", "nango", ["SALES"]),
+  n("close", "Close", "crm", "A", "nango", ["SALES"]),
+  n("gong", "Gong", "crm", "A", "nango", ["SALES", "REVOPS"]),
+  // ── Support / Service (Flow A, Nango) ──
+  n("zendesk", "Zendesk", "support", "A", "nango", ["CUSTOMER_SUCCESS", "SERVICE"], { webhook: true }),
+  n("intercom", "Intercom", "support", "A", "nango", ["CUSTOMER_SUCCESS", "SERVICE"], { webhook: true }),
+  n("freshdesk", "Freshdesk", "support", "A", "nango", ["SERVICE"]),
+  n("helpscout", "Help Scout", "support", "A", "nango", ["SERVICE", "CUSTOMER_SUCCESS"]),
+  n("front", "Front", "support", "A", "nango", ["SERVICE", "CUSTOMER_SUCCESS"]),
+  n("kustomer", "Kustomer", "support", "A", "nango", ["SERVICE"]),
+  // ── Finance / Billing / Payments (Flow A, Nango) ──
+  n("stripe", "Stripe", "payments", "A", "nango", ["FINANCE", "REVOPS"], { webhook: true }),
+  n("quickbooks", "QuickBooks", "accounting", "A", "nango", ["FINANCE"]),
+  n("xero", "Xero", "accounting", "A", "nango", ["FINANCE"]),
+  n("netsuite", "NetSuite", "accounting", "A", "nango", ["FINANCE", "PROCUREMENT"]),
+  n("chargebee", "Chargebee", "billing", "A", "nango", ["FINANCE", "REVOPS"]),
+  n("razorpay", "Razorpay", "payments", "A", "nango", ["FINANCE"]),
+  n("paddle", "Paddle", "billing", "A", "nango", ["FINANCE", "REVOPS"]),
+  // ── Marketing (Flow B, Nango) ──
+  n("marketo", "Marketo", "marketing", "B", "nango", ["MARKETING"]),
+  n("mailchimp", "Mailchimp", "marketing", "B", "nango", ["MARKETING"]),
+  n("braze", "Braze", "marketing", "B", "nango", ["MARKETING"]),
+  n("customer-io", "Customer.io", "marketing", "B", "nango", ["MARKETING"]),
+  n("sendgrid", "SendGrid", "marketing", "B", "nango", ["MARKETING"]),
+  n("segment", "Segment", "marketing", "B", "nango", ["MARKETING", "REVOPS"]),
+  // ── Analytics (Flow A, Nango) ──
+  n("google-analytics", "Google Analytics", "analytics", "A", "nango", ["MARKETING", "REVOPS", "BIZOPS"]),
+  n("amplitude", "Amplitude", "analytics", "A", "nango", ["PRODUCT_ENGINEERING", "MARKETING"]),
+  n("mixpanel", "Mixpanel", "analytics", "A", "nango", ["PRODUCT_ENGINEERING", "MARKETING"]),
+  n("tableau", "Tableau", "analytics", "A", "nango", ["BIZOPS", "FINANCE"]),
+  // ── Project / Engineering (Flow B, MCP-native) ──
+  n("jira", "Jira", "project_management", "B", "mcp", ["PRODUCT_ENGINEERING", "BIZOPS"], { mcp: ["mcp:tools", "mcp:resources"] }),
+  n("github", "GitHub", "source_control", "B", "mcp", ["PRODUCT_ENGINEERING"], { webhook: true, mcp: ["mcp:tools", "mcp:resources"] }),
+  n("gitlab", "GitLab", "source_control", "B", "mcp", ["PRODUCT_ENGINEERING"], { webhook: true, mcp: ["mcp:tools"] }),
+  n("linear", "Linear", "project_management", "B", "mcp", ["PRODUCT_ENGINEERING"], { webhook: true, mcp: ["mcp:tools"] }),
+  n("notion", "Notion", "docs", "B", "mcp", ["PRODUCT_ENGINEERING", "BIZOPS", "PROCUREMENT"], { mcp: ["mcp:tools", "mcp:resources"] }),
+  n("confluence", "Confluence", "docs", "B", "mcp", ["PRODUCT_ENGINEERING", "BIZOPS"], { mcp: ["mcp:tools"] }),
+  n("asana", "Asana", "project_management", "B", "nango", ["BIZOPS", "PRODUCT_ENGINEERING"], { webhook: true }),
+  // ── Communication (Flow B, Nango; some MCP tools) ──
+  n("slack", "Slack", "communication", "B", "nango", ALL_DOMAINS, { webhook: true, mcp: ["agent:reason", "agent:propose"] }),
+  n("microsoft-teams", "Microsoft Teams", "communication", "B", "nango", ALL_DOMAINS, { webhook: true }),
+  n("gmail", "Gmail", "communication", "B", "nango", ALL_DOMAINS, { webhook: true }),
+  n("outlook", "Outlook", "communication", "B", "nango", ALL_DOMAINS),
+  n("google-calendar", "Google Calendar", "communication", "B", "nango", ALL_DOMAINS),
+  n("zoom", "Zoom", "communication", "B", "nango", ["CUSTOMER_SUCCESS", "SALES", "SERVICE"]),
+  // ── Storage / Docs (Flow B, Nango) ──
+  n("google-drive", "Google Drive", "storage", "B", "nango", ALL_DOMAINS),
+  n("dropbox", "Dropbox", "storage", "B", "nango", ["BIZOPS", "PROCUREMENT"]),
+  n("onedrive", "OneDrive", "storage", "B", "nango", ["BIZOPS"]),
+  n("airtable", "Airtable", "productivity", "B", "nango", ["BIZOPS", "MARKETING"]),
+  // ── Procurement / Commerce (Flow A, Nango) ──
+  n("shopify", "Shopify", "ecommerce", "A", "nango", ["REVOPS", "FINANCE"], { webhook: true }),
+  n("coupa", "Coupa", "procurement", "A", "nango", ["PROCUREMENT", "FINANCE"]),
+  n("sap-ariba", "SAP Ariba", "procurement", "A", "nango", ["PROCUREMENT"]),
+  // ── AI Providers (Flow C, AI Provider) ──
+  n("openai", "OpenAI", "llm", "C", "ai_provider", ALL_DOMAINS),
+  n("openrouter", "OpenRouter", "llm", "C", "ai_provider", ALL_DOMAINS),
+  n("anthropic", "Anthropic", "llm", "C", "ai_provider", ALL_DOMAINS),
+  n("gemini", "Google Gemini", "llm", "C", "ai_provider", ALL_DOMAINS),
 ];
 
 /**
- * Serve the connector catalog (available connectors + tenant connected status).
- * D1-direct: merges canonical catalog with connected_connectors from the Spine config.
+ * Serve the connector catalog, mapped to the tenant's domain.
+ * Returns domain-relevant connectors first, tagged by connection mechanism,
+ * merged with the tenant's connected status from the Spine config.
  */
 export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): Promise<Response> {
   let connected: string[] = [];
+  let domains: string[] = [];
   try {
     const row = await env.DB.prepare(
-      `SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`
+      `SELECT connected_connectors, domains FROM tenant_spine_config WHERE tenant_id = ?`
     )
       .bind(tenantId)
-      .first<{ connected_connectors: string }>();
-    if (row) connected = JSON.parse(row.connected_connectors || "[]");
+      .first<{ connected_connectors: string; domains: string }>();
+    if (row) {
+      connected = JSON.parse(row.connected_connectors || "[]");
+      domains = JSON.parse(row.domains || "[]");
+    }
   } catch {
-    /* tenant has no spine config yet — all connectors show as available */
+    /* no spine config yet — show all */
   }
 
-  const connectors = CONNECTOR_CATALOG.map((c) => ({
-    ...c,
+  const activeDomain = domains[0];
+
+  // Domain-relevant first; if no domain resolved, return the full catalog.
+  const relevant = activeDomain
+    ? CONNECTOR_CATALOG.filter((c) => c.domains.includes(activeDomain))
+    : CONNECTOR_CATALOG;
+
+  const connectors = relevant.map((c) => ({
+    id: c.id,
+    name: c.name,
+    category: c.category,
+    flowType: c.flowType,
+    connectionMethod: c.connectionMethod,
     status: connected.includes(c.id) ? "connected" : "available",
     connectedAt: null,
+    capabilities: c.capabilities,
     supportedCapabilities: c.capabilities,
   }));
 
-  return json({ connectors });
+  return json({ connectors, domain: activeDomain || null, total: connectors.length });
 }
 
 /**
