@@ -173,8 +173,10 @@ SUPERSEDES: nothing. Coexists with `intelligence` (Think/Act/Govern) and `twin-o
 
 ```
 STATUS: doctrine canonical; L0–L3 SHIPPED, L4–L7 routed shells partial.
-Identity rule (LOCKED): IntegrateWise is a KNOWLEDGE WORKSPACE — NOT an OS, NOT a platform,
-  NOT a tool. Never write "IntegrateWise OS" / "Cognitive OS" / "we are a platform".
+Identity rule (v3.7, 2026-06-12): The product is the **IW Continuity Bridge** — shared, normalized,
+  governed context across every AI, tool, and session. NOT an OS, NOT a platform, NOT a tool.
+  Never write "IntegrateWise OS" / "Cognitive OS" / "we are a platform". ("Knowledge Workspace" is an
+  acceptable plain-language descriptor, but the product name is Continuity Bridge.)
 User journey ≠ system journey. The user sees surfaces; the system sees stages.
 
 USER LAYERS (frontend):
@@ -242,6 +244,20 @@ SUPERSEDES:
   knowledge, mcp-connector, tenants, act, connector-sync, admin, agent-registry). The June 11 work even added
   Supabase service-role keys to .env/.dev.vars. DOCTRINE = Cloudflare-only; CODE = migration IN PROGRESS.
   Do NOT claim "Supabase removed" until the code is migrated. Tracked as the de-Supabase migration.
+```
+
+### DECISION 23 — PRODUCT NAME = IW CONTINUITY BRIDGE — 2026-06-12
+
+```
+AUTHORITY: Nirmal (Founder).
+The canonical product name is the **IW Continuity Bridge** — the shared, normalized, governed
+memory/context across every AI, tool, and session (built on the Spine). This resolves the prior
+naming collision (Knowledge Workspace vs Continuity Bridge vs OS) in favor of Continuity Bridge.
+- "Knowledge Workspace" may be used as a plain-language descriptor; it is NOT the product name.
+- Still NOT an OS / NOT a platform / NOT a tool (guardrail retained).
+- integratewise-docs: keep "Continuity Bridge" branding; correct only the architecture beneath it
+  (Supabase→Cloudflare, Grok/Agent-Zero/OpenWebUI→CF-native Twin, n8n→CF Workflows, drop CouchDB/spine_vault).
+SUPERSEDES: the "IntegrateWise is a Knowledge Workspace" identity rule (June 11).
 ```
 
 ---
@@ -897,7 +913,7 @@ integratewise-live (the engine — v3.7: v3.6 consolidated workers + agent runti
     ├── services/knowledge (Active KB ingestion, org memory, search & publish)
     ├── services/gateway (Active Gateway, credential auth, D1-direct projections, rate limiting)
     ├── packages/types (Shared types & MorningContext schema)
-    └── apps/web (frontend shell — L0–L7 surfaces, Knowledge Workspace identity)
+    └── apps/web (frontend shell — L0–L7 surfaces, IW Continuity Bridge product)
 
 Cloudflare (single product plane — DECISION 22)
     └── D1 / KV / R2 / Vectorize / AI Search / Durable Objects
