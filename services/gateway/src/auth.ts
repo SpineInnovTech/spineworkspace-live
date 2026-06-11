@@ -19,6 +19,19 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
   const url = new URL(request.url);
   const path = url.pathname.replace("/api/v1/auth", "");
 
+  // CORS preflight — must respond before any auth logic
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+        "Access-Control-Max-Age": "86400",
+      },
+    });
+  }
+
   if (path === "/signup" && request.method === "POST") {
     return handleSignup(request, env);
   }
@@ -320,6 +333,11 @@ async function hashPassword(password: string): Promise<string> {
 function json(data: any, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+    },
   });
 }

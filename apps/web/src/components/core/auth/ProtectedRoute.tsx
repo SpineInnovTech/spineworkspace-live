@@ -1,14 +1,14 @@
 /**
- * ProtectedRoute — Auto-redirect to login if no valid session.
+ * ProtectedRoute — Gate protected content behind authentication.
  *
  * Wraps protected content and checks authentication state from AuthProvider.
  * - If loading: shows a spinner/skeleton
- * - If not authenticated: saves current URL to sessionStorage, then initiates OAuth sign-in
+ * - If not authenticated: stores return URL and renders nothing (AppShell shows LoginPage)
  * - If authenticated: renders children
  *
- * Requirements: R2 (Authentication via CF Gateway)
+ * Auth is credential-based via CF Gateway (no OAuth redirect).
  */
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useLocation } from "react-router";
 import { useAuthContext } from "@/contexts/auth-context";
 
@@ -19,24 +19,17 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isAuthenticated, isLoading, signIn } = useAuthContext();
+  const { isAuthenticated, isLoading } = useAuthContext();
   const location = useLocation();
-  const redirectInitiated = useRef(false);
 
-  // Not authenticated — store the current path for post-login redirect, then initiate OAuth
+  // Not authenticated — store the intended destination for post-login redirect
   useEffect(() => {
-    if (isLoading || isAuthenticated || redirectInitiated.current) return;
-
-    // Store the intended destination so we can return after login
+    if (isLoading || isAuthenticated) return;
     const currentPath = location.pathname + location.search;
     if (currentPath) {
       sessionStorage.setItem(RETURN_URL_KEY, currentPath);
     }
-
-    // Initiate OAuth sign-in redirect (only once)
-    redirectInitiated.current = true;
-    signIn();
-  }, [isLoading, isAuthenticated, location.pathname, location.search, signIn]);
+  }, [isLoading, isAuthenticated, location.pathname, location.search]);
 
   // Still checking auth state — show loading skeleton
   if (isLoading) {
@@ -53,19 +46,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     );
   }
 
-  // Not authenticated — show redirecting state while OAuth redirect happens
+  // Not authenticated — render nothing; AppShell renders the LoginPage
   if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
-        <div className="text-center space-y-4">
-          <div
-            className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-            style={{ borderColor: "var(--iw-forest, #1A3A2A)" }}
-          />
-          <p className="text-muted-foreground text-sm font-iw-mono">Redirecting to sign in...</p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   // Authenticated — render the protected content

@@ -82,7 +82,8 @@ export function useAuth() {
     user: cfUser,
     isLoading,
     error,
-    signIn: cfSignIn,
+    signInWithCredentials: cfSignInCreds,
+    signUp: cfSignUp,
     signOut: cfSignOut,
     accessToken,
   } = useAuthContext();
@@ -150,20 +151,25 @@ export function useAuth() {
     }
   }, [user]);
 
-  // signIn / signUp / Social — all redirect to CF OAuth flow
+  // signIn / signUp — direct credential auth via CF Gateway (no OAuth redirect)
   const signIn = useCallback(
-    async (_email?: string, _password?: string): Promise<void> => {
-      await cfSignIn();
+    async (email?: string, password?: string): Promise<void> => {
+      if (email && password) {
+        await cfSignInCreds(email, password);
+      }
     },
-    [cfSignIn]
+    [cfSignInCreds]
   );
 
   const signUp = useCallback(
-    async (_name?: string, _email?: string, _password?: string): Promise<boolean> => {
-      await cfSignIn();
-      return true;
+    async (name?: string, email?: string, password?: string): Promise<boolean> => {
+      if (email && password) {
+        await cfSignUp(email, password, name);
+        return true;
+      }
+      return false;
     },
-    [cfSignIn]
+    [cfSignUp]
   );
 
   const resetPassword = useCallback(async (email: string): Promise<boolean> => {
@@ -183,6 +189,11 @@ export function useAuth() {
     }
   }, []);
 
+  // Social login not yet wired to CF Gateway — no-op stubs for now
+  const socialNotImplemented = useCallback(async (): Promise<void> => {
+    throw new Error("Social login coming soon — use email and password for now");
+  }, []);
+
   return {
     session,
     user,
@@ -190,8 +201,8 @@ export function useAuth() {
     error: error || "",
     signIn,
     signUp,
-    signInWithGoogle: cfSignIn,
-    signInWithGitHub: cfSignIn,
+    signInWithGoogle: socialNotImplemented,
+    signInWithGitHub: socialNotImplemented,
     signOut: cfSignOut,
     updateUser,
     resetPassword,

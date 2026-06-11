@@ -40,7 +40,9 @@ export interface IAuthManager {
   onAuthStateChange(cb: (event: AuthEvent, session: AuthSession | null) => void): Unsubscribe;
 
   // Actions
-  signIn(): Promise<void>;
+  signIn(email?: string, password?: string): Promise<void>;
+  signInWithCredentials(email: string, password: string): Promise<AuthSession>;
+  signUp(email: string, password: string, name?: string): Promise<AuthSession>;
   signOut(): Promise<void>;
   handleCallback(code: string, state: string): Promise<AuthSession>;
 
@@ -51,14 +53,9 @@ export interface IAuthManager {
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const AUTH_BASE_URL = import.meta.env.VITE_AUTH_URL || "https://auth.integratewise.ai";
-const CLIENT_ID = import.meta.env.VITE_AUTH_CLIENT_ID || "iw-web-app";
-const REDIRECT_URI =
-  import.meta.env.VITE_AUTH_REDIRECT_URI || `${window.location.origin}/auth/callback`;
-const SCOPES = "mcp:tools mcp:resources tenant:read tenant:write";
-
-const OAUTH_STATE_KEY = "iw_oauth_state";
+const AUTH_BASE_URL = import.meta.env.VITE_AUTH_URL || "https://gateway.dev.integratewise.ai";
 const REFRESH_TOKEN_PREFIX = "iw_rt_";
+const ACCESS_TOKEN_KEY = "iw_at";
 const PROACTIVE_REFRESH_BUFFER_MS = 5 * 60 * 1000; // 5 minutes before expiry
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -159,35 +156,104 @@ class AuthManagerImpl implements IAuthManager {
   }
 
   /**
-   * 1.2 — Initiates OAuth sign-in by redirecting to the authorization endpoint.
+   * 1.2 — Sign in with email + password via CF Gateway.
+   * No OAuth redirect — direct API call.
    */
-  async signIn(): Promise<void> {
-    const state = generateState();
-    // Store state in sessionStorage for CSRF validation on callback
-    sessionStorage.setItem(OAUTH_STATE_KEY, state);
-
-    const params = new URLSearchParams({
-      response_type: "code",
-      client_id: CLIENT_ID,
-      redirect_uri: REDIRECT_URI,
-      scope: SCOPES,
-      state,
-    });
-
-    const authorizeUrl = `${AUTH_BASE_URL}/oauth/authorize?${params.toString()}`;
-    window.location.href = authorizeUrl;
+  async signIn(email?: string, password?: string): Promise<void> {
+    if (!email || !password) {
+      // Signal to UI: show login form (no redirect)
+      this._emitEvent("SIGNED_OUT", null);
+      return;
+    }
+    await this.signInWithCredentials(email, password);
   }
 
   /**
-   * 1.3 — Exchange authorization code for token pair.
+   * Sign in with credentials directly via gateway /api/v1/auth/login
+   */
+  async signInWithCredentials(email: string, password: string): Promise<AuthSession> {
+    const response = await fetch(`${AUTH_BASE_URL}/api/v1/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ error: "Login failed" }));
+      throw new Error((err as any).error || `Login failed (${response.status})`);
+    }
+
+    const data = (await response.json()) as {
+      token: string;
+      user: { id: string; email: string; tenant_id: string; role: string; name?: string };
+    };
+
+    return this._setSession(data.token);
+  }
+
+  /**
+   * Sign up with email + password via gateway /api/v1/auth/signup
+   */
+  async signUp(email: string, password: string, name?: string): Promise<AuthSession> {
+    const response = await fetch(`${AUTH_BASE_URL}/api/v1/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, name }),
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ error: "Signup failed" }));
+      throw new Error((err as any).error || `Signup failed (${response.status})`);
+    }
+
+    const data = (await response.json()) as {
+      token: string;
+      user: { id: string; email: string; tenant_id: string; role: string; name?: string };
+    };
+
+    return this._setSession(data.token);
+  }
+
+  /**
+   * Set session from a JWT token (shared by signIn and signUp)
+   */
+  private _setSession(token: string): AuthSession {
+    const user = extractUserFromToken(token);
+    const expiresAt = getTokenExpiry(token);
+
+    const session: AuthSession = {
+      accessToken: token,
+      refreshToken: "", // Gateway doesn't issue refresh tokens yet
+      expiresAt,
+      user,
+    };
+
+    this._accessToken = token;
+    this._session = session;
+    this._initialized = true;
+
+    // Store token for page reload persistence
+    try {
+      localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    } catch { /* ignore */ }
+
+    // Schedule proactive refresh
+    this._scheduleProactiveRefresh(expiresAt);
+
+    this._emitEvent("SIGNED_IN", session);
+    return session;
+  }
+
+  /**
+   * 1.3 — Handle OAuth callback (legacy compatibility — may still be used by MCP clients)
    */
   async handleCallback(code: string, state: string): Promise<AuthSession> {
     // Validate state matches what we stored (CSRF protection)
-    const storedState = sessionStorage.getItem(OAUTH_STATE_KEY);
+    const storedState = sessionStorage.getItem("iw_oauth_state");
     if (!storedState || storedState !== state) {
       throw new Error("OAuth state mismatch — possible CSRF attack. Please try signing in again.");
     }
-    sessionStorage.removeItem(OAUTH_STATE_KEY);
+    sessionStorage.removeItem("iw_oauth_state");
 
     // Exchange code for tokens
     const response = await fetch(`${AUTH_BASE_URL}/oauth/token`, {
@@ -196,8 +262,8 @@ class AuthManagerImpl implements IAuthManager {
       body: new URLSearchParams({
         grant_type: "authorization_code",
         code,
-        redirect_uri: REDIRECT_URI,
-        client_id: CLIENT_ID,
+        redirect_uri: window.location.origin + "/auth/callback",
+        client_id: "iw-web-app",
       }),
     });
 
@@ -207,8 +273,7 @@ class AuthManagerImpl implements IAuthManager {
     }
 
     const data = await response.json();
-    const session = this._processTokenResponse(data);
-    this._emitEvent("SIGNED_IN", session);
+    const session = this._setSession(data.access_token);
     return session;
   }
 
@@ -255,27 +320,13 @@ class AuthManagerImpl implements IAuthManager {
   }
 
   /**
-   * 1.7 — Sign out: revoke token, clear storage, notify listeners.
+   * 1.7 — Sign out: clear token, clear storage, notify listeners.
    */
   async signOut(): Promise<void> {
-    const refreshToken = this._getStoredRefreshToken();
-
-    // Attempt server-side revocation (best-effort)
-    if (refreshToken) {
-      try {
-        await fetch(`${AUTH_BASE_URL}/oauth/revoke`, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            token: refreshToken,
-            token_type_hint: "refresh_token",
-            client_id: CLIENT_ID,
-          }),
-        });
-      } catch {
-        // Revocation failure is non-critical — continue with local cleanup
-      }
-    }
+    // Clear stored JWT
+    try {
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+    } catch { /* ignore */ }
 
     this._clearSession();
     this._emitEvent("SIGNED_OUT", null);
@@ -321,15 +372,26 @@ class AuthManagerImpl implements IAuthManager {
    */
   private async _silentRefreshOnLoad(): Promise<void> {
     try {
-      const refreshToken = this._getStoredRefreshToken();
-      if (!refreshToken) {
+      // Restore session from stored JWT (gateway auth — no OAuth refresh tokens yet)
+      const storedToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+      if (!storedToken) {
         this._initialized = true;
         return;
       }
 
-      await this._doRefresh();
+      // Check if token is still valid (not expired)
+      const expiresAt = getTokenExpiry(storedToken);
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (expiresAt <= nowSec) {
+        // Token expired — clear and require re-login
+        localStorage.removeItem(ACCESS_TOKEN_KEY);
+        this._initialized = true;
+        return;
+      }
+
+      // Token still valid — restore session
+      this._setSession(storedToken);
     } catch {
-      // Silent refresh failed — user will need to sign in again
       this._clearSession();
     } finally {
       this._initialized = true;
@@ -338,78 +400,36 @@ class AuthManagerImpl implements IAuthManager {
   }
 
   /**
-   * Perform the actual token refresh request.
+   * Perform token refresh. Gateway doesn't issue refresh tokens yet,
+   * so this validates the current token via /api/v1/auth/me.
+   * If invalid, the session is cleared and re-login is required.
    */
   private async _doRefresh(): Promise<string> {
-    const refreshToken = this._getStoredRefreshToken();
-    if (!refreshToken) {
-      throw new Error("No refresh token available");
+    const token = this._accessToken || localStorage.getItem(ACCESS_TOKEN_KEY);
+    if (!token) {
+      throw new Error("No access token available");
     }
 
-    const response = await fetch(`${AUTH_BASE_URL}/oauth/token`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: refreshToken,
-        client_id: CLIENT_ID,
-      }),
+    // Validate token is still accepted by the gateway
+    const response = await fetch(`${AUTH_BASE_URL}/api/v1/auth/me`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     if (!response.ok) {
-      // Refresh failed — clear session, user must re-authenticate
+      // Token rejected — clear session, user must re-authenticate
       this._clearSession();
       this._emitEvent("SIGNED_OUT", null);
-      throw new Error(`Token refresh failed (${response.status})`);
+      throw new Error(`Token validation failed (${response.status})`);
     }
 
-    const data = await response.json();
-    const session = this._processTokenResponse(data);
-    this._emitEvent("TOKEN_REFRESHED", session);
-    return session.accessToken;
+    // Token still valid — keep current session
+    this._emitEvent("TOKEN_REFRESHED", this._session);
+    return token;
   }
 
   /**
-   * Process token endpoint response into an AuthSession.
-   * Stores tokens appropriately and sets up proactive refresh.
-   */
-  private _processTokenResponse(data: {
-    access_token: string;
-    refresh_token?: string;
-    expires_in?: number;
-  }): AuthSession {
-    const accessToken = data.access_token;
-    const refreshToken = data.refresh_token;
-    const user = extractUserFromToken(accessToken);
-    const expiresAt = data.expires_in
-      ? Math.floor(Date.now() / 1000) + data.expires_in
-      : getTokenExpiry(accessToken);
-
-    // Store access token in memory
-    this._accessToken = accessToken;
-
-    // Build session
-    const session: AuthSession = {
-      accessToken,
-      refreshToken: refreshToken || this._getStoredRefreshToken() || "",
-      expiresAt,
-      user,
-    };
-    this._session = session;
-
-    // 1.9 — Store refresh token in localStorage keyed by user ID
-    if (refreshToken) {
-      this._storeRefreshToken(user.id, refreshToken);
-    }
-
-    // 1.6 — Set up proactive refresh timer
-    this._scheduleProactiveRefresh(expiresAt);
-
-    return session;
-  }
-
-  /**
-   * 1.6 — Schedule proactive token refresh (exp - 5 minutes).
+   * Schedule proactive token validation (exp - 5 minutes).
    */
   private _scheduleProactiveRefresh(expiresAt: number): void {
     // Clear any existing timer
@@ -424,17 +444,12 @@ class AuthManagerImpl implements IAuthManager {
     const delay = refreshAt - now;
 
     if (delay <= 0) {
-      // Token is already within the refresh window — refresh immediately
-      this.refreshToken().catch(() => {
-        // If proactive refresh fails, the next getAccessToken() call will handle it
-      });
+      this.refreshToken().catch(() => {});
       return;
     }
 
     this._refreshTimer = setTimeout(() => {
-      this.refreshToken().catch(() => {
-        // If proactive refresh fails, the next getAccessToken() call will handle it
-      });
+      this.refreshToken().catch(() => {});
     }, delay);
   }
 
