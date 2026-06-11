@@ -1,5 +1,5 @@
 /**
- * IntegrateWise — Knowledge Workspace over the Spine, empowered by AI
+ * IntegrateWise — IW Continuity Bridge over the Spine, empowered by AI
  *
  * Unified entry point merging:
  *   - Marketing site (Anti-Gravity design, Dir 1)

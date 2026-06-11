@@ -111,7 +111,7 @@ export function WhatsNewView() {
             What's New
           </h1>
           <p className="text-sm text-[var(--iw-text-secondary)]">
-            Recent changes, improvements, and fixes in your Knowledge Workspace
+            Recent changes, improvements, and fixes in your Continuity Bridge
           </p>
         </div>
 
