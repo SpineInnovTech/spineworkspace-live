@@ -63,7 +63,8 @@ export async function routeWorkspaceSpineRequest(
     return hydrateSpineSchema(request, env, tenantId);
   }
   if ((path === "/connectors" || path === "/connectors/") && request.method === "GET") {
-    return getConnectedConnectors(env, tenantId);
+    // Return the full catalog (available + connected status) so the tray is complete.
+    return getConnectorCatalog(env, tenantId);
   }
   if ((path === "/spine-config" || path === "/spine-config/") && request.method === "GET") {
     return getSpineConfig(env, tenantId);
@@ -221,6 +222,75 @@ function safeParse(value: unknown, fallback: unknown): unknown {
   } catch {
     return fallback;
   }
+}
+
+// ── Connector Catalog (projection of available connectors) ───────────────────
+// The four supported connection mechanisms: mcp | ai_provider | nango | api_wrapper.
+// This is canonical config (what IW can connect), merged with the tenant's
+// connected status from D1. Not a Supabase query.
+type Mechanism = "mcp" | "ai_provider" | "nango" | "api_wrapper";
+
+interface CatalogEntry {
+  id: string;
+  name: string;
+  category: string;
+  flowType: "A" | "B" | "C";
+  connectionMethod: Mechanism;
+  capabilities: { auth: boolean; webhook: boolean; mcp: string[] };
+}
+
+const CONNECTOR_CATALOG: CatalogEntry[] = [
+  // CRM / Structured (Flow A) — OAuth via Nango
+  { id: "hubspot", name: "HubSpot", category: "crm", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
+  { id: "salesforce", name: "Salesforce", category: "crm", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
+  { id: "pipedrive", name: "Pipedrive", category: "crm", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: false, mcp: [] } },
+  // Finance / Billing (Flow A) — Nango
+  { id: "stripe", name: "Stripe", category: "payments", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
+  { id: "quickbooks", name: "QuickBooks", category: "accounting", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: false, mcp: [] } },
+  // Support (Flow A) — Nango
+  { id: "zendesk", name: "Zendesk", category: "support", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
+  { id: "intercom", name: "Intercom", category: "support", flowType: "A", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
+  // Project / Eng (Flow B) — MCP native
+  { id: "jira", name: "Jira", category: "project_management", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: false, mcp: ["mcp:tools", "mcp:resources"] } },
+  { id: "github", name: "GitHub", category: "source_control", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: true, mcp: ["mcp:tools", "mcp:resources"] } },
+  { id: "linear", name: "Linear", category: "project_management", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: true, mcp: ["mcp:tools"] } },
+  { id: "notion", name: "Notion", category: "docs", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: false, mcp: ["mcp:tools", "mcp:resources"] } },
+  { id: "confluence", name: "Confluence", category: "docs", flowType: "B", connectionMethod: "mcp", capabilities: { auth: true, webhook: false, mcp: ["mcp:tools"] } },
+  // Communication (Flow B) — Nango (+ MCP tools)
+  { id: "slack", name: "Slack", category: "communication", flowType: "B", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: ["agent:reason", "agent:propose"] } },
+  { id: "gmail", name: "Gmail", category: "communication", flowType: "B", connectionMethod: "nango", capabilities: { auth: true, webhook: true, mcp: [] } },
+  { id: "google-drive", name: "Google Drive", category: "storage", flowType: "B", connectionMethod: "nango", capabilities: { auth: true, webhook: false, mcp: [] } },
+  // AI providers (Flow C) — AI Provider mechanism
+  { id: "openai", name: "OpenAI", category: "llm", flowType: "C", connectionMethod: "ai_provider", capabilities: { auth: true, webhook: false, mcp: [] } },
+  { id: "openrouter", name: "OpenRouter", category: "llm", flowType: "C", connectionMethod: "ai_provider", capabilities: { auth: true, webhook: false, mcp: [] } },
+  { id: "anthropic", name: "Anthropic", category: "llm", flowType: "C", connectionMethod: "ai_provider", capabilities: { auth: true, webhook: false, mcp: [] } },
+];
+
+/**
+ * Serve the connector catalog (available connectors + tenant connected status).
+ * D1-direct: merges canonical catalog with connected_connectors from the Spine config.
+ */
+export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  let connected: string[] = [];
+  try {
+    const row = await env.DB.prepare(
+      `SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`
+    )
+      .bind(tenantId)
+      .first<{ connected_connectors: string }>();
+    if (row) connected = JSON.parse(row.connected_connectors || "[]");
+  } catch {
+    /* tenant has no spine config yet — all connectors show as available */
+  }
+
+  const connectors = CONNECTOR_CATALOG.map((c) => ({
+    ...c,
+    status: connected.includes(c.id) ? "connected" : "available",
+    connectedAt: null,
+    supportedCapabilities: c.capabilities,
+  }));
+
+  return json({ connectors });
 }
 
 /**
