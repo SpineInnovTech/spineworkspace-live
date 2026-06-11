@@ -33,7 +33,7 @@
         "properties": {
           "component": {
             "type": "string",
-            "enum": ["all", "n8n", "database", "workers", "frontend"],
+            "enum": ["all", "workflows", "database", "workers", "frontend"],
             "default": "all"
           }
         }
@@ -62,11 +62,11 @@
     },
     {
       "name": "trigger_workflow",
-      "description": "Trigger an n8n workflow",
+      "description": "Trigger a Cloudflare Workflow (services/workflow — CF Workers/Queues)",
       "parameters": {
         "type": "object",
         "properties": {
-          "workflow_id": { "type": "string", "description": "n8n workflow ID or name" },
+          "workflow_id": { "type": "string", "description": "Cloudflare Workflow ID or name" },
           "payload": { "type": "object", "description": "Data to pass to workflow" }
         },
         "required": ["workflow_id"]

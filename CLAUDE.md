@@ -12,15 +12,15 @@ This is the **IntegrateWise** unified monorepo (`integratewise-live`) — a **Kn
 
 > **Identity rule:** IntegrateWise is a Knowledge Workspace — NOT an OS, NOT a platform, NOT a tool. The Spine is the adaptive intelligence layer (synonyms: Adaptive Spine, Unified Intelligence Layer). Never say "IntegrateWise OS", "Cognitive OS", or "we are a platform" in code, comments, or docs.
 
-**Infrastructure (LOCKED):** Cloudflare (Workers + Pages + Queues + D1 + KV + R2) for the run/edge plane; Supabase (Auth backing + PostgreSQL + pgVector) as the fortress store. Deployment is Cloudflare-only — repo connected to GitHub; push to main triggers Pages + Workers. Worker deploys also done with `wrangler deploy --config wrangler.toml`. Secrets in Cloudflare Dashboard (Pages env, Worker secrets); Doppler optional for local dev.
+**Infrastructure (LOCKED — v3.7, June 12 2026):** **100% Cloudflare** (Workers + Pages + Queues + D1 + KV + R2 + Vectorize + AI Search + Durable Objects). The product has **no Supabase, no dual-write, no CouchDB, no n8n, no OpenWebUI, no VPS.** Auth is CF Gateway credential auth (RS256 JWT), not Supabase. Twin runs entirely in Cloudflare (`services/iw-agent-runtime`). Deployment is Cloudflare-only — repo connected to GitHub; push to main triggers Pages + Workers; `wrangler deploy --config wrangler.toml` for workers. Secrets in Cloudflare Dashboard. **Ops-plane exception:** IntegrateWise's own operations (Customer Zero) may use Hostinger/VPS — that is internal ops, never the product. ⚠️ **Migration note:** ~71 files still reference Supabase (legacy); it is being removed — do not add new Supabase usage.
 
-### Data Architecture (v2 — LOCKED, see DECISION 5)
+### Data Architecture (v3.7 — Cloudflare-only, see AGENTS.md DECISION 22)
 
-- **Cloudflare D1 + KV + AI Search = the active operational plane.** This is where the app and the Twin read context. The workspace reads **projections assembled from the Spine (D1)** — never raw tool tables, never an ETL copy.
-- **Supabase = the fortress.** Authoritative durable store, never directly exposed to or queried by the app/Twin. All writes go **CF-first → CF MCP Worker → Supabase**; D1 is the synced read plane.
+- **Cloudflare is the single plane.** D1 + KV + R2 + Vectorize + AI Search + Durable Object SQLite hold all state. The app and Twin read **projections assembled from the Spine (D1)** — never raw tool tables, never an ETL copy.
+- **No Supabase, no dual-write.** The "Supabase fortress" and "CF → CF MCP Worker → Supabase" write-path are RETIRED (DECISION 22). Single source of truth lives in Cloudflare. (Legacy Supabase code is being migrated off.)
 - **CouchDB: permanently removed (May 2026).** Firestore: v0/GCP monitoring only, never a truth or write target.
 - **MCP is the internal protocol** (DECISION 3). The Normalizer emits MCP tool calls, not JSON blobs. The connector layer is temporary scaffolding that shrinks as tools adopt MCP natively.
-- **Neon** appears in legacy code/env only — do **not** treat it as a primary DB. Single source of truth for infra: **`docs/INFRASTRUCTURE_MAP.md`**.
+- **Neon / Supabase** appear in legacy code/env only — do **not** treat them as primary DBs. Single source of truth for infra: **`docs/INFRASTRUCTURE_MAP.md`**.
 
 **The four founding pieces (IMMUTABLE, August 2025):** Loader → Normalizer → Spine → Trait Detection + Resource Type Resolution. 18 core traits, 7 canonical resource types. Connectors are neutralized into IW resource types, never tool-specific objects.
 
@@ -38,7 +38,7 @@ integratewise-live/
 │   ├── gateway/             # API Gateway — routes ALL requests, JWT verify, tenant isolation,
 │   │                        #   CORS, rate limit, AND D1-direct workspace/projection reads
 │   ├── pipeline/            # Active Spine Writer — Normalizer + spine-v2 + direct-write,
-│   │                        #   sole Supabase write-credential holder. Owns ${domain}_data tables.
+│   │                        #   writes the Cloudflare Spine (legacy Supabase write-path being removed). Owns ${domain}_data tables.
 │   ├── connector/ , mcp-connector/ , connector-sync/  # Intake/Loader + MCP connector + sync
 │   ├── intelligence/        # The Mind — Think + Act + Govern + agent runtimes
 │   ├── knowledge/           # KB ingestion + org-memory dual-write/search
@@ -109,18 +109,18 @@ dashboard is never empty:
 All routes go through the Gateway. Workspace/projection and dashboard entity reads are served
 **D1-direct by the gateway** (bypassing the Supabase-backed BFF); the rest proxy to downstream Workers.
 
-| Route                              | Handler / Worker                                 |
-| ---------------------------------- | ------------------------------------------------ |
-| /api/v1/auth/\*                    | gateway (`auth.ts`) — credential auth            |
-| /api/v1/workspace/\*               | **gateway D1-direct** (`workspace-spine.ts`)     |
-| /api/v1/pipeline/entities[/batch\|/counts] | **gateway D1-direct** (Spine partitions) |
-| /api/v1/pipeline/\* (other)        | PIPELINE (`integratewise-pipeline`)              |
-| /api/v1/connector/\*, /api/v1/loader/\* | CONNECTOR (`integratewise-mcp-connector`)   |
-| /api/v1/intelligence/\*, /api/v1/brainstorm | INTELLIGENCE (`integratewise-intelligence`) |
-| /api/v1/knowledge/\*               | KNOWLEDGE (`integratewise-knowledge`)            |
-| /api/v1/cognitive/twin\|brain      | AGENT_RUNTIME (`iw-agent-runtime`)               |
-| /api/v1/analytics, /api/v1/cognitive/hitl\|evidence\|audit | BFF (`integratewise-bff`) |
-| /api/v1/tenants, /api/v1/billing, /api/v1/support | internal tenants/billing/support  |
+| Route                                                      | Handler / Worker                             |
+| ---------------------------------------------------------- | -------------------------------------------- |
+| /api/v1/auth/\*                                            | gateway (`auth.ts`) — credential auth        |
+| /api/v1/workspace/\*                                       | **gateway D1-direct** (`workspace-spine.ts`) |
+| /api/v1/pipeline/entities[/batch\|/counts]                 | **gateway D1-direct** (Spine partitions)     |
+| /api/v1/pipeline/\* (other)                                | PIPELINE (`integratewise-pipeline`)          |
+| /api/v1/connector/\*, /api/v1/loader/\*                    | CONNECTOR (`integratewise-mcp-connector`)    |
+| /api/v1/intelligence/\*, /api/v1/brainstorm                | INTELLIGENCE (`integratewise-intelligence`)  |
+| /api/v1/knowledge/\*                                       | KNOWLEDGE (`integratewise-knowledge`)        |
+| /api/v1/cognitive/twin\|brain                              | AGENT_RUNTIME (`iw-agent-runtime`)           |
+| /api/v1/analytics, /api/v1/cognitive/hitl\|evidence\|audit | BFF (`integratewise-bff`)                    |
+| /api/v1/tenants, /api/v1/billing, /api/v1/support          | internal tenants/billing/support             |
 
 ## Auth (CF Gateway credential auth — migrated off Supabase OAuth)
 
@@ -130,13 +130,13 @@ Bearer token. The gateway verifies the token (issuer `auth.integratewise.ai`, au
 `app.integratewise.ai`), resolves the tenant, and forwards enriched headers downstream. MCP
 clients use native OAuth 2.0 on `mcp.integratewise.ai` (DECISION 17).
 
-| Header            | Required | Purpose                          |
-| ----------------- | -------- | -------------------------------- |
-| Authorization     | Yes      | Bearer JWT (gateway-issued)      |
+| Header            | Required | Purpose                             |
+| ----------------- | -------- | ----------------------------------- |
+| Authorization     | Yes      | Bearer JWT (gateway-issued)         |
 | x-tenant-id       | Resolved | Tenant isolation (from JWT/profile) |
-| x-view-context    | No       | Domain context (e.g. CTX_CS…)    |
-| x-idempotency-key | Writes   | Prevent duplicates               |
-| x-approval-token  | Actions  | Govern gate token                |
+| x-view-context    | No       | Domain context (e.g. CTX_CS…)       |
+| x-idempotency-key | Writes   | Prevent duplicates                  |
+| x-approval-token  | Actions  | Govern gate token                   |
 
 ## Quick Start
 

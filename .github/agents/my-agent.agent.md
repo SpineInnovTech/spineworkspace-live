@@ -365,8 +365,8 @@ Auth
 Supabase Auth
 User authentication, JWT issuance, social login, MFA. RLS integration with Neon PostgreSQL.
 Workflow Automation
-n8n (self-hosted)
-Internal operational workflows, email triage, notification routing. Hosted at n8n.integratewise.online.
+Cloudflare Workflows + Queues (CF-native, services/workflow — NOT n8n)
+Internal operational workflows, email triage, notification routing.
 
 10. Security Model
     Security is enforced at every layer, from network edge to database row. The model follows zero-trust principles: every request is authenticated, every query is scoped, and every action is audited.

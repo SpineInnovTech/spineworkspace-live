@@ -22,11 +22,11 @@ organic projections only.
 
 ### Implementation Status Legend
 
-| Tag | Meaning |
-| --- | ------- |
-| ✅ SHIPPED | Exists in code today (file references given) |
+| Tag        | Meaning                                              |
+| ---------- | ---------------------------------------------------- |
+| ✅ SHIPPED | Exists in code today (file references given)         |
 | 🟡 PARTIAL | Foundation exists; dedicated surface/service pending |
-| 🎯 TARGET | Blueprint decision; not yet in code |
+| 🎯 TARGET  | Blueprint decision; not yet in code                  |
 
 ---
 
@@ -69,15 +69,15 @@ Landing → Auth → Onboarding → Workspace → Twin → Memory → Operations
 
 ### Journey A — New User
 
-| Step | Surface | What the user sees | What it creates | Status |
-| ---- | ------- | ------------------ | --------------- | ------ |
-| L0 Landing | `integratewise.ai` (external marketing repo) | "One Connected Workspace" — Start Trial / Book Demo / Login | signup intent | ✅ |
-| L0.1 Auth | `/login`, `/signup` — CF Access SSO (Google/GitHub) or email+password | login form / SSO redirect | Tenant + User + Workspace (D1 atomic batch, `services/gateway/src/auth.ts`) | ✅ |
-| L0.2 Profile | OnboardingFlow steps 1–2 | Role, Department, Industry, Personal View | default workspace, default signals, default Twin context | ✅ |
-| L0.3 Connector Projection | OnboardingFlow step 4 | Connect Apps / Connect AI / Connect Both — catalog grouped by type (Nango managed, Native MCP, Custom API) | connector selection | ✅ catalog · 🟡 grouping by auth-type |
-| L0.4 Auth Flow | Nango Connect modal / API key prompt / MCP config | OAuth or key entry | encrypted tokens, integration registered | ✅ Nango (`api-client.ts → nangoSession`) |
-| L0.5 Loader | `AILoader.tsx` / `LoaderPhase1` | **"Building your Spine..."** — never "queue/normalizer/entity resolver" | creamy load → normalize → entity resolution → Spine | ✅ |
-| L0.6 First Brief | `/personal/hub-today` morning context | "Good morning. We found: 3 customers requiring attention. 2 approvals pending. 1 renewal at risk." | pre-filled workspace, never empty | ✅ `GET /api/v1/projections/morning-context` |
+| Step                      | Surface                                                               | What the user sees                                                                                         | What it creates                                                             | Status                                       |
+| ------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
+| L0 Landing                | `integratewise.ai` (external marketing repo)                          | "One Connected Workspace" — Start Trial / Book Demo / Login                                                | signup intent                                                               | ✅                                           |
+| L0.1 Auth                 | `/login`, `/signup` — CF Access SSO (Google/GitHub) or email+password | login form / SSO redirect                                                                                  | Tenant + User + Workspace (D1 atomic batch, `services/gateway/src/auth.ts`) | ✅                                           |
+| L0.2 Profile              | OnboardingFlow steps 1–2                                              | Role, Department, Industry, Personal View                                                                  | default workspace, default signals, default Twin context                    | ✅                                           |
+| L0.3 Connector Projection | OnboardingFlow step 4                                                 | Connect Apps / Connect AI / Connect Both — catalog grouped by type (Nango managed, Native MCP, Custom API) | connector selection                                                         | ✅ catalog · 🟡 grouping by auth-type        |
+| L0.4 Auth Flow            | Nango Connect modal / API key prompt / MCP config                     | OAuth or key entry                                                                                         | encrypted tokens, integration registered                                    | ✅ Nango (`api-client.ts → nangoSession`)    |
+| L0.5 Loader               | `AILoader.tsx` / `LoaderPhase1`                                       | **"Building your Spine..."** — never "queue/normalizer/entity resolver"                                    | creamy load → normalize → entity resolution → Spine                         | ✅                                           |
+| L0.6 First Brief          | `/personal/hub-today` morning context                                 | "Good morning. We found: 3 customers requiring attention. 2 approvals pending. 1 renewal at risk."         | pre-filled workspace, never empty                                           | ✅ `GET /api/v1/projections/morning-context` |
 
 ### Journey B — Returning User
 
@@ -98,14 +98,14 @@ twin context, and memory panes hydrate progressively behind them.
 
 ### Daily User Flow — Intent → Surface
 
-| User intent | Surface | Layer | Backend wire | Status |
-| ----------- | ------- | ----- | ------------ | ------ |
-| **Work** | Login → Workspace | L1 | `/api/v1/projections/*`, `/api/v1/workspace/*` | ✅ |
-| **Notice** | Awareness Drawer (⌘J): signals, insights, risk, predictions, evidence | L2 | `/api/v1/intelligence/signals` | ✅ |
-| **Think** | Open Twin → OWUI + Agent Zero + Voice + Continuity Bridge | L3 | `twin.integratewise.ai` + MCP | ✅ |
-| **Remember** | Memory Hub: personal memory, org memory, Book of Projects, doctrine, decisions, research | L4 | `/api/v1/knowledge/memories` | 🟡 |
-| **Execute** | Operations Workbench → Execution Workbench | L5→L6 | `/api/v1/cognitive/act/execute` (approval-token gated) | 🟡 |
-| **Govern** | Governance Workbench: approvals, proposals, promotions, evidence, audit trail | L7 | `/api/v1/projections/governance/board`, `/api/v1/cognitive/govern/*` | 🟡 |
+| User intent  | Surface                                                                                  | Layer | Backend wire                                                         | Status |
+| ------------ | ---------------------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------- | ------ |
+| **Work**     | Login → Workspace                                                                        | L1    | `/api/v1/projections/*`, `/api/v1/workspace/*`                       | ✅     |
+| **Notice**   | Awareness Drawer (⌘J): signals, insights, risk, predictions, evidence                    | L2    | `/api/v1/intelligence/signals`                                       | ✅     |
+| **Think**    | Open Twin → OWUI + Agent Zero + Voice + Continuity Bridge                                | L3    | `twin.integratewise.ai` + MCP                                        | ✅     |
+| **Remember** | Memory Hub: personal memory, org memory, Book of Projects, doctrine, decisions, research | L4    | `/api/v1/knowledge/memories`                                         | 🟡     |
+| **Execute**  | Operations Workbench → Execution Workbench                                               | L5→L6 | `/api/v1/cognitive/act/execute` (approval-token gated)               | 🟡     |
+| **Govern**   | Governance Workbench: approvals, proposals, promotions, evidence, audit trail            | L7    | `/api/v1/projections/governance/board`, `/api/v1/cognitive/govern/*` | 🟡     |
 
 ---
 
@@ -155,20 +155,20 @@ The user never sees this.
 
 **System entry points:** Connector · Webhook · API · MCP
 
-| Stage | Name | What happens | Code today | Status |
-| ----- | ---- | ------------ | ---------- | ------ |
-| S1 | Connectivity | Nango, OAuth, API wrappers, MCP connectors | `services/connector`, `services/mcp-connector`, Gateway `/webhooks/:provider` (HMAC-verified per provider) | ✅ |
-| S2 | Loader | **Creamy Load** (first high-value records) · **Delta Load** (incremental) · **Synchronous Load** (on-demand) | `services/loader` + Queues | ✅ |
-| S3 | Normalizer | Everything passes here. No exceptions. Source data → canonical entity (8-stage: analyze→classify→filter→refine→extract→validate→sanity→sectorize) | `services/pipeline`, `services/normalizer` | ✅ |
-| S4 | Entity Resolution | HubSpot Contact + Salesforce Contact + Google Contact → **Person** | pipeline identity stage (`/api/v1/identity` → PIPELINE) | ✅ |
-| S5 | Spine Write | Operational truth stored; writes restricted to resolved tenant schema; observations grow `spine_schema_registry` | Supabase via pipeline db-proxy only | ✅ |
-| S6 | Intelligence | Signals, scores, predictions, insights | `services/think` (+ fusion, twin-triggers, semantic-lookup) | ✅ |
-| S7 | Memory | Conversational memory, candidate memory, org memory | `services/continuity` (session events, checkpoints, triage promote) + `services/knowledge` | ✅ |
-| S8 | Governance | Proposal → Review → Approval → Promotion | `services/govern` (policies, proposal.ts, audit.ts) — HARD GATE: no `x-approval-token` = no execution | ✅ |
-| S9 | Continuity Bridge | Exposes Memory, Entities, Signals, Decisions, Briefings through MCP | `services/continuity` + MCP tool server (18 tools: memory.*, spine.*, book.*, kb.*) | 🟡 |
-| S10 | Twin Runtime | Consumes Memory + Truth + Signals + Governance for reasoning | OWUI + Agent Zero (`twin.integratewise.ai`), inlet filter reads L1→L3 handoff | ✅ |
-| S11 | Execution | Agent Zero, workflows, operators, n8n | `services/act` + `n8n-workflows/` | ✅ |
-| S12 | Writeback | Results return to the Spine — closing the loop; audit_log + decision_memory updated; system learns | act → pipeline db-proxy → Spine | ✅ |
+| Stage | Name              | What happens                                                                                                                                      | Code today                                                                                                 | Status |
+| ----- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
+| S1    | Connectivity      | Nango, OAuth, API wrappers, MCP connectors                                                                                                        | `services/connector`, `services/mcp-connector`, Gateway `/webhooks/:provider` (HMAC-verified per provider) | ✅     |
+| S2    | Loader            | **Creamy Load** (first high-value records) · **Delta Load** (incremental) · **Synchronous Load** (on-demand)                                      | `services/loader` + Queues                                                                                 | ✅     |
+| S3    | Normalizer        | Everything passes here. No exceptions. Source data → canonical entity (8-stage: analyze→classify→filter→refine→extract→validate→sanity→sectorize) | `services/pipeline`, `services/normalizer`                                                                 | ✅     |
+| S4    | Entity Resolution | HubSpot Contact + Salesforce Contact + Google Contact → **Person**                                                                                | pipeline identity stage (`/api/v1/identity` → PIPELINE)                                                    | ✅     |
+| S5    | Spine Write       | Operational truth stored; writes restricted to resolved tenant schema; observations grow `spine_schema_registry`                                  | Supabase via pipeline db-proxy only                                                                        | ✅     |
+| S6    | Intelligence      | Signals, scores, predictions, insights                                                                                                            | `services/think` (+ fusion, twin-triggers, semantic-lookup)                                                | ✅     |
+| S7    | Memory            | Conversational memory, candidate memory, org memory                                                                                               | `services/continuity` (session events, checkpoints, triage promote) + `services/knowledge`                 | ✅     |
+| S8    | Governance        | Proposal → Review → Approval → Promotion                                                                                                          | `services/govern` (policies, proposal.ts, audit.ts) — HARD GATE: no `x-approval-token` = no execution      | ✅     |
+| S9    | Continuity Bridge | Exposes Memory, Entities, Signals, Decisions, Briefings through MCP                                                                               | `services/continuity` + MCP tool server (18 tools: memory._, spine._, book._, kb._)                        | 🟡     |
+| S10   | Twin Runtime      | Consumes Memory + Truth + Signals + Governance for reasoning                                                                                      | OWUI + Agent Zero (`twin.integratewise.ai`), inlet filter reads L1→L3 handoff                              | ✅     |
+| S11   | Execution         | Agent Zero, workflows, operators (Cloudflare Workflows/Queues)                                                                                    | `services/act` + `services/workflow` (CF Workers/Queues) + playbook hand-off to local agent                | ✅     |
+| S12   | Writeback         | Results return to the Spine — closing the loop; audit_log + decision_memory updated; system learns                                                | act → pipeline db-proxy → Spine                                                                            | ✅     |
 
 ---
 
@@ -194,8 +194,8 @@ The user never sees this.
    high-density aggregation layer exposing **one unified cognitive interface** via MCP.
 2. Claude issues a broad, context-heavy request → hits the Spine.
 3. Concurrent state across all 100 connections is managed in
-   **Cloudflare Durable Objects** 🎯 *(today: KV + Queues; DOs are the target for
-   per-tenant fan-out state and long-lived session coordination)*.
+   **Cloudflare Durable Objects** 🎯 _(today: KV + Queues; DOs are the target for
+   per-tenant fan-out state and long-lived session coordination)_.
 4. The Spine fans out **parallel async queries** to Nango APIs, native MCP
    endpoints, and custom wrappers.
 5. Payloads return through the **AI Loader & Creamy Layer Normalizer** — schemas
@@ -218,8 +218,8 @@ The user never sees this.
                           → user authorizes → execution resumes seamlessly
 ```
 
-Status: 🟡 — Govern pause/HITL shipped (`services/govern`); the *missing-node
-detect → inline connect prompt → auto-resume* loop is the target wiring.
+Status: 🟡 — Govern pause/HITL shipped (`services/govern`); the _missing-node
+detect → inline connect prompt → auto-resume_ loop is the target wiring.
 
 ---
 
@@ -230,8 +230,8 @@ detect → inline connect prompt → auto-resume* loop is the target wiring.
 - **Frontend:** Memory Hub Dashboard — visual vectors, semantic search bars,
   timeline logs, evidence-linked data trees. 🟡 (today: `knowledge-hub-view.tsx`)
 - **Backend path:**
-  - Queries hit CF Workers → **Cloudflare Vectorize** 🎯 *(today: Supabase
-    pgVector)* or search indexes for semantic surfacing
+  - Queries hit CF Workers → **Cloudflare Vectorize** 🎯 _(today: Supabase
+    pgVector)_ or search indexes for semantic surfacing
   - Core org metrics from **Supabase Fortress**; hot transaction caches from D1/R2 ✅
   - Results run through **Intelligence Overlay (L2)** to append active signals,
     operational overlays, and historical evidence links onto the UI ✅
@@ -241,13 +241,13 @@ detect → inline connect prompt → auto-resume* loop is the target wiring.
 - **Frontend:** Twin Workbench (L3) action panel + long-running execution
   terminal that supports multitasking without dropping session state. 🟡
 - **Backend path:**
-  - User triggers e.g. *"Run workflow across Perplexity and Claude"*
+  - User triggers e.g. _"Run workflow across Perplexity and Claude"_
   - **L5 Operations** maps execution sequences and tracks performance metrics 🟡
   - **L6 Execution** dispatches the tool calls (`services/act`), monitors tool
     response delays, and sets automatic **24-hour reminder boundaries** for tasks
     needing material real-world processing time — rather than fast-failing 🎯
-  - Long-running sessions managed in Durable Objects 🎯 *(today: continuity
-    session containers in Supabase + D1 cache)*
+  - Long-running sessions managed in Durable Objects 🎯 _(today: continuity
+    session containers in Supabase + D1 cache)_
 
 ### L7 — Governance Workbench (Govern the Connected Environment)
 
@@ -276,13 +276,13 @@ detect → inline connect prompt → auto-resume* loop is the target wiring.
 
 ## 7. End-to-End Unified Flow Matrix
 
-| Phase / Action | Frontend Path (UI & Navigation) | Backend Path (Systems & Storage) | Core Layers Wired |
-| --- | --- | --- | --- |
-| **User Returns & Logs In** | Lands on `/login`, authenticates, redirects to `/workspace`. Progressive hydration of left pane based on role/industry. | CF Access checks token → bridge to Supabase for profile, role, industry spine config (D1 fast path). | L1 (Workspace Shell) |
-| **Connect Perplexity** | "Connect" in `/workspace/connectors`. Nango modal or native key/MCP prompt. | Worker auth handshake → registers credentials → hydrates new node into the Unified Spine. | L1 → Unified Spine |
-| **Analyze Multi-System Data** | `/workspace/memory` — unified semantic search, cross-platform timelines. | Vectorize/pgVector semantic match → cold relational data from Supabase, hot caches from D1/R2. | L4 (Memory Hub) → L2 (Intelligence Overlay) |
-| **Execute Cross-App Task** | Long-running task terminal inside the workspace. | L5 plans steps → L6 dispatches via Spine to Nango/MCP nodes. Long-running sessions in Durable Objects 🎯 / continuity sessions ✅. | L3 (Twin) → L5 (Operations) → L6 (Execution) |
-| **Approve Guarded Action** | Explicit verification modal blocking the agent's step. | L7 intercepts → halts execution loop → waits for secure user sign-off via UI (`x-approval-token`). | L7 (Governance Workbench) |
+| Phase / Action                | Frontend Path (UI & Navigation)                                                                                         | Backend Path (Systems & Storage)                                                                                                   | Core Layers Wired                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **User Returns & Logs In**    | Lands on `/login`, authenticates, redirects to `/workspace`. Progressive hydration of left pane based on role/industry. | CF Access checks token → bridge to Supabase for profile, role, industry spine config (D1 fast path).                               | L1 (Workspace Shell)                         |
+| **Connect Perplexity**        | "Connect" in `/workspace/connectors`. Nango modal or native key/MCP prompt.                                             | Worker auth handshake → registers credentials → hydrates new node into the Unified Spine.                                          | L1 → Unified Spine                           |
+| **Analyze Multi-System Data** | `/workspace/memory` — unified semantic search, cross-platform timelines.                                                | Vectorize/pgVector semantic match → cold relational data from Supabase, hot caches from D1/R2.                                     | L4 (Memory Hub) → L2 (Intelligence Overlay)  |
+| **Execute Cross-App Task**    | Long-running task terminal inside the workspace.                                                                        | L5 plans steps → L6 dispatches via Spine to Nango/MCP nodes. Long-running sessions in Durable Objects 🎯 / continuity sessions ✅. | L3 (Twin) → L5 (Operations) → L6 (Execution) |
+| **Approve Guarded Action**    | Explicit verification modal blocking the agent's step.                                                                  | L7 intercepts → halts execution loop → waits for secure user sign-off via UI (`x-approval-token`).                                 | L7 (Governance Workbench)                    |
 
 ---
 
@@ -299,7 +299,7 @@ Signals        ↔      Intelligence Engine    (S6: think/signals/predictions)
 Twin           ↔      Continuity Bridge+MCP  (S9–S10: memory/truth via MCP)
 Memory         ↔      Memory Engine          (S7: continuity + knowledge)
 Governance     ↔      Governance Engine      (S8: proposal→approval→promotion)
-Execute        ↔      Execution Layer        (S11: act / Agent Zero / n8n)
+Execute        ↔      Execution Layer        (S11: act / Agent Zero / CF Workflows)
 Results        ↔      Writeback → Spine      (S12: closes the loop, learns)
 ```
 
@@ -322,5 +322,5 @@ Results        ↔      Writeback → Spine      (S12: closes the loop, learns)
 
 ---
 
-*One app. Two journeys. Eight layers. One Spine. The user sees surfaces; the
-system sees stages. They meet only at the Gateway and the approval gate.*
+_One app. Two journeys. Eight layers. One Spine. The user sees surfaces; the
+system sees stages. They meet only at the Gateway and the approval gate._

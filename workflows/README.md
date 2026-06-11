@@ -1,5 +1,11 @@
 # IntegrateWise n8n Workflows
 
+> ⚠️ **SUPERSEDED (v3.7, June 2026).** n8n is NOT IntegrateWise infrastructure.
+> Workflow orchestration is Cloudflare Workflows + Queues (`services/workflow`) and the
+> Twin runtime (`services/iw-agent-runtime`). The n8n workflow JSON in this folder is a
+> legacy export kept for reference only — do not treat it as the live workflow path.
+> Canonical: `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` + `AGENTS.md` (DECISION 18).
+
 ## Your Live MCP Endpoint
 
 ```

@@ -1,8 +1,10 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
-> Last updated: 2026-06-09
-> Version: 3.0.0
-> Supersedes: All prior versions (April 2026 and earlier)
+> Last updated: 2026-06-12
+> Version: 3.7.0
+> Supersedes: All prior versions (April 2026 and earlier). v3.0.0/v3.6 architecture
+> remains valid; v3.7 ADDS the agent runtime + eight-layer stack
+> (see DECISIONS 18–21 below). Nothing from v3.6 was deleted.
 > Authority: Nirmal (Founder) + Hermes (Operator)
 
 **Ecosystem map (all repos):** `ECOSYSTEM.md` in this repo
@@ -23,6 +25,7 @@ The master reference for all architecture decisions is:
 Read that file. This file is the codebase-specific addendum.
 
 **ALL AI CONNECTORS MUST FOLLOW THIS PROTOCOL:**
+
 - Claude Desktop, Cursor, Kiro, GitHub Copilot, VS Code, OpenCode, GitHub Actions logs, Twin, Cloudflare agents, OpenRouter, any AI tool or MCP client
 - This workspace is unified. No fragmentation. No parallel memory artifacts.
 - Consolidated into `IntegrateWise - Memory/` only — not per-tool memory silos.
@@ -71,9 +74,12 @@ Every AI model, agent, or assistant entering this workspace MUST read these file
 5. DO NOT use Python anywhere in this codebase.
    TypeScript/Node.js only. No exceptions.
 
-6. DO NOT write to Supabase directly.
-   All writes: CF Worker → CF MCP Worker → Supabase.
-   CF MCP Worker is the ONLY Supabase credential holder.
+6. CLOUDFLARE-ONLY PRODUCT PLANE (v3.7, DECISION 22 — supersedes the old Supabase rule).
+   The product stores state in Cloudflare only (D1/KV/R2/Vectorize/AI Search/DO).
+   No Supabase, no dual-write, no CouchDB, no n8n, no OpenWebUI, no VPS in the product.
+   Twin runs entirely in Cloudflare (services/iw-agent-runtime).
+   (Migration in progress: ~71 files still reference Supabase — being removed, do not add more.)
+   Hostinger/VPS is permitted ONLY for IntegrateWise's own ops (Customer Zero), never the product.
 ```
 
 ---
@@ -86,7 +92,7 @@ integratewise-live is the engine. 25 Cloudflare Workers & packages. Every servic
 
 ```
 services/
-  pipeline      ← Active Spine Writer (Stage 1-8 Normalizer consolidated. ONLY Supabase credential holder).
+  pipeline      ← Active Spine Writer (Stage 1-8 Normalizer consolidated. Writes the Cloudflare Spine; legacy Supabase write-path being removed per DECISION 22).
   connector     ← Active Intake & Storage (Loader + MCP-Connector + Store consolidated).
   intelligence  ← Active Mind (Think + Act + Govern + Specialized Agents consolidated. Sandboxed from raw DB).
   knowledge     ← Active KB ingestion, org memory, knowledge search & publication.
@@ -110,6 +116,20 @@ services/
                                Grant types: authorization_code, client_credentials, refresh_token
                                Gateway proxy: auth.integratewise.ai/oauth/* → MCP connector
 
+  -- DEPLOYED JUNE 11, 2026 (v3.7) --
+  iw-agent-runtime          ← Active. Cloudflare Agents SDK Twin runtime. 100% CF-native stateful DOs.
+                               URL: https://agent-runtime.integratewise.ai
+                               DOs: TwinAgent (TWIN_AGENT) — per-user Twin, SQLite-backed state,
+                                    voice (@cloudflare/voice STT/TTS), daily reflection cron (0 5 * * *),
+                                    @callable chat/reason/propose/getMorningBrief/initTwin, learned_profile.
+                                    TenantBrainDO (TENANT_BRAIN) — per-tenant signals/executions/approvals,
+                                    alarm-based HITL timeout escalation (15-min), pause/resume gate.
+                               Inference: capability-contract.ts → ai-gateway.ts → INTELLIGENCE binding,
+                                    default openrouter/openai/gpt-5-mini, Workers AI fallback (llama-3.1-8b).
+                               Spine: READ-ONLY. Memory writes go via continuity pipeline ONLY (no direct Supabase).
+                               Route: /api/v1/cognitive/twin|brain → AGENT_RUNTIME (gateway).
+                               NOTE: distinct from `intelligence` (Think/Act/Govern). Both coexist.
+
   -- CONSOLIDATED / DEPRECATED IN v3.6 --
   normalizer    ← DEPRECATED (Merged into pipeline)
   spine-v2      ← DEPRECATED (Merged into pipeline)
@@ -128,34 +148,128 @@ packages/
 
 ---
 
-## DATA ARCHITECTURE (LOCKED JUNE 2, 2026)
+## v3.7 DECISIONS (JUNE 10–11, 2026) — ADDITIVE TO v3.6 LOCK
+
+> These were shipped June 10–11 but the lock was not updated at the time (Rule 2
+> gap). Recorded now. They ADD to the v3.6 architecture; nothing in v3.6 was removed.
+> Canonical layer doctrine: `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`.
+> Code-derived guide: `CLAUDE.md` (v3.7).
+
+### DECISION 18 — AGENT RUNTIME ADDED (Cloudflare Agents SDK) — 2026-06-11
+
+```
+STATUS: DEPLOYED. New worker `services/iw-agent-runtime` (URL: agent-runtime.integratewise.ai).
+WHY: Twin needed a stateful, durable, CF-native runtime (state, scheduling, voice, HITL)
+     instead of custom KV/session glue.
+WHAT: TwinAgent DO (per-user) + TenantBrainDO (per-tenant) on the `agents` SDK + @cloudflare/voice.
+      Capability contract abstracts model choice (Capability → Router → Model);
+      ai-gateway routes to INTELLIGENCE binding with Workers AI fallback.
+INVARIANTS (unchanged): Spine is READ-ONLY to the Twin; memory writes go via continuity
+      pipeline only; Execution Boundary holds (Twin proposes/hands off playbooks, never executes).
+SUPERSEDES: nothing. Coexists with `intelligence` (Think/Act/Govern) and `twin-orchestrator`.
+```
+
+### DECISION 19 — EIGHT-LAYER STACK FORMALIZED — 2026-06-10
+
+```
+STATUS: doctrine canonical; L0–L3 SHIPPED, L4–L7 routed shells partial.
+Identity rule (LOCKED): IntegrateWise is a KNOWLEDGE WORKSPACE — NOT an OS, NOT a platform,
+  NOT a tool. Never write "IntegrateWise OS" / "Cognitive OS" / "we are a platform".
+User journey ≠ system journey. The user sees surfaces; the system sees stages.
+
+USER LAYERS (frontend):
+  L0 Onboarding            L1 Workspace Shell        L2 Intelligence Overlay (⌘J)
+  L3 Twin Workbench        L4 Memory Hub (Remember)  L5 Operations (Plan)
+  L6 Execution (Execute)   L7 Governance (Govern)
+SYSTEM STAGES (backend, never user-visible): S1 Connectivity · S2 Loader · S3 Normalizer ·
+  S4 Entity Resolution · S5 Spine Write · S6 Intelligence · S7 Memory · S8 Governance(HARD GATE) ·
+  S9 Continuity Bridge · S10 Twin Runtime · S11 Execution · S12 Writeback.
+They meet only at the Gateway and the approval gate (x-approval-token).
+```
+
+### DECISION 20 — AUTH MIGRATED TO CF GATEWAY CREDENTIAL AUTH — 2026-06-11
+
+```
+STATUS: DEPLOYED. App auth no longer uses Supabase OAuth/PKCE.
+WHAT: Web app calls /api/v1/auth/login|signup (services/gateway/src/auth.ts), stores gateway-issued
+      RS256 JWT in localStorage, sends as Bearer. Gateway verifies (iss auth.integratewise.ai,
+      aud app.integratewise.ai), resolves tenant, forwards enriched headers.
+NOTE: MCP clients still use native OAuth 2.0 on mcp.integratewise.ai (DECISION 17 / June 9 block).
+SUPERSEDES: prior Supabase-OAuth frontend auth path.
+```
+
+### DECISION 21 — D1-DIRECT WORKSPACE PROJECTIONS — 2026-06-10/11
+
+```
+STATUS: DEPLOYED. Gateway serves workspace + dashboard reads D1-direct (no Supabase-backed BFF hop).
+WHAT: /api/v1/workspace/* and /api/v1/pipeline/entities[/batch|/counts] served by
+      services/gateway/src/workspace-spine.ts from Spine domain partitions ${domain}_data
+      (decide_data | build_data | grow_data | run_data | cross_data). Pipeline writes the SAME
+      partitions via getDomainForType() — reads and writes mirror, never split-brain.
+PRINCIPLE (unchanged): projections from the Spine (D1), never raw tool tables, never an ETL copy.
+```
+
+### DECISION 22 — 100% CLOUDFLARE PRODUCT PLANE — 2026-06-12 (SUPERSEDES MULTIPLE v3.6 AXIOMS)
+
+```
+AUTHORITY: Nirmal (Founder). This is the locked DIRECTION for the product plane.
+
+THE PRODUCT (integratewise-live) RUNS ENTIRELY ON CLOUDFLARE. Removed from product doctrine:
+  ✗ Supabase            — no fortress, no auth, no DB. Cloudflare (D1/KV/R2/Vectorize/AI Search/DO) is the store.
+  ✗ Dual-write          — the "Supabase + filesystem dual-write" axiom (June 1) is DEAD. Single plane: Cloudflare.
+  ✗ CouchDB             — gone (already removed May 2026).
+  ✗ n8n                 — workflows are Cloudflare Workflows/Queues.
+  ✗ OpenWebUI / Agent Zero — Twin is NOT OpenWebUI. Twin runs entirely in Cloudflare (services/iw-agent-runtime,
+                           Cloudflare Agents SDK: TwinAgent + TenantBrainDO + TwinSessionDO).
+  ✗ VPS (Hostinger) as product — the product never depends on a VPS.
+
+SURFACES: Other tools (Claude, ChatGPT, Cursor, Perplexity, etc.) integrate via MCP/AI-provider/Nango/API
+  and may act as SURFACES onto the Spine — but they are not the product runtime. The product surface is
+  apps/web + the CF-native Twin.
+
+OPS-PLANE EXCEPTION (not the product): IntegrateWise's OWN operations (Customer Zero — running IW to operate
+  IW) MAY use Hostinger/VPS. That is internal ops tooling, never shipped to customers, never a product dependency.
+  (Consistent with the Execution Boundary axiom: IW controls its own engine + ops machines.)
+
+SUPERSEDES:
+  - "CORE MEMORY SUBSTRATE DUAL-WRITE SYNCHRONIZATION (AXIOM LOCKED JUNE 1, 2026)" — retired.
+  - "Supabase remains the Fortress database of record" — retired.
+  - HARD RULE 6 "All writes: CF Worker → CF MCP Worker → Supabase" — retired (no Supabase).
+  - docs/ip/tech/CLOUDFLARE_ZERO_TRUST_TWIN_OPENWEBUI_PROVISIONING.md (OpenWebUI/Hostinger/Grok Twin) — superseded.
+
+⚠️ MIGRATION STATUS (CODE ≠ DOCTRINE YET — be honest):
+  As of 2026-06-12, ~71 source files still reference Supabase (continuity, pipeline, think, intelligence,
+  knowledge, mcp-connector, tenants, act, connector-sync, admin, agent-registry). The June 11 work even added
+  Supabase service-role keys to .env/.dev.vars. DOCTRINE = Cloudflare-only; CODE = migration IN PROGRESS.
+  Do NOT claim "Supabase removed" until the code is migrated. Tracked as the de-Supabase migration.
+```
+
+---
+
+## DATA ARCHITECTURE (LOCKED JUNE 2, 2026 — see DECISION 22 for v3.7 Cloudflare-only direction)
 
 ```
 REMOVED PERMANENTLY:
   CouchDB — gone. No references belong anywhere in this codebase.
 
-CURRENT MEMORY SCHEMA (Supabase memory.*):
+CURRENT MEMORY SCHEMA (v3.7 DIRECTION = Cloudflare-native; see DECISION 22):
+  Target store: Cloudflare D1 + KV + R2 + Vectorize + AI Search + Durable Object SQLite.
   conversational_memory   Twin chat sessions. Role: user|assistant|system.
   org_memory              Promoted institutional knowledge. governance_state: staging|approved|published.
   personal_memory         Behavioral patterns. Category: preference|behavior|context|decision.
-  All tables: RLS enabled. tenant_id isolation. pgvector for similarity.
+  tenant_id isolation throughout. (Legacy: these lived in Supabase memory.* with pgvector — being migrated.)
 
-CORE MEMORY SUBSTRATE DUAL-WRITE SYNCHRONIZATION (AXIOM LOCKED JUNE 1, 2026):
-  All applications, tools, and AI agents within the IntegrateWise ecosystem access a SINGLE
-  Core Memory Substrate (IntegrateWise - Memory filesystem + Supabase DB).
-  Every memory promotion, learning, or system state write MUST write simultaneously to:
-  1. Supabase DB (for live, relational queries, real-time sync, pgvector similarity searches).
-  2. Filesystem Vault (permanent, persistent, offline markdown/text structure).
-  The system maintains this dual-write alignment to preserve fully organized corporate memory.
+CORE MEMORY SUBSTRATE — SINGLE CLOUDFLARE PLANE (v3.7, DECISION 22 — RETIRES THE JUNE-1 DUAL-WRITE AXIOM):
+  The Core Memory Substrate is Cloudflare (D1/KV/R2/Vectorize/AI Search/DO) + the IntegrateWise - Memory
+  filesystem vault for human-readable continuity. There is NO Supabase dual-write. Single plane: Cloudflare.
+  (RETIRED: the June 1 axiom mandating simultaneous Supabase-DB + filesystem writes.)
 
 DATA DECOUPLING & ACTIVE MEMORY PLANE:
-  The active operational Memory Plane of IntegrateWise is hosted entirely on Cloudflare
-  Edge infrastructure (D1 databases, KV namespaces, and Cloudflare AI Search).
-  The Twin Orchestrator (Mind) is sandboxed from raw DB connections and reads memory
-  edge-locally from D1/KV/AI Search (MorningContextBuilder).
-  Supabase remains the Fortress database of record for permanent synchronization, but is
-  never directly exposed to or queried by reasoning loops.
-  All writes go CF Worker first -> updates Supabase via CF MCP Worker -> propagates back to D1/KV.
+  The operational Memory Plane is hosted entirely on Cloudflare Edge (D1, KV, R2, Vectorize, AI Search, DOs).
+  The Twin (services/iw-agent-runtime) is CF-native: stateful Durable Objects (TwinAgent/TenantBrainDO/
+  TwinSessionDO), reading memory edge-locally from D1/KV/AI Search. It never holds a raw DB connection.
+  (RETIRED: "Supabase remains the Fortress database of record" and "writes go CF Worker -> Supabase via CF MCP
+  Worker -> D1/KV". No Supabase in the product. ⚠️ Code migration in progress — ~71 files still reference it.)
 
 CLOUDFLARE LAYER:
   D1 (integratewise-spine-cache)  Read-only Spine & Memory mirror. ID: ed1f534a-df1e-4783-8a74-8d6d70d067ff
@@ -182,13 +296,15 @@ Connection 1: Memory → Live
   packages/connectors/memory-repo (does not exist yet)
   integratewise-memory filesystem → Flow B → Neon knowledge_documents
 
-Connection 2: Folder Monitor → Live
-  services/folder-watcher (active Durable Object, macOS monitor bridge pending)
-  chokidar on ops Mac → CF Queue → webhook-ingress → pipeline
+Connection 2: Folder Monitor → Live   ✅ DONE (June 9–12, 2026)
+  apps/local-monitor (chokidar + PM2) → ingress.dev.integratewise.ai/webhooks/folder-monitor
+  → webhook-ingress → FOLDER_WATCHER service binding → Folder Watcher DO → pipeline-process queue.
+  Audit logs (audit-spine-*.jsonl) → folder-watcher audit-handler → D1 spine_audit_log + AI Search.
 
-Connection 3: Continuity + Intelligence → Supabase Memory
-  services/continuity and services/intelligence: DONE (Supabase memory tables live)
-  Tables: conversational_memory, org_memory, personal_memory
+Connection 3: Continuity + Intelligence → Cloudflare Memory (v3.7, DECISION 22)
+  services/continuity and services/intelligence hold the memory tables.
+  Tables: conversational_memory, org_memory, personal_memory.
+  TARGET: Cloudflare-native (D1/KV/AI Search/DO). Legacy Supabase store being migrated off. No dual-write.
   CouchDB: REMOVED PERMANENTLY. No references.
 
 Connection 4: Live → integratewise-ops
@@ -367,6 +483,7 @@ Every agent session MUST:
 When you make an architectural decision during your session, you MUST update the locks.
 
 **What counts as a lock update:**
+
 - New architectural decision (service boundary, data flow, technology choice)
 - Changed deployment topology (new worker, new binding, new route)
 - Modified security model (auth flow, permission change, credential rotation)
@@ -399,8 +516,8 @@ When you make an architectural decision during your session, you MUST update the
 
 ```markdown
 ### DECISION 18 — BROWSER AGENT ADDED (JUNE 9, 2026)
-
 ```
+
 STATUS: DEPLOYED. Browser Agent added to VPS ops stack.
 Service: browser-agent (Playwright on VPS, Docker container)
 Endpoint: browser-agent:3000 (internal Docker network)
@@ -408,7 +525,9 @@ Auth: x-iw-browser-key header
 Governance: requires x-proposal-id for production execution
 OWUI integration: tool server connection in TOOL_SERVER_CONNECTIONS
 Snapshot→Act→Verify pattern (cua-driver invariant applied to Playwright)
+
 ```
+
 ```
 
 **If you don't update locks, the next agent will operate on stale architecture.**
@@ -510,6 +629,7 @@ Surface projection: Twin Knowledge · Book of Projects · integratewise-docs
 Spec: `~/.iw-memory/specs/twin-owui/memory-pipeline-episode.json`
 
 **CRITICAL:**
+
 - No agent writes directly to org_memory or conversational_memory
 - Handoff.md is the human continuity artifact; triage input is the canonical machine write path
 - Decisions unused in conversational memory for 30 days → TTL age/delete job
@@ -556,6 +676,7 @@ Every session MUST maintain:
 **ONE canonical memory substrate:** `/Users/nirmal/Github/IntegrateWise - Memory/`
 
 **NEVER create:**
+
 - "IW Memory" artifact in Claude chat
 - "IntegrateWise Context" in Cursor
 - Separate memory files per AI tool
@@ -563,6 +684,7 @@ Every session MUST maintain:
 - Session logs outside the canonical Conversation memory/ directory
 
 **ALWAYS use:**
+
 - `Conversation memory/` for ephemeral session logs
 - `Organisational memory/` for promoted, approved decisions
 - This AGENTS.md for locked architectural decisions
@@ -592,24 +714,25 @@ If multiple AI tools are active simultaneously (e.g., Cursor for coding + Claude
 
 **Required audit fields:**
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `timestamp` | ✅ | ISO 8601 timestamp of Spine operation |
-| `session_id` | ✅ | Current agent session identifier |
-| `event` | ✅ | `spine_read`, `spine_write`, `spine_search`, `spine_list` |
-| `entity_type` | ✅ | Account, Contact, Deal, Ticket, etc. |
-| `entity_id` | ✅ (read/write) | Canonical Spine entity ID |
-| `via` | ✅ | Access method: `mcp`, `pipeline`, `direct` |
-| `tool` | ✅ (if MCP) | MCP tool name (e.g., `spine.entityget`) |
-| `tenant_id` | ✅ | Tenant isolation context |
-| `result` | ✅ | `success`, `error`, `denied` |
-| `duration_ms` | ✅ | Operation timing |
-| `operation` | ✅ (write) | `create`, `update`, `delete` |
-| `fields_changed` | ✅ (write) | Array of field names modified |
-| `query` | ✅ (search) | Search query or filters applied |
-| `results_count` | ✅ (search/list) | Number of entities returned |
+| Field            | Required         | Description                                               |
+| ---------------- | ---------------- | --------------------------------------------------------- |
+| `timestamp`      | ✅               | ISO 8601 timestamp of Spine operation                     |
+| `session_id`     | ✅               | Current agent session identifier                          |
+| `event`          | ✅               | `spine_read`, `spine_write`, `spine_search`, `spine_list` |
+| `entity_type`    | ✅               | Account, Contact, Deal, Ticket, etc.                      |
+| `entity_id`      | ✅ (read/write)  | Canonical Spine entity ID                                 |
+| `via`            | ✅               | Access method: `mcp`, `pipeline`, `direct`                |
+| `tool`           | ✅ (if MCP)      | MCP tool name (e.g., `spine.entityget`)                   |
+| `tenant_id`      | ✅               | Tenant isolation context                                  |
+| `result`         | ✅               | `success`, `error`, `denied`                              |
+| `duration_ms`    | ✅               | Operation timing                                          |
+| `operation`      | ✅ (write)       | `create`, `update`, `delete`                              |
+| `fields_changed` | ✅ (write)       | Array of field names modified                             |
+| `query`          | ✅ (search)      | Search query or filters applied                           |
+| `results_count`  | ✅ (search/list) | Number of entities returned                               |
 
 **Sanitization rules:**
+
 - NEVER log PII field values (actual emails, phone numbers, SSN)
 - DO log entity IDs, operation types, field names changed, success/failure
 - Sanitize: log `fields_changed: ["email"]` not `email: "user@example.com"`
@@ -685,34 +808,40 @@ Save this as `IntegrateWise - Memory/Conversation memory/[YYYY-MM-DD]/session-[t
 **Repo:** integratewise-live
 
 ## Starting State
+
 - Context inherited from: [previous session ID or "fresh start"]
 - Task received: [user request]
 - Blockers inherited: [any]
 
 ## Work Completed
+
 - Tasks finished: [list]
 - Files modified: [list with descriptions]
 - Decisions made: [key decisions]
 - Locks updated: [new DECISION sections in AGENTS.md]
 
 ## Current State
+
 - Work in progress: [partial tasks]
 - Next immediate action: [what happens next]
 - Active blockers: [what's blocking]
 
 ## Handoff to Next Agent
+
 - Recommended next steps: [prioritized]
 - Context files to read: [list]
 - Warnings: [gotchas]
 - Open questions for user: [decisions needed]
 
 ## Kanban Board State
+
 - TODO: [items]
 - IN PROGRESS: [items with agent]
 - BLOCKED: [items with reason]
 - DONE this session: [items]
 
 ## Triage Input
+
 Summary: [2-3 paragraphs for Triage Bot]
 Classification: [feature|bugfix|architecture|ops|docs|memory]
 Impact: [low|medium|high|critical]
@@ -739,7 +868,7 @@ Promotion candidate: [yes/no]
 
 ---
 
-## Ecosystem Architecture (Updated June 9, 2026 - v3.0.0)
+## Ecosystem Architecture (Updated June 12, 2026 - v3.7.0)
 
 ```
 IntegrateWise - Memory/ (canonical filesystem vault)
@@ -758,20 +887,23 @@ IntegrateWise - Memory/ (canonical filesystem vault)
     │
     └── AGENTS.md (canonical agent entry point — v2.4.0)
 
-integratewise-live (the engine — v3.6 consolidated workers)
+integratewise-live (the engine — v3.7: v3.6 consolidated workers + agent runtime)
     │
-    ├── AGENTS.md (this file — codebase-specific addendum v3.0.0)
-    ├── services/pipeline (Active Spine Writer — ONLY Supabase credential holder)
+    ├── AGENTS.md (this file — codebase-specific addendum v3.7.0)
+    ├── services/pipeline (Active Spine Writer — Cloudflare Spine; legacy Supabase write-path being removed)
     ├── services/connector (Active Ingest & Store)
-    ├── services/intelligence (Active Mind — sandboxed from raw DB)
+    ├── services/intelligence (Active Mind — Think/Act/Govern, sandboxed from raw DB)
+    ├── services/iw-agent-runtime (Active Twin Runtime — Cloudflare Agents SDK; TwinAgent + TenantBrainDO)
     ├── services/knowledge (Active KB ingestion, org memory, search & publish)
-    ├── services/gateway (Active Gateway and Rate Limiting)
+    ├── services/gateway (Active Gateway, credential auth, D1-direct projections, rate limiting)
     ├── packages/types (Shared types & MorningContext schema)
-    └── apps/web (frontend shell)
+    └── apps/web (frontend shell — L0–L7 surfaces, Knowledge Workspace identity)
 
-Supabase (fortress — zero public access)
-    └── memory schema: conversational_memory · org_memory · personal_memory
-    └── Access: CF MCP Worker ONLY
+Cloudflare (single product plane — DECISION 22)
+    └── D1 / KV / R2 / Vectorize / AI Search / Durable Objects
+    └── memory: conversational_memory · org_memory · personal_memory (CF-native target)
+    └── Twin: services/iw-agent-runtime (TwinAgent · TenantBrainDO · TwinSessionDO)
+    └── (Legacy Supabase fortress being migrated off — no dual-write, no Supabase in product)
 
 Cloudflare Edge (Active Memory Plane)
     └── D1: read-only Spine and Memory mirror

@@ -44,7 +44,7 @@ export type ProposalActionType =
   | "update_entity" // Update a Spine entity field
   | "escalate" // Escalate to a person or team
   | "schedule_call" // Schedule a meeting/call
-  | "trigger_workflow" // Trigger an n8n or automation workflow
+  | "trigger_workflow" // Trigger a Cloudflare Workflow / automation
   | "draft_communication" // Draft an email/message for human review
   | "create_record" // Create a new record in a connected tool
   | "archive_entity" // Archive/close an entity
