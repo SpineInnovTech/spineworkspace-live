@@ -283,43 +283,15 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     setIsLoading(true);
     setError(null);
 
-    try {
-      // 1. Mark onboarding complete on CF Gateway
-      await completeOnboarding({
-        preferences: {
-          useCase: data.useCase,
-          industry: data.industry,
-          department: data.department,
-          companySize: data.companySize,
-          goal: data.goal,
-          workspaceName: data.workspaceName,
-          workspaceType: data.workspaceType,
-          connectors: data.connectors.map((c) => c.provider),
-        },
-      });
+    const useCase = data.useCase || "business";
+    const department = data.department || "OPERATIONS";
+    const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
+    const domain = domainMap[department] || domainMap.default || "BIZOPS";
 
-      // 2. Auto-provision free subscription (fire-and-forget)
-      const tenantId = user?.tenant_id;
-      if (tenantId) {
-        apiFetch(
-          "/api/v1/subscriptions",
-          { method: "POST", body: JSON.stringify({ tenantId, planId: "free" }) },
-          "CreateFreeSubscription"
-        ).catch(() => console.warn("[Onboarding] Free subscription deferred"));
-      }
-
-      // 3. Trigger connector hydration (fire-and-forget)
-      triggerConnectorHydration().catch(() =>
-        console.warn("[Onboarding] Hydration deferred to next app load")
-      );
-
-      // 4. Persist onboarding metadata — localStorage (instant) + CF Gateway sync
-      if (user) {
-        const useCase = data.useCase || "business";
-        const department = data.department || "OPERATIONS";
-        const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
-        const domain = domainMap[department] || domainMap.default || "BIZOPS";
-
+    // 1. Persist onboarding metadata LOCALLY first (authoritative for next render).
+    //    updateUser writes localStorage instantly + best-effort CF Gateway sync.
+    if (user) {
+      try {
         await updateUser({
           onboarding_complete: true,
           domain,
@@ -327,23 +299,49 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           useCase: data.useCase as any,
           userName: data.workspaceName || user.name || user.email?.split("@")[0] || "User",
         });
+      } catch (err) {
+        console.warn("[Onboarding] updateUser sync deferred:", err);
       }
-
-      // 5. Clear draft
-      finishingRef.current = true;
-      if (storageKey) {
-        try { sessionStorage.removeItem(storageKey); } catch { /* ignore */ }
-      }
-
-      // 6. Hand off → AppShell (stage → workspace, no extra LoaderPhase1)
-      onComplete();
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Failed to activate workspace. Please try again.";
-      setError(message);
-    } finally {
-      setIsLoading(false);
     }
+
+    // 2. Best-effort backend finalization — none of these block entering the workspace.
+    completeOnboarding({
+      preferences: {
+        useCase: data.useCase,
+        industry: data.industry,
+        department: data.department,
+        companySize: data.companySize,
+        goal: data.goal,
+        workspaceName: data.workspaceName,
+        workspaceType: data.workspaceType,
+        connectors: data.connectors.map((c) => c.provider),
+      },
+    }).catch(() => console.warn("[Onboarding] completeOnboarding deferred (non-fatal)"));
+
+    const tenantId = user?.tenant_id;
+    if (tenantId) {
+      apiFetch(
+        "/api/v1/subscriptions",
+        { method: "POST", body: JSON.stringify({ tenantId, planId: "free" }) },
+        "CreateFreeSubscription"
+      ).catch(() => console.warn("[Onboarding] Free subscription deferred"));
+    }
+
+    triggerConnectorHydration().catch(() =>
+      console.warn("[Onboarding] Hydration deferred to next app load")
+    );
+
+    // 3. Clear draft + hand off to AppShell (stage → workspace). Always runs.
+    finishingRef.current = true;
+    if (storageKey) {
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        /* ignore */
+      }
+    }
+    setIsLoading(false);
+    onComplete();
   }, [data, onComplete, storageKey, updateUser, user]);
 
   const handleBack = useCallback(() => {

@@ -41,6 +41,9 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
   if (path === "/me" && request.method === "GET") {
     return handleMe(request, env);
   }
+  if (path === "/update" && request.method === "PATCH") {
+    return handleUpdate(request, env);
+  }
 
   return json({ error: "Unknown auth endpoint" }, 404);
 }
@@ -301,6 +304,74 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
       plan: (user as any).plan,
     },
   });
+}
+
+// ============================================================================
+// UPDATE — PATCH /api/v1/auth/update
+// Persists onboarding metadata (department, domain, onboarding_complete, etc.)
+// to tenant_users.metadata in D1. No Supabase.
+// ============================================================================
+
+async function handleUpdate(request: Request, env: Env): Promise<Response> {
+  const authHeader = request.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return json({ error: "Missing or invalid Authorization header" }, 401);
+  }
+
+  const token = authHeader.slice(7);
+  const result = await verifyJWT(
+    token,
+    "https://auth.integratewise.ai",
+    "https://app.integratewise.ai"
+  );
+
+  if (!result.valid || !result.payload) {
+    return json({ error: result.error || "Invalid token" }, 401);
+  }
+
+  const { sub: userId, tenant_id } = result.payload;
+
+  let patch: Record<string, any>;
+  try {
+    patch = await request.json();
+  } catch {
+    patch = {};
+  }
+
+  const db = getTenantsDb(env);
+  if (!db) return json({ error: "Database not available" }, 503);
+
+  // Merge incoming patch into existing metadata JSON.
+  const existing = await db
+    .prepare(`SELECT metadata, department FROM tenant_users WHERE id = ? AND tenant_id = ?`)
+    .bind(userId, tenant_id)
+    .first<{ metadata: string | null; department: string | null }>();
+
+  let metadata: Record<string, any> = {};
+  if (existing?.metadata) {
+    try {
+      metadata = JSON.parse(existing.metadata);
+    } catch {
+      /* ignore */
+    }
+  }
+  const merged = { ...metadata, ...patch };
+  const department = patch.department || existing?.department || null;
+
+  await db
+    .prepare(
+      `UPDATE tenant_users SET metadata = ?, department = ?, updated_at = datetime('now')
+       WHERE id = ? AND tenant_id = ?`
+    )
+    .bind(JSON.stringify(merged), department, userId, tenant_id)
+    .run();
+
+  // Never echo sensitive fields (password hashes, tokens) back to the client.
+  const safe = { ...merged };
+  delete safe.password_hash;
+  delete safe.passwordHash;
+  delete safe.password;
+  return json({ success: true, metadata: safe });
 }
 
 // ============================================================================
