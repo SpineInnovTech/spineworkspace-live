@@ -4,6 +4,8 @@ import type { Env } from "./types";
 import { TwinAgent } from "./twin-agent";
 import { TenantBrainDO } from "./tenant-brain-do";
 
+console.log("[Runtime Worker] Loading index.ts...");
+
 // Export Durable Object classes for Cloudflare registration
 export { TwinAgent, TenantBrainDO };
 
