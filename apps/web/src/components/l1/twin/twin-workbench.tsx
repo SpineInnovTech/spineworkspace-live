@@ -1,51 +1,57 @@
 /**
- * Twin Workbench — L3 Surface
+ * Twin Workbench — L3 Surface (Cloudflare-native)
  *
- * Embeds Open WebUI (Agent Zero + Grok-4.3) inside the L1 workspace.
- * The Twin reads from Spine via MCP. No separate login needed.
+ * The Twin runs entirely in Cloudflare (services/iw-agent-runtime — Cloudflare
+ * Agents/AI SDK: TwinAgent + TenantBrainDO). This surface is a NATIVE chat UI
+ * that streams from the runtime via the gateway:
+ *   POST /api/v1/cognitive/twin/:userId/chat  (SSE)
  *
- * Mode A: Embedded iframe (default, stays in the app)
- * Mode B: Full page (opens in new tab via handoff)
+ * NO OpenWebUI. NO Agent Zero. NO VPS. (DECISION 22)
  *
- * Context is passed via:
- * 1. URL params (iw_context, iw_domain, iw_prompt)
- * 2. sessionStorage handoff envelope
- * 3. MCP tools scope to tenant automatically
+ * Context (entity / insight) is passed via the `context` prop and seeded into
+ * the composer. Voice + proposals-in-context are tracked enhancements.
  */
 "use client";
 
-import { useState } from "react";
-import { useAuth } from "@/components/core/auth/auth-provider";
-import {
-  TWIN_OWUI_BASE_URL,
-  buildTwinOwuiUrl,
-  openTwinWorkbench,
-  type TwinHandoffContext,
-} from "@/lib/twin-owui-handoff";
+import { useEffect, useRef, useState } from "react";
+import { useTwinChat } from "@/hooks/use-twin-chat";
+import type { TwinHandoffContext } from "@/lib/twin-owui-handoff";
 
 interface TwinWorkbenchProps {
   /** Pre-fill context (from entity360, signal, or L2 insight) */
   context?: TwinHandoffContext;
-  /** Force full-page mode (new tab) */
+  /** Reserved for full-page mode (kept for API compatibility) */
   fullPage?: boolean;
 }
 
-export function TwinWorkbench({ context, fullPage }: TwinWorkbenchProps) {
-  const { user } = useAuth();
-  const [mode, setMode] = useState<"embedded" | "popout">("embedded");
+export function TwinWorkbench({ context }: TwinWorkbenchProps) {
+  const { messages, status, contextChip, isStreaming, error, send } = useTwinChat();
+  const [input, setInput] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const handoffCtx: TwinHandoffContext = {
-    domain: user?.role === "owner" ? "bizops" : (user as any)?.department || "general",
-    source: "l1",
-    ...context,
+  // Seed the composer from incoming context (entity / insight) — do not auto-send.
+  useEffect(() => {
+    if (!context) return;
+    if (context.prompt) {
+      setInput(context.prompt);
+    } else if (context.entityName) {
+      setInput(`Assemble context on ${context.entityName} and tell me what I should know.`);
+    } else if (context.insightTitle) {
+      setInput(`Help me investigate: "${context.insightTitle}"`);
+    }
+  }, [context]);
+
+  // Auto-scroll to the latest message.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, status]);
+
+  const submit = () => {
+    if (!input.trim() || isStreaming) return;
+    const text = input;
+    setInput("");
+    void send(text);
   };
-
-  const owuiUrl = buildTwinOwuiUrl(handoffCtx);
-
-  if (fullPage) {
-    openTwinWorkbench(handoffCtx);
-    return null;
-  }
 
   return (
     <div className="h-full flex flex-col">
@@ -65,61 +71,97 @@ export function TwinWorkbench({ context, fullPage }: TwinWorkbenchProps) {
             className="text-xs px-2 py-0.5 rounded-full"
             style={{ background: "var(--iw-gold, #B8943F)", color: "var(--iw-forest-deep)" }}
           >
-            Grok-4.3
+            Cloudflare AI SDK
           </span>
-          <span className="text-xs" style={{ color: "var(--iw-paper-dark, #E8E2D4)" }}>
-            Agent Zero • Voice Ready
-          </span>
+          {contextChip && (
+            <span className="text-xs" style={{ color: "var(--iw-paper-dark, #E8E2D4)" }}>
+              ◆ {contextChip.name} · {contextChip.type}
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setMode(mode === "embedded" ? "popout" : "embedded")}
-            className="text-xs px-2 py-1 rounded"
-            style={{ color: "var(--iw-paper-dark)", border: "1px solid rgba(255,255,255,0.1)" }}
-          >
-            {mode === "embedded" ? "↗ Pop Out" : "↙ Embed"}
-          </button>
-          <button
-            onClick={() => openTwinWorkbench(handoffCtx)}
-            className="text-xs px-2 py-1 rounded"
-            style={{ background: "var(--iw-gold)", color: "var(--iw-forest-deep)" }}
-          >
-            Full Mode
-          </button>
-        </div>
+        <span className="text-xs" style={{ color: "var(--iw-paper-dark, #E8E2D4)" }}>
+          {isStreaming ? (status ?? "Thinking…") : "Reasoning stream · Spine-grounded"}
+        </span>
       </div>
 
-      {/* OWUI Embedded */}
-      {mode === "embedded" ? (
-        <iframe
-          src={owuiUrl}
-          className="flex-1 w-full border-0"
-          allow="microphone; clipboard-write"
-          title="IW Twin (Agent Zero)"
-          style={{ minHeight: "600px" }}
-        />
-      ) : (
-        <div
-          className="flex-1 flex items-center justify-center"
-          style={{ background: "var(--iw-paper)" }}
-        >
-          <div className="text-center">
-            <p className="text-lg font-semibold" style={{ color: "var(--iw-forest)" }}>
-              Twin is open in a separate window
-            </p>
-            <p className="text-sm mt-2" style={{ color: "var(--iw-ink-muted)" }}>
-              Context has been synced. Switch to that tab to continue.
-            </p>
-            <button
-              onClick={() => setMode("embedded")}
-              className="mt-4 px-4 py-2 rounded text-sm"
-              style={{ background: "var(--iw-forest)", color: "var(--iw-paper)" }}
-            >
-              Return to Embedded View
-            </button>
+      {/* Messages */}
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto px-4 py-4 space-y-4"
+        style={{ background: "var(--iw-paper)" }}
+      >
+        {messages.length === 0 && (
+          <div className="h-full flex items-center justify-center">
+            <div className="text-center max-w-md">
+              <p className="text-lg font-semibold" style={{ color: "var(--iw-forest)" }}>
+                Your Twin is ready
+              </p>
+              <p className="text-sm mt-2" style={{ color: "var(--iw-ink-muted)" }}>
+                Ask anything about your work. The Twin reasons over your Spine — shared, normalized,
+                governed context across every tool. It proposes; you approve.
+              </p>
+            </div>
           </div>
+        )}
+
+        {messages.map((m, i) => (
+          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div
+              className="max-w-[80%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap"
+              style={
+                m.role === "user"
+                  ? { background: "var(--iw-forest)", color: "var(--iw-paper)" }
+                  : { background: "var(--iw-bg-secondary, #F2EEE3)", color: "var(--iw-ink, #1B1B1B)" }
+              }
+            >
+              {m.content || (isStreaming && i === messages.length - 1 ? "…" : "")}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div
+          className="px-4 py-2 text-xs"
+          style={{ background: "rgba(220,38,38,0.08)", color: "#B91C1C" }}
+        >
+          {error}
         </div>
       )}
+
+      {/* Composer */}
+      <div
+        className="border-t px-3 py-3 flex items-end gap-2"
+        style={{ borderColor: "rgba(0,0,0,0.06)", background: "var(--iw-paper)" }}
+      >
+        <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          rows={1}
+          placeholder="Message your Twin…  (Enter to send, Shift+Enter for newline)"
+          className="flex-1 resize-none rounded-lg px-3 py-2 text-sm outline-none"
+          style={{ border: "1px solid rgba(0,0,0,0.12)", color: "var(--iw-ink)", maxHeight: 160 }}
+          disabled={isStreaming}
+        />
+        <button
+          onClick={submit}
+          disabled={isStreaming || !input.trim()}
+          className="px-4 py-2 rounded-lg text-sm font-medium"
+          style={{
+            background: isStreaming || !input.trim() ? "rgba(0,0,0,0.12)" : "var(--iw-forest)",
+            color: "var(--iw-paper)",
+          }}
+        >
+          {isStreaming ? "…" : "Send"}
+        </button>
+      </div>
     </div>
   );
 }
