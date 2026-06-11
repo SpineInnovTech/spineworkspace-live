@@ -56,16 +56,16 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[queues.consumers]]
-queue = "knowledge-ingest"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "knowledge-ingest"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 # Memory Consolidator triage queue
-[[queues.consumers]]
-queue = "memory-consolidation-tasks"
-max_batch_size = 5
-max_batch_timeout = 60
+# [[queues.consumers]]
+# queue = "memory-consolidation-tasks"
+# max_batch_size = 5
+# max_batch_timeout = 60
 
 [[queues.producers]]
 queue = "memory-consolidation-tasks"
@@ -232,21 +232,21 @@ binding = "TASKS_QUEUE"
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
 
-[[env.prod.services]]
-binding = "MCP"
-service = "mcp-connector-prod"
+# [[env.prod.services]]
+# binding = "MCP"
+# service = "mcp-connector-prod"
 
-[[env.prod.services]]
-binding = "PIPELINE"
-service = "pipeline-prod"
+# [[env.prod.services]]
+# binding = "PIPELINE"
+# service = "pipeline-prod"
 
-[[env.prod.services]]
-binding = "THINK"
-service = "intelligence-prod"
+# [[env.prod.services]]
+# binding = "THINK"
+# service = "intelligence-prod"
 
-[[env.prod.services]]
-binding = "IQ_HUB"
-service = "knowledge-prod"
+# [[env.prod.services]]
+# binding = "IQ_HUB"
+# service = "knowledge-prod"
 
 # AI binding for prod
 [env.prod.ai]
@@ -289,13 +289,13 @@ binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-[[env.prod.services]]
-binding = "THINK"
-service = "intelligence-prod"
+# [[env.prod.services]]
+# binding = "THINK"
+# service = "intelligence-prod"
 
-[[env.prod.services]]
-binding = "IQ_HUB"
-service = "knowledge-prod"
+# [[env.prod.services]]
+# binding = "IQ_HUB"
+# service = "knowledge-prod"
 
 [dev]
 inspector_port = 9249

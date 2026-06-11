@@ -54,13 +54,13 @@ export async function gatewayChat(
         console.warn("[AI Gateway] Attempting direct Workers AI edge model fallback...");
         // Use llama-3-8b-instruct or similar available on CF
         const runRes = await env.AI.run(
-          "@cf/meta/llama-3-8b-instruct",
+          "@cf/meta/llama-3.1-8b-instruct",
           { messages }
         ) as { response?: string; text?: string };
         
         return {
           reply: runRes.response || runRes.text || "",
-          model: "@cf/meta/llama-3-8b-instruct (fallback)",
+          model: "@cf/meta/llama-3.1-8b-instruct (fallback)",
         };
       } catch (fallbackError: any) {
         console.error("[AI Gateway] Workers AI fallback also failed:", fallbackError.message);
