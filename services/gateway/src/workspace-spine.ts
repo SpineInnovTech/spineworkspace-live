@@ -68,6 +68,9 @@ export async function routeWorkspaceSpineRequest(
   if ((path === "/spine-config" || path === "/spine-config/") && request.method === "GET") {
     return getSpineConfig(env, tenantId);
   }
+  if ((path === "/profile" || path === "/profile/") && request.method === "GET") {
+    return getWorkspaceProfile(env, tenantId);
+  }
 
   return null;
 }
@@ -218,4 +221,39 @@ function safeParse(value: unknown, fallback: unknown): unknown {
   } catch {
     return fallback;
   }
+}
+
+/**
+ * Read the workspace profile (tenant + spine schema summary) from D1.
+ * Composed view — derived from the Spine schema config, not a raw dump.
+ */
+async function getWorkspaceProfile(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  const cfg = await env.DB.prepare(
+    `SELECT domains, industry, connected_connectors, subscription_tier, updated_at
+       FROM tenant_spine_config WHERE tenant_id = ?`
+  )
+    .bind(tenantId)
+    .first();
+
+  const ws = await env.DB.prepare(
+    `SELECT id, name, type, settings FROM workspaces WHERE tenant_id = ? ORDER BY created_at ASC LIMIT 1`
+  )
+    .bind(tenantId)
+    .first();
+
+  return json({
+    tenantId,
+    workspace: ws
+      ? { id: (ws as any).id, name: (ws as any).name, type: (ws as any).type }
+      : null,
+    spine: cfg
+      ? {
+          domains: safeParse((cfg as any).domains, []),
+          industry: (cfg as any).industry,
+          connectedConnectors: safeParse((cfg as any).connected_connectors, []),
+          tier: (cfg as any).subscription_tier || "free",
+          hydratedAt: (cfg as any).updated_at,
+        }
+      : null,
+  });
 }

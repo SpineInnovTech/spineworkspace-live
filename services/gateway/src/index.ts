@@ -1425,10 +1425,14 @@ export default {
       path === "/api/v1/auth/login" ||
       path === "/api/v1/auth/signup/" ||
       path === "/api/v1/auth/login/" ||
-      path === "/api/v1/auth/me";
+      path === "/api/v1/auth/me" ||
+      path === "/api/v1/auth/update";
     const isPublicAuthRoute =
       isAuthApiPath &&
-      (request.method === "POST" || request.method === "GET" || request.method === "OPTIONS");
+      (request.method === "POST" ||
+        request.method === "GET" ||
+        request.method === "PATCH" ||
+        request.method === "OPTIONS");
 
     // CORS preflight for public auth routes — respond immediately
     if (isAuthApiPath && request.method === "OPTIONS") {
