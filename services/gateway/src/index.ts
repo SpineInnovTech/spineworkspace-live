@@ -42,7 +42,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
-import { routeWorkspaceSpineRequest } from "./workspace-spine";
+import { routeWorkspaceSpineRequest, getConnectorCatalog } from "./workspace-spine";
 import { routeProjectionRequest } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
@@ -678,14 +678,10 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     return routeConnectorSyncStatusRequest(request, env, providerSyncStatusMatch[1]);
   }
 
-  // Connector catalog (available connectors for discovery)
+  // Connector catalog (available connectors for discovery) — D1-direct, no Supabase
   if (rewrittenPath === "/api/v1/connectors/catalog") {
-    return Promise.resolve(
-      tenantsApp.fetch(
-        new Request(new URL("/v1/connectors/catalog", request.url).toString(), request),
-        env
-      )
-    );
+    const catalogTenant = request.headers.get("x-tenant-id") || "iw-customer-zero";
+    return getConnectorCatalog(env as Env & { DB: D1Database }, catalogTenant);
   }
 
   // Support legacy/pluralized frontend connector routes.
