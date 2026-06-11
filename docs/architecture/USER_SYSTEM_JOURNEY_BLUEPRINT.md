@@ -329,5 +329,6 @@ Results        ↔      Writeback → Spine      (S12: closes the loop, learns)
 
 ---
 
-_One app. Two journeys. Eight layers. One Spine. The user sees surfaces; the
-system sees stages. They meet only at the Gateway and the approval gate._
+_One app. Two journeys. Eight layers (L0–L7) over an always-on operating core (L0.5).
+One Spine. The user sees surfaces; the system sees stages. They meet only at the
+Gateway and the approval gate._
