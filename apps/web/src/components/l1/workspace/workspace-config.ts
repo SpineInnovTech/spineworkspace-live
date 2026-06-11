@@ -963,25 +963,35 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
 };
 
 // ─── DEDICATED LAYER WORKBENCHES (L4–L7) ───────────────────────────────────
-// Doctrine (USER_SYSTEM_JOURNEY_BLUEPRINT.md): L4 Memory, L5 Operations,
-// L6 Execution, L7 Governance are first-class routed workbenches available
+// Doctrine (USER_SYSTEM_JOURNEY_BLUEPRINT.md): L4 Knowledge, L5 Operations,
+// L6 Execution/Handoff, L7 Governance are first-class routed workbenches available
 // in every domain. They map to the universal user intents:
-//   Remember → L4 · Plan → L5 · Execute → L6 · Govern → L7
+//   Remember → L4 · Plan → L5 · Execute/Hand off → L6 · Govern → L7
 export const LAYER_NAV_SECTION: NavSection = {
   label: "Layers",
   items: [
-    { id: "memory", label: "Memory Hub", icon: "Brain", path: "/work/memory" },
-    { id: "operations", label: "Operations", icon: "GitBranch", path: "/work/operations" },
-    { id: "execution", label: "Execution", icon: "Zap", path: "/work/execution" },
-    { id: "governance", label: "Governance", icon: "Shield", path: "/work/governance" },
+    { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/work/memory" },
+    {
+      id: "operations",
+      label: "Operations Workbench",
+      icon: "GitBranch",
+      path: "/work/operations",
+    },
+    { id: "execution", label: "Execution / Handoff", icon: "Zap", path: "/work/execution" },
+    { id: "governance", label: "Governance Workbench", icon: "Shield", path: "/work/governance" },
   ],
 };
 
 const PERSONAL_LAYER_NAV_SECTION: NavSection = {
   label: "Layers",
   items: [
-    { id: "memory", label: "Memory Hub", icon: "Brain", path: "/personal/memory" },
-    { id: "governance", label: "Governance", icon: "Shield", path: "/personal/governance" },
+    { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/personal/memory" },
+    {
+      id: "governance",
+      label: "Governance Workbench",
+      icon: "Shield",
+      path: "/personal/governance",
+    },
   ],
 };
 

@@ -33,28 +33,35 @@ organic projections only.
 ## 1. Final Layer Stack
 
 ```text
-L0  Onboarding              ✅ apps/web/src/components/activation/onboarding/
-L1  Workspace Shell         ✅ apps/web/src/components/l1/workspace/workspace-shell-new.tsx
-L2  Intelligence Overlay    ✅ apps/web/src/components/l2/cognitive/ (⌘J drawer)
-L3  Twin Workbench          ✅ apps/web/src/components/l1/twin/twin-workbench.tsx (OWUI iframe)
-L4  Memory Hub              🟡 knowledge-hub-view.tsx (dedicated hub shell pending)
-L5  Operations Workbench    🟡 workbench panels exist; dedicated ops surface pending
-L6  Execution Workbench     🟡 services/act shipped; dedicated execution UI pending
+L0    Onboarding                 ✅ apps/web/src/components/activation/onboarding/
+                                    (Onboarding & Spine hydration: identity, workspace, sources → Spine.
+                                     Includes the "Building your Spine…" loader as an onboarding sub-step.)
+L0.5  Always-On Operating Layer  🟡 services/iw-agent-runtime (crons/DO alarms) + services/workflow (crons/queues)
+                                    (System health, jobs, routing, policies, guardrails, continuity.
+                                     No UI — outputs surface in L1/L2. Docs: docs/internal/status/L05_*.md)
+L1    User Workbench             ✅ apps/web/src/components/l1/workspace/workspace-shell-new.tsx
+                                    (Personal + Work role-scoped projections)
+L2    Intelligence Overlay       ✅ apps/web/src/components/l2/cognitive/ (⌘J Awareness Drawer)
+L3    Twin Workbench             🟡 Custom Twin surface on Cloudflare AI SDK (iw-agent-runtime).
+                                    NO OpenWebUI, NO Agent Zero. (Code still has OWUI iframe — migration pending.)
+L4    Knowledge Workbench        🟡 Connected Knowledge Ecosystem (projection only; truth stays in Spine)
+L5    Operations Workbench       🟡 workbench panels exist; dedicated ops surface pending
+L6    Execution / Handoff Workbench  🟡 services/act shipped; dedicated execution/handoff UI pending
 L7  Governance Workbench    🟡 GovernancePanel + services/govern shipped; dedicated surface pending
 ```
 
-Underneath all of them:
+Underneath all of them (Cloudflare-only — DECISION 22):
 
 ```text
-Continuity Bridge   🟡 services/continuity (Supabase session memory + triage + MCP binding)
+Continuity Bridge   🟡 services/continuity (session memory + triage + MCP binding) — the product engine
         ↓
-Spine               ✅ Supabase SSOT + spine_schema_registry
+Spine               ✅ Cloudflare D1 (integratewise-spine-cache) + spine_schema_registry  [Supabase retired]
         ↓
-Memory              ✅ services/knowledge + continuity (org/conversational/candidate)
+Memory              ✅ services/knowledge + continuity (org/conversational/personal) → D1/KV/AI Search/Vectorize
         ↓
-Intelligence        ✅ services/think (signals, twin, insights, fusion)
+Intelligence        ✅ services/intelligence (signals, twin, insights, fusion) [think/act/govern consolidated]
         ↓
-Governance          ✅ services/govern (policies, proposals, audit — HARD GATE)
+Governance          ✅ services/intelligence (govern) (policies, proposals, audit — HARD GATE)
 ```
 
 ---
@@ -69,15 +76,15 @@ Landing → Auth → Onboarding → Workspace → Twin → Memory → Operations
 
 ### Journey A — New User
 
-| Step                      | Surface                                                               | What the user sees                                                                                         | What it creates                                                             | Status                                       |
-| ------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
-| L0 Landing                | `integratewise.ai` (external marketing repo)                          | "One Connected Workspace" — Start Trial / Book Demo / Login                                                | signup intent                                                               | ✅                                           |
-| L0.1 Auth                 | `/login`, `/signup` — CF Access SSO (Google/GitHub) or email+password | login form / SSO redirect                                                                                  | Tenant + User + Workspace (D1 atomic batch, `services/gateway/src/auth.ts`) | ✅                                           |
-| L0.2 Profile              | OnboardingFlow steps 1–2                                              | Role, Department, Industry, Personal View                                                                  | default workspace, default signals, default Twin context                    | ✅                                           |
-| L0.3 Connector Projection | OnboardingFlow step 4                                                 | Connect Apps / Connect AI / Connect Both — catalog grouped by type (Nango managed, Native MCP, Custom API) | connector selection                                                         | ✅ catalog · 🟡 grouping by auth-type        |
-| L0.4 Auth Flow            | Nango Connect modal / API key prompt / MCP config                     | OAuth or key entry                                                                                         | encrypted tokens, integration registered                                    | ✅ Nango (`api-client.ts → nangoSession`)    |
-| L0.5 Loader               | `AILoader.tsx` / `LoaderPhase1`                                       | **"Building your Spine..."** — never "queue/normalizer/entity resolver"                                    | creamy load → normalize → entity resolution → Spine                         | ✅                                           |
-| L0.6 First Brief          | `/personal/hub-today` morning context                                 | "Good morning. We found: 3 customers requiring attention. 2 approvals pending. 1 renewal at risk."         | pre-filled workspace, never empty                                           | ✅ `GET /api/v1/projections/morning-context` |
+| Step                              | Surface                                                               | What the user sees                                                                                         | What it creates                                                             | Status                                       |
+| --------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
+| L0 Landing                        | `integratewise.ai` (external marketing repo)                          | "One Connected Workspace" — Start Trial / Book Demo / Login                                                | signup intent                                                               | ✅                                           |
+| L0.1 Auth                         | `/login`, `/signup` — CF Access SSO (Google/GitHub) or email+password | login form / SSO redirect                                                                                  | Tenant + User + Workspace (D1 atomic batch, `services/gateway/src/auth.ts`) | ✅                                           |
+| L0.2 Profile                      | OnboardingFlow steps 1–2                                              | Role, Department, Industry, Personal View                                                                  | default workspace, default signals, default Twin context                    | ✅                                           |
+| L0.3 Connector Projection         | OnboardingFlow step 4                                                 | Connect Apps / Connect AI / Connect Both — catalog grouped by type (Nango managed, Native MCP, Custom API) | connector selection                                                         | ✅ catalog · 🟡 grouping by auth-type        |
+| L0.4 Auth Flow                    | Nango Connect modal / API key prompt / MCP config                     | OAuth or key entry                                                                                         | encrypted tokens, integration registered                                    | ✅ Nango (`api-client.ts → nangoSession`)    |
+| L0.5 Loader (onboarding sub-step) | `AILoader.tsx` / `LoaderPhase1`                                       | **"Building your Spine..."** — never "queue/normalizer/entity resolver"                                    | creamy load → normalize → entity resolution → Spine                         | ✅                                           |
+| L0.6 First Brief                  | `/personal/hub-today` morning context                                 | "Good morning. We found: 3 customers requiring attention. 2 approvals pending. 1 renewal at risk."         | pre-filled workspace, never empty                                           | ✅ `GET /api/v1/projections/morning-context` |
 
 ### Journey B — Returning User
 
