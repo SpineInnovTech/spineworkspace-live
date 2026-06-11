@@ -205,6 +205,83 @@ function getFlowForConnector(c: CatalogConnector): "A" | "B" | "C" {
   return CATEGORY_TO_FLOW[c.category || ""] || "A";
 }
 
+// ── Connection Mechanism ─────────────────────────────────────────────────────
+// IntegrateWise supports exactly four connection mechanisms. Every connector
+// in the tray reaches the Spine through one of these. Nango is a first-class
+// mechanism — it brokers OAuth for the majority of SaaS tools.
+export type ConnectionMethod = "mcp" | "ai_provider" | "nango" | "api_wrapper";
+
+const CONNECTION_METHOD_META: Record<
+  ConnectionMethod,
+  { label: string; pill: string; description: string }
+> = {
+  mcp: {
+    label: "MCP",
+    pill: "bg-iw-slate/10 text-iw-slate border-iw-slate/20",
+    description: "Native Model Context Protocol server",
+  },
+  ai_provider: {
+    label: "AI Provider",
+    pill: "bg-purple-500/10 text-purple-600 border-purple-500/20",
+    description: "AI / LLM provider integration",
+  },
+  nango: {
+    label: "Nango",
+    pill: "bg-iw-forest/10 text-iw-forest border-iw-forest/20",
+    description: "OAuth brokered via Nango",
+  },
+  api_wrapper: {
+    label: "API",
+    pill: "bg-iw-gold/10 text-iw-gold border-iw-gold/20",
+    description: "Direct API wrapper",
+  },
+};
+
+// AI/LLM providers connect via the AI Provider mechanism.
+const AI_PROVIDER_IDS = new Set([
+  "openai",
+  "openrouter",
+  "anthropic",
+  "claude",
+  "gemini",
+  "grok",
+  "mistral",
+  "perplexity",
+  "chatgpt",
+]);
+
+// Tools whose primary path is a native MCP server.
+const MCP_NATIVE_IDS = new Set([
+  "jira",
+  "github",
+  "gitlab",
+  "linear",
+  "notion",
+  "confluence",
+  "figma",
+]);
+
+/**
+ * Resolve which of the four supported mechanisms a connector uses.
+ * Priority: AI Provider → MCP (native) → Nango (OAuth) → API wrapper.
+ */
+function getConnectionMethod(c: CatalogConnector): ConnectionMethod {
+  const id = (c.id || "").toLowerCase();
+  const caps = c.capabilities || c.supportedCapabilities;
+
+  if (AI_PROVIDER_IDS.has(id) || c.category === "llm") return "ai_provider";
+
+  // Native MCP: connector declares MCP tools AND is a known MCP-native tool.
+  const hasMcp = (caps?.mcp && caps.mcp.length > 0) || (c.mcpTools && c.mcpTools.length > 0);
+  if (MCP_NATIVE_IDS.has(id) && hasMcp) return "mcp";
+
+  // OAuth-based SaaS tools are brokered through Nango.
+  if (caps?.auth || c.authType === "oauth") return "nango";
+
+  // Database / webhook-only / custom → direct API wrapper.
+  return "api_wrapper";
+}
+
 
 interface FlowCategory {
   id: string;
@@ -545,9 +622,24 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
         <h2 className="text-[28px] md:text-[36px] leading-[1.08] font-iw-serif text-primary mb-3 tracking-[-0.02em]">
           Connect your data sources
         </h2>
-        <p className="text-[16px] md:text-[18px] leading-[1.12] text-muted-foreground font-medium">
+        <p className="text-[16px] md:text-[18px] leading-[1.12] text-muted-foreground font-medium mb-4">
           Select tools to integrate (you can add more later)
         </p>
+        {/* Connection mechanisms — IntegrateWise supports exactly these four */}
+        <div className="flex items-center justify-center gap-2 flex-wrap">
+          {(["mcp", "ai_provider", "nango", "api_wrapper"] as ConnectionMethod[]).map((m) => {
+            const meta = CONNECTION_METHOD_META[m];
+            return (
+              <span
+                key={m}
+                className={`text-[11px] px-2 py-0.5 rounded-full border font-semibold ${meta.pill}`}
+                title={meta.description}
+              >
+                {meta.label}
+              </span>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-6 mb-6">
@@ -607,13 +699,19 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                         {c.name}
                       </span>
                       {(() => {
+                        const method = getConnectionMethod(c);
+                        const meta = CONNECTION_METHOD_META[method];
                         const displayCaps = isAlreadyConnected ? caps : c.supportedCapabilities;
-                        if (!displayCaps) return null;
-                        const hasBadges = displayCaps.webhook || displayCaps.mcp.length > 0;
-                        if (!hasBadges) return null;
                         return (
                           <span className="flex gap-1 flex-wrap justify-center">
-                            {displayCaps.webhook && (
+                            {/* Connection mechanism — always shown (MCP | AI Provider | Nango | API) */}
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded-full border ${meta.pill}`}
+                              title={meta.description}
+                            >
+                              {meta.label}
+                            </span>
+                            {displayCaps?.webhook && (
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                   isAlreadyConnected
@@ -624,7 +722,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                                 Webhooks
                               </span>
                             )}
-                            {displayCaps.mcp.length > 0 && (
+                            {displayCaps && displayCaps.mcp.length > 0 && method !== "mcp" && (
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                   isAlreadyConnected
@@ -632,7 +730,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                                     : "bg-muted text-muted-foreground"
                                 }`}
                               >
-                                MCP
+                                MCP tools
                               </span>
                             )}
                           </span>
