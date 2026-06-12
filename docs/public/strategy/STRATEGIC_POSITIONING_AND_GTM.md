@@ -568,12 +568,12 @@ Materials to prepare:
 
 ### 11.2 The Pricing Tiers
 
-| Tier       | Price   | Connectors | AIs                           | Memory                               | Governance                        | Target Customer                   |
-| ---------- | ------- | ---------- | ----------------------------- | ------------------------------------ | --------------------------------- | --------------------------------- |
-| Free       | $0      | 1          | Twin only                     | Edge-only (D1/KV)                    | Auto-approve only                 | Solo developers, proof-of-concept |
-| Starter    | $99/mo  | 3          | Twin + 1 external AI          | Edge-only + 30-day retention         | Auto + manual approve             | Small teams (5–20 users)          |
-| Pro        | $499/mo | Unlimited  | Twin + unlimited external AIs | Supabase promoted + 1-year retention | Full governance + audit logs      | Mid-market (50–500 employees)     |
-| Enterprise | Custom  | Unlimited  | Unlimited + custom domain     | Fortress + unlimited retention       | RBAC + SSO + compliance dashboard | Enterprise (500+ employees)       |
+| Tier       | Price   | Connectors | AIs                           | Memory                                | Governance                        | Target Customer                   |
+| ---------- | ------- | ---------- | ----------------------------- | ------------------------------------- | --------------------------------- | --------------------------------- |
+| Free       | $0      | 1          | Twin only                     | Edge-only (D1/KV)                     | Auto-approve only                 | Solo developers, proof-of-concept |
+| Starter    | $99/mo  | 3          | Twin + 1 external AI          | Edge-only + 30-day retention          | Auto + manual approve             | Small teams (5–20 users)          |
+| Pro        | $499/mo | Unlimited  | Twin + unlimited external AIs | Cloudflare retention + 1-year history | Full governance + audit logs      | Mid-market (50–500 employees)     |
+| Enterprise | Custom  | Unlimited  | Unlimited + custom domain     | Fortress + unlimited retention        | RBAC + SSO + compliance dashboard | Enterprise (500+ employees)       |
 
 ### 11.3 The Upsell Path
 

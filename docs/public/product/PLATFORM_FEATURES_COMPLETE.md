@@ -10,9 +10,9 @@
 - User Workbench = the projection-native customer/product shell.
 - Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
 - Governance is embedded at every layer — not a separate workbench.
-- OpenWebUI is not the customer-facing product shell.
+- The Twin is a native Cloudflare surface (iw-agent-runtime), not a separate shell.
 - When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
-- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Twin runtime surfaces use the canonical Forest + Paper system language.
 - Midnight Executive is investor-deck / fundraising language only.
 
 ---
