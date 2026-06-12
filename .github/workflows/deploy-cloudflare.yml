@@ -58,7 +58,7 @@ permissions:
   actions: write
 
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
 
 jobs:
   # ============================================================================
@@ -86,8 +86,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: TypeScript type check
-        run: pnpm run typecheck
+      - name: TypeScript type check (frontend)
+        # Scoped to the frontend: the Pages deploy validates apps/web, not the
+        # whole monorepo. Backend services typecheck + deploy via deploy-workers.yml.
+        run: pnpm --filter @integratewise/web typecheck
 
       - name: Build application
         run: |
