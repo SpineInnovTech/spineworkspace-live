@@ -64,6 +64,7 @@ const ALLOWLIST = new Set([
   "scripts/doctrine-baseline.json",
   "docs/migrations/DE_SUPABASE_MIGRATION.md",
   "docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md",
+  "docs/architecture/SPINE_MODEL.md",
 ]);
 
 // Superseded/historical docs carry old terms on purpose (they have banners).
