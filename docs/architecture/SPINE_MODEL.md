@@ -119,7 +119,8 @@ Query expansion across aliases: `getMatchingTypesForQuery()`. Typed-column extra
 
 ## 4. The Fortress (write path)
 
-Under DECISION 22 the product plane is **100% Cloudflare**. There is no Supabase, no dual-write.
+Under DECISION 22 the product plane is **100% Cloudflare**. There is no Supabase and no second
+store — a single Cloudflare plane.
 
 ```text
 Connector / Webhook / MCP / API
