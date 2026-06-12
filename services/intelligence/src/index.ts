@@ -68,7 +68,10 @@ export interface Env {
   FILES?: R2Bucket; // R2 object storage — memory content (DOC-09 Section 3)
   AGENT_COLONY: Workflow;
   TRIAGE_WORKFLOW: Workflow;
+  AI: Ai; // Cloudflare Workers AI binding (used by ai-router)
   AI_SEARCH: any; // Cloudflare AI Search bindings
+  AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
+  MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
   OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
@@ -193,7 +196,7 @@ export default {
           throw new Error(`OpenRouter agent failed: ${response.status}`);
         }
 
-        const data = await response.json();
+        const data = (await response.json()) as any;
         const content = data.choices?.[0]?.message?.content || "";
 
         return new Response(
