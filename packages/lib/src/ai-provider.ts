@@ -289,7 +289,9 @@ export class AIProvider {
             const data = JSON.parse(line.slice(6));
             const content = data.choices[0]?.delta?.content;
             if (content) yield content;
-          } catch {}
+          } catch {
+            /* ignore malformed SSE line */
+          }
         }
       }
     }
@@ -382,7 +384,9 @@ export class AIProvider {
             const data = JSON.parse(line.slice(6));
             const content = data.content_block?.text || data.delta?.text;
             if (content) yield content;
-          } catch {}
+          } catch {
+            /* ignore malformed SSE line */
+          }
         }
       }
     }
