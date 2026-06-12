@@ -11,11 +11,15 @@
  *
  * Queue consumers: pipeline.process, accelerator.trigger
  */
-import { createClient } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import normalizerWorker from "../../normalizer/src/index";
-import spineWorker, { resolveEntityType, type SpineTarget } from "./spine/index";
+import spineWorker, {
+  resolveEntityType,
+  getMatchingTypesForQuery,
+  getDomainForType,
+  extractTypedFields,
+  type SpineTarget,
+} from "./spine/index";
 import { indexOrgMemoryBulk } from "./memory-indexer";
 
 export interface Env {
@@ -46,7 +50,6 @@ export interface Env {
   AI_SEARCH?: any; // Cloudflare AI Search Namespace binding (optional — degrades gracefully)
 }
 
-type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
 type PrimitiveFilter = string | number | boolean;
 type FilterValue = PrimitiveFilter | PrimitiveFilter[];
 type FilterMap = Record<string, FilterValue>;
@@ -115,13 +118,6 @@ function json(data: unknown, init: ResponseInit = {}): Response {
   }
 
   return new Response(JSON.stringify(data), { ...init, headers });
-}
-
-function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabaseClient {
-  return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-    global: { headers: { "x-tenant-id": tenantId } },
-    db: { schema },
-  });
 }
 
 // ─── Edge Mirroring (Supabase → Cloudflare D1) ───────────────────────────────
@@ -667,125 +663,7 @@ export interface NormalizedRecord {
 /**
  * Determine the specific Edge Spine domain table for a given entity type.
  */
-export function getDomainForType(type: string): "decide" | "build" | "grow" | "run" | "cross" {
-  const t = type.toLowerCase();
-  if (
-    ["okr", "strategic_objective", "business_context", "kpi", "decision", "commitment"].includes(t)
-  ) {
-    return "decide";
-  }
-  if (["task", "workflow", "document", "blocker", "calendar_event"].includes(t)) {
-    return "build";
-  }
-  if (["account", "contact", "opportunity", "ticket", "renewal", "risk"].includes(t)) {
-    return "grow";
-  }
-  if (["ops_metric", "ops_metrics"].includes(t)) {
-    return "run";
-  }
-  // Default to cross-surface data (signals, episodes, learnings, generic insights)
-  return "cross";
-}
-
-/**
- * Extract SQLite-native queryable columns from a generic record data blob based on domain rules.
- */
-export function extractTypedFields(domain: string, data: Record<string, any>): Record<string, any> {
-  const res: Record<string, any> = {};
-  const getStr = (k: string) =>
-    data[k] !== undefined && data[k] !== null ? String(data[k]) : null;
-  const getNum = (k: string) => {
-    if (data[k] === undefined || data[k] === null) return null;
-    const val = Number(data[k]);
-    return isNaN(val) ? null : val;
-  };
-  const getBoolInt = (k: string) => {
-    if (data[k] === undefined || data[k] === null) return null;
-    if (typeof data[k] === "boolean") return data[k] ? 1 : 0;
-    if (data[k] === "true" || data[k] === 1 || data[k] === "1") return 1;
-    if (data[k] === "false" || data[k] === 0 || data[k] === "0") return 0;
-    return null;
-  };
-
-  if (domain === "decide") {
-    res.owner = getStr("owner");
-    res.due_date = getStr("due_date");
-    res.progress = getNum("progress");
-    res.category = getStr("category");
-    res.investment = getNum("investment");
-    res.revenue = getNum("revenue");
-    res.roi_pct = getNum("roi_pct");
-    res.effort = getStr("effort");
-    res.decided_by = getStr("decided_by");
-    res.decided_at = getStr("decided_at");
-    res.committed_to = getStr("committed_to");
-    res.fulfilled = getBoolInt("fulfilled") ?? 0;
-  } else if (domain === "build") {
-    res.priority = getStr("priority");
-    res.assignee = getStr("assignee");
-    res.due_date = getStr("due_date");
-    res.overdue = getBoolInt("overdue") ?? 0;
-    res.source = getStr("source");
-    res.doc_type = getStr("doc_type");
-    res.success_rate = getNum("success_rate");
-    res.trigger_type = getStr("trigger_type");
-    res.event_type = getStr("event_type");
-    res.event_date = getStr("event_date");
-    res.event_time = getStr("event_time");
-    res.blocked_by = getStr("blocked_by");
-    res.age_days = getNum("age_days");
-    res.escalated = getBoolInt("escalated") ?? 0;
-  } else if (domain === "grow") {
-    res.health = getStr("health");
-    res.health_score = getNum("health_score");
-    res.arr = getNum("arr");
-    res.mrr = getNum("mrr");
-    res.arr_growth_pct = getNum("arr_growth_pct");
-    res.industry = getStr("industry");
-    res.region = getStr("region");
-    res.tier = getStr("tier");
-    res.csm = getStr("csm");
-    res.owner = getStr("owner");
-    res.stage = getStr("stage");
-    res.value = getNum("value");
-    res.probability = getNum("probability");
-    res.close_date = getStr("close_date");
-    res.renewal_date = getStr("renewal_date");
-    res.renewal_days_remaining = getNum("renewal_days_remaining");
-    res.churn_risk = getStr("churn_risk");
-    res.churn_probability = getNum("churn_probability");
-    res.severity = getStr("severity");
-    res.priority = getStr("priority");
-    res.score = getNum("score");
-    res.nps = getNum("nps");
-    res.last_activity = getStr("last_activity");
-    res.last_qbr = getStr("last_qbr");
-    res.champion_active = getBoolInt("champion_active") ?? 1;
-    res.open_tickets = getNum("open_tickets") ?? 0;
-    res.p1_tickets = getNum("p1_tickets") ?? 0;
-  } else if (domain === "run") {
-    res.metric_value = getStr("metric_value");
-    res.unit = getStr("unit");
-    res.change_pct = getNum("change_pct");
-    res.direction = getStr("direction");
-    res.metric_source = getStr("metric_source");
-    res.period = getStr("period");
-    res.priority = getStr("priority");
-    res.insight_module = getStr("insight_module");
-    res.recommendation = getStr("recommendation");
-  } else if (domain === "cross") {
-    res.priority = getStr("priority");
-    res.source_surface = getStr("source_surface");
-    res.routed_to =
-      typeof data.routed_to === "object" ? JSON.stringify(data.routed_to) : getStr("routed_to");
-    res.severity = getStr("severity");
-    res.domain = getStr("domain");
-    res.primary_surface = getStr("primary_surface");
-    res.confidence = getNum("confidence");
-    res.category = getStr("category");
-  }
-  return res;
-}
+// Duplicate getDomainForType and extractTypedFields removed (imported from spineWorker)
 
 /**
  * Return list of known SQLite-native columns for dynamic D1 filter mappings.
@@ -915,6 +793,7 @@ export async function writeToEntityCache(
   // Base fields common to all domain tables
   const baseCols = [
     "id",
+    "tenant_id",
     "type",
     "name",
     "status",
@@ -926,6 +805,7 @@ export async function writeToEntityCache(
   ];
   const baseVals = [
     record.id,
+    record.tenant_id,
     record.type,
     rawData.name || record.type,
     rawData.status || null,
@@ -944,7 +824,11 @@ export async function writeToEntityCache(
 
   const placeholders = allCols.map((_, i) => `?${i + 1}`).join(", ");
 
-  const updateClauses = ["data = excluded.data", "updated_at = excluded.updated_at"];
+  const updateClauses = [
+    "data = excluded.data",
+    "updated_at = excluded.updated_at",
+    "tenant_id = excluded.tenant_id",
+  ];
   if (rawData.name) updateClauses.push("name = excluded.name");
   if (rawData.status !== undefined) updateClauses.push("status = excluded.status");
   for (const k of typedKeys) {
@@ -1083,6 +967,7 @@ export async function writeToSignalCache(
 
     const crossCols = [
       "id",
+      "tenant_id",
       "type",
       "name",
       "status",
@@ -1095,6 +980,7 @@ export async function writeToSignalCache(
     ];
     const crossVals = [
       signal.id,
+      signal.tenant_id,
       "signal",
       signal.title,
       status,
@@ -1110,6 +996,7 @@ export async function writeToSignalCache(
     const updateClauses = [
       "data = excluded.data",
       "updated_at = excluded.updated_at",
+      "tenant_id = excluded.tenant_id",
       "name = excluded.name",
       "status = excluded.status",
       "priority = excluded.priority",
@@ -1169,8 +1056,10 @@ export async function fetchTypedSpineRowsFromD1(
   const domain = getDomainForType(entityType);
   const tableName = `${domain}_data`;
 
-  let baseQuery = `FROM ${tableName} WHERE type = ? AND tenant_id = ?`;
-  const params: any[] = [entityType, tenantId];
+  const matchingTypes = getMatchingTypesForQuery(entityType);
+  const typePlaceholders = matchingTypes.map(() => "?").join(", ");
+  let baseQuery = `FROM ${tableName} WHERE type IN (${typePlaceholders}) AND tenant_id = ?`;
+  const params: any[] = [...matchingTypes, tenantId];
 
   const knownCols = getKnownColumnsForDomain(domain);
 
@@ -1444,16 +1333,15 @@ async function fetchSchemaFields(
   entityType: string
 ): Promise<SchemaFieldRecord[]> {
   try {
-    const supabase = getSupabase(env, tenantId);
-    const { data, error } = await supabase
-      .from("spine_schema_registry")
-      .select("field_key, field_path, data_type, occurrence_count, last_seen_at")
-      .eq("tenant_id", tenantId)
-      .eq("entity_type", entityType)
-      .order("occurrence_count", { ascending: false });
-
-    if (error) return [];
-    return (data || []) as SchemaFieldRecord[];
+    if (env.CACHE_DB) {
+      const d1Res = await env.CACHE_DB.prepare(
+        "SELECT field_key, field_path, data_type, occurrence_count, last_seen_at FROM spine_schema_registry WHERE tenant_id = ? AND entity_type = ? ORDER BY occurrence_count DESC"
+      )
+        .bind(tenantId, entityType)
+        .all<any>();
+      return (d1Res.results || []) as SchemaFieldRecord[];
+    }
+    return [];
   } catch {
     return [];
   }
@@ -1858,10 +1746,12 @@ export default {
         for (const type of types) {
           const domain = getDomainForType(type);
           const tableName = `${domain}_data`;
+          const matchingTypes = getMatchingTypesForQuery(type);
+          const placeholders = matchingTypes.map(() => "?").join(", ");
           const countRes = await env.CACHE_DB.prepare(
-            `SELECT COUNT(*) as total FROM ${tableName} WHERE type = ? AND tenant_id = ?`
+            `SELECT COUNT(*) as total FROM ${tableName} WHERE type IN (${placeholders}) AND tenant_id = ?`
           )
-            .bind(type, tenantId)
+            .bind(...matchingTypes, tenantId)
             .first<{ total: number }>();
           counts[type] = countRes?.total || 0;
         }

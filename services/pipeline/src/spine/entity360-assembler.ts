@@ -11,7 +11,6 @@
  * Twin never queries Spine, Knowledge, or Intelligence directly.
  */
 
-import { resolveCustomerZeroTenantId } from "@integratewise/types";
 import type {
   Entity360,
   Entity360Request,
@@ -99,20 +98,8 @@ export async function assembleEntity360(
   }
 
   try {
-    // Check if tenant is free/personal plan
-    let isFreeOrPersonal = false;
-    if (env.CACHE_DB) {
-      try {
-        const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
-          .bind(resolveCustomerZeroTenantId(req.tenant_id))
-          .first<{ plan: string }>();
-        if (tenant?.plan === "free" || tenant?.plan === "personal") {
-          isFreeOrPersonal = true;
-        }
-      } catch {
-        // fallback
-      }
-    }
+    // Under Cloudflare-first architecture, all plans are served from D1/KV.
+    const isFreeOrPersonal = true;
 
     // 1. Fetch truth (always needed — it tells us entity_type)
     const truth = await fetchTruth(env, req.tenant_id, req.spine_id, isFreeOrPersonal);
