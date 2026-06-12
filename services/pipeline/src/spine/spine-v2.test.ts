@@ -27,9 +27,23 @@ import spineWorker from "./index";
 // =============================================================================
 
 function createMockEnv() {
+  // D1 (CACHE_DB) mock — under DECISION 22 the Spine reads/writes Cloudflare D1,
+  // not Supabase. A prepared statement supports chained bind() then run/first/all.
+  const makeStmt = () => {
+    const stmt: any = {
+      bind: vi.fn(() => stmt),
+      first: vi.fn(() => Promise.resolve({ total: 0 })),
+      all: vi.fn(() => Promise.resolve({ results: [] })),
+      run: vi.fn(() => Promise.resolve({ success: true })),
+    };
+    return stmt;
+  };
   return {
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-key",
+    CACHE_DB: {
+      prepare: vi.fn(() => makeStmt()),
+    },
     CACHE: {
       get: vi.fn(() => Promise.resolve(null)),
       put: vi.fn(() => Promise.resolve()),
