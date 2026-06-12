@@ -6,7 +6,7 @@
  * that streams from the runtime via the gateway:
  *   POST /api/v1/cognitive/twin/:userId/chat  (SSE)
  *
- * NO OpenWebUI. NO Agent Zero. NO VPS. (DECISION 22)
+ * OWUI-free, Agent-Zero-free, VPS-free. (DECISION 22)
  *
  * Context (entity / insight) is passed via the `context` prop and seeded into
  * the composer. Voice + proposals-in-context are tracked enhancements.
