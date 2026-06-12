@@ -18,6 +18,7 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 | Code-derived guide                                           | `CLAUDE.md`                                          |
 | Product front door (start here)                              | `docs/architecture/PRODUCT_ARCHITECTURE.md`          |
 | Spine data model                                             | `docs/architecture/SPINE_MODEL.md`                   |
+| Projection model (views from the Spine)                      | `docs/architecture/PROJECTION_MODEL.md`              |
 | Layers (user) & stages (system)                              | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` |
 | Ecosystem map (all repos)                                    | `ECOSYSTEM.md`                                       |
 | De-Supabase migration tracker                                | `docs/migrations/DE_SUPABASE_MIGRATION.md`           |

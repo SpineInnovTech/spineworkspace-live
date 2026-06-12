@@ -134,6 +134,7 @@ governance gate and cross-session/cross-tool memory. See `SPINE_MODEL.md` §7.
 | ------------------------------------ | ---------------------------------------------------- |
 | Product front door (this)            | `docs/architecture/PRODUCT_ARCHITECTURE.md`          |
 | Spine data model                     | `docs/architecture/SPINE_MODEL.md`                   |
+| Projection model (views from Spine)  | `docs/architecture/PROJECTION_MODEL.md`              |
 | Layers & stages                      | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` |
 | Locked decisions, services, bindings | `AGENTS.md`                                          |
 | Code-derived guide                   | `CLAUDE.md`                                          |
