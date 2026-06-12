@@ -27,8 +27,9 @@ import spineWorker from "./index";
 // =============================================================================
 
 function createMockEnv() {
-  // D1 (CACHE_DB) mock — under DECISION 22 the Spine reads/writes Cloudflare D1,
-  // not Supabase. A prepared statement supports chained bind() then run/first/all.
+  // D1 (CACHE_DB) mock — under DECISION 22 the Spine reads/writes Cloudflare D1
+  // (the legacy SQL store is retired). A prepared statement supports chained
+  // bind() then run/first/all.
   const makeStmt = () => {
     const stmt: any = {
       bind: vi.fn(() => stmt),
