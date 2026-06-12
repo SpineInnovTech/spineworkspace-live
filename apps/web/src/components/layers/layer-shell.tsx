@@ -37,6 +37,7 @@ interface LayerShellProps {
   /** Small label referencing the backend system stage */
   systemWire?: string;
   icon?: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
 }
 
@@ -46,6 +47,7 @@ export function LayerShell({
   subtitle,
   systemWire,
   icon,
+  actions,
   children,
 }: LayerShellProps) {
   const colour = LAYER_COLOURS[layer] ?? "bg-muted text-muted-foreground border-border";
@@ -75,11 +77,14 @@ export function LayerShell({
               )}
             </div>
           </div>
-          {systemWire && (
-            <span className="shrink-0 text-[10px] font-iw-mono text-muted-foreground/60 mt-0.5 hidden sm:block">
-              {systemWire}
-            </span>
-          )}
+          <div className="flex items-center gap-3 shrink-0 mt-0.5">
+            {actions}
+            {systemWire && (
+              <span className="shrink-0 text-[10px] font-iw-mono text-muted-foreground/60 hidden sm:block">
+                {systemWire}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
