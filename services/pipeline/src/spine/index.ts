@@ -5,7 +5,6 @@ import {
   validateEntityType,
   CANONICAL_ENTITY_TYPE_ALIASES,
   ALL_CANONICAL_ENTITY_TYPES,
-  resolveCustomerZeroTenantId,
 } from "@integratewise/types";
 import { assembleEntity360, assembleEntity360Batch } from "./entity360-assembler.js";
 import { vaultWrite } from "./vault";
@@ -342,7 +341,7 @@ function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabase
 // Writes to the correct schema.table based on entity_type.
 // Falls back to public.entities for unmapped types.
 
-function getDomainForType(type: string): "decide" | "build" | "grow" | "run" | "cross" {
+export function getDomainForType(type: string): "decide" | "build" | "grow" | "run" | "cross" {
   const t = type.toLowerCase();
   if (
     ["okr", "strategic_objective", "business_context", "kpi", "decision", "commitment"].includes(t)
@@ -433,69 +432,186 @@ async function writeToSpine(
     };
   }
 
-  const schemaClient = getSupabase(env, tenantId, target.schema);
+  // Under Cloudflare-first architecture, paid plans also write directly to D1 domain tables.
+  if (env.CACHE_DB) {
+    const domain = getDomainForType(resolved);
+    const tableName = `${domain}_data`;
+    const typedFields = extractTypedFields(domain, entity.data || {});
 
-  // Build the row: tenant_id + mapped data fields + timestamps.
-  // Use Option A: matching keys from payload are mapped to columns;
-  // the full payload is also stored in a metadata overflow column if the table has one.
-  const row: Record<string, any> = {
-    tenant_id: tenantId,
-    updated_at: now,
+    const baseCols = [
+      "id",
+      "tenant_id",
+      "type",
+      "name",
+      "status",
+      "data",
+      "source_tool",
+      "source_id",
+      "created_at",
+      "updated_at",
+    ];
+    const baseVals = [
+      resolvedId,
+      tenantId,
+      resolved,
+      entity.name || resolved,
+      entity.data?.status || null,
+      JSON.stringify(entity.data || {}),
+      entity.source || "unknown",
+      entity.source_id || resolvedId,
+      now,
+      now,
+    ];
+
+    const typedKeys = Object.keys(typedFields);
+    const typedVals = Object.values(typedFields);
+
+    const allCols = [...baseCols, ...typedKeys];
+    const allVals = [...baseVals, ...typedVals];
+
+    const placeholders = allCols.map((_, i) => `?${i + 1}`).join(", ");
+
+    const updateClauses = [
+      "data = excluded.data",
+      "updated_at = excluded.updated_at",
+      "tenant_id = excluded.tenant_id",
+    ];
+    if (entity.name) updateClauses.push("name = excluded.name");
+    if (entity.data?.status !== undefined) updateClauses.push("status = excluded.status");
+    for (const k of typedKeys) {
+      updateClauses.push(`${k} = excluded.${k}`);
+    }
+
+    const query = `
+      INSERT INTO ${tableName} (${allCols.join(", ")})
+      VALUES (${placeholders})
+      ON CONFLICT(id) DO UPDATE SET
+        ${updateClauses.join(", ")}
+    `;
+
+    await env.CACHE_DB.prepare(query)
+      .bind(...allVals)
+      .run();
+
+    return {
+      target: `D1.${tableName}`,
+      id: resolvedId,
+      fallback: false,
+    };
+  }
+
+  throw new Error("[spine] D1 database is not configured.");
+}
+
+/**
+ * Extract SQLite-native queryable columns from a generic record data blob based on domain rules.
+ */
+export function extractTypedFields(domain: string, data: Record<string, any>): Record<string, any> {
+  const res: Record<string, any> = {};
+  const getStr = (k: string) =>
+    data[k] !== undefined && data[k] !== null ? String(data[k]) : null;
+  const getNum = (k: string) => {
+    if (data[k] === undefined || data[k] === null) return null;
+    const val = Number(data[k]);
+    return isNaN(val) ? null : val;
+  };
+  const getBoolInt = (k: string) => {
+    if (data[k] === undefined || data[k] === null) return null;
+    if (typeof data[k] === "boolean") return data[k] ? 1 : 0;
+    if (data[k] === "true" || data[k] === 1 || data[k] === "1") return 1;
+    if (data[k] === "false" || data[k] === 0 || data[k] === "0") return 0;
+    return null;
   };
 
-  // Ensure the schema table PK exists for deterministic upserts.
-  // We treat source_id as the canonical connector-level identity.
-  row[target.pk] = entity.source_id || entity.data?.id || crypto.randomUUID();
+  if (domain === "decide") {
+    res.owner = getStr("owner");
+    res.due_date = getStr("due_date");
+    res.progress = getNum("progress");
+    res.category = getStr("category");
+    res.investment = getNum("investment");
+    res.revenue = getNum("revenue");
+    res.roi_pct = getNum("roi_pct");
+    res.effort = getStr("effort");
+    res.decided_by = getStr("decided_by");
+    res.decided_at = getStr("decided_at");
+    res.committed_to = getStr("committed_to");
+    res.fulfilled = getBoolInt("fulfilled") ?? 0;
+  } else if (domain === "build") {
+    res.priority = getStr("priority");
+    res.assignee = getStr("assignee");
+    res.due_date = getStr("due_date");
+    res.overdue = getBoolInt("overdue") ?? 0;
+    res.source = getStr("source");
+    res.doc_type = getStr("doc_type");
+    res.success_rate = getNum("success_rate");
+    res.trigger_type = getStr("trigger_type");
+    res.event_type = getStr("event_type");
+    res.event_date = getStr("event_date");
+    res.event_time = getStr("event_time");
+    res.blocked_by = getStr("blocked_by");
+    res.age_days = getNum("age_days");
+    res.escalated = getBoolInt("escalated") ?? 0;
+  } else if (domain === "grow") {
+    res.health = getStr("health");
+    res.health_score = getNum("health_score");
+    res.arr = getNum("arr");
+    res.mrr = getNum("mrr");
+    res.arr_growth_pct = getNum("arr_growth_pct");
+    res.industry = getStr("industry");
+    res.region = getStr("region");
+    res.tier = getStr("tier");
+    res.csm = getStr("csm");
+    res.owner = getStr("owner");
+    res.stage = getStr("stage");
+    res.value = getNum("value");
+    res.probability = getNum("probability");
+    res.close_date = getStr("close_date");
+    res.renewal_date = getStr("renewal_date");
+    res.renewal_days_remaining = getNum("renewal_days_remaining");
+    res.churn_risk = getStr("churn_risk");
+    res.churn_probability = getNum("churn_probability");
+    res.severity = getStr("severity");
+    res.priority = getStr("priority");
+    res.score = getNum("score");
+    res.nps = getNum("nps");
+    res.last_activity = getStr("last_activity");
+    res.last_qbr = getStr("last_qbr");
+    res.champion_active = getBoolInt("champion_active") ?? 1;
+    res.open_tickets = getNum("open_tickets") ?? 0;
+    res.p1_tickets = getNum("p1_tickets") ?? 0;
+  } else if (domain === "run") {
+    res.metric_value = getStr("metric_value");
+    res.unit = getStr("unit");
+    res.change_pct = getNum("change_pct");
+    res.direction = getStr("direction");
+    res.metric_source = getStr("metric_source");
+    res.period = getStr("period");
+    res.priority = getStr("priority");
+    res.insight_module = getStr("insight_module");
+    res.recommendation = getStr("recommendation");
+  } else if (domain === "cross") {
+    res.priority = getStr("priority");
+    res.source_surface = getStr("source_surface");
+    res.routed_to =
+      typeof data.routed_to === "object" ? JSON.stringify(data.routed_to) : getStr("routed_to");
+    res.severity = getStr("severity");
+    res.domain = getStr("domain");
+    res.primary_surface = getStr("primary_surface");
+    res.confidence = getNum("confidence");
+    res.category = getStr("category");
+  }
+  return res;
+}
 
-  // Map name field to the appropriate column
-  if (resolved === "account") row.account_name = entity.name;
-  else if (resolved === "contact") row.full_name = entity.name;
-  else if (resolved === "org_memory") row.title = entity.name;
-  else row.name = entity.name;
-
-  // Spread data fields — only those matching table columns will be accepted by Supabase;
-  // unknown columns are silently ignored by the REST API.
-  for (const [k, v] of Object.entries(entity.data || {})) {
-    if (k !== "tenant_id" && k !== target.pk) {
-      row[k] = v;
+export function getMatchingTypesForQuery(type: string): string[] {
+  const canonical = resolveEntityType(type);
+  const matching = [canonical];
+  for (const [alias, target] of Object.entries(ENTITY_TYPE_ALIASES)) {
+    if (target === canonical) {
+      matching.push(alias);
     }
   }
-
-  const { data, error } = await schemaClient
-    .from(target.table)
-    .upsert(row, { onConflict: `tenant_id,${target.pk}`, ignoreDuplicates: false })
-    .select(target.pk);
-
-  if (!error && data?.[0]) {
-    const first = data[0] as Record<string, any>;
-    return {
-      target: `${target.schema}.${target.table}`,
-      id: first[target.pk] ?? null,
-      fallback: false,
-    };
-  }
-
-  // If upsert fails (e.g. row doesn't have PK yet), try insert
-  if (error?.code === "23505" || error?.message?.includes("duplicate")) {
-    return { target: `${target.schema}.${target.table}`, id: null, fallback: false };
-  }
-
-  // Insert without onConflict for new entities
-  row.created_at = now;
-  const insertResult = await schemaClient.from(target.table).insert(row).select(target.pk);
-
-  if (insertResult.data?.[0]) {
-    const first = insertResult.data[0] as Record<string, any>;
-    return {
-      target: `${target.schema}.${target.table}`,
-      id: first[target.pk] ?? null,
-      fallback: false,
-    };
-  }
-
-  throw new Error(
-    `[spine] Schema write failed for ${target.schema}.${target.table}: ${insertResult.error?.message || error?.message}`
-  );
+  return Array.from(new Set(matching.map((t) => t.toLowerCase())));
 }
 
 // ── Worker Entry Point ───────────────────────────────────────────────────────
@@ -575,7 +691,7 @@ export default {
 
       const results = await Promise.all(writePromises);
 
-      if (isFreeOrPersonal && env.CACHE_DB) {
+      if (env.CACHE_DB) {
         // Write audit log to D1
         await env.CACHE_DB.prepare(
           `CREATE TABLE IF NOT EXISTS audit_log (
@@ -614,23 +730,6 @@ export default {
           )
           .run()
           .catch(() => {});
-      } else {
-        const publicClient = getSupabase(env, tid, "public");
-        const { error } = await publicClient.from("audit_log").insert({
-          tenant_id: tid,
-          action: "spine.routed_write",
-          resource_type: "pipeline",
-          resource_id: body.trace_id || null,
-          metadata: {
-            count: body.entities.length,
-            trace_id: body.trace_id,
-            targets: results.map((r) => r.target),
-            fallbacks: results.filter((r) => r.fallback).length,
-          },
-        });
-        if (error) {
-          // Audit log should never block the write-path.
-        }
       }
 
       return json({ written: results.length, results });
@@ -682,7 +781,7 @@ export default {
         await env.CACHE.delete(`entity:${tid}:${entity.source}:${entity.source_id}`);
       }
 
-      if (isFreeOrPersonal && env.CACHE_DB) {
+      if (env.CACHE_DB) {
         // Write audit log to D1
         await env.CACHE_DB.prepare(
           `CREATE TABLE IF NOT EXISTS audit_log (
@@ -720,22 +819,6 @@ export default {
           )
           .run()
           .catch(() => {});
-      } else {
-        const publicClient = getSupabase(env, tid, "public");
-        const { error } = await publicClient.from("audit_log").insert({
-          tenant_id: tid,
-          action: "entities.upserted",
-          resource_type: "pipeline",
-          resource_id: body.trace_id || null,
-          metadata: {
-            count: body.entities.length,
-            trace_id: body.trace_id,
-            source: body.entities[0]?.source,
-          },
-        });
-        if (error) {
-          // Audit log should never block the write-path.
-        }
       }
 
       return json({ written: results.length, results });
@@ -764,33 +847,22 @@ export default {
         return json({ error: `Unmapped entity type: "${entityType}".` }, 400);
       }
 
-      // Check if tenant is free/personal plan
-      let isFreeOrPersonal = false;
       if (env.CACHE_DB) {
-        try {
-          const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
-            .bind(tenantId)
-            .first<{ plan: string }>();
-          if (tenant?.plan === "free" || tenant?.plan === "personal") {
-            isFreeOrPersonal = true;
-          }
-        } catch {}
-      }
-
-      if (isFreeOrPersonal && env.CACHE_DB) {
         const domain = getDomainForType(entityType);
         const tableName = `${domain}_data`;
+        const matchingTypes = getMatchingTypesForQuery(entityType);
+        const placeholders = matchingTypes.map(() => "?").join(", ");
         const countRes = await env.CACHE_DB.prepare(
-          `SELECT COUNT(*) as total FROM ${tableName} WHERE type = ? AND tenant_id = ?`
+          `SELECT COUNT(*) as total FROM ${tableName} WHERE type IN (${placeholders}) AND tenant_id = ?`
         )
-          .bind(entityType, tenantId)
+          .bind(...matchingTypes, tenantId)
           .first<{ total: number }>();
         const total = countRes?.total || 0;
 
         const d1Rows = await env.CACHE_DB.prepare(
-          `SELECT * FROM ${tableName} WHERE type = ? AND tenant_id = ? ORDER BY updated_at DESC LIMIT ? OFFSET ?`
+          `SELECT * FROM ${tableName} WHERE type IN (${placeholders}) AND tenant_id = ? ORDER BY updated_at DESC LIMIT ? OFFSET ?`
         )
-          .bind(entityType, tenantId, limit, offset)
+          .bind(...matchingTypes, tenantId, limit, offset)
           .all<any>();
 
         const entities = (d1Rows.results || []).map((row) => {
@@ -814,23 +886,7 @@ export default {
         });
       }
 
-      const schemaClient = getSupabase(env, tenantId, target.schema);
-      const { data, error, count } = await schemaClient
-        .from(target.table)
-        .select("*", { count: "exact" })
-        .eq("tenant_id", tenantId)
-        .order("updated_at", { ascending: false })
-        .range(offset, offset + limit - 1);
-
-      if (error) {
-        return json({ error: error.message }, 500);
-      }
-
-      return json({
-        entities: data,
-        total: count,
-        source: `${target.schema}.${target.table}`,
-      });
+      return json({ error: "D1 database is not configured." }, 500);
     }
 
     // ── READ: Single entity ──
@@ -878,20 +934,7 @@ export default {
         });
       }
 
-      // Check if tenant is free/personal plan
-      let isFreeOrPersonal = false;
       if (env.CACHE_DB) {
-        try {
-          const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
-            .bind(tenantId)
-            .first<{ plan: string }>();
-          if (tenant?.plan === "free" || tenant?.plan === "personal") {
-            isFreeOrPersonal = true;
-          }
-        } catch {}
-      }
-
-      if (isFreeOrPersonal && env.CACHE_DB) {
         const domain = getDomainForType(entityType);
         const tableName = `${domain}_data`;
         const row = await env.CACHE_DB.prepare(
@@ -920,42 +963,15 @@ export default {
         });
       }
 
-      const schemaClient = getSupabase(env, tenantId, target.schema);
-      const { data, error } = await schemaClient
-        .from(target.table)
-        .select("*")
-        .eq(target.pk, entityId)
-        .eq("tenant_id", tenantId)
-        .single();
-
-      if (error) {
-        return new Response(JSON.stringify({ error: error.message }), {
-          status: 404,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-
-      return json(data);
+      return new Response(JSON.stringify({ error: "D1 database is not configured." }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // ── READ: Signals ──
     if (url.pathname === "/api/signals" && request.method === "GET") {
-      const status = url.searchParams.get("status") || "active";
-
-      // Check if tenant is free/personal plan
-      let isFreeOrPersonal = false;
       if (env.CACHE_DB) {
-        try {
-          const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
-            .bind(tenantId)
-            .first<{ plan: string }>();
-          if (tenant?.plan === "free" || tenant?.plan === "personal") {
-            isFreeOrPersonal = true;
-          }
-        } catch {}
-      }
-
-      if (isFreeOrPersonal && env.CACHE_DB) {
         const d1Res = await env.CACHE_DB.prepare(
           "SELECT * FROM signal_cache WHERE tenant_id = ? ORDER BY updated_at DESC LIMIT 20"
         )
@@ -980,35 +996,12 @@ export default {
         return json({ signals });
       }
 
-      const supabase = getSupabase(env, tenantId);
-      const { data, error } = await supabase
-        .from("signals")
-        .select("*")
-        .eq("tenant_id", tenantId)
-        .eq("status", status)
-        .order("created_at", { ascending: false })
-        .limit(20);
-
-      if (error) return json({ error: error.message });
-      return json({ signals: data });
+      return json({ error: "D1 database is not configured." }, 500);
     }
 
     // ── READ: Dashboard stats ──
     if (url.pathname === "/api/dashboard" && request.method === "GET") {
-      // Check if tenant is free/personal plan
-      let isFreeOrPersonal = false;
       if (env.CACHE_DB) {
-        try {
-          const tenant = await env.CACHE_DB.prepare("SELECT plan FROM tenants WHERE id = ?")
-            .bind(tenantId)
-            .first<{ plan: string }>();
-          if (tenant?.plan === "free" || tenant?.plan === "personal") {
-            isFreeOrPersonal = true;
-          }
-        } catch {}
-      }
-
-      if (isFreeOrPersonal && env.CACHE_DB) {
         const entitiesCountRes = await env.CACHE_DB.prepare(
           "SELECT COUNT(*) as total FROM entity_cache WHERE tenant_id = ?"
         )
@@ -1042,34 +1035,7 @@ export default {
         });
       }
 
-      const supabase = getSupabase(env, tenantId);
-      const [entities, signals, actions, connectors] = await Promise.all([
-        supabase
-          .from("entities")
-          .select("entity_type", { count: "exact" })
-          .eq("tenant_id", tenantId),
-        supabase
-          .from("signals")
-          .select("severity", { count: "exact" })
-          .eq("tenant_id", tenantId)
-          .eq("status", "active"),
-        supabase
-          .from("actions")
-          .select("status", { count: "exact" })
-          .eq("tenant_id", tenantId)
-          .eq("status", "pending_approval"),
-        supabase
-          .from("connectors")
-          .select("tool_name, status, entity_count, last_sync_at")
-          .eq("tenant_id", tenantId),
-      ]);
-
-      return json({
-        entity_count: entities.count || 0,
-        active_signals: signals.count || 0,
-        pending_approvals: actions.count || 0,
-        connectors: connectors.data || [],
-      });
+      return json({ error: "D1 database is not configured." }, 500);
     }
 
     // ── Entity 360: Single entity ──
