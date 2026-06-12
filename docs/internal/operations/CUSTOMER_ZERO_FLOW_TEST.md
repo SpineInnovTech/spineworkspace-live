@@ -29,7 +29,7 @@ External System (HubSpot/GitHub/Stripe/etc.)
             ↓
     Pipeline Worker (8-stage normalization)
             ↓
-    Spine Writer (Supabase + D1 cache)
+    Spine Writer (Cloudflare D1 partitions + KV cache)
             ↓
     Workspace View (BI Hub / Twin / Account Success)
 ```
@@ -194,14 +194,14 @@ The pipeline worker receives queue messages and processes through 8 stages:
 5. **Match** - Deduplication and entity resolution
 6. **Transform** - Schema normalization
 7. **Validate** - Data quality checks
-8. **Write** - Spine storage (Supabase + D1)
+8. **Write** - Spine storage (Cloudflare D1 partitions)
 
 **Status:** ✅ OPERATIONAL (inferred from successful webhook processing)
 
 ### Normalizer → Spine
 
-**Database:** Supabase PostgreSQL (Fortress)  
-**Cache:** Cloudflare D1 (`integratewise-spine-cache`)  
+**Database:** Cloudflare D1 (`integratewise-spine-cache`) — domain partitions  
+**Cache:** Cloudflare KV (hot entity cache, TTL 60–300s)  
 **Writer:** Pipeline Worker (ONLY credential holder)
 
 **Status:** ✅ OPERATIONAL
