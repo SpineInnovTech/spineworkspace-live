@@ -110,7 +110,7 @@ IntegrateWise provides seven distinct layers, each with its own purpose, each su
 
 **Layer 2: Cognitive Workbench** — The knowledge and intelligence surface. Workflows, previous chats, conversations, evidence, approval gates. Where the organization's knowledge, decisions, patterns, and governance live.
 
-**Layer 3: Twin Workbench** — The primary AI operational surface. Where the Twin lives, thinks, and acts. Agent Zero, AI-to-AI interactions, user interaction data, workflows, multiple models, multiple skills, multiple functions, multiple providers. The Twin carries complete access to all three memory layers.
+**Layer 3: Twin Workbench** — The primary AI operational surface. Where the Twin lives, thinks, and acts. Cloudflare-native runtime (iw-agent-runtime), AI-to-AI interactions, user interaction data, workflows, multiple models, multiple skills, multiple functions, multiple providers. The Twin carries complete access to all three memory layers.
 
 **Layer 4: CLAW / Hermes Workbench** — The operator layer. The execution engine. Takes approved actions from the Twin Workbench and executes them across connected tools. Handles errors, retries, rollbacks. Records execution results back to the Spine.
 
@@ -232,7 +232,7 @@ Nothing runs without approval.
 
 ## THE INFRASTRUCTURE
 
-**VPS Stack — Hostinger:** Five directories. Four healthy containers. Three Docker networks (iw-public, iw-cognition, iw-spine). Single .env source of truth. Domain: operations.integratewise.ai.
+**VPS Stack — Hostinger (internal ops-plane only — Customer Zero; NOT product infrastructure):** Five directories. Four healthy containers. Three Docker networks (iw-public, iw-cognition, iw-spine). Single .env source of truth. Domain: operations.integratewise.ai.
 
 **Cloudflare — 11 Workers:** integratewise-mcp-connector (v2.0.0-semantic, 12 tools), act, connector, gateway, think, knowledge, normalizer, billing, bff, govern, pipeline.
 

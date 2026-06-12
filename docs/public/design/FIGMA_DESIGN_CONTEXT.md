@@ -49,7 +49,7 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 - User Workbench = projection-native customer/product shell.
 - Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
 - Governance is embedded at every layer — not a separate workbench.
-- OpenWebUI is not the customer-facing product shell.
+- The Twin is a native Cloudflare surface (iw-agent-runtime), not a separate shell.
 
 ### Tagline
 
@@ -90,7 +90,7 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 
 ### Application rule
 
-- Forest + Paper governs website, product, doctrine, and Twin / OpenWebUI runtime surfaces.
+- Forest + Paper governs website, product, doctrine, and the Twin runtime surfaces.
 - Midnight Executive is investor-deck / fundraising language only.
 - If any older dark runtime palette appears elsewhere in this file, treat it as superseded by the canonical product/system language above.
 

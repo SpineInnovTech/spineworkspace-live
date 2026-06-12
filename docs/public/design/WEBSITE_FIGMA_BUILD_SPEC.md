@@ -15,7 +15,7 @@ This document follows the canonical IntegrateWise system language.
 - User Workbench = projection-native customer/product shell.
 - Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
 - Governance is embedded at every layer — not a separate workbench.
-- OpenWebUI is not the customer-facing product shell.
+- The Twin is a native Cloudflare surface (iw-agent-runtime), not a separate shell.
 
 ### Canonical product / system palette
 
@@ -44,7 +44,7 @@ This document follows the canonical IntegrateWise system language.
 
 ### Application rule
 
-- Forest + Paper governs website, product, doctrine, and Twin / OpenWebUI runtime surfaces.
+- Forest + Paper governs website, product, doctrine, and the Twin runtime surfaces.
 - Midnight Executive is reserved for investor / fundraising decks only.
 - Do not treat legacy dark runtime palettes as canonical product language.
 

@@ -9,7 +9,7 @@
 
 - Use Forest + Paper for product/system/runtime-facing deck material.
 - Midnight Executive is reserved for investor / fundraising decks only.
-- Do not present OpenWebUI as the customer-facing product shell.
+- Present the Twin as a native, in-product Cloudflare surface — not a separate shell.
 
 ---
 

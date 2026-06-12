@@ -8,7 +8,7 @@
 ## The Order
 
 ```
-TWIN WORKBENCH (OpenWebUI)    Reads the Spine. Reasons. Gives weighted instructions.
+TWIN WORKBENCH (Cloudflare-native)    Reads the Spine. Reasons. Gives weighted instructions.
 GOVERNANCE WORKBENCH          Controls approvals, HITL, and controlled mutation.
 USER WORKBENCH                Renders projection-native customer/product views.
 ADAPTIVE SPINE                The store. Holds Truth + Context + Knowledge Memory. Grows daily.
