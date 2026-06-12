@@ -183,10 +183,10 @@ Provide your output as a clean, structured JSON object with two top-level keys:
           // For founder personal OS: uses is_personal scope, pulls from personal_memory (fed by .iw-memory).
           // In production: call MCP server or handler for the tool (coda.read_page, sync_memory_to_doc, etc.).
           console.log(
-            `[Twin AI] Executing Coda MCP step: ${step.tool} params=${JSON.stringify(step.parameters || {})}`
+            `[Twin AI] Executing Coda MCP step: ${step.tool} params=${JSON.stringify(step.arguments || {})}`
           );
 
-          const params = step.parameters || {};
+          const params = step.arguments || {};
           try {
             if (step.tool && step.tool.startsWith("coda.")) {
               // Execute Coda step via internal MCP call (the AI connects to Coda through MCP, not direct API)
@@ -204,13 +204,13 @@ Provide your output as a clean, structured JSON object with two top-level keys:
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${MCP_API_KEY || "iw-mcp-spine-key-2026"}`,
+                    Authorization: `Bearer ${this.env.MCP_API_KEY || "iw-mcp-spine-key-2026"}`,
                     "x-tenant-id": tenantId,
                   },
                   body: JSON.stringify(mcpPayload),
                 });
                 if (mcpRes.ok) {
-                  const mcpResult = await mcpRes.json();
+                  const mcpResult = (await mcpRes.json()) as any;
                   codaResults.push({ tool: step.tool, result: mcpResult });
                   if (step.tool === "coda.read_page" && mcpResult.content) {
                     cognitivePayload.briefing += `\n\n**Coda Page: ${params.page_id_or_name}** (read via MCP L4):\n${mcpResult.content.slice(0, 3000)}`;

@@ -32,7 +32,7 @@ export interface AIResponse {
 interface Env {
   AI: Ai;
   OPENROUTER_API_KEY: string;
-  AI_GATEWAY_ID: string;
+  AI_GATEWAY_ID?: string;
   AI_SEARCH?: any; // AI Search namespace binding
 }
 
@@ -125,14 +125,14 @@ async function callWorkersAI(request: AIRequest, env: Env): Promise<AIResponse> 
   ];
 
   // Direct Workers AI call (no gateway for now, avoiding auth issues)
-  const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+  const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as keyof AiModels, {
     messages,
     max_tokens: request.maxTokens || 500,
     temperature: request.temperature || 0.7,
   });
 
   return {
-    content: response.response || String(response),
+    content: (response as { response?: string }).response || String(response),
     model: "@cf/meta/llama-3.1-8b-instruct",
     cached: false,
     provider: "workers-ai",
