@@ -10,7 +10,9 @@
  * 6. Returns twinUrl + sessionId + contextKey + expiresAt
  * 7. Writes audit event
  *
- * Per: docs/tech/CLOUDFLARE_ZERO_TRUST_TWIN_OPENWEBUI_PROVISIONING.md §14
+ * DECISION 22: returns the in-app NATIVE Twin route (app.integratewise.ai/work/twin).
+ * OWUI-free — no external Twin host. The native surface authenticates via the user's
+ * existing gateway session and resolves context by `ctx` key.
  */
 
 import { isCustomerZeroTenant } from "@integratewise/types";
@@ -63,7 +65,9 @@ interface HandoffResponse {
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const TWIN_BASE_URL = "https://twin.integratewise.ai";
+// Native in-app Twin surface (DECISION 22 — no external OWUI host).
+const TWIN_APP_URL = "https://app.integratewise.ai";
+const TWIN_ROUTE = "/work/twin";
 const LAUNCH_JWT_TTL_SECONDS = 120; // 2 minutes
 const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 hours
 const CONTEXT_TTL_SECONDS = 60 * 60; // 1 hour
@@ -249,7 +253,7 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
   const launchJwt = await signJWT(
     {
       iss: "https://gateway.dev.integratewise.ai",
-      aud: "https://twin.integratewise.ai",
+      aud: "https://app.integratewise.ai",
       sub: userId,
       tenant_id: tenantId,
       role,
@@ -266,10 +270,10 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
 
   // ─── Build Twin URL ─────────────────────────────────────────────────────
 
-  const twinUrl = new URL(TWIN_BASE_URL);
-  twinUrl.pathname = "/";
+  const twinUrl = new URL(TWIN_ROUTE, TWIN_APP_URL);
   twinUrl.searchParams.set("token", launchJwt);
   twinUrl.searchParams.set("session", sessionId);
+  twinUrl.searchParams.set("ctx", contextKey);
 
   // ─── Write audit event ──────────────────────────────────────────────────
 

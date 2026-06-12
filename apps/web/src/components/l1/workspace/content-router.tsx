@@ -156,6 +156,8 @@ const biDashboardLoader = () =>
 // Doctrine (USER_SYSTEM_JOURNEY_BLUEPRINT.md): first-class routed workbenches,
 // available in EVERY domain. User intents: Remember / Plan / Execute / Govern.
 const LAYER_MODULES: Record<string, () => Promise<any>> = {
+  twin: () =>
+    import("@/components/l1/twin/twin-workbench").then((m) => ({ default: m.TwinWorkbench })),
   memory: () =>
     import("@/components/layers/l4-memory-hub").then((m) => ({ default: m.L4MemoryHub })),
   operations: () =>
@@ -490,7 +492,7 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
   };
 }
 
-// Every domain gets the dedicated L4–L7 layer workbenches (Remember /
+// Every domain gets the dedicated L3–L7 layer workbenches (Twin + Remember /
 // Plan / Execute / Govern are universal intents, not domain features).
 const withLayerModules = (
   map: Record<string, () => Promise<any>>

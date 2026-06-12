@@ -207,7 +207,6 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
       {
         label: "Tools",
         items: [
-          { id: "twin", label: "Twin", icon: "MessageSquare", path: "/work/twin" },
           { id: "knowledge", label: "Knowledge", icon: "BookOpen", path: "/work/knowledge" },
           { id: "workflows", label: "Workflows", icon: "Repeat", path: "/work/workflows" },
           { id: "settings", label: "Settings", icon: "Settings", path: "/work/settings" },
@@ -887,7 +886,6 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
       {
         label: "Tools",
         items: [
-          { id: "twin", label: "Twin", icon: "MessageSquare", path: "/work/twin" },
           { id: "knowledge", label: "Knowledge", icon: "BookOpen", path: "/work/knowledge" },
           {
             id: "document-governance",
@@ -970,6 +968,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
 export const LAYER_NAV_SECTION: NavSection = {
   label: "Layers",
   items: [
+    { id: "twin", label: "Twin Workbench", icon: "MessageSquare", path: "/work/twin" },
     { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/work/memory" },
     {
       id: "operations",
@@ -985,6 +984,7 @@ export const LAYER_NAV_SECTION: NavSection = {
 const PERSONAL_LAYER_NAV_SECTION: NavSection = {
   label: "Layers",
   items: [
+    { id: "twin", label: "Twin Workbench", icon: "MessageSquare", path: "/personal/twin" },
     { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/personal/memory" },
     {
       id: "governance",
