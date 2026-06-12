@@ -15,7 +15,7 @@
  * NOTE: the runtime chat is POST+SSE, so EventSource (GET-only) can't be used.
  * We read the response body as a stream and parse `data:` frames manually.
  *
- * Replaces the old OpenWebUI iframe surface (DECISION 22 — Twin runs in Cloudflare).
+ * Replaces the old OWUI iframe surface (DECISION 22 — Twin runs in Cloudflare).
  */
 import { useCallback, useRef, useState } from "react";
 import { authManager } from "@/lib/auth-manager";

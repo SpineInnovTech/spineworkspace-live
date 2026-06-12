@@ -3,7 +3,7 @@
  *
  * The Twin is a Cloudflare-native in-app surface (see components/l1/twin/twin-workbench.tsx
  * + hooks/use-twin-chat.ts). "Opening the Twin" navigates to the in-app Twin route and
- * passes entity/insight context via sessionStorage — NO external tab, NO OpenWebUI (DECISION 22).
+ * passes entity/insight context via sessionStorage — no external tab, OWUI-free (DECISION 22).
  */
 
 export const TWIN_ROUTE = "/work/twin";
