@@ -15,7 +15,7 @@ interface TwinInsightsSurfaceProps {
 
 /**
  * L2 Twin insights — digest and signals only.
- * Full chat/voice/execute lives in L3 (Open WebUI), opened via handoff.
+ * Full chat/voice/execute lives in L3 (native Twin Workbench), opened via handoff.
  */
 export function TwinInsightsSurface({
   entityType,
@@ -37,7 +37,7 @@ export function TwinInsightsSurface({
             <h4 className="text-sm font-semibold">Twin Insights (L2)</h4>
             <p className="text-xs text-muted-foreground mt-1">
               Signals and scoring digests stay here. Chat, voice, and execution run in the Twin
-              Workbench (L3 — Open WebUI).
+              Workbench (L3).
             </p>
             {hasEntity && (
               <p className="text-xs font-medium mt-2 truncate">

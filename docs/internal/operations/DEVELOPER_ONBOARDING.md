@@ -44,8 +44,8 @@ integratewise-live/
 - Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
 - Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
 - Governance is embedded at every layer — not a separate workbench.
-- OpenWebUI is not the customer-facing product shell.
-- Twin / OpenWebUI runtime surfaces use Forest + Paper.
+- The Twin is Cloudflare-native (`iw-agent-runtime`); there is no OpenWebUI in the product.
+- Twin runtime surfaces use Forest + Paper.
 
 ## First Steps
 
