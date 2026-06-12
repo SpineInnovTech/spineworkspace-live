@@ -2,6 +2,12 @@
 
 > Version: 1.0.0 | Date: 2026-06-03 | Authority: Nirmal (Founder)
 > This file exists in every repo. Any agent reading it immediately knows the full ecosystem.
+>
+> **⚠️ Current truth (2026-06-12, supersedes the 2026-06-03 data-layer notes below):** Product name
+> is the **IW Continuity Bridge**; the product plane is **100% Cloudflare** (D1/KV/R2/Vectorize/AI
+> Search/Durable Objects); the Twin is Cloudflare-native. For the authoritative model start at
+> `docs/CANON.md` → `docs/architecture/PRODUCT_ARCHITECTURE.md`. Older store/runtime references in
+> this file are historical.
 
 ---
 

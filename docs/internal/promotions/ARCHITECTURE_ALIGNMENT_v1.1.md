@@ -1,5 +1,11 @@
 # Promotion Package — Architecture Alignment v1.1
 
+> **⚠️ SUPERSEDED (2026-06-12):** This is a dated v1.1 snapshot from 2026-06-09. Its data-layer
+> facts (the legacy SQL fortress and its auth path) are RETIRED by DECISION 22 (100% Cloudflare —
+> single plane, no legacy store). Read it as history only. Current canon:
+> `docs/architecture/PRODUCT_ARCHITECTURE.md`, `docs/architecture/SPINE_MODEL.md`, `AGENTS.md`,
+> and the map in `docs/CANON.md`.
+>
 > **Status:** APPLIED DIRECTLY — authorized by Nirmal (Founder) on 2026-06-09,
 > overriding the Triage-first default for this batch. Founder is the owner of the
 > governance rule and explicitly directed direct application. Manifest update still required.
