@@ -1,6 +1,6 @@
 # IntegrateWise
 
-**IntegrateWise is a Knowledge Workspace over the Spine, empowered by AI — so your tools finally talk to each other, AI has the full picture, and you stop being the integration between your own systems.**
+**IntegrateWise is the IW Continuity Bridge — a shared, normalized, governed knowledge workspace over the Spine, empowered by AI — so your tools finally talk to each other, AI has the full picture, and you stop being the integration between your own systems.**
 
 IntegrateWise connects the tools your team already uses — CRM, support, finance, messaging, documents, and AI assistants — into one live, intelligent workspace. The moment you connect your first app, your real data flows in. Your workspace arrives pre-filled, not empty. AI reads across every connected system simultaneously, surfaces what matters — risks, opportunities, patterns — with the evidence behind every insight. And it never acts alone. Every recommendation waits for your approval. You don't replace your tools. You finally make them work together.
 
@@ -29,6 +29,18 @@ This repository is the active IntegrateWise monorepo.
 - **Spine-centered architecture:** structured tools, unstructured knowledge, and AI interactions all feed the same system of context.
 - **Governed AI execution:** the system can think, propose, and prepare actions, but execution stays approval-gated.
 - **Customer support intake:** enquiries, newsletter, support, and feedback are handled through the live Gateway + admin-backed support model.
+
+## Canonical Architecture
+
+The authoritative architecture lives in code plus a small set of canon docs (read these first):
+
+- **Product front door:** [`docs/architecture/PRODUCT_ARCHITECTURE.md`](docs/architecture/PRODUCT_ARCHITECTURE.md)
+- **Spine data model:** [`docs/architecture/SPINE_MODEL.md`](docs/architecture/SPINE_MODEL.md)
+- **Layers & stages:** [`docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`](docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md)
+- **Locked decisions, services, bindings:** [`AGENTS.md`](AGENTS.md)
+
+Product plane is 100% Cloudflare (D1/KV/R2/Vectorize/AI Search/Durable Objects). The Twin is
+Cloudflare-native (`services/iw-agent-runtime`).
 
 ## The Product in Two Perspectives: User Views vs. Systems Engine
 

@@ -38,7 +38,7 @@ The product must feel like ONE unified workspace where intelligence emerges natu
 │     Goals/OKRs ←──→ Metrics/KPIs ←──→ Tools ←──→ Product  │
 ├─────────────────────────────────────────────────────────────┤
 │                     THE SPINE (SSOT)                        │
-│    (Supabase + D1 + Vector Store + Signal Graph)           │
+│   (Cloudflare D1 + KV + R2 + Vectorize + AI Search + DO)    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
