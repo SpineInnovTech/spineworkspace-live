@@ -66,6 +66,7 @@ const ALLOWLIST = new Set([
   "docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md",
   "docs/architecture/SPINE_MODEL.md",
   "docs/architecture/PRODUCT_ARCHITECTURE.md",
+  "docs/architecture/PROJECTION_MODEL.md",
   "docs/CANON.md",
 ]);
 
