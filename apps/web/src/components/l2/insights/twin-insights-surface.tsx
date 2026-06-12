@@ -3,7 +3,7 @@
 import { Bot, ExternalLink, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignalsPanel } from "@/components/_deprecated/l2-removed/panels-index-full";
-import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 
 interface TwinInsightsSurfaceProps {
   entityType?: string;
