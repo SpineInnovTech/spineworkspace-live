@@ -218,19 +218,20 @@ export async function resolveTenantAdaptiveSchema(params: {
   if (db) {
     try {
       const [configResult, registryResult, expectedResult] = await Promise.all([
-        db.prepare(
-          "SELECT domains, industry, connected_connectors, depth_matrix_snapshot FROM tenant_spine_config WHERE tenant_id = ?"
-        )
+        db
+          .prepare(
+            "SELECT domains, industry, connected_connectors, depth_matrix_snapshot FROM tenant_spine_config WHERE tenant_id = ?"
+          )
           .bind(tenantId)
           .first() as Promise<any>,
-        db.prepare(
-          "SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?"
-        )
+        db
+          .prepare(
+            "SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?"
+          )
           .bind(tenantId)
           .all() as Promise<any>,
-        db.prepare(
-          "SELECT entity_type, expected_fields FROM spine_expected_fields"
-        )
+        db
+          .prepare("SELECT entity_type, expected_fields FROM spine_expected_fields")
           .all() as Promise<any>,
       ]);
 
@@ -242,28 +243,38 @@ export async function resolveTenantAdaptiveSchema(params: {
       } | null;
 
       const registryObj = registryResult as { results?: RegistryRow[] };
-      const expectedObj = expectedResult as { results?: { entity_type: string; expected_fields: string }[] };
+      const expectedObj = expectedResult as {
+        results?: { entity_type: string; expected_fields: string }[];
+      };
 
       if (configRow) {
         let domains: string[] = [];
         try {
           domains = JSON.parse(configRow.domains) ?? [];
-        } catch {}
+        } catch {
+          /* ignore malformed JSON */
+        }
 
         let connected_connectors: string[] = [];
         try {
           connected_connectors = JSON.parse(configRow.connected_connectors) ?? [];
-        } catch {}
+        } catch {
+          /* ignore malformed JSON */
+        }
 
         let depth_matrix_snapshot: Record<string, unknown> = {};
         if (configRow.depth_matrix_snapshot) {
           try {
             depth_matrix_snapshot = JSON.parse(configRow.depth_matrix_snapshot) ?? {};
-          } catch {}
+          } catch {
+            /* ignore malformed JSON */
+          }
         }
 
         // D1 table lacks active_ctx; resolve it from depth_matrix_snapshot or default to CTX_BIZOPS
-        const active_ctx = (depth_matrix_snapshot.active_ctx || depth_matrix_snapshot.activeCtx || "CTX_BIZOPS") as string;
+        const active_ctx = (depth_matrix_snapshot.active_ctx ||
+          depth_matrix_snapshot.activeCtx ||
+          "CTX_BIZOPS") as string;
 
         tenantConfig = {
           domains,
@@ -277,7 +288,9 @@ export async function resolveTenantAdaptiveSchema(params: {
           let expected_fields: unknown = [];
           try {
             expected_fields = JSON.parse(row.expected_fields);
-          } catch {}
+          } catch {
+            /* ignore malformed JSON */
+          }
           return {
             entity_type: row.entity_type,
             expected_fields,
