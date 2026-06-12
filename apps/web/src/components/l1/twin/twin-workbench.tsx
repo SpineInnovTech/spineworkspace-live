@@ -15,7 +15,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTwinChat } from "@/hooks/use-twin-chat";
-import type { TwinHandoffContext } from "@/lib/twin-owui-handoff";
+import { readTwinHandoffContext, type TwinHandoffContext } from "@/lib/twin-handoff";
 
 interface TwinWorkbenchProps {
   /** Pre-fill context (from entity360, signal, or L2 insight) */
@@ -31,13 +31,14 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
 
   // Seed the composer from incoming context (entity / insight) — do not auto-send.
   useEffect(() => {
-    if (!context) return;
-    if (context.prompt) {
-      setInput(context.prompt);
-    } else if (context.entityName) {
-      setInput(`Assemble context on ${context.entityName} and tell me what I should know.`);
-    } else if (context.insightTitle) {
-      setInput(`Help me investigate: "${context.insightTitle}"`);
+    const ctx = context ?? readTwinHandoffContext();
+    if (!ctx) return;
+    if (ctx.prompt) {
+      setInput(ctx.prompt);
+    } else if (ctx.entityName) {
+      setInput(`Assemble context on ${ctx.entityName} and tell me what I should know.`);
+    } else if (ctx.insightTitle) {
+      setInput(`Help me investigate: "${ctx.insightTitle}"`);
     }
   }, [context]);
 

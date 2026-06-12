@@ -57,7 +57,7 @@ import { CommandPalette } from "@/components/l1/navigation/command-palette";
 import { NotificationCenter } from "@/components/l1/notifications/notification-center";
 import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
 import { ContentRouter } from "@/components/l1/workspace/content-router";
-import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 import { apiFetch } from "@/lib/api-client";
 import { getDomainConfig } from "@/components/l1/workspace/workspace-config";
 import type { Domain } from "@/components/l1/workspace/workspace-config";

@@ -95,7 +95,7 @@ import { DemoDataBanner } from "./demo-data-banner";
 import { PersonalShell } from "@/components/shells/PersonalShell";
 import { WorkShell } from "@/components/shells/WorkShell";
 import { GovernanceOverlay } from "@/components/shells/shared/GovernanceOverlay";
-import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 import { InsightPopupProvider } from "@/components/l2/insights/insight-popup-provider";
 import type { InsightPopup } from "@/components/l2/insights/types";
 import type { DepartmentWorkbenchMetric } from "@/components/workbench/department-workbench";

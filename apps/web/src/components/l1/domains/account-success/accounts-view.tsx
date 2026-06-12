@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { getHealthColor, getHealthLabel, type CSMAccount } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
-import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 import type { EngagementLog } from "./csm-intelligence-data";
 
 type ViewLayout = "grid" | "list" | "kanban";

@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SpinePanel, ContextPanel } from "@/components/l2/cognitive/panels";
 import { TwinInsightsSurface } from "@/components/l2/insights/twin-insights-surface";
-import { openTwinWorkbench } from "@/lib/twin-owui-handoff";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 import type { CTXEnum } from "@/components/l2/spine/types";
 import {
   SignalsPanel,
