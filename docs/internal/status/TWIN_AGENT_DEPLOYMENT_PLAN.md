@@ -1,7 +1,12 @@
 # Twin Agent Deployment Plan — CF Worker First
 
+> ⚠️ **PARTIALLY SUPERSEDED (v3.7, DECISION 22).** The Twin runs entirely in Cloudflare
+> (`services/iw-agent-runtime`) with a native in-app UI — there is no OpenWebUI in the product.
+> The OWUI / `vps-operations-stack/openwebui` steps below are legacy and apply only to the
+> internal ops-plane (Customer Zero), never the product. Canonical: AGENTS.md DECISION 22.
+
 **Date:** 2026-06-09
-**Status:** Ready to Execute
+**Status:** Superseded (CF-native Twin shipped — see iw-agent-runtime)
 **Goal:** Deploy Twin Orchestrator (Agent Creation) → Wire OWUI to Twin Runtime
 
 ---

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-06-12T08:23:38.178Z",
+  "updated": "2026-06-12T11:09:11.057Z",
   "counts": {
     "supabase": 3256,
-    "openwebui": 48,
+    "openwebui": 43,
     "dual_write": 51,
     "couchdb": 127,
     "n8n_infra": 215

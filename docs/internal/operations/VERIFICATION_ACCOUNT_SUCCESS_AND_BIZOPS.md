@@ -9,9 +9,9 @@
 Validate these in addition to the functional checks below:
 
 - customer-facing routes and marketed views resolve to User Workbench projections
-- Twin / OpenWebUI is not exposed or described as the customer-facing product shell
+- The native Twin (Cloudflare `iw-agent-runtime`) is not exposed or described as the customer-facing product shell
 - approvals, HITL queues, and controlled mutation route to governance (embedded in Operational Workbench)
-- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language
+- Twin runtime surfaces use the canonical Forest + Paper system language
 - Midnight Executive does not appear in runtime or customer-shell styling
 
 ---
