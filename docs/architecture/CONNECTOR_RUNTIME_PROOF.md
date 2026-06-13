@@ -33,6 +33,11 @@ records become _canonical_ Spine types, never raw GitHub blobs.
 - Spine routing: `getDomainForType` (`services/pipeline/src/spine/index.ts`) now sends engineering
   types (`repository`, `pull_request`, …) to the **build** partition so the Engineering projection
   co-locates instead of scattering into `cross_data`.
+- **Engineering projection read path:** `GET /api/v1/workspace/engineering`
+  (`services/gateway/src/workspace-spine.ts` → `getEngineeringProjection`) reads `build_data`
+  D1-direct and shapes Active Repositories · Open PRs · Recent Commits · Blocked Work. Tested
+  (`engineering-projection.test.ts`, 3 tests) incl. the no-raw-leak invariant; degrades to an empty
+  projection before any data is synced.
 
 ## 2. Gated on P1 (needs deployed infra + Nango connection) ⛔
 
@@ -49,8 +54,9 @@ These require the Cloudflare deploy + a live GitHub connection (see `DEPLOYMENT_
 
 - [x] GitHub payloads map to canonical entities (no raw records downstream) — **tested**
 - [x] Engineering types co-locate in one Spine partition — **routing in place**
+- [x] Engineering projection read path (D1-direct, shaped, no-leak) — **built + tested**
 - [ ] A live GitHub connection syncs into D1 (cursor tracked) — _needs P1_
-- [ ] The Engineering projection renders from Spine entities — _needs P1_
+- [ ] The projection renders live data in the Engineering workbench (frontend hook) — _needs P1 data_
 - [ ] The Twin answers an engineering question from the Spine — _needs P1_
 
 ## 4. Why this generalizes
