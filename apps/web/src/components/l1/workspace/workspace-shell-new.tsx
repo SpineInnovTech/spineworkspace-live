@@ -910,6 +910,9 @@ export function WorkspaceShellNew({
       <div
         className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-iw-sans"
         style={{ fontFamily: "var(--font-iw-sans)" }}
+        /* Single-authority observability: the one projection context every surface reads. */
+        data-iw-projection-department={projection.user.department}
+        data-iw-active-domain={activeDomain}
       >
         {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
         <aside className="w-[260px] border-r border-border bg-card flex flex-col shrink-0 z-20">
