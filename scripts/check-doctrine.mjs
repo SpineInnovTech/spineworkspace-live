@@ -67,6 +67,7 @@ const ALLOWLIST = new Set([
   "docs/architecture/SPINE_MODEL.md",
   "docs/architecture/PRODUCT_ARCHITECTURE.md",
   "docs/architecture/PROJECTION_MODEL.md",
+  "docs/architecture/ONBOARDING_FLOW.md",
   "docs/CANON.md",
 ]);
 
