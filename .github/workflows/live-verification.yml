@@ -1,0 +1,87 @@
+name: Live Verification
+
+# Live Verification (Option A — the other half of the split):
+#   Runs the checks that need DEPLOYED infrastructure or a full browser/runtime —
+#   integration flows (A/B/C), Playwright E2E (onboarding/twin/workspace), and
+#   smoke checks against deployed services (gateway/pipeline).
+#
+#   Separate from unit CI because these cannot pass on a bare runner without a
+#   deployed stack. Trigger manually (or wire to post-deploy) — never blocks merges.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to verify"
+        required: true
+        default: "e2e"
+        type: choice
+        options:
+          - e2e
+          - integration
+          - all
+
+concurrency:
+  group: live-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright E2E (onboarding · workspace · gateway-wiring)
+    if: ${{ inputs.target == 'e2e' || inputs.target == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm --filter @integratewise/web exec playwright install chromium
+
+      - name: E2E tests (auto-starts dev server per playwright.config.ts)
+        run: pnpm --filter @integratewise/web exec playwright test --project=chromium
+        env:
+          CI: true
+
+  integration:
+    name: Integration Flows (A/B/C — needs deployed infra)
+    if: ${{ inputs.target == 'integration' || inputs.target == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Integration tests
+        # Requires deployed endpoints / secrets to be configured in the environment.
+        run: pnpm --filter @integratewise/integration-tests test
