@@ -49,7 +49,7 @@ import {
 } from "@/components/core/auth/auth-provider";
 
 // API Client (v3.5 wiring)
-import { initApiClient } from "@/lib/api-client";
+import { initApiClient, apiFetch } from "@/lib/api-client";
 
 // Realtime action status watcher
 import { useActionRealtime } from "@/hooks/use-action-realtime";
@@ -359,6 +359,35 @@ function WorkspaceApp() {
         })
         .catch((err) => console.error("[AppShell] Spine init for returning user:", err));
       setStage("workspace");
+
+      // ── D1 authoritative domain reconciliation ─────────────────────────────
+      // localStorage/JWT metadata domain may be stale or defaulted to BIZOPS.
+      // Fetch the D1 Spine profile (written during onboarding initialize-spine)
+      // as the source of truth and silently correct domain + department if D1
+      // has a more specific value. Workspace renders first with the cached value,
+      // then re-renders with the authoritative one if they differ.
+      apiFetch<{
+        domain?: string;
+        department?: string;
+        spine?: { domain?: string; department?: string };
+      }>("/api/v1/workspace/profile", {}, "WorkspaceProfileRestore")
+        .then((profile) => {
+          const d1Domain = (
+            profile.domain || profile.spine?.domain
+          )?.toUpperCase() as Domain | undefined;
+          const d1Department = profile.department || profile.spine?.department;
+          // Only override if D1 has a specific domain (not the BIZOPS catch-all)
+          if (d1Domain && validDomains.includes(d1Domain as any) && d1Domain !== "BIZOPS") {
+            setDomain(d1Domain);
+          }
+          if (d1Department) {
+            setDepartment(d1Department);
+          }
+        })
+        .catch(() => {
+          // Non-fatal: workspace renders fine with the localStorage-restored domain.
+          console.warn("[AppShell] D1 profile reconciliation skipped (offline or not hydrated yet)");
+        });
     } else {
       // New user — go through provisioning to ensure tenant_id is resolved
       // before entering onboarding. This handles both email/password signup
