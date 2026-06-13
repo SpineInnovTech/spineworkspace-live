@@ -56,6 +56,15 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @integratewise/web exec playwright install chromium
 
+      - name: Projection context regression (CS persona — single authority)
+        # First-class guard: CUSTOMER_SUCCESS must resolve to ONE context across
+        # header/nav/workbench (PROJECTION_MODEL.md §5). Proven to fail if the
+        # single-authority seed regresses. Runs before the full suite so a context
+        # regression is the first thing surfaced.
+        run: pnpm --filter @integratewise/web exec playwright test projection-context --project=chromium
+        env:
+          CI: true
+
       - name: E2E tests (auto-starts dev server per playwright.config.ts)
         run: pnpm --filter @integratewise/web exec playwright test --project=chromium
         env:

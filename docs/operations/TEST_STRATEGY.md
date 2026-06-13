@@ -11,9 +11,23 @@ Unit CI  (.github/workflows/ci.yml)          — runs on every push/PR, BLOCKING
   Unit Tests (non-blocking signal): active-package vitest        ← see harness debt below
 
 Live Verification  (.github/workflows/live-verification.yml)     — manual / post-deploy
-  e2e:          Playwright (onboarding · workspace · gateway-wiring)
+  e2e:          Projection-context regression (CS persona) + Playwright suite
+                (onboarding · workspace · gateway-wiring)
   integration:  Flow A/B/C (needs deployed infra)
 ```
+
+### First-class guard: Projection Context (CS persona)
+
+`apps/web/e2e/projection-context.spec.ts` runs as the **first** step of the `e2e` job. It asserts a
+CUSTOMER_SUCCESS persona resolves to ONE context across header/nav/workbench
+(`data-iw-projection-department` === `data-iw-active-domain` === `CUSTOMER_SUCCESS`; no
+"Business Operations" leak). Proven bidirectional: it **fails** if the single-authority seed in
+`useProjection()` regresses (falls back to `bizops`). This moves the
+`CUSTOMER_SUCCESS → Business Operations` defect from known-bug to guarded regression
+(`PROJECTION_MODEL.md` §5, `CURRENT_CONTEXT_FLOW.md`).
+
+`playwright.config.ts` starts the dev server automatically (even under CI); set
+`PLAYWRIGHT_BASE_URL` to run against a deployed URL instead.
 
 **Why:** deprecated services and integration tests cannot pass on a bare runner, so they must not
 fail "Build & Validate." The real guardrails (doctrine/typecheck/lint/build) are green and block
