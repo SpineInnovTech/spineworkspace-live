@@ -85,7 +85,12 @@ export interface ProjectionResult {
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
 
-export function useProjection(): ProjectionResult {
+export function useProjection(seed?: { department?: string; domain?: string }): ProjectionResult {
+  // Single-authority seed: the gateway-resolved department/domain (held by AppShell and
+  // passed down) is authoritative. When provided, it overrides the independently-queried
+  // profile.department so the nav can never diverge from the workbench/content
+  // (see docs/architecture/PROJECTION_MODEL.md §5, CURRENT_CONTEXT_FLOW.md).
+  const seedDepartment = seed?.department || seed?.domain;
   const [result, setResult] = useState<Omit<
     ProjectionResult,
     "isLoading" | "error" | "refetch"
@@ -130,7 +135,7 @@ export function useProjection(): ProjectionResult {
         const userContext: UserContext = {
           userId,
           role: feRole as RoleName,
-          department: profile.department || "bizops",
+          department: seedDepartment || profile.department || "bizops",
           orgRole: profile.org_role,
           capabilities,
           entitlements,
@@ -283,13 +288,13 @@ export function useProjection(): ProjectionResult {
     return () => {
       cancelRef.current = true;
     };
-  }, [reloadToken]);
+  }, [reloadToken, seedDepartment]);
 
   return {
     user: result?.user || {
       userId: "",
       role: "viewer",
-      department: "bizops",
+      department: seedDepartment || "bizops",
       capabilities: {
         canRead: true,
         canWrite: false,

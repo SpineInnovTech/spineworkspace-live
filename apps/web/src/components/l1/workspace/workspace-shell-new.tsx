@@ -349,7 +349,9 @@ export function WorkspaceShellNew({
 
   // ─── Projection-based navigation ───────────────────────────────────────
   // Doctrine: Sidebar must consume projected modules, not raw product nav.
-  const projection = useProjection();
+  // Single authority: seed projection with the gateway-resolved domain/department
+  // (passed from AppShell) so the nav cannot diverge from the workbench/content.
+  const projection = useProjection({ department, domain: activeDomain });
 
   // Build projection-native nav sections (Three Doors: Dept / Org / Personal)
   const projectionNativeNav = buildNavFromProjection(
