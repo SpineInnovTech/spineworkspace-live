@@ -348,7 +348,26 @@ export function getDomainForType(type: string): "decide" | "build" | "grow" | "r
   ) {
     return "decide";
   }
-  if (["task", "workflow", "document", "blocker", "calendar_event"].includes(t)) {
+  if (
+    [
+      "task",
+      "workflow",
+      "document",
+      "blocker",
+      "calendar_event",
+      // Engineering work & artifacts (GitHub/Jira/Linear → build domain) so the
+      // Engineering projection co-locates instead of scattering into cross_data.
+      "repository",
+      "pull_request",
+      "deployment",
+      "sprint",
+      "release",
+      "feature",
+      "bug",
+      "incident",
+      "roadmap_item",
+    ].includes(t)
+  ) {
     return "build";
   }
   if (["account", "contact", "opportunity", "ticket", "renewal", "risk"].includes(t)) {

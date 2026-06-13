@@ -6,6 +6,8 @@
  * Spine principle: sync() produces entities shaped for the Spine pipeline.
  */
 
+import { mapGitHubBatch } from "./project-management/github-spine-mapping";
+
 export interface SyncOptions {
   phase?: "creamy" | "needed" | "delta";
   since?: string;
@@ -279,42 +281,25 @@ export async function syncStripe(connector: any, opts: SyncOptions): Promise<Syn
 
 export async function syncGitHub(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
-  const entities: NormalizedEntity[] = [];
+  const slice = <T>(v: any): T[] => (Array.isArray(v) ? v : v?.data || []).slice(0, limit);
 
-  if (!opts.entityType || opts.entityType === "project") {
-    const repos = (await connector.getRepos?.()) || [];
-    entities.push(
-      ...(Array.isArray(repos) ? repos : repos.data || []).slice(0, limit).map((r: any) => ({
-        entity_type: "project",
-        name: r.name || r.full_name,
-        source: "github",
-        source_id: String(r.id),
-        data: {
-          full_name: r.full_name,
-          language: r.language,
-          stars: r.stargazers_count,
-          url: r.html_url,
-        },
-      }))
-    );
-  }
-  if (!opts.entityType || opts.entityType === "ticket") {
-    const issues = (await connector.getIssues?.()) || [];
-    entities.push(
-      ...(Array.isArray(issues) ? issues : issues.data || []).slice(0, limit).map((i: any) => ({
-        entity_type: "ticket",
-        name: i.title,
-        source: "github",
-        source_id: String(i.id),
-        data: {
-          state: i.state,
-          labels: i.labels?.map((l: any) => l.name),
-          assignee: i.assignee?.login,
-        },
-      }))
-    );
-  }
+  // Pull whatever the connector exposes; map ALL of it to canonical Spine entities
+  // via the pure mapper (proven in github-spine-mapping.test.ts). No raw records leak.
+  const want = (t: string) => !opts.entityType || opts.entityType === t;
 
+  const repos = want("repository")
+    ? slice(await (connector.getRepos?.() ?? connector.listRepos?.()))
+    : [];
+  const issues = want("task")
+    ? slice(await (connector.getIssues?.() ?? connector.listIssues?.()))
+    : [];
+  const pullRequests = want("pull_request")
+    ? slice(await (connector.getPullRequests?.() ?? connector.listPullRequests?.()))
+    : [];
+  const commits = want("activity") ? slice(await connector.getCommits?.()) : [];
+  const contributors = want("contact") ? slice(await connector.getContributors?.()) : [];
+
+  const entities = mapGitHubBatch({ repos, issues, pullRequests, commits, contributors });
   return { entities };
 }
 
