@@ -21,13 +21,16 @@ Live Verification  (.github/workflows/live-verification.yml)     — manual / po
 `apps/web/e2e/projection-context.spec.ts` runs as the **first** step of the `e2e` job. It asserts a
 CUSTOMER_SUCCESS persona resolves to ONE context across header/nav/workbench
 (`data-iw-projection-department` === `data-iw-active-domain` === `CUSTOMER_SUCCESS`; no
-"Business Operations" leak). Proven bidirectional: it **fails** if the single-authority seed in
-`useProjection()` regresses (falls back to `bizops`). This moves the
-`CUSTOMER_SUCCESS → Business Operations` defect from known-bug to guarded regression
+"Business Operations" leak). Proven **bidirectional locally**: it passes with the single-authority
+seed in `useProjection()` and **fails** if that seed regresses (falls back to `bizops`). This moves
+the `CUSTOMER_SUCCESS → Business Operations` defect from known-bug to guarded regression
 (`PROJECTION_MODEL.md` §5, `CURRENT_CONTEXT_FLOW.md`).
 
-`playwright.config.ts` starts the dev server automatically (even under CI); set
-`PLAYWRIGHT_BASE_URL` to run against a deployed URL instead.
+Runtime env note: the test boots the full SPA, which needs runtime config. Locally it uses the
+repo `.env`. In CI the `e2e` job is **non-blocking** (`continue-on-error`) and reads
+`PLAYWRIGHT_BASE_URL` / `VITE_*` from secrets — point it at a deployed app for true live
+verification, or supply the `VITE_*` secrets so the dev server boots. `playwright.config.ts` starts
+the dev server unless `PLAYWRIGHT_BASE_URL` is set. The local run is the authoritative guard today.
 
 **Why:** deprecated services and integration tests cannot pass on a bare runner, so they must not
 fail "Build & Validate." The real guardrails (doctrine/typecheck/lint/build) are green and block
