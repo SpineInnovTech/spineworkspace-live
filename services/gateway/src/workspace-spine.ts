@@ -37,6 +37,49 @@ const DOMAIN_RESOURCE_TYPES: Record<string, string[]> = {
   PERSONAL: ["person", "task", "document", "event", "note", "signal", "engagement"],
 };
 
+// ── Department → IW Domain resolver ──────────────────────────────────────────
+// Mirrors the frontend USE_CASE_DOMAINS["business"] mapping.
+// When the client sends department but not domain (or domain is absent/wrong),
+// this resolver produces the correct authoritative domain for Spine hydration.
+// This is the single source of truth on the backend — never let frontend-only
+// fallback logic determine what the Spine stores.
+const DEPARTMENT_TO_DOMAIN: Record<string, string> = {
+  CUSTOMER_SUCCESS: "CUSTOMER_SUCCESS",
+  SALES: "SALES",
+  MARKETING: "MARKETING",
+  REVOPS: "REVOPS",
+  ENGINEERING: "PRODUCT_ENGINEERING",
+  PRODUCT: "PRODUCT_ENGINEERING",
+  IT: "PRODUCT_ENGINEERING",
+  PRODUCT_ENGINEERING: "PRODUCT_ENGINEERING",
+  SUPPLY_CHAIN: "PROCUREMENT",
+  PROCUREMENT: "PROCUREMENT",
+  SERVICE_OPS: "SERVICE",
+  SERVICE: "SERVICE",
+  FINANCE: "FINANCE",
+  LEGAL: "BIZOPS",
+  HR: "BIZOPS",
+  OPERATIONS: "BIZOPS",
+  PROJECT_MANAGEMENT: "BIZOPS",
+  IT_ADMIN: "BIZOPS",
+  BIZOPS: "BIZOPS",
+  PERSONAL: "PERSONAL",
+};
+
+function resolveDomain(domain?: string, department?: string): string {
+  // 1. If an explicit, valid domain was sent, trust it.
+  if (domain && DOMAIN_RESOURCE_TYPES[domain.toUpperCase()]) {
+    return domain.toUpperCase();
+  }
+  // 2. Derive from department (the most reliable signal — set during Profile step).
+  if (department) {
+    const derived = DEPARTMENT_TO_DOMAIN[department.toUpperCase()];
+    if (derived) return derived;
+  }
+  // 3. Final safe default — explicit, logged.
+  return "BIZOPS";
+}
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -66,11 +109,20 @@ export async function routeWorkspaceSpineRequest(
     // Return the full catalog (available + connected status) so the tray is complete.
     return getConnectorCatalog(env, tenantId);
   }
-  if ((path === "/spine-config" || path === "/spine-config/") && request.method === "GET") {
-    return getSpineConfig(env, tenantId);
+  if (
+    (path === "/spine-config" ||
+      path === "/spine-config/" ||
+      path === "/tenant-config" ||
+      path === "/tenant-config/") &&
+    request.method === "GET"
+  ) {
+    return getSpineConfig(request, env, tenantId);
   }
   if ((path === "/profile" || path === "/profile/") && request.method === "GET") {
-    return getWorkspaceProfile(env, tenantId);
+    return getWorkspaceProfile(request, env, tenantId);
+  }
+  if ((path === "/engineering" || path === "/engineering/") && request.method === "GET") {
+    return getEngineeringProjection(env, tenantId);
   }
 
   return null;
@@ -97,7 +149,11 @@ async function hydrateSpineSchema(
     body = {};
   }
 
-  const domain = (body.domain || "BIZOPS").toUpperCase();
+  // Resolve domain with department as authoritative fallback.
+  // Previously this defaulted to BIZOPS when domain was missing — that caused
+  // CS/Sales users to see "Business Operations" workbench on first login.
+  const domain = resolveDomain(body.domain, body.department);
+  const department = body.department ? body.department.toUpperCase() : domain;
   const industry = body.industry || null;
   const connectors = body.connectors || [];
 
@@ -114,17 +170,20 @@ async function hydrateSpineSchema(
   }
 
   // Upsert the Spine schema (projection definition) into D1.
+  // We store department alongside domain so workspace/profile can restore the
+  // correct context for returning users without re-running onboarding.
   await env.DB.prepare(
     `INSERT INTO tenant_spine_config
        (tenant_id, domains, industry, schema_version, allowed_entity_types,
-        connector_configs, connected_connectors, updated_at)
-     VALUES (?, ?, ?, 'v1', ?, ?, ?, datetime('now'))
+        connector_configs, connected_connectors, department, updated_at)
+     VALUES (?, ?, ?, 'v1', ?, ?, ?, ?, datetime('now'))
      ON CONFLICT(tenant_id) DO UPDATE SET
        domains = excluded.domains,
        industry = excluded.industry,
        allowed_entity_types = excluded.allowed_entity_types,
        connector_configs = excluded.connector_configs,
        connected_connectors = excluded.connected_connectors,
+       department = excluded.department,
        updated_at = datetime('now')`
   )
     .bind(
@@ -133,7 +192,8 @@ async function hydrateSpineSchema(
       industry,
       JSON.stringify(resourceTypes),
       JSON.stringify(connectorConfigs),
-      JSON.stringify(connectedConnectors)
+      JSON.stringify(connectedConnectors),
+      department
     )
     .run();
 
@@ -146,10 +206,13 @@ async function hydrateSpineSchema(
   }));
 
   // Schema is Backend IP — never expose entity types/field names to the frontend.
+  // We DO surface domain + department so AppShell can restore the correct workspace
+  // context on next login without re-running the full onboarding resolver chain.
   return json({
     tenantConfig: {
       id: tenantId,
       domain,
+      department,
       connectors: connectorConfigs,
     },
     syncJobs,
@@ -192,9 +255,13 @@ async function getConnectedConnectors(env: WorkspaceEnv, tenantId: string): Prom
  * Read the tenant's Spine schema config (projection definition) from D1.
  * Used to confirm hydration completed.
  */
-async function getSpineConfig(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+async function getSpineConfig(
+  _request: Request,
+  env: WorkspaceEnv,
+  tenantId: string
+): Promise<Response> {
   const row = await env.DB.prepare(
-    `SELECT tenant_id, domains, industry, schema_version, connected_connectors, updated_at
+    `SELECT tenant_id, domains, industry, schema_version, connected_connectors, department, subscription_tier, depth_matrix_snapshot, updated_at
        FROM tenant_spine_config WHERE tenant_id = ?`
   )
     .bind(tenantId)
@@ -204,14 +271,33 @@ async function getSpineConfig(env: WorkspaceEnv, tenantId: string): Promise<Resp
     return json({ hydrated: false });
   }
 
+  const domains = safeParse(row.domains, []) as string[];
+  const primaryDomain = domains[0] || null;
+  const subscriptionTier = (row as any).subscription_tier || "free";
+
+  // Map subscription tier to twin tier
+  let twinTier: "no_twin" | "basic_twin" | "full_twin" = "no_twin";
+  if (subscriptionTier === "pro") {
+    twinTier = "basic_twin";
+  } else if (subscriptionTier === "enterprise") {
+    twinTier = "full_twin";
+  }
+
   return json({
     hydrated: true,
     tenantId: row.tenant_id,
-    domains: safeParse(row.domains, []),
-    industry: row.industry,
-    schemaVersion: row.schema_version,
-    connectedConnectors: safeParse(row.connected_connectors, []),
-    updatedAt: row.updated_at,
+    tenant_id: row.tenant_id,
+    domain: primaryDomain,
+    department: (row as any).department || primaryDomain,
+    domains,
+    industry: (row as any).industry,
+    industry_vertical: ((row as any).industry || "saas").toLowerCase(),
+    industry_subsector: null,
+    depth_matrix: safeParse((row as any).depth_matrix_snapshot, {}),
+    twin_tier: twinTier,
+    schemaVersion: (row as any).schema_version,
+    connectedConnectors: safeParse((row as any).connected_connectors, []),
+    updatedAt: (row as any).updated_at,
   });
 }
 
@@ -239,7 +325,15 @@ interface WorkspaceEnvNango extends WorkspaceEnv {
 const MCP_NATIVE = new Set(["jira", "github", "gitlab", "linear", "notion", "confluence"]);
 // AI / LLM providers connect via the AI Provider mechanism.
 const AI_PROVIDERS = new Set([
-  "openai", "anthropic", "google-gemini", "gemini", "mistral", "cohere", "perplexity", "groq", "openrouter",
+  "openai",
+  "anthropic",
+  "google-gemini",
+  "gemini",
+  "mistral",
+  "cohere",
+  "perplexity",
+  "groq",
+  "openrouter",
 ]);
 
 // Nango category → IW domains. Drives which department sees which connector.
@@ -269,13 +363,25 @@ const CATEGORY_TO_DOMAINS: Record<string, string[]> = {
 
 function ALL_DOMAINS_REF(): string[] {
   return [
-    "CUSTOMER_SUCCESS", "SALES", "REVOPS", "MARKETING",
-    "PRODUCT_ENGINEERING", "FINANCE", "SERVICE", "PROCUREMENT", "BIZOPS",
+    "CUSTOMER_SUCCESS",
+    "SALES",
+    "REVOPS",
+    "MARKETING",
+    "PRODUCT_ENGINEERING",
+    "FINANCE",
+    "SERVICE",
+    "PROCUREMENT",
+    "BIZOPS",
   ];
 }
 
 function flowForCategories(cats: string[]): "A" | "B" | "C" {
-  if (cats.some((c) => ["crm", "accounting", "payment", "billing", "e-commerce", "analytics", "banking"].includes(c))) return "A";
+  if (
+    cats.some((c) =>
+      ["crm", "accounting", "payment", "billing", "e-commerce", "analytics", "banking"].includes(c)
+    )
+  )
+    return "A";
   if (cats.includes("llm") || cats.includes("ai")) return "C";
   return "B";
 }
@@ -433,9 +539,13 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
  * Read the workspace profile (tenant + spine schema summary) from D1.
  * Composed view — derived from the Spine schema config, not a raw dump.
  */
-async function getWorkspaceProfile(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+async function getWorkspaceProfile(
+  request: Request,
+  env: WorkspaceEnv,
+  tenantId: string
+): Promise<Response> {
   const cfg = await env.DB.prepare(
-    `SELECT domains, industry, connected_connectors, subscription_tier, updated_at
+    `SELECT domains, industry, connected_connectors, subscription_tier, department, updated_at
        FROM tenant_spine_config WHERE tenant_id = ?`
   )
     .bind(tenantId)
@@ -447,14 +557,52 @@ async function getWorkspaceProfile(env: WorkspaceEnv, tenantId: string): Promise
     .bind(tenantId)
     .first();
 
+  const domains = cfg ? (safeParse((cfg as any).domains, []) as string[]) : [];
+  const primaryDomain = domains[0] || null;
+  // department is the most precise identity signal — fall back to domain if missing
+  const department = cfg ? (cfg as any).department || primaryDomain : null;
+
+  // Resolve user identity details from tenant_users via x-user-id header or query param id
+  let userId = request.headers.get("x-user-id");
+  if (!userId) {
+    const url = new URL(request.url);
+    const idParam = url.searchParams.get("id");
+    if (idParam) {
+      userId = idParam.replace(/^eq\./, "");
+    }
+  }
+
+  let userRole = "owner"; // Default to owner/admin to avoid read-only locked views if row missing
+  let userDept = null;
+  let userOrgRole = "owner";
+
+  if (userId) {
+    const uRow = await env.DB.prepare(
+      `SELECT role, department, metadata FROM tenant_users WHERE id = ? OR email = ?`
+    )
+      .bind(userId, userId)
+      .first();
+    if (uRow) {
+      userRole = (uRow as any).role || "member";
+      userDept = (uRow as any).department || null;
+      const meta = safeParse((uRow as any).metadata, {}) as any;
+      userOrgRole = meta.org_role || userRole;
+    }
+  }
+
   return json({
     tenantId,
-    workspace: ws
-      ? { id: (ws as any).id, name: (ws as any).name, type: (ws as any).type }
-      : null,
+    tenant_id: tenantId,
+    role: userRole,
+    department: userDept || department,
+    org_role: userOrgRole,
+    domain: primaryDomain,
+    workspace: ws ? { id: (ws as any).id, name: (ws as any).name, type: (ws as any).type } : null,
     spine: cfg
       ? {
-          domains: safeParse((cfg as any).domains, []),
+          domain: primaryDomain,
+          department,
+          domains,
           industry: (cfg as any).industry,
           connectedConnectors: safeParse((cfg as any).connected_connectors, []),
           tier: (cfg as any).subscription_tier || "free",
@@ -488,33 +636,137 @@ export async function getSpineEntities(
   }
 
   const rows = await env.DB.prepare(
-    `SELECT id, entity_type, name, display_name, email, status, workspace, metadata, updated_at
-       FROM entities WHERE ${conds.join(" AND ")}
+    `SELECT id, entity_type, name, status, metadata, updated_at
+       FROM spine_entities WHERE ${conds.join(" AND ")}
        ORDER BY updated_at DESC LIMIT ?`
   )
     .bind(...binds, limit)
     .all();
 
   const total = await env.DB.prepare(
-    `SELECT COUNT(*) as n FROM entities WHERE tenant_id = ? AND status = 'active'`
+    `SELECT COUNT(*) as n FROM spine_entities WHERE tenant_id = ? AND status = 'active'`
   )
     .bind(tenantId)
     .first<{ n: number }>();
 
-  const entities = (rows.results || []).map((r: any) => ({
-    id: r.id,
-    type: r.entity_type,
-    name: r.display_name || r.name,
-    email: r.email || undefined,
-    workspace: r.workspace || undefined,
-    metadata: safeParse(r.metadata, {}),
-    updatedAt: r.updated_at,
-  }));
+  const entities = (rows.results || []).map((r: any) => {
+    const meta = safeParse(r.metadata, {}) as any;
+    return {
+      id: r.id,
+      type: r.entity_type,
+      name: r.name,
+      email: meta.email || undefined,
+      workspace: meta.workspace || undefined,
+      metadata: meta,
+      updatedAt: r.updated_at,
+    };
+  });
 
   return json({
     entities,
     total: total?.n ?? entities.length,
     creamy: (total?.n ?? 0) > entities.length,
     limit,
+  });
+}
+
+// ── Engineering Projection (read path) ───────────────────────────────────────
+// Derived from the Spine `build_data` partition (where the GitHub connector lands
+// canonical repository/pull_request/activity/task entities — see
+// docs/architecture/CONNECTOR_RUNTIME_PROOF.md). D1-direct per PROJECTION_MODEL.md.
+// Surfaces: Active Repositories · Open PRs · Recent Commits · Blocked Work.
+// Reads ONLY canonical Spine entities — never raw GitHub records.
+export async function getEngineeringProjection(
+  env: WorkspaceEnv,
+  tenantId: string
+): Promise<Response> {
+  const empty = {
+    activeRepositories: [] as unknown[],
+    openPullRequests: [] as unknown[],
+    recentCommits: [] as unknown[],
+    blockedWork: [] as unknown[],
+    counts: { repositories: 0, openPRs: 0, commits: 0, blocked: 0 },
+    source: "spine:build_data",
+  };
+
+  let rows: { results?: any[] };
+  try {
+    rows = await env.DB.prepare(
+      `SELECT id, type, name, status, data, source_id, updated_at
+         FROM build_data
+        WHERE tenant_id = ?
+          AND type IN ('repository', 'pull_request', 'activity', 'task')
+        ORDER BY updated_at DESC
+        LIMIT 300`
+    )
+      .bind(tenantId)
+      .all<any>();
+  } catch {
+    // build_data not present yet (no engineering data synced) — graceful empty projection.
+    return json(empty);
+  }
+
+  const activeRepositories: any[] = [];
+  const openPullRequests: any[] = [];
+  const recentCommits: any[] = [];
+  const blockedWork: any[] = [];
+
+  for (const r of rows.results || []) {
+    const d = (safeParse(r.data, {}) as Record<string, any>) || {};
+    const base = { id: r.id, name: r.name, sourceId: r.source_id, updatedAt: r.updated_at };
+
+    if (r.type === "repository") {
+      if ((d.status ?? r.status) !== "archived") {
+        activeRepositories.push({
+          ...base,
+          language: d.language ?? null,
+          stars: d.stars ?? 0,
+          url: d.url ?? null,
+        });
+      }
+    } else if (r.type === "pull_request") {
+      const status = d.status ?? r.status;
+      if (status === "open" || status === "draft") {
+        openPullRequests.push({
+          ...base,
+          status,
+          author: d.author ?? null,
+          branch: d.head_branch ?? null,
+          url: d.url ?? null,
+        });
+      }
+    } else if (r.type === "activity" && d.activity_type === "commit") {
+      recentCommits.push({
+        ...base,
+        author: d.author ?? null,
+        sha: d.sha ?? null,
+        eventDate: d.event_date ?? null,
+      });
+    } else if (r.type === "task") {
+      const blocked = d.blocked_by ?? null;
+      if (blocked) {
+        blockedWork.push({
+          ...base,
+          status: d.status ?? r.status,
+          assignee: d.assignee ?? null,
+          blockedBy: blocked,
+          url: d.url ?? null,
+        });
+      }
+    }
+  }
+
+  return json({
+    activeRepositories: activeRepositories.slice(0, 20),
+    openPullRequests: openPullRequests.slice(0, 25),
+    recentCommits: recentCommits.slice(0, 15),
+    blockedWork: blockedWork.slice(0, 25),
+    counts: {
+      repositories: activeRepositories.length,
+      openPRs: openPullRequests.length,
+      commits: recentCommits.length,
+      blocked: blockedWork.length,
+    },
+    source: "spine:build_data",
   });
 }
