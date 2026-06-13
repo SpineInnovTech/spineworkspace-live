@@ -19,7 +19,7 @@ const TABLE_ROUTE_MAP: Record<string, string> = {
   connectors: "/api/v1/workspace/connectors",
   entities: "/api/v1/pipeline/entities",
   profiles: "/api/v1/workspace/profile",
-  tenant_spine_config: "/api/v1/workspace/tenant-config",
+  tenant_spine_config: "/api/v1/workspace/spine-config",
   tenant_products: "/api/v1/workspace/tenant-products",
   product_catalog: "/api/v1/workspace/product-catalog",
   entity_type_map: "/api/v1/pipeline/entity-type-map",

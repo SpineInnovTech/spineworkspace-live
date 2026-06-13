@@ -51,7 +51,7 @@ import {
   Phone,
   RefreshCw,
   AlertTriangle,
-  Map,
+  Map as MapIcon,
   Shield,
   Plug,
   BookOpen,
@@ -142,7 +142,7 @@ const ICON_MAP: Record<string, any> = {
   Phone,
   RefreshCw,
   AlertTriangle,
-  Map,
+  Map: MapIcon,
   Shield,
   Plug,
   BookOpen,
@@ -170,7 +170,9 @@ const MODULE_PATH_MAP: Record<string, string> = {
   Home: "/work/dashboard",
   Projects: "/work/projects",
   Accounts: "/work/accounts",
+  Account: "/work/accounts",
   Contacts: "/work/contacts",
+  Contact: "/work/contacts",
   Meetings: "/work/meetings",
   Docs: "/work/docs",
   Tasks: "/work/tasks",
@@ -221,6 +223,13 @@ const MODULE_PATH_MAP: Record<string, string> = {
   Compliance: "/work/compliance",
   "Data Governance": "/work/data-governance",
   "Invoice Approvals": "/work/invoice-approvals",
+  Integrations: "/work/integrations",
+  Knowledge: "/work/knowledge",
+  "Entity 360": "/work/entity-360",
+  "Duplicate Resolution": "/work/duplicate-resolution",
+  "CEO View": "/work/ceo-view",
+  "COO View": "/work/coo-view",
+  "CIO / CTO View": "/work/cio-cto-view",
   Billing: "/work/billing",
   Accounting: "/work/accounting",
   "Tax Compliance": "/work/tax",
@@ -239,6 +248,17 @@ const MODULE_PATH_MAP: Record<string, string> = {
 const DEFAULT_WORK_PATH = "/work/dashboard";
 const DEFAULT_PERSONAL_PATH = "/personal/dashboard";
 
+function normalizeNavigationToken(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/^\/app\//, "")
+    .replace(/^\//, "")
+    .replace(/\?.*$/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export function WorkspaceShellNew({
   domain,
   userName,
@@ -254,9 +274,10 @@ export function WorkspaceShellNew({
 
   const pathFromUrl = (() => {
     const p = location.pathname;
+    const fullPath = `${location.pathname}${location.search}`;
     if (p === "/app/settings") return "/work/settings";
     if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
-      return p.replace(/^\/app/, ""); // "/app/work/dashboard" -> "/work/dashboard"
+      return fullPath.replace(/^\/app/, ""); // "/app/work/dashboard?x=1" -> "/work/dashboard?x=1"
     }
     return null;
   })();
@@ -265,17 +286,20 @@ export function WorkspaceShellNew({
   const [activeView, setActiveView] = useState<WorkspaceView>(initialView);
   const [activePath, setActivePath] = useState(pathFromUrl || initialPath || defaultPath);
 
-  // Custom domains if business user
-  const [activeDomain, setActiveDomain] = useState<Domain>(domain);
+  // Domain is IMMUTABLE — always the user's role domain from onboarding.
+  // Users do not switch between domains. They switch between Work and Personal views only.
+  // activeDomain is only kept as a ref to domain prop for contentDomain derivation.
+  const activeDomain = domain;
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   // Sync URL when activePath changes (e.g. nav click)
   useEffect(() => {
     const targetPath = `/app${activePath}`;
-    if (location.pathname !== targetPath) {
+    const currentPath = `${location.pathname}${location.search}`;
+    if (currentPath !== targetPath) {
       navigate(targetPath, { replace: true });
     }
-  }, [activePath, navigate, location.pathname]);
+  }, [activePath, navigate, location.pathname, location.search]);
 
   // Sync activePath when URL changes externally (e.g. browser back, deep link)
   useEffect(() => {
@@ -358,9 +382,30 @@ export function WorkspaceShellNew({
         : workProductNav.length > 0
           ? workProductNav
           : domainWorkNav;
+  const navigationPathIndex = useMemo(() => {
+    const index = new Map<string, string>();
+    const add = (key: string | undefined, path: string) => {
+      if (!key) return;
+      const normalized = normalizeNavigationToken(key);
+      if (!normalized || index.has(normalized)) return;
+      index.set(normalized, path);
+    };
 
-  // Extract moduleId from activePath: "/work/dashboard" → "dashboard"
-  const moduleId = activePath.split("/").pop() || "dashboard";
+    Object.entries(MODULE_PATH_MAP).forEach(([key, path]) => add(key, path));
+    currentNav.forEach((section) => {
+      section.items.forEach((item) => {
+        add(item.id, item.path);
+        add(item.label, item.path);
+        add(item.path, item.path);
+      });
+    });
+
+    return index;
+  }, [currentNav]);
+
+  // Extract moduleId from activePath: "/work/dashboard?foo=bar" → "dashboard"
+  const modulePath = activePath.split("?")[0];
+  const moduleId = modulePath.split("/").pop() || "dashboard";
   // For content routing, personal view uses PERSONAL domain
   const contentDomain = activeView === "PERSONAL" ? ("PERSONAL" as Domain) : activeDomain;
 
@@ -406,19 +451,36 @@ export function WorkspaceShellNew({
     };
   }, [userMenuOpen]);
 
-  const resolveNavigationTarget = useCallback((value: string) => {
-    if (value.startsWith("/")) return value;
-    return MODULE_PATH_MAP[value] || "/work/dashboard";
-  }, []);
+  const resolveNavigationTarget = useCallback(
+    (value: string) => {
+      if (value.startsWith("/")) return value;
+
+      const normalized = normalizeNavigationToken(value);
+      if (!normalized) return DEFAULT_WORK_PATH;
+
+      const exact = navigationPathIndex.get(normalized);
+      if (exact) return exact;
+
+      const singularOrPlural = normalized.endsWith("s")
+        ? normalized.slice(0, -1)
+        : `${normalized}s`;
+      const fallback = navigationPathIndex.get(singularOrPlural);
+      if (fallback) return fallback;
+
+      return DEFAULT_WORK_PATH;
+    },
+    [navigationPathIndex]
+  );
 
   const handleNavigate = useCallback(
     (pathOrModule: string) => {
       const path = resolveNavigationTarget(pathOrModule);
       setActivePath(path);
+      const pathRoot = path.split("?")[0];
       // Determine view from path
-      if (path.startsWith("/personal")) {
+      if (pathRoot.startsWith("/personal")) {
         setActiveView("PERSONAL");
-      } else if (path.startsWith("/work")) {
+      } else if (pathRoot.startsWith("/work")) {
         setActiveView("WORK");
       }
     },
@@ -857,7 +919,8 @@ export function WorkspaceShellNew({
             </span>
           </div>
 
-          {/* Workspace / Domain Selector */}
+          {/* Workspace / View Selector — 2 options only: Work (role domain) + Personal */}
+          {/* Domain is LOCKED to the user's role. No domain switching. */}
           <div className="p-4 border-b border-border shrink-0 relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -889,14 +952,38 @@ export function WorkspaceShellNew({
               <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
             </button>
 
-            {/* Dropdown Menu */}
+            {/* Dropdown — exactly 2 options: Personal Space + Work (role domain) */}
             {isDropdownOpen && (
               <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-card border border-border shadow-lg rounded-xl overflow-hidden z-50 py-1">
-                {/* Personal View (Available to everyone) */}
+                {/* Work view — always the user's role domain, never switchable */}
+                <button
+                  onClick={() => {
+                    setActiveView("WORK");
+                    setActivePath(DEFAULT_WORK_PATH);
+                    setIsDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
+                >
+                  <div
+                    className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
+                    style={{ background: domainConfig.theme.accentGradient }}
+                  >
+                    {domainConfig.icon}
+                  </div>
+                  <div>
+                    <div className="text-[12px] font-bold text-foreground">
+                      {workProduct?.display_name ?? domainConfig.label}
+                    </div>
+                    <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
+                      Work
+                    </div>
+                  </div>
+                </button>
+
+                {/* Personal view — private space, same for every user */}
                 <button
                   onClick={() => {
                     setActiveView("PERSONAL");
-                    setActiveDomain(domain); // reset domain back to original just in case
                     setActivePath(DEFAULT_PERSONAL_PATH);
                     setIsDropdownOpen(false);
                   }}
@@ -914,61 +1001,6 @@ export function WorkspaceShellNew({
                     </div>
                   </div>
                 </button>
-
-                {useCase !== "business" ? (
-                  // Normal User: Only Personal and their primary Work Product
-                  <button
-                    onClick={() => {
-                      setActiveView("WORK");
-                      setActiveDomain(domain);
-                      setActivePath(DEFAULT_WORK_PATH);
-                      setIsDropdownOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
-                  >
-                    <div
-                      className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
-                      style={{ background: getDomainConfig(domain).theme.accentGradient }}
-                    >
-                      {getDomainConfig(domain).icon}
-                    </div>
-                    <div>
-                      <div className="text-[12px] font-bold text-foreground">
-                        {workProduct?.display_name ?? getDomainConfig(domain).label}
-                      </div>
-                      <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
-                        Primary Work
-                      </div>
-                    </div>
-                  </button>
-                ) : (
-                  // Business User: Same as normal — Personal + primary product
-                  // BizOps users get cross-department access via product nav items
-                  <button
-                    onClick={() => {
-                      setActiveView("WORK");
-                      setActiveDomain(domain);
-                      setActivePath(DEFAULT_WORK_PATH);
-                      setIsDropdownOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
-                  >
-                    <div
-                      className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
-                      style={{ background: getDomainConfig(domain).theme.accentGradient }}
-                    >
-                      {getDomainConfig(domain).icon}
-                    </div>
-                    <div>
-                      <div className="text-[12px] font-bold text-foreground">
-                        {workProduct?.display_name ?? getDomainConfig(domain).label}
-                      </div>
-                      <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
-                        Work
-                      </div>
-                    </div>
-                  </button>
-                )}
               </div>
             )}
             {/* Overlay to close dropdown */}
