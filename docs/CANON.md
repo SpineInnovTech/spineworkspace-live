@@ -8,9 +8,17 @@ The architecture lives in **code + a small set of canon docs**. Everything else 
 history, or a point-in-time snapshot. When any doc contradicts the canon below, **the canon wins**.
 This file exists to end documentation sprawl: it tells you which docs to trust.
 
+**Every doc belongs to one tier:**
+
+| Tier               | Meaning                                   | Rule                                                           |
+| ------------------ | ----------------------------------------- | -------------------------------------------------------------- |
+| **A — Canon**      | The authoritative architecture set        | Keep current; code points here                                 |
+| **B — Derived**    | Specs, marketing, GTM, design, dev guides | Must reference Canon; align when touched                       |
+| **C — Historical** | Dated snapshots of a past era             | Archive/banner; never silently rewrite, never trust as current |
+
 ---
 
-## 1. Canon (authoritative — keep current)
+## Tier A — Canon (authoritative; keep current)
 
 | Topic                                                        | Doc                                                  |
 | ------------------------------------------------------------ | ---------------------------------------------------- |
@@ -39,7 +47,24 @@ they can document the migration; it blocks new retired-tech usage everywhere els
 - **No** Supabase / dual-write / CouchDB / VPS in the product. Hostinger = IW ops only (Customer Zero).
 - **Connectors:** Nango. **MCP:** first-class surface (`mcp.integratewise.ai`).
 
-## 3. Historical / point-in-time (do NOT trust as current)
+## Tier B — Derived (must reference Canon)
+
+These are real, active docs — but they are **downstream** of Tier A. They may describe _how_ and
+_for whom_, never redefine _what_. When a Tier B doc states architecture, it must match Tier A; fix
+drift when you touch it. If a Tier B doc and Canon disagree, Canon wins.
+
+| Category                      | Location                                                      | References                                   |
+| ----------------------------- | ------------------------------------------------------------- | -------------------------------------------- |
+| Feature specs                 | `.kiro/specs/**`                                              | the relevant Tier A doc                      |
+| Public / marketing / GTM      | `docs/public/**`                                              | `PRODUCT_ARCHITECTURE.md` (identity, naming) |
+| Design specs                  | `docs/public/design/**`                                       | `PROJECTION_MODEL.md`, journey blueprint     |
+| Developer / operations guides | `docs/internal/operations/**`, `docs/FOLDER_MONITOR_SETUP.md` | `AGENTS.md`, `CF_WIRE_STATUS.md`             |
+| Product catalog / features    | `docs/public/product/**`                                      | `PRODUCT_ARCHITECTURE.md`                    |
+
+"Knowledge workspace" as a plain-language descriptor is allowed in Tier B; the product **name** is
+IW Continuity Bridge.
+
+## Tier C — Historical / point-in-time (do NOT trust as current)
 
 These are dated records kept for lineage. They describe the state at their time of writing and are
 **not** maintained. Read them as history, never as current architecture:
@@ -49,15 +74,17 @@ These are dated records kept for lineage. They describe the state at their time 
 - `docs/ip/**` — superseded IP/tech provisioning docs (carry their own banners)
 - `docs/internal/promotions/ARCHITECTURE_ALIGNMENT_v*.md` — versioned alignment snapshots
 
-If you need the current answer, go to §1, not here.
+If you need the current answer, go to Tier A, not here.
 
-## 4. Sweep policy (how we keep docs clean)
+## Sweep policy (how we keep docs clean)
 
-1. New architecture decisions update `AGENTS.md` (a DECISION block) **and** the relevant canon doc.
-2. Canon docs point at code; they never fork enumerations that live in code.
-3. Active docs that state architecture must match the canon; fix factual drift when touched.
-4. Historical/snapshot docs are left as-is (dated records) — never silently rewritten.
+1. New architecture decisions update `AGENTS.md` (a DECISION block) **and** the relevant Tier A doc.
+2. Tier A docs point at code; they never fork enumerations that live in code.
+3. Tier B docs that state architecture must match Tier A; fix factual drift when touched.
+4. Tier C docs are left as-is (dated records) — banner, don't rewrite.
 5. The drift gate prevents new retired-tech usage in code and non-canon docs.
+6. Reduce doc count over time: when a doc is fully covered by Canon, archive it (Tier C banner) —
+   do not maintain two sources of the same truth.
 
 ---
 
