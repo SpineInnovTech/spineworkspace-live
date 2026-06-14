@@ -47,6 +47,11 @@
   --iw-red: #8b2020;
   --iw-red-pale: #f5e0e0;
 
+  /* Cool accents (used in gradients) + neutral surface */
+  --iw-navy: #14233d;
+  --iw-indigo: #4338ca;
+  --cloud: #eef1f4;
+
   /* ── 2. SEMANTIC TOKENS ────────────────────────────────────────────
      Purpose-mapped. Use these in components. */
 

@@ -201,6 +201,11 @@ body,
   --color-iw-slate: var(--iw-slate);
   --color-iw-slate-mid: var(--iw-slate-mid);
   --color-iw-red: var(--iw-red);
+  --color-iw-red-pale: var(--iw-red-pale);
+  --color-iw-navy: var(--iw-navy);
+  --color-iw-indigo: var(--iw-indigo);
+  --color-iw-text-secondary: var(--iw-text-secondary);
+  --color-cloud: var(--cloud);
 
   /* Typography */
   --font-iw-display: "Bebas Neue", sans-serif;
