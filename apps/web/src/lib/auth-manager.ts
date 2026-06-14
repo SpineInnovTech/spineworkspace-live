@@ -235,7 +235,9 @@ class AuthManagerImpl implements IAuthManager {
     // Store token for page reload persistence
     try {
       localStorage.setItem(ACCESS_TOKEN_KEY, token);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     // Schedule proactive refresh
     this._scheduleProactiveRefresh(expiresAt);
@@ -326,7 +328,9 @@ class AuthManagerImpl implements IAuthManager {
     // Clear stored JWT
     try {
       localStorage.removeItem(ACCESS_TOKEN_KEY);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     this._clearSession();
     this._emitEvent("SIGNED_OUT", null);
@@ -391,11 +395,43 @@ class AuthManagerImpl implements IAuthManager {
 
       // Token still valid — restore session
       this._setSession(storedToken);
+
+      // Validate the restored token against the server in the background. A local
+      // `exp` decode proves the token isn't expired — NOT that it's still accepted
+      // (e.g. revoked/rotated server-side). Non-blocking: fast boot is preserved and
+      // the session is cleared only if the gateway explicitly rejects the token.
+      void this._validateSessionWithServer(storedToken);
     } catch {
       this._clearSession();
     } finally {
       this._initialized = true;
       this._initPromise = null;
+    }
+  }
+
+  /**
+   * Validate the restored session token against the gateway (`GET /api/v1/auth/me`).
+   * Runs in the background on load. Clears the session ONLY on an explicit auth
+   * rejection (401/403); tolerates offline / 5xx so the app stays usable.
+   */
+  private async _validateSessionWithServer(token: string): Promise<void> {
+    try {
+      const response = await fetch(`${AUTH_BASE_URL}/api/v1/auth/me`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.status === 401 || response.status === 403) {
+        try {
+          localStorage.removeItem(ACCESS_TOKEN_KEY);
+        } catch {
+          /* ignore */
+        }
+        this._clearSession();
+        this._emitEvent("SIGNED_OUT", null);
+      }
+      // 200 (valid) or network/5xx (transient) → keep the locally-restored session.
+    } catch {
+      // Network error — keep the locally-restored session (offline-friendly).
     }
   }
 
