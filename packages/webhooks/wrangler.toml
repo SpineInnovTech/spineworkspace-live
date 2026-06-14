@@ -55,5 +55,5 @@ head_sampling_rate = 1
 # Note: CPU limits require paid plan
 
 [dev]
-port = 8802
+port = 8803
 inspector_port = 9263

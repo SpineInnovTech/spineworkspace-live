@@ -26,7 +26,7 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
       headers: {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
         "Access-Control-Max-Age": "86400",
       },
     });
@@ -408,7 +408,7 @@ function json(data: any, status = 200): Response {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
     },
   });
 }

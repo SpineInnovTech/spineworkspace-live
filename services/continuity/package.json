@@ -5,7 +5,7 @@
   "description": "Supabase-backed conversational continuity layer for IntegrateWise",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --inspector-port=0",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit"
   },

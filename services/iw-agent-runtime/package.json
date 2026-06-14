@@ -5,7 +5,7 @@
   "description": "Tenant-isolated, Cloudflare-native user-facing agent runtime for IntegrateWise",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --inspector-port=0",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit"
   },

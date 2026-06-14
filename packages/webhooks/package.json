@@ -4,7 +4,7 @@
   "description": "IntegrateWise Webhook Ingress - Cloudflare Worker",
   "main": "src/worker.ts",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --inspector-port=0",
     "deploy": "wrangler deploy",
     "deploy:prod": "wrangler deploy --env production",
     "tail": "wrangler tail --env production"

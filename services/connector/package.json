@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --inspector-port=0",
     "deploy": "wrangler deploy",
     "build": "echo 'integratewise-connector: bundled by wrangler at deploy'",
     "typecheck": "tsc --noEmit",
