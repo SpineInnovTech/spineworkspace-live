@@ -4,7 +4,7 @@
   "description": "HubSpot CRM data sync service for IntegrateWise",
   "main": "src/index.ts",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --inspector-port=0",
     "deploy:dev": "wrangler deploy --env dev",
     "deploy:prd": "wrangler deploy --env prd",
     "test": "vitest run --passWithNoTests"

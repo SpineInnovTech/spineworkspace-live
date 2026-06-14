@@ -14,3 +14,8 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 [[services]]
 binding = "PIPELINE"
 service = "integratewise-pipeline"
+
+
+[dev]
+port = 8805
+inspector_port = 9265
