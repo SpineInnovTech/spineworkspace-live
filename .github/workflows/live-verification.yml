@@ -74,6 +74,11 @@ jobs:
         # regression is the first thing surfaced. (Proven bidirectional locally.)
         run: pnpm --filter @integratewise/web exec playwright test projection-context --project=chromium
 
+      - name: Onboarding + user-landing verification
+        # Verifies the landing decision (unauthenticated → login; new user → onboarding;
+        # returning onboarded user → workspace) and onboarding step progression.
+        run: pnpm --filter @integratewise/web exec playwright test onboarding-journey --project=chromium
+
       - name: E2E tests (auto-starts dev server per playwright.config.ts)
         run: pnpm --filter @integratewise/web exec playwright test --project=chromium
 
