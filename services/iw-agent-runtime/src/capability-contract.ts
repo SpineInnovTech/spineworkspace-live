@@ -29,7 +29,8 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
   runtime: {
     platform: "cloudflare-agents-sdk",
     worker: "iw-agent-runtime",
-    durable_objects: "TwinAgent (TWIN_AGENT) + TenantBrainDO (TENANT_BRAIN) — 100% Cloudflare-native stateful DOs",
+    durable_objects:
+      "TwinAgent (TWIN_AGENT) + TenantBrainDO (TENANT_BRAIN) — 100% Cloudflare-native stateful DOs",
     url: "https://agent-runtime.integratewise.ai",
   },
   inference: {
@@ -61,6 +62,7 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
       "book.search_by_entity",
       "spine.entity.get",
       "spine.entity.list",
+      "spine.engineering",
       "signal.list",
       "proposal.list",
     ],
