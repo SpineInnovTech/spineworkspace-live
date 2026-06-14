@@ -3,7 +3,7 @@ import { gatewayChat } from "./ai-gateway";
 import { aiSearch, conversationalSearch, contextFromHits } from "./ai-search";
 import { emitTriageInput } from "./memory-pipeline";
 import { mcpSearch, mcpToolCall } from "./mcp";
-import { spineHealth, spineReadMemory } from "./spine";
+import { spineHealth, spineReadMemory, spineReadEngineering } from "./spine";
 
 export async function retrieveContext(env: Env, tenantId: string, query: string) {
   const [aiHits, convHits, mcpHits] = await Promise.all([
@@ -11,9 +11,9 @@ export async function retrieveContext(env: Env, tenantId: string, query: string)
     conversationalSearch(env, tenantId, query, 4).catch(() => []),
     mcpSearch(env, tenantId, query, 4).catch(() => []),
   ]);
-  
+
   const all = [...convHits, ...aiHits, ...mcpHits];
-  
+
   return {
     hits: all,
     context: contextFromHits(all),
@@ -34,7 +34,10 @@ export async function ecosystemCall(env: Env, call: EcosystemCallParams): Promis
     case "ai-gateway":
       return gatewayChat(
         env,
-        (call.params?.messages as Array<{ role: "system" | "user" | "assistant"; content: string }>) || [],
+        (call.params?.messages as Array<{
+          role: "system" | "user" | "assistant";
+          content: string;
+        }>) || [],
         call.params?.model as string
       );
     case "continuity":
@@ -43,7 +46,7 @@ export async function ecosystemCall(env: Env, call: EcosystemCallParams): Promis
         session_id: String(call.params?.session_id || ""),
         agent_id: String(call.params?.agent_id || "twin-agent"),
         content: String(call.params?.content || ""),
-        kind: call.params?.kind as any || "ai_chat",
+        kind: (call.params?.kind as any) || "ai_chat",
       };
       return emitTriageInput(env, tenantId, logParams, Boolean(call.params?.sync));
     }
@@ -53,7 +56,9 @@ export async function ecosystemCall(env: Env, call: EcosystemCallParams): Promis
     case "spine":
     case "pipeline":
       if (call.action === "health") return spineHealth(env);
-      if (call.action === "read_memory") return spineReadMemory(env, tenantId, Number(call.params?.limit || 10));
+      if (call.action === "read_memory")
+        return spineReadMemory(env, tenantId, Number(call.params?.limit || 10));
+      if (call.action === "read_engineering") return spineReadEngineering(env, tenantId);
       throw new Error(`Unknown spine action: ${call.action}`);
     case "ai-search":
       return retrieveContext(env, tenantId, String(call.params?.query || ""));
