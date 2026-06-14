@@ -114,6 +114,13 @@ function WorkView({
     { limit: 100 }
   );
 
+  // Live dynamic surfaces: AI insights, signals, recent activity (timeline).
+  // Previously simulated — now read from the Spine (empty until data is synced).
+  const { data: dynamicBatch } = useWorkspaceEntitiesBatch(
+    ["generated_insight", "signal", "activity"],
+    { limit: 12 }
+  );
+
   // Build metric tiles from projection + counts
   const metricTiles = useMemo(() => {
     return metrics.slice(0, 4).map((m) => ({
@@ -178,61 +185,34 @@ function WorkView({
   const features = connectorBatch.feature ?? [];
   const roadmapItems = connectorBatch.roadmap_item ?? [];
 
-  // Simulated insights (will come from L2 in production)
-  const insights = useMemo(
-    () => [
-      {
-        id: "1",
-        title: "Pipeline velocity slowing",
-        description: "3 deals stalled in negotiation for >14 days. Consider escalation.",
-        confidence: 87,
-        severity: "high" as const,
-        entityType: "Deal",
-        suggestedAction: "Review stalled deals",
-      },
-      {
-        id: "2",
-        title: "ARR at risk",
-        description: "2 accounts showing declining health scores. Renewal in 60 days.",
-        confidence: 92,
-        severity: "critical" as const,
-        entityType: "Account",
-        suggestedAction: "Schedule health calls",
-      },
-    ],
-    []
-  );
+  // Live AI insights from the Spine (generated_insight + signal). Empty when none.
+  const insights = useMemo(() => {
+    const rows = [
+      ...((dynamicBatch.generated_insight as any[]) ?? []),
+      ...((dynamicBatch.signal as any[]) ?? []),
+    ];
+    return rows.slice(0, 6).map((r: any, i: number) => ({
+      id: String(r.id ?? i),
+      title: r.title || r.name || "Insight",
+      description: r.description || r.recommendation || r.summary || "",
+      confidence: Math.round(Number(r.confidence ?? r.score ?? 0)),
+      severity: (r.severity || r.priority || "medium") as "low" | "medium" | "high" | "critical",
+      entityType: r.entity_type || r.domain || "Insight",
+      suggestedAction: r.recommendation || r.suggested_action || undefined,
+    }));
+  }, [dynamicBatch]);
 
-  // Simulated timeline (will come from continuity_objects in production)
-  const timelineEvents = useMemo(
-    () => [
-      {
-        id: "1",
-        timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-        type: "ingest" as const,
-        title: "HubSpot sync completed",
-        description: "47 contacts, 12 deals ingested and normalized to spine.",
-        source: "HubSpot",
-      },
-      {
-        id: "2",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-        type: "curate" as const,
-        title: "AI proposed 3 opportunities",
-        description: "From Gmail threads with Acme Corp, TechStart, and CloudNine.",
-        entityName: "Acme Corp",
-      },
-      {
-        id: "3",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
-        type: "approve" as const,
-        title: "Renewal forecast approved",
-        description: "Q2 renewal projection updated and written back to Salesforce.",
-        actor: "Nirmal",
-      },
-    ],
-    []
-  );
+  // Live timeline from recent Spine activity entities. Empty when none.
+  const timelineEvents = useMemo(() => {
+    return ((dynamicBatch.activity as any[]) ?? []).slice(0, 8).map((r: any, i: number) => ({
+      id: String(r.id ?? i),
+      timestamp: r.event_date || r.updated_at || r.created_at || new Date().toISOString(),
+      type: "ingest" as const,
+      title: r.name || r.title || "Activity",
+      description: r.description || "",
+      source: r.source_tool || r.source || undefined,
+    }));
+  }, [dynamicBatch]);
 
   // Real governance items from HITL queue
   const {
@@ -639,6 +619,9 @@ function WorkView({
 export function BizOpsWorkbench() {
   const { user, tenant, modules, entityTypes, metrics, canAct, canApprove, isLoading, error } =
     useProjection();
+  // Live "system health" header: real connected-source count from the Spine.
+  const { counts: sourceCounts } = useSpineEntityCounts(["connector", "integration"]);
+  const sourcesSynced = (sourceCounts.connector ?? 0) + (sourceCounts.integration ?? 0);
   const [activeTab, setActiveTab] = useState("work");
 
   if (isLoading) {
@@ -674,11 +657,13 @@ export function BizOpsWorkbench() {
           <div className="flex items-center gap-2">
             <HealthRing
               label="System Health"
-              score={94}
+              score={sourcesSynced > 0 ? 100 : 0}
               size={60}
               strokeWidth={4}
-              status="healthy"
-              sublabel="3 sources synced"
+              status={sourcesSynced > 0 ? "healthy" : "warning"}
+              sublabel={
+                sourcesSynced > 0 ? `${sourcesSynced} sources synced` : "No sources synced"
+              }
             />
           </div>
         </div>
