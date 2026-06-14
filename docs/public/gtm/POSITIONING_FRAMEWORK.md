@@ -19,6 +19,99 @@
 
 ---
 
+## PART 0: THE CORE NARRATIVE — LEAD WITH THIS
+
+> This is the organizing story for the website, LinkedIn, the pitch, and demos.
+> Everything below it (the 20 products, Spine, Twin, projections) is **mechanism** —
+> it supports the promise; it is not the promise. Doctrine: IntegrateWise is the
+> **IW Continuity Bridge** — NOT an OS, NOT a platform, NOT a tool (AGENTS.md, DECISION 23).
+> So we never lead with "Operating System" or "Platform"; we lead with the promise.
+
+### The one truth we are selling
+
+We are not selling Continuity, Memory, Projections, or a Digital Twin.
+We are selling **trust in AI again** — AI that behaves the way people expected it to behave the first time.
+
+> **"This is what you wanted. How you wanted it to work."**
+> You tell it once. It remembers. It follows through. It finishes the work.
+
+### The demotion story (the opening)
+
+> He adopted AI six months ago. He told his team about it. He genuinely believed it
+> would change how he works. Today he uses it to write emails. Not because he stopped
+> believing in AI — because every time he trusted it with something real (a client brief,
+> a sales sequence, an account query) it let him down in a way that cost him time, not
+> saved it. It forgot what he told it. It stopped halfway through. It gave him a confident,
+> completely wrong answer. So he demoted it. Quietly. Without announcing it.
+> **That is the gap IntegrateWise was built to close.**
+
+### The market = the 80% who quietly demoted it
+
+Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'll figure
+it out anyway). The market is **the people who tried, believed, and got disappointed** — and
+now use AI only for low-risk work. They already crossed adoption. They don't need education.
+**They need their trust restored.**
+
+### The four enemies (our vocabulary — use these words)
+
+| Enemy             | How the user says it                              | What it is                      |
+| ----------------- | ------------------------------------------------- | ------------------------------- |
+| **Amnesia**       | "I told it once. It forgot."                      | No persistent, governed memory  |
+| **Babysitting**   | "It stops halfway. I have to keep nudging."       | No follow-through to completion |
+| **Hallucination** | "It says things confidently — and they're wrong." | No grounding in verified truth  |
+| **Human API**     | "I'm the one copy-pasting between tools."         | The user is the integration     |
+
+### Frustration → what IntegrateWise does (same plain language both sides)
+
+| What he says                   | What IntegrateWise does                                               |
+| ------------------------------ | --------------------------------------------------------------------- |
+| "Remember what I told you."    | Briefed once, it holds — governed memory on the Spine                 |
+| "Don't make me repeat myself." | Context persists across sessions, tools, and AIs                      |
+| "Don't make things up."        | Answers are grounded in the Spine (verified truth), with evidence     |
+| "Finish the work."             | The Twin follows through to completion, asking approval before acting |
+| "Stop making me the glue."     | Connect once; your tools talk through the Spine                       |
+
+### The arc (Before → Today → Promise → Mechanism → Outcome)
+
+```text
+BEFORE      AI looked magical → then it forgot → drifted → got things wrong → became one more thing to manage
+TODAY       Most people still use AI — but only for low-risk work (the quiet demotion)
+PROMISE     "This is what you wanted. How you wanted it to work."
+MECHANISM   Spine (memory/truth) · Twin (follow-through) · Governance (approval) · Continuity (it persists)
+OUTCOME     You tell it once. It remembers. It follows through. It finishes the work.
+```
+
+### Personas — same gap, different desk
+
+- **Arjun, founder/engineer, Bangalore** — "Context rot. It goes off-script halfway through a build."
+- **Priya, head of sales, Mumbai** — "I re-paste the client brief into a new chat every follow-up."
+- **Vikram, accounts/ops lead, Hyderabad** — "Inconsistent answers on numbers I can't afford to get wrong."
+
+Different jobs. **Same demotion moment. Same four things they needed.** One pitch for all three.
+
+### Approved lines
+
+- **Promise (lead):** "This is what you wanted. How you wanted it to work."
+- **Sharp form:** "AI that doesn't forget what you told it — and finishes what you started."
+- **Architecture sub-line (category, never paired with 'OS/Platform'):** "One Surface. One Spine. One Twin."
+- **Founder/N×M frame:** "You stopped being the integration between your own tools."
+- ❌ **Do not use:** "Operating System", "Platform", "Capability Fabric" as the product category (DECISION 23).
+
+### Demo focus (what to actually show)
+
+Do **not** demo the Projection Engine, Canonical Mapper, or Engineering Projection internals. Demo the moment:
+
+```text
+A user tells the system something →
+the system remembers →
+it acts consistently →
+it comes back tomorrow and still knows.
+```
+
+That is the moment they think: _"This is how I expected AI to work the first time."_
+
+---
+
 ## PART 1: WHAT INTEGRATEWISE IS
 
 ### The 30-Second Pitch
@@ -29,7 +122,9 @@ IntegrateWise connects your tools, builds a single source of truth (the Spine), 
 
 ### One-Liner
 
-A Knowledge Workspace over the Spine, powered by AI.
+**Lead (promise):** AI that remembers what you told it, finishes what it started, and doesn't make things up.
+
+**Descriptor (secondary):** A knowledge workspace over the Spine, powered by AI — the IW Continuity Bridge.
 
 ### The Trust Line (TruthLayer)
 
