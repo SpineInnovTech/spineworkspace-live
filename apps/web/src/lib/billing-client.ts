@@ -292,7 +292,7 @@ export class BillingClient {
         // Could be populated with user data
       },
       theme: {
-        color: "#0a0a0a",
+        color: "#0c0c0c",
       },
     };
 

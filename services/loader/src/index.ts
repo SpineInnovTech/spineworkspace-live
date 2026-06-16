@@ -86,6 +86,42 @@ async function saveJob(env: LoaderEnv, job: CreamyJob): Promise<void> {
   });
 }
 
+/**
+ * Write/merge the connector-sync status marker (`sync:{tenant}:{provider}`) so the
+ * connector-sync Full/Delta scheduler sees that creamy started for this connector.
+ * `last_creamy_at` anchors the 24–48h Full-hydration timer; the first creamy wins
+ * (we never reset it on re-trigger). Shared status key with connector-sync.
+ */
+async function writeCreamyStatusMarker(
+  env: LoaderEnv,
+  tenantId: string,
+  connector: string
+): Promise<void> {
+  if (!env.CONNECTOR_STATUS) return;
+  try {
+    const key = `sync:${tenantId}:${connector}`;
+    const now = new Date().toISOString();
+    const raw = await env.CONNECTOR_STATUS.get(key);
+    const existing = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    const merged = {
+      ...existing,
+      provider: connector,
+      status: "healthy",
+      last_creamy_at: (existing.last_creamy_at as string) || now,
+      lastSyncStarted: now,
+    };
+    // 30-day TTL — must persist between scheduler runs.
+    await env.CONNECTOR_STATUS.put(key, JSON.stringify(merged), {
+      expirationTtl: 30 * 24 * 60 * 60,
+    });
+  } catch (err) {
+    console.warn(
+      "[Loader] Failed to write creamy status marker (non-fatal):",
+      err instanceof Error ? err.message : err
+    );
+  }
+}
+
 // ───────────────────────────────────────────────────────────────────────
 // Schema Resolution
 // ───────────────────────────────────────────────────────────────────────
@@ -319,15 +355,29 @@ app.post("/internal/creamy", async (c) => {
     // Persist job in KV (survives worker eviction)
     await saveJob(c.env, job);
 
-    // Update onboarding state with job ID
-    const { neon } = await import("@neondatabase/serverless");
-    const sql = neon(c.env.DATABASE_URL);
+    // Mark the connector-sync status so the Full/Delta scheduler (connector-sync cron)
+    // sees that creamy started for this connector and schedules Full hydration ~24–48h
+    // later, then Delta. Creamy is triggered via the loader on onboarding; the scheduler
+    // reads this marker (single status key shared with connector-sync).
+    await writeCreamyStatusMarker(c.env, tenantId, data.connector);
 
-    await sql`
-      UPDATE tenant_onboarding_state
-      SET creamy_job_id = ${jobId}
-      WHERE tenant_id = ${tenantId}
-    `;
+    // Update onboarding state with job ID (best-effort — never block creamy on it).
+    // NOTE: legacy external-DB write; tracked for migration to D1. The authoritative
+    // creamy job id is returned to the caller below and tracked in KV.
+    try {
+      const { neon } = await import("@neondatabase/serverless");
+      const sql = neon(c.env.DATABASE_URL);
+      await sql`
+        UPDATE tenant_onboarding_state
+        SET creamy_job_id = ${jobId}
+        WHERE tenant_id = ${tenantId}
+      `;
+    } catch (err) {
+      console.warn(
+        "[Loader] onboarding-state creamy_job_id update skipped (non-fatal):",
+        err instanceof Error ? err.message : err
+      );
+    }
 
     // Start async processing
     const creamyTask = processCreamyLayer(c.env, job, {

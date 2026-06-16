@@ -161,10 +161,10 @@ export function BridgeDashboard() {
                   style={{
                     background:
                       s.status === "connected"
-                        ? "var(--iw-green, #2D7A4F)"
+                        ? "var(--iw-green, #2D5A3D)"
                         : s.status === "syncing"
                           ? "var(--iw-gold, #B8943F)"
-                          : "var(--iw-red, #C0392B)",
+                          : "var(--iw-red, #8B2020)",
                   }}
                 />
                 <span style={{ color: "var(--iw-ink)" }}>{s.provider}</span>
@@ -193,7 +193,7 @@ export function BridgeDashboard() {
           <pre
             className="p-4 rounded-lg text-xs overflow-x-auto"
             style={{
-              background: "var(--iw-forest-deep, #0F2218)",
+              background: "var(--iw-forest-deep, #0E2016)",
               color: "var(--iw-paper, #F4F0E8)",
               fontFamily: "var(--font-mono, monospace)",
             }}

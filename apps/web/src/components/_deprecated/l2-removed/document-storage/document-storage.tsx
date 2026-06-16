@@ -93,46 +93,46 @@ function getFileIcon(type: FileType, size = 20) {
   const iconClass = `w-${size === 20 ? 5 : size === 16 ? 4 : 6} h-${size === 20 ? 5 : size === 16 ? 4 : 6}`;
   switch (type) {
     case "pdf":
-      return <FileText className={iconClass} style={{ color: "#E53935" }} />;
+      return <FileText className={iconClass} style={{ color: "#8B2020" }} />;
     case "doc":
     case "docx":
-      return <FileType2 className={iconClass} style={{ color: "#1A73E8" }} />;
+      return <FileType2 className={iconClass} style={{ color: "#2D5A3D" }} />;
     case "xls":
     case "xlsx":
     case "csv":
-      return <FileSpreadsheet className={iconClass} style={{ color: "#0F9D58" }} />;
+      return <FileSpreadsheet className={iconClass} style={{ color: "#3D7A50" }} />;
     case "ppt":
     case "pptx":
-      return <Presentation className={iconClass} style={{ color: "#F4511E" }} />;
+      return <Presentation className={iconClass} style={{ color: "#C79F4A" }} />;
     case "png":
     case "jpg":
     case "jpeg":
     case "gif":
     case "svg":
     case "webp":
-      return <ImageIcon className={iconClass} style={{ color: "#9C27B0" }} />;
+      return <ImageIcon className={iconClass} style={{ color: "#B8943F" }} />;
     case "mp4":
     case "mov":
     case "avi":
-      return <Video className={iconClass} style={{ color: "#E91E63" }} />;
+      return <Video className={iconClass} style={{ color: "#9A7A34" }} />;
     case "mp3":
     case "wav":
-      return <Music className={iconClass} style={{ color: "#FF9800" }} />;
+      return <Music className={iconClass} style={{ color: "#B8943F" }} />;
     case "zip":
     case "rar":
     case "tar":
-      return <Archive className={iconClass} style={{ color: "#795548" }} />;
+      return <Archive className={iconClass} style={{ color: "#5e4a1f" }} />;
     case "json":
     case "xml":
     case "md":
-      return <FileCode className={iconClass} style={{ color: "#607D8B" }} />;
+      return <FileCode className={iconClass} style={{ color: "#6B665F" }} />;
     case "txt":
-      return <FileText className={iconClass} style={{ color: "#9E9E9E" }} />;
+      return <FileText className={iconClass} style={{ color: "#8A8580" }} />;
     case "figma":
     case "sketch":
-      return <Presentation className={iconClass} style={{ color: "#A259FF" }} />;
+      return <Presentation className={iconClass} style={{ color: "#B8943F" }} />;
     default:
-      return <File className={iconClass} style={{ color: "#9E9E9E" }} />;
+      return <File className={iconClass} style={{ color: "#8A8580" }} />;
   }
 }
 

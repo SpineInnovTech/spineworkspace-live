@@ -257,8 +257,8 @@ export function L6ExecutionWorkbench() {
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <p className="text-xs text-muted-foreground">
               <span className="font-medium text-foreground">Hard gate active.</span> Only
-              Govern-approved proposals can be dispatched. Execution carries the approval token —
-              no token, no execution. Long-running tasks are flagged at the 24-hour boundary, not
+              Govern-approved proposals can be dispatched. Execution carries the approval token — no
+              token, no execution. Long-running tasks are flagged at the 24-hour boundary, not
               fast-failed.
             </p>
           </div>

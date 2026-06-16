@@ -19,6 +19,8 @@ export interface Env {
   SPINE_ENCRYPTION_KEY: string;
   SYNC_SECRET?: string;
   TRIAGE_BOT_API_KEY?: string; // Triage Bot is the sole writer to memory
+  /** Spine → Memory promotion queue (spine-hydration-lifecycle Phase 5). Optional. */
+  MEMORY_PROMOTE?: Queue;
 }
 
 // ── Entity Type → Schema.Table Router ────────────────────────────────────────
@@ -511,6 +513,29 @@ async function writeToSpine(
     await env.CACHE_DB.prepare(query)
       .bind(...allVals)
       .run();
+
+    // Spine grows → emit a spine.written event for Memory Promotion (Phase 5).
+    // Best-effort, non-blocking: a promotion-queue hiccup never fails the Spine write.
+    if (env.MEMORY_PROMOTE) {
+      try {
+        await env.MEMORY_PROMOTE.send({
+          event: "spine.written",
+          tenant_id: tenantId,
+          entity_id: resolvedId,
+          entity_type: resolved,
+          domain,
+          name: entity.name || resolved,
+          source: entity.source || "unknown",
+          data: entity.data || {},
+          written_at: now,
+        });
+      } catch (err) {
+        console.warn(
+          "[spine] memory-promote emit skipped (non-fatal):",
+          err instanceof Error ? err.message : err
+        );
+      }
+    }
 
     return {
       target: `D1.${tableName}`,

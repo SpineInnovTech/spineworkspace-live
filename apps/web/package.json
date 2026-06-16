@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "figma:tokens": "node scripts/extract-figma-tokens.js",
-    "check:no-supabase": "VITE_SPINE_PROVIDER=gateway-proxy tsx scripts/check-no-supabase.ts"
+    "check:no-supabase": "VITE_SPINE_PROVIDER=gateway-proxy tsx scripts/check-no-supabase.ts",
+    "test:unit": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@integratewise/config": "workspace:*",

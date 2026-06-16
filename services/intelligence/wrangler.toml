@@ -115,6 +115,10 @@ binding = "INTELLIGENCE_ACT_QUEUE"
 queue = "ops-dlq"
 binding = "OPS_DLQ_QUEUE"
 
+[[queues.producers]]
+queue = "memory-promote"
+binding = "MEMORY_PROMOTE"
+
 # --- Workflows (dev) ---
 [[workflows]]
 name = "triage-workflow"
@@ -256,6 +260,10 @@ binding = "INTELLIGENCE_ACT_QUEUE"
 queue = "ops-dlq"
 binding = "OPS_DLQ_QUEUE"
 
+[[env.test.queues.producers]]
+queue = "memory-promote"
+binding = "MEMORY_PROMOTE"
+
 [[env.test.workflows]]
 name = "triage-workflow"
 binding = "TRIAGE_WORKFLOW"
@@ -382,6 +390,10 @@ binding = "INTELLIGENCE_ACT_QUEUE"
 [[env.prod.queues.producers]]
 queue = "ops-dlq"
 binding = "OPS_DLQ_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "memory-promote"
+binding = "MEMORY_PROMOTE"
 
 [[env.prod.workflows]]
 name = "triage-workflow"

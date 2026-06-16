@@ -4,7 +4,7 @@
  * ║                                                                    ║
  * ║  Clean SVG brand mark — no borders, no raster.                     ║
  * ║  Native size: 165 × 76 px  |  Aspect ratio: 0.4606                ║
- * ║  Brand colors: #4256AB (blue), #4152A1 (deep), #EE4B75 (pink)     ║
+ * ║  Brand colors: #3d7a50 (blue), #3d7a50 (deep), #c79f4a (pink)     ║
  * ║                                                                    ║
  * ║  All other files MUST import from this module.                     ║
  * ╚══════════════════════════════════════════════════════════════════════╝

@@ -116,7 +116,7 @@ export function KnowledgeDashboard({
       description="Notes, frameworks, templates, playbooks, and AI-generated insights."
       stageId="KNOWLEDGE-014"
       actions={
-        <button className="flex items-center gap-2 px-4 py-2 bg-[#2D7A3E] text-white text-sm font-medium rounded-lg hover:bg-[#236030] transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2 bg-[#2d5a3d] text-white text-sm font-medium rounded-lg hover:bg-[#1a3a2a] transition-colors">
           <Plus className="w-4 h-4" />
           Add Knowledge
         </button>
@@ -131,7 +131,7 @@ export function KnowledgeDashboard({
             placeholder="Search knowledge base..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D7A3E]/20 focus:border-[#2D7A3E]"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5a3d]/20 focus:border-[#2d5a3d]"
           />
         </div>
         <button className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
@@ -146,7 +146,7 @@ export function KnowledgeDashboard({
           onClick={() => setSelectedCategory(null)}
           className={`bg-white rounded-xl border p-4 text-left transition-all ${
             selectedCategory === null
-              ? "border-[#2D7A3E] ring-2 ring-[#2D7A3E]/20"
+              ? "border-[#2d5a3d] ring-2 ring-[#2d5a3d]/20"
               : "border-gray-200 hover:border-gray-300"
           }`}
         >
@@ -162,7 +162,7 @@ export function KnowledgeDashboard({
               onClick={() => setSelectedCategory(key)}
               className={`bg-white rounded-xl border p-4 text-left transition-all ${
                 selectedCategory === key
-                  ? "border-[#2D7A3E] ring-2 ring-[#2D7A3E]/20"
+                  ? "border-[#2d5a3d] ring-2 ring-[#2d5a3d]/20"
                   : "border-gray-200 hover:border-gray-300"
               }`}
             >
@@ -189,7 +189,7 @@ export function KnowledgeDashboard({
             onClick={() => setSelectedTab(tab.key as typeof selectedTab)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               selectedTab === tab.key
-                ? "border-[#2D7A3E] text-[#2D7A3E]"
+                ? "border-[#2d5a3d] text-[#2d5a3d]"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -226,7 +226,7 @@ export function KnowledgeDashboard({
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
-                          <h4 className="font-semibold text-gray-900 group-hover:text-[#2D7A3E] transition-colors">
+                          <h4 className="font-semibold text-gray-900 group-hover:text-[#2d5a3d] transition-colors">
                             {entry.title}
                           </h4>
                           <ArrowRight className="w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -298,7 +298,7 @@ export function KnowledgeDashboard({
                       {session.status}
                     </span>
                   </div>
-                  <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-[#2D7A3E] transition-colors">
+                  <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-[#2d5a3d] transition-colors">
                     {session.title}
                   </h3>
                   <p className="text-sm text-gray-600 mb-4 line-clamp-2">
@@ -317,7 +317,7 @@ export function KnowledgeDashboard({
                       <Clock className="w-3 h-3" />
                       {new Date(session.session_date).toLocaleDateString()}
                     </div>
-                    <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-[#2D7A3E]" />
+                    <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-[#2d5a3d]" />
                   </div>
                 </div>
               ))}

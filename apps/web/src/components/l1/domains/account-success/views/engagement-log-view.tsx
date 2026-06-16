@@ -9,9 +9,9 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const sentimentColors: Record<string, string> = {
   "Very Positive": "#22c55e",
-  Positive: "#86efac",
-  Neutral: "#94a3b8",
-  Negative: "#f97316",
+  Positive: "#8fb3a0",
+  Neutral: "#5e9277",
+  Negative: "#b8943f",
   Concerning: "#ef4444",
 };
 

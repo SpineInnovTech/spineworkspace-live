@@ -179,7 +179,7 @@ For the founder specifically:
    - From any L2 surface or workbench, handoff with `personal: true` (now supported in the handoff library).
    - The OWUI Twin opens with founder personal context + current entity/insight pre-loaded.
    - The Twin reasons exclusively over Spine memory (via MCP/Continuity Bridge). It never talks directly to any of your tools.
-   - **AI connected to Coda via MCP**: The TwinOrchestrator prompt and execution now fully support Coda L4 MCP tools (coda.connect_doc to register founder Coda docs tied to .iw-memory/personal OS, coda.read_page to pull Coda page content into context without direct API, coda.sync_memory_to_doc to push updates to Coda as projection). In the cognitive synthesis + playbook processing, the AI explicitly handles "coda.*" steps by invoking MCP (logged/executed in the worker). This wires the Twin AI directly to Coda docs via the MCP layer for your personal + company use.
+   - **AI connected to Coda via MCP**: The TwinOrchestrator prompt and execution now fully support Coda L4 MCP tools (coda.connect_doc to register founder Coda docs tied to .iw-memory/personal OS, coda.read_page to pull Coda page content into context without direct API, coda.sync_memory_to_doc to push updates to Coda as projection). In the cognitive synthesis + playbook processing, the AI explicitly handles "coda.\*" steps by invoking MCP (logged/executed in the worker). This wires the Twin AI directly to Coda docs via the MCP layer for your personal + company use.
 
 5. **Coda (L4 living projection)**:
    - Dedicated L4 surface: `packages/coda-pack/sync-org-memory.ts` (run with `--personal` for founder).
@@ -215,6 +215,7 @@ New MCP tools (catalog + handlers in mcp-connector):
 - `coda.sync_memory_to_doc` — Push personal_memory (from .iw-memory via monitor/Folder Monitor/Coda personal sync) + org_memory to the connected Coda doc as governed L4 tables/pages. All via MCP.
 
 For your Coda docs (L4):
+
 1. `coda.connect_doc({ tenant_id: "iw-customer-zero", coda_doc_id: "...", is_personal: true, doc_name: "Founder OS + Ops Plans" })`.
 2. Existing .iw-memory content now flows to personal_memory → `coda.sync_memory_to_doc` (scope personal) updates your Coda doc via MCP.
 3. In L3 Twin / L2 / agents (via MCP): use `coda.read_page` or the memory tools to surface Coda content. No direct tool reads.
@@ -224,9 +225,10 @@ For your Coda docs (L4):
 The L3 Twin AI (the "Mind" powering the OWUI Twin) is now directly connected to L4 Coda docs via MCP tools.
 
 In the TwinOrchestrator (intelligence worker):
+
 - The prompt now has a dedicated **Coda L4 Connection (via MCP only)** section, telling the AI to use "coda.connect_doc", "coda.read_page", "coda.sync_memory_to_doc" for interacting with Coda docs (register, read pages into context, sync memory to Coda as L4 projection).
 - For the founder, the context gathering pulls the connected Coda doc from personal_memory (the connection registered via connect_doc, linked to .iw-memory personal content).
-- In the LLM response + playbook post-processing, it detects "coda.*" steps and executes them by calling the MCP invoke (https://mcp.integratewise.ai/invoke) for the Coda tool:
+- In the LLM response + playbook post-processing, it detects "coda.\*" steps and executes them by calling the MCP invoke (https://mcp.integratewise.ai/invoke) for the Coda tool:
   - For read_page: fetches the page content (markdown) and injects it into the briefing ("**Coda Page: xxx** (read via MCP L4): [content]").
   - For sync_memory_to_doc: calls the pack's buildOrSyncDoc to update the Coda doc with current memory.
   - Results are captured and the briefing is augmented with Coda results for L3 use.
@@ -240,9 +242,9 @@ The Coda pack handles the human L4 side in Coda; the AI connects via MCP tools.
 
 This aligns with the architecture: Twin reaches interfaces internally or via MCP for connected surfaces like Coda, data flows through Spine/MCP.
 
-If you want the OWUI to have Coda tools pre-configured or a specific Coda doc auto-connected for the founder, provide the doc ID. 
+If you want the OWUI to have Coda tools pre-configured or a specific Coda doc auto-connected for the founder, provide the doc ID.
 
-The connection is complete per your request. 
+The connection is complete per your request.
 
 **L4 Coda for the founder (your personal + company OS)**
 
@@ -255,6 +257,7 @@ After connecting a tool (personal or company), the data is normalized once into 
 You never have to go back to the original tool UIs for memory or state. Coda becomes one of your primary "thinking" and "planning" environments, always backed by the Spine.
 
 Example founder daily use of L4:
+
 - Open your main Coda doc.
 - See "Personal Memory" table with recent decisions, preferences, and context pulled from Gmail/Slack/Coda itself + company tools.
 - "Org Memory" table with key company doctrine, commitments, proposals.
@@ -262,6 +265,7 @@ Example founder daily use of L4:
 - The same data is instantly available when you open the L3 Twin or any workbench surface.
 
 **Key guarantee (your ideal state):**
+
 - After a tool is connected, no LLM (your Claude, ChatGPT, the internal Twin, Agent Zero, etc.) ever reads directly from the tool again.
 - Everything is normalized in Spine.
 - Authorized queries (even for not-yet-connected apps) can still return state from the Spine.
@@ -272,6 +276,7 @@ This is exactly the dogfood / first win: you (Nirmal) using IW + your existing C
 ### How users (the team + their agents) will actually use it
 
 **Internal team (CS, TAM, ops — Customer Zero / first win):**
+
 1. Log into the role-specific projection surface (e.g. Account Success portal for CS work, Desk for daily signals/schedule, Triage for inbound processing).
 2. See unified, tool-agnostic data from the Spine (accounts with health/renewal, signals, commitments, entities resolved across all connected SaaS).
 3. Work normally: edit narratives, review telemetry, triage incoming comms (email/slack/webhook/etc.).
@@ -280,6 +285,7 @@ This is exactly the dogfood / first win: you (Nirmal) using IW + your existing C
 6. Proposals flow to approval queues (HITL). Approved actions execute via the Act layer and write back to Spine (and thus the original tools).
 
 **External / customer agents (Claude, ChatGPT, custom agents, etc.):**
+
 1. The user (or their company) connects their LLM/agent to IW's MCP interface (mcp.integratewise.ai or the authorized MCP endpoint).
 2. They authenticate with tenant credentials (never share raw tool tokens).
 3. They ask normal questions: "What's the renewal risk for Northwind?" or "Draft a re-engagement plan for Helix based on recent signals."

@@ -36,7 +36,7 @@ export async function gatewayChat(
       throw new Error(`Intelligence service error: ${response.status}`);
     }
 
-    const data = await response.json() as {
+    const data = (await response.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
       model?: string;
     };
@@ -47,17 +47,17 @@ export async function gatewayChat(
     };
   } catch (error: any) {
     console.error("[AI Gateway] Chat completion failed:", error.message);
-    
+
     // Cloudflare Workers AI Fallback (using Workers AI edge model directly)
     if (env.AI) {
       try {
         console.warn("[AI Gateway] Attempting direct Workers AI edge model fallback...");
         // Use llama-3-8b-instruct or similar available on CF
-        const runRes = await env.AI.run(
-          "@cf/meta/llama-3.1-8b-instruct",
-          { messages }
-        ) as { response?: string; text?: string };
-        
+        const runRes = (await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages })) as {
+          response?: string;
+          text?: string;
+        };
+
         return {
           reply: runRes.response || runRes.text || "",
           model: "@cf/meta/llama-3.1-8b-instruct (fallback)",

@@ -37,16 +37,22 @@ DB_NAME = "spine-dev"
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 
-# --- Queue Consumers (dev) ---
-# [[queues.consumers]]
-# queue = "pipeline-process"
-# max_batch_size = 10
-# max_batch_timeout = 30
+# --- Queue Consumers (dev) — Option A: the default worker is the consumer plane ---
+# (Consolidated off the broken `-prod` chain. New code consumes the live queues.)
+[[queues.consumers]]
+queue = "pipeline-process"
+max_batch_size = 10
+max_batch_timeout = 30
 
-# [[queues.consumers]]
-# queue = "accelerator-trigger"
-# max_batch_size = 10
-# max_batch_timeout = 30
+[[queues.consumers]]
+queue = "accelerator-trigger"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[queues.consumers]]
+queue = "memory-promote"
+max_batch_size = 10
+max_batch_timeout = 30
 
 # --- Queue Producers (dev) ---
 [[queues.producers]]
@@ -72,6 +78,10 @@ binding = "DLQ_QUEUE"
 [[queues.producers]]
 queue = "signals"
 binding = "SIGNAL_QUEUE"
+
+[[queues.producers]]
+queue = "memory-promote"
+binding = "MEMORY_PROMOTE"
 
 # --- Service Bindings (dev) ---
 [[services]]
@@ -156,6 +166,11 @@ queue = "accelerator-trigger"
 max_batch_size = 10
 max_batch_timeout = 30
 
+[[env.test.queues.consumers]]
+queue = "memory-promote"
+max_batch_size = 10
+max_batch_timeout = 30
+
 [[env.test.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
@@ -179,6 +194,10 @@ binding = "DLQ_QUEUE"
 [[env.test.queues.producers]]
 queue = "signals"
 binding = "SIGNAL_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "memory-promote"
+binding = "MEMORY_PROMOTE"
 
 [[env.test.services]]
 binding = "SPINE"
@@ -250,6 +269,11 @@ queue = "accelerator-trigger"
 max_batch_size = 10
 max_batch_timeout = 30
 
+[[env.prod.queues.consumers]]
+queue = "memory-promote"
+max_batch_size = 10
+max_batch_timeout = 30
+
 [[env.prod.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
@@ -273,6 +297,10 @@ binding = "DLQ_QUEUE"
 [[env.prod.queues.producers]]
 queue = "signals"
 binding = "SIGNAL_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "memory-promote"
+binding = "MEMORY_PROMOTE"
 
 [[env.prod.services]]
 binding = "SPINE"

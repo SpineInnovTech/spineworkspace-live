@@ -122,7 +122,7 @@ export function VendorsView() {
                   style={{
                     backgroundColor:
                       v.tier === "strategic"
-                        ? "rgba(0,102,255,0.1)"
+                        ? "rgba(61, 122, 80,0.1)"
                         : v.tier === "preferred"
                           ? "rgba(0,200,83,0.1)"
                           : "rgba(189,189,189,0.1)",

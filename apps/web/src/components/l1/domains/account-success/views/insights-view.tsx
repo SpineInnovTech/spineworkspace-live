@@ -8,10 +8,10 @@ import { getAccountName, statusColor, type GeneratedInsight } from "../csm-intel
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const insightStatusColors: Record<string, string> = {
-  New: "#3b82f6",
-  Acknowledged: "#f59e0b",
+  New: "#3d7a50",
+  Acknowledged: "#b8943f",
   Actioned: "#22c55e",
-  Dismissed: "#6b7280",
+  Dismissed: "#6b665f",
 };
 
 export function InsightsView() {
@@ -66,8 +66,8 @@ export function InsightsView() {
           <div
             className="px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-[10px]"
             style={{
-              background: "linear-gradient(135deg, #00BCD420, #9C27B020)",
-              color: "#9C27B0",
+              background: "linear-gradient(135deg, #3d7a5020, #b8943f20)",
+              color: "#b8943f",
               fontWeight: 600,
             }}
           >
@@ -104,7 +104,7 @@ export function InsightsView() {
           <div
             key={ins.insightId}
             className="rounded-xl border bg-card overflow-hidden"
-            style={{ borderColor: ins.status === "New" ? "#3b82f640" : "var(--border)" }}
+            style={{ borderColor: ins.status === "New" ? "#3d7a5040" : "var(--border)" }}
           >
             {/* Header */}
             <div className="p-4 space-y-3">
@@ -115,12 +115,12 @@ export function InsightsView() {
                     style={{
                       background:
                         ins.status === "New"
-                          ? "linear-gradient(135deg, #00BCD420, #9C27B020)"
+                          ? "linear-gradient(135deg, #3d7a5020, #b8943f20)"
                           : `${insightStatusColors[ins.status]}10`,
                     }}
                   >
                     {ins.status === "New" ? (
-                      <Sparkles className="w-4 h-4" style={{ color: "#9C27B0" }} />
+                      <Sparkles className="w-4 h-4" style={{ color: "#b8943f" }} />
                     ) : ins.status === "Actioned" ? (
                       <CheckCircle2 className="w-4 h-4 text-iw-forest-bright" />
                     ) : ins.status === "Acknowledged" ? (
@@ -160,14 +160,14 @@ export function InsightsView() {
                 className="p-3 rounded-lg border border-border/50"
                 style={{
                   background:
-                    "linear-gradient(135deg, rgba(0,188,212,0.03), rgba(156,39,176,0.03))",
+                    "linear-gradient(135deg, rgba(45, 90, 61,0.03), rgba(184, 148, 63,0.03))",
                 }}
               >
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <Lightbulb className="w-3.5 h-3.5" style={{ color: "#9C27B0" }} />
+                  <Lightbulb className="w-3.5 h-3.5" style={{ color: "#b8943f" }} />
                   <span
                     className="text-[9px] uppercase tracking-wider"
-                    style={{ fontWeight: 600, color: "#9C27B0" }}
+                    style={{ fontWeight: 600, color: "#b8943f" }}
                   >
                     Recommended Action
                   </span>

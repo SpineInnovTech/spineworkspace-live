@@ -223,7 +223,8 @@ function TwinBadge({ tier }: { tier: string }) {
     },
     full_twin: {
       label: "Full Twin + TruthLayer",
-      className: "bg-iw-slate-mid/10 text-iw-slate dark:bg-iw-slate-mid/90 dark:text-iw-slate-mid/60",
+      className:
+        "bg-iw-slate-mid/10 text-iw-slate dark:bg-iw-slate-mid/90 dark:text-iw-slate-mid/60",
     },
   };
   const c = config[tier] ?? config.no_twin;

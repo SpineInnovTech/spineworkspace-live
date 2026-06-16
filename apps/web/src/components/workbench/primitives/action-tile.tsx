@@ -56,7 +56,7 @@ export function ActionTile({
           </span>
         )}
       </CardContent>
-      <CardFooter className="px-4 py-3 border-t border-[#D5DAE5] flex items-center justify-between">
+      <CardFooter className="px-4 py-3 border-t border-[#d8d0c0] flex items-center justify-between">
         {onDismiss && (
           <Button size="sm" variant="ghost" className="text-xs h-7 px-2" onClick={onDismiss}>
             Dismiss

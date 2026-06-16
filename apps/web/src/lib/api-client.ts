@@ -396,6 +396,23 @@ export const connector = {
   /** List connected tools */
   list: () => apiFetch("/api/v1/connector/list", {}, "Connectors"),
 
+  /**
+   * Full connector catalog supported through Nango (role/industry relevance metadata).
+   * Sourced from the CF Gateway — never a hardcoded client list.
+   */
+  catalog: () =>
+    apiFetch<
+      Array<{
+        id: string;
+        provider: string;
+        label: string;
+        category: string;
+        roleRelevance?: string[];
+        industryRelevance?: string[];
+        logoUrl?: string;
+      }>
+    >("/api/v1/connectors/catalog", {}, "ConnectorCatalog"),
+
   /** List all connector statuses (OAuth-based) */
   listOAuth: () => apiFetch("/api/v1/connectors/list", {}, "ConnectorsList"),
 

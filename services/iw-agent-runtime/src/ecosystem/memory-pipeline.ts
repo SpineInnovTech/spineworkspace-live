@@ -52,7 +52,7 @@ export async function emitTriageInput(
       throw new Error(`Continuity event write failed with status ${response.status}: ${errorText}`);
     }
 
-    const data = await response.json() as {
+    const data = (await response.json()) as {
       success: boolean;
       data?: { event_id: string; session_id: string };
     };

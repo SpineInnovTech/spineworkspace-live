@@ -33,10 +33,10 @@ export function HealthRing({
     status || (percentage >= 80 ? "healthy" : percentage >= 60 ? "warning" : "critical");
 
   const statusColors = {
-    healthy: "#10B981",
-    warning: "#F59E0B",
+    healthy: "#3d7a50",
+    warning: "#B8943F",
     critical: "#EF4444",
-    unknown: "#9CA3AF",
+    unknown: "#8A8580",
   };
 
   const color = statusColors[inferredStatus];
@@ -56,7 +56,7 @@ export function HealthRing({
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke="#E8ECF2"
+              stroke="#ebe5d8"
               strokeWidth={strokeWidth}
             />
             <circle

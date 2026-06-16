@@ -103,9 +103,7 @@ export function useAuth() {
       }
     : null;
 
-  const session: Session | null = user
-    ? { access_token: accessToken || "", user }
-    : null;
+  const session: Session | null = user ? { access_token: accessToken || "", user } : null;
 
   // updateUser: write localStorage (instant) + sync to CF Gateway (best-effort)
   const updateUser = useCallback(

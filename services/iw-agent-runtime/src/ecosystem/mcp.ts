@@ -72,7 +72,13 @@ export async function mcpSearch(env: Env, tenantId: string, query: string, limit
     mcpToolCall(env, tenantId, "memory.search_org", { query, limit }).catch(() => null),
   ]);
 
-  const hits: Array<{ id: string; text: string; score: number; source: "mcp"; transport: "service" }> = [];
+  const hits: Array<{
+    id: string;
+    text: string;
+    score: number;
+    source: "mcp";
+    transport: "service";
+  }> = [];
 
   if (kb && typeof kb === "object") {
     const kbResults = ((kb as any).results || (kb as any).items || []) as any[];

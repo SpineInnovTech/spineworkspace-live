@@ -21,6 +21,7 @@ import spineWorker, {
   type SpineTarget,
 } from "./spine/index";
 import { indexOrgMemoryBulk } from "./memory-indexer";
+import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
 
 export interface Env {
   SUPABASE_URL: string;
@@ -33,6 +34,8 @@ export interface Env {
   INTELLIGENCE_QUEUE: Queue;
   DLQ_QUEUE: Queue;
   SIGNAL_QUEUE: Queue;
+  /** Spine → Memory promotion queue (spine-hydration-lifecycle Phase 5). */
+  MEMORY_PROMOTE?: Queue;
   CACHE_DB: D1Database;
   /**
    * Normalizer historically expects `env.D1`.
@@ -2143,6 +2146,15 @@ export default {
     env: Env
   ): Promise<void> {
     const queueName = (batch as any).queue;
+
+    // Memory Promotion: spine.written events → score → governed Memory (Phase 5).
+    if (queueName === "memory-promote") {
+      await handleMemoryPromoteBatch(batch as unknown as MessageBatch<SpineWriteEvent>, {
+        CACHE_DB: env.CACHE_DB,
+        AI_SEARCH: env.AI_SEARCH,
+      });
+      return;
+    }
 
     // Accelerator triggers: compute domain metrics from spine data
     if (queueName === "accelerator-trigger") {

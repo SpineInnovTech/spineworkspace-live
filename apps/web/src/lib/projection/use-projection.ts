@@ -13,10 +13,17 @@
  * Every read must go through the Projection Layer.
  */
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { spineClient } from "@/utils/spine/client";
 import type { RoleName } from "@/lib/rbac/roles";
 import { projectRole, projectCapabilities, projectEntitlements } from "./rbac-projection"; // Doctrine: Workbench never consumes raw canonical enums
+import { resolveContext, type ResolvedContext } from "./context-resolver";
+import {
+  selectConnectors,
+  type ProjectedConnector,
+  type ConnectorCatalogEntry,
+} from "./connector-projection";
+import { connector as connectorApi } from "@/lib/api-client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -81,6 +88,13 @@ export interface ProjectionResult {
   isLoading: boolean;
   error: string | null;
   refetch: () => void;
+  /** Single coherent role→domain→department→ctx context (fixes CS/BizOps mismatch). */
+  context: ResolvedContext;
+  /** Exactly five role+industry-matched connectors (fewer only if catalog is smaller). */
+  projectedConnectors: ProjectedConnector[];
+  connectorsLoading: boolean;
+  connectorsError: string | null;
+  refetchConnectors: () => void;
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
@@ -93,7 +107,14 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
   const seedDepartment = seed?.department || seed?.domain;
   const [result, setResult] = useState<Omit<
     ProjectionResult,
-    "isLoading" | "error" | "refetch"
+    | "isLoading"
+    | "error"
+    | "refetch"
+    | "context"
+    | "projectedConnectors"
+    | "connectorsLoading"
+    | "connectorsError"
+    | "refetchConnectors"
   > | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -101,6 +122,69 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
   const cancelRef = useRef(false);
 
   const refetch = useCallback(() => setReloadToken((v) => v + 1), []);
+
+  // ── Single coherent context (role authoritative) — fixes CS/BizOps mismatch ──
+  const context = useMemo(
+    () => resolveContext({ role: seed?.domain, department: seedDepartment, domain: seed?.domain }),
+    [seedDepartment, seed?.domain]
+  );
+
+  // ── Role + industry connector projection (exactly five, gateway catalog) ──────
+  const [projectedConnectors, setProjectedConnectors] = useState<ProjectedConnector[]>([]);
+  const [connectorsLoading, setConnectorsLoading] = useState(true);
+  const [connectorsError, setConnectorsError] = useState<string | null>(null);
+  const [connectorsReload, setConnectorsReload] = useState(0);
+  const refetchConnectors = useCallback(() => setConnectorsReload((v) => v + 1), []);
+
+  const industryVertical = result?.tenant.industryVertical;
+
+  useEffect(() => {
+    let cancelled = false;
+    setConnectorsLoading(true);
+    setConnectorsError(null);
+
+    (async () => {
+      try {
+        const [catalog, statusList] = await Promise.all([
+          connectorApi.catalog() as Promise<ConnectorCatalogEntry[]>,
+          (connectorApi.list() as Promise<any[]>).catch(() => [] as any[]),
+        ]);
+
+        const connectedSet = new Set(
+          (statusList || [])
+            .filter(
+              (c: any) => c?.status === "active" || c?.status === "healthy" || c?.connected === true
+            )
+            .map((c: any) => String(c.provider || c.tool_name || "").toLowerCase())
+        );
+
+        const enriched: ConnectorCatalogEntry[] = (catalog || []).map((c) => ({
+          ...c,
+          connected: connectedSet.has(String(c.provider || "").toLowerCase()),
+        }));
+
+        // Role-authoritative matching input; industry falls back to neutral when unknown.
+        const picked = selectConnectors({
+          catalog: enriched,
+          role: context.isDefault ? "" : context.domain,
+          industry: industryVertical || "",
+        });
+
+        if (!cancelled) setProjectedConnectors(picked);
+      } catch (e: any) {
+        if (!cancelled) {
+          setConnectorsError(e?.message || "Failed to load connector catalog");
+          setProjectedConnectors([]);
+        }
+      } finally {
+        if (!cancelled) setConnectorsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [context.domain, context.isDefault, industryVertical, connectorsReload]);
 
   useEffect(() => {
     cancelRef.current = false;
@@ -331,5 +415,10 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
     isLoading,
     error,
     refetch,
+    context,
+    projectedConnectors,
+    connectorsLoading,
+    connectorsError,
+    refetchConnectors,
   };
 }

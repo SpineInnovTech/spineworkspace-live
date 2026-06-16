@@ -60,7 +60,7 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
       <div
         className="flex items-center justify-between px-4 py-2 border-b"
         style={{
-          background: "var(--iw-forest-deep, #0F2218)",
+          background: "var(--iw-forest-deep, #0E2016)",
           borderColor: "rgba(255,255,255,0.06)",
         }}
       >
@@ -75,12 +75,12 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
             Cloudflare AI SDK
           </span>
           {contextChip && (
-            <span className="text-xs" style={{ color: "var(--iw-paper-dark, #E8E2D4)" }}>
+            <span className="text-xs" style={{ color: "var(--iw-paper-dark, #E0D9C8)" }}>
               ◆ {contextChip.name} · {contextChip.type}
             </span>
           )}
         </div>
-        <span className="text-xs" style={{ color: "var(--iw-paper-dark, #E8E2D4)" }}>
+        <span className="text-xs" style={{ color: "var(--iw-paper-dark, #E0D9C8)" }}>
           {isStreaming ? (status ?? "Thinking…") : "Reasoning stream · Spine-grounded"}
         </span>
       </div>
@@ -112,7 +112,10 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
               style={
                 m.role === "user"
                   ? { background: "var(--iw-forest)", color: "var(--iw-paper)" }
-                  : { background: "var(--iw-bg-secondary, #F2EEE3)", color: "var(--iw-ink, #1B1B1B)" }
+                  : {
+                      background: "var(--iw-bg-secondary, #F4F0E8)",
+                      color: "var(--iw-ink, #1C1A17)",
+                    }
               }
             >
               {m.content || (isStreaming && i === messages.length - 1 ? "…" : "")}
@@ -125,7 +128,7 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
       {error && (
         <div
           className="px-4 py-2 text-xs"
-          style={{ background: "rgba(220,38,38,0.08)", color: "#B91C1C" }}
+          style={{ background: "rgba(220,38,38,0.08)", color: "#8B2020" }}
         >
           {error}
         </div>

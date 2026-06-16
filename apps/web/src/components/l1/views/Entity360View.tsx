@@ -62,7 +62,12 @@ interface Entity360Data {
 
 const LAYER_CONFIG = {
   truth: { icon: Database, label: "Truth", color: "text-iw-slate-mid", bg: "bg-iw-slate/5" },
-  context: { icon: FileText, label: "Context", color: "text-iw-slate-mid", bg: "bg-iw-slate-mid/5" },
+  context: {
+    icon: FileText,
+    label: "Context",
+    color: "text-iw-slate-mid",
+    bg: "bg-iw-slate-mid/5",
+  },
   signals: { icon: Zap, label: "Signals", color: "text-iw-gold", bg: "bg-iw-gold/5" },
   memory: { icon: Brain, label: "Memory", color: "text-iw-forest-mid", bg: "bg-iw-forest/5" },
   goals: { icon: Target, label: "Goals", color: "text-iw-slate", bg: "bg-iw-slate/5" },

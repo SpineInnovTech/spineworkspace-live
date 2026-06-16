@@ -2,6 +2,8 @@ import { Agent, callable } from "agents";
 import { withVoice, WorkersAIFluxSTT, WorkersAITTS } from "@cloudflare/voice";
 import { CAPABILITY_CONTRACT } from "./capability-contract";
 import { gatewayChat, emitTriageInput, retrieveContext } from "./ecosystem";
+import { assembleContinuity, continuityContext } from "./ecosystem/continuity";
+import { evaluateActivation } from "./activation";
 import type { ChatParams, Env, TwinState } from "./types";
 
 const VoiceTwin = withVoice(Agent);
@@ -32,8 +34,15 @@ Do not mention this profile in user-facing output unless explicitly asked.
 - Use structured/JSON output when requested.
 `.trim();
 
-export function buildTwinSystemPrompt(learnedProfileBlock: string, retrievedContext?: string, taskNote?: string): string {
-  let p = TWIN_SYSTEM_PROMPT_BASE.replace("{{LEARNED_PROFILE_BLOCK}}", learnedProfileBlock || "(profile not yet initialized)");
+export function buildTwinSystemPrompt(
+  learnedProfileBlock: string,
+  retrievedContext?: string,
+  taskNote?: string
+): string {
+  let p = TWIN_SYSTEM_PROMPT_BASE.replace(
+    "{{LEARNED_PROFILE_BLOCK}}",
+    learnedProfileBlock || "(profile not yet initialized)"
+  );
   if (taskNote) {
     p = `${p}\n\n${taskNote}`;
   }
@@ -43,9 +52,14 @@ export function buildTwinSystemPrompt(learnedProfileBlock: string, retrievedCont
   return p;
 }
 
-export function buildLearnedProfileBlock(p: TwinState["learned_profile"] | null | undefined): string {
+export function buildLearnedProfileBlock(
+  p: TwinState["learned_profile"] | null | undefined
+): string {
   if (!p) return "";
-  const lessons = (p.recent_lessons || []).slice(0, 5).map(l => `- ${l}`).join("\n");
+  const lessons = (p.recent_lessons || [])
+    .slice(0, 5)
+    .map((l) => `- ${l}`)
+    .join("\n");
   const priorities = (p.focus_priorities || []).slice(0, 4).join(", ");
   const patterns = (p.success_patterns || []).slice(0, 3).join("; ");
   return `
@@ -158,10 +172,72 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     const userId = this.state.user_id;
     const sessionId = params.session_id || this.state.session_id || crypto.randomUUID();
 
-    // 1. Context retrieval
+    // 1. Continuity-first grounding + activation gate (R8 / R12).
+    //    The Twin reads governed Continuity as its primary source and only
+    //    activates when continuity exists — it never answers blind.
+    const continuity = await assembleContinuity(this.env, tenantId, { userId });
+    const activation = evaluateActivation(
+      { totalMemories: continuity?.totalMemories ?? 0 },
+      continuity?.activationThresholds
+    );
+
+    if (!activation.active) {
+      const forming =
+        "I'm still building continuity for your workspace, so I don't yet have enough grounded " +
+        "context to answer reliably. " +
+        activation.reasons.join(" ") +
+        " Once your connectors finish hydrating and a few memories form, I'll activate automatically.";
+      const nowTs = new Date().toISOString();
+      this.ctx.storage.sql.exec(
+        "INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        crypto.randomUUID(),
+        sessionId,
+        "user",
+        params.message,
+        "",
+        0,
+        nowTs
+      );
+      this.setState({
+        ...this.state,
+        session_id: sessionId,
+        last_message: params.message,
+        last_reply: forming,
+        context_hits: 0,
+        updated_at: nowTs,
+      });
+      // Audit the withheld activation (best-effort).
+      try {
+        await emitTriageInput(this.env, tenantId, {
+          session_id: sessionId,
+          agent_id: `twin:${userId}`,
+          content: `Twin activation withheld: ${activation.reasons.join("; ")}`,
+          kind: "twin_session",
+        });
+      } catch {
+        /* non-fatal */
+      }
+      return {
+        reply: forming,
+        model: "none",
+        activation,
+        hasContext: false,
+        context_hits: 0,
+        session_id: sessionId,
+      };
+    }
+
+    // 2. Context retrieval — Continuity is the PRIMARY grounding, then Spine/search.
     let retrieved = { context: "", count: 0 };
     if (params.use_knowledge !== false) {
       retrieved = await retrieveContext(this.env, tenantId, params.message);
+    }
+    const continuityText = continuityContext(continuity);
+    if (continuityText) {
+      retrieved = {
+        context: retrieved.context ? `${continuityText}\n\n${retrieved.context}` : continuityText,
+        count: retrieved.count + (continuity?.totalMemories ?? 0),
+      };
     }
 
     // 2. Query recent turns from DO SQLite for warm history
@@ -194,11 +270,23 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     // 5. Persist turns into DO SQLite
     this.ctx.storage.sql.exec(
       "INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      userTurnId, sessionId, "user", params.message, "", 0, now
+      userTurnId,
+      sessionId,
+      "user",
+      params.message,
+      "",
+      0,
+      now
     );
     this.ctx.storage.sql.exec(
       "INSERT INTO conversation_turns (id, session_id, role, content, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      assistantTurnId, sessionId, "assistant", result.reply, result.model, retrieved.count, now
+      assistantTurnId,
+      sessionId,
+      "assistant",
+      result.reply,
+      result.model,
+      retrieved.count,
+      now
     );
 
     // 6. Update general DO state
@@ -252,7 +340,8 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
     const userId = this.state.user_id;
 
-    const query = params?.focus || "daily priorities, open signals, recent decisions, founder context";
+    const query =
+      params?.focus || "daily priorities, open signals, recent decisions, founder context";
     const retrieved = await retrieveContext(this.env, tenantId, query);
 
     const systemPrompt = buildTwinSystemPrompt(
@@ -320,7 +409,12 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
 
     this.ctx.storage.sql.exec(
       "INSERT INTO reasoning_logs (id, query, reasoning, model, context_hits, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      logId, params.message, result.reply, result.model, retrieved.count, new Date().toISOString()
+      logId,
+      params.message,
+      result.reply,
+      result.model,
+      retrieved.count,
+      new Date().toISOString()
     );
 
     this.setState({
@@ -343,7 +437,12 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
 
     this.ctx.storage.sql.exec(
       "INSERT INTO session_proposals (id, title, summary, confidence, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      proposalId, params.title, params.summary, params.confidence ?? 0.7, "proposed", now
+      proposalId,
+      params.title,
+      params.summary,
+      params.confidence ?? 0.7,
+      "proposed",
+      now
     );
 
     const updatedProposals = [
@@ -369,7 +468,7 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
       try {
         const brainId = this.env.TENANT_BRAIN.idFromName(tenantId);
         const brain = this.env.TENANT_BRAIN.get(brainId);
-        
+
         await brain.fetch(
           new Request(`http://internal/do/brain/${tenantId}/approval`, {
             method: "POST",
@@ -402,7 +501,11 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     console.log(`[Twin Reflection] Running daily reflection sweep for user ${userId}`);
 
     // Retrieve context to reflect on (recent turns & proposals)
-    const context = await retrieveContext(this.env, tenantId, "recent objectives, focus priorities, lessons");
+    const context = await retrieveContext(
+      this.env,
+      tenantId,
+      "recent objectives, focus priorities, lessons"
+    );
 
     const systemPrompt = `You are the daily reflection process for the Twin Agent. Synthesize recent lessons, success patterns, and update the learned profile parameters.`;
     const messages = [
@@ -412,15 +515,21 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
 
     try {
       const result = await gatewayChat(this.env, messages as any);
-      
-      const newLessons = [result.reply.slice(0, 200), ...(this.state.learned_profile?.recent_lessons || [])].slice(0, 5);
-      
+
+      const newLessons = [
+        result.reply.slice(0, 200),
+        ...(this.state.learned_profile?.recent_lessons || []),
+      ].slice(0, 5);
+
       this.setState({
         ...this.state,
         learned_profile: {
           recent_lessons: newLessons,
-          focus_priorities: this.state.learned_profile?.focus_priorities || ["operational continuity"],
-          communication_style: this.state.learned_profile?.communication_style || "concise, strategic",
+          focus_priorities: this.state.learned_profile?.focus_priorities || [
+            "operational continuity",
+          ],
+          communication_style:
+            this.state.learned_profile?.communication_style || "concise, strategic",
           success_patterns: this.state.learned_profile?.success_patterns || [],
           risk_tolerance_signals: this.state.learned_profile?.risk_tolerance_signals || [],
           last_daily_reflection: new Date().toISOString(),
@@ -429,7 +538,7 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
         last_reflection_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       });
-      
+
       return { success: true, version: this.state.learned_profile?.profile_version };
     } catch (err: any) {
       console.error("[Twin Reflection] Reflection failed:", err.message);

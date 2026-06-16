@@ -16,6 +16,7 @@
  */
 
 import type { Env } from "./index";
+import { resolveSpineSchema, type Identity } from "./spine-schema";
 
 interface WorkspaceEnv extends Env {
   DB: D1Database;
@@ -129,6 +130,60 @@ export async function routeWorkspaceSpineRequest(
 }
 
 /**
+ * Trigger the Creamy layer for each connected connector via the loader, returning
+ * the REAL loader job ids (spine-hydration-lifecycle task 3.1/3.2). Best-effort:
+ * a connector that fails to start is logged and skipped — it never blocks
+ * onboarding or fabricates a job id. The loader enqueues into pipeline-process
+ * (8-stage Normalizer → Spine); No ETL.
+ */
+async function triggerCreamyJobs(
+  env: WorkspaceEnv,
+  tenantId: string,
+  connectors: Array<{ provider: string; flowType: "A" | "B" | "C" }>,
+  entityTypes: string[]
+): Promise<Array<{ jobId: string; connector: string; status: string }>> {
+  const jobs: Array<{ jobId: string; connector: string; status: string }> = [];
+  const connectorFetcher = (env as WorkspaceEnv & { CONNECTOR?: Fetcher }).CONNECTOR;
+  if (!connectorFetcher) {
+    console.error("[workspace-spine] CONNECTOR binding missing — cannot start creamy hydration");
+    return jobs;
+  }
+
+  for (const c of connectors) {
+    try {
+      const res = await connectorFetcher.fetch(
+        new Request("https://connector/api/v1/loader/creamy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+          body: JSON.stringify({
+            connector: c.provider,
+            entityTypes,
+            options: { limit: 100 },
+          }),
+        })
+      );
+      if (res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          jobId?: string;
+          status?: string;
+        } | null;
+        if (data?.jobId) {
+          jobs.push({ jobId: data.jobId, connector: c.provider, status: data.status || "running" });
+          continue;
+        }
+      }
+      console.warn(`[workspace-spine] creamy start failed for ${c.provider}: HTTP ${res.status}`);
+    } catch (err) {
+      console.warn(
+        `[workspace-spine] creamy start error for ${c.provider}:`,
+        err instanceof Error ? err.message : err
+      );
+    }
+  }
+  return jobs;
+}
+
+/**
  * Hydrate the tenant's Spine schema in D1.
  * Writes the projection definition — domains, resource types, connector config.
  */
@@ -149,16 +204,25 @@ async function hydrateSpineSchema(
     body = {};
   }
 
-  // Resolve domain with department as authoritative fallback.
-  // Previously this defaulted to BIZOPS when domain was missing — that caused
-  // CS/Sales users to see "Business Operations" workbench on first login.
-  const domain = resolveDomain(body.domain, body.department);
+  // Resolve the FULL identity-specific Spine schema (Role × Department × Industry).
+  // This is the single authoritative resolver (spine-hydration-lifecycle R2):
+  // industry feeds entity types + connector priorities; role feeds signals + memory.
+  const identity: Identity = {
+    role: body.department || null,
+    department: body.department || null,
+    industry: body.industry || null,
+  };
+  const schema = resolveSpineSchema(identity);
+
+  // Domain + department remain available for AppShell context restore.
+  const domain = schema.domains[0] || resolveDomain(body.domain, body.department);
   const department = body.department ? body.department.toUpperCase() : domain;
   const industry = body.industry || null;
   const connectors = body.connectors || [];
 
-  // Resolve the canonical resource types this domain's Spine projects.
-  const resourceTypes = DOMAIN_RESOURCE_TYPES[domain] || DOMAIN_RESOURCE_TYPES.BIZOPS;
+  // Entity types now come from the identity-specific schema (industry-aware),
+  // not a static domain-only map.
+  const resourceTypes = schema.entityTypes;
 
   // Build connector config map (provider → flow type). The connector layer
   // feeds the Spine; it does not transfer data directly to the UI.
@@ -169,18 +233,24 @@ async function hydrateSpineSchema(
     connectedConnectors.push(c.provider);
   }
 
-  // Upsert the Spine schema (projection definition) into D1.
-  // We store department alongside domain so workspace/profile can restore the
-  // correct context for returning users without re-running onboarding.
+  // Upsert the FULL Spine schema (projection definition) into D1 — the single
+  // source of truth. schema_version is the resolver's version (additive growth).
   await env.DB.prepare(
     `INSERT INTO tenant_spine_config
        (tenant_id, domains, industry, schema_version, allowed_entity_types,
-        connector_configs, connected_connectors, department, updated_at)
-     VALUES (?, ?, ?, 'v1', ?, ?, ?, ?, datetime('now'))
+        signal_types, memory_categories, connector_priorities, governance_defaults,
+        twin_context, connector_configs, connected_connectors, department, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
      ON CONFLICT(tenant_id) DO UPDATE SET
        domains = excluded.domains,
        industry = excluded.industry,
+       schema_version = excluded.schema_version,
        allowed_entity_types = excluded.allowed_entity_types,
+       signal_types = excluded.signal_types,
+       memory_categories = excluded.memory_categories,
+       connector_priorities = excluded.connector_priorities,
+       governance_defaults = excluded.governance_defaults,
+       twin_context = excluded.twin_context,
        connector_configs = excluded.connector_configs,
        connected_connectors = excluded.connected_connectors,
        department = excluded.department,
@@ -188,22 +258,25 @@ async function hydrateSpineSchema(
   )
     .bind(
       tenantId,
-      JSON.stringify([domain]),
+      JSON.stringify(schema.domains),
       industry,
+      `v${schema.schemaVersion}`,
       JSON.stringify(resourceTypes),
+      JSON.stringify(schema.signalTypes),
+      JSON.stringify(schema.memoryCategories),
+      JSON.stringify(schema.connectorPriorities),
+      JSON.stringify(schema.governanceDefaults),
+      JSON.stringify(schema.twinContext),
       JSON.stringify(connectorConfigs),
       JSON.stringify(connectedConnectors),
       department
     )
     .run();
 
-  // Sync jobs are queued by the connector layer (connector → Normalizer → Spine).
-  // We return job stubs so the AILoader can track creamy-layer progress.
-  const syncJobs = connectors.map((c) => ({
-    jobId: `sync-${tenantId.slice(0, 8)}-${c.provider}-${Date.now()}`,
-    connector: c.provider,
-    status: "queued",
-  }));
+  // Trigger the Creamy layer for each connected connector and return the REAL
+  // loader job ids so the AILoader polls actual pipeline progress (no stubs).
+  // Creamy flows: connector → loader/creamy → pipeline-process → 8-stage → Spine (No ETL).
+  const syncJobs = await triggerCreamyJobs(env, tenantId, connectors, schema.entityTypes);
 
   // Schema is Backend IP — never expose entity types/field names to the frontend.
   // We DO surface domain + department so AppShell can restore the correct workspace
@@ -261,7 +334,9 @@ async function getSpineConfig(
   tenantId: string
 ): Promise<Response> {
   const row = await env.DB.prepare(
-    `SELECT tenant_id, domains, industry, schema_version, connected_connectors, department, subscription_tier, depth_matrix_snapshot, updated_at
+    `SELECT tenant_id, domains, industry, schema_version, connected_connectors, department,
+            subscription_tier, depth_matrix_snapshot, signal_types, memory_categories,
+            connector_priorities, governance_defaults, twin_context, updated_at
        FROM tenant_spine_config WHERE tenant_id = ?`
   )
     .bind(tenantId)
@@ -296,6 +371,11 @@ async function getSpineConfig(
     depth_matrix: safeParse((row as any).depth_matrix_snapshot, {}),
     twin_tier: twinTier,
     schemaVersion: (row as any).schema_version,
+    signalTypes: safeParse((row as any).signal_types, []),
+    memoryCategories: safeParse((row as any).memory_categories, []),
+    connectorPriorities: safeParse((row as any).connector_priorities, []),
+    governanceDefaults: safeParse((row as any).governance_defaults, {}),
+    twinContext: safeParse((row as any).twin_context, {}),
     connectedConnectors: safeParse((row as any).connected_connectors, []),
     updatedAt: (row as any).updated_at,
   });

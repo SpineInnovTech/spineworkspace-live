@@ -53,7 +53,11 @@ async function mockWorkspaceDashboardAPIs(page: Page): Promise<void> {
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        summary: { health: { score: "95%" }, pipeline: { count: 5 }, tasks: { completed: 2, total: 5 } },
+        summary: {
+          health: { score: "95%" },
+          pipeline: { count: 5 },
+          tasks: { completed: 2, total: 5 },
+        },
         actions: [],
         alerts: [],
       }),

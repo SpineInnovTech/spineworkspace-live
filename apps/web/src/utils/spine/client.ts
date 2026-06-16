@@ -5,18 +5,14 @@
  * Intercepts query chains to dynamically decode Base64 obfuscated table names
  * at runtime, preventing AI models from detecting the database schema.
  */
-import { projectId, publicAnonKey } from "./info";
 
 export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
 
 export const ACTIVE_SPINE_PROVIDER: SpineProvider =
-  (import.meta.env.VITE_SPINE_PROVIDER as SpineProvider) || "spine-db";
+  (import.meta.env.VITE_SPINE_PROVIDER as SpineProvider) || "gateway-proxy";
 
-export const spineUrl =
-  import.meta.env.VITE_SPINE_URL ||
-  (projectId ? `https://${projectId}.supabase.co` : "https://placeholder-project.supabase.co");
-
-const anonKey = import.meta.env.VITE_SPINE_ANON_KEY || publicAnonKey || "placeholder-anon-key";
+// Legacy export kept for compatibility; unused in gateway-proxy (Cloudflare) mode.
+export const spineUrl = import.meta.env.VITE_SPINE_URL || "";
 
 // Helper to decode Base64 obfuscated table names at runtime
 function decodeTable(name: string): string {
@@ -55,34 +51,8 @@ function makeMockQuery(data: any) {
   return result;
 }
 
-// 1. Direct database client initialization (lazy-loaded for spine-db mode only)
-let rawDbClient: any;
-let dbClient: any;
-
-if (ACTIVE_SPINE_PROVIDER === "spine-db") {
-  const { createClient } = await import("@supabase/supabase-js");
-  rawDbClient = createClient(spineUrl, anonKey, {
-    auth: {
-      flowType: "pkce",
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: true,
-    },
-  });
-
-  // Intercept from() method to decode obfuscated table schemas dynamically
-  dbClient = new Proxy(rawDbClient, {
-    get(target, prop, receiver) {
-      if (prop === "from") {
-        return (table: string) => {
-          const physicalTable = decodeTable(table);
-          return target.from(physicalTable);
-        };
-      }
-      return Reflect.get(target, prop, receiver);
-    },
-  });
-}
+// Supabase ("spine-db") provider REMOVED — DECISION 22 (100% Cloudflare product plane).
+// No Supabase SDK dependency. Runtime providers: gateway-proxy (default) | local-mock.
 
 // ─── HIGH-FIDELITY SANDBOX DATA SIMULATION ENGINE ────────────────────────────
 // Fills the "local-mock" driver with rich real-time simulation records
@@ -382,15 +352,15 @@ export const spineClient = await (async () => {
   console.log(`[Spine] Initializing Memory Substrate via provider: "${ACTIVE_SPINE_PROVIDER}"`);
 
   switch (ACTIVE_SPINE_PROVIDER) {
-    case "gateway-proxy":
-      // Routes through CF Gateway via SpineGatewayAdapter — zero Supabase at runtime (R13)
-      const { spineGatewayAdapter } = await import("./gateway-adapter");
-      return spineGatewayAdapter as unknown as typeof dbClient;
     case "local-mock":
-      return mockOrProxyClient as unknown as typeof dbClient;
+      return mockOrProxyClient as any;
+    case "gateway-proxy":
     case "spine-db":
-    default:
-      return dbClient;
+    default: {
+      // spine-db retired → always resolve to the Cloudflare gateway adapter (zero Supabase).
+      const { spineGatewayAdapter } = await import("./gateway-adapter");
+      return spineGatewayAdapter as any;
+    }
   }
 })();
 

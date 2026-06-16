@@ -198,7 +198,7 @@ export function ProductFeaturesView() {
                           ? "rgba(0,200,83,0.1)"
                           : progress >= 40
                             ? "rgba(255,152,0,0.1)"
-                            : "rgba(0,102,255,0.1)",
+                            : "rgba(61, 122, 80,0.1)",
                       color:
                         progress >= 80
                           ? "var(--iw-success)"

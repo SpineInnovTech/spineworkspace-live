@@ -16,7 +16,7 @@ export function IntegrateWiseLogo({
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className="flex-shrink-0">
-        <rect width="32" height="32" rx="8" fill="#6366f1" />
+        <rect width="32" height="32" rx="8" fill="#2d5a3d" />
         <text
           x="50%"
           y="50%"

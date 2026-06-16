@@ -154,7 +154,7 @@ app.get("/", (c) => {
     service: "iw-agent-runtime",
     role: "user-facing-twin-agent-runtime",
     version: "1.0.0",
-    docs: "/health"
+    docs: "/health",
   });
 });
 
@@ -255,7 +255,7 @@ app.post("/v1/twin/:userId/chat", async (c) => {
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      "Connection": "keep-alive",
+      Connection: "keep-alive",
     },
   });
 });

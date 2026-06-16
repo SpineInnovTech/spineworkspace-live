@@ -23,9 +23,9 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 type ViewMode = "agenda" | "list";
 
 const typeColors: Record<string, { bg: string; text: string; label: string }> = {
-  qbr: { bg: "rgba(0, 102, 255, 0.1)", text: "var(--iw-blue)", label: "QBR" },
+  qbr: { bg: "rgba(61, 122, 80, 0.1)", text: "var(--iw-blue)", label: "QBR" },
   "check-in": { bg: "rgba(0, 200, 83, 0.1)", text: "var(--iw-success)", label: "Check-in" },
-  onboarding: { bg: "rgba(124, 77, 255, 0.1)", text: "var(--iw-purple)", label: "Onboarding" },
+  onboarding: { bg: "rgba(94, 146, 119, 0.1)", text: "var(--iw-purple)", label: "Onboarding" },
   ebr: { bg: "rgba(255, 152, 0, 0.1)", text: "var(--iw-warning)", label: "EBR" },
   internal: { bg: "rgba(189, 189, 189, 0.1)", text: "var(--muted-foreground)", label: "Internal" },
   training: { bg: "rgba(0, 200, 83, 0.1)", text: "var(--iw-success)", label: "Training" },

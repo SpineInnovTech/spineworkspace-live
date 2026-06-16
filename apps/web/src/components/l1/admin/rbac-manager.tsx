@@ -64,10 +64,10 @@ const fieldLabels: Record<keyof FieldAccessConfig, string> = {
 };
 
 const fieldLevelColors: Record<string, { bg: string; text: string; label: string }> = {
-  full: { bg: "rgba(0,200,83,0.15)", text: "#00C853", label: "Full" },
-  masked: { bg: "rgba(255,152,0,0.15)", text: "#FF9800", label: "Masked" },
-  read: { bg: "rgba(0,102,255,0.15)", text: "#0066FF", label: "Read" },
-  hidden: { bg: "rgba(156,156,156,0.15)", text: "#9E9E9E", label: "Hidden" },
+  full: { bg: "rgba(0,200,83,0.15)", text: "#3D7A50", label: "Full" },
+  masked: { bg: "rgba(255,152,0,0.15)", text: "#B8943F", label: "Masked" },
+  read: { bg: "rgba(61, 122, 80,0.15)", text: "#3d7a50", label: "Read" },
+  hidden: { bg: "rgba(156,156,156,0.15)", text: "#8A8580", label: "Hidden" },
 };
 
 type TabType = "matrix" | "roles" | "field-access" | "approvals" | "audit";

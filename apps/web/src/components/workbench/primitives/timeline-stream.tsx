@@ -23,13 +23,13 @@ export interface TimelineStreamProps {
 }
 
 const eventTypeConfig: Record<string, { label: string; color: string; dot: string }> = {
-  ingest: { label: "Ingested", color: "bg-blue-500", dot: "#0066FF" },
-  curate: { label: "Curated", color: "bg-violet-500", dot: "#7C4DFF" },
-  govern: { label: "Governed", color: "bg-amber-500", dot: "#FF9800" },
-  approve: { label: "Approved", color: "bg-emerald-500", dot: "#00C853" },
-  live: { label: "Live", color: "bg-emerald-600", dot: "#00C853" },
-  writeback: { label: "Write-back", color: "bg-cyan-500", dot: "#00BCD4" },
-  archive: { label: "Archived", color: "bg-slate-400", dot: "#9E9E9E" },
+  ingest: { label: "Ingested", color: "bg-blue-500", dot: "#3d7a50" },
+  curate: { label: "Curated", color: "bg-violet-500", dot: "#b8943f" },
+  govern: { label: "Governed", color: "bg-amber-500", dot: "#B8943F" },
+  approve: { label: "Approved", color: "bg-emerald-500", dot: "#3D7A50" },
+  live: { label: "Live", color: "bg-emerald-600", dot: "#3D7A50" },
+  writeback: { label: "Write-back", color: "bg-cyan-500", dot: "#3d7a50" },
+  archive: { label: "Archived", color: "bg-slate-400", dot: "#8A8580" },
 };
 
 function formatTimeAgo(timestamp: string): string {
@@ -51,7 +51,7 @@ export function TimelineStream({ events, maxItems = 10, className }: TimelineStr
 
   return (
     <Card className={cn("p-0 gap-0 overflow-hidden", className)}>
-      <CardHeader className="px-4 py-3 border-b border-[#D5DAE5]">
+      <CardHeader className="px-4 py-3 border-b border-[#d8d0c0]">
         <CardTitle className="text-sm font-semibold">Continuity Timeline</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -65,12 +65,12 @@ export function TimelineStream({ events, maxItems = 10, className }: TimelineStr
                 key={event.id}
                 className={cn(
                   "flex gap-3 px-4 py-3 hover:bg-muted/30 transition-colors",
-                  !isLast && "border-b border-[#D5DAE5]"
+                  !isLast && "border-b border-[#d8d0c0]"
                 )}
               >
                 <div className="flex flex-col items-center pt-1">
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: config.dot }} />
-                  {!isLast && <div className="w-px flex-1 bg-[#E8ECF2] mt-1" />}
+                  {!isLast && <div className="w-px flex-1 bg-[#ebe5d8] mt-1" />}
                 </div>
                 <div className="flex-1 flex flex-col gap-1 pb-2">
                   <div className="flex items-center justify-between">

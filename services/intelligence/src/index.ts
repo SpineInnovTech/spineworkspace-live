@@ -19,6 +19,7 @@ import agentsApp from "./agents/index";
 import { BulkCleanupSwarmWorkflow } from "./agents/bulk-swarm";
 import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@integratewise/types";
+import { routeActionLoop } from "./action-loop";
 
 // Re-export Swarm and Triage workflows so Wrangler can bind to them
 export { BulkCleanupSwarmWorkflow, TriageWorkflow };
@@ -75,6 +76,8 @@ export interface Env {
   OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
+  /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
+  MEMORY_PROMOTE?: Queue;
 }
 
 function truthy(value: unknown, fallback = true): boolean {
@@ -96,6 +99,12 @@ function logSignalEvent(event: string, details: Record<string, unknown>): void {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // Governed Action Loop: Insight → Proposal → Decision → Execution → Outcome.
+    if (url.pathname.startsWith("/api/v1/intelligence/action-loop")) {
+      const res = await routeActionLoop(request, env);
+      if (res) return res;
+    }
 
     // Health check for consolidated worker
     if (url.pathname === "/health") {

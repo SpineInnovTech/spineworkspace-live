@@ -75,7 +75,10 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView style={[styles.container, { paddingTop: insets.top }]} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={[styles.container, { paddingTop: insets.top }]}
+      contentContainerStyle={styles.content}
+    >
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Settings</Text>
@@ -101,14 +104,19 @@ export default function SettingsScreen() {
             {section.items.map((item, index) => (
               <Pressable
                 key={item.label}
-                style={[styles.settingItem, index < section.items.length - 1 && styles.settingItemBorder]}
+                style={[
+                  styles.settingItem,
+                  index < section.items.length - 1 && styles.settingItemBorder,
+                ]}
                 onPress={item.onPress}
               >
                 <Ionicons name={item.icon as any} size={20} color={COLORS.muted} />
                 <Text style={styles.settingLabel}>{item.label}</Text>
                 <View style={styles.settingRight}>
                   {item.value && <Text style={styles.settingValue}>{item.value}</Text>}
-                  {item.showArrow && <Ionicons name="chevron-forward" size={16} color={COLORS.muted} />}
+                  {item.showArrow && (
+                    <Ionicons name="chevron-forward" size={16} color={COLORS.muted} />
+                  )}
                 </View>
               </Pressable>
             ))}
@@ -133,21 +141,69 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 32 },
   header: { padding: 16, paddingBottom: 8 },
   title: { fontSize: 28, fontWeight: "700", color: COLORS.text },
-  profileCard: { flexDirection: "row", alignItems: "center", gap: 14, marginHorizontal: 16, marginBottom: 24, backgroundColor: COLORS.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: COLORS.border },
-  avatarLarge: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#1F2937", alignItems: "center", justifyContent: "center" },
+  profileCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    marginHorizontal: 16,
+    marginBottom: 24,
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  avatarLarge: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#1F2937",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   profileInfo: { flex: 1 },
   profileName: { fontSize: 18, fontWeight: "600", color: COLORS.text },
   profileRole: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
   profileEmail: { fontSize: 12, color: COLORS.muted, marginTop: 2 },
   section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 12, fontWeight: "600", color: COLORS.muted, textTransform: "uppercase", letterSpacing: 0.5, paddingHorizontal: 16, marginBottom: 8 },
-  sectionCard: { marginHorizontal: 16, backgroundColor: COLORS.card, borderRadius: 12, borderWidth: 1, borderColor: COLORS.border },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: COLORS.muted,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  sectionCard: {
+    marginHorizontal: 16,
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   settingItem: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
   settingItemBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.border },
   settingLabel: { flex: 1, fontSize: 14, color: COLORS.text },
   settingRight: { flexDirection: "row", alignItems: "center", gap: 6 },
   settingValue: { fontSize: 13, color: COLORS.muted },
-  version: { textAlign: "center", fontSize: 12, color: COLORS.muted, marginTop: 24, marginBottom: 16 },
-  logoutButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginHorizontal: 16, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: COLORS.red + "40" },
+  version: {
+    textAlign: "center",
+    fontSize: 12,
+    color: COLORS.muted,
+    marginTop: 24,
+    marginBottom: 16,
+  },
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginHorizontal: 16,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.red + "40",
+  },
   logoutText: { fontSize: 14, fontWeight: "600", color: COLORS.red },
 });

@@ -101,24 +101,94 @@ function buildNavSections(domain: Domain, signalCount: number, mode: ShellMode):
 
   const deptItems: Record<string, NavItem[]> = {
     CUSTOMER_SUCCESS: [
-      { id: "dash", label: "Dashboard", icon: <LayoutDashboard className="w-3.5 h-3.5" />, path: "/unified/work/dashboard" },
-      { id: "accounts", label: "Accounts", icon: <Database className="w-3.5 h-3.5" />, path: "/unified/work/accounts" },
-      { id: "activity", label: "Activity", icon: <Activity className="w-3.5 h-3.5" />, path: "/unified/work/activity" },
-      { id: "planning", label: "Planning", icon: <Calendar className="w-3.5 h-3.5" />, path: "/unified/work/planning" },
-      { id: "performance", label: "Performance", icon: <TrendingUp className="w-3.5 h-3.5" />, path: "/unified/work/performance" },
+      {
+        id: "dash",
+        label: "Dashboard",
+        icon: <LayoutDashboard className="w-3.5 h-3.5" />,
+        path: "/unified/work/dashboard",
+      },
+      {
+        id: "accounts",
+        label: "Accounts",
+        icon: <Database className="w-3.5 h-3.5" />,
+        path: "/unified/work/accounts",
+      },
+      {
+        id: "activity",
+        label: "Activity",
+        icon: <Activity className="w-3.5 h-3.5" />,
+        path: "/unified/work/activity",
+      },
+      {
+        id: "planning",
+        label: "Planning",
+        icon: <Calendar className="w-3.5 h-3.5" />,
+        path: "/unified/work/planning",
+      },
+      {
+        id: "performance",
+        label: "Performance",
+        icon: <TrendingUp className="w-3.5 h-3.5" />,
+        path: "/unified/work/performance",
+      },
     ],
     SALES: [
-      { id: "dash", label: "Dashboard", icon: <LayoutDashboard className="w-3.5 h-3.5" />, path: "/unified/work/dashboard" },
-      { id: "pipeline", label: "Pipeline", icon: <Database className="w-3.5 h-3.5" />, path: "/unified/work/pipeline" },
-      { id: "activity", label: "Activity", icon: <Activity className="w-3.5 h-3.5" />, path: "/unified/work/activity" },
-      { id: "forecasting", label: "Forecasting", icon: <TrendingUp className="w-3.5 h-3.5" />, path: "/unified/work/forecasting" },
+      {
+        id: "dash",
+        label: "Dashboard",
+        icon: <LayoutDashboard className="w-3.5 h-3.5" />,
+        path: "/unified/work/dashboard",
+      },
+      {
+        id: "pipeline",
+        label: "Pipeline",
+        icon: <Database className="w-3.5 h-3.5" />,
+        path: "/unified/work/pipeline",
+      },
+      {
+        id: "activity",
+        label: "Activity",
+        icon: <Activity className="w-3.5 h-3.5" />,
+        path: "/unified/work/activity",
+      },
+      {
+        id: "forecasting",
+        label: "Forecasting",
+        icon: <TrendingUp className="w-3.5 h-3.5" />,
+        path: "/unified/work/forecasting",
+      },
     ],
     BIZOPS: [
-      { id: "dash", label: "Dashboard", icon: <LayoutDashboard className="w-3.5 h-3.5" />, path: "/unified/work/dashboard" },
-      { id: "entities", label: "Entities", icon: <Database className="w-3.5 h-3.5" />, path: "/unified/work/accounts" },
-      { id: "activity", label: "Activity", icon: <Activity className="w-3.5 h-3.5" />, path: "/unified/work/activity" },
-      { id: "planning", label: "Planning", icon: <Calendar className="w-3.5 h-3.5" />, path: "/unified/work/planning" },
-      { id: "performance", label: "Performance", icon: <TrendingUp className="w-3.5 h-3.5" />, path: "/unified/work/performance" },
+      {
+        id: "dash",
+        label: "Dashboard",
+        icon: <LayoutDashboard className="w-3.5 h-3.5" />,
+        path: "/unified/work/dashboard",
+      },
+      {
+        id: "entities",
+        label: "Entities",
+        icon: <Database className="w-3.5 h-3.5" />,
+        path: "/unified/work/accounts",
+      },
+      {
+        id: "activity",
+        label: "Activity",
+        icon: <Activity className="w-3.5 h-3.5" />,
+        path: "/unified/work/activity",
+      },
+      {
+        id: "planning",
+        label: "Planning",
+        icon: <Calendar className="w-3.5 h-3.5" />,
+        path: "/unified/work/planning",
+      },
+      {
+        id: "performance",
+        label: "Performance",
+        icon: <TrendingUp className="w-3.5 h-3.5" />,
+        path: "/unified/work/performance",
+      },
     ],
   };
 
@@ -129,9 +199,24 @@ function buildNavSections(domain: Domain, signalCount: number, mode: ShellMode):
       id: "personal",
       label: "Personal",
       items: [
-        { id: "myday", label: "My Day", icon: <Sun className="w-3.5 h-3.5" />, path: "/unified/personal/day" },
-        { id: "mypatterns", label: "My Patterns", icon: <BarChart3 className="w-3.5 h-3.5" />, path: "/unified/personal/patterns" },
-        { id: "mydecisions", label: "My Decisions", icon: <Scale className="w-3.5 h-3.5" />, path: "/unified/personal/decisions" },
+        {
+          id: "myday",
+          label: "My Day",
+          icon: <Sun className="w-3.5 h-3.5" />,
+          path: "/unified/personal/day",
+        },
+        {
+          id: "mypatterns",
+          label: "My Patterns",
+          icon: <BarChart3 className="w-3.5 h-3.5" />,
+          path: "/unified/personal/patterns",
+        },
+        {
+          id: "mydecisions",
+          label: "My Decisions",
+          icon: <Scale className="w-3.5 h-3.5" />,
+          path: "/unified/personal/decisions",
+        },
       ],
     },
     {
@@ -152,8 +237,19 @@ function buildNavSections(domain: Domain, signalCount: number, mode: ShellMode):
           badge: signalCount > 0 ? Math.min(signalCount, 9) : undefined,
           highlight: mode === "think",
         },
-        { id: "patterns", label: "Patterns", icon: <Brain className="w-3.5 h-3.5" />, path: "/unified/awareness/patterns" },
-        { id: "decide", label: "Decide", icon: <Zap className="w-3.5 h-3.5" />, path: "/unified/awareness/decide", highlight: mode === "think" },
+        {
+          id: "patterns",
+          label: "Patterns",
+          icon: <Brain className="w-3.5 h-3.5" />,
+          path: "/unified/awareness/patterns",
+        },
+        {
+          id: "decide",
+          label: "Decide",
+          icon: <Zap className="w-3.5 h-3.5" />,
+          path: "/unified/awareness/decide",
+          highlight: mode === "think",
+        },
       ],
     },
     {
@@ -173,18 +269,48 @@ function buildNavSections(domain: Domain, signalCount: number, mode: ShellMode):
       id: "memory",
       label: "Memory",
       items: [
-        { id: "knowledge", label: "What We Know", icon: <BookOpen className="w-3.5 h-3.5" />, path: "/unified/memory/knowledge" },
-        { id: "mem-patterns", label: "My Patterns", icon: <Sparkles className="w-3.5 h-3.5" />, path: "/unified/memory/patterns" },
-        { id: "decisions", label: "Decisions", icon: <FileCheck className="w-3.5 h-3.5" />, path: "/unified/memory/decisions" },
+        {
+          id: "knowledge",
+          label: "What We Know",
+          icon: <BookOpen className="w-3.5 h-3.5" />,
+          path: "/unified/memory/knowledge",
+        },
+        {
+          id: "mem-patterns",
+          label: "My Patterns",
+          icon: <Sparkles className="w-3.5 h-3.5" />,
+          path: "/unified/memory/patterns",
+        },
+        {
+          id: "decisions",
+          label: "Decisions",
+          icon: <FileCheck className="w-3.5 h-3.5" />,
+          path: "/unified/memory/decisions",
+        },
       ],
     },
     {
       id: "admin",
       label: "Admin",
       items: [
-        { id: "settings", label: "Settings", icon: <Settings className="w-3.5 h-3.5" />, path: "/unified/admin/settings" },
-        { id: "team", label: "Team", icon: <Users className="w-3.5 h-3.5" />, path: "/unified/admin/team" },
-        { id: "access", label: "Access", icon: <Lock className="w-3.5 h-3.5" />, path: "/unified/admin/access" },
+        {
+          id: "settings",
+          label: "Settings",
+          icon: <Settings className="w-3.5 h-3.5" />,
+          path: "/unified/admin/settings",
+        },
+        {
+          id: "team",
+          label: "Team",
+          icon: <Users className="w-3.5 h-3.5" />,
+          path: "/unified/admin/team",
+        },
+        {
+          id: "access",
+          label: "Access",
+          icon: <Lock className="w-3.5 h-3.5" />,
+          path: "/unified/admin/access",
+        },
       ],
     },
   ];
@@ -267,7 +393,8 @@ function TwinSubstrate({ domain, onDismiss }: { domain: Domain; onDismiss: () =>
       entity: "Acme Corp",
       score: 7,
       signal: "Usage dropped 40% in last 14 days",
-      draft: "Acme Corp's renewal risk is 7/10. Their usage dropped 40% in the last 14 days. I drafted an outreach playbook.",
+      draft:
+        "Acme Corp's renewal risk is 7/10. Their usage dropped 40% in the last 14 days. I drafted an outreach playbook.",
       actions: ["Review Playbook", "Schedule Call"],
     },
     {
@@ -275,7 +402,8 @@ function TwinSubstrate({ domain, onDismiss }: { domain: Domain; onDismiss: () =>
       entity: "Vantage Telecom",
       score: 9,
       signal: "Champion departed, renewal in 11 days",
-      draft: "Vantage Telecom is at critical risk. Champion left last week. Renewal in 11 days. Recommend executive escalation.",
+      draft:
+        "Vantage Telecom is at critical risk. Champion left last week. Renewal in 11 days. Recommend executive escalation.",
       actions: ["Escalate Now", "Draft EBR"],
     },
   ];
@@ -366,7 +494,9 @@ function TwinSubstrate({ domain, onDismiss }: { domain: Domain; onDismiss: () =>
             { label: "Pending: Enterprise tier rollout", date: "Jun 10", status: "pending" },
           ].map((d) => (
             <div key={d.label} className="flex items-center gap-2 text-[11.5px]">
-              {d.status === "approved" && <CheckCircle className="w-3 h-3 text-green-600 shrink-0" />}
+              {d.status === "approved" && (
+                <CheckCircle className="w-3 h-3 text-green-600 shrink-0" />
+              )}
               {d.status === "rejected" && <X className="w-3 h-3 text-red-600 shrink-0" />}
               {d.status === "pending" && <Clock className="w-3 h-3 text-amber-500 shrink-0" />}
               <span className="text-[--iw-ink] flex-1">{d.label}</span>
@@ -400,10 +530,12 @@ function PerformanceTracker() {
         {metrics.map((m) => (
           <div key={m.label} className="px-4 py-3">
             <div className="text-[10px] text-[--iw-rule] font-medium mb-0.5">{m.label}</div>
-            <div className={cn(
-              "text-[13px] font-bold",
-              m.trend === "up" ? "text-[--iw-forest-bright]" : "text-[--iw-ink]"
-            )}>
+            <div
+              className={cn(
+                "text-[13px] font-bold",
+                m.trend === "up" ? "text-[--iw-forest-bright]" : "text-[--iw-ink]"
+              )}
+            >
               {m.value}
             </div>
           </div>
@@ -417,9 +549,27 @@ function PerformanceTracker() {
 
 function StatCards() {
   const cards = [
-    { label: "Accounts", value: "24", sub: "active", icon: <Database className="w-4 h-4" />, color: "--iw-forest" },
-    { label: "Health", value: "3", sub: "at risk", icon: <AlertTriangle className="w-4 h-4" />, color: "--iw-gold" },
-    { label: "Renewals", value: "2", sub: "upcoming", icon: <RefreshCw className="w-4 h-4" />, color: "--iw-slate" },
+    {
+      label: "Accounts",
+      value: "24",
+      sub: "active",
+      icon: <Database className="w-4 h-4" />,
+      color: "--iw-forest",
+    },
+    {
+      label: "Health",
+      value: "3",
+      sub: "at risk",
+      icon: <AlertTriangle className="w-4 h-4" />,
+      color: "--iw-gold",
+    },
+    {
+      label: "Renewals",
+      value: "2",
+      sub: "upcoming",
+      icon: <RefreshCw className="w-4 h-4" />,
+      color: "--iw-slate",
+    },
   ];
 
   return (
@@ -431,13 +581,18 @@ function StatCards() {
         >
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: `color-mix(in srgb, var(${c.color}) 12%, white)`, color: `var(${c.color})` }}
+            style={{
+              background: `color-mix(in srgb, var(${c.color}) 12%, white)`,
+              color: `var(${c.color})`,
+            }}
           >
             {c.icon}
           </div>
           <div>
             <div className="text-[22px] font-bold text-[--iw-ink] leading-none">{c.value}</div>
-            <div className="text-[11px] text-[--iw-rule] mt-0.5">{c.label}: {c.sub}</div>
+            <div className="text-[11px] text-[--iw-rule] mt-0.5">
+              {c.label}: {c.sub}
+            </div>
           </div>
           <ArrowUpRight className="w-3.5 h-3.5 text-[--iw-rule] ml-auto opacity-0 group-hover:opacity-100 transition-opacity mt-0.5" />
         </div>
@@ -473,21 +628,18 @@ function NavSection({
         className={cn(
           "w-full flex items-center justify-between px-4 py-1.5 group",
           "text-[9px] font-bold uppercase tracking-widest transition-colors",
-          isActive
-            ? "text-[--iw-forest]"
-            : "text-[--iw-forest-mid]/60 hover:text-[--iw-forest-mid]"
+          isActive ? "text-[--iw-forest]" : "text-[--iw-forest-mid]/60 hover:text-[--iw-forest-mid]"
         )}
       >
         <span className="flex items-center gap-1.5">
           {section.label}
-          {isActive && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[--iw-gold] animate-pulse" />
-          )}
+          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[--iw-gold] animate-pulse" />}
         </span>
-        {collapsed
-          ? <ChevronRight className="w-3 h-3 opacity-40" />
-          : <Minus className="w-3 h-3 opacity-20" />
-        }
+        {collapsed ? (
+          <ChevronRight className="w-3 h-3 opacity-40" />
+        ) : (
+          <Minus className="w-3 h-3 opacity-20" />
+        )}
       </button>
 
       {/* Items */}
@@ -511,14 +663,20 @@ function NavSection({
                   isItemActive
                     ? "bg-[--iw-paper] text-[--iw-forest] font-semibold shadow-sm border border-[--iw-rule-light]"
                     : item.highlight
-                    ? "text-[--iw-paper] bg-[--iw-forest-mid] font-medium hover:bg-[--iw-forest]"
-                    : "text-[--iw-paper-deep]/80 font-medium hover:bg-[--iw-forest-mid]/50 hover:text-[--iw-paper]"
+                      ? "text-[--iw-paper] bg-[--iw-forest-mid] font-medium hover:bg-[--iw-forest]"
+                      : "text-[--iw-paper-deep]/80 font-medium hover:bg-[--iw-forest-mid]/50 hover:text-[--iw-paper]"
                 )}
               >
-                <span className={cn(
-                  "shrink-0",
-                  isItemActive ? "text-[--iw-forest]" : item.highlight ? "text-[--iw-gold]" : "opacity-60"
-                )}>
+                <span
+                  className={cn(
+                    "shrink-0",
+                    isItemActive
+                      ? "text-[--iw-forest]"
+                      : item.highlight
+                        ? "text-[--iw-gold]"
+                        : "opacity-60"
+                  )}
+                >
                   {item.icon}
                 </span>
                 <span className="flex-1 text-left truncate">{item.label}</span>
@@ -566,16 +724,20 @@ function ModeSwitcher({ mode, onMode }: { mode: ShellMode; onMode: (m: ShellMode
 
 function LiveBadge({ healthy }: { healthy: boolean }) {
   return (
-    <div className={cn(
-      "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border",
-      healthy
-        ? "bg-green-50 text-green-700 border-green-200"
-        : "bg-amber-50 text-amber-700 border-amber-200"
-    )}>
-      <span className={cn(
-        "w-1.5 h-1.5 rounded-full animate-pulse",
-        healthy ? "bg-green-500" : "bg-amber-500"
-      )} />
+    <div
+      className={cn(
+        "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border",
+        healthy
+          ? "bg-green-50 text-green-700 border-green-200"
+          : "bg-amber-50 text-amber-700 border-amber-200"
+      )}
+    >
+      <span
+        className={cn(
+          "w-1.5 h-1.5 rounded-full animate-pulse",
+          healthy ? "bg-green-500" : "bg-amber-500"
+        )}
+      />
       {healthy ? "Live" : "Degraded"}
     </div>
   );
@@ -652,14 +814,17 @@ export function UnifiedShell({
     openTwinWorkbench({ domain, source: "sidebar" });
   }, [domain]);
 
-  const handleModeChange = useCallback((m: ShellMode) => {
-    if (m === "open-twin") {
-      handleTwinOpen();
-      return;
-    }
-    setMode(m);
-    if (m === "think") setTwinSubstrateDismissed(false);
-  }, [handleTwinOpen]);
+  const handleModeChange = useCallback(
+    (m: ShellMode) => {
+      if (m === "open-twin") {
+        handleTwinOpen();
+        return;
+      }
+      setMode(m);
+      if (m === "think") setTwinSubstrateDismissed(false);
+    },
+    [handleTwinOpen]
+  );
 
   const navSections = useMemo(
     () => buildNavSections(domain, signalCount, mode),
@@ -673,8 +838,10 @@ export function UnifiedShell({
 
   return (
     <L2DrawerProvider>
-      <div className="flex h-screen w-screen overflow-hidden bg-[--iw-paper]" style={{ fontFamily: "var(--font-iw-sans)" }}>
-
+      <div
+        className="flex h-screen w-screen overflow-hidden bg-[--iw-paper]"
+        style={{ fontFamily: "var(--font-iw-sans)" }}
+      >
         {/* ─── SIDEBAR ─────────────────────────────────────────────────────── */}
         <aside className="w-[220px] shrink-0 flex flex-col bg-[--iw-forest] border-r border-[--iw-forest-mid] overflow-hidden z-20">
           {/* Logo */}
@@ -706,7 +873,9 @@ export function UnifiedShell({
                 {userName.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-[12px] font-semibold text-[--iw-paper] truncate">{userName}</div>
+                <div className="text-[12px] font-semibold text-[--iw-paper] truncate">
+                  {userName}
+                </div>
                 <div className="text-[9px] text-[--iw-forest-mid] uppercase tracking-wider font-bold truncate">
                   {department || userRole || "Operator"}
                 </div>
@@ -724,7 +893,6 @@ export function UnifiedShell({
 
         {/* ─── MAIN AREA ───────────────────────────────────────────────────── */}
         <div className="flex-1 flex flex-col overflow-hidden">
-
           {/* Topbar */}
           <header className="h-14 shrink-0 flex items-center gap-4 px-6 border-b border-[--iw-rule] bg-white z-10">
             {/* Breadcrumb */}
@@ -743,7 +911,9 @@ export function UnifiedShell({
             >
               <Search className="w-3.5 h-3.5 shrink-0" />
               <span className="flex-1 text-left text-[12px]">Search spine...</span>
-              <span className="text-[10px] font-bold border border-[--iw-rule-light] rounded px-1.5 py-0.5 bg-white">⌘K</span>
+              <span className="text-[10px] font-bold border border-[--iw-rule-light] rounded px-1.5 py-0.5 bg-white">
+                ⌘K
+              </span>
             </button>
 
             {/* Right actions */}
@@ -781,7 +951,6 @@ export function UnifiedShell({
 
           {/* Content + Twin Substrate stacking area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-
             {/* Workbench scroll area */}
             <div className="flex-1 overflow-y-auto">
               {/* Stat cards + Performance Tracker — only on dashboard */}
@@ -828,7 +997,9 @@ export function UnifiedShell({
           isOpen={commandPaletteOpen}
           onClose={() => setCommandPaletteOpen(false)}
           onNavigate={(path) => {
-            const unifiedPath = path.replace("/work/", "/unified/work/").replace("/personal/", "/unified/personal/");
+            const unifiedPath = path
+              .replace("/work/", "/unified/work/")
+              .replace("/personal/", "/unified/personal/");
             handleNavigate(unifiedPath.startsWith("/unified") ? unifiedPath : `/unified${path}`);
           }}
           onDeepDive={() => {}}

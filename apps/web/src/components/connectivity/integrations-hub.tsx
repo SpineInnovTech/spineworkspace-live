@@ -247,7 +247,7 @@ export function IntegrationsHub() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <Card className="border-none shadow-sm bg-gradient-to-br from-[#3F5185] to-[#1E2A4A] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
+          <Card className="border-none shadow-sm bg-gradient-to-br from-[#2d5a3d] to-[#142e20] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
             <CardContent className="p-4 relative">
               <Database className="absolute -right-2 -bottom-2 w-16 h-16 opacity-5 group-hover:opacity-10 transition-opacity" />
               <div className="flex items-center gap-2 mb-2">
@@ -271,7 +271,7 @@ export function IntegrationsHub() {
               </div>
             </CardContent>
           </Card>
-          <Card className="border-none shadow-sm bg-gradient-to-br from-[#7B5EA7] to-[#5A3F8A] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
+          <Card className="border-none shadow-sm bg-gradient-to-br from-[#3d7a50] to-[#2d5a3d] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
             <CardContent className="p-4 relative">
               <Layers className="absolute -right-2 -bottom-2 w-16 h-16 opacity-5 group-hover:opacity-10 transition-opacity" />
               <div className="flex items-center gap-2 mb-2">
@@ -291,7 +291,7 @@ export function IntegrationsHub() {
               </div>
             </CardContent>
           </Card>
-          <Card className="border-none shadow-sm bg-gradient-to-br from-[#F54476] to-[#C53560] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
+          <Card className="border-none shadow-sm bg-gradient-to-br from-[#c79f4a] to-[#b8943f] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
             <CardContent className="p-4 relative">
               <Bot className="absolute -right-2 -bottom-2 w-16 h-16 opacity-5 group-hover:opacity-10 transition-opacity" />
               <div className="flex items-center gap-2 mb-2">
@@ -332,8 +332,8 @@ export function IntegrationsHub() {
               onClick={accel.action}
               className="flex items-center gap-2.5 p-3 rounded-xl bg-secondary/50 hover:bg-secondary border border-transparent hover:border-border transition-all text-left group"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#3F5185]/10 flex items-center justify-center group-hover:bg-[#3F5185]/20 transition-colors">
-                <accel.icon className="w-4 h-4 text-[#3F5185]" />
+              <div className="w-8 h-8 rounded-lg bg-[#2d5a3d]/10 flex items-center justify-center group-hover:bg-[#2d5a3d]/20 transition-colors">
+                <accel.icon className="w-4 h-4 text-[#2d5a3d]" />
               </div>
               <div>
                 <div className="text-xs font-semibold">{accel.label}</div>
@@ -404,7 +404,7 @@ export function IntegrationsHub() {
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
               >
                 {f === "all"
                   ? `All (${summary.total})`
@@ -419,7 +419,7 @@ export function IntegrationsHub() {
             <div className="flex gap-1 flex-wrap">
               <button
                 onClick={() => setDomainFilter("all")}
-                className={`px-2.5 py-1 text-xs rounded-lg transition-all ${domainFilter === "all" ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-lg transition-all ${domainFilter === "all" ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
               >
                 All domains
               </button>
@@ -427,7 +427,7 @@ export function IntegrationsHub() {
                 <button
                   key={d}
                   onClick={() => setDomainFilter(d.toLowerCase())}
-                  className={`px-2.5 py-1 text-xs rounded-lg capitalize transition-all ${domainFilter === d.toLowerCase() ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                  className={`px-2.5 py-1 text-xs rounded-lg capitalize transition-all ${domainFilter === d.toLowerCase() ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
                 >
                   {d}
                 </button>
@@ -619,7 +619,7 @@ export function IntegrationsHub() {
                 <div className="flex gap-2">
                   {selectedIntegration.status === "available" ? (
                     <Button
-                      className="flex-1 bg-[#3F5185] hover:bg-[#354775]"
+                      className="flex-1 bg-[#2d5a3d] hover:bg-[#2d5a3d]"
                       disabled={connectingId === selectedIntegration.id}
                       onClick={() => handleConnect(selectedIntegration)}
                     >

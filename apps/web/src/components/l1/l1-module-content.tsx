@@ -273,7 +273,7 @@ function CardGridView({
             <Button variant="outline" size="icon" className="h-9 w-9">
               <Filter className="w-3.5 h-3.5" />
             </Button>
-            <Button className="gap-1.5 h-9 text-xs bg-[#3F5185] hover:bg-[#354775]">
+            <Button className="gap-1.5 h-9 text-xs bg-[#2d5a3d] hover:bg-[#2d5a3d]">
               <Plus className="w-3.5 h-3.5" /> New
             </Button>
           </div>
@@ -304,11 +304,11 @@ function CardGridView({
               <CardContent className="p-4">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#3F5185]/10 flex items-center justify-center text-[#3F5185] font-bold text-sm">
+                    <div className="w-10 h-10 rounded-xl bg-[#2d5a3d]/10 flex items-center justify-center text-[#2d5a3d] font-bold text-sm">
                       {item.logo || item.name?.[0] || item.title?.[0] || "E"}
                     </div>
                     <div>
-                      <h3 className="text-sm font-semibold group-hover:text-[#3F5185] transition-colors line-clamp-1">
+                      <h3 className="text-sm font-semibold group-hover:text-[#2d5a3d] transition-colors line-clamp-1">
                         {item.name || item.title || item.subject || "Untitled"}
                       </h3>
                       <span className="text-[10px] text-muted-foreground font-mono">
@@ -456,28 +456,28 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                   label: "My Tasks",
                   value: "12",
                   sub: "4 due today",
-                  color: "text-[#3F5185]",
+                  color: "text-[#2d5a3d]",
                   icon: Activity,
                 },
                 {
                   label: "Meetings Today",
                   value: "3",
                   sub: "Next: 11:30am",
-                  color: "text-[#7B5EA7]",
+                  color: "text-[#3d7a50]",
                   icon: CalendarIcon,
                 },
                 {
                   label: "Approvals",
                   value: String(summary.pendingApprovals),
                   sub: "Waiting for you",
-                  color: "text-[#F54476]",
+                  color: "text-[#c79f4a]",
                   icon: CheckCircle2,
                 },
                 {
                   label: "Intelligence",
                   value: "5",
                   sub: "New insights",
-                  color: "text-[#D4883E]",
+                  color: "text-[#C79F4A]",
                   icon: Zap,
                 },
               ].map((stat, i) => (
@@ -494,8 +494,8 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                         </div>
                         <div className="text-[10px] text-muted-foreground">{stat.sub}</div>
                       </div>
-                      <div className="p-2 rounded-lg bg-secondary group-hover:bg-[#3F5185]/10 transition-colors">
-                        <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#3F5185]" />
+                      <div className="p-2 rounded-lg bg-secondary group-hover:bg-[#2d5a3d]/10 transition-colors">
+                        <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#2d5a3d]" />
                       </div>
                     </div>
                   </CardContent>
@@ -560,7 +560,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
               <Card className="border-none shadow-sm">
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 text-[#F54476]" />
+                    <Zap className="w-3.5 h-3.5 text-[#c79f4a]" />
                     <CardTitle className="text-sm">Intelligence Feed</CardTitle>
                   </div>
                 </CardHeader>
@@ -618,8 +618,8 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                   <Card key={kpi.id} className="border-none shadow-sm">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-2">
-                        <div className="p-1.5 rounded-lg bg-[#3F5185]/10">
-                          <Target className="w-3.5 h-3.5 text-[#3F5185]" />
+                        <div className="p-1.5 rounded-lg bg-[#2d5a3d]/10">
+                          <Target className="w-3.5 h-3.5 text-[#2d5a3d]" />
                         </div>
                         <div
                           className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-iw-forest-mid" : "text-iw-red"}`}
@@ -652,7 +652,7 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                             return (
                               <div
                                 key={j}
-                                className={`flex-1 rounded-sm ${j === kpi.sparkline!.length - 1 ? "bg-[#3F5185]" : "bg-[#3F5185]/20"}`}
+                                className={`flex-1 rounded-sm ${j === kpi.sparkline!.length - 1 ? "bg-[#2d5a3d]" : "bg-[#2d5a3d]/20"}`}
                                 style={{ height: `${height}px` }}
                               />
                             );
@@ -708,10 +708,10 @@ function DashboardView({ activeCtx, projection, readiness }: any) {
                 </CardContent>
               </Card>
 
-              <Card className="border-none shadow-sm bg-[#1E2A4A] text-white">
+              <Card className="border-none shadow-sm bg-[#142e20] text-white">
                 <CardContent className="p-5 flex flex-col h-full">
                   <div className="flex items-center gap-2 mb-4">
-                    <Plug className="w-4 h-4 text-[#F54476]" />
+                    <Plug className="w-4 h-4 text-[#c79f4a]" />
                     <h3 className="text-sm font-bold">Integration Health</h3>
                   </div>
                   <div className="space-y-3 flex-1">

@@ -24,7 +24,7 @@ export async function aiSearch(env: Env, query: string, limit = 8): Promise<Sear
       return [];
     }
 
-    const data = await res.json() as {
+    const data = (await res.json()) as {
       results?: Array<{ id: string; snippet: string; score: number }>;
     };
 

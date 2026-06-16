@@ -41,16 +41,20 @@
   --iw-gold-light: #d4ac5a;
   --iw-gold-pale: #f0e0b0;
 
-  --iw-slate: #1a2e4a;
-  --iw-slate-mid: #2a4a6a;
+  --iw-slate: #28332c;
+  --iw-slate-mid: #3d5247;
 
   --iw-red: #8b2020;
   --iw-red-pale: #f5e0e0;
 
-  /* Cool accents (used in gradients) + neutral surface */
-  --iw-navy: #14233d;
-  --iw-indigo: #4338ca;
-  --cloud: #eef1f4;
+  /* Blue retired → Forest. Many dashboards reference var(--iw-blue) for data accents;
+     it was never defined. Mapping it to forest-bright removes all stray blue at the source. */
+  --iw-blue: var(--iw-forest-bright);
+
+  /* Cool accents retired → Forest family (no blue gradients per design system). */
+  --iw-navy: var(--iw-forest);
+  --iw-indigo: var(--iw-forest-mid);
+  --cloud: #eef3f0;
 
   /* ── 2. SEMANTIC TOKENS ────────────────────────────────────────────
      Purpose-mapped. Use these in components. */
@@ -122,11 +126,11 @@
   --iw-domain-revops: var(--iw-slate);
   --iw-domain-marketing: var(--iw-red);
   --iw-domain-product: var(--iw-forest-mid);
-  --iw-domain-finance: #14b8a6;
+  --iw-domain-finance: #2d5a3d;
   --iw-domain-service: var(--iw-gold-light);
-  --iw-domain-procurement: #84cc16;
-  --iw-domain-it: #64748b;
-  --iw-domain-education: #f97316;
+  --iw-domain-procurement: #3d7a50;
+  --iw-domain-it: #5a5550;
+  --iw-domain-education: #b8943f;
   --iw-domain-bizops: var(--iw-forest);
   --iw-domain-hr: var(--iw-gold);
   --iw-domain-legal: var(--iw-slate-mid);
@@ -236,7 +240,7 @@
   --iw-status-success: var(--iw-forest-bright);
   --iw-status-warning: var(--iw-gold-light);
   --iw-status-danger: #c04040;
-  --iw-status-info: #5a8aaa;
+  --iw-status-info: #2d5a3d;
 
   --iw-overlay-soft: rgba(244, 240, 232, 0.04);
   --iw-overlay-medium: rgba(244, 240, 232, 0.08);

@@ -80,7 +80,7 @@ export function ThinkDashboard({ situations }: { situations: any[] }) {
                           situation.description
                         )
                       }
-                      className="text-sm font-medium text-[#2D7A3E] hover:text-[#1e522a] flex items-center gap-1"
+                      className="text-sm font-medium text-[#2d5a3d] hover:text-[#1a3a2a] flex items-center gap-1"
                     >
                       <Activity className="w-3 h-3" />
                       Explain Logic

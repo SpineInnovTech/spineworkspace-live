@@ -203,7 +203,7 @@ export function ActionBar({ action, onApprove, onReject, onRun }: ActionBarProps
         {action.status === "approved" && (
           <button
             onClick={() => onRun?.(action.id)}
-            className="w-full px-4 py-2 bg-[#2D7A3E] text-white rounded-lg hover:bg-[#245c30] transition-colors text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full px-4 py-2 bg-[#2d5a3d] text-white rounded-lg hover:bg-[#1a3a2a] transition-colors text-sm font-medium flex items-center justify-center gap-2"
           >
             <Play className="w-4 h-4" />
             Execute Action

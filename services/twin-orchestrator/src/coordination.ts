@@ -48,7 +48,10 @@ export async function monitorOutcomes(dispatchedIds: string[], env: Env): Promis
             "cf-worker": "twin-orchestrator",
           },
           body: JSON.stringify(
-            mcpInvoke("iw-customer-zero", "proposal.status", { tenant_id: "iw-customer-zero", proposal_id: id })
+            mcpInvoke("iw-customer-zero", "proposal.status", {
+              tenant_id: "iw-customer-zero",
+              proposal_id: id,
+            })
           ),
         })
       );

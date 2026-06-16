@@ -183,10 +183,10 @@ export function ProfilePage() {
       <div className="p-6 md:p-8 max-w-5xl mx-auto space-y-6">
         {/* Profile Header */}
         <Card className="border shadow-sm overflow-hidden">
-          <div className="h-20 bg-gradient-to-r from-[#3F5185] to-[#1E2A4A]" />
+          <div className="h-20 bg-gradient-to-r from-[#2d5a3d] to-[#142e20]" />
           <CardContent className="p-6 -mt-10">
             <div className="flex items-end gap-4 mb-4">
-              <div className="w-20 h-20 rounded-2xl bg-[#3F5185] flex items-center justify-center text-white text-2xl font-bold border-4 border-card shadow-lg">
+              <div className="w-20 h-20 rounded-2xl bg-[#2d5a3d] flex items-center justify-center text-white text-2xl font-bold border-4 border-card shadow-lg">
                 {spine.userName
                   ?.split(" ")
                   .map((n) => n[0])
@@ -197,7 +197,7 @@ export function ProfilePage() {
               <div className="flex-1 pb-1">
                 <h1 className="text-xl font-bold">{spine.userName || "User"}</h1>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <Badge className="bg-[#3F5185]/10 text-[#3F5185] border-0 text-[10px]">
+                  <Badge className="bg-[#2d5a3d]/10 text-[#2d5a3d] border-0 text-[10px]">
                     {spine.role || "Admin"}
                   </Badge>
                   <Badge className="bg-iw-forest/5 text-iw-forest border-0 text-[10px]">
@@ -249,7 +249,7 @@ export function ProfilePage() {
               onClick={() => setEditMode(!editMode)}
               variant={editMode ? "default" : "outline"}
               size="sm"
-              className={`text-xs h-8 gap-1 ${editMode ? "bg-[#3F5185]" : ""}`}
+              className={`text-xs h-8 gap-1 ${editMode ? "bg-[#2d5a3d]" : ""}`}
             >
               {editMode ? (
                 <>
@@ -321,7 +321,7 @@ export function ProfilePage() {
                   return (
                     <Card
                       key={section.id}
-                      className="border border-dashed shadow-none hover:border-[#3F5185]/30 hover:shadow-sm transition-all cursor-pointer"
+                      className="border border-dashed shadow-none hover:border-[#2d5a3d]/30 hover:shadow-sm transition-all cursor-pointer"
                       onClick={() => toggleSection(section.id)}
                     >
                       <CardContent className="p-3 flex items-center gap-3">

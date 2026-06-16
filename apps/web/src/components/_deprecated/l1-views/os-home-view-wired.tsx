@@ -249,7 +249,7 @@ export function OsHomeViewWired() {
     },
     {
       id: 3,
-      title: "Review pull request #234",
+      title: "Review pull request #142e20",
       source: "GitHub",
       dueDate: "Today, EOD",
       status: "pending",

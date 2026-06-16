@@ -111,7 +111,7 @@ export function StudentsView() {
                   className="w-10 h-10 rounded-full flex items-center justify-center text-sm"
                   style={{
                     fontWeight: 600,
-                    backgroundColor: s.at_risk ? "rgba(244,67,54,0.1)" : "rgba(124,77,255,0.1)",
+                    backgroundColor: s.at_risk ? "rgba(244,67,54,0.1)" : "rgba(94, 146, 119,0.1)",
                     color: s.at_risk ? "var(--iw-danger)" : "var(--iw-purple)",
                   }}
                 >
@@ -340,7 +340,7 @@ export function AssignmentsView() {
               <div className="flex items-start gap-3">
                 <div
                   className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: "rgba(124,77,255,0.1)" }}
+                  style={{ backgroundColor: "rgba(94, 146, 119,0.1)" }}
                 >
                   <FileText className="w-4 h-4 text-[var(--iw-purple)]" />
                 </div>

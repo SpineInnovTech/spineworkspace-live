@@ -114,7 +114,7 @@ export function TodayDashboard({ tasks = [], events = [], insights = [] }: Today
       {/* Shadow Suggestions */}
       <Section title="Shadow Suggestions">
         <div className="flex items-center gap-2 mb-4">
-          <Zap className="w-5 h-5 text-[#2D7A3E]" />
+          <Zap className="w-5 h-5 text-[#2d5a3d]" />
           <h3 className="font-semibold text-gray-900">Shadow Suggestions (AI Engine)</h3>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -122,7 +122,7 @@ export function TodayDashboard({ tasks = [], events = [], insights = [] }: Today
             suggestions.map((suggestion: string, i: number) => (
               <div key={i} className="p-4 bg-white rounded-xl border border-green-100 shadow-sm">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-green-50 text-[#2D7A3E]">
+                  <div className="p-2 rounded-lg bg-green-50 text-[#2d5a3d]">
                     <Zap className="w-4 h-4" />
                   </div>
                   <div className="flex-1">

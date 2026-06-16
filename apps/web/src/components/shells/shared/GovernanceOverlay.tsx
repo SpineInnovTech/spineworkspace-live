@@ -50,8 +50,8 @@ export function GovernanceOverlay({
     >
       <div className="h-full flex flex-col">
         {/* Scope Filter */}
-        <div className="px-4 py-3 border-b border-[#E8ECF2] flex items-center justify-between">
-          <div className="flex items-center gap-1 bg-[#F8FAFC] rounded-lg p-0.5">
+        <div className="px-4 py-3 border-b border-[#ebe5d8] flex items-center justify-between">
+          <div className="flex items-center gap-1 bg-[#f4f0e8] rounded-lg p-0.5">
             {(["all", "personal", "org"] as GovernanceScope[]).map((s) => (
               <button
                 key={s}
@@ -59,22 +59,22 @@ export function GovernanceOverlay({
                 className={cn(
                   "px-3 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider transition-all",
                   scope === s
-                    ? "bg-white text-[#1B2544] shadow-sm"
-                    : "text-[#7B8AAD] hover:text-[#5F6E93]"
+                    ? "bg-white text-[#0e1410] shadow-sm"
+                    : "text-[#8a8580] hover:text-[#5a5550]"
                 )}
               >
                 {s}
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#7B8AAD]">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#8a8580]">
             <Filter className="w-3 h-3" />
             <span>{filteredItems.length} items</span>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="px-4 py-2 border-b border-[#E8ECF2] flex items-center gap-2">
+        <div className="px-4 py-2 border-b border-[#ebe5d8] flex items-center gap-2">
           <TabButton
             active={activeTab === "approvals"}
             onClick={() => setActiveTab("approvals")}
@@ -161,7 +161,7 @@ function TabButton({
       onClick={onClick}
       className={cn(
         "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all",
-        active ? "bg-[#364789] text-white" : "text-[#5F6E93] hover:bg-[#F0F2F7]"
+        active ? "bg-[#1a3a2a] text-white" : "text-[#5a5550] hover:bg-[#ebe5d8]"
       )}
     >
       {icon}

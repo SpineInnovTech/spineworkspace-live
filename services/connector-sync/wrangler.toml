@@ -7,25 +7,19 @@ main = "src/index.ts"
 compatibility_date = "2024-12-10"
 compatibility_flags = ["nodejs_compat"]
 
-# ─── Secrets from Cloudflare Secrets Store ───
-# Required for reading tenant_spine_config (schema-driven entity type resolution)
-[[secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
+# ─── D1 Database (schema-driven entity resolution + sync checkpoints) ───
+# Mirrors the gateway binding EXACTLY — connector-sync must READ/WRITE the same
+# tenant_spine_config the gateway writes (single Cloudflare/D1 truth, DECISION 22).
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-# DATABASE_URL removed — using PostgREST (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) instead
-
-# Queue for sync jobs (all providers)
-# [[queues.consumers]]
-# queue = "connector-sync"
-# max_batch_size = 10
-# max_batch_timeout = 30
+# Queue for sync jobs (all providers) — consumer ACTIVE (Full/Delta scheduler + on-demand)
+[[queues.consumers]]
+queue = "connector-sync"
+max_batch_size = 10
+max_batch_timeout = 30
 
 [[queues.producers]]
 queue = "connector-sync"
@@ -41,14 +35,19 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 binding = "CONNECTOR"
 service = "integratewise-connector"
 
-# Cron: sync all active connectors every hour (webhook-driven for real-time)
-# Real-time syncs triggered by Nango webhooks at /webhooks/nango
-# [triggers]
-# crons = ["0 * * * *"]
+# Scheduler: a self-rescheduling Durable Object alarm (replaces the account-wide
+# cron, which hit a trigger-slot limit). Arm once via POST /scheduler/arm.
+[[durable_objects.bindings]]
+name = "SYNC_SCHEDULER"
+class_name = "SyncSchedulerDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncSchedulerDO"]
 
 [vars]
 ENVIRONMENT = "dev"
-FULL_SYNC_DELAY_DAYS = "3"
+FULL_SYNC_DELAY_HOURS = "36"
 
 [env.test]
 name = "connector-sync-test"
@@ -56,11 +55,16 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.test.vars]
 ENVIRONMENT = "test"
-FULL_SYNC_DELAY_DAYS = "3"
+FULL_SYNC_DELAY_HOURS = "36"
 
 [[env.test.services]]
 binding = "CONNECTOR"
 service = "integratewise-connector-test"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [env.prod]
 name = "connector-sync-prod"
@@ -68,11 +72,16 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-FULL_SYNC_DELAY_DAYS = "3"
+FULL_SYNC_DELAY_HOURS = "36"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
 service = "integratewise-connector-prod"
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [dev]
 inspector_port = 9244

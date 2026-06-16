@@ -194,7 +194,7 @@ export function AdjustDashboard({
             onClick={() => setSelectedTab(tab.key as typeof selectedTab)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               selectedTab === tab.key
-                ? "border-[#2D7A3E] text-[#2D7A3E]"
+                ? "border-[#2d5a3d] text-[#2d5a3d]"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >

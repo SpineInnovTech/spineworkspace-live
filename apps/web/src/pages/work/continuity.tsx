@@ -52,7 +52,7 @@ export function ContinuityPage() {
           <Card>
             <h3 className="font-semibold text-foreground mb-4 text-sm">System Health</h3>
             <div className="space-y-4">
-              {healthItems.map(item => (
+              {healthItems.map((item) => (
                 <div
                   key={item.name}
                   className="rounded-md border border-border bg-background/30 p-3.5 flex items-center justify-between gap-3"
@@ -60,23 +60,25 @@ export function ContinuityPage() {
                   <div className="flex items-center gap-3">
                     <Server className="size-4.5 text-muted-foreground/75" />
                     <div>
-                      <p className="text-[13.5px] font-semibold text-foreground">
-                        {item.name}
-                      </p>
-                      <p className="text-[11.5px] text-muted-foreground">
-                        Latency: {item.latency}
-                      </p>
+                      <p className="text-[13.5px] font-semibold text-foreground">{item.name}</p>
+                      <p className="text-[11.5px] text-muted-foreground">Latency: {item.latency}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={cn(
-                      "size-2 rounded-full",
-                      item.status === "live" ? "bg-emerald-500" : "bg-amber-500 animate-pulse"
-                    )} />
-                    <span className={cn(
-                      "text-xs font-semibold uppercase tracking-wider",
-                      item.status === "live" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-500"
-                    )}>
+                    <span
+                      className={cn(
+                        "size-2 rounded-full",
+                        item.status === "live" ? "bg-emerald-500" : "bg-amber-500 animate-pulse"
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "text-xs font-semibold uppercase tracking-wider",
+                        item.status === "live"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-amber-600 dark:text-amber-500"
+                      )}
+                    >
                       {item.status === "live" ? "live" : "warning"}
                     </span>
                   </div>
@@ -89,7 +91,7 @@ export function ContinuityPage() {
           <Card>
             <h3 className="font-semibold text-foreground mb-4 text-sm">Token Status</h3>
             <div className="space-y-4">
-              {tokens.map(token => (
+              {tokens.map((token) => (
                 <div
                   key={token.name}
                   className="rounded-md border border-border bg-background/30 p-3.5 flex items-center justify-between gap-3"
@@ -128,11 +130,15 @@ export function ContinuityPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="rounded border border-border bg-background p-3.5 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Conversational</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Conversational
+                  </p>
                   <p className="mt-1 text-2xl font-semibold text-foreground">1,959</p>
                 </div>
                 <div className="rounded border border-border bg-background p-3.5 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Organizational</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Organizational
+                  </p>
                   <p className="mt-1 text-2xl font-semibold text-foreground">879</p>
                 </div>
               </div>
@@ -164,7 +170,10 @@ export function ContinuityPage() {
                   Last Backup: never
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">
-                  Path: <code className="font-mono text-foreground bg-muted px-1 py-0.5 rounded text-[10px]">spine-backup/</code>
+                  Path:{" "}
+                  <code className="font-mono text-foreground bg-muted px-1 py-0.5 rounded text-[10px]">
+                    spine-backup/
+                  </code>
                 </p>
                 <button className="mt-2.5 rounded border border-border bg-background hover:bg-accent px-2.5 py-1 text-[11px] font-bold text-foreground transition-colors">
                   Schedule Backup

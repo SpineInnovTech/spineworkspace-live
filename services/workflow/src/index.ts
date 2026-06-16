@@ -227,11 +227,36 @@ export default {
       return completeOnboarding(env, tenantId, request);
     }
 
-    // Hydrate connectors (post-onboarding KV population) — no-op that returns success
-    // Connector hydration is handled lazily on first app load when KV is empty.
+    // Ensure connector hydration (post-onboarding confirmation).
+    // Creamy is triggered at /api/v1/workspace/initialize-spine (gateway → loader/creamy)
+    // and on the Nango auth.created webhook. This endpoint reports the connected
+    // connectors from the Spine config (D1, single source) and deliberately does NOT
+    // re-extract — re-triggering would double-load the same entities.
     if (url.pathname === "/api/v1/workspace/hydrate-connectors" && request.method === "POST") {
+      let connected: string[] = [];
+      try {
+        const row = await env.DB.prepare(
+          `SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`
+        )
+          .bind(tenantId)
+          .first<{ connected_connectors: string | null }>();
+        if (row?.connected_connectors) {
+          const parsed = JSON.parse(row.connected_connectors);
+          if (Array.isArray(parsed)) connected = parsed;
+        }
+      } catch (err) {
+        console.warn(
+          "[Workflow] hydrate-connectors: failed to read spine config:",
+          err instanceof Error ? err.message : err
+        );
+      }
       return new Response(
-        JSON.stringify({ success: true, message: "Connector hydration queued" }),
+        JSON.stringify({
+          success: true,
+          connectors: connected,
+          message:
+            "Creamy hydration is triggered at initialize-spine and on connect; no re-extract performed.",
+        }),
         { headers: { "Content-Type": "application/json" } }
       );
     }
@@ -1021,244 +1046,30 @@ async function getSchemaTemplate(
 }
 
 async function initializeAdaptiveSpine(
-  env: Env,
+  _env: Env,
   tenantId: string,
-  request: Request
+  _request: Request
 ): Promise<Response> {
-  let body: any;
-  try {
-    body = await request.json();
-  } catch {
-    return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400 });
-  }
-
-  const domain = body.domain || "BIZOPS";
-  const department = normalizeDepartmentId(body.department || domain);
-  const connectors = body.connectors || {};
-  const industry =
-    body.industry ?? (tenantId ? (await getTenantSpineConfigJson(env, tenantId)).industry : null);
-  const config = getSpineConfig(industry, department);
-  const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
-
-  const connectorSelections = Array.isArray(connectors)
-    ? connectors
-    : typeof connectors === "object" && connectors !== null
-      ? Object.entries(connectors).flatMap(([key, value]) => {
-          if (value === true) {
-            return [{ provider: key, entityTypes: config.entity_types, flowType: "A" }];
-          }
-          if (typeof value === "string" && value.trim().length > 0) {
-            return [{ provider: value.trim(), entityTypes: config.entity_types, flowType: "A" }];
-          }
-          return [];
-        })
-      : [];
-
-  const normalizedConnectors = connectorSelections.map((connector: any) => ({
-    provider: connector.provider,
-    entityTypes:
-      Array.isArray(connector.entityTypes) && connector.entityTypes.length > 0
-        ? connector.entityTypes
-        : config.entity_types,
-    flowType: connector.flowType || "A",
-  }));
-
-  try {
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
-    // ── Provision Supabase tables for this tenant's resolved entity types ──
-    // Creates schemas + tables + RLS dynamically based on industry × department.
-    // Idempotent: skips tables that already exist.
-    try {
-      await supabase.rpc("provision_tenant_spine", {
-        p_tenant_id: tenantId,
-        p_entity_types: config.entity_types,
-        p_priority_fields: config.priority_fields,
-      });
-      console.log(
-        `[AdaptiveSpine] Provisioned ${config.entity_types.length} tables for tenant ${tenantId}`
-      );
-    } catch (provisionErr: any) {
-      // Non-blocking: tables may already exist or function not deployed yet
-      console.warn(`[AdaptiveSpine] Schema provisioning skipped:`, provisionErr.message);
-    }
-
-    const connectorInitResponse = await env.CONNECTOR.fetch(
-      new Request("https://connector/internal/initialize-spine", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": tenantId,
-          "x-correlation-id": correlationId,
-        },
-        body: JSON.stringify({
-          domain,
-          industry,
-          department,
-          connectors: normalizedConnectors,
-        }),
-      })
-    );
-
-    if (!connectorInitResponse.ok) {
-      throw new Error(await connectorInitResponse.text());
-    }
-
-    const connectorInitPayload = (await connectorInitResponse.json().catch(() => null)) as {
-      config?: {
-        id: string;
-        domain: string;
-        allowedEntityTypes: string[];
-        connectors: Record<string, unknown>;
-      };
-    } | null;
-
-    const syncJobs: Array<{ jobId: string; connector: string; status: string }> = [];
-
-    for (const connector of normalizedConnectors) {
-      if (connector.flowType !== "A") {
-        continue;
-      }
-
-      const creamyResponse = await env.CONNECTOR.fetch(
-        new Request("https://connector/api/v1/loader/creamy", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-tenant-id": tenantId,
-            "x-correlation-id": correlationId,
-          },
-          body: JSON.stringify({
-            connector: connector.provider,
-            entityTypes: connector.entityTypes,
-            options: { limit: 100 },
-          }),
-        })
-      );
-
-      if (!creamyResponse.ok) {
-        throw new Error(await creamyResponse.text());
-      }
-
-      const creamyPayload = (await creamyResponse.json()) as {
-        jobId: string;
-        status: string;
-      };
-
-      syncJobs.push({
-        jobId: creamyPayload.jobId,
-        connector: connector.provider,
-        status: creamyPayload.status,
-      });
-    }
-
-    // Seed domain-specific schema observations
-    for (const entityType of config.entity_types) {
-      const priorityFields = config.priority_fields[entityType] || [];
-
-      for (const field of priorityFields) {
-        try {
-          await supabase.rpc("record_spine_field_observation", {
-            p_tenant_id: tenantId,
-            p_entity_type: entityType,
-            p_field_key: field,
-            p_field_path: field,
-            p_data_type: "string",
-            p_sample_value: null,
-            p_source_system: `onboarding:${domain}`,
-          });
-        } catch {
-          /* ignore if function doesn't exist yet */
-        }
-      }
-    }
-
-    // Record connector sources. Supports both legacy shape
-    // { hubspot: true, slack: true } and selection shape
-    // { crm: "salesforce", collaboration: "slack", email: "gmail" }.
-    const connectedApps =
-      normalizedConnectors.length > 0
-        ? Array.from(new Set(normalizedConnectors.map((connector) => connector.provider)))
-        : typeof connectors === "object" && connectors !== null
-          ? Array.from(
-              new Set(
-                Object.entries(connectors)
-                  .flatMap(([key, value]) => {
-                    if (value === true) return [key];
-                    if (typeof value === "string" && value.trim().length > 0) return [value.trim()];
-                    return [];
-                  })
-                  .filter(Boolean)
-              )
-            )
-          : [];
-    for (const app of connectedApps) {
-      for (const entityType of config.entity_types) {
-        try {
-          await supabase.rpc("record_spine_field_observation", {
-            p_tenant_id: tenantId,
-            p_entity_type: entityType,
-            p_field_key: "source",
-            p_field_path: "source",
-            p_data_type: "string",
-            p_sample_value: app,
-            p_source_system: app,
-          });
-        } catch {
-          /* ignore */
-        }
-      }
-    }
-
-    // Audit trail
-    try {
-      await supabase.from("audit_log").insert({
-        tenant_id: tenantId,
-        user_id: null,
-        action: "spine.adaptive_init",
-        resource_type: "workspace",
-        resource_id: tenantId,
-        metadata: {
-          domain,
-          entity_types: config.entity_types,
-          connectors: connectedApps,
-          priority_fields_count: Object.values(config.priority_fields).flat().length,
-        },
-      });
-    } catch {
-      /* non-blocking audit */
-    }
-
-    return new Response(
-      JSON.stringify({
-        tenantConfig: {
-          id: connectorInitPayload?.config?.id || tenantId,
-          domain: connectorInitPayload?.config?.domain || domain,
-          // NOTE: allowedEntityTypes removed - Schema is Backend IP, never exposed to frontend
-          connectors:
-            connectorInitPayload?.config?.connectors ||
-            Object.fromEntries(
-              normalizedConnectors.map((connector) => [
-                connector.provider,
-                {
-                  flowType: connector.flowType,
-                  enabled: true,
-                  // NOTE: entityTypes removed - Schema is Backend IP
-                },
-              ])
-            ),
-        },
-        syncJobs,
-        success: true,
-      }),
-      {
-        headers: { "Content-Type": "application/json" },
-      }
-    );
-  } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
-  }
+  // DEPRECATED (DECISION 22 / spine-hydration-lifecycle task 2.1).
+  // The Spine schema is written ONLY by the CF Gateway to D1 (single source of truth,
+  // services/gateway/src/workspace-spine.ts). This path previously provisioned tables
+  // on a non-Cloudflare store and wrote schema via the connector, creating split-brain
+  // state. It no longer performs any write. Creamy hydration is triggered on the
+  // Cloudflare path (see spine-hydration-lifecycle task 3.1).
+  console.warn(
+    "[Workflow] /api/v1/workspace/initialize-spine is DEPRECATED — schema is written by " +
+      "the CF Gateway to D1. No write performed."
+  );
+  return new Response(
+    JSON.stringify({
+      success: true,
+      deprecated: true,
+      message:
+        "initialize-spine is handled by the CF Gateway (D1). This endpoint no longer writes.",
+      tenantId,
+    }),
+    { status: 410, headers: { "Content-Type": "application/json" } }
+  );
 }
 
 // ── Register Connector (post-onboarding) ─────────────────────────────────────

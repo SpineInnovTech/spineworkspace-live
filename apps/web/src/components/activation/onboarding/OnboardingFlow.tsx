@@ -40,7 +40,7 @@ interface OnboardingData {
   workspaceName?: string;
   workspaceType?: string;
   connectors: Array<{ provider: string; flowType: "A" | "B" | "C" }>;
-  creamyJobId?: string;  // job ID passed to AILoader for real-time progress
+  creamyJobId?: string; // job ID passed to AILoader for real-time progress
   spineInitialized?: boolean;
 }
 
@@ -381,7 +381,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         return <GoalsStep onComplete={handleGoalsComplete} onBack={handleBack} />;
 
       case 3:
-        return <ConnectorsStep onComplete={handleConnectorsComplete} onBack={handleBack} />;
+        return (
+          <ConnectorsStep
+            onComplete={handleConnectorsComplete}
+            onBack={handleBack}
+            role={data.department}
+            industry={data.industry}
+          />
+        );
 
       case 4:
         return (

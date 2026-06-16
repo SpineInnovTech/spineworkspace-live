@@ -122,7 +122,7 @@ export function AuditDashboard({ logs }: AuditDashboardProps) {
             placeholder="Search audit logs..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D7A3E]/20 focus:border-[#2D7A3E]"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5a3d]/20 focus:border-[#2d5a3d]"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export function AuditDashboard({ logs }: AuditDashboardProps) {
               onClick={() => setSelectedCategory(selectedCategory === key ? null : key)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedCategory === key
-                  ? "bg-[#2D7A3E] text-white"
+                  ? "bg-[#2d5a3d] text-white"
                   : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
               }`}
             >

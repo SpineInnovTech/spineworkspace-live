@@ -9,8 +9,8 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const maturityColors: Record<string, string> = {
   Nascent: "#ef4444",
-  Developing: "#f59e0b",
-  Advancing: "#3b82f6",
+  Developing: "#b8943f",
+  Advancing: "#3d7a50",
   Leading: "#22c55e",
 };
 

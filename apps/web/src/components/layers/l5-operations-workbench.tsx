@@ -119,7 +119,8 @@ export function L5OperationsWorkbench() {
 
   const proposalsQuery = useQuery({
     queryKey: ["l5", "proposals"],
-    queryFn: () => listProposals({ status: ["pending_review", "approved", "executing"], limit: 50 }),
+    queryFn: () =>
+      listProposals({ status: ["pending_review", "approved", "executing"], limit: 50 }),
     staleTime: 15_000,
     refetchInterval: 30_000,
     retry: 1,
@@ -145,8 +146,7 @@ export function L5OperationsWorkbench() {
     (s) => s.severity === "critical" || s.severity === "high"
   ).length;
 
-  const isLoading =
-    situationsQuery.isLoading && signalsQuery.isLoading && proposalsQuery.isLoading;
+  const isLoading = situationsQuery.isLoading && signalsQuery.isLoading && proposalsQuery.isLoading;
 
   return (
     <LayerShell

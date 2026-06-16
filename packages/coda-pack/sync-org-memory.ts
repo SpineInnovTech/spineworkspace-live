@@ -82,7 +82,9 @@ async function fetchOrgMemory(): Promise<OrgMemoryEntry[]> {
 
 async function fetchPersonalMemory(categories?: string[]): Promise<any[]> {
   const apiKey = process.env.MCP_API_KEY || "iw-mcp-spine-key-2026";
-  const catFilter = categories?.length ? categories : ["preference", "behavior", "context", "decision"];
+  const catFilter = categories?.length
+    ? categories
+    : ["preference", "behavior", "context", "decision"];
 
   const response = await fetch(MCP_URL, {
     method: "POST",
@@ -94,7 +96,15 @@ async function fetchPersonalMemory(categories?: string[]): Promise<any[]> {
     body: JSON.stringify({
       request_id: `sync-personal-${Date.now()}`,
       actor: { tenant_id: "iw-customer-zero", user_id: "nirmal", roles: ["Founder"] },
-      tool: { name: "memory.read_personal", arguments: { tenant_id: "iw-customer-zero", user_id: "nirmal", categories: catFilter, limit: 50 } },
+      tool: {
+        name: "memory.read_personal",
+        arguments: {
+          tenant_id: "iw-customer-zero",
+          user_id: "nirmal",
+          categories: catFilter,
+          limit: 50,
+        },
+      },
     }),
   });
 
@@ -282,7 +292,7 @@ export async function syncPersonalMemoryToCoda(
   if (!targetDocId) throw new Error("CODA_DOC_ID not set");
 
   console.log("[Coda Sync] Fetching personal memory from MCP (founder mode)...");
-  const entries = await fetchPersonalMemory(categories) as PersonalMemoryEntry[];
+  const entries = (await fetchPersonalMemory(categories)) as PersonalMemoryEntry[];
   console.log(`[Coda Sync] Got ${entries.length} personal entries`);
 
   if (entries.length === 0) {

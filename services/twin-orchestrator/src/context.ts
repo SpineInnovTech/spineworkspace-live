@@ -43,7 +43,9 @@ export async function buildTwinContext(env: Env, tenantId?: string): Promise<Twi
       new Request("http://internal/invoke", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-tenant-id": tid, ...SERVICE_HEADERS },
-        body: JSON.stringify(mcpInvoke(tid, "spine.list_signals", { tenant_id: tid, status: "pending", limit: 50 })),
+        body: JSON.stringify(
+          mcpInvoke(tid, "spine.list_signals", { tenant_id: tid, status: "pending", limit: 50 })
+        ),
       })
     )
       .then((r) => r.json())
@@ -54,7 +56,9 @@ export async function buildTwinContext(env: Env, tenantId?: string): Promise<Twi
       new Request("http://internal/invoke", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-tenant-id": tid, ...SERVICE_HEADERS },
-        body: JSON.stringify(mcpInvoke(tid, "spine.list_proposals", { tenant_id: tid, status: "pending", limit: 20 })),
+        body: JSON.stringify(
+          mcpInvoke(tid, "spine.list_proposals", { tenant_id: tid, status: "pending", limit: 20 })
+        ),
       })
     )
       .then((r) => r.json())

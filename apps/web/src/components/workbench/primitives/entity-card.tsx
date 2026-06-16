@@ -85,7 +85,7 @@ export function EntityCard({
       </CardContent>
 
       {actions && actions.length > 0 && (
-        <CardFooter className="px-4 py-3 border-t border-[#D5DAE5] flex gap-2">
+        <CardFooter className="px-4 py-3 border-t border-[#d8d0c0] flex gap-2">
           {actions.map((a) => (
             <Button
               key={a.label}

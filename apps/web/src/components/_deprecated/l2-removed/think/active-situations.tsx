@@ -173,7 +173,7 @@ export function ActiveSituations({
           <h2 className="text-lg font-semibold text-gray-900">Active Situations</h2>
           <p className="text-sm text-gray-500 mt-0.5">Think engine output with grounded evidence</p>
         </div>
-        <button className="flex items-center gap-1 px-3 py-1.5 text-sm text-[#2D7A3E] hover:bg-[#E8F5E9] rounded-lg transition-colors">
+        <button className="flex items-center gap-1 px-3 py-1.5 text-sm text-[#2d5a3d] hover:bg-[#EEF3F0] rounded-lg transition-colors">
           View All
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -291,7 +291,7 @@ export function ActiveSituations({
                 <div className="flex items-center gap-2 mt-4">
                   <button
                     onClick={() => onSituationClick?.(situation)}
-                    className="flex-1 px-4 py-2 bg-[#2D7A3E] text-white rounded-lg hover:bg-[#245c30] transition-colors text-sm font-medium"
+                    className="flex-1 px-4 py-2 bg-[#2d5a3d] text-white rounded-lg hover:bg-[#1a3a2a] transition-colors text-sm font-medium"
                   >
                     View Details
                   </button>

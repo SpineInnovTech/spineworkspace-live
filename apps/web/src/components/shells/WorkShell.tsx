@@ -46,7 +46,7 @@ export function WorkShell({
   const isShellModule = SHELL_MODULES.has(moduleId);
 
   return (
-    <div className="h-full flex flex-col bg-[#F5F6FA]">
+    <div className="h-full flex flex-col bg-[#eef3f0]">
       {/* Sub-nav */}
       <div className="px-6 pt-4 pb-2 flex items-center gap-2">
         <TabButton
@@ -138,7 +138,7 @@ export function WorkShell({
               className="p-6"
             >
               <div className="max-w-4xl mx-auto space-y-6">
-                <h2 className="text-lg font-semibold text-[#1B2544]">Governance Workbench</h2>
+                <h2 className="text-lg font-semibold text-[#0e1410]">Governance Workbench</h2>
                 <GovernancePanel
                   items={governanceItems}
                   onApprove={(id) => approve({ id })}
@@ -172,8 +172,8 @@ function TabButton({
       className={cn(
         "flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-all",
         active
-          ? "bg-[#364789] text-white shadow-sm"
-          : "text-[#5F6E93] hover:bg-[#F0F2F7] hover:text-[#1B2544]"
+          ? "bg-[#1a3a2a] text-white shadow-sm"
+          : "text-[#5a5550] hover:bg-[#ebe5d8] hover:text-[#0e1410]"
       )}
     >
       {icon}
@@ -212,25 +212,25 @@ function OperationalConversations() {
   return (
     <div className="max-w-3xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[#1B2544]">Operational Conversations</h2>
-        <span className="text-[11px] text-[#7B8AAD]">Live chat is in the Twin sidebar →</span>
+        <h2 className="text-lg font-semibold text-[#0e1410]">Operational Conversations</h2>
+        <span className="text-[11px] text-[#8a8580]">Live chat is in the Twin sidebar →</span>
       </div>
 
       {threads.map((thread) => (
         <button
           key={thread.id}
-          className="w-full text-left p-4 rounded-xl bg-white border border-[#E8ECF2] hover:border-[#D5DAE5] hover:shadow-sm transition-all"
+          className="w-full text-left p-4 rounded-xl bg-white border border-[#ebe5d8] hover:border-[#d8d0c0] hover:shadow-sm transition-all"
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-semibold text-[#1B2544]">{thread.title}</span>
-            <span className="text-[11px] text-[#7B8AAD]">{thread.time}</span>
+            <span className="text-[13px] font-semibold text-[#0e1410]">{thread.title}</span>
+            <span className="text-[11px] text-[#8a8580]">{thread.time}</span>
           </div>
-          <p className="text-[12px] text-[#5F6E93] line-clamp-1 mb-1">{thread.lastMessage}</p>
+          <p className="text-[12px] text-[#5a5550] line-clamp-1 mb-1">{thread.lastMessage}</p>
           <div className="flex items-center gap-1.5">
             {thread.participants.map((p) => (
               <span
                 key={p}
-                className="text-[10px] px-1.5 py-0.5 rounded bg-[#F0F2F7] text-[#5F6E93] font-medium"
+                className="text-[10px] px-1.5 py-0.5 rounded bg-[#ebe5d8] text-[#5a5550] font-medium"
               >
                 {p}
               </span>

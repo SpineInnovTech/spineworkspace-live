@@ -17,10 +17,7 @@
 import { readdirSync, readFileSync, writeFileSync, statSync } from "fs";
 import { join, extname } from "path";
 
-const TARGET_DIRS = [
-  "apps/web/src/components/l1",
-  "apps/web/src/components/activation",
-];
+const TARGET_DIRS = ["apps/web/src/components/l1", "apps/web/src/components/activation"];
 
 // ── BACKGROUND MAPPINGS ────────────────────────────────────────────────────
 const BG_MAP: Record<string, string> = {

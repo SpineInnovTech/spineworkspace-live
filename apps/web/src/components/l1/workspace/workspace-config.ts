@@ -150,7 +150,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "CUSTOMER_SUCCESS",
     label: "Account Success",
     icon: "💚",
-    ...createDomainVisuals("#10B981"),
+    ...createDomainVisuals("#1a3a2a"),
 
     workNavigation: [
       // ─── L1: Primary day-to-day surfaces ───────────────────────────────────
@@ -245,7 +245,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "SALES",
     label: "Sales",
     icon: "💰",
-    ...createDomainVisuals("#4154A3"),
+    ...createDomainVisuals("#2d5a3d"),
 
     workNavigation: [
       {
@@ -318,7 +318,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "MARKETING",
     label: "Marketing",
     icon: "📱",
-    ...createDomainVisuals("#EB4379"),
+    ...createDomainVisuals("#b8943f"),
 
     workNavigation: [
       {
@@ -380,7 +380,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "REVOPS",
     label: "Revenue Operations",
     icon: "📊",
-    ...createDomainVisuals("#F59E0B"),
+    ...createDomainVisuals("#28332c"),
     workNavigation: [
       {
         label: "Core",
@@ -438,7 +438,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "PRODUCT_ENGINEERING",
     label: "Product & Engineering",
     icon: "⚙️",
-    ...createDomainVisuals("#475578"),
+    ...createDomainVisuals("#2d5a3d"),
     workNavigation: [
       {
         label: "Core",
@@ -481,7 +481,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "FINANCE",
     label: "Finance",
     icon: "💳",
-    ...createDomainVisuals("#10B981"),
+    ...createDomainVisuals("#2d5a3d"),
     workNavigation: [
       {
         label: "Core",
@@ -550,7 +550,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "SERVICE",
     label: "Customer Service",
     icon: "🎧",
-    ...createDomainVisuals("#6B7DC4"),
+    ...createDomainVisuals("#3d7a50"),
     workNavigation: [
       {
         label: "Core",
@@ -590,7 +590,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "PROCUREMENT",
     label: "Procurement",
     icon: "📦",
-    ...createDomainVisuals("#7B8AAD"),
+    ...createDomainVisuals("#8a8580"),
     workNavigation: [
       {
         label: "Core",
@@ -625,7 +625,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "IT_ADMIN",
     label: "IT & Admin",
     icon: "🖥️",
-    ...createDomainVisuals("#2F3D5E"),
+    ...createDomainVisuals("#1a3a2a"),
     workNavigation: [
       {
         label: "Core",
@@ -728,7 +728,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "STUDENT_TEACHER",
     label: "Student / Teacher",
     icon: "🎓",
-    ...createDomainVisuals("#6B7DC4"),
+    ...createDomainVisuals("#3d7a50"),
     workNavigation: [
       {
         label: "Core",
@@ -778,7 +778,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "BIZOPS",
     label: "Business Operations",
     icon: "⚡",
-    ...createDomainVisuals("#4154A3"),
+    ...createDomainVisuals("#2d5a3d"),
     workNavigation: [
       // ─── L1: Command ────────────────────────────────────────────────────────
       // Dashboard + Strategy & Leadership. First things an exec sees.
@@ -916,7 +916,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "PERSONAL",
     label: "Personal",
     icon: "👤",
-    ...createDomainVisuals("#4154A3"),
+    ...createDomainVisuals("#2d5a3d"),
     workNavigation: [
       {
         label: "Personal",

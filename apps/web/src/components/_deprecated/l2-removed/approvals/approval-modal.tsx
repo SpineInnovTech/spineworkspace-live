@@ -123,7 +123,7 @@ export function ApprovalModal({
         <div className="flex-1 overflow-y-auto">
           <div className="p-6 space-y-6">
             {/* Proposed Action */}
-            <div className="bg-gradient-to-r from-[#2D7A3E]/5 to-[#2D7A3E]/10 rounded-xl p-5 border border-[#2D7A3E]/20">
+            <div className="bg-gradient-to-r from-[#2d5a3d]/5 to-[#2d5a3d]/10 rounded-xl p-5 border border-[#2d5a3d]/20">
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <span
@@ -160,7 +160,7 @@ export function ApprovalModal({
                   <p className="text-sm font-medium text-gray-900">{approval.entity.name}</p>
                   <p className="text-xs text-gray-500 capitalize">{approval.entity.type}</p>
                 </div>
-                <button className="ml-auto text-sm text-[#2D7A3E] hover:underline flex items-center gap-1">
+                <button className="ml-auto text-sm text-[#2d5a3d] hover:underline flex items-center gap-1">
                   View Details <ExternalLink className="w-3 h-3" />
                 </button>
               </div>
@@ -252,7 +252,7 @@ export function ApprovalModal({
                               timestamps, source systems, confidence scores, and related data
                               points.
                             </p>
-                            <button className="mt-2 text-sm text-[#2D7A3E] hover:underline flex items-center gap-1">
+                            <button className="mt-2 text-sm text-[#2d5a3d] hover:underline flex items-center gap-1">
                               View Full Details <ExternalLink className="w-3 h-3" />
                             </button>
                           </div>
@@ -275,7 +275,7 @@ export function ApprovalModal({
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
                   placeholder="Any notes or modifications to the suggested action..."
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D7A3E]/20 focus:border-[#2D7A3E] resize-none"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5a3d]/20 focus:border-[#2d5a3d] resize-none"
                   rows={3}
                 />
               </div>
@@ -351,7 +351,7 @@ export function ApprovalModal({
               <button
                 onClick={handleApprove}
                 disabled={isApproving}
-                className="px-6 py-2 bg-[#2D7A3E] text-white rounded-lg text-sm font-medium hover:bg-[#246832] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
+                className="px-6 py-2 bg-[#2d5a3d] text-white rounded-lg text-sm font-medium hover:bg-[#2d5a3d] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
               >
                 {isApproving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

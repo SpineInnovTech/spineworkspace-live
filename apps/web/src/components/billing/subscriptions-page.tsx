@@ -39,7 +39,7 @@ const PLANS = [
     period: "/mo",
     description: "For small teams getting started with integration intelligence.",
     icon: Zap,
-    color: "bg-[#3F5185]",
+    color: "bg-[#2d5a3d]",
     features: [
       "Up to 3 integrations",
       "5 team members",
@@ -58,7 +58,7 @@ const PLANS = [
     popular: true,
     description: "For growing teams that need full intelligence across their stack.",
     icon: Crown,
-    color: "bg-[#F54476]",
+    color: "bg-[#c79f4a]",
     features: [
       "Up to 10 integrations",
       "20 team members",
@@ -78,7 +78,7 @@ const PLANS = [
     period: "",
     description: "For organizations that need full control, compliance, and scale.",
     icon: Building2,
-    color: "bg-[#1E2A4A]",
+    color: "bg-[#142e20]",
     features: [
       "Unlimited integrations",
       "Unlimited team members",
@@ -277,11 +277,11 @@ export function SubscriptionsPage() {
               return (
                 <Card
                   key={plan.id}
-                  className={`border shadow-sm relative ${plan.popular ? "ring-2 ring-[#F54476]" : ""} ${isCurrent ? "bg-secondary/30" : ""}`}
+                  className={`border shadow-sm relative ${plan.popular ? "ring-2 ring-[#c79f4a]" : ""} ${isCurrent ? "bg-secondary/30" : ""}`}
                 >
                   {plan.popular && (
                     <div className="absolute -top-2.5 left-1/2 -translate-x-1/2">
-                      <Badge className="bg-[#F54476] text-white border-0 text-[9px]">
+                      <Badge className="bg-[#c79f4a] text-white border-0 text-[9px]">
                         Most Popular
                       </Badge>
                     </div>
@@ -314,7 +314,7 @@ export function SubscriptionsPage() {
                       </Button>
                     ) : (
                       <Button
-                        className={`w-full text-xs ${plan.popular ? "bg-[#F54476] hover:bg-[#E03A66]" : "bg-[#3F5185] hover:bg-[#354775]"}`}
+                        className={`w-full text-xs ${plan.popular ? "bg-[#c79f4a] hover:bg-[#c79f4a]" : "bg-[#2d5a3d] hover:bg-[#2d5a3d]"}`}
                         disabled={isLoading}
                         onClick={() => handleUpgrade(plan.id)}
                       >

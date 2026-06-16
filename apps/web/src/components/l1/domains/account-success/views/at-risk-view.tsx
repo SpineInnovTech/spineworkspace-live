@@ -80,11 +80,11 @@ function proposalRiskColor(severity: string): string {
     case "critical":
       return "#ef4444";
     case "high":
-      return "#f97316";
+      return "#b8943f";
     case "medium":
-      return "#eab308";
+      return "#b8943f";
     default:
-      return "#6b7280";
+      return "#6b665f";
   }
 }
 
@@ -233,7 +233,7 @@ export function CSAtRiskView() {
           {
             label: "Total At-Risk",
             value: summary.total.toString(),
-            color: "#6b7280",
+            color: "#6b665f",
             icon: AlertTriangle,
           },
           {
@@ -242,13 +242,13 @@ export function CSAtRiskView() {
             color: "#ef4444",
             icon: ShieldAlert,
           },
-          { label: "High", value: summary.high.toString(), color: "#f97316", icon: TrendingDown },
-          { label: "Medium", value: summary.medium.toString(), color: "#eab308", icon: HeartPulse },
+          { label: "High", value: summary.high.toString(), color: "#b8943f", icon: TrendingDown },
+          { label: "Medium", value: summary.medium.toString(), color: "#b8943f", icon: HeartPulse },
           { label: "Low", value: summary.low.toString(), color: "#22c55e", icon: HeartPulse },
           {
             label: "ARR at Risk",
             value: formatCurrency(summary.totalArr),
-            color: "#3b82f6",
+            color: "#3d7a50",
             icon: DollarSign,
           },
         ].map((card) => (
@@ -373,7 +373,7 @@ export function CSAtRiskView() {
                       <span
                         key={i}
                         className="px-2 py-0.5 rounded text-[10px] font-medium"
-                        style={{ backgroundColor: "rgba(239, 68, 68, 0.08)", color: "#b91c1c" }}
+                        style={{ backgroundColor: "rgba(239, 68, 68, 0.08)", color: "#8b2020" }}
                       >
                         {reason}
                       </span>
@@ -432,7 +432,7 @@ export function CSAtRiskView() {
                               ? "#ef4444"
                               : account.healthScoreTrend3M === "Improving"
                                 ? "#22c55e"
-                                : "#6b7280",
+                                : "#6b665f",
                         }}
                       >
                         {account.healthScoreTrend3M}

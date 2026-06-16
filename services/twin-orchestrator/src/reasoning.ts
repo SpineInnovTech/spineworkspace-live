@@ -62,7 +62,8 @@ Respond with JSON:
 
   // Parse reasoning from AI response
   try {
-    const content = result.data?.response || result.data?.content || result.content || result.response || "{}";
+    const content =
+      result.data?.response || result.data?.content || result.content || result.response || "{}";
     const parsed = JSON.parse(content);
     return {
       observations: parsed.observations || [],

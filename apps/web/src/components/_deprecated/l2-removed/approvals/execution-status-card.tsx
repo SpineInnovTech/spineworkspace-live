@@ -242,7 +242,7 @@ export function ExecutionStatusCard({
                           e.stopPropagation();
                           onRetry?.(execution);
                         }}
-                        className="p-1.5 text-gray-400 hover:text-[#2D7A3E] hover:bg-green-50 rounded-lg transition-colors"
+                        className="p-1.5 text-gray-400 hover:text-[#2d5a3d] hover:bg-green-50 rounded-lg transition-colors"
                         title="Retry"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -272,7 +272,7 @@ export function ExecutionStatusCard({
       {/* Footer */}
       {sortedExecutions.length > 0 && (
         <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
-          <button className="text-sm text-[#2D7A3E] hover:underline font-medium">
+          <button className="text-sm text-[#2d5a3d] hover:underline font-medium">
             View execution history →
           </button>
         </div>

@@ -61,7 +61,7 @@ function MetricCard({
   trend,
   trendLabel,
   icon,
-  color = "#1E88E5",
+  color = "#3d7a50",
   isLoading,
 }: MetricCardProps) {
   if (isLoading) {
@@ -142,7 +142,11 @@ function InsightCard({
   onAct,
 }: InsightCardProps) {
   const typeConfig = {
-    success: { icon: CheckSquare, color: "text-iw-forest-bright", bg: "bg-iw-forest/5 dark:bg-iw-forest/95/20" },
+    success: {
+      icon: CheckSquare,
+      color: "text-iw-forest-bright",
+      bg: "bg-iw-forest/5 dark:bg-iw-forest/95/20",
+    },
     warning: {
       icon: AlertTriangle,
       color: "text-iw-gold",
@@ -213,10 +217,22 @@ interface TodayItemProps {
 
 function TodayItem({ type, title, time, priority, details }: TodayItemProps) {
   const typeConfig = {
-    meeting: { icon: Users, color: "text-iw-slate-mid", bg: "bg-iw-slate/5 dark:bg-iw-slate/95/20" },
-    task: { icon: CheckSquare, color: "text-iw-forest-bright", bg: "bg-iw-forest/5 dark:bg-iw-forest/95/20" },
+    meeting: {
+      icon: Users,
+      color: "text-iw-slate-mid",
+      bg: "bg-iw-slate/5 dark:bg-iw-slate/95/20",
+    },
+    task: {
+      icon: CheckSquare,
+      color: "text-iw-forest-bright",
+      bg: "bg-iw-forest/5 dark:bg-iw-forest/95/20",
+    },
     deadline: { icon: Clock, color: "text-iw-red", bg: "bg-iw-red/5 dark:bg-iw-red/95/20" },
-    milestone: { icon: Target, color: "text-iw-slate-mid", bg: "bg-iw-slate-mid/5 dark:bg-iw-slate-mid/95/20" },
+    milestone: {
+      icon: Target,
+      color: "text-iw-slate-mid",
+      bg: "bg-iw-slate-mid/5 dark:bg-iw-slate-mid/95/20",
+    },
   };
 
   const config = typeConfig[type];
@@ -468,7 +484,7 @@ export function ExecutiveDashboardWired() {
           trend="up"
           trendLabel={`${renewals.length} renewals tracked`}
           icon={<TrendingUp className="w-5 h-5" />}
-          color="#8b5cf6"
+          color="#b8943f"
           isLoading={isLoading}
         />
         <MetricCard
@@ -477,7 +493,7 @@ export function ExecutiveDashboardWired() {
           trend={summary.avgHealth >= 7 ? "up" : "down"}
           trendLabel={summary.avgHealth >= 7 ? "Healthy" : "Needs improvement"}
           icon={<CheckSquare className="w-5 h-5" />}
-          color="#3b82f6"
+          color="#3d7a50"
           isLoading={isLoading}
         />
       </div>

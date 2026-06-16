@@ -150,58 +150,58 @@ export function OrgView() {
                   href="/docs/tech/workbench-projection-doctrine.md"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-lg border border-[#E8ECF2] hover:bg-[#F8FAFC] transition-colors group"
+                  className="flex items-center gap-3 p-3 rounded-lg border border-[#ebe5d8] hover:bg-[#f4f0e8] transition-colors group"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#4154A3]/10 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-4 h-4 text-[#4154A3]" />
+                  <div className="w-8 h-8 rounded-lg bg-[#2d5a3d]/10 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4 text-[#2d5a3d]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-semibold text-[#1B2544] group-hover:text-[#4154A3]">
+                    <div className="text-[13px] font-semibold text-[#0e1410] group-hover:text-[#2d5a3d]">
                       Projection Doctrine
                     </div>
-                    <div className="text-[11px] text-[#7B8AAD] truncate">
+                    <div className="text-[11px] text-[#8a8580] truncate">
                       How relevance is computed and rendered
                     </div>
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#7B8AAD] opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#8a8580] opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
                 <a
                   href="/docs/tech/workbench-builder-doctrine.md"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-lg border border-[#E8ECF2] hover:bg-[#F8FAFC] transition-colors group"
+                  className="flex items-center gap-3 p-3 rounded-lg border border-[#ebe5d8] hover:bg-[#f4f0e8] transition-colors group"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#10B981]/10 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-4 h-4 text-[#10B981]" />
+                  <div className="w-8 h-8 rounded-lg bg-[#3d7a50]/10 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4 text-[#3d7a50]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-semibold text-[#1B2544] group-hover:text-[#10B981]">
+                    <div className="text-[13px] font-semibold text-[#0e1410] group-hover:text-[#3d7a50]">
                       Builder Doctrine
                     </div>
-                    <div className="text-[11px] text-[#7B8AAD] truncate">
+                    <div className="text-[11px] text-[#8a8580] truncate">
                       How the surface must be built
                     </div>
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#7B8AAD] opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#8a8580] opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
                 <a
                   href="/docs/tech/tool-absorption-doctrine.md"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-lg border border-[#E8ECF2] hover:bg-[#F8FAFC] transition-colors group"
+                  className="flex items-center gap-3 p-3 rounded-lg border border-[#ebe5d8] hover:bg-[#f4f0e8] transition-colors group"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-4 h-4 text-[#F59E0B]" />
+                  <div className="w-8 h-8 rounded-lg bg-[#B8943F]/10 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4 text-[#B8943F]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-semibold text-[#1B2544] group-hover:text-[#F59E0B]">
+                    <div className="text-[13px] font-semibold text-[#0e1410] group-hover:text-[#B8943F]">
                       Tool Absorption Doctrine
                     </div>
-                    <div className="text-[11px] text-[#7B8AAD] truncate">
+                    <div className="text-[11px] text-[#8a8580] truncate">
                       How external capabilities are internalized
                     </div>
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#7B8AAD] opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#8a8580] opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
               </div>
             ),
@@ -212,14 +212,14 @@ export function OrgView() {
             width: "half",
             component: (
               <div className="space-y-3">
-                <div className="p-4 rounded-lg border border-dashed border-[#D5DAE5] bg-[#F8FAFC]">
+                <div className="p-4 rounded-lg border border-dashed border-[#d8d0c0] bg-[#f4f0e8]">
                   <div className="flex items-center gap-2 mb-2">
-                    <BookOpen className="w-4 h-4 text-[#7B8AAD]" />
-                    <span className="text-[13px] font-semibold text-[#5F6E93]">
+                    <BookOpen className="w-4 h-4 text-[#8a8580]" />
+                    <span className="text-[13px] font-semibold text-[#5a5550]">
                       BookStack Integration
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#7B8AAD] leading-relaxed mb-3">
+                  <p className="text-[11px] text-[#8a8580] leading-relaxed mb-3">
                     Hierarchical doctrine navigation and canon browsing via BookStack. Integrated
                     reference stage — links open in BookStack instance.
                   </p>
@@ -227,7 +227,7 @@ export function OrgView() {
                     href="https://docs.integratewise.io"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#4154A3] text-white text-[11px] font-semibold hover:bg-[#364789] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#2d5a3d] text-white text-[11px] font-semibold hover:bg-[#1a3a2a] transition-colors"
                   >
                     Open BookStack
                     <ExternalLink className="w-3 h-3" />
@@ -237,7 +237,7 @@ export function OrgView() {
                   {["Architecture Decisions", "Runbooks", "SOPs", "Playbooks"].map((item) => (
                     <div
                       key={item}
-                      className="p-2 rounded-lg border border-[#E8ECF2] text-[11px] font-medium text-[#5F6E93] hover:bg-[#F8FAFC] cursor-pointer transition-colors"
+                      className="p-2 rounded-lg border border-[#ebe5d8] text-[11px] font-medium text-[#5a5550] hover:bg-[#f4f0e8] cursor-pointer transition-colors"
                     >
                       {item}
                     </div>

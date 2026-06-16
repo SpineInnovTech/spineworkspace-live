@@ -252,7 +252,7 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
             onClick={() =>
               openDrawer({ trigger: "ui_click", contextType: "entity", contextId: "current" })
             }
-            className="w-full h-8 flex items-center justify-center gap-2 bg-[#2F3E5F] text-white hover:bg-[#3d4f6f] transition-colors text-sm font-medium"
+            className="w-full h-8 flex items-center justify-center gap-2 bg-[#142E20] text-white hover:bg-[#2d5a3d] transition-colors text-sm font-medium"
             style={{ borderTopLeftRadius: "20px", borderTopRightRadius: "20px" }}
           >
             <Brain className="w-4 h-4" />
@@ -272,7 +272,7 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
                 paddingRight: "32px",
                 paddingTop: "16px",
                 paddingBottom: "16px",
-                borderBottom: "1px solid #E5E7EB",
+                borderBottom: "1px solid #E9E5DD",
               }}
             >
               <div className="flex items-center gap-3">
@@ -338,7 +338,7 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
                   paddingLeft: "32px",
                   paddingRight: "32px",
                   gap: "24px",
-                  borderBottom: "1px solid #E5E7EB",
+                  borderBottom: "1px solid #E9E5DD",
                 }}
               >
                 <TabsTrigger
@@ -514,9 +514,9 @@ function EvidenceCard({
 }) {
   // Flow color system per spec
   const flowStyles = {
-    A: { border: "4px solid #4F46E5", bg: "#F3F4F6" }, // Indigo
-    B: { border: "4px solid #9333EA", bg: "#FAF5FF" }, // Purple
-    C: { border: "4px solid #F59E0B", bg: "#FFFBEB" }, // Amber
+    A: { border: "4px solid #9a7a34", bg: "#F5F3EF" }, // Indigo
+    B: { border: "4px solid #9A7A34", bg: "#FAF4E6" }, // Purple
+    C: { border: "4px solid #B8943F", bg: "#FAF4E6" }, // Amber
   };
 
   return (
@@ -693,8 +693,8 @@ function SurfaceThink() {
       <div
         style={{
           padding: "24px",
-          backgroundColor: "#F3F4F6",
-          borderLeft: "4px solid #4F46E5",
+          backgroundColor: "#F5F3EF",
+          borderLeft: "4px solid #9a7a34",
           borderRadius: "12px",
           marginBottom: "16px",
         }}
@@ -937,7 +937,7 @@ function SurfaceAdjust() {
               value={item.value}
               className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
               style={{
-                background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${((item.value - item.min) / (item.max - item.min)) * 100}%, #E5E7EB ${((item.value - item.min) / (item.max - item.min)) * 100}%, #E5E7EB 100%)`,
+                background: `linear-gradient(to right, #9a7a34 0%, #9a7a34 ${((item.value - item.min) / (item.max - item.min)) * 100}%, #E9E5DD ${((item.value - item.min) / (item.max - item.min)) * 100}%, #E9E5DD 100%)`,
               }}
             />
           </div>
@@ -1104,8 +1104,8 @@ function SurfaceTwin() {
       <div
         style={{
           padding: "24px",
-          backgroundColor: "#FAF5FF",
-          borderLeft: "4px solid #9333EA",
+          backgroundColor: "#FAF4E6",
+          borderLeft: "4px solid #9A7A34",
           borderRadius: "12px",
           marginBottom: "16px",
         }}

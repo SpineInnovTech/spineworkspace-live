@@ -52,6 +52,16 @@ const PATTERNS = [
     re: /n8n/gi,
     why: "Workflows are Cloudflare Workflows/Queues. n8n only as a customer-owned tool, never IW infra.",
   },
+  {
+    key: "etl_insert_select",
+    re: /insert\s+into[^;`]*?\bselect\b/gi,
+    why: "No ETL (R9 / spine-hydration-lifecycle). Table-to-table copy (INSERT…SELECT within one statement) is banned; the Spine is normalizer-driven (Connector→Normalizer→Spine→Projection).",
+  },
+  {
+    key: "etl_bulk_copy",
+    re: /\b(table[-_\s]?to[-_\s]?table|bulk[-_\s]?cop(?:y|ies)|etl[-_\s]?(?:job|pipeline|transaction)|batch[-_\s]?(?:load|copy))\b/gi,
+    why: "No ETL (R9 / spine-hydration-lifecycle). Bulk/batch copy jobs are banned; reality flows Connector→Normalizer→Spine→Projection.",
+  },
 ];
 
 // Files that legitimately DISCUSS the bans (doctrine, trackers, this script).
@@ -67,6 +77,8 @@ const ALLOWLIST = new Set([
   "docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md",
   "docs/architecture/SPINE_MODEL.md",
   "docs/architecture/PRODUCT_ARCHITECTURE.md",
+  "docs/architecture/END_TO_END_ARCHITECTURE.md",
+  "docs/architecture/FRONTEND_LAYERED_STACK.md",
   "docs/architecture/PROJECTION_MODEL.md",
   "docs/architecture/ONBOARDING_FLOW.md",
   "docs/architecture/CURRENT_CONTEXT_FLOW.md",

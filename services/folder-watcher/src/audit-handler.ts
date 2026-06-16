@@ -1,13 +1,13 @@
 /**
  * Audit Log Handler for Folder Watcher
- * 
+ *
  * Detects audit-spine-*.jsonl files in Conversation memory/
  * Parses audit events and:
  * 1. Writes to D1 spine_audit_log table (SQL storage)
  * 2. Indexes to AI Search for semantic queries (vector storage)
- * 
+ *
  * Pipeline: Agent → audit-spine-[session-id].jsonl → Folder Watcher → D1 + AI Search
- * 
+ *
  * Authority: AGENTS.md Rule 8 (Agent Continuity Protocol)
  */
 
@@ -91,7 +91,9 @@ export async function processAuditLog(
     }
   }
 
-  console.log(`[AuditHandler] Processed ${processed} events, ${errors} errors, ${indexed} indexed to AI Search`);
+  console.log(
+    `[AuditHandler] Processed ${processed} events, ${errors} errors, ${indexed} indexed to AI Search`
+  );
   return { processed, errors, indexed };
 }
 

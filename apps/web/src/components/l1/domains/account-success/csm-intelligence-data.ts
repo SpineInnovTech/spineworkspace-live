@@ -348,13 +348,13 @@ export function riskColor(level: string): string {
     case "Critical":
       return "#ef4444";
     case "High":
-      return "#f97316";
+      return "#b8943f";
     case "Medium":
-      return "#eab308";
+      return "#b8943f";
     case "Low":
       return "#22c55e";
     default:
-      return "#6b7280";
+      return "#6b665f";
   }
 }
 
@@ -371,7 +371,7 @@ export function statusColor(status: string): string {
     case "Warning":
     case "Amber":
     case "Behind":
-      return "#f59e0b";
+      return "#b8943f";
     case "Blocked":
     case "Critical":
     case "Declined":
@@ -380,9 +380,9 @@ export function statusColor(status: string): string {
       return "#ef4444";
     case "In Progress":
     case "Mitigating":
-      return "#3b82f6";
+      return "#3d7a50";
     default:
-      return "#6b7280";
+      return "#6b665f";
   }
 }
 
@@ -442,7 +442,7 @@ export function getPriorityColor(priority: string): string {
       return "var(--iw-danger)";
     case "High":
     case "P2":
-      return "#f97316";
+      return "#b8943f";
     case "Medium":
     case "P3":
       return "var(--iw-warning)";

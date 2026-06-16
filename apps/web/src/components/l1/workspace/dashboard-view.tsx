@@ -30,10 +30,10 @@ import { type GoalStatus } from "@/components/_deprecated/l2-removed/goal-framew
 import { type CTXEnum, type ViewMode } from "@/components/l2/spine/types";
 
 const STATUS_DOT: Record<GoalStatus, string> = {
-  ON_TRACK: "bg-[#4154A3]",
+  ON_TRACK: "bg-[#2d5a3d]",
   AT_RISK: "bg-iw-gold",
   OFF_TRACK: "bg-iw-red",
-  EXCEEDED: "bg-[#EB4379]",
+  EXCEEDED: "bg-[#b8943f]",
   NOT_STARTED: "bg-gray-400",
 };
 
@@ -61,14 +61,14 @@ const DEFAULT_SUMMARY = {
 const PRIORITY_DOT: Record<string, string> = {
   critical: "bg-iw-red",
   high: "bg-iw-gold",
-  medium: "bg-[#4154A3]",
+  medium: "bg-[#2d5a3d]",
   low: "bg-gray-300",
 };
 
 const FEED_DOT: Record<string, string> = {
-  success: "bg-[#4154A3]",
+  success: "bg-[#2d5a3d]",
   warning: "bg-iw-gold",
-  info: "bg-[#EB4379]",
+  info: "bg-[#b8943f]",
 };
 
 interface DashboardViewProps {
@@ -190,28 +190,28 @@ function PersonalView({ summary, projection }: { summary: any; projection: any }
         tasks.length > 0
           ? `${tasks.filter((t) => t.due === "Today" || t.priority === "critical").length} due today`
           : "No tasks yet",
-      color: "text-[#3F5185]",
+      color: "text-[#2d5a3d]",
       icon: Activity,
     },
     {
       label: "Meetings Today",
       value: String(projection?.meetings_today ?? 0),
       sub: projection?.next_meeting || "No meetings",
-      color: "text-[#7B5EA7]",
+      color: "text-[#3d7a50]",
       icon: CalendarIcon,
     },
     {
       label: "Approvals",
       value: String(summary.pendingApprovals),
       sub: summary.pendingApprovals > 0 ? "Waiting for you" : "All clear",
-      color: "text-[#F54476]",
+      color: "text-[#c79f4a]",
       icon: CheckCircle2,
     },
     {
       label: "Intelligence",
       value: String(signalCount || 0),
       sub: signalCount > 0 ? "New insights" : "No signals yet",
-      color: "text-[#D4883E]",
+      color: "text-[#C79F4A]",
       icon: Zap,
     },
   ];
@@ -233,8 +233,8 @@ function PersonalView({ summary, projection }: { summary: any; projection: any }
                   </div>
                   <div className="text-[10px] text-muted-foreground">{stat.sub}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-secondary group-hover:bg-[#4154A3]/10 transition-colors">
-                  <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#4154A3]" />
+                <div className="p-2 rounded-lg bg-secondary group-hover:bg-[#2d5a3d]/10 transition-colors">
+                  <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#2d5a3d]" />
                 </div>
               </div>
             </CardContent>
@@ -283,7 +283,7 @@ function PersonalView({ summary, projection }: { summary: any; projection: any }
         <Card className="border-page-border-light shadow-sm">
           <CardHeader className="pb-2">
             <div className="flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-[#F54476]" />
+              <Zap className="w-3.5 h-3.5 text-[#c79f4a]" />
               <CardTitle className="text-sm">Intelligence Feed</CardTitle>
             </div>
           </CardHeader>
@@ -332,11 +332,11 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
             <Card key={kpi.id} className="border-page-border-light shadow-sm">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="p-1.5 rounded-lg bg-[#3F5185]/10">
-                    <Target className="w-3.5 h-3.5 text-[#3F5185]" />
+                  <div className="p-1.5 rounded-lg bg-[#2d5a3d]/10">
+                    <Target className="w-3.5 h-3.5 text-[#2d5a3d]" />
                   </div>
                   <div
-                    className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-[#4154A3]" : "text-iw-red"}`}
+                    className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-[#2d5a3d]" : "text-iw-red"}`}
                   >
                     {kpi.trend >= 0 ? (
                       <ArrowUpRight className="w-3 h-3" />
@@ -366,7 +366,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
                       return (
                         <div
                           key={j}
-                          className={`flex-1 rounded-sm ${j === kpi.sparkline!.length - 1 ? "bg-[#3F5185]" : "bg-[#3F5185]/20"}`}
+                          className={`flex-1 rounded-sm ${j === kpi.sparkline!.length - 1 ? "bg-[#2d5a3d]" : "bg-[#2d5a3d]/20"}`}
                           style={{ height: `${height}px` }}
                         />
                       );
@@ -420,10 +420,10 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
           </CardContent>
         </Card>
 
-        <Card className="border-[#D5DAE5] shadow-sm bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] text-white">
+        <Card className="border-[#d8d0c0] shadow-sm bg-[linear-gradient(135deg,#0e1410,#1a3a2a)] text-white">
           <CardContent className="p-5 flex flex-col h-full">
             <div className="flex items-center gap-2 mb-4">
-              <Plug className="w-4 h-4 text-[#F54476]" />
+              <Plug className="w-4 h-4 text-[#c79f4a]" />
               <h3 className="text-sm font-bold">Integration Health</h3>
             </div>
             <div className="space-y-3 flex-1">

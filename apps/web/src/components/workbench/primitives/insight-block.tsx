@@ -37,7 +37,7 @@ export function InsightBlock({
     high: "border-orange-200 bg-orange-50/50",
     medium: "border-amber-200 bg-amber-50/50",
     low: "border-blue-200 bg-blue-50/50",
-    info: "border-[#D5DAE5]",
+    info: "border-[#d8d0c0]",
   };
 
   const badgeVariant =

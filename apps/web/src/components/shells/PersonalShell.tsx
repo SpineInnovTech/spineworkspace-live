@@ -31,7 +31,7 @@ export function PersonalShell({
   const isShellModule = SHELL_MODULES.has(moduleId);
 
   return (
-    <div className="h-full flex flex-col bg-[#F5F6FA]">
+    <div className="h-full flex flex-col bg-[#eef3f0]">
       {/* Sub-nav */}
       <div className="px-6 pt-4 pb-2 flex items-center gap-2">
         <TabButton
@@ -125,8 +125,8 @@ function TabButton({
       className={cn(
         "flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-all",
         active
-          ? "bg-[#364789] text-white shadow-sm"
-          : "text-[#5F6E93] hover:bg-[#F0F2F7] hover:text-[#1B2544]"
+          ? "bg-[#1a3a2a] text-white shadow-sm"
+          : "text-[#5a5550] hover:bg-[#ebe5d8] hover:text-[#0e1410]"
       )}
     >
       {icon}
@@ -153,13 +153,13 @@ Write freely. Everything here is scoped to you and never shared unless you expli
   );
 
   return (
-    <div className="max-w-3xl mx-auto bg-white rounded-xl border border-[#E8ECF2] shadow-sm overflow-hidden">
-      <div className="px-4 py-3 border-b border-[#E8ECF2] flex items-center justify-between bg-[#F8FAFC]">
+    <div className="max-w-3xl mx-auto bg-white rounded-xl border border-[#ebe5d8] shadow-sm overflow-hidden">
+      <div className="px-4 py-3 border-b border-[#ebe5d8] flex items-center justify-between bg-[#f4f0e8]">
         <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-[#4154A3]" />
-          <span className="text-[13px] font-semibold text-[#1B2544]">Personal Memory Base</span>
+          <FileText className="w-4 h-4 text-[#2d5a3d]" />
+          <span className="text-[13px] font-semibold text-[#0e1410]">Personal Memory Base</span>
         </div>
-        <span className="text-[10px] text-[#7B8AAD] uppercase tracking-wider font-bold">
+        <span className="text-[10px] text-[#8a8580] uppercase tracking-wider font-bold">
           Markdown
         </span>
       </div>
@@ -167,7 +167,7 @@ Write freely. Everything here is scoped to you and never shared unless you expli
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="flex-1 p-6 text-[14px] leading-relaxed font-mono text-[#1B2544] bg-white resize-none outline-none"
+          className="flex-1 p-6 text-[14px] leading-relaxed font-mono text-[#0e1410] bg-white resize-none outline-none"
           spellCheck={false}
         />
       </div>
@@ -202,28 +202,28 @@ function PersonalConversations() {
   return (
     <div className="max-w-2xl mx-auto space-y-4 pt-2">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[#1B2544]">Conversation History</h2>
-        <span className="text-[11px] text-[#7B8AAD]">Live chat is in the Twin sidebar →</span>
+        <h2 className="text-lg font-semibold text-[#0e1410]">Conversation History</h2>
+        <span className="text-[11px] text-[#8a8580]">Live chat is in the Twin sidebar →</span>
       </div>
 
       {sessions.map((session) => (
         <button
           key={session.id}
-          className="w-full text-left p-4 rounded-xl bg-white border border-[#E8ECF2] hover:border-[#D5DAE5] hover:shadow-sm transition-all group"
+          className="w-full text-left p-4 rounded-xl bg-white border border-[#ebe5d8] hover:border-[#d8d0c0] hover:shadow-sm transition-all group"
         >
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#3F5185]" />
-              <span className="text-[13px] font-semibold text-[#1B2544]">{session.title}</span>
+              <Sparkles className="w-4 h-4 text-[#2d5a3d]" />
+              <span className="text-[13px] font-semibold text-[#0e1410]">{session.title}</span>
             </div>
-            <span className="text-[11px] text-[#7B8AAD]">{session.date}</span>
+            <span className="text-[11px] text-[#8a8580]">{session.date}</span>
           </div>
-          <p className="text-[12px] text-[#5F6E93] line-clamp-2">{session.preview}</p>
+          <p className="text-[12px] text-[#5a5550] line-clamp-2">{session.preview}</p>
         </button>
       ))}
 
       <div className="text-center py-8">
-        <p className="text-[12px] text-[#7B8AAD]">
+        <p className="text-[12px] text-[#8a8580]">
           Older sessions are archived to your Knowledge Base automatically.
         </p>
       </div>

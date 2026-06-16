@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { connector, apiFetch } from "@/lib/api-client";
+import { selectConnectors } from "@/lib/projection/connector-projection";
 
 export interface ConnectorSelection {
   provider: string;
@@ -20,6 +21,10 @@ export interface ConnectorSelection {
 interface ConnectorsStepProps {
   onComplete: (data: { connectors: ConnectorSelection[] }) => void;
   onBack: () => void;
+  /** Resolved role (domain key) — drives connector relevance. */
+  role?: string;
+  /** Resolved industry vertical — drives connector relevance. */
+  industry?: string;
 }
 
 interface ConnectorCapabilities {
@@ -200,7 +205,6 @@ export function ConnectorLogo({ id, name, category, className = "w-4 h-4" }: Con
   );
 }
 
-
 function getFlowForConnector(c: CatalogConnector): "A" | "B" | "C" {
   return CATEGORY_TO_FLOW[c.category || ""] || "A";
 }
@@ -222,7 +226,7 @@ const CONNECTION_METHOD_META: Record<
   },
   ai_provider: {
     label: "AI Provider",
-    pill: "bg-purple-500/10 text-purple-600 border-purple-500/20",
+    pill: "bg-iw-gold/10 text-iw-gold border-iw-gold/20",
     description: "AI / LLM provider integration",
   },
   nango: {
@@ -282,7 +286,6 @@ function getConnectionMethod(c: CatalogConnector): ConnectionMethod {
   return "api_wrapper";
 }
 
-
 interface FlowCategory {
   id: string;
   label: string;
@@ -331,7 +334,7 @@ const FLOW_CATEGORIES: FlowCategory[] = [
   },
 ];
 
-export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
+export function ConnectorsStep({ onComplete, onBack, role, industry }: ConnectorsStepProps) {
   const [catalog, setCatalog] = useState<CatalogConnector[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -348,97 +351,27 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
     async function loadCatalog() {
       setLoading(true);
       setError(null);
-      const injectedConnectors: CatalogConnector[] = [
-        {
-          id: "hubspot",
-          name: "HubSpot",
-          category: "crm",
-          status: "connected",
-          capabilities: {
-            auth: true,
-            webhook: true,
-            mcp: [],
-            supportedEntities: ["accounts", "contacts", "deals"]
-          },
-          supportedCapabilities: {
-            auth: true,
-            webhook: true,
-            mcp: [],
-            supportedEntities: ["accounts", "contacts", "deals"]
-          }
-        },
-        {
-          id: "jira",
-          name: "Jira",
-          category: "project_management",
-          status: "connected",
-          capabilities: {
-            auth: true,
-            webhook: false,
-            mcp: ["mcp:tools", "mcp:resources"],
-            supportedEntities: ["documents", "tickets"]
-          },
-          supportedCapabilities: {
-            auth: true,
-            webhook: false,
-            mcp: ["mcp:tools", "mcp:resources"],
-            supportedEntities: ["documents", "tickets"]
-          }
-        },
-        {
-          id: "slack",
-          name: "Slack",
-          category: "communication",
-          status: "connected",
-          capabilities: {
-            auth: true,
-            webhook: true,
-            mcp: ["agent:reason", "agent:propose"],
-            supportedEntities: ["proposals", "learnings"]
-          },
-          supportedCapabilities: {
-            auth: true,
-            webhook: true,
-            mcp: ["agent:reason", "agent:propose"],
-            supportedEntities: ["proposals", "learnings"]
-          }
-        }
-      ];
-
       try {
-        // Try workspace endpoint first (BFF service)
-        const data = await apiFetch<{ connectors: CatalogConnector[] }>(
-          "/api/v1/workspace/connectors",
-          {},
-          "ConnectorsStep"
-        );
-        if (!cancelled) {
-          const loaded = data.connectors || [];
-          setCatalog([
-            ...injectedConnectors,
-            ...loaded.filter(c => !injectedConnectors.some(ic => ic.id === c.id))
-          ]);
-        }
-      } catch (err) {
-        // Fallback to connector catalog endpoint if BFF is unavailable
+        // Full Nango catalog via the CF Gateway — no hardcoded injection (spec R1).
+        let loaded: CatalogConnector[] = [];
         try {
+          const data = await apiFetch<{ connectors: CatalogConnector[] }>(
+            "/api/v1/workspace/connectors",
+            {},
+            "ConnectorsStep"
+          );
+          loaded = data.connectors || [];
+        } catch {
           const fallbackData = await apiFetch<{ connectors: CatalogConnector[] }>(
             "/api/v1/connectors/catalog",
             {},
             "ConnectorsStep-Fallback"
           );
-          if (!cancelled) {
-            const loaded = fallbackData.connectors || [];
-            setCatalog([
-              ...injectedConnectors,
-              ...loaded.filter(c => !injectedConnectors.some(ic => ic.id === c.id))
-            ]);
-          }
-        } catch (fallbackErr) {
-          if (!cancelled) {
-            setCatalog(injectedConnectors);
-          }
+          loaded = fallbackData.connectors || [];
         }
+        if (!cancelled) setCatalog(loaded);
+      } catch (err: any) {
+        if (!cancelled) setError(err?.message || "Unable to load connectors");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -449,9 +382,25 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
     };
   }, []);
 
+  // Project exactly five connectors matched to role + industry (randomized among ties).
+  const projected = React.useMemo(() => {
+    const picked = selectConnectors({
+      catalog: catalog.map((c) => ({
+        id: c.id,
+        provider: c.id,
+        label: c.name,
+        category: c.category || "",
+      })),
+      role: role || "",
+      industry: industry || "",
+    });
+    const byId = new Set(picked.map((p) => p.id));
+    return catalog.filter((c) => byId.has(c.id));
+  }, [catalog, role, industry]);
+
   const connectorsByFlow = FLOW_CATEGORIES.map((cat) => ({
     ...cat,
-    connectors: catalog.filter((c) => getFlowForConnector(c) === cat.matchFlowType),
+    connectors: projected.filter((c) => getFlowForConnector(c) === cat.matchFlowType),
   }));
 
   const toggleConnector = useCallback(

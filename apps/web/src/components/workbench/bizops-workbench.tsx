@@ -661,9 +661,7 @@ export function BizOpsWorkbench() {
               size={60}
               strokeWidth={4}
               status={sourcesSynced > 0 ? "healthy" : "warning"}
-              sublabel={
-                sourcesSynced > 0 ? `${sourcesSynced} sources synced` : "No sources synced"
-              }
+              sublabel={sourcesSynced > 0 ? `${sourcesSynced} sources synced` : "No sources synced"}
             />
           </div>
         </div>
