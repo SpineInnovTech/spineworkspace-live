@@ -36,7 +36,8 @@ const MOCK_SIGNALS: Signal[] = [
     id: "1",
     title: "Acme Corp health dropped",
     severity: "high",
-    description: "Health score fell from 72 to 48 in 7 days. No engagement in 12 days. 3 P1 bugs open.",
+    description:
+      "Health score fell from 72 to 48 in 7 days. No engagement in 12 days. 3 P1 bugs open.",
     source: "SignalAnalyzer",
     timestamp: "2 min ago",
     relatedEntities: ["Acme Corp", "ACME-234"],
@@ -69,7 +70,8 @@ const MOCK_SIGNALS: Signal[] = [
     id: "4",
     title: "New stakeholder detected — NexaFlow",
     severity: "low",
-    description: "New VP of Engineering joined. Previous champion left. Relationship graph needs update.",
+    description:
+      "New VP of Engineering joined. Previous champion left. Relationship graph needs update.",
     source: "EntityResolver",
     timestamp: "3 hours ago",
     relatedEntities: ["NexaFlow"],
@@ -105,13 +107,18 @@ export default function SignalsScreen() {
   }, []);
 
   const filters = ["all", "critical", "high", "medium", "low"];
-  const filtered = selectedFilter === "all" ? MOCK_SIGNALS : MOCK_SIGNALS.filter((s) => s.severity === selectedFilter);
+  const filtered =
+    selectedFilter === "all"
+      ? MOCK_SIGNALS
+      : MOCK_SIGNALS.filter((s) => s.severity === selectedFilter);
 
   return (
     <ScrollView
       style={[styles.container, { paddingTop: insets.top }]}
       contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.green} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.green} />
+      }
     >
       {/* Header */}
       <View style={styles.header}>
@@ -185,21 +192,52 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "700", color: COLORS.text },
   subtitle: { fontSize: 14, color: COLORS.muted, marginTop: 4 },
   filters: { paddingHorizontal: 16, marginBottom: 16 },
-  filterPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: COLORS.card, marginRight: 8, borderWidth: 1, borderColor: COLORS.border },
+  filterPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: COLORS.card,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   filterPillActive: { backgroundColor: COLORS.green, borderColor: COLORS.green },
   filterText: { fontSize: 13, fontWeight: "500", color: COLORS.muted },
   filterTextActive: { color: "#fff" },
   list: { paddingHorizontal: 16 },
-  signalCard: { backgroundColor: COLORS.card, borderRadius: 12, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: COLORS.border },
+  signalCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   signalTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  severityIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  severityIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   signalInfo: { flex: 1 },
   signalTitle: { fontSize: 15, fontWeight: "600", color: COLORS.text },
   signalMeta: { fontSize: 12, color: COLORS.muted, marginTop: 2 },
   signalDescription: { fontSize: 13, color: COLORS.muted, marginTop: 12, lineHeight: 18 },
-  signalBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12 },
+  signalBottom: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 12,
+  },
   entities: { flexDirection: "row", gap: 6, flex: 1 },
-  entityChip: { backgroundColor: "#1F2937", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+  entityChip: {
+    backgroundColor: "#1F2937",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
   entityText: { fontSize: 11, color: COLORS.text },
   actionButton: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
   actionText: { fontSize: 12, fontWeight: "600", color: "#fff" },

@@ -35,7 +35,10 @@ export interface PendingApproval {
 }
 
 export class TenantBrainDO extends DurableObject<Env> {
-  constructor(private state: DurableObjectState, env: Env) {
+  constructor(
+    private state: DurableObjectState,
+    env: Env
+  ) {
     super(state, env);
 
     // Initialize SQLite schema inside DO local storage
@@ -98,15 +101,31 @@ export class TenantBrainDO extends DurableObject<Env> {
     // Initialize tenant state row if not present
     this.state.storage.sql.exec(
       "INSERT OR IGNORE INTO tenant_state (tenant_id, is_paused, pause_reason, approval_threshold, updated_at) VALUES (?, 0, NULL, 0.8, ?)",
-      tenantId, new Date().toISOString()
+      tenantId,
+      new Date().toISOString()
     );
 
     // Endpoint: GET /state
     if (path.endsWith("/state")) {
-      const tenantRow = this.state.storage.sql.exec("SELECT * FROM tenant_state WHERE tenant_id = ?", tenantId).one() as { is_paused: number; pause_reason: string | null; approval_threshold: number; updated_at: string };
-      const signals = [...this.state.storage.sql.exec("SELECT * FROM active_signals WHERE resolved = 0")];
-      const executions = [...this.state.storage.sql.exec("SELECT * FROM active_executions WHERE status IN ('queued', 'running')")];
-      const approvals = [...this.state.storage.sql.exec("SELECT * FROM pending_approvals WHERE status = 'pending'")];
+      const tenantRow = this.state.storage.sql
+        .exec("SELECT * FROM tenant_state WHERE tenant_id = ?", tenantId)
+        .one() as {
+        is_paused: number;
+        pause_reason: string | null;
+        approval_threshold: number;
+        updated_at: string;
+      };
+      const signals = [
+        ...this.state.storage.sql.exec("SELECT * FROM active_signals WHERE resolved = 0"),
+      ];
+      const executions = [
+        ...this.state.storage.sql.exec(
+          "SELECT * FROM active_executions WHERE status IN ('queued', 'running')"
+        ),
+      ];
+      const approvals = [
+        ...this.state.storage.sql.exec("SELECT * FROM pending_approvals WHERE status = 'pending'"),
+      ];
 
       return Response.json({
         tenant_id: tenantId,
@@ -122,13 +141,18 @@ export class TenantBrainDO extends DurableObject<Env> {
 
     // Endpoint: POST /signal (Ingest new signal)
     if (path.endsWith("/signal") && request.method === "POST") {
-      const body = await request.json() as Partial<ActiveSignal>;
+      const body = (await request.json()) as Partial<ActiveSignal>;
       const id = crypto.randomUUID();
       const now = new Date().toISOString();
 
       this.state.storage.sql.exec(
         "INSERT INTO active_signals (id, title, body, severity, source, created_at, read, resolved) VALUES (?, ?, ?, ?, ?, ?, 0, 0)",
-        id, body.title || "Untitled Signal", body.body || "", body.severity || "info", body.source || "unknown", now
+        id,
+        body.title || "Untitled Signal",
+        body.body || "",
+        body.severity || "info",
+        body.source || "unknown",
+        now
       );
 
       return Response.json({ success: true, id });
@@ -136,13 +160,18 @@ export class TenantBrainDO extends DurableObject<Env> {
 
     // Endpoint: POST /execution (Register execution)
     if (path.endsWith("/execution") && request.method === "POST") {
-      const body = await request.json() as Partial<ActiveExecution>;
+      const body = (await request.json()) as Partial<ActiveExecution>;
       const id = body.id || crypto.randomUUID();
       const now = new Date().toISOString();
 
       this.state.storage.sql.exec(
         "INSERT INTO active_executions (id, proposal_id, title, action_type, status, queued_at) VALUES (?, ?, ?, ?, ?, ?)",
-        id, body.proposal_id || "", body.title || "Execution", body.action_type || "action", "queued", now
+        id,
+        body.proposal_id || "",
+        body.title || "Execution",
+        body.action_type || "action",
+        "queued",
+        now
       );
 
       return Response.json({ success: true, id });
@@ -151,12 +180,14 @@ export class TenantBrainDO extends DurableObject<Env> {
     // Endpoint: PATCH /execution/:id (Update execution status)
     if (path.includes("/execution/") && request.method === "PATCH") {
       const execId = path.split("/execution/")[1];
-      const body = await request.json() as { status: string };
+      const body = (await request.json()) as { status: string };
       const now = new Date().toISOString();
 
       this.state.storage.sql.exec(
         "UPDATE active_executions SET status = ?, completed_at = ? WHERE id = ?",
-        body.status, now, execId
+        body.status,
+        now,
+        execId
       );
 
       return Response.json({ success: true });
@@ -164,23 +195,36 @@ export class TenantBrainDO extends DurableObject<Env> {
 
     // Endpoint: POST /approval (Register pending approval & Set Alarm)
     if (path.endsWith("/approval") && request.method === "POST") {
-      const body = await request.json() as { proposal_id: string; title: string; summary: string; confidence: number };
+      const body = (await request.json()) as {
+        proposal_id: string;
+        title: string;
+        summary: string;
+        confidence: number;
+      };
       const id = crypto.randomUUID();
       const now = new Date().toISOString();
-      
+
       // Expire in 15 minutes
-      const expireTime = Date.now() + 15 * 60 * 1000; 
+      const expireTime = Date.now() + 15 * 60 * 1000;
       const expiresAt = new Date(expireTime).toISOString();
 
       this.state.storage.sql.exec(
         "INSERT INTO pending_approvals (id, proposal_id, title, summary, confidence, status, proposed_at, expires_at) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)",
-        id, body.proposal_id, body.title, body.summary, body.confidence, now, expiresAt
+        id,
+        body.proposal_id,
+        body.title,
+        body.summary,
+        body.confidence,
+        now,
+        expiresAt
       );
 
       // Set pause status for the tenant
       this.state.storage.sql.exec(
         "UPDATE tenant_state SET is_paused = 1, pause_reason = ?, updated_at = ? WHERE tenant_id = ?",
-        `Awaiting approval: ${body.title}`, now, tenantId
+        `Awaiting approval: ${body.title}`,
+        now,
+        tenantId
       );
 
       // Schedule DO Alarm for timeout escalation
@@ -192,24 +236,26 @@ export class TenantBrainDO extends DurableObject<Env> {
     // Endpoint: PATCH /approval/:id (Act on approval)
     if (path.includes("/approval/") && request.method === "PATCH") {
       const approvalId = path.split("/approval/")[1];
-      const body = await request.json() as { action: "approve" | "reject" };
+      const body = (await request.json()) as { action: "approve" | "reject" };
       const status = body.action === "approve" ? "approved" : "rejected";
       const now = new Date().toISOString();
 
       this.state.storage.sql.exec(
         "UPDATE pending_approvals SET status = ? WHERE id = ?",
-        status, approvalId
+        status,
+        approvalId
       );
 
       // Check if there are still pending approvals before unpausing
-      const pendingCount = this.state.storage.sql.exec(
-        "SELECT COUNT(*) as count FROM pending_approvals WHERE status = 'pending'"
-      ).one() as { count: number };
+      const pendingCount = this.state.storage.sql
+        .exec("SELECT COUNT(*) as count FROM pending_approvals WHERE status = 'pending'")
+        .one() as { count: number };
 
       if (pendingCount.count === 0) {
         this.state.storage.sql.exec(
           "UPDATE tenant_state SET is_paused = 0, pause_reason = NULL, updated_at = ? WHERE tenant_id = ?",
-          now, tenantId
+          now,
+          tenantId
         );
       }
 
@@ -219,7 +265,7 @@ export class TenantBrainDO extends DurableObject<Env> {
     // Endpoint: POST /gc (Garbage Collection)
     if (path.endsWith("/gc") && request.method === "POST") {
       const now = new Date().toISOString();
-      
+
       // Delete completed/failed executions older than 7 days
       this.state.storage.sql.exec(
         "DELETE FROM active_executions WHERE status IN ('complete', 'failed') AND datetime(queued_at) < datetime(?, '-7 days')",
@@ -246,14 +292,18 @@ export class TenantBrainDO extends DurableObject<Env> {
     const now = new Date().toISOString();
 
     // Find all expired pending approvals
-    const expiredList = [...this.state.storage.sql.exec(
-      "SELECT id, title, proposal_id FROM pending_approvals WHERE status = 'pending' AND datetime(expires_at) <= datetime(?)",
-      now
-    )];
+    const expiredList = [
+      ...this.state.storage.sql.exec(
+        "SELECT id, title, proposal_id FROM pending_approvals WHERE status = 'pending' AND datetime(expires_at) <= datetime(?)",
+        now
+      ),
+    ];
 
     for (const app of expiredList) {
-      console.warn(`[TenantBrainDO Alarm] Escalation timeout triggered for proposal: ${app.title} (${app.id})`);
-      
+      console.warn(
+        `[TenantBrainDO Alarm] Escalation timeout triggered for proposal: ${app.title} (${app.id})`
+      );
+
       // Mark status as expired
       this.state.storage.sql.exec(
         "UPDATE pending_approvals SET status = 'expired' WHERE id = ?",
@@ -287,9 +337,9 @@ export class TenantBrainDO extends DurableObject<Env> {
     }
 
     // Check if there are still pending approvals remaining
-    const pendingCount = this.state.storage.sql.exec(
-      "SELECT COUNT(*) as count FROM pending_approvals WHERE status = 'pending'"
-    ).one() as { count: number };
+    const pendingCount = this.state.storage.sql
+      .exec("SELECT COUNT(*) as count FROM pending_approvals WHERE status = 'pending'")
+      .one() as { count: number };
 
     if (pendingCount.count === 0) {
       this.state.storage.sql.exec(

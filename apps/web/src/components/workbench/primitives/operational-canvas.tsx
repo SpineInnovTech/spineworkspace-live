@@ -25,7 +25,7 @@ export function OperationalCanvas({
 }: OperationalCanvasProps) {
   return (
     <Card className={cn("p-0 gap-0 overflow-hidden", className)}>
-      <CardHeader className="px-4 py-3 border-b border-[#D5DAE5]">
+      <CardHeader className="px-4 py-3 border-b border-[#d8d0c0]">
         <CardTitle className="text-sm font-semibold">{title}</CardTitle>
         {subtitle && <span className="text-xs text-muted-foreground">{subtitle}</span>}
       </CardHeader>

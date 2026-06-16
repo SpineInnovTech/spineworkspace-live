@@ -13,6 +13,7 @@
     "typecheck": "turbo typecheck",
     "check:doctrine": "node scripts/check-doctrine.mjs",
     "check:doctrine:update": "node scripts/check-doctrine.mjs --update",
+    "verify:continuity": "node scripts/verify-continuity-proofs.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "preflight": "pnpm install --frozen-lockfile && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build",

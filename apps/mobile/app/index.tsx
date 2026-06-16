@@ -31,9 +31,24 @@ const MOCK_STATS: Stat[] = [
 ];
 
 const MOCK_SIGNALS: Signal[] = [
-  { id: "1", title: "Acme Corp health dropped", severity: "high", description: "Health score fell from 72 to 48 in 7 days" },
-  { id: "2", title: "SLA breach risk — TechStart", severity: "critical", description: "P1 ticket open 14 days, SLA in 2 days" },
-  { id: "3", title: "Renewal approaching — GlobalCo", severity: "medium", description: "Renewal in 30 days, no QBR scheduled" },
+  {
+    id: "1",
+    title: "Acme Corp health dropped",
+    severity: "high",
+    description: "Health score fell from 72 to 48 in 7 days",
+  },
+  {
+    id: "2",
+    title: "SLA breach risk — TechStart",
+    severity: "critical",
+    description: "P1 ticket open 14 days, SLA in 2 days",
+  },
+  {
+    id: "3",
+    title: "Renewal approaching — GlobalCo",
+    severity: "medium",
+    description: "Renewal in 30 days, no QBR scheduled",
+  },
 ];
 
 const MOCK_CONNECTORS: Connector[] = [
@@ -56,7 +71,9 @@ export default function DashboardScreen() {
     <ScrollView
       style={[styles.container, { paddingTop: insets.top }]}
       contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.green} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.green} />
+      }
     >
       {/* Header */}
       <View style={styles.header}>
@@ -99,7 +116,19 @@ export default function DashboardScreen() {
           >
             <View style={styles.signalHeader}>
               <Text style={styles.signalTitle}>{signal.title}</Text>
-              <View style={[styles.severityBadge, { backgroundColor: signal.severity === "critical" ? COLORS.red : signal.severity === "high" ? COLORS.amber : COLORS.blue }]}>
+              <View
+                style={[
+                  styles.severityBadge,
+                  {
+                    backgroundColor:
+                      signal.severity === "critical"
+                        ? COLORS.red
+                        : signal.severity === "high"
+                          ? COLORS.amber
+                          : COLORS.blue,
+                  },
+                ]}
+              >
                 <Text style={styles.severityText}>{signal.severity}</Text>
               </View>
             </View>
@@ -139,25 +168,70 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 32 },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 24,
+  },
   greeting: { fontSize: 14, color: COLORS.muted },
   title: { fontSize: 28, fontWeight: "700", color: COLORS.text },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.card, alignItems: "center", justifyContent: "center" },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.card,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 24 },
-  statCard: { width: "47%", backgroundColor: COLORS.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: COLORS.border },
+  statCard: {
+    width: "47%",
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   statValue: { fontSize: 24, fontWeight: "700", marginTop: 8 },
   statLabel: { fontSize: 12, color: COLORS.muted, marginTop: 2 },
   section: { marginBottom: 24 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: "600", color: COLORS.text, flex: 1 },
-  sectionCount: { fontSize: 12, color: COLORS.muted, backgroundColor: COLORS.card, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
-  signalCard: { backgroundColor: COLORS.card, borderRadius: 10, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: COLORS.border, borderLeftWidth: 3, borderLeftColor: COLORS.amber },
+  sectionCount: {
+    fontSize: 12,
+    color: COLORS.muted,
+    backgroundColor: COLORS.card,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  signalCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.amber,
+  },
   signalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   signalTitle: { fontSize: 14, fontWeight: "600", color: COLORS.text, flex: 1 },
   severityBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
   severityText: { fontSize: 10, fontWeight: "600", color: "#fff", textTransform: "uppercase" },
   signalDescription: { fontSize: 12, color: COLORS.muted, marginTop: 6 },
-  connectorCard: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: COLORS.card, borderRadius: 10, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: COLORS.border },
+  connectorCard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: COLORS.card,
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   connectorInfo: { flex: 1 },
   connectorName: { fontSize: 14, fontWeight: "600", color: COLORS.text },
   connectorMeta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },

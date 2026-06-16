@@ -37,28 +37,28 @@ const SEVERITY_CONFIG: Record<
 > = {
   critical: {
     icon: AlertTriangle,
-    color: "#C75B5B",
+    color: "#C04040",
     bg: "rgba(199, 91, 91, 0.08)",
     border: "rgba(199, 91, 91, 0.25)",
     label: "CRITICAL",
   },
   warning: {
     icon: AlertTriangle,
-    color: "#D4A05A",
+    color: "#C79F4A",
     bg: "rgba(212, 160, 90, 0.08)",
     border: "rgba(212, 160, 90, 0.25)",
     label: "WARNING",
   },
   info: {
     icon: Info,
-    color: "#5A7AA0",
-    bg: "rgba(90, 122, 160, 0.08)",
-    border: "rgba(90, 122, 160, 0.25)",
+    color: "#3d7a50",
+    bg: "rgba(61, 122, 80, 0.08)",
+    border: "rgba(61, 122, 80, 0.25)",
     label: "INSIGHT",
   },
   success: {
     icon: CheckCircle,
-    color: "#5BA88A",
+    color: "#3D7A50",
     bg: "rgba(91, 168, 138, 0.08)",
     border: "rgba(91, 168, 138, 0.25)",
     label: "SUCCESS",
@@ -292,7 +292,7 @@ function PopupCard({
                 key={action.type}
                 onClick={() => onAct(popup)}
                 className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium text-white rounded-lg transition-colors hover:opacity-90"
-                style={{ backgroundColor: "#C97A8A" }}
+                style={{ backgroundColor: "#C79F4A" }}
               >
                 <Shield className="w-3 h-3" />
                 Act
@@ -306,8 +306,8 @@ function PopupCard({
                 onClick={() => onGoDeeper(popup)}
                 className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium rounded-lg border transition-colors hover:bg-gray-50"
                 style={{
-                  borderColor: "#5A7AA0",
-                  color: "#5A7AA0",
+                  borderColor: "#3d7a50",
+                  color: "#3d7a50",
                 }}
               >
                 <ChevronRight className="w-3 h-3" />

@@ -351,7 +351,7 @@ export function stageColor(stage: DealStage | LeadStage): string {
     discovery: "var(--iw-blue)",
     qualification: "var(--iw-purple)",
     proposal: "var(--iw-warning)",
-    negotiation: "#f97316",
+    negotiation: "#b8943f",
   };
   return map[stage] || "var(--muted-foreground)";
 }

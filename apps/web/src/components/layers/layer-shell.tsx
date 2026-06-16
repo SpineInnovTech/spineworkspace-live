@@ -59,7 +59,9 @@ export function LayerShell({
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             {icon && (
-              <div className={`w-9 h-9 rounded-lg flex items-center justify-center border ${colour}`}>
+              <div
+                className={`w-9 h-9 rounded-lg flex items-center justify-center border ${colour}`}
+              >
                 {icon}
               </div>
             )}
@@ -126,7 +128,9 @@ export function LayerEmptyState({
           </div>
         )}
         <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        {hint && <p className="text-xs text-muted-foreground/70 max-w-xs leading-relaxed">{hint}</p>}
+        {hint && (
+          <p className="text-xs text-muted-foreground/70 max-w-xs leading-relaxed">{hint}</p>
+        )}
       </CardContent>
     </Card>
   );

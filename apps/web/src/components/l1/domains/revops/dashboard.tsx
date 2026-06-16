@@ -52,7 +52,7 @@ export function RevOpsDashboard() {
   // Revenue waterfall — from projection or empty
   const waterfall = projection?.waterfall || [];
 
-  const stageColors = ["#0066FF", "#7C4DFF", "#FF9800", "#FF4081"];
+  const stageColors = ["#3d7a50", "#b8943f", "#B8943F", "#d4ac5a"];
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">

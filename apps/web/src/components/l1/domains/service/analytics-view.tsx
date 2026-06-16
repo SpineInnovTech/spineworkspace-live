@@ -49,7 +49,11 @@ export function ServiceAnalyticsView() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
-          { label: "CSAT Score", value: `${summary.csatScore || 87}%`, color: "text-iw-forest-mid" },
+          {
+            label: "CSAT Score",
+            value: `${summary.csatScore || 87}%`,
+            color: "text-iw-forest-mid",
+          },
           {
             label: "Avg Response",
             value: `${summary.avgResponseTime || 45}m`,
@@ -78,7 +82,7 @@ export function ServiceAnalyticsView() {
               <XAxis dataKey="period" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip />
-              <Bar dataKey="count" fill="var(--iw-blue, #4154A3)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" fill="var(--iw-blue, #2d5a3d)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -93,9 +97,9 @@ export function ServiceAnalyticsView() {
               <Area
                 type="monotone"
                 dataKey="avg"
-                fill="var(--iw-success, #10B981)"
+                fill="var(--iw-success, #3d7a50)"
                 fillOpacity={0.1}
-                stroke="var(--iw-success, #10B981)"
+                stroke="var(--iw-success, #3d7a50)"
               />
             </AreaChart>
           </ResponsiveContainer>

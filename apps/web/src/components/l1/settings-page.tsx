@@ -104,7 +104,7 @@ export function SettingsPage() {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-all ${activeTab === t.id ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+              className={`flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-all ${activeTab === t.id ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
             >
               <t.icon className="w-3.5 h-3.5" />
               {t.label}
@@ -144,7 +144,7 @@ export function SettingsPage() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-bold">Team Members ({TEAM_MEMBERS.length})</h3>
-                <Button size="sm" className="bg-[#3F5185] hover:bg-[#354775] text-xs h-8 gap-1">
+                <Button size="sm" className="bg-[#2d5a3d] hover:bg-[#2d5a3d] text-xs h-8 gap-1">
                   <UserPlus className="w-3 h-3" />
                   Invite
                 </Button>
@@ -155,7 +155,7 @@ export function SettingsPage() {
                   return (
                     <Card key={member.id} className="border shadow-sm">
                       <CardContent className="p-3 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-[#3F5185] flex items-center justify-center text-white text-xs font-bold shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#2d5a3d] flex items-center justify-center text-white text-xs font-bold shrink-0">
                           {member.initials}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -191,7 +191,7 @@ export function SettingsPage() {
               <p className="text-sm text-muted-foreground">
                 Rules for how data and insights flow between departments automatically.
               </p>
-              <Button size="sm" className="bg-[#3F5185] hover:bg-[#354775] text-xs h-8 gap-1">
+              <Button size="sm" className="bg-[#2d5a3d] hover:bg-[#2d5a3d] text-xs h-8 gap-1">
                 <Plus className="w-3 h-3" />
                 New Rule
               </Button>
@@ -357,7 +357,7 @@ export function SettingsPage() {
                   ].map((theme) => (
                     <button
                       key={theme.label}
-                      className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${theme.active ? "border-[#3F5185]" : "border-transparent hover:border-border"}`}
+                      className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${theme.active ? "border-[#2d5a3d]" : "border-transparent hover:border-border"}`}
                     >
                       <div className={`w-16 h-10 rounded-lg ${theme.preview}`} />
                       <span className="text-xs font-medium">{theme.label}</span>
@@ -373,7 +373,7 @@ export function SettingsPage() {
                   {["Compact", "Comfortable", "Spacious"].map((d, i) => (
                     <button
                       key={d}
-                      className={`flex-1 py-2 text-xs font-medium rounded-lg border-2 transition-all ${i === 1 ? "border-[#3F5185] bg-[#3F5185]/5" : "border-border hover:border-[#3F5185]/30"}`}
+                      className={`flex-1 py-2 text-xs font-medium rounded-lg border-2 transition-all ${i === 1 ? "border-[#2d5a3d] bg-[#2d5a3d]/5" : "border-border hover:border-[#2d5a3d]/30"}`}
                     >
                       {d}
                     </button>

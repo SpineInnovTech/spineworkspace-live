@@ -111,7 +111,9 @@ function MemoryCard({ item }: { item: MemoryItem }) {
             </Badge>
           )}
         </div>
-        {text && <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">{text}</p>}
+        {text && (
+          <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">{text}</p>
+        )}
         <div className="flex items-center justify-between pt-1">
           {typeof item.confidence === "number" && (
             <span className="text-[10px] text-muted-foreground font-iw-mono">

@@ -107,17 +107,25 @@ export default function PlaybookScreen() {
   const [selectedFilter, setSelectedFilter] = useState<string>("pending");
 
   const filters = ["all", "pending", "in_progress", "completed"];
-  const filtered = selectedFilter === "all" ? MOCK_ACTIONS : MOCK_ACTIONS.filter((a) => a.status === selectedFilter);
+  const filtered =
+    selectedFilter === "all"
+      ? MOCK_ACTIONS
+      : MOCK_ACTIONS.filter((a) => a.status === selectedFilter);
 
   const pendingCount = MOCK_ACTIONS.filter((a) => a.status === "pending").length;
   const inProgressCount = MOCK_ACTIONS.filter((a) => a.status === "in_progress").length;
 
   return (
-    <ScrollView style={[styles.container, { paddingTop: insets.top }]} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={[styles.container, { paddingTop: insets.top }]}
+      contentContainerStyle={styles.content}
+    >
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Playbook</Text>
-        <Text style={styles.subtitle}>{pendingCount} pending · {inProgressCount} in progress</Text>
+        <Text style={styles.subtitle}>
+          {pendingCount} pending · {inProgressCount} in progress
+        </Text>
       </View>
 
       {/* Impact Summary */}
@@ -138,7 +146,9 @@ export default function PlaybookScreen() {
             onPress={() => setSelectedFilter(filter)}
           >
             <Text style={[styles.filterText, selectedFilter === filter && styles.filterTextActive]}>
-              {filter === "in_progress" ? "In Progress" : filter.charAt(0).toUpperCase() + filter.slice(1)}
+              {filter === "in_progress"
+                ? "In Progress"
+                : filter.charAt(0).toUpperCase() + filter.slice(1)}
             </Text>
           </Pressable>
         ))}
@@ -153,7 +163,9 @@ export default function PlaybookScreen() {
             <Pressable key={action.id} style={styles.actionCard}>
               <View style={styles.actionTop}>
                 <View style={[styles.priorityBadge, { backgroundColor: urgency.color + "20" }]}>
-                  <Text style={[styles.priorityNumber, { color: urgency.color }]}>P{action.priority}</Text>
+                  <Text style={[styles.priorityNumber, { color: urgency.color }]}>
+                    P{action.priority}
+                  </Text>
                 </View>
                 <View style={styles.actionInfo}>
                   <Text style={styles.accountName}>{action.account}</Text>
@@ -179,7 +191,9 @@ export default function PlaybookScreen() {
 
               <View style={styles.actionBottom}>
                 <View style={[styles.urgencyBadge, { backgroundColor: urgency.color + "20" }]}>
-                  <Text style={[styles.urgencyText, { color: urgency.color }]}>{urgency.label}</Text>
+                  <Text style={[styles.urgencyText, { color: urgency.color }]}>
+                    {urgency.label}
+                  </Text>
                 </View>
                 {action.status === "pending" && (
                   <Pressable style={styles.executeButton}>
@@ -202,19 +216,51 @@ const styles = StyleSheet.create({
   header: { padding: 16, paddingBottom: 8 },
   title: { fontSize: 28, fontWeight: "700", color: COLORS.text },
   subtitle: { fontSize: 14, color: COLORS.muted, marginTop: 4 },
-  impactCard: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 16, marginBottom: 16, backgroundColor: COLORS.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: COLORS.border },
+  impactCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginHorizontal: 16,
+    marginBottom: 16,
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   impactInfo: { flex: 1 },
   impactTitle: { fontSize: 12, color: COLORS.muted },
   impactValue: { fontSize: 13, fontWeight: "600", color: COLORS.green, marginTop: 2 },
   filters: { paddingHorizontal: 16, marginBottom: 16 },
-  filterPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: COLORS.card, marginRight: 8, borderWidth: 1, borderColor: COLORS.border },
+  filterPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: COLORS.card,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   filterPillActive: { backgroundColor: COLORS.green, borderColor: COLORS.green },
   filterText: { fontSize: 13, fontWeight: "500", color: COLORS.muted },
   filterTextActive: { color: "#fff" },
   list: { paddingHorizontal: 16 },
-  actionCard: { backgroundColor: COLORS.card, borderRadius: 12, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: COLORS.border },
+  actionCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
   actionTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  priorityBadge: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  priorityBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   priorityNumber: { fontSize: 13, fontWeight: "700" },
   actionInfo: { flex: 1 },
   accountName: { fontSize: 12, color: COLORS.muted },
@@ -222,9 +268,22 @@ const styles = StyleSheet.create({
   actionDetails: { marginTop: 12, gap: 8 },
   detailRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   detailText: { fontSize: 12, color: COLORS.muted, flex: 1, lineHeight: 16 },
-  actionBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12 },
+  actionBottom: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 12,
+  },
   urgencyBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
   urgencyText: { fontSize: 11, fontWeight: "600" },
-  executeButton: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: COLORS.green, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
+  executeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: COLORS.green,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
   executeText: { fontSize: 12, fontWeight: "600", color: "#fff" },
 });

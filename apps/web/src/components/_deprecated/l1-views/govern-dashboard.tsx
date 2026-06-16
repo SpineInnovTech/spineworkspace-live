@@ -152,7 +152,7 @@ export function GovernDashboard({
       description="Policy management, approval workflows, and access control."
       stageId="GOVERN-042"
       actions={
-        <button className="flex items-center gap-2 px-4 py-2 bg-[#2D7A3E] text-white text-sm font-medium rounded-lg hover:bg-[#236030] transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2 bg-[#2d5a3d] text-white text-sm font-medium rounded-lg hover:bg-[#1a3a2a] transition-colors">
           <Plus className="w-4 h-4" />
           New Policy
         </button>
@@ -235,7 +235,7 @@ export function GovernDashboard({
             onClick={() => setSelectedTab(tab.key as typeof selectedTab)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               selectedTab === tab.key
-                ? "border-[#2D7A3E] text-[#2D7A3E]"
+                ? "border-[#2d5a3d] text-[#2d5a3d]"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -318,7 +318,7 @@ export function GovernDashboard({
                               item.action_description
                             )
                           }
-                          className="text-sm text-[#2D7A3E] hover:underline"
+                          className="text-sm text-[#2d5a3d] hover:underline"
                         >
                           View
                         </button>
@@ -343,7 +343,7 @@ export function GovernDashboard({
                         <button
                           onClick={() => handleApprove(item.id)}
                           disabled={isProcessing}
-                          className="flex items-center gap-2 px-4 py-2 bg-[#2D7A3E] text-white text-sm font-medium rounded-lg hover:bg-[#236030] transition-colors disabled:opacity-50"
+                          className="flex items-center gap-2 px-4 py-2 bg-[#2d5a3d] text-white text-sm font-medium rounded-lg hover:bg-[#1a3a2a] transition-colors disabled:opacity-50"
                         >
                           {isProcessing ? (
                             <RefreshCw className="w-4 h-4 animate-spin" />

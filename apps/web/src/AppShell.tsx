@@ -72,46 +72,15 @@ import { TenantProvider } from "@/contexts/tenant-context";
 
 // Types
 import type { Domain } from "@/components/l1/workspace/workspace-config";
+import { resolveContext } from "@/lib/projection/context-resolver";
 
 // ─── Domain/Department → View Context (CTX) ────────────────────────────────
 // In IntegrateWise's 12×11 model, Department (trait) drives the CTX. Domain is the
 // workspace shell key and can collapse multiple departments (e.g. SUPPORT + SERVICE_OPS → SERVICE).
-const DEFAULT_DOMAIN_CTX_MAP: Record<string, string> = {
-  CUSTOMER_SUCCESS: "CTX_CS",
-  SALES: "CTX_SALES",
-  REVOPS: "CTX_REVOPS",
-  MARKETING: "CTX_MARKETING",
-  PRODUCT_ENGINEERING: "CTX_TECH",
-  FINANCE: "CTX_FINANCE",
-  SERVICE: "CTX_SUPPORT",
-  PROCUREMENT: "CTX_SUPPLY_CHAIN",
-  PERSONAL: "CTX_PERSONAL",
-  BIZOPS: "CTX_BIZOPS",
-  IT_ADMIN: "CTX_BIZOPS",
-  STUDENT_TEACHER: "CTX_PERSONAL",
-};
-
-const DEPARTMENT_CTX_MAP: Record<string, string> = {
-  SALES: "CTX_SALES",
-  MARKETING: "CTX_MARKETING",
-  REVOPS: "CTX_REVOPS",
-  CUSTOMER_SUCCESS: "CTX_CS",
-  SUPPORT: "CTX_SUPPORT",
-  ENGINEERING: "CTX_TECH",
-  PRODUCT: "CTX_PRODUCT",
-  FINANCE: "CTX_FINANCE",
-  LEGAL: "CTX_LEGAL",
-  HR: "CTX_HR",
-  SUPPLY_CHAIN: "CTX_SUPPLY_CHAIN",
-  SERVICE_OPS: "CTX_SERVICE_OPS",
-  BIZOPS: "CTX_BIZOPS",
-};
-
+// Context resolution flows through the single source of truth (context-resolver),
+// so department, domain, and CTX can never diverge (fixes the CS-vs-BizOps mismatch).
 function resolveViewContext(domain: string, department?: string): string {
-  if (department && DEPARTMENT_CTX_MAP[department]) {
-    return DEPARTMENT_CTX_MAP[department];
-  }
-  return DEFAULT_DOMAIN_CTX_MAP[domain] || "CTX_BIZOPS";
+  return resolveContext({ domain, department }).ctx;
 }
 
 type ConnectorSelections = {
@@ -140,75 +109,8 @@ class ErrorBoundary extends React.Component<
   }
   render() {
     if (this.state.hasError) {
-      const isSupabaseError = this.state.error?.message?.includes("supabaseKey is required");
-
-      if (isSupabaseError) {
-        return (
-          <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] text-white flex items-center justify-center p-6">
-            <div className="max-w-lg text-center space-y-6">
-              <div className="text-6xl">🔧</div>
-              <div className="space-y-3">
-                <h1 className="text-3xl font-bold bg-[linear-gradient(90deg,#6B7DC4,#F26694)] bg-clip-text text-transparent">
-                  Configuration Required
-                </h1>
-                <p className="text-slate-300">
-                  The workspace is missing Supabase configuration. This happens when deploying
-                  without environment variables.
-                </p>
-              </div>
-
-              <div className="bg-linear-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/8 rounded-xl p-6 space-y-4">
-                <h2 className="text-lg font-semibold text-white">For Development:</h2>
-                <div className="text-left space-y-2">
-                  <p className="text-sm text-slate-300">
-                    Create{" "}
-                    <code className="bg-black/30 px-2 py-1 rounded text-[#F26694]">
-                      apps/web/.env.local
-                    </code>
-                    :
-                  </p>
-                  <pre className="text-xs bg-black/50 p-3 rounded text-slate-300 overflow-x-auto">
-                    {`VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
-                  </pre>
-                </div>
-
-                <div className="text-left space-y-2">
-                  <h3 className="text-sm font-semibold text-white">For Production:</h3>
-                  <p className="text-sm text-slate-300">
-                    GitHub Actions automatically configure these variables during deployment. The
-                    latest deployment should resolve this issue.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button
-                  onClick={() => window.location.reload()}
-                  className="px-6 py-3 bg-[linear-gradient(90deg,#4154A3,#EB4379)] text-white rounded-xl hover:opacity-90 font-medium shadow-lg"
-                >
-                  Check Again
-                </button>
-                <button
-                  onClick={() => {
-                    window.location.href = "/";
-                  }}
-                  className="px-6 py-3 bg-white/10 text-white rounded-xl hover:bg-white/15 font-medium border border-white/20"
-                >
-                  Back to Home
-                </button>
-              </div>
-
-              <div className="text-xs text-slate-500">
-                <p>Deployed with ❤️ using GitHub Actions</p>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
       return (
-        <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] text-white flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[linear-gradient(135deg,#0e1410,#1a3a2a)] text-white flex items-center justify-center p-6">
           <div className="max-w-md text-center space-y-5">
             <div className="text-6xl">⚠️</div>
             <h1 className="text-2xl font-bold">Something went wrong</h1>
@@ -228,7 +130,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 onClick={() => window.location.reload()}
-                className="px-4 py-2.5 bg-[#4154A3] text-white rounded-lg hover:opacity-90 min-h-[44px] font-medium"
+                className="px-4 py-2.5 bg-[#B8943F] text-white rounded-lg hover:opacity-90 min-h-[44px] font-medium"
               >
                 Try Again
               </button>
@@ -345,7 +247,13 @@ function WorkspaceApp() {
       ) as Domain;
       setUserName(source?.userName || auth.user.name || auth.user.email?.split("@")[0] || "User");
       setUseCase(source?.useCase || "work");
-      setDomain(restoredDomain);
+      setDomain(
+        resolveContext({
+          role: source?.userRole,
+          department: source?.department,
+          domain: restoredDomain,
+        }).domain
+      );
       setUserRole(source?.userRole || source?.domain || "CUSTOMER_SUCCESS");
       setWorkspacePreference(source?.workspacePreference || "BOTH");
       setDepartment(source?.department);
@@ -372,9 +280,9 @@ function WorkspaceApp() {
         spine?: { domain?: string; department?: string };
       }>("/api/v1/workspace/profile", {}, "WorkspaceProfileRestore")
         .then((profile) => {
-          const d1Domain = (
-            profile.domain || profile.spine?.domain
-          )?.toUpperCase() as Domain | undefined;
+          const d1Domain = (profile.domain || profile.spine?.domain)?.toUpperCase() as
+            | Domain
+            | undefined;
           const d1Department = profile.department || profile.spine?.department;
           // Only override if D1 has a specific domain (not the BIZOPS catch-all)
           if (d1Domain && validDomains.includes(d1Domain as any) && d1Domain !== "BIZOPS") {
@@ -386,7 +294,9 @@ function WorkspaceApp() {
         })
         .catch(() => {
           // Non-fatal: workspace renders fine with the localStorage-restored domain.
-          console.warn("[AppShell] D1 profile reconciliation skipped (offline or not hydrated yet)");
+          console.warn(
+            "[AppShell] D1 profile reconciliation skipped (offline or not hydrated yet)"
+          );
         });
     } else {
       // New user — go through provisioning to ensure tenant_id is resolved
@@ -514,7 +424,13 @@ function WorkspaceApp() {
 
       setUserName(source?.userName || auth.user.name || "User");
       setUseCase(source?.useCase || "work");
-      setDomain(restoredDomain);
+      setDomain(
+        resolveContext({
+          role: source?.userRole,
+          department: source?.department,
+          domain: restoredDomain,
+        }).domain
+      );
       setUserRole(source?.userRole || source?.domain || restoredDomain);
       setWorkspacePreference(source?.workspacePreference || "BOTH");
       setDepartment(source?.department);
@@ -552,11 +468,11 @@ function WorkspaceApp() {
   // Auth loading screen
   if (auth.loading) {
     return (
-      <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] flex items-center justify-center">
+      <div className="min-h-screen bg-[linear-gradient(135deg,#0e1410,#1a3a2a)] flex items-center justify-center">
         <div className="text-center space-y-4">
           <div
             className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-            style={{ borderColor: "#4154A3" }}
+            style={{ borderColor: "#B8943F" }}
           />
           <p className="text-white/60 text-sm">Restoring session...</p>
         </div>
@@ -602,11 +518,11 @@ function WorkspaceApp() {
       );
     case "provisioning":
       return (
-        <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] flex items-center justify-center">
+        <div className="min-h-screen bg-[linear-gradient(135deg,#0e1410,#1a3a2a)] flex items-center justify-center">
           <div className="text-center space-y-4">
             <div
               className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-              style={{ borderColor: "#4154A3" }}
+              style={{ borderColor: "#B8943F" }}
             />
             <p className="text-white/60 text-sm">Setting up your workspace...</p>
           </div>
@@ -809,8 +725,8 @@ export default function AppShell() {
         toastOptions={{
           style: {
             background: "var(--iw-bg-secondary, #fff)",
-            border: "1px solid var(--iw-border, #e5e7eb)",
-            color: "var(--iw-text-primary, #111)",
+            border: "1px solid var(--iw-border, #e9e5dd)",
+            color: "var(--iw-text-primary, #0c0c0c)",
           },
         }}
       />

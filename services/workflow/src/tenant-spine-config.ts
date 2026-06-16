@@ -84,7 +84,9 @@ export async function getTenantSpineConfigJson(
         }
 
         // D1 table lacks active_ctx; resolve it from depth_matrix_snapshot or default to CTX_BIZOPS
-        const active_ctx = (depth_matrix_snapshot.active_ctx || depth_matrix_snapshot.activeCtx || "CTX_BIZOPS") as string;
+        const active_ctx = (depth_matrix_snapshot.active_ctx ||
+          depth_matrix_snapshot.activeCtx ||
+          "CTX_BIZOPS") as string;
 
         return {
           domains,
@@ -94,7 +96,7 @@ export async function getTenantSpineConfigJson(
           connected_connectors,
           industry: row.industry ?? undefined,
           company_size: undefined, // D1 lacks it
-          user_type: undefined,    // D1 lacks it
+          user_type: undefined, // D1 lacks it
         };
       }
     } catch (err) {

@@ -166,7 +166,7 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="font-bold text-slate-800 flex items-center gap-2">
-          <ShieldAlert className="text-[#EE4B75]" size={20} />
+          <ShieldAlert className="text-[#b8943f]" size={20} />
           {filterLayer ? `${filterLayer} Leak Detection` : "Cross-Layer Leak Detection"}
         </h3>
         <div className="flex items-center gap-3">
@@ -370,7 +370,7 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
 
       {/* Self-Learning Summary */}
       {unresolvedCount > 0 && (
-        <div className="p-5 bg-[#4152A1] rounded-2xl text-white">
+        <div className="p-5 bg-[#1a3a2a] rounded-2xl text-white">
           <div className="flex items-center gap-3 mb-3">
             <div className="p-2 bg-white/10 rounded-lg">
               <Cpu size={20} />
@@ -387,7 +387,7 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
           </p>
           <button
             onClick={handleResolveAll}
-            className="w-full py-2.5 bg-[#EE4B75] hover:bg-[#EE4B75]/90 rounded-xl text-sm font-bold transition-all shadow-xl shadow-black/20"
+            className="w-full py-2.5 bg-[#b8943f] hover:bg-[#b8943f]/90 rounded-xl text-sm font-bold transition-all shadow-xl shadow-black/20"
           >
             Apply All {unresolvedCount} Corrections
           </button>

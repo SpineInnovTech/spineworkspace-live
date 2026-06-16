@@ -937,7 +937,7 @@ export function WorkspaceShellNew({
                   style={{
                     background:
                       activeView === "PERSONAL"
-                        ? "linear-gradient(135deg, #A855F7, #D946EF)"
+                        ? "linear-gradient(135deg, #b8943f, #c79f4a)"
                         : domainConfig.theme.accentGradient,
                   }}
                 >

@@ -33,7 +33,7 @@ function MetricCard({
   trend,
   trendLabel,
   icon,
-  color = "#1E88E5",
+  color = "#3d7a50",
   isLoading,
 }: any) {
   if (isLoading) {
@@ -148,7 +148,7 @@ export default function BiDashboard() {
               trend="up"
               trendLabel="+14.3% vs last month"
               icon={<TrendingUp className="w-5 h-5" />}
-              color="#10b981"
+              color="#3d7a50"
               isLoading={execLoading}
             />
             <MetricCard
@@ -168,7 +168,7 @@ export default function BiDashboard() {
               trend="up"
               trendLabel="+3.2% vs last month"
               icon={<CheckCircle className="w-5 h-5" />}
-              color="#3b82f6"
+              color="#3d7a50"
               isLoading={execLoading}
             />
             <MetricCard
@@ -182,7 +182,7 @@ export default function BiDashboard() {
               trend="up"
               trendLabel="+8.7% vs last month"
               icon={<Zap className="w-5 h-5" />}
-              color="#f59e0b"
+              color="#b8943f"
               isLoading={execLoading}
             />
           </div>

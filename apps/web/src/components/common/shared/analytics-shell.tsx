@@ -76,11 +76,11 @@ const websiteData = {
     { week: "W6", visitors: 3800, pageViews: 11200 },
   ],
   sources: [
-    { name: "Organic", value: 42, color: "#00C853" },
-    { name: "Direct", value: 28, color: "#0066FF" },
-    { name: "Referral", value: 15, color: "#7C4DFF" },
-    { name: "Social", value: 10, color: "#FF4081" },
-    { name: "Paid", value: 5, color: "#FF9800" },
+    { name: "Organic", value: 42, color: "#3D7A50" },
+    { name: "Direct", value: 28, color: "#3d7a50" },
+    { name: "Referral", value: 15, color: "#b8943f" },
+    { name: "Social", value: 10, color: "#d4ac5a" },
+    { name: "Paid", value: 5, color: "#B8943F" },
   ],
 };
 
@@ -128,11 +128,11 @@ const marketingData = {
     { week: "W6", leads: 245, mqls: 80 },
   ],
   sources: [
-    { name: "Email", value: 35, color: "#0066FF" },
-    { name: "Social", value: 25, color: "#FF4081" },
-    { name: "Webinar", value: 20, color: "#7C4DFF" },
-    { name: "Ads", value: 12, color: "#FF9800" },
-    { name: "Referral", value: 8, color: "#00C853" },
+    { name: "Email", value: 35, color: "#3d7a50" },
+    { name: "Social", value: 25, color: "#d4ac5a" },
+    { name: "Webinar", value: 20, color: "#b8943f" },
+    { name: "Ads", value: 12, color: "#B8943F" },
+    { name: "Referral", value: 8, color: "#3D7A50" },
   ],
 };
 
@@ -180,10 +180,10 @@ const salesData = {
     { week: "W6", closed: 65, pipeline: 445 },
   ],
   sources: [
-    { name: "Outbound", value: 40, color: "#0066FF" },
-    { name: "Inbound", value: 30, color: "#00C853" },
-    { name: "Partner", value: 18, color: "#7C4DFF" },
-    { name: "Expansion", value: 12, color: "#FF9800" },
+    { name: "Outbound", value: 40, color: "#3d7a50" },
+    { name: "Inbound", value: 30, color: "#3D7A50" },
+    { name: "Partner", value: 18, color: "#b8943f" },
+    { name: "Expansion", value: 12, color: "#B8943F" },
   ],
 };
 

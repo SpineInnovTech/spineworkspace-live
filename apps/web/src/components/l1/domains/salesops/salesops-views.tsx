@@ -49,10 +49,10 @@ export function PipelineKanban() {
   const [selectedDeal, setSelectedDeal] = useState<any>(null);
 
   const stages = [
-    { id: "prospect", label: "Prospect", color: "#0066FF" },
-    { id: "qualify", label: "Qualify", color: "#7C4DFF" },
-    { id: "proposal", label: "Proposal", color: "#FF9800" },
-    { id: "negotiate", label: "Negotiate", color: "#FF4081" },
+    { id: "prospect", label: "Prospect", color: "#3d7a50" },
+    { id: "qualify", label: "Qualify", color: "#b8943f" },
+    { id: "proposal", label: "Proposal", color: "#B8943F" },
+    { id: "negotiate", label: "Negotiate", color: "#d4ac5a" },
   ];
 
   return (
@@ -217,7 +217,7 @@ export function DealsView() {
                 <span
                   className="text-[10px] px-2 py-0.5 rounded-full w-fit"
                   style={{
-                    backgroundColor: `${cfg.color || "#999"}20`,
+                    backgroundColor: `${cfg.color || "#8a8580"}20`,
                     color: cfg.color,
                     fontWeight: 600,
                   }}

@@ -93,15 +93,15 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
   const fieldsExpected = completeness?.fields_expected || entity?.fields_expected || 1;
 
   return (
-    <div className="p-6 space-y-6 bg-[#E8EAED] min-h-full">
+    <div className="p-6 space-y-6 bg-[#E9E5DD] min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#4A6FA5] to-[#2F3E5F] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#3d7a50] to-[#1a3a2a] flex items-center justify-center">
             <Database className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-[#2F3E5F]">Adaptive Spine</h2>
+            <h2 className="text-xl font-bold text-[#1a3a2a]">Adaptive Spine</h2>
             <p className="text-sm text-gray-600">Entity completeness & schema analysis</p>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
       {/* Completeness Score Card */}
       <Card className="bg-white p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-[#2F3E5F]">Completeness Score</h3>
+          <h3 className="font-semibold text-[#1a3a2a]">Completeness Score</h3>
           <Badge
             className={
               completenessScore >= 80
@@ -171,7 +171,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
         <Card className="bg-white p-6">
           <div className="flex items-center gap-2 mb-4">
             <AlertCircle className="w-5 h-5 text-red-600" />
-            <h3 className="font-semibold text-[#2F3E5F]">Missing Required Fields</h3>
+            <h3 className="font-semibold text-[#1a3a2a]">Missing Required Fields</h3>
             <Badge className="bg-red-100 text-red-700 border-0">
               {completeness.missing_required.length}
             </Badge>
@@ -198,7 +198,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
         <Card className="bg-white p-6">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="w-5 h-5 text-yellow-600" />
-            <h3 className="font-semibold text-[#2F3E5F]">Enrichment Opportunities</h3>
+            <h3 className="font-semibold text-[#1a3a2a]">Enrichment Opportunities</h3>
             <Badge className="bg-yellow-100 text-yellow-700 border-0">
               {completeness.missing_expected.length}
             </Badge>
@@ -229,8 +229,8 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
       {schema.length > 0 && (
         <Card className="bg-white p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-[#2F3E5F]">Discovered Schema</h3>
-            <Badge className="bg-[#4A6FA5] text-white border-0">{schema.length} fields</Badge>
+            <h3 className="font-semibold text-[#1a3a2a]">Discovered Schema</h3>
+            <Badge className="bg-[#3d7a50] text-white border-0">{schema.length} fields</Badge>
           </div>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {schema.map((field) => (
@@ -240,7 +240,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-medium text-[#2F3E5F]">
+                    <span className="font-mono text-sm font-medium text-[#1a3a2a]">
                       {field.field_key}
                     </span>
                     <Badge variant="outline" className="text-xs">
@@ -275,12 +275,12 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
       {/* Entity Data Preview */}
       {entity?.data && (
         <Card className="bg-white p-6">
-          <h3 className="font-semibold text-[#2F3E5F] mb-4">Entity Data</h3>
+          <h3 className="font-semibold text-[#1a3a2a] mb-4">Entity Data</h3>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {Object.entries(entity.data).map(([key, value]) => (
               <div key={key} className="flex items-start gap-2 p-2 bg-gray-50 rounded">
                 <span className="font-mono text-xs text-gray-600 min-w-[120px]">{key}:</span>
-                <span className="text-xs text-[#2F3E5F] flex-1 break-words">
+                <span className="text-xs text-[#1a3a2a] flex-1 break-words">
                   {typeof value === "object" ? JSON.stringify(value) : String(value)}
                 </span>
               </div>
@@ -290,7 +290,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
       )}
 
       {/* Quick Actions */}
-      <Card className="bg-gradient-to-br from-[#4A6FA5] to-[#2F3E5F] p-6 text-white">
+      <Card className="bg-gradient-to-br from-[#3d7a50] to-[#1a3a2a] p-6 text-white">
         <h3 className="font-semibold mb-4">Quick Actions</h3>
         <div className="grid grid-cols-2 gap-3">
           <Button

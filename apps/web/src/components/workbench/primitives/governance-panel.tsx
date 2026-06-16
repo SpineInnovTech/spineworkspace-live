@@ -62,7 +62,7 @@ export function GovernancePanel({
 
   return (
     <Card className={cn("p-0 gap-0 overflow-hidden", className)}>
-      <CardHeader className="px-4 py-3 border-b border-[#D5DAE5] flex flex-row items-center justify-between">
+      <CardHeader className="px-4 py-3 border-b border-[#d8d0c0] flex flex-row items-center justify-between">
         <CardTitle className="text-sm font-semibold">Governance Queue</CardTitle>
         {pendingItems.length > 0 && (
           <Badge variant="destructive" className="text-[10px] h-5">
@@ -81,7 +81,7 @@ export function GovernancePanel({
                 key={item.id}
                 className={cn(
                   "flex flex-col gap-2 px-4 py-3",
-                  index < items.length - 1 && "border-b border-[#D5DAE5]"
+                  index < items.length - 1 && "border-b border-[#d8d0c0]"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">

@@ -126,7 +126,7 @@ export function TaskManagerView() {
                               ? "#22c55e"
                               : t.status === "Overdue"
                                 ? "#ef4444"
-                                : "#6b7280",
+                                : "#6b665f",
                         }}
                       />
                       <span

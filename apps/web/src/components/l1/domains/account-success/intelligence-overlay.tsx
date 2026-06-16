@@ -78,7 +78,7 @@ export function IntelligenceOverlay({ isOpen, onClose, contextEntity }: Intellig
         className="relative h-full flex flex-col overflow-hidden animate-in slide-in-from-right"
         style={{
           width: expanded ? "100%" : "440px",
-          backgroundColor: "#111111",
+          backgroundColor: "#0c0c0c",
           borderLeft: "1px solid rgba(255,255,255,0.08)",
           transition: "width 0.3s ease",
         }}
@@ -91,7 +91,7 @@ export function IntelligenceOverlay({ isOpen, onClose, contextEntity }: Intellig
           <div className="flex items-center gap-3">
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #00BCD4, #9C27B0)" }}
+              style={{ background: "linear-gradient(135deg, #3d7a50, #b8943f)" }}
             >
               <Sparkles className="w-4 h-4 text-white" />
             </div>
@@ -137,8 +137,8 @@ export function IntelligenceOverlay({ isOpen, onClose, contextEntity }: Intellig
               onClick={() => setActiveTab(tab.id)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors"
               style={{
-                backgroundColor: activeTab === tab.id ? "rgba(0,188,212,0.15)" : "transparent",
-                color: activeTab === tab.id ? "#00BCD4" : "rgba(255,255,255,0.5)",
+                backgroundColor: activeTab === tab.id ? "rgba(45, 90, 61,0.15)" : "transparent",
+                color: activeTab === tab.id ? "#3d7a50" : "rgba(255,255,255,0.5)",
                 fontWeight: activeTab === tab.id ? 600 : 400,
               }}
             >
@@ -168,14 +168,14 @@ function SpineTab() {
   const entityGraph = proj?.entityGraph || proj?.entity_graph || [];
 
   const nodeColors: Record<string, string> = {
-    account: "#00BCD4",
-    contact: "#00C853",
-    project: "#9C27B0",
-    activity: "#FF9800",
-    document: "#FF4081",
-    ticket: "#F44336",
-    deal: "#0066FF",
-    opportunity: "#7C4DFF",
+    account: "#3d7a50",
+    contact: "#3D7A50",
+    project: "#b8943f",
+    activity: "#B8943F",
+    document: "#d4ac5a",
+    ticket: "#8B2020",
+    deal: "#3d7a50",
+    opportunity: "#b8943f",
   };
 
   return (
@@ -204,9 +204,9 @@ function SpineTab() {
                 <div
                   className="w-14 h-14 rounded-full flex items-center justify-center text-white text-[10px] shadow-lg"
                   style={{
-                    backgroundColor: nodeColors[entityGraph[0]?.type] || "#00BCD4",
+                    backgroundColor: nodeColors[entityGraph[0]?.type] || "#3d7a50",
                     fontWeight: 700,
-                    boxShadow: `0 0 20px ${nodeColors[entityGraph[0]?.type] || "#00BCD4"}40`,
+                    boxShadow: `0 0 20px ${nodeColors[entityGraph[0]?.type] || "#3d7a50"}40`,
                   }}
                 >
                   {entityGraph[0]?.label?.slice(0, 2) || "??"}
@@ -231,9 +231,9 @@ function SpineTab() {
                     style={{
                       width: nodeSize,
                       height: nodeSize,
-                      backgroundColor: nodeColors[node.type] || "#888",
+                      backgroundColor: nodeColors[node.type] || "#6b665f",
                       fontWeight: 600,
-                      boxShadow: `0 0 12px ${nodeColors[node.type] || "#888"}30`,
+                      boxShadow: `0 0 12px ${nodeColors[node.type] || "#6b665f"}30`,
                     }}
                     title={`${node.label} (${node.source || node.type})`}
                   >
@@ -260,7 +260,7 @@ function SpineTab() {
               >
                 <div
                   className="w-3 h-3 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: nodeColors[node.type] || "#888" }}
+                  style={{ backgroundColor: nodeColors[node.type] || "#6b665f" }}
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-white truncate" style={{ fontWeight: 500 }}>
@@ -319,8 +319,8 @@ function ContextTab() {
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full capitalize"
                 style={{
-                  backgroundColor: "rgba(0,188,212,0.15)",
-                  color: "#00BCD4",
+                  backgroundColor: "rgba(45, 90, 61,0.15)",
+                  color: "#3d7a50",
                   fontWeight: 600,
                 }}
               >
@@ -346,7 +346,7 @@ function ContextTab() {
                 <Database className="w-3 h-3" /> {card.source || "—"}
               </span>
               {card.confidence != null && (
-                <span className="text-[10px] font-mono" style={{ color: "#00BCD4" }}>
+                <span className="text-[10px] font-mono" style={{ color: "#3d7a50" }}>
                   {card.confidence}% confidence
                 </span>
               )}
@@ -422,7 +422,7 @@ function KnowledgeTab() {
                   {r.title}
                 </h4>
                 {r.relevance != null && (
-                  <span className="text-[10px] font-mono" style={{ color: "#9C27B0" }}>
+                  <span className="text-[10px] font-mono" style={{ color: "#b8943f" }}>
                     {r.relevance}%
                   </span>
                 )}
@@ -481,7 +481,7 @@ function KnowledgeTab() {
                 className="text-xs text-white mb-1 flex items-center gap-1 cursor-pointer"
                 style={{ fontWeight: 500 }}
               >
-                <ChevronRight className="w-3 h-3" style={{ color: "#9C27B0" }} />
+                <ChevronRight className="w-3 h-3" style={{ color: "#b8943f" }} />
                 {t.topic || t.name}
               </p>
               {t.subtopics && (
@@ -491,7 +491,7 @@ function KnowledgeTab() {
                       key={s}
                       className="text-[10px] px-2 py-0.5 rounded-full cursor-pointer"
                       style={{
-                        backgroundColor: "rgba(156,39,176,0.1)",
+                        backgroundColor: "rgba(184, 148, 63,0.1)",
                         color: "rgba(255,255,255,0.5)",
                       }}
                     >
@@ -569,7 +569,7 @@ function SignalsTab() {
           className="text-[10px] uppercase tracking-wider mb-3 flex items-center gap-1.5"
           style={{ color: "rgba(255,255,255,0.3)", fontWeight: 600 }}
         >
-          <AlertCircle className="w-3 h-3" style={{ color: "#F44336" }} />
+          <AlertCircle className="w-3 h-3" style={{ color: "#8B2020" }} />
           Risk Alerts ({criticalRisks.length + highRisks.length})
         </p>
         {[...criticalRisks, ...highRisks].length > 0 ? (
@@ -589,7 +589,7 @@ function SignalsTab() {
                     className="text-[10px] px-1.5 py-0.5 rounded uppercase"
                     style={{
                       backgroundColor: isCritical ? "rgba(244,67,54,0.2)" : "rgba(255,152,0,0.2)",
-                      color: isCritical ? "#F44336" : "#FF9800",
+                      color: isCritical ? "#8B2020" : "#B8943F",
                       fontWeight: 700,
                     }}
                   >
@@ -618,8 +618,8 @@ function SignalsTab() {
                   <button
                     className="text-[10px] px-2 py-0.5 rounded-full"
                     style={{
-                      backgroundColor: "rgba(0,188,212,0.15)",
-                      color: "#00BCD4",
+                      backgroundColor: "rgba(45, 90, 61,0.15)",
+                      color: "#3d7a50",
                       fontWeight: 600,
                     }}
                   >
@@ -642,7 +642,7 @@ function SignalsTab() {
           className="text-[10px] uppercase tracking-wider mb-3 flex items-center gap-1.5"
           style={{ color: "rgba(255,255,255,0.3)", fontWeight: 600 }}
         >
-          <TrendingUp className="w-3 h-3" style={{ color: "#00C853" }} />
+          <TrendingUp className="w-3 h-3" style={{ color: "#3D7A50" }} />
           Opportunities ({opportunities.length})
         </p>
         {opportunities.length > 0 ? (
@@ -672,7 +672,7 @@ function SignalsTab() {
                 className="mt-2 text-[10px] px-2 py-0.5 rounded-full"
                 style={{
                   backgroundColor: "rgba(0,200,83,0.15)",
-                  color: "#00C853",
+                  color: "#3D7A50",
                   fontWeight: 600,
                 }}
               >
@@ -712,7 +712,7 @@ function SignalsTab() {
                         ? "rgba(0,200,83,0.2)"
                         : "rgba(255,152,0,0.2)",
                   color:
-                    a.type === "urgent" ? "#F44336" : a.type === "growth" ? "#00C853" : "#FF9800",
+                    a.type === "urgent" ? "#8B2020" : a.type === "growth" ? "#3D7A50" : "#B8943F",
                   fontWeight: 700,
                 }}
               >
@@ -741,10 +741,10 @@ function EvidenceTab() {
   const chain = proj?.evidenceChain || proj?.evidence_chain || [];
 
   const typeStyle: Record<string, { color: string; bg: string }> = {
-    source: { color: "#00BCD4", bg: "rgba(0,188,212,0.1)" },
-    transform: { color: "#FF9800", bg: "rgba(255,152,0,0.1)" },
-    ai: { color: "#9C27B0", bg: "rgba(156,39,176,0.1)" },
-    insight: { color: "#00C853", bg: "rgba(0,200,83,0.1)" },
+    source: { color: "#3d7a50", bg: "rgba(45, 90, 61,0.1)" },
+    transform: { color: "#B8943F", bg: "rgba(255,152,0,0.1)" },
+    ai: { color: "#b8943f", bg: "rgba(184, 148, 63,0.1)" },
+    insight: { color: "#3D7A50", bg: "rgba(0,200,83,0.1)" },
   };
 
   const typeIcons: Record<string, React.ReactNode> = {
@@ -816,8 +816,8 @@ function EvidenceTab() {
             <button
               className="flex-1 text-[11px] py-2 rounded-lg text-center"
               style={{
-                backgroundColor: "rgba(0,188,212,0.1)",
-                color: "#00BCD4",
+                backgroundColor: "rgba(45, 90, 61,0.1)",
+                color: "#3d7a50",
                 fontWeight: 600,
               }}
             >
@@ -827,7 +827,7 @@ function EvidenceTab() {
               className="flex-1 text-[11px] py-2 rounded-lg text-center"
               style={{
                 backgroundColor: "rgba(244,67,54,0.1)",
-                color: "#F44336",
+                color: "#8B2020",
                 fontWeight: 600,
               }}
             >
@@ -861,10 +861,10 @@ function IQHubTab() {
   const hydrationProgress = proj?.hydrationProgress || proj?.hydration_progress || [];
 
   const statusColors: Record<string, { bg: string; text: string }> = {
-    connected: { bg: "rgba(0,200,83,0.15)", text: "#00C853" },
-    syncing: { bg: "rgba(0,102,255,0.15)", text: "#448AFF" },
-    error: { bg: "rgba(244,67,54,0.15)", text: "#F44336" },
-    paused: { bg: "rgba(255,152,0,0.15)", text: "#FF9800" },
+    connected: { bg: "rgba(0,200,83,0.15)", text: "#3D7A50" },
+    syncing: { bg: "rgba(61, 122, 80,0.15)", text: "#5e9277" },
+    error: { bg: "rgba(244,67,54,0.15)", text: "#8B2020" },
+    paused: { bg: "rgba(255,152,0,0.15)", text: "#B8943F" },
   };
 
   return (
@@ -890,7 +890,7 @@ function IQHubTab() {
               >
                 <p
                   className="text-lg text-white"
-                  style={{ fontWeight: 700, color: m.color || "#00BCD4" }}
+                  style={{ fontWeight: 700, color: m.color || "#3d7a50" }}
                 >
                   {m.value}
                 </p>
@@ -1002,7 +1002,7 @@ function IQHubTab() {
                         className="h-full rounded-full"
                         style={{
                           width: `${max > 0 ? (level / max) * 100 : 0}%`,
-                          background: "linear-gradient(90deg, #00BCD4, #9C27B0)",
+                          background: "linear-gradient(90deg, #3d7a50, #b8943f)",
                         }}
                       />
                     </div>
@@ -1013,13 +1013,13 @@ function IQHubTab() {
             <p
               className="text-[10px] mt-3 p-2 rounded-lg"
               style={{
-                backgroundColor: "rgba(156,39,176,0.1)",
+                backgroundColor: "rgba(184, 148, 63,0.1)",
                 color: "rgba(255,255,255,0.5)",
               }}
             >
-              <Sparkles className="w-3 h-3 inline mr-1" style={{ color: "#9C27B0" }} />
+              <Sparkles className="w-3 h-3 inline mr-1" style={{ color: "#b8943f" }} />
               Connect more tools to unlock{" "}
-              <span style={{ color: "#9C27B0", fontWeight: 600 }}>Signals Intelligence</span>
+              <span style={{ color: "#b8943f", fontWeight: 600 }}>Signals Intelligence</span>
             </p>
           </>
         ) : (

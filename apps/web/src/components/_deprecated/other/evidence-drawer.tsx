@@ -341,7 +341,7 @@ export function EvidenceDrawer({
                           )}
 
                           {/* View Source */}
-                          <button className="text-xs text-[#2D7A3E] hover:underline flex items-center gap-1">
+                          <button className="text-xs text-[#2d5a3d] hover:underline flex items-center gap-1">
                             View in {item.source} <ExternalLink className="w-3 h-3" />
                           </button>
                         </div>
@@ -361,7 +361,7 @@ export function EvidenceDrawer({
               <Sparkles className="w-4 h-4 text-amber-500" />
               <span>AI-curated evidence for decision support</span>
             </div>
-            <button className="text-sm text-[#2D7A3E] hover:underline font-medium">
+            <button className="text-sm text-[#2d5a3d] hover:underline font-medium">
               Export Evidence
             </button>
           </div>

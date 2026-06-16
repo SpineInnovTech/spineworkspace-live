@@ -37,9 +37,27 @@ interface ConnectorItem {
 
 export function ExecutionPage() {
   const [actions, setActions] = useState<ActionItem[]>([
-    { id: "a1", name: "HubSpot task created", target: "Acme renewal followup", time: "2m ago", status: "complete" },
-    { id: "a2", name: "Slack message sent", target: "TechFlow CSM channel", time: "14m ago", status: "complete" },
-    { id: "a3", name: "Jira ticket failed", target: "GlobalRetail resolution path", time: "1h ago", status: "failed" },
+    {
+      id: "a1",
+      name: "HubSpot task created",
+      target: "Acme renewal followup",
+      time: "2m ago",
+      status: "complete",
+    },
+    {
+      id: "a2",
+      name: "Slack message sent",
+      target: "TechFlow CSM channel",
+      time: "14m ago",
+      status: "complete",
+    },
+    {
+      id: "a3",
+      name: "Jira ticket failed",
+      target: "GlobalRetail resolution path",
+      time: "1h ago",
+      status: "failed",
+    },
   ]);
 
   const queues: QueueItem[] = [
@@ -55,7 +73,9 @@ export function ExecutionPage() {
   ];
 
   const handleRetry = (id: string) => {
-    setActions(actions.map(a => a.id === id ? { ...a, status: "complete", time: "Just now" } : a));
+    setActions(
+      actions.map((a) => (a.id === id ? { ...a, status: "complete", time: "Just now" } : a))
+    );
   };
 
   return (
@@ -72,8 +92,11 @@ export function ExecutionPage() {
           <Card>
             <h3 className="font-semibold text-foreground mb-4 text-sm">Recent Actions</h3>
             <div className="divide-y divide-border">
-              {actions.map(act => (
-                <div key={act.id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+              {actions.map((act) => (
+                <div
+                  key={act.id}
+                  className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
+                >
                   <div className="flex items-start gap-3 min-w-0">
                     {act.status === "complete" ? (
                       <CheckCircle className="size-4.5 text-emerald-500 shrink-0 mt-0.5" />
@@ -81,9 +104,7 @@ export function ExecutionPage() {
                       <AlertTriangle className="size-4.5 text-rose-500 shrink-0 mt-0.5 animate-pulse" />
                     )}
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-semibold text-foreground">
-                        {act.name}
-                      </p>
+                      <p className="text-[13.5px] font-semibold text-foreground">{act.name}</p>
                       <p className="text-[11.5px] text-muted-foreground truncate">
                         Target: {act.target}
                       </p>
@@ -117,7 +138,7 @@ export function ExecutionPage() {
           <Card>
             <h3 className="font-semibold text-foreground mb-4 text-sm">Queue Telemetry</h3>
             <div className="space-y-4">
-              {queues.map(q => {
+              {queues.map((q) => {
                 const pct = (q.value / q.total) * 100;
                 return (
                   <div key={q.name} className="space-y-1.5">
@@ -147,7 +168,7 @@ export function ExecutionPage() {
           <Card>
             <h3 className="font-semibold text-foreground mb-4 text-sm">Connector Status</h3>
             <div className="space-y-3.5">
-              {connectors.map(c => (
+              {connectors.map((c) => (
                 <div
                   key={c.name}
                   className="rounded-md border border-border bg-background/40 p-3 flex items-center justify-between gap-3 hover:border-primary/30 transition-colors"
@@ -155,12 +176,14 @@ export function ExecutionPage() {
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-foreground flex items-center gap-1.5">
                       {c.name}
-                      <span className={cn(
-                        "size-1.5 rounded-full",
-                        c.status === "syncing" && "bg-primary animate-pulse",
-                        c.status === "degraded" && "bg-rose-500",
-                        c.status === "online" && "bg-emerald-500"
-                      )} />
+                      <span
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          c.status === "syncing" && "bg-primary animate-pulse",
+                          c.status === "degraded" && "bg-rose-500",
+                          c.status === "online" && "bg-emerald-500"
+                        )}
+                      />
                     </p>
                     <p className="text-[11px] text-muted-foreground">
                       last: {c.lastSync} · {c.records} records

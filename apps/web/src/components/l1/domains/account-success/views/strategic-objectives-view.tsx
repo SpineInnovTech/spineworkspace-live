@@ -216,8 +216,8 @@ export function StrategicObjectivesView() {
                       o.muleSoftRelevance === "High"
                         ? "#22c55e"
                         : o.muleSoftRelevance === "Medium"
-                          ? "#f59e0b"
-                          : "#6b7280",
+                          ? "#b8943f"
+                          : "#6b665f",
                   }}
                 >
                   {o.muleSoftRelevance}

@@ -50,7 +50,7 @@ export function TwinSidebar({
   return (
     <div
       className={cn(
-        "h-full border-l border-[#E8ECF2] bg-white flex flex-col shrink-0 transition-all duration-300",
+        "h-full border-l border-[#ebe5d8] bg-white flex flex-col shrink-0 transition-all duration-300",
         collapsed ? "w-[48px]" : "w-[380px]",
         className
       )}
@@ -58,13 +58,13 @@ export function TwinSidebar({
       {/* Collapse Toggle */}
       <button
         onClick={toggle}
-        className="h-10 flex items-center justify-center border-b border-[#E8ECF2] hover:bg-[#F8FAFC] transition-colors"
+        className="h-10 flex items-center justify-center border-b border-[#ebe5d8] hover:bg-[#f4f0e8] transition-colors"
         title={collapsed ? "Expand Twin" : "Collapse Twin"}
       >
         {collapsed ? (
-          <PanelRightOpen className="w-4 h-4 text-[#7B8AAD]" />
+          <PanelRightOpen className="w-4 h-4 text-[#8a8580]" />
         ) : (
-          <PanelRightClose className="w-4 h-4 text-[#7B8AAD]" />
+          <PanelRightClose className="w-4 h-4 text-[#8a8580]" />
         )}
       </button>
 
@@ -88,10 +88,10 @@ export function TwinSidebar({
             exit={{ opacity: 0 }}
             className="flex-1 flex flex-col items-center pt-4 gap-3"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#3F5185] to-[#F54476] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2d5a3d] to-[#c79f4a] flex items-center justify-center">
               <Bot className="w-4 h-4 text-white" />
             </div>
-            <div className="w-px h-8 bg-[#E8ECF2]" />
+            <div className="w-px h-8 bg-[#ebe5d8]" />
           </motion.div>
         )}
       </AnimatePresence>

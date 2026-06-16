@@ -30,7 +30,7 @@ export function TwinInsightsSurface({
     <div className="space-y-6">
       <div className="rounded-xl border border-border bg-muted/30 p-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3F5185] to-[#F54476] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2d5a3d] to-[#c79f4a] flex items-center justify-center shrink-0">
             <Bot className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1 min-w-0">

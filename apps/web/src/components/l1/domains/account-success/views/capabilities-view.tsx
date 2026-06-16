@@ -155,13 +155,13 @@ export function CapabilitiesView() {
                     style={{
                       background:
                         level <= c.currentMaturityNum
-                          ? "#3b82f6"
+                          ? "#3d7a50"
                           : level <= c.targetMaturityNum
-                            ? "#3b82f620"
+                            ? "#3d7a5020"
                             : "#e5e7eb20",
                       border:
                         level === c.targetMaturityNum
-                          ? "2px solid #3b82f6"
+                          ? "2px solid #3d7a50"
                           : "1px solid transparent",
                     }}
                   >

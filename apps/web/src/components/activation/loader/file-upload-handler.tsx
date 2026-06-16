@@ -92,7 +92,7 @@ export function FileUploadHandler({
             <h3 className="font-semibold text-gray-900 mb-2">Drop files here or click to upload</h3>
             <p className="text-sm text-gray-500 mb-4">Supports CSV, Excel, JSON files up to 10MB</p>
             <label htmlFor="file-upload" className="cursor-pointer">
-              <Button className="bg-[#2D7A3E] hover:bg-[#236B31]">
+              <Button className="bg-[#2d5a3d] hover:bg-[#2D5A3D]">
                 <Upload className="w-4 h-4 mr-2" />
                 Select Files
               </Button>
@@ -111,7 +111,7 @@ export function FileUploadHandler({
       case "processing":
         return (
           <div className="text-center">
-            <Loader2 className="w-12 h-12 text-[#2D7A3E] mx-auto mb-4 animate-spin" />
+            <Loader2 className="w-12 h-12 text-[#2d5a3d] mx-auto mb-4 animate-spin" />
             <h3 className="font-semibold text-gray-900 mb-2">
               {status === "uploading" ? "Uploading..." : "Processing..."}
             </h3>
@@ -120,7 +120,7 @@ export function FileUploadHandler({
               <div className="max-w-xs mx-auto">
                 <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
                   <div
-                    className="bg-[#2D7A3E] h-2 rounded-full transition-all duration-300"
+                    className="bg-[#2d5a3d] h-2 rounded-full transition-all duration-300"
                     style={{ width: `${progress}%` }}
                   />
                 </div>

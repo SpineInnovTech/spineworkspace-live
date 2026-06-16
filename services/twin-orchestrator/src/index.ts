@@ -114,10 +114,7 @@ app.post("/v1/chat/completions", async (c) => {
       userId,
     });
 
-    const augmentedMessages = [
-      { role: "system", content: systemPrompt },
-      ...messages,
-    ];
+    const augmentedMessages = [{ role: "system", content: systemPrompt }, ...messages];
 
     // Call Intelligence worker for AI response
     const aiResponse = await callIntelligence(c.env, {
@@ -180,11 +177,7 @@ app.get("/v1/models", (c) => {
 // Helper Functions
 // ============================================================================
 
-function buildTwinSystemPrompt(params: {
-  context: any;
-  tenantId: string;
-  userId: string;
-}): string {
+function buildTwinSystemPrompt(params: { context: any; tenantId: string; userId: string }): string {
   const { context, tenantId, userId } = params;
 
   return `You are the Twin — a persistent cognitive orchestrator for IntegrateWise.
@@ -237,7 +230,10 @@ async function callIntelligence(
 ): Promise<{ content: string; usage: any }> {
   // Use /v1/test/rag which has Workers AI fallback (routeAI)
   const systemMsg = params.messages.find((m: any) => m.role === "system")?.content || "";
-  const userMsg = params.messages.filter((m: any) => m.role !== "system").map((m: any) => m.content).join("\n");
+  const userMsg = params.messages
+    .filter((m: any) => m.role !== "system")
+    .map((m: any) => m.content)
+    .join("\n");
 
   const response = await env.INTELLIGENCE.fetch(
     new Request("http://internal/v1/test/rag", {
@@ -341,7 +337,11 @@ async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext
     env.MCP_CONNECTOR.fetch(
       new Request("http://internal/invoke", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-tenant-id": tenantId, ...SERVICE_HEADERS },
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": tenantId,
+          ...SERVICE_HEADERS,
+        },
         body: JSON.stringify(mcpInvoke(toolName, { tenant_id: tenantId, ...args })),
       })
     );
@@ -435,7 +435,9 @@ async function coordinateApprovedActions(env: Env, tenantId: string): Promise<vo
           "x-tenant-id": tenantId,
           "cf-worker": "twin-orchestrator",
         },
-        body: JSON.stringify(mcpInvoke("proposal.list", { tenant_id: tenantId, status: "approved", limit: 10 })),
+        body: JSON.stringify(
+          mcpInvoke("proposal.list", { tenant_id: tenantId, status: "approved", limit: 10 })
+        ),
       })
     );
 

@@ -121,6 +121,9 @@ const InitializeSpineSchema = z.object({
     })
   ),
 });
+// Retained for back-compat/reference; the initialize-spine handler is now a
+// deprecated no-op (schema is written by the CF Gateway to D1 — task 2.1).
+void InitializeSpineSchema;
 
 /**
  * POST /internal/initialize-spine
@@ -135,6 +138,11 @@ const InitializeSpineSchema = z.object({
  * 4. Upserts onboarding state
  */
 app.post("/internal/initialize-spine", async (c) => {
+  // DEPRECATED (DECISION 22 / spine-hydration-lifecycle task 2.1).
+  // The single, authoritative Spine-schema writer is the CF Gateway
+  // (services/gateway/src/workspace-spine.ts -> D1 tenant_spine_config).
+  // This Neon-backed path created split-brain state and no longer writes.
+  // Kept as a no-op so any legacy caller receives a clear, non-fatal response.
   const tenantId = c.req.header("x-tenant-id");
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
 
@@ -142,123 +150,21 @@ app.post("/internal/initialize-spine", async (c) => {
     return c.json({ error: "Missing tenant ID" }, 400);
   }
 
-  try {
-    const body = await c.req.json();
-    const data = InitializeSpineSchema.parse(body);
+  console.warn(
+    "[Connector] /internal/initialize-spine is DEPRECATED — schema is written by the " +
+      "CF Gateway to D1 (single source of truth). No write performed."
+  );
 
-    const { neon } = await import("@neondatabase/serverless");
-    const sql = neon(c.env.DATABASE_URL);
-
-    // Build allowed entity types from selected connectors
-    const allowedEntityTypes = new Set<string>();
-    const connectorConfigs: Record<string, any> = {};
-    const connectorNames: string[] = [];
-
-    for (const connector of data.connectors) {
-      // Add entity types for this connector
-      connector.entityTypes.forEach((type) => allowedEntityTypes.add(type));
-
-      // Store connector config
-      connectorConfigs[connector.provider] = {
-        entityTypes: connector.entityTypes,
-        flowType: connector.flowType,
-        enabled: true,
-      };
-
-      connectorNames.push(connector.provider);
-    }
-
-    // Determine domains from the department/domain
-    const domains = [data.domain];
-
-    // Upsert into tenant_spine_config (SSOT)
-    await sql`
-      INSERT INTO tenant_spine_config (
-        tenant_id,
-        domains,
-        industry,
-        schema_version,
-        allowed_entity_types,
-        connector_configs,
-        connected_connectors,
-        updated_at
-      ) VALUES (
-        ${tenantId},
-        ${JSON.stringify(domains)},
-        ${data.industry || null},
-        'v1',
-        ${JSON.stringify(Array.from(allowedEntityTypes))},
-        ${JSON.stringify(connectorConfigs)},
-        ${JSON.stringify(connectorNames)},
-        NOW()
-      )
-      ON CONFLICT (tenant_id) DO UPDATE SET
-        domains = EXCLUDED.domains,
-        industry = EXCLUDED.industry,
-        allowed_entity_types = (
-          SELECT array_agg(DISTINCT elem)
-          FROM unnest(
-            tenant_spine_config.allowed_entity_types || EXCLUDED.allowed_entity_types
-          ) AS elem
-        ),
-        connector_configs = tenant_spine_config.connector_configs || EXCLUDED.connector_configs,
-        connected_connectors = (
-          SELECT array_agg(DISTINCT elem)
-          FROM unnest(
-            COALESCE(tenant_spine_config.connected_connectors, '{}') || EXCLUDED.connected_connectors
-          ) AS elem
-        ),
-        updated_at = NOW()
-    `;
-
-    // Create or update onboarding state
-    await sql`
-      INSERT INTO tenant_onboarding_state (
-        tenant_id,
-        status,
-        current_step,
-        completed_steps,
-        connectors_config,
-        created_at
-      ) VALUES (
-        ${tenantId},
-        'in_progress',
-        'loader',
-        ${JSON.stringify(["identity", "domain", "connectors", "schema"])},
-        ${JSON.stringify(data.connectors)},
-        NOW()
-      )
-      ON CONFLICT (tenant_id) DO UPDATE SET
-        status = 'in_progress',
-        current_step = 'loader',
-        completed_steps = tenant_onboarding_state.completed_steps || EXCLUDED.completed_steps,
-        connectors_config = EXCLUDED.connectors_config,
-        updated_at = NOW()
-    `;
-
-    // Return tenant configuration
-    const tenantConfig = {
-      id: tenantId,
-      domain: data.domain,
-      allowedEntityTypes: Array.from(allowedEntityTypes),
-      connectors: connectorConfigs,
-    };
-
-    return c.json({
+  return c.json(
+    {
       success: true,
-      config: tenantConfig,
+      deprecated: true,
+      message:
+        "initialize-spine is handled by the CF Gateway (D1). This endpoint no longer writes.",
       correlation_id: correlationId,
-    });
-  } catch (error) {
-    console.error("[Connector] Initialize spine error:", error);
-    return c.json(
-      {
-        error: error instanceof Error ? error.message : "Failed to initialize spine",
-        correlation_id: correlationId,
-      },
-      500
-    );
-  }
+    },
+    410
+  );
 });
 
 /**
@@ -272,28 +178,51 @@ app.get("/internal/schema/:tenantId", async (c) => {
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
 
   try {
-    const { neon } = await import("@neondatabase/serverless");
-    const sql = neon(c.env.DATABASE_URL);
+    if (!c.env.EDGE_DB) {
+      // Cloudflare-only: D1 is the single source of truth — no non-CF fallback.
+      console.error("[Connector] CONFIG ERROR: EDGE_DB (D1) binding missing");
+      return c.json({ error: "D1 binding not configured", correlation_id: correlationId }, 500);
+    }
 
-    const [config] = await sql`
-      SELECT * FROM tenant_spine_config
-      WHERE tenant_id = ${tenantId}
-      LIMIT 1
-    `;
+    const config = await c.env.EDGE_DB.prepare(
+      `SELECT domains, industry, allowed_entity_types, connector_configs,
+              depth_matrix_snapshot, schema_version, connected_connectors
+         FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`
+    )
+      .bind(tenantId)
+      .first<{
+        domains: string | null;
+        industry: string | null;
+        allowed_entity_types: string | null;
+        connector_configs: string | null;
+        depth_matrix_snapshot: string | null;
+        schema_version: string | null;
+        connected_connectors: string | null;
+      }>();
 
     if (!config) {
       return c.json({ error: "Schema config not found" }, 404);
     }
 
+    // D1 stores these columns as JSON strings (written by the gateway).
+    const parse = (v: string | null, fallback: unknown) => {
+      if (typeof v !== "string") return fallback;
+      try {
+        return JSON.parse(v);
+      } catch {
+        return fallback;
+      }
+    };
+
     return c.json({
       config: {
-        domains: config.domains,
+        domains: parse(config.domains, []),
         industry: config.industry,
-        allowedEntityTypes: config.allowed_entity_types,
-        connectorConfigs: config.connector_configs,
-        depthMatrix: config.depth_matrix_snapshot,
+        allowedEntityTypes: parse(config.allowed_entity_types, []),
+        connectorConfigs: parse(config.connector_configs, {}),
+        depthMatrix: parse(config.depth_matrix_snapshot, {}),
         schemaVersion: config.schema_version,
-        connectedConnectors: config.connected_connectors,
+        connectedConnectors: parse(config.connected_connectors, []),
       },
       correlation_id: correlationId,
     });

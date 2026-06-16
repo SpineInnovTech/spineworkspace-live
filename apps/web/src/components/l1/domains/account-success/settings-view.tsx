@@ -238,7 +238,9 @@ export default function SettingsView() {
                   className="flex items-center justify-between py-2 border-b last:border-0"
                 >
                   <div className="text-sm font-medium">{app.name || app.id}</div>
-                  <span className="text-xs font-medium capitalize text-iw-forest-mid">connected</span>
+                  <span className="text-xs font-medium capitalize text-iw-forest-mid">
+                    connected
+                  </span>
                 </div>
               ))
             )}

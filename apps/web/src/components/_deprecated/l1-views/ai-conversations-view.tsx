@@ -165,7 +165,7 @@ function ConversationCard({
       type="button"
       className={cn(
         "w-full text-left bg-white rounded-xl border p-4 hover:shadow-sm transition-all",
-        isSelected ? "border-[#2D7A3E] ring-1 ring-[#2D7A3E]/20" : "border-gray-200"
+        isSelected ? "border-[#2d5a3d] ring-1 ring-[#2d5a3d]/20" : "border-gray-200"
       )}
       onClick={onClick}
     >
@@ -303,7 +303,7 @@ function MessageBubble({ message }: { message: Message }) {
         className={cn(
           "max-w-[80%] rounded-2xl px-4 py-2",
           isUser
-            ? "bg-[#2D7A3E] text-white"
+            ? "bg-[#2d5a3d] text-white"
             : isSystem
               ? "bg-gray-100 text-gray-600 text-sm italic"
               : isTool
@@ -613,7 +613,7 @@ export function AIConversationsView() {
                 placeholder="Search conversations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D7A3E]/20 focus:border-[#2D7A3E]"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5a3d]/20 focus:border-[#2d5a3d]"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -621,7 +621,7 @@ export function AIConversationsView() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D7A3E]/20"
+                className="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5a3d]/20"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>

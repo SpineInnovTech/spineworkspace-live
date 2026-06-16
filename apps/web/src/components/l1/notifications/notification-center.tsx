@@ -151,10 +151,10 @@ const typeConfig: Record<
   string,
   { color: string; bg: string; icon: React.ComponentType<{ className?: string }> }
 > = {
-  critical: { color: "#F44336", bg: "rgba(244,67,54,0.1)", icon: AlertTriangle },
-  warning: { color: "#FF9800", bg: "rgba(255,152,0,0.1)", icon: AlertTriangle },
-  success: { color: "#00C853", bg: "rgba(0,200,83,0.1)", icon: Zap },
-  info: { color: "#0066FF", bg: "rgba(0,102,255,0.1)", icon: Info },
+  critical: { color: "#8B2020", bg: "rgba(244,67,54,0.1)", icon: AlertTriangle },
+  warning: { color: "#B8943F", bg: "rgba(255,152,0,0.1)", icon: AlertTriangle },
+  success: { color: "#3D7A50", bg: "rgba(0,200,83,0.1)", icon: Zap },
+  info: { color: "#3d7a50", bg: "rgba(61, 122, 80,0.1)", icon: Info },
 };
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {

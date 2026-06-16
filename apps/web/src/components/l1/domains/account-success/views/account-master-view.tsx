@@ -129,7 +129,7 @@ export function AccountMasterView() {
           {
             label: "Total ARR",
             value: formatCurrency(accountMasterData.reduce((s, a) => s + a.arr, 0)),
-            color: "#3b82f6",
+            color: "#3d7a50",
           },
           {
             label: "Avg Health",
@@ -144,7 +144,7 @@ export function AccountMasterView() {
           {
             label: "Avg Days to Renewal",
             value: `${Math.round(accountMasterData.reduce((s, a) => s + a.daysToRenewal, 0) / accountMasterData.length)}`,
-            color: "#f59e0b",
+            color: "#b8943f",
           },
         ].map((c) => (
           <div key={c.label} className="rounded-xl border border-border bg-card p-3">

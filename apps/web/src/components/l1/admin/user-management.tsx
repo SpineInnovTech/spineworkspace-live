@@ -30,16 +30,16 @@ import type { User, Role, RoleId, InvitePending } from "./types";
 import { useAdminApi } from "./use-admin-api";
 
 const roleColors: Record<RoleId, string> = {
-  super_admin: "#F44336",
-  admin: "#FF9800",
-  ops_manager: "#0066FF",
-  analyst: "#7C4DFF",
-  cs_lead: "#00C853",
-  sales_rep: "#00C853",
-  marketing_mgr: "#FF4081",
-  viewer: "#9E9E9E",
-  external_auditor: "#795548",
-  custom: "#607D8B",
+  super_admin: "#8B2020",
+  admin: "#B8943F",
+  ops_manager: "#3d7a50",
+  analyst: "#b8943f",
+  cs_lead: "#3D7A50",
+  sales_rep: "#3D7A50",
+  marketing_mgr: "#d4ac5a",
+  viewer: "#8A8580",
+  external_auditor: "#5e4a1f",
+  custom: "#3d7a50",
 };
 
 const roleNames: Record<RoleId, string> = {
@@ -651,7 +651,7 @@ function UserDetailDrawer({
                             : level === "masked"
                               ? "rgba(255,152,0,0.15)"
                               : level === "read"
-                                ? "rgba(0,102,255,0.15)"
+                                ? "rgba(61, 122, 80,0.15)"
                                 : "rgba(156,156,156,0.15)",
                         color:
                           level === "full"

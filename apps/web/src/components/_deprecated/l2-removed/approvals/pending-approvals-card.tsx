@@ -251,7 +251,7 @@ export function PendingApprovalsCard({
       {/* Footer */}
       {approvals.length > 0 && (
         <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
-          <button className="text-sm text-[#2D7A3E] hover:underline font-medium">
+          <button className="text-sm text-[#2d5a3d] hover:underline font-medium">
             View all {approvals.length} queued actions →
           </button>
         </div>

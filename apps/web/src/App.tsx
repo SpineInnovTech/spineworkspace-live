@@ -19,14 +19,14 @@ function RootFallback() {
     <div
       className="min-h-screen flex items-center justify-center"
       style={{
-        background: "#0B0D10",
-        color: "#A9B3C2",
+        background: "#0e1410",
+        color: "var(--iw-text-faint)",
         fontFamily: "system-ui, sans-serif",
       }}
     >
       <div className="text-center">
         <div
-          className="w-10 h-10 border-2 border-[#2EE9FF] border-t-transparent rounded-full animate-spin mx-auto mb-4"
+          className="w-10 h-10 border-2 border-iw-forest-bright border-t-transparent rounded-full animate-spin mx-auto mb-4"
           style={{ animation: "spin 0.8s linear infinite" }}
         />
         <p>Loading IntegrateWise...</p>
@@ -51,14 +51,14 @@ class RootErrorBoundary extends React.Component<
         <div
           className="min-h-screen flex items-center justify-center p-6"
           style={{
-            background: "#0B0D10",
-            color: "#F7F9FC",
+            background: "#0e1410",
+            color: "var(--cloud)",
             fontFamily: "system-ui, sans-serif",
           }}
         >
           <div className="max-w-lg">
             <h1 className="text-xl font-semibold mb-2 text-red-400">Something went wrong</h1>
-            <pre className="text-sm text-[#A9B3C2] overflow-auto rounded bg-black/30 p-4">
+            <pre className="text-sm text-[var(--iw-text-faint)] overflow-auto rounded bg-black/30 p-4">
               {this.state.error.message}
             </pre>
           </div>

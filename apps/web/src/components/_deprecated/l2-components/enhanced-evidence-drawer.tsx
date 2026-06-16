@@ -221,7 +221,7 @@ export function EnhancedEvidenceDrawer({
         <div className="p-4 border-t border-gray-200 bg-gray-50">
           <button
             onClick={onClose}
-            className="w-full py-2.5 bg-[#2D7A3E] text-white rounded-lg text-sm font-medium hover:bg-[#245c30] transition-colors"
+            className="w-full py-2.5 bg-[#2d5a3d] text-white rounded-lg text-sm font-medium hover:bg-[#1a3a2a] transition-colors"
           >
             Close Evidence Panel
           </button>

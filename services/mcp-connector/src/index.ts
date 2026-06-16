@@ -183,7 +183,7 @@ app.post("/oauth/token", (c) => handleTokenExchange(c.req.raw, c.env));
 // Required by MCP spec for clients like Kiro, Claude Desktop, Cursor to auto-register
 app.post("/oauth/register", async (c) => {
   try {
-    const body = await c.req.json() as {
+    const body = (await c.req.json()) as {
       client_name?: string;
       redirect_uris?: string[];
       grant_types?: string[];
@@ -199,39 +199,43 @@ app.post("/oauth/register", async (c) => {
     const encoder = new TextEncoder();
     const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(clientSecret));
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const clientSecretHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    const clientSecretHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
-    const scopes = body.scope
-      ? body.scope.split(" ")
-      : ["mcp:tools", "mcp:resources"];
+    const scopes = body.scope ? body.scope.split(" ") : ["mcp:tools", "mcp:resources"];
 
     // Store in D1 oauth_clients table (matching existing schema)
     const db = c.env.DB as D1Database;
-    await db.prepare(
-      `INSERT INTO oauth_clients (client_id, client_secret_hash, client_name, redirect_uris, allowed_scopes, tenant_id, grant_types, is_active, created_at, updated_at)
+    await db
+      .prepare(
+        `INSERT INTO oauth_clients (client_id, client_secret_hash, client_name, redirect_uris, allowed_scopes, tenant_id, grant_types, is_active, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))`
-    ).bind(
-      clientId,
-      clientSecretHash,
-      body.client_name || "dynamic-mcp-client",
-      JSON.stringify(body.redirect_uris || []),
-      JSON.stringify(scopes),
-      "iw-customer-zero",
-      JSON.stringify(body.grant_types || ["authorization_code"]),
-    ).run();
+      )
+      .bind(
+        clientId,
+        clientSecretHash,
+        body.client_name || "dynamic-mcp-client",
+        JSON.stringify(body.redirect_uris || []),
+        JSON.stringify(scopes),
+        "iw-customer-zero",
+        JSON.stringify(body.grant_types || ["authorization_code"])
+      )
+      .run();
 
     // Return RFC 7591 response
-    return c.json({
-      client_id: clientId,
-      client_secret: clientSecret,
-      client_name: body.client_name || "dynamic-mcp-client",
-      redirect_uris: body.redirect_uris || [],
-      grant_types: body.grant_types || ["authorization_code"],
-      response_types: body.response_types || ["code"],
-      token_endpoint_auth_method: body.token_endpoint_auth_method || "client_secret_post",
-      scope: scopes.join(" "),
-      client_id_issued_at: Math.floor(Date.now() / 1000),
-    }, 201);
+    return c.json(
+      {
+        client_id: clientId,
+        client_secret: clientSecret,
+        client_name: body.client_name || "dynamic-mcp-client",
+        redirect_uris: body.redirect_uris || [],
+        grant_types: body.grant_types || ["authorization_code"],
+        response_types: body.response_types || ["code"],
+        token_endpoint_auth_method: body.token_endpoint_auth_method || "client_secret_post",
+        scope: scopes.join(" "),
+        client_id_issued_at: Math.floor(Date.now() / 1000),
+      },
+      201
+    );
   } catch (err: any) {
     console.error("[OAuth Register] Error:", err.message);
     return c.json({ error: "server_error", error_description: err.message }, 500);

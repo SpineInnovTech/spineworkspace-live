@@ -297,7 +297,7 @@ export function BridgeDashboard() {
                         fusion.description
                       );
                     }}
-                    className="text-sm font-medium text-[#2D7A3E] hover:text-[#1e522a] flex items-center gap-1"
+                    className="text-sm font-medium text-[#2d5a3d] hover:text-[#1a3a2a] flex items-center gap-1"
                   >
                     <Info className="w-3 h-3" />
                     View Sources
@@ -396,7 +396,7 @@ export function BridgeDashboard() {
               >
                 Close
               </button>
-              <button className="px-4 py-2 bg-[#2D7A3E] text-white rounded-lg hover:bg-[#236030] transition-colors flex items-center gap-2">
+              <button className="px-4 py-2 bg-[#2d5a3d] text-white rounded-lg hover:bg-[#1a3a2a] transition-colors flex items-center gap-2">
                 <ArrowRight className="w-4 h-4" />
                 Act on This
               </button>

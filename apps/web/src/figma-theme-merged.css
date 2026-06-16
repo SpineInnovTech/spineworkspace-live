@@ -13,38 +13,38 @@
 
   /* ===== Brand Colors - Soft & Eye-Friendly ===== */
   /* Primary — Soft Navy Blue (Cool, muted) */
-  --brand-blue: #5a7aa0;
-  --brand-blue-deep: #4a6a8a;
-  --brand-blue-light: #7a9ab8;
-  --brand-blue-dark: #3d4858;
-  --brand-blue-50: #f5f8fb;
-  --brand-blue-100: #e8eef4;
-  --brand-blue-600: #5a7aa0;
-  --brand-blue-800: #3d4858;
-  --brand-blue-900: #1a2230;
+  --brand-blue: #3d7a50;
+  --brand-blue-deep: #2d5a3d;
+  --brand-blue-light: #5e9277;
+  --brand-blue-dark: #1a3a2a;
+  --brand-blue-50: #eef3f0;
+  --brand-blue-100: #eef3f0;
+  --brand-blue-600: #3d7a50;
+  --brand-blue-800: #1a3a2a;
+  --brand-blue-900: #142e20;
 
   /* Accent — Warm Coral (Warm, inviting) */
-  --brand-pink: #c97a8a;
-  --brand-pink-dark: #b86a7a;
-  --brand-pink-light: #d99aa8;
+  --brand-pink: #c79f4a;
+  --brand-pink-dark: #9a7a34;
+  --brand-pink-light: #d4ac5a;
 
   /* Semantic - Softer for eye comfort */
-  --brand-success: #5ba88a;
-  --brand-warning: #d4a05a;
-  --brand-danger: #c75b5b;
-  --brand-purple: #8a8ab5;
+  --brand-success: #3d7a50;
+  --brand-warning: #c79f4a;
+  --brand-danger: #c04040;
+  --brand-purple: #5e9277;
 
   /* ===== Neutral Palette - Warm & Soft ===== */
-  --neutral-50: #fafbfc;
-  --neutral-100: #f0f2f5;
-  --neutral-200: #e1e5eb;
-  --neutral-300: #c5ccd6;
-  --neutral-400: #9aa5b3;
-  --neutral-500: #7a8595;
-  --neutral-600: #5a6575;
-  --neutral-700: #3d4858;
-  --neutral-800: #2a3442;
-  --neutral-900: #1a2230;
+  --neutral-50: #eef3f0;
+  --neutral-100: #eef3f0;
+  --neutral-200: #d8e4dc;
+  --neutral-300: #d8d0c0;
+  --neutral-400: #8a8580;
+  --neutral-500: #8a8580;
+  --neutral-600: #4a4640;
+  --neutral-700: #1a3a2a;
+  --neutral-800: #142e20;
+  --neutral-900: #142e20;
 
   /* ===== Theme Colors (from theme.css + globals.css) ===== */
   --background: var(--neutral-50);
@@ -68,10 +68,10 @@
   --accent: var(--neutral-200);
   --accent-foreground: var(--neutral-900);
 
-  --destructive: #c75b5b;
+  --destructive: #c04040;
   --destructive-foreground: #ffffff;
 
-  --border: #e1e5eb;
+  --border: #d8e4dc;
   --input: transparent;
   --input-background: var(--neutral-100);
   --switch-background: var(--neutral-300);
@@ -120,41 +120,41 @@
   --sidebar-ring: var(--brand-blue);
 
   /* ===== Intelligence/L2 Tokens (from globals) ===== */
-  --iw-overlay-bg: rgba(16, 42, 67, 0.94);
-  --iw-overlay-surface: #1a2e42;
-  --iw-spine: #5fa8d3;
-  --iw-hub: #9b6dc6;
-  --iw-agent: #6bc77a;
+  --iw-overlay-bg: rgba(20, 46, 32, 0.94);
+  --iw-overlay-surface: #142e20;
+  --iw-spine: #5e9277;
+  --iw-hub: #c79f4a;
+  --iw-agent: #5e9277;
 
   /* Feedback system colors */
-  --iw-surface-analytics: #3d8b6e;
-  --iw-surface-planning: #d4883e;
-  --iw-surface-ops: #7b5ea7;
-  --iw-surface-gtm: #4256ab;
-  --iw-surface-enablement: #ee4b75;
+  --iw-surface-analytics: #3d7a50;
+  --iw-surface-planning: #c79f4a;
+  --iw-surface-ops: #3d7a50;
+  --iw-surface-gtm: #3d7a50;
+  --iw-surface-enablement: #c79f4a;
 }
 
 /* Dark mode variables - Soft & Eye-Friendly */
 .dark {
-  --background: #1a2230;
-  --foreground: #e8eef4;
-  --card: #222a38;
-  --card-foreground: #e8eef4;
-  --popover: #222a38;
-  --popover-foreground: #e8eef4;
-  --primary: #7a9ab8;
-  --primary-foreground: #1a2230;
-  --secondary: #2a3442;
-  --secondary-foreground: #e8eef4;
-  --muted: #2a3442;
-  --muted-foreground: #9aa5b3;
-  --accent: #3d4858;
-  --accent-foreground: #e8eef4;
-  --destructive: #d98a8a;
-  --destructive-foreground: #1a2230;
-  --border: #3d4858;
+  --background: #142e20;
+  --foreground: #eef3f0;
+  --card: #142e20;
+  --card-foreground: #eef3f0;
+  --popover: #142e20;
+  --popover-foreground: #eef3f0;
+  --primary: #5e9277;
+  --primary-foreground: #142e20;
+  --secondary: #142e20;
+  --secondary-foreground: #eef3f0;
+  --muted: #142e20;
+  --muted-foreground: #8a8580;
+  --accent: #1a3a2a;
+  --accent-foreground: #eef3f0;
+  --destructive: #c79f4a;
+  --destructive-foreground: #142e20;
+  --border: #1a3a2a;
   --input: transparent;
-  --input-background: #2a3442;
+  --input-background: #142e20;
 }
 
 /* Tailwind theme inline variables */

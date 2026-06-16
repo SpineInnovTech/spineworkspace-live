@@ -52,28 +52,28 @@ const SIDEBAR_SECTIONS: Array<{
   {
     title: "Filter by Status",
     items: [
-      { id: "status-locked", label: "Locked", dotColor: "#2d7a4f" },
+      { id: "status-locked", label: "Locked", dotColor: "#2d5a3d" },
       { id: "status-drafted", label: "Drafted", dotColor: "#b8943f" },
-      { id: "status-inprogress", label: "In Progress", dotColor: "#0969da" },
-      { id: "status-pending", label: "Pending", dotColor: "#bf8700" },
+      { id: "status-inprogress", label: "In Progress", dotColor: "#3d7a50" },
+      { id: "status-pending", label: "Pending", dotColor: "#9a7a34" },
     ],
   },
 ];
 
 const STATUS_STYLES: Record<DocumentStatus, string> = {
-  locked: "bg-[#dafbe1] text-[#1a5d34] border-[#4ac97e]",
-  drafted: "bg-[#f5ecd4] text-[#7a5c10] border-[#b8943f]",
-  pending: "bg-[#fff8c5] text-[#7a5500] border-[#d4a72c]",
-  inprogress: "bg-[#ddf4ff] text-[#0a4a9a] border-[#54aeff]",
-  na: "bg-[#f0ece4] text-[#9b9484] border-[#d4cdb8]",
+  locked: "bg-[#d8e4dc] text-[#1a3a2a] border-[#3d7a50]",
+  drafted: "bg-[#f5ecd4] text-[#5e4a1f] border-[#b8943f]",
+  pending: "bg-[#fff8c5] text-[#5e4a1f] border-[#b8943f]",
+  inprogress: "bg-[#eef3f0] text-[#2d5a3d] border-[#8fb3a0]",
+  na: "bg-[#f4f0e8] text-[#9b9484] border-[#d4cdb8]",
 };
 
 const TAG_STYLES: Record<string, string> = {
-  arch: "bg-[#fbefff] text-[#8250df]",
-  product: "bg-[#dafbe1] text-[#2d7a4f]",
-  gtm: "bg-[#f5ecd4] text-[#7a5c10]",
-  eng: "bg-[#ddf4ff] text-[#0969da]",
-  strategy: "bg-[#ffebe9] text-[#9a1a24]",
+  arch: "bg-[#faf4e6] text-[#5e9277]",
+  product: "bg-[#d8e4dc] text-[#2d5a3d]",
+  gtm: "bg-[#f5ecd4] text-[#5e4a1f]",
+  eng: "bg-[#eef3f0] text-[#3d7a50]",
+  strategy: "bg-[#f5e0e0] text-[#8b2020]",
 };
 
 function DocCard({
@@ -118,7 +118,7 @@ function DocCard({
               key={tag}
               className={cn(
                 "text-[10px] font-semibold px-2 py-0.5 rounded",
-                TAG_STYLES[tag] || "bg-[#ece7db] text-[#6b6556]"
+                TAG_STYLES[tag] || "bg-[#ebe5d8] text-[#6b6556]"
               )}
             >
               {tag}
@@ -130,9 +130,9 @@ function DocCard({
         <span
           className={cn(
             "font-semibold uppercase",
-            doc.priority === "critical" && "text-[#cf222e]",
-            doc.priority === "high" && "text-[#bf8700]",
-            doc.priority === "medium" && "text-[#0969da]"
+            doc.priority === "critical" && "text-[#8b2020]",
+            doc.priority === "high" && "text-[#9a7a34]",
+            doc.priority === "medium" && "text-[#3d7a50]"
           )}
         >
           {doc.priority}
@@ -190,17 +190,17 @@ export function DocumentGovernanceWorkbench() {
 
   return (
     <div className="h-full flex bg-[#f4f0e8] font-iw-sans text-[#1a1a14]">
-      <aside className="w-[280px] shrink-0 bg-gradient-to-b from-[#0f2218] to-[#162e20] text-[#c8d6cc] flex flex-col overflow-y-auto">
+      <aside className="w-[280px] shrink-0 bg-gradient-to-b from-[#0e2016] to-[#142e20] text-[#d8e4dc] flex flex-col overflow-y-auto">
         <div className="px-6 pt-7 pb-5 border-b border-white/5">
           <h1 className="font-iw-serif text-xl font-bold text-[#e8e0d0]">IntegrateWise</h1>
-          <p className="text-[11px] text-[#7a9a84] font-iw-mono mt-1 tracking-wide">
+          <p className="text-[11px] text-[#5e9277] font-iw-mono mt-1 tracking-wide">
             Document Governance
           </p>
         </div>
 
         {SIDEBAR_SECTIONS.map((section) => (
           <div key={section.title} className="px-4 pt-5 pb-1">
-            <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#5a7a64] px-2 mb-2">
+            <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#2d5a3d] px-2 mb-2">
               {section.title}
             </div>
             {section.items.map((item) => (
@@ -214,8 +214,8 @@ export function DocumentGovernanceWorkbench() {
                 className={cn(
                   "w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] font-medium transition-colors mb-0.5",
                   activeView === item.id
-                    ? "bg-[rgba(184,148,63,0.12)] text-[#d4ab5a]"
-                    : "text-[#a0b8a8] hover:bg-white/5 hover:text-[#d0e0d4]"
+                    ? "bg-[rgba(184,148,63,0.12)] text-[#d4ac5a]"
+                    : "text-[#8fb3a0] hover:bg-white/5 hover:text-[#d8e4dc]"
                 )}
               >
                 {item.dotColor ? (
@@ -231,8 +231,8 @@ export function DocumentGovernanceWorkbench() {
                   className={cn(
                     "text-[10px] font-bold font-iw-mono px-1.5 py-0.5 rounded-full min-w-[22px] text-center",
                     activeView === item.id
-                      ? "bg-[rgba(184,148,63,0.2)] text-[#d4ab5a]"
-                      : "bg-white/5 text-[#7a9a84]"
+                      ? "bg-[rgba(184,148,63,0.2)] text-[#d4ac5a]"
+                      : "bg-white/5 text-[#5e9277]"
                   )}
                 >
                   {viewCounts[item.id] ?? 0}
@@ -242,10 +242,10 @@ export function DocumentGovernanceWorkbench() {
           </div>
         ))}
 
-        <div className="mt-auto px-6 py-5 border-t border-white/5 text-[11px] text-[#4a6a54] font-iw-mono">
+        <div className="mt-auto px-6 py-5 border-t border-white/5 text-[11px] text-[#2d5a3d] font-iw-mono">
           IntegrateWise Docs v3.0
           <br />
-          <span className="text-[#6a8a74]">Last sync: live</span>
+          <span className="text-[#5e9277]">Last sync: live</span>
         </div>
       </aside>
 
@@ -284,10 +284,10 @@ export function DocumentGovernanceWorkbench() {
                 <div
                   className={cn(
                     "w-10 h-10 rounded-[10px] grid place-items-center text-lg shrink-0",
-                    stat.tone === "green" && "bg-[#dafbe1] text-[#2d7a4f]",
+                    stat.tone === "green" && "bg-[#d8e4dc] text-[#2d5a3d]",
                     stat.tone === "gold" && "bg-[#f5ecd4] text-[#b8943f]",
-                    stat.tone === "blue" && "bg-[#ddf4ff] text-[#0969da]",
-                    stat.tone === "amber" && "bg-[#fff8c5] text-[#bf8700]"
+                    stat.tone === "blue" && "bg-[#eef3f0] text-[#3d7a50]",
+                    stat.tone === "amber" && "bg-[#fff8c5] text-[#9a7a34]"
                   )}
                 >
                   {stat.icon}
@@ -336,7 +336,7 @@ export function DocumentGovernanceWorkbench() {
                     <h3 className="font-iw-serif text-xl font-bold text-[#1a3a2a]">
                       {SUBCATEGORY_LABELS[key]}
                     </h3>
-                    <span className="text-[11px] font-bold font-iw-mono bg-[#ece7db] text-[#6b6556] px-2.5 py-1 rounded-full">
+                    <span className="text-[11px] font-bold font-iw-mono bg-[#ebe5d8] text-[#6b6556] px-2.5 py-1 rounded-full">
                       {groupedDocs[key].length}
                     </span>
                   </div>

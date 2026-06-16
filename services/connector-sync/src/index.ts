@@ -21,11 +21,11 @@ import { cors } from "hono/cors";
 import type { SyncQueueMessage } from "@integratewise/types";
 
 // ───────────────────────────────────────────────────────────────────────
-// Sync Checkpoints — Durable cursor tracking in Supabase
+// Sync Checkpoints — Durable cursor tracking in Cloudflare D1
 // ───────────────────────────────────────────────────────────────────────
 
 /**
- * Write a new sync checkpoint to the sync_checkpoints table.
+ * Write a new sync checkpoint to the sync_checkpoints table (D1).
  * Non-blocking — failures are logged but don't interrupt the sync.
  * Returns the checkpoint ID for later updates.
  */
@@ -40,41 +40,32 @@ async function writeSyncCheckpoint(
     cursor?: string;
   }
 ): Promise<string | null> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  if (!env.DB) return null;
 
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
 
   try {
-    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/sync_checkpoints`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({
+    await env.DB.prepare(
+      `INSERT INTO sync_checkpoints
+         (id, tenant_id, provider, entity_type, phase, cursor_value,
+          records_processed, records_written, records_quarantined, job_id,
+          started_at, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?, 'in_progress', ?, ?)`
+    )
+      .bind(
         id,
-        tenant_id: params.tenantId,
-        provider: params.provider,
-        entity_type: params.entityType,
-        phase: params.phase,
-        cursor_value: params.cursor || null,
-        records_processed: 0,
-        records_written: 0,
-        records_quarantined: 0,
-        job_id: params.jobId,
-        started_at: now,
-        status: "in_progress",
-        created_at: now,
-        updated_at: now,
-      }),
-    });
-    if (!res.ok) {
-      console.warn(`[ConnectorSync] Checkpoint write failed: ${res.status}`);
-      return null;
-    }
+        params.tenantId,
+        params.provider,
+        params.entityType,
+        params.phase,
+        params.cursor || null,
+        params.jobId,
+        now,
+        now,
+        now
+      )
+      .run();
     return id;
   } catch (err) {
     console.warn(
@@ -82,6 +73,15 @@ async function writeSyncCheckpoint(
       err instanceof Error ? err.message : err
     );
     return null;
+  }
+}
+
+function safeParseJson(value: string | null, fallback: unknown): unknown {
+  if (typeof value !== "string") return fallback;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
   }
 }
 
@@ -101,22 +101,23 @@ async function updateSyncCheckpoint(
     completed_at?: string;
   }
 ): Promise<void> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
+  if (!env.DB) return;
+
+  // Known, fixed column names (no user input) — safe to interpolate into SET.
+  const cols: string[] = [];
+  const binds: unknown[] = [];
+  for (const [key, value] of Object.entries(updates)) {
+    if (value === undefined) continue;
+    cols.push(`${key} = ?`);
+    binds.push(value);
+  }
+  cols.push("updated_at = ?");
+  binds.push(new Date().toISOString());
 
   try {
-    await fetch(`${env.SUPABASE_URL}/rest/v1/sync_checkpoints?id=eq.${checkpointId}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({
-        ...updates,
-        updated_at: new Date().toISOString(),
-      }),
-    });
+    await env.DB.prepare(`UPDATE sync_checkpoints SET ${cols.join(", ")} WHERE id = ?`)
+      .bind(...binds, checkpointId)
+      .run();
   } catch (err) {
     console.warn(
       `[ConnectorSync] Checkpoint update failed (non-fatal):`,
@@ -130,11 +131,13 @@ type Bindings = {
   CONNECTOR_STATUS: KVNamespace;
   CONNECTOR: Fetcher;
   ENVIRONMENT: string;
-  FULL_SYNC_DELAY_DAYS?: string;
-  // Supabase access — for reading tenant_spine_config (schema-driven sync)
-  // DATABASE_URL removed — using PostgREST (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) instead
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  FULL_SYNC_DELAY_HOURS?: string;
+  // D1 (spine-cache) — schema-driven sync reads tenant_spine_config and writes
+  // sync_checkpoints to the SAME D1 the gateway writes (Cloudflare-only, DECISION 22).
+  DB: D1Database;
+  // Durable Object that runs the Full/Delta scheduler on a self-rescheduling alarm
+  // (replaces the account-wide cron — aligns with the per-tenant Continuity model).
+  SYNC_SCHEDULER?: DurableObjectNamespace;
 };
 
 type ProviderType =
@@ -217,7 +220,7 @@ interface ConnectorStatus {
   last_full_entity_cursor?: string;
 }
 
-const DEFAULT_FULL_SYNC_DELAY_DAYS = 3;
+const DEFAULT_FULL_SYNC_DELAY_HOURS = 36; // mid-point of the 24–48h Full-hydration window
 
 /**
  * KV TTL for connector status entries.
@@ -235,9 +238,9 @@ function normalizeSyncPhase(value?: string): SyncPhase | undefined {
 }
 
 function getFullSyncDelayMs(env: Bindings): number {
-  const days = Number(env.FULL_SYNC_DELAY_DAYS || DEFAULT_FULL_SYNC_DELAY_DAYS);
-  const safeDays = Number.isFinite(days) && days > 0 ? days : DEFAULT_FULL_SYNC_DELAY_DAYS;
-  return safeDays * 24 * 60 * 60 * 1000;
+  const hours = Number(env.FULL_SYNC_DELAY_HOURS || DEFAULT_FULL_SYNC_DELAY_HOURS);
+  const safeHours = Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_FULL_SYNC_DELAY_HOURS;
+  return safeHours * 60 * 60 * 1000;
 }
 
 /**
@@ -294,54 +297,45 @@ async function resolveSchemaEntityTypes(
 ): Promise<string[]> {
   const providerCapabilities = PROVIDER_ENTITY_MAP[provider] || [];
 
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    // No DB access — fall back to provider capabilities (best effort)
-    console.warn(
-      `[ConnectorSync] No SUPABASE_URL/KEY — using provider capability map for ${provider}`
+  if (!env.DB) {
+    // No D1 binding — configuration error. Cloudflare-only: never fall back to a
+    // non-CF store. Use provider capabilities so a sync can still run degraded.
+    console.error(
+      `[ConnectorSync] CONFIG ERROR: D1 (DB) binding missing — using provider capability map for ${provider}`
     );
     return providerCapabilities;
   }
 
   try {
-    const url = `${env.SUPABASE_URL}/rest/v1/tenant_spine_config?tenant_id=eq.${tenantId}&select=connector_configs,allowed_entity_types&limit=1`;
-    const resp = await fetch(url, {
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        Accept: "application/json",
-      },
-    });
+    const row = await env.DB.prepare(
+      `SELECT connector_configs, allowed_entity_types
+         FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`
+    )
+      .bind(tenantId)
+      .first<{ connector_configs: string | null; allowed_entity_types: string | null }>();
 
-    if (!resp.ok) {
-      console.error(`[ConnectorSync] PostgREST error ${resp.status} reading spine config`);
-      return providerCapabilities;
-    }
-
-    const rows = (await resp.json()) as Array<{
-      connector_configs: Record<
-        string,
-        { entityTypes: string[]; flowType: string; enabled: boolean }
-      > | null;
-      allowed_entity_types: string[] | null;
-    }>;
-
-    if (!rows || rows.length === 0) {
+    if (!row) {
       // No spine config yet — fall back to provider capabilities
       return providerCapabilities;
     }
 
-    const config = rows[0];
+    // D1 stores these columns as JSON strings (written by the gateway).
+    const connectorConfigs = safeParseJson(row.connector_configs, {}) as Record<
+      string,
+      { entityTypes?: string[]; flowType?: string; enabled?: boolean }
+    >;
+    const allowedEntityTypes = safeParseJson(row.allowed_entity_types, []) as string[];
 
     // Check connector-specific config first
-    const connectorConfig = config.connector_configs?.[provider];
+    const connectorConfig = connectorConfigs[provider];
     if (connectorConfig?.entityTypes && connectorConfig.entityTypes.length > 0) {
       // Intersect with provider capabilities
       return connectorConfig.entityTypes.filter((t: string) => providerCapabilities.includes(t));
     }
 
     // Fallback to tenant-level allowed types, intersected with provider capabilities
-    if (config.allowed_entity_types && config.allowed_entity_types.length > 0) {
-      return config.allowed_entity_types.filter((t: string) => providerCapabilities.includes(t));
+    if (allowedEntityTypes.length > 0) {
+      return allowedEntityTypes.filter((t: string) => providerCapabilities.includes(t));
     }
 
     // Schema exists but has no entity types configured
@@ -369,6 +363,20 @@ app.get("/health", (c) => {
     supported_providers: Object.keys(PROVIDER_ENTITY_MAP),
     timestamp: new Date().toISOString(),
   });
+});
+
+/**
+ * Arm the scheduler Durable Object (idempotent). Call once after deploy; the DO
+ * then self-reschedules hourly via its alarm. Replaces the account-wide cron.
+ */
+app.post("/scheduler/arm", async (c) => {
+  if (!c.env.SYNC_SCHEDULER) {
+    return c.json({ error: "SYNC_SCHEDULER binding not configured" }, 500);
+  }
+  const id = c.env.SYNC_SCHEDULER.idFromName("global");
+  const stub = c.env.SYNC_SCHEDULER.get(id);
+  const res = await stub.fetch("https://do/arm", { method: "POST" });
+  return c.json({ armed: res.ok });
 });
 
 /**
@@ -766,30 +774,15 @@ async function getStatus(
  * Fires alongside the scheduled sync trigger.
  */
 async function cleanupOldCheckpoints(env: Bindings): Promise<void> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
+  if (!env.DB) return;
 
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - 90);
   const cutoffIso = cutoff.toISOString();
 
   try {
-    const res = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/sync_checkpoints?created_at=lt.${encodeURIComponent(cutoffIso)}`,
-      {
-        method: "DELETE",
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-          Prefer: "return=minimal",
-        },
-      }
-    );
-
-    if (res.ok) {
-      console.log(`[ConnectorSync] Cleaned checkpoints older than ${cutoffIso}`);
-    } else {
-      console.warn("[ConnectorSync] Checkpoint cleanup failed:", res.status);
-    }
+    await env.DB.prepare(`DELETE FROM sync_checkpoints WHERE created_at < ?`).bind(cutoffIso).run();
+    console.log(`[ConnectorSync] Cleaned checkpoints older than ${cutoffIso}`);
   } catch (err) {
     console.error("[ConnectorSync] Checkpoint cleanup error:", err);
   }
@@ -802,7 +795,6 @@ export default {
     await handleScheduled(env);
     await cleanupOldCheckpoints(env);
   },
-
   async queue(batch: MessageBatch<SyncQueueMessage>, env: Bindings): Promise<void> {
     for (const message of batch.messages) {
       try {
@@ -823,3 +815,43 @@ export default {
     }
   },
 };
+
+// ───────────────────────────────────────────────────────────────────────
+// Sync Scheduler Durable Object — self-rescheduling Full/Delta scheduler.
+// Replaces the account-wide cron (which hit a trigger-slot limit). Aligns with
+// the per-tenant Continuity model: a DO alarm, not a scarce global cron slot.
+// Armed once via POST /scheduler/arm; thereafter it re-arms hourly in alarm().
+// ───────────────────────────────────────────────────────────────────────
+const SCHEDULER_INTERVAL_MS = 60 * 60 * 1000; // hourly
+
+export class SyncSchedulerDO {
+  private state: DurableObjectState;
+  private env: Bindings;
+
+  constructor(state: DurableObjectState, env: Bindings) {
+    this.state = state;
+    this.env = env;
+  }
+
+  async fetch(_request: Request): Promise<Response> {
+    // Idempotent arm: only set the first alarm if none is pending.
+    const existing = await this.state.storage.getAlarm();
+    if (existing === null) {
+      await this.state.storage.setAlarm(Date.now() + 60_000); // first sweep in ~1 min
+    }
+    return new Response(JSON.stringify({ armed: true }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  async alarm(): Promise<void> {
+    try {
+      await handleScheduled(this.env);
+      await cleanupOldCheckpoints(this.env);
+    } catch (err) {
+      console.error("[SyncSchedulerDO] sweep error:", err instanceof Error ? err.message : err);
+    }
+    // Always re-arm so the scheduler keeps running.
+    await this.state.storage.setAlarm(Date.now() + SCHEDULER_INTERVAL_MS);
+  }
+}

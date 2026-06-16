@@ -310,23 +310,23 @@ const statusConfig: Record<
   string,
   { color: string; bg: string; label: string; icon: React.ComponentType<{ className?: string }> }
 > = {
-  pending: { color: "#FF9800", bg: "rgba(255,152,0,0.1)", label: "Pending", icon: Clock },
-  approved: { color: "#00C853", bg: "rgba(0,200,83,0.1)", label: "Approved", icon: CheckCircle },
-  rejected: { color: "#F44336", bg: "rgba(244,67,54,0.1)", label: "Rejected", icon: XCircle },
-  expired: { color: "#9E9E9E", bg: "rgba(158,158,158,0.1)", label: "Expired", icon: Clock },
+  pending: { color: "#B8943F", bg: "rgba(255,152,0,0.1)", label: "Pending", icon: Clock },
+  approved: { color: "#3D7A50", bg: "rgba(0,200,83,0.1)", label: "Approved", icon: CheckCircle },
+  rejected: { color: "#8B2020", bg: "rgba(244,67,54,0.1)", label: "Rejected", icon: XCircle },
+  expired: { color: "#8A8580", bg: "rgba(158,158,158,0.1)", label: "Expired", icon: Clock },
   auto_approved: {
-    color: "#0066FF",
-    bg: "rgba(0,102,255,0.1)",
+    color: "#3d7a50",
+    bg: "rgba(61, 122, 80,0.1)",
     label: "Auto-Approved",
     icon: CheckCircle,
   },
 };
 
 const priorityConfig: Record<string, { color: string; bg: string }> = {
-  low: { color: "#9E9E9E", bg: "rgba(158,158,158,0.1)" },
-  medium: { color: "#0066FF", bg: "rgba(0,102,255,0.1)" },
-  high: { color: "#FF9800", bg: "rgba(255,152,0,0.1)" },
-  critical: { color: "#F44336", bg: "rgba(244,67,54,0.1)" },
+  low: { color: "#8A8580", bg: "rgba(158,158,158,0.1)" },
+  medium: { color: "#3d7a50", bg: "rgba(61, 122, 80,0.1)" },
+  high: { color: "#B8943F", bg: "rgba(255,152,0,0.1)" },
+  critical: { color: "#8B2020", bg: "rgba(244,67,54,0.1)" },
 };
 
 const typeLabels: Record<string, string> = {
@@ -424,7 +424,7 @@ export function ApprovalWorkflows() {
               className="w-6 h-6 rounded-md flex items-center justify-center"
               style={{ backgroundColor: "rgba(255,152,0,0.1)" }}
             >
-              <Clock className="w-3.5 h-3.5" style={{ color: "#FF9800" }} />
+              <Clock className="w-3.5 h-3.5" style={{ color: "#B8943F" }} />
             </div>
             <span className="text-[10px] text-muted-foreground">Pending</span>
           </div>
@@ -438,7 +438,7 @@ export function ApprovalWorkflows() {
               className="w-6 h-6 rounded-md flex items-center justify-center"
               style={{ backgroundColor: "rgba(0,200,83,0.1)" }}
             >
-              <CheckCircle className="w-3.5 h-3.5" style={{ color: "#00C853" }} />
+              <CheckCircle className="w-3.5 h-3.5" style={{ color: "#3D7A50" }} />
             </div>
             <span className="text-[10px] text-muted-foreground">Approved</span>
           </div>
@@ -452,7 +452,7 @@ export function ApprovalWorkflows() {
               className="w-6 h-6 rounded-md flex items-center justify-center"
               style={{ backgroundColor: "rgba(244,67,54,0.1)" }}
             >
-              <XCircle className="w-3.5 h-3.5" style={{ color: "#F44336" }} />
+              <XCircle className="w-3.5 h-3.5" style={{ color: "#8B2020" }} />
             </div>
             <span className="text-[10px] text-muted-foreground">Rejected</span>
           </div>
@@ -464,9 +464,9 @@ export function ApprovalWorkflows() {
           <div className="flex items-center gap-2 mb-1">
             <div
               className="w-6 h-6 rounded-md flex items-center justify-center"
-              style={{ backgroundColor: "rgba(0,102,255,0.1)" }}
+              style={{ backgroundColor: "rgba(61, 122, 80,0.1)" }}
             >
-              <Clock className="w-3.5 h-3.5" style={{ color: "#0066FF" }} />
+              <Clock className="w-3.5 h-3.5" style={{ color: "#3d7a50" }} />
             </div>
             <span className="text-[10px] text-muted-foreground">Avg Resolution</span>
           </div>
@@ -596,9 +596,9 @@ export function ApprovalWorkflows() {
                                 : "var(--secondary)",
                           color:
                             a.status === "approved"
-                              ? "#00C853"
+                              ? "#3D7A50"
                               : a.status === "rejected"
-                                ? "#F44336"
+                                ? "#8B2020"
                                 : "var(--muted-foreground)",
                         }}
                         title={`${a.name} — ${a.status}`}
@@ -718,9 +718,9 @@ export function ApprovalWorkflows() {
                                       : "var(--secondary)",
                                 color:
                                   a.status === "approved"
-                                    ? "#00C853"
+                                    ? "#3D7A50"
                                     : a.status === "rejected"
-                                      ? "#F44336"
+                                      ? "#8B2020"
                                       : "var(--muted-foreground)",
                               }}
                             >

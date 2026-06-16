@@ -74,7 +74,7 @@ export interface Env {
   LOG_LEVEL: string;
   DEFAULT_TENANT_ID: string;
   DEFAULT_CHAT_MODEL: string;
-  
+
   // Optional JWT Secret for validating inbound tenant connections
   JWT_SECRET?: string;
 }
@@ -83,13 +83,28 @@ export interface SessionLogParams {
   session_id: string;
   agent_id: string;
   content: string;
-  kind?: "ai_chat" | "twin_session" | "twin_reflection" | "twin_learning" | "worker_handoff" | "ingest" | "manual";
+  kind?:
+    | "ai_chat"
+    | "twin_session"
+    | "twin_reflection"
+    | "twin_learning"
+    | "worker_handoff"
+    | "ingest"
+    | "manual";
 }
 
 export interface EcosystemCallParams {
   tenant_id?: string;
-  target: "intelligence" | "ai-gateway" | "continuity" | "memory-pipeline" | "mcp" | "connector" | "spine" | "pipeline" | "ai-search";
+  target:
+    | "intelligence"
+    | "ai-gateway"
+    | "continuity"
+    | "memory-pipeline"
+    | "mcp"
+    | "connector"
+    | "spine"
+    | "pipeline"
+    | "ai-search";
   action?: string;
   params?: Record<string, unknown>;
 }
-

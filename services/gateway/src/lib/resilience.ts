@@ -133,12 +133,14 @@ export async function resilientFetch(
   for (let attempt = 0; attempt <= cfg.maxRetries; attempt++) {
     try {
       // Clone request if there is a body and we might retry, to avoid "used body" errors
-      const reqToFetch = (request.body && attempt < cfg.maxRetries) ? request.clone() : request;
+      const reqToFetch = request.body && attempt < cfg.maxRetries ? request.clone() : request;
       const response = await fetchWithTimeout(fetcher, reqToFetch, cfg.timeoutMs);
       if (response.status >= 500) {
         recordFailure(serviceName, tenantId);
         lastError = new Error(`HTTP ${response.status}`);
-        console.warn(`[Resilience] ${serviceName} attempt ${attempt} failed with HTTP ${response.status}`);
+        console.warn(
+          `[Resilience] ${serviceName} attempt ${attempt} failed with HTTP ${response.status}`
+        );
       } else {
         recordSuccess(serviceName, tenantId);
         return response;
@@ -146,7 +148,9 @@ export async function resilientFetch(
     } catch (err: any) {
       recordFailure(serviceName, tenantId);
       lastError = err instanceof Error ? err : new Error(String(err));
-      console.warn(`[Resilience] ${serviceName} attempt ${attempt} threw error: ${lastError.message}`);
+      console.warn(
+        `[Resilience] ${serviceName} attempt ${attempt} threw error: ${lastError.message}`
+      );
     }
 
     if (attempt < cfg.maxRetries) {

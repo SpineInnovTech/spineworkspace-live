@@ -83,10 +83,10 @@ export function BusinessDashboard({
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 overflow-hidden">
           <div className="p-4 border-b border-gray-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#2D7A3E]" />
+              <Activity className="w-5 h-5 text-[#2d5a3d]" />
               <h3 className="font-semibold text-gray-900">Release Control</h3>
             </div>
-            <Button variant="ghost" size="sm" className="text-sm text-[#2D7A3E]">
+            <Button variant="ghost" size="sm" className="text-sm text-[#2d5a3d]">
               View All Releases <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
@@ -130,7 +130,7 @@ export function BusinessDashboard({
         {/* User Provisioning Quick Actions */}
         <div className="bg-white rounded-xl border border-gray-200 flex flex-col">
           <div className="p-4 border-b border-gray-100 flex items-center gap-2">
-            <Users className="w-5 h-5 text-[#2D7A3E]" />
+            <Users className="w-5 h-5 text-[#2d5a3d]" />
             <h3 className="font-semibold text-gray-900">User Provisioning</h3>
           </div>
           <div className="p-6 flex-1 space-y-6">
@@ -152,7 +152,7 @@ export function BusinessDashboard({
             </div>
 
             <div className="space-y-3">
-              <Button className="w-full bg-[#2D7A3E] hover:bg-[#236B31]" size="lg">
+              <Button className="w-full bg-[#2d5a3d] hover:bg-[#2D5A3D]" size="lg">
                 <UserPlus className="w-4 h-4 mr-2" />
                 Invite New Member
               </Button>

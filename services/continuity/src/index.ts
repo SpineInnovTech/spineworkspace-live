@@ -40,6 +40,7 @@ export type {
 } from "./types";
 
 import { insert, update, select, selectOne, deleteRows, generateId, nowIso } from "./supabase";
+import { assembleContinuity, type ContinuityScope } from "./continuity-assembler";
 
 // ============================================================================
 // Environment
@@ -563,6 +564,22 @@ app.post("/v1/continuity/sessions/:id/triage", async (c) => {
 // ============================================================================
 // POST /v1/continuity/search — Search Events by Content
 // ============================================================================
+
+app.get("/v1/continuity/assemble", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const userId = c.req.query("user_id") || c.req.header("x-user-id") || undefined;
+  const role = c.req.query("role") || undefined;
+  const scopesParam = c.req.query("scopes");
+  const scopes = scopesParam
+    ? (scopesParam.split(",").map((s) => s.trim()) as ContinuityScope[])
+    : undefined;
+  const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
+
+  const bundle = await assembleContinuity(c.env.DB, { tenantId, userId, role, scopes, limit });
+  return c.json(bundle);
+});
 
 app.post("/v1/continuity/search", async (c) => {
   const tenantId = c.req.header("x-tenant-id");

@@ -3,11 +3,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Avoid white flash before React loads; matches landing background */
+/* Avoid flash before React loads; matches the paper canvas (Forest/Paper/Gold) */
 body,
 #root {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--iw-paper, #f4f0e8);
 }
 
 :root {
@@ -35,8 +35,8 @@ body,
   --iw-gold-pale: #f0e0b0;
 
   /* Neutrals & Accents */
-  --iw-slate: #1a2e4a;
-  --iw-slate-mid: #2a4a6a;
+  --iw-slate: #28332c;
+  --iw-slate-mid: #3d5247;
   --iw-red: #8b2020;
   --iw-rule: #c4baa8;
   --iw-rule-light: #d8d0c0;
@@ -110,11 +110,11 @@ body,
   --iw-domain-revops: var(--iw-slate);
   --iw-domain-marketing: var(--iw-red);
   --iw-domain-product: var(--iw-forest-mid);
-  --iw-domain-finance: #14b8a6;
+  --iw-domain-finance: #2d5a3d;
   --iw-domain-service: var(--iw-gold-light);
-  --iw-domain-procurement: #84cc16;
-  --iw-domain-it: #64748b;
-  --iw-domain-education: #f97316;
+  --iw-domain-procurement: #3d7a50;
+  --iw-domain-it: #5a5550;
+  --iw-domain-education: #b8943f;
 
   /* L2 Signal colors */
   --iw-signal-critical: var(--iw-red);
@@ -314,20 +314,20 @@ html {
 }
 .btn-lift:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(46, 233, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(184, 148, 63, 0.2);
 }
 
 /* Glow effects */
 .ag-glow-blue {
-  box-shadow: 0 0 80px -20px rgba(66, 133, 244, 0.15);
+  box-shadow: 0 0 80px -20px rgba(26, 58, 42, 0.15);
 }
 .ag-glow-purple {
-  box-shadow: 0 0 80px -20px rgba(124, 58, 237, 0.15);
+  box-shadow: 0 0 80px -20px rgba(184, 148, 63, 0.15);
 }
 
 /* Gradient Text */
 .ag-gradient-text {
-  background: linear-gradient(135deg, #4285f4 0%, #7c3aed 40%, #db2777 70%, #4285f4 100%);
+  background: linear-gradient(135deg, #1a3a2a 0%, #b8943f 40%, #d4ac5a 70%, #1a3a2a 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -335,7 +335,7 @@ html {
   animation: ag-gradient-shift 6s ease-in-out infinite;
 }
 .ag-gradient-text-subtle {
-  background: linear-gradient(135deg, #71717a 0%, #4285f4 50%, #7c3aed 100%);
+  background: linear-gradient(135deg, #6b665f 0%, #1a3a2a 50%, #b8943f 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -389,10 +389,10 @@ html {
   height: 200%;
   background: conic-gradient(
     from 0deg at 50% 50%,
-    rgba(66, 133, 244, 0.03) 0deg,
-    rgba(124, 58, 237, 0.03) 120deg,
-    rgba(219, 39, 119, 0.03) 240deg,
-    rgba(66, 133, 244, 0.03) 360deg
+    rgba(26, 58, 42, 0.03) 0deg,
+    rgba(184, 148, 63, 0.03) 120deg,
+    rgba(212, 172, 90, 0.03) 240deg,
+    rgba(26, 58, 42, 0.03) 360deg
   );
   animation: ag-aurora-spin 20s linear infinite;
   pointer-events: none;
@@ -420,9 +420,9 @@ html {
   border-radius: inherit;
   background: linear-gradient(
     135deg,
-    rgba(66, 133, 244, 0.2),
-    rgba(124, 58, 237, 0.2),
-    rgba(219, 39, 119, 0.2)
+    rgba(26, 58, 42, 0.2),
+    rgba(184, 148, 63, 0.2),
+    rgba(212, 172, 90, 0.2)
   );
   z-index: -1;
   opacity: 0;
@@ -440,8 +440,8 @@ html {
 }
 .ag-stat-glow:hover {
   box-shadow:
-    0 8px 32px -8px rgba(66, 133, 244, 0.18),
-    0 0 0 1px rgba(66, 133, 244, 0.08);
+    0 8px 32px -8px rgba(26, 58, 42, 0.18),
+    0 0 0 1px rgba(26, 58, 42, 0.08);
 }
 
 /* Pulsing dot */
@@ -475,14 +475,14 @@ html {
 
 /* Hero badge pill */
 .ag-hero-badge {
-  background: linear-gradient(135deg, rgba(66, 133, 244, 0.08), rgba(124, 58, 237, 0.08));
-  border: 1px solid rgba(66, 133, 244, 0.12);
+  background: linear-gradient(135deg, rgba(26, 58, 42, 0.08), rgba(184, 148, 63, 0.08));
+  border: 1px solid rgba(26, 58, 42, 0.12);
   backdrop-filter: blur(8px);
 }
 
 /* Premium CTA button */
 .ag-cta-primary {
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+  background: linear-gradient(135deg, #0c0c0c 0%, #1a3a2a 50%, #0c0c0c 100%);
   background-size: 200% 200%;
   animation: ag-gradient-shift 4s ease-in-out infinite;
   box-shadow:
@@ -502,8 +502,8 @@ html {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(66, 133, 244, 0.15),
-    rgba(124, 58, 237, 0.15),
+    rgba(26, 58, 42, 0.15),
+    rgba(184, 148, 63, 0.15),
     transparent
   );
 }
@@ -524,8 +524,8 @@ html {
 }
 
 ::selection {
-  background: rgba(90, 122, 160, 0.25);
-  color: #2a3442;
+  background: rgba(26, 58, 42, 0.25);
+  color: #142e20;
 }
 
 /* Figma L2 Intelligence Card variants */
@@ -539,7 +539,7 @@ html {
 }
 .iw-signal-info {
   border-left: 3px solid var(--iw-signal-info);
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 0 20px rgba(26, 58, 42, 0.4);
 }
 .iw-signal-success {
   border-left: 3px solid var(--iw-signal-success);
@@ -554,8 +554,8 @@ html {
 
 /* L2 "Suggested by IntegrateWise" insight card */
 .l2-suggested-card {
-  background: linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%);
-  border-color: rgba(233, 75, 138, 0.3);
+  background: linear-gradient(135deg, rgba(26, 58, 42, 0.25) 0%, rgba(184, 148, 63, 0.2) 100%);
+  border-color: rgba(184, 148, 63, 0.3);
 }
 
 /* Landing: workspace preview animation (subtle pulse on signal card) */
@@ -660,4 +660,151 @@ html {
   .btn-outline {
     @apply inline-flex items-center justify-center px-6 py-3 border-2 border-iw-ink text-iw-ink font-iw-sans font-semibold text-sm rounded-full transition-all duration-300 hover:bg-iw-ink hover:text-iw-paper;
   }
+}
+
+/* ============================================================
+ * BLUE RETIRED -> FOREST / GOLD  (design-system enforcement)
+ * Product palette is Forest + Paper + Gold (no blue/indigo/cyan/violet).
+ * Tailwind v4 generates color utilities from these theme vars, so remapping
+ * the cool ramps here converts every cool-color utility (blue, indigo, sky,
+ * cyan, teal, violet, purple, fuchsia) across the whole app to forest/gold
+ * at once - no per-component edits needed.
+ * (Status ramps green/amber/red/rose/emerald are intentionally left intact.)
+ * ============================================================ */
+@theme {
+  /* Blue → Forest */
+  --color-blue-50: #eef3f0;
+  --color-blue-100: #d8e4dc;
+  --color-blue-200: #b9cfc2;
+  --color-blue-300: #8fb3a0;
+  --color-blue-400: #5e9277;
+  --color-blue-500: #3d7a50;
+  --color-blue-600: #2d5a3d;
+  --color-blue-700: #1a3a2a;
+  --color-blue-800: #142e20;
+  --color-blue-900: #0e2016;
+  --color-blue-950: #081109;
+
+  /* Indigo → Forest */
+  --color-indigo-50: #eef3f0;
+  --color-indigo-100: #d8e4dc;
+  --color-indigo-200: #b9cfc2;
+  --color-indigo-300: #8fb3a0;
+  --color-indigo-400: #5e9277;
+  --color-indigo-500: #3d7a50;
+  --color-indigo-600: #2d5a3d;
+  --color-indigo-700: #1a3a2a;
+  --color-indigo-800: #142e20;
+  --color-indigo-900: #0e2016;
+  --color-indigo-950: #081109;
+
+  /* Sky → Forest */
+  --color-sky-50: #eef3f0;
+  --color-sky-100: #d8e4dc;
+  --color-sky-200: #b9cfc2;
+  --color-sky-300: #8fb3a0;
+  --color-sky-400: #5e9277;
+  --color-sky-500: #3d7a50;
+  --color-sky-600: #2d5a3d;
+  --color-sky-700: #1a3a2a;
+  --color-sky-800: #142e20;
+  --color-sky-900: #0e2016;
+  --color-sky-950: #081109;
+
+  /* Cyan → Forest-bright */
+  --color-cyan-50: #eef3f0;
+  --color-cyan-100: #d8e4dc;
+  --color-cyan-200: #b9cfc2;
+  --color-cyan-300: #8fb3a0;
+  --color-cyan-400: #5e9277;
+  --color-cyan-500: #3d7a50;
+  --color-cyan-600: #2d5a3d;
+  --color-cyan-700: #1a3a2a;
+  --color-cyan-800: #142e20;
+  --color-cyan-900: #0e2016;
+  --color-cyan-950: #081109;
+
+  /* Teal → Forest-bright */
+  --color-teal-50: #eef3f0;
+  --color-teal-100: #d8e4dc;
+  --color-teal-200: #b9cfc2;
+  --color-teal-300: #8fb3a0;
+  --color-teal-400: #5e9277;
+  --color-teal-500: #3d7a50;
+  --color-teal-600: #2d5a3d;
+  --color-teal-700: #1a3a2a;
+  --color-teal-800: #142e20;
+  --color-teal-900: #0e2016;
+  --color-teal-950: #081109;
+
+  /* Violet → Gold */
+  --color-violet-50: #faf4e6;
+  --color-violet-100: #f0e0b0;
+  --color-violet-200: #e7d59a;
+  --color-violet-300: #d4ac5a;
+  --color-violet-400: #c79f4a;
+  --color-violet-500: #b8943f;
+  --color-violet-600: #9a7a34;
+  --color-violet-700: #7c6129;
+  --color-violet-800: #5e4a1f;
+  --color-violet-900: #403214;
+  --color-violet-950: #2a210d;
+
+  /* Purple → Gold */
+  --color-purple-50: #faf4e6;
+  --color-purple-100: #f0e0b0;
+  --color-purple-200: #e7d59a;
+  --color-purple-300: #d4ac5a;
+  --color-purple-400: #c79f4a;
+  --color-purple-500: #b8943f;
+  --color-purple-600: #9a7a34;
+  --color-purple-700: #7c6129;
+  --color-purple-800: #5e4a1f;
+  --color-purple-900: #403214;
+  --color-purple-950: #2a210d;
+
+  /* Fuchsia → Gold */
+  --color-fuchsia-50: #faf4e6;
+  --color-fuchsia-100: #f0e0b0;
+  --color-fuchsia-200: #e7d59a;
+  --color-fuchsia-300: #d4ac5a;
+  --color-fuchsia-400: #c79f4a;
+  --color-fuchsia-500: #b8943f;
+  --color-fuchsia-600: #9a7a34;
+  --color-fuchsia-700: #7c6129;
+  --color-fuchsia-800: #5e4a1f;
+  --color-fuchsia-900: #403214;
+  --color-fuchsia-950: #2a210d;
+}
+
+/* Slate (Tailwind blue-gray) → warm Paper/Ink neutral (no blue cast). */
+@theme {
+  --color-slate-50: #f5f3ef;
+  --color-slate-100: #e9e5dd;
+  --color-slate-200: #d8d2c6;
+  --color-slate-300: #c4baa8;
+  --color-slate-400: #a89a88;
+  --color-slate-500: #8a8580;
+  --color-slate-600: #6b665f;
+  --color-slate-700: #4a4640;
+  --color-slate-800: #2f2c28;
+  --color-slate-900: #1c1a17;
+  --color-slate-950: #0c0c0c;
+}
+
+/* Pink → Gold (airtight cool coverage) — keeps the whole app Forest/Paper/Gold.
+   Status ramps (green/amber/red/emerald) remain intact; only off-system pink is remapped. */
+@theme {
+  /* Pink → Gold */
+  --color-pink-50: #faf4e6;
+  --color-pink-100: #f0e0b0;
+  --color-pink-200: #e7d59a;
+  --color-pink-300: #d4ac5a;
+  --color-pink-400: #c79f4a;
+  --color-pink-500: #b8943f;
+  --color-pink-600: #9a7a34;
+  --color-pink-700: #7c6129;
+  --color-pink-800: #5e4a1f;
+  --color-pink-900: #403214;
+  --color-pink-950: #2a210d;
 }

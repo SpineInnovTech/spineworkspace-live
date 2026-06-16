@@ -28,9 +28,9 @@ function deriveTeamMembers(people: PeopleTeam[]): TeamMember[] {
   const colors = [
     "var(--iw-signal-info)",
     "var(--iw-signal-success)",
-    "#9C27B0",
+    "#b8943f",
     "var(--iw-signal-warning)",
-    "#3b82f6",
+    "#3d7a50",
   ];
   return people.map((p, i) => ({
     id: p.personId,
@@ -77,7 +77,7 @@ const statusConfig = {
     icon: <Star size={10} />,
   },
   departed: {
-    color: "#9E9E9E",
+    color: "#8A8580",
     bg: "rgba(158, 158, 158, 0.15)",
     label: "Departed",
     icon: <UserX size={10} />,
@@ -226,8 +226,8 @@ export function AccountTeamView() {
         className="rounded-2xl overflow-hidden"
         style={{
           background:
-            "linear-gradient(135deg, var(--iw-signal-info) 0%, #2563eb 50%, #1d4ed8 100%)",
-          boxShadow: "0 4px 20px rgba(59, 130, 246, 0.2)",
+            "linear-gradient(135deg, var(--iw-signal-info) 0%, #2d5a3d 50%, #1a3a2a 100%)",
+          boxShadow: "0 4px 20px rgba(61, 122, 80, 0.2)",
         }}
       >
         <div className="p-6 text-white">

@@ -302,8 +302,8 @@ export function L7GovernanceWorkbench() {
             <span className="font-medium text-foreground">
               Govern is a hard gate — no exceptions.
             </span>{" "}
-            Agents are structurally blocked until a human approval signature is verified here.
-            Every decision (and its reason) is recorded as decision memory the system learns from.
+            Agents are structurally blocked until a human approval signature is verified here. Every
+            decision (and its reason) is recorded as decision memory the system learns from.
           </p>
         </div>
 

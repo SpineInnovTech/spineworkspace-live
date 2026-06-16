@@ -63,12 +63,12 @@ const MemoryNodes: React.FC = () => {
                 y1={node.y}
                 x2={target.x}
                 y2={target.y}
-                stroke="rgba(66, 153, 225, 0.2)"
+                stroke="rgba(61, 122, 80, 0.2)"
                 strokeWidth="1"
               />
             ))}
-            <circle cx={node.x} cy={node.y} r="4" className="node-circle" fill="#4299e1" />
-            <text x={node.x + 8} y={node.y + 4} fontSize="8" fill="#4A5568" fontWeight="600">
+            <circle cx={node.x} cy={node.y} r="4" className="node-circle" fill="#3d7a50" />
+            <text x={node.x + 8} y={node.y + 4} fontSize="8" fill="#4A4640" fontWeight="600">
               {node.label}
             </text>
           </React.Fragment>
@@ -491,8 +491,8 @@ const BridgeControlPanel: React.FC<BridgeProps> = ({ onNavigate }) => {
           <FiberLine start={[600, 950]} end={[400, 420]} color="var(--glow-teal)" delay={0.2} />
           <FiberLine start={[500, 920]} end={[600, 400]} color="var(--glow-blue)" delay={0.5} />
           <FiberLine start={[700, 920]} end={[800, 420]} color="var(--glow-blue)" delay={0.7} />
-          <FiberLine start={[450, 890]} end={[500, 600]} color="#9b66ff" delay={1.1} />
-          <FiberLine start={[850, 890]} end={[700, 600]} color="#9b66ff" delay={1.3} />
+          <FiberLine start={[450, 890]} end={[500, 600]} color="#b8943f" delay={1.1} />
+          <FiberLine start={[850, 890]} end={[700, 600]} color="#b8943f" delay={1.3} />
           <FiberLine start={[300, 860]} end={[400, 800]} color="var(--glow-pink)" delay={1.5} />
           <FiberLine start={[900, 860]} end={[800, 800]} color="var(--glow-pink)" delay={1.7} />
         </div>
@@ -513,7 +513,7 @@ const BridgeControlPanel: React.FC<BridgeProps> = ({ onNavigate }) => {
             <path
               d="M0 20 L20 15 L40 18 L60 8 L80 12 L100 5"
               fill="none"
-              stroke="#f64a8a"
+              stroke="#b8943f"
               strokeWidth="2"
             />
           </svg>

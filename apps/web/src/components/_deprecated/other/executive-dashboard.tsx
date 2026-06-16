@@ -42,7 +42,7 @@ function MetricCard({
   trend,
   trendLabel,
   icon,
-  color = "#1E88E5",
+  color = "#3D7A50",
   onClick,
 }: MetricCardProps) {
   return (
@@ -243,7 +243,7 @@ export function ExecutiveDashboard() {
       trend: "stable" as const,
       trendLabel: "2 due this week",
       icon: <CheckSquare className="w-5 h-5" />,
-      color: "#3b82f6",
+      color: "#3d7a50",
     },
     {
       value: "1",
@@ -261,7 +261,7 @@ export function ExecutiveDashboard() {
       trend: "up" as const,
       trendLabel: "+1 this week",
       icon: <TrendingUp className="w-5 h-5" />,
-      color: "#8b5cf6",
+      color: "#b8943f",
     },
   ];
 

@@ -28,10 +28,10 @@ import type { Tenant, User } from "./types";
 import { useAdminApi } from "./use-admin-api";
 
 const planColors: Record<string, { bg: string; text: string }> = {
-  starter: { bg: "rgba(158,158,158,0.15)", text: "#9E9E9E" },
-  professional: { bg: "rgba(0,102,255,0.15)", text: "#0066FF" },
-  enterprise: { bg: "rgba(124,77,255,0.15)", text: "#7C4DFF" },
-  custom: { bg: "rgba(255,152,0,0.15)", text: "#FF9800" },
+  starter: { bg: "rgba(158,158,158,0.15)", text: "#8A8580" },
+  professional: { bg: "rgba(61, 122, 80,0.15)", text: "#3d7a50" },
+  enterprise: { bg: "rgba(94, 146, 119,0.15)", text: "#b8943f" },
+  custom: { bg: "rgba(255,152,0,0.15)", text: "#B8943F" },
 };
 
 const regionFlags: Record<string, string> = {
@@ -42,9 +42,9 @@ const regionFlags: Record<string, string> = {
 };
 
 const statusColors: Record<string, { bg: string; text: string }> = {
-  active: { bg: "rgba(0,200,83,0.15)", text: "#00C853" },
-  suspended: { bg: "rgba(244,67,54,0.15)", text: "#F44336" },
-  trial: { bg: "rgba(255,152,0,0.15)", text: "#FF9800" },
+  active: { bg: "rgba(0,200,83,0.15)", text: "#3D7A50" },
+  suspended: { bg: "rgba(244,67,54,0.15)", text: "#8B2020" },
+  trial: { bg: "rgba(255,152,0,0.15)", text: "#B8943F" },
 };
 
 export function TenantManager() {

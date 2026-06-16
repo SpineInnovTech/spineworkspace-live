@@ -92,10 +92,10 @@ const statusConfig: Record<
   string,
   { color: string; bg: string; label: string; icon: React.ComponentType<{ className?: string }> }
 > = {
-  active: { color: "#00C853", bg: "rgba(0,200,83,0.1)", label: "Active", icon: Play },
-  paused: { color: "#FF9800", bg: "rgba(255,152,0,0.1)", label: "Paused", icon: Pause },
-  draft: { color: "#9E9E9E", bg: "rgba(158,158,158,0.1)", label: "Draft", icon: Clock },
-  error: { color: "#F44336", bg: "rgba(244,67,54,0.1)", label: "Error", icon: AlertTriangle },
+  active: { color: "#3D7A50", bg: "rgba(0,200,83,0.1)", label: "Active", icon: Play },
+  paused: { color: "#B8943F", bg: "rgba(255,152,0,0.1)", label: "Paused", icon: Pause },
+  draft: { color: "#8A8580", bg: "rgba(158,158,158,0.1)", label: "Draft", icon: Clock },
+  error: { color: "#8B2020", bg: "rgba(244,67,54,0.1)", label: "Error", icon: AlertTriangle },
 };
 
 export function WorkflowsView() {

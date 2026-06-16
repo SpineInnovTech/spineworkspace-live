@@ -49,7 +49,7 @@ export function ActDashboard({ actions }: { actions: any[] }) {
                   )}
 
                   <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-1.5 px-3 py-1.5 bg-[#2D7A3E] text-white text-sm font-medium rounded hover:bg-[#236030] transition-colors">
+                    <button className="flex items-center gap-1.5 px-3 py-1.5 bg-[#2d5a3d] text-white text-sm font-medium rounded hover:bg-[#1a3a2a] transition-colors">
                       <Play className="w-3 h-3" />
                       Approve & Execute
                     </button>
@@ -61,7 +61,7 @@ export function ActDashboard({ actions }: { actions: any[] }) {
                       onClick={() =>
                         openEvidence("Action Logic", [], "Why this action was proposed.")
                       }
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-gray-600 text-sm font-medium hover:text-[#2D7A3E]"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-gray-600 text-sm font-medium hover:text-[#2d5a3d]"
                     >
                       Why?
                     </button>

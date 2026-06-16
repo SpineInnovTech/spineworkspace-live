@@ -22,7 +22,7 @@ export function MetricTile({
   trend,
   trendLabel,
   icon,
-  color = "#4154A3",
+  color = "#2d5a3d",
   provenance,
   className,
 }: MetricTileProps) {

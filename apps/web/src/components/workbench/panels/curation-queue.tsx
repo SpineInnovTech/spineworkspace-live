@@ -20,19 +20,19 @@ import { useState } from "react";
 
 function getTypeColor(type: string): string {
   const map: Record<string, string> = {
-    doctrine: "bg-[#4154A3]/10 text-[#4154A3]",
-    architecture: "bg-[#475578]/10 text-[#475578]",
-    workflow: "bg-[#10B981]/10 text-[#10B981]",
-    campaign: "bg-[#EB4379]/10 text-[#EB4379]",
-    entity_update: "bg-[#F59E0B]/10 text-[#F59E0B]",
-    escalation: "bg-[#F54476]/10 text-[#F54476]",
-    approval: "bg-[#10B981]/10 text-[#10B981]",
-    insight: "bg-[#4154A3]/10 text-[#4154A3]",
-    continuity_gap: "bg-[#F59E0B]/10 text-[#F59E0B]",
-    deployment: "bg-[#475578]/10 text-[#475578]",
-    governance_event: "bg-[#F54476]/10 text-[#F54476]",
+    doctrine: "bg-[#2d5a3d]/10 text-[#2d5a3d]",
+    architecture: "bg-[#2d5a3d]/10 text-[#2d5a3d]",
+    workflow: "bg-[#3d7a50]/10 text-[#3d7a50]",
+    campaign: "bg-[#b8943f]/10 text-[#b8943f]",
+    entity_update: "bg-[#B8943F]/10 text-[#B8943F]",
+    escalation: "bg-[#c79f4a]/10 text-[#c79f4a]",
+    approval: "bg-[#3d7a50]/10 text-[#3d7a50]",
+    insight: "bg-[#2d5a3d]/10 text-[#2d5a3d]",
+    continuity_gap: "bg-[#B8943F]/10 text-[#B8943F]",
+    deployment: "bg-[#2d5a3d]/10 text-[#2d5a3d]",
+    governance_event: "bg-[#c79f4a]/10 text-[#c79f4a]",
   };
-  return map[type] || "bg-[#F0F2F7] text-[#5F6E93]";
+  return map[type] || "bg-[#ebe5d8] text-[#5a5550]";
 }
 
 function getSourceIcon(source: string) {
@@ -57,7 +57,7 @@ function CurationCard({ item }: { item: CurationItem }) {
   const isProcessing = approve.isPending || reject.isPending;
 
   return (
-    <div className="p-4 rounded-xl border border-[#E8ECF2] hover:border-[#D5DAE5] hover:shadow-sm transition-all bg-white">
+    <div className="p-4 rounded-xl border border-[#ebe5d8] hover:border-[#d8d0c0] hover:shadow-sm transition-all bg-white">
       {/* Header */}
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-2">
@@ -68,13 +68,13 @@ function CurationCard({ item }: { item: CurationItem }) {
             {item.continuity_type}
           </span>
           {item.hitl_required && (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F54476]/10 text-[#F54476]">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#c79f4a]/10 text-[#c79f4a]">
               <AlertCircle className="w-3 h-3" />
               HITL
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1 text-[10px] text-[#7B8AAD]">
+        <div className="flex items-center gap-1 text-[10px] text-[#8a8580]">
           <Clock className="w-3 h-3" />
           {new Date(item.created_at).toLocaleDateString()}
         </div>
@@ -83,14 +83,14 @@ function CurationCard({ item }: { item: CurationItem }) {
       {/* Content */}
       <div className="mb-3">
         <p
-          className={`text-[13px] text-[#1B2544] leading-relaxed ${expanded ? "" : "line-clamp-3"}`}
+          className={`text-[13px] text-[#0e1410] leading-relaxed ${expanded ? "" : "line-clamp-3"}`}
         >
           {item.content}
         </p>
         {item.content.length > 200 && (
           <button
             onClick={() => setExpanded(!expanded)}
-            className="text-[11px] text-[#4154A3] font-medium mt-1 hover:underline"
+            className="text-[11px] text-[#2d5a3d] font-medium mt-1 hover:underline"
           >
             {expanded ? "Show less" : "Show more"}
           </button>
@@ -103,7 +103,7 @@ function CurationCard({ item }: { item: CurationItem }) {
           {item.entity_refs.map((ref, i) => (
             <span
               key={i}
-              className="px-2 py-0.5 rounded-md bg-[#F0F2F7] text-[10px] font-medium text-[#5F6E93]"
+              className="px-2 py-0.5 rounded-md bg-[#ebe5d8] text-[10px] font-medium text-[#5a5550]"
             >
               {ref.type}: {ref.name || ref.id.slice(0, 8)}
             </span>
@@ -113,19 +113,19 @@ function CurationCard({ item }: { item: CurationItem }) {
 
       {/* Weight indicator */}
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex-1 h-1.5 rounded-full bg-[#F0F2F7] overflow-hidden">
+        <div className="flex-1 h-1.5 rounded-full bg-[#ebe5d8] overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${
               item.continuity_weight >= 8
-                ? "bg-[#F54476]"
+                ? "bg-[#c79f4a]"
                 : item.continuity_weight >= 5
-                  ? "bg-[#F59E0B]"
-                  : "bg-[#10B981]"
+                  ? "bg-[#B8943F]"
+                  : "bg-[#3d7a50]"
             }`}
             style={{ width: `${item.continuity_weight * 10}%` }}
           />
         </div>
-        <span className="text-[10px] font-bold text-[#5F6E93] w-6 text-right">
+        <span className="text-[10px] font-bold text-[#5a5550] w-6 text-right">
           {item.continuity_weight}/10
         </span>
       </div>
@@ -135,7 +135,7 @@ function CurationCard({ item }: { item: CurationItem }) {
         <button
           onClick={() => approve.mutate(item.id)}
           disabled={isProcessing}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10B981]/10 text-[#10B981] text-[11px] font-semibold hover:bg-[#10B981]/20 transition-colors disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3d7a50]/10 text-[#3d7a50] text-[11px] font-semibold hover:bg-[#3d7a50]/20 transition-colors disabled:opacity-50"
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
           Approve
@@ -143,14 +143,14 @@ function CurationCard({ item }: { item: CurationItem }) {
         <button
           onClick={() => reject.mutate(item.id)}
           disabled={isProcessing}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F54476]/10 text-[#F54476] text-[11px] font-semibold hover:bg-[#F54476]/20 transition-colors disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#c79f4a]/10 text-[#c79f4a] text-[11px] font-semibold hover:bg-[#c79f4a]/20 transition-colors disabled:opacity-50"
         >
           <XCircle className="w-3.5 h-3.5" />
           Reject
         </button>
         <button
           disabled={isProcessing}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F0F2F7] text-[#5F6E93] text-[11px] font-semibold hover:bg-[#E8ECF2] transition-colors disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ebe5d8] text-[#5a5550] text-[11px] font-semibold hover:bg-[#ebe5d8] transition-colors disabled:opacity-50"
         >
           <Edit3 className="w-3.5 h-3.5" />
           Edit
@@ -166,7 +166,7 @@ export function CurationQueue() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-48">
-        <div className="animate-spin w-6 h-6 border-2 border-[#4154A3] border-t-transparent rounded-full" />
+        <div className="animate-spin w-6 h-6 border-2 border-[#2d5a3d] border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -176,19 +176,19 @@ export function CurationQueue() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Brain className="w-4 h-4 text-[#4154A3]" />
-          <h4 className="text-[13px] font-bold text-[#1B2544]">AI Curation Queue</h4>
+          <Brain className="w-4 h-4 text-[#2d5a3d]" />
+          <h4 className="text-[13px] font-bold text-[#0e1410]">AI Curation Queue</h4>
         </div>
-        <span className="px-2 py-0.5 rounded-full bg-[#4154A3]/10 text-[#4154A3] text-[10px] font-bold">
+        <span className="px-2 py-0.5 rounded-full bg-[#2d5a3d]/10 text-[#2d5a3d] text-[10px] font-bold">
           {items.length} pending
         </span>
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-dashed border-[#D5DAE5] bg-[#F8FAFC]">
-          <CheckCircle2 className="w-8 h-8 text-[#10B981] mb-3" />
-          <div className="text-[13px] font-semibold text-[#5F6E93]">All caught up</div>
-          <div className="text-[11px] text-[#7B8AAD] mt-1">
+        <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-dashed border-[#d8d0c0] bg-[#f4f0e8]">
+          <CheckCircle2 className="w-8 h-8 text-[#3d7a50] mb-3" />
+          <div className="text-[13px] font-semibold text-[#5a5550]">All caught up</div>
+          <div className="text-[11px] text-[#8a8580] mt-1">
             No AI-proposed items awaiting review
           </div>
         </div>

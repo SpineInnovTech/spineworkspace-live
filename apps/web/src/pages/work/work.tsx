@@ -66,10 +66,30 @@ interface LearningItem {
 
 export function WorkPage() {
   const [priorities, setPriorities] = useState<WorkPriority[]>([
-    { id: "p1", title: "Review GlobalRetail renewal readiness packet", dueDate: "Today", completed: false },
-    { id: "p2", title: "Address MuleSoft capability gap escalation", dueDate: "Today", completed: false },
-    { id: "p3", title: "Approve HubSpot outbound sequence task update", dueDate: "Today", completed: false },
-    { id: "p4", title: "Prepare OKR Q2 board review document", dueDate: "Tomorrow", completed: false },
+    {
+      id: "p1",
+      title: "Review GlobalRetail renewal readiness packet",
+      dueDate: "Today",
+      completed: false,
+    },
+    {
+      id: "p2",
+      title: "Address MuleSoft capability gap escalation",
+      dueDate: "Today",
+      completed: false,
+    },
+    {
+      id: "p3",
+      title: "Approve HubSpot outbound sequence task update",
+      dueDate: "Today",
+      completed: false,
+    },
+    {
+      id: "p4",
+      title: "Prepare OKR Q2 board review document",
+      dueDate: "Tomorrow",
+      completed: false,
+    },
   ]);
 
   const [approvals, setApprovals] = useState<ApprovalItem[]>([
@@ -81,8 +101,8 @@ export function WorkPage() {
       evidence: [
         "Champion engagement down 23% in last 14 days",
         "Renewal in 43 days ($2.4M ARR at risk)",
-        "Unresolved level-2 escalation open for 3 days"
-      ]
+        "Unresolved level-2 escalation open for 3 days",
+      ],
     },
     {
       id: "app2",
@@ -92,32 +112,93 @@ export function WorkPage() {
       evidence: [
         "Successfully resolved 3 similar tickets in past week",
         "Marked as 'doctrine-candidate' by account lead",
-        "Zero schema conflicts detected in memory registry"
-      ]
-    }
+        "Zero schema conflicts detected in memory registry",
+      ],
+    },
   ]);
 
   const meetings: CalendarItem[] = [
-    { id: "m1", time: "10:00 AM", title: "GlobalRetail Alignment & QBR Prep", duration: "45 min", platform: "Zoom" },
-    { id: "m2", time: "1:30 PM", title: "Product Sync: Spine normalizer v3.1", duration: "30 min", platform: "Teams" },
-    { id: "m3", time: "3:00 PM", title: "Weekly Forecast & Pipeline Review", duration: "60 min", platform: "Slack Huddle" },
+    {
+      id: "m1",
+      time: "10:00 AM",
+      title: "GlobalRetail Alignment & QBR Prep",
+      duration: "45 min",
+      platform: "Zoom",
+    },
+    {
+      id: "m2",
+      time: "1:30 PM",
+      title: "Product Sync: Spine normalizer v3.1",
+      duration: "30 min",
+      platform: "Teams",
+    },
+    {
+      id: "m3",
+      time: "3:00 PM",
+      title: "Weekly Forecast & Pipeline Review",
+      duration: "60 min",
+      platform: "Slack Huddle",
+    },
   ];
 
   const tasks: TaskItem[] = [
-    { id: "t1", title: "Follow up with Sarah K on GlobalRetail CSAT survey", status: "Overdue", category: "Account Success" },
-    { id: "t2", title: "Review Stripe billing webhook payload mismatch", status: "Pending", category: "IT Admin" },
-    { id: "t3", title: "Approve Q2 sales quota adjustments", status: "In Progress", category: "RevOps" },
+    {
+      id: "t1",
+      title: "Follow up with Sarah K on GlobalRetail CSAT survey",
+      status: "Overdue",
+      category: "Account Success",
+    },
+    {
+      id: "t2",
+      title: "Review Stripe billing webhook payload mismatch",
+      status: "Pending",
+      category: "IT Admin",
+    },
+    {
+      id: "t3",
+      title: "Approve Q2 sales quota adjustments",
+      status: "In Progress",
+      category: "RevOps",
+    },
   ];
 
   const activeEntities: ActiveEntity[] = [
-    { id: "e1", name: "GlobalRetail", type: "Account", metric: "$2.4M ARR · Health: 61% ↓", status: "at-risk" },
-    { id: "e2", name: "TechFlow Systems", type: "Account", metric: "$450K ARR · Health: 89% ↑", status: "healthy" },
-    { id: "e3", name: "Acme Corp Renewal", type: "Deal", metric: "$1.2M value · Stage: Negotiate", status: "warning" },
+    {
+      id: "e1",
+      name: "GlobalRetail",
+      type: "Account",
+      metric: "$2.4M ARR · Health: 61% ↓",
+      status: "at-risk",
+    },
+    {
+      id: "e2",
+      name: "TechFlow Systems",
+      type: "Account",
+      metric: "$450K ARR · Health: 89% ↑",
+      status: "healthy",
+    },
+    {
+      id: "e3",
+      name: "Acme Corp Renewal",
+      type: "Deal",
+      metric: "$1.2M value · Stage: Negotiate",
+      status: "warning",
+    },
   ];
 
   const learnings: LearningItem[] = [
-    { id: "l1", title: "Executive Champion turnover is a leading churn indicator", source: "Account Success Doctrine", relevance: "High" },
-    { id: "l2", title: "Nango webhook payload rotation patterns", source: "Ops Sync Notes", relevance: "Medium" },
+    {
+      id: "l1",
+      title: "Executive Champion turnover is a leading churn indicator",
+      source: "Account Success Doctrine",
+      relevance: "High",
+    },
+    {
+      id: "l2",
+      title: "Nango webhook payload rotation patterns",
+      source: "Ops Sync Notes",
+      relevance: "Medium",
+    },
   ];
 
   const [twinReasoning, setTwinReasoning] = useState<string[]>([]);
@@ -126,11 +207,11 @@ export function WorkPage() {
   const [voiceActive, setVoiceActive] = useState(false);
 
   const togglePriority = (id: string) => {
-    setPriorities(priorities.map(p => p.id === id ? { ...p, completed: !p.completed } : p));
+    setPriorities(priorities.map((p) => (p.id === id ? { ...p, completed: !p.completed } : p)));
   };
 
   const handleAction = (id: string, action: "approve" | "reject") => {
-    setApprovals(approvals.filter(a => a.id !== id));
+    setApprovals(approvals.filter((a) => a.id !== id));
   };
 
   const triggerTwinReason = () => {
@@ -141,12 +222,12 @@ export function WorkPage() {
       "Continuity Bridge: Loading context for Nirmal's query...",
       "Spine Search: Querying active accounts, signals, and governance logs...",
       "Reasoning: Found GlobalRetail renewal at risk ($2.4M ARR). Analyzing champion sentiment...",
-      "Proposing: Generate personalized outreach email template & trigger executive sponsor checklist."
+      "Proposing: Generate personalized outreach email template & trigger executive sponsor checklist.",
     ];
     let i = 0;
     const interval = setInterval(() => {
       if (i < steps.length) {
-        setTwinReasoning(prev => [...prev, steps[i]]);
+        setTwinReasoning((prev) => [...prev, steps[i]]);
         i++;
       } else {
         clearInterval(interval);
@@ -168,10 +249,18 @@ export function WorkPage() {
             Good Morning, Nirmal
           </h1>
           <p className="mt-2 text-[13px] text-muted-foreground">
-            Today: <span className="font-semibold text-foreground">{priorities.filter(p => !p.completed).length} priorities</span> ·{" "}
-            <span className="font-semibold text-foreground">{approvals.length} approvals pending</span> ·{" "}
-            <span className="font-semibold text-foreground">{meetings.length} meetings</span> ·{" "}
-            <span className="font-semibold text-amber-600 dark:text-amber-500">1 critical risk</span>
+            Today:{" "}
+            <span className="font-semibold text-foreground">
+              {priorities.filter((p) => !p.completed).length} priorities
+            </span>{" "}
+            ·{" "}
+            <span className="font-semibold text-foreground">
+              {approvals.length} approvals pending
+            </span>{" "}
+            · <span className="font-semibold text-foreground">{meetings.length} meetings</span> ·{" "}
+            <span className="font-semibold text-amber-600 dark:text-amber-500">
+              1 critical risk
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -196,7 +285,7 @@ export function WorkPage() {
                   Priorities
                 </p>
                 <div className="space-y-2">
-                  {priorities.map(p => (
+                  {priorities.map((p) => (
                     <div
                       key={p.id}
                       onClick={() => togglePriority(p.id)}
@@ -216,7 +305,12 @@ export function WorkPage() {
                         {p.completed && <Check className="size-3 stroke-[3]" />}
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={cn("text-[12.5px] font-medium leading-tight text-foreground", p.completed && "line-through text-muted-foreground")}>
+                        <p
+                          className={cn(
+                            "text-[12.5px] font-medium leading-tight text-foreground",
+                            p.completed && "line-through text-muted-foreground"
+                          )}
+                        >
                           {p.title}
                         </p>
                         <span className="mt-1 inline-block text-[10px] text-muted-foreground font-medium">
@@ -234,7 +328,7 @@ export function WorkPage() {
                   Meetings
                 </p>
                 <div className="space-y-2">
-                  {meetings.map(m => (
+                  {meetings.map((m) => (
                     <div
                       key={m.id}
                       className="flex items-start justify-between gap-3 rounded-md border border-border bg-background/30 p-2.5 hover:border-primary/40 transition-colors"
@@ -270,10 +364,14 @@ export function WorkPage() {
                   Active Projections
                 </p>
                 <div className="space-y-2">
-                  {activeEntities.map(e => (
+                  {activeEntities.map((e) => (
                     <Link
                       key={e.id}
-                      to={e.type === "Account" && e.name === "GlobalRetail" ? "/app/work/accounts" : "/app/work"}
+                      to={
+                        e.type === "Account" && e.name === "GlobalRetail"
+                          ? "/app/work/accounts"
+                          : "/app/work"
+                      }
                       className="flex items-center justify-between gap-3 rounded-md border border-border bg-background/50 p-2.5 transition-all hover:border-primary hover:shadow-xs"
                     >
                       <div className="min-w-0 flex-1">
@@ -290,12 +388,14 @@ export function WorkPage() {
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className={cn(
-                          "size-2 rounded-full",
-                          e.status === "healthy" && "bg-emerald-500",
-                          e.status === "warning" && "bg-amber-500",
-                          e.status === "at-risk" && "bg-rose-500"
-                        )} />
+                        <span
+                          className={cn(
+                            "size-2 rounded-full",
+                            e.status === "healthy" && "bg-emerald-500",
+                            e.status === "warning" && "bg-amber-500",
+                            e.status === "at-risk" && "bg-rose-500"
+                          )}
+                        />
                         <ChevronRight className="size-3.5 text-muted-foreground" />
                       </div>
                     </Link>
@@ -309,7 +409,7 @@ export function WorkPage() {
                   Assigned Tasks
                 </p>
                 <div className="space-y-2">
-                  {tasks.map(t => (
+                  {tasks.map((t) => (
                     <div
                       key={t.id}
                       className="rounded-md border border-border bg-background/30 p-2.5 flex items-center justify-between gap-3 hover:border-primary/30 transition-colors"
@@ -322,11 +422,16 @@ export function WorkPage() {
                           {t.category}
                         </span>
                       </div>
-                      <span className={cn(
-                        "shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider",
-                        t.status === "Overdue" ? "bg-rose-500/10 text-rose-600 dark:text-rose-400" :
-                        t.status === "In Progress" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                      )}>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider",
+                          t.status === "Overdue"
+                            ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                            : t.status === "In Progress"
+                              ? "bg-primary/10 text-primary"
+                              : "bg-muted text-muted-foreground"
+                        )}
+                      >
                         {t.status}
                       </span>
                     </div>
@@ -343,10 +448,11 @@ export function WorkPage() {
             <h3 className="font-semibold text-foreground mb-4 text-sm">Governance Center</h3>
             <div className="space-y-4">
               <p className="text-[11.5px] text-muted-foreground leading-relaxed">
-                Review and approve system-generated operations before they are dispatched to external APIs.
+                Review and approve system-generated operations before they are dispatched to
+                external APIs.
               </p>
               <div className="space-y-3">
-                {approvals.map(a => (
+                {approvals.map((a) => (
                   <div
                     key={a.id}
                     className="rounded-md border border-border bg-background p-3.5 shadow-xs space-y-3.5 hover:border-primary/40 transition-colors"
@@ -371,7 +477,10 @@ export function WorkPage() {
                       </p>
                       <ul className="space-y-1">
                         {a.evidence.map((ev, idx) => (
-                          <li key={idx} className="text-[11px] text-muted-foreground flex items-start gap-1">
+                          <li
+                            key={idx}
+                            className="text-[11px] text-muted-foreground flex items-start gap-1"
+                          >
                             <span className="text-primary font-semibold select-none">•</span>
                             <span className="truncate">{ev}</span>
                           </li>
@@ -405,7 +514,9 @@ export function WorkPage() {
                 {approvals.length === 0 && (
                   <div className="text-center py-6 border border-dashed border-border rounded-md bg-muted/5">
                     <CheckCircle2 className="size-6 text-emerald-500 mx-auto" />
-                    <p className="mt-2 text-xs font-semibold text-foreground">All pending approvals resolved</p>
+                    <p className="mt-2 text-xs font-semibold text-foreground">
+                      All pending approvals resolved
+                    </p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">Spine loop is clear</p>
                   </div>
                 )}
@@ -424,7 +535,7 @@ export function WorkPage() {
           </h3>
         </div>
         <div className="grid gap-5 md:grid-cols-2">
-          {learnings.map(l => (
+          {learnings.map((l) => (
             <div
               key={l.id}
               className="rounded-md border border-border bg-background/50 p-3.5 flex items-start gap-3 hover:border-primary/40 transition-colors"
@@ -465,7 +576,9 @@ export function WorkPage() {
               onClick={() => setVoiceActive(!voiceActive)}
               className={cn(
                 "rounded-full p-2 transition-all flex items-center justify-center",
-                voiceActive ? "bg-rose-500/20 text-rose-600 animate-pulse" : "bg-muted text-muted-foreground hover:text-foreground"
+                voiceActive
+                  ? "bg-rose-500/20 text-rose-600 animate-pulse"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
               )}
               title="Toggle Voice Input"
             >
@@ -503,7 +616,10 @@ export function WorkPage() {
             </p>
             <div className="rounded border border-border bg-muted/45 p-4 space-y-2.5 font-mono text-[11.5px] leading-relaxed">
               {twinReasoning.map((step, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-foreground/95 animate-in fade-in duration-300">
+                <div
+                  key={idx}
+                  className="flex items-start gap-2 text-foreground/95 animate-in fade-in duration-300"
+                >
                   <span className="text-primary select-none">&gt;</span>
                   <span>{step}</span>
                 </div>
