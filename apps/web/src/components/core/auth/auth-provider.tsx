@@ -187,10 +187,18 @@ export function useAuth() {
     }
   }, []);
 
-  // Social login not yet wired to CF Gateway — no-op stubs for now
-  const socialNotImplemented = useCallback(async (): Promise<void> => {
-    throw new Error("Social login coming soon — use email and password for now");
+  // Social login — redirect to the CF Gateway OAuth start endpoint.
+  // Gateway exchanges the code, issues our RS256 JWT, and redirects back to
+  // /auth/callback#token=... (handled by AuthCallback).
+  const startSocialLogin = useCallback(async (provider: "google" | "github"): Promise<void> => {
+    const base = API_BASE || "https://gateway.integratewise.ai";
+    const redirectUri = `${window.location.origin}/auth/callback`;
+    window.location.href = `${base}/api/v1/auth/oauth/${provider}/start?redirect_uri=${encodeURIComponent(
+      redirectUri
+    )}`;
   }, []);
+  const signInWithGoogle = useCallback(() => startSocialLogin("google"), [startSocialLogin]);
+  const signInWithGitHub = useCallback(() => startSocialLogin("github"), [startSocialLogin]);
 
   return {
     session,
@@ -199,8 +207,8 @@ export function useAuth() {
     error: error || "",
     signIn,
     signUp,
-    signInWithGoogle: socialNotImplemented,
-    signInWithGitHub: socialNotImplemented,
+    signInWithGoogle,
+    signInWithGitHub,
     signOut: cfSignOut,
     updateUser,
     resetPassword,

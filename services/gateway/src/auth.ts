@@ -48,6 +48,15 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
     return handleResetPassword(request, env);
   }
 
+  // Social OAuth (Google / GitHub) — browser navigations, public.
+  const oauthMatch = path.match(/^\/oauth\/(google|github)\/(start|callback)$/);
+  if (oauthMatch && request.method === "GET") {
+    const provider = oauthMatch[1] as "google" | "github";
+    return oauthMatch[2] === "start"
+      ? handleOAuthStart(request, env, provider)
+      : handleOAuthCallback(request, env, provider);
+  }
+
   return json({ error: "Unknown auth endpoint" }, 404);
 }
 
@@ -439,6 +448,297 @@ async function handleResetPassword(request: Request, env: Env): Promise<Response
   }
 
   return json({ success: true, message: "If the email exists, a reset link will be sent." });
+}
+
+// ============================================================================
+// SOCIAL OAUTH — Google / GitHub  (GET /api/v1/auth/oauth/:provider/start|callback)
+// Stateless: CSRF state is a short-lived signed JWT carrying the app redirect.
+// ============================================================================
+
+type OAuthProvider = "google" | "github";
+
+interface ProviderCfg {
+  authorize: string;
+  token: string;
+  userinfo: string;
+  emails?: string;
+  scope: string;
+  idKey: string;
+  secretKey: string;
+}
+
+const OAUTH_PROVIDERS: Record<OAuthProvider, ProviderCfg> = {
+  google: {
+    authorize: "https://accounts.google.com/o/oauth2/v2/auth",
+    token: "https://oauth2.googleapis.com/token",
+    userinfo: "https://openidconnect.googleapis.com/v1/userinfo",
+    scope: "openid email profile",
+    idKey: "GOOGLE_CLIENT_ID",
+    secretKey: "GOOGLE_CLIENT_SECRET",
+  },
+  github: {
+    authorize: "https://github.com/login/oauth/authorize",
+    token: "https://github.com/login/oauth/access_token",
+    userinfo: "https://api.github.com/user",
+    emails: "https://api.github.com/user/emails",
+    scope: "read:user user:email",
+    idKey: "GITHUB_CLIENT_ID",
+    secretKey: "GITHUB_CLIENT_SECRET",
+  },
+};
+
+const DEFAULT_APP_CALLBACK = "https://app.integratewise.ai/auth/callback";
+
+/**
+ * Resolve a binding that may be a Cloudflare Secrets Store secret ({ get(): Promise<string> })
+ * or a plain string env var.
+ */
+async function readSecret(v: any): Promise<string> {
+  if (!v) return "";
+  if (typeof v === "string") return v;
+  if (typeof v.get === "function") {
+    try {
+      return (await v.get()) || "";
+    } catch {
+      return "";
+    }
+  }
+  return "";
+}
+
+function appErrorRedirect(appRedirect: string, msg: string): Response {
+  const u = new URL(appRedirect);
+  u.searchParams.set("auth_error", msg);
+  return Response.redirect(u.toString(), 302);
+}
+
+async function handleOAuthStart(
+  request: Request,
+  env: Env,
+  provider: OAuthProvider
+): Promise<Response> {
+  const cfg = OAUTH_PROVIDERS[provider];
+  const clientId = await readSecret((env as any)[cfg.idKey]);
+  if (!clientId) return json({ error: `${provider} sign-in not configured` }, 503);
+
+  const url = new URL(request.url);
+  const appRedirect = url.searchParams.get("redirect_uri") || DEFAULT_APP_CALLBACK;
+  const gatewayCallback = `${url.origin}/api/v1/auth/oauth/${provider}/callback`;
+
+  // Signed, short-lived state (CSRF) carrying the app redirect target.
+  const state = await signJWT(
+    {
+      iss: "https://auth.integratewise.ai",
+      aud: "https://app.integratewise.ai",
+      sub: "oauth-state",
+      tenant_id: "-",
+      role: "-",
+      scope: "oauth-state",
+      provider,
+      app_redirect: appRedirect,
+      nonce: crypto.randomUUID(),
+      exp: Math.floor(Date.now() / 1000) + 600,
+    },
+    env.OAUTH_PRIVATE_KEY
+  );
+
+  const authUrl = new URL(cfg.authorize);
+  authUrl.searchParams.set("client_id", clientId);
+  authUrl.searchParams.set("redirect_uri", gatewayCallback);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("scope", cfg.scope);
+  authUrl.searchParams.set("state", state);
+  if (provider === "google") {
+    authUrl.searchParams.set("access_type", "online");
+    authUrl.searchParams.set("prompt", "select_account");
+  }
+  return Response.redirect(authUrl.toString(), 302);
+}
+
+async function handleOAuthCallback(
+  request: Request,
+  env: Env,
+  provider: OAuthProvider
+): Promise<Response> {
+  const cfg = OAUTH_PROVIDERS[provider];
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state") || "";
+
+  // Verify CSRF state (signed JWT) and recover the app redirect.
+  const sv = await verifyJWT(
+    state,
+    "https://auth.integratewise.ai",
+    "https://app.integratewise.ai"
+  );
+  const appRedirect = (sv.valid && (sv.payload as any)?.app_redirect) || DEFAULT_APP_CALLBACK;
+  if (!sv.valid || (sv.payload as any)?.provider !== provider) {
+    return appErrorRedirect(appRedirect, "state_invalid");
+  }
+  if (!code) return appErrorRedirect(appRedirect, "missing_code");
+
+  const clientId = await readSecret((env as any)[cfg.idKey]);
+  const clientSecret = await readSecret((env as any)[cfg.secretKey]);
+  const gatewayCallback = `${url.origin}/api/v1/auth/oauth/${provider}/callback`;
+
+  // Exchange code → access token.
+  let accessToken = "";
+  try {
+    const tokenRes = await fetch(cfg.token, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        redirect_uri: gatewayCallback,
+        grant_type: "authorization_code",
+      }),
+    });
+    const tok = (await tokenRes.json()) as any;
+    accessToken = tok.access_token;
+  } catch {
+    return appErrorRedirect(appRedirect, "token_exchange_failed");
+  }
+  if (!accessToken) return appErrorRedirect(appRedirect, "no_access_token");
+
+  // Resolve identity (email + name).
+  let email = "";
+  let name = "";
+  try {
+    if (provider === "google") {
+      const ui = (await (
+        await fetch(cfg.userinfo, { headers: { Authorization: `Bearer ${accessToken}` } })
+      ).json()) as any;
+      email = ui.email || "";
+      name = ui.name || ui.given_name || (email ? email.split("@")[0] : "");
+    } else {
+      const ghHeaders = {
+        Authorization: `Bearer ${accessToken}`,
+        "User-Agent": "integratewise-auth",
+        Accept: "application/vnd.github+json",
+      };
+      const u = (await (await fetch(cfg.userinfo, { headers: ghHeaders })).json()) as any;
+      name = u.name || u.login || "";
+      email = u.email || "";
+      if (!email && cfg.emails) {
+        const list = (await (await fetch(cfg.emails, { headers: ghHeaders })).json()) as any[];
+        const primary =
+          (Array.isArray(list) &&
+            (list.find((e) => e.primary && e.verified) ||
+              list.find((e) => e.verified) ||
+              list[0])) ||
+          null;
+        email = primary?.email || "";
+      }
+    }
+  } catch {
+    return appErrorRedirect(appRedirect, "userinfo_failed");
+  }
+  if (!email) return appErrorRedirect(appRedirect, "no_email");
+
+  // Upsert tenant/user in D1 and issue our JWT.
+  let token: string;
+  try {
+    token = await upsertOAuthUserAndIssueJwt(env, email, name, provider);
+  } catch (e: any) {
+    console.error("[auth:oauth] upsert failed:", e?.message || e);
+    return appErrorRedirect(appRedirect, "account_provision_failed");
+  }
+
+  // Hand the token back via fragment (not query) so it never lands in logs/referrers.
+  return Response.redirect(`${appRedirect}#token=${encodeURIComponent(token)}`, 302);
+}
+
+/**
+ * Find-or-create the tenant/user for a social identity, then issue the app JWT.
+ * No password is stored (social-only users authenticate via provider).
+ */
+async function upsertOAuthUserAndIssueJwt(
+  env: Env,
+  email: string,
+  name: string,
+  provider: OAuthProvider
+): Promise<string> {
+  const db = getTenantsDb(env);
+  if (!db) throw new Error("Database not available");
+
+  const existing = await db
+    .prepare(
+      `SELECT tu.id, tu.tenant_id, tu.role FROM tenant_users tu WHERE tu.email = ? AND tu.status = 'active'`
+    )
+    .bind(email)
+    .first<{ id: string; tenant_id: string; role: string }>();
+
+  let userId: string;
+  let tenantId: string;
+  let role: string;
+
+  if (existing) {
+    userId = existing.id;
+    tenantId = existing.tenant_id;
+    role = existing.role || "owner";
+    await db
+      .prepare(`UPDATE tenant_users SET last_seen_at = ? WHERE id = ?`)
+      .bind(new Date().toISOString(), userId)
+      .run();
+  } else {
+    userId = crypto.randomUUID();
+    tenantId = crypto.randomUUID();
+    const workspaceId = crypto.randomUUID();
+    role = "owner";
+    const now = new Date().toISOString();
+    const displayName = name || email.split("@")[0];
+    let slug = email
+      .split("@")[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "-");
+    // Ensure slug uniqueness (append short suffix on collision).
+    const slugTaken = await db.prepare(`SELECT id FROM tenants WHERE slug = ?`).bind(slug).first();
+    if (slugTaken) slug = `${slug}-${userId.slice(0, 6)}`;
+
+    await db.batch([
+      db
+        .prepare(
+          `INSERT INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
+           VALUES (?, ?, ?, 'free', 'active', '{}', '{}', ?, ?)`
+        )
+        .bind(tenantId, displayName, slug, now, now),
+      db
+        .prepare(
+          `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
+           VALUES (?, ?, ?, ?, 'owner', 'active', ?, ?, ?)`
+        )
+        .bind(
+          userId,
+          tenantId,
+          email,
+          displayName,
+          JSON.stringify({ oauth_provider: provider }),
+          now,
+          now
+        ),
+      db
+        .prepare(
+          `INSERT INTO workspaces (id, tenant_id, name, type, settings, created_at, updated_at)
+           VALUES (?, ?, 'Default', 'production', '{}', ?, ?)`
+        )
+        .bind(workspaceId, tenantId, now, now),
+    ]);
+  }
+
+  return signJWT(
+    {
+      iss: "https://auth.integratewise.ai",
+      aud: "https://app.integratewise.ai",
+      sub: userId,
+      tenant_id: tenantId,
+      role,
+      scope: "full",
+      exp: Math.floor(Date.now() / 1000) + 86400,
+    },
+    env.OAUTH_PRIVATE_KEY
+  );
 }
 
 function json(data: any, status = 200): Response {
