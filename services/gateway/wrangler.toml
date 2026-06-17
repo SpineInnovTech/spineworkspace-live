@@ -82,16 +82,6 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_SECRET"
 
 [[secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
 binding = "SLACK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_ID"
@@ -100,16 +90,6 @@ secret_name = "SLACK_CLIENT_ID"
 binding = "SLACK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "GITHUB_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "GITHUB_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_SECRET"
 
 [[secrets_store_secrets]]
 binding = "NOTION_CLIENT_ID"
@@ -353,16 +333,6 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_SECRET"
 
 [[env.test.secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_ID"
-
-[[env.test.secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_SECRET"
-
-[[env.test.secrets_store_secrets]]
 binding = "SLACK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_ID"
@@ -371,16 +341,6 @@ secret_name = "SLACK_CLIENT_ID"
 binding = "SLACK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_SECRET"
-
-[[env.test.secrets_store_secrets]]
-binding = "GITHUB_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_ID"
-
-[[env.test.secrets_store_secrets]]
-binding = "GITHUB_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_SECRET"
 
 [[env.test.secrets_store_secrets]]
 binding = "NOTION_CLIENT_ID"
@@ -602,16 +562,6 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_SECRET"
 
 [[env.prod.secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_ID"
-
-[[env.prod.secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_SECRET"
-
-[[env.prod.secrets_store_secrets]]
 binding = "SLACK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_ID"
@@ -620,16 +570,6 @@ secret_name = "SLACK_CLIENT_ID"
 binding = "SLACK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_SECRET"
-
-[[env.prod.secrets_store_secrets]]
-binding = "GITHUB_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_ID"
-
-[[env.prod.secrets_store_secrets]]
-binding = "GITHUB_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_SECRET"
 
 [[env.prod.secrets_store_secrets]]
 binding = "NOTION_CLIENT_ID"
