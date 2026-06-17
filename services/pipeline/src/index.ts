@@ -1932,9 +1932,8 @@ export default {
       }
     }
 
-    // ── Memory Write Endpoint (Intelligence → Pipeline → Supabase + D1) ──
-    // Intelligence calls this via Service Binding for memory writes.
-    // Pipeline writes to Supabase (SSOT) and mirrors to D1 (edge cache).
+    // ── Memory Write Endpoint (Intelligence/Continuity → Pipeline → D1) ──
+    // 100% Cloudflare (DECISION 22): memory writes land in D1 directly. No PostgREST.
     if (url.pathname === "/v1/memory/write" && request.method === "POST") {
       try {
         const body = (await request.json()) as {
@@ -1959,61 +1958,27 @@ export default {
         if (!data) {
           return json({ error: "data is required" }, { status: 400 });
         }
+        if (!env.CACHE_DB) {
+          return json({ error: "D1 binding (CACHE_DB) unavailable" }, { status: 503 });
+        }
 
-        const rows = Array.isArray(data) ? data : [data];
+        const writeNow = new Date().toISOString();
+        const rows = (Array.isArray(data) ? data : [data]).map((r) => ({
+          ...r,
+          created_at: r.created_at || writeNow,
+          updated_at: r.updated_at || r.created_at || writeNow,
+        }));
 
         if (operation === "delete") {
-          // DELETE via PostgREST
           const ids = rows.map((r) => r.id).filter(Boolean);
           if (ids.length === 0) return json({ error: "No ids to delete" }, { status: 400 });
-
-          const targetUrl = `${env.SUPABASE_URL}/rest/v1/${table}?id=in.(${ids.join(",")})`;
-          const res = await fetch(targetUrl, {
-            method: "DELETE",
-            headers: {
-              apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-              Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-            },
-          });
-          if (!res.ok) {
-            return json({ error: await res.text() }, { status: res.status });
-          }
-
-          // Mirror delete to D1
-          if (env.CACHE_DB) {
-            _ctx.waitUntil(syncDbProxyWriteToEdge(env.CACHE_DB, table, "DELETE", rows));
-          }
+          await syncDbProxyWriteToEdge(env.CACHE_DB, table, "DELETE", rows);
           return json({ success: true, deleted: ids.length });
         }
 
-        // INSERT or UPSERT via PostgREST
-        const targetUrl = `${env.SUPABASE_URL}/rest/v1/${table}`;
-        const res = await fetch(targetUrl, {
-          method: "POST",
-          headers: {
-            apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-            "Content-Type": "application/json",
-            Prefer: "return=representation",
-            ...(operation === "upsert"
-              ? { Prefer: "return=representation,resolution=merge-duplicates" }
-              : {}),
-          },
-          body: JSON.stringify(rows.length === 1 ? rows[0] : rows),
-        });
-
-        if (!res.ok) {
-          return json({ error: await res.text() }, { status: res.status });
-        }
-
-        const written = await res.json();
-
-        // Mirror write to D1 edge cache
-        if (env.CACHE_DB && Array.isArray(written)) {
-          _ctx.waitUntil(syncDbProxyWriteToEdge(env.CACHE_DB, table, "UPSERT", written));
-        }
-
-        return json({ success: true, data: written });
+        // insert | upsert → D1 INSERT ... ON CONFLICT(id) DO UPDATE
+        await syncDbProxyWriteToEdge(env.CACHE_DB, table, "UPSERT", rows);
+        return json({ success: true, data: rows });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }
