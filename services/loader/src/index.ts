@@ -655,15 +655,14 @@ async function processCreamyLayer(
     }
   }
 
-  // Legacy fallback: reads from Supabase connectors table directly
+  // Legacy fallback: reads from the D1 connectors token store (DECISION 22)
   if (!accessToken) {
     try {
       accessToken = await getValidAccessToken(
         {
-          SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
-          SUPABASE_SERVICE_ROLE_KEY:
-            env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
+          EDGE_DB: (env as any).EDGE_DB,
           TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
+          CONNECTOR_STATUS: env.CONNECTOR_STATUS,
         },
         job.tenantId,
         connector
@@ -882,10 +881,9 @@ async function processBackgroundSync(
     try {
       accessToken = await getValidAccessToken(
         {
-          SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
-          SUPABASE_SERVICE_ROLE_KEY:
-            env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
+          EDGE_DB: (env as any).EDGE_DB,
           TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
+          CONNECTOR_STATUS: env.CONNECTOR_STATUS,
         },
         tenantId,
         connector

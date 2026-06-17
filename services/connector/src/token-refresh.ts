@@ -15,7 +15,6 @@
  *   // token is guaranteed non-expired (or throws if refresh fails)
  */
 
-import { createClient } from "@supabase/supabase-js";
 import { encryptToken, decryptToken } from "@integratewise/lib/crypto";
 
 // ---------------------------------------------------------------------------
@@ -38,8 +37,8 @@ export interface ConnectorTokenRow {
 }
 
 export interface TokenRefreshEnv {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  /** D1 connectors token store (integratewise-spine-cache) — DECISION 22, no Supabase. */
+  EDGE_DB: D1Database;
   TOKEN_ENCRYPTION_KEY?: string;
   /** KV namespace for caching decrypted tokens (uses CONNECTOR_STATUS binding) */
   CONNECTOR_STATUS?: KVNamespace;
@@ -199,28 +198,34 @@ export async function getValidAccessToken(
     return cached;
   }
 
-  const sb = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  // 1. Fetch connector record from D1 (CF-only token store)
+  const sql = providerWorkspaceId
+    ? `SELECT * FROM connectors WHERE tenant_id = ? AND provider = ? AND status = 'connected' AND provider_workspace_id = ? LIMIT 1`
+    : `SELECT * FROM connectors WHERE tenant_id = ? AND provider = ? AND status = 'connected' LIMIT 1`;
+  const binds = providerWorkspaceId
+    ? [tenantId, provider, providerWorkspaceId]
+    : [tenantId, provider];
+  const row = await env.EDGE_DB.prepare(sql)
+    .bind(...binds)
+    .first<Record<string, unknown>>();
 
-  // 1. Fetch connector record
-  let query = sb
-    .from("connectors")
-    .select("*")
-    .eq("tenant_id", tenantId)
-    .eq("provider", provider)
-    .eq("status", "connected")
-    .limit(1);
-
-  if (providerWorkspaceId) {
-    query = query.eq("provider_workspace_id", providerWorkspaceId);
-  }
-
-  const { data: rows, error } = await query;
-
-  if (error || !rows || rows.length === 0) {
+  if (!row) {
     throw new TokenExpiredError(provider, `No connected connector found for tenant ${tenantId}`);
   }
 
-  const connector = rows[0] as ConnectorTokenRow;
+  const connector = {
+    ...(row as any),
+    metadata:
+      typeof row.metadata === "string"
+        ? (() => {
+            try {
+              return JSON.parse(row.metadata as string);
+            } catch {
+              return {};
+            }
+          })()
+        : (row.metadata ?? {}),
+  } as ConnectorTokenRow;
   const encKey = env.TOKEN_ENCRYPTION_KEY;
 
   // 2. Check if token is still valid
@@ -315,19 +320,20 @@ export async function getValidAccessToken(
     ? new Date(Date.now() + newTokens.expires_in * 1000).toISOString()
     : null;
 
-  await sb
-    .from("connectors")
-    .update({
-      access_token: encryptedAccess,
-      ...(encryptedRefresh ? { refresh_token: encryptedRefresh } : {}),
-      expires_at: newExpiresAt,
-      tokens_encrypted: !!encKey,
-      metadata: {
-        ...metadata,
-        last_token_refresh: new Date().toISOString(),
-      },
-    })
-    .eq("id", connector.id);
+  await env.EDGE_DB.prepare(
+    `UPDATE connectors SET access_token = ?, refresh_token = COALESCE(?, refresh_token),
+       expires_at = ?, tokens_encrypted = ?, metadata = ?, updated_at = ? WHERE id = ?`
+  )
+    .bind(
+      encryptedAccess,
+      encryptedRefresh ?? null,
+      newExpiresAt,
+      encKey ? 1 : 0,
+      JSON.stringify({ ...metadata, last_token_refresh: new Date().toISOString() }),
+      new Date().toISOString(),
+      connector.id
+    )
+    .run();
 
   // Cache the new plaintext token
   const cacheTtl = newTokens.expires_in
