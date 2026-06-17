@@ -31,11 +31,6 @@ head_sampling_rate = 0.1
 
 # --- Webhook verification secrets ---
 [[secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
-
-[[secrets_store_secrets]]
 binding = "GITHUB_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_WEBHOOK_SECRET"
