@@ -132,6 +132,15 @@ export function WorkplaceLoading({
       if (cancelled) return;
 
       const hasRealFlow = !!realFlow;
+
+      // Demo / Skip (no connectors -> no real jobs will ever arrive): animate to
+      // completion promptly so the user reaches the workbench in a few seconds
+      // instead of staring at 0% until the 3-minute safety timer fires.
+      if (!hasRealFlow) {
+        startGracefulFinish();
+        return;
+      }
+
       // REAL USER FLOW ONLY: when realFlow=true (connectors provided), NEVER auto-finish on timers.
       // Rely exclusively on real subscribeToProgress jobs from normalizer after real creamy.
       // Safety timers only for demo/skip (!realFlow).
