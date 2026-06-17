@@ -26,6 +26,33 @@ export default function AuthCallback() {
     let cancelled = false;
 
     const handleOAuthCallback = async () => {
+      // Social OAuth (Google/GitHub): gateway redirects back with the JWT in the
+      // URL fragment (#token=...) or an ?auth_error=... on failure.
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const fragToken = hash.get("token");
+      const authError = searchParams.get("auth_error") || hash.get("auth_error");
+      if (authError) {
+        setError(`Sign-in failed: ${authError.replace(/_/g, " ")}. Please try again.`);
+        setProcessing(false);
+        return;
+      }
+      if (fragToken) {
+        try {
+          authManager.adoptToken(fragToken);
+          // Strip the token from the URL before navigating.
+          window.history.replaceState({}, "", window.location.pathname);
+          if (cancelled) return;
+          const ru = sessionStorage.getItem(RETURN_URL_KEY);
+          sessionStorage.removeItem(RETURN_URL_KEY);
+          navigate(ru || "/app", { replace: true });
+        } catch (err) {
+          if (cancelled) return;
+          setError(err instanceof Error ? err.message : "Authentication failed");
+          setProcessing(false);
+        }
+        return;
+      }
+
       const code = searchParams.get("code");
       const state = searchParams.get("state");
 

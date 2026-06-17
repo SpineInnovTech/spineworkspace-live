@@ -1406,7 +1406,9 @@ export default {
       path === "/api/v1/auth/signup/" ||
       path === "/api/v1/auth/login/" ||
       path === "/api/v1/auth/me" ||
-      path === "/api/v1/auth/update";
+      path === "/api/v1/auth/update" ||
+      // Social OAuth (Google/GitHub) start + callback — public browser navigations.
+      /^\/api\/v1\/auth\/oauth\/(google|github)\/(start|callback)$/.test(path);
     const isPublicAuthRoute =
       isAuthApiPath &&
       (request.method === "POST" ||

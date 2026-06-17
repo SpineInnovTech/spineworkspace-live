@@ -45,6 +45,8 @@ export interface IAuthManager {
   signUp(email: string, password: string, name?: string): Promise<AuthSession>;
   signOut(): Promise<void>;
   handleCallback(code: string, state: string): Promise<AuthSession>;
+  /** Adopt a JWT issued by the gateway (e.g. social OAuth callback) and start a session. */
+  adoptToken(token: string): AuthSession;
 
   // Internal
   refreshToken(): Promise<string>;
@@ -277,6 +279,14 @@ class AuthManagerImpl implements IAuthManager {
     const data = await response.json();
     const session = this._setSession(data.access_token);
     return session;
+  }
+
+  /**
+   * Adopt a JWT issued by the gateway (social OAuth callback redirects with #token=...).
+   * Sets the session synchronously and notifies listeners (SIGNED_IN).
+   */
+  adoptToken(token: string): AuthSession {
+    return this._setSession(token);
   }
 
   /**
