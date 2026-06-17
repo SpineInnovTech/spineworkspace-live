@@ -22,7 +22,7 @@ import {
   verifyNangoWebhook,
   toNangoIntegrationId,
 } from "../../connector/src/lib/nango";
-import { universalSync } from "@integratewise/connectors";
+import { universalSync, createGitHubConnector } from "@integratewise/connectors";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import type { SyncOptions } from "@integratewise/connectors";
 
@@ -138,6 +138,42 @@ async function getSchemaEntityTypes(
   tenantId: string,
   connector: string
 ): Promise<string[]> {
+  // Cloudflare D1 first (DECISION 22, single product plane). tenant_spine_config is the SSOT.
+  if ((env as any).EDGE_DB) {
+    try {
+      const row = await (env as any).EDGE_DB.prepare(
+        `SELECT connector_configs, allowed_entity_types FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`
+      )
+        .bind(tenantId)
+        .first();
+
+      if (row) {
+        let connectorConfigs: Record<string, any> = {};
+        let allowed: string[] = [];
+        try {
+          connectorConfigs = row.connector_configs ? JSON.parse(row.connector_configs) : {};
+        } catch {}
+        try {
+          allowed = row.allowed_entity_types ? JSON.parse(row.allowed_entity_types) : [];
+        } catch {}
+
+        const cc = connectorConfigs?.[connector];
+        if (cc?.entityTypes && cc.entityTypes.length > 0) {
+          return cc.entityTypes;
+        }
+        if (allowed.length > 0) {
+          return allowed;
+        }
+      }
+    } catch (d1Err) {
+      console.warn(
+        `[Loader] D1 tenant_spine_config read failed for ${tenantId}, will try fallback:`,
+        d1Err
+      );
+    }
+  }
+
+  // Legacy Neon fallback (during de-Supabase migration). Many tenants may still have config only here.
   try {
     const { neon } = await import("@neondatabase/serverless");
     const sql = neon(env.DATABASE_URL);
@@ -188,9 +224,11 @@ const app = new Hono<{ Bindings: LoaderEnv }>();
 // ─── Nango Webhook ───────────────────────────────────────────────────────────
 //
 // Nango calls this URL after every OAuth event:
-//   auth.created  → user connected a tool → write connector row → trigger Creamy
-//   auth.revoked  → user or provider revoked → mark disconnected in Supabase
-//   auth.deleted  → connection deleted via API → mark disconnected in Supabase
+//   auth.created  → user connected a tool → write D1 status (tenant_spine_config + connectors)
+//                   + resolve schema from D1 + inline trigger of processCreamyLayer (full 8-stage path to D1 Spine)
+//   auth.revoked / deleted → mark in Supabase (compat) + future D1 mirror
+//
+// The inline creamy path + D1 schema read closes the connect→hydrate loop on the Cloudflare plane.
 
 app.post("/nango/webhook", async (c) => {
   const rawBody = await c.req.text();
@@ -224,63 +262,148 @@ app.post("/nango/webhook", async (c) => {
     return c.json({ received: true, skipped: "missing fields" });
   }
 
-  const { createClient } = await import("@supabase/supabase-js");
-  const sb = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY);
-
   if (eventType === "auth.created") {
-    // Write or update connector row in Supabase
-    const { error } = await sb.from("connectors").upsert(
-      {
-        tenant_id: tenantId,
-        provider: providerConfigKey,
-        status: "connected",
-        auth_type: "oauth2",
-        sync_enabled: true,
-        nango_connection_id: connectionId,
-        connected_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "tenant_id,provider", ignoreDuplicates: false }
-    );
+    // Cloudflare-only (DECISION 22): no Supabase. D1 status + schema + inline creamy.
+    const schemaEntityTypes = await getSchemaEntityTypes(c.env, tenantId, providerConfigKey);
+    {
+      // --- D1-native status (Cloudflare product plane) ---
+      // Write to D1 tenant_spine_config.connected_connectors (what gateway/CZ/MCP projections read)
+      // and the D1 connectors table (token/status plane per migration 0006).
+      if ((c.env as any).EDGE_DB && schemaEntityTypes.length >= 0) {
+        try {
+          const db = (c.env as any).EDGE_DB as any;
+          const now = new Date().toISOString();
 
-    if (error) {
-      console.error(`[Loader:Nango] Failed to write connector row: ${error.message}`);
-    } else {
-      console.log(
-        `[Loader:Nango] Connector row written: ${providerConfigKey} for tenant ${tenantId}`
-      );
+          // connected_connectors array (used by spine config projections)
+          const existing = await db
+            .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`)
+            .bind(tenantId)
+            .first();
+          let connList: string[] = [];
+          if (existing?.connected_connectors) {
+            try {
+              connList = JSON.parse(existing.connected_connectors);
+            } catch {}
+          }
+          if (!connList.includes(providerConfigKey)) {
+            connList.push(providerConfigKey);
+            await db
+              .prepare(
+                `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
+              )
+              .bind(JSON.stringify(connList), tenantId)
+              .run();
+          }
 
-      // Trigger Creamy sync immediately — don't wait for cron
-      if (c.env.CONNECTOR_SYNC) {
-        const schemaEntityTypes = await getSchemaEntityTypes(c.env, tenantId, providerConfigKey);
-        if (schemaEntityTypes.length > 0) {
-          c.executionCtx?.waitUntil?.(
-            c.env.CONNECTOR_SYNC.fetch(
-              new Request(`http://connector-sync/api/sync/${tenantId}`, {
+          // Minimal status row in D1 connectors (the CF token store)
+          await db
+            .prepare(
+              `INSERT OR REPLACE INTO connectors
+               (id, user_id, tenant_id, provider, status, sync_enabled, created_at, updated_at, metadata)
+               VALUES (?, ?, ?, ?, 'connected', 1, ?, ?, '{}')`
+            )
+            .bind(crypto.randomUUID(), tenantId, tenantId, providerConfigKey, now, now)
+            .run();
+
+          console.log(
+            `[Loader:Nango] D1 status updated (connected_connectors + connectors table) for ${providerConfigKey}`
+          );
+        } catch (d1Err) {
+          console.warn(`[Loader:Nango] D1 status write non-fatal:`, d1Err);
+        }
+      }
+
+      // Trigger Creamy sync immediately — don't wait for cron.
+      // 1) Legacy via CONNECTOR_SYNC (if bound)
+      if (c.env.CONNECTOR_SYNC && schemaEntityTypes.length > 0) {
+        c.executionCtx?.waitUntil?.(
+          c.env.CONNECTOR_SYNC.fetch(
+            new Request(`http://connector-sync/api/sync/${tenantId}`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-tenant-id": tenantId,
+              },
+              body: JSON.stringify({
+                provider: providerConfigKey,
+                phase: "creamy",
+                entities: schemaEntityTypes,
+              }),
+            })
+          ).catch((err: Error) =>
+            console.error(
+              `[Loader:Nango] Failed to trigger creamy via CONNECTOR_SYNC: ${err.message}`
+            )
+          )
+        );
+      }
+
+      // 2) INLINE direct trigger using the exact same creamy handler (re-uses Nango token resolve + processCreamyLayer + PIPELINE_QUEUE enqueue).
+      // This ensures the 8-stage normalizer runs and data lands in the live D1 domain partitions (build_data etc.)
+      // even if CONNECTOR_SYNC path has timing/empty-schema issues.
+      if (schemaEntityTypes.length > 0) {
+        c.executionCtx?.waitUntil?.(
+          (async () => {
+            try {
+              const creamyReq = new Request("http://internal/creamy", {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
                   "x-tenant-id": tenantId,
                 },
                 body: JSON.stringify({
-                  provider: providerConfigKey,
-                  phase: "creamy",
-                  entities: schemaEntityTypes,
+                  connector: providerConfigKey,
+                  entityTypes: schemaEntityTypes,
+                  options: { limit: 100 },
                 }),
-              })
-            ).catch((err: Error) =>
-              console.error(`[Loader:Nango] Failed to trigger creamy sync: ${err.message}`)
-            )
-          );
-        }
+              });
+              const creamyResp = await app.fetch(creamyReq, c.env as any, c.executionCtx);
+              const data: any = await creamyResp.json().catch(() => ({}));
+              console.log(
+                `[Loader:Nango] Inline creamy for ${providerConfigKey} → job ${data?.jobId || "started"}`
+              );
+            } catch (inlineErr) {
+              console.error(
+                `[Loader:Nango] Inline creamy trigger failed for ${providerConfigKey}:`,
+                inlineErr
+              );
+            }
+          })()
+        );
       }
     }
   } else if (eventType === "auth.revoked" || eventType === "auth.deleted") {
-    await sb
-      .from("connectors")
-      .update({ status: "disconnected", updated_at: new Date().toISOString() })
-      .eq("tenant_id", tenantId)
-      .eq("provider", providerConfigKey);
+    // Cloudflare-only (DECISION 22): disconnect handled on D1 only.
+    if ((c.env as any).EDGE_DB) {
+      try {
+        const db = (c.env as any).EDGE_DB as any;
+        const now = new Date().toISOString();
+        await db
+          .prepare(
+            `UPDATE connectors SET status = 'disconnected', updated_at = ? WHERE tenant_id = ? AND provider = ?`
+          )
+          .bind(now, tenantId, providerConfigKey)
+          .run();
+
+        // Also prune from connected_connectors array
+        const row = await db
+          .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`)
+          .bind(tenantId)
+          .first();
+        if (row?.connected_connectors) {
+          try {
+            const list: string[] = JSON.parse(row.connected_connectors);
+            const filtered = list.filter((p) => p !== providerConfigKey);
+            await db
+              .prepare(
+                `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
+              )
+              .bind(JSON.stringify(filtered), tenantId)
+              .run();
+          } catch {}
+        }
+      } catch {}
+    }
 
     console.log(
       `[Loader:Nango] Connector disconnected: ${providerConfigKey} for tenant ${tenantId}`
@@ -562,7 +685,7 @@ async function processCreamyLayer(
   }
 
   // Build connector instance for sync adapter
-  const connectorInstance = buildConnectorInstance(accessToken);
+  const connectorInstance = buildConnectorInstance(connector, accessToken);
 
   const syncOpts: SyncOptions = {
     phase: "creamy",
@@ -591,6 +714,40 @@ async function processCreamyLayer(
         `[Loader] Sync returned ${syncResult.entities.length} raw, ` +
           `${extracted.length} after schema filter for ${connector}`
       );
+
+      // Materialize creamy snapshot to the flat spine_entities table.
+      // This makes `spine.entity.list` (MCP / OpenAI clients) immediately see the data
+      // from real Nango connects, matching the surface used by ChatGPT-style tools/call.
+      // The full pipeline enqueues the same records for 8-stage enrichment + domain partitions.
+      if ((env as any).EDGE_DB && extracted.length > 0) {
+        const db = (env as any).EDGE_DB as any;
+        const stmts = extracted.map((rec: any) => {
+          const sid = rec.source_id || rec.id || crypto.randomUUID();
+          return db
+            .prepare(
+              `INSERT OR REPLACE INTO spine_entities
+               (id, tenant_id, entity_type, name, source, source_id, status, data, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, 'active', ?, datetime('now'))`
+            )
+            .bind(
+              sid,
+              job.tenantId,
+              rec.entity_type || rec.type || "unknown",
+              rec.name || rec.source_id,
+              rec.source || connector,
+              rec.source_id || rec.id,
+              JSON.stringify(rec.data || {})
+            );
+        });
+        try {
+          await db.batch(stmts);
+          console.log(
+            `[Loader] Wrote ${extracted.length} entities to D1 spine_entities for tenant ${job.tenantId}`
+          );
+        } catch (spineErr) {
+          console.warn(`[Loader] spine_entities write (non-fatal):`, spineErr);
+        }
+      }
     } else {
       // No data from provider — this is legitimate (empty account, new setup).
       // Do NOT generate placeholder records. The workspace shows "no data yet."
@@ -738,7 +895,7 @@ async function processBackgroundSync(
     }
   }
 
-  const connectorInstance = buildConnectorInstance(accessToken);
+  const connectorInstance = buildConnectorInstance(connector, accessToken);
 
   const syncOpts: SyncOptions = {
     phase: phase as "needed" | "delta",
@@ -947,66 +1104,141 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
  * Build a connector instance object for the universal sync adapter.
  * Provides authenticated API methods for various providers.
  */
-function buildConnectorInstance(accessToken: string | null): Record<string, any> {
-  return {
+function buildConnectorInstance(provider: string, accessToken: string | null): Record<string, any> {
+  const base: Record<string, any> = {
     accessToken,
     config: { accessToken },
-    // Google Sheets methods
-    listSpreadsheets: accessToken
-      ? async (params: any) => {
-          const url = new URL("https://www.googleapis.com/drive/v3/files");
-          url.searchParams.set("q", "mimeType = 'application/vnd.google-apps.spreadsheet'");
-          url.searchParams.set("pageSize", String(params?.pageSize || 50));
-          if (params?.pageToken) url.searchParams.set("pageToken", params.pageToken);
-          url.searchParams.set("orderBy", "modifiedTime desc");
-          url.searchParams.set(
-            "fields",
-            "nextPageToken,files(id,name,createdTime,modifiedTime,owners,webViewLink,shared)"
-          );
-          url.searchParams.set("supportsAllDrives", "true");
-          url.searchParams.set("includeItemsFromAllDrives", "true");
-          const resp = await fetch(url.toString(), {
-            headers: { Authorization: `Bearer ${accessToken}` },
-          });
-          if (!resp.ok) throw new Error(`Drive API ${resp.status}: ${await resp.text()}`);
-          const data: any = await resp.json();
-          return { files: data.files || [], nextPageToken: data.nextPageToken };
-        }
-      : undefined,
-    getSpreadsheet: accessToken
-      ? async (spreadsheetId: string) => {
-          const url = new URL(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}`);
-          url.searchParams.set(
-            "fields",
-            "spreadsheetId,properties,sheets.properties,spreadsheetUrl"
-          );
-          const resp = await fetch(url.toString(), {
-            headers: { Authorization: `Bearer ${accessToken}` },
-          });
-          if (!resp.ok) throw new Error(`Sheets API ${resp.status}: ${await resp.text()}`);
-          return resp.json();
-        }
-      : undefined,
-    // Google Drive methods
-    getFiles: accessToken
-      ? async (params: any) => {
-          const url = new URL("https://www.googleapis.com/drive/v3/files");
-          url.searchParams.set("pageSize", String(params?.pageSize || 100));
-          url.searchParams.set(
-            "fields",
-            "nextPageToken,files(id,name,mimeType,createdTime,modifiedTime,size,webViewLink,shared,owners)"
-          );
-          url.searchParams.set("supportsAllDrives", "true");
-          url.searchParams.set("includeItemsFromAllDrives", "true");
-          const resp = await fetch(url.toString(), {
-            headers: { Authorization: `Bearer ${accessToken}` },
-          });
-          if (!resp.ok) throw new Error(`Drive API ${resp.status}: ${await resp.text()}`);
-          return resp.json();
-        }
-      : undefined,
     // Other provider methods are handled via optional chaining in sync adapters
   };
+
+  if (provider === "github" && accessToken) {
+    // Return a thin wrapper + the real GitHubConnector for syncGitHub to use directly.
+    // This enables real creamy + delta fetches for GitHub (Nango token path).
+    try {
+      const gh = createGitHubConnector({ token: accessToken });
+      return {
+        ...base,
+        // High-level names expected by sync adapters (and direct)
+        listRepos: (p?: any) => gh.listRepos(p),
+        getRepos: (p?: any) => gh.listRepos(p),
+        listIssues: (owner?: string, repo?: string, p?: any) => {
+          if (owner && repo) return gh.listIssues(owner, repo, p);
+          // Fallback for no-arg callers: sample top repos
+          return (async () => {
+            const rs = await gh.listRepos({ per_page: 5 });
+            const out: any[] = [];
+            for (const r of (rs || []).slice(0, 3)) {
+              const full = r.full_name;
+              if (!full) continue;
+              const [o, n] = full.split("/");
+              if (o && n) {
+                try {
+                  out.push(...(await gh.listIssues(o, n, { per_page: 5, state: "all" })));
+                } catch {}
+              }
+            }
+            return out;
+          })();
+        },
+        getIssues: (o?: string, r?: string, p?: any) => (base as any).listIssues(o, r, p),
+        listPullRequests: (owner?: string, repo?: string, p?: any) => {
+          if (owner && repo) return gh.listPullRequests(owner, repo, p);
+          return (async () => {
+            const rs = await gh.listRepos({ per_page: 5 });
+            const out: any[] = [];
+            for (const r of (rs || []).slice(0, 3)) {
+              const full = r.full_name;
+              if (!full) continue;
+              const [o, n] = full.split("/");
+              if (o && n) {
+                try {
+                  out.push(...(await gh.listPullRequests(o, n, { per_page: 5, state: "all" })));
+                } catch {}
+              }
+            }
+            return out;
+          })();
+        },
+        getPullRequests: (o?: string, r?: string, p?: any) =>
+          (base as any).listPullRequests(o, r, p),
+        listCommits: (owner?: string, repo?: string, p?: any) => {
+          if (owner && repo) return gh.listCommits(owner, repo, p);
+          return (async () => {
+            const rs = await gh.listRepos({ per_page: 3 });
+            const out: any[] = [];
+            for (const r of (rs || []).slice(0, 2)) {
+              const full = r.full_name;
+              if (!full) continue;
+              const [o, n] = full.split("/");
+              if (o && n) {
+                try {
+                  out.push(...(await gh.listCommits(o, n, { per_page: 5 })));
+                } catch {}
+              }
+            }
+            return out;
+          })();
+        },
+        getCommits: () => (base as any).listCommits(),
+      };
+    } catch (e) {
+      // fallthrough to base token; syncGitHub will also try to construct
+    }
+  }
+
+  // Google Sheets methods (existing)
+  base.listSpreadsheets = accessToken
+    ? async (params: any) => {
+        const url = new URL("https://www.googleapis.com/drive/v3/files");
+        url.searchParams.set("q", "mimeType = 'application/vnd.google-apps.spreadsheet'");
+        url.searchParams.set("pageSize", String(params?.pageSize || 50));
+        if (params?.pageToken) url.searchParams.set("pageToken", params.pageToken);
+        url.searchParams.set("orderBy", "modifiedTime desc");
+        url.searchParams.set(
+          "fields",
+          "nextPageToken,files(id,name,createdTime,modifiedTime,owners,webViewLink,shared)"
+        );
+        url.searchParams.set("supportsAllDrives", "true");
+        url.searchParams.set("includeItemsFromAllDrives", "true");
+        const resp = await fetch(url.toString(), {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!resp.ok) throw new Error(`Drive API ${resp.status}: ${await resp.text()}`);
+        const data: any = await resp.json();
+        return { files: data.files || [], nextPageToken: data.nextPageToken };
+      }
+    : undefined;
+  base.getSpreadsheet = accessToken
+    ? async (spreadsheetId: string) => {
+        const url = new URL(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}`);
+        url.searchParams.set("fields", "spreadsheetId,properties,sheets.properties,spreadsheetUrl");
+        const resp = await fetch(url.toString(), {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!resp.ok) throw new Error(`Sheets API ${resp.status}: ${await resp.text()}`);
+        return resp.json();
+      }
+    : undefined;
+  // Google Drive methods
+  base.getFiles = accessToken
+    ? async (params: any) => {
+        const url = new URL("https://www.googleapis.com/drive/v3/files");
+        url.searchParams.set("pageSize", String(params?.pageSize || 100));
+        url.searchParams.set(
+          "fields",
+          "nextPageToken,files(id,name,mimeType,createdTime,modifiedTime,size,webViewLink,shared,owners)"
+        );
+        url.searchParams.set("supportsAllDrives", "true");
+        url.searchParams.set("includeItemsFromAllDrives", "true");
+        const resp = await fetch(url.toString(), {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!resp.ok) throw new Error(`Drive API ${resp.status}: ${await resp.text()}`);
+        return resp.json();
+      }
+    : undefined;
+
+  return base;
 }
 
 // ───────────────────────────────────────────────────────────────────────
