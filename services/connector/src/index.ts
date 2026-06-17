@@ -76,6 +76,23 @@ export default {
       return internalRoutes.fetch(request, env, ctx);
     }
 
+    // Nango Connect — public path the frontend calls; delegate to the internal handler.
+    // Frontend: POST /api/v1/connector/nango/session  → createConnectSession (Nango Connect UI token)
+    //           POST /api/v1/connector/nango/disconnect → deleteNangoConnection
+    if (
+      pathname === "/api/v1/connector/nango/session" ||
+      pathname === "/api/v1/connector/nango/disconnect"
+    ) {
+      const internalUrl = new URL(request.url);
+      internalUrl.pathname = pathname.replace("/api/v1/connector", "/internal");
+      const internalReq = new Request(internalUrl.toString(), {
+        method: request.method,
+        headers: request.headers,
+        body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
+      });
+      return internalRoutes.fetch(internalReq, env, ctx);
+    }
+
     if (pathname === "/api/v1/loader" || pathname.startsWith("/api/v1/loader/")) {
       const loaderPath = pathname.replace(/^\/api\/v1\/loader/, "/internal") || "/internal";
       const loaderUrl = new URL(request.url);

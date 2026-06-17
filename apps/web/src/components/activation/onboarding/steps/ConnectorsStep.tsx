@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { connector, apiFetch } from "@/lib/api-client";
+import Nango from "@nangohq/frontend";
 import { selectConnectors } from "@/lib/projection/connector-projection";
 
 export interface ConnectorSelection {
@@ -446,37 +447,43 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
   }, []);
 
   const initiateOAuth = useCallback(
-    async (provider: string, flowType: "A" | "B" | "C"): Promise<boolean> => {
+    async (provider: string, _flowType: "A" | "B" | "C"): Promise<boolean> => {
+      // Nango Connect (DECISION 22): Nango brokers OAuth for 800+ providers — no
+      // per-provider client secret in our env, no full-page redirect (an in-app modal).
+      // On success Nango fires connection.created → webhook-ingress → pipeline → creamy.
       try {
         setOauthStatus((prev) => ({ ...prev, [provider]: "connecting" }));
+        const { session_token } = await connector.nangoSession(provider);
 
-        const result = await connector.authorize(provider);
-
-        if (result.authUrl) {
-          // Store state for CSRF verification
-          if (result.state) {
-            sessionStorage.setItem(`iw_oauth_state_${provider}`, result.state);
-          }
-          // Store resume context so OAuthCallbackPage redirects back here
-          sessionStorage.setItem("iw_onboarding_resume", "1");
-          sessionStorage.setItem("iw_onboarding_resume_url", window.location.href);
-          // Store which flow type this connector was so we can re-select on return
-          sessionStorage.setItem("iw_onboarding_last_connected_flow", flowType);
-          // Full redirect (not popup) — OAuthCallbackPage handles the return
-          window.location.href = result.authUrl;
-          return true; // Won't reach here — page navigates away
-        }
-
-        // Provider doesn't need OAuth (e.g., already connected or API key)
-        if (result.authReady) {
-          setOauthStatus((prev) => ({ ...prev, [provider]: "connected" }));
-          return true;
-        }
-
-        setOauthStatus((prev) => ({ ...prev, [provider]: "pending" }));
-        return true;
+        return await new Promise<boolean>((resolve) => {
+          const nango = new Nango();
+          let settled = false;
+          const finish = (ok: boolean, status: "connected" | "pending" | "failed") => {
+            if (settled) return;
+            settled = true;
+            setOauthStatus((prev) => ({ ...prev, [provider]: status }));
+            resolve(ok);
+          };
+          const ui = nango.openConnectUI({
+            onEvent: (event) => {
+              if (event.type === "connect") {
+                try {
+                  ui.close();
+                } catch {
+                  /* ignore */
+                }
+                finish(true, "connected");
+              } else if (event.type === "close") {
+                finish(false, "pending");
+              } else if (event.type === "error") {
+                finish(false, "failed");
+              }
+            },
+          });
+          ui.setSessionToken(session_token);
+        });
       } catch (err) {
-        console.warn(`[ConnectorsStep] OAuth init failed for ${provider}:`, err);
+        console.warn(`[ConnectorsStep] Nango connect failed for ${provider}:`, err);
         setOauthStatus((prev) => ({ ...prev, [provider]: "failed" }));
         return false;
       }
@@ -488,33 +495,22 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
     setIsSubmitting(true);
 
     const dbProviders = catalog.filter((c) => c.authType === "database").map((c) => c.id);
+    const connected: ConnectorSelection[] = [];
 
-    // First pass: mark database connectors as connected, identify OAuth-needed ones
-    const oauthNeeded: Array<{ provider: string; flowType: "A" | "B" | "C" }> = [];
-
+    // Open the Nango Connect modal for each selected OAuth connector, in order.
+    // Database/API-key and already-connected providers pass straight through.
     for (const [provider, flowType] of selectedConnectors.entries()) {
-      if (dbProviders.includes(provider)) {
+      if (dbProviders.includes(provider) || oauthStatus[provider] === "connected") {
         setOauthStatus((prev) => ({ ...prev, [provider]: "connected" }));
-      } else if (oauthStatus[provider] !== "connected") {
-        oauthNeeded.push({ provider, flowType });
+        connected.push({ provider, flowType });
+        continue;
       }
+      const ok = await initiateOAuth(provider, flowType);
+      if (ok) connected.push({ provider, flowType });
     }
 
-    // If any connector needs OAuth, redirect to the first one
-    // After OAuth completes, user returns here and we check again on next Launch click
-    if (oauthNeeded.length > 0) {
-      const first = oauthNeeded[0];
-      await initiateOAuth(first.provider, first.flowType);
-      // Page will redirect — execution stops here
-      return;
-    }
-
-    // All connectors are connected or failed — build payload with only connected ones
-    const connectors: ConnectorSelection[] = Array.from(selectedConnectors.entries())
-      .filter(([provider]) => oauthStatus[provider] === "connected")
-      .map(([provider, flowType]) => ({ provider, flowType }));
-
-    onComplete({ connectors });
+    // Proceed with whatever connected — creamy hydration runs for those providers.
+    onComplete({ connectors: connected });
     setIsSubmitting(false);
   };
 
