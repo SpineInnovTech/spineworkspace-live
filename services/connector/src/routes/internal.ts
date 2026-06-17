@@ -93,14 +93,36 @@ app.post("/internal/nango/disconnect", async (c) => {
       tenantId
     );
 
-    // Mark disconnected in Supabase
-    const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY);
-    await sb
-      .from("connectors")
-      .update({ status: "disconnected", updated_at: new Date().toISOString() })
-      .eq("tenant_id", tenantId)
-      .eq("provider", integration_id);
+    // Mark disconnected in D1 (CF-only token store — DECISION 22)
+    if ((c.env as any).EDGE_DB) {
+      const db = (c.env as any).EDGE_DB as D1Database;
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          `UPDATE connectors SET status = 'disconnected', updated_at = ? WHERE tenant_id = ? AND provider = ?`
+        )
+        .bind(now, tenantId, integration_id)
+        .run();
+      // Prune from the tenant_spine_config.connected_connectors projection array.
+      const row = await db
+        .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ connected_connectors?: string }>();
+      if (row?.connected_connectors) {
+        try {
+          const list: string[] = JSON.parse(row.connected_connectors);
+          const filtered = list.filter((p) => p !== integration_id);
+          await db
+            .prepare(
+              `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
+            )
+            .bind(JSON.stringify(filtered), tenantId)
+            .run();
+        } catch {
+          /* ignore malformed array */
+        }
+      }
+    }
 
     return c.json({ success: true, disconnected: integration_id });
   } catch (err) {
