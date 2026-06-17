@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 
 import { useFabric, useFabricSubscribe } from "./fabric-engine";
+import CustomerZeroVerification from "@/components/l1/admin/customer-zero-verification";
 
 import type {
   FabricManifest,
@@ -56,7 +57,7 @@ import type {
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type TabId = "health" | "slots" | "roles" | "manifest" | "doppler";
+type TabId = "health" | "slots" | "roles" | "manifest" | "doppler" | "cz-verification";
 
 interface TabDef {
   id: TabId;
@@ -118,6 +119,7 @@ const TABS: TabDef[] = [
   { id: "roles", label: "Role Gates", icon: <Shield className="w-4 h-4" /> },
   { id: "manifest", label: "Manifest", icon: <Database className="w-4 h-4" /> },
   { id: "doppler", label: "Doppler Config", icon: <Settings className="w-4 h-4" /> },
+  { id: "cz-verification", label: "CZ Verification", icon: <Eye className="w-4 h-4" /> },
 ];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -881,6 +883,7 @@ export function FabricAdminPanel() {
         {activeTab === "roles" && <RoleGatesTab manifest={manifest} />}
         {activeTab === "manifest" && <ManifestInspectorTab manifest={manifest} />}
         {activeTab === "doppler" && <DopplerConfigTab manifest={manifest} />}
+        {activeTab === "cz-verification" && <CustomerZeroVerification />}
       </div>
     </div>
   );

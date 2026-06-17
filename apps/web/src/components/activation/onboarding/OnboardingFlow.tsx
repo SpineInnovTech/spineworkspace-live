@@ -233,10 +233,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
       let creamyJobId: string | undefined;
 
-      // Initialize Spine schema + kick off sync jobs.
-      // Resilient: backend init failures do NOT block the activation flow.
-      // The AILoader → Normalizer → Spine stages run as the visual pipeline,
-      // and connector hydration is retried in the background (handleWorkplaceReady).
+      // For REAL user flow only: call initializeSpine which triggers real creamy for the selected connectors.
+      // Real path requires success to get jobId and proceed. Errors are surfaced (see CZ Verification panel).
+      // Demo/skip (no connectors) tolerated with fallbacks.
+      const isRealFlow = connectorsData.connectors.length > 0;
       try {
         const result = await initializeSpine({
           domain: domain as any,
@@ -246,20 +246,28 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         });
         creamyJobId = result.syncJobs?.[0]?.jobId;
       } catch (err) {
-        console.warn(
-          "[Onboarding] Spine initialize deferred (backend init failed, continuing to loader):",
+        console.error(
+          "[Onboarding] initializeSpine failed for REAL user flow — check verification panel",
           err
         );
+        if (isRealFlow) {
+          // For real user flow, do not fake advance. Surface error.
+          setError(
+            "Failed to initialize spine/hydration for real connectors. See CZ Verification panel."
+          );
+          setIsLoading(false);
+          return; // do not advance to loader
+        }
+        // only for pure skip/demo allow continue
       }
 
-      // Store connector data + any running job ID for AILoader
+      // Store connector data + any running job ID for AILoader (real jobId only for real connectors)
       setData((prev) => ({
         ...prev,
         connectors: connectorsData.connectors,
         creamyJobId,
       }));
 
-      // Always advance: AILoader (creamy layer) → WorkplaceLoading (normalizer)
       setCurrentStep(4);
       setIsLoading(false);
     },
@@ -298,7 +306,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           userName: data.workspaceName || user.name || user.email?.split("@")[0] || "User",
         });
       } catch (err) {
-        console.warn("[Onboarding] updateUser sync deferred:", err);
+        console.error("[Onboarding] updateUser sync failed for real flow:", err);
       }
     }
 
@@ -314,7 +322,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         workspaceType: data.workspaceType,
         connectors: data.connectors.map((c) => c.provider),
       },
-    }).catch(() => console.warn("[Onboarding] completeOnboarding deferred (non-fatal)"));
+    }).catch((err) => {
+      console.error("[Onboarding] completeOnboarding failed for real user flow:", err);
+    });
 
     const tenantId = user?.tenant_id;
     if (tenantId) {
@@ -322,12 +332,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         "/api/v1/subscriptions",
         { method: "POST", body: JSON.stringify({ tenantId, planId: "free" }) },
         "CreateFreeSubscription"
-      ).catch(() => console.warn("[Onboarding] Free subscription deferred"));
+      ).catch((err) => {
+        console.error("[Onboarding] Free subscription failed for real flow:", err);
+      });
     }
 
-    triggerConnectorHydration().catch(() =>
-      console.warn("[Onboarding] Hydration deferred to next app load")
-    );
+    triggerConnectorHydration().catch((err) => {
+      console.error("[Onboarding] Hydration trigger failed for real flow:", err);
+    });
 
     // 3. Clear draft + hand off to AppShell (stage → workspace). Always runs.
     finishingRef.current = true;
@@ -404,6 +416,8 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             domain={activeDomain}
             onStart={async () => {}}
             onReady={handleWorkplaceReady}
+            realFlow={!!data.connectors && data.connectors.length > 0} // enforce real user flow only when connectors provided
+            tenantId={user?.tenant_id}
           />
         );
 

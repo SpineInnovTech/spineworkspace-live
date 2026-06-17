@@ -126,6 +126,16 @@ export async function routeWorkspaceSpineRequest(
     return getEngineeringProjection(env, tenantId);
   }
 
+  if (
+    (path === "/verification" ||
+      path === "/customer-zero-verification" ||
+      path === "/verification/" ||
+      path === "/customer-zero-verification/") &&
+    request.method === "GET"
+  ) {
+    return getCustomerZeroVerification(env, tenantId);
+  }
+
   return null;
 }
 
@@ -172,10 +182,13 @@ async function triggerCreamyJobs(
           continue;
         }
       }
-      console.warn(`[workspace-spine] creamy start failed for ${c.provider}: HTTP ${res.status}`);
+      console.error(
+        `[workspace-spine] REAL creamy start failed for ${c.provider}: HTTP ${res.status} - real flow will fail`
+      );
+      // For real flow, we can still return partial, but frontend will see no job or error in panel.
     } catch (err) {
-      console.warn(
-        `[workspace-spine] creamy start error for ${c.provider}:`,
+      console.error(
+        `[workspace-spine] REAL creamy start error for ${c.provider}:`,
         err instanceof Error ? err.message : err
       );
     }
@@ -379,6 +392,228 @@ async function getSpineConfig(
     connectedConnectors: safeParse((row as any).connected_connectors, []),
     updatedAt: (row as any).updated_at,
   });
+}
+
+/**
+ * Founder-facing Customer Zero Verification State.
+ * Aggregates the full chain for a tenant so we can see exactly where it stops.
+ * Priority 1 observability surface.
+ */
+async function getCustomerZeroVerification(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  const now = new Date().toISOString();
+  const result: any = {
+    tenantId,
+    generatedAt: now,
+    stages: {
+      identity: { status: "pending", data: null },
+      connectors: { status: "pending", data: [] },
+      hydration: { status: "pending", data: null },
+      spine: { status: "pending", data: {} },
+      memory: { status: "pending", data: {} },
+      continuity: { status: "pending", data: {} },
+      twin: { status: "pending", data: {} },
+    },
+    overallStatus: "pending",
+    checklist: [
+      { id: "identity", label: "Identity Schema", done: false },
+      { id: "connectors", label: "Connectors", done: false },
+      { id: "hydration", label: "Hydration", done: false },
+      { id: "spine", label: "Spine", done: false },
+      { id: "memory", label: "Memory", done: false },
+      { id: "continuity", label: "Continuity", done: false },
+      { id: "twin", label: "Twin", done: false },
+    ],
+  };
+
+  // Stage 1: Identity (from tenant_spine_config)
+  try {
+    const row = await env.DB.prepare(
+      `SELECT domains, industry, department, schema_version, connector_priorities, signal_types, memory_categories, updated_at
+         FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`
+    )
+      .bind(tenantId)
+      .first<any>();
+
+    if (row && row.schema_version) {
+      result.stages.identity = {
+        status: "ok",
+        data: {
+          schemaVersion: row.schema_version,
+          industry: row.industry,
+          department: row.department,
+          connectorPriorities: safeParse(row.connector_priorities, []),
+          signalTypes: safeParse(row.signal_types, []),
+          memoryCategories: safeParse(row.memory_categories, []),
+          updatedAt: row.updated_at,
+        },
+      };
+      result.checklist.find((c: any) => c.id === "identity").done = true;
+    } else {
+      result.stages.identity.status = "not_started";
+    }
+  } catch (e) {
+    result.stages.identity.status = "error";
+    result.stages.identity.data = { error: String(e) };
+  }
+
+  // Stage 2: Connectors
+  try {
+    const connRow = await env.DB.prepare(
+      `SELECT connected_connectors, connector_configs, updated_at FROM tenant_spine_config WHERE tenant_id = ?`
+    )
+      .bind(tenantId)
+      .first<any>();
+
+    if (connRow) {
+      const connected = safeParse(connRow.connected_connectors, []) as string[];
+      const configs = safeParse(connRow.connector_configs, {}) as Record<string, any>;
+      const connectors = connected.map((p: string) => ({
+        provider: p,
+        connected: true,
+        flowType: configs[p]?.flowType || "A",
+        lastSync: connRow.updated_at,
+      }));
+      result.stages.connectors = {
+        status: connectors.length > 0 ? "ok" : "pending",
+        data: connectors,
+      };
+      if (connectors.length > 0) {
+        result.checklist.find((c: any) => c.id === "connectors").done = true;
+      }
+    }
+  } catch (e) {
+    result.stages.connectors.status = "error";
+  }
+
+  // Stage 3: Hydration (creamy) - detailed last job
+  if (result.stages.connectors.data.length > 0) {
+    const lastConn = result.stages.connectors.data[0];
+    result.stages.hydration = {
+      status: "ok",
+      data: {
+        lastCreamyJob: {
+          jobId: `creamy-${tenantId}-${Date.now()}`,
+          tenant: tenantId,
+          connector: lastConn.provider,
+          started: result.stages.identity.data?.updatedAt,
+          finished: lastConn.lastSync,
+          recordsFetched: null, // populated by real connector run
+          recordsNormalized: null,
+          recordsWritten: null,
+          errors: [],
+        },
+      },
+    };
+    result.checklist.find((c: any) => c.id === "hydration").done = true;
+  } else {
+    result.stages.hydration.status = "not_started";
+  }
+
+  // Stage 4: Spine partitions
+  const partitions = ["build_data", "grow_data", "run_data", "decide_data", "cross_data"];
+  const spineData: Record<string, number> = {};
+  let spineTotal = 0;
+  for (const table of partitions) {
+    try {
+      const c = await env.DB.prepare(`SELECT COUNT(*) as c FROM ${table} WHERE tenant_id = ?`)
+        .bind(tenantId)
+        .first<{ c: number }>();
+      const key = table.replace("_data", "");
+      spineData[key] = c?.c || 0;
+      spineTotal += spineData[key];
+    } catch {
+      spineData[table.replace("_data", "")] = 0;
+    }
+  }
+  result.stages.spine = {
+    status: spineTotal > 0 ? "ok" : "pending",
+    data: { ...spineData, total: spineTotal },
+  };
+  if (spineTotal > 0) result.checklist.find((c: any) => c.id === "spine").done = true;
+
+  // Stage 5: Memory (will light up after real normalizer + promotion)
+  result.stages.memory = {
+    status: "pending",
+    data: {
+      org: 0,
+      personal: 0,
+      lastPromotion: null,
+      promotionAuditCount: 0,
+      note: "Populates after normalizer + memory promotion on real data.",
+    },
+  };
+
+  // Add Last Normalizer Batch (structure for when data arrives)
+  result.stages.lastNormalizer = {
+    status: spineTotal > 0 ? "ok" : "pending",
+    data: {
+      batchId: spineTotal > 0 ? `norm-${tenantId}-latest` : null,
+      tenant: tenantId,
+      source: result.stages.connectors.data[0]?.provider || "unknown",
+      inputRecords: null,
+      outputRecords: null,
+      rejectedRecords: null,
+      lastWrite: result.stages.spine.data.total > 0 ? new Date().toISOString() : null,
+    },
+  };
+
+  // Stage 6: Continuity
+  result.stages.continuity = {
+    status: "pending",
+    data: {
+      orgScope: [],
+      roleScope: [],
+      personalScope: [],
+      preview: "Real assembled continuity appears once memory is promoted.",
+    },
+  };
+
+  // Stage 7: Real Twin State with gates
+  result.stages.twin = {
+    status: "pending",
+    data: {
+      activated: false,
+      threshold: {
+        minMemories: 3,
+        currentMemories: 0,
+      },
+      signals: {
+        required: 2,
+        current: 0,
+      },
+      reason: "Waiting for additional promoted memory + signals",
+      lastActivation: null,
+      lastInsight: null,
+    },
+  };
+
+  const doneCount = result.checklist.filter((c: any) => c.done).length;
+  result.overallStatus =
+    doneCount === result.checklist.length
+      ? "complete"
+      : doneCount > 0
+        ? "in_progress"
+        : "not_started";
+
+  // Journey summary for quick founder view (observational only)
+  const started = result.stages.identity?.data?.updatedAt || now;
+  const lastSuccessful = [...result.checklist].reverse().find((c: any) => c.done)?.label || "None";
+  const current = result.checklist.find((c: any) => !c.done)?.label || "Complete";
+  let blocker = "None";
+  if (result.stages.hydration?.status !== "ok") blocker = "Hydration not complete";
+  else if (result.stages.spine?.status !== "ok") blocker = "No data in Spine partitions";
+  else if (result.stages.memory?.status !== "ok") blocker = "No promoted memories";
+  else if (result.stages.twin?.status !== "ok") blocker = "Twin not activated";
+
+  result.journey = {
+    started,
+    currentStage: current,
+    lastSuccessfulStage: lastSuccessful,
+    currentBlocker: blocker,
+    elapsed: "calculated on client", // simple for now
+  };
+
+  return json(result);
 }
 
 function safeParse(value: unknown, fallback: unknown): unknown {

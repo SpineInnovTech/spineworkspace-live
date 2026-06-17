@@ -35,8 +35,10 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
   // Select domain-specific messages, fallback to generic
   const messages = DOMAIN_EXTRACTION_MESSAGES[domain] || ANALYSIS_MESSAGES;
 
-  // Poll for real creamy progress (wired via initialize-spine -> CONNECTOR creamy job).
-  // Simulation only when no jobId (e.g. Skip connectors path). Real path waits for backend.
+  // REAL USER FLOW ONLY.
+  // - If jobId present (real connectors selected and initializeSpine succeeded): STRICT real polling only.
+  //   No simulation, no auto-finish on timeout/failure. Errors surfaced for debugging via CZ Verification panel.
+  // - If no jobId: simulation (demo/skip mode only).
   useEffect(() => {
     let interval: NodeJS.Timeout;
     let simInterval: NodeJS.Timeout;
@@ -52,9 +54,10 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
       setTimeout(() => mounted && onComplete(), 800);
     };
 
-    // Simulation only for no-jobId paths (Skip). Real connectors provide jobId.
+    // Simulation ONLY for no-jobId (explicit Skip / demo mode).
+    // Real user flow (when connectors selected) MUST use real jobId and real backend completion.
     const startSimulation = () => {
-      if (completed || simInterval || jobId) return; // do not simulate when real job expected
+      if (completed || simInterval || jobId) return;
       let pct = progress?.progress?.percentage || 0;
       simInterval = setInterval(() => {
         if (!mounted) return;
@@ -70,7 +73,7 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
 
     const checkProgress = async () => {
       if (!jobId) {
-        startSimulation();
+        startSimulation(); // only for explicit skip/demo
         return;
       }
       try {
@@ -81,18 +84,19 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
         if (data.status === "completed") {
           finish();
         } else if (data.status === "failed") {
-          // For go-live: surface failure instead of hiding. Caller can decide.
-          // Keep minimal fallback only after many fails.
-          console.error("[AILoader] Creamy job failed", data);
-          // Do not auto-simulate on real job failure — let it error or timeout
+          console.error("[AILoader] REAL Creamy job failed for real user flow", data);
+          setError("Creamy hydration failed. Check verification panel and backend logs.");
+          // Do NOT simulate or auto-finish for real path. Let user see failure.
         }
       } catch (err) {
         failedPolls += 1;
-        console.warn("[AILoader] Progress check failed, attempt", failedPolls, err);
-        if (failedPolls >= 8) {
-          // higher tolerance for real backend
-          // last resort simulation only if we had a jobId but it never responded
-          startSimulation();
+        console.warn("[AILoader] Progress check failed (real flow), attempt", failedPolls, err);
+        if (failedPolls >= 12) {
+          // high tolerance, then surface error only
+          setError(
+            "Real creamy job not responding after many polls. Backend may still be processing or failed."
+          );
+          // no simulation for real jobId
         }
       }
     };
@@ -100,12 +104,18 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
     checkProgress();
     interval = setInterval(checkProgress, 2000);
 
-    // Longer safety for real jobs (creamy + pipeline can take time)
+    // For real jobId: long timeout but only log + error, do not auto-advance or simulate.
+    // Real user flow must wait for actual completion or explicit failure.
     const safety = setTimeout(() => {
       if (jobId && !completed) {
-        console.warn("[AILoader] Real job timeout — advancing (backend may still be running)");
+        console.error(
+          "[AILoader] REAL job timeout after 45s - real user flow did not complete. Do not fake success."
+        );
+        setError(
+          "Real creamy job timed out. Check connectors, pipeline, and verification panel for status."
+        );
       }
-      startSimulation();
+      // NO startSimulation for real jobId
     }, 45000);
 
     return () => {

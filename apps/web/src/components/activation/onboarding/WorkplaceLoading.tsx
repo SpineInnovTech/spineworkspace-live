@@ -16,6 +16,8 @@ interface WorkplaceLoadingProps {
   domain: string;
   onReady: () => void;
   onStart?: () => Promise<void> | void;
+  realFlow?: boolean; // true only for real user connectors, not skip/demo
+  tenantId?: string;
 }
 
 interface LoadingStep {
@@ -52,7 +54,13 @@ const INITIAL_STEPS: LoadingStep[] = [
   },
 ];
 
-export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingProps) {
+export function WorkplaceLoading({
+  domain,
+  onReady,
+  onStart,
+  realFlow,
+  tenantId,
+}: WorkplaceLoadingProps) {
   // Select domain-specific steps, fallback to generic
   const domainSteps = DOMAIN_NORMALIZER_STEPS[domain];
   const initialSteps: LoadingStep[] = domainSteps
@@ -123,20 +131,30 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
 
       if (cancelled) return;
 
-      // Hard safety only as last resort for real activation (longer for pipeline).
-      // When real jobs are flowing from creamy -> pipeline, rely on subscribeToProgress.
-      hardSafetyTimer = window.setTimeout(startGracefulFinish, 60000);
+      const hasRealFlow = !!realFlow;
+      // REAL USER FLOW ONLY: when realFlow=true (connectors provided), NEVER auto-finish on timers.
+      // Rely exclusively on real subscribeToProgress jobs from normalizer after real creamy.
+      // Safety timers only for demo/skip (!realFlow).
+      hardSafetyTimer = window.setTimeout(() => {
+        if (!hasRealFlow) {
+          startGracefulFinish();
+        } else {
+          console.error(
+            "[WorkplaceLoading] REAL user flow: timeout reached but real jobs expected. No fake finish. Observe via CZ Verification panel."
+          );
+        }
+      }, 180000); // 3min for full real pipeline normalizer
 
       unsubscribe = subscribeToProgress(
         (jobs) => {
           if (jobs.length === 0) {
             setProgress((p) => (p > 0 ? p : 5));
             updateSteps(5);
-            if (!fallbackTimer) {
+            if (!fallbackTimer && !hasRealFlow) {
               fallbackTimer = window.setTimeout(async () => {
                 if (cancelled || finishedRef.current) return;
                 try {
-                  const ready = await checkWorkspaceReady("current");
+                  const ready = await checkWorkspaceReady(tenantId || "current");
                   if (ready) {
                     finish();
                     return;
@@ -144,8 +162,8 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
                 } catch {
                   // ignore
                 }
-                // only finish on empty if no real activity after long time
-              }, 30000);
+                // only auto-finish if no real jobs expected
+              }, 60000);
             }
             return;
           }
@@ -167,7 +185,7 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
           }
         },
         (error) => {
-          console.warn("[WorkplaceLoading] Progress error:", error);
+          console.error("[WorkplaceLoading] Progress error in real flow:", error);
         }
       );
     };
@@ -180,7 +198,7 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
       if (hardSafetyTimer) window.clearTimeout(hardSafetyTimer);
       unsubscribe?.();
     };
-  }, [onReady, onStart]);
+  }, [onReady, onStart, realFlow, tenantId]);
 
   const updateSteps = (percent: number) => {
     setSteps((current) => {
