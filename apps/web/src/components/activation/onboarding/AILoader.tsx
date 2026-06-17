@@ -35,9 +35,8 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
   // Select domain-specific messages, fallback to generic
   const messages = DOMAIN_EXTRACTION_MESSAGES[domain] || ANALYSIS_MESSAGES;
 
-  // Poll for progress every 2 seconds. Falls back to a simulated progress
-  // run when there is no jobId or the backend is unavailable, so the
-  // activation pipeline always advances to the workbench.
+  // Poll for real creamy progress (wired via initialize-spine -> CONNECTOR creamy job).
+  // Simulation only when no jobId (e.g. Skip connectors path). Real path waits for backend.
   useEffect(() => {
     let interval: NodeJS.Timeout;
     let simInterval: NodeJS.Timeout;
@@ -53,9 +52,9 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
       setTimeout(() => mounted && onComplete(), 800);
     };
 
-    // Simulated progress — used when no real job is available
+    // Simulation only for no-jobId paths (Skip). Real connectors provide jobId.
     const startSimulation = () => {
-      if (completed || simInterval) return;
+      if (completed || simInterval || jobId) return; // do not simulate when real job expected
       let pct = progress?.progress?.percentage || 0;
       simInterval = setInterval(() => {
         if (!mounted) return;
@@ -71,7 +70,6 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
 
     const checkProgress = async () => {
       if (!jobId) {
-        // No backend job — run the visual simulation
         startSimulation();
         return;
       }
@@ -83,14 +81,17 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
         if (data.status === "completed") {
           finish();
         } else if (data.status === "failed") {
-          // Backend failed — fall back to simulation rather than dead-ending
-          startSimulation();
+          // For go-live: surface failure instead of hiding. Caller can decide.
+          // Keep minimal fallback only after many fails.
+          console.error("[AILoader] Creamy job failed", data);
+          // Do not auto-simulate on real job failure — let it error or timeout
         }
       } catch (err) {
         failedPolls += 1;
         console.warn("[AILoader] Progress check failed, attempt", failedPolls, err);
-        // After 3 failed polls, assume backend unavailable and simulate
-        if (failedPolls >= 3) {
+        if (failedPolls >= 8) {
+          // higher tolerance for real backend
+          // last resort simulation only if we had a jobId but it never responded
           startSimulation();
         }
       }
@@ -99,8 +100,13 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
     checkProgress();
     interval = setInterval(checkProgress, 2000);
 
-    // Hard safety net: never let activation hang longer than 20s
-    const safety = setTimeout(() => startSimulation(), 12000);
+    // Longer safety for real jobs (creamy + pipeline can take time)
+    const safety = setTimeout(() => {
+      if (jobId && !completed) {
+        console.warn("[AILoader] Real job timeout — advancing (backend may still be running)");
+      }
+      startSimulation();
+    }, 45000);
 
     return () => {
       mounted = false;

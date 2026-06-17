@@ -18,7 +18,6 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { initializeSpine, completeOnboarding } from "@/api/workspace";
-import { legacySpine } from "@/lib/api-client";
 import { apiFetch } from "@/lib/api-client";
 import { triggerConnectorHydration } from "@/lib/onboarding-api";
 import { useAuth } from "@/components/core/auth/auth-provider";
@@ -157,20 +156,19 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       });
 
       try {
-        await legacySpine.initialize({
-          connectedApps: [],
-          role: department,
-          userName: user?.email?.split("@")[0] || "User",
-          activeCtx,
-          orgType: "PRODUCT",
-          industry: initData.industry || null,
-          departments: [department],
-          workspaceName: null,
-          linkKnowledgeUIToEntity360: "yes",
+        // Use the canonical D1-direct initialize-spine (wired in gateway to hydrateSpineSchema + creamy trigger)
+        await initializeSpine({
+          domain: domain as any,
+          industry: initData.industry,
+          department,
+          connectors: [], // early schema only; real connectors come in step 3
         });
-        console.log("[Onboarding] Spine schema initialized successfully");
+        console.log("[Onboarding] Spine schema initialized successfully via initializeSpine");
       } catch (err) {
-        console.warn("[Onboarding] Spine init (legacy) failed, continuing:", err);
+        console.warn(
+          "[Onboarding] Spine init deferred (non-fatal, will retry in connectors step):",
+          err
+        );
       }
 
       setData((prev) => ({ ...prev, spineInitialized: true }));

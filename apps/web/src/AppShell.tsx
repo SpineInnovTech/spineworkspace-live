@@ -314,21 +314,31 @@ function WorkspaceApp() {
   }, [auth.loading, auth.user, stage]);
 
   // ── Tenant provisioning (new users) ───────────────────────────────────
-  // Resolves tenant_id by refreshing the session until the DB trigger's
-  // raw_app_meta_data write is visible in the JWT. Covers both email/password
-  // signup (where signUp already refreshed) and OAuth signup (redirect-based).
+  // Robust wait for tenant_id (from D1 write in signup) to appear in the JWT/app_metadata.
+  // Polls refresh + /me until tenant_id is present. Covers email signup and OAuth redirect cases.
+  // Everything for tenant isolation (spine, connectors, projections) depends on this.
   useEffect(() => {
     if (stage !== "provisioning") return;
     let cancelled = false;
 
     (async () => {
-      for (let attempt = 0; attempt < 6 && !cancelled; attempt++) {
-        const refreshed = await authRef.current.refreshSession();
-        if (refreshed?.user?.app_metadata?.tenant_id) {
-          console.log("[AppShell] tenant_id resolved during provisioning, attempt", attempt + 1);
-          break;
+      const MAX_ATTEMPTS = 15; // ~12-15s max for slow D1/CF propagation
+      for (let attempt = 0; attempt < MAX_ATTEMPTS && !cancelled; attempt++) {
+        try {
+          const refreshed = await authRef.current.refreshSession();
+          const tid = refreshed?.user?.app_metadata?.tenant_id || authRef.current.user?.tenant_id;
+          if (tid) {
+            console.log(
+              "[AppShell] tenant_id resolved during provisioning, attempt",
+              attempt + 1,
+              tid
+            );
+            break;
+          }
+        } catch (e) {
+          // ignore transient
         }
-        await new Promise((r) => setTimeout(r, 500));
+        await new Promise((r) => setTimeout(r, 800));
       }
       if (!cancelled) {
         setStage("onboarding");
