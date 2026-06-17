@@ -759,58 +759,114 @@ app.get("/v1/tenants/:tenantId/usage", async (c) => {
 // ============================================================================
 
 /**
- * Supabase client helper — uses service role key for backend access.
- * Writes to the Supabase `connectors` table (which has RLS + service_role policy).
+ * Connectors store — D1-backed (DECISION 22: Cloudflare-only product plane).
+ * Same select/upsert/update interface as before, but reads/writes the D1
+ * `connectors` table instead of Supabase PostgREST. Connectors-table aware:
+ * JSON fields (metadata, scopes), boolean fields (sync_enabled, tokens_encrypted),
+ * and null-normalized conflict keys (tenant_id → '', provider_workspace_id → 'default').
+ * Tokens remain encrypted exactly as before — only the storage plane changes.
  */
-function supabaseAdmin(env: Env) {
-  const url = env.SUPABASE_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+function connectorsDb(env: Env) {
+  const db = env.DB;
+  const JSON_FIELDS = new Set(["metadata", "scopes"]);
+  const BOOL_FIELDS = new Set(["sync_enabled", "tokens_encrypted"]);
+  const COLUMNS = [
+    "id",
+    "user_id",
+    "tenant_id",
+    "provider",
+    "status",
+    "access_token",
+    "refresh_token",
+    "token_type",
+    "expires_at",
+    "provider_user_id",
+    "provider_workspace_id",
+    "provider_workspace_name",
+    "scopes",
+    "sync_enabled",
+    "tokens_encrypted",
+    "last_sync_at",
+    "sync_error",
+    "metadata",
+    "created_at",
+    "updated_at",
+  ];
+  const enc = (k: string, v: unknown): unknown => {
+    if (v === undefined) return null;
+    if (BOOL_FIELDS.has(k)) return v ? 1 : 0;
+    if (JSON_FIELDS.has(k)) {
+      if (v === null) return null;
+      return typeof v === "string" ? v : JSON.stringify(v);
+    }
+    return v;
+  };
+  const revive = (row: any) => {
+    if (!row) return row;
+    const out: any = { ...row };
+    for (const k of JSON_FIELDS) {
+      if (typeof out[k] === "string") {
+        try {
+          out[k] = JSON.parse(out[k]);
+        } catch {
+          /* leave string */
+        }
+      }
+    }
+    for (const k of BOOL_FIELDS) {
+      if (out[k] !== undefined && out[k] !== null) out[k] = !!out[k];
+    }
+    return out;
+  };
   return {
-    /** SELECT rows from a table with filters */
-    async select(table: string, filters: Record<string, string>, columns = "*") {
-      const filterParts = Object.entries(filters).map(([k, v]) => `${k}=eq.${v}`);
-      const qs = filterParts.join("&");
-      const res = await fetch(`${url}/rest/v1/${table}?${qs}&select=${columns}`, {
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-        },
-      });
-      if (!res.ok) throw new Error(`Supabase select failed: ${res.status} ${await res.text()}`);
-      return res.json() as Promise<any[]>;
+    async select(_table: string, filters: Record<string, string>, columns = "*") {
+      const keys = Object.keys(filters);
+      const where = keys.length ? "WHERE " + keys.map((k) => `${k} = ?`).join(" AND ") : "";
+      const { results } = await db
+        .prepare(`SELECT ${columns === "*" ? "*" : columns} FROM connectors ${where}`)
+        .bind(...keys.map((k) => filters[k]))
+        .all();
+      return (results || []).map(revive) as any[];
     },
-    /** UPSERT a row (insert or update on conflict) */
-    async upsert(table: string, data: Record<string, unknown>, onConflict: string) {
-      const res = await fetch(`${url}/rest/v1/${table}?on_conflict=${onConflict}`, {
-        method: "POST",
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          Prefer: "resolution=merge-duplicates,return=representation",
-        },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) throw new Error(`Supabase upsert failed: ${res.status} ${await res.text()}`);
-      return res.json();
+    async upsert(_table: string, data: Record<string, unknown>, _onConflict: string) {
+      const now = new Date().toISOString();
+      const row: Record<string, unknown> = {
+        id: (data.id as string) || crypto.randomUUID(),
+        created_at: (data.created_at as string) || now,
+        ...data,
+        updated_at: now,
+        tenant_id: (data.tenant_id as string | null) ?? "",
+        provider_workspace_id: (data.provider_workspace_id as string) || "default",
+      };
+      if (row.tenant_id === null || row.tenant_id === undefined) row.tenant_id = "";
+      const cols = COLUMNS.filter((c) => row[c] !== undefined);
+      const placeholders = cols.map(() => "?").join(", ");
+      const updates = cols
+        .filter((c) => c !== "id" && c !== "created_at")
+        .map((c) => `${c} = excluded.${c}`)
+        .join(", ");
+      await db
+        .prepare(
+          `INSERT INTO connectors (${cols.join(", ")}) VALUES (${placeholders})
+           ON CONFLICT(tenant_id, user_id, provider, provider_workspace_id) DO UPDATE SET ${updates}`
+        )
+        .bind(...cols.map((c) => enc(c, row[c])))
+        .run();
+      return [revive(row)];
     },
-    /** UPDATE rows matching filters */
-    async update(table: string, filters: Record<string, string>, data: Record<string, unknown>) {
-      const filterParts = Object.entries(filters).map(([k, v]) => `${k}=eq.${v}`);
-      const qs = filterParts.join("&");
-      const res = await fetch(`${url}/rest/v1/${table}?${qs}`, {
-        method: "PATCH",
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) throw new Error(`Supabase update failed: ${res.status} ${await res.text()}`);
-      return res.json();
+    async update(_table: string, filters: Record<string, string>, data: Record<string, unknown>) {
+      const setData: Record<string, unknown> = { ...data, updated_at: new Date().toISOString() };
+      const setKeys = Object.keys(setData);
+      const whereKeys = Object.keys(filters);
+      await db
+        .prepare(
+          `UPDATE connectors SET ${setKeys.map((k) => `${k} = ?`).join(", ")} WHERE ${whereKeys
+            .map((k) => `${k} = ?`)
+            .join(" AND ")}`
+        )
+        .bind(...setKeys.map((k) => enc(k, setData[k])), ...whereKeys.map((k) => filters[k]))
+        .run();
+      return [];
     },
   };
 }
@@ -1279,7 +1335,7 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       );
     }
 
-    const sb = supabaseAdmin(c.env);
+    const sb = connectorsDb(c.env);
     const expiresAt = expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null;
 
     const encryptedAccessToken = await encryptToken(accessToken, c.env.TOKEN_ENCRYPTION_KEY);
@@ -1446,7 +1502,7 @@ app.post("/v1/connectors/:provider/disconnect", async (c) => {
   }
 
   try {
-    const sb = supabaseAdmin(c.env);
+    const sb = connectorsDb(c.env);
     const targetStatus: ConnectorFormalStatus = "paused";
     await sb.update(
       "connectors",
@@ -1497,7 +1553,7 @@ app.get("/v1/connectors/:provider/status", async (c) => {
   }
 
   try {
-    const sb = supabaseAdmin(c.env);
+    const sb = connectorsDb(c.env);
     const rows = await sb.select("connectors", { user_id: userId, provider });
 
     if (!rows || rows.length === 0) {
@@ -1530,7 +1586,7 @@ app.get("/v1/connectors/list", async (c) => {
   }
 
   try {
-    const sb = supabaseAdmin(c.env);
+    const sb = connectorsDb(c.env);
     const rows = await sb.select(
       "connectors",
       { user_id: userId },
