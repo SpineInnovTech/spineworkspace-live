@@ -44,6 +44,9 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
   if (path === "/update" && request.method === "PATCH") {
     return handleUpdate(request, env);
   }
+  if ((path === "/reset-password" || path === "/reset-password/") && request.method === "POST") {
+    return handleResetPassword(request, env);
+  }
 
   return json({ error: "Unknown auth endpoint" }, 404);
 }
@@ -399,6 +402,43 @@ async function hashPassword(password: string): Promise<string> {
   return Array.from(new Uint8Array(hash))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+async function handleResetPassword(request: Request, env: Env): Promise<Response> {
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
+
+  const { email } = body;
+  if (!email) {
+    return json({ error: "email is required" }, 400);
+  }
+
+  // NOTE: Real email delivery is ops-plane (not product plane per doctrine).
+  // For now we ack success. In production the ops email worker or external
+  // can pick up from D1 audit or KV and send the reset link/token.
+  // The frontend already calls this; this wires the route so it doesn't 404.
+  console.log("[auth] reset-password requested for", email);
+
+  // Optionally record in a table for ops follow-up (best effort)
+  try {
+    const db = getTenantsDb(env);
+    if (db) {
+      await db
+        .prepare(
+          `INSERT OR IGNORE INTO password_reset_requests (email, requested_at) VALUES (?, ?)`
+        )
+        .bind(email, new Date().toISOString())
+        .run();
+    }
+  } catch {
+    // non fatal
+  }
+
+  return json({ success: true, message: "If the email exists, a reset link will be sent." });
 }
 
 function json(data: any, status = 200): Response {

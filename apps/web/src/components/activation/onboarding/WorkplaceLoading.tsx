@@ -123,8 +123,9 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
 
       if (cancelled) return;
 
-      // Hard safety: begin graceful finish after 8s no matter what
-      hardSafetyTimer = window.setTimeout(startGracefulFinish, 8000);
+      // Hard safety only as last resort for real activation (longer for pipeline).
+      // When real jobs are flowing from creamy -> pipeline, rely on subscribeToProgress.
+      hardSafetyTimer = window.setTimeout(startGracefulFinish, 60000);
 
       unsubscribe = subscribeToProgress(
         (jobs) => {
@@ -141,10 +142,10 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
                     return;
                   }
                 } catch {
-                  // ignore check failure
+                  // ignore
                 }
-                finish();
-              }, 10_000);
+                // only finish on empty if no real activity after long time
+              }, 30000);
             }
             return;
           }
@@ -166,7 +167,7 @@ export function WorkplaceLoading({ domain, onReady, onStart }: WorkplaceLoadingP
           }
         },
         (error) => {
-          console.warn("[WorkplaceLoading] Progress error (will auto-finish):", error);
+          console.warn("[WorkplaceLoading] Progress error:", error);
         }
       );
     };
