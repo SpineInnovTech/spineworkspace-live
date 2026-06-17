@@ -207,7 +207,7 @@ export function SubscriptionsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-bold">{currentPlanData.name} Plan</h3>
-                    <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[9px]">
+                    <Badge className="bg-iw-forest/10 text-iw-forest border-0 text-[9px]">
                       Active
                     </Badge>
                   </div>
@@ -249,7 +249,7 @@ export function SubscriptionsPage() {
                         {item.label}
                       </div>
                       <span
-                        className={`text-xs font-bold ${isHigh ? "text-amber-600" : "text-emerald-600"}`}
+                        className={`text-xs font-bold ${isHigh ? "text-iw-gold" : "text-iw-forest-bright"}`}
                       >
                         {item.limit === Infinity
                           ? item.used.toLocaleString()
@@ -258,7 +258,7 @@ export function SubscriptionsPage() {
                     </div>
                     <Progress
                       value={pct}
-                      className={`h-1.5 ${isHigh ? "[&>div]:bg-amber-500" : ""}`}
+                      className={`h-1.5 ${isHigh ? "[&>div]:bg-iw-gold" : ""}`}
                     />
                   </div>
                 );
@@ -303,7 +303,7 @@ export function SubscriptionsPage() {
                     <div className="space-y-2 mb-4">
                       {plan.features.map((f, i) => (
                         <div key={i} className="flex items-center gap-2 text-xs">
-                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <Check className="w-3.5 h-3.5 text-iw-forest-bright shrink-0" />
                           {f}
                         </div>
                       ))}
@@ -352,7 +352,7 @@ export function SubscriptionsPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold">{inv.amount}</span>
-                      <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[9px]">
+                      <Badge className="bg-iw-forest/10 text-iw-forest border-0 text-[9px]">
                         {inv.status}
                       </Badge>
                     </div>

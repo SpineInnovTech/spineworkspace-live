@@ -96,14 +96,14 @@ export function PipelineView() {
         <MetricCard
           label="Total Pipeline"
           value={formatCurrency(totalPipeline, true)}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Weighted Forecast"
           value={formatCurrency(weighted, true)}
           color="var(--iw-success)"
         />
-        <MetricCard label="Open Deals" value={`${openDeals.length}`} color="var(--iw-purple)" />
+        <MetricCard label="Open Deals" value={`${openDeals.length}`} color="var(--iw-gold)" />
         <MetricCard
           label="Avg Deal Size"
           value={formatCurrency(calculateAvgDealSize(deals), true)}
@@ -235,8 +235,8 @@ export function ForecastView() {
 
   const categories = [
     { label: "Closed Won", value: closed, color: "var(--iw-success)" },
-    { label: "Commit", value: commit - closed, color: "var(--iw-blue)" },
-    { label: "Best Case", value: best - commit, color: "var(--iw-purple)" },
+    { label: "Commit", value: commit - closed, color: "var(--iw-forest-bright)" },
+    { label: "Best Case", value: best - commit, color: "var(--iw-gold)" },
     { label: "Gap to Quota", value: Math.max(0, quota - best), color: "var(--iw-danger)" },
   ];
 
@@ -261,13 +261,13 @@ export function ForecastView() {
         <MetricCard
           label="Commit Forecast"
           value={formatCurrency(commit, true)}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
           sub={`${Math.round((commit / quota) * 100)}% of quota`}
         />
         <MetricCard
           label="Best Case"
           value={formatCurrency(best, true)}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
           sub={`${Math.round((best / quota) * 100)}% coverage`}
         />
       </div>
@@ -340,8 +340,8 @@ export function ForecastView() {
                 <Area
                   type="monotone"
                   dataKey="forecast"
-                  stroke="var(--iw-purple)"
-                  fill="var(--iw-purple)"
+                  stroke="var(--iw-gold)"
+                  fill="var(--iw-gold)"
                   fillOpacity={0.1}
                   strokeWidth={2}
                   strokeDasharray="5 5"
@@ -384,7 +384,11 @@ export function QuotaView() {
       </h2>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <MetricCard label="Team Quota" value={formatCurrency(quota, true)} color="var(--iw-blue)" />
+        <MetricCard
+          label="Team Quota"
+          value={formatCurrency(quota, true)}
+          color="var(--iw-forest-bright)"
+        />
         <MetricCard
           label="Attained"
           value={formatCurrency(summary.closedWonQ1 || 0, true)}
@@ -514,12 +518,12 @@ export function AnalyticsView() {
         <MetricCard
           label="Avg Deal Size"
           value={formatCurrency(avgDeal, true)}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Avg Sales Cycle"
           value="34 days"
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
           sub="-3 days vs Q4"
         />
         <MetricCard
@@ -555,7 +559,12 @@ export function AnalyticsView() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="days" fill="var(--iw-blue)" radius={[0, 4, 4, 0]} barSize={20} />
+                <Bar
+                  dataKey="days"
+                  fill="var(--iw-forest-bright)"
+                  radius={[0, 4, 4, 0]}
+                  barSize={20}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -585,7 +594,9 @@ export function AnalyticsView() {
                     <Cell
                       key={i}
                       fill={
-                        i === quarterlyTrend.length - 1 ? "var(--iw-blue)" : "var(--iw-success)"
+                        i === quarterlyTrend.length - 1
+                          ? "var(--iw-forest-bright)"
+                          : "var(--iw-success)"
                       }
                     />
                   ))}
@@ -669,12 +680,12 @@ export function CohortView() {
         <MetricCard
           label="Gross Retention"
           value={cohorts.length > 0 ? `${cohorts[0].m2 ?? cohorts[0].m0}%` : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Logo Retention"
           value={cohorts.length > 0 ? `${cohorts[0].m1 ?? cohorts[0].m0}%` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
       </div>
     </div>
@@ -763,8 +774,13 @@ export function TeamView() {
                 }}
               />
               <Bar dataKey="calls" fill="var(--iw-success)" radius={[3, 3, 0, 0]} barSize={10} />
-              <Bar dataKey="emails" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={10} />
-              <Bar dataKey="meetings" fill="var(--iw-purple)" radius={[3, 3, 0, 0]} barSize={10} />
+              <Bar
+                dataKey="emails"
+                fill="var(--iw-forest-bright)"
+                radius={[3, 3, 0, 0]}
+                barSize={10}
+              />
+              <Bar dataKey="meetings" fill="var(--iw-gold)" radius={[3, 3, 0, 0]} barSize={10} />
             </BarChart>
           </ResponsiveContainer>
         </div>

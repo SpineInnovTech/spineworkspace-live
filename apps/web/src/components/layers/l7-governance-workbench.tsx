@@ -91,7 +91,7 @@ function formatDateTime(iso?: string): string {
 
 const SEVERITY_CLS: Record<string, string> = {
   critical: "bg-red-500/10 text-red-700 border-red-500/30",
-  high: "bg-orange-500/10 text-orange-700 border-orange-500/30",
+  high: "bg-iw-gold/10 text-iw-gold border-iw-gold/30",
   medium: "bg-yellow-500/10 text-yellow-700 border-yellow-500/30",
   low: "bg-muted text-muted-foreground border-border",
 };
@@ -297,7 +297,7 @@ export function L7GovernanceWorkbench() {
       <div className="space-y-6">
         {/* ── Gate banner ── */}
         <div className="rounded-lg border border-border bg-card px-4 py-3 flex items-center gap-3">
-          <ShieldAlert className="w-4 h-4 text-rose-700 shrink-0" />
+          <ShieldAlert className="w-4 h-4 text-iw-red shrink-0" />
           <p className="text-xs text-muted-foreground">
             <span className="font-medium text-foreground">
               Govern is a hard gate — no exceptions.
@@ -423,9 +423,9 @@ export function L7GovernanceWorkbench() {
                         variant="outline"
                         className={`text-[10px] h-5 shrink-0 ${
                           p.status === "approved" || p.status === "completed"
-                            ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                            ? "bg-iw-forest-bright/10 text-iw-forest-bright border-iw-forest-bright/30"
                             : p.status === "executing"
-                              ? "bg-blue-500/10 text-blue-700 border-blue-500/30"
+                              ? "bg-iw-forest/10 text-iw-forest border-iw-forest/30"
                               : "bg-red-500/10 text-red-700 border-red-500/30"
                         }`}
                       >

@@ -31,10 +31,10 @@ export function EntityCard({
 }: EntityCardProps) {
   const healthColor =
     healthScore && healthScore >= 80
-      ? "bg-emerald-500"
+      ? "bg-iw-forest-bright"
       : healthScore && healthScore >= 60
-        ? "bg-amber-500"
-        : "bg-rose-500";
+        ? "bg-iw-gold"
+        : "bg-iw-red";
   const statusVariant =
     status === "active" ? "default" : status === "at-risk" ? "destructive" : "secondary";
 

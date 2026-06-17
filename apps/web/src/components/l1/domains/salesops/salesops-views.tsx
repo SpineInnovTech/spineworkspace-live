@@ -401,8 +401,13 @@ export function ActivitiesView() {
                   }}
                 />
                 <Bar dataKey="calls" fill="var(--iw-success)" radius={[3, 3, 0, 0]} barSize={8} />
-                <Bar dataKey="emails" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={8} />
-                <Bar dataKey="meetings" fill="var(--iw-purple)" radius={[3, 3, 0, 0]} barSize={8} />
+                <Bar
+                  dataKey="emails"
+                  fill="var(--iw-forest-bright)"
+                  radius={[3, 3, 0, 0]}
+                  barSize={8}
+                />
+                <Bar dataKey="meetings" fill="var(--iw-gold)" radius={[3, 3, 0, 0]} barSize={8} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -481,7 +486,7 @@ export function SequencesView() {
         <MetricCard
           label="Total Enrolled"
           value={`${sequences.reduce((s, sq) => s + sq.enrolled, 0)}`}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Avg Reply Rate"
@@ -491,7 +496,7 @@ export function SequencesView() {
               ? `${Math.round(active.reduce((s, sq) => s + (sq.replied / sq.enrolled) * 100, 0) / active.length)}%`
               : "—";
           })()}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
       </div>
 
@@ -587,12 +592,12 @@ export function SalesAnalyticsView() {
         <MetricCard
           label="Avg Deal Cycle"
           value={avgCycleDays !== "—" ? `${avgCycleDays} days` : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Activity Score"
           value={activityScore !== "—" ? `${activityScore}/10` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <MetricCard label="Pipeline Velocity" value={pipelineVelocity} color="var(--iw-warning)" />
       </div>
@@ -616,7 +621,12 @@ export function SalesAnalyticsView() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="created" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={14} />
+                <Bar
+                  dataKey="created"
+                  fill="var(--iw-forest-bright)"
+                  radius={[3, 3, 0, 0]}
+                  barSize={14}
+                />
                 <Bar dataKey="closed" fill="var(--iw-success)" radius={[3, 3, 0, 0]} barSize={14} />
                 <Bar dataKey="lost" fill="var(--iw-danger)" radius={[3, 3, 0, 0]} barSize={14} />
               </BarChart>
@@ -629,7 +639,7 @@ export function SalesAnalyticsView() {
         </div>
         <div className="flex justify-center gap-4 mt-2">
           {[
-            { l: "Created", c: "var(--iw-blue)" },
+            { l: "Created", c: "var(--iw-forest-bright)" },
             { l: "Closed Won", c: "var(--iw-success)" },
             { l: "Lost", c: "var(--iw-danger)" },
           ].map((i) => (

@@ -33,10 +33,10 @@ export function InsightBlock({
   className,
 }: InsightBlockProps) {
   const severityColors = {
-    critical: "border-rose-200 bg-rose-50/50",
-    high: "border-orange-200 bg-orange-50/50",
-    medium: "border-amber-200 bg-amber-50/50",
-    low: "border-blue-200 bg-blue-50/50",
+    critical: "border-iw-red/20 bg-iw-red/5/50",
+    high: "border-iw-gold/20 bg-iw-gold/5/50",
+    medium: "border-iw-gold/20 bg-iw-gold/5/50",
+    low: "border-iw-forest/20 bg-iw-forest/5/50",
     info: "border-[#d8d0c0]",
   };
 

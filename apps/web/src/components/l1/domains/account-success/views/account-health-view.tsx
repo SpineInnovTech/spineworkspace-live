@@ -194,7 +194,7 @@ export function AccountHealthView() {
                 </div>
               </div>
               <div className="flex gap-3 mt-2 text-[11px]">
-                <span className="text-emerald-200">{summary.healthy} Healthy</span>
+                <span className="text-iw-forest-bright">{summary.healthy} Healthy</span>
                 <span className="text-iw-gold-pale">{summary.atRisk} At-Risk</span>
                 <span className="text-red-200">{summary.critical} Critical</span>
               </div>

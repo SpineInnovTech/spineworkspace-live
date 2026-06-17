@@ -59,12 +59,12 @@ function MetricCard({
             {trend && trendLabel && (
               <div className="flex items-center gap-1 mt-2">
                 {trend === "up" ? (
-                  <TrendingUp className="w-3 h-3 text-green-500" />
+                  <TrendingUp className="w-3 h-3 text-iw-forest-bright" />
                 ) : trend === "down" ? (
-                  <TrendingDown className="w-3 h-3 text-red-500" />
+                  <TrendingDown className="w-3 h-3 text-iw-red" />
                 ) : null}
                 <span
-                  className={`text-xs ${trend === "up" ? "text-green-500" : trend === "down" ? "text-red-500" : "text-muted-foreground"}`}
+                  className={`text-xs ${trend === "up" ? "text-iw-forest-bright" : trend === "down" ? "text-iw-red" : "text-muted-foreground"}`}
                 >
                   {trendLabel}
                 </span>
@@ -109,7 +109,7 @@ export default function BiDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Brain className="h-6 w-6 text-purple-600" />
+            <Brain className="h-6 w-6 text-iw-gold" />
             Business Intelligence
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -308,12 +308,12 @@ export default function BiDashboard() {
                           </p>
                           <div className="flex items-center gap-2 mt-2">
                             {metric.change_percent > 0 ? (
-                              <TrendingUp className="w-4 h-4 text-green-500" />
+                              <TrendingUp className="w-4 h-4 text-iw-forest-bright" />
                             ) : (
-                              <TrendingDown className="w-4 h-4 text-red-500" />
+                              <TrendingDown className="w-4 h-4 text-iw-red" />
                             )}
                             <span
-                              className={`text-sm ${metric.change_percent > 0 ? "text-green-500" : "text-red-500"}`}
+                              className={`text-sm ${metric.change_percent > 0 ? "text-iw-forest-bright" : "text-iw-red"}`}
                             >
                               {metric.change_percent > 0 ? "+" : ""}
                               {metric.change_percent}%
@@ -365,7 +365,7 @@ export default function BiDashboard() {
                               ? "bg-red-500"
                               : signal.severity === "medium"
                                 ? "bg-yellow-500"
-                                : "bg-blue-500"
+                                : "bg-iw-forest-bright"
                           }`}
                         />
                         <div className="flex-1">

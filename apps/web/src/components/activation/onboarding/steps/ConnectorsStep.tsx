@@ -621,7 +621,7 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
                         isSelected
                           ? category.selectedClass
                           : isAlreadyConnected
-                            ? "border-emerald-300 bg-iw-forest-bright/10 text-emerald-800"
+                            ? "border-iw-forest bg-iw-forest-bright/10 text-iw-forest"
                             : "border-border bg-card text-muted-foreground hover:border-muted-foreground/50"
                       }`}
                     >

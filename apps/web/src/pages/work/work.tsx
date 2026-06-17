@@ -258,13 +258,13 @@ export function WorkPage() {
               {approvals.length} approvals pending
             </span>{" "}
             · <span className="font-semibold text-foreground">{meetings.length} meetings</span> ·{" "}
-            <span className="font-semibold text-amber-600 dark:text-amber-500">
+            <span className="font-semibold text-iw-gold dark:text-iw-gold-light">
               1 critical risk
             </span>
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-iw-forest/10 px-2.5 py-1 text-xs font-semibold text-iw-forest-bright dark:text-iw-forest-bright">
             <Radio className="size-3.5 animate-pulse" />
             Spine Hydrated
           </span>
@@ -391,9 +391,9 @@ export function WorkPage() {
                         <span
                           className={cn(
                             "size-2 rounded-full",
-                            e.status === "healthy" && "bg-emerald-500",
-                            e.status === "warning" && "bg-amber-500",
-                            e.status === "at-risk" && "bg-rose-500"
+                            e.status === "healthy" && "bg-iw-forest-bright",
+                            e.status === "warning" && "bg-iw-gold",
+                            e.status === "at-risk" && "bg-iw-red"
                           )}
                         />
                         <ChevronRight className="size-3.5 text-muted-foreground" />
@@ -426,7 +426,7 @@ export function WorkPage() {
                         className={cn(
                           "shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider",
                           t.status === "Overdue"
-                            ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                            ? "bg-iw-red/10 text-iw-red dark:text-iw-red"
                             : t.status === "In Progress"
                               ? "bg-primary/10 text-primary"
                               : "bg-muted text-muted-foreground"
@@ -462,7 +462,7 @@ export function WorkPage() {
                         <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
                           {a.source} Target
                         </span>
-                        <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-[11px] font-semibold text-iw-forest-bright dark:text-iw-forest-bright">
                           {(a.confidence * 100).toFixed(0)}% Conf
                         </span>
                       </div>
@@ -491,7 +491,7 @@ export function WorkPage() {
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         onClick={() => handleAction(a.id, "approve")}
-                        className="flex-1 rounded-sm bg-emerald-600 px-3 py-1.5 text-center text-xs font-semibold text-white hover:bg-emerald-500 transition-colors flex items-center justify-center gap-1"
+                        className="flex-1 rounded-sm bg-iw-forest-bright px-3 py-1.5 text-center text-xs font-semibold text-iw-paper hover:bg-iw-forest-mid transition-colors flex items-center justify-center gap-1"
                       >
                         <Check className="size-3.5" /> Approve
                       </button>
@@ -513,7 +513,7 @@ export function WorkPage() {
                 ))}
                 {approvals.length === 0 && (
                   <div className="text-center py-6 border border-dashed border-border rounded-md bg-muted/5">
-                    <CheckCircle2 className="size-6 text-emerald-500 mx-auto" />
+                    <CheckCircle2 className="size-6 text-iw-forest-bright mx-auto" />
                     <p className="mt-2 text-xs font-semibold text-foreground">
                       All pending approvals resolved
                     </p>
@@ -577,7 +577,7 @@ export function WorkPage() {
               className={cn(
                 "rounded-full p-2 transition-all flex items-center justify-center",
                 voiceActive
-                  ? "bg-rose-500/20 text-rose-600 animate-pulse"
+                  ? "bg-iw-red/20 text-iw-red animate-pulse"
                   : "bg-muted text-muted-foreground hover:text-foreground"
               )}
               title="Toggle Voice Input"

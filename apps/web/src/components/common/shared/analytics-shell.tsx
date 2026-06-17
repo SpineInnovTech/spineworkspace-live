@@ -40,7 +40,7 @@ const websiteData = {
       change: "+12%",
       positive: true,
       icon: Eye,
-      color: "var(--iw-purple)",
+      color: "var(--iw-gold)",
     },
     {
       title: "Unique Visitors",
@@ -48,7 +48,7 @@ const websiteData = {
       change: "+8%",
       positive: true,
       icon: Users,
-      color: "var(--iw-blue)",
+      color: "var(--iw-forest-bright)",
     },
     {
       title: "Bounce Rate",
@@ -92,7 +92,7 @@ const marketingData = {
       change: "+24%",
       positive: true,
       icon: Users,
-      color: "var(--iw-blue)",
+      color: "var(--iw-forest-bright)",
     },
     {
       title: "MQLs",
@@ -108,7 +108,7 @@ const marketingData = {
       change: "+3.2%",
       positive: true,
       icon: Mail,
-      color: "var(--iw-purple)",
+      color: "var(--iw-gold)",
     },
     {
       title: "Campaign ROI",
@@ -144,7 +144,7 @@ const salesData = {
       change: "+15%",
       positive: true,
       icon: DollarSign,
-      color: "var(--iw-blue)",
+      color: "var(--iw-forest-bright)",
     },
     {
       title: "Win Rate",
@@ -160,7 +160,7 @@ const salesData = {
       change: "+$8K",
       positive: true,
       icon: TrendingUp,
-      color: "var(--iw-purple)",
+      color: "var(--iw-gold)",
     },
     {
       title: "Sales Cycle",
@@ -270,10 +270,10 @@ export function AnalyticsShell({ module }: AnalyticsShellProps) {
             <h3>Trend</h3>
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[var(--iw-blue)]" /> {label1}
+                <span className="w-2 h-2 rounded-full bg-[var(--iw-forest-bright)]" /> {label1}
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[var(--iw-purple)]" /> {label2}
+                <span className="w-2 h-2 rounded-full bg-[var(--iw-gold)]" /> {label2}
               </span>
             </div>
           </div>
@@ -282,8 +282,8 @@ export function AnalyticsShell({ module }: AnalyticsShellProps) {
               <AreaChart data={data.trend}>
                 <defs>
                   <linearGradient id={`grad-${module}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--iw-blue)" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="var(--iw-blue)" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--iw-forest-bright)" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="var(--iw-forest-bright)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -300,14 +300,14 @@ export function AnalyticsShell({ module }: AnalyticsShellProps) {
                 <Area
                   type="monotone"
                   dataKey={trendKey1}
-                  stroke="var(--iw-blue)"
+                  stroke="var(--iw-forest-bright)"
                   fill={`url(#grad-${module})`}
                   strokeWidth={2}
                 />
                 <Area
                   type="monotone"
                   dataKey={trendKey2}
-                  stroke="var(--iw-purple)"
+                  stroke="var(--iw-gold)"
                   fill="transparent"
                   strokeWidth={2}
                   strokeDasharray="4 4"

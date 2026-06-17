@@ -33,9 +33,9 @@ export function ActionTile({
   className,
 }: ActionTileProps) {
   const impactColors = {
-    high: "border-rose-200 bg-rose-50/30",
-    medium: "border-amber-200 bg-amber-50/30",
-    low: "border-blue-200 bg-blue-50/30",
+    high: "border-iw-red/20 bg-iw-red/5/30",
+    medium: "border-iw-gold/20 bg-iw-gold/5/30",
+    low: "border-iw-forest/20 bg-iw-forest/5/30",
   };
 
   return (

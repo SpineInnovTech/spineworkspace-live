@@ -99,9 +99,9 @@ export function ExecutionPage() {
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     {act.status === "complete" ? (
-                      <CheckCircle className="size-4.5 text-emerald-500 shrink-0 mt-0.5" />
+                      <CheckCircle className="size-4.5 text-iw-forest-bright shrink-0 mt-0.5" />
                     ) : (
-                      <AlertTriangle className="size-4.5 text-rose-500 shrink-0 mt-0.5 animate-pulse" />
+                      <AlertTriangle className="size-4.5 text-iw-red shrink-0 mt-0.5 animate-pulse" />
                     )}
                     <div className="min-w-0">
                       <p className="text-[13.5px] font-semibold text-foreground">{act.name}</p>
@@ -116,12 +116,12 @@ export function ExecutionPage() {
                     {act.status === "failed" ? (
                       <button
                         onClick={() => handleRetry(act.id)}
-                        className="rounded-sm bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-1"
+                        className="rounded-sm bg-iw-red/10 hover:bg-iw-red/20 px-2.5 py-1 text-[11px] font-bold text-iw-red dark:text-iw-red transition-colors flex items-center gap-1"
                       >
                         <RefreshCw className="size-3" /> Retry / Escalate
                       </button>
                     ) : (
-                      <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      <span className="rounded bg-iw-forest/10 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-iw-forest-bright dark:text-iw-forest-bright">
                         Complete
                       </span>
                     )}
@@ -152,8 +152,8 @@ export function ExecutionPage() {
                       <div
                         className={cn(
                           "h-full rounded-full bg-primary",
-                          q.name === "intelligence-act" && "bg-amber-500",
-                          q.name === "knowledge-ingest" && "bg-purple-500"
+                          q.name === "intelligence-act" && "bg-iw-gold",
+                          q.name === "knowledge-ingest" && "bg-iw-gold"
                         )}
                         style={{ width: `${pct}%` }}
                       />
@@ -180,8 +180,8 @@ export function ExecutionPage() {
                         className={cn(
                           "size-1.5 rounded-full",
                           c.status === "syncing" && "bg-primary animate-pulse",
-                          c.status === "degraded" && "bg-rose-500",
-                          c.status === "online" && "bg-emerald-500"
+                          c.status === "degraded" && "bg-iw-red",
+                          c.status === "online" && "bg-iw-forest-bright"
                         )}
                       />
                     </p>

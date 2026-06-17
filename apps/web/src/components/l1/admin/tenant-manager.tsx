@@ -114,8 +114,8 @@ export function TenantManager() {
       {/* Data Isolation Banner */}
       <div className="bg-card border border-border rounded-lg p-4">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-8 h-8 rounded-lg bg-[var(--iw-purple)]/10 flex items-center justify-center">
-            <Shield className="w-4 h-4 text-[var(--iw-purple)]" />
+          <div className="w-8 h-8 rounded-lg bg-[var(--iw-gold)]/10 flex items-center justify-center">
+            <Shield className="w-4 h-4 text-[var(--iw-gold)]" />
           </div>
           <div>
             <div className="text-sm" style={{ fontWeight: 600 }}>
@@ -134,7 +134,7 @@ export function TenantManager() {
             >
               <div className="text-[10px] text-muted-foreground mb-1">{mode}</div>
               <div className="flex items-center justify-center gap-1">
-                <Lock className="w-3 h-3 text-[var(--iw-purple)]" />
+                <Lock className="w-3 h-3 text-[var(--iw-gold)]" />
                 <span className="text-[10px]" style={{ fontWeight: 500 }}>
                   Isolated
                 </span>
@@ -295,7 +295,7 @@ function TenantCard({
             <div
               key={u.id}
               className="w-6 h-6 rounded-full border-2 border-card flex items-center justify-center text-white text-[8px]"
-              style={{ backgroundColor: "var(--iw-blue)", fontWeight: 600 }}
+              style={{ backgroundColor: "var(--iw-forest-bright)", fontWeight: 600 }}
               title={u.name}
             >
               {u.initials}
@@ -470,7 +470,7 @@ function TenantDetailPanel({
               >
                 <div
                   className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] flex-shrink-0"
-                  style={{ backgroundColor: "var(--iw-blue)", fontWeight: 600 }}
+                  style={{ backgroundColor: "var(--iw-forest-bright)", fontWeight: 600 }}
                 >
                   {u.initials}
                 </div>
@@ -609,8 +609,8 @@ function CreateTenantModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <div className="flex items-start gap-2 p-3 rounded-md bg-[var(--iw-blue)]/10 border border-[var(--iw-blue)]/20">
-            <Shield className="w-4 h-4 text-[var(--iw-blue)] flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 p-3 rounded-md bg-[var(--iw-forest-bright)]/10 border border-[var(--iw-forest-bright)]/20">
+            <Shield className="w-4 h-4 text-[var(--iw-forest-bright)] flex-shrink-0 mt-0.5" />
             <div className="text-[11px] text-muted-foreground">
               All data will be stored exclusively in the selected region. Workspace will start at
               Integration Maturity Level 0 with full data isolation from other workspaces.

@@ -74,7 +74,7 @@ export function MemoryShell({ activeProfile }: MemoryShellProps) {
                   onClick={() => setSelectedSection("personal_private")}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
                     selectedSection === "personal_private"
-                      ? "bg-linear-to-r from-purple-500 to-fuchsia-500 text-white shadow-md shadow-purple-500/20"
+                      ? "bg-linear-to-r from-iw-forest to-iw-gold text-white shadow-md shadow-iw-gold/20"
                       : "text-[#5a5550] hover:bg-[#ebe5d8] hover:text-[#0e1410]"
                   }`}
                 >
@@ -124,14 +124,14 @@ export function MemoryShell({ activeProfile }: MemoryShellProps) {
 
             <div className="p-8 rounded-2xl border border-[#ebe5d8] bg-white shadow-sm space-y-4 hover:border-[#d8d0c0] transition-colors cursor-pointer group">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[11px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
+                <div className="flex items-center gap-2 text-[11px] font-bold text-iw-forest-bright uppercase tracking-widest bg-iw-forest/10 px-2.5 py-1 rounded-md border border-iw-forest/20">
                   <FileText className="w-3.5 h-3.5" />
                   Standard Operating Procedure
                 </div>
                 <span className="text-xs font-medium text-[#8fb3a0]">2 days ago</span>
               </div>
 
-              <h3 className="text-xl font-bold text-[#0e1410] group-hover:text-emerald-600 transition-colors">
+              <h3 className="text-xl font-bold text-[#0e1410] group-hover:text-iw-forest-bright transition-colors">
                 Handling Escalated Support Tickets
               </h3>
 

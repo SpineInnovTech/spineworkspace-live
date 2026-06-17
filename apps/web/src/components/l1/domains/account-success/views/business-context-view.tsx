@@ -75,7 +75,7 @@ export function BusinessContextView() {
                 className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/20 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-iw-forest-bright to-iw-gold flex items-center justify-center text-white">
                     <Server className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">

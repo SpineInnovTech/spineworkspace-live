@@ -23,11 +23,11 @@ export interface TimelineStreamProps {
 }
 
 const eventTypeConfig: Record<string, { label: string; color: string; dot: string }> = {
-  ingest: { label: "Ingested", color: "bg-blue-500", dot: "#3d7a50" },
-  curate: { label: "Curated", color: "bg-violet-500", dot: "#b8943f" },
-  govern: { label: "Governed", color: "bg-amber-500", dot: "#B8943F" },
-  approve: { label: "Approved", color: "bg-emerald-500", dot: "#3D7A50" },
-  live: { label: "Live", color: "bg-emerald-600", dot: "#3D7A50" },
+  ingest: { label: "Ingested", color: "bg-iw-forest-bright", dot: "#3d7a50" },
+  curate: { label: "Curated", color: "bg-iw-gold", dot: "#b8943f" },
+  govern: { label: "Governed", color: "bg-iw-gold", dot: "#B8943F" },
+  approve: { label: "Approved", color: "bg-iw-forest-bright", dot: "#3D7A50" },
+  live: { label: "Live", color: "bg-iw-forest-bright", dot: "#3D7A50" },
   writeback: { label: "Write-back", color: "bg-cyan-500", dot: "#3d7a50" },
   archive: { label: "Archived", color: "bg-slate-400", dot: "#8A8580" },
 };

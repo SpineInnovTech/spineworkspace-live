@@ -66,7 +66,7 @@ export function RevOpsDashboard() {
           change={`${pipelineByStage.length} stages`}
           positive
           icon={<DollarSign className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <KPI
           title="Weighted Forecast"
@@ -82,7 +82,7 @@ export function RevOpsDashboard() {
           change={`$${Math.round((summary.closedWonQ1 || 0) / 1000)}K closed`}
           positive={quotaAttainment >= 50}
           icon={<Target className="w-4 h-4" />}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <KPI
           title="Win Rate"
@@ -123,7 +123,7 @@ export function RevOpsDashboard() {
                       fill={
                         entry.value >= 0
                           ? i === 0 || i === waterfall.length - 1
-                            ? "var(--iw-blue)"
+                            ? "var(--iw-forest-bright)"
                             : "var(--iw-success)"
                           : "var(--iw-danger)"
                       }
@@ -184,7 +184,7 @@ export function RevOpsDashboard() {
                   <div className="flex items-center justify-between text-xs mb-1">
                     <div className="flex items-center gap-2">
                       <div
-                        className="w-5 h-5 rounded-full bg-[var(--iw-blue)] flex items-center justify-center text-white text-[8px]"
+                        className="w-5 h-5 rounded-full bg-[var(--iw-forest-bright)] flex items-center justify-center text-white text-[8px]"
                         style={{ fontWeight: 600 }}
                       >
                         {rep.initials}
@@ -228,7 +228,7 @@ export function RevOpsDashboard() {
                   key={deal.id}
                   className="flex items-center gap-3 p-2 rounded-md hover:bg-secondary/50 transition-colors cursor-pointer"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[var(--iw-blue)]/10 flex items-center justify-center text-xs font-semibold text-[var(--iw-blue)]">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--iw-forest-bright)]/10 flex items-center justify-center text-xs font-semibold text-[var(--iw-forest-bright)]">
                     {deal.owner?.initials || "?"}
                   </div>
                   <div className="flex-1 min-w-0">

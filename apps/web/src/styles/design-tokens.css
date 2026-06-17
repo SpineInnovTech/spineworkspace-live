@@ -54,6 +54,10 @@
   /* Cool accents retired → Forest family (no blue gradients per design system). */
   --iw-navy: var(--iw-forest);
   --iw-indigo: var(--iw-forest-mid);
+
+  /* Purple retired → Gold (secondary accent contrast to Forest). All var(--iw-purple) resolve here. */
+  --iw-purple: var(--iw-gold);
+  --iw-purple-light: var(--iw-gold-light);
   --cloud: #eef3f0;
 
   /* ── 2. SEMANTIC TOKENS ────────────────────────────────────────────

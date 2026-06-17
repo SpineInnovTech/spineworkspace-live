@@ -21,10 +21,10 @@ import { Card, CardContent } from "@/components/ui/card";
 // ─── Layer badge colour map ───────────────────────────────────────────────────
 
 const LAYER_COLOURS: Record<string, string> = {
-  L4: "bg-violet-500/10 text-violet-400 border-violet-500/20",
-  L5: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  L6: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  L7: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  L4: "bg-iw-forest/10 text-iw-forest border-iw-forest/20",
+  L5: "bg-iw-gold/10 text-iw-gold border-iw-gold/20",
+  L6: "bg-iw-gold/10 text-iw-gold-light border-iw-gold/20",
+  L7: "bg-iw-forest-bright/10 text-iw-forest-bright border-iw-forest-bright/20",
 };
 
 // ─── LayerShell ───────────────────────────────────────────────────────────────

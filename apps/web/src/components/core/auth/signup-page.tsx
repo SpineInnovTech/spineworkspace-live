@@ -61,7 +61,7 @@ export function SignUpPage({
     if (/[0-9]/.test(password)) score++;
     if (/[^A-Za-z0-9]/.test(password)) score++;
     if (score <= 1) return { score, label: "Weak", color: "bg-red-500" };
-    if (score <= 2) return { score, label: "Fair", color: "bg-amber-500" };
+    if (score <= 2) return { score, label: "Fair", color: "bg-iw-gold" };
     if (score <= 3) return { score, label: "Good", color: "bg-iw-forest-bright" };
     return { score, label: "Strong", color: "bg-iw-forest" };
   })();

@@ -195,11 +195,11 @@ export default function Entity360View({ entityId, onBack }: Entity360ViewProps) 
             {insights.map((insight: any) => {
               const isExpanded = expandedInsight === insight.id;
               const sevColors: Record<string, string> = {
-                critical: "bg-iw-red/5 border-iw-red/20 text-red-800",
-                high: "bg-iw-gold/5 border-iw-gold-light/20 text-orange-800",
+                critical: "bg-iw-red/5 border-iw-red/20 text-iw-red",
+                high: "bg-iw-gold/5 border-iw-gold-light/20 text-iw-gold",
                 medium: "bg-iw-gold/5 border-iw-gold/20 text-iw-gold",
-                low: "bg-iw-slate/5 border-iw-slate/20 text-blue-800",
-                info: "bg-gray-50 border-gray-200 text-gray-800",
+                low: "bg-iw-slate/5 border-iw-slate/20 text-iw-forest",
+                info: "bg-iw-paper-deep border-iw-rule-light text-iw-ink-muted",
               };
               return (
                 <div

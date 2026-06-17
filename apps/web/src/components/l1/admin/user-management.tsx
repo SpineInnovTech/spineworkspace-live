@@ -60,7 +60,7 @@ const statusConfig: Record<
   { color: string; icon: React.ComponentType<{ className?: string }> }
 > = {
   active: { color: "var(--iw-success)", icon: CheckCircle },
-  invited: { color: "var(--iw-blue)", icon: Mail },
+  invited: { color: "var(--iw-forest-bright)", icon: Mail },
   suspended: { color: "var(--iw-danger)", icon: XCircle },
   deactivated: { color: "var(--muted-foreground)", icon: EyeOff },
 };
@@ -145,7 +145,7 @@ export function UserManagement() {
           label="Total Users"
           value={stats.total}
           icon={<Users className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <StatCard
           label="Active"
@@ -157,7 +157,7 @@ export function UserManagement() {
           label="Pending Invites"
           value={stats.invited}
           icon={<Mail className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <StatCard
           label="Suspended"
@@ -169,7 +169,7 @@ export function UserManagement() {
           label="MFA Enabled"
           value={`${stats.mfaEnabled}/${stats.total}`}
           icon={<KeyRound className="w-4 h-4" />}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
       </div>
 
@@ -469,7 +469,7 @@ function InviteCard({ invite }: { invite: InvitePending }) {
       <span
         className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${
           invite.status === "pending"
-            ? "bg-[var(--iw-blue)]/10 text-[var(--iw-blue)]"
+            ? "bg-[var(--iw-forest-bright)]/10 text-[var(--iw-forest-bright)]"
             : invite.status === "expired"
               ? "bg-secondary text-muted-foreground"
               : "bg-[var(--iw-success)]/10 text-[var(--iw-success)]"
@@ -659,7 +659,7 @@ function UserDetailDrawer({
                             : level === "masked"
                               ? "var(--iw-warning)"
                               : level === "read"
-                                ? "var(--iw-blue)"
+                                ? "var(--iw-forest-bright)"
                                 : "var(--muted-foreground)",
                         fontWeight: 500,
                       }}

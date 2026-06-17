@@ -46,14 +46,14 @@ export function MetricTile({
         <div className="text-2xl font-semibold tracking-tight">{displayValue}</div>
         {(trend !== undefined || trendLabel) && (
           <div className="flex items-center gap-1.5 text-xs">
-            {trendUp && <span className="text-emerald-600 font-medium">+{trend}%</span>}
-            {trendDown && <span className="text-rose-600 font-medium">{trend}%</span>}
+            {trendUp && <span className="text-iw-forest-bright font-medium">+{trend}%</span>}
+            {trendDown && <span className="text-iw-red font-medium">{trend}%</span>}
             {trendLabel && (
               <span
                 className={cn(
                   "text-muted-foreground",
-                  trendUp && "text-emerald-600/70",
-                  trendDown && "text-rose-600/70"
+                  trendUp && "text-iw-forest-bright/70",
+                  trendDown && "text-iw-red/70"
                 )}
               >
                 {trendLabel}

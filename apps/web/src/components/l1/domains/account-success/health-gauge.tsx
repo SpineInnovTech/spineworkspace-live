@@ -24,8 +24,8 @@ export function HealthGauge({
   const percentage = (score / maxScore) * 100;
 
   const getColor = (s: number) => {
-    if (s >= 7) return "#22c55e"; // green-500
-    if (s >= 5) return "#b8943f"; // amber-500
+    if (s >= 7) return "#3d7a50"; // iw-forest-bright
+    if (s >= 5) return "var(--iw-gold)"; // amber-500
     return "#ef4444"; // red-500
   };
 

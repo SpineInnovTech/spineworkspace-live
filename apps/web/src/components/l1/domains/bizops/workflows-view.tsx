@@ -168,13 +168,13 @@ export function WorkflowsView() {
           label="Runs (24h)"
           value={stats.totalRuns}
           icon={<Zap className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <StatBox
           label="Avg Success Rate"
           value={`${stats.avgSuccess}%`}
           icon={<CheckCircle className="w-4 h-4" />}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <StatBox
           label="Errors"
@@ -244,7 +244,7 @@ export function WorkflowsView() {
                       {wf.name}
                       {wf.hasAI && (
                         <span
-                          className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--iw-purple)]/10 text-[var(--iw-purple)]"
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--iw-gold)]/10 text-[var(--iw-gold)]"
                           style={{ fontWeight: 500 }}
                         >
                           AI

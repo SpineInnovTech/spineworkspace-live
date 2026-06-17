@@ -64,7 +64,7 @@ function asArray<T>(res: any): T[] {
 
 const SEVERITY_STYLE: Record<string, { label: string; cls: string }> = {
   critical: { label: "Critical", cls: "bg-red-500/10 text-red-700 border-red-500/30" },
-  high: { label: "High", cls: "bg-orange-500/10 text-orange-700 border-orange-500/30" },
+  high: { label: "High", cls: "bg-iw-gold/10 text-iw-gold border-iw-gold/30" },
   medium: { label: "Medium", cls: "bg-yellow-500/10 text-yellow-700 border-yellow-500/30" },
   low: { label: "Low", cls: "bg-muted text-muted-foreground border-border" },
 };

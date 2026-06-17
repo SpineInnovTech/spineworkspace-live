@@ -67,13 +67,13 @@ export function SalesOpsDashboard() {
           label="Contacts"
           value={contacts.length.toString()}
           icon={<Users className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <QuickStat
           label="Win Rate"
           value={`${summary.winRate || 0}%`}
           icon={<TrendingUp className="w-4 h-4" />}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
       </div>
 
@@ -158,10 +158,10 @@ export function SalesOpsDashboard() {
                 <Phone className="w-3 h-3 text-[var(--iw-sales)]" /> Calls
               </span>
               <span className="flex items-center gap-1">
-                <Mail className="w-3 h-3 text-[var(--iw-blue)]" /> Emails
+                <Mail className="w-3 h-3 text-[var(--iw-forest-bright)]" /> Emails
               </span>
               <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[var(--iw-purple)]" /> Meetings
+                <Calendar className="w-3 h-3 text-[var(--iw-gold)]" /> Meetings
               </span>
             </div>
           </div>
@@ -180,13 +180,13 @@ export function SalesOpsDashboard() {
                   }}
                 />
                 <Bar dataKey="calls" fill="var(--iw-sales)" radius={[3, 3, 0, 0]} barSize={10} />
-                <Bar dataKey="emails" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={10} />
                 <Bar
-                  dataKey="meetings"
-                  fill="var(--iw-purple)"
+                  dataKey="emails"
+                  fill="var(--iw-forest-bright)"
                   radius={[3, 3, 0, 0]}
                   barSize={10}
                 />
+                <Bar dataKey="meetings" fill="var(--iw-gold)" radius={[3, 3, 0, 0]} barSize={10} />
               </BarChart>
             </ResponsiveContainer>
           </div>

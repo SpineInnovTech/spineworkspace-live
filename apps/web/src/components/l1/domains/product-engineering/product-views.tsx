@@ -43,7 +43,7 @@ export function ProductRoadmapView() {
 
   const statuses = ["all", "planned", "in_progress", "shipped", "deferred"];
   const statusColor: Record<string, string> = {
-    planned: "var(--iw-blue)",
+    planned: "var(--iw-forest-bright)",
     in_progress: "var(--iw-warning)",
     shipped: "var(--iw-success)",
     deferred: "var(--muted-foreground)",
@@ -61,14 +61,14 @@ export function ProductRoadmapView() {
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-blue)]/15 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-forest-bright)]/15 text-[var(--iw-forest-bright)]" : "bg-secondary text-muted-foreground"}`}
                 style={{ fontWeight: statusFilter === s ? 600 : 400 }}
               >
                 {s === "all" ? `All (${roadmapItems.length})` : s.replace("_", " ")}
               </button>
             ))}
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-bright)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Add Item
           </button>
         </div>
@@ -167,7 +167,7 @@ export function ProductFeaturesView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-bright)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Feature
           </button>
         </div>
@@ -204,7 +204,7 @@ export function ProductFeaturesView() {
                           ? "var(--iw-success)"
                           : progress >= 40
                             ? "var(--iw-warning)"
-                            : "var(--iw-blue)",
+                            : "var(--iw-forest-bright)",
                       fontWeight: 600,
                     }}
                   >
@@ -221,7 +221,7 @@ export function ProductFeaturesView() {
                           ? "var(--iw-success)"
                           : progress >= 40
                             ? "var(--iw-warning)"
-                            : "var(--iw-blue)",
+                            : "var(--iw-forest-bright)",
                     }}
                   />
                 </div>
@@ -257,7 +257,7 @@ export function ProductBugsView() {
     critical: "var(--iw-danger)",
     high: "var(--iw-danger)",
     medium: "var(--iw-warning)",
-    low: "var(--iw-blue)",
+    low: "var(--iw-forest-bright)",
   };
 
   return (
@@ -370,12 +370,12 @@ export function ProductSprintsView() {
         <MetricCard
           label="Avg Velocity"
           value={avgVelocity > 0 ? `${avgVelocity} pts` : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Sprints Tracked"
           value={sprints.length > 0 ? `${sprints.length}` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <MetricCard
           label="Current Sprint"
@@ -409,7 +409,7 @@ export function ProductSprintsView() {
                 />
                 <Bar
                   dataKey="committed"
-                  fill="var(--iw-blue)"
+                  fill="var(--iw-forest-bright)"
                   radius={[3, 3, 0, 0]}
                   barSize={14}
                   name="Committed"
@@ -426,7 +426,7 @@ export function ProductSprintsView() {
           </div>
           <div className="flex justify-center gap-4 mt-2">
             {[
-              { l: "Committed", c: "var(--iw-blue)" },
+              { l: "Committed", c: "var(--iw-forest-bright)" },
               { l: "Completed", c: "var(--iw-success)" },
             ].map((i) => (
               <span
@@ -481,7 +481,7 @@ export function ProductTasksView() {
           <h2 className="text-lg" style={{ fontWeight: 600 }}>
             Engineering Tasks
           </h2>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-bright)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Create Task
           </button>
         </div>
@@ -510,9 +510,9 @@ export function ProductTasksView() {
             >
               <div className="min-w-0 flex items-center gap-2">
                 {t.type === "pull_request" ? (
-                  <GitPullRequest className="w-3.5 h-3.5 text-[var(--iw-purple)] flex-shrink-0" />
+                  <GitPullRequest className="w-3.5 h-3.5 text-[var(--iw-gold)] flex-shrink-0" />
                 ) : (
-                  <CheckSquare className="w-3.5 h-3.5 text-[var(--iw-blue)] flex-shrink-0" />
+                  <CheckSquare className="w-3.5 h-3.5 text-[var(--iw-forest-bright)] flex-shrink-0" />
                 )}
                 <span className="text-sm truncate" style={{ fontWeight: 500 }}>
                   {t.title}
@@ -541,9 +541,9 @@ export function ProductReleasesView() {
 
   const statusColor: Record<string, string> = {
     deployed: "var(--iw-success)",
-    staging: "var(--iw-blue)",
+    staging: "var(--iw-forest-bright)",
     planned: "var(--muted-foreground)",
-    beta: "var(--iw-purple)",
+    beta: "var(--iw-gold)",
     rollback: "var(--iw-danger)",
   };
 
@@ -658,7 +658,7 @@ export function ProductAnalyticsView() {
     {
       label: "Active Sprints",
       value: activeSprints > 0 ? String(activeSprints) : "—",
-      color: "var(--iw-blue)",
+      color: "var(--iw-forest-bright)",
       icon: Zap,
       sub: "In progress",
     },
@@ -672,7 +672,7 @@ export function ProductAnalyticsView() {
     {
       label: "Merged PRs",
       value: mergedPRs > 0 ? String(mergedPRs) : "—",
-      color: "var(--iw-purple)",
+      color: "var(--iw-gold)",
       icon: GitPullRequest,
       sub: "Code reviews completed",
     },
@@ -723,7 +723,7 @@ export function ProductAnalyticsView() {
                     fontSize: 11,
                   }}
                 />
-                <Bar dataKey="velocity" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="velocity" fill="var(--iw-forest-bright)" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="deployments" fill="var(--iw-success)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -819,7 +819,7 @@ export function ProductFeedbackView() {
     if (!rating) return null;
     if (rating >= 4) return <Star className="w-3.5 h-3.5" style={{ color: "var(--iw-warning)" }} />;
     if (rating >= 3)
-      return <ThumbsUp className="w-3.5 h-3.5" style={{ color: "var(--iw-blue)" }} />;
+      return <ThumbsUp className="w-3.5 h-3.5" style={{ color: "var(--iw-forest-bright)" }} />;
     return <AlertTriangle className="w-3.5 h-3.5" style={{ color: "var(--iw-error)" }} />;
   };
 
@@ -845,7 +845,7 @@ export function ProductFeedbackView() {
           value={String(
             typeDistribution["feature_request"] || typeDistribution["feature-request"] || 0
           )}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Bug Reports"
