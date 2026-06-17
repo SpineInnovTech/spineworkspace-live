@@ -1012,6 +1012,8 @@ export default {
         const response = await routeConnectorRequest(enrichedRequest, env);
         const corsResponse = new Response(response.body, response);
         corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+        corsResponse.headers.set("Vary", "Origin");
         return corsResponse;
       }
     }
@@ -1349,6 +1351,8 @@ export default {
       const response = await routeSupportRequest(request, env);
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResponse.headers.set("Vary", "Origin");
       return corsResponse;
     }
 
@@ -1369,6 +1373,8 @@ export default {
       const response = await routeConnectorRequest(request, env);
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResponse.headers.set("Vary", "Origin");
       return corsResponse;
     }
 
@@ -1620,6 +1626,8 @@ export default {
       const handoffResponse = await handleTwinHandoff(enrichedRequest, env);
       const corsHandoff = new Response(handoffResponse.body, handoffResponse);
       corsHandoff.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsHandoff.headers.set("Access-Control-Allow-Credentials", "true");
+      corsHandoff.headers.set("Vary", "Origin");
       return corsHandoff;
     }
 
@@ -1636,6 +1644,8 @@ export default {
       if (spineResp) {
         const corsResp = new Response(spineResp.body, spineResp);
         corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsResp.headers.set("Access-Control-Allow-Credentials", "true");
+        corsResp.headers.set("Vary", "Origin");
         return corsResp;
       }
     }
@@ -1653,6 +1663,8 @@ export default {
       });
       const corsResp = new Response(entResp.body, entResp);
       corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResp.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResp.headers.set("Vary", "Origin");
       return corsResp;
     }
 
@@ -1661,16 +1673,25 @@ export default {
       if (url.pathname.startsWith(prefix)) {
         const response = await routeRequest(enrichedRequest, env, target);
 
-        // Add CORS headers to response
+        // Add CORS headers to response. ACAC must be present on the ACTUAL response
+        // (not just preflight) because the web clients send credentials:"include";
+        // ACAO must be the specific origin (never "*") when credentials are allowed.
         const corsResponse = new Response(response.body, response);
-        corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsResponse.headers.set("Access-Control-Allow-Origin", requestOrigin || corsOrigin);
+        corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+        corsResponse.headers.set("Vary", "Origin");
         return corsResponse;
       }
     }
 
     return new Response(JSON.stringify({ error: "Not found" }), {
       status: 404,
-      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": requestOrigin || corsOrigin,
+        "Access-Control-Allow-Credentials": "true",
+        Vary: "Origin",
+      },
     });
   },
 };
