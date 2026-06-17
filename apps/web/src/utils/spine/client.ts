@@ -6,6 +6,8 @@
  * at runtime, preventing AI models from detecting the database schema.
  */
 
+import { spineGatewayAdapter } from "./gateway-adapter";
+
 export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
 
 export const ACTIVE_SPINE_PROVIDER: SpineProvider =
@@ -348,21 +350,16 @@ const mockOrProxyClient = {
 };
 
 // 3. Dynamic client router matching active VITE_SPINE_PROVIDER setting
-export const spineClient = await (async () => {
+// Synchronous resolution — NO top-level await (a hanging TLA at the entry module
+// blanks the whole app with no error). All providers resolve to the Cloudflare
+// gateway adapter except the explicit local-mock dev driver.
+function resolveSpineClient() {
   console.log(`[Spine] Initializing Memory Substrate via provider: "${ACTIVE_SPINE_PROVIDER}"`);
+  if (ACTIVE_SPINE_PROVIDER === "local-mock") return mockOrProxyClient as any;
+  return spineGatewayAdapter as any;
+}
 
-  switch (ACTIVE_SPINE_PROVIDER) {
-    case "local-mock":
-      return mockOrProxyClient as any;
-    case "gateway-proxy":
-    case "spine-db":
-    default: {
-      // spine-db retired → always resolve to the Cloudflare gateway adapter (zero Supabase).
-      const { spineGatewayAdapter } = await import("./gateway-adapter");
-      return spineGatewayAdapter as any;
-    }
-  }
-})();
+export const spineClient = resolveSpineClient();
 
 // Type exports — generic types compatible with all providers
 export type SpineSession = {
