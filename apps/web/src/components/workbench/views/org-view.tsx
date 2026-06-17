@@ -224,7 +224,7 @@ export function OrgView() {
                     reference stage — links open in BookStack instance.
                   </p>
                   <a
-                    href="https://docs.integratewise.io"
+                    href="https://docs.integratewise.ai"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#2d5a3d] text-white text-[11px] font-semibold hover:bg-[#1a3a2a] transition-colors"

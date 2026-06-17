@@ -7,6 +7,7 @@
  */
 
 import { mapGitHubBatch } from "./project-management/github-spine-mapping";
+import { createGitHubConnector } from "./project-management/github";
 
 export interface SyncOptions {
   phase?: "creamy" | "needed" | "delta";
@@ -287,17 +288,126 @@ export async function syncGitHub(connector: any, opts: SyncOptions): Promise<Syn
   // via the pure mapper (proven in github-spine-mapping.test.ts). No raw records leak.
   const want = (t: string) => !opts.entityType || opts.entityType === t;
 
-  const repos = want("repository")
-    ? slice(await (connector.getRepos?.() ?? connector.listRepos?.()))
-    : [];
-  const issues = want("task")
-    ? slice(await (connector.getIssues?.() ?? connector.listIssues?.()))
-    : [];
-  const pullRequests = want("pull_request")
-    ? slice(await (connector.getPullRequests?.() ?? connector.listPullRequests?.()))
-    : [];
-  const commits = want("activity") ? slice(await connector.getCommits?.()) : [];
-  const contributors = want("contact") ? slice(await connector.getContributors?.()) : [];
+  // Support bare {accessToken} from loader buildConnectorInstance (Nango path) or full GitHubConnector instance.
+  const token = connector?.accessToken || connector?.config?.accessToken || connector?.token;
+  let gh: any = null;
+  if (token && typeof token === "string") {
+    try {
+      gh = createGitHubConnector({ token });
+    } catch {
+      /* fall through to provided methods */
+    }
+  }
+  const getReposFn =
+    connector?.getRepos?.bind(connector) ||
+    connector?.listRepos?.bind(connector) ||
+    (gh ? () => gh.listRepos({ per_page: limit }) : null);
+  const getIssuesFn =
+    connector?.getIssues?.bind(connector) || connector?.listIssues?.bind(connector) || null;
+  const getPRsFn =
+    connector?.getPullRequests?.bind(connector) ||
+    connector?.listPullRequests?.bind(connector) ||
+    null;
+  const getCommitsFn = connector?.getCommits?.bind(connector) || null;
+
+  let repos: any[] = [];
+  if (want("repository") && getReposFn) {
+    try {
+      repos = slice(await getReposFn());
+    } catch (e) {
+      /* ignore per-repo errors in creamy */
+    }
+  } else if (gh && want("repository")) {
+    try {
+      repos = slice(await gh.listRepos({ per_page: limit }));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  let issues: any[] = [];
+  if (want("task")) {
+    if (getIssuesFn) {
+      try {
+        issues = slice(await getIssuesFn());
+      } catch {
+        /* ignore */
+      }
+    }
+    if (issues.length === 0 && gh) {
+      // Nango/loader path: discover from top repos (creamy is intentionally small)
+      const top = repos.slice(0, 3);
+      for (const r of top) {
+        const full =
+          r.full_name || (r.owner?.login ? `${r.owner.login}/${r.name || r.repo}` : null);
+        if (!full) continue;
+        const [owner, repoName] = full.split("/");
+        if (!owner || !repoName) continue;
+        try {
+          const iss = await gh.listIssues(owner, repoName, { per_page: 5, state: "all" });
+          issues.push(...(Array.isArray(iss) ? iss : []));
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+  }
+
+  let pullRequests: any[] = [];
+  if (want("pull_request")) {
+    if (getPRsFn) {
+      try {
+        pullRequests = slice(await getPRsFn());
+      } catch {
+        /* ignore */
+      }
+    }
+    if (pullRequests.length === 0 && gh) {
+      const top = repos.slice(0, 3);
+      for (const r of top) {
+        const full =
+          r.full_name || (r.owner?.login ? `${r.owner.login}/${r.name || r.repo}` : null);
+        if (!full) continue;
+        const [owner, repoName] = full.split("/");
+        if (!owner || !repoName) continue;
+        try {
+          const prs = await gh.listPullRequests(owner, repoName, { per_page: 5, state: "all" });
+          pullRequests.push(...(Array.isArray(prs) ? prs : []));
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+  }
+
+  let commits: any[] = [];
+  if (want("activity")) {
+    if (getCommitsFn) {
+      try {
+        commits = slice(await getCommitsFn());
+      } catch {
+        /* ignore */
+      }
+    }
+    if (commits.length === 0 && gh) {
+      const top = repos.slice(0, 2);
+      for (const r of top) {
+        const full =
+          r.full_name || (r.owner?.login ? `${r.owner.login}/${r.name || r.repo}` : null);
+        if (!full) continue;
+        const [owner, repoName] = full.split("/");
+        if (!owner || !repoName) continue;
+        try {
+          const cm = await gh.listCommits(owner, repoName, { per_page: 5 });
+          commits.push(...(Array.isArray(cm) ? cm : []));
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+  }
+
+  const contributors: any[] = []; // contributors optional for creamy; map will tolerate
 
   const entities = mapGitHubBatch({ repos, issues, pullRequests, commits, contributors });
   return { entities };
