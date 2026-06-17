@@ -87,7 +87,7 @@ export function priorityColor(p: string): string {
     critical: "var(--iw-danger)",
     high: "var(--iw-danger)",
     medium: "var(--iw-warning)",
-    low: "var(--iw-blue)",
+    low: "var(--iw-forest-bright)",
     info: "var(--muted-foreground)",
   };
   return map[p] || "var(--muted-foreground)";
@@ -105,13 +105,13 @@ export const dealStageConfig: Record<string, { label: string; color: string; ord
 };
 
 export const activityTypeConfig: Record<string, { label: string; color: string; icon: string }> = {
-  email: { label: "Email", color: "var(--iw-blue)", icon: "📧" },
+  email: { label: "Email", color: "var(--iw-forest-bright)", icon: "📧" },
   call: { label: "Call", color: "var(--iw-success)", icon: "📞" },
-  meeting: { label: "Meeting", color: "var(--iw-purple)", icon: "📅" },
+  meeting: { label: "Meeting", color: "var(--iw-gold)", icon: "📅" },
   note: { label: "Note", color: "var(--iw-warning)", icon: "📝" },
   task: { label: "Task", color: "var(--muted-foreground)", icon: "✅" },
   event: { label: "Event", color: "var(--iw-pink)", icon: "🎯" },
-  message: { label: "Message", color: "var(--iw-blue)", icon: "💬" },
+  message: { label: "Message", color: "var(--iw-forest-bright)", icon: "💬" },
 };
 
 // ─── Revenue Calculations ────────────────────────────────────────────────────

@@ -994,7 +994,7 @@ export function WorkspaceShellNew({
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "PERSONAL" ? "bg-muted" : ""}`}
                 >
-                  <div className="w-6 h-6 rounded bg-linear-to-br from-purple-500 to-fuchsia-400 flex items-center justify-center text-xs shadow-sm">
+                  <div className="w-6 h-6 rounded bg-linear-to-br from-iw-forest to-iw-gold flex items-center justify-center text-xs shadow-sm">
                     🧑‍💻
                   </div>
                   <div>

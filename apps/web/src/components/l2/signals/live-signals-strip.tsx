@@ -22,14 +22,14 @@ interface LiveSignalsStripProps {
 
 export function LiveSignalsStrip({ signals, onSignalClick }: LiveSignalsStripProps) {
   const severityStyles = {
-    info: "bg-blue-50 border-blue-200 text-blue-700",
-    warning: "bg-amber-50 border-amber-200 text-amber-700",
+    info: "bg-iw-forest/10 border-iw-forest/20 text-iw-forest",
+    warning: "bg-iw-gold/10 border-iw-gold/20 text-iw-gold",
     critical: "bg-red-50 border-red-200 text-red-700",
   };
 
   const severityDots = {
-    info: "bg-blue-500",
-    warning: "bg-amber-500",
+    info: "bg-iw-forest-bright",
+    warning: "bg-iw-gold",
     critical: "bg-red-500",
   };
 
@@ -40,7 +40,7 @@ export function LiveSignalsStrip({ signals, onSignalClick }: LiveSignalsStripPro
     <div className="bg-white border-b border-gray-200 px-4 py-3">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 flex-shrink-0">
-          <Circle className="w-3 h-3 text-green-500 fill-green-500 animate-pulse" />
+          <Circle className="w-3 h-3 text-iw-forest-bright fill-iw-forest-bright animate-pulse" />
           <span className="text-xs font-medium text-gray-600">Live Signals</span>
         </div>
 

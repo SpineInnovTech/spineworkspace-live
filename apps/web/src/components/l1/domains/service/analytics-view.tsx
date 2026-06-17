@@ -82,7 +82,7 @@ export function ServiceAnalyticsView() {
               <XAxis dataKey="period" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip />
-              <Bar dataKey="count" fill="var(--iw-blue, #2d5a3d)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" fill="var(--iw-forest-bright)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

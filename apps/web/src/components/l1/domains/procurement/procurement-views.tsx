@@ -84,14 +84,14 @@ export function VendorsView() {
               <button
                 key={t}
                 onClick={() => setTierFilter(t)}
-                className={`px-2.5 py-1 text-xs rounded-full capitalize ${tierFilter === t ? "bg-[var(--iw-blue)]/15 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${tierFilter === t ? "bg-[var(--iw-forest-bright)]/15 text-[var(--iw-forest-bright)]" : "bg-secondary text-muted-foreground"}`}
                 style={{ fontWeight: tierFilter === t ? 600 : 400 }}
               >
                 {t === "all" ? "All" : t.replace("_", " ")}
               </button>
             ))}
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-bright)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Add Vendor
           </button>
         </div>
@@ -106,8 +106,8 @@ export function VendorsView() {
             >
               <div className="flex items-start gap-3 mb-3">
                 <div
-                  className="w-10 h-10 rounded-full bg-[var(--iw-blue)]/10 flex items-center justify-center text-sm"
-                  style={{ fontWeight: 600, color: "var(--iw-blue)" }}
+                  className="w-10 h-10 rounded-full bg-[var(--iw-forest-bright)]/10 flex items-center justify-center text-sm"
+                  style={{ fontWeight: 600, color: "var(--iw-forest-bright)" }}
                 >
                   <Building2 className="w-5 h-5" />
                 </div>
@@ -128,7 +128,7 @@ export function VendorsView() {
                           : "rgba(189,189,189,0.1)",
                     color:
                       v.tier === "strategic"
-                        ? "var(--iw-blue)"
+                        ? "var(--iw-forest-bright)"
                         : v.tier === "preferred"
                           ? "var(--iw-success)"
                           : "var(--muted-foreground)",
@@ -184,7 +184,7 @@ export function OrdersView() {
     draft: "var(--muted-foreground)",
     pending: "var(--iw-warning)",
     approved: "var(--iw-success)",
-    delivered: "var(--iw-blue)",
+    delivered: "var(--iw-forest-bright)",
     cancelled: "var(--iw-danger)",
   };
 
@@ -200,14 +200,14 @@ export function OrdersView() {
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-blue)]/15 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-forest-bright)]/15 text-[var(--iw-forest-bright)]" : "bg-secondary text-muted-foreground"}`}
                 style={{ fontWeight: statusFilter === s ? 600 : 400 }}
               >
                 {s === "all" ? `All (${orders.length})` : s}
               </button>
             ))}
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-bright)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Create PO
           </button>
         </div>
@@ -297,7 +297,7 @@ export function ContractsView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-bright)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Contract
           </button>
         </div>
@@ -401,7 +401,7 @@ export function SpendView() {
         <MetricCard
           label="Total Budget"
           value={totalBudget > 0 ? formatCurrency(totalBudget, true) : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Actual Spend"
@@ -442,7 +442,7 @@ export function SpendView() {
                 />
                 <Bar
                   dataKey="budget"
-                  fill="var(--iw-blue)"
+                  fill="var(--iw-forest-bright)"
                   radius={[3, 3, 0, 0]}
                   barSize={14}
                   name="Budget"
@@ -459,7 +459,7 @@ export function SpendView() {
           </div>
           <div className="flex justify-center gap-4 mt-2">
             {[
-              { l: "Budget", c: "var(--iw-blue)" },
+              { l: "Budget", c: "var(--iw-forest-bright)" },
               { l: "Actual", c: "var(--iw-warning)" },
             ].map((i) => (
               <span
@@ -548,8 +548,8 @@ export function SavingsView() {
 
   const statusColor: Record<string, string> = {
     active: "var(--iw-success)",
-    planned: "var(--iw-blue)",
-    completed: "var(--iw-purple)",
+    planned: "var(--iw-forest-bright)",
+    completed: "var(--iw-gold)",
     on_hold: "var(--iw-warning)",
   };
 
@@ -580,7 +580,7 @@ export function SavingsView() {
         <MetricCard
           label="Target Savings"
           value={totalTarget > 0 ? formatCurrency(totalTarget, true) : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Realized Savings"

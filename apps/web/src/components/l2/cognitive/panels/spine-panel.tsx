@@ -123,7 +123,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
           <Badge
             className={
               completenessScore >= 80
-                ? "bg-green-100 text-green-700 border-0"
+                ? "bg-iw-forest/10 text-iw-forest border-0"
                 : completenessScore >= 50
                   ? "bg-yellow-100 text-yellow-700 border-0"
                   : "bg-red-100 text-red-700 border-0"
@@ -144,7 +144,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-3 gap-4">
-          <div className="text-center p-4 bg-green-50 rounded-lg">
+          <div className="text-center p-4 bg-iw-forest/5 rounded-lg">
             <CheckCircle className="w-8 h-8 text-green-600 mx-auto mb-2" />
             <div className="text-2xl font-bold text-green-700">{fieldsPresent}</div>
             <div className="text-xs text-gray-600">Present</div>
@@ -251,7 +251,7 @@ export function SpinePanel({ entityId, entityType = "account", tenantId }: Spine
                         field.status === "required"
                           ? "bg-red-100 text-red-700 border-0"
                           : field.status === "observed"
-                            ? "bg-blue-100 text-blue-700 border-0"
+                            ? "bg-iw-forest/10 text-iw-forest border-0"
                             : "bg-gray-100 text-gray-700 border-0"
                       }
                     >

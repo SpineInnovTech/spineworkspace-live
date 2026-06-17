@@ -261,7 +261,7 @@ function PopupCard({
         {popup.suggestedAction && (
           <div className="mt-2 p-2 rounded-lg bg-gray-50 border border-gray-100">
             <p className="text-[11px] text-gray-500 flex items-center gap-1">
-              <Zap className="w-3 h-3 text-amber-500" />
+              <Zap className="w-3 h-3 text-iw-gold" />
               <span className="font-medium">Suggested:</span> {popup.suggestedAction}
             </p>
           </div>

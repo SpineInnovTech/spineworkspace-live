@@ -498,7 +498,7 @@ function TwinSubstrate({ domain, onDismiss }: { domain: Domain; onDismiss: () =>
                 <CheckCircle className="w-3 h-3 text-green-600 shrink-0" />
               )}
               {d.status === "rejected" && <X className="w-3 h-3 text-red-600 shrink-0" />}
-              {d.status === "pending" && <Clock className="w-3 h-3 text-amber-500 shrink-0" />}
+              {d.status === "pending" && <Clock className="w-3 h-3 text-iw-gold shrink-0" />}
               <span className="text-[--iw-ink] flex-1">{d.label}</span>
               <span className="text-[--iw-rule] text-[10px]">{d.date}</span>
             </div>
@@ -728,14 +728,14 @@ function LiveBadge({ healthy }: { healthy: boolean }) {
       className={cn(
         "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border",
         healthy
-          ? "bg-green-50 text-green-700 border-green-200"
-          : "bg-amber-50 text-amber-700 border-amber-200"
+          ? "bg-iw-forest/10 text-iw-forest border-iw-forest/20"
+          : "bg-iw-gold/10 text-iw-gold border-iw-gold/20"
       )}
     >
       <span
         className={cn(
           "w-1.5 h-1.5 rounded-full animate-pulse",
-          healthy ? "bg-green-500" : "bg-amber-500"
+          healthy ? "bg-iw-forest-bright" : "bg-iw-gold"
         )}
       />
       {healthy ? "Live" : "Degraded"}

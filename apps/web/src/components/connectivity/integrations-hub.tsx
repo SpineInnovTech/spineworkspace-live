@@ -62,15 +62,15 @@ interface ConnectorResponse {
 const STATUS_CONFIG = {
   connected: {
     label: "Connected",
-    color: "bg-emerald-500",
-    textColor: "text-emerald-700",
-    bgColor: "bg-emerald-50",
+    color: "bg-iw-forest-bright",
+    textColor: "text-iw-forest",
+    bgColor: "bg-iw-forest/10",
   },
   syncing: {
     label: "Syncing",
-    color: "bg-amber-500",
-    textColor: "text-amber-700",
-    bgColor: "bg-amber-50",
+    color: "bg-iw-gold",
+    textColor: "text-iw-gold",
+    bgColor: "bg-iw-gold/10",
   },
   error: { label: "Error", color: "bg-red-500", textColor: "text-red-700", bgColor: "bg-red-50" },
   available: {
@@ -82,17 +82,17 @@ const STATUS_CONFIG = {
 };
 
 const DOMAIN_COLORS: Record<string, string> = {
-  crm: "bg-blue-500",
-  communication: "bg-purple-500",
-  support: "bg-emerald-500",
+  crm: "bg-iw-forest-bright",
+  communication: "bg-iw-gold",
+  support: "bg-iw-forest-bright",
   billing: "bg-indigo-500",
   engineering: "bg-gray-800",
-  analytics: "bg-violet-500",
+  analytics: "bg-iw-gold",
   knowledge: "bg-gray-700",
-  "project-management": "bg-rose-500",
+  "project-management": "bg-iw-red",
   hr: "bg-teal-500",
   marketing: "bg-pink-500",
-  finance: "bg-amber-600",
+  finance: "bg-iw-gold",
   design: "bg-fuchsia-500",
   security: "bg-red-700",
   devops: "bg-cyan-600",
@@ -260,7 +260,7 @@ export function IntegrationsHub() {
               </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-iw-forest-bright" />
                   <span className="text-[10px] font-bold">Healthy</span>
                 </div>
                 <span className="text-[10px] text-white/40">
@@ -284,7 +284,7 @@ export function IntegrationsHub() {
               </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-iw-forest-bright" />
                   <span className="text-[10px] font-bold">{summary.connected} Contexts Active</span>
                 </div>
                 <span className="text-[10px] text-white/40">Dual-lens</span>
@@ -304,7 +304,7 @@ export function IntegrationsHub() {
               </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-iw-forest-bright animate-pulse" />
                   <span className="text-[10px] font-bold">HITL Gated</span>
                 </div>
                 <span className="text-[10px] text-white/40">
@@ -346,8 +346,8 @@ export function IntegrationsHub() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-                <Plug className="w-5 h-5 text-emerald-600" />
+              <div className="w-10 h-10 rounded-xl bg-iw-forest/10 flex items-center justify-center">
+                <Plug className="w-5 h-5 text-iw-forest-bright" />
               </div>
               <div>
                 <div className="text-2xl font-bold">{summary.connected}</div>
@@ -359,8 +359,8 @@ export function IntegrationsHub() {
           </Card>
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                <RefreshCw className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-xl bg-iw-forest/10 flex items-center justify-center">
+                <RefreshCw className="w-5 h-5 text-iw-forest-bright" />
               </div>
               <div>
                 <div className="text-2xl font-bold">
@@ -376,8 +376,8 @@ export function IntegrationsHub() {
           </Card>
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-                <Clock className="w-5 h-5 text-amber-600" />
+              <div className="w-10 h-10 rounded-xl bg-iw-gold/10 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-iw-gold" />
               </div>
               <div>
                 <div className="text-2xl font-bold">{summary.total}</div>
@@ -590,7 +590,7 @@ export function IntegrationsHub() {
                       </h4>
                       {selectedIntegration.capabilities.supportedEntities.map((entity, i) => (
                         <div key={i} className="flex items-center gap-2 text-sm py-0.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                          <Check className="w-3.5 h-3.5 text-iw-forest-bright" />
                           {entity}
                         </div>
                       ))}

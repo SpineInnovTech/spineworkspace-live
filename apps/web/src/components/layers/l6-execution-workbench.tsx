@@ -120,8 +120,8 @@ function ExecutionCard({
             variant="outline"
             className={`text-[10px] h-5 shrink-0 ${
               mode === "running"
-                ? "bg-blue-500/10 text-blue-700 border-blue-500/30"
-                : "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                ? "bg-iw-forest/10 text-iw-forest border-iw-forest/30"
+                : "bg-iw-forest-bright/10 text-iw-forest-bright border-iw-forest-bright/30"
             }`}
           >
             {mode === "running" ? "Running" : "Approved"}
@@ -138,7 +138,7 @@ function ExecutionCard({
           </span>
           {elapsed.label && (
             <span
-              className={`flex items-center gap-1 ${elapsed.overBoundary ? "text-amber-600 font-medium" : ""}`}
+              className={`flex items-center gap-1 ${elapsed.overBoundary ? "text-iw-gold font-medium" : ""}`}
             >
               <Clock className="w-3 h-3" />
               {elapsed.label}
@@ -150,7 +150,7 @@ function ExecutionCard({
         {mode === "ready" && onDispatch && (
           <div className="flex items-center justify-between pt-1 border-t border-border">
             <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-emerald-600" />
+              <ShieldCheck className="w-3 h-3 text-iw-forest-bright" />
               Govern-approved · token-gated
             </span>
             <Button
@@ -254,7 +254,7 @@ export function L6ExecutionWorkbench() {
         <div className="space-y-6">
           {/* ── Gate banner ── */}
           <div className="rounded-lg border border-border bg-card px-4 py-3 flex items-center gap-3">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-iw-forest-bright shrink-0" />
             <p className="text-xs text-muted-foreground">
               <span className="font-medium text-foreground">Hard gate active.</span> Only
               Govern-approved proposals can be dispatched. Execution carries the approval token — no
@@ -284,7 +284,7 @@ export function L6ExecutionWorkbench() {
                 <div className="text-[11px] text-muted-foreground mt-0.5">
                   Running
                   {overBoundaryCount > 0 && (
-                    <span className="text-amber-600 ml-1">({overBoundaryCount} over 24h)</span>
+                    <span className="text-iw-gold ml-1">({overBoundaryCount} over 24h)</span>
                   )}
                 </div>
               </CardContent>

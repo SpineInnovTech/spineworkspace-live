@@ -273,7 +273,7 @@ function WorkView({
         <div className="border rounded-lg bg-card p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <Flag className="h-4 w-4 text-[var(--iw-purple)]" />
+              <Flag className="h-4 w-4 text-iw-gold" />
               Goals & OKRs
             </h3>
             <button
@@ -293,7 +293,7 @@ function WorkView({
                   </div>
                   <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--iw-purple)]"
+                      className="h-full rounded-full bg-iw-gold"
                       style={{ width: `${Math.min(okr.progress || 0, 100)}%` }}
                     />
                   </div>
@@ -314,7 +314,7 @@ function WorkView({
         <div className="border rounded-lg bg-card p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-[var(--iw-blue)]" />
+              <BarChart3 className="h-4 w-4 text-iw-forest-bright" />
               Metrics & KPIs
             </h3>
             <button
@@ -367,7 +367,7 @@ function WorkView({
                     <div
                       className={`w-2 h-2 rounded-full ${
                         t.status === "active" || t.status === "connected" || t.status === "healthy"
-                          ? "bg-green-500"
+                          ? "bg-iw-forest-bright"
                           : "bg-red-500"
                       }`}
                     />
@@ -710,11 +710,11 @@ function StatusBadge({ status }: { status?: string }) {
     s === "enabled" ||
     s === "on_track" ||
     s === "shipped"
-      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+      ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/20 dark:text-iw-forest-bright"
       : s === "paused" || s === "pending" || s === "draft" || s === "in_progress" || s === "planned"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
         : s === "completed" || s === "done" || s === "won" || s === "released"
-          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+          ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/20 dark:text-iw-forest-bright"
           : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk"
             ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
             : "bg-muted text-muted-foreground";

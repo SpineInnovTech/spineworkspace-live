@@ -68,15 +68,15 @@ export function ContinuityPage() {
                     <span
                       className={cn(
                         "size-2 rounded-full",
-                        item.status === "live" ? "bg-emerald-500" : "bg-amber-500 animate-pulse"
+                        item.status === "live" ? "bg-iw-forest-bright" : "bg-iw-gold animate-pulse"
                       )}
                     />
                     <span
                       className={cn(
                         "text-xs font-semibold uppercase tracking-wider",
                         item.status === "live"
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-amber-600 dark:text-amber-500"
+                          ? "text-iw-forest-bright dark:text-iw-forest-bright"
+                          : "text-iw-gold dark:text-iw-gold-light"
                       )}
                     >
                       {item.status === "live" ? "live" : "warning"}
@@ -108,11 +108,11 @@ export function ContinuityPage() {
                     </div>
                   </div>
                   {token.status === "warning" ? (
-                    <button className="rounded-sm bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-1">
+                    <button className="rounded-sm bg-iw-red/10 hover:bg-iw-red/20 px-2.5 py-1 text-[11px] font-bold text-iw-red dark:text-iw-red transition-colors flex items-center gap-1">
                       Refresh Token
                     </button>
                   ) : (
-                    <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <span className="rounded bg-iw-forest/10 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-iw-forest-bright dark:text-iw-forest-bright">
                       ✓ Active
                     </span>
                   )}
@@ -143,8 +143,8 @@ export function ContinuityPage() {
                 </div>
               </div>
 
-              <div className="rounded-md border border-amber-500/20 bg-amber-500/[0.03] p-3.5 flex items-start gap-3">
-                <AlertTriangle className="size-4.5 text-amber-500 shrink-0 mt-0.5" />
+              <div className="rounded-md border border-iw-gold/20 bg-iw-gold/[0.03] p-3.5 flex items-start gap-3">
+                <AlertTriangle className="size-4.5 text-iw-gold shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[12.5px] font-semibold text-foreground leading-tight">
                     Vectorize 0 indexed
@@ -152,7 +152,7 @@ export function ContinuityPage() {
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     Index synchronization requires manual execution.
                   </p>
-                  <button className="mt-2.5 rounded border border-amber-500/30 hover:bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 transition-colors">
+                  <button className="mt-2.5 rounded border border-iw-gold/30 hover:bg-iw-gold/10 px-2.5 py-1 text-[11px] font-bold text-iw-gold dark:text-iw-gold-light transition-colors">
                     Trigger reindex
                   </button>
                 </div>
@@ -163,8 +163,8 @@ export function ContinuityPage() {
           {/* Backup */}
           <Card>
             <h3 className="font-semibold text-foreground mb-4 text-sm">Fortress Backup</h3>
-            <div className="rounded-md border border-amber-500/20 bg-amber-500/[0.03] p-3.5 flex items-start gap-3">
-              <AlertTriangle className="size-4.5 text-amber-500 shrink-0 mt-0.5" />
+            <div className="rounded-md border border-iw-gold/20 bg-iw-gold/[0.03] p-3.5 flex items-start gap-3">
+              <AlertTriangle className="size-4.5 text-iw-gold shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
                 <p className="text-[12.5px] font-semibold text-foreground leading-tight">
                   Last Backup: never

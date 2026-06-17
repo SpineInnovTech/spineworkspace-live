@@ -82,7 +82,7 @@ export function StudentsView() {
               <button
                 key={f}
                 onClick={() => setRiskFilter(f)}
-                className={`px-2.5 py-1 text-xs rounded-full capitalize ${riskFilter === f ? "bg-[var(--iw-purple)]/15 text-[var(--iw-purple)]" : "bg-secondary text-muted-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${riskFilter === f ? "bg-[var(--iw-gold)]/15 text-[var(--iw-gold)]" : "bg-secondary text-muted-foreground"}`}
                 style={{ fontWeight: riskFilter === f ? 600 : 400 }}
               >
                 {f === "all"
@@ -93,7 +93,7 @@ export function StudentsView() {
               </button>
             ))}
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-gold)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Add Student
           </button>
         </div>
@@ -112,7 +112,7 @@ export function StudentsView() {
                   style={{
                     fontWeight: 600,
                     backgroundColor: s.at_risk ? "rgba(244,67,54,0.1)" : "rgba(94, 146, 119,0.1)",
-                    color: s.at_risk ? "var(--iw-danger)" : "var(--iw-purple)",
+                    color: s.at_risk ? "var(--iw-danger)" : "var(--iw-gold)",
                   }}
                 >
                   {(s.student_name || "?").charAt(0).toUpperCase()}
@@ -206,7 +206,7 @@ export function CoursesView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-gold)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Course
           </button>
         </div>
@@ -265,7 +265,7 @@ export function CoursesView() {
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-1.5 rounded-full bg-secondary max-w-[60px]">
                   <div
-                    className="h-full rounded-full bg-[var(--iw-purple)]"
+                    className="h-full rounded-full bg-[var(--iw-gold)]"
                     style={{ width: `${c.completion_rate ?? 0}%` }}
                   />
                 </div>
@@ -293,9 +293,9 @@ export function AssignmentsView() {
 
   const statusColor: Record<string, string> = {
     active: "var(--iw-success)",
-    upcoming: "var(--iw-blue)",
+    upcoming: "var(--iw-forest-bright)",
     grading: "var(--iw-warning)",
-    completed: "var(--iw-purple)",
+    completed: "var(--iw-gold)",
     overdue: "var(--iw-danger)",
   };
 
@@ -311,14 +311,14 @@ export function AssignmentsView() {
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-purple)]/15 text-[var(--iw-purple)]" : "bg-secondary text-muted-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-gold)]/15 text-[var(--iw-gold)]" : "bg-secondary text-muted-foreground"}`}
                 style={{ fontWeight: statusFilter === s ? 600 : 400 }}
               >
                 {s === "all" ? `All (${assignments.length})` : s}
               </button>
             ))}
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-gold)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Assignment
           </button>
         </div>
@@ -342,7 +342,7 @@ export function AssignmentsView() {
                   className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{ backgroundColor: "rgba(94, 146, 119,0.1)" }}
                 >
-                  <FileText className="w-4 h-4 text-[var(--iw-purple)]" />
+                  <FileText className="w-4 h-4 text-[var(--iw-gold)]" />
                 </div>
                 <div>
                   <p className="text-sm" style={{ fontWeight: 600 }}>
@@ -411,7 +411,7 @@ export function GradebookView() {
 
   const letterGradeColor = (letter: string) => {
     if (letter === "A" || letter === "A+") return "var(--iw-success)";
-    if (letter === "B" || letter === "B+") return "var(--iw-blue)";
+    if (letter === "B" || letter === "B+") return "var(--iw-forest-bright)";
     if (letter === "C" || letter === "C+") return "var(--iw-warning)";
     return "var(--iw-danger)";
   };
@@ -423,7 +423,7 @@ export function GradebookView() {
       </h2>
 
       <div className="grid grid-cols-3 gap-4">
-        <MetricCard label="Total Grades" value={String(grades.length)} color="var(--iw-purple)" />
+        <MetricCard label="Total Grades" value={String(grades.length)} color="var(--iw-gold)" />
         <MetricCard
           label="Class Average"
           value={
@@ -431,7 +431,7 @@ export function GradebookView() {
               ? `${Math.round(grades.reduce((s: number, g: any) => s + (g.score || 0), 0) / grades.length)}%`
               : "—"
           }
-          color="var(--iw-blue)"
+          color="var(--iw-forest-bright)"
         />
         <MetricCard
           label="Courses Graded"
@@ -460,7 +460,7 @@ export function GradebookView() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="count" fill="var(--iw-purple)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" fill="var(--iw-gold)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -546,13 +546,13 @@ function StudentDrawer({ student, onClose }: { student: any; onClose: () => void
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-secondary/50 rounded-lg p-3 text-center">
               <p className="text-[10px] text-muted-foreground">GPA</p>
-              <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-purple)" }}>
+              <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-gold)" }}>
                 {student.gpa?.toFixed(2) ?? "—"}
               </p>
             </div>
             <div className="bg-secondary/50 rounded-lg p-3 text-center">
               <p className="text-[10px] text-muted-foreground">Attendance</p>
-              <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-blue)" }}>
+              <p className="text-lg" style={{ fontWeight: 700, color: "var(--iw-forest-bright)" }}>
                 {student.attendance_rate != null ? `${student.attendance_rate}%` : "—"}
               </p>
             </div>

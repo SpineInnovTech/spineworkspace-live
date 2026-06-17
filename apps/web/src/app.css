@@ -808,3 +808,73 @@ html {
   --color-pink-900: #403214;
   --color-pink-950: #2a210d;
 }
+
+/* ============================================================
+ * ADDITIONAL STATUS / COOL REMAPS (paper + forest + gold only)
+ * Extend enforcement so emerald/rose/amber/orange/green also resolve
+ * to Forest/Paper/Gold/Red (red kept for danger).
+ * ============================================================ */
+@theme {
+  /* Emerald / Green → Forest (success / healthy / live) */
+  --color-emerald-50: #eef3f0;
+  --color-emerald-100: #d8e4dc;
+  --color-emerald-200: #b9cfc2;
+  --color-emerald-300: #8fb3a0;
+  --color-emerald-400: #5e9277;
+  --color-emerald-500: #3d7a50;
+  --color-emerald-600: #2d5a3d;
+  --color-emerald-700: #1a3a2a;
+  --color-emerald-800: #142e20;
+  --color-emerald-900: #0e2016;
+  --color-emerald-950: #081109;
+
+  --color-green-50: #eef3f0;
+  --color-green-100: #d8e4dc;
+  --color-green-200: #b9cfc2;
+  --color-green-300: #8fb3a0;
+  --color-green-400: #5e9277;
+  --color-green-500: #3d7a50;
+  --color-green-600: #2d5a3d;
+  --color-green-700: #1a3a2a;
+  --color-green-800: #142e20;
+  --color-green-900: #0e2016;
+  --color-green-950: #081109;
+
+  /* Rose / Red variants kept for danger but aligned to iw-red family */
+  --color-rose-50: #f5e0e0;
+  --color-rose-100: #f0d0d0;
+  --color-rose-200: #e8b8b8;
+  --color-rose-300: #d88a8a;
+  --color-rose-400: #c06060;
+  --color-rose-500: #8b2020;
+  --color-rose-600: #6f1a1a;
+  --color-rose-700: #551414;
+  --color-rose-800: #3c0f0f;
+  --color-rose-900: #250a0a;
+  --color-rose-950: #150505;
+
+  /* Amber / Orange → Gold (warning / at-risk) */
+  --color-amber-50: #faf4e6;
+  --color-amber-100: #f0e0b0;
+  --color-amber-200: #e7d59a;
+  --color-amber-300: #d4ac5a;
+  --color-amber-400: #c79f4a;
+  --color-amber-500: #b8943f;
+  --color-amber-600: #9a7a34;
+  --color-amber-700: #7c6129;
+  --color-amber-800: #5e4a1f;
+  --color-amber-900: #403214;
+  --color-amber-950: #2a210d;
+
+  --color-orange-50: #faf4e6;
+  --color-orange-100: #f0e0b0;
+  --color-orange-200: #e7d59a;
+  --color-orange-300: #d4ac5a;
+  --color-orange-400: #c79f4a;
+  --color-orange-500: #b8943f;
+  --color-orange-600: #9a7a34;
+  --color-orange-700: #7c6129;
+  --color-orange-800: #5e4a1f;
+  --color-orange-900: #403214;
+  --color-orange-950: #2a210d;
+}

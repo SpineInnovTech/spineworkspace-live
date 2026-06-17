@@ -426,7 +426,7 @@ export function getSentimentColor(sentiment: string): string {
     case "Positive":
       return "var(--iw-success)";
     case "Neutral":
-      return "var(--iw-blue)";
+      return "var(--iw-forest-bright)";
     case "Negative":
     case "Concerning":
       return "var(--iw-danger)";
@@ -448,7 +448,7 @@ export function getPriorityColor(priority: string): string {
       return "var(--iw-warning)";
     case "Low":
     case "P4":
-      return "var(--iw-blue)";
+      return "var(--iw-forest-bright)";
     default:
       return "var(--muted-foreground)";
   }
