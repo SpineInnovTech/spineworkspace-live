@@ -46,39 +46,57 @@ const DOMAIN_RESOURCE_TYPES: Record<string, string[]> = {
 // fallback logic determine what the Spine stores.
 const DEPARTMENT_TO_DOMAIN: Record<string, string> = {
   CUSTOMER_SUCCESS: "CUSTOMER_SUCCESS",
+  CS: "CUSTOMER_SUCCESS",
+  CSM: "CUSTOMER_SUCCESS",
+  ACCOUNT_SUCCESS: "CUSTOMER_SUCCESS",
   SALES: "SALES",
-  MARKETING: "MARKETING",
+  ACCOUNT_EXECUTIVE: "SALES",
   REVOPS: "REVOPS",
+  REVENUE_OPERATIONS: "REVOPS",
+  MARKETING: "MARKETING",
+  PRODUCT_ENGINEERING: "PRODUCT_ENGINEERING",
   ENGINEERING: "PRODUCT_ENGINEERING",
   PRODUCT: "PRODUCT_ENGINEERING",
-  IT: "PRODUCT_ENGINEERING",
-  PRODUCT_ENGINEERING: "PRODUCT_ENGINEERING",
-  SUPPLY_CHAIN: "PROCUREMENT",
-  PROCUREMENT: "PROCUREMENT",
-  SERVICE_OPS: "SERVICE",
-  SERVICE: "SERVICE",
+  TECH: "PRODUCT_ENGINEERING",
   FINANCE: "FINANCE",
-  LEGAL: "BIZOPS",
-  HR: "BIZOPS",
-  OPERATIONS: "BIZOPS",
-  PROJECT_MANAGEMENT: "BIZOPS",
-  IT_ADMIN: "BIZOPS",
-  BIZOPS: "BIZOPS",
+  SERVICE: "SERVICE",
+  SUPPORT: "SERVICE",
+  SERVICE_OPS: "SERVICE",
+  PROCUREMENT: "PROCUREMENT",
+  SUPPLY_CHAIN: "PROCUREMENT",
+  IT_ADMIN: "IT_ADMIN",
+  IT: "IT_ADMIN",
+  STUDENT_TEACHER: "STUDENT_TEACHER",
+  EDUCATION: "STUDENT_TEACHER",
   PERSONAL: "PERSONAL",
+  BIZOPS: "BIZOPS",
+  BUSINESS_OPS: "BIZOPS",
+  BUSINESS_OPERATIONS: "BIZOPS",
+  OPS: "BIZOPS",
+  // Note: per spec, no universal default for work. Unmapped work depts use the dept key uppercased.
 };
 
 function resolveDomain(domain?: string, department?: string): string {
   // 1. If an explicit, valid domain was sent, trust it.
-  if (domain && DOMAIN_RESOURCE_TYPES[domain.toUpperCase()]) {
-    return domain.toUpperCase();
+  if (domain) {
+    const d = domain.toUpperCase();
+    if (DOMAIN_RESOURCE_TYPES[d]) return d;
   }
-  // 2. Derive from department (the most reliable signal — set during Profile step).
+  // 2. Derive from department. Per spec: only personal has default.
+  // Work view uses chosen department strictly (no catch-all BIZOPS default unless explicitly chosen).
   if (department) {
-    const derived = DEPARTMENT_TO_DOMAIN[department.toUpperCase()];
+    const key = department.toUpperCase().replace(/[\s/-]+/g, "_");
+    const derived = DEPARTMENT_TO_DOMAIN[key];
     if (derived) return derived;
+    // Fallback for work: use the department name uppercased if it would resolve to a known resource projection.
+    const candidate = key;
+    if (DOMAIN_RESOURCE_TYPES[candidate]) return candidate;
+    // If it's a known alias or custom work domain the user chose, honor it.
+    if (key === "PERSONAL") return "PERSONAL";
   }
-  // 3. Final safe default — explicit, logged.
-  return "BIZOPS";
+  // 3. Only personal has a true default; for work this should have been chosen in onboarding.
+  // As last resort for stability (e.g. old data), use PERSONAL (the only allowed default).
+  return "PERSONAL";
 }
 
 function json(data: unknown, status = 200): Response {

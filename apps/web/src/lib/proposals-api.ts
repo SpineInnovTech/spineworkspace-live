@@ -34,6 +34,8 @@ export interface ProposalsFilters {
   entity_type?: string;
   limit?: number;
   offset?: number;
+  workspace?: string; // for domain-scoped L5/L6/L7
+  domain?: string;
 }
 
 /**
@@ -53,6 +55,8 @@ export async function listProposals(filters?: ProposalsFilters): Promise<Proposa
   if (filters?.entity_type) qs.set("entity_type", filters.entity_type);
   if (filters?.limit) qs.set("limit", String(filters.limit));
   if (filters?.offset) qs.set("offset", String(filters.offset));
+  if (filters?.workspace) qs.set("workspace", filters.workspace);
+  if (filters?.domain) qs.set("workspace", filters.domain);
 
   const query = qs.toString();
   const res = await apiFetch<ProposalsListResponse>(

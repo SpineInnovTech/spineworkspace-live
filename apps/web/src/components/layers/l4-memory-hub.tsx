@@ -131,30 +131,30 @@ function MemoryCard({ item }: { item: MemoryItem }) {
 
 // ─── Main Workbench ──────────────────────────────────────────────────────────
 
-export function L4MemoryHub() {
+export function L4MemoryHub({ domain }: { domain?: string } = {}) {
   const [searchInput, setSearchInput] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
 
   // Semantic search (only fires when a query is submitted)
   const searchQuery = useQuery({
-    queryKey: ["l4", "memory-search", activeQuery],
-    queryFn: () => knowledge.search(activeQuery, { limit: 20 }),
+    queryKey: ["l4", "memory-search", activeQuery, domain],
+    queryFn: () => knowledge.search(activeQuery, { limit: 20, ...(domain ? { workspace: domain } : {}) }),
     enabled: activeQuery.length > 1,
     staleTime: 30_000,
   });
 
   // Org + decision memory
   const memoriesQuery = useQuery({
-    queryKey: ["l4", "memories"],
-    queryFn: () => cognitive.memories(),
+    queryKey: ["l4", "memories", domain],
+    queryFn: () => cognitive.memories(domain ? { workspace: domain } as any : undefined),
     staleTime: 60_000,
     retry: 1,
   });
 
   // Documents (Flow B)
   const documentsQuery = useQuery({
-    queryKey: ["l4", "documents"],
-    queryFn: () => knowledge.documents({ limit: 25 }),
+    queryKey: ["l4", "documents", domain],
+    queryFn: () => knowledge.documents({ limit: 25, ...(domain ? { workspace: domain } as any : {}) }),
     staleTime: 60_000,
     retry: 1,
   });
