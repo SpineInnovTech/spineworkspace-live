@@ -138,7 +138,8 @@ export function L4MemoryHub({ domain }: { domain?: string } = {}) {
   // Semantic search (only fires when a query is submitted)
   const searchQuery = useQuery({
     queryKey: ["l4", "memory-search", activeQuery, domain],
-    queryFn: () => knowledge.search(activeQuery, { limit: 20, ...(domain ? { workspace: domain } : {}) }),
+    queryFn: () =>
+      knowledge.search(activeQuery, { limit: 20, ...(domain ? { workspace: domain } : {}) }),
     enabled: activeQuery.length > 1,
     staleTime: 30_000,
   });
@@ -146,7 +147,7 @@ export function L4MemoryHub({ domain }: { domain?: string } = {}) {
   // Org + decision memory
   const memoriesQuery = useQuery({
     queryKey: ["l4", "memories", domain],
-    queryFn: () => cognitive.memories(domain ? { workspace: domain } as any : undefined),
+    queryFn: () => cognitive.memories(domain ? ({ workspace: domain } as any) : undefined),
     staleTime: 60_000,
     retry: 1,
   });
@@ -154,7 +155,8 @@ export function L4MemoryHub({ domain }: { domain?: string } = {}) {
   // Documents (Flow B)
   const documentsQuery = useQuery({
     queryKey: ["l4", "documents", domain],
-    queryFn: () => knowledge.documents({ limit: 25, ...(domain ? { workspace: domain } as any : {}) }),
+    queryFn: () =>
+      knowledge.documents({ limit: 25, ...(domain ? ({ workspace: domain } as any) : {}) }),
     staleTime: 60_000,
     retry: 1,
   });

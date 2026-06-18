@@ -507,16 +507,16 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
   // Lifecycle: Proposal → Approved → Execution Package Created → Exported → Awaiting Outcome → Outcome Received → Memory Updated
   // Enables lineage, audit, observability, replay without IW running execution.
   @callable()
-  async generateExecutionHandoff(params: { 
-    workflows?: string[]; 
-    tools?: string[]; 
+  async generateExecutionHandoff(params: {
+    workflows?: string[];
+    tools?: string[];
     instructions?: string;
     relatedProposalIds?: string[];
   }) {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
     const packageId = `epkg:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
     const now = new Date().toISOString();
-    
+
     const executionPackage = {
       id: packageId,
       version: "1.0",
@@ -527,9 +527,10 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
       // What to execute
       workflows: params.workflows || [],
       tools: params.tools || [],
-      executionInstructions: params.instructions || 
+      executionInstructions:
+        params.instructions ||
         "Execute these in your environment (Hermes / Claw / LangGraph / CrewAI / n8n / internal agent). " +
-        "Use the provided context from the Spine. Report structured outcomes back via MCP or /v1/outcomes for memory sync.",
+          "Use the provided context from the Spine. Report structured outcomes back via MCP or /v1/outcomes for memory sync.",
       // Context anchors
       relatedProposalIds: params.relatedProposalIds || [],
       contextSummary: "See attached Twin reasoning + approved proposals for full context.",
@@ -540,7 +541,7 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
         proposedBy: "twin",
         approved: true,
         exportedAt: now,
-      }
+      },
     };
 
     // Persist to D1 as first-class entity (spine)
@@ -550,21 +551,23 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
           `INSERT OR REPLACE INTO execution_packages 
            (id, tenant_id, title, status, proposal_id, approval_id, workflow_json, tools_json, context_json, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        ).bind(
-          executionPackage.id,
-          tenantId,
-          executionPackage.title || 'Execution Package',
-          executionPackage.status,
-          null, // link later via proposal
-          null,
-          JSON.stringify(executionPackage.workflows || []),
-          JSON.stringify(executionPackage.tools || []),
-          JSON.stringify({ context: executionPackage.contextSummary || {} }),
-          now,
-          now
-        ).run();
+        )
+          .bind(
+            executionPackage.id,
+            tenantId,
+            executionPackage.title || "Execution Package",
+            executionPackage.status,
+            null, // link later via proposal
+            null,
+            JSON.stringify(executionPackage.workflows || []),
+            JSON.stringify(executionPackage.tools || []),
+            JSON.stringify({ context: executionPackage.contextSummary || {} }),
+            now,
+            now
+          )
+          .run();
       } catch (e) {
-        console.error('[Twin] Failed to persist execution_package to D1', e);
+        console.error("[Twin] Failed to persist execution_package to D1", e);
       }
     }
 

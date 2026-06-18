@@ -251,8 +251,9 @@ export class SyncQueueConsumer {
     // D1 probe (CF-only, DECISION 22). tenant_spine_config or connectors presence implies valid tenant.
     if (env.EDGE_DB) {
       try {
-        const row = await env.EDGE_DB
-          .prepare(`SELECT tenant_id FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+        const row = await env.EDGE_DB.prepare(
+          `SELECT tenant_id FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`
+        )
           .bind(tenantId)
           .first();
         if (row) {

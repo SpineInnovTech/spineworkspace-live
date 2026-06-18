@@ -424,7 +424,12 @@ export function ServiceAnalyticsView() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="opened" fill="var(--iw-forest-mid)" radius={[3, 3, 0, 0]} barSize={10} />
+                <Bar
+                  dataKey="opened"
+                  fill="var(--iw-forest-mid)"
+                  radius={[3, 3, 0, 0]}
+                  barSize={10}
+                />
                 <Bar
                   dataKey="resolved"
                   fill="var(--iw-success)"

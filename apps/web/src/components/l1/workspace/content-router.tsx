@@ -598,7 +598,7 @@ export interface ContentRouterProps {
   forceRender?: boolean;
   userRole?: string;
   projectedModules?: Array<{ id: string; path: string }>;
-  /** 
+  /**
    * fullLayers = true only for IntegrateWise internal / Customer Zero showcase.
    * Customers get: L1 + L2 + L3(Twin) + L4(Memory) + L7(Governance insights-only)
    * No L5 Operations, no L6 Execution.

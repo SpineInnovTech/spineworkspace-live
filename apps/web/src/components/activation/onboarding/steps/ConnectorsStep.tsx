@@ -457,7 +457,8 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
         const { session_token } = await connector.nangoSession(provider);
 
         return await new Promise<boolean>((resolve) => {
-          const nango = new Nango();
+          const nangoHost = (import.meta.env.VITE_NANGO_HOST as string) || undefined;
+          const nango = nangoHost ? new Nango({ host: nangoHost }) : new Nango();
           let settled = false;
           const finish = (ok: boolean, status: "connected" | "pending" | "failed") => {
             if (settled) return;

@@ -642,7 +642,10 @@ async function processCreamyLayer(
     // Primary path: Nango manages token lifecycle (auto-refresh included)
     try {
       accessToken = await getConnectionToken(
-        { NANGO_SECRET_KEY: nangoKey },
+        {
+          NANGO_SECRET_KEY: nangoKey,
+          NANGO_BASE_URL: (env as any).NANGO_BASE_URL as string | undefined,
+        },
         toNangoIntegrationId(connector),
         job.tenantId
       );
@@ -868,7 +871,10 @@ async function processBackgroundSync(
   if (nangoKeyBg) {
     try {
       accessToken = await getConnectionToken(
-        { NANGO_SECRET_KEY: nangoKeyBg },
+        {
+          NANGO_SECRET_KEY: nangoKeyBg,
+          NANGO_BASE_URL: (env as any).NANGO_BASE_URL as string | undefined,
+        },
         toNangoIntegrationId(connector),
         tenantId
       );

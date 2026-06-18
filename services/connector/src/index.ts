@@ -34,6 +34,7 @@ export interface Env {
   NANGO_SECRET_KEY?: string;
   /** Nango webhook secret — used to verify webhook signatures */
   NANGO_WEBHOOK_SECRET?: string;
+  NANGO_BASE_URL?: string; // for nango dev: local nango server url
 }
 
 const CONNECTOR_INFO = {

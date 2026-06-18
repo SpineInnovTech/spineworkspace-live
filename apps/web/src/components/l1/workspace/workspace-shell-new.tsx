@@ -1197,7 +1197,7 @@ export function WorkspaceShellNew({
                     domain={contentDomain}
                     dataContext={moduleDataContext}
                     userRole={userRole}
-                    fullLayers={false}
+                    fullLayers={true} // CZ full layers for demo
                   />
                 ) : (
                   <WorkShell
@@ -1206,7 +1206,7 @@ export function WorkspaceShellNew({
                     domain={contentDomain}
                     dataContext={moduleDataContext}
                     userRole={userRole}
-                    fullLayers={false} // customers: no operations/execution surfaces
+                    fullLayers={true} // CZ: full L5/L6 for end-to-end with real handoffs
                   />
                 )}
               </main>

@@ -34,10 +34,13 @@ app.post("/internal/nango/session", async (c) => {
 
   if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
   if (!c.env.NANGO_SECRET_KEY) {
-    return c.json({ 
-      error: "Nango not configured", 
-      hint: "Set NANGO_SECRET_KEY. In Nango dashboard register integrations for the providers in the map (hubspot, jira etc.) using their OAuth client secrets. This enables real user connections." 
-    }, 503);
+    return c.json(
+      {
+        error: "Nango not configured",
+        hint: "Set NANGO_SECRET_KEY. In Nango dashboard register integrations for the providers in the map (hubspot, jira etc.) using their OAuth client secrets. This enables real user connections.",
+      },
+      503
+    );
   }
 
   try {
@@ -46,7 +49,10 @@ app.post("/internal/nango/session", async (c) => {
     const nangoIntegrationId = toNangoIntegrationId(integration_id);
 
     const session = await createConnectSession(
-      { NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY as string },
+      {
+        NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY as string,
+        NANGO_BASE_URL: c.env.NANGO_BASE_URL as string | undefined,
+      },
       {
         integrationId: nangoIntegrationId,
         connectionId: `${tenantId}`,
@@ -85,10 +91,13 @@ app.post("/internal/nango/disconnect", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
   if (!c.env.NANGO_SECRET_KEY) {
-    return c.json({ 
-      error: "Nango not configured", 
-      hint: "Set NANGO_SECRET_KEY. In Nango dashboard register integrations for the providers in the map (hubspot, jira etc.) using their OAuth client secrets. This enables real user connections." 
-    }, 503);
+    return c.json(
+      {
+        error: "Nango not configured",
+        hint: "Set NANGO_SECRET_KEY. In Nango dashboard register integrations for the providers in the map (hubspot, jira etc.) using their OAuth client secrets. This enables real user connections.",
+      },
+      503
+    );
   }
 
   try {
@@ -98,7 +107,10 @@ app.post("/internal/nango/disconnect", async (c) => {
 
     // Delete from Nango
     await deleteNangoConnection(
-      { NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY as string },
+      {
+        NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY as string,
+        NANGO_BASE_URL: c.env.NANGO_BASE_URL as string | undefined,
+      },
       nangoIntegrationId,
       tenantId
     );

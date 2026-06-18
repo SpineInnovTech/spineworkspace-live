@@ -13,7 +13,7 @@
  * 3. In Cloudflare (connector worker secrets):
  *    - NANGO_SECRET_KEY = your Nango secret key (from Nango dashboard, env-specific).
  *    - NANGO_WEBHOOK_SECRET (optional but recommended for signature verification).
- *    - For nango dev: NANGO_BASE_URL=http://localhost:3003
+ *    - For nango dev: set NANGO_BASE_URL=http://localhost:3003 (and VITE_NANGO_HOST in web for the Connect UI)
  * 4. Set the webhook URL in Nango dashboard to your ingress: https://ingress.yourdomain.com/webhooks/nango
  *
  * Once configured, users going through ConnectorsStep will get real OAuth modals,
@@ -31,13 +31,14 @@
  *  3. Delete a connection (when user disconnects)
  */
 
-// Support nango dev: set NANGO_BASE_URL to e.g. http://localhost:3003 in dev env for local Nango dev server.
-// Production always uses https://api.nango.dev
-const NANGO_BASE_URL = (typeof process !== "undefined" && (process.env as any).NANGO_BASE_URL) || "https://api.nango.dev";
-
 export interface NangoEnv {
   NANGO_SECRET_KEY: string;
+  NANGO_BASE_URL?: string; // for nango dev: e.g. http://localhost:3003 ; defaults to prod
 }
+
+const getNangoBaseUrl = (env: NangoEnv): string => {
+  return env.NANGO_BASE_URL || "https://api.nango.dev";
+};
 
 // ─── Connect Session ─────────────────────────────────────────────────────────
 
@@ -64,7 +65,7 @@ export async function createConnectSession(
   env: NangoEnv,
   params: ConnectSessionParams
 ): Promise<ConnectSessionResponse> {
-  const res = await fetch(`${NANGO_BASE_URL}/connect/sessions`, {
+  const res = await fetch(`${getNangoBaseUrl(env)}/connect/sessions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${env.NANGO_SECRET_KEY}`,
@@ -116,7 +117,7 @@ export async function getConnectionToken(
   connectionId: string
 ): Promise<string> {
   const res = await fetch(
-    `${NANGO_BASE_URL}/connection/${connectionId}?provider_config_key=${integrationId}`,
+    `${getNangoBaseUrl(env)}/connection/${connectionId}?provider_config_key=${integrationId}`,
     {
       headers: {
         Authorization: `Bearer ${env.NANGO_SECRET_KEY}`,
@@ -151,7 +152,7 @@ export async function deleteNangoConnection(
   connectionId: string
 ): Promise<void> {
   const res = await fetch(
-    `${NANGO_BASE_URL}/connection/${connectionId}?provider_config_key=${integrationId}`,
+    `${getNangoBaseUrl(env)}/connection/${connectionId}?provider_config_key=${integrationId}`,
     {
       method: "DELETE",
       headers: {
@@ -215,7 +216,7 @@ export const NANGO_INTEGRATION_MAP: Record<string, string> = {
   "zoho-crm": "zoho-crm",
   copper: "copper",
   "close.com": "close",
-  "attio": "attio",
+  attio: "attio",
 
   // Project Management / Work
   jira: "jira",
@@ -256,29 +257,29 @@ export const NANGO_INTEGRATION_MAP: Record<string, string> = {
   intercom: "intercom",
   freshdesk: "freshdesk",
   helpscout: "help-scout",
-  "front": "front",
-  "gorgias": "gorgias",
+  front: "front",
+  gorgias: "gorgias",
 
   // Finance / Billing / Accounting
   stripe: "stripe",
   quickbooks: "quickbooks",
   xero: "xero",
-  "netsuite": "netsuite",
+  netsuite: "netsuite",
   "sage-intacct": "sage-intacct",
-  "chargebee": "chargebee",
+  chargebee: "chargebee",
 
   // Marketing / Automation
   mailchimp: "mailchimp",
   klaviyo: "klaviyo",
   "hubspot-marketing": "hubspot",
-  "activecampaign": "activecampaign",
-  "marketo": "marketo",
+  activecampaign: "activecampaign",
+  marketo: "marketo",
 
   // Analytics / BI
   "google-analytics": "google-analytics",
-  "mixpanel": "mixpanel",
-  "segment": "segment",
-  "amplitude": "amplitude",
+  mixpanel: "mixpanel",
+  segment: "segment",
+  amplitude: "amplitude",
 
   // Design / Creative
   figma: "figma",
@@ -288,21 +289,21 @@ export const NANGO_INTEGRATION_MAP: Record<string, string> = {
   airtable: "airtable",
   "google-sheets": "google-sheets",
   "microsoft-excel": "microsoft-excel",
-  "coda": "coda",
+  coda: "coda",
 
   // HR / Recruiting
-  "greenhouse": "greenhouse",
-  "lever": "lever",
+  greenhouse: "greenhouse",
+  lever: "lever",
   "bamboo-hr": "bamboohr",
 
   // Ecom / Payments
   shopify: "shopify",
-  "woocommerce": "woocommerce",
+  woocommerce: "woocommerce",
 
   // Other common
-  "typeform": "typeform",
-  "calendly": "calendly",
-  "webflow": "webflow",
+  typeform: "typeform",
+  calendly: "calendly",
+  webflow: "webflow",
 };
 
 /**

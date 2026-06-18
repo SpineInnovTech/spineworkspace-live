@@ -23,6 +23,7 @@ import { Workflow, Radio, ListChecks, Activity, ArrowRight } from "lucide-react"
 import { useNavigate } from "react-router";
 import { intelligence } from "@/lib/api-client";
 import { listProposals } from "@/lib/proposals-api";
+import { authManager } from "@/lib/auth-manager";
 import type { ProposalOpsProjection } from "@integratewise/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -120,7 +121,11 @@ export function L5OperationsWorkbench({ domain }: { domain?: string } = {}) {
   const proposalsQuery = useQuery({
     queryKey: ["l5", "proposals"],
     queryFn: () =>
-      listProposals({ status: ["pending_review", "approved", "executing"], limit: 50, workspace: domain }),
+      listProposals({
+        status: ["pending_review", "approved", "executing"],
+        limit: 50,
+        workspace: domain,
+      }),
     staleTime: 15_000,
     refetchInterval: 30_000,
     retry: 1,
@@ -148,10 +153,27 @@ export function L5OperationsWorkbench({ domain }: { domain?: string } = {}) {
 
   const isLoading = situationsQuery.isLoading && signalsQuery.isLoading && proposalsQuery.isLoading;
 
-  // For Customer Zero: L5 picks up Twin handoff packages for planning
-  const czHandoffPlans = [
-    { id: "epkg:plan-1", fromTwin: true, workflows: ["renewal_risk"] },
-  ];
+  // For Customer Zero: L5 picks up Twin handoff packages (Execution Packages) for planning
+  const handoffPlansQuery = useQuery({
+    queryKey: ["l5", "handoff-plans", domain],
+    queryFn: async () => {
+      const session = await authManager.getSession();
+      if (!session) return [];
+      const res = await fetch(
+        `${(import.meta.env.VITE_API_BASE_URL as string) || "http://localhost:8786"}/api/v1/execution-packages`,
+        {
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+            "x-tenant-id": session.user.tenant_id,
+          },
+        }
+      );
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.packages || [];
+    },
+    staleTime: 5000,
+  });
 
   return (
     <LayerShell
@@ -172,7 +194,9 @@ export function L5OperationsWorkbench({ domain }: { domain?: string } = {}) {
       }
     >
       <div className="mb-4 text-xs p-2 border bg-amber-50">
-        Twin Handoffs surfaced for ops planning: {czHandoffPlans.map(h => h.workflows.join(", ")).join(" | ")} — L5/L6 complete the loop for Customer Zero.
+        Twin Handoffs surfaced for ops planning:{" "}
+        {(handoffPlansQuery.data || []).map((h: any) => (h.workflows || []).join(", ")).join(" | ")}{" "}
+        — L5/L6 complete the loop for Customer Zero.
       </div>
 
       {isLoading ? (

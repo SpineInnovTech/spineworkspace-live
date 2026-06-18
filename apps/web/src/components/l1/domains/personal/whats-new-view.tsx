@@ -125,7 +125,7 @@ export function WhatsNewView() {
               {knowledgeItems.map((item: any, i: number) => (
                 <div
                   key={item.id || i}
-                  className="rounded-lg p-3 border border-white/10 bg-[var(--iw-bg-secondary)] hover:border-white/20 transition-colors"
+                  className="rounded-lg p-3 border border-border bg-card hover:border-iw-slate-mid/40 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -155,7 +155,7 @@ export function WhatsNewView() {
           </h2>
           <div className="relative">
             {/* Timeline line */}
-            <div className="absolute left-3 top-2 bottom-2 w-px bg-white/10" />
+            <div className="absolute left-3 top-2 bottom-2 w-px bg-iw-paper-warm/60" />
 
             <div className="space-y-6">
               {RECENT_CHANGES.map((release, ri) => (
@@ -165,11 +165,11 @@ export function WhatsNewView() {
                     className={`absolute left-1.5 top-1.5 w-3 h-3 rounded-full border-2 ${
                       ri === 0
                         ? "bg-iw-forest-bright/80 border-iw-forest-bright/60/50"
-                        : "bg-slate-700 border-slate-600"
+                        : "bg-[var(--iw-paper-deep)] border-[var(--iw-rule)]"
                     }`}
                   />
 
-                  <div className="rounded-xl border border-white/10 bg-[var(--iw-bg-secondary)] p-4">
+                  <div className="rounded-xl border border-border bg-card p-4">
                     {/* Version header */}
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">

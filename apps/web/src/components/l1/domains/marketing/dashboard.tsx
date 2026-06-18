@@ -179,7 +179,12 @@ export function MarketingDashboard() {
                   fontSize: 12,
                 }}
               />
-              <Bar yAxisId="left" dataKey="leads" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} />
+              <Bar
+                yAxisId="left"
+                dataKey="leads"
+                fill="var(--iw-forest-mid)"
+                radius={[4, 4, 0, 0]}
+              />
               <Bar yAxisId="right" dataKey="roi" fill="var(--iw-pink)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

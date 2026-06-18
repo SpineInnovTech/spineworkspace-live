@@ -32,7 +32,7 @@ function SuggestedCard({
           </span>
           <h2 className="text-lg font-bold text-white mt-2 mb-2">{insight.title}</h2>
           {insight.whyItMatters && (
-            <p className="text-sm text-white/80 mb-4">{insight.whyItMatters}</p>
+            <p className="text-sm text-muted-foreground/80 mb-4">{insight.whyItMatters}</p>
           )}
           <div className="flex gap-2">
             <button
@@ -110,7 +110,7 @@ export function FounderTodayView() {
         ) : (
           <div className="l2-suggested-card rounded-xl p-6 border">
             <h2 className="text-lg font-bold text-white mb-2">Today&apos;s insight</h2>
-            <p className="text-sm text-white/90">
+            <p className="text-sm text-foreground/90">
               No high-leverage nudges right now. Check back after your connectors sync.
             </p>
           </div>
