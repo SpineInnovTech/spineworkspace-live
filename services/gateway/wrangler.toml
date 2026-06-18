@@ -479,6 +479,11 @@ binding = "ZOHO_CRM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
+[[env.test.secrets_store_secrets]]
+binding = "NANGO_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NANGO_SECRET_KEY"
+
 [[env.test.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
@@ -732,6 +737,11 @@ secret_name = "ZOHO_CRM_CLIENT_ID"
 binding = "ZOHO_CRM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "NANGO_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NANGO_SECRET_KEY"
 
 # [[env.prod.services]]
 # binding = "PIPELINE"

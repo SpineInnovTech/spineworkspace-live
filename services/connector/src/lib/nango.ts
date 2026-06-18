@@ -250,7 +250,6 @@ export const NANGO_INTEGRATION_MAP: Record<string, string> = {
   gitlab: "gitlab",
   bitbucket: "bitbucket",
   "github-issues": "github",
-  linear: "linear",
 
   // Support / Helpdesk
   zendesk: "zendesk",
@@ -288,7 +287,6 @@ export const NANGO_INTEGRATION_MAP: Record<string, string> = {
   // Storage / Docs / DBs
   airtable: "airtable",
   "google-sheets": "google-sheets",
-  "microsoft-excel": "microsoft-excel",
   coda: "coda",
 
   // HR / Recruiting
