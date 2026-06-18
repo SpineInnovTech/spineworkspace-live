@@ -74,7 +74,7 @@ const NangoDisconnectSchema = z.object({
  * POST /internal/nango/disconnect
  *
  * Called when a user disconnects a tool from the settings page.
- * Deletes the Nango connection and marks the connector as disconnected in Supabase.
+ * Deletes the Nango connection and marks the connector as disconnected in D1 (CF-only store).
  */
 app.post("/internal/nango/disconnect", async (c) => {
   const tenantId = c.req.header("x-tenant-id");

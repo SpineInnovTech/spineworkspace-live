@@ -34,8 +34,9 @@ import { getSpineTarget, resolveEntityType } from "./index.js";
 // ═══════════════════════════════════════════════════════════════════════════════
 
 interface AssemblerEnv {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // Legacy — D1 + KV + AI Search are replacing Supabase for entity projections.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   CACHE?: KVNamespace;
   KNOWLEDGE?: Fetcher;
   CACHE_DB?: D1Database;
@@ -218,6 +219,10 @@ async function supabaseQuery(
   path: string,
   params?: Record<string, string>
 ): Promise<any[]> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    // Desupabase: no Supabase — Entity360 will surface D1 spine data + KV/R2 for other layers.
+    return [];
+  }
   const query = params ? "?" + new URLSearchParams(params).toString() : "";
   const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}${query}`, {
     headers: {

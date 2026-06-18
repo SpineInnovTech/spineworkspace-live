@@ -4,8 +4,11 @@
 
 export interface Env {
   DATABASE_URL: string;
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // SUPABASE_* retained in Env for loader sub-worker compatibility (pipeline adaptive schema fallback).
+  // Per DECISION 22 the connectors token store + tenant_spine_config use D1 (EDGE_DB).
+  // Full removal tracked as part of broader de-Supabase migration.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   TOKEN_ENCRYPTION_KEY?: string;
   NANGO_SECRET_KEY?: string;
   NANGO_WEBHOOK_SECRET?: string;
@@ -18,7 +21,7 @@ export interface Env {
   KNOWLEDGE?: Fetcher;
   CONNECTOR_SYNC?: Fetcher;
   ENVIRONMENT?: string;
-  /** @deprecated use SUPABASE bindings */
+  /** @deprecated */
   SPINE?: ServiceBinding;
   /** @deprecated use loader routes directly */
   LOADER?: ServiceBinding;
