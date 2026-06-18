@@ -741,10 +741,79 @@ async function getDashboard(env: Env, tenantId: string, domain = ""): Promise<Re
           headers: { "x-tenant-id": tenantId },
         })
       );
-      const sd = (await signalsRes.json()) as { signals?: any[] };
-      signals = sd.signals || [];
+      const sd = (await signalsRes.json()) as {
+        signals?: any[];
+        recent_signals?: any[];
+        data?: any[];
+      };
+      const rawSignals = sd.recent_signals || sd.data || sd.signals || [];
+      signals = rawSignals.map((s: any) => ({
+        id: s.id || crypto.randomUUID(),
+        title: s.title || s.name || "Signal",
+        severity: s.severity || "medium",
+        description: s.description || s.summary || "",
+        created_at: s.created_at || s.computed_at || new Date().toISOString(),
+      }));
     } catch {
       /* non-blocking */
+    }
+
+    let pendingApprovals = 0;
+    try {
+      if (env.DB) {
+        const res = await env.DB.prepare(
+          "SELECT COUNT(*) as c FROM actions WHERE tenant_id = ? AND status = 'pending_approval'"
+        )
+          .bind(tenantId)
+          .first<{ c: number }>();
+        pendingApprovals = res?.c || 0;
+      }
+    } catch {
+      /* ignore actions table missing */
+    }
+
+    let connectors: Array<{
+      tool_name: string;
+      status: string;
+      entity_count: number;
+      last_sync_at: string;
+    }> = [];
+
+    try {
+      const kvCapabilities = await getTenantActiveCapabilities(env, tenantId);
+      const connectedKeys = new Set(Object.keys(kvCapabilities));
+
+      // Fallback: merge with spine config connectors if not present in active capabilities
+      if (tenantConfig.connected_connectors) {
+        for (const conn of tenantConfig.connected_connectors) {
+          if (!connectedKeys.has(conn)) {
+            kvCapabilities[conn] = {
+              status: "connected",
+              provider: conn,
+              connectedAt:
+                (tenantConfig.depth_matrix_snapshot?.updated_at as string) ||
+                new Date().toISOString(),
+            };
+          }
+        }
+      }
+
+      connectors = Object.entries(kvCapabilities)
+        .filter(([_, cap]) => cap.status === "connected")
+        .map(([provider, cap]) => {
+          const providerEntities = entities.filter(
+            (e: any) =>
+              (e.source || e.fields?.source || "").toLowerCase() === provider.toLowerCase()
+          );
+          return {
+            tool_name: provider,
+            status: "active",
+            entity_count: providerEntities.length,
+            last_sync_at: cap.connectedAt || new Date().toISOString(),
+          };
+        });
+    } catch (err) {
+      console.warn("[workflow] getDashboard: failed to fetch connectors status:", err);
     }
 
     const totalArr = accounts.reduce((s: number, a: any) => s + (a.arr || a.fields?.arr || 0), 0);
@@ -763,6 +832,9 @@ async function getDashboard(env: Env, tenantId: string, domain = ""): Promise<Re
         domain: effectiveDomain || domain || "all",
         tenant_domains: tenantDomains,
         entity_count: entities.length,
+        active_signals: signals.length,
+        pending_approvals: pendingApprovals,
+        connectors,
         summary: {
           totalAccounts: accounts.length,
           totalContacts: contacts.length,
@@ -1388,18 +1460,16 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
         const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
         try {
-          await supabase
-            .from("tenant_onboarding_state")
-            .upsert(
-              {
-                tenant_id: tenantId,
-                status: "completed",
-                completed_at: new Date().toISOString(),
-                preferences: body.preferences || {},
-                updated_at: new Date().toISOString(),
-              },
-              { onConflict: "tenant_id" }
-            );
+          await supabase.from("tenant_onboarding_state").upsert(
+            {
+              tenant_id: tenantId,
+              status: "completed",
+              completed_at: new Date().toISOString(),
+              preferences: body.preferences || {},
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "tenant_id" }
+          );
         } catch (stateErr) {
           console.warn("[Workflow] legacy tenant_onboarding_state:", stateErr);
         }

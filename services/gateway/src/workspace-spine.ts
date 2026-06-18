@@ -850,14 +850,18 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
   const CACHE_KEY = "nango:providers:v1";
   const kv = env.CONNECTOR_STATUS;
   if (kv) {
-    const cached = await kv.get(CACHE_KEY);
-    if (cached) {
-      try {
-        const arr = JSON.parse(cached);
-        if (Array.isArray(arr) && arr.length) return arr;
-      } catch {
-        /* refetch */
+    try {
+      const cached = await kv.get(CACHE_KEY);
+      if (cached) {
+        try {
+          const arr = JSON.parse(cached);
+          if (Array.isArray(arr) && arr.length) return arr;
+        } catch {
+          /* refetch */
+        }
       }
+    } catch (err) {
+      console.error("[catalog] Nango providers KV read failed:", err);
     }
   }
   // Catalog can work without secret for public providers list (Nango /providers is public).
@@ -876,7 +880,11 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
     const providers = body.data || [];
     console.log("[catalog] Nango providers fetched:", providers.length);
     if (kv && providers.length) {
-      await kv.put(CACHE_KEY, JSON.stringify(providers), { expirationTtl: 86400 });
+      try {
+        await kv.put(CACHE_KEY, JSON.stringify(providers), { expirationTtl: 86400 });
+      } catch (err) {
+        console.error("[catalog] Nango providers KV write failed:", err);
+      }
     }
     return providers;
   } catch (err: any) {
