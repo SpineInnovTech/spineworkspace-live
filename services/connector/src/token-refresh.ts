@@ -173,7 +173,7 @@ const TOKEN_ENDPOINTS: Record<string, string> = {
  *
  * Flow:
  * 1. Check KV cache for a previously decrypted, still-valid token.
- * 2. If miss, fetch connector row from D1 `connectors` table (CF-only, DECISION 22).
+ * 2. If miss, fetch connector row from D1 `connectors` table (migration 0006 in tenants/, CF-only per DECISION 22).
  * 3. If no `expires_at` or token is still fresh -> decrypt, cache, return.
  * 4. If expired or within EXPIRY_BUFFER_MS -> use refresh_token to get new tokens.
  * 5. Persist refreshed tokens to D1 and KV cache.

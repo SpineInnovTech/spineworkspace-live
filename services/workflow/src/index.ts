@@ -839,6 +839,9 @@ async function handleApproval(
     // TODO: when governance D1 schema ready, write to proposals or actions_d1 equivalent here.
     return new Response(JSON.stringify({ success: true, degraded: true, action_id: body.action_id }), { status: 200 });
   }
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return new Response(JSON.stringify({ success: true, degraded: true, action_id: body.action_id, note: "legacy actions table skipped" }), { status: 200 });
+  }
   const { createClient } = await import("@supabase/supabase-js");
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
