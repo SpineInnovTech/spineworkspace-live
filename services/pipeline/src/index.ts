@@ -2031,17 +2031,20 @@ export default {
         }
       }
 
-      // Legacy spine-v2 delegation (deprecated writer) + mirror kept for read-compat during transition
+      // Legacy spine-v2 delegation RETIRED for writes (D1 primary).
+      // Spine-v2 (Supabase) kept only for backward read compat if callers still hit /v1/spine reads.
+      // Writes now go exclusively through writeToEntityCache + domain_data (D1) + KV.
+      const useLegacySpineForWrite = false; // retired per task list
       let spineResponse: Response | null = null;
-      try {
-        spineResponse = await spineWorker.fetch(request, env);
-      } catch (legacyErr) {
-        console.warn("[Pipeline] spine-v2 legacy writer skipped/failed (D1 is primary):", legacyErr);
-      }
-
-      // Mirror legacy result if any (non blocking)
-      if (spineResponse && spineResponse.ok && env.CACHE_DB && body) {
-        // (existing mirror logic continues below for compat)
+      if (useLegacySpineForWrite) {
+        try {
+          spineResponse = await spineWorker.fetch(request, env);
+        } catch (legacyErr) {
+          console.warn("[Pipeline] spine-v2 legacy (disabled):", legacyErr);
+        }
+      } else {
+        // D1 write already performed above. Return early success for write path.
+        return json({ success: true, written: entities.length, via: "d1-primary" });
       }
                     tenant_id: tid,
                     entity_type: entity.entity_type || "unknown",
