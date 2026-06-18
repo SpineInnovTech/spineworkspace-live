@@ -158,7 +158,7 @@ export function getSentimentColor(s: CSMContact["sentiment"]): string {
     case "positive":
       return "var(--iw-success)";
     case "neutral":
-      return "var(--iw-blue)";
+      return "var(--iw-forest-mid)";
     case "at-risk":
       return "var(--iw-warning)";
     case "negative":
@@ -173,7 +173,7 @@ export function getPriorityColor(p: string): string {
     case "medium":
       return "var(--iw-warning)";
     case "low":
-      return "var(--iw-blue)";
+      return "var(--iw-forest-mid)";
     default:
       return "var(--muted-foreground)";
   }
@@ -185,7 +185,7 @@ export function getStatusColor(s: string): string {
     case "done":
       return "var(--iw-success)";
     case "in-progress":
-      return "var(--iw-blue)";
+      return "var(--iw-forest-mid)";
     case "planning":
     case "todo":
       return "var(--muted-foreground)";

@@ -66,7 +66,7 @@ export function useWorkspaceEntities<T = any>(
 // ---------------------------------------------------------------------------
 export function useWorkspaceEntitiesBatch<T = any>(
   entityTypes: string[],
-  options?: { limit?: number; offset?: number; enabled?: boolean }
+  options?: { limit?: number; offset?: number; enabled?: boolean; domain?: string }
 ): SpineEntitiesBatchResult<T> {
   return useSpineEntitiesBatch<T>(entityTypes, options);
 }

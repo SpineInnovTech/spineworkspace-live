@@ -61,8 +61,10 @@ export function WorkplaceLoading({
   realFlow,
   tenantId,
 }: WorkplaceLoadingProps) {
-  // Select domain-specific steps, fallback to generic
-  const domainSteps = DOMAIN_NORMALIZER_STEPS[domain];
+  // Select domain-specific steps, fallback to generic.
+  // Normalize incoming canonical domain (e.g. CUSTOMER_SUCCESS or customer_success) to map key.
+  const norm = (domain || "").toLowerCase();
+  const domainSteps = DOMAIN_NORMALIZER_STEPS[norm];
   const initialSteps: LoadingStep[] = domainSteps
     ? domainSteps.map((s, i) => ({
         id: s.id,

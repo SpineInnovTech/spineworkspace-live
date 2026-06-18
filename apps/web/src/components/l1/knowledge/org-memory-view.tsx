@@ -161,7 +161,7 @@ export function OrgMemoryView({ onBack }: { onBack: () => void }) {
               item.governance_state === "published"
                 ? "bg-iw-forest/10 text-iw-forest dark:bg-iw-forest/90/20 dark:text-iw-forest-bright/80 border-iw-forest/20 dark:border-green-800"
                 : item.governance_state === "approved"
-                  ? "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/20 dark:text-iw-slate-mid/80 border-iw-slate/20 dark:border-blue-800"
+                  ? "bg-iw-slate/10 text-iw-slate dark:bg-iw-slate/90/20 dark:text-iw-slate-mid/80 border-iw-slate/20 dark:border-iw-slate/60"
                   : item.governance_state === "staging"
                     ? "bg-iw-gold/10 text-iw-gold dark:bg-iw-gold/90/20 dark:text-iw-gold-light border-iw-gold/20 dark:border-yellow-800"
                     : "bg-muted text-muted-foreground border-border";

@@ -342,13 +342,13 @@ export function healthColor(h: ClientHealth | string): string {
 
 export function stageColor(stage: DealStage | LeadStage): string {
   const map: Record<string, string> = {
-    new: "var(--iw-blue)",
+    new: "var(--iw-forest-mid)",
     contacted: "var(--iw-purple)",
     qualified: "var(--iw-warning)",
     converted: "var(--iw-success)",
     won: "var(--iw-success)",
     lost: "var(--iw-danger)",
-    discovery: "var(--iw-blue)",
+    discovery: "var(--iw-forest-mid)",
     qualification: "var(--iw-purple)",
     proposal: "var(--iw-warning)",
     negotiation: "#b8943f",

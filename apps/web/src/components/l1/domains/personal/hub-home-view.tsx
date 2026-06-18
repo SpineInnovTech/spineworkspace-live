@@ -111,7 +111,7 @@ export function HubHomeView() {
             }
             sub={tasks.length > 0 ? "completion rate" : "No tasks yet"}
             icon={<TrendingUp className="w-5 h-5" />}
-            colorClass="text-[var(--iw-purple)] bg-[var(--iw-purple)]/10"
+            colorClass="text-[var(--iw-gold)] bg-[var(--iw-gold)]/10"
           />
           <MetricCard
             label="Upcoming Events"
@@ -270,7 +270,7 @@ export function HubHomeView() {
                   <div key={`evt-${e.id || idx}`} className="flex items-start gap-3">
                     <div
                       className="w-2 h-2 rounded-full mt-2 shrink-0"
-                      style={{ backgroundColor: "var(--iw-purple)" }}
+                      style={{ backgroundColor: "var(--iw-gold)" }}
                     />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-white truncate">

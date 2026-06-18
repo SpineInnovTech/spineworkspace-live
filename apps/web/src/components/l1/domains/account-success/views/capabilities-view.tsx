@@ -94,7 +94,7 @@ export function CapabilitiesView() {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[var(--iw-forest)] to-[var(--iw-forest-mid)] flex items-center justify-center flex-shrink-0">
                   <Layers className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0">

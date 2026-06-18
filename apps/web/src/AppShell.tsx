@@ -173,7 +173,7 @@ function WorkspaceApp() {
   const [domain, setDomain] = useState<Domain>("CUSTOMER_SUCCESS");
   const [userRole, setUserRole] = useState<string>("CUSTOMER_SUCCESS");
   const [workspacePreference, setWorkspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">(
-    "BOTH"
+    "WORK" // per spec: start with work view (the chosen domain one); personal switchable
   );
   const [department, setDepartment] = useState<string | undefined>();
   const [connectors, setConnectors] = useState<{
@@ -240,10 +240,14 @@ function WorkspaceApp() {
         "IT_ADMIN",
         "STUDENT_TEACHER",
         "PERSONAL",
+        "BIZOPS",
       ] as const;
-      const restoredDomain = (
-        validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS"
-      ) as Domain;
+      // Per spec: no default domain for work; only personal has default (PERSONAL).
+      // Work domain strictly from chosen onboarding value or D1 profile reconcile below.
+      let restoredDomain: Domain | undefined = source?.domain as Domain | undefined;
+      if (!validDomains.includes(restoredDomain as any)) {
+        restoredDomain = source?.useCase === 'personal' ? 'PERSONAL' : undefined;
+      }
       setUserName(source?.userName || auth.user.name || auth.user.email?.split("@")[0] || "User");
       setUseCase(source?.useCase || "work");
       setDomain(
@@ -253,8 +257,10 @@ function WorkspaceApp() {
           domain: restoredDomain,
         }).domain
       );
-      setUserRole(source?.userRole || source?.domain || "CUSTOMER_SUCCESS");
-      setWorkspacePreference(source?.workspacePreference || "BOTH");
+      setUserRole(source?.userRole || source?.domain || restoredDomain || "");
+      // Per spec: only personal + one work view. Differentiate L1 and memory; shared Twin etc.
+      const pref = source?.useCase === 'personal' ? "PERSONAL" : "WORK";
+      setWorkspacePreference(pref);
       setDepartment(source?.department);
       setConnectors(source?.connectors || {});
       const connectedApps = Object.values(source?.connectors || {}).filter(Boolean) as string[];
@@ -262,7 +268,7 @@ function WorkspaceApp() {
         .initialize({
           connectedApps,
           userName: source?.userName || "User",
-          role: source?.userRole || source?.domain || "CUSTOMER_SUCCESS",
+          role: source?.userRole || source?.domain || restoredDomain || "",
         })
         .catch((err) => console.error("[AppShell] Spine init for returning user:", err));
       setStage("workspace");
@@ -426,10 +432,13 @@ function WorkspaceApp() {
         "IT_ADMIN",
         "STUDENT_TEACHER",
         "PERSONAL",
+        "BIZOPS",
       ] as const;
-      const restoredDomain = (
-        validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS"
-      ) as Domain;
+      // Per spec: no default domain for work; only personal has default (PERSONAL).
+      let restoredDomain: Domain | undefined = source?.domain as Domain | undefined;
+      if (!validDomains.includes(restoredDomain as any)) {
+        restoredDomain = source?.useCase === 'personal' ? 'PERSONAL' : undefined;
+      }
 
       setUserName(source?.userName || auth.user.name || "User");
       setUseCase(source?.useCase || "work");
@@ -440,8 +449,10 @@ function WorkspaceApp() {
           domain: restoredDomain,
         }).domain
       );
-      setUserRole(source?.userRole || source?.domain || restoredDomain);
-      setWorkspacePreference(source?.workspacePreference || "BOTH");
+      setUserRole(source?.userRole || source?.domain || restoredDomain || "");
+      // Per spec: only personal + one work view.
+      const pref = source?.useCase === 'personal' ? "PERSONAL" : "WORK";
+      setWorkspacePreference(pref);
       setDepartment(source?.department);
       setConnectors(source?.connectors || {});
 
@@ -450,7 +461,7 @@ function WorkspaceApp() {
         .initialize({
           connectedApps,
           userName: source?.userName || "User",
-          role: source?.userRole || source?.domain || restoredDomain,
+          role: source?.userRole || source?.domain || restoredDomain || "",
         })
         .catch((err) => console.error("[AppShell] Spine init after onboarding:", err));
     }
@@ -632,7 +643,7 @@ function MockWorkspaceApp() {
   const [useCase] = useState<"personal" | "work" | "business">("work");
   const [domain] = useState<Domain>("CUSTOMER_SUCCESS");
   const [userRole] = useState("CUSTOMER_SUCCESS");
-  const [workspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">("BOTH");
+  const [workspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">("WORK");
   const [department] = useState<string | undefined>(undefined);
   const [connectors] = useState<{ crm?: string; task?: string; workspace?: string }>({});
 

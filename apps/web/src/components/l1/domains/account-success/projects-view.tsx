@@ -138,7 +138,7 @@ function StatusIcon({ status }: { status: string }) {
     case "on-hold":
       return <Pause className="w-4 h-4 text-[var(--iw-warning)]" />;
     case "in-progress":
-      return <Clock className="w-4 h-4 text-[var(--iw-blue)]" />;
+      return <Clock className="w-4 h-4 text-[var(--iw-forest-mid)]" />;
     default:
       return <Clock className="w-4 h-4 text-muted-foreground" />;
   }
@@ -231,7 +231,7 @@ function ProjectList({ projects }: { projects: CSMProject[] }) {
 function ProjectKanban({ projects }: { projects: CSMProject[] }) {
   const columns = [
     { id: "planning", label: "Planning", color: "var(--muted-foreground)" },
-    { id: "in-progress", label: "In Progress", color: "var(--iw-blue)" },
+    { id: "in-progress", label: "In Progress", color: "var(--iw-forest-mid)" },
     { id: "blocked", label: "Blocked", color: "var(--iw-danger)" },
     { id: "on-hold", label: "On Hold", color: "var(--iw-warning)" },
     { id: "completed", label: "Completed", color: "var(--iw-success)" },

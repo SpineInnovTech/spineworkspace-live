@@ -25,8 +25,8 @@ export interface PlanBadgeProps {
 const PLAN_COLORS: Record<EntitlementTier, string> = {
   personal: "bg-slate-100 text-slate-700 hover:bg-slate-100",
   free: "bg-gray-100 text-gray-700 hover:bg-gray-100",
-  starter: "bg-blue-100 text-blue-700 hover:bg-blue-100",
-  growth: "bg-purple-100 text-purple-700 hover:bg-purple-100",
+  starter: "bg-[var(--iw-forest)]/10 text-iw-forest hover:bg-[var(--iw-forest)]/15",
+  growth: "bg-[var(--iw-gold)]/10 text-iw-gold hover:bg-[var(--iw-gold)]/15",
   enterprise: "bg-amber-100 text-amber-700 hover:bg-amber-100",
 };
 
@@ -65,8 +65,8 @@ export function PlanText({ plan, className }: { plan?: EntitlementTier; classNam
   const textColors: Record<EntitlementTier, string> = {
     personal: "text-slate-600",
     free: "text-gray-600",
-    starter: "text-blue-600",
-    growth: "text-purple-600",
+    starter: "text-iw-forest",
+    growth: "text-iw-gold",
     enterprise: "text-amber-600",
   };
 

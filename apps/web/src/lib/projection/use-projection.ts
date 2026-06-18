@@ -219,7 +219,7 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
         const userContext: UserContext = {
           userId,
           role: feRole as RoleName,
-          department: seedDepartment || profile.department || "bizops",
+          department: seedDepartment || profile.department || undefined,
           orgRole: profile.org_role,
           capabilities,
           entitlements,
@@ -378,7 +378,7 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
     user: result?.user || {
       userId: "",
       role: "viewer",
-      department: seedDepartment || "bizops",
+      department: seedDepartment || "PERSONAL",
       capabilities: {
         canRead: true,
         canWrite: false,

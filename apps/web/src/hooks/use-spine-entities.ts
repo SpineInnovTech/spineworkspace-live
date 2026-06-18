@@ -102,7 +102,7 @@ export function useSpineEntities<T = any>(
     return () => {
       cancelRef.current = true;
     };
-  }, [entityType, limit, offset, enabled, reloadToken]);
+  }, [entityType, limit, offset, enabled, reloadToken, options?.domain]);
 
   return { data, isLoading, error, refetch };
 }
@@ -185,7 +185,7 @@ export function useSpineEntitiesBatch<T = any>(
       cancelRef.current = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typesKey, limit, offset, enabled, reloadToken]);
+  }, [typesKey, limit, offset, enabled, reloadToken, options?.domain]);
 
   return { data, isLoading, error, refetch };
 }
@@ -195,7 +195,7 @@ export function useSpineEntitiesBatch<T = any>(
 // ---------------------------------------------------------------------------
 export function useSpineEntityCounts(
   entityTypes: string[],
-  options?: Pick<QueryOptions, "enabled">
+  options?: Pick<QueryOptions, "enabled" | "domain">
 ): SpineEntityCountResult {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -220,8 +220,10 @@ export function useSpineEntityCounts(
 
     const load = async () => {
       try {
+        let url = `/api/v1/pipeline/entities/counts?types=${typesKey}`;
+        if (options?.domain) url += `&domain=${options.domain}`;
         const result = await apiFetch<any>(
-          `/api/v1/pipeline/entities/counts?types=${typesKey}`,
+          url,
           {},
           `EntityCounts(${typesKey})`
         );

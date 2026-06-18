@@ -56,7 +56,7 @@ describe("Pipeline (Consolidated Worker)", () => {
 
   it("should route /normalizer/* to normalizer", async () => {
     const req = new Request("http://pipeline/normalizer/process", {
-      headers: { "x-tenant-id": "test-tenant" },
+      headers: { "x-tenant-id": "test-tenant", "cf-worker": "test" },
     });
     await pipeline.fetch(req, env, ctx);
     expect(normalizerFetch).toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe("Pipeline (Consolidated Worker)", () => {
 
   it("should route /spine/* to spine-v2", async () => {
     const req = new Request("http://pipeline/spine/entities", {
-      headers: { "x-tenant-id": "test-tenant" },
+      headers: { "x-tenant-id": "test-tenant", "cf-worker": "test" },
     });
     await pipeline.fetch(req, env, ctx);
     expect(spineFetch).toHaveBeenCalled();

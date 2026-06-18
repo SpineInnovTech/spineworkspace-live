@@ -498,7 +498,7 @@ function AccountDetailDrawer({
                   });
                   onClose();
                 }}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-iw-slate/5 text-iw-slate hover:bg-indigo-100 dark:bg-iw-slate/90/30 dark:text-indigo-300 dark:hover:bg-iw-slate/90/50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-iw-slate/5 text-iw-slate hover:bg-iw-forest/10 dark:bg-iw-slate/90/30 dark:text-iw-forest dark:hover:bg-iw-forest/10 transition-colors"
                 title="Open Digital Twin scoped to this account"
               >
                 <Bot className="w-3.5 h-3.5" />

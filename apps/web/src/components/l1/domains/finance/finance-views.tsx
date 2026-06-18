@@ -61,12 +61,12 @@ export function FinanceRevenueView() {
         <MetricCard
           label="MRR"
           value={summary.mrr ? formatCurrency(summary.mrr, true) : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="ARR"
           value={summary.arr ? formatCurrency(summary.arr, true) : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <MetricCard
           label="Growth Rate"
@@ -208,7 +208,7 @@ export function FinanceExpensesView() {
         <MetricCard
           label="Runway"
           value={summary.runway ? `${summary.runway} months` : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
       </div>
 
@@ -315,7 +315,7 @@ export function FinanceInvoicesView() {
   const statuses = ["all", "draft", "sent", "paid", "overdue", "cancelled"];
   const statusColor: Record<string, string> = {
     draft: "var(--muted-foreground)",
-    sent: "var(--iw-blue)",
+    sent: "var(--iw-forest-mid)",
     paid: "var(--iw-success)",
     overdue: "var(--iw-danger)",
     cancelled: "var(--muted-foreground)",
@@ -340,7 +340,7 @@ export function FinanceInvoicesView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-mid)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Invoice
           </button>
         </div>
@@ -349,7 +349,7 @@ export function FinanceInvoicesView() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-blue)]/15 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+              className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-forest-mid)]/15 text-[var(--iw-forest-mid)]" : "bg-secondary text-muted-foreground"}`}
               style={{ fontWeight: statusFilter === s ? 600 : 400 }}
             >
               {s === "all" ? `All (${invoices.length})` : s}
@@ -435,12 +435,12 @@ export function FinanceReportsView() {
         <MetricCard
           label="Net Margin"
           value={netMargin !== "—" ? `${netMargin}%` : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="Collections Rate"
           value={collectionsRate !== "—" ? `${collectionsRate}%` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <MetricCard
           label="Operating Cashflow"
@@ -458,7 +458,7 @@ export function FinanceReportsView() {
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[var(--iw-blue)]" />
+                  <FileText className="w-4 h-4 text-[var(--iw-forest-mid)]" />
                   <h4 className="text-sm" style={{ fontWeight: 600 }}>
                     {r.title || r.name || "Untitled Report"}
                   </h4>
@@ -515,7 +515,7 @@ export function FinanceForecastingView() {
         <MetricCard
           label="Committed"
           value={committed !== "—" ? formatCurrency(committed, true) : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="Conservative"
@@ -525,7 +525,7 @@ export function FinanceForecastingView() {
         <MetricCard
           label="Plan Attainment"
           value={planPct !== "—" ? `${planPct}%` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
       </div>
 
@@ -554,7 +554,7 @@ export function FinanceForecastingView() {
                 />
                 <Bar
                   dataKey="forecast"
-                  fill="var(--iw-blue)"
+                  fill="var(--iw-forest-mid)"
                   radius={[3, 3, 0, 0]}
                   barSize={14}
                   name="Forecast"
@@ -571,7 +571,7 @@ export function FinanceForecastingView() {
           </div>
           <div className="flex justify-center gap-4 mt-2">
             {[
-              { l: "Forecast", c: "var(--iw-blue)" },
+              { l: "Forecast", c: "var(--iw-forest-mid)" },
               { l: "Actual", c: "var(--iw-success)" },
             ].map((i) => (
               <span
@@ -615,7 +615,7 @@ export function FinanceBudgetView() {
         <MetricCard
           label="Total Allocated"
           value={totalAllocated > 0 ? formatCurrency(totalAllocated, true) : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="Total Spent"

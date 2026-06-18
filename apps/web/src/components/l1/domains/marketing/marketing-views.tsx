@@ -42,7 +42,7 @@ export function MarketingCampaignsView() {
   const statusColor: Record<string, string> = {
     active: "var(--iw-success)",
     scheduled: "var(--iw-forest-mid)",
-    completed: "var(--iw-purple)",
+    completed: "var(--iw-gold)",
     paused: "var(--iw-warning)",
     draft: "var(--muted-foreground)",
   };
@@ -59,14 +59,14 @@ export function MarketingCampaignsView() {
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-purple)]/15 text-[var(--iw-purple)]" : "bg-secondary text-muted-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-gold)]/15 text-[var(--iw-gold)]" : "bg-secondary text-muted-foreground"}`}
                 style={{ fontWeight: statusFilter === s ? 600 : 400 }}
               >
                 {s === "all" ? `All (${campaigns.length})` : s}
               </button>
             ))}
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-gold)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Campaign
           </button>
         </div>
@@ -120,7 +120,7 @@ export function MarketingCampaignsView() {
                 </div>
                 <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[var(--iw-purple)]"
+                    className="h-full rounded-full bg-[var(--iw-gold)]"
                     style={{ width: `${Math.min(progress, 100)}%` }}
                   />
                 </div>
@@ -174,7 +174,7 @@ export function MarketingLeadsView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-gold)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Add Lead
           </button>
         </div>
@@ -256,7 +256,7 @@ export function MarketingAnalyticsView() {
         <MetricCard
           label="CAC"
           value={cac !== "—" ? formatCurrency(cac, true) : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="Lead-to-Win"
@@ -266,7 +266,7 @@ export function MarketingAnalyticsView() {
         <MetricCard
           label="Paid ROI"
           value={paidROI !== "—" ? `${paidROI}x` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <MetricCard
           label="Cost per Lead"
@@ -407,7 +407,7 @@ function ChannelView({
 
 export function MarketingEmailView() {
   return (
-    <ChannelView title="Email Studio" channelKey="email" icon={Mail} accentColor="var(--iw-blue)" />
+    <ChannelView title="Email Studio" channelKey="email" icon={Mail} accentColor="var(--iw-forest-mid)" />
   );
 }
 
@@ -417,7 +417,7 @@ export function MarketingSocialView() {
       title="Social Calendar"
       channelKey="social"
       icon={Share2}
-      accentColor="var(--iw-purple)"
+      accentColor="var(--iw-gold)"
     />
   );
 }
@@ -473,8 +473,8 @@ export function MarketingFormsView() {
 
   const typeColors: Record<string, string> = {
     "lead-gen": "var(--iw-success)",
-    contact: "var(--iw-blue)",
-    feedback: "var(--iw-purple)",
+    contact: "var(--iw-forest-mid)",
+    feedback: "var(--iw-gold)",
     registration: "var(--iw-pink)",
     "landing-page": "var(--iw-warning)",
   };
@@ -501,7 +501,7 @@ export function MarketingFormsView() {
         <MetricCard
           label="Active Forms"
           value={String(activeForms.length)}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="Avg Conversion"

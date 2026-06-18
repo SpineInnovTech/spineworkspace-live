@@ -36,9 +36,9 @@ export function FocusView() {
 
   const durations = { focus: 25 * 60, "short-break": 5 * 60, "long-break": 15 * 60 };
   const modeColors = {
-    focus: "var(--iw-purple)",
+    focus: "var(--iw-gold)",
     "short-break": "var(--iw-success)",
-    "long-break": "var(--iw-blue)",
+    "long-break": "var(--iw-forest-mid)",
   };
 
   useEffect(() => {
@@ -144,11 +144,11 @@ export function FocusView() {
       <div className="flex items-center gap-4">
         <span className="text-sm text-muted-foreground">
           Sessions today:{" "}
-          <span style={{ fontWeight: 700, color: "var(--iw-purple)" }}>{sessions}</span>
+          <span style={{ fontWeight: 700, color: "var(--iw-gold)" }}>{sessions}</span>
         </span>
         <span className="text-sm text-muted-foreground">
           Focus time:{" "}
-          <span style={{ fontWeight: 700, color: "var(--iw-purple)" }}>{sessions * 25}min</span>
+          <span style={{ fontWeight: 700, color: "var(--iw-gold)" }}>{sessions * 25}min</span>
         </span>
       </div>
 
@@ -169,7 +169,7 @@ export function FocusView() {
               className="flex items-center gap-3 p-2 rounded-lg bg-card border border-border"
             >
               <div
-                className={`w-4 h-4 rounded-full flex items-center justify-center ${l.completed ? "bg-[var(--iw-purple)]" : "border-2 border-border"}`}
+                className={`w-4 h-4 rounded-full flex items-center justify-center ${l.completed ? "bg-[var(--iw-gold)]" : "border-2 border-border"}`}
               >
                 {l.completed && <Clock className="w-2.5 h-2.5 text-white" />}
               </div>
@@ -191,10 +191,10 @@ export function KnowledgeView() {
 
   const spaces = ["all", ...new Set(articles.map((a: any) => a.space).filter(Boolean))];
   const spaceColors: Record<string, string> = {
-    engineering: "var(--iw-blue)",
+    engineering: "var(--iw-forest-mid)",
     cs: "var(--iw-success)",
     sales: "var(--iw-sales)",
-    strategy: "var(--iw-purple)",
+    strategy: "var(--iw-gold)",
     templates: "var(--iw-warning)",
   };
 
@@ -228,7 +228,7 @@ export function KnowledgeView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-gold)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Article
           </button>
         </div>
@@ -237,7 +237,7 @@ export function KnowledgeView() {
             <button
               key={s}
               onClick={() => setActiveSpace(s)}
-              className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeSpace === s ? "bg-[var(--iw-purple)]/15 text-[var(--iw-purple)]" : "bg-secondary text-muted-foreground"}`}
+              className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeSpace === s ? "bg-[var(--iw-gold)]/15 text-[var(--iw-gold)]" : "bg-secondary text-muted-foreground"}`}
               style={{ fontWeight: activeSpace === s ? 600 : 400 }}
             >
               {s}
@@ -337,7 +337,7 @@ export function BookmarksView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-gold)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Add Bookmark
           </button>
         </div>
@@ -346,7 +346,7 @@ export function BookmarksView() {
             <button
               key={f}
               onClick={() => setActiveFolder(f)}
-              className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeFolder === f ? "bg-[var(--iw-purple)]/15 text-[var(--iw-purple)]" : "bg-secondary text-muted-foreground"}`}
+              className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeFolder === f ? "bg-[var(--iw-gold)]/15 text-[var(--iw-gold)]" : "bg-secondary text-muted-foreground"}`}
               style={{ fontWeight: activeFolder === f ? 600 : 400 }}
             >
               <Folder className="w-3 h-3 inline mr-1" />

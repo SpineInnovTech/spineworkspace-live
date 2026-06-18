@@ -35,7 +35,7 @@ function BizOpsInsightCard({
   isLoading: boolean;
 }) {
   return (
-    <Card className="border-l-4 border-l-blue-500 bg-gradient-to-r from-blue-50/10 to-transparent">
+    <Card className="border-l-4 border-l-[var(--iw-forest)] bg-gradient-to-r from-[var(--iw-forest)]/10 to-transparent">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
