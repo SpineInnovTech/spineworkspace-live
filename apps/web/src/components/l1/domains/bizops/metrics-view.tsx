@@ -66,7 +66,7 @@ export function MetricsView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-[var(--iw-blue)]" /> Metrics Dashboard
+            <BarChart3 className="w-5 h-5 text-[var(--iw-forest-mid)]" /> Metrics Dashboard
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             Live business metrics from all connected sources
@@ -168,7 +168,7 @@ export function MetricsView() {
                 <Area
                   type="monotone"
                   dataKey="pipeline"
-                  stroke="var(--iw-blue)"
+                  stroke="var(--iw-forest-mid)"
                   fill="transparent"
                   strokeWidth={2}
                   strokeDasharray="4 4"
@@ -200,7 +200,7 @@ export function MetricsView() {
                 className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-secondary/50 transition-colors"
               >
                 <div
-                  className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${insight.priority === "high" ? "bg-[var(--iw-danger)]" : insight.priority === "medium" ? "bg-[var(--iw-warning)]" : "bg-[var(--iw-blue)]"}`}
+                  className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${insight.priority === "high" ? "bg-[var(--iw-danger)]" : insight.priority === "medium" ? "bg-[var(--iw-warning)]" : "bg-[var(--iw-forest-mid)]"}`}
                 />
                 <div className="flex-1">
                   <p className="text-sm font-medium">{insight.signal}</p>
@@ -210,7 +210,7 @@ export function MetricsView() {
                   </span>
                 </div>
                 <span
-                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-semibold shrink-0 ${insight.status === "new" ? "bg-[var(--iw-blue)]/10 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-semibold shrink-0 ${insight.status === "new" ? "bg-[var(--iw-forest-mid)]/10 text-[var(--iw-forest-mid)]" : "bg-secondary text-muted-foreground"}`}
                 >
                   {insight.status}
                 </span>

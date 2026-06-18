@@ -87,13 +87,13 @@ const priorityConfig: Record<
 > = {
   urgent: { color: "var(--iw-danger)", icon: AlertTriangle },
   high: { color: "var(--iw-warning)", icon: Flag },
-  medium: { color: "var(--iw-blue)", icon: Flag },
+  medium: { color: "var(--iw-forest-mid)", icon: Flag },
   low: { color: "var(--iw-success)", icon: Flag },
 };
 
 const statusColumns = [
   { id: "todo" as const, label: "To Do", color: "var(--muted-foreground)" },
-  { id: "in-progress" as const, label: "In Progress", color: "var(--iw-blue)" },
+  { id: "in-progress" as const, label: "In Progress", color: "var(--iw-forest-mid)" },
   { id: "review" as const, label: "Review", color: "var(--iw-warning)" },
   { id: "done" as const, label: "Done", color: "var(--iw-success)" },
 ];

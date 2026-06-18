@@ -32,8 +32,10 @@ export function AILoader({ jobId, connector, domain, onComplete }: AILoaderProps
   const [messageIndex, setMessageIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  // Select domain-specific messages, fallback to generic
-  const messages = DOMAIN_EXTRACTION_MESSAGES[domain] || ANALYSIS_MESSAGES;
+  // Select domain-specific messages, fallback to generic.
+  // Normalize UPPER domain (CUSTOMER_SUCCESS) or lower to the snake_case keys used here.
+  const normDomain = (domain || "").toLowerCase();
+  const messages = DOMAIN_EXTRACTION_MESSAGES[normDomain] || ANALYSIS_MESSAGES;
 
   // REAL USER FLOW ONLY.
   // - If jobId present (real connectors selected and initializeSpine succeeded): STRICT real polling only.

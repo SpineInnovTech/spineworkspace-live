@@ -325,7 +325,7 @@ function WorkerCard({
           </div>
           <Link
             to={`/admin/observability/${worker.name}`}
-            className="text-sm text-blue-600 hover:underline"
+            className="text-sm text-iw-forest hover:underline"
           >
             View Details →
           </Link>

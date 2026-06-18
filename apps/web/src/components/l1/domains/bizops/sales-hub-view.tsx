@@ -60,7 +60,7 @@ export function SalesHubView() {
             label: "Pipeline Value",
             value: formatCurrency(pipelineValue),
             icon: DollarSign,
-            color: "var(--iw-blue)",
+            color: "var(--iw-forest-mid)",
           },
           { label: "Win Rate", value: `${winRate}%`, icon: Target, color: "var(--iw-success)" },
           {
@@ -73,7 +73,7 @@ export function SalesHubView() {
             label: "Sales Velocity",
             value: `${formatCurrency(salesVelocity)}/mo`,
             icon: Zap,
-            color: "var(--iw-purple)",
+            color: "var(--iw-gold)",
           },
         ].map(({ label, value, icon: Icon, color }) => (
           <div key={label} className="bg-card border border-border rounded-lg p-4">

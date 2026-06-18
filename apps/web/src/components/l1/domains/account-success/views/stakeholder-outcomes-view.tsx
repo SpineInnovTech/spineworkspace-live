@@ -64,7 +64,7 @@ export function StakeholderOutcomesView() {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
                 <div
-                  className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xs flex-shrink-0"
+                  className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--iw-forest-mid)] to-[var(--iw-gold)] flex items-center justify-center text-white text-xs flex-shrink-0"
                   style={{ fontWeight: 700 }}
                 >
                   {o.stakeholderName

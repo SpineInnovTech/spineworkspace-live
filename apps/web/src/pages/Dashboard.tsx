@@ -102,7 +102,7 @@ export default function Dashboard() {
 
       {/* Empty state with data density message */}
       {data.entity_count === 0 && (
-        <div className="p-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg text-center">
+        <div className="p-8 bg-gradient-to-br from-[var(--iw-forest)]/10 to-[var(--iw-gold)]/5 rounded-lg text-center">
           <h3 className="text-lg font-semibold mb-2">Your workspace is ready</h3>
           <p className="text-gray-600 mb-4">
             Connect a tool or paste some data to see your first entities, signals, and intelligence.
@@ -126,7 +126,7 @@ function StatCard({
   color?: string;
 }) {
   const colors: Record<string, string> = {
-    blue: "bg-blue-50 text-blue-700",
+    blue: "bg-[var(--iw-forest)]/10 text-iw-forest",
     green: "bg-green-50 text-green-700",
     amber: "bg-amber-50 text-amber-700",
     red: "bg-red-50 text-red-700",

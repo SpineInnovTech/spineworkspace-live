@@ -56,7 +56,7 @@ export function ServiceTicketsView() {
   const statuses = ["all", "open", "in_progress", "waiting", "resolved", "closed"];
   const statusColor: Record<string, string> = {
     open: "var(--iw-danger)",
-    in_progress: "var(--iw-blue)",
+    in_progress: "var(--iw-forest-mid)",
     waiting: "var(--iw-warning)",
     resolved: "var(--iw-success)",
     closed: "var(--muted-foreground)",
@@ -65,7 +65,7 @@ export function ServiceTicketsView() {
     critical: "var(--iw-danger)",
     high: "var(--iw-danger)",
     medium: "var(--iw-warning)",
-    low: "var(--iw-blue)",
+    low: "var(--iw-forest-mid)",
   };
 
   return (
@@ -87,7 +87,7 @@ export function ServiceTicketsView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-mid)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Create Ticket
           </button>
         </div>
@@ -96,7 +96,7 @@ export function ServiceTicketsView() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-blue)]/15 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+              className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-forest-mid)]/15 text-[var(--iw-forest-mid)]" : "bg-secondary text-muted-foreground"}`}
               style={{ fontWeight: statusFilter === s ? 600 : 400 }}
             >
               {s === "all" ? `All (${tickets.length})` : s.replace("_", " ")}
@@ -219,8 +219,8 @@ export function ServiceCustomersView() {
               >
                 <div className="flex items-start gap-3 mb-3">
                   <div
-                    className="w-10 h-10 rounded-full bg-[var(--iw-blue)]/10 flex items-center justify-center text-sm"
-                    style={{ fontWeight: 600, color: "var(--iw-blue)" }}
+                    className="w-10 h-10 rounded-full bg-[var(--iw-forest-mid)]/10 flex items-center justify-center text-sm"
+                    style={{ fontWeight: 600, color: "var(--iw-forest-mid)" }}
                   >
                     <Users className="w-5 h-5" />
                   </div>
@@ -303,7 +303,7 @@ export function ServiceKnowledgeView() {
               />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-forest-mid)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Article
           </button>
         </div>
@@ -317,7 +317,7 @@ export function ServiceKnowledgeView() {
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[var(--iw-blue)]" />
+                  <BookOpen className="w-4 h-4 text-[var(--iw-forest-mid)]" />
                   <h4 className="text-sm" style={{ fontWeight: 600 }}>
                     {a.title}
                   </h4>
@@ -325,8 +325,8 @@ export function ServiceKnowledgeView() {
                 <span
                   className="text-[10px] px-2 py-0.5 rounded-full capitalize"
                   style={{
-                    backgroundColor: "var(--iw-blue)/10",
-                    color: "var(--iw-blue)",
+                    backgroundColor: "var(--iw-forest-mid)/10",
+                    color: "var(--iw-forest-mid)",
                     fontWeight: 600,
                   }}
                 >
@@ -391,7 +391,7 @@ export function ServiceAnalyticsView() {
         <MetricCard
           label="Avg Resolution Time"
           value={avgRes !== "—" ? avgRes : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="Escalation Rate"
@@ -401,7 +401,7 @@ export function ServiceAnalyticsView() {
         <MetricCard
           label="First Contact Resolution"
           value={firstContact !== "—" ? `${firstContact}%` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
       </div>
 
@@ -424,7 +424,7 @@ export function ServiceAnalyticsView() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="opened" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={10} />
+                <Bar dataKey="opened" fill="var(--iw-forest-mid)" radius={[3, 3, 0, 0]} barSize={10} />
                 <Bar
                   dataKey="resolved"
                   fill="var(--iw-success)"
@@ -442,7 +442,7 @@ export function ServiceAnalyticsView() {
         {ticketsByDay.length > 0 && (
           <div className="flex justify-center gap-4 mt-2">
             {[
-              { l: "Opened", c: "var(--iw-blue)" },
+              { l: "Opened", c: "var(--iw-forest-mid)" },
               { l: "Resolved", c: "var(--iw-success)" },
             ].map((i) => (
               <span
@@ -545,12 +545,12 @@ export function ServiceCSATView() {
         <MetricCard
           label="First Response"
           value={firstResponse !== "—" ? `${firstResponse}%` : "—"}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <MetricCard
           label="Resolution Quality"
           value={resolutionQuality !== "—" ? `${resolutionQuality}%` : "—"}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <MetricCard label="NPS" value={nps !== "—" ? `${nps}` : "—"} color="var(--iw-warning)" />
       </div>
@@ -650,7 +650,7 @@ function TicketDrawer({ ticket, onClose }: { ticket: any; onClose: () => void })
     critical: "var(--iw-danger)",
     high: "var(--iw-danger)",
     medium: "var(--iw-warning)",
-    low: "var(--iw-blue)",
+    low: "var(--iw-forest-mid)",
   };
   return (
     <div className="fixed inset-0 z-50 flex justify-end">

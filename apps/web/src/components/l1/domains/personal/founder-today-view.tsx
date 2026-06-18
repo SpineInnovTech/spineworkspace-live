@@ -38,7 +38,7 @@ function SuggestedCard({
             <button
               type="button"
               onClick={onApprove}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[var(--iw-purple)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[var(--iw-gold)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
             >
               <ThumbsUp className="w-4 h-4" />
               Show me the path

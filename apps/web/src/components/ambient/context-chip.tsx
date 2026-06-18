@@ -35,7 +35,7 @@ export function ContextChip({
   return (
     <button
       onClick={handleClick}
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono border border-indigo-500/20 bg-indigo-500/5 text-indigo-400 hover:bg-indigo-500/10 hover:border-indigo-500/30 transition-all cursor-pointer ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono border border-iw-forest/20 bg-iw-forest/5 text-iw-forest hover:bg-iw-forest/10 hover:border-iw-forest/30 transition-all cursor-pointer ${className}`}
     >
       <Database className="size-3" />
       <span>{memoriesCount} memories</span>

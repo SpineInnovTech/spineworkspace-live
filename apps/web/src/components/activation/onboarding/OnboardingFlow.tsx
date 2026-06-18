@@ -97,15 +97,17 @@ function resolveDomain(useCase: string, department: string): string {
     if (useCase === 'personal') {
       domain = 'PERSONAL';
     } else if (useCase === 'work') {
-      // No default for work - use business map if matches (for consistent domain names),
-      // else the selected department as the domain key.
-      // This ensures work view is strictly the chosen one, no generic default.
+      // No default domain for work per spec. Only personal has default.
+      // Domain is strictly from chosen department selection (or direct map).
       const busMap = USE_CASE_DOMAINS.business;
-      domain = busMap[department] || department ; // no generic default for work; uses chosen department/domain strictly
-      if (!domain) domain = 'CUSTOMER_SUCCESS';
+      domain = busMap[department] || department?.toUpperCase?.().replace(/[\s/-]+/g, '_') || '';
     } else {
       domain = domainMap.default || 'CUSTOMER_SUCCESS';
     }
+  }
+  // Final safety: only default to PERSONAL when useCase personal and still empty; work must retain chosen.
+  if (!domain) {
+    domain = (useCase === 'personal' ? 'PERSONAL' : (department?.toUpperCase?.().replace(/[\s/-]+/g, '_') || ''));
   }
   return domain;
 }
@@ -388,13 +390,16 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   }, [currentStep]);
 
   // Derive domain key from useCase + department for domain-specific messages
-  const activeDomain = useMemo(() => {
+  // The loader maps use snake_case lower keys (e.g. customer_success). Pass lower for UI.
+  // Keep the UPPER resolvedDomain for API calls (initializeSpine etc).
+  const resolvedDomain = useMemo(() => {
     const useCase = data.useCase || "business";
     const department = data.department || "OPERATIONS";
-    const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
-    const domain = resolveDomain(useCase, department);
-    return domain.toLowerCase();
+    return resolveDomain(useCase, department);
   }, [data.useCase, data.department]);
+
+  // Canonical UPPER for everything (D1, Spine, L1 differentiation). Lower normalization done at usage site.
+  const activeDomain = resolvedDomain;
 
   const renderStep = () => {
     switch (currentStep) {

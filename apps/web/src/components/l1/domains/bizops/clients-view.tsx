@@ -33,7 +33,7 @@ export function ClientsView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-[var(--iw-blue)]" /> Clients
+            <Briefcase className="w-5 h-5 text-[var(--iw-forest-mid)]" /> Clients
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             Client registry, health, revenue, and engagements
@@ -48,7 +48,7 @@ export function ClientsView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: "Total ARR", value: formatCurrency(totalARR), color: "var(--iw-success)" },
-          { label: "Total MRR", value: formatCurrency(totalMRR), color: "var(--iw-blue)" },
+          { label: "Total MRR", value: formatCurrency(totalMRR), color: "var(--iw-forest-mid)" },
           {
             label: "Avg Health",
             value: `${avgHealth}%`,

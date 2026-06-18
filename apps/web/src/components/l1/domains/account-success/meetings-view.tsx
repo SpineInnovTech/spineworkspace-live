@@ -23,7 +23,7 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 type ViewMode = "agenda" | "list";
 
 const typeColors: Record<string, { bg: string; text: string; label: string }> = {
-  qbr: { bg: "rgba(61, 122, 80, 0.1)", text: "var(--iw-blue)", label: "QBR" },
+  qbr: { bg: "rgba(61, 122, 80, 0.1)", text: "var(--iw-forest-mid)", label: "QBR" },
   "check-in": { bg: "rgba(0, 200, 83, 0.1)", text: "var(--iw-success)", label: "Check-in" },
   onboarding: { bg: "rgba(94, 146, 119, 0.1)", text: "var(--iw-purple)", label: "Onboarding" },
   ebr: { bg: "rgba(255, 152, 0, 0.1)", text: "var(--iw-warning)", label: "EBR" },
@@ -115,7 +115,7 @@ export function MeetingsView() {
         {/* Upcoming */}
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <Clock className="w-4 h-4 text-[var(--iw-blue)]" />
+            <Clock className="w-4 h-4 text-[var(--iw-forest-mid)]" />
             <h3 className="text-sm" style={{ fontWeight: 600 }}>
               Upcoming ({upcoming.length})
             </h3>
@@ -240,7 +240,7 @@ function MeetingCard({ meeting: m }: { meeting: CSMMeeting }) {
               {m.hasRecording && <Video className="w-3.5 h-3.5 text-muted-foreground" />}
               {m.followUpTasks > 0 && (
                 <span
-                  className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--iw-blue)]/10 text-[var(--iw-blue)]"
+                  className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--iw-forest-mid)]/10 text-[var(--iw-forest-mid)]"
                   style={{ fontWeight: 500 }}
                 >
                   {m.followUpTasks} follow-ups

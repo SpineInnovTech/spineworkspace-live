@@ -89,7 +89,7 @@ export function OpsAnalyticsView() {
           change={summary.arrChange ?? "—"}
           positive={(summary.arrChange ?? "").toString().includes("+")}
           icon={<DollarSign className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           title="Avg Health Score"
@@ -111,7 +111,7 @@ export function OpsAnalyticsView() {
           change={summary.apiCallsChange ?? "—"}
           positive={(summary.apiCallsChange ?? "").toString().includes("+")}
           icon={<Plug className="w-4 h-4" />}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <KPI
           title="Active Users"
@@ -132,10 +132,10 @@ export function OpsAnalyticsView() {
             </h3>
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[var(--iw-blue)]" /> Revenue
+                <span className="w-2 h-2 rounded-full bg-[var(--iw-forest-mid)]" /> Revenue
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[var(--iw-purple)]" /> Target
+                <span className="w-2 h-2 rounded-full bg-[var(--iw-gold)]" /> Target
               </span>
             </div>
           </div>
@@ -145,8 +145,8 @@ export function OpsAnalyticsView() {
                 <AreaChart data={revenueTrend}>
                   <defs>
                     <linearGradient id="bizopsRevGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--iw-blue)" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="var(--iw-blue)" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--iw-forest-mid)" stopOpacity={0.15} />
+                      <stop offset="95%" stopColor="var(--iw-forest-mid)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -163,14 +163,14 @@ export function OpsAnalyticsView() {
                   <Area
                     type="monotone"
                     dataKey="revenue"
-                    stroke="var(--iw-blue)"
+                    stroke="var(--iw-forest-mid)"
                     fill="url(#bizopsRevGrad)"
                     strokeWidth={2}
                   />
                   <Area
                     type="monotone"
                     dataKey="target"
-                    stroke="var(--iw-purple)"
+                    stroke="var(--iw-gold)"
                     fill="transparent"
                     strokeWidth={2}
                     strokeDasharray="4 4"
@@ -204,7 +204,7 @@ export function OpsAnalyticsView() {
                       dataKey="value"
                     >
                       {healthDistribution.map((entry: any) => (
-                        <Cell key={entry.name} fill={entry.color || "var(--iw-blue)"} />
+                        <Cell key={entry.name} fill={entry.color || "var(--iw-forest-mid)"} />
                       ))}
                     </Pie>
                     <Tooltip
@@ -224,7 +224,7 @@ export function OpsAnalyticsView() {
                     <span className="flex items-center gap-2">
                       <span
                         className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: h.color || "var(--iw-blue)" }}
+                        style={{ backgroundColor: h.color || "var(--iw-forest-mid)" }}
                       />{" "}
                       {h.name}
                     </span>
@@ -262,7 +262,7 @@ export function OpsAnalyticsView() {
                       fontSize: 12,
                     }}
                   />
-                  <Bar dataKey="calls" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} barSize={24} />
+                  <Bar dataKey="calls" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} barSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -297,7 +297,7 @@ export function OpsAnalyticsView() {
                     </div>
                     <div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[var(--iw-blue)]"
+                        className="h-full rounded-full bg-[var(--iw-forest-mid)]"
                         style={{ width: `${(arr / maxArr) * 100}%` }}
                       />
                     </div>

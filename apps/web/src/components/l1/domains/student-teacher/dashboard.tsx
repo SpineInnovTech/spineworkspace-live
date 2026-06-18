@@ -82,7 +82,7 @@ export function StudentTeacherDashboard() {
           label="Courses"
           value={String(activeCourses)}
           icon={<BookOpen className="w-4 h-4" />}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <KPI
           label="Attendance"

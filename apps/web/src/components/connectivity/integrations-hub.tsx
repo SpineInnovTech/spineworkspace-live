@@ -85,7 +85,7 @@ const DOMAIN_COLORS: Record<string, string> = {
   crm: "bg-iw-forest-bright",
   communication: "bg-iw-gold",
   support: "bg-iw-forest-bright",
-  billing: "bg-indigo-500",
+  billing: "bg-iw-forest",
   engineering: "bg-gray-800",
   analytics: "bg-iw-gold",
   knowledge: "bg-gray-700",

@@ -301,7 +301,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <Separator />
         <div className="p-4">
-          <div className="rounded-lg bg-gradient-to-br from-indigo-50 to-purple-50 p-3 text-xs">
+          <div className="rounded-lg bg-gradient-to-br from-[var(--iw-forest)]/10 via-[var(--iw-gold)]/10 to-[var(--iw-forest)]/5 p-3 text-xs">
             <p className="font-semibold text-iw-slate">🏴‍☠️ Buried Treasures</p>
             <p className="text-slate-600 mt-1">37 systems documented</p>
             <Link to="/admin/home" className="text-iw-slate hover:underline mt-2 inline-block">
@@ -335,7 +335,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   Health Status
                 </Badge>
               </Link>
-              <button className="relative p-2 text-slate-500 hover:text-indigo-600" title="Alerts">
+              <button className="relative p-2 text-slate-500 hover:text-iw-forest" title="Alerts">
                 <Bell className="h-5 w-5" />
                 <span className="absolute top-1 right-1 w-2 h-2 bg-iw-forest-bright rounded-full" />
               </button>

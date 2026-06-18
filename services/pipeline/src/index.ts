@@ -1990,9 +1990,9 @@ export default {
       }
     }
 
-    // ── Spine WRITE paths: D1 primary (retiring spine-v2 Supabase writer) ──
-    // Per DECISION 22 + user mapping: writes go to D1 ${domain}_data via writeToEntityCache.
-    // Legacy spine-v2 (Supabase) is now secondary/deprecated for writes.
+    // ── Spine WRITE paths: D1 primary (spine-v2 Supabase writer retired) ──
+    // Per DECISION 22 + mapping: writes go exclusively to D1 ${domain}_data via writeToEntityCache.
+    // Legacy spine-v2 kept only for read compat if needed.
     const isSpineWrite =
       (url.pathname === "/api/write" && request.method === "POST") ||
       (url.pathname.startsWith("/v1/spine/") && request.method === "POST");
@@ -2005,10 +2005,10 @@ export default {
         console.error(`[Pipeline:PreParse] Failed to parse request body:`, err);
       }
 
-      // Primary: direct D1 write (bypass legacy Supabase spine-v2 for writes)
       const tenantId = request.headers.get("x-tenant-id") || body?.tenant_id || "";
       const entities = body?.entities || [];
 
+      // Always prefer D1 write for spine data.
       if (env.CACHE_DB && env.CACHE && entities.length) {
         const normalizedRecords = entities.map((e: any) => ({
           id: e.id || crypto.randomUUID(),
@@ -2026,61 +2026,13 @@ export default {
           try {
             await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
           } catch (wErr) {
-            console.warn("[Pipeline] D1 writeToEntityCache failed for retire path:", wErr);
+            console.warn("[Pipeline] D1 writeToEntityCache failed:", wErr);
           }
         }
       }
 
-      // Legacy spine-v2 delegation RETIRED for writes (D1 primary).
-      // Spine-v2 (Supabase) kept only for backward read compat if callers still hit /v1/spine reads.
-      // Writes now go exclusively through writeToEntityCache + domain_data (D1) + KV.
-      const useLegacySpineForWrite = false; // retired per task list
-      let spineResponse: Response | null = null;
-      if (useLegacySpineForWrite) {
-        try {
-          spineResponse = await spineWorker.fetch(request, env);
-        } catch (legacyErr) {
-          console.warn("[Pipeline] spine-v2 legacy (disabled):", legacyErr);
-        }
-      } else {
-        // D1 write already performed above. Return early success for write path.
-        return json({ success: true, written: entities.length, via: "d1-primary" });
-      }
-                    tenant_id: tid,
-                    entity_type: entity.entity_type || "unknown",
-                    source: entity.source || "unknown",
-                    source_id: entity.source_id || result.id,
-                    data: entity.data ?? {},
-                    version: 1,
-                    updated_at: new Date().toISOString(),
-                  });
-
-                  // Mirror to entity_cache for legacy compatibility
-                  await syncToEdge(env.CACHE_DB, edgeEntity);
-
-                  // Mirror to the new entity_data table + cache in KV for CF-only read path
-                  if (env.CACHE) {
-                    await writeToEntityCache(env.CACHE_DB, env.CACHE, {
-                      id: edgeEntity.id,
-                      tenant_id: edgeEntity.tenant_id,
-                      type: edgeEntity.type,
-                      source_tool: edgeEntity.source_tool,
-                      source_id: edgeEntity.source_id,
-                      data: edgeEntity.data,
-                      version: edgeEntity.version,
-                      updated_at: edgeEntity.updated_at,
-                    });
-                  }
-                }
-              } catch (err: any) {
-                console.error(`[Pipeline:EdgeSync] Batch mirror failed: ${err.message}`);
-              }
-            })()
-          );
-        }
-      }
-
-      return spineResponse;
+      // For writes, D1 is authoritative. Return success. (No legacy spine-v2 call for writes.)
+      return json({ success: true, written: entities.length, via: "d1-primary" });
     }
 
     // Spine routes: entity reads, dashboard, signals

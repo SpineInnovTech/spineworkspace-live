@@ -226,7 +226,7 @@ export default function ReleasesView() {
     <div className="p-6 space-y-6 overflow-y-auto h-full">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-          <Package className="w-6 h-6 text-[var(--iw-purple)]" />
+          <Package className="w-6 h-6 text-[var(--iw-gold)]" />
           Release Management
         </h1>
         <p className="text-slate-400 mt-1">Track releases, deployments, and what shipped</p>

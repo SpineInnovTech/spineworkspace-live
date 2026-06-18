@@ -223,7 +223,7 @@ export default function CustomDashboard({ dashboardId, context = {} }: CustomDas
                     className="flex-1 min-w-[300px] flex items-center gap-3 p-3 rounded-lg bg-secondary/30 border border-border/40 group cursor-pointer hover:bg-secondary/50 transition-colors"
                   >
                     <div
-                      className={`p-2 rounded-lg ${insight.severity === "high" ? "bg-iw-red/10 text-iw-red" : "bg-iw-slate-mid/10 text-indigo-500"}`}
+                      className={`p-2 rounded-lg ${insight.severity === "high" ? "bg-iw-red/10 text-iw-red" : "bg-iw-slate-mid/10 text-iw-forest"}`}
                     >
                       {insight.severity === "high" ? (
                         <AlertTriangle className="w-4 h-4" />

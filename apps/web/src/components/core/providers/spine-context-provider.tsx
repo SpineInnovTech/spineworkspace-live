@@ -210,7 +210,7 @@ const CONTEXT_CONFIGS = {
     icon: Building2,
     label: "Business",
     description: "Portfolio-wide view",
-    color: "text-purple-600 bg-purple-50",
+    color: "text-iw-gold bg-[var(--iw-gold)]/10",
   },
   team: {
     icon: Users,

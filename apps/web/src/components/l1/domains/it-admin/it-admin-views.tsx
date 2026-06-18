@@ -66,7 +66,7 @@ export function SystemsView() {
       case "down":
         return <XCircle className="w-3.5 h-3.5 text-[var(--iw-danger)]" />;
       case "maintenance":
-        return <Clock className="w-3.5 h-3.5 text-[var(--iw-blue)]" />;
+        return <Clock className="w-3.5 h-3.5 text-[var(--iw-forest-mid)]" />;
       default:
         return <Activity className="w-3.5 h-3.5 text-muted-foreground" />;
     }
@@ -79,7 +79,7 @@ export function SystemsView() {
       case "high":
         return "var(--iw-warning)";
       case "medium":
-        return "var(--iw-blue)";
+        return "var(--iw-forest-mid)";
       default:
         return "var(--muted-foreground)";
     }
@@ -203,14 +203,14 @@ export function IncidentsView() {
   const severityColor: Record<string, string> = {
     critical: "var(--iw-danger)",
     high: "var(--iw-warning)",
-    medium: "var(--iw-blue)",
+    medium: "var(--iw-forest-mid)",
     low: "var(--muted-foreground)",
   };
 
   const statusColor: Record<string, string> = {
     open: "var(--iw-danger)",
     investigating: "var(--iw-warning)",
-    mitigated: "var(--iw-blue)",
+    mitigated: "var(--iw-forest-mid)",
     resolved: "var(--iw-success)",
   };
 
@@ -320,7 +320,7 @@ export function VulnerabilitiesView() {
   const severityColor: Record<string, string> = {
     critical: "var(--iw-danger)",
     high: "var(--iw-warning)",
-    medium: "var(--iw-blue)",
+    medium: "var(--iw-forest-mid)",
     low: "var(--muted-foreground)",
   };
 
@@ -430,7 +430,7 @@ export function CertificatesView() {
     if (days === null) return "var(--muted-foreground)";
     if (days <= 14) return "var(--iw-danger)";
     if (days <= 30) return "var(--iw-warning)";
-    if (days <= 90) return "var(--iw-blue)";
+    if (days <= 90) return "var(--iw-forest-mid)";
     return "var(--iw-success)";
   };
 
@@ -529,7 +529,7 @@ export function LicensesView() {
     if (pct >= 90) return "var(--iw-danger)";
     if (pct >= 70) return "var(--iw-warning)";
     if (pct >= 40) return "var(--iw-success)";
-    return "var(--iw-blue)";
+    return "var(--iw-forest-mid)";
   };
 
   return (
@@ -539,7 +539,7 @@ export function LicensesView() {
       </h2>
 
       <div className="grid grid-cols-4 gap-4">
-        <MetricCard label="Total Licenses" value={String(licenses.length)} color="var(--iw-blue)" />
+        <MetricCard label="Total Licenses" value={String(licenses.length)} color="var(--iw-forest-mid)" />
         <MetricCard
           label="Seat Utilization"
           value={totalSeats > 0 ? `${Math.round((usedSeats / totalSeats) * 100)}%` : "—"}

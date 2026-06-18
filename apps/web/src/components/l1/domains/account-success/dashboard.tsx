@@ -54,7 +54,7 @@ import {
 } from "./csm-intelligence-data";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
-export function AccountSuccessDashboard() {
+export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
   const navigate = useNavigate();
   const { loading } = useSpineProjection<any>("ops");
   const { data: batch, isLoading: loadingAccounts } = useWorkspaceEntitiesBatch([
@@ -63,7 +63,7 @@ export function AccountSuccessDashboard() {
     "engagement_log",
     "risk",
     "insight",
-  ]);
+  ], domain ? { domain } : undefined);
   const accounts = (batch.account_master ?? []) as AccountMaster[];
   const tasks = (batch.task_item ?? []) as TaskItem[];
   const engagements = (batch.engagement_log ?? []) as EngagementLog[];

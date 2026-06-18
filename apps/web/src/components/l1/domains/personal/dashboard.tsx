@@ -75,7 +75,7 @@ export function PersonalDashboard() {
       <ReadinessBar department="personal" />
 
       {/* Hero Greeting */}
-      <div className="bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-iw-slate-mid/20 rounded-xl p-6">
+      <div className="bg-gradient-to-r from-[var(--iw-forest)]/10 to-[var(--iw-gold)]/10 border border-iw-slate-mid/20 rounded-xl p-6">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl mb-1" style={{ fontWeight: 600 }}>

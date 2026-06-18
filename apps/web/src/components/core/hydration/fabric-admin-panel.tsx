@@ -74,7 +74,7 @@ function phaseColor(phase: HydrationPhase): string {
     case "skeleton":
       return "text-amber-600 bg-amber-50";
     case "partial":
-      return "text-blue-600 bg-blue-50";
+      return "text-iw-forest bg-[var(--iw-forest)]/10";
     case "error":
       return "text-red-600 bg-red-50";
     case "stale":
@@ -82,7 +82,7 @@ function phaseColor(phase: HydrationPhase): string {
     case "idle":
       return "text-gray-500 bg-gray-50";
     case "config":
-      return "text-purple-600 bg-purple-50";
+      return "text-iw-gold bg-[var(--iw-gold)]/10";
     default:
       return "text-gray-500 bg-gray-50";
   }
@@ -93,9 +93,9 @@ function providerBadgeColor(type: ProviderType): string {
     case "spine":
       return "bg-emerald-100 text-emerald-700";
     case "rest":
-      return "bg-blue-100 text-blue-700";
+      return "bg-[var(--iw-forest)]/15 text-iw-forest";
     case "doppler":
-      return "bg-purple-100 text-purple-700";
+      return "bg-[var(--iw-gold)]/15 text-iw-gold";
     case "static":
       return "bg-gray-100 text-gray-700";
     case "kv":
@@ -752,7 +752,7 @@ function DopplerConfigTab({ manifest }: { manifest: FabricManifest | null }) {
       <div className="rounded-lg border border-gray-200 bg-white p-4">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm text-gray-800 flex items-center gap-2">
-            <Settings className="w-4 h-4 text-purple-600" />
+            <Settings className="w-4 h-4 text-iw-gold" />
             Doppler Provider
           </h4>
           <span

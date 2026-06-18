@@ -19,7 +19,7 @@ export interface ResolvedContext {
   department: string;
   /** L2 view context. */
   ctx: string;
-  /** True when role/department/domain could not be resolved and a default was used. */
+  /** True when role/department/domain could not be resolved and a default was used. (Defaults only for personal; work must have explicit chosen domain) */
   isDefault: boolean;
 }
 
@@ -80,7 +80,7 @@ export const DOMAIN_TO_CTX: Record<Domain, string> = {
   FINANCE: "CTX_FINANCE",
   SERVICE: "CTX_SUPPORT",
   PROCUREMENT: "CTX_SUPPLY_CHAIN",
-  IT_ADMIN: "CTX_BIZOPS",
+  IT_ADMIN: "CTX_TECH",
   STUDENT_TEACHER: "CTX_PERSONAL",
   PERSONAL: "CTX_PERSONAL",
   BIZOPS: "CTX_BIZOPS",
@@ -102,8 +102,8 @@ export const DOMAIN_TO_LABEL: Record<Domain, string> = {
   BIZOPS: "Business Ops",
 };
 
-/** Documented default when nothing resolves. */
-export const DEFAULT_DOMAIN: Domain = "BIZOPS";
+/** The ONLY default domain — personal. Per spec: no default domain for any work view. */
+export const DEFAULT_DOMAIN: Domain = "PERSONAL";
 
 /** Normalize an arbitrary role/department/domain string to a canonical Domain (or null). */
 export function normalizeToDomain(value?: string | null): Domain | null {
@@ -133,11 +133,14 @@ export function resolveContext(input: {
     normalizeToDomain(input.domain);
 
   if (!resolved) {
+    // Per spec: no default domain for work views. Only personal has default.
+    // For work, this should not happen if onboarding chose properly; D1 profile is authoritative.
+    const fallback = DEFAULT_DOMAIN; // PERSONAL only
     return {
       role: input.role || "",
-      domain: DEFAULT_DOMAIN,
-      department: DOMAIN_TO_LABEL[DEFAULT_DOMAIN],
-      ctx: DOMAIN_TO_CTX[DEFAULT_DOMAIN],
+      domain: fallback,
+      department: DOMAIN_TO_LABEL[fallback],
+      ctx: DOMAIN_TO_CTX[fallback],
       isDefault: true,
     };
   }

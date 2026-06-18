@@ -104,21 +104,22 @@ function WorkView({
 
   // Entity data from Spine
   const { data: batchData, isLoading: entitiesLoading } = useSpineEntitiesBatch(
-    entityTypeNames.slice(0, 4)
+    entityTypeNames.slice(0, 4),
+    { domain: "BIZOPS" } // scoped to this domain's data
   );
-  const { counts } = useSpineEntityCounts(entityTypeNames.slice(0, 4));
+  const { counts } = useSpineEntityCounts(entityTypeNames.slice(0, 4), { domain: "BIZOPS" });
 
   // Cross-department connector data (Goals, Metrics, Tools, Product)
   const { data: connectorBatch, isLoading: connectorsLoading } = useWorkspaceEntitiesBatch(
     [...BIZOPS_CONNECTOR_TYPES],
-    { limit: 100 }
+    { limit: 100, domain: "BIZOPS" }
   );
 
   // Live dynamic surfaces: AI insights, signals, recent activity (timeline).
   // Previously simulated — now read from the Spine (empty until data is synced).
   const { data: dynamicBatch } = useWorkspaceEntitiesBatch(
     ["generated_insight", "signal", "activity"],
-    { limit: 12 }
+    { limit: 12, domain: "BIZOPS" }
   );
 
   // Build metric tiles from projection + counts

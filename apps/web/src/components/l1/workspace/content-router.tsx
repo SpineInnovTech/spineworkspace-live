@@ -551,15 +551,15 @@ const DOMAIN_TO_CTX: Record<string, string> = {
   CUSTOMER_SUCCESS: "CTX_CS",
   SALES: "CTX_SALES",
   MARKETING: "CTX_MARKETING",
-  REVOPS: "CTX_BIZOPS",
+  REVOPS: "CTX_REVOPS",
   PRODUCT_ENGINEERING: "CTX_TECH",
   FINANCE: "CTX_FINANCE",
   SERVICE: "CTX_SUPPORT",
-  PROCUREMENT: "CTX_BIZOPS",
+  PROCUREMENT: "CTX_SUPPLY_CHAIN",
   IT_ADMIN: "CTX_TECH",
   STUDENT_TEACHER: "CTX_CS",
   BIZOPS: "CTX_BIZOPS",
-  PERSONAL: "CTX_BIZOPS",
+  PERSONAL: "CTX_PERSONAL",
 };
 
 // ─── OPTIMIZED CONTENT ROUTER COMPONENT ───────────────────────────────────────
@@ -638,10 +638,13 @@ export function ContentRouter({
   const LazyComponent = getLazyComponent(cacheKey, componentLoader);
 
   // Modules that need domain context as props (e.g. AIChat needs activeCtx)
-  const moduleProps: Record<string, any> =
-    moduleId === "ai-chat" || moduleId.endsWith("--ai-chat")
+  // Always pass domain so L1 dashboards / views load data scoped to the single chosen work domain (or PERSONAL).
+  const moduleProps: Record<string, any> = {
+    domain,
+    ...(moduleId === "ai-chat" || moduleId.endsWith("--ai-chat")
       ? { activeCtx: DOMAIN_TO_CTX[domain] || "CTX_CS" }
-      : {};
+      : {}),
+  };
 
   return (
     <ModuleErrorBoundary moduleId={moduleId}>
