@@ -18,8 +18,9 @@ import { Hono } from "hono";
 
 export interface AnalyticsEnv {
   ANALYTICS_DB: D1Database;
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // Legacy Supabase (for some analytics fallbacks). Main paths use D1 ANALYTICS_DB.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   SIGNAL_STREAM?: DurableObjectNamespace;
 }
 

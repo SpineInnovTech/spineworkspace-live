@@ -45,10 +45,11 @@ export interface BillingAuditEvent {
   correlation_id?: string;
 }
 
-// Helper to create Supabase client
-function createDbClient(_dbUrl?: string): AnySupabaseClient {
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+// Helper to create Supabase client (legacy). Returns null when no Supabase (D1 audit preferred: spine_audit_log / governance_audit_log).
+function createDbClient(_dbUrl?: string): AnySupabaseClient | null {
+  const url = _dbUrl || process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
 
   return createClient(url, key, {
     db: { schema: "hub" },
@@ -60,10 +61,17 @@ function createDbClient(_dbUrl?: string): AnySupabaseClient {
 }
 
 /**
- * Log a general audit event to the audit_logs table
+ * Log a general audit event to the audit_logs table (best-effort; D1 spine_audit_log is canonical for Spine events).
  */
-export async function logAuditEvent(dbUrl: string, event: AuditEvent): Promise<void> {
+export async function logAuditEvent(dbUrl?: string, event: AuditEvent): Promise<void> {
   const supabase = createDbClient(dbUrl);
+  if (!supabase) {
+    // Desupabase: no-op or console (real audit goes via folder-watcher / pipeline to D1 spine_audit_log)
+    if (process.env.NODE_ENV !== "production") {
+      console.log("[audit] skipped (no Supabase):", event.action);
+    }
+    return;
+  }
 
   const { error } = await supabase.from("audit_logs").insert({
     actor_user_id: event.actor_user_id || null,
@@ -79,8 +87,8 @@ export async function logAuditEvent(dbUrl: string, event: AuditEvent): Promise<v
   });
 
   if (error) {
-    console.error("Failed to log audit event:", error);
-    throw error;
+    console.error("Failed to log audit event (legacy):", error);
+    // do not throw in desupabase path
   }
 }
 
@@ -88,10 +96,14 @@ export async function logAuditEvent(dbUrl: string, event: AuditEvent): Promise<v
  * Log a governance decision to the governance_audit_log table
  */
 export async function logGovernanceEvent(
-  dbUrl: string,
+  dbUrl?: string,
   event: GovernanceAuditEvent
 ): Promise<void> {
   const supabase = createDbClient(dbUrl);
+  if (!supabase) {
+    // D1 governance_audit_log (govern service) or spine_audit_log is the target.
+    return;
+  }
 
   const { error } = await supabase.from("governance_audit_log").insert({
     tenant_id: event.tenant_id,
@@ -109,16 +121,18 @@ export async function logGovernanceEvent(
   });
 
   if (error) {
-    console.error("Failed to log governance event:", error);
-    throw error;
+    console.error("Failed to log governance event (legacy):", error);
   }
 }
 
 /**
- * Log a billing event to the billing_audit_log table
+ * Log a billing event to the billing_audit_log table (billing slice last)
  */
-export async function logBillingEvent(dbUrl: string, event: BillingAuditEvent): Promise<void> {
+export async function logBillingEvent(dbUrl?: string, event: BillingAuditEvent): Promise<void> {
   const supabase = createDbClient(dbUrl);
+  if (!supabase) {
+    return;
+  }
 
   const { error } = await supabase.from("billing_audit_log").insert({
     org_id: event.org_id,
@@ -129,8 +143,7 @@ export async function logBillingEvent(dbUrl: string, event: BillingAuditEvent): 
   });
 
   if (error) {
-    console.error("Failed to log billing event:", error);
-    throw error;
+    console.error("Failed to log billing event (legacy):", error);
   }
 }
 

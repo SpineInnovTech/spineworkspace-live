@@ -12,20 +12,20 @@ import type {
 import { DEFAULT_ROLES, DEFAULT_PERMISSIONS, ROLE_DESCRIPTIONS } from "./types";
 
 // ============================================================================
-// Supabase Client Helper
+// Supabase Client Helper (legacy during desupabase)
+// Per mapping: PostgreSQL → D1. RBAC now often carried in gateway JWT claims.
+// DB-backed CRUD is legacy; checks can work with pre-resolved permissions.
 // ============================================================================
 
 const _clientCache = new Map<string, SupabaseClient>();
 
 /**
- * Create (or return cached) Supabase client.
- *
- * `dbUrl` is expected to be a Supabase project URL (e.g.
- * `https://xyz.supabase.co`). When provided it takes priority over env vars.
+ * Create (or return cached) Supabase client. Returns null if no credentials.
  */
-function createDbClient(dbUrl: string): SupabaseClient {
-  const url = dbUrl || process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+function createDbClient(dbUrl?: string): SupabaseClient | null {
+  const url = dbUrl || process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
 
   const cacheKey = `${url}|${key}`;
   const cached = _clientCache.get(cacheKey);
@@ -105,8 +105,21 @@ export function hasAnyPermission(
 /**
  * List all roles for a tenant (or system roles if tenant_id is null)
  */
-export async function listRoles(_dbUrl: string, tenant_id?: string): Promise<Role[]> {
+export async function listRoles(_dbUrl?: string, tenant_id?: string): Promise<Role[]> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) {
+    // D1 roles table not yet; return defaults (JWT roles often sufficient for product plane)
+    return Object.keys(DEFAULT_PERMISSIONS).map((name) => ({
+      id: `default-${name}`,
+      tenant_id: null,
+      name,
+      description: ROLE_DESCRIPTIONS[name as keyof typeof ROLE_DESCRIPTIONS] || null,
+      permissions: DEFAULT_PERMISSIONS[name as keyof typeof DEFAULT_PERMISSIONS] || [],
+      is_system_role: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })) as any;
+  }
 
   let query = supabase
     .from("roles")
@@ -244,11 +257,21 @@ export async function deleteRole(_dbUrl: string, role_id: string): Promise<boole
  * Get user with all their roles and computed permissions
  */
 export async function getUserWithRoles(
-  _dbUrl: string,
-  user_id: string,
-  tenant_id: string
+  _dbUrl?: string,
+  user_id?: string,
+  tenant_id?: string
 ): Promise<UserWithRoles | null> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase || !user_id || !tenant_id) {
+    // During desupabase / when roles provided upstream (gateway JWT), return minimal.
+    // Callers should prefer passing resolved permissions.
+    return {
+      user_id: user_id || "unknown",
+      tenant_id: tenant_id || "unknown",
+      roles: [],
+      permissions: [],
+    };
+  }
 
   // Get user
   const { data: user, error: userError } = await supabase
@@ -260,8 +283,7 @@ export async function getUserWithRoles(
 
   if (userError || !user) return null;
 
-  // Get user's roles with a join, filtering to roles that belong to this
-  // tenant or are system-wide (is_system_role = true).
+  // Get user's roles with a join...
   const { data: roleData, error: rolesError } = await supabase
     .from("user_roles")
     .select(
@@ -276,7 +298,6 @@ export async function getUserWithRoles(
 
   const roles = (roleData?.map((r: any) => r.role).filter(Boolean) || []) as Role[];
 
-  // Compute all permissions from all roles
   const permissionSet = new Set<string>();
   for (const role of roles) {
     for (const permission of role.permissions) {
