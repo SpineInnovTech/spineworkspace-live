@@ -49,7 +49,7 @@ type Bindings = OAuthAuthServerEnv & {
   INTELLIGENCE_URL?: string;
   SERVICE_SECRET?: string;
   // Cloudflare Access OAuth
-  CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "integratewise.cloudflareaccess.com"
+  CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "integratewise.cloudflareaccess.com" (Cloudflare Zero Trust team domain)
   CF_ACCESS_AUD?: string; // Application Audience (AUD) tag from Access
   MCP_OAUTH_REQUIRED?: string; // "true" | "false" — require Bearer on protected MCP paths
 };
@@ -954,7 +954,7 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
   return handleMcpRequest(c.req.raw, server);
 }
 
-// Mount MCP at root (POST /) — clients use https://mcp.integratewise.ai
+// Mount MCP at root (POST /) — clients use https://mcp.integratewise.ai (OAuth issuer: https://auth.integratewise.ai)
 app.post("/", handleMcpEndpoint);
 
 // Keep /mcp for backward compatibility

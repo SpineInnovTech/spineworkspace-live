@@ -141,16 +141,17 @@ export function WorkplaceLoading({
         return;
       }
 
-      // REAL USER FLOW ONLY: when realFlow=true (connectors provided), NEVER auto-finish on timers.
-      // Rely exclusively on real subscribeToProgress jobs from normalizer after real creamy.
-      // Safety timers only for demo/skip (!realFlow).
+      // REAL USER FLOW ONLY: when realFlow=true (connectors provided), NEVER auto-finish on timers by default.
+      // But add a soft safety to complete dashboard load so UI does not hang forever.
+      // Background data sync (via pipeline) continues; the loader is just the initial "creamy" UX.
       hardSafetyTimer = window.setTimeout(() => {
         if (!hasRealFlow) {
           startGracefulFinish();
         } else {
-          console.error(
-            "[WorkplaceLoading] REAL user flow: timeout reached but real jobs expected. No fake finish. Observe via CZ Verification panel."
+          console.warn(
+            "[WorkplaceLoading] Real flow safety timeout — completing dashboard load to prevent hang. Data will continue syncing in background."
           );
+          finish(); // Force complete UI; CZ verification can show true progress
         }
       }, 180000); // 3min for full real pipeline normalizer
 

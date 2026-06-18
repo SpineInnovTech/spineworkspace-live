@@ -67,7 +67,7 @@ export function ServiceDashboard() {
           change="2 critical"
           positive={openTickets < 30}
           icon={<Ticket className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           title="Avg Response Time"
@@ -113,7 +113,7 @@ export function ServiceDashboard() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="opened" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} name="Opened" />
+                <Bar dataKey="opened" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} name="Opened" />
                 <Bar
                   dataKey="closed"
                   fill="var(--iw-success)"

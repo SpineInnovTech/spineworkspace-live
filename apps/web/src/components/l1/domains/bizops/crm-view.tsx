@@ -84,7 +84,7 @@ export function CRMView() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Total Leads", value: leads.length, color: "var(--iw-blue)" },
+          { label: "Total Leads", value: leads.length, color: "var(--iw-forest-mid)" },
           {
             label: "Pipeline Value",
             value: formatCurrency(pipelineValue),
@@ -94,7 +94,7 @@ export function CRMView() {
           {
             label: "Qualified",
             value: leads.filter((l) => l.stage === "qualified").length,
-            color: "var(--iw-purple)",
+            color: "var(--iw-gold)",
           },
         ].map(({ label, value, color }) => (
           <div key={label} className="bg-card border border-border rounded-lg p-3">
@@ -247,7 +247,7 @@ export function CRMView() {
                     <div className="flex items-center gap-1">
                       <div className="w-full max-w-[60px] h-1.5 bg-secondary rounded-full overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[var(--iw-blue)]"
+                          className="h-full rounded-full bg-[var(--iw-forest-mid)]"
                           style={{ width: `${lead.score}%` }}
                         />
                       </div>

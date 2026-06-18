@@ -93,11 +93,11 @@ export function calculateNameNumber(name: string): NumerologyResult {
     "from-emerald-600 to-teal-700",
     "from-amber-500 to-orange-600",
     "from-rose-500 to-pink-600",
-    "from-cyan-500 to-blue-600",
-    "from-purple-600 to-violet-700",
+    "from-[var(--iw-forest)] to-[var(--iw-gold)]",
+    "from-[var(--iw-gold)] to-[var(--iw-forest-mid)]",
     "from-lime-500 to-green-600",
     "from-yellow-500 to-amber-600",
-    "from-fuchsia-500 to-purple-600",
+    "from-[var(--iw-forest-mid)] to-[var(--iw-gold)]",
   ];
 
   const textGradients = [
@@ -105,11 +105,11 @@ export function calculateNameNumber(name: string): NumerologyResult {
     "from-emerald-200 to-teal-300",
     "from-amber-200 to-orange-300",
     "from-rose-200 to-pink-300",
-    "from-cyan-200 to-blue-300",
-    "from-purple-200 to-violet-300",
+    "from-[var(--iw-forest)]/20 to-[var(--iw-forest-mid)]/30",
+    "from-[var(--iw-gold)]/20 to-[var(--iw-forest)]/30",
     "from-lime-200 to-green-300",
     "from-yellow-200 to-amber-300",
-    "from-fuchsia-200 to-purple-300",
+    "from-[var(--iw-gold-pale)] to-[var(--iw-gold)]/30",
   ];
 
   return {

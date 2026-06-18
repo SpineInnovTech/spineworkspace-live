@@ -83,7 +83,7 @@ export function FinanceDashboard() {
           value={`$${(cashFlow / 1000000).toFixed(2)}M`}
           positive={cashFlow > 0}
           icon={<TrendingUp className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
       </div>
 
@@ -179,9 +179,9 @@ export function FinanceDashboard() {
               <Line
                 type="monotone"
                 dataKey="cash"
-                stroke="var(--iw-blue)"
+                stroke="var(--iw-forest-mid)"
                 strokeWidth={2}
-                dot={{ fill: "var(--iw-blue)" }}
+                dot={{ fill: "var(--iw-forest-mid)" }}
               />
             </LineChart>
           </ResponsiveContainer>

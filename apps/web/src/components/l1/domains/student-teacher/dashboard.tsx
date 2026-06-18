@@ -64,7 +64,7 @@ export function StudentTeacherDashboard() {
           label="Students"
           value={String(totalStudents)}
           icon={<Users className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           label="Avg GPA"
@@ -117,7 +117,7 @@ export function StudentTeacherDashboard() {
                       fontSize: 12,
                     }}
                   />
-                  <Bar dataKey="count" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

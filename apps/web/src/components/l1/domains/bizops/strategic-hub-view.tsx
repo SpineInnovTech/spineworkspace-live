@@ -70,7 +70,7 @@ export function StrategicHubView() {
     if (s === "on-track") return <CheckCircle className="w-4 h-4 text-[var(--iw-success)]" />;
     if (s === "at-risk") return <AlertTriangle className="w-4 h-4 text-[var(--iw-warning)]" />;
     if (s === "behind") return <AlertTriangle className="w-4 h-4 text-[var(--iw-danger)]" />;
-    return <CheckCircle className="w-4 h-4 text-[var(--iw-blue)]" />;
+    return <CheckCircle className="w-4 h-4 text-[var(--iw-forest-mid)]" />;
   };
 
   return (

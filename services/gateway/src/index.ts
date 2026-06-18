@@ -976,6 +976,8 @@ export default {
               headers: {
                 "Content-Type": "application/json",
                 "Access-Control-Allow-Origin": corsOrigin,
+                "Access-Control-Allow-Credentials": "true",
+                Vary: "Origin",
                 "WWW-Authenticate": `Bearer resource_metadata="https://${hostname}/.well-known/oauth-protected-resource"`,
               },
             }
@@ -1199,6 +1201,8 @@ export default {
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": corsOrigin,
+            "Access-Control-Allow-Credentials": "true",
+            Vary: "Origin",
           },
         });
       }
@@ -1253,6 +1257,8 @@ export default {
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": corsOrigin,
+            "Access-Control-Allow-Credentials": "true",
+            Vary: "Origin",
           },
         });
       }
@@ -1295,6 +1301,8 @@ export default {
           headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": corsOrigin,
+            "Access-Control-Allow-Credentials": "true",
+            Vary: "Origin",
           },
         });
       }

@@ -90,7 +90,7 @@ export class L2ErrorBoundary extends Component<Props, State> {
 
               <button
                 onClick={() => window.location.reload()}
-                className="mt-6 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="mt-6 px-4 py-2 bg-[var(--iw-forest-mid)] text-white rounded-lg hover:bg-[var(--iw-forest)] transition-colors"
               >
                 Refresh Page
               </button>

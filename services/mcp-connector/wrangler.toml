@@ -10,8 +10,8 @@ routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
 ENVIRONMENT = "development"
 # Cloudflare Access OAuth for MCP
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
-# MCP OAuth resource server (issuer/resource on mcp host until auth.integratewise.ai DNS is live)
-OAUTH_ISSUER = "https://mcp.integratewise.ai"
+# OAuth issuer is the shared auth server; resource is the MCP endpoint.
+OAUTH_ISSUER = "https://auth.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
 
@@ -166,7 +166,7 @@ service = "pipeline-prod"
 [env.prod.vars]
 ENVIRONMENT = "prod"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
-OAUTH_ISSUER = "https://mcp.integratewise.ai"
+OAUTH_ISSUER = "https://auth.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
 

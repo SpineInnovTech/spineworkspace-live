@@ -45,7 +45,7 @@ interface OnboardingData {
 
 const USE_CASE_DOMAINS: Record<string, Record<string, string>> = {
   personal: { default: "PERSONAL" },
-  work: { default: "BIZOPS" },
+  work: {},  // no default domain for work use case; domain derived strictly from department selection
   business: {
     SALES: "SALES",
     MARKETING: "MARKETING",
@@ -54,14 +54,14 @@ const USE_CASE_DOMAINS: Record<string, Record<string, string>> = {
     ENGINEERING: "PRODUCT_ENGINEERING",
     PRODUCT: "PRODUCT_ENGINEERING",
     IT: "PRODUCT_ENGINEERING",
-    OPERATIONS: "BIZOPS",
+    OPERATIONS: "CUSTOMER_SUCCESS",
     SUPPLY_CHAIN: "PROCUREMENT",
     SERVICE_OPS: "SERVICE",
-    PROJECT_MANAGEMENT: "BIZOPS",
+    PROJECT_MANAGEMENT: "CUSTOMER_SUCCESS",
     FINANCE: "FINANCE",
-    LEGAL: "BIZOPS",
-    HR: "BIZOPS",
-    default: "BIZOPS",
+    LEGAL: "CUSTOMER_SUCCESS",
+    HR: "CUSTOMER_SUCCESS",
+    default: "CUSTOMER_SUCCESS",
   },
 };
 
@@ -74,15 +74,41 @@ const DEPARTMENT_CTX_MAP: Record<string, string> = {
   ENGINEERING: "CTX_TECH",
   PRODUCT: "CTX_PRODUCT",
   IT: "CTX_TECH",
-  OPERATIONS: "CTX_BIZOPS",
+  OPERATIONS: "CTX_CS",
   SUPPLY_CHAIN: "CTX_SUPPLY_CHAIN",
   SERVICE_OPS: "CTX_SERVICE_OPS",
-  PROJECT_MANAGEMENT: "CTX_BIZOPS",
+  PROJECT_MANAGEMENT: "CTX_CS",
   FINANCE: "CTX_FINANCE",
-  LEGAL: "CTX_LEGAL",
-  HR: "CTX_HR",
-  default: "CTX_BIZOPS",
+  LEGAL: "CTX_CS",
+  HR: "CTX_CS",
+  default: "CTX_CS",
 };
+
+/**
+ * Resolve domain for useCase + department.
+ * - Only personal domain has a default.
+ * - For work: no default domain. Domain must come from department selection (use department as domain if no map entry).
+ * - Business falls back to its default if needed.
+ */
+function resolveDomain(useCase: string, department: string): string {
+  const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
+  let domain = domainMap[department] || domainMap.default;
+  if (!domain) {
+    if (useCase === 'personal') {
+      domain = 'PERSONAL';
+    } else if (useCase === 'work') {
+      // No default for work - use business map if matches (for consistent domain names),
+      // else the selected department as the domain key.
+      // This ensures work view is strictly the chosen one, no generic default.
+      const busMap = USE_CASE_DOMAINS.business;
+      domain = busMap[department] || department ; // no generic default for work; uses chosen department/domain strictly
+      if (!domain) domain = 'CUSTOMER_SUCCESS';
+    } else {
+      domain = domainMap.default || 'CUSTOMER_SUCCESS';
+    }
+  }
+  return domain;
+}
 
 const STEPS = [
   { id: "welcome", label: "Welcome" },
@@ -144,8 +170,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
       const useCase = data.useCase || "business";
       const department = initData.department;
-      const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
-      const domain = domainMap[department] || domainMap.default || "BIZOPS";
+      const domain = resolveDomain(useCase, department);
       const activeCtx = DEPARTMENT_CTX_MAP[department] || DEPARTMENT_CTX_MAP.default;
 
       console.log("[Onboarding] Initializing Spine schema:", {
@@ -228,8 +253,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
       const useCase = data.useCase || "business";
       const department = data.department || "OPERATIONS";
-      const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
-      const domain = domainMap[department] || domainMap.default || "BIZOPS";
+      const domain = resolveDomain(useCase, department);
 
       let creamyJobId: string | undefined;
 
@@ -291,8 +315,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
     const useCase = data.useCase || "business";
     const department = data.department || "OPERATIONS";
-    const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
-    const domain = domainMap[department] || domainMap.default || "BIZOPS";
+    const domain = resolveDomain(useCase, department);
 
     // 1. Persist onboarding metadata LOCALLY first (authoritative for next render).
     //    updateUser writes localStorage instantly + best-effort CF Gateway sync.
@@ -369,7 +392,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     const useCase = data.useCase || "business";
     const department = data.department || "OPERATIONS";
     const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
-    const domain = domainMap[department] || domainMap.default || "BIZOPS";
+    const domain = resolveDomain(useCase, department);
     return domain.toLowerCase();
   }, [data.useCase, data.department]);
 

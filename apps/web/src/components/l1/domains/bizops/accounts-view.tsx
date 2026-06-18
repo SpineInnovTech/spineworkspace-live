@@ -84,7 +84,7 @@ export function AccountsView() {
           <h2>Accounts & Revenue</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Total ARR:{" "}
-            <span style={{ fontWeight: 600, color: "var(--iw-blue)" }}>
+            <span style={{ fontWeight: 600, color: "var(--iw-forest-mid)" }}>
               ${(totalARR / 1000000).toFixed(2)}M
             </span>{" "}
             across {accounts.length} accounts
@@ -258,7 +258,7 @@ function AccountCard({ account }: { account: Account }) {
             className="h-full rounded-full"
             style={{
               width: `${account.integrationCompleteness}%`,
-              backgroundColor: "var(--iw-blue)",
+              backgroundColor: "var(--iw-forest-mid)",
             }}
           />
         </div>
@@ -271,7 +271,7 @@ function AccountCard({ account }: { account: Account }) {
         <div className="flex items-center gap-1">
           <div
             className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[9px]"
-            style={{ backgroundColor: "var(--iw-purple)", fontWeight: 600 }}
+            style={{ backgroundColor: "var(--iw-gold)", fontWeight: 600 }}
           >
             {account.owner.initials}
           </div>
@@ -344,7 +344,7 @@ function AccountListItem({ account }: { account: Account }) {
       <div className="flex items-center gap-1">
         <div
           className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[9px]"
-          style={{ backgroundColor: "var(--iw-purple)", fontWeight: 600 }}
+          style={{ backgroundColor: "var(--iw-gold)", fontWeight: 600 }}
         >
           {account.owner.initials}
         </div>

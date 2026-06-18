@@ -41,7 +41,7 @@ export function MarketingCampaignsView() {
   const statuses = ["all", "active", "scheduled", "completed", "paused"];
   const statusColor: Record<string, string> = {
     active: "var(--iw-success)",
-    scheduled: "var(--iw-blue)",
+    scheduled: "var(--iw-forest-mid)",
     completed: "var(--iw-purple)",
     paused: "var(--iw-warning)",
     draft: "var(--muted-foreground)",

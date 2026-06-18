@@ -198,7 +198,7 @@ const CONTEXT_CONFIGS = {
     icon: User,
     label: "Personal",
     description: "Your personal workspace",
-    color: "text-blue-600 bg-blue-50",
+    color: "text-[var(--iw-forest-mid)] bg-[var(--iw-forest)]/10",
   },
   csm: {
     icon: UserCircle,
