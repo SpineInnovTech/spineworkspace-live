@@ -68,8 +68,9 @@ export interface Env {
   METRICS?: KVNamespace;
   /** Schema cache KV namespace */
   SCHEMA_CACHE?: KVNamespace;
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // Legacy Supabase — D1 preferred (DECISION 22). Made optional for desupabase completion.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   ENABLE_SIGNALS?: string;
   OPENROUTER_API_KEY?: string;
 }

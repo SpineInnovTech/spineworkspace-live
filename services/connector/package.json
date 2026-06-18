@@ -15,7 +15,7 @@
     "@integratewise/lib": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",
-    "@supabase/supabase-js": "^2.48.0",
+    // "@supabase/supabase-js": removed — D1 (connectors table + tenant_spine_config) is SSOT (DECISION 22). Kept commented during final desupabase validation.
     "hono": "^4.12.4",
     "zod": "^3.24.0"
   },

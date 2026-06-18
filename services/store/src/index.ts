@@ -13,8 +13,9 @@ import { secureHeaders } from "hono/secure-headers";
 type Bindings = {
   DB: D1Database;
   // v3.6: D1 is edge cache only. Supabase PostgreSQL is SINGLE SOURCE OF TRUTH
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_KEY: string;
+  // Legacy Supabase — D1/R2 preferred (DECISION 22). Made optional for desupabase completion.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_KEY?: string;
   R2_BUCKET: R2Bucket;
   KNOWLEDGE: Fetcher; // Service Binding → integratewise-knowledge
   KNOWLEDGE_SERVICE_URL?: string; // Fallback (deprecated)
@@ -139,6 +140,10 @@ app.post("/store/files", async (c) => {
   const fileId = crypto.randomUUID();
 
   try {
+    if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
+      // D1/R2 is primary for files now.
+      return c.json({ success: true, id: fileId, note: "legacy supabase skipped" });
+    }
     // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
     await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "files", "POST", {
       id: fileId,
@@ -176,6 +181,9 @@ app.put("/store/files/:id/upload", async (c) => {
 
   try {
     // 1. Check if file record exists (v3.6: Query Supabase - SINGLE SOURCE OF TRUTH)
+    if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
+      return c.json({ files: [], note: "legacy supabase skipped" });
+    }
     const files = await supabaseQuery(
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,

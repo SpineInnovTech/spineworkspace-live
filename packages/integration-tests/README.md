@@ -69,7 +69,7 @@ GATEWAY_URL=http://localhost:8787 pnpm test
 ### Run Tests Against Production
 
 ```bash
-GATEWAY_URL=https://api.integratewise.com pnpm test
+GATEWAY_URL=https://gateway.integratewise.ai pnpm test
 ```
 
 ## Test Coverage

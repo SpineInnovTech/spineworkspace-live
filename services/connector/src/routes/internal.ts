@@ -93,7 +93,7 @@ app.post("/internal/nango/disconnect", async (c) => {
       tenantId
     );
 
-    // Mark disconnected in D1 (CF-only token store — DECISION 22)
+    // Mark disconnected in D1 (connectors table from tenants/migrations/0006, CF-only — DECISION 22)
     if ((c.env as any).EDGE_DB) {
       const db = (c.env as any).EDGE_DB as D1Database;
       const now = new Date().toISOString();

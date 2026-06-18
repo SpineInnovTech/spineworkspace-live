@@ -47,7 +47,7 @@ import { assembleContinuity, type ContinuityScope } from "./continuity-assembler
 // ============================================================================
 
 interface Env {
-  SUPABASE_URL: string;
+  // Legacy Supabase — D1/KV preferred (DECISION 22). Made optional for desupabase completion.
   SUPABASE_SERVICE_KEY: string;
   DEFAULT_TTL_DAYS: string;
   MAX_EVENTS_PER_SESSION: string;

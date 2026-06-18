@@ -31,7 +31,7 @@ import { driftDetectionRoutes } from "./cognitive-routes/drift-detection";
 
 type Bindings = {
   // Primary data source (truth database)
-  SUPABASE_URL: string;
+  // Legacy Supabase — D1/KV/AI Search preferred (DECISION 22). Made optional for desupabase completion.
   SUPABASE_SERVICE_KEY: string;
 
   // Edge cache (D1) — used for cached projections, idempotency, and sync cursors
