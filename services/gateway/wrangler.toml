@@ -136,16 +136,15 @@ binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
 
-# --- Google / GitHub OAuth for social login + signing key ---
-# [[secrets_store_secrets]]
-# binding = "GOOGLE_CLIENT_ID"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "GOOGLE_CLIENT_ID"
-# 
-# [[secrets_store_secrets]]
-# binding = "GOOGLE_CLIENT_SECRET"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "GOOGLE_CLIENT_SECRET"
+[[secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_SECRET"
 
 [[secrets_store_secrets]]
 binding = "GITHUB_CLIENT_ID"
