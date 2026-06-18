@@ -960,12 +960,26 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
   },
 };
 
-// ─── DEDICATED LAYER WORKBENCHES (L4–L7) ───────────────────────────────────
-// Doctrine (USER_SYSTEM_JOURNEY_BLUEPRINT.md): L4 Knowledge, L5 Operations,
-// L6 Execution/Handoff, L7 Governance are first-class routed workbenches available
-// in every domain. They map to the universal user intents:
-//   Remember → L4 · Plan → L5 · Execute/Hand off → L6 · Govern → L7
+// ─── DEDICATED LAYER WORKBENCHES ───────────────────────────────────────────
+// Customer Product (Intelligence side):
+//   L1 + L2 + L3 (Twin) + L4 (Memory) + L7 (Approval Center — insights only)
+// Internal Customer Zero (full):
+//   + L5 (Operations) + L6 (Execution)
+//
+// IW: Collects, Understands, Remembers, Reasons, Proposes, Governs, Packages (Execution Package).
+// Customer: Executes on their own infrastructure.
+// Twin produces first-class Execution Packages for handoff.
 export const LAYER_NAV_SECTION: NavSection = {
+  label: "Layers",
+  items: [
+    { id: "twin", label: "Twin Workbench", icon: "MessageSquare", path: "/work/twin" },
+    { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/work/memory" },
+    { id: "governance", label: "Approval Center", icon: "Shield", path: "/work/governance" },
+  ],
+};
+
+// Full layers only for internal Customer Zero showcase
+export const FULL_LAYER_NAV_SECTION: NavSection = {
   label: "Layers",
   items: [
     { id: "twin", label: "Twin Workbench", icon: "MessageSquare", path: "/work/twin" },
@@ -988,7 +1002,7 @@ const PERSONAL_LAYER_NAV_SECTION: NavSection = {
     { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/personal/memory" },
     {
       id: "governance",
-      label: "Governance Workbench",
+      label: "Approval Center",
       icon: "Shield",
       path: "/personal/governance",
     },
@@ -1011,8 +1025,9 @@ export function getPersonalNavigation(): NavSection[] {
   return withLayerNav(DOMAIN_CONFIGS.PERSONAL.workNavigation, PERSONAL_LAYER_NAV_SECTION);
 }
 
-export function getWorkNavigation(domain: Domain): NavSection[] {
-  return withLayerNav(DOMAIN_CONFIGS[domain].workNavigation, LAYER_NAV_SECTION);
+export function getWorkNavigation(domain: Domain, fullLayers = false): NavSection[] {
+  const layerSection = fullLayers ? FULL_LAYER_NAV_SECTION : LAYER_NAV_SECTION;
+  return withLayerNav(DOMAIN_CONFIGS[domain].workNavigation, layerSection);
 }
 
 export function getDomainConfig(domain: Domain): DomainConfig {

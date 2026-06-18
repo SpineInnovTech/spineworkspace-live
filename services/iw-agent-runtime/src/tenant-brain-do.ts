@@ -310,30 +310,13 @@ export class TenantBrainDO extends DurableObject<Env> {
         app.id
       );
 
-      // Dispatch escalation to live Workflows or Herms alerts
-      try {
-        if (this.env.HERMES) {
-          await this.env.HERMES.fetch("http://internal/execute", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-tenant-id": "system",
-            },
-            body: JSON.stringify({
-              action_id: app.proposal_id,
-              action_type: "escalate_timeout",
-              params: {
-                approval_id: app.id,
-                title: app.title,
-                status: "expired",
-              },
-              approval_token: "escalation-bypass-token",
-            }),
-          });
-        }
-      } catch (err: any) {
-        console.error(`[TenantBrainDO Alarm] Failed to trigger hermes escalation: ${err.message}`);
-      }
+      // Escalation for timed-out approvals (Twin-only, 100% Cloudflare).
+      // Hostinger VPS / Hermes is not part of the Twin runtime.
+      // Only TwinAgent + TenantBrainDO (CF Agents SDK + SQLite DOs).
+      // Mark expired locally. Governance (L7) / Intelligence handles review.
+      // No execution bypass; follows HARD GATE.
+      console.warn(`[TenantBrainDO Alarm] Proposal escalation (Twin-only CF): ${app.title} (${app.id}) — marked expired for governance review`);
+      // Future: emit via INTELLIGENCE binding if a signal endpoint is available.
     }
 
     // Check if there are still pending approvals remaining

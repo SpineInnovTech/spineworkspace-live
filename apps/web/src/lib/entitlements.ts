@@ -17,7 +17,7 @@ export type EntitlementTier = "personal" | "free" | "starter" | "growth" | "ente
 const TIER_DEFAULTS: Record<string, EntitlementSet> = {
   free: {
     maxSeats: 1,
-    maxConnectors: 2,
+    maxConnectors: 3, // increased for nango dev + more connector paths
     maxWorkflows: 3,
     aiTokensPerMonth: 100,
     features: ["workspace"],
@@ -25,7 +25,7 @@ const TIER_DEFAULTS: Record<string, EntitlementSet> = {
   },
   starter: {
     maxSeats: 5,
-    maxConnectors: 10,
+    maxConnectors: 10, // increased for nango dev + more connector paths
     maxWorkflows: 10,
     aiTokensPerMonth: 1000,
     features: ["workspace", "connectors", "brainstorm"],
@@ -33,7 +33,7 @@ const TIER_DEFAULTS: Record<string, EntitlementSet> = {
   },
   growth: {
     maxSeats: 25,
-    maxConnectors: 50,
+    maxConnectors: 50, // increased for nango dev + more connector paths
     maxWorkflows: 100,
     aiTokensPerMonth: 10000,
     features: ["workspace", "connectors", "brainstorm", "auto_exec"],

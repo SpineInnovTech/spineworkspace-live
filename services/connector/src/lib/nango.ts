@@ -4,6 +4,21 @@
  * Thin CF-Workers-compatible wrapper around the Nango REST API.
  * No npm SDK — avoids Node.js incompatibilities in the CF runtime.
  *
+ * To enable REAL user connections:
+ * 1. Create a Nango account at https://app.nango.dev (or self-hosted).
+ * 2. For each app in NANGO_INTEGRATION_MAP (hubspot, jira, github, etc.):
+ *    - In the SaaS provider (e.g. HubSpot Developer Portal), create an OAuth App.
+ *    - In Nango dashboard → Integrations, create the integration using the client ID/secret from the SaaS app.
+ *    - Set the redirect URI to the one Nango provides for that integration.
+ * 3. In Cloudflare (connector worker secrets):
+ *    - NANGO_SECRET_KEY = your Nango secret key (from Nango dashboard, env-specific).
+ *    - NANGO_WEBHOOK_SECRET (optional but recommended for signature verification).
+ *    - For nango dev: NANGO_BASE_URL=http://localhost:3003
+ * 4. Set the webhook URL in Nango dashboard to your ingress: https://ingress.yourdomain.com/webhooks/nango
+ *
+ * Once configured, users going through ConnectorsStep will get real OAuth modals,
+ * Nango will fire auth.created → loader webhook → D1 status + creamy hydration → Spine.
+ *
  * Nango handles:
  *  - OAuth initiation + callback for 200+ providers
  *  - Token storage (encrypted at rest)
@@ -16,7 +31,9 @@
  *  3. Delete a connection (when user disconnects)
  */
 
-const NANGO_BASE_URL = "https://api.nango.dev";
+// Support nango dev: set NANGO_BASE_URL to e.g. http://localhost:3003 in dev env for local Nango dev server.
+// Production always uses https://api.nango.dev
+const NANGO_BASE_URL = (typeof process !== "undefined" && (process.env as any).NANGO_BASE_URL) || "https://api.nango.dev";
 
 export interface NangoEnv {
   NANGO_SECRET_KEY: string;
@@ -191,61 +208,101 @@ export async function verifyNangoWebhook(
 // Add more as you enable them in the Nango dashboard
 
 export const NANGO_INTEGRATION_MAP: Record<string, string> = {
-  // CRM
+  // CRM / Sales
   hubspot: "hubspot",
   salesforce: "salesforce",
   pipedrive: "pipedrive",
   "zoho-crm": "zoho-crm",
+  copper: "copper",
+  "close.com": "close",
+  "attio": "attio",
 
-  // Project Management
+  // Project Management / Work
   jira: "jira",
   asana: "asana",
   linear: "linear",
   monday: "monday",
   clickup: "clickup",
   notion: "notion",
+  trello: "trello",
+  basecamp: "basecamp",
 
   // Communication
   slack: "slack",
   discord: "discord",
   teams: "microsoft-teams",
+  zoom: "zoom",
+  "google-meet": "google-meet",
 
-  // Productivity
+  // Productivity / Docs
   gmail: "google-mail",
   outlook: "outlook",
   "google-calendar": "google-calendar",
   "google-drive": "google-drive",
   "one-drive": "one-drive",
   dropbox: "dropbox",
+  box: "box",
+  "microsoft-excel": "microsoft-excel",
 
-  // Engineering
+  // Engineering / Dev
   github: "github",
   gitlab: "gitlab",
   bitbucket: "bitbucket",
+  "github-issues": "github",
+  linear: "linear",
 
-  // Support
+  // Support / Helpdesk
   zendesk: "zendesk",
   intercom: "intercom",
   freshdesk: "freshdesk",
   helpscout: "help-scout",
+  "front": "front",
+  "gorgias": "gorgias",
 
-  // Finance / Billing
+  // Finance / Billing / Accounting
   stripe: "stripe",
   quickbooks: "quickbooks",
   xero: "xero",
+  "netsuite": "netsuite",
+  "sage-intacct": "sage-intacct",
+  "chargebee": "chargebee",
 
-  // Marketing
+  // Marketing / Automation
   mailchimp: "mailchimp",
   klaviyo: "klaviyo",
+  "hubspot-marketing": "hubspot",
+  "activecampaign": "activecampaign",
+  "marketo": "marketo",
 
-  // Analytics
+  // Analytics / BI
   "google-analytics": "google-analytics",
+  "mixpanel": "mixpanel",
+  "segment": "segment",
+  "amplitude": "amplitude",
 
-  // Design
+  // Design / Creative
   figma: "figma",
+  "adobe-sign": "adobe-sign",
 
-  // Storage / Docs
+  // Storage / Docs / DBs
   airtable: "airtable",
+  "google-sheets": "google-sheets",
+  "microsoft-excel": "microsoft-excel",
+  "coda": "coda",
+
+  // HR / Recruiting
+  "greenhouse": "greenhouse",
+  "lever": "lever",
+  "bamboo-hr": "bamboohr",
+
+  // Ecom / Payments
+  shopify: "shopify",
+  "woocommerce": "woocommerce",
+
+  // Other common
+  "typeform": "typeform",
+  "calendly": "calendly",
+  "webflow": "webflow",
 };
 
 /**

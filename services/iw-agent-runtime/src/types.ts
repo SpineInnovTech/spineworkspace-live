@@ -61,13 +61,13 @@ export interface Env {
   CACHE: KVNamespace;
   AI: any; // Cloudflare Workers AI
 
-  // Live Service bindings (Worker-to-Worker)
+  // Live Service bindings (Worker-to-Worker) — all Cloudflare only.
+  // Twin runtime: 100% CF (no Hostinger VPS, no external agents).
   INTELLIGENCE: Fetcher;
   PIPELINE: Fetcher;
   CONTINUITY: Fetcher;
   CONNECTOR: Fetcher;
   KNOWLEDGE: Fetcher;
-  HERMES: Fetcher;
 
   // Variables
   ENVIRONMENT: string;

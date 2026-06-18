@@ -185,7 +185,7 @@ export function FocusView() {
 
 /* ═══════════ Knowledge Base ═══════════ */
 export function KnowledgeView() {
-  const { data: articles, isLoading } = useWorkspaceEntities<any>("knowledge_articles");
+  const { data: articles, isLoading } = useWorkspaceEntities<any>("knowledge_articles", { domain: "PERSONAL" });
   const [search, setSearch] = useState("");
   const [activeSpace, setActiveSpace] = useState("all");
 
@@ -306,7 +306,7 @@ export function KnowledgeView() {
 
 /* ═══════════ Bookmarks ═══════════ */
 export function BookmarksView() {
-  const { data: bookmarks, isLoading } = useWorkspaceEntities<any>("bookmarks");
+  const { data: bookmarks, isLoading } = useWorkspaceEntities<any>("bookmarks", { domain: "PERSONAL" });
   const [search, setSearch] = useState("");
   const [activeFolder, setActiveFolder] = useState("all");
 

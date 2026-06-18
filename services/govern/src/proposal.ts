@@ -726,7 +726,32 @@ export async function approveProposal(
     signatureKey
   );
 
-  // Trigger Operator Execution handoff asynchronously
+  // Create Execution Package on approval (Priority 2 integration)
+  // This turns the approved proposal into a first-class handoff artifact.
+  const pkgId = `epkg:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const pkgNow = new Date().toISOString();
+  try {
+    await env.D1.prepare(
+      `INSERT OR REPLACE INTO execution_packages 
+       (id, tenant_id, title, status, proposal_id, approval_id, workflow_json, tools_json, context_json, created_at, updated_at)
+       VALUES (?, ?, ?, 'approved', ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      pkgId,
+      tenant_id,
+      proposal.action_description || 'Execution Package',
+      proposal_id,
+      proposal_id, // approval same as proposal for now
+      JSON.stringify(proposal.action_parameters || { steps: [] }),
+      JSON.stringify([]),
+      JSON.stringify({ entity: proposal.originating_entity_id, reasoning: proposal.reasoning_summary }),
+      pkgNow,
+      pkgNow
+    ).run();
+  } catch (e) {
+    console.error('Failed to create execution_package on approve', e);
+  }
+
+  // Trigger Operator Execution handoff asynchronously (for CZ; customers get package export instead)
   try {
     await executeAction(env, updatedProposal);
   } catch (err: any) {
@@ -919,6 +944,23 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
 
   // Mark as executing
   await markProposalExecuting(env, proposal.tenant_id, proposal.id, "operator");
+
+  // Package lifecycle + memory for Execution Package (when linked)
+  try {
+    const pkg = await db.prepare('SELECT id, status FROM execution_packages WHERE proposal_id = ? AND tenant_id = ? LIMIT 1')
+      .bind(proposal.id, proposal.tenant_id).first<any>();
+    if (pkg && pkg.status !== 'completed') {
+      await db.prepare('UPDATE execution_packages SET status = ?, completed_at = ?, updated_at = ? WHERE id = ?')
+        .bind('completed', now, now, pkg.id).run();
+      // Outcome to memory (conversational or org) - closes continuity loop
+      const memId = `mem-epkg-${pkg.id}`;
+      const memContent = `Execution Package completed: ${outcomeSummary || 'Action done'}. From proposal ${proposal.id}`;
+      await db.prepare(`INSERT OR IGNORE INTO conversational_memory (id, tenant_id, role, content, created_at) VALUES (?, ?, 'system', ?, ?)`)
+        .bind(memId, proposal.tenant_id, memContent, now).run();
+    }
+  } catch (e) {
+    console.warn('Package/memory update skipped', e);
+  }
 
   try {
     let externalResultId: string | undefined = undefined;

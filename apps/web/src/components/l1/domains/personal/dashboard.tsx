@@ -2,7 +2,7 @@
  * Personal Dashboard — "Today" view for the individual workspace.
  * Shows: greeting, today's schedule, tasks, recent activity.
  *
- * All data is live from Supabase via useWorkspaceEntitiesBatch.
+ * All data is live from D1 Spine via useWorkspaceEntitiesBatch (workspace=PERSONAL).
  * No hardcoded values.
  */
 import {
@@ -14,19 +14,29 @@ import {
   FileText,
   Bookmark,
   Brain,
+  Loader2,
 } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useSpine } from "@/components/l2/spine/spine-client";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
-export function PersonalDashboard() {
+export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } = {}) {
   const spine = useSpine();
-  const { data: batch } = useWorkspaceEntitiesBatch([
+  const { data: batch, isLoading: batchLoading = false, error: batchError } = useWorkspaceEntitiesBatch([
     "task",
     "calendar_event",
     "document",
     "bookmarks",
-  ]);
+  ], { domain });
+
+  // Safety timeout to prevent hang on slow/empty personal data (D1 projections)
+  const [forcedReady, setForcedReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setForcedReady(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
+
   const taskEntities = batch.task ?? [];
   const calendarEntities = batch.calendar_event ?? [];
   const documentEntities = batch.document ?? [];
@@ -69,9 +79,16 @@ export function PersonalDashboard() {
   const totalToday = todayTasks.length;
   const totalConnected = spine.connectedApps?.length ?? 0;
   const hasData = taskEntities.length > 0 || calendarEntities.length > 0;
+  const effectiveLoading = (batchLoading || !!batchError) && !forcedReady;
 
   return (
-    <div className="p-6 space-y-6 overflow-y-auto h-full">
+    <div className="p-6 space-y-6 overflow-y-auto h-full bg-background min-h-[60vh]">
+      {effectiveLoading && (
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="w-6 h-6 animate-spin text-iw-forest" />
+          <span className="ml-2 text-sm text-muted-foreground">Loading personal data from Spine...</span>
+        </div>
+      )}
       <ReadinessBar department="personal" />
 
       {/* Hero Greeting */}

@@ -118,7 +118,7 @@ export function WhatsNewView() {
         {/* Activity from Knowledge service */}
         {knowledgeItems.length > 0 && (
           <div className="mb-8">
-            <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+            <h2 className="text-xs font-semibold text-iw-slate-mid uppercase tracking-wider mb-3">
               Recent Knowledge Activity
             </h2>
             <div className="space-y-2">
@@ -133,7 +133,7 @@ export function WhatsNewView() {
                         {item.title || item.content?.slice(0, 100) || "Knowledge update"}
                       </p>
                       {item.category && (
-                        <span className="text-xs text-slate-500 mt-0.5">{item.category}</span>
+                        <span className="text-xs text-iw-slate-mid mt-0.5">{item.category}</span>
                       )}
                     </div>
                     {item.created_at && (
@@ -150,7 +150,7 @@ export function WhatsNewView() {
 
         {/* Changelog timeline */}
         <div>
-          <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
+          <h2 className="text-xs font-semibold text-iw-slate-mid uppercase tracking-wider mb-4">
             Release Timeline
           </h2>
           <div className="relative">
@@ -178,7 +178,7 @@ export function WhatsNewView() {
                           {release.type}
                         </Badge>
                       </div>
-                      <span className="text-xs text-slate-500 flex items-center gap-1">
+                      <span className="text-xs text-iw-slate-mid flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         {formatDate(release.date)}
                       </span>

@@ -16,6 +16,7 @@ interface PersonalShellProps {
   domain?: Domain;
   dataContext?: ModuleData;
   userRole?: string;
+  fullLayers?: boolean;
 }
 
 const SHELL_MODULES = new Set(["dashboard", "home", "hub-home", "hub-today", "today", "profile"]);
@@ -25,6 +26,7 @@ export function PersonalShell({
   domain = "PERSONAL",
   dataContext,
   userRole,
+  fullLayers = false,
 }: PersonalShellProps) {
   const [activeTab, setActiveTab] = useState<PersonalTab>("workspace");
 
@@ -74,6 +76,7 @@ export function PersonalShell({
                   moduleId={moduleId}
                   dataContext={dataContext}
                   userRole={userRole}
+                  fullLayers={fullLayers}
                 />
               )}
             </motion.div>

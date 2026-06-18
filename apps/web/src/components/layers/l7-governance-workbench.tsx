@@ -1,22 +1,19 @@
 "use client";
 
 /**
- * L7 — Governance Workbench (dedicated layer workbench)
+ * L7 — Governance / Approval Center (dedicated layer workbench)
  *
- * "Where the HARD GATE lives. Approvals, policies, promotions, audit."
+ * For customers: "Approval Center" (insights only) — Pending Decisions, Approved, Policy insights, Audit.
+ * For internal/Customer Zero: Full "Governance Workbench".
  *
- * User intent:  Govern
- * System wire:  S8 Governance Engine (govern: proposal → review → approval → promotion)
+ * Surfaces (customer view):
+ *   - Decision insights & summaries
+ *   - Policy visibility
+ *   - Audit trail
  *
- * Surfaces:
- *   - Approval queue (HITL)        → GET  /api/v1/intelligence/proposals?status=pending_review
- *                                    POST /api/v1/intelligence/proposals/:id/approve|reject
- *   - Policies                     → GET  /api/v1/cognitive/govern/policies
- *   - Audit trail                  → GET  /api/v1/cognitive/audit
+ * Full interactive approval queue available only in internal mode.
  *
- * Doctrine: Govern is a HARD GATE. No approval signature here = no
- * execution anywhere. Every decision is recorded with evidence and
- * becomes decision memory the system learns from.
+ * Doctrine: IW proposes + governs. Customer systems execute.
  */
 
 import { useState } from "react";
@@ -104,12 +101,14 @@ function ApprovalCard({
   onReject,
   isApproving,
   isRejecting,
+  insightsOnly = false,
 }: {
   proposal: ProposalOpsProjection;
-  onApprove: (id: string, notes?: string) => Promise<unknown>;
-  onReject: (id: string, reason: string) => Promise<unknown>;
-  isApproving: boolean;
-  isRejecting: boolean;
+  onApprove?: (id: string, notes?: string) => Promise<unknown>;
+  onReject?: (id: string, reason: string) => Promise<unknown>;
+  isApproving?: boolean;
+  isRejecting?: boolean;
+  insightsOnly?: boolean;
 }) {
   const [showReject, setShowReject] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -119,6 +118,7 @@ function ApprovalCard({
   const severityCls = SEVERITY_CLS[proposal.signal_severity] || SEVERITY_CLS.low;
 
   const handleApprove = async () => {
+    if (!onApprove) return;
     setBusy("approve");
     try {
       await onApprove(proposal.id);
@@ -128,7 +128,7 @@ function ApprovalCard({
   };
 
   const handleReject = async () => {
-    if (!rejectReason.trim()) return;
+    if (!onReject || !rejectReason.trim()) return;
     setBusy("reject");
     try {
       await onReject(proposal.id, rejectReason.trim());
@@ -179,30 +179,32 @@ function ApprovalCard({
             )}
             <span>{formatDateTime(proposal.created_at)}</span>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Button
-              size="sm"
-              variant="outline"
-              className="text-xs h-7 px-2.5 gap-1"
-              disabled={busy !== null || isRejecting}
-              onClick={() => setShowReject((v) => !v)}
-            >
-              <XCircle className="w-3.5 h-3.5" /> Reject
-            </Button>
-            <Button
-              size="sm"
-              className="text-xs h-7 px-2.5 gap-1"
-              disabled={busy !== null || isApproving}
-              onClick={handleApprove}
-            >
-              {busy === "approve" ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              )}
-              Approve
-            </Button>
-          </div>
+          {!insightsOnly && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-xs h-7 px-2.5 gap-1"
+                disabled={busy !== null || isRejecting}
+                onClick={() => setShowReject((v) => !v)}
+              >
+                <XCircle className="w-3.5 h-3.5" /> Reject
+              </Button>
+              <Button
+                size="sm"
+                className="text-xs h-7 px-2.5 gap-1"
+                disabled={busy !== null || isApproving}
+                onClick={handleApprove}
+              >
+                {busy === "approve" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                )}
+                Approve
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* reject reason (required) */}
@@ -239,7 +241,14 @@ function ApprovalCard({
 
 // ─── Main Workbench ──────────────────────────────────────────────────────────
 
-export function L7GovernanceWorkbench({ domain }: { domain?: string } = {}) {
+export function L7GovernanceWorkbench({ 
+  domain, 
+  insightsOnly = true 
+}: { 
+  domain?: string; 
+  /** For customers: only insights/summaries/audit, no full approve controls or execution triggers */
+  insightsOnly?: boolean;
+} = {}) {
   // HITL approval queue (pending review)
   const {
     proposals: pending,
@@ -282,8 +291,10 @@ export function L7GovernanceWorkbench({ domain }: { domain?: string } = {}) {
   return (
     <LayerShell
       layer="L7"
-      title="Governance Workbench"
-      subtitle="Approvals · Proposals · Promotions · Evidence · Audit trail"
+      title={insightsOnly ? "Approval Center" : "Governance Workbench"}
+      subtitle={insightsOnly 
+        ? "Pending decisions · Approved decisions · Policy insights · Audit trail" 
+        : "Approvals · Proposals · Promotions · Evidence · Audit trail"}
       systemWire="S8 Governance Engine — HARD GATE: no signature, no execution"
       icon={<Shield className="w-5 h-5" />}
       actions={
@@ -343,16 +354,18 @@ export function L7GovernanceWorkbench({ domain }: { domain?: string } = {}) {
         </div>
 
         {/* ── Tabs ── */}
-        <Tabs defaultValue="queue" className="w-full">
+        <Tabs defaultValue={insightsOnly ? "decisions" : "queue"} className="w-full">
           <TabsList>
-            <TabsTrigger value="queue" className="gap-1.5 text-xs">
-              <Gavel className="w-3.5 h-3.5" /> Approval Queue
-              {pending.length > 0 && (
-                <Badge variant="destructive" className="text-[10px] h-4 px-1.5 ml-1">
-                  {pending.length}
-                </Badge>
-              )}
-            </TabsTrigger>
+            {!insightsOnly && (
+              <TabsTrigger value="queue" className="gap-1.5 text-xs">
+                <Gavel className="w-3.5 h-3.5" /> Approval Queue
+                {pending.length > 0 && (
+                  <Badge variant="destructive" className="text-[10px] h-4 px-1.5 ml-1">
+                    {pending.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            )}
             <TabsTrigger value="decisions" className="gap-1.5 text-xs">
               <CheckCircle2 className="w-3.5 h-3.5" /> Decisions
             </TabsTrigger>
@@ -380,10 +393,11 @@ export function L7GovernanceWorkbench({ domain }: { domain?: string } = {}) {
                   <ApprovalCard
                     key={p.id}
                     proposal={p}
-                    onApprove={(id, notes) => approve(id, notes)}
-                    onReject={(id, reason) => reject(id, reason)}
+                    onApprove={insightsOnly ? undefined : (id, notes) => approve(id, notes)}
+                    onReject={insightsOnly ? undefined : (id, reason) => reject(id, reason)}
                     isApproving={isApproving}
                     isRejecting={isRejecting}
+                    insightsOnly={insightsOnly}
                   />
                 ))}
               </div>

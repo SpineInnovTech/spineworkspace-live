@@ -105,6 +105,7 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
   // profile.department so the nav can never diverge from the workbench/content
   // (see docs/architecture/PROJECTION_MODEL.md §5, CURRENT_CONTEXT_FLOW.md).
   const seedDepartment = seed?.department || seed?.domain;
+  const isPersonal = (seedDepartment || "").toLowerCase() === "personal" || (seed?.domain || "").toUpperCase() === "PERSONAL";
   const [result, setResult] = useState<Omit<
     ProjectionResult,
     | "isLoading"
@@ -373,6 +374,20 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
       cancelRef.current = true;
     };
   }, [reloadToken, seedDepartment]);
+
+  // Personal is handled D1-direct via gateway; skip legacy supabase adapter to avoid hangs
+  if (isPersonal) {
+    const ctx = resolveContext({ role: "personal", department: "personal", domain: "PERSONAL" });
+    return {
+      user: { userId: "", role: "personal", department: "personal", capabilities: { canRead: true, canWrite: false, canApprove: false, canAdmin: false, canDelete: false, canExport: false, canInvite: false, canConfigure: false }, entitlements: { maxModules: 999, maxEntities: 999999, canUseTwin: true, canUseWorkflows: true, canUseAdvancedAnalytics: true, canExportData: true, canManageConnectors: true } },
+      tenant: { tenantId: "", industryVertical: "personal", depthMatrix: {}, twinTier: "basic_twin" },
+      context: ctx,
+      isLoading: false,
+      error: null,
+      refetch: () => {},
+      // minimal for personal nav
+    } as any;
+  }
 
   return {
     user: result?.user || {

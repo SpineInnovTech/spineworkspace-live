@@ -152,14 +152,29 @@ const biDashboardLoader = () =>
     default: m.default,
   }));
 
-// ─── Dedicated Layer Workbenches (L4–L7) ─────────────────────────────────────
-// Doctrine (USER_SYSTEM_JOURNEY_BLUEPRINT.md): first-class routed workbenches,
-// available in EVERY domain. User intents: Remember / Plan / Execute / Govern.
+// ─── Dedicated Layer Workbenches ────────────────────────────────────────────
+// Customer Product (Intelligence Infrastructure):
+//   L1 Workbench + L2 Overlay + L3 Twin + L4 Memory + L7 Approval Center (insights)
+// Internal / Customer Zero only (full stack including execution):
+//   + L5 Operations + L6 Execution
+//
+// Doctrine: IntegrateWise Collects / Understands / Remembers / Reasons / Proposes / Governs / Packages.
+// Execution happens in the customer's environment (their Hermes, Claw, n8n, etc.).
+// Twin produces formal "Execution Packages" as first-class handoff artifacts.
 const LAYER_MODULES: Record<string, () => Promise<any>> = {
   twin: () =>
     import("@/components/l1/twin/twin-workbench").then((m) => ({ default: m.TwinWorkbench })),
   memory: () =>
     import("@/components/layers/l4-memory-hub").then((m) => ({ default: m.L4MemoryHub })),
+  governance: () =>
+    import("@/components/layers/l7-governance-workbench").then((m) => ({
+      default: m.L7GovernanceWorkbench,
+    })),
+};
+
+// Full layers (L5 + L6) only for IntegrateWise internal / Customer Zero showcase
+const FULL_LAYER_MODULES: Record<string, () => Promise<any>> = {
+  ...LAYER_MODULES,
   operations: () =>
     import("@/components/layers/l5-operations-workbench").then((m) => ({
       default: m.L5OperationsWorkbench,
@@ -167,10 +182,6 @@ const LAYER_MODULES: Record<string, () => Promise<any>> = {
   execution: () =>
     import("@/components/layers/l6-execution-workbench").then((m) => ({
       default: m.L6ExecutionWorkbench,
-    })),
-  governance: () =>
-    import("@/components/layers/l7-governance-workbench").then((m) => ({
-      default: m.L7GovernanceWorkbench,
     })),
 };
 
@@ -495,25 +506,42 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
 // Every domain gets the dedicated L3–L7 layer workbenches (Twin + Remember /
 // Plan / Execute / Govern are universal intents, not domain features).
 const withLayerModules = (
-  map: Record<string, () => Promise<any>>
+  map: Record<string, () => Promise<any>>,
+  fullLayers = false
 ): Record<string, () => Promise<any>> => ({
   ...map,
-  ...LAYER_MODULES,
+  ...(fullLayers ? FULL_LAYER_MODULES : LAYER_MODULES),
 });
 
-const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
-  CUSTOMER_SUCCESS: withLayerModules(CS_MAP),
-  SALES: withLayerModules(SALES_MAP),
-  MARKETING: withLayerModules(MARKETING_MAP),
-  REVOPS: withLayerModules(REVOPS_MAP),
-  PRODUCT_ENGINEERING: withLayerModules(PE_MAP),
-  FINANCE: withLayerModules(FINANCE_MAP),
-  SERVICE: withLayerModules(SERVICE_MAP),
-  PROCUREMENT: withLayerModules(PROCUREMENT_MAP),
-  IT_ADMIN: withLayerModules(IT_ADMIN_MAP),
-  STUDENT_TEACHER: withLayerModules(STUDENT_TEACHER_MAP),
-  BIZOPS: withLayerModules(buildBizOpsMap()),
-  PERSONAL: withLayerModules(PERSONAL_MAP),
+// Precomputed maps per classification
+const CUSTOMER_DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
+  CUSTOMER_SUCCESS: withLayerModules(CS_MAP, false),
+  SALES: withLayerModules(SALES_MAP, false),
+  MARKETING: withLayerModules(MARKETING_MAP, false),
+  REVOPS: withLayerModules(REVOPS_MAP, false),
+  PRODUCT_ENGINEERING: withLayerModules(PE_MAP, false),
+  FINANCE: withLayerModules(FINANCE_MAP, false),
+  SERVICE: withLayerModules(SERVICE_MAP, false),
+  PROCUREMENT: withLayerModules(PROCUREMENT_MAP, false),
+  IT_ADMIN: withLayerModules(IT_ADMIN_MAP, false),
+  STUDENT_TEACHER: withLayerModules(STUDENT_TEACHER_MAP, false),
+  BIZOPS: withLayerModules(buildBizOpsMap(), false),
+  PERSONAL: withLayerModules(PERSONAL_MAP, false),
+};
+
+const FULL_DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
+  CUSTOMER_SUCCESS: withLayerModules(CS_MAP, true),
+  SALES: withLayerModules(SALES_MAP, true),
+  MARKETING: withLayerModules(MARKETING_MAP, true),
+  REVOPS: withLayerModules(REVOPS_MAP, true),
+  PRODUCT_ENGINEERING: withLayerModules(PE_MAP, true),
+  FINANCE: withLayerModules(FINANCE_MAP, true),
+  SERVICE: withLayerModules(SERVICE_MAP, true),
+  PROCUREMENT: withLayerModules(PROCUREMENT_MAP, true),
+  IT_ADMIN: withLayerModules(IT_ADMIN_MAP, true),
+  STUDENT_TEACHER: withLayerModules(STUDENT_TEACHER_MAP, true),
+  BIZOPS: withLayerModules(buildBizOpsMap(), true),
+  PERSONAL: withLayerModules(PERSONAL_MAP, true),
 };
 
 // ─── UI COMPONENTS ────────────────────────────────────────────────────────
@@ -570,6 +598,12 @@ export interface ContentRouterProps {
   forceRender?: boolean;
   userRole?: string;
   projectedModules?: Array<{ id: string; path: string }>;
+  /** 
+   * fullLayers = true only for IntegrateWise internal / Customer Zero showcase.
+   * Customers get: L1 + L2 + L3(Twin) + L4(Memory) + L7(Governance insights-only)
+   * No L5 Operations, no L6 Execution.
+   */
+  fullLayers?: boolean;
 }
 
 export function ContentRouter({
@@ -579,8 +613,10 @@ export function ContentRouter({
   forceRender = false,
   userRole,
   projectedModules,
+  fullLayers = false,
 }: ContentRouterProps) {
-  const componentLoader = DOMAIN_CONTENT_MAP[domain]?.[moduleId];
+  const contentMap = fullLayers ? FULL_DOMAIN_CONTENT_MAP : CUSTOMER_DOMAIN_CONTENT_MAP;
+  const componentLoader = contentMap[domain]?.[moduleId];
 
   if (!componentLoader) {
     return (
@@ -641,6 +677,8 @@ export function ContentRouter({
   // Always pass domain so L1 dashboards / views load data scoped to the single chosen work domain (or PERSONAL).
   const moduleProps: Record<string, any> = {
     domain,
+    fullLayers,
+    insightsOnly: !fullLayers,
     ...(moduleId === "ai-chat" || moduleId.endsWith("--ai-chat")
       ? { activeCtx: DOMAIN_TO_CTX[domain] || "CTX_CS" }
       : {}),

@@ -6,7 +6,7 @@ import { Bookmark, ExternalLink, Plus, Search, Tag } from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 export function BookmarksView() {
-  const { data: bookmarks, isLoading } = useWorkspaceEntities<any>("bookmarks");
+  const { data: bookmarks, isLoading } = useWorkspaceEntities<any>("bookmarks", { domain: "PERSONAL" });
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 

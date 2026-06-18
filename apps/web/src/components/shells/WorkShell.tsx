@@ -25,6 +25,8 @@ interface WorkShellProps {
   domain?: Domain;
   dataContext?: ModuleData;
   userRole?: string;
+  /** false for customers: only Twin + Memory + Governance(insights). true for internal Customer Zero full showcase (includes L5/L6) */
+  fullLayers?: boolean;
 }
 
 const SHELL_MODULES = new Set(["dashboard", "workbench", "home", "today"]);
@@ -39,6 +41,7 @@ export function WorkShell({
   domain = "BIZOPS",
   dataContext,
   userRole,
+  fullLayers = false,
 }: WorkShellProps) {
   const [activeTab, setActiveTab] = useState<WorkTab>("workbench");
   const { items: governanceItems, approve, reject } = useGovernanceQueue();
@@ -101,6 +104,7 @@ export function WorkShell({
                   moduleId={moduleId}
                   dataContext={dataContext}
                   userRole={userRole}
+                  fullLayers={fullLayers}
                 />
               )}
             </motion.div>

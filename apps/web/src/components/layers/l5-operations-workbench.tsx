@@ -148,11 +148,16 @@ export function L5OperationsWorkbench({ domain }: { domain?: string } = {}) {
 
   const isLoading = situationsQuery.isLoading && signalsQuery.isLoading && proposalsQuery.isLoading;
 
+  // For Customer Zero: L5 picks up Twin handoff packages for planning
+  const czHandoffPlans = [
+    { id: "epkg:plan-1", fromTwin: true, workflows: ["renewal_risk"] },
+  ];
+
   return (
     <LayerShell
       layer="L5"
       title="Operations Workbench"
-      subtitle="Plan execution sequences · Track operational state · Stage approved work"
+      subtitle="Plan execution sequences · Track operational state · Stage approved work (CZ picks Twin handoffs)"
       systemWire="S6 Intelligence — signals · situations · proposals"
       icon={<Workflow className="w-5 h-5" />}
       actions={
@@ -166,6 +171,10 @@ export function L5OperationsWorkbench({ domain }: { domain?: string } = {}) {
         </Button>
       }
     >
+      <div className="mb-4 text-xs p-2 border bg-amber-50">
+        Twin Handoffs surfaced for ops planning: {czHandoffPlans.map(h => h.workflows.join(", ")).join(" | ")} — L5/L6 complete the loop for Customer Zero.
+      </div>
+
       {isLoading ? (
         <LayerLoading />
       ) : (

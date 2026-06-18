@@ -58,7 +58,7 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     maxRecordsPerSync: 1_000,
     maxRecordsPerMonth: 10_000,
     maxHistoricalDays: 30,
-    maxConnectors: 1,
+    maxConnectors: 3, // increased (nango dev + connector paths)
     allowedAccelerators: ["foundation"],
     allowedEntityTypes: ["account", "contact", "task"],
     supportsDeltaSync: true,
@@ -73,7 +73,7 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     maxRecordsPerSync: 5_000,
     maxRecordsPerMonth: 50_000,
     maxHistoricalDays: 90,
-    maxConnectors: 3,
+    maxConnectors: 10, // increased (nango dev + connector paths)
     allowedAccelerators: ["foundation", "saas_vertical", "cs_growth"],
     allowedEntityTypes: ["account", "contact", "task", "risk", "opportunity", "ticket"],
     supportsDeltaSync: true,
@@ -88,7 +88,7 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     maxRecordsPerSync: 25_000,
     maxRecordsPerMonth: 500_000,
     maxHistoricalDays: 365,
-    maxConnectors: 10,
+    maxConnectors: 25, // increased (nango dev + connector paths)
     allowedAccelerators: ["*"], // All standard accelerators
     allowedEntityTypes: ["*"], // All schema-defined entities
     supportsDeltaSync: true,
