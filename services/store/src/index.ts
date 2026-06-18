@@ -230,6 +230,10 @@ app.get("/store/files/:id", async (c) => {
   const fileId = c.req.param("id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
+  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
+    return c.json({ error: "Supabase not configured" }, 503);
+  }
+
   // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
   const files = await supabaseQuery(
     c.env.SUPABASE_URL,
@@ -249,6 +253,10 @@ app.get("/store/files/:id", async (c) => {
 app.get("/store/files", async (c) => {
   const tenantId = c.get("tenantId");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
+    return c.json({ success: true, data: [] });
+  }
 
   // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
   const files = await supabaseQuery(
@@ -280,17 +288,19 @@ app.post("/v1/store/upload", async (c) => {
     const fileId = crypto.randomUUID();
 
     // 1. Record in Supabase (v3.6: SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "files", "POST", {
-      id: fileId,
-      tenant_id: tenantId,
-      name: file.name,
-      content_type: file.type || "application/octet-stream",
-      size_bytes: file.size,
-      entity_type: metadata.entity_type || null,
-      entity_id: metadata.entity_id || null,
-      metadata,
-      status: "ready",
-    });
+    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_KEY) {
+      await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "files", "POST", {
+        id: fileId,
+        tenant_id: tenantId,
+        name: file.name,
+        content_type: file.type || "application/octet-stream",
+        size_bytes: file.size,
+        entity_type: metadata.entity_type || null,
+        entity_id: metadata.entity_id || null,
+        metadata,
+        status: "ready",
+      });
+    }
 
     // 2. Upload to R2
     const r2Key = `${tenantId}/${fileId}/${file.name}`;
