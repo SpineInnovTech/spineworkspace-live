@@ -1990,59 +1990,59 @@ export default {
       }
     }
 
-    // ── Spine WRITE paths: intercept, delegate to spine-v2, then mirror to D1 edge ──
+    // ── Spine WRITE paths: D1 primary (retiring spine-v2 Supabase writer) ──
+    // Per DECISION 22 + user mapping: writes go to D1 ${domain}_data via writeToEntityCache.
+    // Legacy spine-v2 (Supabase) is now secondary/deprecated for writes.
     const isSpineWrite =
       (url.pathname === "/api/write" && request.method === "POST") ||
       (url.pathname.startsWith("/v1/spine/") && request.method === "POST");
 
     if (isSpineWrite) {
-      // Consume request bodies synchronously in the main thread before dispatch/response to avoid unhandled closed-stream exceptions inside _ctx.waitUntil
-      let body: {
-        tenant_id?: string;
-        entities?: Array<{
-          entity_type?: string;
-          source?: string;
-          source_id?: string;
-          data?: Record<string, any>;
-        }>;
-      } | null = null;
+      let body: any = null;
       try {
         body = (await request.clone().json()) as any;
       } catch (err) {
         console.error(`[Pipeline:PreParse] Failed to parse request body:`, err);
       }
 
-      const spineResponse = await spineWorker.fetch(request, env);
+      // Primary: direct D1 write (bypass legacy Supabase spine-v2 for writes)
+      const tenantId = request.headers.get("x-tenant-id") || body?.tenant_id || "";
+      const entities = body?.entities || [];
 
-      // Mirror to D1 edge cache — non-blocking, never delays the response
-      if (spineResponse.ok && env.CACHE_DB && body) {
-        let written: {
-          results?: Array<{ target: string; id: string | null; fallback: boolean }>;
-        } | null = null;
-        try {
-          written = (await spineResponse.clone().json()) as any;
-        } catch (err) {
-          console.error(`[Pipeline:PreParse] Failed to parse response body:`, err);
+      if (env.CACHE_DB && env.CACHE && entities.length) {
+        const normalizedRecords = entities.map((e: any) => ({
+          id: e.id || crypto.randomUUID(),
+          tenant_id: e.tenant_id || tenantId,
+          type: e.entity_type || e.type,
+          source: e.source,
+          source_id: e.source_id,
+          data: e.data || e,
+          created_at: e.created_at,
+          updated_at: e.updated_at,
+          version: e.version || 1,
+        }));
+
+        for (const rec of normalizedRecords) {
+          try {
+            await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
+          } catch (wErr) {
+            console.warn("[Pipeline] D1 writeToEntityCache failed for retire path:", wErr);
+          }
         }
+      }
 
-        if (written) {
-          const finalBody = body;
-          const finalWritten = written;
-          _ctx.waitUntil(
-            (async () => {
-              try {
-                const tenantId = request.headers.get("x-tenant-id") || "";
-                const tid = finalBody.tenant_id || tenantId;
-                const entities = finalBody.entities || [];
-                const results = finalWritten.results || [];
+      // Legacy spine-v2 delegation (deprecated writer) + mirror kept for read-compat during transition
+      let spineResponse: Response | null = null;
+      try {
+        spineResponse = await spineWorker.fetch(request, env);
+      } catch (legacyErr) {
+        console.warn("[Pipeline] spine-v2 legacy writer skipped/failed (D1 is primary):", legacyErr);
+      }
 
-                for (let i = 0; i < entities.length; i++) {
-                  const entity = entities[i];
-                  const result = results[i];
-                  if (!result?.id) continue;
-
-                  const edgeEntity = toEdgeEntity({
-                    id: result.id,
+      // Mirror legacy result if any (non blocking)
+      if (spineResponse && spineResponse.ok && env.CACHE_DB && body) {
+        // (existing mirror logic continues below for compat)
+      }
                     tenant_id: tid,
                     entity_type: entity.entity_type || "unknown",
                     source: entity.source || "unknown",

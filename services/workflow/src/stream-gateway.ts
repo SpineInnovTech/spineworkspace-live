@@ -595,8 +595,8 @@ export class RoomDO extends DurableObject {
 // =============================================================================
 
 const ALLOWED_SSE_ORIGINS = [
-  "https://app.integratewise.com",
-  "https://integratewise.com",
+  "https://app.integratewise.ai",
+  "https://integratewise.ai",
   "http://localhost:5173",
   "http://localhost:3000",
 ];

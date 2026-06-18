@@ -11,9 +11,9 @@ export interface Env {
   DB: D1Database;
   ENVIRONMENT: string;
   CONNECTOR_SYNC?: Fetcher;
-  // Supabase (for connectors table — holds OAuth tokens)
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // Legacy Supabase (connectors token store migrated to D1 in connector service + tenants/migrations/0006)
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   // OAuth client credentials per provider
   HUBSPOT_CLIENT_ID: string;
   HUBSPOT_CLIENT_SECRET: string;

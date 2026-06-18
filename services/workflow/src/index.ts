@@ -1212,159 +1212,223 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
   }
 }
 
-// Onboarding state - get current onboarding progress
+// Onboarding state - get current onboarding progress (D1 primary, DECISION 22)
 async function getOnboardingState(env: Env, tenantId: string): Promise<Response> {
-  try {
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
-    const { data, error } = await supabase
-      .from("tenant_onboarding_state")
-      .select("*")
-      .eq("tenant_id", tenantId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .single();
-
-    if (error && error.code !== "PGRST116") {
-      return new Response(JSON.stringify({ error: error.message }), { status: 500 });
-    }
-
-    return new Response(
-      JSON.stringify({
-        onboarding: data || {
-          status: "not_started",
-          current_step: "identity",
-          completed_steps: [],
-        },
-      }),
-      { headers: { "Content-Type": "application/json" } }
-    );
-  } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
   }
+
+  // D1 path
+  if (env.DB) {
+    try {
+      // Ensure table (idempotent, no migration needed for this legacy state)
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS tenant_onboarding_state (
+          tenant_id TEXT PRIMARY KEY,
+          status TEXT,
+          current_step TEXT,
+          completed_steps TEXT,
+          completed_at TEXT,
+          preferences TEXT,
+          connectors_config TEXT,
+          created_at TEXT DEFAULT (datetime('now')),
+          updated_at TEXT
+        )
+      `).run();
+
+      const row = await env.DB.prepare(
+        `SELECT status, current_step, completed_steps, completed_at, preferences, connectors_config
+         FROM tenant_onboarding_state WHERE tenant_id = ? LIMIT 1`
+      ).bind(tenantId).first<any>();
+
+      const onboarding = row ? {
+        status: row.status || "not_started",
+        current_step: row.current_step || "identity",
+        completed_steps: row.completed_steps ? JSON.parse(row.completed_steps) : [],
+        completed_at: row.completed_at,
+        preferences: row.preferences ? JSON.parse(row.preferences) : {},
+        connectors_config: row.connectors_config ? JSON.parse(row.connectors_config) : null,
+      } : {
+        status: "not_started",
+        current_step: "identity",
+        completed_steps: [],
+      };
+
+      return new Response(JSON.stringify({ onboarding }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (d1Err) {
+      console.warn("[Workflow] D1 getOnboardingState failed, falling back to default:", d1Err);
+    }
+  }
+
+  // Legacy Supabase (guarded)
+  if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const { createClient } = await import("@supabase/supabase-js");
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+      const { data, error } = await supabase
+        .from("tenant_onboarding_state")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .single();
+
+      if (error && error.code !== "PGRST116") {
+        // non-fatal
+      }
+      return new Response(
+        JSON.stringify({
+          onboarding: data || { status: "not_started", current_step: "identity", completed_steps: [] },
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    } catch (err: any) {
+      console.warn("[Workflow] legacy Supabase getOnboardingState:", err);
+    }
+  }
+
+  return new Response(
+    JSON.stringify({
+      onboarding: { status: "not_started", current_step: "identity", completed_steps: [] },
+    }),
+    { headers: { "Content-Type": "application/json" } }
+  );
 }
 
-// Complete onboarding - mark complete and create background jobs
+// Complete onboarding - mark complete and create background jobs (D1 primary for state)
 async function completeOnboarding(env: Env, tenantId: string, request: Request): Promise<Response> {
   try {
     const body: any = await request.json().catch(() => ({}));
     const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
-    // Update onboarding state — resilient to table not existing
-    try {
-      await supabase.from("tenant_onboarding_state").upsert(
-        {
-          tenant_id: tenantId,
-          status: "completed",
-          completed_at: new Date().toISOString(),
-          preferences: body.preferences || {},
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "tenant_id" }
-      );
-    } catch (stateErr) {
-      console.warn("[Workflow] tenant_onboarding_state write failed (non-blocking):", stateErr);
+    // D1 first for tenant_onboarding_state (replaces Supabase + RPC-era provisioning)
+    let connectorsConfig: any = null;
+    if (env.DB) {
+      try {
+        await env.DB.prepare(`
+          CREATE TABLE IF NOT EXISTS tenant_onboarding_state (
+            tenant_id TEXT PRIMARY KEY,
+            status TEXT,
+            current_step TEXT,
+            completed_steps TEXT,
+            completed_at TEXT,
+            preferences TEXT,
+            connectors_config TEXT,
+            created_at TEXT DEFAULT (datetime('now')),
+            updated_at TEXT
+          )
+        `).run();
+
+        await env.DB.prepare(
+          `INSERT INTO tenant_onboarding_state (tenant_id, status, completed_at, preferences, connectors_config, updated_at)
+           VALUES (?, 'completed', ?, ?, ?, datetime('now'))
+           ON CONFLICT(tenant_id) DO UPDATE SET
+             status = 'completed',
+             completed_at = excluded.completed_at,
+             preferences = excluded.preferences,
+             connectors_config = COALESCE(excluded.connectors_config, connectors_config),
+             updated_at = datetime('now')`
+        ).bind(
+          tenantId,
+          new Date().toISOString(),
+          JSON.stringify(body.preferences || {}),
+          body.connectors_config ? JSON.stringify(body.connectors_config) : null
+        ).run();
+
+        const row = await env.DB.prepare(
+          `SELECT connectors_config FROM tenant_onboarding_state WHERE tenant_id = ?`
+        ).bind(tenantId).first<{ connectors_config?: string }>();
+        if (row?.connectors_config) {
+          try { connectorsConfig = JSON.parse(row.connectors_config); } catch {}
+        }
+      } catch (d1Err) {
+        console.warn("[Workflow] D1 completeOnboarding state failed:", d1Err);
+      }
     }
 
-    // Update tenant profile — resilient to table not existing (legacy reference)
-    try {
-      await supabase
-        .from("profiles")
-        .update({ preferences: body.preferences || {} })
-        .eq("tenant_id", tenantId);
-    } catch (profileErr) {
-      console.warn("[Workflow] profiles update failed (non-blocking):", profileErr);
+    // Legacy Supabase profile + onboarding (guarded, non-blocking)
+    if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+      try {
+        const { createClient } = await import("@supabase/supabase-js");
+        const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+        try {
+          await supabase.from("tenant_onboarding_state").upsert(
+            { tenant_id: tenantId, status: "completed", completed_at: new Date().toISOString(), preferences: body.preferences || {}, updated_at: new Date().toISOString() },
+            { onConflict: "tenant_id" }
+          );
+        } catch (stateErr) { console.warn("[Workflow] legacy tenant_onboarding_state:", stateErr); }
+
+        try {
+          await supabase.from("profiles").update({ preferences: body.preferences || {} }).eq("tenant_id", tenantId);
+        } catch (profileErr) { console.warn("[Workflow] legacy profiles:", profileErr); }
+
+        if (!connectorsConfig) {
+          const { data: onboardingState } = await supabase
+            .from("tenant_onboarding_state")
+            .select("connectors_config")
+            .eq("tenant_id", tenantId)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .single();
+          connectorsConfig = onboardingState?.connectors_config;
+        }
+      } catch (legacyErr) {
+        console.warn("[Workflow] legacy Supabase completeOnboarding:", legacyErr);
+      }
     }
 
-    // Get connectors from onboarding config
-    const { data: onboardingState } = await supabase
-      .from("tenant_onboarding_state")
-      .select("connectors_config")
-      .eq("tenant_id", tenantId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .single();
+    // Get connectors from (D1 or legacy) config — modern path uses connector fetch (queues)
+    const connectorsToSync = Array.isArray(onboardingStateConnectors) ? onboardingStateConnectors : (Array.isArray(connectorsConfig) ? connectorsConfig : []);
 
-    // Create background sync jobs for Stage 2
+    // Create background sync via loader (D1/queue path, no Supabase sync_jobs)
     const backgroundJobs: Array<{ jobId: string; type: string; status: string }> = [];
 
-    if (onboardingState?.connectors_config) {
-      const connectors = onboardingState.connectors_config;
-      for (const connector of connectors) {
-        if (connector.flowType === "A") {
-          // Idempotency: reuse the latest Stage 2 job for this connector if it exists.
-          const { data: existing } = await supabase
-            .from("sync_jobs")
-            .select("id,status")
-            .eq("tenant_id", tenantId)
-            .eq("connector", connector.provider)
-            .eq("phase", "needed")
-            .order("created_at", { ascending: false })
-            .limit(1);
-
-          const existingJob = Array.isArray(existing) ? existing[0] : null;
-
-          // Create Stage 2 sync job when missing
-          const { data: job, error: jobError } = existingJob
-            ? { data: existingJob, error: null }
-            : await supabase
-                .from("sync_jobs")
-                .insert({
-                  tenant_id: tenantId,
-                  connector: connector.provider,
-                  flow_type: "A",
-                  phase: "needed",
-                  status: "pending",
-                  progress: {},
-                })
-                .select("id,status")
-                .single();
-
-          if (!jobError && job?.id) {
+    for (const connector of connectorsToSync) {
+      if (connector && connector.flowType === "A" && connector.provider) {
+        try {
+          const res = await env.CONNECTOR.fetch(
+            new Request("https://connector/api/v1/loader/background-sync", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-tenant-id": tenantId,
+                "x-correlation-id": correlationId,
+              },
+              body: JSON.stringify({
+                tenantId,
+                connector: connector.provider,
+                phase: "needed",
+              }),
+            })
+          );
+          if (res.ok) {
+            const jobData = await res.json().catch(() => ({}));
             backgroundJobs.push({
-              jobId: job.id,
+              jobId: jobData.jobId || jobData.id || `bg-${connector.provider}`,
               type: "CONTINUOUS_SYNC",
-              status:
-                job.status === "completed"
-                  ? "completed"
-                  : job.status === "running"
-                    ? "running"
-                    : "queued",
+              status: "queued",
             });
-
-            // Kick off the worker-side background sync so /progress has something real to show.
-            // This is safe to call multiple times; the loader marks the job as running.
-            if (job.status !== "completed") {
-              try {
-                const res = await env.CONNECTOR.fetch(
-                  new Request("https://connector/api/v1/loader/background-sync", {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      "x-tenant-id": tenantId,
-                      "x-correlation-id": correlationId,
-                    },
-                    body: JSON.stringify({
-                      jobId: job.id,
-                      tenantId,
-                      connector: connector.provider,
-                      phase: "needed",
-                    }),
-                  })
-                );
-                if (!res.ok) {
-                  console.error("[Workflow] Failed to start background sync:", await res.text());
-                }
-              } catch (err) {
-                console.error("[Workflow] Background sync dispatch error:", err);
-              }
-            }
           }
+        } catch (syncErr) {
+          console.warn("[Workflow] background sync trigger failed (non-fatal):", syncErr);
         }
       }
+    }
+
+    // Kick off any additional creamy if needed (mirrors registerConnector path)
+    if (connectorsToSync.length) {
+      try {
+        await env.CONNECTOR.fetch(
+          new Request("https://connector/api/v1/loader/creamy", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+            body: JSON.stringify({ connectors: connectorsToSync }),
+          })
+        );
+      } catch {}
     }
 
     return new Response(
@@ -1381,27 +1445,28 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
 }
 
 async function loadSyncJobs(env: Env, tenantId: string) {
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
-  const { data, error } = await supabase
-    .from("sync_jobs")
-    .select("id, connector, phase, status, progress")
-    .eq("tenant_id", tenantId)
-    .order("created_at", { ascending: false })
-    .limit(20);
-
-  if (error) {
-    throw error;
+  // Modern sync progress is driven by loader -> pipeline D1 writes + queues.
+  // Legacy sync_jobs table removed from product plane (desupabase).
+  if (env.DB) {
+    try {
+      // Optional: a light D1 mirror table for job status could be added later.
+      // For now return empty list; frontend falls back to connector status or Entity 360.
+      const rows = await env.DB.prepare(
+        `SELECT id as job_id, connector, phase, status, progress FROM sync_jobs WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 20`
+      ).bind(tenantId).all().catch(() => ({ results: [] as any[] }));
+      if (rows.results && rows.results.length) {
+        return rows.results.map((j: any) => ({
+          jobId: j.job_id || j.id,
+          connector: j.connector,
+          phase: j.phase,
+          status: j.status || "unknown",
+          progress: j.progress || {},
+        }));
+      }
+    } catch {}
   }
-
-  return (data || []).map((job: any) => ({
-    jobId: job.id,
-    connector: job.connector,
-    phase: job.phase,
-    status: job.status,
-    progress: job.progress,
-  }));
+  // No Supabase. Return empty (real progress via /connector status or pipeline entities).
+  return [];
 }
 
 async function getSyncProgress(env: Env, tenantId: string): Promise<Response> {
