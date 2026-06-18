@@ -65,7 +65,7 @@ export function ITAdminDashboard() {
           change="18 offline"
           positive
           icon={<Users className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           title="Connected Apps"
@@ -114,8 +114,8 @@ export function ITAdminDashboard() {
                 <Area
                   type="monotone"
                   dataKey="active"
-                  stroke="var(--iw-blue)"
-                  fill="var(--iw-blue)"
+                  stroke="var(--iw-forest-mid)"
+                  fill="var(--iw-forest-mid)"
                   fillOpacity={0.1}
                   name="Active"
                 />
@@ -179,7 +179,7 @@ export function ITAdminDashboard() {
                 }}
                 formatter={(val: number) => `${val}%`}
               />
-              <Bar dataKey="uptime" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="uptime" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

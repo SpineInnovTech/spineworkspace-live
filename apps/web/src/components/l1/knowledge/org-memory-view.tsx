@@ -94,7 +94,7 @@ export function OrgMemoryView({ onBack }: { onBack: () => void }) {
           </Button>
           <div>
             <h2 className="text-lg font-semibold flex items-center gap-2">
-              <Database className="w-5 h-5 text-[var(--iw-purple)]" />
+              <Database className="w-5 h-5 text-[var(--iw-gold)]" />
               The Book of Records (Org Memory)
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -194,7 +194,7 @@ export function OrgMemoryView({ onBack }: { onBack: () => void }) {
                     {new Date(item.updated_at).toLocaleDateString()}
                   </span>
                   {item.approved_by && (
-                    <span className="text-[10px] text-[var(--iw-purple)] bg-[var(--iw-purple)]/10 px-1.5 py-0.5 rounded mt-1 flex items-center gap-1">
+                    <span className="text-[10px] text-[var(--iw-gold)] bg-[var(--iw-gold)]/10 px-1.5 py-0.5 rounded mt-1 flex items-center gap-1">
                       <Shield className="w-3 h-3" /> Approved
                     </span>
                   )}

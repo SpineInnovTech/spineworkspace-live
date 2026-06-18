@@ -80,12 +80,12 @@ export const DEPARTMENT_TO_DOMAIN: Record<string, string> = {
   SERVICE: "SERVICE",
   SUPPORT: "SERVICE",
   FINANCE: "FINANCE",
-  LEGAL: "BIZOPS",
-  HR: "BIZOPS",
-  OPERATIONS: "BIZOPS",
-  PROJECT_MANAGEMENT: "BIZOPS",
-  IT_ADMIN: "BIZOPS",
-  BIZOPS: "BIZOPS",
+  LEGAL: "CUSTOMER_SUCCESS",
+  HR: "CUSTOMER_SUCCESS",
+  OPERATIONS: "CUSTOMER_SUCCESS",
+  PROJECT_MANAGEMENT: "CUSTOMER_SUCCESS",
+  IT_ADMIN: "CUSTOMER_SUCCESS",
+  BIZOPS: "CUSTOMER_SUCCESS",
   PERSONAL: "PERSONAL",
 };
 
@@ -98,7 +98,7 @@ const VALID_DOMAINS = new Set([
   "FINANCE",
   "SERVICE",
   "PROCUREMENT",
-  "BIZOPS",
+  "CUSTOMER_SUCCESS",
   "PERSONAL",
 ]);
 
@@ -113,7 +113,7 @@ export function resolveDomain(domain?: string | null, department?: string | null
     const derived = DEPARTMENT_TO_DOMAIN[department.toUpperCase()];
     if (derived) return derived;
   }
-  return "BIZOPS";
+  return "CUSTOMER_SUCCESS"; // Switched from BizOps per request; explicit role picker can be added in onboarding if needed.
 }
 
 // ── Domain base profiles ─────────────────────────────────────────────────────

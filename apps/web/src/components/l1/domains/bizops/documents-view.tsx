@@ -96,15 +96,15 @@ function capitalizeFirst(s: string): string {
 }
 
 const typeColors: Record<string, string> = {
-  SOP: "var(--iw-blue)",
-  Playbook: "var(--iw-purple)",
+  SOP: "var(--iw-forest-mid)",
+  Playbook: "var(--iw-gold)",
   Contract: "var(--iw-warning)",
   Guide: "var(--iw-success)",
   Report: "var(--iw-pink)",
   Template: "var(--muted-foreground)",
-  Document: "var(--iw-blue)",
+  Document: "var(--iw-forest-mid)",
   Policy: "var(--iw-teal)",
-  Note: "var(--iw-purple)",
+  Note: "var(--iw-gold)",
 };
 
 const accessIcons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -181,7 +181,7 @@ export function DocumentsView() {
             >
               <div
                 className="text-lg"
-                style={{ fontWeight: 600, color: typeColors[type] || "var(--iw-blue)" }}
+                style={{ fontWeight: 600, color: typeColors[type] || "var(--iw-forest-mid)" }}
               >
                 {documents.filter((d) => d.type === type).length}
               </div>
@@ -252,7 +252,7 @@ export function DocumentsView() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filtered.map((doc) => {
             const AccessIcon = accessIcons[doc.access] || Eye;
-            const color = typeColors[doc.type] || "var(--iw-blue)";
+            const color = typeColors[doc.type] || "var(--iw-forest-mid)";
             return (
               <div
                 key={doc.id}
@@ -360,7 +360,7 @@ export function DocumentsView() {
             <tbody>
               {filtered.map((doc) => {
                 const AccessIcon = accessIcons[doc.access] || Eye;
-                const color = typeColors[doc.type] || "var(--iw-blue)";
+                const color = typeColors[doc.type] || "var(--iw-forest-mid)";
                 return (
                   <tr
                     key={doc.id}

@@ -55,7 +55,7 @@ export function ProcurementRenewalsView() {
               <button
                 key={f}
                 onClick={() => setUrgencyFilter(f)}
-                className={`px-2.5 py-1 text-xs rounded-full capitalize ${urgencyFilter === f ? "bg-[var(--iw-blue)]/15 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${urgencyFilter === f ? "bg-[var(--iw-forest-mid)]/15 text-[var(--iw-forest-mid)]" : "bg-secondary text-muted-foreground"}`}
                 style={{ fontWeight: urgencyFilter === f ? 600 : 400 }}
               >
                 {f === "all"

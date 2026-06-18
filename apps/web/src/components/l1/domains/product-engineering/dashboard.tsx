@@ -67,7 +67,7 @@ export function ProductDashboard() {
           change="story points/sprint"
           positive
           icon={<Zap className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           title="Open Bugs"
@@ -113,7 +113,7 @@ export function ProductDashboard() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="planned" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} name="Planned" />
+                <Bar dataKey="planned" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} name="Planned" />
                 <Bar
                   dataKey="completed"
                   fill="var(--iw-success)"
@@ -173,8 +173,8 @@ export function ProductDashboard() {
               <Area
                 type="monotone"
                 dataKey="deployments"
-                stroke="var(--iw-blue)"
-                fill="var(--iw-blue)"
+                stroke="var(--iw-forest-mid)"
+                fill="var(--iw-forest-mid)"
                 fillOpacity={0.1}
               />
             </AreaChart>

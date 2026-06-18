@@ -784,7 +784,7 @@ function highlightMatch(text: string, query: string) {
   return (
     <>
       {text.slice(0, idx)}
-      <span style={{ color: "var(--iw-blue)", fontWeight: 600 }}>
+      <span style={{ color: "var(--iw-forest-mid)", fontWeight: 600 }}>
         {text.slice(idx, idx + query.length)}
       </span>
       {text.slice(idx + query.length)}

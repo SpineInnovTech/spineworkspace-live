@@ -78,7 +78,7 @@ import { resolveContext } from "@/lib/projection/context-resolver";
 // In IntegrateWise's 12×11 model, Department (trait) drives the CTX. Domain is the
 // workspace shell key and can collapse multiple departments (e.g. SUPPORT + SERVICE_OPS → SERVICE).
 // Context resolution flows through the single source of truth (context-resolver),
-// so department, domain, and CTX can never diverge (fixes the CS-vs-BizOps mismatch).
+// so department, domain, and CTX can never diverge (per spec: work view is single chosen domain, no universal default for work; only personal domain has default).
 function resolveViewContext(domain: string, department?: string): string {
   return resolveContext({ domain, department }).ctx;
 }
@@ -240,7 +240,6 @@ function WorkspaceApp() {
         "IT_ADMIN",
         "STUDENT_TEACHER",
         "PERSONAL",
-        "BIZOPS",
       ] as const;
       const restoredDomain = (
         validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS"
@@ -269,11 +268,12 @@ function WorkspaceApp() {
       setStage("workspace");
 
       // ── D1 authoritative domain reconciliation ─────────────────────────────
-      // localStorage/JWT metadata domain may be stale or defaulted to BIZOPS.
+      // localStorage/JWT metadata domain may be stale.
       // Fetch the D1 Spine profile (written during onboarding initialize-spine)
       // as the source of truth and silently correct domain + department if D1
       // has a more specific value. Workspace renders first with the cached value,
       // then re-renders with the authoritative one if they differ.
+      // Per spec: work view is strictly one chosen domain (no universal default for work; only personal has default).
       apiFetch<{
         domain?: string;
         department?: string;
@@ -284,8 +284,8 @@ function WorkspaceApp() {
             | Domain
             | undefined;
           const d1Department = profile.department || profile.spine?.department;
-          // Only override if D1 has a specific domain (not the BIZOPS catch-all)
-          if (d1Domain && validDomains.includes(d1Domain as any) && d1Domain !== "BIZOPS") {
+          // Only override if D1 has a specific domain
+          if (d1Domain && validDomains.includes(d1Domain as any)) {
             setDomain(d1Domain);
           }
           if (d1Department) {
@@ -426,7 +426,6 @@ function WorkspaceApp() {
         "IT_ADMIN",
         "STUDENT_TEACHER",
         "PERSONAL",
-        "BIZOPS",
       ] as const;
       const restoredDomain = (
         validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS"

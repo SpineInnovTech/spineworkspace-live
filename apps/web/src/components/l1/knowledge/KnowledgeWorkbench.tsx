@@ -78,14 +78,14 @@ const BOARDS: Array<{
     label: "Governance",
     icon: Shield,
     description: "Strategy, approvals, policy",
-    color: "text-[var(--iw-purple)]",
+    color: "text-[var(--iw-gold)]",
   },
   {
     id: "operations",
     label: "Operations",
     icon: Wrench,
     description: "Runbooks, DevOps, procedures",
-    color: "text-[var(--iw-blue)]",
+    color: "text-[var(--iw-forest-mid)]",
   },
   {
     id: "content",
@@ -310,7 +310,7 @@ export function KnowledgeWorkbench() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[var(--iw-purple)]" />
+              <BookOpen className="w-5 h-5 text-[var(--iw-gold)]" />
               Knowledge
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -421,7 +421,7 @@ export function KnowledgeWorkbench() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="rounded-lg border bg-card p-4">
                     <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                      <Building2 className="w-4 h-4 text-[var(--iw-purple)]" />
+                      <Building2 className="w-4 h-4 text-[var(--iw-gold)]" />
                       Org Memory
                     </h3>
                     <p className="text-xs text-muted-foreground mb-3">
@@ -438,7 +438,7 @@ export function KnowledgeWorkbench() {
                   </div>
                   <div className="rounded-lg border bg-card p-4">
                     <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[var(--iw-blue)]" />
+                      <FileText className="w-4 h-4 text-[var(--iw-forest-mid)]" />
                       Conversational
                     </h3>
                     <p className="text-xs text-muted-foreground mb-3">

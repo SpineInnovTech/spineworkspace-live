@@ -44,7 +44,7 @@ export function StudentTeacherAtRiskView() {
       case "grades":
         return "var(--iw-danger)";
       case "engagement":
-        return "var(--iw-blue)";
+        return "var(--iw-forest-mid)";
       default:
         return "var(--muted-foreground)";
     }

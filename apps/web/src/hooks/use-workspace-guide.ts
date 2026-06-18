@@ -135,7 +135,7 @@ const GUIDE_STEPS: GuideStep[] = [
   // BizOps-specific guidance
   {
     id: "bizops-workbench",
-    domains: ["BIZOPS"],
+    domains: ["CUSTOMER_SUCCESS"],
     modules: ["dashboard"],
     delayMs: 4000,
     title: "Cross-department visibility",
@@ -242,7 +242,7 @@ export interface UseWorkspaceGuideResult {
 }
 
 export function useWorkspaceGuide(options: UseWorkspaceGuideOptions = {}): UseWorkspaceGuideResult {
-  const { domain = "BIZOPS", moduleId = "dashboard", enabled = true } = options;
+  const { domain = "CUSTOMER_SUCCESS", moduleId = "dashboard", enabled = true } = options;
 
   const [state, setState] = useState<GuideState>(loadGuideState);
   const [activePopup, setActivePopup] = useState<InsightPopup | null>(null);

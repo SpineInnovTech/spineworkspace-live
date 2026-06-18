@@ -115,7 +115,7 @@ export function PersonalDashboard() {
           icon={<Calendar className="w-4 h-4" />}
           label="Meetings"
           value={`${schedule.filter((s) => s.type === "meeting").length}`}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <QuickStat
           icon={<FileText className="w-4 h-4" />}
@@ -187,7 +187,7 @@ export function PersonalDashboard() {
             {schedule.length > 0 ? (
               schedule.map((ev, i) => {
                 const typeColors: Record<string, string> = {
-                  meeting: "var(--iw-blue)",
+                  meeting: "var(--iw-forest-mid)",
                   work: "var(--iw-purple)",
                   focus: "var(--iw-success)",
                 };
@@ -240,7 +240,7 @@ export function PersonalDashboard() {
                 <ActivityRow
                   icon={<Calendar className="w-3.5 h-3.5" />}
                   text={`${calendarEntities.length} calendar events loaded`}
-                  color="var(--iw-blue)"
+                  color="var(--iw-forest-mid)"
                 />
               )}
               {documentEntities.length > 0 && (

@@ -107,7 +107,7 @@ export function WhatsNewView() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-2xl md:text-3xl font-bold text-white mb-2 flex items-center gap-3">
-            <Sparkles className="w-7 h-7 text-[var(--iw-purple)]" />
+            <Sparkles className="w-7 h-7 text-[var(--iw-gold)]" />
             What's New
           </h1>
           <p className="text-sm text-[var(--iw-text-secondary)]">
@@ -188,7 +188,7 @@ export function WhatsNewView() {
                     <ul className="space-y-2">
                       {release.highlights.map((h, hi) => (
                         <li key={hi} className="flex items-start gap-2 text-sm text-slate-300">
-                          <ArrowRight className="w-3.5 h-3.5 text-[var(--iw-purple)] mt-0.5 shrink-0" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[var(--iw-gold)] mt-0.5 shrink-0" />
                           <span>{h}</span>
                         </li>
                       ))}

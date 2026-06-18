@@ -90,16 +90,16 @@ function recToApproval(rec: L2Recommendation): PendingApproval {
 
 // ─── Module nav cards ────────────────────────────────────────────────────────
 const MODULES = [
-  { id: "strategic-hub", label: "Strategic Hub", icon: Target, color: "var(--iw-purple)" },
-  { id: "metrics", label: "Metrics", icon: BarChart3, color: "var(--iw-blue)" },
+  { id: "strategic-hub", label: "Strategic Hub", icon: Target, color: "var(--iw-gold)" },
+  { id: "metrics", label: "Metrics", icon: BarChart3, color: "var(--iw-forest-mid)" },
   { id: "brainstorm", label: "Brainstorm", icon: Brain, color: "#b8943f" },
   { id: "website", label: "Website", icon: Globe, color: "var(--iw-teal)" },
   { id: "crm", label: "CRM", icon: Users, color: "var(--iw-warning)" },
   { id: "marketing", label: "Marketing", icon: Megaphone, color: "var(--iw-pink)" },
-  { id: "products", label: "Products", icon: ShoppingBag, color: "var(--iw-blue)" },
-  { id: "services", label: "Services", icon: Headphones, color: "var(--iw-purple)" },
+  { id: "products", label: "Products", icon: ShoppingBag, color: "var(--iw-forest-mid)" },
+  { id: "services", label: "Services", icon: Headphones, color: "var(--iw-gold)" },
   { id: "sales-hub", label: "Sales Hub", icon: TrendingUp, color: "var(--iw-success)" },
-  { id: "clients", label: "Clients", icon: Briefcase, color: "var(--iw-blue)" },
+  { id: "clients", label: "Clients", icon: Briefcase, color: "var(--iw-forest-mid)" },
   { id: "tasks", label: "Tasks", icon: CheckCircle, color: "var(--iw-warning)" },
   { id: "knowledge-hub", label: "Knowledge", icon: BookOpen, color: "#b8943f" },
   { id: "integrations", label: "Integrations", icon: Database, color: "var(--iw-success)" },
@@ -190,8 +190,8 @@ export function BizOpsDashboard() {
   const dealsByStage = projection?.dealsByStage || [];
 
   const STAGE_COLORS = [
-    "var(--iw-blue)",
-    "var(--iw-purple)",
+    "var(--iw-forest-mid)",
+    "var(--iw-gold)",
     "var(--iw-warning)",
     "#b8943f",
     "var(--iw-success)",
@@ -242,7 +242,7 @@ export function BizOpsDashboard() {
             value: formatCurrency(pipelineValue),
             sub: `${openDeals} open deals`,
             positive: true,
-            color: "var(--iw-blue)",
+            color: "var(--iw-forest-mid)",
             icon: TrendingUp,
           },
           {
@@ -250,7 +250,7 @@ export function BizOpsDashboard() {
             value: String(activeClients),
             sub: `${clientsAtRisk} at risk`,
             positive: clientsAtRisk === 0,
-            color: "var(--iw-purple)",
+            color: "var(--iw-gold)",
             icon: Briefcase,
           },
           {
@@ -325,7 +325,7 @@ export function BizOpsDashboard() {
                 MRR
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[var(--iw-blue)]" />
+                <span className="w-2 h-2 rounded-full bg-[var(--iw-forest-mid)]" />
                 Pipeline
               </span>
             </div>
@@ -366,7 +366,7 @@ export function BizOpsDashboard() {
                   <Area
                     type="monotone"
                     dataKey="pipeline"
-                    stroke="var(--iw-blue)"
+                    stroke="var(--iw-forest-mid)"
                     fill="transparent"
                     strokeWidth={2}
                     strokeDasharray="4 4"

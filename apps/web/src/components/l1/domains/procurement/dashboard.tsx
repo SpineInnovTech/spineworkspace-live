@@ -65,7 +65,7 @@ export function ProcurementDashboard() {
           change="-2.3% vs last year"
           positive
           icon={<ShoppingCart className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           title="Pending Orders"
@@ -118,8 +118,8 @@ export function ProcurementDashboard() {
                 <Area
                   type="monotone"
                   dataKey="spend"
-                  stroke="var(--iw-blue)"
-                  fill="var(--iw-blue)"
+                  stroke="var(--iw-forest-mid)"
+                  fill="var(--iw-forest-mid)"
                   fillOpacity={0.1}
                   name="Spend"
                 />
@@ -150,7 +150,7 @@ export function ProcurementDashboard() {
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-secondary relative">
                     <div
-                      className="h-full rounded-full bg-[var(--iw-blue)]"
+                      className="h-full rounded-full bg-[var(--iw-forest-mid)]"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

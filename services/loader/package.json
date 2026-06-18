@@ -13,7 +13,6 @@
     "@opentelemetry/api": "^1.8.0",
     "@opentelemetry/exporter-prometheus": "^0.52.1",
     "@opentelemetry/sdk-metrics": "^2.5.0",
-    // "@supabase/supabase-js": removed in desupabase (token path D1, schema via gateway)
     "hono": "^4.12.4",
     "zod": "^3.24.0"
   },

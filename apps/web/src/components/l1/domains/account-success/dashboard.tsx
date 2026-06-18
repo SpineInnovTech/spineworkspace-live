@@ -107,7 +107,7 @@ export function AccountSuccessDashboard() {
     {
       range: "70-89",
       count: accounts.filter((a) => a.healthScore >= 70 && a.healthScore < 90).length,
-      fill: "var(--iw-blue)",
+      fill: "var(--iw-forest-mid)",
     },
     {
       range: "50-69",
@@ -158,7 +158,7 @@ export function AccountSuccessDashboard() {
             sub={
               todayEngagements.length > 0 ? todayEngagements[0].engagementType : "No engagements"
             }
-            color="var(--iw-blue)"
+            color="var(--iw-forest-mid)"
           />
           <TodayCard
             icon={<CheckCircle className="w-4 h-4" />}
@@ -222,7 +222,7 @@ export function AccountSuccessDashboard() {
           value={formatCurrency(totalARR)}
           subtitle={`${accounts.length} accounts`}
           icon={<TrendingUp className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           title="Renewals (60d)"

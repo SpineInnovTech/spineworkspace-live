@@ -74,7 +74,7 @@ export function MarketingDashboard() {
           title="MQL → SQL Rate"
           value={`${sqlConversionRate}%`}
           icon={<Users className="w-4 h-4" />}
-          color="var(--iw-blue)"
+          color="var(--iw-forest-mid)"
         />
         <KPI
           title="Campaign ROI"
@@ -119,8 +119,8 @@ export function MarketingDashboard() {
                 <Area
                   type="monotone"
                   dataKey="sql"
-                  stroke="var(--iw-blue)"
-                  fill="var(--iw-blue)"
+                  stroke="var(--iw-forest-mid)"
+                  fill="var(--iw-forest-mid)"
                   fillOpacity={0.1}
                   name="SQL"
                 />
@@ -179,7 +179,7 @@ export function MarketingDashboard() {
                   fontSize: 12,
                 }}
               />
-              <Bar yAxisId="left" dataKey="leads" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} />
+              <Bar yAxisId="left" dataKey="leads" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} />
               <Bar yAxisId="right" dataKey="roi" fill="var(--iw-pink)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

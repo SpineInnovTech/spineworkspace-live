@@ -321,7 +321,7 @@ export function WorkspaceShellNew({
     const fetchCount = async () => {
       try {
         const res = await apiFetch<{ signal_count?: number; unread_count?: number; data?: any[] }>(
-          "/api/v1/intelligence/signals?limit=1",
+          `/api/v1/intelligence/signals?limit=1&domain=${activeDomain}`,
           {},
           "SignalCount"
         );

@@ -276,12 +276,13 @@ function getConnectionMethod(c: CatalogConnector): ConnectionMethod {
 
   if (AI_PROVIDER_IDS.has(id) || c.category === "llm") return "ai_provider";
 
-  // Native MCP: connector declares MCP tools AND is a known MCP-native tool.
+  // OAuth-based SaaS tools (incl. GitHub) are brokered through Nango for data ingestion.
+  // MCP is a surface protocol for AI clients to READ the Spine; connection for population uses auth.
+  if (caps?.auth || c.authType === "oauth") return "nango";
+
+  // Native MCP declared explicitly (rare for pure data sources).
   const hasMcp = (caps?.mcp && caps.mcp.length > 0) || (c.mcpTools && c.mcpTools.length > 0);
   if (MCP_NATIVE_IDS.has(id) && hasMcp) return "mcp";
-
-  // OAuth-based SaaS tools are brokered through Nango.
-  if (caps?.auth || c.authType === "oauth") return "nango";
 
   // Database / webhook-only / custom → direct API wrapper.
   return "api_wrapper";
@@ -498,9 +499,17 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
     const connected: ConnectorSelection[] = [];
 
     // Open the Nango Connect modal for each selected OAuth connector, in order.
-    // Database/API-key and already-connected providers pass straight through.
+    // Database/API-key, AI Providers (key-based), MCP, and already-connected providers pass straight through.
+    // AI providers register capability for inference / MCP surfaces (no Nango OAuth).
     for (const [provider, flowType] of selectedConnectors.entries()) {
-      if (dbProviders.includes(provider) || oauthStatus[provider] === "connected") {
+      const catEntry = catalog.find((c) => c.id === provider);
+      const method = catEntry ? getConnectionMethod(catEntry) : "nango";
+      if (
+        dbProviders.includes(provider) ||
+        oauthStatus[provider] === "connected" ||
+        method === "ai_provider" ||
+        method === "mcp"
+      ) {
         setOauthStatus((prev) => ({ ...prev, [provider]: "connected" }));
         connected.push({ provider, flowType });
         continue;

@@ -7,7 +7,7 @@ function createOAuthEnv(overrides: Record<string, unknown> = {}) {
   return {
     ENVIRONMENT: "test",
     MCP_OAUTH_REQUIRED: "true",
-    OAUTH_ISSUER: "https://mcp.integratewise.ai",
+    OAUTH_ISSUER: "https://auth.integratewise.ai",
     OAUTH_RESOURCE: "https://mcp.integratewise.ai",
     MCP_CONNECTOR_API_KEY: "test-mcp-key",
     MCP_IDEMPOTENCY: {
@@ -40,21 +40,21 @@ describe("MCP Connector - OAuth Resource Server", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.resource).toBe("https://mcp.integratewise.ai");
-    expect(body.authorization_servers[0]).toBe("https://mcp.integratewise.ai");
+    expect(body.authorization_servers[0]).toBe("https://auth.integratewise.ai");
     expect(body.scopes_supported).toContain("mcp:tools");
   });
 
   it("returns authorization server metadata", async () => {
     const res = await app.request(
-      "https://mcp.integratewise.ai/.well-known/oauth-authorization-server",
+      "https://auth.integratewise.ai/.well-known/oauth-authorization-server",
       { method: "GET" },
       createOAuthEnv()
     );
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
-    expect(body.issuer).toBe("https://mcp.integratewise.ai");
-    expect(body.token_endpoint).toBe("https://mcp.integratewise.ai/oauth/token");
+    expect(body.issuer).toBe("https://auth.integratewise.ai");
+    expect(body.token_endpoint).toBe("https://auth.integratewise.ai/oauth/token");
   });
 
   it("returns 401 with WWW-Authenticate when /tools has no token", async () => {
@@ -71,7 +71,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
 
   it("allows /tools with a valid OAuth JWT", async () => {
     const token = await signJWT({
-      iss: "https://mcp.integratewise.ai",
+      iss: "https://auth.integratewise.ai",
       aud: "https://mcp.integratewise.ai",
       sub: "cursor-mcp",
       tenant_id: "integratewise",
@@ -107,7 +107,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
     );
 
     const res = await app.request(
-      "https://mcp.integratewise.ai/oauth/token",
+      "https://auth.integratewise.ai/oauth/token",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -124,7 +124,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
 
   it("issues client_credentials tokens", async () => {
     const res = await app.request(
-      "https://mcp.integratewise.ai/oauth/token",
+      "https://auth.integratewise.ai/oauth/token",
       {
         method: "POST",
         headers: {

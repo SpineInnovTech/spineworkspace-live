@@ -161,7 +161,7 @@ export default function CustomDashboard({ dashboardId, context = {} }: CustomDas
           <Button
             variant={isEditing ? "default" : "outline"}
             onClick={() => setIsEditing(!isEditing)}
-            className={`h-11 px-6 rounded-xl font-bold transition-all ${isEditing ? "bg-[var(--iw-blue)] text-white" : "bg-white shadow-sm"}`}
+            className={`h-11 px-6 rounded-xl font-bold transition-all ${isEditing ? "bg-[var(--iw-forest-mid)] text-white" : "bg-white shadow-sm"}`}
           >
             {isEditing ? (
               <>
@@ -205,9 +205,9 @@ export default function CustomDashboard({ dashboardId, context = {} }: CustomDas
       </div>
 
       {/* AI Insights Ribbon */}
-      <div className="mb-8 p-1 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-blue-500/20 rounded-2xl">
+      <div className="mb-8 p-1 bg-gradient-to-r from-[var(--iw-forest)]/20 via-[var(--iw-gold)]/20 to-[var(--iw-forest)]/20 rounded-2xl">
         <div className="bg-white/80 dark:bg-gray-950/80 backdrop-blur-md rounded-xl p-4 flex items-start gap-4 border border-white/20">
-          <div className="w-10 h-10 rounded-xl bg-iw-slate-mid text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
+          <div className="w-10 h-10 rounded-xl bg-iw-slate-mid text-white flex items-center justify-center shrink-0 shadow-lg shadow-[var(--iw-forest)]/20">
             <Brain className="w-6 h-6" />
           </div>
           <div className="flex-1">
@@ -264,7 +264,7 @@ export default function CustomDashboard({ dashboardId, context = {} }: CustomDas
           >
             <CardHeader className="p-4 pb-0 flex flex-row items-center justify-between space-y-0">
               <div className="flex items-center gap-2">
-                <div className="w-1 h-3 rounded-full bg-[var(--iw-blue)]" />
+                <div className="w-1 h-3 rounded-full bg-[var(--iw-forest-mid)]" />
                 <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground/80">
                   {widget.title}
                 </CardTitle>
@@ -343,14 +343,14 @@ function WidgetRenderer({
           type="text"
           value={widget.title}
           onChange={(e) => onUpdate(widget.id, { title: e.target.value })}
-          className="w-full p-2 text-xs font-bold bg-secondary/30 border-none rounded-lg focus:ring-1 focus:ring-blue-500"
+          className="w-full p-2 text-xs font-bold bg-secondary/30 border-none rounded-lg focus:ring-1 focus:ring-[var(--iw-gold)]"
           placeholder="Widget title"
         />
         <input
           type="text"
           value={widget.dataSource}
           onChange={(e) => onUpdate(widget.id, { dataSource: e.target.value })}
-          className="w-full p-2 text-xs bg-secondary/30 border-none rounded-lg focus:ring-1 focus:ring-blue-500"
+          className="w-full p-2 text-xs bg-secondary/30 border-none rounded-lg focus:ring-1 focus:ring-[var(--iw-gold)]"
           placeholder="Data source"
         />
       </div>
@@ -363,7 +363,7 @@ function WidgetRenderer({
     case "metric":
       return (
         <div className="text-center py-4">
-          <div className="text-4xl font-black tracking-tighter text-[var(--iw-blue)]">
+          <div className="text-4xl font-black tracking-tighter text-[var(--iw-forest-mid)]">
             {data.value}
           </div>
           <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">

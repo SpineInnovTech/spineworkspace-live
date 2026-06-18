@@ -747,8 +747,10 @@ function json(data: any, status = 200): Response {
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Credentials": "true",
       "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
+      Vary: "Origin",
     },
   });
 }

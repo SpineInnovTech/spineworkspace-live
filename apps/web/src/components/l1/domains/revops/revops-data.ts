@@ -194,7 +194,7 @@ export function formatCurrency(v: number): string {
 
 export function nrrColor(nrr: number): string {
   if (nrr >= 110) return "var(--iw-success)";
-  if (nrr >= 100) return "var(--iw-blue)";
+  if (nrr >= 100) return "var(--iw-forest-mid)";
   if (nrr >= 90) return "var(--iw-warning)";
   return "var(--iw-danger)";
 }

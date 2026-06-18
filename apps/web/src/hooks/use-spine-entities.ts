@@ -38,6 +38,8 @@ interface QueryOptions {
   offset?: number;
   /** Set false to disable auto-fetch on mount (default true) */
   enabled?: boolean;
+  /** Domain for scoping dashboard data loading as per chosen domain */
+  domain?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -71,8 +73,12 @@ export function useSpineEntities<T = any>(
 
     const load = async () => {
       try {
+        let url = `/api/v1/pipeline/entities?type=${entityType}&limit=${limit}&offset=${offset}`;
+        if (options?.domain) {
+          url += `&workspace=${options.domain}`;
+        }
         const result = await apiFetch<any>(
-          `/api/v1/pipeline/entities?type=${entityType}&limit=${limit}&offset=${offset}`,
+          url,
           {},
           `Entities(${entityType})`
         );
@@ -135,16 +141,21 @@ export function useSpineEntitiesBatch<T = any>(
 
     const load = async () => {
       try {
+        const body: any = {
+          types: entityTypes,
+          limit,
+          offset,
+        };
+        if (options?.domain) {
+          body.domain = options.domain;
+          body.workspace = options.domain;
+        }
         const result = await apiFetch<any>(
           `/api/v1/pipeline/entities/batch`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              types: entityTypes,
-              limit,
-              offset,
-            }),
+            body,
           },
           `EntitiesBatch(${typesKey})`
         );
