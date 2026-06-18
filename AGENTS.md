@@ -1,10 +1,9 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
-> Last updated: 2026-06-12
-> Version: 3.7.0
-> Supersedes: All prior versions (April 2026 and earlier). v3.0.0/v3.6 architecture
-> remains valid; v3.7 ADDS the agent runtime + eight-layer stack
-> (see DECISIONS 18–21 below). Nothing from v3.6 was deleted.
+> Last updated: 2026-06-18
+> Version: 3.8.0
+> Supersedes: All prior versions (June 12, 2026 and earlier). v3.7 architecture remains valid;
+> v3.8 mandates 24-hour product completion timeline (see DECISION 24).
 > Authority: Nirmal (Founder) + Hermes (Operator)
 
 **Ecosystem map (all repos):** `ECOSYSTEM.md` in this repo
@@ -263,6 +262,18 @@ naming collision (Knowledge Workspace vs Continuity Bridge vs OS) in favor of Co
 SUPERSEDES: the "IntegrateWise is a Knowledge Workspace" identity rule (June 11).
 ```
 
+### DECISION 24 — ACCELERATED 24-HOUR PRODUCT COMPLETION MANDATE — 2026-06-18
+
+```
+AUTHORITY: Founder & CEO (Nirmal Prince J) / Hermes (Operator).
+STATUS: ACTIVE. Product completion target accelerated to 24 hours.
+WHY: Operational timelines require immediate production readiness of the Continuity Bridge product plane.
+WHAT: Complete all de-Supabase and de-Neon database migrations, establish edge D1 routing,
+      wire Customer Zero verification checkpoints, and finalize the web UI workspace shells.
+      Both Track 1 and Track 2 are now consolidated under this single 24-hour completion goal.
+SUPERSEDES: Any previous 7-day or week-long timeline.
+```
+
 ---
 
 ## DATA ARCHITECTURE (LOCKED JUNE 2, 2026 — see DECISION 22 for v3.7 Cloudflare-only direction)
@@ -379,12 +390,10 @@ We run IntegrateWise to operate, monitor, and synchronize IntegrateWise itself.
 Every surface we keep (v1-portfolio-hire, book of projects, ops, docs, memory) is
 a real-world operational node of our own company running on our own engine.
 
-Track 1 (7 days — wedge):
+Track 1 & 2 Consolidated (24 hours — full bridge & wedge):
   HubSpot + Jira connected → Entity 360 → daily at-risk brief
-  HITL approval → Twin with session memory → one surface → first customer
-
-Track 2 (parallel — full architecture):
-  All five connections, IWShell, Schema AI, full backend memory dual-writes
+  HITL approval → Twin with session memory → D1 Edge routing → first customer
+  All five connections, IWShell, Schema AI, and full backend memory migrated to D1
 
 We build what we need to run our own business today. High-confidence, production-grade.
 ```

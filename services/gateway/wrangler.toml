@@ -743,46 +743,45 @@ binding = "NANGO_SECRET_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NANGO_SECRET_KEY"
 
-# [[env.prod.services]]
-# binding = "PIPELINE"
-# service = "pipeline-prod"
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
 
-# [[env.prod.services]]
-# binding = "INTELLIGENCE"
-# service = "intelligence-prod"
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
 
-# [[env.prod.services]]
-# binding = "CONNECTOR"
-# service = "connector-prod"
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
 
-# [[env.prod.services]]
-# binding = "CONNECTOR_SYNC"
-# service = "connector-sync-prod"
+[[env.prod.services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"
 
-# [[env.prod.services]]
-# binding = "KNOWLEDGE"
-# service = "knowledge-prod"
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "BFF"
 service = "workflow-prod"
 
-# [[env.prod.services]]
-# binding = "L2"
-# service = "l2-prod"
+[[env.prod.services]]
+binding = "L2"
+service = "l2-prod"
 
-# [[env.prod.services]]
-# binding = "AGENT_RUNTIME"
-# service = "iw-agent-runtime-prod"
+[[env.prod.services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime"
 
-# [[env.prod.services]]
-# binding = "WEBHOOK_INGRESS"
-# service = "webhook-ingress-prod"
+[[env.prod.services]]
+binding = "WEBHOOK_INGRESS"
+service = "integratewise-webhook-ingress"
 
-# NOTE: FOLDER_WATCHER binding removed — folder-watcher-prod worker not yet deployed.
-# [[env.prod.services]]
-# binding = "FOLDER_WATCHER"
-# service = "folder-watcher-prod"
+[[env.prod.services]]
+binding = "FOLDER_WATCHER"
+service = "folder-watcher-prod"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"

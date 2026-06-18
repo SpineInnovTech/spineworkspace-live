@@ -143,6 +143,7 @@ export async function listRoles(_dbUrl?: string, tenant_id?: string): Promise<Ro
  */
 export async function getRole(_dbUrl: string, role_id: string): Promise<Role | null> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) return null; // de-Supabase: roles table not yet on D1
 
   const { data, error } = await supabase.from("roles").select("*").eq("id", role_id).single();
 
@@ -159,6 +160,7 @@ export async function getRoleByName(
   tenant_id?: string
 ): Promise<Role | null> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) return null; // de-Supabase: roles table not yet on D1
 
   let query = supabase.from("roles").select("*").eq("name", name);
 
@@ -178,6 +180,9 @@ export async function getRoleByName(
  */
 export async function createRole(_dbUrl: string, role: CreateRole): Promise<Role> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) {
+    throw new Error("RBAC role creation unavailable: no DB configured (de-Supabase migration)");
+  }
 
   const { data, error } = await supabase
     .from("roles")
@@ -204,6 +209,7 @@ export async function updateRole(
   updates: UpdateRole
 ): Promise<Role | null> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) return null; // de-Supabase: roles table not yet on D1
 
   const updateData: any = {};
   if (updates.name) updateData.name = updates.name;
@@ -228,6 +234,7 @@ export async function updateRole(
  */
 export async function deleteRole(_dbUrl: string, role_id: string): Promise<boolean> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) return false; // de-Supabase: roles table not yet on D1
 
   // Check if role is assigned to any users
   const { count, error: countError } = await supabase
@@ -318,6 +325,9 @@ export async function getUserWithRoles(
  */
 export async function assignRole(_dbUrl: string, assignment: AssignRole): Promise<void> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) {
+    throw new Error("RBAC role assignment unavailable: no DB configured (de-Supabase migration)");
+  }
 
   const { error } = await supabase.from("user_roles").upsert(
     {
@@ -340,6 +350,9 @@ export async function assignRole(_dbUrl: string, assignment: AssignRole): Promis
  */
 export async function revokeRole(_dbUrl: string, user_id: string, role_id: string): Promise<void> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) {
+    throw new Error("RBAC role revocation unavailable: no DB configured (de-Supabase migration)");
+  }
 
   const { error } = await supabase
     .from("user_roles")
@@ -359,6 +372,7 @@ export async function getUsersByRole(
   tenant_id: string
 ): Promise<string[]> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) return []; // de-Supabase: user_roles table not yet on D1
 
   const { data, error } = await supabase
     .from("user_roles")
@@ -486,6 +500,7 @@ export async function checkAnyPermission(
  */
 export async function seedDefaultRoles(_dbUrl: string): Promise<void> {
   const supabase = createDbClient(_dbUrl);
+  if (!supabase) return; // de-Supabase: seeding skipped when no DB; defaults served from listRoles fallback
 
   for (const [roleName, permissions] of Object.entries(DEFAULT_PERMISSIONS)) {
     const description = ROLE_DESCRIPTIONS[roleName as keyof typeof ROLE_DESCRIPTIONS];

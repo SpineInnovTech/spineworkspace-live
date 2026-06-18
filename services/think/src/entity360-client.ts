@@ -9,8 +9,8 @@
 import type { Entity360 } from "@integratewise/types";
 
 interface Entity360ClientConfig {
-  supabaseUrl: string;
-  supabaseKey: string;
+  supabaseUrl?: string;
+  supabaseKey?: string;
   db?: D1Database;
 }
 
@@ -333,6 +333,10 @@ export class Entity360Client {
     spineId: string,
     queryType?: string
   ): Promise<Entity360 | null> {
+    const supabaseUrl = this.config.supabaseUrl;
+    const supabaseKey = this.config.supabaseKey;
+    if (!supabaseUrl || !supabaseKey) return null;
+
     try {
       const params: Record<string, string> = {
         spine_id: `eq.${spineId}`,
@@ -342,11 +346,11 @@ export class Entity360Client {
       };
 
       const entityRes = await fetch(
-        `${this.config.supabaseUrl}/rest/v1/entities?${new URLSearchParams(params)}`,
+        `${supabaseUrl}/rest/v1/entities?${new URLSearchParams(params)}`,
         {
           headers: {
-            apikey: this.config.supabaseKey,
-            Authorization: `Bearer ${this.config.supabaseKey}`,
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
           },
         }
       );
@@ -355,11 +359,11 @@ export class Entity360Client {
       const entities = (await entityRes.json()) as any[];
       if (!entities.length) {
         const byId = await fetch(
-          `${this.config.supabaseUrl}/rest/v1/entities?id=eq.${spineId}&tenant_id=eq.${tenantId}&select=*&limit=1`,
+          `${supabaseUrl}/rest/v1/entities?id=eq.${spineId}&tenant_id=eq.${tenantId}&select=*&limit=1`,
           {
             headers: {
-              apikey: this.config.supabaseKey,
-              Authorization: `Bearer ${this.config.supabaseKey}`,
+              apikey: supabaseKey,
+              Authorization: `Bearer ${supabaseKey}`,
             },
           }
         );
@@ -462,13 +466,17 @@ export class Entity360Client {
   }
 
   private async fetchSignals(tenantId: string, entityId: string): Promise<any[]> {
+    const supabaseUrl = this.config.supabaseUrl;
+    const supabaseKey = this.config.supabaseKey;
+    if (!supabaseUrl || !supabaseKey) return [];
+
     try {
       const res = await fetch(
-        `${this.config.supabaseUrl}/rest/v1/signals?entity_id=eq.${entityId}&tenant_id=eq.${tenantId}&status=eq.active&order=created_at.desc&limit=20`,
+        `${supabaseUrl}/rest/v1/signals?entity_id=eq.${entityId}&tenant_id=eq.${tenantId}&status=eq.active&order=created_at.desc&limit=20`,
         {
           headers: {
-            apikey: this.config.supabaseKey,
-            Authorization: `Bearer ${this.config.supabaseKey}`,
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
           },
         }
       );
@@ -495,13 +503,17 @@ export class Entity360Client {
   }
 
   private async fetchContext(tenantId: string, entityId: string): Promise<any[]> {
+    const supabaseUrl = this.config.supabaseUrl;
+    const supabaseKey = this.config.supabaseKey;
+    if (!supabaseUrl || !supabaseKey) return [];
+
     try {
       const res = await fetch(
-        `${this.config.supabaseUrl}/rest/v1/context_extractions?entity_id=eq.${entityId}&tenant_id=eq.${tenantId}&order=created_at.desc&limit=10&select=id,type,title,summary,source,created_at`,
+        `${supabaseUrl}/rest/v1/context_extractions?entity_id=eq.${entityId}&tenant_id=eq.${tenantId}&order=created_at.desc&limit=10&select=id,type,title,summary,source,created_at`,
         {
           headers: {
-            apikey: this.config.supabaseKey,
-            Authorization: `Bearer ${this.config.supabaseKey}`,
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
           },
         }
       );
@@ -513,13 +525,17 @@ export class Entity360Client {
   }
 
   private async fetchMemories(tenantId: string, entityId: string): Promise<any[]> {
+    const supabaseUrl = this.config.supabaseUrl;
+    const supabaseKey = this.config.supabaseKey;
+    if (!supabaseUrl || !supabaseKey) return [];
+
     try {
       const res = await fetch(
-        `${this.config.supabaseUrl}/rest/v1/ai_memories?entity_id=eq.${entityId}&tenant_id=eq.${tenantId}&order=created_at.desc&limit=15&select=id,memory_type,content,confidence,source,created_at`,
+        `${supabaseUrl}/rest/v1/ai_memories?entity_id=eq.${entityId}&tenant_id=eq.${tenantId}&order=created_at.desc&limit=15&select=id,memory_type,content,confidence,source,created_at`,
         {
           headers: {
-            apikey: this.config.supabaseKey,
-            Authorization: `Bearer ${this.config.supabaseKey}`,
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
           },
         }
       );
@@ -531,13 +547,17 @@ export class Entity360Client {
   }
 
   private async fetchGoals(tenantId: string, entityId: string): Promise<any[]> {
+    const supabaseUrl = this.config.supabaseUrl;
+    const supabaseKey = this.config.supabaseKey;
+    if (!supabaseUrl || !supabaseKey) return [];
+
     try {
       const res = await fetch(
-        `${this.config.supabaseUrl}/rest/v1/goals?or=(entity_id.eq.${entityId},account_id.eq.${entityId})&tenant_id=eq.${tenantId}&order=created_at.desc&limit=10&select=id,title,status,progress,target_date`,
+        `${supabaseUrl}/rest/v1/goals?or=(entity_id.eq.${entityId},account_id.eq.${entityId})&tenant_id=eq.${tenantId}&order=created_at.desc&limit=10&select=id,title,status,progress,target_date`,
         {
           headers: {
-            apikey: this.config.supabaseKey,
-            Authorization: `Bearer ${this.config.supabaseKey}`,
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
           },
         }
       );
@@ -565,13 +585,17 @@ export class Entity360Client {
   }
 
   private async fetchOrgMemoriesSupabase(tenantId: string, entityId: string): Promise<any[]> {
+    const supabaseUrl = this.config.supabaseUrl;
+    const supabaseKey = this.config.supabaseKey;
+    if (!supabaseUrl || !supabaseKey) return [];
+
     try {
       const res = await fetch(
-        `${this.config.supabaseUrl}/rest/v1/org_memory?tenant_id=eq.${tenantId}&or=(metadata->>entity_id.eq.${entityId},metadata->>linked_entity_id.eq.${entityId},content.ilike.%${entityId}%)&order=created_at.desc&limit=15`,
+        `${supabaseUrl}/rest/v1/org_memory?tenant_id=eq.${tenantId}&or=(metadata->>entity_id.eq.${entityId},metadata->>linked_entity_id.eq.${entityId},content.ilike.%${entityId}%)&order=created_at.desc&limit=15`,
         {
           headers: {
-            apikey: this.config.supabaseKey,
-            Authorization: `Bearer ${this.config.supabaseKey}`,
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
           },
         }
       );

@@ -1,9 +1,8 @@
 /**
  * Database Shim for Knowledge Service
  *
- * Intercepts Postgres SQL queries and routes:
- * - SELECT queries locally to D1 SQLite edge cache.
- * - INSERT, UPDATE, DELETE writes to Pipeline db-proxy.
+ * Intercepts Postgres SQL queries and routes both reads and writes
+ * directly to the D1 SQLite database binding `env.DB`.
  */
 
 export function neonShim(env: any) {
@@ -47,12 +46,12 @@ export function neonShim(env: any) {
       .replace(/metadata->>'tenant_id'/g, "tenant_id")
       .replace(/metadata->>'entity_id'/g, "related_entity_ids");
 
-    // If it's a SELECT read query
-    if (isSelect) {
-      if (!env.DB) {
-        throw new Error("D1 database binding 'DB' not configured");
-      }
+    if (!env.DB) {
+      throw new Error("D1 database binding 'DB' not configured");
+    }
 
+    // 3. Execute query on D1
+    if (isSelect) {
       try {
         const stmt = env.DB.prepare(sql);
         const { results } = await stmt.bind(...values).all();
@@ -79,89 +78,15 @@ export function neonShim(env: any) {
         console.error(`[db-shim] D1 query failed: ${sql}\nError: ${err.message}`);
         throw err;
       }
-    }
-
-    // If it's a WRITE query (INSERT, UPDATE, DELETE)
-    const pipeline = env.PIPELINE;
-    if (!pipeline) {
-      throw new Error("Pipeline service binding not available for db-proxy writes");
-    }
-
-    const queryDbProxy = async (tbl: string, method: string, queryStr?: string, payload?: any) => {
-      const response = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ table: tbl, method, query: queryStr, payload }),
-      });
-      if (!response.ok) {
-        throw new Error(`db-proxy write failed: ${response.status} - ${await response.text()}`);
+    } else {
+      try {
+        const stmt = env.DB.prepare(sql);
+        const res = await stmt.bind(...values).run();
+        return res;
+      } catch (err: any) {
+        console.error(`[db-shim] D1 write query failed: ${sql}\nError: ${err.message}`);
+        throw err;
       }
-      return response.json();
-    };
-
-    if (upperQuery.includes("UPDATE TRIAGE_RESULTS")) {
-      const [approval_status, metadataStr, updated_at, id] = values;
-      const metadata = typeof metadataStr === "string" ? JSON.parse(metadataStr) : metadataStr;
-      return await queryDbProxy("triage_results", "PATCH", `id=eq.${id}`, {
-        approval_status,
-        metadata,
-        updated_at,
-      });
     }
-
-    if (
-      upperQuery.includes("INSERT INTO CONSOLIDATED_MEMORIES") ||
-      upperQuery.includes("INSERT INTO ORG_MEMORY")
-    ) {
-      const [id, tenant_id, consolidation_type, summary, topic, session_count] = values;
-      return await queryDbProxy("memory.org_memory", "POST", undefined, {
-        id,
-        tenant_id,
-        category: consolidation_type,
-        content: summary,
-        topic,
-        confidence: 0.8,
-        governance_state: "staging",
-      });
-    }
-
-    if (
-      upperQuery.includes("UPDATE CONSOLIDATED_MEMORIES") ||
-      upperQuery.includes("UPDATE ORG_MEMORY")
-    ) {
-      const [summary, topic, id, tenant_id] = values;
-      return await queryDbProxy(
-        "memory.org_memory",
-        "PATCH",
-        `id=eq.${id}&tenant_id=eq.${tenant_id}`,
-        {
-          content: summary,
-          topic,
-          updated_at: new Date().toISOString(),
-        }
-      );
-    }
-
-    if (
-      upperQuery.includes("DELETE FROM CONSOLIDATED_MEMORIES") ||
-      upperQuery.includes("DELETE FROM ORG_MEMORY")
-    ) {
-      const [id, tenant_id] = values;
-      return await queryDbProxy(
-        "memory.org_memory",
-        "DELETE",
-        `id=eq.${id}&tenant_id=eq.${tenant_id}`
-      );
-    }
-
-    if (upperQuery.includes("UPDATE FILE_VERSIONS")) {
-      const [status, id] = values;
-      return await queryDbProxy("file_versions", "PATCH", `id=eq.${id}`, {
-        status,
-        updated_at: new Date().toISOString(),
-      });
-    }
-
-    throw new Error(`[db-shim] Unsupported write query pattern: ${query}`);
   };
 }

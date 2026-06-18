@@ -1143,7 +1143,11 @@ export default {
         }
       }
     } catch (err) {
-      console.error("IP rate limiting check failed (falling back to allowed):", err);
+      console.error("IP rate limiting check failed (denying for safety):", err);
+      return new Response("Service temporarily unavailable", {
+        status: 503,
+        headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": corsOrigin },
+      });
     }
 
     // Body size limits (10 MB general, 1 MB webhooks)
@@ -1635,7 +1639,14 @@ export default {
       }
       await env.RATE_LIMITS.put(rateLimitKey, String(count + 1), { expirationTtl: 120 });
     } catch (err) {
-      console.error("Tenant rate limiting check failed (falling back to allowed):", err);
+      console.error("Tenant rate limiting check failed (denying for safety):", err);
+      return new Response(JSON.stringify({ error: "Service temporarily unavailable" }), {
+        status: 503,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": corsOrigin,
+        },
+      });
     }
 
     // Enrich request with auth context and forward

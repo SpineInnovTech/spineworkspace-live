@@ -7,8 +7,7 @@
 
 import { neon } from "@neondatabase/serverless";
 
-const NEON_CONNECTION_STRING =
-  "REMOVED-SECRET";
+const NEON_CONNECTION_STRING = process.env.NEON_CONNECTION_STRING || "";
 
 async function checkTables() {
   console.log("🔍 Checking Neon Database Tables\n");

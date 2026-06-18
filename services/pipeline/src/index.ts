@@ -155,37 +155,7 @@ interface EdgeSignal {
   updated_at: string;
 }
 
-/**
- * Mirror a canonical entity record into the D1 edge cache.
- * Called after every successful Supabase entity upsert.
- */
-async function syncToEdge(db: D1Database, entity: EdgeEntity): Promise<void> {
-  try {
-    await db
-      .prepare(
-        `INSERT INTO entity_cache (id, tenant_id, type, source_tool, source_id, data, version, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-         ON CONFLICT(id) DO UPDATE SET
-           data = excluded.data,
-           version = excluded.version,
-           updated_at = excluded.updated_at`
-      )
-      .bind(
-        entity.id,
-        entity.tenant_id,
-        entity.type,
-        entity.source_tool,
-        entity.source_id,
-        entity.data,
-        entity.version,
-        entity.updated_at
-      )
-      .run();
-  } catch (err: any) {
-    // Non-fatal: D1 mirror failure must never block the Supabase write.
-    console.error(`[EdgeSync:entity] Failed to mirror ${entity.id}: ${err.message}`);
-  }
-}
+// syncToEdge removed per DECISION 22: Cloudflare is the single product plane; Supabase mirror retired.
 
 /**
  * Sync db-proxy write results to Cloudflare D1 edge cache.
@@ -1874,78 +1844,13 @@ export default {
 
     // ── Supabase PostgREST DB Proxy (Zero Trust) ──
     if (url.pathname === "/api/v1/db-proxy" && request.method === "POST") {
-      try {
-        const body = (await request.json()) as {
-          table: string;
-          method?: "GET" | "POST" | "PATCH" | "DELETE";
-          query?: string;
-          payload?: unknown;
-          headers?: Record<string, string>;
-        };
-
-        let rawTable = body.table;
-        let isKnowledgeSchema = false;
-        if (rawTable.startsWith("knowledge.")) {
-          rawTable = rawTable.replace("knowledge.", "");
-          isKnowledgeSchema = true;
-        }
-
-        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-          return json(
-            {
-              error:
-                "Legacy Supabase db-proxy disabled (DECISION 22). Use D1 via gateway/workspace or CACHE_DB.",
-            },
-            { status: 410 }
-          );
-        }
-        const method = body.method || "GET";
-        const queryStr = body.query ? `?${body.query}` : "";
-        const targetUrl = `${env.SUPABASE_URL}/rest/v1/${rawTable}${queryStr}`;
-
-        const headers: Record<string, string> = {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-          "Content-Type": "application/json",
-          ...body.headers,
-        };
-
-        if (isKnowledgeSchema) {
-          headers["Accept-Profile"] = "knowledge";
-          headers["Content-Profile"] = "knowledge";
-        }
-
-        if (method !== "GET" && !headers["Prefer"]) {
-          headers["Prefer"] = "return=representation";
-        }
-
-        const fetchInit: RequestInit = {
-          method,
-          headers,
-        };
-
-        if (method !== "GET" && body.payload !== undefined) {
-          fetchInit.body = JSON.stringify(body.payload);
-        }
-
-        const res = await fetch(targetUrl, fetchInit);
-
-        if (!res.ok) {
-          const errText = await res.text();
-          return json({ error: errText }, { status: res.status });
-        }
-
-        const data = await res.json();
-
-        // Edge sync mirrored tables asynchronously
-        if (method !== "GET" && env.CACHE_DB && Array.isArray(data)) {
-          _ctx.waitUntil(syncDbProxyWriteToEdge(env.CACHE_DB, body.table, method, data));
-        }
-
-        return json(data);
-      } catch (err: any) {
-        return json({ error: err.message }, { status: 500 });
-      }
+      return json(
+        {
+          error:
+            "Legacy Supabase db-proxy disabled (DECISION 22). All services must query and write to D1 directly.",
+        },
+        { status: 410 }
+      );
     }
 
     // ── Memory Write Endpoint (Intelligence/Continuity → Pipeline → D1) ──

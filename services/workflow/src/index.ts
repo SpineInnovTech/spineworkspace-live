@@ -904,140 +904,89 @@ async function handleApproval(
   tenantId: string,
   userId: string
 ): Promise<Response> {
-  // Legacy Supabase path for actions/decision_memory — graceful degradation during desupabase.
-  // Real governance now routes through proposals (D1) + TenantBrainDO + HITL in iw-agent-runtime.
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    console.warn(
-      "[workflow] handleApproval: no Supabase — using D1 degradation (no actions table yet)"
-    );
-    // TODO: when governance D1 schema ready, write to proposals or actions_d1 equivalent here.
-    return new Response(
-      JSON.stringify({ success: true, degraded: true, action_id: body.action_id }),
-      { status: 200 }
-    );
+  const newStatus = body.decision === "approve" ? "approved" : "rejected";
+  const now = new Date().toISOString();
+  let data: any = null;
+
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `UPDATE approval_queue SET status = ?, approved_by = ?, approved_at = ?, draft_only = 0, updated_at = ? WHERE id = ? AND tenant_id = ?`
+      )
+        .bind(newStatus, userId, now, now, body.action_id, tenantId)
+        .run();
+
+      data = await env.DB.prepare(
+        `SELECT id, proposal_type, payload FROM approval_queue WHERE id = ? AND tenant_id = ?`
+      )
+        .bind(body.action_id, tenantId)
+        .first();
+    } catch (dbErr: any) {
+      console.error("[Workflow:handleApproval] D1 update failed:", dbErr);
+      return new Response(JSON.stringify({ error: dbErr.message }), { status: 500 });
+    }
   }
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    return new Response(
-      JSON.stringify({
-        success: true,
-        degraded: true,
-        action_id: body.action_id,
-        note: "legacy actions table skipped",
-      }),
-      { status: 200 }
-    );
-  }
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
-  const newStatus = body.decision === "approve" ? "approved" : "denied";
-
-  const { data, error } = await supabase
-    .from("actions")
-    .update({
-      status: newStatus,
-      approved_by: userId,
-      approved_at: new Date().toISOString(),
-      approval_token: body.decision === "approve" ? crypto.randomUUID() : null,
-      approval_reason: body.reason || null,
-    })
-    .eq("id", body.action_id)
-    .eq("tenant_id", tenantId)
-    .select()
-    .single();
-
-  if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
-
-  // If approved, send to Act queue for execution
   if (body.decision === "approve" && data) {
+    const payloadParsed =
+      typeof data.payload === "string" ? JSON.parse(data.payload) : data.payload;
     await env.ACT_QUEUE.send({
       action_id: data.id,
       tenant_id: tenantId,
-      action_type: data.action_type,
-      target_tool: data.target_tool,
-      payload: data.payload,
-      approval_token: data.approval_token,
+      action_type: data.proposal_type || "general",
+      target_tool: "pipeline",
+      payload: payloadParsed,
+      approval_token: crypto.randomUUID(),
     });
   }
 
-  // ADJUST: If denied, create a learning signal so Think can adapt
-  if (body.decision === "deny" && data) {
-    // Write feedback to decision_memory for Think to learn from
+  if (body.decision === "deny" && data && env.THINK) {
+    env.THINK.fetch(
+      new Request("http://think/v1/decisions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": tenantId,
+        },
+        body: JSON.stringify({
+          type: "rejection_feedback",
+          action_id: data.id,
+          action_type: data.proposal_type || "general",
+          rejected_by: userId,
+          reason: body.reason || "No reason provided",
+        }),
+      })
+    ).catch(() => {});
+  }
+
+  if (env.DB && data) {
     try {
-      const evidenceData = {
-        action_id: data.id,
-        action_type: data.action_type,
-        payload: data.payload,
-      };
-      const evidenceStr = JSON.stringify(evidenceData);
-      const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(evidenceStr));
-      const evidenceHash = Array.from(new Uint8Array(hashBuf))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-
-      await supabase.from("decision_memory").insert({
-        tenant_id: tenantId,
-        decision_type: "reactive",
-        decision_domain: data.action_type || "general",
-        decision_title: `Rejected: ${data.action_type}`,
-        decision_summary: `User denied this recommendation`,
-        entity_type: resolveEntityTypeAlias(data.payload?.entity_type || "activity"),
-        entity_id: data.payload?.entity_id || data.payload?.spine_id || data.id,
-        evidence_snapshot: evidenceData,
-        evidence_hash: evidenceHash,
-        decided_by: userId,
-        approval_mode: "manual",
-        confidence_at_decision: 0,
-        was_correct: "pending",
-        action_id: data.id,
-        action_type: data.action_type,
-      });
-      console.log(`[ADJUST] Learning signal created for rejected action ${data.id}`);
-    } catch {
-      /* non-blocking */
-    }
-
-    // Notify Think service of the rejection (so it can adjust future recommendations)
-    if (env.THINK) {
-      env.THINK.fetch(
-        new Request("http://think/v1/decisions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-tenant-id": tenantId,
-          },
-          body: JSON.stringify({
-            type: "rejection_feedback",
-            action_id: data.id,
-            action_type: data.action_type,
-            rejected_by: userId,
-            reason: body.reason || "No reason provided",
+      await env.DB.prepare(
+        `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, actor_type, target_id, target_type, approval_id, metadata, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          crypto.randomUUID(),
+          tenantId,
+          newStatus,
+          userId,
+          "user",
+          body.action_id,
+          "approval_queue",
+          body.action_id,
+          JSON.stringify({
+            action_type: data.proposal_type || "general",
+            decision: body.decision,
+            reason: body.reason || null,
+            domain: body.domain || null,
+            viewId: body.viewId || null,
           }),
-        })
-      ).catch(() => {
-        /* non-blocking */
-      });
+          now
+        )
+        .run();
+    } catch (auditErr: any) {
+      console.error("[Workflow:handleApproval] D1 audit_log failed:", auditErr);
     }
-  }
-
-  // Audit log
-  try {
-    await supabase.from("audit_log").insert({
-      tenant_id: tenantId,
-      user_id: userId,
-      action: `action.${body.decision}`,
-      resource_type: "action",
-      resource_id: body.action_id,
-      metadata: {
-        action_type: data?.action_type,
-        decision: body.decision,
-        reason: body.reason || null,
-        domain: body.domain || null,
-        viewId: body.viewId || null,
-      },
-    });
-  } catch {
-    /* non-blocking audit */
   }
 
   return new Response(JSON.stringify({ status: newStatus, action: data }), {
@@ -1056,7 +1005,7 @@ async function getApprovalHistory(
   try {
     if (env.DB) {
       const res = await env.DB.prepare(
-        "SELECT * FROM actions WHERE tenant_id = ? AND status = ? ORDER BY approved_at DESC LIMIT ?"
+        "SELECT * FROM approval_queue WHERE tenant_id = ? AND status = ? ORDER BY approved_at DESC LIMIT ?"
       )
         .bind(tenantId, status, limit)
         .all();
@@ -1213,49 +1162,12 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
       ? [...new Set([...existingConnectors, provider])]
       : [...new Set([...Object.keys(existingConnectors), provider])];
 
-    if (env.EDGE_DB) {
-      await env.EDGE_DB.prepare(
+    if (env.DB) {
+      await env.DB.prepare(
         `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
       )
         .bind(JSON.stringify(updatedConnectors), tenantId)
         .run();
-    } else if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-      // Legacy fallback during migration window
-      const { createClient } = await import("@supabase/supabase-js");
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-      await supabase
-        .from("tenant_spine_config")
-        .update({
-          connected_connectors: updatedConnectors,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("tenant_id", tenantId);
-
-      // 4/5. Legacy RPCs only on Supabase path (D1 reimpl pending)
-      for (const entityType of config.entity_types) {
-        try {
-          await supabase.rpc("record_spine_field_observation", {
-            p_tenant_id: tenantId,
-            p_entity_type: entityType,
-            p_field_key: "source",
-            p_field_path: "source",
-            p_data_type: "string",
-            p_sample_value: provider,
-            p_source_system: provider,
-          });
-        } catch {
-          /* ignore if function doesn't exist */
-        }
-      }
-      try {
-        await supabase.rpc("provision_tenant_spine", {
-          p_tenant_id: tenantId,
-          p_entity_types: config.entity_types,
-          p_priority_fields: config.priority_fields,
-        });
-      } catch {
-        /* non-blocking */
-      }
     }
 
     // 6. Trigger initial sync if Flow A
@@ -1355,37 +1267,6 @@ async function getOnboardingState(env: Env, tenantId: string): Promise<Response>
     }
   }
 
-  // Legacy Supabase (guarded)
-  if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-    try {
-      const { createClient } = await import("@supabase/supabase-js");
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-      const { data, error } = await supabase
-        .from("tenant_onboarding_state")
-        .select("*")
-        .eq("tenant_id", tenantId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .single();
-
-      if (error && error.code !== "PGRST116") {
-        // non-fatal
-      }
-      return new Response(
-        JSON.stringify({
-          onboarding: data || {
-            status: "not_started",
-            current_step: "identity",
-            completed_steps: [],
-          },
-        }),
-        { headers: { "Content-Type": "application/json" } }
-      );
-    } catch (err: any) {
-      console.warn("[Workflow] legacy Supabase getOnboardingState:", err);
-    }
-  }
-
   return new Response(
     JSON.stringify({
       onboarding: { status: "not_started", current_step: "identity", completed_steps: [] },
@@ -1453,57 +1334,14 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
       }
     }
 
-    // Legacy Supabase profile + onboarding (guarded, non-blocking)
-    if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-      try {
-        const { createClient } = await import("@supabase/supabase-js");
-        const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
-        try {
-          await supabase.from("tenant_onboarding_state").upsert(
-            {
-              tenant_id: tenantId,
-              status: "completed",
-              completed_at: new Date().toISOString(),
-              preferences: body.preferences || {},
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "tenant_id" }
-          );
-        } catch (stateErr) {
-          console.warn("[Workflow] legacy tenant_onboarding_state:", stateErr);
-        }
-
-        try {
-          await supabase
-            .from("profiles")
-            .update({ preferences: body.preferences || {} })
-            .eq("tenant_id", tenantId);
-        } catch (profileErr) {
-          console.warn("[Workflow] legacy profiles:", profileErr);
-        }
-
-        if (!connectorsConfig) {
-          const { data: onboardingState } = await supabase
-            .from("tenant_onboarding_state")
-            .select("connectors_config")
-            .eq("tenant_id", tenantId)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .single();
-          connectorsConfig = onboardingState?.connectors_config;
-        }
-      } catch (legacyErr) {
-        console.warn("[Workflow] legacy Supabase completeOnboarding:", legacyErr);
-      }
-    }
-
     // Get connectors from (D1 or legacy) config — modern path uses connector fetch (queues)
-    const connectorsToSync = Array.isArray(onboardingStateConnectors)
-      ? onboardingStateConnectors
-      : Array.isArray(connectorsConfig)
-        ? connectorsConfig
-        : [];
+    let connectorsToSync = Array.isArray(connectorsConfig) ? connectorsConfig : [];
+    if (connectorsToSync.length === 0 && body.preferences?.connectors) {
+      connectorsToSync = body.preferences.connectors.map((p: string) => ({
+        provider: p,
+        flowType: "A",
+      }));
+    }
 
     // Create background sync via loader (D1/queue path, no Supabase sync_jobs)
     const backgroundJobs: Array<{ jobId: string; type: string; status: string }> = [];
@@ -1527,7 +1365,7 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
             })
           );
           if (res.ok) {
-            const jobData = await res.json().catch(() => ({}));
+            const jobData = (await res.json().catch(() => ({}))) as any;
             backgroundJobs.push({
               jobId: jobData.jobId || jobData.id || `bg-${connector.provider}`,
               type: "CONTINUOUS_SYNC",
@@ -1659,50 +1497,43 @@ async function getEvidence(
   pathname: string,
   params: URLSearchParams
 ): Promise<Response> {
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  if (!env.DB) {
+    return new Response(JSON.stringify({ error: "D1 not configured" }), { status: 500 });
+  }
 
   // Extract entityId from path: /api/v1/cognitive/evidence/:entityId
   const entityId = pathname.split("/").pop();
   const entityType = params.get("type");
 
   try {
-    let query = supabase
-      .from("audit_log")
-      .select("*")
-      .eq("tenant_id", tenantId)
-      .order("created_at", { ascending: false })
-      .limit(50);
+    let query = "SELECT * FROM audit_log WHERE tenant_id = ?";
+    const queryParams: any[] = [tenantId];
 
     if (entityId && entityId !== "evidence") {
-      query = query.eq("resource_id", entityId);
+      query += " AND target_id = ?";
+      queryParams.push(entityId);
     }
     if (entityType) {
-      query = query.eq("resource_type", entityType);
+      query += " AND target_type = ?";
+      queryParams.push(entityType);
     }
 
-    const { data, error } = await query;
+    query += " ORDER BY created_at DESC LIMIT 50";
 
-    if (error) {
-      return new Response(JSON.stringify({ error: error.message }), { status: 500 });
-    }
+    const { results } = await env.DB.prepare(query)
+      .bind(...queryParams)
+      .all();
 
-    const evidence = (data || []).map((entry: any) => ({
+    const evidence = (results || []).map((entry: any) => ({
       id: entry.id,
-      type: entry.action,
-      source: entry.resource_type || "system",
-      source_type: entry.resource_type || "system",
-      content:
-        typeof entry.metadata === "object"
-          ? JSON.stringify(entry.metadata)
-          : entry.metadata || entry.action,
-      confidence: 85,
-      created_at: entry.created_at,
+      type: entry.event_type,
+      source: entry.target_type || "system",
+      source_type: entry.target_type || "system",
+      content: entry.metadata || entry.event_type,
       timestamp: entry.created_at,
-      link: null,
     }));
 
-    return new Response(JSON.stringify(evidence), {
+    return new Response(JSON.stringify({ success: true, evidence }), {
       headers: { "Content-Type": "application/json" },
     });
   } catch (err: any) {
@@ -1757,10 +1588,8 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
   }
   const config = await getTenantSpineConfigJson(env, tenantId);
   const resolvedSchema = await resolveTenantAdaptiveSchema({
-    supabaseUrl: env.SUPABASE_URL,
-    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
-    tenantId,
     db: env.DB,
+    tenantId,
   });
   const allowedEntityTypes =
     resolvedSchema?.allowedEntityTypes ??
@@ -1826,41 +1655,57 @@ async function getGoalsAndMetrics(env: Env, tenantId: string): Promise<Response>
   if (!tenantId) {
     return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
   }
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!env.DB) {
     return new Response(JSON.stringify({ goals: [], metrics: [] }), {
       headers: { "Content-Type": "application/json" },
     });
   }
-  const headers: Record<string, string> = {
-    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-    "Content-Type": "application/json",
-    "Accept-Profile": "spine",
-    "Content-Profile": "spine",
-  };
   try {
-    const [goalsRes, metricsRes] = await Promise.all([
-      fetch(
-        `${env.SUPABASE_URL}/rest/v1/goal?tenant_id=eq.${tenantId}&order=created_at.desc&limit=50`,
-        { headers }
-      ),
-      fetch(
-        `${env.SUPABASE_URL}/rest/v1/metric?tenant_id=eq.${tenantId}&order=created_at.desc&limit=100`,
-        { headers }
-      ),
-    ]);
-    const goals = goalsRes.ok ? await goalsRes.json() : [];
-    const metrics = metricsRes.ok ? await metricsRes.json() : [];
+    const goalsResult = await env.DB.prepare(
+      "SELECT * FROM entities WHERE tenant_id = ? AND type = 'goal' ORDER BY created_at DESC LIMIT 50"
+    )
+      .bind(tenantId)
+      .all();
+
+    const decideGoals = await env.DB.prepare(
+      "SELECT * FROM decide_data WHERE tenant_id = ? AND type = 'goal' ORDER BY created_at DESC LIMIT 50"
+    )
+      .bind(tenantId)
+      .all();
+
+    const goals = [...(goalsResult.results || []), ...(decideGoals.results || [])];
+
+    const kpisResult = await env.DB.prepare(
+      "SELECT * FROM decide_data WHERE tenant_id = ? AND type = 'kpi' ORDER BY created_at DESC LIMIT 100"
+    )
+      .bind(tenantId)
+      .all();
+
     return new Response(
       JSON.stringify({
-        goals: Array.isArray(goals) ? goals : [],
-        metrics: Array.isArray(metrics) ? metrics : [],
+        goals: goals.map((g: any) => ({
+          id: g.id,
+          tenant_id: g.tenant_id,
+          title: g.title || g.name,
+          description: g.description || null,
+          status: g.status,
+          created_at: g.created_at,
+        })),
+        metrics: (kpisResult.results || []).map((m: any) => ({
+          id: m.id,
+          tenant_id: m.tenant_id,
+          key: m.name,
+          value: m.revenue || m.investment || 0,
+          category: m.category || "general",
+          created_at: m.created_at,
+        })),
       }),
       { headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
+    console.error("[Workflow] getGoalsAndMetrics D1 failed:", err);
     return new Response(JSON.stringify({ goals: [], metrics: [], error: err.message }), {
-      status: 200,
+      status: 500,
       headers: { "Content-Type": "application/json" },
     });
   }
@@ -1943,9 +1788,6 @@ async function initializeWorkspace(
     body = {};
   }
 
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
   try {
     const connectedApps = body.connectedApps || [];
     const role = body.role || "business-ops";
@@ -1968,59 +1810,54 @@ async function initializeWorkspace(
         ? body.departments
         : activeCtxToDepartments(activeCtx);
 
-    const upsertData: Record<string, any> = {
-      tenant_id: tenantId,
+    const depthMatrixSnapshot = {
       domains: departments,
-      active_ctx: activeCtx,
-      org_type: orgType,
-      schema_version: "1",
-      depth_matrix_snapshot: {
-        domains: departments,
-        connected_connectors: connectedApps,
-        industry,
-        company_size: companySize,
-        desired_outcome: desiredOutcome ?? undefined,
-        workspace_name: workspaceName ?? undefined,
-        workspace_type: workspaceType ?? undefined,
-        link_knowledge_ui_to_entity360: linkKnowledgeUIToEntity360 === "yes",
-        version: 2,
-      },
       connected_connectors: connectedApps,
-      updated_at: new Date().toISOString(),
+      industry,
+      company_size: companySize,
+      desired_outcome: desiredOutcome ?? undefined,
+      workspace_name: workspaceName ?? undefined,
+      workspace_type: workspaceType ?? undefined,
+      link_knowledge_ui_to_entity360: linkKnowledgeUIToEntity360 === "yes",
+      version: 2,
     };
 
-    // Add industry-aware columns (require migration 054)
-    if (industry) upsertData.industry = industry;
-    if (companySize) upsertData.company_size = companySize;
-    if (userType) upsertData.user_type = userType;
-
-    await supabase.from("tenant_spine_config").upsert(upsertData, { onConflict: "tenant_id" });
-
-    // Audit log — best-effort, non-blocking (column names match 001_supabase_schema.sql)
-    try {
-      await supabase.from("audit_log").insert({
-        tenant_id: tenantId,
-        user_id: null,
-        action: "workspace.initialize",
-        resource_type: "workspace",
-        resource_id: tenantId,
-        metadata: {
-          connectedApps,
-          role,
-          userName,
-          activeCtx,
-          departments,
-          industry,
-          companySize,
-          userType,
-          desiredOutcome,
-          workspaceName,
-          workspaceType,
-          linkKnowledgeUIToEntity360,
-        },
-      });
-    } catch (auditErr) {
-      console.warn("[Workflow] audit_log insert failed (non-blocking):", auditErr);
+    // Audit log: workspace.initialized event (non-blocking)
+    if (env.DB) {
+      try {
+        await env.DB.prepare(
+          `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, actor_type, target_id, target_type, approval_id, metadata, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(
+            crypto.randomUUID(),
+            tenantId,
+            "workspace.initialized",
+            userId,
+            "user",
+            tenantId,
+            "workspace",
+            null,
+            JSON.stringify({
+              connectedApps,
+              role,
+              userName,
+              activeCtx,
+              departments,
+              industry,
+              companySize,
+              userType,
+              desiredOutcome,
+              workspaceName,
+              workspaceType,
+              linkKnowledgeUIToEntity360,
+            }),
+            new Date().toISOString()
+          )
+          .run();
+      } catch (auditErr) {
+        console.warn("[Workflow] audit_log insert failed (non-blocking):", auditErr);
+      }
     }
 
     return new Response(
@@ -2138,37 +1975,15 @@ const TENANT_DOMAIN_TO_READINESS_KEY: Record<string, string> = {
 };
 
 async function getReadiness(env: Env, tenantId: string): Promise<Response> {
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
   try {
-    // Phase 2 hardening: scope readiness to tenant's Spine domains only; spine per (industry, department)
     const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
-    const tenantDomains = tenantConfig.domains ?? [];
-    const industry = tenantConfig.industry ?? null;
-    const allowedKeys = new Set<string>(
-      tenantDomains.length > 0
-        ? tenantDomains.map((d) => TENANT_DOMAIN_TO_READINESS_KEY[d] || d)
-        : Object.keys(DOMAIN_SPINE_CONFIG)
-    );
-
-    // Observed = tenant-grown schema (spine_schema_registry). Schema grows with syncs; router picks it up.
-    const { data: observedRows } = await supabase
-      .from("spine_schema_registry")
-      .select("entity_type, field_path, field_key")
-      .eq("tenant_id", tenantId);
-
-    const observedByType: Record<string, Set<string>> = {};
-    const grownEntityTypes = new Set<string>();
-    for (const o of observedRows || []) {
-      const et = o.entity_type as string;
-      const field = (o.field_path as string) || (o.field_key as string);
-      if (et) grownEntityTypes.add(et);
-      if (et && field) {
-        if (!observedByType[et]) observedByType[et] = new Set();
-        observedByType[et].add(field);
-      }
-    }
+    const tenantDomains = tenantConfig?.domains ?? [];
+    const industry = tenantConfig?.industry ?? null;
+    const allowedKeys = new Set(tenantDomains);
+    const grownSchema = await getTenantGrownSchema(env, tenantId);
+    const observedByType = grownSchema.fieldsByEntity;
+    const observedRows = Array.from(grownSchema.entityTypes);
+    const grownEntityTypes = grownSchema.entityTypes;
 
     const domainReadiness: Record<string, any> = {};
     for (const [domain, baseConfig] of Object.entries(DOMAIN_SPINE_CONFIG)) {

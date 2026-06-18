@@ -123,7 +123,9 @@ mkdirSync(OUT, { recursive: true });
 
   console.log("\n=== ALL TEXT IN MOCKUP (sorted top-to-bottom) ===");
   for (const it of items) {
-    console.log(`y=${String(it.y).padStart(4)} x=${String(it.x).padStart(4)}  [${it.tag} ${it.fs} ${it.fw}]  "${it.text}"`);
+    console.log(
+      `y=${String(it.y).padStart(4)} x=${String(it.x).padStart(4)}  [${it.tag} ${it.fs} ${it.fw}]  "${it.text}"`
+    );
   }
 
   await browser.close();

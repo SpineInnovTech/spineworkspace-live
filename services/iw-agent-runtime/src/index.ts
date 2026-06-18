@@ -36,33 +36,31 @@ app.use("*", async (c, next) => {
   const authHeader = c.req.header("Authorization");
   const agentKey = c.req.header("X-IW-Agent-Key");
 
-  if (c.env.JWT_SECRET) {
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return c.json({ error: "Unauthorized: Missing or invalid Authorization header" }, 401);
-    }
-    const token = authHeader.split(" ")[1];
-    const isValid = await verifySignature(token, c.env.JWT_SECRET);
-    if (!isValid) {
-      return c.json({ error: "Unauthorized: Signature validation failed" }, 401);
-    }
+  // SECURITY: JWT_SECRET is REQUIRED. No fallback auth path.
+  if (!c.env.JWT_SECRET) {
+    console.error("[Runtime Auth] CRITICAL: JWT_SECRET is not configured. Rejecting request.");
+    return c.json({ error: "Server misconfiguration: authentication unavailable" }, 503);
+  }
 
-    // Decode and verify tenant_id claim in JWT matches path/header tenantId
-    try {
-      const parts = token.split(".");
-      const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-      const jwtTenant = payload.tenantId || payload.tenant_id;
-      if (jwtTenant && jwtTenant !== tenantId) {
-        return c.json({ error: "Unauthorized: Tenant ID mismatch in JWT" }, 403);
-      }
-    } catch {
-      return c.json({ error: "Unauthorized: Invalid JWT payload structure" }, 401);
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return c.json({ error: "Unauthorized: Missing or invalid Authorization header" }, 401);
+  }
+  const token = authHeader.split(" ")[1];
+  const isValid = await verifySignature(token, c.env.JWT_SECRET);
+  if (!isValid) {
+    return c.json({ error: "Unauthorized: Signature validation failed" }, 401);
+  }
+
+  // Decode and verify tenant_id claim in JWT matches path/header tenantId
+  try {
+    const parts = token.split(".");
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const jwtTenant = payload.tenantId || payload.tenant_id;
+    if (jwtTenant && jwtTenant !== tenantId) {
+      return c.json({ error: "Unauthorized: Tenant ID mismatch in JWT" }, 403);
     }
-  } else if (agentKey) {
-    // Fallback to shared API key verification if JWT_SECRET is not configured
-    const expectedKey = c.env.DEFAULT_TENANT_ID || "iw-customer-zero";
-    if (agentKey !== expectedKey && agentKey !== c.env.ENVIRONMENT) {
-      return c.json({ error: "Unauthorized: Invalid agent key" }, 401);
-    }
+  } catch {
+    return c.json({ error: "Unauthorized: Invalid JWT payload structure" }, 401);
   }
 
   await next();
