@@ -14,8 +14,9 @@ import { Hono } from "hono";
 
 interface Env {
   D1?: D1Database;
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // Legacy Supabase for merges/entities during desupabase. D1 merge_candidates + entity_* tables preferred (see pipeline/spine).
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   SPINE?: Fetcher;
 }
 
@@ -152,29 +153,33 @@ identity.post("/v1/identity/candidates/:id/merge", async (c) => {
   const secondarySource = isPrimaryA ? candidate.source_b : candidate.source_a;
   const secondaryExternalId = isPrimaryA ? candidate.external_id_b : candidate.external_id_a;
 
-  // Record the merge in Supabase for audit
+  // Record the merge in Supabase for audit (legacy; D1 merge_candidates is primary)
   try {
-    await fetch(`${c.env.SUPABASE_URL}/rest/v1/entity_merges`, {
-      method: "POST",
-      headers: {
-        apikey: c.env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_ROLE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({
-        tenant_id: tenantId,
-        entity_type: candidate.entity_type,
-        primary_source: body.primary_source,
-        primary_external_id: body.primary_external_id,
-        secondary_source: secondarySource,
-        secondary_external_id: secondaryExternalId,
-        merge_strategy: body.merge_strategy || "keep_primary",
-        confidence: candidate.confidence,
-        merged_by: userId,
-        merged_at: new Date().toISOString(),
-      }),
-    });
+    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
+      await fetch(`${c.env.SUPABASE_URL}/rest/v1/entity_merges`, {
+        method: "POST",
+        headers: {
+          apikey: c.env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          tenant_id: tenantId,
+          entity_type: candidate.entity_type,
+          primary_source: body.primary_source,
+          primary_external_id: body.primary_external_id,
+          secondary_source: secondarySource,
+          secondary_external_id: secondaryExternalId,
+          merge_strategy: body.merge_strategy || "keep_primary",
+          confidence: candidate.confidence,
+          merged_by: userId,
+          merged_at: new Date().toISOString(),
+        }),
+      });
+    } else {
+      console.warn("[Identity] Supabase merge audit skipped (no keys — using D1 merge_candidates)");
+    }
   } catch (err) {
     console.warn("[Identity] Failed to record merge in Supabase:", err);
   }
@@ -297,6 +302,9 @@ async function fetchEntity(
   source: string,
   externalId: string
 ): Promise<Record<string, any> | null> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return null; // D1 entities (domain_data) + merge_candidates are the source of truth
+  }
   try {
     const res = await fetch(
       `${env.SUPABASE_URL}/rest/v1/entities?tenant_id=eq.${tenantId}&source=eq.${source}&source_id=eq.${externalId}&select=*&limit=1`,
