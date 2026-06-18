@@ -248,9 +248,13 @@ jobs:
             service=$(basename $(dirname "$config"))
             echo "🚀 Deploying $service..."
             
-            # Check if environment section exists
+            # Check if environment section exists (with support for prod/test mappings)
             if grep -q "\[env\.${DEPLOY_ENV}\]" "$config"; then
               ENV_FLAG="--env ${DEPLOY_ENV}"
+            elif [[ "${DEPLOY_ENV}" == "production" ]] && grep -q "\[env\.prod\]" "$config"; then
+              ENV_FLAG="--env prod"
+            elif [[ "${DEPLOY_ENV}" == "staging" ]] && grep -q "\[env\.test\]" "$config"; then
+              ENV_FLAG="--env test"
             else
               ENV_FLAG=""
             fi
