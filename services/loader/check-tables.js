@@ -7,8 +7,7 @@
 
 import { neon } from "@neondatabase/serverless";
 
-const NEON_CONNECTION_STRING =
-  "postgresql://neondb_owner:npg_lPt4jLcO5dei@ep-broad-waterfall-ahejsgy6-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require";
+const NEON_CONNECTION_STRING = process.env.NEON_CONNECTION_STRING || "";
 
 async function checkTables() {
   console.log("🔍 Checking Neon Database Tables\n");

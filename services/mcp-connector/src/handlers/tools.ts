@@ -71,29 +71,19 @@ async function getApprovedOnlyKnowledgePolicy(
   tenantId: string,
   log: Log
 ): Promise<boolean> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!env.DB) {
     return false;
   }
 
   try {
-    const url = new URL(`${env.SUPABASE_URL}/rest/v1/tenant_spine_config`);
-    url.searchParams.set("select", "depth_matrix_snapshot");
-    url.searchParams.set("tenant_id", `eq.${tenantId}`);
-    url.searchParams.set("limit", "1");
+    const row = await env.DB.prepare(
+      "SELECT depth_matrix_snapshot FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1"
+    )
+      .bind(tenantId)
+      .first<{ depth_matrix_snapshot: string | null }>();
 
-    const response = await fetch(url.toString(), {
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!response.ok) return false;
-    const rows = (await response.json()) as Array<{
-      depth_matrix_snapshot?: Record<string, unknown>;
-    }>;
-    const snapshot = rows[0]?.depth_matrix_snapshot ?? {};
+    if (!row?.depth_matrix_snapshot) return false;
+    const snapshot = JSON.parse(row.depth_matrix_snapshot) || {};
     const approvedOnly =
       snapshot.limit_flow_c_to_approved_memory ??
       snapshot.flow_c_approved_only ??
@@ -102,7 +92,7 @@ async function getApprovedOnlyKnowledgePolicy(
       snapshot.knowledge_ui_approved_only;
     return readBooleanFlag(approvedOnly);
   } catch (error) {
-    log.warn("Failed to resolve approved-only Flow C policy", {
+    log.warn("Failed to resolve approved-only Flow C policy from D1", {
       tenant_id: tenantId,
       error: error instanceof Error ? error.message : String(error),
     });
@@ -2165,100 +2155,57 @@ export async function readConversational(
   env: Bindings,
   log: Log
 ): Promise<{ items: unknown[]; count: number }> {
-  if (env.DB) {
-    try {
-      let query = "SELECT * FROM conversational_memory WHERE tenant_id = ?";
-      const params: any[] = [input.tenant_id];
-      if (input.session_id) {
-        query += " AND session_id = ?";
-        params.push(input.session_id);
-      }
-      if (input.user_id) {
-        query += " AND user_id = ?";
-        params.push(input.user_id);
-      }
-      query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
-      params.push(input.limit, input.offset);
+  if (!env.DB) {
+    throw new Error("D1 database not available");
+  }
 
-      const stmt = env.DB.prepare(query);
-      const { results } = await stmt.bind(...params).all();
-
-      const items = (results || []).map((row: any) => {
-        if (row.metadata && typeof row.metadata === "string") {
-          try {
-            row.metadata = JSON.parse(row.metadata);
-          } catch {}
-        }
-        return row;
-      });
-
-      // Count query
-      let countQuery = "SELECT COUNT(*) as count FROM conversational_memory WHERE tenant_id = ?";
-      const countParams: any[] = [input.tenant_id];
-      if (input.session_id) {
-        countQuery += " AND session_id = ?";
-        countParams.push(input.session_id);
-      }
-      if (input.user_id) {
-        countQuery += " AND user_id = ?";
-        countParams.push(input.user_id);
-      }
-      const countRes = await env.DB.prepare(countQuery)
-        .bind(...countParams)
-        .first<{ count: number }>();
-      const count = countRes?.count ?? items.length;
-
-      return { items, count };
-    } catch (err: any) {
-      log.warn("D1 read_conversational failed, falling back to Supabase", { error: err.message });
+  try {
+    let query = "SELECT * FROM conversational_memory WHERE tenant_id = ?";
+    const params: any[] = [input.tenant_id];
+    if (input.session_id) {
+      query += " AND session_id = ?";
+      params.push(input.session_id);
     }
+    if (input.user_id) {
+      query += " AND user_id = ?";
+      params.push(input.user_id);
+    }
+    query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+    params.push(input.limit, input.offset);
+
+    const stmt = env.DB.prepare(query);
+    const { results } = await stmt.bind(...params).all();
+
+    const items = (results || []).map((row: any) => {
+      if (row.metadata && typeof row.metadata === "string") {
+        try {
+          row.metadata = JSON.parse(row.metadata);
+        } catch {}
+      }
+      return row;
+    });
+
+    // Count query
+    let countQuery = "SELECT COUNT(*) as count FROM conversational_memory WHERE tenant_id = ?";
+    const countParams: any[] = [input.tenant_id];
+    if (input.session_id) {
+      countQuery += " AND session_id = ?";
+      countParams.push(input.session_id);
+    }
+    if (input.user_id) {
+      countQuery += " AND user_id = ?";
+      countParams.push(input.user_id);
+    }
+    const countRes = await env.DB.prepare(countQuery)
+      .bind(...countParams)
+      .first<{ count: number }>();
+    const count = countRes?.count ?? items.length;
+
+    return { items, count };
+  } catch (err: any) {
+    log.error("D1 read_conversational failed:", err);
+    throw err;
   }
-
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
-  }
-
-  const url = new URL(`${env.SUPABASE_URL}/rest/v1/conversational_memory`);
-  url.searchParams.set("select", "*");
-  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
-  if (input.session_id) url.searchParams.set("session_id", `eq.${input.session_id}`);
-  if (input.user_id) url.searchParams.set("user_id", `eq.${input.user_id}`);
-  url.searchParams.set("order", "created_at.asc");
-  url.searchParams.set("limit", String(input.limit));
-  url.searchParams.set("offset", String(input.offset));
-
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-    },
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    log.error("memory.read_conversational failed", { status: response.status, error: errText });
-    throw new Error(`Supabase error ${response.status}: ${errText}`);
-  }
-
-  const items = (await response.json()) as unknown[];
-
-  // Get count
-  const countUrl = new URL(`${env.SUPABASE_URL}/rest/v1/conversational_memory`);
-  countUrl.searchParams.set("select", "id");
-  countUrl.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
-  if (input.session_id) countUrl.searchParams.set("session_id", `eq.${input.session_id}`);
-  const countRes = await fetch(countUrl.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      Accept: "application/vnd.pgrst.array+json",
-      Prefer: "count=exact",
-    },
-  });
-  const countHeader = countRes.headers.get("content-range");
-  const count = countHeader ? parseInt(countHeader.split("/")[1] || "0", 10) : items.length;
-
-  return { items, count };
 }
 
 /**
@@ -2269,69 +2216,38 @@ export async function upsertOrg(
   env: Bindings,
   log: Log
 ): Promise<{ id: string; updated_at: string }> {
-  if (env.PIPELINE) {
-    const body = {
-      tenant_id: input.tenant_id,
-      category: input.category,
-      topic: input.topic,
-      content: input.content,
-      source_session_id: input.source || "mcp-connector",
-      confidence: input.confidence ?? 0.8,
-      tier: input.tier || "standard",
-      governance_state: input.governance_state,
-      metadata: input.metadata || {},
-      updated_at: new Date().toISOString(),
-    };
-    try {
-      const data = await queryDbProxy(env, "memory.org_memory", "POST", undefined, body, {
-        Prefer: "resolution=merge-duplicates,return=representation",
-      });
-      const rows = Array.isArray(data) ? data : [data];
-      if (!rows[0]) throw new Error("No data returned from db-proxy upsert");
-      return rows[0];
-    } catch (err: any) {
-      log.error("memory.upsert_org failed", { error: err.message });
-      throw err;
-    }
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
-  }
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
 
-  const url = `${env.SUPABASE_URL}/rest/v1/org_memory`;
-  const body = {
+  await env.DB.prepare(
+    `INSERT INTO org_memory (id, tenant_id, category, topic, content, source_session_id, confidence, tier, governance_state, metadata, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      id,
+      input.tenant_id,
+      input.category,
+      input.topic,
+      input.content,
+      input.source || "mcp-connector",
+      input.confidence ?? 0.8,
+      input.tier || "standard",
+      input.governance_state || "staging",
+      JSON.stringify(input.metadata || {}),
+      now,
+      now
+    )
+    .run();
+
+  log.info("memory.upsert_org → D1", {
+    id,
     tenant_id: input.tenant_id,
-    category: input.category,
-    topic: input.topic,
-    content: input.content,
-    source_session_id: input.source || "mcp-connector",
-    confidence: input.confidence ?? 0.8,
-    tier: input.tier || "standard",
-    governance_state: input.governance_state,
-    metadata: input.metadata || {},
-    updated_at: new Date().toISOString(),
-  };
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates,return=representation",
-    },
-    body: JSON.stringify(body),
   });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    log.error("memory.upsert_org failed", { status: response.status, error: errText });
-    throw new Error(`Supabase error ${response.status}: ${errText}`);
-  }
-
-  const rows = (await response.json()) as Array<{ id: string; updated_at: string }>;
-  return rows[0];
+  return { id, updated_at: now };
 }
 
 /**
@@ -2342,128 +2258,78 @@ export async function searchOrg(
   env: Bindings,
   log: Log
 ): Promise<{ items: unknown[]; count: number }> {
-  if (env.DB) {
-    try {
-      let query = "SELECT * FROM org_memory WHERE tenant_id = ?";
-      const params: any[] = [input.tenant_id];
-      if (input.category) {
-        query += " AND category = ?";
-        params.push(input.category);
-      }
-      if (input.topic) {
-        query += " AND topic LIKE ?";
-        params.push(`%${input.topic}%`);
-      }
-      if (input.content) {
-        query += " AND content LIKE ?";
-        params.push(`%${input.content}%`);
-      }
-      if (input.governance_state) {
-        query += " AND governance_state = ?";
-        params.push(input.governance_state);
-      }
-      query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?";
-      params.push(input.limit, input.offset);
+  if (!env.DB) {
+    throw new Error("D1 database not available");
+  }
 
-      const stmt = env.DB.prepare(query);
-      const { results } = await stmt.bind(...params).all();
-
-      const items = (results || []).map((row: any) => {
-        if (row.metadata && typeof row.metadata === "string") {
-          try {
-            row.metadata = JSON.parse(row.metadata);
-          } catch {}
-        }
-        if (row.related_entity_ids && typeof row.related_entity_ids === "string") {
-          try {
-            row.related_entity_ids = JSON.parse(row.related_entity_ids);
-          } catch {}
-        }
-        return row;
-      });
-
-      // Count query
-      let countQuery = "SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?";
-      const countParams: any[] = [input.tenant_id];
-      if (input.category) {
-        countQuery += " AND category = ?";
-        countParams.push(input.category);
-      }
-      if (input.topic) {
-        countQuery += " AND topic LIKE ?";
-        countParams.push(`%${input.topic}%`);
-      }
-      if (input.content) {
-        countQuery += " AND content LIKE ?";
-        countParams.push(`%${input.content}%`);
-      }
-      if (input.governance_state) {
-        countQuery += " AND governance_state = ?";
-        countParams.push(input.governance_state);
-      }
-      const countRes = await env.DB.prepare(countQuery)
-        .bind(...countParams)
-        .first<{ count: number }>();
-      const count = countRes?.count ?? items.length;
-
-      return { items, count };
-    } catch (err: any) {
-      log.warn("D1 searchOrg read failed, falling back to Supabase", { error: err.message });
+  try {
+    let query = "SELECT * FROM org_memory WHERE tenant_id = ?";
+    const params: any[] = [input.tenant_id];
+    if (input.category) {
+      query += " AND category = ?";
+      params.push(input.category);
     }
+    if (input.topic) {
+      query += " AND topic LIKE ?";
+      params.push(`%${input.topic}%`);
+    }
+    if (input.content) {
+      query += " AND content LIKE ?";
+      params.push(`%${input.content}%`);
+    }
+    if (input.governance_state) {
+      query += " AND governance_state = ?";
+      params.push(input.governance_state);
+    }
+    query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?";
+    params.push(input.limit, input.offset);
+
+    const stmt = env.DB.prepare(query);
+    const { results } = await stmt.bind(...params).all();
+
+    const items = (results || []).map((row: any) => {
+      if (row.metadata && typeof row.metadata === "string") {
+        try {
+          row.metadata = JSON.parse(row.metadata);
+        } catch {}
+      }
+      if (row.related_entity_ids && typeof row.related_entity_ids === "string") {
+        try {
+          row.related_entity_ids = JSON.parse(row.related_entity_ids);
+        } catch {}
+      }
+      return row;
+    });
+
+    // Count query
+    let countQuery = "SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?";
+    const countParams: any[] = [input.tenant_id];
+    if (input.category) {
+      countQuery += " AND category = ?";
+      countParams.push(input.category);
+    }
+    if (input.topic) {
+      countQuery += " AND topic LIKE ?";
+      countParams.push(`%${input.topic}%`);
+    }
+    if (input.content) {
+      countQuery += " AND content LIKE ?";
+      countParams.push(`%${input.content}%`);
+    }
+    if (input.governance_state) {
+      countQuery += " AND governance_state = ?";
+      countParams.push(input.governance_state);
+    }
+    const countRes = await env.DB.prepare(countQuery)
+      .bind(...countParams)
+      .first<{ count: number }>();
+    const count = countRes?.count ?? items.length;
+
+    return { items, count };
+  } catch (err: any) {
+    log.error("D1 searchOrg read failed:", err);
+    throw err;
   }
-
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
-  }
-
-  const url = new URL(`${env.SUPABASE_URL}/rest/v1/org_memory`);
-  url.searchParams.set("select", "*");
-  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
-  if (input.category) url.searchParams.set("category", `eq.${input.category}`);
-  if (input.topic) url.searchParams.set("topic", `ilike.*${input.topic}*`);
-  if (input.content) url.searchParams.set("content", `ilike.*${input.content}*`);
-  if (input.governance_state)
-    url.searchParams.set("governance_state", `eq.${input.governance_state}`);
-  url.searchParams.set("order", "updated_at.desc");
-  url.searchParams.set("limit", String(input.limit));
-  url.searchParams.set("offset", String(input.offset));
-
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-    },
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    log.error("memory.search_org failed", { status: response.status, error: errText });
-    throw new Error(`Supabase error ${response.status}: ${errText}`);
-  }
-
-  const items = (await response.json()) as unknown[];
-
-  // Get count
-  const countUrl = new URL(`${env.SUPABASE_URL}/rest/v1/org_memory`);
-  countUrl.searchParams.set("select", "id");
-  countUrl.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
-  if (input.category) countUrl.searchParams.set("category", `eq.${input.category}`);
-  if (input.topic) countUrl.searchParams.set("topic", `ilike.*${input.topic}*`);
-  if (input.content) countUrl.searchParams.set("content", `ilike.*${input.content}*`);
-  if (input.governance_state)
-    countUrl.searchParams.set("governance_state", `eq.${input.governance_state}`);
-  const countRes = await fetch(countUrl.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      Accept: "application/vnd.pgrst.array+json",
-      Prefer: "count=exact",
-    },
-  });
-  const countHeader = countRes.headers.get("content-range");
-  const count = countHeader ? parseInt(countHeader.split("/")[1] || "0", 10) : items.length;
-
-  return { items, count };
 }
 
 /**
@@ -2558,29 +2424,53 @@ export async function getEpisodes(
   env: Bindings,
   _log: Log
 ): Promise<{ episodes: any[] }> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  const url = new URL(`${env.SUPABASE_URL}/rest/v1/episodes`);
-  url.searchParams.set("select", "*");
-  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
-  if (input.status) url.searchParams.set("status", `eq.${input.status}`);
-  url.searchParams.set("order", "created_at.desc");
-  url.searchParams.set("limit", String(input.limit || 50));
+  let query =
+    "SELECT * FROM cross_data WHERE type = 'episode' AND json_extract(data, '$.tenant_id') = ?";
+  const params: any[] = [input.tenant_id];
 
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-    },
+  if (input.status) {
+    query += " AND status = ?";
+    params.push(input.status);
+  }
+
+  query += " ORDER BY created_at DESC LIMIT ?";
+  params.push(input.limit || 50);
+
+  const result = await env.DB.prepare(query)
+    .bind(...params)
+    .all();
+  const episodes = (result.results || []).map((row: any) => {
+    let parsedData: any = {};
+    try {
+      parsedData = JSON.parse(row.data);
+    } catch {}
+
+    let parsedTags = [];
+    try {
+      parsedTags = JSON.parse(row.tags || "[]");
+    } catch {}
+
+    return {
+      id: row.id,
+      tenant_id: input.tenant_id,
+      title: row.name,
+      description: parsedData.details?.description || parsedData.description || "",
+      status: row.status,
+      severity: row.severity,
+      domain: row.domain,
+      primary_surface: row.primary_surface,
+      entity_refs: parsedData.details?.entity_refs || parsedData.entity_refs || [],
+      created_by: parsedData.details?.created_by || "system",
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      tags: parsedTags,
+    };
   });
 
-  if (!response.ok) {
-    throw new Error(`Supabase error: ${response.status}`);
-  }
-
-  const episodes = (await response.json()) as any[];
   return { episodes };
 }
 
@@ -2592,29 +2482,70 @@ export async function getEpisode(
   env: Bindings,
   _log: Log
 ): Promise<any> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  const url = new URL(`${env.SUPABASE_URL}/rest/v1/episodes`);
-  url.searchParams.set("select", "*,primitives(*)");
-  url.searchParams.set("id", `eq.${input.id}`);
-  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  const row = await env.DB.prepare(
+    "SELECT * FROM cross_data WHERE id = ? AND type = 'episode' LIMIT 1"
+  )
+    .bind(input.id)
+    .first<any>();
 
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-    },
+  if (!row) throw new Error("Episode not found");
+
+  let parsedData: any = {};
+  try {
+    parsedData = JSON.parse(row.data);
+  } catch {}
+
+  let parsedTags = [];
+  try {
+    parsedTags = JSON.parse(row.tags || "[]");
+  } catch {}
+
+  // Fetch linked primitives from cross_data where type = 'primitive' (linked via lineage_ref or episode_id in details)
+  const primitiveResult = await env.DB.prepare(
+    "SELECT * FROM cross_data WHERE type = 'primitive' AND json_extract(data, '$.episode_id') = ?"
+  )
+    .bind(input.id)
+    .all<any>();
+
+  const primitives = (primitiveResult.results || []).map((p: any) => {
+    let pData: any = {};
+    try {
+      pData = JSON.parse(p.data);
+    } catch {}
+    return {
+      id: p.id,
+      tenant_id: input.tenant_id,
+      episode_id: input.id,
+      type: pData.type || "fact",
+      content: p.name || pData.content || "",
+      source: pData.source || "",
+      confidence: pData.confidence || 1.0,
+      entity_refs: pData.entity_refs || [],
+      created_by: pData.created_by || "system",
+      created_at: p.created_at,
+    };
   });
 
-  if (!response.ok) {
-    throw new Error(`Supabase error: ${response.status}`);
-  }
-
-  const episodes = (await response.json()) as any[];
-  if (episodes.length === 0) throw new Error("Episode not found");
-  return episodes[0];
+  return {
+    id: row.id,
+    tenant_id: input.tenant_id,
+    title: row.name,
+    description: parsedData.details?.description || parsedData.description || "",
+    status: row.status,
+    severity: row.severity,
+    domain: row.domain,
+    primary_surface: row.primary_surface,
+    entity_refs: parsedData.details?.entity_refs || parsedData.entity_refs || [],
+    created_by: parsedData.details?.created_by || "system",
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    tags: parsedTags,
+    primitives,
+  };
 }
 
 /**
@@ -2627,42 +2558,61 @@ export async function createEpisode(
     description?: string;
     entity_refs?: any[];
     created_by: string;
+    domain?: string;
+    severity?: string;
+    primary_surface?: string;
   },
   env: Bindings,
   _log: Log
 ): Promise<any> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  const url = `${env.SUPABASE_URL}/rest/v1/episodes`;
-  const body = {
+  const id = `ep:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+  const now = new Date().toISOString();
+
+  const dataPayload = {
+    tenant_id: input.tenant_id,
+    severity: input.severity || "medium",
+    domain: input.domain || "customer_success",
+    primary_surface: input.primary_surface || "GROW",
+    details: {
+      description: input.description || "",
+      entity_refs: input.entity_refs || [],
+      created_by: input.created_by,
+    },
+  };
+
+  await env.DB.prepare(
+    `INSERT INTO cross_data (id, type, name, status, severity, domain, primary_surface, data, tags, created_at, updated_at)
+     VALUES (?, 'episode', ?, 'active', ?, ?, ?, ?, '[]', ?, ?)`
+  )
+    .bind(
+      id,
+      input.title,
+      input.severity || "medium",
+      input.domain || "customer_success",
+      input.primary_surface || "GROW",
+      JSON.stringify(dataPayload),
+      now,
+      now
+    )
+    .run();
+
+  _log.info("book.create_episode → D1", { id, title: input.title });
+
+  return {
+    id,
     tenant_id: input.tenant_id,
     title: input.title,
-    description: input.description || null,
+    description: input.description,
     status: "active",
     entity_refs: input.entity_refs || [],
     created_by: input.created_by,
+    created_at: now,
+    updated_at: now,
   };
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Supabase error: ${response.status}`);
-  }
-
-  const episodes = (await response.json()) as any[];
-  _log.info("book.create_episode", { id: episodes[0].id, title: input.title });
-  return episodes[0];
 }
 
 /**
@@ -2682,44 +2632,46 @@ export async function addPrimitive(
   env: Bindings,
   _log: Log
 ): Promise<any> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  const url = `${env.SUPABASE_URL}/rest/v1/primitives`;
-  const body = {
+  const id = `prim:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+  const now = new Date().toISOString();
+
+  const dataPayload = {
     tenant_id: input.tenant_id,
     episode_id: input.episode_id,
     type: input.type,
     content: input.content,
-    source: input.source || null,
-    confidence: input.confidence || null,
+    source: input.source || "",
+    confidence: input.confidence || 1.0,
     entity_refs: input.entity_refs || [],
     created_by: input.created_by,
   };
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify(body),
-  });
+  await env.DB.prepare(
+    `INSERT INTO cross_data (id, type, name, status, severity, domain, primary_surface, data, tags, created_at, updated_at)
+     VALUES (?, 'primitive', ?, 'active', 'medium', 'customer_success', 'GROW', ?, '[]', ?, ?)`
+  )
+    .bind(id, input.content.slice(0, 100), JSON.stringify(dataPayload), now, now)
+    .run();
 
-  if (!response.ok) {
-    throw new Error(`Supabase error: ${response.status}`);
-  }
+  _log.info("book.add_primitive → D1", { id, type: input.type });
 
-  const primitives = (await response.json()) as any[];
-  _log.info("book.add_primitive", {
-    id: primitives[0].id,
-    type: input.type,
+  return {
+    id,
+    tenant_id: input.tenant_id,
     episode_id: input.episode_id,
-  });
-  return primitives[0];
+    type: input.type,
+    content: input.content,
+    source: input.source,
+    confidence: input.confidence,
+    entity_refs: input.entity_refs || [],
+    created_by: input.created_by,
+    created_at: now,
+    updated_at: now,
+  };
 }
 
 /**
@@ -2730,29 +2682,54 @@ export async function searchByEntity(
   env: Bindings,
   _log: Log
 ): Promise<{ episodes: any[] }> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  const url = new URL(`${env.SUPABASE_URL}/rest/v1/episodes`);
-  url.searchParams.set("select", "*");
-  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
-  url.searchParams.set("entity_refs->>entity_type", `eq.${input.entity_type}`);
-  url.searchParams.set("entity_refs->>entity_id", `eq.${input.entity_id}`);
-  url.searchParams.set("order", "created_at.desc");
+  const query = `
+    SELECT * FROM cross_data 
+    WHERE type = 'episode' 
+    AND json_extract(data, '$.tenant_id') = ?
+    AND EXISTS (
+      SELECT 1 FROM json_each(json_extract(data, '$.details.entity_refs'))
+      WHERE json_extract(value, '$.entity_type') = ?
+      AND json_extract(value, '$.entity_id') = ?
+    )
+    ORDER BY created_at DESC
+  `;
 
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-    },
+  const result = await env.DB.prepare(query)
+    .bind(input.tenant_id, input.entity_type, input.entity_id)
+    .all<any>();
+
+  const episodes = (result.results || []).map((row: any) => {
+    let parsedData: any = {};
+    try {
+      parsedData = JSON.parse(row.data);
+    } catch {}
+
+    let parsedTags = [];
+    try {
+      parsedTags = JSON.parse(row.tags || "[]");
+    } catch {}
+
+    return {
+      id: row.id,
+      tenant_id: input.tenant_id,
+      title: row.name,
+      description: parsedData.details?.description || parsedData.description || "",
+      status: row.status,
+      severity: row.severity,
+      domain: row.domain,
+      primary_surface: row.primary_surface,
+      entity_refs: parsedData.details?.entity_refs || parsedData.entity_refs || [],
+      created_by: parsedData.details?.created_by || "system",
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      tags: parsedTags,
+    };
   });
 
-  if (!response.ok) {
-    throw new Error(`Supabase error: ${response.status}`);
-  }
-
-  const episodes = (await response.json()) as any[];
   return { episodes };
 }
 
@@ -2768,62 +2745,36 @@ export async function readPersonal(
   env: Bindings,
   log: Log
 ): Promise<{ items: any[]; count: number }> {
-  if (env.DB) {
-    try {
-      let query = "SELECT * FROM personal_memory WHERE tenant_id = ? AND user_id = ?";
-      const params: any[] = [input.tenant_id, input.user_id];
-      if (input.category) {
-        query += " AND category = ?";
-        params.push(input.category);
-      }
-      query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
-      params.push(input.limit, input.offset);
-
-      const stmt = env.DB.prepare(query);
-      const { results } = await stmt.bind(...params).all();
-
-      const items = (results || []).map((row: any) => {
-        if (row.metadata && typeof row.metadata === "string") {
-          try {
-            row.metadata = JSON.parse(row.metadata);
-          } catch {}
-        }
-        return row;
-      });
-
-      return { items, count: items.length };
-    } catch (err: any) {
-      log.warn("D1 read_personal failed, falling back to Supabase", { error: err.message });
+  if (!env.DB) {
+    throw new Error("D1 database not available");
+  }
+  try {
+    let query = "SELECT * FROM personal_memory WHERE tenant_id = ? AND user_id = ?";
+    const params: any[] = [input.tenant_id, input.user_id];
+    if (input.category) {
+      query += " AND category = ?";
+      params.push(input.category);
     }
+    query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+    params.push(input.limit, input.offset);
+
+    const stmt = env.DB.prepare(query);
+    const { results } = await stmt.bind(...params).all();
+
+    const items = (results || []).map((row: any) => {
+      if (row.metadata && typeof row.metadata === "string") {
+        try {
+          row.metadata = JSON.parse(row.metadata);
+        } catch {}
+      }
+      return row;
+    });
+
+    return { items, count: items.length };
+  } catch (err: any) {
+    log.error("D1 read_personal failed:", err);
+    throw err;
   }
-
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
-  }
-
-  const url = new URL(`${env.SUPABASE_URL}/rest/v1/personal_memory`);
-  url.searchParams.set("select", "*");
-  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
-  url.searchParams.set("user_id", `eq.${input.user_id}`);
-  if (input.category) url.searchParams.set("category", `eq.${input.category}`);
-  url.searchParams.set("order", "created_at.desc");
-  url.searchParams.set("limit", String(input.limit));
-  url.searchParams.set("offset", String(input.offset));
-
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      Accept: "application/json",
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Supabase error: ${response.status}`);
-  }
-
-  const items = (await response.json()) as any[];
-  return { items, count: items.length };
 }
 
 /**
@@ -2834,64 +2785,31 @@ export async function writePersonal(
   env: Bindings,
   log: Log
 ): Promise<{ id: string; created_at: string }> {
-  if (env.PIPELINE) {
-    const createdAt = new Date().toISOString();
-    const body = {
-      tenant_id: input.tenant_id,
-      user_id: input.user_id,
-      topic: input.topic,
-      category: input.category,
-      content: input.content,
-      metadata: input.metadata || {},
-      created_at: createdAt,
-      updated_at: createdAt,
-    };
-    try {
-      const data = await queryDbProxy(env, "memory.personal_memory", "POST", undefined, body);
-      const rows = Array.isArray(data) ? data : [data];
-      if (!rows[0]) throw new Error("No data returned from db-proxy insert");
-      return rows[0];
-    } catch (err: any) {
-      log.error("memory.write_personal failed", { error: err.message });
-      throw err;
-    }
+  if (!env.DB) {
+    throw new Error("D1 database not available");
   }
 
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("Supabase not configured");
-  }
-
+  const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
-  const url = `${env.SUPABASE_URL}/rest/v1/personal_memory`;
-  const body = {
-    tenant_id: input.tenant_id,
-    user_id: input.user_id,
-    topic: input.topic,
-    category: input.category,
-    content: input.content,
-    metadata: input.metadata || {},
-    created_at: createdAt,
-    updated_at: createdAt,
-  };
+  await env.DB.prepare(
+    `INSERT INTO personal_memory (id, tenant_id, user_id, topic, category, content, metadata, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      id,
+      input.tenant_id,
+      input.user_id,
+      input.topic,
+      input.category,
+      input.content,
+      JSON.stringify(input.metadata || {}),
+      createdAt,
+      createdAt
+    )
+    .run();
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Supabase error ${response.status}: ${errText}`);
-  }
-
-  const rows = (await response.json()) as Array<{ id: string; created_at: string }>;
-  return rows[0];
+  log.info("memory.write_personal → D1", { id, tenant_id: input.tenant_id });
+  return { id, created_at: createdAt };
 }
 
 // ============================================================================

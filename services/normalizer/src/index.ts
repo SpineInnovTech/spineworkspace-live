@@ -166,25 +166,32 @@ async function writeQuarantine(
   reasonDetail?: string
 ): Promise<void> {
   try {
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-    await supabase.from("pipeline_quarantine").insert({
-      id: crypto.randomUUID(),
-      tenant_id: msg.tenant_id,
-      provider: msg.source || "unknown",
-      entity_type: msg.payload._entity_type || msg.payload.type || null,
-      source_id: msg.payload.id || msg.payload.source_id || msg.payload.external_id || null,
-      stage,
-      reason_code: reasonCode,
-      reason_detail: reasonDetail || null,
-      payload: stripInternalPayload(msg.payload),
-      metadata: {
-        trace_id: msg.metadata.trace_id,
-        attempt: msg.metadata.attempt,
-        source_type: msg.source_type,
-      },
-      created_at: new Date().toISOString(),
-    });
+    if (!env.D1) {
+      console.warn(`[Normalizer] D1 not configured, quarantine write skipped.`);
+      return;
+    }
+    await env.D1.prepare(
+      `INSERT INTO pipeline_quarantine (
+        id, tenant_id, provider, entity_type, source_id, stage, reason_code, reason_detail, payload, metadata, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
+    )
+      .bind(
+        crypto.randomUUID(),
+        msg.tenant_id,
+        msg.source || "unknown",
+        msg.payload._entity_type || msg.payload.type || null,
+        msg.payload.id || msg.payload.source_id || msg.payload.external_id || null,
+        stage,
+        reasonCode,
+        reasonDetail || null,
+        JSON.stringify(stripInternalPayload(msg.payload)),
+        JSON.stringify({
+          trace_id: msg.metadata.trace_id,
+          attempt: msg.metadata.attempt,
+          source_type: msg.source_type,
+        })
+      )
+      .run();
   } catch (err) {
     // Quarantine write failure must never block the pipeline
     console.warn(
@@ -367,9 +374,8 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
 
       // Resolve both old and new schema formats for compatibility
       const resolvedSchema = await resolveTenantAdaptiveSchema({
-        supabaseUrl: env.SUPABASE_URL,
-        serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
         tenantId: msg.tenant_id,
+        db: env.D1,
       });
 
       // NEW: Resolve schema-driven schema
@@ -1259,20 +1265,8 @@ function resolveHydrationBucket(payload: Record<string, any>): string {
 }
 
 async function refreshEntity360Entity(env: Env, spineId: string): Promise<void> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
-  try {
-    await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/refresh_entity360_entity`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      },
-      body: JSON.stringify({ entity_uuid: spineId }),
-    });
-  } catch (e) {
-    console.warn("Entity360 refresh skipped:", e);
-  }
+  // Desupabase: materialized entity refresh is handled via pipeline updates or triggers on D1.
+  return Promise.resolve();
 }
 
 async function readEntity360Projection(
@@ -1285,42 +1279,77 @@ async function readEntity360Projection(
   snapshot: Record<string, any>
 ): Promise<Record<string, any>> {
   try {
-    const query = new URLSearchParams({
-      spine_id: `eq.${spineId}`,
-      tenant_id: `eq.${tenantId}`,
-      select: "*",
-      limit: "1",
-    });
-    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/entity360?${query.toString()}`, {
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      },
-    });
-    if (!res.ok) throw new Error(`entity360 query failed: ${res.status}`);
-    const rows = (await res.json()) as Record<string, any>[];
-    return (
-      rows[0] || {
+    if (env.D1) {
+      // Query recent context extractions from D1
+      const contextRes = await env.D1.prepare(
+        `SELECT c.* FROM cross_data c
+         JOIN link_data l ON (l.source_id = c.id OR l.target_id = c.id)
+         WHERE c.type = 'context_extraction' AND c.tenant_id = ? 
+           AND (l.source_id = ? OR l.target_id = ?)
+         ORDER BY c.created_at DESC LIMIT 10`
+      )
+        .bind(tenantId, spineId, spineId)
+        .all<any>();
+
+      const recentContext = (contextRes.results || []).map((r) => {
+        const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        return {
+          id: r.id,
+          type: data.type || "document",
+          title: r.name || data.title || "Untitled",
+          summary: data.summary || "",
+          source: r.source_tool || data.source || "unknown",
+          created_at: r.created_at,
+          relevance: data.relevance || 0.8,
+        };
+      });
+
+      // Query recent memories/knowledge from D1
+      const memoryRes = await env.D1.prepare(
+        `SELECT c.* FROM cross_data c
+         JOIN link_data l ON (l.source_id = c.id OR l.target_id = c.id)
+         WHERE c.type = 'org_memory' AND c.tenant_id = ? 
+           AND (l.source_id = ? OR l.target_id = ?)
+         ORDER BY c.created_at DESC LIMIT 10`
+      )
+        .bind(tenantId, spineId, spineId)
+        .all<any>();
+
+      const recentKnowledge = (memoryRes.results || []).map((r) => {
+        const data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        return {
+          id: r.id,
+          type: data.memory_type || "insight",
+          content: r.name || data.content || "",
+          confidence: data.confidence || 0.8,
+          source: r.source_tool || data.source || "ai_extracted",
+          created_at: r.created_at,
+        };
+      });
+
+      return {
         spine_id: spineId,
         workspace_id: workspaceId,
         hydration_bucket: hydrationBucket,
         domain_schema: domainSchema,
-        recent_context: [],
-        recent_knowledge: [],
+        recent_context: recentContext,
+        recent_knowledge: recentKnowledge,
         payload: snapshot,
-      }
-    );
-  } catch {
-    return {
-      spine_id: spineId,
-      workspace_id: workspaceId,
-      hydration_bucket: hydrationBucket,
-      domain_schema: domainSchema,
-      recent_context: [],
-      recent_knowledge: [],
-      payload: snapshot,
-    };
+      };
+    }
+  } catch (e) {
+    console.warn("[Normalizer] Failed to read D1 Entity360 projection:", e);
   }
+
+  return {
+    spine_id: spineId,
+    workspace_id: workspaceId,
+    hydration_bucket: hydrationBucket,
+    domain_schema: domainSchema,
+    recent_context: [],
+    recent_knowledge: [],
+    payload: snapshot,
+  };
 }
 
 function logEvent(event: string, details: Record<string, unknown>): void {
@@ -1514,17 +1543,27 @@ async function logPipelineStep(
   error?: string
 ): Promise<void> {
   try {
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-    await supabase.from("pipeline_log").insert({
-      tenant_id: msg.tenant_id,
-      trace_id: msg.metadata.trace_id,
-      stage: msg.stage,
-      status,
-      source: msg.source,
-      error_message: error,
-      duration_ms: durationMs,
-    });
+    if (!env.D1) {
+      return;
+    }
+    await env.D1.prepare(
+      `INSERT INTO pipeline_log (
+        tenant_id, trace_id, stage, status, source, error_message, duration_ms
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        msg.tenant_id,
+        msg.metadata.trace_id,
+        msg.stage,
+        status,
+        msg.source,
+        error || null,
+        durationMs
+      )
+      .run()
+      .catch((e) => {
+        console.error("[Normalizer] Failed to insert pipeline log (non-fatal):", e);
+      });
   } catch (e) {
     console.error("Failed to log pipeline step:", e);
   }

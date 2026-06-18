@@ -12,10 +12,7 @@ import { secureHeaders } from "hono/secure-headers";
 
 type Bindings = {
   DB: D1Database;
-  // v3.6: D1 is edge cache only. Supabase PostgreSQL is SINGLE SOURCE OF TRUTH
-  // Legacy Supabase — D1/R2 preferred (DECISION 22). Made optional for desupabase completion.
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_KEY?: string;
+  // Cloudflare D1 is now the sole source of truth; Supabase support removed.
   R2_BUCKET: R2Bucket;
   KNOWLEDGE: Fetcher; // Service Binding → integratewise-knowledge
   KNOWLEDGE_SERVICE_URL?: string; // Fallback (deprecated)

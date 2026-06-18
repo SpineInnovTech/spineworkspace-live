@@ -1,9 +1,6 @@
-// Legacy Supabase client — only imported when keys present (desupabase in progress).
+// Legacy Supabase client removed per Decision 22.
 // Per mapping: PostgreSQL → D1; use the D1 paths in main pipeline (writeToEntityCache) for new work.
-import { createClient } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  observeAdaptiveSchemaFields,
   validateEntityType,
   CANONICAL_ENTITY_TYPE_ALIASES,
   ALL_CANONICAL_ENTITY_TYPES,
@@ -338,22 +335,57 @@ export function getSpineTarget(entityType: string): SpineTarget | null {
   return ENTITY_TYPE_TO_TABLE[resolved] || null;
 }
 
-// ── Supabase Helpers ─────────────────────────────────────────────────────────
+// ── D1 Schema Observation Helpers ──────────────────────────────────────────
 
-type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
+async function recordSpineFieldObservationD1(
+  db: D1Database,
+  tenantId: string,
+  entityType: string,
+  sourceSystem: string,
+  data: Record<string, unknown>
+): Promise<void> {
+  if (!tenantId || !entityType || !data) return;
+  const fields = Object.entries(data).filter(
+    ([key, value]) => !key.startsWith("_") && value !== undefined
+  );
+  if (fields.length === 0) return;
 
-function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabaseClient | null {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    // Legacy path disabled — D1 is the product plane (see mapping in user query + DECISION 22).
-    console.warn(
-      `[spine-v2] getSupabase called without SUPABASE keys for tenant ${tenantId} — returning null (D1 path is primary)`
-    );
-    return null;
-  }
-  return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-    global: { headers: { "x-tenant-id": tenantId } },
-    db: { schema },
+  const statements = fields.map(([fieldKey, value]) => {
+    const dataType = inferDataType(value);
+    const isNull = value === null || value === undefined ? 1 : 0;
+    const sampleValue = value == null ? null : String(value).slice(0, 200);
+
+    return db
+      .prepare(
+        `
+      INSERT INTO spine_schema_registry (
+        tenant_id, entity_type, field_key, field_path, data_type, occurrence_count, null_count, sample_value, source_system, last_seen_at
+      ) VALUES (
+        ?, ?, ?, ?, ?, 1, ?, ?, ?, datetime('now')
+      )
+      ON CONFLICT (tenant_id, entity_type, field_key) DO UPDATE SET
+        occurrence_count = occurrence_count + 1,
+        null_count = null_count + excluded.null_count,
+        sample_value = COALESCE(excluded.sample_value, sample_value),
+        data_type = COALESCE(excluded.data_type, data_type),
+        source_system = COALESCE(excluded.source_system, source_system),
+        last_seen_at = datetime('now')
+    `
+      )
+      .bind(tenantId, entityType, fieldKey, fieldKey, dataType, isNull, sampleValue, sourceSystem);
   });
+
+  await db.batch(statements).catch((err) => {
+    console.error("[spine-v2] D1 schema registry observation batch failed:", err);
+  });
+}
+
+function inferDataType(value: unknown): string {
+  if (value === null || value === undefined) return "string";
+  if (typeof value === "number") return "number";
+  if (typeof value === "boolean") return "boolean";
+  if (Array.isArray(value) || typeof value === "object") return "json";
+  return "string";
 }
 
 // ── Spine-Routed Write ───────────────────────────────────────────────────────
@@ -735,15 +767,14 @@ export default {
         const e = { ...entity, entity_type: entity.entity_type || entityType };
         const result = await writeToSpine(env, tid, e);
 
-        if (e.data && typeof e.data === "object" && !isFreeOrPersonal) {
-          await observeAdaptiveSchemaFields({
-            supabaseUrl: env.SUPABASE_URL,
-            serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
-            tenantId: tid,
-            entityType: resolveEntityType(e.entity_type),
-            sourceSystem: e.source,
-            data: e.data,
-          }).catch(() => undefined);
+        if (e.data && typeof e.data === "object" && !isFreeOrPersonal && env.CACHE_DB) {
+          await recordSpineFieldObservationD1(
+            env.CACHE_DB,
+            tid,
+            resolveEntityType(e.entity_type),
+            e.source,
+            e.data
+          ).catch(() => undefined);
         }
 
         await env.CACHE.delete(`entity:${tid}:${e.source}:${e.source_id}`);
@@ -828,15 +859,14 @@ export default {
         const result = await writeToSpine(env, tid, entity);
         results.push(result);
 
-        if (entity.data && typeof entity.data === "object" && !isFreeOrPersonal) {
-          await observeAdaptiveSchemaFields({
-            supabaseUrl: env.SUPABASE_URL,
-            serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
-            tenantId: tid,
-            entityType: resolveEntityType(entity.entity_type),
-            sourceSystem: entity.source,
-            data: entity.data,
-          }).catch(() => undefined);
+        if (entity.data && typeof entity.data === "object" && !isFreeOrPersonal && env.CACHE_DB) {
+          await recordSpineFieldObservationD1(
+            env.CACHE_DB,
+            tid,
+            resolveEntityType(entity.entity_type),
+            entity.source,
+            entity.data
+          ).catch(() => undefined);
         }
 
         await env.CACHE.delete(`entity:${tid}:${entity.source}:${entity.source_id}`);
@@ -1210,29 +1240,31 @@ export default {
         .bind(statusMap[action] || "pending", userId, candidateId)
         .run();
 
-      // If merge, record in Supabase audit (legacy — D1 audit_spine_log preferred)
+      // If merge, record in D1 audit log
       if (action === "merge") {
         const body = (await request.json().catch(() => ({}))) as any;
-        const supabase = getSupabase(env, tenantId);
-        if (supabase) {
-          const { error: _auditErr } = await supabase.from("audit_log").insert({
-            tenant_id: tenantId,
-            action: "identity.merge",
-            resource_type: "identity_resolution",
-            resource_id: candidateId,
-            metadata: {
+        const now = new Date().toISOString();
+        await db
+          .prepare(
+            `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
+             VALUES (?, ?, 'identity.merge', ?, ?, 'identity_resolution', ?, ?)`
+          )
+          .bind(
+            `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            tenantId,
+            userId,
+            candidateId,
+            JSON.stringify({
               candidate_id: candidateId,
               primary_source: body.primary_source,
-              entity_type: candidate.entity_type,
-            },
+              entity_type: (candidate as any).entity_type,
+            }),
+            now
+          )
+          .run()
+          .catch((err) => {
+            console.warn("[spine-v2] D1 audit_log insert failed (non-fatal):", err);
           });
-          if (_auditErr) {
-            console.warn(
-              "[spine-v2] legacy audit_log insert failed (non-fatal):",
-              _auditErr.message
-            );
-          }
-        }
       }
 
       return json({ success: true, action: statusMap[action] });

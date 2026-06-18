@@ -3,8 +3,6 @@ import { z } from "zod";
 import { cors } from "hono/cors";
 
 type Bindings = {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
   DB: D1Database;
   KNOWLEDGE_SERVICE_URL?: string;
   ENVIRONMENT?: string;
@@ -16,56 +14,8 @@ type Variables = {
 };
 
 // ============================================================================
-// v3.6: Supabase REST API Helpers
+// D1 Helpers (DECISION 22 — Cloudflare-only product plane)
 // ============================================================================
-
-async function supabaseQuery(
-  url: string,
-  key: string,
-  table: string,
-  query: string
-): Promise<any[]> {
-  try {
-    const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-    });
-    if (!res.ok) return [];
-    return res.json();
-  } catch {
-    return [];
-  }
-}
-
-async function supabaseMutate(
-  url: string,
-  key: string,
-  table: string,
-  method: string,
-  body?: any,
-  query?: string
-): Promise<any> {
-  try {
-    const endpoint = query ? `${url}/rest/v1/${table}?${query}` : `${url}/rest/v1/${table}`;
-    const res = await fetch(endpoint, {
-      method,
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
@@ -152,16 +102,23 @@ app.get("/sessions", async (c) => {
   const limit = Math.min(parseInt(c.req.query("limit") || "100", 10), 500);
 
   try {
-    let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
-    if (startTime) queryStr += `&created_at=gte.${startTime}`;
-    if (endTime) queryStr += `&created_at=lte.${endTime}`;
+    let queryStr = `SELECT * FROM ai_sessions WHERE tenant_id = ?`;
+    const params: any[] = [tenantId];
 
-    const rows = await supabaseQuery(
-      c.env.SUPABASE_URL || "",
-      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
-      "ai_sessions",
-      queryStr
-    );
+    if (startTime) {
+      queryStr += ` AND created_at >= ?`;
+      params.push(startTime);
+    }
+    if (endTime) {
+      queryStr += ` AND created_at <= ?`;
+      params.push(endTime);
+    }
+    queryStr += ` ORDER BY created_at DESC LIMIT ?`;
+    params.push(limit);
+
+    const { results: rows } = await c.env.DB.prepare(queryStr)
+      .bind(...params)
+      .all();
 
     const items = (rows || []).map((row: any) => ({
       id: row.session_id ?? row.id ?? row.tenant_id + "_" + row.session_id,
@@ -232,21 +189,25 @@ app.post("/iq/memories/retrieve", async (c) => {
   const { session_ids, entity_type, entity_id, min_confidence, limit } = parsed.data;
 
   try {
-    // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-    let queryStr = `confidence=gte.${min_confidence}&order=created_at.desc&limit=${limit}`;
+    // v3.6: Query D1 (DECISION 22 — Cloudflare-only product plane)
+    let queryStr = `SELECT * FROM ai_session_memories WHERE confidence >= ?`;
+    const params: any[] = [min_confidence];
 
     if (session_ids && session_ids.length > 0) {
-      queryStr += `&session_id=in.(${session_ids.join(",")})`;
+      const placeholders = session_ids.map(() => "?").join(",");
+      queryStr += ` AND session_id IN (${placeholders})`;
+      params.push(...session_ids);
     } else if (entity_type && entity_id) {
-      queryStr += `&entity_type=eq.${entity_type}&entity_id=eq.${entity_id}`;
+      queryStr += ` AND entity_type = ? AND entity_id = ?`;
+      params.push(entity_type, entity_id);
     }
 
-    const memories = await supabaseQuery(
-      c.env.SUPABASE_URL || "",
-      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
-      "ai_session_memories",
-      queryStr
-    );
+    queryStr += ` ORDER BY created_at DESC LIMIT ?`;
+    params.push(limit);
+
+    const { results: memories } = await c.env.DB.prepare(queryStr)
+      .bind(...params)
+      .all();
 
     return c.json({ success: true, data: { memories } });
   } catch (err: any) {
@@ -292,19 +253,21 @@ app.get("/conversations", async (c) => {
   const offset = parseInt(c.req.query("offset") || "0");
 
   try {
-    // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-    let queryStr = `tenant_id=eq.${tenantId}&user_id=eq.${userId}&status=eq.${status}&order=updated_at.desc&limit=${limit}&offset=${offset}`;
+    // v3.6: Query D1 (DECISION 22 — Cloudflare-only product plane)
+    let queryStr = `SELECT * FROM ai_conversations WHERE tenant_id = ? AND user_id = ? AND status = ?`;
+    const params: any[] = [tenantId, userId, status];
 
     if (context_type) {
-      queryStr += `&context_type=eq.${context_type}`;
+      queryStr += ` AND context_type = ?`;
+      params.push(context_type);
     }
 
-    const conversations = await supabaseQuery(
-      c.env.SUPABASE_URL || "",
-      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
-      "ai_conversations",
-      queryStr
-    );
+    queryStr += ` ORDER BY updated_at DESC LIMIT ? OFFSET ?`;
+    params.push(limit, offset);
+
+    const { data: conversations } = await c.env.DB.prepare(queryStr)
+      .bind(...params)
+      .all();
 
     return c.json({ success: true, data: conversations });
   } catch (err: any) {
@@ -330,27 +293,26 @@ app.post("/conversations", async (c) => {
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
   try {
-    // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(
-      c.env.SUPABASE_URL || "",
-      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
-      "ai_conversations",
-      "POST",
-      {
+    // v3.6: Insert to D1 (DECISION 22 — Cloudflare-only product plane)
+    await c.env.DB.prepare(
+      `INSERT INTO ai_conversations (id, tenant_id, user_id, title, context_type, context_id, model, metadata, status, expires_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
         id,
-        tenant_id: tenantId,
-        user_id: userId,
-        title: title || null,
-        context_type: context_type || null,
-        context_id: context_id || null,
+        tenantId,
+        userId,
+        title || null,
+        context_type || null,
+        context_id || null,
         model,
-        metadata: metadata || {},
-        status: "active",
-        expires_at: expiresAt,
-        created_at: now,
-        updated_at: now,
-      }
-    );
+        JSON.stringify(metadata || {}),
+        "active",
+        expiresAt,
+        now,
+        now
+      )
+      .run();
 
     return c.json(
       {
@@ -385,13 +347,12 @@ app.get("/conversations/:id", async (c) => {
   if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
   try {
-    // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-    const conversations = await supabaseQuery(
-      c.env.SUPABASE_URL || "",
-      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
-      "ai_conversations",
-      `id=eq.${conversationId}&tenant_id=eq.${tenantId}&user_id=eq.${userId}&limit=1`
-    );
+    // v3.6: Query D1 (DECISION 22 — Cloudflare-only product plane)
+    const { results: conversations } = await c.env.DB.prepare(
+      `SELECT * FROM ai_conversations WHERE id = ? AND tenant_id = ? AND user_id = ? LIMIT 1`
+    )
+      .bind(conversationId, tenantId, userId)
+      .all();
 
     if (!conversations || conversations.length === 0)
       return c.json({ error: "Conversation not found" }, 404);

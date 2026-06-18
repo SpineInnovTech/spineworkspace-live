@@ -946,6 +946,7 @@ export async function executeExternalAction(
 export async function executeAction(env: Env, proposal: Proposal): Promise<void> {
   const db = env.D1;
   const now = new Date().toISOString();
+  let outcomeSummary = "Action executed successfully.";
 
   // Mark as executing
   await markProposalExecuting(env, proposal.tenant_id, proposal.id, "operator");
@@ -981,7 +982,7 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
 
   try {
     let externalResultId: string | undefined = undefined;
-    let outcomeSummary = "Action executed successfully.";
+    outcomeSummary = "Action executed successfully.";
 
     // Classify Action
     const actionType = proposal.action_type;

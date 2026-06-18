@@ -22,7 +22,13 @@ const env = Object.fromEntries(
     .filter((l) => l && !l.startsWith("#") && l.includes("="))
     .map((l) => {
       const i = l.indexOf("=");
-      return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, "")];
+      return [
+        l.slice(0, i).trim(),
+        l
+          .slice(i + 1)
+          .trim()
+          .replace(/^["']|["']$/g, ""),
+      ];
     })
 );
 
@@ -118,7 +124,10 @@ try {
   for (const s of SHOTS) {
     console.log(`→ ${s.name}  ${s.path}`);
     try {
-      await page.goto("http://localhost:3000" + s.path, { waitUntil: "networkidle", timeout: 25000 });
+      await page.goto("http://localhost:3000" + s.path, {
+        waitUntil: "networkidle",
+        timeout: 25000,
+      });
       await page.waitForTimeout(s.wait);
       const out = join(OUT, `${s.name}.png`);
       await page.screenshot({ path: out, fullPage: false });
@@ -134,7 +143,10 @@ try {
   // ---- TRY OPENING L2 DRAWER (Cmd+J) ----
   console.log("→ Opening L2 cognitive drawer (⌘J)");
   try {
-    await page.goto("http://localhost:3000/work/dashboard", { waitUntil: "networkidle", timeout: 15000 });
+    await page.goto("http://localhost:3000/work/dashboard", {
+      waitUntil: "networkidle",
+      timeout: 15000,
+    });
     await page.waitForTimeout(1500);
     await page.keyboard.press("Meta+j");
     await page.waitForTimeout(1500);

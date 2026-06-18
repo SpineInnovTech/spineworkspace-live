@@ -39,7 +39,16 @@ export type {
   TriageOutcome,
 } from "./types";
 
-import { insert, update, select, selectOne, deleteRows, generateId, nowIso } from "./supabase";
+import {
+  insert,
+  update,
+  select,
+  selectOne,
+  deleteRows,
+  generateId,
+  nowIso,
+  type DbConfig,
+} from "./supabase";
 import { assembleContinuity, type ContinuityScope } from "./continuity-assembler";
 
 // ============================================================================
@@ -48,7 +57,8 @@ import { assembleContinuity, type ContinuityScope } from "./continuity-assembler
 
 interface Env {
   // Legacy Supabase — D1/KV preferred (DECISION 22). Made optional for desupabase completion.
-  SUPABASE_SERVICE_KEY: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_KEY?: string;
   DEFAULT_TTL_DAYS: string;
   MAX_EVENTS_PER_SESSION: string;
   CHECKPOINT_INTERVAL: string;
@@ -783,7 +793,7 @@ async function handleTTLCleanup(env: Env): Promise<void> {
 // ============================================================================
 
 async function createCheckpoint(
-  db: { url: string; serviceRoleKey: string },
+  db: DbConfig,
   env: Env,
   session: SessionContainer
 ): Promise<string> {

@@ -22,7 +22,8 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 
 | Topic                                                        | Doc                                                  |
 | ------------------------------------------------------------ | ---------------------------------------------------- |
-| Agent protocol, locked decisions (18–23), services, bindings | `AGENTS.md`                                          |
+| Active launch state, changelog, and punch list               | `docs/CANONICAL_STATE.md`                            |
+| Agent protocol, locked decisions (18–24), services, bindings | `AGENTS.md`                                          |
 | Code-derived guide                                           | `CLAUDE.md`                                          |
 | Product front door (start here)                              | `docs/architecture/PRODUCT_ARCHITECTURE.md`          |
 | Spine data model                                             | `docs/architecture/SPINE_MODEL.md`                   |

@@ -58,6 +58,23 @@ export default {
     const url = new URL(request.url);
     const pathname = url.pathname;
 
+    // Inject a local MCP fetcher proxy to route internal loader enqueues back to our merged mcpApp.
+    const mcpProxy = {
+      fetch: async (req: Request) => {
+        const mcpEnv = {
+          ...env,
+          DB: env.EDGE_DB,
+          ENVIRONMENT: env.ENVIRONMENT ?? "production",
+          MCP_CONNECTOR_API_KEY: env.MCP_CONNECTOR_API_KEY,
+        };
+        return mcpApp.fetch(req, mcpEnv as any, ctx);
+      },
+    } as unknown as Fetcher;
+    const wrappedEnv = {
+      ...env,
+      MCP: mcpProxy,
+    };
+
     // Root and health: always return 200 so probes and direct hits never get 404
     if (pathname === "/" || pathname === "/health") {
       return new Response(
@@ -75,7 +92,7 @@ export default {
     }
 
     if (pathname.startsWith("/internal/")) {
-      return internalRoutes.fetch(request, env, ctx);
+      return internalRoutes.fetch(request, wrappedEnv as any, ctx);
     }
 
     // Nango Connect — public path the frontend calls; delegate to the internal handler.
@@ -92,7 +109,7 @@ export default {
         headers: request.headers,
         body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
       });
-      return internalRoutes.fetch(internalReq, env, ctx);
+      return internalRoutes.fetch(internalReq, wrappedEnv as any, ctx);
     }
 
     if (pathname === "/api/v1/loader" || pathname.startsWith("/api/v1/loader/")) {
@@ -104,7 +121,7 @@ export default {
         headers: request.headers,
         body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
       });
-      return loaderWorker.fetch(loaderRequest, env, ctx);
+      return loaderWorker.fetch(loaderRequest, wrappedEnv as any, ctx);
     }
 
     // MCP routes: /mcp/*, /tools/*, /sessions/*, /config/*, /invoke, /v1/mcp/*
@@ -133,7 +150,7 @@ export default {
       });
       // MCP app expects DB (D1); connector exposes EDGE_DB.
       const mcpEnv = {
-        ...env,
+        ...wrappedEnv,
         DB: env.EDGE_DB,
         ENVIRONMENT: env.ENVIRONMENT ?? "production",
         MCP_CONNECTOR_API_KEY: env.MCP_CONNECTOR_API_KEY,
@@ -148,7 +165,7 @@ export default {
       url.pathname === "/upload" ||
       url.pathname.startsWith("/upload/")
     ) {
-      return storeApp.fetch(request, env, ctx);
+      return storeApp.fetch(request, wrappedEnv as any, ctx);
     }
 
     // Execute route: called by Act service to write back to external tools
@@ -177,7 +194,7 @@ export default {
           body: JSON.stringify({ ...body.parameters, tenant_id: tenantId }),
         });
 
-        const result = await loaderWorker.fetch(execReq, env);
+        const result = await loaderWorker.fetch(execReq, wrappedEnv as any);
         const resultData = await result.json().catch(() => ({ status: "executed" }));
 
         // Re-ingest the result into the pipeline so Spine is updated
@@ -222,15 +239,30 @@ export default {
 
     // Nango webhook — Nango POSTs here after every connection event
     if (pathname === "/nango/webhook" && request.method === "POST") {
-      return loaderWorker.fetch(request, env, ctx);
+      return loaderWorker.fetch(request, wrappedEnv as any, ctx);
     }
 
     // Default: loader handles webhooks, connectors, OAuth, manual uploads
-    return loaderWorker.fetch(request, env);
+    return loaderWorker.fetch(request, wrappedEnv as any);
   },
 
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    const mcpProxy = {
+      fetch: async (req: Request) => {
+        const mcpEnv = {
+          ...env,
+          DB: env.EDGE_DB,
+          ENVIRONMENT: env.ENVIRONMENT ?? "production",
+          MCP_CONNECTOR_API_KEY: env.MCP_CONNECTOR_API_KEY,
+        };
+        return mcpApp.fetch(req, mcpEnv as any, ctx);
+      },
+    } as unknown as Fetcher;
+    const wrappedEnv = {
+      ...env,
+      MCP: mcpProxy,
+    };
     // Loader: cron-based connector polling (every 5 minutes)
-    return loaderWorker.scheduled(event, env, ctx);
+    return loaderWorker.scheduled(event, wrappedEnv as any, ctx);
   },
 };

@@ -405,25 +405,25 @@ name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
-# [[env.prod.services]]
-# binding = "CONNECTOR"
-# service = "connector-prod"
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
 service = "workflow-prod"
 
-# [[env.prod.services]]
-# binding = "KNOWLEDGE"
-# service = "knowledge-prod"
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
 
-# [[env.prod.services]]
-# binding = "PIPELINE"
-# service = "pipeline-prod"
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
 
-# [[env.prod.services]]
-# binding = "GOVERN"
-# service = "intelligence-prod"
+[[env.prod.services]]
+binding = "GOVERN"
+service = "intelligence-prod"
 
 [[env.prod.d1_databases]]
 binding = "D1"

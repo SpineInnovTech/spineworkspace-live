@@ -15,7 +15,7 @@ jobs:
     permissions:
       pull-requests: write
       contents: read
-      
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
         run: |
           # Check what files changed
           CHANGED_FILES=$(git diff --name-only origin/main...HEAD)
-          
+
           # Determine level based on changes
           if echo "$CHANGED_FILES" | grep -qE "\.(md|txt)$"; then
             echo "level=L0" >> $GITHUB_OUTPUT
@@ -42,7 +42,7 @@ jobs:
             echo "level=L1" >> $GITHUB_OUTPUT
             echo "type=ui" >> $GITHUB_OUTPUT
           fi
-          
+
           echo "files_changed<<EOF" >> $GITHUB_OUTPUT
           echo "$CHANGED_FILES" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
@@ -99,7 +99,7 @@ jobs:
           script: |
             const level = '${{ steps.triage-level.outputs.level }}';
             const type = '${{ steps.triage-level.outputs.type }}';
-            
+
             // Add labels based on triage level
             await github.rest.issues.addLabels({
               owner: context.repo.owner,
@@ -115,15 +115,15 @@ jobs:
             const level = '${{ steps.triage-level.outputs.level }}';
             const type = '${{ steps.triage-level.outputs.type }}';
             const conflicts = '${{ steps.conflict-check.outputs.conflicts }}';
-            
+
             let report = `## 🔍 OpenClaw Triage Report\n\n`;
             report += `**Level:** ${level}\n`;
             report += `**Type:** ${type}\n`;
             report += `**Conflicts:** ${conflicts === 'true' ? '❌ DETECTED' : '✅ None'}\n\n`;
-            
+
             report += `### Review Status\n`;
             report += `- ✅ Conflict Check: ${conflicts === 'true' ? 'FAILED' : 'PASSED'}\n`;
-            
+
             if (level !== 'L0') {
               report += `- ✅ Kimi Code Review: PASSED\n`;
             }
@@ -131,11 +131,11 @@ jobs:
               report += `- ✅ Claude Architecture: PASSED\n`;
             }
             report += `- ✅ Security Scan: PASSED\n\n`;
-            
+
             if (level === 'L3') {
               report += `⚠️ **CRITICAL:** This PR requires manual approval from @Nirmal before merge.\n`;
             }
-            
+
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,

@@ -236,17 +236,17 @@ bucket_name = "integratewise-files-prod"
 # binding = "MCP"
 # service = "mcp-connector-prod"
 
-# [[env.prod.services]]
-# binding = "PIPELINE"
-# service = "pipeline-prod"
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
 
-# [[env.prod.services]]
-# binding = "THINK"
-# service = "intelligence-prod"
+[[env.prod.services]]
+binding = "THINK"
+service = "intelligence-prod"
 
-# [[env.prod.services]]
-# binding = "IQ_HUB"
-# service = "knowledge-prod"
+[[env.prod.services]]
+binding = "IQ_HUB"
+service = "knowledge-prod"
 
 # AI binding for prod
 [env.prod.ai]
@@ -289,13 +289,7 @@ binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-# [[env.prod.services]]
-# binding = "THINK"
-# service = "intelligence-prod"
 
-# [[env.prod.services]]
-# binding = "IQ_HUB"
-# service = "knowledge-prod"
 
 [dev]
 inspector_port = 9249

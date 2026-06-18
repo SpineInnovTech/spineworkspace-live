@@ -16,7 +16,8 @@ import {
 type Bindings = {
   // Primary data source (truth database)
   // Legacy Supabase — D1/KV/AI Search preferred (DECISION 22). Made optional for desupabase completion.
-  SUPABASE_SERVICE_KEY: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_KEY?: string;
 
   // Edge cache (D1) — used for cached projections, idempotency, and sync cursors
   DB: D1Database;
@@ -48,8 +49,8 @@ export const envStore = new AsyncLocalStorage<any>();
 // Supabase Query Helper (Truth Database)
 // ============================================================================
 async function supabaseQuery(
-  url: string,
-  key: string,
+  url: string | undefined,
+  key: string | undefined,
   table: string,
   query: string
 ): Promise<any[]> {

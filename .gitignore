@@ -77,3 +77,4 @@ scripts/neon-schema-export.sql
 .agent-zero/
 .logs/
 
+*.vite.config.*.mjs

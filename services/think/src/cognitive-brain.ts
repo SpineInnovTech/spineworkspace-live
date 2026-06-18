@@ -32,7 +32,8 @@ import { driftDetectionRoutes } from "./cognitive-routes/drift-detection";
 type Bindings = {
   // Primary data source (truth database)
   // Legacy Supabase — D1/KV/AI Search preferred (DECISION 22). Made optional for desupabase completion.
-  SUPABASE_SERVICE_KEY: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_KEY?: string;
 
   // Edge cache (D1) — used for cached projections, idempotency, and sync cursors
   DB: D1Database;
@@ -249,8 +250,8 @@ export const envStore = new AsyncLocalStorage<any>();
 // Supabase Query Helper (Truth Database)
 // ============================================================================
 async function supabaseQuery(
-  url: string,
-  key: string,
+  url: string | undefined,
+  key: string | undefined,
   table: string,
   query: string
 ): Promise<any[]> {
@@ -311,8 +312,8 @@ export interface TenantPersona {
 }
 
 async function getTenantPersona(
-  url: string,
-  key: string,
+  url: string | undefined,
+  key: string | undefined,
   tenantId: string
 ): Promise<TenantPersona> {
   const rows = await supabaseQuery(
@@ -994,11 +995,11 @@ Respond ONLY with valid JSON.`;
 
     // ── Step 3: Audit trail ──
     try {
-      await fetch(`${c.env.SUPABASE_URL}/rest/v1/audit_log`, {
+      await fetch(`${c.env.SUPABASE_URL || ""}/rest/v1/audit_log`, {
         method: "POST",
         headers: {
-          apikey: c.env.SUPABASE_SERVICE_KEY,
-          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+          apikey: c.env.SUPABASE_SERVICE_KEY || "",
+          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY || ""}`,
           "Content-Type": "application/json",
           Prefer: "return=minimal",
         },
@@ -1896,11 +1897,11 @@ app.post("/v1/ai/config", async (c) => {
     };
 
     // Upsert config to Supabase
-    const { data: _data, error } = await fetch(`${c.env.SUPABASE_URL}/rest/v1/ai_config`, {
+    const { data: _data, error } = await fetch(`${c.env.SUPABASE_URL || ""}/rest/v1/ai_config`, {
       method: "POST",
       headers: {
-        apikey: c.env.SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+        apikey: c.env.SUPABASE_SERVICE_KEY || "",
+        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY || ""}`,
         "Content-Type": "application/json",
         Prefer: "resolution=merge-duplicates",
       },
@@ -1938,11 +1939,11 @@ app.delete("/v1/ai/config", async (c) => {
       ? `tenant_id=eq.${tenantId}&user_id=eq.${userId}`
       : `tenant_id=eq.${tenantId}&user_id=is.null`;
 
-    await fetch(`${c.env.SUPABASE_URL}/rest/v1/ai_config?${query}`, {
+    await fetch(`${c.env.SUPABASE_URL || ""}/rest/v1/ai_config?${query}`, {
       method: "DELETE",
       headers: {
-        apikey: c.env.SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+        apikey: c.env.SUPABASE_SERVICE_KEY || "",
+        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY || ""}`,
       },
     });
 
@@ -2017,11 +2018,11 @@ app.post("/v1/twin/config", async (c) => {
     updated_at: new Date().toISOString(),
   };
 
-  const upsertRes = await fetch(`${c.env.SUPABASE_URL}/rest/v1/ai_config`, {
+  const upsertRes = await fetch(`${c.env.SUPABASE_URL || ""}/rest/v1/ai_config`, {
     method: "POST",
     headers: {
-      apikey: c.env.SUPABASE_SERVICE_KEY,
-      Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+      apikey: c.env.SUPABASE_SERVICE_KEY || "",
+      Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY || ""}`,
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates",
     },
@@ -2154,11 +2155,11 @@ app.post("/v1/outcome/feedback", async (c) => {
       created_at: timestamp,
     };
 
-    await fetch(`${c.env.SUPABASE_URL}/rest/v1/decision_memory`, {
+    await fetch(`${c.env.SUPABASE_URL || ""}/rest/v1/decision_memory`, {
       method: "POST",
       headers: {
-        apikey: c.env.SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+        apikey: c.env.SUPABASE_SERVICE_KEY || "",
+        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY || ""}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(decisionRecord),
@@ -2237,11 +2238,11 @@ async function updateRuleEffectiveness(
         (record.avg_execution_time_ms * record.total_triggered + executionTimeMs) / newTotal
       );
 
-      await fetch(`${env.SUPABASE_URL}/rest/v1/rule_effectiveness?id=eq.${record.id}`, {
+      await fetch(`${env.SUPABASE_URL || ""}/rest/v1/rule_effectiveness?id=eq.${record.id}`, {
         method: "PATCH",
         headers: {
-          apikey: env.SUPABASE_SERVICE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+          apikey: env.SUPABASE_SERVICE_KEY || "",
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY || ""}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -2256,11 +2257,11 @@ async function updateRuleEffectiveness(
       });
     } else {
       // Create new record
-      await fetch(`${env.SUPABASE_URL}/rest/v1/rule_effectiveness`, {
+      await fetch(`${env.SUPABASE_URL || ""}/rest/v1/rule_effectiveness`, {
         method: "POST",
         headers: {
-          apikey: env.SUPABASE_SERVICE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+          apikey: env.SUPABASE_SERVICE_KEY || "",
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY || ""}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -2357,11 +2358,11 @@ async function flagForDriftDetection(
   suggestions: { reason?: string; suggestedAction?: string }
 ): Promise<void> {
   try {
-    await fetch(`${env.SUPABASE_URL}/rest/v1/drift_events`, {
+    await fetch(`${env.SUPABASE_URL || ""}/rest/v1/drift_events`, {
       method: "POST",
       headers: {
-        apikey: env.SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        apikey: env.SUPABASE_SERVICE_KEY || "",
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY || ""}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({

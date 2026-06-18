@@ -27,7 +27,7 @@ mkdirSync(OUT, { recursive: true });
 
   await page.evaluate(() => {
     const m = Array.from(document.querySelectorAll("h1,h2")).find((el) =>
-      /spine\s+connects/i.test(el.textContent || ""),
+      /spine\s+connects/i.test(el.textContent || "")
     );
     if (m) m.scrollIntoView({ block: "start" });
   });
@@ -97,7 +97,7 @@ mkdirSync(OUT, { recursive: true });
   console.log("Layer 2 candidates:");
   for (const h of layer2) {
     console.log(
-      `  score=${h.score} ${Math.round(h.width)}x${Math.round(h.height)} @${Math.round(h.x)},${Math.round(h.y)}`,
+      `  score=${h.score} ${Math.round(h.width)}x${Math.round(h.height)} @${Math.round(h.x)},${Math.round(h.y)}`
     );
     console.log(`    "${h.sample.replace(/\n/g, " | ")}"`);
   }
@@ -114,7 +114,9 @@ mkdirSync(OUT, { recursive: true });
     await page.screenshot({ path: `${OUT}/layer2-twin-workspace.png`, clip });
     console.log(`✓ Layer 2 saved ${clip.width}x${clip.height}`);
   } else {
-    console.log("⚠ No Layer 2 candidate found via text heuristic; full mockup already covers both.");
+    console.log(
+      "⚠ No Layer 2 candidate found via text heuristic; full mockup already covers both."
+    );
   }
 
   // Re-capture full mockup as Layer 1 reference

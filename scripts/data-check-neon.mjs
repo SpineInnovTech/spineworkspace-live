@@ -6,7 +6,7 @@
  * Run: DATABASE_URL_SPINE="..." DATABASE_URL_NEONDB="..." node scripts/data-check-neon.mjs
  */
 
-import pg from 'pg';
+import pg from "pg";
 const { Client } = pg;
 
 async function runQuery(client, sql, params = []) {
@@ -23,7 +23,7 @@ async function checkDatabase(label, connectionString) {
   try {
     await client.connect();
     console.log(`\n=== ${label} ===`);
-    console.log('Connected successfully.\n');
+    console.log("Connected successfully.\n");
 
     const tables = await runQuery(
       client,
@@ -34,17 +34,17 @@ async function checkDatabase(label, connectionString) {
     );
     console.log(`Tables (${tables.length}):`);
     if (tables.length === 0) {
-      console.log('  (none)');
+      console.log("  (none)");
     } else {
       const counts = [];
       for (const { table_schema, table_name } of tables) {
-        const fullName = table_schema === 'public' ? table_name : `${table_schema}.${table_name}`;
+        const fullName = table_schema === "public" ? table_name : `${table_schema}.${table_name}`;
         try {
           const [{ count }] = await runQuery(
             client,
             `SELECT count(*)::text as count FROM "${table_schema}"."${table_name}"`
           );
-          counts.push({ table: fullName, count: count || '0' });
+          counts.push({ table: fullName, count: count || "0" });
         } catch (e) {
           counts.push({ table: fullName, count: `err: ${e.message?.slice(0, 40)}` });
         }
@@ -55,8 +55,8 @@ async function checkDatabase(label, connectionString) {
       }
     }
 
-    const version = await runQuery(client, 'SELECT version()');
-    console.log('\nServer:', version[0]?.version?.split('\n')[0] ?? '');
+    const version = await runQuery(client, "SELECT version()");
+    console.log("\nServer:", version[0]?.version?.split("\n")[0] ?? "");
   } catch (err) {
     console.error(`${label} error:`, err.message);
   } finally {
@@ -68,10 +68,10 @@ async function main() {
   const spineUrl = process.env.DATABASE_URL_SPINE;
   const neondbUrl = process.env.DATABASE_URL_NEONDB;
 
-  await checkDatabase('Database: Spine', spineUrl);
-  await checkDatabase('Database: neondb', neondbUrl);
+  await checkDatabase("Database: Spine", spineUrl);
+  await checkDatabase("Database: neondb", neondbUrl);
 
-  console.log('\nDone.\n');
+  console.log("\nDone.\n");
 }
 
 main();
