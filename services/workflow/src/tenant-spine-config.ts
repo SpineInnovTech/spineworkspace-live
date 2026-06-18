@@ -4,8 +4,7 @@
  */
 
 export interface TenantSpineConfigEnv {
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  /** D1 (integratewise-spine-cache) — the single source for tenant Spine config (DECISION 22). */
   DB?: D1Database;
 }
 
@@ -100,32 +99,12 @@ export async function getTenantSpineConfigJson(
         };
       }
     } catch (err) {
-      console.warn("[tenant-spine-config] D1 cache query failed, falling back to Supabase:", err);
+      console.warn("[tenant-spine-config] D1 query failed:", err);
     }
   }
 
-  // 2. Fallback to Fortress Database (Supabase)
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return { ...DEFAULT };
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-  const { data, error } = await supabase
-    .from("tenant_spine_config")
-    .select(
-      "tenant_id, domains, active_ctx, org_type, schema_version, depth_matrix_snapshot, connected_connectors, industry, company_size, user_type, updated_at"
-    )
-    .eq("tenant_id", tenantId)
-    .single();
-  if (error || !data) return { ...DEFAULT };
-  return {
-    domains: (data.domains as string[]) ?? [],
-    active_ctx: data.active_ctx ?? "CTX_BIZOPS",
-    schema_version: data.schema_version ?? "1",
-    depth_matrix_snapshot: (data.depth_matrix_snapshot as Record<string, unknown>) ?? {},
-    connected_connectors: (data.connected_connectors as string[]) ?? [],
-    industry: data.industry ?? undefined,
-    company_size: data.company_size ?? undefined,
-    user_type: data.user_type ?? undefined,
-  };
+  // D1 is the single source of truth (DECISION 22). No Supabase fallback.
+  return { ...DEFAULT };
 }
 
 /**

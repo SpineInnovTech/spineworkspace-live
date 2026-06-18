@@ -388,18 +388,18 @@ export interface TenantGrownSchema {
 async function getTenantGrownSchema(env: Env, tenantId: string): Promise<TenantGrownSchema> {
   const entityTypes = new Set<string>();
   const fieldsByEntity: Record<string, Set<string>> = {};
-  if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)
-    return { entityTypes, fieldsByEntity };
+  if (!tenantId || !env.DB) return { entityTypes, fieldsByEntity };
   try {
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-    const { data } = await supabase
-      .from("spine_schema_registry")
-      .select("entity_type, field_path, field_key")
-      .eq("tenant_id", tenantId);
-    for (const row of data || []) {
-      const et = row.entity_type as string;
-      const field = (row.field_path as string) || (row.field_key as string);
+    // CF-only (DECISION 22): tenant-grown schema from D1. Table may be absent on
+    // a tenant that hasn't grown its schema — the query then throws and we return baseline.
+    const res = await env.DB.prepare(
+      "SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?"
+    )
+      .bind(tenantId)
+      .all<{ entity_type: string; field_path: string | null; field_key: string | null }>();
+    for (const row of res.results || []) {
+      const et = row.entity_type;
+      const field = row.field_path || row.field_key || "";
       if (et) entityTypes.add(et);
       if (et && field) {
         if (!fieldsByEntity[et]) fieldsByEntity[et] = new Set();
@@ -407,7 +407,7 @@ async function getTenantGrownSchema(env: Env, tenantId: string): Promise<TenantG
       }
     }
   } catch {
-    // no Supabase or table missing
+    // table missing / tenant hasn't grown schema — baseline only
   }
   return { entityTypes, fieldsByEntity };
 }
@@ -504,24 +504,24 @@ async function getTenantActiveCapabilities(
     } catch {}
   }
 
-  if (Object.keys(capMap).length === 0 && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (Object.keys(capMap).length === 0 && env.DB) {
     try {
-      const { createClient } = await import("@supabase/supabase-js");
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-      const { data } = await supabase
-        .from("connectors")
-        .select("provider, status, updated_at")
-        .eq("tenant_id", tenantId)
-        .eq("status", "connected");
-
-      for (const row of data || []) {
+      // CF-only (DECISION 22): connected connectors from the D1 connectors table.
+      const res = await env.DB.prepare(
+        "SELECT provider, status, updated_at FROM connectors WHERE tenant_id = ? AND status = 'connected'"
+      )
+        .bind(tenantId)
+        .all<{ provider: string; status: string; updated_at: string }>();
+      for (const row of res.results || []) {
         capMap[row.provider] = {
           status: "connected",
           connectedAt: row.updated_at,
           provider: row.provider,
         };
       }
-    } catch {}
+    } catch {
+      /* table missing — KV is the primary source */
+    }
   }
 
   return capMap;
@@ -799,17 +799,22 @@ async function getDashboard(env: Env, tenantId: string, domain = ""): Promise<Re
 }
 
 async function getApprovalQueue(env: Env, tenantId: string): Promise<Response> {
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
-  const { data } = await supabase
-    .from("actions")
-    .select("*, signals(*)")
-    .eq("tenant_id", tenantId)
-    .eq("status", "pending_approval")
-    .order("created_at", { ascending: false });
-
-  return new Response(JSON.stringify({ approvals: data || [] }), {
+  // CF-only (DECISION 22): action/governance loop reads from D1. Returns empty
+  // until the governance D1 schema (actions) is provisioned — no Supabase.
+  let approvals: unknown[] = [];
+  try {
+    if (env.DB) {
+      const res = await env.DB.prepare(
+        "SELECT * FROM actions WHERE tenant_id = ? AND status = 'pending_approval' ORDER BY created_at DESC"
+      )
+        .bind(tenantId)
+        .all();
+      approvals = res.results || [];
+    }
+  } catch {
+    /* actions table not yet in D1 */
+  }
+  return new Response(JSON.stringify({ approvals }), {
     headers: { "Content-Type": "application/json" },
   });
 }
@@ -950,38 +955,42 @@ async function getApprovalHistory(
   tenantId: string,
   params: URLSearchParams
 ): Promise<Response> {
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
   const status = params.get("status") || "approved"; // 'approved' | 'denied'
   const limit = Math.min(parseInt(params.get("limit") || "50", 10) || 50, 100);
-
-  const { data } = await supabase
-    .from("actions")
-    .select("*")
-    .eq("tenant_id", tenantId)
-    .eq("status", status)
-    .order("approved_at", { ascending: false })
-    .limit(limit);
-
-  return new Response(JSON.stringify({ items: data || [] }), {
+  let items: unknown[] = [];
+  try {
+    if (env.DB) {
+      const res = await env.DB.prepare(
+        "SELECT * FROM actions WHERE tenant_id = ? AND status = ? ORDER BY approved_at DESC LIMIT ?"
+      )
+        .bind(tenantId, status, limit)
+        .all();
+      items = res.results || [];
+    }
+  } catch {
+    /* actions table not yet in D1 */
+  }
+  return new Response(JSON.stringify({ items }), {
     headers: { "Content-Type": "application/json" },
   });
 }
 
 async function getAuditLog(env: Env, tenantId: string, params: URLSearchParams): Promise<Response> {
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
   const limit = parseInt(params.get("limit") || "50");
-  const { data } = await supabase
-    .from("audit_log")
-    .select("*")
-    .eq("tenant_id", tenantId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  return new Response(JSON.stringify({ entries: data || [] }), {
+  let entries: unknown[] = [];
+  try {
+    if (env.DB) {
+      const res = await env.DB.prepare(
+        "SELECT * FROM audit_log WHERE tenant_id = ? ORDER BY created_at DESC LIMIT ?"
+      )
+        .bind(tenantId, limit)
+        .all();
+      entries = res.results || [];
+    }
+  } catch {
+    /* audit_log table not yet in D1 */
+  }
+  return new Response(JSON.stringify({ entries }), {
     headers: { "Content-Type": "application/json" },
   });
 }
