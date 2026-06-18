@@ -24,8 +24,11 @@ import { indexOrgMemoryBulk } from "./memory-indexer";
 import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
 
 export interface Env {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // Legacy Supabase credentials — optional per desupabase mapping:
+  // PostgreSQL → D1 ; realtime → DOs/Queues/KV ; metadata → D1 tenant_spine_config + domain partitions.
+  // Active writes prefer writeToEntityCache (D1). spine-v2 (this module) is legacy.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   SERVICE_SECRET?: string; // Internal auth — rejects external requests without this
   SPINE?: Fetcher;
   PIPELINE_QUEUE: Queue;
@@ -1883,6 +1886,9 @@ export default {
           isKnowledgeSchema = true;
         }
 
+        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+          return json({ error: "Legacy Supabase db-proxy disabled (DECISION 22). Use D1 via gateway/workspace or CACHE_DB." }, { status: 410 });
+        }
         const method = body.method || "GET";
         const queryStr = body.query ? `?${body.query}` : "";
         const targetUrl = `${env.SUPABASE_URL}/rest/v1/${rawTable}${queryStr}`;

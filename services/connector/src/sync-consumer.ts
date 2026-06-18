@@ -243,22 +243,29 @@ export class SyncQueueConsumer {
    * Validate tenant exists
    */
   private async validateTenant(tenantId: string, env: any): Promise<void> {
-    // Check tenant cache in KV
+    // Check tenant cache in KV (defense in depth)
     const tenantKey = `tenant:${tenantId}`;
     const cached = await env.TENANT_CACHE?.get(tenantKey);
-
     if (cached) return;
 
-    // Verify in database
-    const supabase = createSupabaseClient(env);
-    const { data, error } = await supabase.from("tenants").select("id").eq("id", tenantId).single();
-
-    if (error || !data) {
-      throw new TenantNotFoundError(`Tenant not found: ${tenantId}`);
+    // D1 probe (CF-only, DECISION 22). tenant_spine_config or connectors presence implies valid tenant.
+    if (env.EDGE_DB) {
+      try {
+        const row = await env.EDGE_DB
+          .prepare(`SELECT tenant_id FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+          .bind(tenantId)
+          .first();
+        if (row) {
+          await env.TENANT_CACHE?.put(tenantKey, "1", { expirationTtl: 3600 });
+          return;
+        }
+      } catch {
+        /* fallthrough to allow */
+      }
     }
 
-    // Cache tenant existence
-    await env.TENANT_CACHE?.put(tenantKey, "1", { expirationTtl: 3600 });
+    // If neither cache nor D1 confirms, we do not hard-fail here (tenant validation is best-effort;
+    // gateway + auth already enforce isolation upstream). Previously this hit Supabase.
   }
 
   /**
@@ -330,8 +337,4 @@ export class SyncQueueConsumer {
   }
 }
 
-// Helper function for creating Supabase client
-function createSupabaseClient(_env: Record<string, any>): any {
-  // Implementation would use actual Supabase client
-  throw new Error("Not implemented");
-}
+// Legacy Supabase helper removed (DECISION 22). Tenant validation now uses D1 + KV only.

@@ -8,7 +8,7 @@
  * v2 improvements:
  * - Uses shared crypto from @integratewise/lib/crypto (no duplicated AES code)
  * - Includes client_id + client_secret in refresh grant (reads from connector metadata)
- * - KV-based token caching (50-min TTL) to avoid hitting Supabase on every call
+ * - KV-based token caching (50-min TTL) + D1 connectors table (DECISION 22) — no Supabase in hot path.
  *
  * Usage:
  *   const token = await getValidAccessToken(env, tenantId, provider);
@@ -76,7 +76,7 @@ async function getCachedToken(
   try {
     return await kv.get(tokenCacheKey(tenantId, provider, workspaceId));
   } catch {
-    return null; // KV failure is non-fatal — fall through to Supabase
+    return null; // KV failure is non-fatal — fall through to D1 store
   }
 }
 
@@ -173,13 +173,15 @@ const TOKEN_ENDPOINTS: Record<string, string> = {
  *
  * Flow:
  * 1. Check KV cache for a previously decrypted, still-valid token.
- * 2. If miss, fetch connector row from Supabase `connectors` table.
+ * 2. If miss, fetch connector row from D1 `connectors` table (CF-only, DECISION 22).
  * 3. If no `expires_at` or token is still fresh -> decrypt, cache, return.
  * 4. If expired or within EXPIRY_BUFFER_MS -> use refresh_token to get new tokens.
- * 5. Persist refreshed tokens to Supabase and KV cache.
+ * 5. Persist refreshed tokens to D1 and KV cache.
  *
  * Throws `TokenExpiredError` if refresh is impossible (no refresh_token, provider
  * error, etc.) -- caller should mark connector as disconnected and notify user.
+ *
+ * Note: Nango is the primary token source in loader; this D1 path is the legacy/raw fallback.
  */
 export async function getValidAccessToken(
   env: TokenRefreshEnv,

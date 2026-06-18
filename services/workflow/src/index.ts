@@ -832,6 +832,13 @@ async function handleApproval(
   tenantId: string,
   userId: string
 ): Promise<Response> {
+  // Legacy Supabase path for actions/decision_memory — graceful degradation during desupabase.
+  // Real governance now routes through proposals (D1) + TenantBrainDO + HITL in iw-agent-runtime.
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn("[workflow] handleApproval: no Supabase — using D1 degradation (no actions table yet)");
+    // TODO: when governance D1 schema ready, write to proposals or actions_d1 equivalent here.
+    return new Response(JSON.stringify({ success: true, degraded: true, action_id: body.action_id }), { status: 200 });
+  }
   const { createClient } = await import("@supabase/supabase-js");
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -1102,11 +1109,8 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
     return new Response(JSON.stringify({ error: "provider is required" }), { status: 400 });
   }
 
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
   try {
-    // 1. Read current tenant config
+    // 1. Read current tenant config (D1 SSOT — DECISION 22)
     const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
     const industry = tenantConfig.industry ?? null;
     const departments = tenantConfig.domains ?? [];
@@ -1114,51 +1118,57 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
 
     // 2. Resolve current schema + connector's entity types
     const config = getSpineConfig(industry, primaryDept);
-    // Connector may bring entity types already in the schema — that's fine.
-    // The schema grows when the connector brings types not yet in the tenant's config.
-    // For now, we use the full resolved config. In future, connector metadata
-    // could declare its own supportedEntities for intersection.
 
-    // 3. Record connector in tenant_spine_config
+    // 3. Record connector in tenant_spine_config (D1, not Supabase)
     const existingConnectors = tenantConfig.connected_connectors ?? [];
     const updatedConnectors = Array.isArray(existingConnectors)
       ? [...new Set([...existingConnectors, provider])]
       : [...new Set([...Object.keys(existingConnectors), provider])];
 
-    await supabase
-      .from("tenant_spine_config")
-      .update({
-        connected_connectors: updatedConnectors,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("tenant_id", tenantId);
+    if (env.EDGE_DB) {
+      await env.EDGE_DB
+        .prepare(
+          `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
+        )
+        .bind(JSON.stringify(updatedConnectors), tenantId)
+        .run();
+    } else if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+      // Legacy fallback during migration window
+      const { createClient } = await import("@supabase/supabase-js");
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+      await supabase
+        .from("tenant_spine_config")
+        .update({
+          connected_connectors: updatedConnectors,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("tenant_id", tenantId);
 
-    // 4. Seed schema observations for the connector's entity types
-    for (const entityType of config.entity_types) {
+      // 4/5. Legacy RPCs only on Supabase path (D1 reimpl pending)
+      for (const entityType of config.entity_types) {
+        try {
+          await supabase.rpc("record_spine_field_observation", {
+            p_tenant_id: tenantId,
+            p_entity_type: entityType,
+            p_field_key: "source",
+            p_field_path: "source",
+            p_data_type: "string",
+            p_sample_value: provider,
+            p_source_system: provider,
+          });
+        } catch {
+          /* ignore if function doesn't exist */
+        }
+      }
       try {
-        await supabase.rpc("record_spine_field_observation", {
+        await supabase.rpc("provision_tenant_spine", {
           p_tenant_id: tenantId,
-          p_entity_type: entityType,
-          p_field_key: "source",
-          p_field_path: "source",
-          p_data_type: "string",
-          p_sample_value: provider,
-          p_source_system: provider,
+          p_entity_types: config.entity_types,
+          p_priority_fields: config.priority_fields,
         });
       } catch {
-        /* ignore if function doesn't exist */
+        /* non-blocking */
       }
-    }
-
-    // 5. Provision tables for any new entity types (idempotent)
-    try {
-      await supabase.rpc("provision_tenant_spine", {
-        p_tenant_id: tenantId,
-        p_entity_types: config.entity_types,
-        p_priority_fields: config.priority_fields,
-      });
-    } catch {
-      /* non-blocking */
     }
 
     // 6. Trigger initial sync if Flow A

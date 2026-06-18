@@ -10,14 +10,14 @@ import type { PipelineQueueMessage } from "@integratewise/types";
 export interface Env {
   [key: string]: unknown;
 
-  /** Neon Postgres connection string (Supabase pooler) */
+  /** Neon Postgres connection string (legacy; being phased out per DECISION 22) */
   DATABASE_URL: string;
 
-  /** Supabase URL — used for connectors table reads */
-  SUPABASE_URL: string;
-
-  /** Supabase service-role key — server-side auth */
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  /** Supabase URL + service key — legacy only. Connectors token store and tenant_spine_config are D1.
+   *  Still used by resolveTenantAdaptiveSchema fallback during migration. Make optional to allow clean desupabase.
+   */
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 
   /** AES-256-GCM key for token encryption/decryption */
   TOKEN_ENCRYPTION_KEY?: string;

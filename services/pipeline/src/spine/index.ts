@@ -1,3 +1,5 @@
+// Legacy Supabase client — only imported when keys present (desupabase in progress).
+// Per mapping: PostgreSQL → D1; use the D1 paths in main pipeline (writeToEntityCache) for new work.
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -11,8 +13,16 @@ import { vaultWrite } from "./vault";
 import type { Entity360Request, Entity360BatchRequest } from "@integratewise/types";
 
 export interface Env {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // Legacy Supabase (PostgreSQL) — being replaced per the mapping:
+  //   PostgreSQL database → Cloudflare D1
+  //   Metadata/config     → D1 (tenant_spine_config + ${domain}_data)
+  // The active spine writes now go to D1 partitions (decide_data | build_data | grow_data | run_data | cross_data)
+  // via writeToEntityCache + getDomainForType in the main pipeline.
+  // This spine-v2 module is the legacy writer (Supabase tables under "spine"/"sales"/"cs" schemas).
+  // SUPABASE is optional during cutover; callers should prefer the D1 path.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+
   CACHE: KVNamespace;
   CACHE_DB: D1Database;
   SPINE_STORAGE: R2Bucket;
@@ -332,7 +342,12 @@ export function getSpineTarget(entityType: string): SpineTarget | null {
 
 type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
 
-function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabaseClient {
+function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabaseClient | null {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    // Legacy path disabled — D1 is the product plane (see mapping in user query + DECISION 22).
+    console.warn(`[spine-v2] getSupabase called without SUPABASE keys for tenant ${tenantId} — returning null (D1 path is primary)`);
+    return null;
+  }
   return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
     global: { headers: { "x-tenant-id": tenantId } },
     db: { schema },
@@ -1193,21 +1208,26 @@ export default {
         .bind(statusMap[action] || "pending", userId, candidateId)
         .run();
 
-      // If merge, record in Supabase audit
+      // If merge, record in Supabase audit (legacy — D1 audit_spine_log preferred)
       if (action === "merge") {
         const body = (await request.json().catch(() => ({}))) as any;
         const supabase = getSupabase(env, tenantId);
-        const { error: _auditErr } = await supabase.from("audit_log").insert({
-          tenant_id: tenantId,
-          action: "identity.merge",
-          resource_type: "identity_resolution",
-          resource_id: candidateId,
-          metadata: {
-            candidate_id: candidateId,
-            primary_source: body.primary_source,
-            entity_type: candidate.entity_type,
-          },
-        });
+        if (supabase) {
+          const { error: _auditErr } = await supabase.from("audit_log").insert({
+            tenant_id: tenantId,
+            action: "identity.merge",
+            resource_type: "identity_resolution",
+            resource_id: candidateId,
+            metadata: {
+              candidate_id: candidateId,
+              primary_source: body.primary_source,
+              entity_type: candidate.entity_type,
+            },
+          });
+          if (_auditErr) {
+            console.warn("[spine-v2] legacy audit_log insert failed (non-fatal):", _auditErr.message);
+          }
+        }
       }
 
       return json({ success: true, action: statusMap[action] });

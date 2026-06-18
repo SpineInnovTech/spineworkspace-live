@@ -78,6 +78,8 @@ const STRATEGIC_TYPES = new Set([
   "invoice",
   "subscription",
   "incident",
+  "repository", // GitHub / source control — core organizational context
+  "repo",
 ]);
 
 const BEHAVIORAL_TYPES = new Set(["activity", "engagement", "interaction_event", "event"]);
@@ -136,6 +138,19 @@ export function scoreForPromotion(event: SpineWriteEvent, schema: PromotionSchem
   if (STRATEGIC_TYPES.has(type)) {
     fired.add("strategic");
     fired.add("important");
+  }
+  if (type === "repository" || type === "repo") {
+    // Repos are strategic; activity/stars make them "important" for context
+    if (
+      Number(data.stars ?? 0) > 0 ||
+      truthy(data.last_activity) ||
+      truthy(data.language) ||
+      truthy(data.open_issues)
+    ) {
+      fired.add("important");
+    }
+    // If has recent pushes or multiple contributors, treat as repeated/ behavioral signal
+    if (Number(data.forks_count ?? data.stargazers_count ?? 0) > 1) fired.add("repeated");
   }
   const value = Number(data.arr ?? data.revenue ?? data.amount ?? data.value ?? 0);
   if (Number.isFinite(value) && value > 0) fired.add("important");

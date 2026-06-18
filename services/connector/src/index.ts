@@ -17,8 +17,9 @@ import internalRoutes from "./routes/internal";
 export interface Env {
   [key: string]: unknown;
   DATABASE_URL: string;
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  // SUPABASE retained for sub-loader (adaptive schema reads); token + spine config are D1 now.
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
   MCP_IDEMPOTENCY: KVNamespace;
