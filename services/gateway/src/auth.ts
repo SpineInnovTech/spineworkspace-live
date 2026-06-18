@@ -525,34 +525,39 @@ async function handleOAuthStart(
   const appRedirect = url.searchParams.get("redirect_uri") || DEFAULT_APP_CALLBACK;
   const gatewayCallback = `${url.origin}/api/v1/auth/oauth/${provider}/callback`;
 
-  // Signed, short-lived state (CSRF) carrying the app redirect target.
-  const state = await signJWT(
-    {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://app.integratewise.ai",
-      sub: "oauth-state",
-      tenant_id: "-",
-      role: "-",
-      scope: "oauth-state",
-      provider,
-      app_redirect: appRedirect,
-      nonce: crypto.randomUUID(),
-      exp: Math.floor(Date.now() / 1000) + 600,
-    },
-    env.OAUTH_PRIVATE_KEY
-  );
+  try {
+    // Signed, short-lived state (CSRF) carrying the app redirect target.
+    const state = await signJWT(
+      {
+        iss: "https://auth.integratewise.ai",
+        aud: "https://app.integratewise.ai",
+        sub: "oauth-state",
+        tenant_id: "-",
+        role: "-",
+        scope: "oauth-state",
+        provider,
+        app_redirect: appRedirect,
+        nonce: crypto.randomUUID(),
+        exp: Math.floor(Date.now() / 1000) + 600,
+      },
+      env.OAUTH_PRIVATE_KEY
+    );
 
-  const authUrl = new URL(cfg.authorize);
-  authUrl.searchParams.set("client_id", clientId);
-  authUrl.searchParams.set("redirect_uri", gatewayCallback);
-  authUrl.searchParams.set("response_type", "code");
-  authUrl.searchParams.set("scope", cfg.scope);
-  authUrl.searchParams.set("state", state);
-  if (provider === "google") {
-    authUrl.searchParams.set("access_type", "online");
-    authUrl.searchParams.set("prompt", "select_account");
+    const authUrl = new URL(cfg.authorize);
+    authUrl.searchParams.set("client_id", clientId);
+    authUrl.searchParams.set("redirect_uri", gatewayCallback);
+    authUrl.searchParams.set("response_type", "code");
+    authUrl.searchParams.set("scope", cfg.scope);
+    authUrl.searchParams.set("state", state);
+    if (provider === "google") {
+      authUrl.searchParams.set("access_type", "online");
+      authUrl.searchParams.set("prompt", "select_account");
+    }
+    return Response.redirect(authUrl.toString(), 302);
+  } catch (err) {
+    console.error(`OAuth ${provider} start failed`, err);
+    return appErrorRedirect(appRedirect, "oauth_start_failed");
   }
-  return Response.redirect(authUrl.toString(), 302);
 }
 
 async function handleOAuthCallback(

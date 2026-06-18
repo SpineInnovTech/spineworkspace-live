@@ -921,9 +921,6 @@ importers:
       '@neondatabase/serverless':
         specifier: ^0.10.4
         version: 0.10.4
-      '@supabase/supabase-js':
-        specifier: ^2.48.0
-        version: 2.98.0
       hono:
         specifier: ^4.12.4
         version: 4.12.8
@@ -1238,9 +1235,6 @@ importers:
       '@opentelemetry/sdk-metrics':
         specifier: ^2.5.0
         version: 2.6.0(@opentelemetry/api@1.9.0)
-      '@supabase/supabase-js':
-        specifier: ^2.43.0
-        version: 2.98.0
       hono:
         specifier: ^4.12.4
         version: 4.12.8
@@ -1294,9 +1288,6 @@ importers:
       '@integratewise/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@supabase/supabase-js':
-        specifier: ^2.38.0
-        version: 2.98.0
       hono:
         specifier: ^4.12.4
         version: 4.12.8
@@ -1488,9 +1479,6 @@ importers:
       '@integratewise/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@supabase/supabase-js':
-        specifier: ^2.38.4
-        version: 2.98.0
       hono:
         specifier: ^4.12.4
         version: 4.12.8

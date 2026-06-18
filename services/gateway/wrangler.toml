@@ -136,6 +136,34 @@ binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
 
+# --- Google / GitHub OAuth for social login + signing key ---
+# [[secrets_store_secrets]]
+# binding = "GOOGLE_CLIENT_ID"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_CLIENT_ID"
+# 
+# [[secrets_store_secrets]]
+# binding = "GOOGLE_CLIENT_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "GITHUB_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "GITHUB_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_SECRET"
+
+# OAUTH_PRIVATE_KEY temporarily commented because secret not yet in store.
+# Add it back once created. signJWT will fall back to DEFAULT_PRIVATE_JWK.
+# [[secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
+
 [[secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -387,6 +415,31 @@ binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
 
+# [[env.test.secrets_store_secrets]]
+# binding = "GOOGLE_CLIENT_ID"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_CLIENT_ID"
+# 
+# [[env.test.secrets_store_secrets]]
+# binding = "GOOGLE_CLIENT_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_CLIENT_SECRET"
+
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_ID"
+
+[[env.test.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_SECRET"
+
+# [[env.test.secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
+
 [[env.test.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -615,6 +668,31 @@ secret_name = "JIRA_CLIENT_ID"
 binding = "JIRA_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "JIRA_CLIENT_SECRET"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "GOOGLE_CLIENT_ID"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_CLIENT_ID"
+# 
+# [[env.prod.secrets_store_secrets]]
+# binding = "GOOGLE_CLIENT_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GOOGLE_CLIENT_SECRET"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_ID"
+
+[[env.prod.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_SECRET"
+
+# [[env.prod.secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
 
 [[env.prod.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"

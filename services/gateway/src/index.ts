@@ -89,7 +89,7 @@ export interface Env {
   ENABLE_SIGNALS?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   FOLDER_WATCHER?: Fetcher;
-  OAUTH_PRIVATE_KEY?: string;
+  OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
 }
 
@@ -578,43 +578,51 @@ async function fallbackConnectorSyncStatus(
     });
   }
 
-  if (provider) {
-    const raw = await kv.get(`sync:${tenantId}:${provider}`);
-    if (!raw) {
-      return new Response(
-        JSON.stringify({
-          provider,
-          status: "not_configured",
-          message: `${provider} connector not configured for this tenant`,
-        }),
-        {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+  try {
+    if (provider) {
+      const raw = await kv.get(`sync:${tenantId}:${provider}`);
+      if (!raw) {
+        return new Response(
+          JSON.stringify({
+            provider,
+            status: "not_configured",
+            message: `${provider} connector not configured for this tenant`,
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      return new Response(raw, {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
-    return new Response(raw, {
+    const prefix = `sync:${tenantId}:`;
+    const listed = await kv.list({ prefix });
+    const connectors: Record<string, unknown> = {};
+
+    for (const key of listed.keys) {
+      const raw = await kv.get(key.name);
+      if (!raw) continue;
+      const connectorProvider = key.name.slice(prefix.length);
+      connectors[connectorProvider] = JSON.parse(raw);
+    }
+
+    return new Response(JSON.stringify({ tenantId, connectors }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
+  } catch (err) {
+    console.error("KV operation failed in fallbackConnectorSyncStatus:", err);
+    return new Response(JSON.stringify({ error: "Connector status storage error" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
   }
-
-  const prefix = `sync:${tenantId}:`;
-  const listed = await kv.list({ prefix });
-  const connectors: Record<string, unknown> = {};
-
-  for (const key of listed.keys) {
-    const raw = await kv.get(key.name);
-    if (!raw) continue;
-    const connectorProvider = key.name.slice(prefix.length);
-    connectors[connectorProvider] = JSON.parse(raw);
-  }
-
-  return new Response(JSON.stringify({ tenantId, connectors }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
 }
 
 function routeConnectorSyncStatusRequest(
@@ -1090,47 +1098,52 @@ export default {
     }
 
     // IP-based edge throttling for all ingress requests.
-    const ip = request.headers.get("cf-connecting-ip") || "unknown";
-    const ipRateKey = `ip:${ip}:${Math.floor(Date.now() / 60000)}`;
-    const currentIpCount = parseInt((await env.RATE_LIMITS.get(ipRateKey)) || "0", 10);
-    if (currentIpCount >= 100) {
-      logGatewayEvent("rate_limited_ip", { ip });
-      return new Response("Rate limited", {
-        status: 429,
-        headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": corsOrigin },
-      });
-    }
-    await env.RATE_LIMITS.put(ipRateKey, String(currentIpCount + 1), { expirationTtl: 120 });
-
-    // Per-route rate limiting for AI endpoints (stricter than general IP limit)
-    const AI_RATE_LIMITS: Record<string, number> = {
-      "/api/v1/brainstorm": 20,
-      "/api/v1/cognitive/context-to-truth": 10,
-      "/api/v1/intelligence": 60,
-    };
-    for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
-      if (path.startsWith(routePrefix)) {
-        const userId = request.headers.get("x-user-id") || request.headers.get("x-tenant-id") || ip;
-        const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
-        const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || "0", 10);
-        if (aiCount >= maxPerMin) {
-          return new Response(
-            JSON.stringify({
-              error: "Rate limit exceeded for AI endpoint",
-              retry_after: 60 - (Math.floor(Date.now() / 1000) % 60),
-            }),
-            {
-              status: 429,
-              headers: {
-                "Content-Type": "application/json",
-                "Access-Control-Allow-Origin": corsOrigin,
-              },
-            }
-          );
-        }
-        await env.RATE_LIMITS.put(aiRateKey, String(aiCount + 1), { expirationTtl: 120 });
-        break;
+    try {
+      const ip = request.headers.get("cf-connecting-ip") || "unknown";
+      const ipRateKey = `ip:${ip}:${Math.floor(Date.now() / 60000)}`;
+      const currentIpCount = parseInt((await env.RATE_LIMITS.get(ipRateKey)) || "0", 10);
+      if (currentIpCount >= 100) {
+        logGatewayEvent("rate_limited_ip", { ip });
+        return new Response("Rate limited", {
+          status: 429,
+          headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": corsOrigin },
+        });
       }
+      await env.RATE_LIMITS.put(ipRateKey, String(currentIpCount + 1), { expirationTtl: 120 });
+
+      // Per-route rate limiting for AI endpoints (stricter than general IP limit)
+      const AI_RATE_LIMITS: Record<string, number> = {
+        "/api/v1/brainstorm": 20,
+        "/api/v1/cognitive/context-to-truth": 10,
+        "/api/v1/intelligence": 60,
+      };
+      for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
+        if (path.startsWith(routePrefix)) {
+          const userId =
+            request.headers.get("x-user-id") || request.headers.get("x-tenant-id") || ip;
+          const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
+          const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || "0", 10);
+          if (aiCount >= maxPerMin) {
+            return new Response(
+              JSON.stringify({
+                error: "Rate limit exceeded for AI endpoint",
+                retry_after: 60 - (Math.floor(Date.now() / 1000) % 60),
+              }),
+              {
+                status: 429,
+                headers: {
+                  "Content-Type": "application/json",
+                  "Access-Control-Allow-Origin": corsOrigin,
+                },
+              }
+            );
+          }
+          await env.RATE_LIMITS.put(aiRateKey, String(aiCount + 1), { expirationTtl: 120 });
+          break;
+        }
+      }
+    } catch (err) {
+      console.error("IP rate limiting check failed (falling back to allowed):", err);
     }
 
     // Body size limits (10 MB general, 1 MB webhooks)
@@ -1608,15 +1621,22 @@ export default {
     }
 
     // Rate limit check
-    const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
-    const count = parseInt((await env.RATE_LIMITS.get(rateLimitKey)) || "0");
-    if (count >= 100) {
-      return new Response(JSON.stringify({ error: "Rate limited" }), {
-        status: 429,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
+    try {
+      const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
+      const count = parseInt((await env.RATE_LIMITS.get(rateLimitKey)) || "0");
+      if (count >= 100) {
+        return new Response(JSON.stringify({ error: "Rate limited" }), {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      }
+      await env.RATE_LIMITS.put(rateLimitKey, String(count + 1), { expirationTtl: 120 });
+    } catch (err) {
+      console.error("Tenant rate limiting check failed (falling back to allowed):", err);
     }
-    await env.RATE_LIMITS.put(rateLimitKey, String(count + 1), { expirationTtl: 120 });
 
     // Enrich request with auth context and forward
     const enrichedHeaders = new Headers(request.headers);

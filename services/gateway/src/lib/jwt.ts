@@ -78,8 +78,21 @@ function base64UrlToArrayBuffer(str: string): ArrayBuffer {
  */
 export async function signJWT(
   payload: Omit<JWTPayload, "iat">,
-  privateJwkJson?: string
+  privateJwkInput?: string | any
 ): Promise<string> {
+  // Support both plain string and Cloudflare Secrets Store binding { get(): Promise<string> }
+  let privateJwkJson = "";
+  if (privateJwkInput) {
+    if (typeof privateJwkInput === "string") {
+      privateJwkJson = privateJwkInput;
+    } else if (typeof privateJwkInput.get === "function") {
+      try {
+        privateJwkJson = (await privateJwkInput.get()) || "";
+      } catch {
+        privateJwkJson = "";
+      }
+    }
+  }
   const privateJwk = privateJwkJson ? JSON.parse(privateJwkJson) : DEFAULT_PRIVATE_JWK;
 
   const header = {
