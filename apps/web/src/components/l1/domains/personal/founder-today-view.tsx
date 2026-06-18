@@ -23,7 +23,7 @@ function SuggestedCard({
   return (
     <div className="l2-suggested-card rounded-xl p-6 mb-6 border">
       <div className="flex items-start gap-4">
-        <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 bg-iw-paper-deep/50 rounded-lg flex items-center justify-center flex-shrink-0">
           <Zap className="w-6 h-6 text-iw-gold-light" />
         </div>
         <div className="flex-1 min-w-0">
@@ -38,7 +38,7 @@ function SuggestedCard({
             <button
               type="button"
               onClick={onApprove}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[var(--iw-gold)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-iw-paper-warm text-iw-forest rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm border border-iw-rule"
             >
               <ThumbsUp className="w-4 h-4" />
               Show me the path
@@ -47,7 +47,7 @@ function SuggestedCard({
               type="button"
               onClick={onDismiss}
               disabled={isLoading}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 text-white/90 rounded-lg font-medium hover:bg-white/15 transition-colors text-sm border border-white/20"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-iw-paper-deep/30 text-iw-ink/90 rounded-lg font-medium hover:bg-iw-paper-deep/50 transition-colors text-sm border border-iw-rule/30"
             >
               <X className="w-4 h-4" />
               Dismiss

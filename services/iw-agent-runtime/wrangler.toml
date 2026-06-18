@@ -24,7 +24,9 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 [ai]
 binding = "AI"
 
-# Service bindings — internal routing between live services
+# Service bindings — internal routing between live Cloudflare services only.
+# Twin runtime is 100% Cloudflare-native (D1 + KV + Workers AI + DOs + service bindings).
+# No VPS, no n8n, no external dependencies per DECISION 22.
 [[services]]
 binding = "INTELLIGENCE"
 service = "intelligence"
@@ -44,10 +46,6 @@ service = "integratewise-connector"
 [[services]]
 binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
-
-[[services]]
-binding = "HERMES"
-service = "integratewise-hermes"
 
 # Durable Object bindings
 [[durable_objects.bindings]]

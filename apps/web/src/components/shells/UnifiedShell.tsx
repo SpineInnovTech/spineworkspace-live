@@ -967,6 +967,7 @@ export function UnifiedShell({
                   domain={domain}
                   moduleId={moduleId}
                   forceRender={true}
+                  fullLayers={false} // customer: no L5/L6
                   userRole={userRole}
                 />
               </div>

@@ -1,13 +1,15 @@
 /**
- * Dedicated Layer Workbenches (L4–L7)
+ * Dedicated Layer Workbenches
  *
- * Doctrine: USER_SYSTEM_JOURNEY_BLUEPRINT.md
- *   L4 Memory Hub       — User intent: Remember  — S7 Memory Engine
- *   L5 Operations       — User intent: Plan      — S5/S6 Intelligence
- *   L6 Execution        — User intent: Execute   — S11 Execution
- *   L7 Governance       — User intent: Govern    — S8 Governance
+ * Customer product (Intelligence Infrastructure):
+ *   L4 Memory Hub + L7 Approval Center (insights)
  *
- * All four are available in every domain via ContentRouter LAYER_MODULES.
+ * Internal / Customer Zero only (full, including Execution Infrastructure):
+ *   L5 Operations + L6 Execution
+ *
+ * Core doctrine: IW provides L1 + L2 + L3 (Twin) + L4 + L7 insights.
+ * Twin produces formal Execution Packages (handoff artifacts) for the customer's own execution environment.
+ * IW never executes customer workflows.
  */
 
 export { LayerShell, LayerLoading, LayerEmptyState, formatCompact } from "./layer-shell";

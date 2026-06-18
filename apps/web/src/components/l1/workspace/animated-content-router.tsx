@@ -11,6 +11,8 @@ import { ContentRouter } from "./content-router";
 import type { Domain } from "./workspace-config";
 import type { ModuleData } from "./data-density-scorer";
 
+
+
 // Page transition variants
 const pageVariants = {
   initial: {
@@ -44,6 +46,7 @@ interface AnimatedContentRouterProps {
   dataContext?: ModuleData;
   userRole?: string;
   projectedModules?: Array<{ id: string; path: string }>;
+  fullLayers?: boolean;
 }
 
 export function AnimatedContentRouter({
@@ -53,6 +56,7 @@ export function AnimatedContentRouter({
   dataContext,
   userRole,
   projectedModules,
+  fullLayers = false,
 }: AnimatedContentRouterProps) {
   return (
     <AnimatePresence mode="wait">
@@ -72,6 +76,7 @@ export function AnimatedContentRouter({
           dataContext={dataContext}
           userRole={userRole}
           projectedModules={projectedModules}
+          fullLayers={fullLayers}
         />
       </motion.div>
     </AnimatePresence>

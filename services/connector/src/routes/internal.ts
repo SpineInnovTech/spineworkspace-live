@@ -33,7 +33,12 @@ app.post("/internal/nango/session", async (c) => {
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
 
   if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
-  if (!c.env.NANGO_SECRET_KEY) return c.json({ error: "Nango not configured" }, 503);
+  if (!c.env.NANGO_SECRET_KEY) {
+    return c.json({ 
+      error: "Nango not configured", 
+      hint: "Set NANGO_SECRET_KEY. In Nango dashboard register integrations for the providers in the map (hubspot, jira etc.) using their OAuth client secrets. This enables real user connections." 
+    }, 503);
+  }
 
   try {
     const body = await c.req.json();
@@ -79,7 +84,12 @@ const NangoDisconnectSchema = z.object({
 app.post("/internal/nango/disconnect", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
-  if (!c.env.NANGO_SECRET_KEY) return c.json({ error: "Nango not configured" }, 503);
+  if (!c.env.NANGO_SECRET_KEY) {
+    return c.json({ 
+      error: "Nango not configured", 
+      hint: "Set NANGO_SECRET_KEY. In Nango dashboard register integrations for the providers in the map (hubspot, jira etc.) using their OAuth client secrets. This enables real user connections." 
+    }, 503);
+  }
 
   try {
     const body = await c.req.json();

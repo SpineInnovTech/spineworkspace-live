@@ -746,6 +746,15 @@ function safeParse(value: unknown, fallback: unknown): unknown {
 // The four supported connection mechanisms: mcp | ai_provider | nango | api_wrapper.
 // Nango brokers OAuth for 800+ SaaS APIs — we fetch its live catalog rather than
 // hardcoding tools. Each provider is mapped to IW domains via its Nango categories.
+//
+// REAL CONNECTIONS REQUIRE:
+// - NANGO_SECRET_KEY set in this worker (for authenticated provider list if needed).
+// - In your Nango account: create Integrations for the apps (hubspot, jira, github...).
+//   Register OAuth apps in each SaaS provider, paste credentials into Nango integration.
+// - Webhook URL in Nango pointing to https://<your-ingress>/webhooks/nango
+// - Connector service also has the same NANGO_SECRET_KEY.
+// Once set, users in onboarding will see real Nango Connect modals and connections will
+// fire auth.created webhooks → D1 status + creamy hydration into the Spine.
 type Mechanism = "mcp" | "ai_provider" | "nango" | "api_wrapper";
 
 interface WorkspaceEnvNango extends WorkspaceEnv {
@@ -851,14 +860,14 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
       }
     }
   }
-  if (!env.NANGO_SECRET_KEY) {
-    console.warn("[catalog] NANGO_SECRET_KEY missing at runtime");
-    return [];
-  }
+  // Catalog can work without secret for public providers list (Nango /providers is public).
+  // Secret is required only for actual connect sessions / token exchange in connector service.
   try {
-    const res = await fetch("https://api.nango.dev/providers", {
-      headers: { Authorization: `Bearer ${env.NANGO_SECRET_KEY}` },
-    });
+    const headers: Record<string, string> = {};
+    if (env.NANGO_SECRET_KEY) {
+      headers.Authorization = `Bearer ${env.NANGO_SECRET_KEY}`;
+    }
+    const res = await fetch("https://api.nango.dev/providers", { headers });
     if (!res.ok) {
       console.warn("[catalog] Nango providers fetch failed:", res.status);
       return [];

@@ -8,6 +8,14 @@ import type { ChatParams, Env, TwinState } from "./types";
 
 const VoiceTwin = withVoice(Agent);
 
+/**
+ * TWIN RUNTIME = 100% CLOUDFLARE ONLY
+ * - Hostinger VPS is not used here.
+ * - No n8n, no Hermes (removed per directive; Twin is the sole full agent).
+ * - Pure CF: D1 (via bindings), KV, Workers AI, Durable Objects (SQLite), service bindings.
+ * This file + TenantBrainDO + ecosystem/ = the complete Twin.
+ */
+
 export const TWIN_SYSTEM_PROMPT_BASE = `
 You are the personal IntegrateWise Twin for the user — the adaptive personal mind, orchestrator, and operator for this user's operational continuity system.
 
@@ -85,6 +93,7 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     last_brief: undefined,
     last_reasoning: undefined,
     active_proposals: [],
+    handoffs: [],
     last_message: undefined,
     last_reply: undefined,
     context_hits: 0,
@@ -490,6 +499,89 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
     }
 
     return { proposalId, status: "proposed" };
+  }
+
+  // ─── Execution Package (first-class handoff artifact) ─────────────────────
+  // Twin produces a formal Execution Package after reasoning + approval.
+  // This is the handoff document the customer plugs into their own agent/runtime.
+  // Lifecycle: Proposal → Approved → Execution Package Created → Exported → Awaiting Outcome → Outcome Received → Memory Updated
+  // Enables lineage, audit, observability, replay without IW running execution.
+  @callable()
+  async generateExecutionHandoff(params: { 
+    workflows?: string[]; 
+    tools?: string[]; 
+    instructions?: string;
+    relatedProposalIds?: string[];
+  }) {
+    const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
+    const packageId = `epkg:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+    const now = new Date().toISOString();
+    
+    const executionPackage = {
+      id: packageId,
+      version: "1.0",
+      source: "IntegrateWise Twin",
+      tenantId,
+      createdAt: now,
+      status: "exported",
+      // What to execute
+      workflows: params.workflows || [],
+      tools: params.tools || [],
+      executionInstructions: params.instructions || 
+        "Execute these in your environment (Hermes / Claw / LangGraph / CrewAI / n8n / internal agent). " +
+        "Use the provided context from the Spine. Report structured outcomes back via MCP or /v1/outcomes for memory sync.",
+      // Context anchors
+      relatedProposalIds: params.relatedProposalIds || [],
+      contextSummary: "See attached Twin reasoning + approved proposals for full context.",
+      // Customer responsibilities
+      note: "This Execution Package is for YOUR infrastructure only. IW does not execute. All writebacks and data edits sync back to source tools.",
+      // For observability
+      lineage: {
+        proposedBy: "twin",
+        approved: true,
+        exportedAt: now,
+      }
+    };
+
+    // Persist to D1 as first-class entity (spine)
+    if (this.env.D1) {
+      try {
+        await this.env.D1.prepare(
+          `INSERT OR REPLACE INTO execution_packages 
+           (id, tenant_id, title, status, proposal_id, approval_id, workflow_json, tools_json, context_json, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(
+          executionPackage.id,
+          tenantId,
+          executionPackage.title || 'Execution Package',
+          executionPackage.status,
+          null, // link later via proposal
+          null,
+          JSON.stringify(executionPackage.workflows || []),
+          JSON.stringify(executionPackage.tools || []),
+          JSON.stringify({ context: executionPackage.contextSummary || {} }),
+          now,
+          now
+        ).run();
+      } catch (e) {
+        console.error('[Twin] Failed to persist execution_package to D1', e);
+      }
+    }
+
+    // Also keep in DO state for quick runtime access
+    const currentHandoffs = this.state.handoffs || [];
+    this.setState({
+      ...this.state,
+      handoffs: [executionPackage, ...currentHandoffs].slice(0, 20),
+      updated_at: now,
+    });
+
+    return executionPackage;
+  }
+
+  @callable()
+  async listHandoffs() {
+    return (this.state.handoffs || []).slice(0, 10);
   }
 
   // ─── Reflection Loop ───────────────────────────────────────────────────────

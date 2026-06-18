@@ -113,3 +113,30 @@ CREATE TABLE IF NOT EXISTS governance_audit_log (
 CREATE INDEX IF NOT EXISTS idx_gov_audit_tenant ON governance_audit_log (tenant_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_gov_audit_action ON governance_audit_log (action_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_gov_audit_user ON governance_audit_log (tenant_id, user_id, created_at DESC);
+
+-- ─── Execution Packages Table (first-class Spine object) ─────────────────────
+-- Execution Package lifecycle: the handoff artifact from Twin.
+-- Created on approval of proposal. Exported to customer env or CZ L5/L6.
+-- Outcome flows back to memory.
+-- Stored in central spine D1.
+
+CREATE TABLE IF NOT EXISTS execution_packages (
+  id                  TEXT PRIMARY KEY,
+  tenant_id           TEXT NOT NULL,
+  title               TEXT NOT NULL,
+  status              TEXT NOT NULL
+    CHECK (status IN ('draft', 'approved', 'exported', 'awaiting_outcome', 'completed', 'failed', 'archived')),
+  proposal_id         TEXT,
+  approval_id         TEXT,
+  workflow_json       TEXT NOT NULL DEFAULT '{}',  -- array of workflow steps
+  tools_json          TEXT NOT NULL DEFAULT '[]',
+  context_json        TEXT NOT NULL DEFAULT '{}',
+  exported_at         TEXT,
+  completed_at        TEXT,
+  created_at          TEXT NOT NULL,
+  updated_at          TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_exec_pkg_tenant_status ON execution_packages (tenant_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_exec_pkg_proposal ON execution_packages (tenant_id, proposal_id);
+CREATE INDEX IF NOT EXISTS idx_exec_pkg_approval ON execution_packages (approval_id);

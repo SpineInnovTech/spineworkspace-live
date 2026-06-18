@@ -29,6 +29,11 @@ body,
   --iw-forest-mid: #2d5a3d;
   --iw-forest-bright: #3d7a50;
 
+  /* Aliases for legacy iw-blue/iw-purple (now forest/gold per design system) */
+  --iw-blue: var(--iw-forest);
+  --iw-blue-mid: var(--iw-forest-mid);
+  --iw-purple: var(--iw-gold);
+
   /* Gold (Accents) */
   --iw-gold: #b8943f;
   --iw-gold-light: #d4ac5a;

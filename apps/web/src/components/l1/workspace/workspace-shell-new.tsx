@@ -370,7 +370,7 @@ export function WorkspaceShellNew({
   const domainConfig = getDomainConfig(activeDomain);
 
   // Navigation priority: projection-native > product > domain
-  const domainWorkNav = getWorkNavigation(activeDomain);
+  const domainWorkNav = getWorkNavigation(activeDomain, false); // customer default: no ops/execution
   const domainPersonalNav = getPersonalNavigation();
   const currentNav =
     activeView === "PERSONAL"
@@ -1190,13 +1190,14 @@ export function WorkspaceShellNew({
               onAct={handleInsightAct}
               onAskTwin={handleInsightAskTwin}
             >
-              <main className="flex-1 overflow-hidden">
+              <main className="flex-1 overflow-hidden bg-background">
                 {activeView === "PERSONAL" ? (
                   <PersonalShell
                     moduleId={moduleId}
                     domain={contentDomain}
                     dataContext={moduleDataContext}
                     userRole={userRole}
+                    fullLayers={false}
                   />
                 ) : (
                   <WorkShell
@@ -1205,6 +1206,7 @@ export function WorkspaceShellNew({
                     domain={contentDomain}
                     dataContext={moduleDataContext}
                     userRole={userRole}
+                    fullLayers={false} // customers: no operations/execution surfaces
                   />
                 )}
               </main>

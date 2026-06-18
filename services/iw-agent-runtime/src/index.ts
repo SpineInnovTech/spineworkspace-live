@@ -112,6 +112,7 @@ app.get("/health", async (c) => {
     service: "iw-agent-runtime",
     status: "ok",
     environment: c.env.ENVIRONMENT || "development",
+    note: "Twin runtime is 100% Cloudflare-native (D1/KV/AI/DO/service bindings). No Hostinger VPS.",
   };
 
   const services = [
@@ -120,7 +121,6 @@ app.get("/health", async (c) => {
     { name: "CONTINUITY", binding: c.env.CONTINUITY },
     { name: "CONNECTOR", binding: c.env.CONNECTOR },
     { name: "KNOWLEDGE", binding: c.env.KNOWLEDGE },
-    { name: "HERMES", binding: c.env.HERMES },
   ];
 
   const checkPromises = services.map(async (s) => {
@@ -383,6 +383,44 @@ app.get("/v1/twin/:userId/profile", async (c) => {
   const profile = await twin.getLearnedProfile();
 
   return c.json(profile);
+});
+
+// Handoff / Execution Package endpoints (first-class artifact)
+app.post("/v1/twin/:userId/handoff/generate", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+  const body = await c.req.json().catch(() => ({}));
+
+  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
+  const twin = c.env.TWIN_AGENT.get(id) as any;
+
+  await twin.initTwin(userId, tenantId);
+  const pkg = await twin.generateExecutionHandoff(body);
+
+  return c.json(pkg);
+});
+
+app.get("/v1/twin/:userId/handoffs", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.param("userId");
+
+  const id = c.env.TWIN_AGENT.idFromName(`${tenantId}_${userId}`);
+  const twin = c.env.TWIN_AGENT.get(id) as any;
+
+  await twin.initTwin(userId, tenantId);
+  const handoffs = await twin.listHandoffs();
+
+  return c.json({ handoffs });
+});
+
+// Execution Packages list (for L5/L6 CZ pickup from D1)
+app.get("/v1/execution-packages", async (c) => {
+  const tenantId = c.get("tenantId");
+  if (!c.env.D1) return c.json({ packages: [] });
+  const rows = await c.env.D1.prepare(
+    `SELECT * FROM execution_packages WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 20`
+  ).bind(tenantId).all();
+  return c.json({ packages: rows.results || [] });
 });
 
 app.all("/v1/twin/:userId/*", async (c) => {

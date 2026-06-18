@@ -22,7 +22,7 @@ import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 export function HubHomeView() {
   const navigate = useNavigate();
-  const { data: batch, isLoading } = useWorkspaceEntitiesBatch(["task", "calendar_event", "goal"]);
+  const { data: batch, isLoading } = useWorkspaceEntitiesBatch(["task", "calendar_event", "goal"], { domain: "PERSONAL" });
 
   const tasks = (batch.task ?? []) as any[];
   const calendarEvents = (batch.calendar_event ?? []) as any[];
