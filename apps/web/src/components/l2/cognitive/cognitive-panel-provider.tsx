@@ -322,7 +322,7 @@ function ContextSurface({ data }: { data: Record<string, unknown> }) {
 function KnowledgeSurface({ data }: { data: Record<string, unknown> }) {
   return (
     <div className="p-4 space-y-4">
-      <div className="p-4 border rounded-lg bg-purple-50 dark:bg-purple-900/20">
+      <div className="p-4 border rounded-lg bg-[var(--iw-gold)]/10 dark:bg-iw-gold/10">
         <h3 className="font-medium mb-2">Knowledge Bank</h3>
         <p className="text-sm text-muted-foreground">
           AI-curated insights, patterns, and intelligence
@@ -335,7 +335,7 @@ function KnowledgeSurface({ data }: { data: Record<string, unknown> }) {
 function EvidenceSurface({ data }: { data: Record<string, unknown> }) {
   return (
     <div className="p-4 space-y-4">
-      <div className="p-4 border rounded-lg bg-blue-50 dark:bg-blue-900/20">
+      <div className="p-4 border rounded-lg bg-[var(--iw-forest)]/10 dark:bg-iw-forest/10">
         <h3 className="font-medium mb-2">Evidence Trail</h3>
         <p className="text-sm text-muted-foreground">
           Data lineage, source tracking, and provenance
@@ -367,7 +367,7 @@ function SignalsSurface({ data }: { data: Record<string, unknown> }) {
 function ThinkSurface({ data }: { data: Record<string, unknown> }) {
   return (
     <div className="p-4 space-y-4">
-      <div className="p-4 border rounded-lg bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20">
+      <div className="p-4 border rounded-lg bg-gradient-to-br from-[var(--iw-forest)]/10 via-[var(--iw-gold)]/10 to-[var(--iw-forest)]/5 dark:from-iw-forest/10 dark:to-iw-gold/5">
         <h3 className="font-medium mb-2">Think Engine</h3>
         <p className="text-sm text-muted-foreground">AI reasoning, analysis, and recommendations</p>
       </div>

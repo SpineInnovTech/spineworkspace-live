@@ -239,7 +239,7 @@ function ApprovalCard({
 
 // ─── Main Workbench ──────────────────────────────────────────────────────────
 
-export function L7GovernanceWorkbench() {
+export function L7GovernanceWorkbench({ domain }: { domain?: string } = {}) {
   // HITL approval queue (pending review)
   const {
     proposals: pending,

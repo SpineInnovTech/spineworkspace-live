@@ -98,7 +98,7 @@ const STAGE_LABEL: Record<PlanStage, string> = {
 
 // ─── Main Workbench ──────────────────────────────────────────────────────────
 
-export function L5OperationsWorkbench() {
+export function L5OperationsWorkbench({ domain }: { domain?: string } = {}) {
   const navigate = useNavigate();
 
   const situationsQuery = useQuery({
@@ -120,7 +120,7 @@ export function L5OperationsWorkbench() {
   const proposalsQuery = useQuery({
     queryKey: ["l5", "proposals"],
     queryFn: () =>
-      listProposals({ status: ["pending_review", "approved", "executing"], limit: 50 }),
+      listProposals({ status: ["pending_review", "approved", "executing"], limit: 50, workspace: domain }),
     staleTime: 15_000,
     refetchInterval: 30_000,
     retry: 1,

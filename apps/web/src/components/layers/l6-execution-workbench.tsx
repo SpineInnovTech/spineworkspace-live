@@ -175,7 +175,7 @@ function ExecutionCard({
 
 // ─── Main Workbench ──────────────────────────────────────────────────────────
 
-export function L6ExecutionWorkbench() {
+export function L6ExecutionWorkbench({ domain }: { domain?: string } = {}) {
   const queryClient = useQueryClient();
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [dispatchError, setDispatchError] = useState<string | null>(null);
@@ -183,7 +183,7 @@ export function L6ExecutionWorkbench() {
   // Approved = ready to dispatch (HARD GATE already passed in L7)
   const readyQuery = useQuery({
     queryKey: ["l6", "proposals", "approved"],
-    queryFn: () => listProposals({ status: "approved", limit: 50 }),
+    queryFn: () => listProposals({ status: "approved", limit: 50, workspace: domain }),
     staleTime: 10_000,
     refetchInterval: 30_000,
     retry: 1,
@@ -192,7 +192,7 @@ export function L6ExecutionWorkbench() {
   // Executing = currently running
   const runningQuery = useQuery({
     queryKey: ["l6", "proposals", "executing"],
-    queryFn: () => listProposals({ status: "executing", limit: 50 }),
+    queryFn: () => listProposals({ status: "executing", limit: 50, workspace: domain }),
     staleTime: 10_000,
     refetchInterval: 15_000,
     retry: 1,
