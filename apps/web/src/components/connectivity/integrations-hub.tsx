@@ -175,7 +175,8 @@ export function IntegrationsHub() {
     try {
       const { session_token } = await connectorApi.nangoSession(entry.id);
       const callbackUrl = encodeURIComponent(`${window.location.origin}/app/integrations`);
-      window.location.href = `https://app.nango.dev/oauth/connect?session_token=${session_token}&callback_url=${callbackUrl}`;
+      const nangoHost = (import.meta.env.VITE_NANGO_HOST as string) || "https://app.nango.dev";
+      window.location.href = `${nangoHost}/oauth/connect?session_token=${session_token}&callback_url=${callbackUrl}`;
     } catch (err: any) {
       console.error("[IntegrationsHub] Nango session failed:", err);
       // Fallback: show error inline

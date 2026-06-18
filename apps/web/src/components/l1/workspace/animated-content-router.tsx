@@ -11,8 +11,6 @@ import { ContentRouter } from "./content-router";
 import type { Domain } from "./workspace-config";
 import type { ModuleData } from "./data-density-scorer";
 
-
-
 // Page transition variants
 const pageVariants = {
   initial: {

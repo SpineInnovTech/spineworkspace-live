@@ -345,7 +345,9 @@ type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
 function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabaseClient | null {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     // Legacy path disabled — D1 is the product plane (see mapping in user query + DECISION 22).
-    console.warn(`[spine-v2] getSupabase called without SUPABASE keys for tenant ${tenantId} — returning null (D1 path is primary)`);
+    console.warn(
+      `[spine-v2] getSupabase called without SUPABASE keys for tenant ${tenantId} — returning null (D1 path is primary)`
+    );
     return null;
   }
   return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -1225,7 +1227,10 @@ export default {
             },
           });
           if (_auditErr) {
-            console.warn("[spine-v2] legacy audit_log insert failed (non-fatal):", _auditErr.message);
+            console.warn(
+              "[spine-v2] legacy audit_log insert failed (non-fatal):",
+              _auditErr.message
+            );
           }
         }
       }

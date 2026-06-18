@@ -51,11 +51,13 @@ function SuggestedByIntegrateWiseCard({
             </span>
           </div>
           <h2 className="text-lg font-bold text-white mb-2">What it found</h2>
-          <p className="text-sm text-white/90 mb-3">{insight.title}</p>
+          <p className="text-sm text-foreground/90 mb-3">{insight.title}</p>
           {insight.whyItMatters && (
             <>
-              <h3 className="text-sm font-semibold text-white/80 mb-1">Why it matters</h3>
-              <p className="text-sm text-white/80 mb-4">{insight.whyItMatters}</p>
+              <h3 className="text-sm font-semibold text-muted-foreground/80 mb-1">
+                Why it matters
+              </h3>
+              <p className="text-sm text-muted-foreground/80 mb-4">{insight.whyItMatters}</p>
             </>
           )}
           <div className="flex flex-wrap gap-2">
@@ -93,7 +95,9 @@ export function HubTodayView() {
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
 
   // Real data from Supabase
-  const { data: batch } = useWorkspaceEntitiesBatch(["task", "calendar_event"], { domain: "PERSONAL" });
+  const { data: batch } = useWorkspaceEntitiesBatch(["task", "calendar_event"], {
+    domain: "PERSONAL",
+  });
   const taskEntities = batch.task ?? [];
   const calendarEntities = batch.calendar_event ?? [];
 
@@ -162,7 +166,7 @@ export function HubTodayView() {
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-lg font-bold text-white mb-2">AI Insights</h2>
-                <p className="text-sm text-white/90 mb-4">
+                <p className="text-sm text-foreground/90 mb-4">
                   IntegrateWise is analyzing your workspace data. AI-generated insights and
                   recommendations will appear here as patterns emerge.
                 </p>
@@ -176,7 +180,7 @@ export function HubTodayView() {
           <div className="mb-8">
             <h2 className="text-xl font-bold text-white mb-4">Today's Focus</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="rounded-xl p-6 border-l-4 border-[var(--iw-signal-critical)] bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors">
+              <div className="rounded-xl p-6 border-l-4 border-[var(--iw-signal-critical)] bg-[var(--iw-bg-secondary)] border border-border hover:border-iw-slate-mid/40 transition-colors">
                 <div className="flex items-center gap-2 mb-3">
                   <AlertCircle className="w-5 h-5 text-[var(--iw-signal-critical)]" />
                   <span className="text-xs font-semibold text-[var(--iw-signal-critical)] uppercase">
@@ -200,7 +204,7 @@ export function HubTodayView() {
                 </div>
               </div>
 
-              <div className="rounded-xl p-6 border-l-4 border-iw-gold bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors">
+              <div className="rounded-xl p-6 border-l-4 border-iw-gold bg-[var(--iw-bg-secondary)] border border-border hover:border-iw-slate-mid/40 transition-colors">
                 <div className="flex items-center gap-2 mb-3">
                   <Target className="w-5 h-5 text-iw-gold" />
                   <span className="text-xs font-semibold text-iw-gold uppercase">Pending</span>
@@ -223,7 +227,7 @@ export function HubTodayView() {
                 </div>
               </div>
 
-              <div className="rounded-xl p-6 border-l-4 border-[var(--iw-signal-success)] bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors">
+              <div className="rounded-xl p-6 border-l-4 border-[var(--iw-signal-success)] bg-[var(--iw-bg-secondary)] border border-border hover:border-iw-slate-mid/40 transition-colors">
                 <div className="flex items-center gap-2 mb-3">
                   <CheckCircle className="w-5 h-5 text-[var(--iw-signal-success)]" />
                   <span className="text-xs font-semibold text-[var(--iw-signal-success)] uppercase">
@@ -276,7 +280,7 @@ export function HubTodayView() {
         )}
 
         {/* Next Steps — contextual, derived from actual state */}
-        <div className="rounded-xl p-6 border border-white/10 bg-[var(--iw-bg-secondary)]">
+        <div className="rounded-xl p-6 border border-border bg-card">
           <div className="flex items-center gap-2 mb-6">
             <TrendingUp className="w-6 h-6 text-[var(--brand-primary-light)]" />
             <h2 className="text-xl font-bold text-white">
@@ -357,10 +361,10 @@ function GetStartedCard({
 }) {
   return (
     <div
-      className="rounded-xl p-6 border-l-4 bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors cursor-pointer"
+      className="rounded-xl p-6 border-l-4 bg-[var(--iw-bg-secondary)] border border-border hover:border-iw-slate-mid/40 transition-colors cursor-pointer"
       style={{ borderLeftColor: color }}
     >
-      <div className="flex items-center gap-2 mb-3 text-white/70">{icon}</div>
+      <div className="flex items-center gap-2 mb-3 text-muted-foreground/70">{icon}</div>
       <h3 className="font-bold text-white mb-2">{title}</h3>
       <p className="text-sm text-[var(--iw-text-secondary)] mb-4">{description}</p>
       <span className="text-sm font-semibold text-[var(--brand-primary-light)]">{cta}</span>
@@ -380,7 +384,7 @@ function NextStepRow({
   cta: string;
 }) {
   return (
-    <div className="flex items-start gap-4 p-4 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
+    <div className="flex items-start gap-4 p-4 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
       <div className="w-8 h-8 rounded-full bg-[var(--brand-primary)]/20 flex items-center justify-center flex-shrink-0">
         <span className="text-[var(--brand-primary-light)] font-semibold text-sm">{step}</span>
       </div>

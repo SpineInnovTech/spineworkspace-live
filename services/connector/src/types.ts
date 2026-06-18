@@ -12,6 +12,7 @@ export interface Env {
   TOKEN_ENCRYPTION_KEY?: string;
   NANGO_SECRET_KEY?: string;
   NANGO_WEBHOOK_SECRET?: string;
+  NANGO_BASE_URL?: string; // for nango dev local server
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE?: Queue;
   MCP_IDEMPOTENCY?: KVNamespace;

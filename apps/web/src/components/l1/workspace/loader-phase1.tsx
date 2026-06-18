@@ -267,10 +267,15 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
 
     // Safety timeout: always complete the loader (move to workspace) after max time
     // This ensures dashboard never hangs indefinitely on real or simulated flow.
-    const safetyTimer = setTimeout(() => {
-      console.warn("[LoaderPhase1] Safety timeout — forcing onComplete to prevent dashboard hang");
-      onComplete();
-    }, (stages.reduce((sum, s) => sum + s.duration, 0) + 45) * 1000);
+    const safetyTimer = setTimeout(
+      () => {
+        console.warn(
+          "[LoaderPhase1] Safety timeout — forcing onComplete to prevent dashboard hang"
+        );
+        onComplete();
+      },
+      (stages.reduce((sum, s) => sum + s.duration, 0) + 45) * 1000
+    );
 
     return () => {
       clearInterval(progressInterval);

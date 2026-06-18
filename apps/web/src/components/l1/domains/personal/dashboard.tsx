@@ -18,29 +18,34 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSpine } from "@/components/l2/spine/spine-client";
-import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
+import { useSpineEntitiesBatch } from "@/hooks/use-spine-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
 export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } = {}) {
   const spine = useSpine();
-  const { data: batch, isLoading: batchLoading = false, error: batchError } = useWorkspaceEntitiesBatch([
-    "task",
-    "calendar_event",
-    "document",
-    "bookmarks",
-  ], { domain });
+  // Batch to the main write path (_data tables populated by pipeline writeToEntityCache for task/calendar/document).
+  // domain passed for scoping; use canonical "bookmark".
+  const {
+    data: batch = {},
+    isLoading: batchLoading = false,
+    error: batchError,
+  } = useSpineEntitiesBatch(["task", "calendar_event", "document", "bookmark"], {
+    domain: "PERSONAL",
+  });
 
-  // Safety timeout to prevent hang on slow/empty personal data (D1 projections)
+  // Aggressive safety: personal is sparse by design at start. Force render fast, never hang the workbench.
   const [forcedReady, setForcedReady] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setForcedReady(true), 6000);
+    const t = setTimeout(() => setForcedReady(true), 1500);
     return () => clearTimeout(t);
   }, []);
 
-  const taskEntities = batch.task ?? [];
-  const calendarEntities = batch.calendar_event ?? [];
-  const documentEntities = batch.document ?? [];
-  const bookmarkEntities = batch.bookmarks ?? [];
+  const taskEntities = (batch as any).task ?? [];
+  const calendarEntities = (batch as any).calendar_event ?? [];
+  const documentEntities = (batch as any).document ?? [];
+  const bookmarkEntities = (batch as any).bookmark ?? [];
+
+  const effectiveLoading = (batchLoading || !!batchError) && !forcedReady;
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -79,14 +84,15 @@ export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } =
   const totalToday = todayTasks.length;
   const totalConnected = spine.connectedApps?.length ?? 0;
   const hasData = taskEntities.length > 0 || calendarEntities.length > 0;
-  const effectiveLoading = (batchLoading || !!batchError) && !forcedReady;
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full bg-background min-h-[60vh]">
       {effectiveLoading && (
         <div className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 animate-spin text-iw-forest" />
-          <span className="ml-2 text-sm text-muted-foreground">Loading personal data from Spine...</span>
+          <span className="ml-2 text-sm text-muted-foreground">
+            Loading personal data from Spine...
+          </span>
         </div>
       )}
       <ReadinessBar department="personal" />
@@ -138,7 +144,7 @@ export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } =
           icon={<FileText className="w-4 h-4" />}
           label="Documents"
           value={`${documentEntities.length}`}
-          color="var(--iw-purple)"
+          color="var(--iw-gold)"
         />
         <QuickStat
           icon={<Bookmark className="w-4 h-4" />}
@@ -205,7 +211,7 @@ export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } =
               schedule.map((ev, i) => {
                 const typeColors: Record<string, string> = {
                   meeting: "var(--iw-forest-mid)",
-                  work: "var(--iw-purple)",
+                  work: "var(--iw-gold)",
                   focus: "var(--iw-success)",
                 };
                 return (
@@ -264,7 +270,7 @@ export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } =
                 <ActivityRow
                   icon={<FileText className="w-3.5 h-3.5" />}
                   text={`${documentEntities.length} documents in your workspace`}
-                  color="var(--iw-purple)"
+                  color="var(--iw-gold)"
                 />
               )}
             </div>

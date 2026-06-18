@@ -835,12 +835,25 @@ async function handleApproval(
   // Legacy Supabase path for actions/decision_memory — graceful degradation during desupabase.
   // Real governance now routes through proposals (D1) + TenantBrainDO + HITL in iw-agent-runtime.
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    console.warn("[workflow] handleApproval: no Supabase — using D1 degradation (no actions table yet)");
+    console.warn(
+      "[workflow] handleApproval: no Supabase — using D1 degradation (no actions table yet)"
+    );
     // TODO: when governance D1 schema ready, write to proposals or actions_d1 equivalent here.
-    return new Response(JSON.stringify({ success: true, degraded: true, action_id: body.action_id }), { status: 200 });
+    return new Response(
+      JSON.stringify({ success: true, degraded: true, action_id: body.action_id }),
+      { status: 200 }
+    );
   }
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    return new Response(JSON.stringify({ success: true, degraded: true, action_id: body.action_id, note: "legacy actions table skipped" }), { status: 200 });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        degraded: true,
+        action_id: body.action_id,
+        note: "legacy actions table skipped",
+      }),
+      { status: 200 }
+    );
   }
   const { createClient } = await import("@supabase/supabase-js");
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
@@ -1129,10 +1142,9 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
       : [...new Set([...Object.keys(existingConnectors), provider])];
 
     if (env.EDGE_DB) {
-      await env.EDGE_DB
-        .prepare(
-          `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
-        )
+      await env.EDGE_DB.prepare(
+        `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now') WHERE tenant_id = ?`
+      )
         .bind(JSON.stringify(updatedConnectors), tenantId)
         .run();
     } else if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -1225,7 +1237,8 @@ async function getOnboardingState(env: Env, tenantId: string): Promise<Response>
   if (env.DB) {
     try {
       // Ensure table (idempotent, no migration needed for this legacy state)
-      await env.DB.prepare(`
+      await env.DB.prepare(
+        `
         CREATE TABLE IF NOT EXISTS tenant_onboarding_state (
           tenant_id TEXT PRIMARY KEY,
           status TEXT,
@@ -1237,25 +1250,30 @@ async function getOnboardingState(env: Env, tenantId: string): Promise<Response>
           created_at TEXT DEFAULT (datetime('now')),
           updated_at TEXT
         )
-      `).run();
+      `
+      ).run();
 
       const row = await env.DB.prepare(
         `SELECT status, current_step, completed_steps, completed_at, preferences, connectors_config
          FROM tenant_onboarding_state WHERE tenant_id = ? LIMIT 1`
-      ).bind(tenantId).first<any>();
+      )
+        .bind(tenantId)
+        .first<any>();
 
-      const onboarding = row ? {
-        status: row.status || "not_started",
-        current_step: row.current_step || "identity",
-        completed_steps: row.completed_steps ? JSON.parse(row.completed_steps) : [],
-        completed_at: row.completed_at,
-        preferences: row.preferences ? JSON.parse(row.preferences) : {},
-        connectors_config: row.connectors_config ? JSON.parse(row.connectors_config) : null,
-      } : {
-        status: "not_started",
-        current_step: "identity",
-        completed_steps: [],
-      };
+      const onboarding = row
+        ? {
+            status: row.status || "not_started",
+            current_step: row.current_step || "identity",
+            completed_steps: row.completed_steps ? JSON.parse(row.completed_steps) : [],
+            completed_at: row.completed_at,
+            preferences: row.preferences ? JSON.parse(row.preferences) : {},
+            connectors_config: row.connectors_config ? JSON.parse(row.connectors_config) : null,
+          }
+        : {
+            status: "not_started",
+            current_step: "identity",
+            completed_steps: [],
+          };
 
       return new Response(JSON.stringify({ onboarding }), {
         headers: { "Content-Type": "application/json" },
@@ -1283,7 +1301,11 @@ async function getOnboardingState(env: Env, tenantId: string): Promise<Response>
       }
       return new Response(
         JSON.stringify({
-          onboarding: data || { status: "not_started", current_step: "identity", completed_steps: [] },
+          onboarding: data || {
+            status: "not_started",
+            current_step: "identity",
+            completed_steps: [],
+          },
         }),
         { headers: { "Content-Type": "application/json" } }
       );
@@ -1310,7 +1332,8 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
     let connectorsConfig: any = null;
     if (env.DB) {
       try {
-        await env.DB.prepare(`
+        await env.DB.prepare(
+          `
           CREATE TABLE IF NOT EXISTS tenant_onboarding_state (
             tenant_id TEXT PRIMARY KEY,
             status TEXT,
@@ -1322,7 +1345,8 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
             created_at TEXT DEFAULT (datetime('now')),
             updated_at TEXT
           )
-        `).run();
+        `
+        ).run();
 
         await env.DB.prepare(
           `INSERT INTO tenant_onboarding_state (tenant_id, status, completed_at, preferences, connectors_config, updated_at)
@@ -1333,18 +1357,24 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
              preferences = excluded.preferences,
              connectors_config = COALESCE(excluded.connectors_config, connectors_config),
              updated_at = datetime('now')`
-        ).bind(
-          tenantId,
-          new Date().toISOString(),
-          JSON.stringify(body.preferences || {}),
-          body.connectors_config ? JSON.stringify(body.connectors_config) : null
-        ).run();
+        )
+          .bind(
+            tenantId,
+            new Date().toISOString(),
+            JSON.stringify(body.preferences || {}),
+            body.connectors_config ? JSON.stringify(body.connectors_config) : null
+          )
+          .run();
 
         const row = await env.DB.prepare(
           `SELECT connectors_config FROM tenant_onboarding_state WHERE tenant_id = ?`
-        ).bind(tenantId).first<{ connectors_config?: string }>();
+        )
+          .bind(tenantId)
+          .first<{ connectors_config?: string }>();
         if (row?.connectors_config) {
-          try { connectorsConfig = JSON.parse(row.connectors_config); } catch {}
+          try {
+            connectorsConfig = JSON.parse(row.connectors_config);
+          } catch {}
         }
       } catch (d1Err) {
         console.warn("[Workflow] D1 completeOnboarding state failed:", d1Err);
@@ -1358,15 +1388,30 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
         const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
         try {
-          await supabase.from("tenant_onboarding_state").upsert(
-            { tenant_id: tenantId, status: "completed", completed_at: new Date().toISOString(), preferences: body.preferences || {}, updated_at: new Date().toISOString() },
-            { onConflict: "tenant_id" }
-          );
-        } catch (stateErr) { console.warn("[Workflow] legacy tenant_onboarding_state:", stateErr); }
+          await supabase
+            .from("tenant_onboarding_state")
+            .upsert(
+              {
+                tenant_id: tenantId,
+                status: "completed",
+                completed_at: new Date().toISOString(),
+                preferences: body.preferences || {},
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: "tenant_id" }
+            );
+        } catch (stateErr) {
+          console.warn("[Workflow] legacy tenant_onboarding_state:", stateErr);
+        }
 
         try {
-          await supabase.from("profiles").update({ preferences: body.preferences || {} }).eq("tenant_id", tenantId);
-        } catch (profileErr) { console.warn("[Workflow] legacy profiles:", profileErr); }
+          await supabase
+            .from("profiles")
+            .update({ preferences: body.preferences || {} })
+            .eq("tenant_id", tenantId);
+        } catch (profileErr) {
+          console.warn("[Workflow] legacy profiles:", profileErr);
+        }
 
         if (!connectorsConfig) {
           const { data: onboardingState } = await supabase
@@ -1384,7 +1429,11 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
     }
 
     // Get connectors from (D1 or legacy) config — modern path uses connector fetch (queues)
-    const connectorsToSync = Array.isArray(onboardingStateConnectors) ? onboardingStateConnectors : (Array.isArray(connectorsConfig) ? connectorsConfig : []);
+    const connectorsToSync = Array.isArray(onboardingStateConnectors)
+      ? onboardingStateConnectors
+      : Array.isArray(connectorsConfig)
+        ? connectorsConfig
+        : [];
 
     // Create background sync via loader (D1/queue path, no Supabase sync_jobs)
     const backgroundJobs: Array<{ jobId: string; type: string; status: string }> = [];
@@ -1456,7 +1505,10 @@ async function loadSyncJobs(env: Env, tenantId: string) {
       // For now return empty list; frontend falls back to connector status or Entity 360.
       const rows = await env.DB.prepare(
         `SELECT id as job_id, connector, phase, status, progress FROM sync_jobs WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 20`
-      ).bind(tenantId).all().catch(() => ({ results: [] as any[] }));
+      )
+        .bind(tenantId)
+        .all()
+        .catch(() => ({ results: [] as any[] }));
       if (rows.results && rows.results.length) {
         return rows.results.map((j: any) => ({
           jobId: j.job_id || j.id,

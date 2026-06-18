@@ -169,14 +169,14 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
         <div className="flex gap-2">
           <button
             onClick={() => setActiveTab("chat")}
-            className={`px-3 py-1 text-xs rounded ${activeTab === "chat" ? "bg-white/10" : ""}`}
+            className={`px-3 py-1 text-xs rounded ${activeTab === "chat" ? "bg-[var(--iw-paper-deep)]" : ""}`}
             style={{ color: "var(--iw-paper)" }}
           >
             Chat
           </button>
           <button
             onClick={() => setActiveTab("handoffs")}
-            className={`px-3 py-1 text-xs rounded ${activeTab === "handoffs" ? "bg-white/10" : ""}`}
+            className={`px-3 py-1 text-xs rounded ${activeTab === "handoffs" ? "bg-[var(--iw-paper-deep)]" : ""}`}
             style={{ color: "var(--iw-paper)" }}
           >
             Handoff Packages
@@ -202,15 +202,18 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
                     Your Twin is ready
                   </p>
                   <p className="text-sm mt-2" style={{ color: "var(--iw-ink-muted)" }}>
-                    Ask anything about your work. The Twin reasons over your Spine — shared, normalized,
-                    governed context across every tool. It proposes; you approve.
+                    Ask anything about your work. The Twin reasons over your Spine — shared,
+                    normalized, governed context across every tool. It proposes; you approve.
                   </p>
                 </div>
               </div>
             )}
 
             {messages.map((m, i) => (
-              <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                key={i}
+                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              >
                 <div
                   className="max-w-[80%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap"
                   style={
@@ -255,7 +258,11 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
               rows={1}
               placeholder="Message your Twin…  (Enter to send, Shift+Enter for newline)"
               className="flex-1 resize-none rounded-lg px-3 py-2 text-sm outline-none"
-              style={{ border: "1px solid rgba(0,0,0,0.12)", color: "var(--iw-ink)", maxHeight: 160 }}
+              style={{
+                border: "1px solid rgba(0,0,0,0.12)",
+                color: "var(--iw-ink)",
+                maxHeight: 160,
+              }}
               disabled={isStreaming}
             />
             <button
@@ -289,8 +296,8 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
 
           {handoffs.length === 0 ? (
             <div className="text-sm text-muted-foreground">
-              No handoff packages yet. Generate one from chat or button above. These are the artifacts
-              the Twin produces for your (or Customer Zero's) execution environment.
+              No handoff packages yet. Generate one from chat or button above. These are the
+              artifacts the Twin produces for your (or Customer Zero's) execution environment.
             </div>
           ) : (
             <div className="space-y-3">
@@ -299,14 +306,16 @@ export function TwinWorkbench({ context }: TwinWorkbenchProps) {
                   <div className="font-mono text-xs text-iw-forest">{pkg.id}</div>
                   <div className="mt-1">Workflows: {pkg.workflows?.join(", ") || "—"}</div>
                   <div>Tools: {pkg.tools?.join(", ") || "—"}</div>
-                  <div className="mt-2 text-xs bg-gray-50 p-2 rounded">
+                  <div className="mt-2 text-xs bg-[var(--iw-paper-deep)] p-2 rounded">
                     {pkg.executionInstructions?.slice(0, 200)}...
                   </div>
                   <div className="mt-2 flex gap-2">
                     <button onClick={() => exportHandoff(pkg)} className="text-xs underline">
                       Export JSON (for customer agent)
                     </button>
-                    <span className="text-[10px] text-muted">For Customer Zero: L5/L6 will pick this up</span>
+                    <span className="text-[10px] text-muted">
+                      For Customer Zero: L5/L6 will pick this up
+                    </span>
                   </div>
                 </div>
               ))}

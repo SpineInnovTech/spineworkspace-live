@@ -45,7 +45,7 @@ interface OnboardingData {
 
 const USE_CASE_DOMAINS: Record<string, Record<string, string>> = {
   personal: { default: "PERSONAL" },
-  work: {},  // no default domain for work use case; domain derived strictly from department selection
+  work: {}, // no default domain for work use case; domain derived strictly from department selection
   business: {
     SALES: "SALES",
     MARKETING: "MARKETING",
@@ -94,20 +94,23 @@ function resolveDomain(useCase: string, department: string): string {
   const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
   let domain = domainMap[department] || domainMap.default;
   if (!domain) {
-    if (useCase === 'personal') {
-      domain = 'PERSONAL';
-    } else if (useCase === 'work') {
+    if (useCase === "personal") {
+      domain = "PERSONAL";
+    } else if (useCase === "work") {
       // No default domain for work per spec. Only personal has default.
       // Domain is strictly from chosen department selection (or direct map).
       const busMap = USE_CASE_DOMAINS.business;
-      domain = busMap[department] || department?.toUpperCase?.().replace(/[\s/-]+/g, '_') || '';
+      domain = busMap[department] || department?.toUpperCase?.().replace(/[\s/-]+/g, "_") || "";
     } else {
-      domain = domainMap.default || 'CUSTOMER_SUCCESS';
+      domain = domainMap.default || "CUSTOMER_SUCCESS";
     }
   }
   // Final safety: only default to PERSONAL when useCase personal and still empty; work must retain chosen.
   if (!domain) {
-    domain = (useCase === 'personal' ? 'PERSONAL' : (department?.toUpperCase?.().replace(/[\s/-]+/g, '_') || ''));
+    domain =
+      useCase === "personal"
+        ? "PERSONAL"
+        : department?.toUpperCase?.().replace(/[\s/-]+/g, "_") || "";
   }
   return domain;
 }

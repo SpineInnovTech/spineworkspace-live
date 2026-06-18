@@ -140,6 +140,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/workspace", "BFF"],
   ["/api/v1/cognitive/twin", "AGENT_RUNTIME"],
   ["/api/v1/cognitive/brain", "AGENT_RUNTIME"],
+  ["/api/v1/execution-packages", "AGENT_RUNTIME"],
   ["/api/v1/cognitive/insights", "INTELLIGENCE"],
   ["/api/v1/cognitive/audit", "BFF"],
   ["/api/v1/cognitive/agents", "INTELLIGENCE"],
@@ -376,6 +377,14 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
     rewrittenPath = `/do/brain/${tenantId}/${action}`;
   } else if (rewrittenPath === "/api/v1/cognitive/brain") {
     rewrittenPath = `/do/brain/${tenantId}`;
+  }
+
+  // Execution packages for L5/L6 CZ pickup (Twin generated handoffs)
+  if (
+    rewrittenPath === "/api/v1/execution-packages" ||
+    rewrittenPath.startsWith("/api/v1/execution-packages/")
+  ) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/execution-packages", "/v1/execution-packages");
   }
 
   const rewrittenUrl = new URL(request.url);

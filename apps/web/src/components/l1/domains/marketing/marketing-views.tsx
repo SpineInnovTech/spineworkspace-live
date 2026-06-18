@@ -407,7 +407,12 @@ function ChannelView({
 
 export function MarketingEmailView() {
   return (
-    <ChannelView title="Email Studio" channelKey="email" icon={Mail} accentColor="var(--iw-forest-mid)" />
+    <ChannelView
+      title="Email Studio"
+      channelKey="email"
+      icon={Mail}
+      accentColor="var(--iw-forest-mid)"
+    />
   );
 }
 

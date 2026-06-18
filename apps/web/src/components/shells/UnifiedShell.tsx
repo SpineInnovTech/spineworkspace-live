@@ -446,7 +446,7 @@ function TwinSubstrate({ domain, onDismiss }: { domain: Domain; onDismiss: () =>
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.2 }}
-          className="p-4 bg-white"
+          className="p-4 bg-card"
         >
           <div className="flex items-start gap-3">
             {/* Bot avatar */}
@@ -483,7 +483,7 @@ function TwinSubstrate({ domain, onDismiss }: { domain: Domain; onDismiss: () =>
       </AnimatePresence>
 
       {/* Recent Decisions */}
-      <div className="px-4 pb-4 bg-white border-t border-[--iw-rule-light]">
+      <div className="px-4 pb-4 bg-card border-t border-border">
         <div className="text-[10px] font-bold uppercase tracking-widest text-[--iw-rule] mt-3 mb-2">
           Recent Decisions
         </div>
@@ -520,7 +520,7 @@ function PerformanceTracker() {
   ];
 
   return (
-    <div className="mx-6 mb-4 rounded-xl border border-[--iw-rule] bg-white overflow-hidden">
+    <div className="mx-6 mb-4 rounded-xl border border-[--iw-rule] bg-card overflow-hidden">
       <div className="px-4 py-3 border-b border-[--iw-rule-light]">
         <span className="text-[11px] font-bold uppercase tracking-widest text-[--iw-forest]">
           Performance Tracker
@@ -577,7 +577,7 @@ function StatCards() {
       {cards.map((c) => (
         <div
           key={c.label}
-          className="rounded-xl border border-[--iw-rule] bg-white p-4 flex items-start gap-3 hover:border-[--iw-rule] hover:shadow-sm transition-all cursor-pointer group"
+          className="rounded-xl border border-[--iw-rule] bg-card p-4 flex items-start gap-3 hover:border-[--iw-rule] hover:shadow-sm transition-all cursor-pointer group"
         >
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
@@ -709,7 +709,7 @@ function ModeSwitcher({ mode, onMode }: { mode: ShellMode; onMode: (m: ShellMode
           className={cn(
             "px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all",
             mode === m
-              ? "bg-white text-[--iw-forest] shadow-sm"
+              ? "bg-card text-[--iw-forest] shadow-sm"
               : "text-[--iw-rule] hover:text-[--iw-ink]"
           )}
         >
@@ -894,7 +894,7 @@ export function UnifiedShell({
         {/* ─── MAIN AREA ───────────────────────────────────────────────────── */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Topbar */}
-          <header className="h-14 shrink-0 flex items-center gap-4 px-6 border-b border-[--iw-rule] bg-white z-10">
+          <header className="h-14 shrink-0 flex items-center gap-4 px-6 border-b border-[--iw-rule] bg-card z-10">
             {/* Breadcrumb */}
             <div className="flex items-center gap-1.5 text-[12px] font-medium text-[--iw-rule]">
               <span>{domainConfig.label}</span>
@@ -911,7 +911,7 @@ export function UnifiedShell({
             >
               <Search className="w-3.5 h-3.5 shrink-0" />
               <span className="flex-1 text-left text-[12px]">Search spine...</span>
-              <span className="text-[10px] font-bold border border-[--iw-rule-light] rounded px-1.5 py-0.5 bg-white">
+              <span className="text-[10px] font-bold border border-[--iw-rule-light] rounded px-1.5 py-0.5 bg-card">
                 ⌘K
               </span>
             </button>
@@ -967,7 +967,7 @@ export function UnifiedShell({
                   domain={domain}
                   moduleId={moduleId}
                   forceRender={true}
-                  fullLayers={false} // customer: no L5/L6
+                  fullLayers={true} // CZ full for real end-to-end
                   userRole={userRole}
                 />
               </div>

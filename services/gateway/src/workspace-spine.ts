@@ -1072,11 +1072,8 @@ export async function getSpineEntities(
     conds.push("entity_type = ?");
     binds.push(opts.entityType);
   }
-  if (opts?.workspace) {
-    conds.push("workspace = ?");
-    binds.push(opts.workspace);
-  }
-
+  // Note: spine_entities table may not have top-level `workspace` column (data lives in metadata.workspace).
+  // Query safely without it, then filter in JS so PERSONAL scoping works without SQL errors.
   const rows = await env.DB.prepare(
     `SELECT id, entity_type, name, status, metadata, updated_at
        FROM spine_entities WHERE ${conds.join(" AND ")}
@@ -1091,7 +1088,7 @@ export async function getSpineEntities(
     .bind(tenantId)
     .first<{ n: number }>();
 
-  const entities = (rows.results || []).map((r: any) => {
+  let entities = (rows.results || []).map((r: any) => {
     const meta = safeParse(r.metadata, {}) as any;
     return {
       id: r.id,
@@ -1103,6 +1100,16 @@ export async function getSpineEntities(
       updatedAt: r.updated_at,
     };
   });
+
+  // Client-side workspace filter (supports PERSONAL vs work domains via metadata)
+  if (opts?.workspace) {
+    const want = opts.workspace.toUpperCase();
+    entities = entities.filter(
+      (e: any) =>
+        (e.workspace || "").toUpperCase() === want ||
+        (e.metadata?.workspace || "").toUpperCase() === want
+    );
+  }
 
   return json({
     entities,

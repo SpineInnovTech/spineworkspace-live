@@ -30,6 +30,9 @@ head_sampling_rate = 0.1
 #    NANGO_WEBHOOK_SECRET=your-webhook-secret (optional)
 #
 # For nango dev (local testing): NANGO_BASE_URL=http://localhost:3003
+# In wrangler dev: use .dev.vars with NANGO_BASE_URL=...
+# vars:
+# NANGO_BASE_URL = "http://localhost:3003"  # for dev only
 # Set in .dev.vars for local wrangler dev.
 
 # Core connector paths use D1 (DECISION 22). Nango is for auth brokering only.

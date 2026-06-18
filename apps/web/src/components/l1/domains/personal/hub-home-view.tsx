@@ -22,7 +22,9 @@ import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 export function HubHomeView() {
   const navigate = useNavigate();
-  const { data: batch, isLoading } = useWorkspaceEntitiesBatch(["task", "calendar_event", "goal"], { domain: "PERSONAL" });
+  const { data: batch, isLoading } = useWorkspaceEntitiesBatch(["task", "calendar_event", "goal"], {
+    domain: "PERSONAL",
+  });
 
   const tasks = (batch.task ?? []) as any[];
   const calendarEvents = (batch.calendar_event ?? []) as any[];
@@ -306,7 +308,7 @@ function MetricCard({
 }) {
   return (
     <div
-      className="rounded-xl p-5 border border-white/10 hover:border-white/15 transition-colors"
+      className="rounded-xl p-5 border border-border hover:border-iw-slate-mid/40 transition-colors"
       style={{ backgroundColor: "var(--iw-bg-secondary)" }}
     >
       <div className="flex items-center justify-between mb-3">

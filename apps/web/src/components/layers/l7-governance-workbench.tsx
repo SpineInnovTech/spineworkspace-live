@@ -241,11 +241,11 @@ function ApprovalCard({
 
 // ─── Main Workbench ──────────────────────────────────────────────────────────
 
-export function L7GovernanceWorkbench({ 
-  domain, 
-  insightsOnly = true 
-}: { 
-  domain?: string; 
+export function L7GovernanceWorkbench({
+  domain,
+  insightsOnly = true,
+}: {
+  domain?: string;
   /** For customers: only insights/summaries/audit, no full approve controls or execution triggers */
   insightsOnly?: boolean;
 } = {}) {
@@ -292,9 +292,11 @@ export function L7GovernanceWorkbench({
     <LayerShell
       layer="L7"
       title={insightsOnly ? "Approval Center" : "Governance Workbench"}
-      subtitle={insightsOnly 
-        ? "Pending decisions · Approved decisions · Policy insights · Audit trail" 
-        : "Approvals · Proposals · Promotions · Evidence · Audit trail"}
+      subtitle={
+        insightsOnly
+          ? "Pending decisions · Approved decisions · Policy insights · Audit trail"
+          : "Approvals · Proposals · Promotions · Evidence · Audit trail"
+      }
       systemWire="S8 Governance Engine — HARD GATE: no signature, no execution"
       icon={<Shield className="w-5 h-5" />}
       actions={

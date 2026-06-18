@@ -246,7 +246,7 @@ function WorkspaceApp() {
       // Work domain strictly from chosen onboarding value or D1 profile reconcile below.
       let restoredDomain: Domain | undefined = source?.domain as Domain | undefined;
       if (!validDomains.includes(restoredDomain as any)) {
-        restoredDomain = source?.useCase === 'personal' ? 'PERSONAL' : undefined;
+        restoredDomain = source?.useCase === "personal" ? "PERSONAL" : undefined;
       }
       setUserName(source?.userName || auth.user.name || auth.user.email?.split("@")[0] || "User");
       setUseCase(source?.useCase || "work");
@@ -259,7 +259,7 @@ function WorkspaceApp() {
       );
       setUserRole(source?.userRole || source?.domain || restoredDomain || "");
       // Per spec: only personal + one work view. Differentiate L1 and memory; shared Twin etc.
-      const pref = source?.useCase === 'personal' ? "PERSONAL" : "WORK";
+      const pref = source?.useCase === "personal" ? "PERSONAL" : "WORK";
       setWorkspacePreference(pref);
       setDepartment(source?.department);
       setConnectors(source?.connectors || {});
@@ -437,7 +437,7 @@ function WorkspaceApp() {
       // Per spec: no default domain for work; only personal has default (PERSONAL).
       let restoredDomain: Domain | undefined = source?.domain as Domain | undefined;
       if (!validDomains.includes(restoredDomain as any)) {
-        restoredDomain = source?.useCase === 'personal' ? 'PERSONAL' : undefined;
+        restoredDomain = source?.useCase === "personal" ? "PERSONAL" : undefined;
       }
 
       setUserName(source?.userName || auth.user.name || "User");
@@ -451,7 +451,7 @@ function WorkspaceApp() {
       );
       setUserRole(source?.userRole || source?.domain || restoredDomain || "");
       // Per spec: only personal + one work view.
-      const pref = source?.useCase === 'personal' ? "PERSONAL" : "WORK";
+      const pref = source?.useCase === "personal" ? "PERSONAL" : "WORK";
       setWorkspacePreference(pref);
       setDepartment(source?.department);
       setConnectors(source?.connectors || {});

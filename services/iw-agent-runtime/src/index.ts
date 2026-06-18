@@ -415,12 +415,54 @@ app.get("/v1/twin/:userId/handoffs", async (c) => {
 
 // Execution Packages list (for L5/L6 CZ pickup from D1)
 app.get("/v1/execution-packages", async (c) => {
-  const tenantId = c.get("tenantId");
+  const tenantId = c.get("tenantId") || c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "Missing tenant" }, 400);
   if (!c.env.D1) return c.json({ packages: [] });
   const rows = await c.env.D1.prepare(
     `SELECT * FROM execution_packages WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 20`
-  ).bind(tenantId).all();
+  )
+    .bind(tenantId)
+    .all();
   return c.json({ packages: rows.results || [] });
+});
+
+// Pickup / complete a handoff package (used by CZ L5/L6)
+app.post("/v1/execution-packages/:id/complete", async (c) => {
+  const tenantId = c.get("tenantId") || c.req.header("x-tenant-id");
+  const id = c.req.param("id");
+  if (!tenantId || !id) return c.json({ error: "Missing tenant or id" }, 400);
+  if (!c.env.D1) return c.json({ success: false });
+
+  const now = new Date().toISOString();
+  try {
+    await c.env.D1.prepare(
+      `UPDATE execution_packages SET status = 'completed', completed_at = ?, updated_at = ? WHERE id = ? AND tenant_id = ?`
+    )
+      .bind(now, now, id, tenantId)
+      .run();
+
+    // Write a simple outcome record to conversational memory for continuity (CZ demo)
+    try {
+      await c.env.D1.prepare(
+        `INSERT INTO conversational_memory (id, tenant_id, user_id, role, content, created_at)
+         VALUES (?, ?, ?, 'system', ?, ?)`
+      )
+        .bind(
+          `outcome:${id}:${Date.now()}`,
+          tenantId,
+          c.get("userId") || "cz",
+          JSON.stringify({ type: "handoff_completed", packageId: id, completedAt: now }),
+          now
+        )
+        .run();
+    } catch (memErr) {
+      console.log("[runtime] memory outcome write skipped (table may vary):", memErr);
+    }
+
+    return c.json({ success: true, id, status: "completed" });
+  } catch (e: any) {
+    return c.json({ success: false, error: e.message }, 500);
+  }
 });
 
 app.all("/v1/twin/:userId/*", async (c) => {

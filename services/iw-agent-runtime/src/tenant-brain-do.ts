@@ -315,7 +315,9 @@ export class TenantBrainDO extends DurableObject<Env> {
       // Only TwinAgent + TenantBrainDO (CF Agents SDK + SQLite DOs).
       // Mark expired locally. Governance (L7) / Intelligence handles review.
       // No execution bypass; follows HARD GATE.
-      console.warn(`[TenantBrainDO Alarm] Proposal escalation (Twin-only CF): ${app.title} (${app.id}) — marked expired for governance review`);
+      console.warn(
+        `[TenantBrainDO Alarm] Proposal escalation (Twin-only CF): ${app.title} (${app.id}) — marked expired for governance review`
+      );
       // Future: emit via INTELLIGENCE binding if a signal endpoint is available.
     }
 

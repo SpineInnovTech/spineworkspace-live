@@ -113,7 +113,12 @@ export function ProductDashboard() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="planned" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} name="Planned" />
+                <Bar
+                  dataKey="planned"
+                  fill="var(--iw-forest-mid)"
+                  radius={[4, 4, 0, 0]}
+                  name="Planned"
+                />
                 <Bar
                   dataKey="completed"
                   fill="var(--iw-success)"

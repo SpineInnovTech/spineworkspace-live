@@ -262,7 +262,12 @@ export function OpsAnalyticsView() {
                       fontSize: 12,
                     }}
                   />
-                  <Bar dataKey="calls" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} barSize={24} />
+                  <Bar
+                    dataKey="calls"
+                    fill="var(--iw-forest-mid)"
+                    radius={[4, 4, 0, 0]}
+                    barSize={24}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             ) : (

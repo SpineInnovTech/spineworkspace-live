@@ -113,7 +113,12 @@ export function ServiceDashboard() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="opened" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} name="Opened" />
+                <Bar
+                  dataKey="opened"
+                  fill="var(--iw-forest-mid)"
+                  radius={[4, 4, 0, 0]}
+                  name="Opened"
+                />
                 <Bar
                   dataKey="closed"
                   fill="var(--iw-success)"

@@ -77,11 +77,7 @@ export function useSpineEntities<T = any>(
         if (options?.domain) {
           url += `&workspace=${options.domain}`;
         }
-        const result = await apiFetch<any>(
-          url,
-          {},
-          `Entities(${entityType})`
-        );
+        const result = await apiFetch<any>(url, {}, `Entities(${entityType})`);
 
         if (cancelRef.current) return;
 
@@ -222,11 +218,7 @@ export function useSpineEntityCounts(
       try {
         let url = `/api/v1/pipeline/entities/counts?types=${typesKey}`;
         if (options?.domain) url += `&domain=${options.domain}`;
-        const result = await apiFetch<any>(
-          url,
-          {},
-          `EntityCounts(${typesKey})`
-        );
+        const result = await apiFetch<any>(url, {}, `EntityCounts(${typesKey})`);
 
         if (cancelRef.current) return;
 

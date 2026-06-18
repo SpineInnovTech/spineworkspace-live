@@ -539,7 +539,11 @@ export function LicensesView() {
       </h2>
 
       <div className="grid grid-cols-4 gap-4">
-        <MetricCard label="Total Licenses" value={String(licenses.length)} color="var(--iw-forest-mid)" />
+        <MetricCard
+          label="Total Licenses"
+          value={String(licenses.length)}
+          color="var(--iw-forest-mid)"
+        />
         <MetricCard
           label="Seat Utilization"
           value={totalSeats > 0 ? `${Math.round((usedSeats / totalSeats) * 100)}%` : "—"}

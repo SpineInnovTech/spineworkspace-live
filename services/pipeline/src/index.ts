@@ -1051,7 +1051,7 @@ export async function fetchTypedSpineRowsFromD1(
   tenantId: string,
   entityType: string,
   filters: FilterMap,
-  pagination: { limit: number; offset: number }
+  pagination: { limit: number; offset: number; workspace?: string }
 ): Promise<{
   rows: Record<string, any>[];
   total: number;
@@ -1716,22 +1716,26 @@ export default {
           filters?: Record<string, any>;
           limit?: number;
           offset?: number;
+          domain?: string;
+          workspace?: string;
         };
         const types = body.types || [];
         const filters = body.filters || {};
         const limit = body.limit || 50;
         const offset = body.offset || 0;
+        const workspace = body.domain || body.workspace || undefined;
 
         const results: Record<string, any[]> = {};
         for (const type of types) {
           const res = await fetchTypedSpineRowsFromD1(env, tenantId, type, filters, {
             limit,
             offset,
+            workspace,
           });
           results[type] = res.rows;
         }
 
-        return json({ results });
+        return json({ results, workspace });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }
@@ -1887,7 +1891,13 @@ export default {
         }
 
         if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-          return json({ error: "Legacy Supabase db-proxy disabled (DECISION 22). Use D1 via gateway/workspace or CACHE_DB." }, { status: 410 });
+          return json(
+            {
+              error:
+                "Legacy Supabase db-proxy disabled (DECISION 22). Use D1 via gateway/workspace or CACHE_DB.",
+            },
+            { status: 410 }
+          );
         }
         const method = body.method || "GET";
         const queryStr = body.query ? `?${body.query}` : "";
