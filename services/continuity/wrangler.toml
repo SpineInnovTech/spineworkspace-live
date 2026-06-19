@@ -18,6 +18,8 @@ CHECKPOINT_INTERVAL = "50"
 binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
+# MCP_CONNECTOR binding: target exists (integratewise-mcp-connector). Typed in Env but never called in src/.
+# Retained for future continuity→MCP tool reads. Remove if still unused after v3.8.
 [[services]]
 binding = "MCP_CONNECTOR"
 service = "integratewise-mcp-connector"

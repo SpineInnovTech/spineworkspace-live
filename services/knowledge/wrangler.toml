@@ -43,6 +43,8 @@ secret_name = "OPENROUTER_API_KEY"
 
 # Consumes knowledge ingestion
 
+# MCP binding: target exists (integratewise-mcp-connector) but env.MCP is not referenced in src/.
+# Retained for future MCP tool invocation from knowledge service. Remove if still unused after v3.8.
 [[services]]
 binding = "MCP"
 service = "integratewise-mcp-connector"

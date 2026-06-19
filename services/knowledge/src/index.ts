@@ -11,7 +11,7 @@ import { Hono } from "hono";
 import { neonShim as neon } from "./db-shim";
 import { z } from "zod";
 import { cors } from "hono/cors";
-import { enforceTenantLimits, getTenantAllowedEntityTypes } from "@integratewise/connector-utils";
+import { enforceTenantLimits } from "@integratewise/connector-utils";
 
 // Import knowledge modules
 import { chunkDocument, chunkSession } from "./chunking";
@@ -37,9 +37,7 @@ type Bindings = {
   OPENAI_API_KEY?: string; // Fallback: Direct OpenAI API
   ENVIRONMENT: string;
   AI?: any; // Cloudflare Workers AI for triage bot (session/memory triage)
-  // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  DB?: D1Database; // DECISION 22: D1 is canonical store
   TASKS_QUEUE?: Queue;
 };
 
@@ -591,15 +589,22 @@ app.post("/knowledge/ingest", async (c) => {
     } = parsed.data;
 
     // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
-    if (entity_type && entity_id && c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
-      const allowed = await getTenantAllowedEntityTypes(
-        c.env.SUPABASE_URL,
-        c.env.SUPABASE_SERVICE_ROLE_KEY,
-        tenant_id
-      );
-      if (allowed != null && !allowed.has(entity_type)) {
-        entity_type = undefined;
-        entity_id = undefined;
+    // DECISION 22: D1-based tenant entity type lookup (replaces Supabase REST)
+    if (entity_type && entity_id && (c.env as any).DB) {
+      try {
+        const row = await ((c.env as any).DB as D1Database)
+          .prepare(`SELECT entity_types FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+          .bind(tenant_id)
+          .first<{ entity_types: string }>();
+        if (row?.entity_types) {
+          const allowedTypes = new Set<string>(JSON.parse(row.entity_types));
+          if (!allowedTypes.has(entity_type)) {
+            entity_type = undefined;
+            entity_id = undefined;
+          }
+        }
+      } catch {
+        /* best-effort scoping */
       }
     }
 
@@ -682,15 +687,22 @@ app.post("/knowledge/embed/session", async (c) => {
       parsed.data;
 
     // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
-    if (entity_type && entity_id && c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
-      const allowed = await getTenantAllowedEntityTypes(
-        c.env.SUPABASE_URL,
-        c.env.SUPABASE_SERVICE_ROLE_KEY,
-        tenant_id
-      );
-      if (allowed != null && !allowed.has(entity_type)) {
-        entity_type = undefined;
-        entity_id = undefined;
+    // DECISION 22: D1-based tenant entity type lookup (replaces Supabase REST)
+    if (entity_type && entity_id && (c.env as any).DB) {
+      try {
+        const row = await ((c.env as any).DB as D1Database)
+          .prepare(`SELECT entity_types FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+          .bind(tenant_id)
+          .first<{ entity_types: string }>();
+        if (row?.entity_types) {
+          const allowedTypes = new Set<string>(JSON.parse(row.entity_types));
+          if (!allowedTypes.has(entity_type)) {
+            entity_type = undefined;
+            entity_id = undefined;
+          }
+        }
+      } catch {
+        /* best-effort scoping */
       }
     }
 
@@ -1353,55 +1365,21 @@ Respond with ONLY a JSON object:
       recurringThemes = [...new Set(items.map((i: any) => i.category))];
     }
 
-    // 5. Write consolidated memory to Supabase (SSOT) or Neon
+    // 5. Write consolidated memory to D1 (DECISION 22: Cloudflare-only)
     const memoryId = crypto.randomUUID();
     const consolidationType = type === "weekly" ? "pattern" : type === "daily" ? "user" : "topic";
 
-    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
-      try {
-        await fetch(`${c.env.SUPABASE_URL}/rest/v1/consolidated_memories`, {
-          method: "POST",
-          headers: {
-            apikey: c.env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${c.env.SUPABASE_SERVICE_ROLE_KEY}`,
-            "Content-Type": "application/json",
-            Prefer: "return=minimal",
-          },
-          body: JSON.stringify({
-            id: memoryId,
-            tenant_id: tenantId,
-            consolidation_type: consolidationType,
-            topic: category,
-            summary,
-            key_insights: keyInsights,
-            recurring_themes: recurringThemes,
-            action_patterns: [],
-            session_count: items.length,
-            time_range_start: startTime.toISOString(),
-            time_range_end: now.toISOString(),
-            created_at: now.toISOString(),
-          }),
-        });
-        consolidatedCount++;
-      } catch (storeErr: any) {
-        logWithContext(correlationId, "warn", "Failed to store consolidated memory", {
-          error: storeErr.message,
-          category,
-        });
-      }
-    } else {
-      // Fallback: store in Neon triage_results as a consolidated record
-      try {
-        await sql`
-          INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, approval_status, created_at, updated_at)
-          VALUES (${memoryId}, 'consolidated_memory', ${summary}, 'medium', ${category}, 0.95, ${keyInsights.join("; ")}, 'neutral', ${JSON.stringify({ tenant_id: tenantId, consolidation_type: consolidationType, session_count: items.length, key_insights: keyInsights, recurring_themes: recurringThemes })}, 'approved', NOW(), NOW())
-        `;
-        consolidatedCount++;
-      } catch (storeErr: any) {
-        logWithContext(correlationId, "warn", "Failed to store consolidated memory in Neon", {
-          error: storeErr.message,
-        });
-      }
+    try {
+      await sql`
+        INSERT INTO consolidated_memories (id, tenant_id, consolidation_type, topic, summary, key_insights, recurring_themes, action_patterns, session_count, time_range_start, time_range_end, created_at)
+        VALUES (${memoryId}, ${tenantId}, ${consolidationType}, ${category}, ${summary}, ${JSON.stringify(keyInsights)}, ${JSON.stringify(recurringThemes)}, ${JSON.stringify([])}, ${items.length}, ${startTime.toISOString()}, ${now.toISOString()}, ${now.toISOString()})
+      `;
+      consolidatedCount++;
+    } catch (storeErr: any) {
+      logWithContext(correlationId, "warn", "Failed to store consolidated memory", {
+        error: storeErr.message,
+        category,
+      });
     }
   }
 
@@ -2089,15 +2067,22 @@ export const queue = {
 
       try {
         // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
-        if (entity_type && entity_id && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-          const allowed = await getTenantAllowedEntityTypes(
-            env.SUPABASE_URL,
-            env.SUPABASE_SERVICE_ROLE_KEY,
-            tenant_id
-          );
-          if (allowed != null && !allowed.has(entity_type)) {
-            entity_type = undefined;
-            entity_id = undefined;
+        // DECISION 22: D1-based tenant entity type lookup (replaces Supabase REST)
+        if (entity_type && entity_id && (env as any).DB) {
+          try {
+            const row = await ((env as any).DB as D1Database)
+              .prepare(`SELECT entity_types FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+              .bind(tenant_id)
+              .first<{ entity_types: string }>();
+            if (row?.entity_types) {
+              const allowedTypes = new Set<string>(JSON.parse(row.entity_types));
+              if (!allowedTypes.has(entity_type)) {
+                entity_type = undefined;
+                entity_id = undefined;
+              }
+            }
+          } catch {
+            /* best-effort scoping */
           }
         }
         console.log(
