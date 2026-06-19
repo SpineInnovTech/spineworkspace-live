@@ -13,6 +13,7 @@ export * from "./adaptive-schema.js";
 export * from "./spine_contracts.js";
 export * from "./unified-connector-registry.js";
 export * from "./success-schema.js";
+export * from "./handoff.js";
 
 export {
   FLOW_CHARACTERISTICS,

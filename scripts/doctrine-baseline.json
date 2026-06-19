@@ -1,11 +1,11 @@
 {
-  "updated": "2026-06-18T16:16:18.588Z",
+  "updated": "2026-06-19T17:52:28.973Z",
   "counts": {
-    "supabase": 2990,
+    "supabase": 2910,
     "openwebui": 15,
-    "dual_write": 51,
+    "dual_write": 52,
     "couchdb": 127,
-    "n8n_infra": 219,
+    "n8n_infra": 222,
     "etl_insert_select": 45,
     "etl_bulk_copy": 2
   }
