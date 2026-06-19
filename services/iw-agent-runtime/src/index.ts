@@ -439,22 +439,96 @@ app.post("/v1/execution-packages/:id/complete", async (c) => {
       .bind(now, now, id, tenantId)
       .run();
 
-    // Write a simple outcome record to conversational memory for continuity (CZ demo)
-    try {
-      await c.env.D1.prepare(
-        `INSERT INTO conversational_memory (id, tenant_id, user_id, role, content, created_at)
-         VALUES (?, ?, ?, 'system', ?, ?)`
-      )
-        .bind(
-          `outcome:${id}:${Date.now()}`,
-          tenantId,
-          c.get("userId") || "cz",
-          JSON.stringify({ type: "handoff_completed", packageId: id, completedAt: now }),
-          now
+    // Memory writeback with structured logging + retry + DLQ (Phase 4 hardening)
+    const memoryId = `outcome:${id}:${Date.now()}`;
+    const memoryContent = JSON.stringify({
+      type: "handoff_completed",
+      packageId: id,
+      completedAt: now,
+    });
+    const userId = c.get("userId") || "cz";
+
+    let memoryWriteSuccess = false;
+    let lastError: string | null = null;
+    const maxRetries = 3;
+    const backoffBase = 200; // ms
+
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      try {
+        await c.env.D1.prepare(
+          `INSERT INTO conversational_memory (id, tenant_id, user_id, role, content, created_at)
+           VALUES (?, ?, ?, 'system', ?, ?)`
         )
-        .run();
-    } catch (memErr) {
-      console.log("[runtime] memory outcome write skipped (table may vary):", memErr);
+          .bind(memoryId, tenantId, userId, memoryContent, now)
+          .run();
+        memoryWriteSuccess = true;
+
+        // Structured log: success
+        console.log(
+          JSON.stringify({
+            event: "memory_writeback",
+            status: "success",
+            handoff_id: id,
+            memory_id: memoryId,
+            tenant_id: tenantId,
+            attempt: attempt + 1,
+            timestamp: now,
+          })
+        );
+        break;
+      } catch (err: any) {
+        lastError = err.message || String(err);
+
+        // Structured log: retry
+        console.warn(
+          JSON.stringify({
+            event: "memory_writeback",
+            status: "retry",
+            handoff_id: id,
+            memory_id: memoryId,
+            tenant_id: tenantId,
+            attempt: attempt + 1,
+            error: lastError,
+            next_backoff_ms: backoffBase * Math.pow(2, attempt),
+            timestamp: new Date().toISOString(),
+          })
+        );
+
+        if (attempt < maxRetries - 1) {
+          await new Promise((r) => setTimeout(r, backoffBase * Math.pow(2, attempt)));
+        }
+      }
+    }
+
+    // DLQ: if all retries exhausted, push to dead letter for later replay
+    if (!memoryWriteSuccess) {
+      console.error(
+        JSON.stringify({
+          event: "memory_writeback",
+          status: "dlq",
+          handoff_id: id,
+          memory_id: memoryId,
+          tenant_id: tenantId,
+          error: lastError,
+          retries_exhausted: maxRetries,
+          timestamp: new Date().toISOString(),
+        })
+      );
+
+      // Write to DLQ table (best-effort)
+      try {
+        await c.env.D1.prepare(
+          `INSERT OR IGNORE INTO memory_writeback_dlq (id, tenant_id, handoff_id, payload, error, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)`
+        )
+          .bind(memoryId, tenantId, id, memoryContent, lastError, new Date().toISOString())
+          .run();
+      } catch {
+        // DLQ write failed — already logged above
+      }
+
+      // Return 200 for the handoff completion (it succeeded) but flag memory failure
+      return c.json({ success: true, id, status: "completed", memory_write: "failed_dlq" });
     }
 
     return c.json({ success: true, id, status: "completed" });

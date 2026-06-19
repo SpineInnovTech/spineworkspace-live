@@ -45,6 +45,104 @@ WorkspaceShellNew
 
 Backend system stages run underneath (S1–S12).
 
+## 2.5 Architecture Diagram (v3.7 Canonical)
+
+```mermaid
+flowchart TB
+    %% User Surface
+    subgraph User["👤 User Surfaces (L0–L7)"]
+        direction TB
+        L0["L0 Onboarding<br/>(domain selection)"]
+        L05["L0.5 Always-On<br/>(background DO crons)"]
+        L1["L1 Workbench<br/>(domain-specific dashboards)"]
+        L2["L2 Overlay<br/>⌘J Intelligence Drawer"]
+        L3["L3 Twin Workbench<br/>(CF-native chat + voice)"]
+        L4["L4 Knowledge<br/>(Memory Hub)"]
+        L5["L5 Operations<br/>(Signals + Proposals)"]
+        L6["L6 Execution<br/>(Handoff + Playbooks)"]
+        L7["L7 Governance<br/>(HARD GATE Approvals)"]
+        
+        L0 --> L1
+        L1 --> L2 & L3 & L4 & L5 & L6 & L7
+    end
+
+    %% Gateway
+    GW["🚪 Gateway<br/>(services/gateway)<br/>JWT verify • Rate limit • D1-direct projections"]
+
+    User -->|Browser / MCP| GW
+
+    %% Core Services
+    subgraph Services["⚙️ Cloudflare Workers Services"]
+        direction LR
+        Pipeline["services/pipeline<br/>Normalizer (8-stage) + Spine Writer"]
+        Connector["services/connector<br/>Loader + MCP Bridge + Sync"]
+        Intelligence["services/intelligence<br/>Think • Act • Govern"]
+        Knowledge["services/knowledge<br/>KB Ingestion + Org Memory"]
+        AgentRuntime["services/iw-agent-runtime<br/>TwinAgent DO + TenantBrainDO<br/>(Cloudflare Agents SDK)"]
+    end
+
+    GW --> Services
+    Services -->|write entities| Data
+
+    %% Data Plane
+    subgraph Data["🗄️ Cloudflare Data Plane (Single Source of Truth)"]
+        direction TB
+        D1["D1 (integratewise-spine-cache)<br/>tenant_spine_config<br/>decide_data | build_data | grow_data | run_data | cross_data"]
+        KV["KV (hot cache + signals)"]
+        Vectorize["Vectorize + AI Search<br/>(semantic knowledge)"]
+        DOs["Durable Objects<br/>Twin sessions • FolderWatcher • HITL"]
+        R2["R2 (artifacts, docs)"]
+        Queues["Queues<br/>pipeline-process • intelligence-events • ..."]
+    end
+
+    %% External World
+    subgraph External["🔌 External World"]
+        Connectors["Connectors (Nango, direct MCP, APIs)"]
+        Execution["Execution Providers<br/>(customer local agents, APIs, Playwright)"]
+    end
+
+    Connectors -->|raw data| Connector
+    AgentRuntime -->|propose + handoff| L6
+    L7 -.->|x-approval-token| L6
+    L6 -->|playbook / outcome| Execution
+    Execution -->|feedback| Knowledge
+
+    %% Twin Context Flow
+    L3 -.->|assembleContinuity| Knowledge
+    Knowledge -.->|hydrate| AgentRuntime
+    Data -.->|D1-direct projections| GW
+
+    %% Key Flows
+    Pipeline --> Data
+    Connector --> Pipeline
+    Intelligence --> L2 & L5 & L7
+    AgentRuntime --> L3
+    L4 <--> Knowledge
+
+    classDef layer fill:#e8f5e9,stroke:#2e7d32
+    classDef service fill:#e3f2fd,stroke:#1565c0
+    classDef data fill:#fff3e0,stroke:#e65100
+    classDef gate fill:#ffebee,stroke:#c62828
+
+    class L0,L05,L1,L2,L3,L4,L5,L6,L7 layer
+    class Pipeline,Connector,Intelligence,Knowledge,AgentRuntime, GW service
+    class D1,KV,Vectorize,DOs,R2,Queues data
+    class L7 gate
+```
+
+**Legend**
+- **User Layers (left)**: What the human sees and interacts with.
+- **Services (center)**: The active engine (all Cloudflare Workers).
+- **Data Plane (bottom-right)**: 100% Cloudflare (D1 is the Spine of truth).
+- **Flows**: Ingestion (right→left), Intelligence + Twin (center), Governance gate (red), Execution handoff (external).
+
+This diagram reflects the locked v3.7 state (DECISION 22/23 + L0–L7 + S1–S12).
+
+See the companion document [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) for exhaustive step-by-step user flows per layer, system stage details (S1–S12), end-to-end examples (onboarding, intelligence→governance→execution loop, Twin hydration), and data invariants.
+```
+
+Backend system stages run underneath (S1–S12).
+
 ---
 
 ## 3. Detailed Layer Breakdown
