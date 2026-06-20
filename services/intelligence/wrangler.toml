@@ -147,9 +147,7 @@ service = "integratewise-knowledge"
 binding = "PIPELINE"
 service = "integratewise-pipeline"
 
-[[services]]
-binding = "GOVERN"
-service = "intelligence"
+# NOTE: GOVERN binding removed — govern was merged into intelligence in v3.6 (self-reference was misleading)
 
 [[d1_databases]]
 binding = "D1"
@@ -290,10 +288,6 @@ service = "knowledge-test"
 binding = "PIPELINE"
 service = "pipeline-test"
 
-[[env.test.services]]
-binding = "GOVERN"
-service = "intelligence-test"
-
 [[env.test.d1_databases]]
 binding = "D1"
 database_name = "integratewise-spine-cache"
@@ -420,10 +414,6 @@ service = "knowledge-prod"
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
-
-[[env.prod.services]]
-binding = "GOVERN"
-service = "intelligence-prod"
 
 [[env.prod.d1_databases]]
 binding = "D1"

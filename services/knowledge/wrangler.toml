@@ -43,9 +43,7 @@ secret_name = "OPENROUTER_API_KEY"
 
 # Consumes knowledge ingestion
 
-[[services]]
-binding = "MCP"
-service = "integratewise-mcp-connector"
+# NOTE: MCP binding removed — mcp-connector was merged into connector service
 
 [[services]]
 binding = "PIPELINE"
@@ -144,9 +142,7 @@ binding = "TASKS_QUEUE"
 binding = "FILES"
 bucket_name = "integratewise-files-staging"
 
-[[env.test.services]]
-binding = "MCP"
-service = "mcp-connector-test"
+# NOTE: MCP binding removed — mcp-connector was merged into connector service
 
 [[env.test.services]]
 binding = "PIPELINE"
