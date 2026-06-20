@@ -1,5 +1,5 @@
 /**
- * Continuity Service — Supabase-backed Memory Layer
+ * Continuity Service — Cloudflare D1 Memory Layer (DECISION 22)
  *
  * HTTP service (Cloudflare Worker) providing:
  * - Session event write (append-only)
@@ -8,8 +8,8 @@
  * - Triage integration (promote to canonical layer)
  * - TTL cleanup (scheduled)
  *
- * Data store: Supabase (Postgres + JSONB) via PostgREST.
- * Edge cache: D1 (optional, for fast session lookups).
+ * Data store: Cloudflare D1 (reads) + Pipeline db-proxy (writes).
+ * Edge cache: D1 for fast session lookups.
  */
 
 import { Hono } from "hono";
@@ -56,9 +56,7 @@ import { assembleContinuity, type ContinuityScope } from "./continuity-assembler
 // ============================================================================
 
 interface Env {
-  // Legacy Supabase — D1/KV preferred (DECISION 22). Made optional for desupabase completion.
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_KEY?: string;
+  // DECISION 22: Cloudflare-only product plane. D1 for reads, Pipeline db-proxy for writes.
   DEFAULT_TTL_DAYS: string;
   MAX_EVENTS_PER_SESSION: string;
   CHECKPOINT_INTERVAL: string;
@@ -72,18 +70,14 @@ interface Env {
 
 function getConfig(env: Env) {
   return {
-    supabaseUrl: env.SUPABASE_URL,
-    supabaseServiceKey: env.SUPABASE_SERVICE_KEY,
     defaultTtlDays: parseInt(env.DEFAULT_TTL_DAYS || "7"),
     maxEventsPerSession: parseInt(env.MAX_EVENTS_PER_SESSION || "1000"),
     checkpointInterval: parseInt(env.CHECKPOINT_INTERVAL || "50"),
   };
 }
 
-function sb(env: Env) {
+function sb(env: Env): DbConfig {
   return {
-    url: env.SUPABASE_URL,
-    serviceRoleKey: env.SUPABASE_SERVICE_KEY,
     DB: env.DB,
     PIPELINE: env.PIPELINE,
   };
@@ -113,7 +107,7 @@ app.get("/health", (c) => {
   return c.json({
     status: "ok",
     service: "continuity",
-    store: "supabase",
+    store: "cloudflare-d1",
     version: "2.0.0",
   });
 });

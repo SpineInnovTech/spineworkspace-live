@@ -31,8 +31,7 @@ export type Bindings = {
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
   PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
   PIPELINE_QUEUE?: Queue; // Queue producer binding
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  // DECISION 22: Supabase env vars removed. Auth via IW OAuth / MCP API key / CF Access only.
   // Spine-native routing
   INTELLIGENCE_URL?: string; // Fallback URL for intelligence worker (signals, proposals)
   SERVICE_SECRET?: string; // Internal service auth
@@ -149,7 +148,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "kb.write_session_summary",
     description:
-      "Write a session-end summary artifact into the Knowledge Bank (R2 content storage + D1 metadata + Supabase org_memory). Returns artifact reference. Idempotent by session_id.",
+      "Write a session-end summary artifact into the Knowledge Bank (R2 content storage + D1 metadata + D1 org_memory). Returns artifact reference. Idempotent by session_id.",
     permissions: ["Admin", "Member"],
     triage_bot_only: true,
     input_schema: {
@@ -288,7 +287,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "kb.list_recent",
     description:
-      "List recent Knowledge Bank artifacts from D1 kb_artifacts (or Supabase org_memory for approved knowledge). Filter by topic or type.",
+      "List recent Knowledge Bank artifacts from D1 kb_artifacts (D1 org_memory for approved knowledge). Filter by topic or type.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -330,7 +329,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "kb.search",
     description:
-      "Search Knowledge Bank via D1 full-text queries and Supabase org_memory with pgvector similarity. Enforces tenant isolation server-side.",
+      "Search Knowledge Bank via D1 full-text queries and D1 org_memory with full-text search. Enforces tenant isolation server-side.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -434,11 +433,11 @@ const TOOL_DEFINITIONS = [
       },
     },
   },
-  // Memory layer tools (Supabase conversational_memory + org_memory)
+  // Memory layer tools (D1 conversational_memory + org_memory)
   {
     name: "memory.write_conversational",
     description:
-      "Write a conversational memory event to the Supabase memory layer. Stores session context for long-term retrieval and continuity.",
+      "Write a conversational memory event to the D1 memory layer. Stores session context for long-term retrieval and continuity.",
     permissions: ["Admin", "Member"],
     triage_bot_only: true,
     input_schema: {
@@ -468,7 +467,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "memory.read_conversational",
     description:
-      "Read conversational memory events from the Supabase memory layer by session_id or tenant_id. Returns chronologically ordered events.",
+      "Read conversational memory events from the D1 memory layer by session_id or tenant_id. Returns chronologically ordered events.",
     permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
       type: "object",
@@ -512,7 +511,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "memory.upsert_org",
     description:
-      "Upsert an organizational memory entry into the Supabase org_memory table. Used for compounding knowledge, decisions, and patterns.",
+      "Upsert an organizational memory entry into the D1 org_memory table. Used for compounding knowledge, decisions, and patterns.",
     permissions: ["Admin", "Member"],
     triage_bot_only: true,
     input_schema: {
@@ -1206,8 +1205,6 @@ export async function verifyAuth(
   env: {
     MCP_CONNECTOR_API_KEY?: string;
     TRIAGE_BOT_API_KEY?: string;
-    SUPABASE_URL?: string;
-    SUPABASE_SERVICE_ROLE_KEY?: string;
     CF_ACCESS_TEAM_DOMAIN?: string;
     CF_ACCESS_AUD?: string;
   },
@@ -1333,27 +1330,11 @@ export async function verifyAuth(
     };
   }
 
-  // JWT: verify signature and extract claims (tenant_id, user_id, roles)
-  try {
-    const jwtVerify = await import("../lib/jwt-verify");
-    const result = await jwtVerify.verifySupabaseJWT(
-      token,
-      env.SUPABASE_URL,
-      env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    if (!result) {
-      log.warn("JWT verification failed: invalid signature or missing Supabase config");
-      return null;
-    }
-
-    return result;
-  } catch (error) {
-    log.warn("Token verification failed", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return null;
-  }
+  // JWT: Legacy Supabase JWT path removed per DECISION 22.
+  // MCP OAuth (RS256 tokens issued by /oauth/token) is the sole auth path.
+  // If token doesn't match API key, Triage key, or CF Access — reject.
+  log.warn("Token verification failed: no valid auth method matched");
+  return null;
 }
 
 /**
@@ -2115,7 +2096,7 @@ export async function writeConversational(
   env: Bindings,
   log: Log
 ): Promise<{ id: string; created_at: string }> {
-  // Write to D1 directly (edge-local, no Supabase dependency for writes)
+  // Write to D1 directly (edge-local, D1-native writes per DECISION 22)
   if (!env.DB) {
     throw new Error("D1 database not available");
   }
@@ -2896,8 +2877,6 @@ export async function invokeHandler(c: Context) {
     {
       MCP_CONNECTOR_API_KEY: env.MCP_CONNECTOR_API_KEY,
       TRIAGE_BOT_API_KEY: env.TRIAGE_BOT_API_KEY,
-      SUPABASE_URL: env.SUPABASE_URL,
-      SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
       CF_ACCESS_TEAM_DOMAIN: env.CF_ACCESS_TEAM_DOMAIN,
       CF_ACCESS_AUD: env.CF_ACCESS_AUD,
     },

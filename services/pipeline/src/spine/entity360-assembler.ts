@@ -5,7 +5,7 @@
  * - Spine (truth)
  * - Knowledge (context + memory)
  * - Intelligence (signals)
- * - Supabase (goals, relationships)
+ * - D1 (goals, relationships)
  *
  * PRINCIPLE: This is the ONLY way Twin reads entity data.
  * Twin never queries Spine, Knowledge, or Intelligence directly.
@@ -34,9 +34,7 @@ import { getSpineTarget, resolveEntityType } from "./index.js";
 // ═══════════════════════════════════════════════════════════════════════════════
 
 interface AssemblerEnv {
-  // Legacy — D1 + KV + AI Search are replacing Supabase for entity projections.
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  // DECISION 22: Cloudflare-only product plane. D1 + KV for entity projections.
   CACHE?: KVNamespace;
   KNOWLEDGE?: Fetcher;
   CACHE_DB?: D1Database;
@@ -211,38 +209,17 @@ export async function assembleEntity360Batch(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// LAYER FETCHERS
+// LAYER FETCHERS (DECISION 22: D1-only, no Supabase fallback)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-async function supabaseQuery(
-  env: AssemblerEnv,
-  path: string,
-  params?: Record<string, string>
-): Promise<any[]> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    // Desupabase: no Supabase — Entity360 will surface D1 spine data + KV/R2 for other layers.
-    return [];
-  }
-  const query = params ? "?" + new URLSearchParams(params).toString() : "";
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}${query}`, {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json",
-    },
-  });
-  if (!res.ok) return [];
-  return res.json();
-}
-
-/** Layer 1: Fetch canonical truth from Spine */
+/** Layer 1: Fetch canonical truth from Spine (D1) */
 async function fetchTruth(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
-  isFreeOrPersonal: boolean
+  _isFreeOrPersonal: boolean
 ): Promise<Entity360Truth | null> {
-  if (isFreeOrPersonal && env.CACHE_DB) {
+  if (env.CACHE_DB) {
     const row = await env.CACHE_DB.prepare(
       "SELECT * FROM entity_cache WHERE id = ? AND tenant_id = ? LIMIT 1"
     )
@@ -275,42 +252,19 @@ async function fetchTruth(
     };
   }
 
-  // Try entities table first (has entity_type for routing)
-  const rows = await supabaseQuery(env, "entities", {
-    id: `eq.${spineId}`,
-    tenant_id: `eq.${tenantId}`,
-    select: "*",
-    limit: "1",
-  });
-
-  if (rows.length === 0) return null;
-
-  const row = rows[0];
-  const entityType = resolveEntityType(row.entity_type || "unknown");
-  const target = getSpineTarget(entityType);
-  const updatedAt = row.updated_at || row.created_at || new Date().toISOString();
-  const ageMs = Date.now() - new Date(updatedAt).getTime();
-
-  return {
-    data: { ...row, entity_type: entityType },
-    source_table: target?.table || "entities",
-    source_schema: target?.schema || "public",
-    updated_at: updatedAt,
-    freshness: ageMs < 3600000 ? "live" : ageMs < 86400000 ? "recent" : "stale",
-    sources: row.source ? [row.source] : [],
-  };
+  return null;
 }
 
-/** Layer 2: Fetch context from Knowledge service or Supabase */
+/** Layer 2: Fetch context from D1 or Knowledge service binding */
 async function fetchContext(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
   _entityType: string,
   limit: number,
-  isFreeOrPersonal: boolean
+  _isFreeOrPersonal: boolean
 ): Promise<Entity360Context> {
-  if (isFreeOrPersonal && env.CACHE_DB) {
+  if (env.CACHE_DB) {
     try {
       const d1Res = await env.CACHE_DB.prepare(
         `SELECT c.* FROM cross_data c
@@ -337,11 +291,11 @@ async function fetchContext(
 
       return { recent, total_count: recent.length };
     } catch {
-      return emptyContext();
+      // Fall through to Knowledge service fallback
     }
   }
 
-  // Try Knowledge service first
+  // Fallback: Knowledge service binding (CF service binding, not Supabase)
   if (env.KNOWLEDGE) {
     try {
       const res = await env.KNOWLEDGE.fetch(
@@ -365,41 +319,22 @@ async function fetchContext(
         }
       }
     } catch {
-      /* fallback to supabase */
+      /* Knowledge service unavailable */
     }
   }
 
-  // Fallback: query context_extractions from Supabase
-  const rows = await supabaseQuery(env, "context_extractions", {
-    entity_id: `eq.${spineId}`,
-    tenant_id: `eq.${tenantId}`,
-    select: "id,type,title,summary,source,created_at",
-    order: "created_at.desc",
-    limit: String(limit),
-  });
-
-  return {
-    recent: rows.map((r: any) => ({
-      id: r.id,
-      type: r.type || "document",
-      title: r.title || "Untitled",
-      summary: r.summary,
-      source: r.source || "unknown",
-      created_at: r.created_at,
-    })),
-    total_count: rows.length,
-  };
+  return emptyContext();
 }
 
-/** Layer 3: Fetch active signals */
+/** Layer 3: Fetch active signals from D1 */
 async function fetchSignals(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
   limit: number,
-  isFreeOrPersonal: boolean
+  _isFreeOrPersonal: boolean
 ): Promise<Entity360Signals> {
-  if (isFreeOrPersonal && env.CACHE_DB) {
+  if (env.CACHE_DB) {
     try {
       const d1Res = await env.CACHE_DB.prepare(
         "SELECT * FROM signal_cache WHERE entity_id = ? AND tenant_id = ? ORDER BY updated_at DESC LIMIT ?"
@@ -437,49 +372,18 @@ async function fetchSignals(
     }
   }
 
-  const rows = await supabaseQuery(env, "signals", {
-    entity_id: `eq.${spineId}`,
-    tenant_id: `eq.${tenantId}`,
-    status: "eq.active",
-    select:
-      "id,signal_type,severity,title,description,confidence,key_indicators,generated_by,created_at",
-    order: "created_at.desc",
-    limit: String(limit),
-  });
-
-  const active: Entity360Signal[] = rows.map((r: any) => ({
-    id: r.id,
-    type: r.signal_type || r.type || "unknown",
-    severity: r.severity || "info",
-    title: r.title || "Signal",
-    description: r.description || "",
-    evidence: (r.key_indicators || []).map((ind: string) => ({
-      type: "pattern" as const,
-      source: r.generated_by || "system",
-      description: ind,
-    })),
-    confidence: r.confidence || 0.5,
-    created_at: r.created_at,
-    generated_by: r.generated_by || "pipeline",
-  }));
-
-  const summary = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
-  for (const s of active) {
-    if (s.severity in summary) summary[s.severity as keyof typeof summary]++;
-  }
-
-  return { active, summary };
+  return emptySignals();
 }
 
-/** Layer 4: Fetch AI memories */
+/** Layer 4: Fetch AI memories from D1 or Knowledge service binding */
 async function fetchMemory(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
   limit: number,
-  isFreeOrPersonal: boolean
+  _isFreeOrPersonal: boolean
 ): Promise<Entity360Memory> {
-  if (isFreeOrPersonal && env.CACHE_DB) {
+  if (env.CACHE_DB) {
     try {
       const d1Res = await env.CACHE_DB.prepare(
         `SELECT c.* FROM cross_data c
@@ -506,11 +410,11 @@ async function fetchMemory(
 
       return { recent, total_count: recent.length };
     } catch {
-      return emptyMemory();
+      // Fall through to Knowledge service fallback
     }
   }
 
-  // Try Knowledge service for memories
+  // Fallback: Knowledge service binding (CF service binding, not Supabase)
   if (env.KNOWLEDGE) {
     try {
       const res = await env.KNOWLEDGE.fetch(
@@ -536,41 +440,21 @@ async function fetchMemory(
         }
       }
     } catch {
-      /* fallback */
+      /* Knowledge service unavailable */
     }
   }
 
-  // Fallback: query ai_memories from Supabase
-  const rows = await supabaseQuery(env, "ai_memories", {
-    entity_id: `eq.${spineId}`,
-    tenant_id: `eq.${tenantId}`,
-    select: "id,memory_type,content,confidence,source,created_at,expires_at",
-    order: "created_at.desc",
-    limit: String(limit),
-  });
-
-  return {
-    recent: rows.map((r: any) => ({
-      id: r.id,
-      type: r.memory_type || "insight",
-      content: r.content,
-      confidence: r.confidence || 0.8,
-      source: r.source || "ai_extracted",
-      created_at: r.created_at,
-      expires_at: r.expires_at,
-    })),
-    total_count: rows.length,
-  };
+  return emptyMemory();
 }
 
-/** Layer 5: Fetch goals linked to entity */
+/** Layer 5: Fetch goals linked to entity from D1 */
 async function fetchGoals(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
-  isFreeOrPersonal: boolean
+  _isFreeOrPersonal: boolean
 ): Promise<Entity360Goals> {
-  if (isFreeOrPersonal && env.CACHE_DB) {
+  if (env.CACHE_DB) {
     try {
       const d1Res = await env.CACHE_DB.prepare(
         `SELECT g.* FROM decide_data g
@@ -609,47 +493,21 @@ async function fetchGoals(
     }
   }
 
-  const rows = await supabaseQuery(env, "goals", {
-    or: `(entity_id.eq.${spineId},account_id.eq.${spineId})`,
-    tenant_id: `eq.${tenantId}`,
-    select: "id,title,status,progress,target_date",
-    order: "created_at.desc",
-    limit: "10",
-  });
-
-  const active: Entity360Goal[] = rows.map((r: any) => ({
-    id: r.id,
-    title: r.title || "Goal",
-    status: r.status || "active",
-    progress: r.progress || 0,
-    target_date: r.target_date,
-  }));
-
-  const atRisk = active.filter((g) => g.status === "at_risk").length;
-  const health =
-    active.length === 0
-      ? ("no_goals" as const)
-      : atRisk > active.length / 2
-        ? ("off_track" as const)
-        : atRisk > 0
-          ? ("at_risk" as const)
-          : ("on_track" as const);
-
-  return { active, health };
+  return emptyGoals();
 }
 
-/** Layer 6: Fetch entity relationships */
+/** Layer 6: Fetch entity relationships from D1 */
 async function fetchRelationships(
   env: AssemblerEnv,
   tenantId: string,
   spineId: string,
   entityType: string,
   limit: number,
-  isFreeOrPersonal: boolean
+  _isFreeOrPersonal: boolean
 ): Promise<Entity360Relationships> {
   const result: Entity360Relationships = { children: [], related: [] };
 
-  if (isFreeOrPersonal && env.CACHE_DB) {
+  if (env.CACHE_DB) {
     try {
       if (entityType === "contact") {
         const row = await env.CACHE_DB.prepare(
@@ -709,51 +567,8 @@ async function fetchRelationships(
         result.children = children;
       }
     } catch {
-      // ignore
+      // ignore — return empty result
     }
-    return result;
-  }
-
-  // For contacts, find parent account
-  if (entityType === "contact") {
-    const rows = await supabaseQuery(env, "entities", {
-      id: `eq.${spineId}`,
-      tenant_id: `eq.${tenantId}`,
-      select: "account_id",
-      limit: "1",
-    });
-    if (rows[0]?.account_id) {
-      const accounts = await supabaseQuery(env, "entities", {
-        id: `eq.${rows[0].account_id}`,
-        tenant_id: `eq.${tenantId}`,
-        select: "id,entity_type,name",
-        limit: "1",
-      });
-      if (accounts[0]) {
-        result.parent = {
-          spine_id: accounts[0].id,
-          entity_type: "account",
-          display_name: accounts[0].name || "Account",
-        };
-      }
-    }
-  }
-
-  // For accounts, find child contacts
-  if (entityType === "account") {
-    const contacts = await supabaseQuery(env, "entities", {
-      account_id: `eq.${spineId}`,
-      tenant_id: `eq.${tenantId}`,
-      entity_type: "eq.contact",
-      select: "id,entity_type,name",
-      order: "updated_at.desc",
-      limit: String(limit),
-    });
-    result.children = contacts.map((c: any) => ({
-      spine_id: c.id,
-      entity_type: "contact",
-      display_name: c.name || "Contact",
-    }));
   }
 
   return result;
