@@ -269,7 +269,7 @@ app.get("/conversations", async (c) => {
     queryStr += ` ORDER BY updated_at DESC LIMIT ? OFFSET ?`;
     params.push(limit, offset);
 
-    const { data: conversations } = await c.env.DB.prepare(queryStr)
+    const { results: conversations } = await c.env.DB.prepare(queryStr)
       .bind(...params)
       .all();
 

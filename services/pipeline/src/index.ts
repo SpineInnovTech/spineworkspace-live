@@ -134,17 +134,6 @@ function json(data: unknown, init: ResponseInit = {}): Response {
 //
 // Pattern: fire-and-forget via ctx.waitUntil() so it never blocks the primary path.
 
-interface EdgeEntity {
-  id: string;
-  tenant_id: string;
-  type: string;
-  source_tool: string;
-  source_id: string;
-  data: string; // JSON string
-  version: number;
-  updated_at: string;
-}
-
 interface EdgeSignal {
   id: string;
   tenant_id: string;
@@ -1145,23 +1134,6 @@ export async function fetchSingleSpineRowFromD1(
   }
 
   throw new Error(`Entity ${id} of type ${entityType} not found in Edge Spine ${domain}`);
-}
-
-/**
- * Build an EdgeEntity payload from a raw Supabase entity row.
- * This is the canonical shape that D1 stores.
- */
-function toEdgeEntity(row: Record<string, any>): EdgeEntity {
-  return {
-    id: row.id,
-    tenant_id: row.tenant_id,
-    type: row.type || row.entity_type || "unknown",
-    source_tool: row.source_tool || row.source || "unknown",
-    source_id: row.source_id || row.id,
-    data: JSON.stringify(row.data ?? {}),
-    version: row.version ?? 1,
-    updated_at: row.updated_at || new Date().toISOString(),
-  };
 }
 
 function parseScalar(raw: string): PrimitiveFilter {

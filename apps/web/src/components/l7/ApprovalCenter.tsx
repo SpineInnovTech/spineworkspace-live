@@ -39,10 +39,7 @@ export function ApprovalCenter() {
   if (selectedHandoffId) {
     return (
       <div className="max-w-3xl mx-auto p-4">
-        <ProposalDetail
-          handoffId={selectedHandoffId}
-          onBack={() => setSelectedHandoffId(null)}
-        />
+        <ProposalDetail handoffId={selectedHandoffId} onBack={() => setSelectedHandoffId(null)} />
       </div>
     );
   }
@@ -81,15 +78,8 @@ export function ApprovalCenter() {
       </nav>
 
       {/* Tab panel */}
-      <div
-        role="tabpanel"
-        id={`tabpanel-${activeTab}`}
-        aria-labelledby={`tab-${activeTab}`}
-      >
-        <PendingQueue
-          state={activeTab}
-          onSelect={(id) => setSelectedHandoffId(id)}
-        />
+      <div role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+        <PendingQueue state={activeTab} onSelect={(id) => setSelectedHandoffId(id)} />
       </div>
     </div>
   );
