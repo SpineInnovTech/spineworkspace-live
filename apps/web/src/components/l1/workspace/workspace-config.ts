@@ -193,11 +193,14 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           },
         ],
       },
-      // ─── Intelligence: signals, queue, decisions ────────────────────────────
+      // ─── Intelligence: CS-scoped only (insights, queue, decisions) ───────────
+      // NOTE: generic "Business Intelligence" was removed here — BI is a cross-org
+      // analytics surface owned by BizOps (bizops/views/business-intelligence-view).
+      // A role-scoped CS projection should not surface org-wide BI. CS keeps its
+      // own signal Insights, work Queue, and Decision log.
       {
         label: "Intelligence",
         items: [
-          { id: "bi", label: "Business Intelligence", icon: "BarChart3", path: "/work/bi" },
           { id: "insights", label: "Insights", icon: "Zap", path: "/work/insights" },
           { id: "cs-queue", label: "Queue", icon: "List", path: "/work/cs-queue" },
           { id: "cs-decisions", label: "Decisions", icon: "Brain", path: "/work/cs-decisions" },
