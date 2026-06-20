@@ -7,6 +7,7 @@ import { verifyAuth } from "../handlers/tools";
 import type { StructuredLog as Log } from "./logging";
 import {
   isProtectedMcpPath,
+  isPublicOAuthPath,
   resolveOAuthResource,
   wwwAuthenticateChallenge,
 } from "./oauth-constants";
@@ -35,7 +36,7 @@ export async function oauthResourceMiddleware(
   next: Next
 ) {
   const path = c.req.path;
-  if (!isProtectedMcpPath(path)) {
+  if (!isProtectedMcpPath(path) || isPublicOAuthPath(path)) {
     return next();
   }
 
