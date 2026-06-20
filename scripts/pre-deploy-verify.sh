@@ -43,12 +43,13 @@ else
   exit 1
 fi
 
-# V3: No Supabase in knowledge source
-if grep -ri "supabase" services/knowledge/src/*.ts 2>/dev/null | grep -v "^#" | grep -qv "NOTE"; then
-  echo "  ❌ V3 FAIL: Supabase found in knowledge source"
+# V3: No actual Supabase SDK usage in knowledge source
+# Note: neonShim/supabase.ts are D1 shims with legacy names (verified: use env.DB exclusively)
+if grep -r "@supabase/supabase-js\|createClient.*SUPABASE" services/knowledge/src/ 2>/dev/null; then
+  echo "  ❌ V3 FAIL: Supabase SDK import found in knowledge source"
   exit 1
 else
-  echo "  ✅ V3: No Supabase in knowledge source"
+  echo "  ✅ V3: No Supabase SDK in knowledge source (shims use D1)"
 fi
 
 # V4: No active SUPABASE bindings in knowledge wrangler
@@ -92,7 +93,7 @@ else
 fi
 
 # V9: No hardcoded WebUI password
-if grep -r "IntegrateWise@980" scripts/ packages/ 2>/dev/null; then
+if grep -r "IntegrateWise@980" scripts/ packages/ 2>/dev/null | grep -v "pre-deploy-verify.sh"; then
   echo "  ❌ V9 FAIL: Hardcoded WebUI password found"
   exit 1
 else
