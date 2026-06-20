@@ -1,20 +1,19 @@
 /**
- * S11 Dispatch Guard — routes approved handoff packages to either:
- * - S11 native execution (Customer Zero ONLY)
- * - Handoff Layer (all external tenants)
+ * S11 Dispatch Boundary — Tenant Class Guard
  *
- * Per design §5 and Requirement 8: a single guard at S8 → S11 entry.
- * Default for any unknown/missing tenant_class is "external" — fail-safe deny on S11.
+ * Routes packages to either native execution (Hermes/S11, Customer Zero only)
+ * or the Handoff Layer (external tenants).
  *
- * DECISION 22: This guard ensures external tenants NEVER enter S11.
+ * SECURITY: Any tenant_class other than 'customer_zero' (including null,
+ * undefined, missing, malformed) routes to handoff. Fail-safe deny on S11.
  */
 
-import type { HandoffPackage } from "@integratewise/types";
-import { getTenantClass, type TenantClass } from "./handoff/tenant-class.js";
+import { getTenantClass, type TenantClass } from "./tenant";
 
-export interface DispatchEnv {
-  D1: D1Database;
-  CACHE?: KVNamespace;
+export interface DispatchablePackage {
+  package_id: string;
+  tenant_id: string;
+  [key: string]: unknown;
 }
 
 export interface DispatchResult {
@@ -24,44 +23,39 @@ export interface DispatchResult {
   tenant_id: string;
 }
 
+interface DispatchEnv {
+  D1: D1Database;
+  CACHE?: KVNamespace;
+}
+
 /**
- * Route an approved handoff package to execution or handoff layer.
- *
- * @param pkg - The approved HandoffPackage
- * @param env - Worker environment with D1 + optional KV cache
- * @returns DispatchResult indicating the routing decision
+ * Evaluate tenant_class and route the package to the correct execution path.
+ * Emits a structured log on every decision.
  */
 export async function dispatch(
-  pkg: HandoffPackage,
+  pkg: DispatchablePackage,
   env: DispatchEnv
 ): Promise<DispatchResult> {
-  const tenantClass = await getTenantClass(env.D1, env.CACHE, pkg.tenant_id);
+  const tenantClass = await getTenantClass(pkg.tenant_id, env);
 
-  // Structured log for every dispatch decision
-  console.log(JSON.stringify({
-    event: "s11_dispatch",
-    package_id: pkg.package_id,
-    tenant_id: pkg.tenant_id,
-    tenant_class: tenantClass,
-    decision: tenantClass === "customer_zero" ? "s11_native" : "handoff_layer",
-    timestamp: new Date().toISOString(),
-  }));
-
-  if (tenantClass === "customer_zero") {
-    // S11 native execution path (Customer Zero only)
-    return {
-      path: "s11_native",
-      tenant_class: tenantClass,
-      package_id: pkg.package_id,
-      tenant_id: pkg.tenant_id,
-    };
-  }
-
-  // Hard-coded: every non-CZ tenant goes to handoff layer
-  return {
-    path: "handoff_layer",
+  const result: DispatchResult = {
+    path: tenantClass === "customer_zero" ? "s11_native" : "handoff_layer",
     tenant_class: tenantClass,
     package_id: pkg.package_id,
     tenant_id: pkg.tenant_id,
   };
+
+  // Structured log on every dispatch decision
+  console.log(
+    JSON.stringify({
+      event: "s11_dispatch_decision",
+      tenant_id: pkg.tenant_id,
+      package_id: pkg.package_id,
+      tenant_class: tenantClass,
+      decision: result.path,
+      timestamp: new Date().toISOString(),
+    })
+  );
+
+  return result;
 }

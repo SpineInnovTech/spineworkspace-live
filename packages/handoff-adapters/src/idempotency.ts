@@ -1,9 +1,12 @@
 /**
- * Generate a deterministic idempotency key for a handoff package.
- * Uses proposal_id + adapter_target + timestamp hash for uniqueness.
+ * Idempotency Key Generator
+ *
+ * Generates a unique, deterministic-format key for each handoff dispatch.
+ * Format: idem_{package_id}_{timestamp_hex}
  */
-export function generateIdempotencyKey(proposalId: string, adapterTarget: string): string {
-  const ts = Date.now().toString(36);
-  const rand = Math.random().toString(36).substring(2, 8);
-  return `idem-${proposalId.slice(0, 8)}-${adapterTarget}-${ts}-${rand}`;
+
+export function generateIdempotencyKey(packageId: string): string {
+  const timestamp = Date.now().toString(16);
+  const random = crypto.randomUUID().split("-")[0];
+  return `idem_${packageId.split("-")[0]}_${timestamp}_${random}`;
 }

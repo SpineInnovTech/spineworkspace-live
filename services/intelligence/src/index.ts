@@ -21,6 +21,9 @@ import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@integratewise/types";
 import { routeActionLoop } from "./action-loop";
 
+// Export Durable Object for Cloudflare registration
+export { HandoffTimeoutDO } from "./handoff/timeout-do";
+
 // Re-export Swarm and Triage workflows so Wrangler can bind to them
 export { BulkCleanupSwarmWorkflow, TriageWorkflow };
 

@@ -17,9 +17,11 @@ service = "integratewise-bff"
 binding = "CONNECTOR"
 service = "integratewise-connector"
 
-[[services]]
-binding = "FOLDER_WATCHER"
-service = "integratewise-folder-watcher"
+# NOTE: FOLDER_WATCHER removed — folder-watcher worker not yet deployed.
+# Re-add once folder-watcher is live:
+# [[services]]
+# binding = "FOLDER_WATCHER"
+# service = "integratewise-folder-watcher"
 
 # KV Namespaces
 [[kv_namespaces]]

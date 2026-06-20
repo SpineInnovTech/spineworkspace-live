@@ -15,27 +15,9 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
+# NOTE: SUPABASE_* bindings removed — source code uses env.DB (D1) exclusively (DECISION 22)
+
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
-[[secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_KEY"
-
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
 [[secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -43,11 +25,7 @@ secret_name = "OPENROUTER_API_KEY"
 
 # Consumes knowledge ingestion
 
-# MCP binding: target exists (integratewise-mcp-connector) but env.MCP is not referenced in src/.
-# Retained for future MCP tool invocation from knowledge service. Remove if still unused after v3.8.
-[[services]]
-binding = "MCP"
-service = "integratewise-mcp-connector"
+# NOTE: MCP binding removed — mcp-connector was merged into connector service
 
 [[services]]
 binding = "PIPELINE"
@@ -146,9 +124,7 @@ binding = "TASKS_QUEUE"
 binding = "FILES"
 bucket_name = "integratewise-files-staging"
 
-[[env.test.services]]
-binding = "MCP"
-service = "mcp-connector-test"
+# NOTE: MCP binding removed — mcp-connector was merged into connector service
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -178,26 +154,6 @@ bindings = [
 ]
 
 # Secrets Store Secrets for test
-[[env.test.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[env.test.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
 [[env.test.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -266,26 +222,6 @@ bindings = [
 ]
 
 # Secrets Store Secrets for prod
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
 [[env.prod.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"

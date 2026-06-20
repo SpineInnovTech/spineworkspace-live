@@ -130,6 +130,16 @@ name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
+# --- Durable Objects (dev) ---
+[durable_objects]
+bindings = [
+  { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
+]
+
+[[migrations]]
+tag = "v1-handoff-timeout-do"
+new_classes = ["HandoffTimeoutDO"]
+
 # --- Service Bindings (dev) ---
 [[services]]
 binding = "CONNECTOR"
@@ -147,9 +157,7 @@ service = "integratewise-knowledge"
 binding = "PIPELINE"
 service = "integratewise-pipeline"
 
-[[services]]
-binding = "GOVERN"
-service = "intelligence"
+# NOTE: GOVERN binding removed — govern was merged into intelligence in v3.6 (self-reference was misleading)
 
 [[d1_databases]]
 binding = "D1"
@@ -274,6 +282,11 @@ name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
+[env.test.durable_objects]
+bindings = [
+  { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
+]
+
 [[env.test.services]]
 binding = "CONNECTOR"
 service = "connector-test"
@@ -289,10 +302,6 @@ service = "knowledge-test"
 [[env.test.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
-
-[[env.test.services]]
-binding = "GOVERN"
-service = "intelligence-test"
 
 [[env.test.d1_databases]]
 binding = "D1"
@@ -405,6 +414,11 @@ name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
+[env.prod.durable_objects]
+bindings = [
+  { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
+]
+
 [[env.prod.services]]
 binding = "CONNECTOR"
 service = "connector-prod"
@@ -420,10 +434,6 @@ service = "knowledge-prod"
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
-
-[[env.prod.services]]
-binding = "GOVERN"
-service = "intelligence-prod"
 
 [[env.prod.d1_databases]]
 binding = "D1"
