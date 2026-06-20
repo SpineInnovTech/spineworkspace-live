@@ -130,6 +130,16 @@ name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
+# --- Durable Objects (dev) ---
+[durable_objects]
+bindings = [
+  { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
+]
+
+[[migrations]]
+tag = "v1-handoff-timeout-do"
+new_classes = ["HandoffTimeoutDO"]
+
 # --- Service Bindings (dev) ---
 [[services]]
 binding = "CONNECTOR"
@@ -272,6 +282,11 @@ name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
 
+[env.test.durable_objects]
+bindings = [
+  { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
+]
+
 [[env.test.services]]
 binding = "CONNECTOR"
 service = "connector-test"
@@ -398,6 +413,11 @@ class_name = "TriageWorkflow"
 name = "bulk-cleanup-swarm"
 binding = "AGENT_COLONY"
 class_name = "BulkCleanupSwarmWorkflow"
+
+[env.prod.durable_objects]
+bindings = [
+  { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
+]
 
 [[env.prod.services]]
 binding = "CONNECTOR"
