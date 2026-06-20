@@ -26,6 +26,24 @@ export function resolveOAuthResource(hostname: string, configured?: string): str
   return `https://${hostname}`;
 }
 
+/** Paths that MUST be publicly accessible (no auth) per OAuth spec */
+export function isPublicOAuthPath(path: string): boolean {
+  return (
+    path === "/.well-known/oauth-protected-resource" ||
+    path === "/.well-known/oauth-authorization-server" ||
+    path === "/.well-known/openid-configuration" ||
+    path === "/.well-known/jwks.json" ||
+    path === "/oauth/authorize" ||
+    path === "/oauth/authorize/confirm" ||
+    path === "/oauth/token" ||
+    path === "/oauth/register" || // RFC 7591 Dynamic Client Registration
+    path === "/oauth/revoke" ||
+    path === "/health" ||
+    path === "/sse" || // SSE initial connection (auth on /sse/message)
+    path === "/" // Root info endpoint (GET only)
+  );
+}
+
 export function isProtectedMcpPath(path: string): boolean {
   return (
     path === "/tools" ||
