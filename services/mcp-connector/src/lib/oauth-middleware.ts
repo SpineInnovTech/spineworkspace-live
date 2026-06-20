@@ -59,8 +59,6 @@ export async function oauthResourceMiddleware(
     {
       MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
-      SUPABASE_URL: c.env.SUPABASE_URL,
-      SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,
       CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
       CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
     },

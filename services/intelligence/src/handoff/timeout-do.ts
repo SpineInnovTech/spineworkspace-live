@@ -42,11 +42,14 @@ export class HandoffTimeoutDO extends DurableObject<TimeoutEnv> {
       const alarmTime = Date.now() + body.timeout_seconds * 1000;
       await this.ctx.storage.setAlarm(alarmTime);
 
-      return new Response(JSON.stringify({
-        scheduled: true,
-        package_id: body.package_id,
-        alarm_at: new Date(alarmTime).toISOString(),
-      }), { headers: { "Content-Type": "application/json" } });
+      return new Response(
+        JSON.stringify({
+          scheduled: true,
+          package_id: body.package_id,
+          alarm_at: new Date(alarmTime).toISOString(),
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      );
     }
 
     if (url.pathname === "/cancel" && request.method === "POST") {
@@ -69,9 +72,7 @@ export class HandoffTimeoutDO extends DurableObject<TimeoutEnv> {
     const { package_id, tenant_id, tenant_class } = state;
 
     // Check if package is still in AWAITING_OUTCOME
-    const pkg = await this.env.D1.prepare(
-      `SELECT state FROM handoff_packages WHERE package_id = ?`
-    )
+    const pkg = await this.env.D1.prepare(`SELECT state FROM handoff_packages WHERE package_id = ?`)
       .bind(package_id)
       .first<{ state: string }>();
 
@@ -83,13 +84,15 @@ export class HandoffTimeoutDO extends DurableObject<TimeoutEnv> {
 
     if (tenant_class === "customer_zero") {
       // Customer Zero: notify escalation per policy (no hard fail)
-      console.warn(JSON.stringify({
-        event: "handoff_timeout",
-        action: "cz_escalation",
-        package_id,
-        tenant_id,
-        timestamp: new Date().toISOString(),
-      }));
+      console.warn(
+        JSON.stringify({
+          event: "handoff_timeout",
+          action: "cz_escalation",
+          package_id,
+          tenant_id,
+          timestamp: new Date().toISOString(),
+        })
+      );
       // Future: emit signal via INTELLIGENCE binding for CZ escalation queue
       return;
     }
@@ -111,14 +114,16 @@ export class HandoffTimeoutDO extends DurableObject<TimeoutEnv> {
       .bind(now, package_id)
       .run();
 
-    console.error(JSON.stringify({
-      event: "handoff_timeout",
-      action: "failed_external",
-      package_id,
-      tenant_id,
-      reason: "outcome_timeout",
-      timestamp: now,
-    }));
+    console.error(
+      JSON.stringify({
+        event: "handoff_timeout",
+        action: "failed_external",
+        package_id,
+        tenant_id,
+        reason: "outcome_timeout",
+        timestamp: now,
+      })
+    );
 
     // Cleanup
     await this.ctx.storage.delete("timeout_state");

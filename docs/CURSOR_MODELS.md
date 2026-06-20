@@ -13,6 +13,7 @@ This codebase has heavy protocol surface:
 - Multiple other .mdc rules + handoff requirements
 
 You need a model that:
+
 - Handles very long context + strict instructions reliably
 - Excels at "do not skip declaration, always produce handoff, respect CF-only, never write secrets"
 - Is strong at TypeScript + Cloudflare + architecture reasoning
@@ -24,15 +25,18 @@ You need a model that:
 Cursor Settings (`Cmd+,`) → **Models** (or search "API Keys"):
 
 **Required for recommended setup:**
+
 - **Anthropic API Key** (priority #1)
   - Get at: https://console.anthropic.com/
   - Enables: claude-4-sonnet, claude-4-opus, claude-3-5-sonnet etc.
 
 **Strongly recommended:**
+
 - **OpenAI API Key**
   - Enables: o3, o1, gpt-4o, gpt-4o-mini, etc.
 
 **Optional:**
+
 - xAI API Key (for Grok models)
 - Others as needed
 
@@ -52,13 +56,13 @@ There is no committed workspace file for "default model" — configuration lives
 
 ### 2. Assign Models by Feature
 
-| Feature       | Recommended Model              | Why |
-|---------------|--------------------------------|-----|
-| **Agent**     | `claude-4-sonnet` (or latest Claude Sonnet) | Best instruction following for our rules + protocols |
-| **Composer**  | `claude-4-sonnet` or Cursor fast | Good balance of quality + speed |
-| **Chat**      | `claude-4-sonnet` or `cursor-small` | Daily work |
-| **Hard reasoning / architecture** | `o3` / `o1-pro` / `claude-4-opus` (switch in chat) | Deep planning before implementation |
-| **Tab / autocomplete** | Cursor fast / Sonnet | Low latency |
+| Feature                           | Recommended Model                                  | Why                                                  |
+| --------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| **Agent**                         | `claude-4-sonnet` (or latest Claude Sonnet)        | Best instruction following for our rules + protocols |
+| **Composer**                      | `claude-4-sonnet` or Cursor fast                   | Good balance of quality + speed                      |
+| **Chat**                          | `claude-4-sonnet` or `cursor-small`                | Daily work                                           |
+| **Hard reasoning / architecture** | `o3` / `o1-pro` / `claude-4-opus` (switch in chat) | Deep planning before implementation                  |
+| **Tab / autocomplete**            | Cursor fast / Sonnet                               | Low latency                                          |
 
 In the chat input bar you can click the model name at any time to override for that conversation.
 
@@ -79,22 +83,24 @@ These are **for the IntegrateWise product** (Twin, intelligence, etc.). Separate
 
 ### Default Models (as of now)
 
-| Component                        | Default Model                        | Location |
-|----------------------------------|--------------------------------------|----------|
-| Twin (iw-agent-runtime)         | `openrouter/openai/gpt-5-mini`      | `wrangler.toml`, `capability-contract.ts` |
-| Shared OpenRouterClient         | `anthropic/claude-3.5-sonnet`       | `packages/lib/src/openrouter.ts` (DEFAULT_MODELS.chat) |
-| AIProvider (openrouter)         | `anthropic/claude-3.5-sonnet`       | `packages/lib/src/ai-provider.ts` |
-| Intelligence router (examples)  | Workers AI llama or free OpenRouter | `services/intelligence/src/lib/ai-router.ts` |
-| .env.example comment            | `anthropic/claude-3.5-sonnet`       | `.env.example` |
+| Component                      | Default Model                       | Location                                               |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------ |
+| Twin (iw-agent-runtime)        | `openrouter/openai/gpt-5-mini`      | `wrangler.toml`, `capability-contract.ts`              |
+| Shared OpenRouterClient        | `anthropic/claude-3.5-sonnet`       | `packages/lib/src/openrouter.ts` (DEFAULT_MODELS.chat) |
+| AIProvider (openrouter)        | `anthropic/claude-3.5-sonnet`       | `packages/lib/src/ai-provider.ts`                      |
+| Intelligence router (examples) | Workers AI llama or free OpenRouter | `services/intelligence/src/lib/ai-router.ts`           |
+| .env.example comment           | `anthropic/claude-3.5-sonnet`       | `.env.example`                                         |
 
 **Note:** Production traffic must go through **Cloudflare AI Gateway** (DECISION 26).
 
 ### API Keys the Project Needs
 
 **Primary:**
+
 - `OPENROUTER_API_KEY`
 
 **Per-environment var:**
+
 - `AI_GATEWAY_ID`
   - dev: `integratewise-ai-dev`
   - test: `integratewise-ai-test`
@@ -103,6 +109,7 @@ These are **for the IntegrateWise product** (Twin, intelligence, etc.). Separate
 **How to set (never commit the actual key):**
 
 **Local dev:**
+
 ```bash
 # In each service that needs AI
 services/intelligence/.dev.vars
@@ -111,11 +118,13 @@ services/iw-agent-runtime/.dev.vars
 ```
 
 Content example:
+
 ```
 OPENROUTER_API_KEY=sk-or-v1-yourkeyhere
 ```
 
 **Production / deployed:**
+
 - Use Cloudflare Secrets Store (already wired in `wrangler.toml` for intelligence).
 - Or: `unset CLOUDFLARE_API_TOKEN && wrangler secret put OPENROUTER_API_KEY --env production`
 - `AI_GATEWAY_ID` lives in the `[vars]` or `[env.xxx.vars]` sections of wrangler.toml (already set per env).
@@ -125,7 +134,7 @@ See `.env.example` for the full list of AI-related variables.
 ### Cursor IDE vs Project Keys
 
 - **Cursor IDE models** → You provide keys directly in Cursor Settings (Anthropic/OpenAI). Stored locally on your machine.
-- **IW product models** → Project uses its own `OPENROUTER_API_KEY` + AI Gateway. The MCP bridge we configured earlier gives Cursor *tools*, not model access.
+- **IW product models** → Project uses its own `OPENROUTER_API_KEY` + AI Gateway. The MCP bridge we configured earlier gives Cursor _tools_, not model access.
 
 ### Codex App (OpenAI Codex.desktop)
 

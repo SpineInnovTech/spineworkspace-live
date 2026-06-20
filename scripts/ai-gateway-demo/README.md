@@ -37,15 +37,15 @@ VERCEL_OIDC_TOKEN=your_token_here
 [index.mjs](./index.mjs)
 
 ```js
-import { streamText } from 'ai'
+import { streamText } from "ai";
 
 const result = streamText({
-  model: 'openai/gpt-5.5',
-  prompt: 'Explain quantum computing in simple terms.',
-})
+  model: "openai/gpt-5.5",
+  prompt: "Explain quantum computing in simple terms.",
+});
 
 for await (const chunk of result.textStream) {
-  process.stdout.write(chunk)
+  process.stdout.write(chunk);
 }
 ```
 

@@ -6,13 +6,7 @@ import { useGatewayMutation } from "@/hooks/use-gateway-query";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type MemoryType =
-  | "decision"
-  | "outcome"
-  | "learning"
-  | "episode"
-  | "insight"
-  | "pattern";
+type MemoryType = "decision" | "outcome" | "learning" | "episode" | "insight" | "pattern";
 
 type Domain = "engineering" | "product" | "ops" | "strategy" | "finance" | "design";
 

@@ -29,12 +29,13 @@ interface MemoryGovernanceStatusProps {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const STATE_CONFIG: Record<GovernanceState, { label: string; color: string; Icon: typeof Clock }> = {
-  staging: { label: "Staging", color: "bg-gray-100 text-gray-700", Icon: Clock },
-  pending: { label: "Pending Review", color: "bg-yellow-100 text-yellow-800", Icon: AlertCircle },
-  approved: { label: "Approved", color: "bg-green-100 text-green-800", Icon: CheckCircle },
-  rejected: { label: "Rejected", color: "bg-red-100 text-red-800", Icon: XCircle },
-};
+const STATE_CONFIG: Record<GovernanceState, { label: string; color: string; Icon: typeof Clock }> =
+  {
+    staging: { label: "Staging", color: "bg-gray-100 text-gray-700", Icon: Clock },
+    pending: { label: "Pending Review", color: "bg-yellow-100 text-yellow-800", Icon: AlertCircle },
+    approved: { label: "Approved", color: "bg-green-100 text-green-800", Icon: CheckCircle },
+    rejected: { label: "Rejected", color: "bg-red-100 text-red-800", Icon: XCircle },
+  };
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -52,7 +53,11 @@ export function MemoryGovernanceStatus({ filter }: MemoryGovernanceStatusProps) 
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12" role="status" aria-label="Loading memory items">
+      <div
+        className="flex items-center justify-center py-12"
+        role="status"
+        aria-label="Loading memory items"
+      >
         <Loader2 className="w-5 h-5 animate-spin text-gray-400" aria-hidden="true" />
         <span className="sr-only">Loading memory items...</span>
       </div>
@@ -70,9 +75,7 @@ export function MemoryGovernanceStatus({ filter }: MemoryGovernanceStatusProps) 
   if (!data?.items.length) {
     return (
       <p className="py-8 text-center text-sm text-gray-500">
-        {filter === "pending"
-          ? "No memory items pending review."
-          : "No promoted memory items yet."}
+        {filter === "pending" ? "No memory items pending review." : "No promoted memory items yet."}
       </p>
     );
   }

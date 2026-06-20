@@ -65,7 +65,10 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
     `/api/v1/handoff/${handoffId}/reject`,
     "POST",
     {
-      invalidateKeys: [["handoff", "list"], ["handoff", "detail", handoffId]],
+      invalidateKeys: [
+        ["handoff", "list"],
+        ["handoff", "detail", handoffId],
+      ],
       onSuccess: () => {
         setShowRejectDialog(false);
         setRejectReason("");
@@ -78,7 +81,11 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12" role="status" aria-label="Loading proposal">
+      <div
+        className="flex items-center justify-center py-12"
+        role="status"
+        aria-label="Loading proposal"
+      >
         <div className="w-6 h-6 border-2 border-iw-forest border-t-transparent rounded-full animate-spin" />
         <span className="sr-only">Loading proposal details</span>
       </div>
@@ -117,9 +124,7 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
           <ArrowLeft className="w-5 h-5 text-gray-600" />
         </button>
         <div className="flex-1 min-w-0">
-          <h2 className="text-lg font-semibold text-gray-900 truncate">
-            {data.action_title}
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-900 truncate">{data.action_title}</h2>
           <p className="text-sm text-gray-500">
             {data.action_type} → {data.target}
           </p>
@@ -129,10 +134,10 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
             data.state === "PROPOSED"
               ? "bg-amber-100 text-amber-700"
               : data.state === "APPROVED"
-              ? "bg-green-100 text-green-700"
-              : data.state === "REJECTED"
-              ? "bg-red-100 text-red-700"
-              : "bg-gray-100 text-gray-700"
+                ? "bg-green-100 text-green-700"
+                : data.state === "REJECTED"
+                  ? "bg-red-100 text-red-700"
+                  : "bg-gray-100 text-gray-700"
           }`}
         >
           {data.state}
@@ -142,14 +147,20 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
       {/* Confidence indicator */}
       <div className="flex items-center gap-3">
         <span className="text-xs text-gray-500">Confidence</span>
-        <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden" role="progressbar" aria-valuenow={data.confidence} aria-valuemin={0} aria-valuemax={100}>
+        <div
+          className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden"
+          role="progressbar"
+          aria-valuenow={data.confidence}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <div
             className={`h-full rounded-full transition-all ${
               data.confidence >= 80
                 ? "bg-green-500"
                 : data.confidence >= 50
-                ? "bg-amber-500"
-                : "bg-red-500"
+                  ? "bg-amber-500"
+                  : "bg-red-500"
             }`}
             style={{ width: `${data.confidence}%` }}
           />
@@ -159,7 +170,10 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
 
       {/* Evidence (Spine fact references) */}
       <section aria-labelledby="evidence-heading">
-        <h3 id="evidence-heading" className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1.5">
+        <h3
+          id="evidence-heading"
+          className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1.5"
+        >
           <FileText className="w-4 h-4" aria-hidden="true" />
           Evidence
         </h3>
@@ -200,18 +214,14 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
         <h3 id="policy-heading" className="text-sm font-semibold text-gray-700 mb-1">
           Policy Basis
         </h3>
-        <p className="text-xs text-gray-600 bg-gray-50 rounded-lg p-3">
-          {data.policy_basis}
-        </p>
+        <p className="text-xs text-gray-600 bg-gray-50 rounded-lg p-3">{data.policy_basis}</p>
         <p className="text-xs text-gray-400 mt-1">
           Policy ID: <code className="font-mono">{data.policy_id}</code>
         </p>
       </section>
 
       {/* Governance Stamp (if decided) */}
-      {data.governance_stamp && (
-        <GovernanceStamp stamp={data.governance_stamp} />
-      )}
+      {data.governance_stamp && <GovernanceStamp stamp={data.governance_stamp} />}
 
       {/* HITL Actions (only for PROPOSED state) */}
       {isPending && !showApproveFlow && !showRejectDialog && (
@@ -292,7 +302,10 @@ export function ProposalDetail({ handoffId, onBack }: ProposalDetailProps) {
           </div>
 
           {rejectMutation.isError && (
-            <div role="alert" className="p-2 bg-red-50 border border-red-200 rounded text-xs text-red-600">
+            <div
+              role="alert"
+              className="p-2 bg-red-50 border border-red-200 rounded text-xs text-red-600"
+            >
               {rejectMutation.error?.message || "Rejection failed. Try again."}
             </div>
           )}

@@ -67,9 +67,7 @@ export function ApproveDispatch({ handoffId, onApproved, onCancel }: ApproveDisp
     <div className="space-y-4" aria-label="Approve and dispatch">
       {/* Adapter selection */}
       <fieldset>
-        <legend className="text-sm font-medium text-gray-700 mb-2">
-          Dispatch Adapter
-        </legend>
+        <legend className="text-sm font-medium text-gray-700 mb-2">Dispatch Adapter</legend>
         <div className="space-y-2" role="radiogroup">
           {ADAPTERS.map((adapter) => (
             <label
@@ -92,9 +90,7 @@ export function ApproveDispatch({ handoffId, onApproved, onCancel }: ApproveDisp
               />
               <div
                 className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                  selectedAdapter === adapter.id
-                    ? "border-iw-forest"
-                    : "border-gray-300"
+                  selectedAdapter === adapter.id ? "border-iw-forest" : "border-gray-300"
                 }`}
               >
                 {selectedAdapter === adapter.id && (
@@ -139,9 +135,7 @@ export function ApproveDispatch({ handoffId, onApproved, onCancel }: ApproveDisp
       {playbook && (
         <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-green-700 font-medium">
-              Playbook ready for dispatch
-            </span>
+            <span className="text-sm text-green-700 font-medium">Playbook ready for dispatch</span>
             <button
               onClick={handleDownloadPlaybook}
               className="flex items-center gap-1 text-sm text-green-700 hover:text-green-900 font-medium focus:outline-none focus:ring-2 focus:ring-green-400 rounded"

@@ -7,7 +7,7 @@
  * - customer_zero tenants enter S11
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { dispatch, type DispatchEnv } from "./dispatch";
 import type { HandoffPackage } from "@integratewise/types";
 
@@ -16,8 +16,7 @@ function createMockDb(tenantClass: string | null): D1Database {
   return {
     prepare: () => ({
       bind: () => ({
-        first: async () =>
-          tenantClass !== null ? { tenant_class: tenantClass } : null,
+        first: async () => (tenantClass !== null ? { tenant_class: tenantClass } : null),
       }),
     }),
   } as unknown as D1Database;
@@ -88,7 +87,9 @@ describe("S11 Dispatch Guard", () => {
     const errorDb = {
       prepare: () => ({
         bind: () => ({
-          first: async () => { throw new Error("D1 unavailable"); },
+          first: async () => {
+            throw new Error("D1 unavailable");
+          },
         }),
       }),
     } as unknown as D1Database;

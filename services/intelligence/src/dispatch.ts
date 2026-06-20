@@ -31,21 +31,20 @@ export interface DispatchResult {
  * @param env - Worker environment with D1 + optional KV cache
  * @returns DispatchResult indicating the routing decision
  */
-export async function dispatch(
-  pkg: HandoffPackage,
-  env: DispatchEnv
-): Promise<DispatchResult> {
+export async function dispatch(pkg: HandoffPackage, env: DispatchEnv): Promise<DispatchResult> {
   const tenantClass = await getTenantClass(env.D1, env.CACHE, pkg.tenant_id);
 
   // Structured log for every dispatch decision
-  console.log(JSON.stringify({
-    event: "s11_dispatch",
-    package_id: pkg.package_id,
-    tenant_id: pkg.tenant_id,
-    tenant_class: tenantClass,
-    decision: tenantClass === "customer_zero" ? "s11_native" : "handoff_layer",
-    timestamp: new Date().toISOString(),
-  }));
+  console.log(
+    JSON.stringify({
+      event: "s11_dispatch",
+      package_id: pkg.package_id,
+      tenant_id: pkg.tenant_id,
+      tenant_class: tenantClass,
+      decision: tenantClass === "customer_zero" ? "s11_native" : "handoff_layer",
+      timestamp: new Date().toISOString(),
+    })
+  );
 
   if (tenantClass === "customer_zero") {
     // S11 native execution path (Customer Zero only)

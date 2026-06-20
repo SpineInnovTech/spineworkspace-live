@@ -9,7 +9,7 @@ console.log("[Runtime Worker] Loading index.ts...");
 // Export Durable Object classes for Cloudflare registration
 export { TwinAgent, TenantBrainDO };
 
-const app = new Hono<{ Bindings: Env; Variables: { tenantId: string } }>();
+const app = new Hono<{ Bindings: Env; Variables: { tenantId: string; userId?: string } }>();
 
 app.use("*", cors());
 
