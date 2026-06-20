@@ -17,7 +17,6 @@
   "dependencies": {
     "@integratewise/config": "workspace:*",
     "@integratewise/rbac": "workspace:*",
-    "@integratewise/supabase": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@nangohq/frontend": "^0.70.7",
     "@radix-ui/react-accordion": "^1.2.3",

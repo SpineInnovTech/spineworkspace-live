@@ -1,27 +1,27 @@
 /**
- * Handoff Lifecycle State Machine — transitionTo helper.
+ * Handoff State Machine — transitionTo() helper
  *
- * Validates allowed transitions per the canonical state machine,
- * persists to D1 handoff_state_log, and updates handoff_packages.state.
- * Rejects invalid transitions with HTTP 409.
+ * Validates state transitions against ALLOWED_TRANSITIONS,
+ * persists to D1, and rejects invalid transitions with 409.
+ *
+ * Phase 5 Task 21
+ * Requirements: 6.1, 6.2, 6.3, 6.4
  */
 
-import { isValidTransition, type HandoffState } from "@integratewise/types";
+import { isValidTransition, ALLOWED_TRANSITIONS, type HandoffState } from "@integratewise/types/handoff";
 
 export interface TransitionResult {
   success: boolean;
   package_id: string;
   from_state: HandoffState;
   to_state: HandoffState;
-  occurred_at: string;
   error?: string;
 }
 
 /**
  * Transition a handoff package to a new state.
- * Validates the transition is allowed, logs to handoff_state_log, updates state.
- *
- * @throws Returns error result (does not throw) — caller should return 409 on invalid.
+ * Validates the transition, persists state + log entry to D1.
+ * Returns error with current state if transition is invalid.
  */
 export async function transitionTo(
   db: D1Database,
@@ -30,22 +30,19 @@ export async function transitionTo(
   actor: string,
   reason?: string
 ): Promise<TransitionResult> {
-  const now = new Date().toISOString();
-
   // 1. Get current state
   const pkg = await db
-    .prepare(`SELECT state, tenant_id FROM handoff_packages WHERE package_id = ?`)
+    .prepare("SELECT state FROM handoff_packages WHERE package_id = ?")
     .bind(packageId)
-    .first<{ state: string; tenant_id: string }>();
+    .first<{ state: string }>();
 
   if (!pkg) {
     return {
       success: false,
       package_id: packageId,
-      from_state: "PROPOSED" as HandoffState,
+      from_state: "PROPOSED" as HandoffState, // placeholder
       to_state: toState,
-      occurred_at: now,
-      error: `Package not found: ${packageId}`,
+      error: `Package ${packageId} not found`,
     };
   }
 
@@ -58,45 +55,50 @@ export async function transitionTo(
       package_id: packageId,
       from_state: fromState,
       to_state: toState,
-      occurred_at: now,
-      error: `Invalid transition: ${fromState} → ${toState}. Allowed: [${getAllowedNext(fromState).join(", ")}]`,
+      error: `Invalid transition: ${fromState} → ${toState}. Allowed from ${fromState}: ${getAllowedTargets(fromState).join(", ")}`,
     };
   }
 
-  // 3. Log the transition
-  const logId = `stl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  await db
-    .prepare(
-      `INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(logId, packageId, fromState, toState, actor, reason || null, now)
-    .run();
+  const now = new Date().toISOString();
+  const logId = crypto.randomUUID();
 
-  // 4. Update package state
-  await db
-    .prepare(`UPDATE handoff_packages SET state = ?, updated_at = ? WHERE package_id = ?`)
-    .bind(toState, now, packageId)
-    .run();
+  // 3. Persist state change + log entry (atomic batch)
+  const batch = [
+    db
+      .prepare("UPDATE handoff_packages SET state = ?, updated_at = ? WHERE package_id = ?")
+      .bind(toState, now, packageId),
+    db
+      .prepare(
+        "INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      )
+      .bind(logId, packageId, fromState, toState, actor, reason || null, now),
+  ];
+
+  await db.batch(batch);
+
+  // 4. Structured log
+  console.log(
+    JSON.stringify({
+      event: "handoff_state_transition",
+      package_id: packageId,
+      from_state: fromState,
+      to_state: toState,
+      actor,
+      reason: reason || null,
+      timestamp: now,
+    })
+  );
 
   return {
     success: true,
     package_id: packageId,
     from_state: fromState,
     to_state: toState,
-    occurred_at: now,
   };
 }
 
-function getAllowedNext(state: HandoffState): HandoffState[] {
-  const transitions: Record<HandoffState, HandoffState[]> = {
-    PROPOSED: ["APPROVED", "CANCELLED"],
-    APPROVED: ["EXECUTING", "CANCELLED"],
-    EXECUTING: ["AWAITING_OUTCOME", "FAILED", "CANCELLED"],
-    AWAITING_OUTCOME: ["COMPLETED", "FAILED"],
-    COMPLETED: [],
-    FAILED: [],
-    CANCELLED: [],
-  };
-  return transitions[state] || [];
+function getAllowedTargets(state: HandoffState): HandoffState[] {
+  const targets = [...(ALLOWED_TRANSITIONS[state] || [])];
+  if (state !== "CANCELLED") targets.push("CANCELLED");
+  return [...new Set(targets)];
 }
