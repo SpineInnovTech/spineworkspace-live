@@ -1,10 +1,12 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
-> Last updated: 2026-06-18
+> Last updated: 2026-06-19
 > Version: 3.8.0
 > Supersedes: All prior versions (June 12, 2026 and earlier). v3.7 architecture remains valid;
 > v3.8 mandates 24-hour product completion timeline (see DECISION 24).
 > Authority: Nirmal (Founder) + Hermes (Operator)
+
+**New decisions locked from June 19 session logs (Grok spine audit + Kiro MCP traces + project .kiro handoffs):** DECISION 25 (mandatory session-prep + spine audit pipeline), DECISION 26 (CF AI Gateway contract), DECISION 27 (agent MCP surfaces + permissions).
 
 **Ecosystem map (all repos):** `ECOSYSTEM.md` in this repo
 **Live task list:** `IntegrateWise - Memory/TASK_LIST.md`
@@ -29,6 +31,7 @@ Read that file. This file is the codebase-specific addendum.
 - This workspace is unified. No fragmentation. No parallel memory artifacts.
 - Consolidated into `IntegrateWise - Memory/` only — not per-tool memory silos.
 - Read lineage rules → Execute task → Update Kanban → Document handoff → Emit triage input → Continuity maintained
+- **June 19 reinforcement (from session logs):** Every session begins with session-prep (spine axis audit) and produces audit-spine-\*.jsonl for every Spine operation (DECISION 25, Rule 8).
 
 ---
 
@@ -272,6 +275,73 @@ WHAT: Complete all de-Supabase and de-Neon database migrations, establish edge D
       wire Customer Zero verification checkpoints, and finalize the web UI workspace shells.
       Both Track 1 and Track 2 are now consolidated under this single 24-hour completion goal.
 SUPERSEDES: Any previous 7-day or week-long timeline.
+```
+
+### DECISION 25 — MANDATORY AGENT SESSION PREP & SPINE AUDIT PIPELINE — 2026-06-19
+
+```
+AUTHORITY: Extracted from session logs (Grok 2026-06-19 spine-grok-1781839056338 + IW-handoff-20260619-031942.md, session-prep-latest.json, project .kiro handoffs).
+STATUS: LOCKED. Non-negotiable for all AI connectors.
+WHAT:
+  - Every agent session MUST begin with `session-prep` (spine_axis_audit for loader/normalizer/spine/trait/memory_pipeline).
+  - Emit triage input only through ops-memory-pipeline (never direct writes to org_memory or conversational_memory).
+  - Mandatory audit logging: every Spine access (read/write) appends to audit-spine-[session-id].jsonl.
+  - Protocol: Read full lineage (AGENTS.md + Intake/AGENTS.md + constitutional), declare "I have read the IntegrateWise constitutional documents", resume from prior handoff, update KANBAN, write structured handoff, emit triage.
+WHY: Session logs (Grok, Kiro, Gemini) repeatedly showed fragmentation risk and missing audit trails. Session-prep + audit-spine + Triage Bot is the only compliant path for continuity.
+SUPERSEDES: Ad-hoc agent entry (pre-June 19).
+INVARIANTS:
+  - No direct memory writes by agents.
+  - All spine operations produce auditable JSONL.
+  - Handoffs must follow the exact template (Starting State, Work Completed, Handoff to Next Agent, Kanban, Triage Input).
+```
+
+### DECISION 26 — AI INFERENCE GATEWAY CONTRACT (CF PRIMARY, ISOLATED EXPERIMENTS ONLY) — 2026-06-19
+
+```
+AUTHORITY: Grok June 19 session (ai-gateway-demo creation) + existing wiring in iw-agent-runtime/ai-gateway.ts + intelligence/ai-router.ts.
+STATUS: LOCKED.
+WHAT:
+  - Cloudflare AI Gateway (gateway.ai.cloudflare.com + AI binding + AI_GATEWAY_ID per env) is the sole production inference router.
+  - Tiers: fast / balanced / critical with OpenRouter primary + Workers AI fallback.
+  - Third-party SDKs (Vercel `ai` package, etc.) may only exist in isolated `scripts/*-demo/` folders. They must never enter pnpm workspace, wrangler configs, or core services.
+WHY: Session logs confirmed mature CF AI Gateway already deployed. User request to "set up AI Gateway" was fulfilled literally but explicitly isolated to avoid violating DECISION 22 (CF-only).
+SUPERSEDES: Any implication that Vercel or other gateways are interchangeable with production path.
+```
+
+### DECISION 27 — AGENT SURFACE MCP ACCESS + PER-WORKSPACE PERMISSIONS — 2026-06-19
+
+```
+AUTHORITY: ~/.kiro/settings/mcp.json + workspace-roots/*/permissions.yaml + mcp.log (June 19 sessions), project .kiro handoffs, Gemini transcripts.
+STATUS: LOCKED.
+WHAT:
+  - Desktop agents (Kiro, Gemini/Antigravity, etc.) access the product via dedicated MCP bridges (e.g. integratewise-mcp-bridge.mjs using client_credentials grant, client_id=kiro-iw).
+  - Per-workspace permissions.yaml grants granular scopes (spine.entity.*, memory.*, kb.*, signal.*, proposal.*, search.semantic).
+  - Direct HTTP MCP to mcp.integratewise.ai fails with 401; bridge + OAuth is the only supported path.
+  - Agents must declare client identity and receive scoped tokens.
+WHY: Session logs showed repeated 401s on direct connects and successful bridge flows with explicit tenant/client. This is the controlled surface for hidden agents (Kiro, Gemini) to reach Spine/Memory without bypassing governance.
+SUPERSEDES: Ad-hoc or direct MCP client credentials for agents.
+```
+
+### DECISION 28 — EXTERNAL CUSTOMER SURFACE COMPLETE (v3.7) — 2026-06-19
+
+```
+AUTHORITY: Nirmal (Founder) + Kiro (Implementation Agent).
+STATUS: IMPLEMENTED. All 45 tasks from external-customer-surface-completion spec executed.
+WHAT:
+  - Phase 3: De-Supabase migration for 6 hotspot files COMPLETE. Ratchet 2990→2909 (−81). Doctrine passes.
+  - Phase 4: CZ memory writeback hardened (structured logging + retry + DLQ).
+  - Phase 5: Canonical HandoffPackage Zod schema + JSON adapter + D1 migrations + transitionTo helper + state read API.
+  - Phase 6: Outcome Ingestion API + HandoffTimeoutDO + memory promotion wiring.
+  - Phase 7: S11 bypass guard (dispatch.ts) with tenant_class lookup + 6 regression tests.
+  - Phase 8: L7 Approval Center UI (6 components: ApprovalCenter, PendingQueue, ProposalDetail, ApproveDispatch, AuditTrail, GovernanceStamp).
+  - Phase 9: L4 Memory Hub UI (5 components: MemoryHub, MemoryProposeForm, MemoryGovernanceStatus, MemorySearch, MemoryVisibilityControls).
+  - Phase 10: E2E test specs created. Doctrine guard passes clean.
+NEW TABLES (D1): handoff_packages, handoff_state_log, outcome_events, tenant_config, consolidated_memories, memory_writeback_dlq.
+NEW PACKAGES: @integratewise/handoff-adapters (JSON adapter).
+NEW DO: HandoffTimeoutDO (per-package alarm for AWAITING_OUTCOME timeout).
+NEW MODULE: services/intelligence/src/handoff/ (state-machine, outcome, timeout-do, tenant-class, routes).
+NEW MODULE: services/intelligence/src/dispatch.ts (S11 guard).
+SUPERSEDES: Items 1–11 of the v3.7 product-completion punch list (CANONICAL_STATE §10).
 ```
 
 ---

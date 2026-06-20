@@ -21,9 +21,7 @@ import { DurableObject } from "cloudflare:workers";
 
 interface Env {
   DB: D1Database;
-  // v3.6: D1 is edge cache only. Supabase PostgreSQL is SINGLE SOURCE OF TRUTH
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_KEY: string;
+  // DECISION 22: Cloudflare-only product plane. D1 is canonical store.
   STATE: KVNamespace;
   CONSOLIDATOR: DurableObjectNamespace;
   IQ_HUB: Fetcher;
@@ -148,56 +146,8 @@ export class MemoryConsolidator extends DurableObject {
 }
 
 // =============================================================================
-// v3.6: Supabase REST API Helpers
+// D1 Helpers (DECISION 22 — Cloudflare-only product plane)
 // =============================================================================
-
-async function supabaseQuery(
-  url: string,
-  key: string,
-  table: string,
-  query: string
-): Promise<any[]> {
-  try {
-    const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-    });
-    if (!res.ok) return [];
-    return res.json();
-  } catch {
-    return [];
-  }
-}
-
-async function supabaseMutate(
-  url: string,
-  key: string,
-  table: string,
-  method: string,
-  body?: any,
-  query?: string
-): Promise<any> {
-  try {
-    const endpoint = query ? `${url}/rest/v1/${table}?${query}` : `${url}/rest/v1/${table}`;
-    const res = await fetch(endpoint, {
-      method,
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
 
 // =============================================================================
 // APP SETUP
@@ -644,15 +594,41 @@ async function fetchWeeklyConsolidatedMemories(
   endTime: string
 ): Promise<ConsolidatedMemory[]> {
   try {
-    // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-    const memories = await supabaseQuery(
-      env.SUPABASE_URL,
-      env.SUPABASE_SERVICE_KEY,
-      "consolidated_memories",
-      `tenant_id=eq.${tenantId}&created_at=gte.${startTime}&created_at=lte.${endTime}&consolidation_type=in.(topic,user,account)&order=created_at.desc`
-    );
+    // DECISION 22: D1 is canonical store
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM consolidated_memories
+       WHERE tenant_id = ? AND created_at >= ? AND created_at <= ?
+         AND consolidation_type IN ('topic', 'user', 'account')
+       ORDER BY created_at DESC`
+    )
+      .bind(tenantId, startTime, endTime)
+      .all();
 
-    return memories as unknown as ConsolidatedMemory[];
+    return (results || []).map((row: any) => ({
+      id: row.id,
+      tenant_id: row.tenant_id,
+      consolidation_type: row.consolidation_type,
+      topic: row.topic,
+      user_id: row.user_id,
+      account_id: row.account_id,
+      summary: row.summary,
+      key_insights:
+        typeof row.key_insights === "string"
+          ? JSON.parse(row.key_insights)
+          : row.key_insights || [],
+      recurring_themes:
+        typeof row.recurring_themes === "string"
+          ? JSON.parse(row.recurring_themes)
+          : row.recurring_themes || [],
+      action_patterns:
+        typeof row.action_patterns === "string"
+          ? JSON.parse(row.action_patterns)
+          : row.action_patterns || [],
+      session_count: row.session_count,
+      time_range_start: row.time_range_start,
+      time_range_end: row.time_range_end,
+      created_at: row.created_at,
+    }));
   } catch (error) {
     console.error("Error fetching weekly memories:", error);
     return [];
@@ -884,29 +860,31 @@ function createFallbackSummary(sessions: SessionMemory[]): SummaryResult {
 
 async function storeConsolidatedMemory(env: Env, memory: ConsolidatedMemory): Promise<void> {
   try {
-    // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(
-      env.SUPABASE_URL,
-      env.SUPABASE_SERVICE_KEY,
-      "consolidated_memories",
-      "POST",
-      {
-        id: memory.id,
-        tenant_id: memory.tenant_id,
-        consolidation_type: memory.consolidation_type,
-        topic: memory.topic || null,
-        user_id: memory.user_id || null,
-        account_id: memory.account_id || null,
-        summary: memory.summary,
-        key_insights: memory.key_insights,
-        recurring_themes: memory.recurring_themes,
-        action_patterns: memory.action_patterns,
-        session_count: memory.session_count,
-        time_range_start: memory.time_range_start,
-        time_range_end: memory.time_range_end,
-        created_at: memory.created_at,
-      }
-    );
+    // DECISION 22: D1 is canonical store
+    await env.DB.prepare(
+      `INSERT INTO consolidated_memories
+         (id, tenant_id, consolidation_type, topic, user_id, account_id, summary,
+          key_insights, recurring_themes, action_patterns, session_count,
+          time_range_start, time_range_end, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        memory.id,
+        memory.tenant_id,
+        memory.consolidation_type,
+        memory.topic || null,
+        memory.user_id || null,
+        memory.account_id || null,
+        memory.summary,
+        JSON.stringify(memory.key_insights),
+        JSON.stringify(memory.recurring_themes),
+        JSON.stringify(memory.action_patterns),
+        memory.session_count,
+        memory.time_range_start,
+        memory.time_range_end,
+        memory.created_at
+      )
+      .run();
   } catch (error) {
     console.error("Error storing consolidated memory:", error);
   }
@@ -970,15 +948,10 @@ async function cleanupOldMemories(env: Env, tenantId: string): Promise<void> {
   cutoffDate.setDate(cutoffDate.getDate() - retentionDays);
 
   try {
-    // v3.6: Delete from Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(
-      env.SUPABASE_URL,
-      env.SUPABASE_SERVICE_KEY,
-      "consolidated_memories",
-      "DELETE",
-      undefined,
-      `tenant_id=eq.${tenantId}&created_at=lt.${cutoffDate.toISOString()}`
-    );
+    // DECISION 22: D1 is canonical store
+    await env.DB.prepare(`DELETE FROM consolidated_memories WHERE tenant_id = ? AND created_at < ?`)
+      .bind(tenantId, cutoffDate.toISOString())
+      .run();
   } catch (error) {
     console.error("Error cleaning up old memories:", error);
   }
