@@ -1,120 +1,78 @@
-# Cursor MCP Troubleshooting Guide
+# Cursor MCP Troubleshooting Guide (Updated 2026-06-20)
 
-## 🔧 Fixed Configuration
+## ✅ Current Recommended Config
 
-I've updated `.cursor/mcp.json` with hardcoded values (no input prompts).
+Project provides:
+- `.cursor/mcp.json` — primary for Cursor (uses `integratewise` server)
+- `.vscode/mcp.json` — fallback / VS Code compat
 
-**Key changes:**
-- ✅ Uses LIVE MCP endpoint: `https://integratewise-mcp-connector.connect-a1b.workers.dev`
-- ✅ Hardcoded tokens (no more `${input:...}` placeholders)
-- ✅ Simpler config format
+Both use the stdio bridge + `cursor-iw` OAuth client (registered). Bridge auto-acquires short-lived tokens via client_credentials. No long-lived tokens stored in the json.
+
+Global `~/.cursor/mcp.json` is also wired (use `integratewise`).
+
+The old direct `https://.../mcp` entry and old mcp-connector URL are deprecated — bridge is required (DECISION 27).
 
 ## 🚀 To Make It Work in Cursor
 
-### Step 1: Reload Cursor Window
+### Step 1: Reload Cursor Window (required after mcp.json edits)
 1. Open Cursor
-2. Press `Cmd+Shift+P` (or `Ctrl+Shift+P` on Windows)
+2. Press `Cmd+Shift+P`
 3. Type "Developer: Reload Window"
 4. Press Enter
+5. (Optional) Cmd+Shift+P → "MCP: Reload" or restart Cursor fully.
 
-### Step 2: Verify MCP is Loading
+### Step 2: Verify MCP servers
 1. Open Cursor Settings (`Cmd+,`)
 2. Search for "MCP"
-3. You should see 4 servers:
-   - ✅ figma
-   - ✅ openclaw  
-   - ✅ integratewise-cloud
-   - ✅ github
+3. You should see (at minimum):
+   - ✅ integratewise   ← this is the one for IW (uses cursor-iw client)
+   - github / playwright etc.
 
-### Step 3: Test in Chat
-1. Open a new chat
-2. Look for the 🔨 (tools) icon in the chat input
-3. Click it - you should see IntegrateWise tools:
-   - `kb.write_session_summary`
-   - `kb.write_article`
-   - `kb.get_artifact`
-   - `kb.list_recent`
-   - `kb.search`
-   - `kb.topic_upsert`
-   - `figma.get_file`
-   - `figma.export_image`
-   - etc.
+### Step 3: Test in Agent / Chat
+1. Open a new chat or Agent
+2. Look for the tools / hammer icon
+3. You should see IntegrateWise tools (spine.*, kb.*, memory.read*, proposal.*, search.semantic, signal.* etc.)
+
+### Quick local test (from repo root)
+```bash
+INTEGRATEWISE_MCP_URL=https://mcp.integratewise.ai \
+INTEGRATEWISE_TENANT_ID=integratewise \
+INTEGRATEWISE_CLIENT_ID=cursor-iw \
+node scripts/integratewise-mcp-bridge.mjs <<'J' 2>&1 | head -c 200
+{"jsonrpc":"2.0","id":1,"method":"tools/list"}
+J
+```
+Expect tool count ~18-20 and a "Token acquired" log line.
 
 ## 🐛 If Still Not Working
 
-### Check 1: Is the bridge script executable?
+### Check 1: Bridge with cursor client
 ```bash
 cd /Users/nirmal/Github/integratewise-live
-node scripts/integratewise-mcp-bridge.mjs --help 2>&1 | head -5
+INTEGRATEWISE_CLIENT_ID=cursor-iw node scripts/integratewise-mcp-bridge.mjs <<'J' 2>&1 | head -c 300
+{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
+J
 ```
 
-### Check 2: Test MCP manually
-```bash
-cd /Users/nirmal/Github/integratewise-live
-echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | \
-  INTEGRATEWISE_MCP_URL="https://integratewise-mcp-connector.connect-a1b.workers.dev" \
-  INTEGRATEWISE_MCP_TOKEN="test-token" \
-  INTEGRATEWISE_TENANT_ID="integratewise-live" \
-  node scripts/integratewise-mcp-bridge.mjs 2>/dev/null | jq '.result.tools | length'
-```
-
-Should output: `12`
-
-### Check 3: Cursor MCP logs
+### Check 2: Cursor MCP logs
 1. Open Cursor DevTools (`Cmd+Option+I`)
 2. Go to Console tab
-3. Search for "mcp" or "integratewise"
-4. Look for errors
+3. Filter for "mcp", "integratewise", or "iw-mcp-bridge"
+4. Check Output panel → MCP if available.
 
-### Check 4: File paths
-Make sure the path in mcp.json is correct relative to your workspace:
-```json
-"args": ["scripts/integratewise-mcp-bridge.mjs"]
-```
+### Check 3: Paths & reload
+- args must point at the relative `scripts/integratewise-mcp-bridge.mjs`
+- Cursor cwd = the integratewise-live folder
+- After editing mcp.json files: always run "Developer: Reload Window"
 
-This assumes Cursor's working directory is `/Users/nirmal/Github/integratewise-live`
+## 🔄 Direct HTTP MCP
 
-## 🔄 Alternative: Direct HTTP MCP
-
-If the stdio bridge doesn't work, you can use the MCP endpoint directly:
-
-```bash
-# List tools
-curl https://integratewise-mcp-connector.connect-a1b.workers.dev/tools
-
-# Invoke a tool
-curl -X POST https://integratewise-mcp-connector.connect-a1b.workers.dev/invoke \
-  -H "Content-Type: application/json" \
-  -d '{
-    "tool": "kb.search",
-    "arguments": {
-      "tenant_id": "integratewise-live",
-      "query": "architecture"
-    }
-  }'
-```
-
-## ✅ Verified Working
-
-The MCP connector is LIVE and responding:
-- **Endpoint:** https://integratewise-mcp-connector.connect-a1b.workers.dev
-- **Tools:** 12 tools available
-- **Status:** ✅ Operational
-
-Tested commands:
-```bash
-# Health check
-curl https://integratewise-mcp-connector.connect-a1b.workers.dev/health
-# → {"status":"ok", ...}
-
-# Tools list
-curl https://integratewise-mcp-connector.connect-a1b.workers.dev/tools | jq '.tools | length'
-# → 12
-```
+Not supported for agents. Per DECISION 27 the bridge (stdio + client_credentials) is required. The configured `integratewise` server uses the bridge.
 
 ## 🆘 Still Broken?
 
-Send me:
-1. Screenshot of Cursor MCP settings
-2. Output of: `cat /Users/nirmal/Github/integratewise-live/.cursor/mcp.json`
-3. Any error messages from Cursor console
+Collect and share:
+1. Cursor Settings MCP screenshot
+2. `cat .cursor/mcp.json` (from inside the workspace)
+3. Relevant DevTools console lines
+4. Output from the "Quick local test" command shown above (cursor-iw)
