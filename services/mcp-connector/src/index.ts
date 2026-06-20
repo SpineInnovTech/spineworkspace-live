@@ -957,6 +957,62 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
 // Mount MCP at root (POST /) — clients use https://mcp.integratewise.ai (OAuth issuer: https://auth.integratewise.ai)
 app.post("/", handleMcpEndpoint);
 
+// SSE Transport — for clients that don't support HTTP Streamable (e.g., Notion)
+import { handleSseConnect, handleSseMessage } from "./mcp-sse-transport";
+
+app.get("/sse", (c) => {
+  const url = new URL(c.req.url);
+  const baseUrl = `${url.protocol}//${url.host}`;
+  return handleSseConnect(c.req.raw, baseUrl);
+});
+
+app.post("/sse/message", async (c) => {
+  const log = c.get("log");
+  const { verifyAuth } = await import("./handlers/tools");
+
+  // Auth check (same as /mcp endpoint)
+  const authHeader = c.req.header("Authorization");
+  const mcpKeyHeader = c.req.header("X-MCP-Key");
+  const cfAccessToken = c.req.header("CF-Access-JWT-Assertion");
+  const isServiceBinding = c.req.header("cf-worker") !== undefined;
+
+  const auth = await verifyAuth(
+    authHeader || null,
+    mcpKeyHeader || null,
+    isServiceBinding,
+    log,
+    {
+      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
+      TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
+      SUPABASE_URL: c.env.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,
+      CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
+      CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
+    },
+    c.req.header("x-tenant-id") || null,
+    c.req.header("x-user-id") || null,
+    cfAccessToken || null
+  );
+
+  if (!auth) {
+    const url = new URL(c.req.url);
+    const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
+    return c.json({ error: "unauthorized" }, 401, {
+      "WWW-Authenticate": wwwAuthenticateChallenge(resource),
+    });
+  }
+
+  const actor: McpActor = {
+    tenant_id: auth.tenant_id,
+    user_id: auth.user_id,
+    roles: auth.roles,
+    scope: auth.scope,
+  };
+
+  const server = createMcpServer(actor, c.env as any, log);
+  return handleSseMessage(c.req.raw, server);
+});
+
 // Keep /mcp for backward compatibility
 app.all("/mcp", handleMcpEndpoint);
 
