@@ -156,12 +156,11 @@ binding = "GITHUB_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_SECRET"
 
-# OAUTH_PRIVATE_KEY temporarily commented because secret not yet in store.
-# Add it back once created. signJWT will fall back to DEFAULT_PRIVATE_JWK.
-# [[secrets_store_secrets]]
-# binding = "OAUTH_PRIVATE_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OAUTH_PRIVATE_KEY"
+# OAUTH_PRIVATE_KEY — RS256 private key for JWT signing (fail-closed if missing)
+[[secrets_store_secrets]]
+binding = "OAUTH_PRIVATE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_PRIVATE_KEY"
 
 [[secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"
@@ -434,10 +433,10 @@ binding = "GITHUB_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_SECRET"
 
-# [[env.test.secrets_store_secrets]]
-# binding = "OAUTH_PRIVATE_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OAUTH_PRIVATE_KEY"
+[[env.test.secrets_store_secrets]]
+binding = "OAUTH_PRIVATE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_PRIVATE_KEY"
 
 [[env.test.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"
@@ -693,10 +692,10 @@ binding = "GITHUB_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_SECRET"
 
-# [[env.prod.secrets_store_secrets]]
-# binding = "OAUTH_PRIVATE_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OAUTH_PRIVATE_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "OAUTH_PRIVATE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_PRIVATE_KEY"
 
 [[env.prod.secrets_store_secrets]]
 binding = "STRIPE_CLIENT_ID"
