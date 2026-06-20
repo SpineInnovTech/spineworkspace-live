@@ -16,7 +16,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { isValidTransition, ALLOWED_TRANSITIONS } from "../../packages/types/src/handoff";
+import { isValidTransition, ALLOWED_TRANSITIONS, HandoffPackageSchema } from "../../packages/types/src/handoff";
 
 // ============================================================================
 // LAW 1: Operational Separation
@@ -176,8 +176,7 @@ describe("Law 5: Handoff Integrity", () => {
   it("HandoffPackage schema requires all integrity fields", () => {
     // Verify the schema requires: evidence, governance_stamp, success_criteria,
     // idempotency_key, state, and action with params
-    const schema = require("../../packages/types/src/handoff");
-    const required = Object.keys(schema.HandoffPackageSchema.shape);
+    const required = Object.keys(HandoffPackageSchema.shape);
 
     expect(required).toContain("evidence");
     expect(required).toContain("governance_stamp");
