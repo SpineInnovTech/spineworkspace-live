@@ -82,3 +82,6 @@ scripts/neon-schema-export.sql
 # Build/scratch artifacts (never commit)
 *.zip
 *.patch
+
+# Scratch mockups / working scratch
+file-mis/
