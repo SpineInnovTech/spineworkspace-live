@@ -34,7 +34,6 @@
     "ensure-pnpm": "bash scripts/ensure-pnpm.sh"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.107.0",
     "chokidar": "^3.5.3",
     "lefthook": "^1.7.0",
     "node-fetch": "2",

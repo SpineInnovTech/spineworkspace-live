@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.0",
-    "@integratewise/supabase": "workspace:*",
     "@supabase/supabase-js": "^2.45.4",
     "expo": "~52.0.0",
     "expo-constants": "~17.0.0",
