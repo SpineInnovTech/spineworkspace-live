@@ -78,3 +78,7 @@ scripts/neon-schema-export.sql
 .logs/
 
 *.vite.config.*.mjs
+
+# Build/scratch artifacts (never commit)
+*.zip
+*.patch
