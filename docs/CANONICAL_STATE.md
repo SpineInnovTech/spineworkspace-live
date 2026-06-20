@@ -1,23 +1,8 @@
 # Canonical State — IW Continuity Bridge Launch Control
 
-> **Last Updated:** 2026-06-19T23:00:00+05:30  
+> **Last Updated:** 2026-06-18T21:13:00+05:30  
 > **Status:** Authoritative Active State  
 > **Directive:** This file is the single source of active context. Paste this file into every new agent session to ensure continuity and prevent assumption drift.
-
----
-
-## 0. Completion Status (June 19, 2026)
-
-| Spec                         | Status      | Tasks                               |
-| ---------------------------- | ----------- | ----------------------------------- |
-| Continuity Bridge Foundation | ✅ COMPLETE | 13/13 audit tasks                   |
-| External Customer Surface    | ✅ COMPLETE | 45/45 implementation tasks          |
-| CF Frontend Wiring           | ✅ COMPLETE | 14/14 tasks                         |
-| Spine Hydration Lifecycle    | ✅ COMPLETE | 15/15 tasks                         |
-| Role Industry Projection     | ⚠️ PARTIAL  | 7/9 (integration hub + E2E pending) |
-
-**Doctrine ratchet:** supabase 2990→2909 (−81). Check passes clean.
-**DECISION 28 locked:** External customer surface complete.
 
 ---
 
@@ -49,11 +34,11 @@ These items are pulled from Section 11 of the Product Architecture and the June 
 
 ### 3.1 Feature Deliverables & Infrastructure
 
-- [x] **Approval Center UI (External):** Built and deployed L7 Approval Center (6 components in `apps/web/src/components/l7/`). DECISION 28.
-- [x] **Handoff Adapter Pipeline:** Implemented canonical HandoffPackage Zod schema + JSON adapter (`packages/handoff-adapters/`). DECISION 28.
-- [x] **Async Webhooks state machine:** Implemented `POST /api/v1/handoff/outcome` endpoint with full state machine validation. DECISION 28.
-- [x] **Outcome Ingestion & Writeback:** handleOutcomeIngestion validates, transitions state, stores outcome, emits memory proposal. HandoffTimeoutDO handles alarm-based timeout. DECISION 28.
-- [x] **S11 Boundary Enforcement:** `services/intelligence/src/dispatch.ts` — single guard at S8→S11, routes by tenant_class with fail-safe to external. 6 regression tests. DECISION 28.
+- [ ] **Approval Center UI (External):** Build and deploy the user interface for external customers to review, approve, and select execution adapters (to be integrated into the main Vite app at `apps/web`).
+- [ ] **Handoff Adapter Pipeline:** Implement the canonical JSON handoff contract exporter (JSON export first, followed by specific Hermes/OpenClaw translation mappings).
+- [ ] **Async Webhooks state machine:** Implement `/api/v1/handoff/outcome` endpoint on the Cloudflare Gateway (`services/gateway` / `services/bff`) to process execution results from external agents.
+- [ ] **Outcome Ingestion & Writeback:** Establish the pipeline to ingest outcome POSTs, validate governance tokens (`x-approval-token`), and record execution memory back to D1 domain partitions.
+- [ ] **S11 Boundary Enforcement:** Write the tenant-level logic flag in S8/S11 boundary to enforce strict separation: Customer Zero (Hermes auto-execute) vs External Tenants (async Handoff only).
 
 ### 3.2 Critical Security Violations (P0)
 
