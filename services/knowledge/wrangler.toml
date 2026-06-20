@@ -15,27 +15,9 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
+# NOTE: SUPABASE_* bindings removed — source code uses env.DB (D1) exclusively (DECISION 22)
+
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
-[[secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_KEY"
-
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
 [[secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -173,26 +155,6 @@ bindings = [
 
 # Secrets Store Secrets for test
 [[env.test.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[env.test.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_KEY"
-
-[[env.test.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
-[[env.test.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
@@ -260,26 +222,6 @@ bindings = [
 ]
 
 # Secrets Store Secrets for prod
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_KEY"
-
-[[env.prod.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
 [[env.prod.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
