@@ -18,6 +18,7 @@ export interface AIRequest {
   temperature?: number;
   tier?: "fast" | "balanced" | "critical";
   useRAG?: boolean; // Enable AI Search RAG
+  model?: string; // Optional explicit model (e.g. "x-ai/grok-4.1-fast"); overrides tier
 }
 
 export interface AIResponse {
@@ -33,7 +34,89 @@ interface Env {
   AI: Ai;
   OPENROUTER_API_KEY: string;
   AI_GATEWAY_ID?: string;
+  AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare account id for the AI Gateway URL
   AI_SEARCH?: any; // AI Search namespace binding
+}
+
+/**
+ * OpenAI-compatible chat completion honoring an explicit model id.
+ *
+ * Routing (responsible, never goes dark):
+ *   1. Cloudflare AI Gateway → OpenRouter  (observability + caching) — when AI_GATEWAY_ID + account id set
+ *   2. Direct OpenRouter                    (if gateway errors / not configured)
+ *   3. Workers AI @cf/meta/llama-3.1-8b     (final fallback if OpenRouter unavailable)
+ *
+ * Accepts model ids with or without a leading "openrouter/" prefix.
+ */
+export async function chatCompletion(
+  env: Env,
+  model: string,
+  messages: Array<{ role: string; content: string }>,
+  opts?: { maxTokens?: number; temperature?: number }
+): Promise<{
+  choices: Array<{ message: { role: string; content: string } }>;
+  model: string;
+  provider: string;
+  cached: boolean;
+}> {
+  const orModel = model.replace(/^openrouter\//, "");
+  const maxTokens = opts?.maxTokens ?? 1500;
+  const temperature = opts?.temperature ?? 0.7;
+  const payload = JSON.stringify({ model: orModel, messages, max_tokens: maxTokens, temperature });
+  const headers = {
+    Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+    "Content-Type": "application/json",
+  };
+
+  // Build the candidate URLs in priority order.
+  const urls: Array<{ url: string; via: string }> = [];
+  if (env.AI_GATEWAY_ID && env.AI_GATEWAY_ACCOUNT_ID) {
+    urls.push({
+      url: `https://gateway.ai.cloudflare.com/v1/${env.AI_GATEWAY_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/openrouter/api/v1/chat/completions`,
+      via: "ai-gateway",
+    });
+  }
+  urls.push({ url: "https://openrouter.ai/api/v1/chat/completions", via: "openrouter-direct" });
+
+  let lastErr = "";
+  if (env.OPENROUTER_API_KEY) {
+    for (const { url, via } of urls) {
+      try {
+        const res = await fetch(url, { method: "POST", headers, body: payload });
+        if (!res.ok) {
+          lastErr = `${via} ${res.status}`;
+          continue;
+        }
+        const data = (await res.json()) as any;
+        const content = data?.choices?.[0]?.message?.content;
+        if (content != null) {
+          return {
+            choices: [{ message: { role: "assistant", content } }],
+            model: data.model || orModel,
+            provider: via,
+            cached: data.cached || false,
+          };
+        }
+        lastErr = `${via} empty-content`;
+      } catch (e: any) {
+        lastErr = `${via} ${e?.message || e}`;
+      }
+    }
+  }
+
+  // Final fallback: Workers AI edge model (never leave the Twin without a reply).
+  console.warn(`[AI Router] OpenRouter path failed (${lastErr}); falling back to Workers AI`);
+  const run = (await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as keyof AiModels, {
+    messages: messages as any,
+    max_tokens: maxTokens,
+    temperature,
+  })) as { response?: string };
+  return {
+    choices: [{ message: { role: "assistant", content: run.response || "" } }],
+    model: "@cf/meta/llama-3.1-8b-instruct (fallback)",
+    provider: "workers-ai",
+    cached: false,
+  };
 }
 
 /**
@@ -150,22 +233,32 @@ async function callOpenRouter(request: AIRequest, env: Env, model: string): Prom
     { role: "user" as const, content: request.prompt },
   ];
 
-  // Use AI Gateway for caching and logging
-  const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${env.AI_GATEWAY_ID}/openrouter`;
+  // Prefer AI Gateway (observability + caching) when configured; fall back to direct OpenRouter.
+  const gatewayUrl =
+    env.AI_GATEWAY_ID && env.AI_GATEWAY_ACCOUNT_ID
+      ? `https://gateway.ai.cloudflare.com/v1/${env.AI_GATEWAY_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/openrouter/api/v1/chat/completions`
+      : null;
+  const directUrl = "https://openrouter.ai/api/v1/chat/completions";
 
-  const response = await fetch(`${gatewayUrl}/api/v1/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      max_tokens: request.maxTokens || 500,
-      temperature: request.temperature || 0.7,
-    }),
-  });
+  const doFetch = (url: string) =>
+    fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: request.maxTokens || 500,
+        temperature: request.temperature || 0.7,
+      }),
+    });
+
+  let response = gatewayUrl ? await doFetch(gatewayUrl).catch(() => null) : null;
+  if (!response || !response.ok) {
+    response = await doFetch(directUrl);
+  }
 
   if (!response.ok) {
     throw new Error(`OpenRouter failed: ${response.status} ${await response.text()}`);
