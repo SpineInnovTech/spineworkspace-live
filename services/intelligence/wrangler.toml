@@ -65,8 +65,9 @@ secret_name = "OPENROUTER_API_KEY"
 
 [vars]
 ENVIRONMENT = "dev"
-VECTORIZE_INDEX = "intelligence-embeddings"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+VECTORIZE_INDEX = "integratewise-embeddings"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
@@ -183,7 +184,8 @@ route = { pattern = "intelligence.test.integratewise.ai", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
@@ -314,7 +316,8 @@ route = { pattern = "intelligence.integratewise.ai", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"

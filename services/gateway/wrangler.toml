@@ -210,7 +210,9 @@ secret_name = "ZOHO_CRM_CLIENT_SECRET"
 [vars]
 ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+# (dev) AI Gateway — was integratewise-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 
@@ -305,7 +307,8 @@ route = { pattern = "gateway.test.integratewise.ai", custom_domain = true }
 [env.test.vars]
 ENVIRONMENT = "test"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 
@@ -564,7 +567,8 @@ routes = [
 [env.prod.vars]
 ENVIRONMENT = "prod"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 
