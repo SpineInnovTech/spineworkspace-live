@@ -283,3 +283,32 @@ I cannot reach other agents directly. Below are ready-to-send briefs.
 - **Two P1s** (dev-env consolidation consumer, missing aging cron) make the memory lifecycle
   fully autonomous.
 - Cleanup and agent handoffs are **staged here, not executed.**
+
+---
+
+## 8. Remediation log (applied this pass)
+
+Auth decision updated per product owner: **real auth = Google + GitHub OAuth + Cloudflare
+Zero Trust (CF Access) only.** Email/password is NOT a supported entry point.
+
+| # | Fix | Files |
+|---|-----|-------|
+| P0-1 | Quarantined email/password auth behind `ALLOW_PASSWORD_AUTH` (default OFF → 501 steering users to OAuth). `/me`+`/update` stay always-on. Corrected stale `getTenantsDb` comment (DB binding exists). | `services/gateway/src/auth.ts` |
+| P0-2/3 | Fixed gateway **dev** service bindings to match real worker names (`INTELLIGENCE→intelligence`, `CONNECTOR→connector`, `KNOWLEDGE→knowledge`, `L2→l2`, `BFF→workflow`). Removed dangling prod `FOLDER_WATCHER` binding. Added graceful guard in `fetchService` for absent optional bindings. | `services/gateway/wrangler.toml`, `services/gateway/src/projections.ts` |
+| — | Same dev binding-name fix in **knowledge** (`THINK→intelligence`, `IQ_HUB→knowledge`) and **iw-agent-runtime** (`CONNECTOR→connector`, `KNOWLEDGE→knowledge`). | `services/knowledge/wrangler.toml`, `services/iw-agent-runtime/wrangler.toml` |
+| P1-4 | Enabled dev `knowledge-ingest` + `memory-consolidation-tasks` queue consumers. | `services/knowledge/wrangler.toml` |
+| P1-5 | Enabled hourly consolidation/aging cron (`0 * * * *`) for base + prod (named envs don't inherit base triggers). | `services/knowledge/wrangler.toml` |
+| P2-7 | Made `AI_SEARCH` types optional to match runtime guards (already degrades gracefully). | `services/intelligence/src/index.ts`, `.../memory/evolutionary-memory.ts` |
+| P2-8 | **Fail-loud** vault write: free/personal tenant entity no longer silently dropped when `SPINE_ENCRYPTION_KEY`/`CACHE_DB` missing — now throws instead of reporting false success. | `services/pipeline/src/spine/index.ts` |
+| TWIN | **Added missing `/v1/chat/completions` route** to intelligence. The Twin's `gatewayChat` posted here but no handler existed, so every turn silently fell back to the small Workers AI model instead of `gpt-5-mini`. Now proxies to OpenRouter in native OpenAI shape (normalizes `openrouter/` prefix). | `services/intelligence/src/index.ts` |
+
+### Verified-correct as-is (no change needed)
+- DOs `TwinAgent` + `TenantBrainDO` exported and registered via `new_sqlite_classes`. ✅
+- Gateway `/api/v1/cognitive/twin` → `AGENT_RUNTIME`, rewritten to `/v1/twin/:userId/*`. ✅
+- `ai-router.ts` uses the Cloudflare **AI Gateway** URL directly (independent of the gateway worker) — correct. ✅
+- Twin model fallback chain: INTELLIGENCE `/v1/chat/completions` → Workers AI `llama-3.1-8b`. ✅
+
+### Still open (need live Cloudflare inventory or separate pass — NOT fixed here)
+- **Prod/test cross-env binding reconciliation** across the full fleet (per-env worker names like `connector-sync-prod`, and workers bound but absent from this repo: `workflow`/BFF, `folder-watcher`). Requires the live CF worker list to do safely.
+- **De-Supabase tail**: `intelligence` cognitive-brain still references `SUPABASE_SERVICE_KEY` and `storeSignal`→Supabase. Degrades, doesn't block. Tracked in `docs/migrations/DE_SUPABASE_MIGRATION.md`.
+- **Decentralized, order-sensitive migrations** on the single Spine DB.
