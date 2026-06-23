@@ -21,6 +21,8 @@ const OAuthCallbackPage = React.lazy(
 );
 const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
 const MetricsPage = React.lazy(() => import("@/pages/Metrics"));
+const LandingPage = React.lazy(() => import("@/pages/Landing"));
+const FounderDashboardPage = React.lazy(() => import("@/pages/FounderDashboard"));
 
 // Simple 404 for app domain
 const NotFound = () => (
@@ -149,6 +151,44 @@ export const router = createBrowserRouter([
           <MetricsPage />
         </React.Suspense>
       </ErrorBoundary>
+    ),
+  },
+
+  // Landing page (public) — platform.integrate-voice.ai
+  {
+    path: "/landing",
+    element: (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-[var(--iw-paper)] flex items-center justify-center">
+            <div
+              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: "var(--iw-forest)" }}
+            />
+          </div>
+        }
+      >
+        <LandingPage />
+      </React.Suspense>
+    ),
+  },
+
+  // Founder dashboard (public) — real-time metrics + system health
+  {
+    path: "/dashboard",
+    element: (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-[var(--iw-paper)] flex items-center justify-center">
+            <div
+              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: "var(--iw-forest)" }}
+            />
+          </div>
+        }
+      >
+        <FounderDashboardPage />
+      </React.Suspense>
     ),
   },
 
