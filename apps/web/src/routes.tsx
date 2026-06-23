@@ -20,6 +20,7 @@ const OAuthCallbackPage = React.lazy(
   () => import("@/components/connectivity/connectors/oauth-callback")
 );
 const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
+const MetricsPage = React.lazy(() => import("@/pages/Metrics"));
 
 // Simple 404 for app domain
 const NotFound = () => (
@@ -126,6 +127,28 @@ export const router = createBrowserRouter([
       >
         <MockUnifiedShellPage />
       </React.Suspense>
+    ),
+  },
+
+  // Founder · Cloudflare stack monitoring (Tenant 0). Auth handled by gatewayClient
+  // (JWT) + founder-scoped admin endpoints; page degrades gracefully if unauthorized.
+  {
+    path: "/metrics",
+    element: (
+      <ErrorBoundary>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
+              <div
+                className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+                style={{ borderColor: "var(--iw-forest)" }}
+              />
+            </div>
+          }
+        >
+          <MetricsPage />
+        </React.Suspense>
+      </ErrorBoundary>
     ),
   },
 

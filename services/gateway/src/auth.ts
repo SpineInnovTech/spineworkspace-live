@@ -1,9 +1,17 @@
 /**
  * Auth Endpoints — CF Edge JWT from D1
  *
- * Signup: creates tenant + user in D1, issues JWT
- * Login: validates credentials against D1, issues JWT
- * Me: validates JWT, returns user context
+ * CANONICAL AUTH (real entry points):
+ *   - Social OAuth: Google + GitHub  (handleOAuthStart / handleOAuthCallback)
+ *   - Cloudflare Zero Trust (CF Access) — verified upstream in index.ts
+ *   - /me, /update: JWT-protected session + profile reads/writes
+ *
+ * QUARANTINED (off by default): email + password signup/login/reset.
+ *   Per platform doctrine, password auth is NOT a supported entry point.
+ *   These handlers stay in-tree for a controlled transition only and are
+ *   gated behind env.ALLOW_PASSWORD_AUTH === "true". When disabled they
+ *   return 501 and steer users to OAuth, so no weak credential path is
+ *   ever exposed in production.
  *
  * Per D-011: CF edge creates user first. No Supabase for initial users.
  * Promotion to Supabase happens manually after reviewing usage patterns.
@@ -11,6 +19,26 @@
 
 import { signJWT, verifyJWT } from "./lib/jwt";
 import type { Env } from "./index";
+
+/** Whether the quarantined email/password endpoints are enabled. Default: OFF. */
+function passwordAuthEnabled(env: Env): boolean {
+  return (env as any).ALLOW_PASSWORD_AUTH === "true";
+}
+
+/** Standard response when a quarantined password endpoint is hit while disabled. */
+function passwordAuthDisabled(): Response {
+  return new Response(
+    JSON.stringify({
+      error: "password_auth_disabled",
+      message: "Email/password sign-in is disabled. Use Google or GitHub sign-in.",
+      providers: ["google", "github"],
+    }),
+    {
+      status: 501,
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+}
 
 /**
  * Route /api/v1/auth/* requests to the appropriate auth handler.
@@ -32,11 +60,12 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
     });
   }
 
+  // ── Quarantined: email/password endpoints (off unless ALLOW_PASSWORD_AUTH=true) ──
   if (path === "/signup" && request.method === "POST") {
-    return handleSignup(request, env);
+    return passwordAuthEnabled(env) ? handleSignup(request, env) : passwordAuthDisabled();
   }
   if (path === "/login" && request.method === "POST") {
-    return handleLogin(request, env);
+    return passwordAuthEnabled(env) ? handleLogin(request, env) : passwordAuthDisabled();
   }
   if (path === "/me" && request.method === "GET") {
     return handleMe(request, env);
@@ -45,7 +74,7 @@ export async function routeAuthRequest(request: Request, env: Env): Promise<Resp
     return handleUpdate(request, env);
   }
   if ((path === "/reset-password" || path === "/reset-password/") && request.method === "POST") {
-    return handleResetPassword(request, env);
+    return passwordAuthEnabled(env) ? handleResetPassword(request, env) : passwordAuthDisabled();
   }
 
   // Social OAuth (Google / GitHub) — browser navigations, public.
