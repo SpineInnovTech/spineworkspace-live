@@ -36,16 +36,17 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-# [[queues.consumers]]
-# queue = "knowledge-ingest"
-# max_batch_size = 10
-# max_batch_timeout = 30
+# Knowledge ingestion (MCP sessions, artifacts) → queue() handler
+[[queues.consumers]]
+queue = "knowledge-ingest"
+max_batch_size = 10
+max_batch_timeout = 30
 
-# Memory Consolidator triage queue
-# [[queues.consumers]]
-# queue = "memory-consolidation-tasks"
-# max_batch_size = 5
-# max_batch_timeout = 60
+# Memory Consolidator triage queue → queue() handler (consolidation tasks)
+[[queues.consumers]]
+queue = "memory-consolidation-tasks"
+max_batch_size = 5
+max_batch_timeout = 60
 
 [[queues.producers]]
 queue = "memory-consolidation-tasks"
@@ -72,14 +73,16 @@ tag = "v1-memory-consolidator"
 new_sqlite_classes = ["MemoryConsolidator"]
 
 # Service bindings for consolidator
+# NOTE: dev targets must equal each worker's `name=` (intelligence/knowledge),
+# not the "integratewise-*" package name, or wrangler deploy fails.
 [[services]]
 binding = "THINK"
-service = "integratewise-intelligence"
+service = "intelligence"
 
 # IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions (session list for consolidation)
 [[services]]
 binding = "IQ_HUB"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 # Workers AI for Triage bot (session/memory triage after MCP capture)
 [ai]
