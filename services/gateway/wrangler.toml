@@ -224,12 +224,15 @@ service = "iw-agent-runtime"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
+service = "intelligence"
 
 # Additional service bindings (v3.6 consolidated model)
+# NOTE: dev binding targets MUST equal each worker's `name=` (not the
+# "integratewise-*" package name) or `wrangler deploy` fails with
+# "service not found". These now match the deployed worker names.
 [[services]]
 binding = "CONNECTOR"
-service = "integratewise-mcp-connector"
+service = "connector"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
@@ -237,15 +240,17 @@ service = "integratewise-connector-sync"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge"
 
+# BFF is the workflow worker (prod binds workflow-prod). Optional in dev —
+# fetchService() degrades gracefully if it is not deployed.
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "workflow"
 
 [[services]]
 binding = "L2"
-service = "integratewise-l2"
+service = "l2"
 
 [[services]]
 binding = "WEBHOOK_INGRESS"
@@ -548,7 +553,7 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
 
-# ═══════════════════════════════════════════════
+# ══��════════════════════════════════════════════
 # PROD ENVIRONMENT
 # Deploy: wrangler deploy --env=prod
 # ═══════════════════════════════════════════════

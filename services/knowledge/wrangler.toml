@@ -36,16 +36,17 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-# [[queues.consumers]]
-# queue = "knowledge-ingest"
-# max_batch_size = 10
-# max_batch_timeout = 30
+# Knowledge ingestion (MCP sessions, artifacts) → queue() handler
+[[queues.consumers]]
+queue = "knowledge-ingest"
+max_batch_size = 10
+max_batch_timeout = 30
 
-# Memory Consolidator triage queue
-# [[queues.consumers]]
-# queue = "memory-consolidation-tasks"
-# max_batch_size = 5
-# max_batch_timeout = 60
+# Memory Consolidator triage queue → queue() handler (consolidation tasks)
+[[queues.consumers]]
+queue = "memory-consolidation-tasks"
+max_batch_size = 5
+max_batch_timeout = 60
 
 [[queues.producers]]
 queue = "memory-consolidation-tasks"
@@ -72,14 +73,16 @@ tag = "v1-memory-consolidator"
 new_sqlite_classes = ["MemoryConsolidator"]
 
 # Service bindings for consolidator
+# NOTE: dev targets must equal each worker's `name=` (intelligence/knowledge),
+# not the "integratewise-*" package name, or wrangler deploy fails.
 [[services]]
 binding = "THINK"
-service = "integratewise-intelligence"
+service = "intelligence"
 
 # IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions (session list for consolidation)
 [[services]]
 binding = "IQ_HUB"
-service = "integratewise-knowledge"
+service = "knowledge"
 
 # Workers AI for Triage bot (session/memory triage after MCP capture)
 [ai]
@@ -89,9 +92,11 @@ binding = "AI"
 binding = "VECTORIZE_INDEX"
 index_name = "integratewise-knowledge"
 
-# Triage Center AI: hourly, daily, weekly consolidation schedules
-# [triggers]
-# crons = ["0 * * * *"]
+# Triage Center AI: single hourly tick drives hourly/daily/weekly tiers.
+# handleScheduled() in memory-consolidator.ts derives the tier from UTC time,
+# so one cron is sufficient (do NOT add duplicate crons per tier).
+[triggers]
+crons = ["0 * * * *"]
 
 [env.test]
 name = "knowledge-test"
@@ -227,7 +232,10 @@ binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-
+# Memory consolidation/aging cron (named envs do NOT inherit base [triggers]).
+# One hourly tick; handleScheduled() derives hourly/daily/weekly tier from UTC.
+[env.prod.triggers]
+crons = ["0 * * * *"]
 
 [dev]
 inspector_port = 9249
