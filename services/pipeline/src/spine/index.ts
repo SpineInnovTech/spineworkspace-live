@@ -473,7 +473,18 @@ async function writeToSpine(
   if (isFreeOrPersonal) {
     // Write to encrypted vault — spine_vault is the ONLY Spine store for D1-first users.
     // No plaintext entity data in D1. Ever.
-    if (env.CACHE_DB && (env as any).SPINE_ENCRYPTION_KEY) {
+    //
+    // FAIL LOUD: the vault is the sole store for these tenants. If the
+    // encryption key or DB is missing we must NOT silently return success —
+    // that would drop the entity while reporting it as written (data loss).
+    if (!env.CACHE_DB || !(env as any).SPINE_ENCRYPTION_KEY) {
+      throw new Error(
+        "[spine] vault write impossible for free/personal tenant: " +
+          `${!env.CACHE_DB ? "CACHE_DB" : "SPINE_ENCRYPTION_KEY"} binding missing. ` +
+          "Refusing to silently drop entity. Configure the Cloudflare Secrets Store key."
+      );
+    }
+    {
       const spineEntity = {
         id: resolvedId,
         tenant_id: tenantId,

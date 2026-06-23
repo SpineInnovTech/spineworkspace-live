@@ -92,9 +92,11 @@ binding = "AI"
 binding = "VECTORIZE_INDEX"
 index_name = "integratewise-knowledge"
 
-# Triage Center AI: hourly, daily, weekly consolidation schedules
-# [triggers]
-# crons = ["0 * * * *"]
+# Triage Center AI: single hourly tick drives hourly/daily/weekly tiers.
+# handleScheduled() in memory-consolidator.ts derives the tier from UTC time,
+# so one cron is sufficient (do NOT add duplicate crons per tier).
+[triggers]
+crons = ["0 * * * *"]
 
 [env.test]
 name = "knowledge-test"
@@ -230,7 +232,10 @@ binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-
+# Memory consolidation/aging cron (named envs do NOT inherit base [triggers]).
+# One hourly tick; handleScheduled() derives hourly/daily/weekly tier from UTC.
+[env.prod.triggers]
+crons = ["0 * * * *"]
 
 [dev]
 inspector_port = 9249
