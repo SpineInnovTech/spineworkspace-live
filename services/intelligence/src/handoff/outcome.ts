@@ -32,7 +32,7 @@ export async function handleOutcomeIngestion(
 
   const input = parsed.data;
   const now = new Date().toISOString();
-  const eventId = input.id || `oe-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const eventId = `oe-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
   // 1. Verify the handoff package exists and belongs to this tenant
   const pkg = await env.D1.prepare(
