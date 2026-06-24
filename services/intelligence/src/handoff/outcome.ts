@@ -6,7 +6,8 @@
  * triggers state transition, and emits return-loop event for memory promotion.
  */
 
-import { OutcomeEventSchema, type HandoffState } from "@integratewise/types";
+import { type HandoffState } from "@integratewise/types";
+import { OutcomeEventSchema } from "./outcome-ingestion.js";
 import { transitionTo } from "./state-machine.js";
 
 export interface OutcomeEnv {
