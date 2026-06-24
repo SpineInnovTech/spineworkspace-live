@@ -8,7 +8,7 @@
  * Requirements: 1.7
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { dispatch, type DispatchablePackage } from "./dispatch";
 
 // Mock env with D1 and optional KV

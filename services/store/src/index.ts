@@ -25,58 +25,6 @@ type Variables = {
   tenantId: string;
 };
 
-// ============================================================================
-// v3.6: Supabase REST API Helpers
-// ============================================================================
-
-async function supabaseQuery(
-  url: string,
-  key: string,
-  table: string,
-  query: string
-): Promise<any[]> {
-  try {
-    const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-    });
-    if (!res.ok) return [];
-    return res.json();
-  } catch {
-    return [];
-  }
-}
-
-async function supabaseMutate(
-  url: string,
-  key: string,
-  table: string,
-  method: string,
-  body?: any,
-  query?: string
-): Promise<any> {
-  try {
-    const endpoint = query ? `${url}/rest/v1/${table}?${query}` : `${url}/rest/v1/${table}`;
-    const res = await fetch(endpoint, {
-      method,
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
-
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 app.use("*", cors());
@@ -133,37 +81,10 @@ app.post("/store/files", async (c) => {
   if (!parsed.success)
     return c.json({ error: "Invalid parameters", details: parsed.error.format() }, 400);
 
-  const { name, content_type, size, metadata } = parsed.data;
   const fileId = crypto.randomUUID();
 
-  try {
-    if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-      // D1/R2 is primary for files now.
-      return c.json({ success: true, id: fileId, note: "legacy supabase skipped" });
-    }
-    // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "files", "POST", {
-      id: fileId,
-      tenant_id: tenantId,
-      name,
-      content_type: content_type || "application/octet-stream",
-      size_bytes: size || 0,
-      entity_type: metadata?.entity_type || null,
-      entity_id: metadata?.entity_id || null,
-      metadata: metadata || {},
-      status: "pending_upload",
-    });
-
-    return c.json({
-      success: true,
-      data: {
-        file_id: fileId,
-        upload_url: `/store/files/${fileId}/upload`,
-      },
-    });
-  } catch (err: any) {
-    return c.json({ error: "Database error", message: err.message }, 500);
-  }
+  // D1/R2 is primary for files now; legacy Supabase metadata path removed.
+  return c.json({ success: true, id: fileId, note: "legacy supabase skipped" });
 });
 
 /**
@@ -171,52 +92,10 @@ app.post("/store/files", async (c) => {
  */
 app.put("/store/files/:id/upload", async (c) => {
   const tenantId = c.get("tenantId");
-  const fileId = c.req.param("id");
-  const content = await c.req.arrayBuffer();
-
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-  try {
-    // 1. Check if file record exists (v3.6: Query Supabase - SINGLE SOURCE OF TRUTH)
-    if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-      return c.json({ files: [], note: "legacy supabase skipped" });
-    }
-    const files = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
-      "files",
-      `id=eq.${fileId}&tenant_id=eq.${tenantId}&limit=1`
-    );
-
-    const file = files?.[0] as { name: string; content_type: string } | undefined;
-    if (!file) return c.json({ error: "File not found" }, 404);
-
-    // 2. Upload to R2
-    const r2Key = `${tenantId}/${fileId}/${file.name}`;
-    await c.env.R2_BUCKET.put(r2Key, content, {
-      httpMetadata: { contentType: file.content_type },
-    });
-
-    // 3. Update status to ready (v3.6: Update Supabase - SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
-      "files",
-      "PATCH",
-      {
-        status: "ready",
-        updated_at: new Date().toISOString(),
-      },
-      `id=eq.${fileId}`
-    );
-
-    // 4. Trigger Knowledge Ingestion (Async)
-    c.executionCtx.waitUntil(triggerKnowledgeIngest(c.env, tenantId, fileId, file.name, content));
-
-    return c.json({ success: true, file_id: fileId, status: "ready" });
-  } catch (err: any) {
-    return c.json({ error: "Upload failed", message: err.message }, 500);
-  }
+  // Legacy Supabase-backed upload path removed; use POST /v1/store/upload (D1/R2).
+  return c.json({ files: [], note: "legacy supabase skipped" });
 });
 
 /**
@@ -224,24 +103,10 @@ app.put("/store/files/:id/upload", async (c) => {
  */
 app.get("/store/files/:id", async (c) => {
   const tenantId = c.get("tenantId");
-  const fileId = c.req.param("id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-    return c.json({ error: "Supabase not configured" }, 503);
-  }
-
-  // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-  const files = await supabaseQuery(
-    c.env.SUPABASE_URL,
-    c.env.SUPABASE_SERVICE_KEY,
-    "files",
-    `id=eq.${fileId}&tenant_id=eq.${tenantId}&limit=1`
-  );
-
-  const file = files?.[0];
-  if (!file) return c.json({ error: "File not found" }, 404);
-  return c.json({ success: true, data: file });
+  // Legacy Supabase-backed file lookup removed; D1-backed lookup pending migration.
+  return c.json({ error: "File store not configured" }, 503);
 });
 
 /**
@@ -251,19 +116,8 @@ app.get("/store/files", async (c) => {
   const tenantId = c.get("tenantId");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-    return c.json({ success: true, data: [] });
-  }
-
-  // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-  const files = await supabaseQuery(
-    c.env.SUPABASE_URL,
-    c.env.SUPABASE_SERVICE_KEY,
-    "files",
-    `tenant_id=eq.${tenantId}&order=created_at.desc`
-  );
-
-  return c.json({ success: true, data: files });
+  // Legacy Supabase listing removed; D1-backed listing pending migration.
+  return c.json({ success: true, data: [] });
 });
 
 /**
@@ -277,27 +131,10 @@ app.post("/v1/store/upload", async (c) => {
   try {
     const formData = await c.req.formData();
     const file = formData.get("file") as File | null;
-    const metadataStr = formData.get("metadata") as string | null;
 
     if (!file) return c.json({ error: "No file provided" }, 400);
 
-    const metadata = metadataStr ? JSON.parse(metadataStr) : {};
     const fileId = crypto.randomUUID();
-
-    // 1. Record in Supabase (v3.6: SINGLE SOURCE OF TRUTH)
-    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_KEY) {
-      await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "files", "POST", {
-        id: fileId,
-        tenant_id: tenantId,
-        name: file.name,
-        content_type: file.type || "application/octet-stream",
-        size_bytes: file.size,
-        entity_type: metadata.entity_type || null,
-        entity_id: metadata.entity_id || null,
-        metadata,
-        status: "ready",
-      });
-    }
 
     // 2. Upload to R2
     const r2Key = `${tenantId}/${fileId}/${file.name}`;
