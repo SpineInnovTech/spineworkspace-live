@@ -265,7 +265,7 @@ app.get("/conversations", async (c) => {
     queryStr += ` ORDER BY updated_at DESC LIMIT ? OFFSET ?`;
     params.push(limit, offset);
 
-    const { data: conversations } = await c.env.DB.prepare(queryStr)
+    const { results: conversations } = await c.env.DB.prepare(queryStr)
       .bind(...params)
       .all();
 
@@ -377,22 +377,20 @@ app.patch("/conversations/:id", async (c) => {
   const now = new Date().toISOString();
 
   try {
-    // v3.6: Update Supabase (SINGLE SOURCE OF TRUTH)
-    const updateData: Record<string, any> = {};
+    // DECISION 22 — Cloudflare-only product plane: update D1 directly.
+    const sets: string[] = [];
+    const binds: any[] = [];
+    if (title !== undefined) { sets.push("title = ?"); binds.push(title); }
+    if (status !== undefined) { sets.push("status = ?"); binds.push(status); }
+    if (metadata !== undefined) { sets.push("metadata = ?"); binds.push(JSON.stringify(metadata)); }
+    sets.push("updated_at = ?");
+    binds.push(now);
 
-    if (title !== undefined) updateData.title = title;
-    if (status !== undefined) updateData.status = status;
-    if (metadata !== undefined) updateData.metadata = metadata;
-    updateData.updated_at = now;
-
-    await supabaseMutate(
-      c.env.SUPABASE_URL || "",
-      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
-      "ai_conversations",
-      "PATCH",
-      updateData,
-      `id=eq.${conversationId}&tenant_id=eq.${tenantId}&user_id=eq.${userId}`
-    );
+    await c.env.DB.prepare(
+      `UPDATE ai_conversations SET ${sets.join(", ")} WHERE id = ? AND tenant_id = ? AND user_id = ?`
+    )
+      .bind(...binds, conversationId, tenantId, userId)
+      .run();
 
     return c.json({ success: true });
   } catch (err: any) {
@@ -556,9 +554,7 @@ app.post("/conversations/:id/archive", async (c) => {
         const { triageConversation } = await import("./triage-bot");
         const triageResult = await triageConversation(conversationId, tenantId, userId, {
           DB: c.env.DB,
-          DATABASE_URL: c.env.SUPABASE_URL
-            ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
-            : "",
+          DATABASE_URL: "",
           AI: (c.env as any).AI,
           OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
           SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,
@@ -830,9 +826,7 @@ app.post("/conversations/:id/extract-memories", async (c) => {
     const { triageConversation } = await import("./triage-bot");
     const triageResult = await triageConversation(conversationId, tenantId, userId, {
       DB: c.env.DB,
-      DATABASE_URL: c.env.SUPABASE_URL
-        ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
-        : "",
+      DATABASE_URL: "",
       AI: (c.env as any).AI,
       OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
       SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,

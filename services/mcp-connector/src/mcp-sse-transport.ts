@@ -22,7 +22,7 @@ import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 /**
  * Handle GET /sse — establish SSE connection and return endpoint info
  */
-export function handleSseConnect(request: Request, baseUrl: string): Response {
+export function handleSseConnect(_request: Request, baseUrl: string): Response {
   const sessionId = crypto.randomUUID();
   const messageEndpoint = `${baseUrl}/sse/message?sessionId=${sessionId}`;
 
