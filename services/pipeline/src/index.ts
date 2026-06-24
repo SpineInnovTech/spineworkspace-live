@@ -1147,23 +1147,6 @@ export async function fetchSingleSpineRowFromD1(
   throw new Error(`Entity ${id} of type ${entityType} not found in Edge Spine ${domain}`);
 }
 
-/**
- * Build an EdgeEntity payload from a raw Supabase entity row.
- * This is the canonical shape that D1 stores.
- */
-function toEdgeEntity(row: Record<string, any>): EdgeEntity {
-  return {
-    id: row.id,
-    tenant_id: row.tenant_id,
-    type: row.type || row.entity_type || "unknown",
-    source_tool: row.source_tool || row.source || "unknown",
-    source_id: row.source_id || row.id,
-    data: JSON.stringify(row.data ?? {}),
-    version: row.version ?? 1,
-    updated_at: row.updated_at || new Date().toISOString(),
-  };
-}
-
 function parseScalar(raw: string): PrimitiveFilter {
   const value = raw.trim();
   if (value === "true") return true;
