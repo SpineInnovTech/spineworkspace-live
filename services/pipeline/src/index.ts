@@ -134,17 +134,6 @@ function json(data: unknown, init: ResponseInit = {}): Response {
 //
 // Pattern: fire-and-forget via ctx.waitUntil() so it never blocks the primary path.
 
-interface EdgeEntity {
-  id: string;
-  tenant_id: string;
-  type: string;
-  source_tool: string;
-  source_id: string;
-  data: string; // JSON string
-  version: number;
-  updated_at: string;
-}
-
 interface EdgeSignal {
   id: string;
   tenant_id: string;
