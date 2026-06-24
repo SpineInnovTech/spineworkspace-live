@@ -5,6 +5,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## [0.5.0] - 2026-06-24
+
+### Added — GTM Motion & Landing Page (platform.integrate-voice.ai)
+
+- **Landing page** now at root `/` (not `/landing`): schema hydration flow visualization
+- **GTM motion documentation** (`docs/GTM_MOTION.md`): positioning, funnel, technical proof, competitive matrix
+- **Founder dashboard** at `/dashboard`: real-time business metrics + system health (Connector sync %, worker uptime, D1 queries, API latency)
+- **Schema-generation AI flow** documented: identity provider → schema hydrate → tenant init → first tool connect (single "authorize" click)
+
+### Fixed — Landing Page Routing
+
+- Landing page moved from `/landing` to `/` (root entry point)
+- Root previously redirected to `/app`; now serves public landing page directly
+- App workspace entry point is now `/app` (was `/`)
+- All public routes (landing, dashboard) bypass AppShell auth gate
+
+### Documentation
+
+- `docs/GTM_MOTION.md`: Full GTM positioning, messaging by audience, funnel, success metrics, competitive analysis
+- Updated README with platform surfaces + memory/logging architecture
+- Added `CONTRIBUTING.md`: development standards, tenant isolation rules, code hygiene
+- Added `LOGGING_AND_AUDIT.md`: complete audit logging architecture + compliance model
+
+---
+
 ## [0.4.0] - 2026-04-10
 
 ### Added — India/Dubai Market Connectors
