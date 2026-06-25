@@ -45,7 +45,7 @@ import {
   Gauge,
   Brain,
   User,
-  Package,
+  Box,
   Heart,
   ChevronUp,
 } from "lucide-react"
@@ -295,7 +295,7 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
         </div>
 
         {renderLink("/products", <ShoppingBag className="h-5 w-5" />, "Products")}
-        {renderLink("/services", <Package className="h-5 w-5" />, "Services")}
+        {renderLink("/services", <Box className="h-5 w-5" />, "Services")}
         {renderLink("/sales", <ShoppingCart className="h-5 w-5" />, "Sales Hub")}
 
         <div>
