@@ -52,6 +52,7 @@ import {
 import { useState } from "react"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
 import { Badge } from "@/components/ui/badge"
+import { LayerSwitcher } from "@/components/layer-switcher"
 
 interface SidebarProps {
   onSearchClick: () => void
