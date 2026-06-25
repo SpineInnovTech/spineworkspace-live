@@ -7,15 +7,13 @@
 
 type EnvConfig = {
   // Public (available in browser)
-  NEXT_PUBLIC_SUPABASE_URL: string
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: string
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: string
 
   // Server-only (never expose to browser)
-  SUPABASE_SERVICE_ROLE_KEY?: string
+  CLERK_SECRET_KEY: string
+  CLERK_WEBHOOK_SECRET?: string
   DATABASE_URL?: string
   NEON_DATABASE_URL?: string
-  STRIPE_SECRET_KEY?: string
-  CLERK_SECRET_KEY?: string
   OPENAI_API_KEY?: string
   BRAINSTORMING_WEBHOOK_SECRET?: string
 
@@ -40,36 +38,34 @@ function parseEnv(): EnvConfig | null {
 
   const errors: string[] = []
 
-  // Required public vars with defaults for zero-dependency mode
-  const NEXT_PUBLIC_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"
-  const NEXT_PUBLIC_SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key"
+  // Required Clerk vars
+  const NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || ""
+  const CLERK_SECRET_KEY = process.env.CLERK_SECRET_KEY || ""
 
   // Validate in dev mode
   if (isDev) {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-      errors.push("NEXT_PUBLIC_SUPABASE_URL is missing")
+    if (!NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+      errors.push("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is missing")
     }
-    if (!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      errors.push("NEXT_PUBLIC_SUPABASE_ANON_KEY is missing")
+    if (!CLERK_SECRET_KEY) {
+      errors.push("CLERK_SECRET_KEY is missing")
     }
   }
 
   if (errors.length > 0 && isDev) {
     console.error("❌ Environment validation failed:")
     errors.forEach((e) => console.error(`  - ${e}`))
-    console.error("\n💡 Hint: Copy .env.example to .env.local and fill in the values")
+    console.error("\n💡 Hint: Get your keys from https://dashboard.clerk.com")
   } else if (errors.length > 0 && !isDev) {
     console.warn("⚠️ Running with incomplete environment configuration")
   }
 
   return {
-    NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+    CLERK_SECRET_KEY,
+    CLERK_WEBHOOK_SECRET: process.env.CLERK_WEBHOOK_SECRET,
     DATABASE_URL: process.env.DATABASE_URL || process.env.POSTGRES_URL,
     NEON_DATABASE_URL: process.env.NEON_DATABASE_URL || process.env.NEON_POSTGRES_URL,
-    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
-    CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     BRAINSTORMING_WEBHOOK_SECRET: process.env.BRAINSTORMING_WEBHOOK_SECRET,
     SLACK_WEBHOOK_URL: process.env.SLACK_WEBHOOK_URL,
@@ -90,18 +86,14 @@ export const ENV = parseEnv()
 export const getEnv = () => ENV
 
 // Helper to check if specific features are configured
-export const isSupabaseConfigured = () =>
+export const isClerkConfigured = () =>
   Boolean(
-    ENV?.NEXT_PUBLIC_SUPABASE_URL &&
-      ENV?.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
-      !ENV.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder"),
+    ENV?.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
+      ENV?.CLERK_SECRET_KEY &&
+      !ENV.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.includes("placeholder"),
   )
 
-export const isServiceRoleConfigured = () => Boolean(ENV?.SUPABASE_SERVICE_ROLE_KEY)
-
 export const isDatabaseConfigured = () => Boolean(ENV?.DATABASE_URL || ENV?.NEON_DATABASE_URL)
-
-export const isStripeConfigured = () => Boolean(ENV?.STRIPE_SECRET_KEY)
 
 export const isOpenAIConfigured = () => Boolean(ENV?.OPENAI_API_KEY)
 

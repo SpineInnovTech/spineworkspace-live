@@ -4,7 +4,7 @@
 // - If authenticated → ensure workspace and redirect to /onboarding (first-time) or /dashboard
 
 import { redirect } from "next/navigation"
-import { getSession, computeNextTarget } from "@/lib/auth"
+import { getSession, computeNextTarget } from "@/lib/clerk-auth"
 import { ensureWorkspace } from "@/lib/workspace"
 
 export const dynamic = "force-dynamic"

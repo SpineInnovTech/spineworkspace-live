@@ -1,5 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
+import { ClerkProvider } from "@clerk/nextjs"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -43,18 +44,20 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body className="font-sans antialiased">
-        <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
-          <RBACProvider defaultRole="member">
-            <DepartmentProvider defaultDepartment="personal">
-              {children}
-            </DepartmentProvider>
-          </RBACProvider>
-        </ThemeProvider>
-        <Analytics />
-        <SpeedInsights />
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en" className={inter.variable} suppressHydrationWarning>
+        <body className="font-sans antialiased">
+          <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
+            <RBACProvider defaultRole="member">
+              <DepartmentProvider defaultDepartment="personal">
+                {children}
+              </DepartmentProvider>
+            </RBACProvider>
+          </ThemeProvider>
+          <Analytics />
+          <SpeedInsights />
+        </body>
+      </html>
+    </ClerkProvider>
   )
 }

@@ -1,5 +1,5 @@
 import type React from "react"
-import { getSession, isAdminUser } from "@/lib/auth"
+import { getSession, isAdminUser } from "@/lib/clerk-auth"
 import { AppShell } from "@/components/app-shell"
 import { SidebarMailerLite } from "@/components/sidebar-mailerlite"
 

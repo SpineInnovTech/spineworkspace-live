@@ -1,5 +1,5 @@
 import { CommandCenter } from "@/components/command-center"
-import { getSession } from "@/lib/auth"
+import { getSession } from "@/lib/clerk-auth"
 import { redirect } from "next/navigation"
 
 export const dynamic = "force-dynamic"
