@@ -8,6 +8,8 @@ import { DepartmentProvider } from "@/lib/department/context"
 import "./globals.css"
 import { Inter } from "next/font/google"
 
+export const dynamic = "force-dynamic"
+
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
