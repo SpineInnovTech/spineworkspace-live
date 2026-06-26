@@ -48,6 +48,7 @@ import {
   Box,
   Heart,
   ChevronUp,
+  MessageSquare,
 } from "lucide-react"
 import { useState } from "react"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
@@ -149,6 +150,7 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
           Core
         </div>
         {renderLink("/today", <Home className="h-5 w-5" />, "Today")}
+        {renderLink("/chat", <MessageSquare className="h-5 w-5" />, "Chat with Spine")}
         {renderLink("/tasks", <FolderKanban className="h-5 w-5" />, "Work Queue")}
         {renderLink("/iq-hub", <Brain className="h-5 w-5" />, "IQ Hub")}
         {renderLink("/integrations", <Webhook className="h-5 w-5" />, "Integrations")}
