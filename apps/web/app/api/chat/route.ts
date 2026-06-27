@@ -1,87 +1,78 @@
+/**
+ * Chat API Routes — Proxy to Gateway v1 Contract
+ * 
+ * These routes bridge the Next.js frontend to the locked Gateway backend.
+ * All chat communication flows through: POST /api/v1/chat/message
+ * 
+ * Architecture:
+ *   Next.js App → POST /api/chat → Gateway POST /api/v1/chat/message
+ *   Next.js App → GET  /api/chat → Gateway GET  /api/v1/chat/history
+ */
+
 import { NextRequest, NextResponse } from "next/server"
 import { getSession } from "@/lib/clerk-auth"
 
-interface ChatMessage {
-  role: "user" | "assistant"
-  content: string
-}
-
-interface ChatRequest {
-  messages: ChatMessage[]
-  threadId: string
-  userId: string
-}
+const GATEWAY_URL = process.env.GATEWAY_URL || "https://integratewise-gateway.workers.dev"
 
 /**
  * POST /api/chat
  * 
- * Handles chat requests from the L1 Chat Shell.
+ * Send message to Gateway and receive AI response with context.
  * 
- * Flow:
- * 1. Validate user session
- * 2. Query Spine for context (events, memory, entities)
- * 3. Route to appropriate AI model (Core Engine)
- * 4. Generate response with sources + actions
- * 5. Store in chat history
- * 6. Return to client
+ * Request body:
+ *   - threadId: string (required)
+ *   - content: string (required, the user's message)
+ *   - context: object (optional, additional context for AI)
+ * 
+ * Response:
+ *   - message: ChatMessage (AI response with sources and actions)
+ *   - updatedThread: ChatThread (updated thread metadata)
  */
 export async function POST(request: NextRequest) {
   try {
-    // Validate session
     const session = await getSession()
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const body: ChatRequest = await request.json()
-    const { messages, threadId, userId } = body
+    const { threadId, content, context } = await request.json()
 
-    if (!messages || messages.length === 0) {
+    if (!threadId || !content) {
       return NextResponse.json(
-        { error: "No messages provided" },
+        { error: "threadId and content required" },
         { status: 400 }
       )
     }
 
-    // Get the last user message
-    const lastMessage = messages[messages.length - 1]
-    if (lastMessage.role !== "user") {
-      return NextResponse.json(
-        { error: "Last message must be from user" },
-        { status: 400 }
-      )
-    }
+    // Get the session token (from your auth system)
+    // In production, this would be an actual JWT or session token
+    const authToken = request.headers.get("Authorization") || `Bearer ${session.sessionId}`
 
-    // TODO: In production, this would:
-    // 1. Query Spine for context events (GET /events?source=*)
-    // 2. Get memory scopes (org/work/personal)
-    // 3. Route through Core Engine AI Router
-    // 4. Generate tasks if action is requested
-    // 5. Return sources + suggested actions
-
-    // For now, return a simulated response
-    const response = {
-      role: "assistant" as const,
-      content: `I received your message: "${lastMessage.content}"\n\nIn production, I would:\n1. Query your Spine events\n2. Access memory scopes\n3. Route to appropriate AI model\n4. Return context-aware response\n5. Suggest actionable tasks`,
-      sources: ["Spine Events", "Memory Scope: Org", "Task Engine"],
-      actions: ["Create Task", "Update Memory", "Extract Insights"],
-      metadata: {
-        threadId,
-        userId,
-        model: "gpt-4o",
-        latency: 1234,
-        tokensUsed: 456,
+    // Call Gateway: POST /api/v1/chat/message
+    const gatewayResponse = await fetch(`${GATEWAY_URL}/api/v1/chat/message`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": authToken,
       },
+      body: JSON.stringify({
+        threadId,
+        content,
+        context,
+      }),
+    })
+
+    if (!gatewayResponse.ok) {
+      const error = await gatewayResponse.json()
+      return NextResponse.json(error, { status: gatewayResponse.status })
     }
 
-    return NextResponse.json(response)
+    const data = await gatewayResponse.json()
+    return NextResponse.json(data)
   } catch (error) {
-    console.error("[API /chat] Error:", error)
+    console.error("[API /chat POST] Error:", error)
     return NextResponse.json(
-      { error: "Internal server error" },
+      { code: "INTERNAL_ERROR", message: "Failed to send message" },
       { status: 500 }
     )
   }
@@ -90,55 +81,59 @@ export async function POST(request: NextRequest) {
 /**
  * GET /api/chat
  * 
- * Retrieve chat history for a thread.
+ * Retrieve chat history for a thread from Gateway.
  * 
  * Query params:
  *   - threadId: string (required)
  *   - limit: number (optional, default 50)
  *   - offset: number (optional, default 0)
+ * 
+ * Response:
+ *   - messages: ChatMessage[]
+ *   - thread: ChatThread
+ *   - totalCount: number
+ *   - hasMore: boolean
  */
 export async function GET(request: NextRequest) {
   try {
-    // Validate session
     const session = await getSession()
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const searchParams = request.nextUrl.searchParams
     const threadId = searchParams.get("threadId")
-    const limit = parseInt(searchParams.get("limit") ?? "50")
-    const offset = parseInt(searchParams.get("offset") ?? "0")
+    const limit = searchParams.get("limit") ?? "50"
+    const offset = searchParams.get("offset") ?? "0"
 
     if (!threadId) {
-      return NextResponse.json(
-        { error: "threadId required" },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "threadId required" }, { status: 400 })
     }
 
-    // TODO: In production, fetch from database
-    // const messages = await db.chatMessages.findMany({
-    //   where: { threadId, userId: session.user.id },
-    //   orderBy: { createdAt: "desc" },
-    //   take: limit,
-    //   skip: offset,
-    // })
+    const authToken = request.headers.get("Authorization") || `Bearer ${session.sessionId}`
 
-    return NextResponse.json({
-      threadId,
-      messages: [],
-      total: 0,
-      limit,
-      offset,
-    })
+    // Call Gateway: GET /api/v1/chat/history
+    const gatewayResponse = await fetch(
+      `${GATEWAY_URL}/api/v1/chat/history?threadId=${threadId}&limit=${limit}&offset=${offset}`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": authToken,
+        },
+      }
+    )
+
+    if (!gatewayResponse.ok) {
+      const error = await gatewayResponse.json()
+      return NextResponse.json(error, { status: gatewayResponse.status })
+    }
+
+    const data = await gatewayResponse.json()
+    return NextResponse.json(data)
   } catch (error) {
-    console.error("[API /chat] GET Error:", error)
+    console.error("[API /chat GET] Error:", error)
     return NextResponse.json(
-      { error: "Internal server error" },
+      { code: "INTERNAL_ERROR", message: "Failed to fetch history" },
       { status: 500 }
     )
   }
