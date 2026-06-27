@@ -67,25 +67,42 @@ integratewise-live/
 
 ## Architecture
 
-**Layer Stack (canonical — `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`):**
+> **Canonical reference:** Platform Architecture v1.0 (FINAL) — "INTEGRATEWISE CONTINUITY BRIDGE"
+> Subtitle: *The Continuity Platform for Humans, AI, Agents and Connected Systems*
+> Prior L0–L7 user layer model is still valid for UI surfaces; the 16-component model below is the full platform view.
 
-- **L0 Onboarding** — identity, workspace, sources → Spine hydration (includes the "Building your Spine…" loader sub-step)
-- **L0.5 Always-On Operating Layer** — system health, jobs, routing, policies, guardrails, continuity. No UI; outputs surface in L1/L2. (`iw-agent-runtime` crons/DO alarms + `services/workflow`)
-- **L1 User Workbench** — Personal + Work role-scoped projections
-- **L2 Intelligence Overlay** — ⌘J Awareness Drawer (signals, approvals, context)
-- **L3 Twin Workbench** — native chat surface on Cloudflare AI SDK runtime (`twin-workbench.tsx` + `hooks/use-twin-chat.ts`, streaming `POST /api/v1/cognitive/twin/:userId/chat`). NO OpenWebUI, NO Agent Zero. Pending: reroute remaining "Open Twin" entry points (which still open OWUI) to the native surface; add voice + proposals-in-context
-- **L4 Knowledge Workbench** — connected knowledge ecosystem (projection only; truth stays in Spine)
-- **L5 Operations Workbench** — plan execution sequences, track operational state
-- **L6 Execution / Handoff Workbench** — dispatch approved work / hand off playbooks
-- **L7 Governance Workbench** — approvals, proposals, promotions, evidence, audit (HARD GATE)
+**16-Component Platform Architecture (v1.0 FINAL):**
 
-**Engine Loop:** LOAD → NORMALIZE → STORE (Spine) → THINK → REVIEW & APPROVE (GOVERN) → ACT → REPEAT
+| # | Component | What it does |
+|---|-----------|-------------|
+| 0 | **Tenant Lifecycle** | Voice/Clerk → Tenant Record (D1) → Schema AI → Connector (Nango) → Schema AI payload → Spine Hydration → First Entity written |
+| 1 | **Customer Ecosystem** | All connected tools: CRM, Comms, Engineering, Finance, Support, Productivity, Data & AI, Storage, Custom APIs |
+| 2 | **Surface Layer** | Frontends — disposable, replaceable, white-labelable. Cloudflare Pages (native), Replit (dev), Customer Portal, Platform Embed, Future UI (mobile/desktop) |
+| 3 | **Gateway Layer** | ONE Worker: `integratewise-gateway`. 10 contract endpoints. Auth: API Keys (external) + JWT (internal). Rate limit / quotas. |
+| 4 | **Identity & Organization** | Orgs · Tenants · Users · Roles & Permissions · API Keys · Service Identities |
+| 5 | **Continuity Bridge** | Connect & Sync: Connector Pool (Nango) · OAuth & Token Vault · MCP Pool (Servers) · Discovery Catalog · Sync & Webhooks · Change Capture · Normalization Engine · Schema AI |
+| 6 | **Adaptive Spine** | System of Record: Entity360 Canonical Entities · Relationships Graph · Signals (Events & State) · Goals & Outcomes · Metrics & KPIs · Lineage & Audit Links |
+| 7 | **Context Assembly** | Intelligence Fabric: Entity Resolution · Memory Retrieval · Relationship Traversal · Tool Retrieval · Capability Discovery · Prompt Assembly · Context Window · Context Window Optimization · Evidence Retrieval |
+| 8 | **Shared Memory** | Boundaries & Ownership: Personal (user-owned, private) · Work (team/project, scoped) · Organization (org-wide, institutional) · AI/Twin (model & agent memory) · Relationship (people, accounts, interactions) |
+| 9 | **Capability Engine** | What can be done — 7 domains: Customer Success · Sales · Finance · Operations · Productivity · Executive · Architecture · Developer |
+| 10 | **Governance Layer** | Approval & Control: Proposal Engine · Approvals (HITL) · Policies & Rules · Confidence Scoring · Evidence & Justification · Audit & Lineage · Escalation Rules · Versioning & History |
+| 11 | **Capability Runtime** | Execution Layer: MCP Runtime (Tool Servers) · ADK Runtime (Agent Dev & Orchestration) · Workflow Runtime (Plans, Flows, Automations) · Agent Runtime (Execution & Coordination). Providers: Tool Runtime · Event Runtime · Provider Runtime · Job Scheduler · Queue Workers |
+| 12 | **Projection Registry** | How it appears — lenses: SaLens · CS Lens · Finance Lens · Executive Lens · Architecture Lens · Governance Lens · Personal Lens · Developer Lens. Every capability projected differently per role/device. |
+| 13 | **Registry Layer** | Discovery & Catalog: Connector Registry · MCP Registry · Tool Registry · Capability Registry · Skill Registry · Agent Registry · Provider Registry · Endpoint Registry · Schema Registry · Schema & Governance Policies |
+| 14 | **Continuity Engine** | The Lifecycle — 7 stages: 1. Memory Intake (everything observed becomes observation) → 2. Classification (what kind of signal?) → 3. Validation (evidence, confidence, policy-compliant?) → 4. Promotion (human approval if needed) → 5. Memory Store (persisted institutional memory) → 6. Continuity Graph (everything connected with meaning) → 7. Memory Decay (not everything lives forever — observations expire, decisions live long, hypotheses versioned, noise discarded) |
+| 15 | **Data & Infrastructure** | Durable & Owned: D1 (Spine DB, canonical truth, ACID, partitioned, append-only) · Durable Objects (twin state, workflows, coordination) · KV (sessions, cache, hot projections, entity views, aggregates) · R2 (files, artifacts, raw events, workflow data, audit logs) · Vectorize (embeddings, semantic index, hybrid search, RAG foundation) · AI Search (docs, full text, quick retrieval) · Queues (events, ingest jobs, async workflows, retries, DLQ) |
+| 16 | **Endpoint Registry** | Living API Contract — in Spine Cache (KV) + D1. Read by: Gateways, Agents, Frontends, Docs, Tests. Columns: Path & Method · Service Owner · Auth Type · Version · Description · Status · Surface Access · When · Change Summary |
 
-**Three Data Flows:** Flow A (Structured Tool Data) | Flow B (Unstructured Docs) | Flow C (AI Chat via MCP — always HITL)
+**Gateway Contract Endpoints (Layer 3):**
+`POST /api/v1/entity/:type/:id` (Entity 360) · `POST /api/v1/memory/query` (Memory Search) · `POST /api/v1/twin/propose` (Twin Propose) · `POST /api/v1/signals` · `POST /api/v1/insights` · `POST /api/v1/predictions` · `POST /api/v1/handoff` · `WS /api/v1/stream` (Real-time) · `MCP /api/v1/mcp` (MCP Server) · `GET /api/v1/health`
 
-**8-Stage Normalizer:** Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer
+**Continuity Engine Lifecycle:** INTAKE → CLASSIFY → VALIDATE → PROMOTE → STORE → GRAPH → DECAY
 
-**Govern is a HARD GATE:** No approval token = No execution. No exceptions.
+**Govern is a HARD GATE:** No approval token (`x-approval-token`) = No execution. No exceptions.
+
+**Cross-Cutting (Always On):** Security (WAF/Rate Limit, DDoS, TLS, Secrets CF, Zero Trust) · Observability (Logs, Metrics, Traces, Alerts, Audit Trails) · Reliability (Idempotency, Retries, DLQ, Backpressure) · Compliance (Audit & Lineage, Data Retention, Field Level Security, Encryption, Tenant Isolation)
+
+**Nango (Credential Wall):** OAuth tokens per tool + org · Per-tenant/per-tool isolation · Refresh/rotation/revocation · Proxy requests to external APIs
 
 ### Dashboard data path (D1-direct projections — "first victory")
 
