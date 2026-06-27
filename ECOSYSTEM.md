@@ -1,6 +1,7 @@
 # IntegrateWise Ecosystem Map
 
-> Version: 1.0.0 | Date: 2026-06-03 | Authority: Nirmal (Founder)
+> Version: 1.1.0 | Date: 2026-06-27 | Authority: Nirmal (Founder)
+> Aligned to: Platform Architecture v1.0 FINAL — "INTEGRATEWISE CONTINUITY BRIDGE"
 > This file exists in every repo. Any agent reading it immediately knows the full ecosystem.
 >
 > **⚠️ Current truth (2026-06-12, supersedes the 2026-06-03 data-layer notes below):** Product name
@@ -96,6 +97,18 @@ Twin NEVER writes to Spine directly.
 All writes: Twin proposes → Govern (HARD GATE, x-approval-token) → Hermes executes → D1 writeback.
 ```
 > DECISION 22: No Supabase in write path. All memory: Cloudflare D1/KV/R2/DO.
+
+---
+
+## The Outcome (v1.0 FINAL)
+
+The IW Continuity Bridge delivers:
+- **Warm starts, never cold** — context is always assembled before the user asks
+- **No data silos** — every tool normalized through the Adaptive Spine
+- **Explainable AI** — every proposal traces to evidence and lineage
+- **Governed automation** — no execution without human approval (x-approval-token)
+- **Compounding intelligence** — memory decays intelligently; what matters persists
+- **Your truth, your continuity** — the Spine is yours; projections are views of it
 
 ---
 
