@@ -1,10 +1,16 @@
 # IntegrateWise — IW Continuity Bridge Agent Guide
 
-> **Architecture v3.7 (June 2026 state)** — last updated June 11, 2026
+> **Architecture v3.8.0 (June 2026 state)** — last updated June 27, 2026
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
 > **Authority:** This guide must stay consistent with the constitutional doctrine in
 > `IntegrateWise - Memory/Intake/AGENTS.md`. If anything here conflicts with a locked
 > DECISION there, the constitutional doc wins — fix this file.
+>
+> **v3.8.0 additions over v3.7 (June 19, 2026):**
+> DECISION 24 — 24-hour product completion mandate (all de-Supabase + D1 routing + CZ verification).
+> DECISION 25 — Mandatory session-prep + spine audit pipeline for all agents (audit-spine-*.jsonl).
+> DECISION 26 — CF AI Gateway is the primary inference contract; no direct model calls in workers.
+> DECISION 27 — Agent MCP surfaces and permissions locked (mcp.integratewise.ai scope enforcement).
 
 ## Repository Overview
 
@@ -173,5 +179,5 @@ npx wrangler deploy --config wrangler.toml
 
 ---
 
-**Last Updated:** June 11, 2026
-**Architecture Version:** 3.7 (June 2026 state)
+**Last Updated:** June 27, 2026
+**Architecture Version:** 3.8.0 (June 2026 state — includes DECISIONS 24–27)

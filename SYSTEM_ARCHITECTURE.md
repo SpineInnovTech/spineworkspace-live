@@ -1,5 +1,19 @@
 # IntegrateWise System Architecture
 
+> ⚠️ **TIER C — HISTORICAL SNAPSHOT (Pre-DECISION 22)**
+> This document was written before DECISION 22 (June 12, 2026) locked the product plane
+> as **100% Cloudflare** (D1/KV/R2/Vectorize/AI Search/Durable Objects). It references
+> Supabase as the SSOT and "Supabase Fortress" — both retired by DECISION 22.
+> It also uses "unified intelligence operating system" which is superseded by DECISION 23
+> (product name = **IW Continuity Bridge**; "knowledge workspace" is the plain-language descriptor).
+>
+> **Do not trust this file as current architecture. For authoritative state, read:**
+> - `docs/CANON.md` — canonical doc index
+> - `AGENTS.md` (v3.8.0) — locked decisions 18–27
+> - `docs/architecture/PRODUCT_ARCHITECTURE.md` — product source of truth
+> - `CLAUDE.md` — code-derived guide
+
+
 **Status:** Production v3.8.0  
 **Last Updated:** June 25, 2026  
 **Authority:** Nirmal Prince J (Founder/CEO) + Engineering Team  
