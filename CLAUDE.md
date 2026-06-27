@@ -77,24 +77,26 @@ integratewise-live/
 |---|-----------|-------------|
 | 0 | **Tenant Lifecycle** | Voice/Clerk → Tenant Record (D1) → Schema AI → Connector (Nango) → Schema AI payload → Spine Hydration → First Entity written |
 | 1 | **Customer Ecosystem** | All connected tools: CRM, Comms, Engineering, Finance, Support, Productivity, Data & AI, Storage, Custom APIs |
-| 2 | **Surface Layer** | Frontends — disposable, replaceable, white-labelable. Cloudflare Pages (native), Replit (dev), Customer Portal, Platform Embed, Future UI (mobile/desktop) |
+| 2 | **Surface Layer** | Frontends — disposable, replaceable, white-labelable. Five surface archetypes: Adaptive Workbench · Projection Applications · Embedded Experiences · Partner Applications · White-label Experiences. (Implementation choices — hosting, framework — are a separate operations document.) |
 | 3 | **Gateway Layer** | ONE Worker: `integratewise-gateway`. 10 contract endpoints. Auth: API Keys (external) + JWT (internal). Rate limit / quotas. |
 | 4 | **Identity & Organization** | Orgs · Tenants · Users · Roles & Permissions · API Keys · Service Identities |
 | 5 | **Continuity Bridge** | Connect & Sync: Connector Pool (Nango) · OAuth & Token Vault · MCP Pool (Servers) · Discovery Catalog · Sync & Webhooks · Change Capture · Normalization Engine · Schema AI |
 | 6 | **Adaptive Spine** | System of Record: Entity360 Canonical Entities · Relationships Graph · Signals (Events & State) · Goals & Outcomes · Metrics & KPIs · Lineage & Audit Links |
 | 7 | **Context Assembly** | Intelligence Fabric: Entity Resolution · Memory Retrieval · Relationship Traversal · Tool Retrieval · Capability Discovery · Prompt Assembly · Context Window · Context Window Optimization · Evidence Retrieval |
-| 8 | **Shared Memory** | Boundaries & Ownership: Personal (user-owned, private) · Work (team/project, scoped) · Organization (org-wide, institutional) · AI/Twin (model & agent memory) · Relationship (people, accounts, interactions) |
-| 9 | **Capability Engine** | What can be done — 7 domains: Customer Success · Sales · Finance · Operations · Productivity · Executive · Architecture · Developer |
+| 8 | **Adaptive Memory** | Boundaries & Ownership: Personal (user-owned, private) · Work (team/project, scoped) · Organization (org-wide, institutional) · AI/Twin (model & agent memory) · Relationship (people, accounts, interactions) |
+| 9 | **Capability Engine** | What can be done — business capability domains: Customer Success · Sales · Finance · Operations · Productivity · Executive · Architecture · Developer |
 | 10 | **Governance Layer** | Approval & Control: Proposal Engine · Approvals (HITL) · Policies & Rules · Confidence Scoring · Evidence & Justification · Audit & Lineage · Escalation Rules · Versioning & History |
 | 11 | **Capability Runtime** | Execution Layer: MCP Runtime (Tool Servers) · ADK Runtime (Agent Dev & Orchestration) · Workflow Runtime (Plans, Flows, Automations) · Agent Runtime (Execution & Coordination). Providers: Tool Runtime · Event Runtime · Provider Runtime · Job Scheduler · Queue Workers |
-| 12 | **Projection Registry** | How it appears — lenses: SaLens · CS Lens · Finance Lens · Executive Lens · Architecture Lens · Governance Lens · Personal Lens · Developer Lens. Every capability projected differently per role/device. |
-| 13 | **Registry Layer** | Discovery & Catalog: Connector Registry · MCP Registry · Tool Registry · Capability Registry · Skill Registry · Agent Registry · Provider Registry · Endpoint Registry · Schema Registry · Schema & Governance Policies |
-| 14 | **Continuity Engine** | The Lifecycle — 7 stages: 1. Memory Intake (everything observed becomes observation) → 2. Classification (what kind of signal?) → 3. Validation (evidence, confidence, policy-compliant?) → 4. Promotion (human approval if needed) → 5. Memory Store (persisted institutional memory) → 6. Continuity Graph (everything connected with meaning) → 7. Memory Decay (not everything lives forever — observations expire, decisions live long, hypotheses versioned, noise discarded) |
-| 15 | **Data & Infrastructure** | Durable & Owned: D1 (Spine DB, canonical truth, ACID, partitioned, append-only) · Durable Objects (twin state, workflows, coordination) · KV (sessions, cache, hot projections, entity views, aggregates) · R2 (files, artifacts, raw events, workflow data, audit logs) · Vectorize (embeddings, semantic index, hybrid search, RAG foundation) · AI Search (docs, full text, quick retrieval) · Queues (events, ingest jobs, async workflows, retries, DLQ) |
-| 16 | **Endpoint Registry** | Living API Contract — in Spine Cache (KV) + D1. Read by: Gateways, Agents, Frontends, Docs, Tests. Columns: Path & Method · Service Owner · Auth Type · Version · Description · Status · Surface Access · When · Change Summary |
+| 12 | **Projection Engine** | Orchestrates how every capability appears for a given context. Six responsibilities: Capability Resolution · Layout Composition · Navigation Composition · Widget Composition · Command Composition · Permission Resolution. Reads from Projection Registry (layer 13) as its configuration. |
+| 13 | **Projection Registry** | Configuration for the Projection Engine — lens definitions: SaLens · CS Lens · Finance Lens · Executive Lens · Architecture Lens · Governance Lens · Personal Lens · Developer Lens. Every capability projected differently per role, device, and surface. |
+| 14 | **Registry Layer** | Discovery & Catalog: Connector Registry · MCP Registry · Tool Registry · Capability Registry · Skill Registry · Agent Registry · Provider Registry · Endpoint Registry · Schema Registry · Schema & Governance Policies |
+| 15 | **Continuity Engine** | The Lifecycle — 7 stages: 1. Memory Intake (everything observed becomes observation) → 2. Classification (what kind of signal?) → 3. Validation (evidence, confidence, policy-compliant?) → 4. Promotion (human approval if needed) → 5. Memory Store (persisted institutional memory) → 6. Continuity Graph (everything connected with meaning) → 7. Memory Decay (not everything lives forever — observations expire, decisions live long, hypotheses versioned, noise discarded) |
+| 16 | **Data & Infrastructure** | Durable & Owned: D1 (Spine DB, canonical truth, ACID, partitioned, append-only) · Durable Objects (twin state, workflows, coordination) · KV (sessions, cache, hot projections, entity views, aggregates) · R2 (files, artifacts, raw events, workflow data, audit logs) · Vectorize (embeddings, semantic index, hybrid search, RAG foundation) · AI Search (docs, full text, quick retrieval) · Queues (events, ingest jobs, async workflows, retries, DLQ) |
+| 17 | **Endpoint Registry** | Living API Contract — in Spine Cache (KV) + D1. Read by: Gateways, Agents, Frontends, Docs, Tests. Columns: Path & Method · Service Owner · Auth Type · Version · Description · Status · Surface Access · When · Change Summary |
 
-**Gateway Contract Endpoints (Layer 3):**
-`POST /api/v1/entity/:type/:id` (Entity 360) · `POST /api/v1/memory/query` (Memory Search) · `POST /api/v1/twin/propose` (Twin Propose) · `POST /api/v1/signals` · `POST /api/v1/insights` · `POST /api/v1/predictions` · `POST /api/v1/handoff` · `WS /api/v1/stream` (Real-time) · `MCP /api/v1/mcp` (MCP Server) · `GET /api/v1/health`
+**Gateway Contract Primitives (Layer 3 — 10 platform capabilities):**
+Entity · Memory · Twin · Signals · Insights · Predictions · Handoff · Stream · MCP · Health.
+*The Gateway exposes platform capabilities, not backend implementation. Each primitive maps to one surface contract; routing to downstream workers is an internal concern.*
 
 **Continuity Engine Lifecycle:** INTAKE → CLASSIFY → VALIDATE → PROMOTE → STORE → GRAPH → DECAY
 
@@ -103,6 +105,18 @@ integratewise-live/
 **Cross-Cutting (Always On):** Security (WAF/Rate Limit, DDoS, TLS, Secrets CF, Zero Trust) · Observability (Logs, Metrics, Traces, Alerts, Audit Trails) · Reliability (Idempotency, Retries, DLQ, Backpressure) · Compliance (Audit & Lineage, Data Retention, Field Level Security, Encryption, Tenant Isolation)
 
 **Nango (Credential Wall):** OAuth tokens per tool + org · Per-tenant/per-tool isolation · Refresh/rotation/revocation · Proxy requests to external APIs
+
+**Locked Decisions (v3.8.0):**
+
+*Architectural — rarely change; define what the platform is:*
+- **DECISION 22** — 100% Cloudflare product plane (D1/KV/R2/Vectorize/AI Search/DO). No Supabase, no n8n, no OpenWebUI, no VPS in the product.
+- **DECISION 23** — Product name = IW Continuity Bridge. "Knowledge Workspace" is a plain-language descriptor only.
+- **DECISION 26** — CF AI Gateway is the primary inference contract. No direct model calls in workers.
+- **DECISION 27** — Agent MCP surfaces and permissions locked at `mcp.integratewise.ai` with scope enforcement.
+
+*Operational — may evolve; define how the platform is built right now:*
+- **DECISION 24** — 24-hour product completion mandate (de-Supabase migration, D1 routing, Customer Zero verification).
+- **DECISION 25** — Mandatory session-prep and spine audit pipeline for all agents (audit-spine-*.jsonl per session).
 
 ### Dashboard data path (D1-direct projections — "first victory")
 
