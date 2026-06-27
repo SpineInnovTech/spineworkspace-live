@@ -1180,6 +1180,37 @@ importers:
         specifier: ^3.99.0
         version: 3.114.17(@cloudflare/workers-types@4.20260317.1)
 
+  services/core-engine:
+    dependencies:
+      '@neondatabase/serverless':
+        specifier: ^1.0.0
+        version: 1.0.2
+      hono:
+        specifier: ^4.6.0
+        version: 4.12.8
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20241205.0
+        version: 4.20260317.1
+      '@types/node':
+        specifier: ^20.17.0
+        version: 20.19.37
+      tsx:
+        specifier: ^4.19.0
+        version: 4.21.0
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.37)(lightningcss@1.32.0)(terser@5.46.0)
+      wrangler:
+        specifier: ^4.0.0
+        version: 4.98.0(@cloudflare/workers-types@4.20260317.1)
+
   services/folder-watcher:
     dependencies:
       '@integratewise/types':
@@ -3643,7 +3674,7 @@ packages:
 
   '@expo/bunyan@4.0.1':
     resolution: {integrity: sha512-+Lla7nYSiHZirgK+U/uYzsLv/X+HaJienbD5AKX1UQZHYfWaP+9uuQluRB4GrEVWF0GZ7vEVp/jzaOT9k/SQlg==}
-    engines: {'0': node >=0.10.0}
+    engines: {node: '>=0.10.0'}
 
   '@expo/cli@0.22.28':
     resolution: {integrity: sha512-lvt72KNitGuixYD2l3SZmRKVu2G4zJpmg5V7WfUBNpmUU5oODBw/6qmiJ6kSLAlfDozscUk+BBGknBBzxUrwrA==}
@@ -28014,7 +28045,7 @@ snapshots:
 
   vite@5.4.21(@types/node@25.9.2)(lightningcss@1.32.0)(terser@5.46.0):
     dependencies:
-      esbuild: 0.27.3
+      esbuild: 0.28.0
       postcss: 8.5.15
       rollup: 4.59.0
     optionalDependencies:
