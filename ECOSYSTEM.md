@@ -33,7 +33,7 @@ Read that file before acting. This ECOSYSTEM.md is the connection map, not the l
 
 | Repo                                      | Role                                                                                                                                                   | Stack                                    | Status     |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ---------- |
-| `integratewise-live`                      | **Backend engine** — 25 Cloudflare Workers. Pipeline, Intelligence, Gateway, Knowledge, Connector. The ONLY Supabase credential holder.                | TypeScript, Cloudflare Workers, Supabase | PRODUCTION |
+| `integratewise-live`                      | **Backend engine** — 25+ Cloudflare Workers. Pipeline, Intelligence, Gateway, Knowledge, Connector. 100% Cloudflare product plane (DECISION 22).          | TypeScript, Cloudflare Workers, D1/KV/R2 | PRODUCTION |
 | `Business Intelligence`                   | **BI Hub frontend** — TanStack Start. My Desk · Decide · Build · Grow · Run · Twin Workbench · Memory View. FINAL BI surface.                          | TypeScript, TanStack Start, Vite, Bun    | ACTIVE     |
 | `Account Success & TAM`                   | **Account Success frontend** — TanStack Start. Account 360, TAM signals, renewal risk, inbox, tasks, twin surface.                                     | TypeScript, TanStack Start, Vite, Bun    | ACTIVE     |
 | `IntegrateWise - Memory`                  | **Organisational memory repo** — AGENTS.md, policy docs, org memory, conversational memory, brand assets, founding architecture. Not a deployable app. | Markdown, JSON                           | CANONICAL  |
@@ -52,45 +52,50 @@ Read that file before acting. This ECOSYSTEM.md is the connection map, not the l
 │                                                                 │
 │  Business Intelligence   Account Success & TAM   integratewise-ops │
 │  (BI Hub — main app)     (CSM / Account 360)     (Ops board)    │
+│  apps/web (Vite+React)                                          │
 │         ↓                        ↓                    ↓        │
 ├─────────────────────────────────────────────────────────────────┤
 │              MCP GATEWAY  (integratewise-live/gateway)          │
-│         JWT auth · tenant isolation · rate limiting             │
+│   CF credential auth (RS256 JWT) · tenant isolation · rate limit │
 ├─────────────────────────────────────────────────────────────────┤
 │              CLOUDFLARE WORKERS (integratewise-live)            │
 │                                                                 │
 │  pipeline   connector   intelligence   knowledge   governance   │
+│  iw-agent-runtime (Twin: TwinAgent DO + TenantBrainDO)          │
 │     ↓           ↓            ↓             ↓           ↓       │
-├────────────────────────────────────────────────────────────────-┤
-│  Cloudflare Edge: D1 (read-only Spine mirror) · KV · DO · Queues │
-│               ↕  PIPELINE A (Supabase → CF)                     │
-│               ↕  PIPELINE B (CF → Supabase)                     │
 ├─────────────────────────────────────────────────────────────────┤
-│              SUPABASE (fortress — zero public access)           │
-│  org_memory · conversational_memory · personal_memory · spine   │
-│           CF MCP Worker = ONLY credential holder                │
+│          CLOUDFLARE DATA PLANE — SINGLE SOURCE OF TRUTH         │
+│  D1: Spine (decide_data|build_data|grow_data|run_data|cross_data)│
+│  KV: hot cache · R2: blobs · Vectorize: embeddings              │
+│  AI Search: Continuity Ledger · DO: HITL sessions + TwinAgent   │
+│  Queues: pipeline-process · knowledge-ingest · intelligence     │
 └─────────────────────────────────────────────────────────────────┘
 
     MEMORY REPO                  ORG-MEM / BOOK OF PROJECTS
     Governs all repos            Published projection surface
     (not deployed)               (front door / evolution page)
 ```
+> **DECISION 22 (June 12, 2026):** Supabase is retired from the product plane.
+> No Supabase, no dual-write, no CouchDB, no n8n, no OpenWebUI in the product.
+> De-Supabase migration tracked in `docs/migrations/DE_SUPABASE_MIGRATION.md`.
 
 ---
 
 ## Entity 360 — Where Twin Lives
 
 ```
-Pipeline A: Supabase org_memory → Cloudflare KV/D1 (entity push)
+Spine (D1 domain partitions: decide_data|build_data|grow_data|run_data|cross_data)
                               ↓
-                      Entity 360 (assembled at CF edge)
+                      Entity 360 (assembled at CF edge via gateway D1-direct)
                               ↑
-Pipeline B: Cloudflare session turns → Supabase conversational_memory
+Pipeline: Loader → Normalizer → Entity Resolution → Spine Write (D1)
+          services/connector → services/pipeline → ${domain}_data partitions
 
-Twin reads ONLY from Entity 360.
-Twin NEVER writes to Supabase directly.
-All writes: Twin proposes → Triage Bot governs → Supabase via CF MCP Worker.
+Twin reads ONLY from Entity 360 / Spine projections (READ-ONLY).
+Twin NEVER writes to Spine directly.
+All writes: Twin proposes → Govern (HARD GATE, x-approval-token) → Hermes executes → D1 writeback.
 ```
+> DECISION 22: No Supabase in write path. All memory: Cloudflare D1/KV/R2/DO.
 
 ---
 
