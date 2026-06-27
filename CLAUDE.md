@@ -1,6 +1,7 @@
 # IntegrateWise — IW Continuity Bridge Agent Guide
 
-> **Architecture v3.8.0 (June 2026 state)** — last updated June 27, 2026
+> **Platform Constitution v1.0 — FROZEN** | Architecture v3.8.0 | Last updated June 27, 2026
+> This document is constitutionally frozen. Future work adds connectors, capabilities, runtimes, projections, or products — not new architectural layers.
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
 > **Authority:** This guide must stay consistent with the constitutional doctrine in
 > `IntegrateWise - Memory/Intake/AGENTS.md`. If anything here conflicts with a locked
@@ -81,18 +82,18 @@ integratewise-live/
 | 3 | **Gateway Layer** | ONE Worker: `integratewise-gateway`. 10 contract endpoints. Auth: API Keys (external) + JWT (internal). Rate limit / quotas. |
 | 4 | **Identity & Organization** | Orgs · Tenants · Users · Roles & Permissions · API Keys · Service Identities |
 | 5 | **Continuity Bridge** | Connect & Sync: Connector Pool (Nango) · OAuth & Token Vault · MCP Pool (Servers) · Discovery Catalog · Sync & Webhooks · Change Capture · Normalization Engine · Schema AI |
-| 6 | **Adaptive Spine** | System of Record: Entity360 Canonical Entities · Relationships Graph · Signals (Events & State) · Goals & Outcomes · Metrics & KPIs · Lineage & Audit Links |
+| 6 | **Adaptive Spine** | System of Record: Canonical Schema (the heart — defines every entity type, field, and relationship) · Entity360 Canonical Entities · Relationships Graph · Signals (Events & State) · Goals & Outcomes · Metrics & KPIs · Lineage & Audit Links |
 | 7 | **Context Assembly** | Intelligence Fabric: Entity Resolution · Memory Retrieval · Relationship Traversal · Tool Retrieval · Capability Discovery · Prompt Assembly · Context Window · Context Window Optimization · Evidence Retrieval |
 | 8 | **Adaptive Memory** | Boundaries & Ownership: Personal (user-owned, private) · Work (team/project, scoped) · Organization (org-wide, institutional) · AI/Twin (model & agent memory) · Relationship (people, accounts, interactions) |
 | 9 | **Capability Engine** | What can be done — business capability domains: Customer Success · Sales · Finance · Operations · Productivity · Executive · Architecture · Developer |
 | 10 | **Governance Layer** | Approval & Control: Proposal Engine · Approvals (HITL) · Policies & Rules · Confidence Scoring · Evidence & Justification · Audit & Lineage · Escalation Rules · Versioning & History |
-| 11 | **Capability Runtime** | Execution Layer: MCP Runtime (Tool Servers) · ADK Runtime (Agent Dev & Orchestration) · Workflow Runtime (Plans, Flows, Automations) · Agent Runtime (Execution & Coordination). Providers: Tool Runtime · Event Runtime · Provider Runtime · Job Scheduler · Queue Workers |
+| 11 | **Capability Runtime** | Execution Layer — what "runtime" means is execution context per capability type. Runtimes: MCP Runtime (Tool Servers) · ADK Runtime (Agent Dev & Orchestration) · Workflow Runtime (Plans, Flows, Automations) · Agent Runtime (Execution & Coordination) · Event Runtime (reactive event processing) · Scheduled Runtime (cron, alarms, deferred jobs). Execution providers: Tool · Event · Queue · Scheduler · External Provider |
 | 12 | **Projection Engine** | Orchestrates how every capability appears for a given context. Six responsibilities: Capability Resolution · Layout Composition · Navigation Composition · Widget Composition · Command Composition · Permission Resolution. Reads from Projection Registry (layer 13) as its configuration. |
 | 13 | **Projection Registry** | Configuration for the Projection Engine — lens definitions: SaLens · CS Lens · Finance Lens · Executive Lens · Architecture Lens · Governance Lens · Personal Lens · Developer Lens. Every capability projected differently per role, device, and surface. |
 | 14 | **Registry Layer** | Discovery & Catalog: Connector Registry · MCP Registry · Tool Registry · Capability Registry · Skill Registry · Agent Registry · Provider Registry · Endpoint Registry · Schema Registry · Schema & Governance Policies |
 | 15 | **Continuity Engine** | The Lifecycle — 7 stages: 1. Memory Intake (everything observed becomes observation) → 2. Classification (what kind of signal?) → 3. Validation (evidence, confidence, policy-compliant?) → 4. Promotion (human approval if needed) → 5. Memory Store (persisted institutional memory) → 6. Continuity Graph (everything connected with meaning) → 7. Memory Decay (not everything lives forever — observations expire, decisions live long, hypotheses versioned, noise discarded) |
 | 16 | **Data & Infrastructure** | Durable & Owned: D1 (Spine DB, canonical truth, ACID, partitioned, append-only) · Durable Objects (twin state, workflows, coordination) · KV (sessions, cache, hot projections, entity views, aggregates) · R2 (files, artifacts, raw events, workflow data, audit logs) · Vectorize (embeddings, semantic index, hybrid search, RAG foundation) · AI Search (docs, full text, quick retrieval) · Queues (events, ingest jobs, async workflows, retries, DLQ) |
-| 17 | **Endpoint Registry** | Living API Contract — in Spine Cache (KV) + D1. Read by: Gateways, Agents, Frontends, Docs, Tests. Columns: Path & Method · Service Owner · Auth Type · Version · Description · Status · Surface Access · When · Change Summary |
+| 17 | **Endpoint Registry** | Living contract registry — in Spine Cache (KV) + D1. The canonical source consumed by: Gateway · Projection Engine · Agents · SDKs · Documentation · Tests · Marketplace · Client generators. Columns: Path & Method · Service Owner · Auth Type · Version · Description · Status · Surface Access · When · Change Summary |
 
 **Gateway Contract Primitives (Layer 3 — 10 platform capabilities):**
 Entity · Memory · Twin · Signals · Insights · Predictions · Handoff · Stream · MCP · Health.
