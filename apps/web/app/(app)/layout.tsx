@@ -2,6 +2,7 @@ import type React from "react"
 import { getSession, isAdminUser } from "@/lib/clerk-auth"
 import { AppShell } from "@/components/app-shell"
 import { SidebarMailerLite } from "@/components/sidebar-mailerlite"
+import { GatewayProvider } from "@/components/gateway-provider"
 
 export default async function AppLayout({
   children,
@@ -16,33 +17,37 @@ export default async function AppLayout({
 
   if (isAdmin) {
     return (
-      <div className="flex h-screen bg-background">
-        <SidebarMailerLite
-          user={{
-            name: userName,
-            email: userEmail,
-            initials: userName
-              .split(" ")
-              .map((n) => n[0])
-              .join("")
-              .toUpperCase(),
-            isAdmin: true,
-          }}
-        />
-        <main className="flex-1 overflow-auto">{children}</main>
-      </div>
+      <GatewayProvider>
+        <div className="flex h-screen bg-background">
+          <SidebarMailerLite
+            user={{
+              name: userName,
+              email: userEmail,
+              initials: userName
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .toUpperCase(),
+              isAdmin: true,
+            }}
+          />
+          <main className="flex-1 overflow-auto">{children}</main>
+        </div>
+      </GatewayProvider>
     )
   }
 
   // Regular users get standard AppShell
   return (
-    <AppShell
-      user={{
-        name: userName,
-        email: userEmail,
-      }}
-    >
-      {children}
-    </AppShell>
+    <GatewayProvider>
+      <AppShell
+        user={{
+          name: userName,
+          email: userEmail,
+        }}
+      >
+        {children}
+      </AppShell>
+    </GatewayProvider>
   )
 }
