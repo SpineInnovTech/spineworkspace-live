@@ -1,8 +1,17 @@
-import { authMiddleware } from "@clerk/nextjs"
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
 
-export default authMiddleware({
-  publicRoutes: ["/", "/api/public", "/public-demo", "/architecture-explorer"],
-  ignoredRoutes: ["/api/webhooks", "/api/webhooks/clerk"],
+const isPublicRoute = createRouteMatcher([
+  "/",
+  "/api/public(.*)",
+  "/public-demo(.*)",
+  "/architecture-explorer(.*)",
+  "/api/webhooks(.*)",
+])
+
+export default clerkMiddleware(async (auth, request) => {
+  if (!isPublicRoute(request)) {
+    await auth.protect()
+  }
 })
 
 export const config = {
