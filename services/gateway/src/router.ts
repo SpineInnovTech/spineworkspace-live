@@ -114,7 +114,123 @@ router.get('/api/v1/auth/me', async (c) => {
 })
 
 // ============================================================================
-// 2. ENTITY 360 ENDPOINTS
+// 2. WORKSPACE DASHBOARD (PROJECTION BUILDER)
+// ============================================================================
+
+/**
+ * Dashboard Projection Endpoint
+ * Orchestrates multiple services into a single DTO for the dashboard
+ * 
+ * Returns WorkspaceDashboard with:
+ *   - Health score and metrics
+ *   - Recent tasks (Tier 1)
+ *   - Recent activity (Tier 1)
+ *   - AI insights (Tier 1)
+ *   - Search capabilities (Tier 1)
+ *   - Calendar events (Tier 2)
+ *   - Email messages (Tier 2)
+ */
+router.get('/api/v1/workspace/dashboard', async (c) => {
+  const identity = c.get('identity')
+  
+  // TODO: Orchestrate calls to:
+  //   1. Adaptive Spine → get health score, metrics
+  //   2. Workspace Service → get tasks, events
+  //   3. Connector Platform → get emails
+  //   4. Intelligence Service → get signals/insights
+  //   5. Admin Service → get audit log (activity)
+  
+  // For now, return mock data with correct DTO shape
+  return c.json({
+    health_score: 87,
+    metrics: {
+      total_revenue: 2600000, // ₹26L
+      active_customers: 12,
+      pending_tasks: 3,
+      last_updated: new Date().toISOString(),
+    },
+    tasks: [
+      {
+        id: 'task-1',
+        title: 'Follow up with customer',
+        priority: 'high',
+        status: 'pending',
+        due_date: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
+      },
+      {
+        id: 'task-2',
+        title: 'Review proposal',
+        priority: 'medium',
+        status: 'pending',
+        due_date: new Date(Date.now() + 172800000).toISOString(), // In 2 days
+      },
+      {
+        id: 'task-3',
+        title: 'Update CRM records',
+        priority: 'low',
+        status: 'completed',
+        due_date: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+      },
+    ],
+    insights: [
+      {
+        id: 'insight-1',
+        type: 'risk',
+        title: 'Pipeline declining',
+        description: 'Sales pipeline has declined by 15% this month',
+        severity: 'high',
+        confidence: 0.92,
+      },
+      {
+        id: 'insight-2',
+        type: 'trend',
+        title: 'Revenue on track',
+        description: 'Current monthly revenue tracking 8% above forecast',
+        severity: 'medium',
+        confidence: 0.85,
+      },
+      {
+        id: 'insight-3',
+        type: 'opportunity',
+        title: 'Upsell potential',
+        description: '3 customers eligible for tier upgrade',
+        severity: 'medium',
+        confidence: 0.78,
+      },
+    ],
+    activity: [
+      {
+        id: 'activity-1',
+        action: 'created',
+        entity_type: 'task',
+        entity_name: 'Follow up with Acme Corp',
+        timestamp: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
+      },
+      {
+        id: 'activity-2',
+        action: 'updated',
+        entity_type: 'email',
+        entity_name: 'Proposal for Widget Co',
+        timestamp: new Date(Date.now() - 7200000).toISOString(), // 2 hours ago
+      },
+      {
+        id: 'activity-3',
+        action: 'completed',
+        entity_type: 'task',
+        entity_name: 'Review Q3 metrics',
+        timestamp: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+      },
+    ],
+    search: {
+      enabled: true,
+      placeholder: 'Search tasks, entities, documents...',
+      recent_queries: [],
+    },
+  })
+})
+
+// ============================================================================
+// 3. ENTITY 360 ENDPOINTS
 // ============================================================================
 
 router.get('/api/v1/entity/:entityType/:entityId', async (c) => {
