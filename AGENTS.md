@@ -353,8 +353,10 @@ WHAT:
   This decision codifies the First Principle and constitutional architecture of IntegrateWise.
 
   FIRST PRINCIPLE
-  Everything exists to preserve and restore operational continuity.
+  Everything exists to establish, preserve, restore, or extend operational continuity.
   Continuity is the purpose of the platform. Everything else is an implementation that serves that purpose.
+  Every capability has a clear mandate: if it does not contribute to continuity, governance, or the
+  user experience built on continuity, it does not belong in the core platform.
 
   MANDATORY OPERATIONAL CORE (required in every deployment)
   Every deployment contains the operational core because continuity cannot exist without it:
