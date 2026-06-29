@@ -35,7 +35,7 @@ import { useTasks, useCalendarEvents, useEmails, useDriveFiles, useActivities, u
 import { createClient } from "@/lib/supabase/client"
 import { WebhookSchedulerWidget } from "@/components/widgets/webhook-scheduler-widget"
 import { getGateway } from "@/lib"
-import type { WorkspaceHealth, Signal } from "@integratewise/lib"
+import type { WorkspaceDashboard } from "@integratewise/lib"
 
 function getFileIcon(type: string) {
   switch (type) {
@@ -83,68 +83,41 @@ function formatRelativeTime(dateStr: string) {
 }
 
 export function HomeView() {
-  // Backend state
-  const [health, setHealth] = useState<WorkspaceHealth | null>(null)
-  const [signals, setSignals] = useState<Signal[]>([])
-  const [healthError, setHealthError] = useState<string | null>(null)
-  const [signalsError, setSignalsError] = useState<string | null>(null)
-  const [isLoadingHealth, setIsLoadingHealth] = useState(true)
-  const [isLoadingSignals, setIsLoadingSignals] = useState(true)
+  // Single dashboard DTO from backend
+  const [dashboard, setDashboard] = useState<WorkspaceDashboard | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
-  // Legacy hooks (still used for some widgets)
-  const { data: tasks, mutate: mutateTasks } = useTasks()
+  // Legacy hooks (still used for some widgets not in Tier 1)
   const { data: calendarEvents } = useCalendarEvents()
   const { data: emails } = useEmails("inbox")
   const { data: driveFiles } = useDriveFiles()
-  const { data: activities } = useActivities(5)
-  const { data: metrics } = useMetrics()
 
   // UI state
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
 
-  // Fetch health score and metrics from backend
+  // Fetch complete dashboard from backend (single call)
   useEffect(() => {
-    const loadHealth = async () => {
+    const loadDashboard = async () => {
       try {
-        setIsLoadingHealth(true)
-        setHealthError(null)
+        setIsLoading(true)
+        setError(null)
         const gateway = getGateway()
-        const data = await gateway.getWorkspaceHealth()
-        setHealth(data)
+        const data = await gateway.workspace.dashboard()
+        setDashboard(data)
       } catch (err) {
-        console.error("[v0] Failed to load health:", err)
-        setHealthError(err instanceof Error ? err.message : "Failed to load health score")
+        console.error("[v0] Failed to load dashboard:", err)
+        setError(err instanceof Error ? err.message : "Failed to load dashboard")
       } finally {
-        setIsLoadingHealth(false)
+        setIsLoading(false)
       }
     }
-    loadHealth()
-  }, [])
-
-  // Fetch AI signals from backend
-  useEffect(() => {
-    const loadSignals = async () => {
-      try {
-        setIsLoadingSignals(true)
-        setSignalsError(null)
-        const gateway = getGateway()
-        const data = await gateway.listSignals({ limit: 5 })
-        // Filter to get top insights
-        const insights = data.data || data.signals || []
-        setSignals(insights.slice(0, 3))
-      } catch (err) {
-        console.error("[v0] Failed to load signals:", err)
-        setSignalsError(err instanceof Error ? err.message : "Failed to load insights")
-      } finally {
-        setIsLoadingSignals(false)
-      }
-    }
-    loadSignals()
+    loadDashboard()
   }, [])
 
   const kpiCards = useMemo(() => {
-    if (!health || !health.metrics) {
+    if (!dashboard) {
       return [
         { title: "Total Revenue", value: "—", icon: TrendingUp },
         { title: "Active Clients", value: "—", icon: TrendingUp },
@@ -154,12 +127,12 @@ export function HomeView() {
     }
 
     return [
-      { title: "Total Revenue", value: health.metrics.total_revenue ? `₹${(health.metrics.total_revenue / 100000).toFixed(1)}L` : "—", icon: TrendingUp },
-      { title: "Active Clients", value: health.metrics.active_customers?.toString() || "—", icon: TrendingUp },
-      { title: "Pending Tasks", value: health.metrics.pending_tasks?.toString() || "—", icon: TrendingUp },
-      { title: "Health Score", value: health.health_score ? `${health.health_score}%` : "—", icon: TrendingUp },
+      { title: "Total Revenue", value: dashboard.metrics.total_revenue ? `₹${(dashboard.metrics.total_revenue / 100000).toFixed(1)}L` : "—", icon: TrendingUp },
+      { title: "Active Clients", value: dashboard.metrics.active_customers?.toString() || "—", icon: TrendingUp },
+      { title: "Pending Tasks", value: dashboard.tasks.length.toString(), icon: TrendingUp },
+      { title: "Health Score", value: `${dashboard.health_score}%`, icon: TrendingUp },
     ]
-  }, [health])
+  }, [dashboard])
 
   const toggleTask = async (id: string, currentStatus: string) => {
     const supabase = createClient()
@@ -212,7 +185,7 @@ export function HomeView() {
         {/* Health Score Card */}
         <Card className="bg-secondary text-secondary-foreground">
           <CardContent className="p-6 flex items-center gap-6">
-            {isLoadingHealth ? (
+            {isLoading ? (
               <div className="flex items-center gap-3 w-full">
                 <Skeleton className="w-1 h-16 rounded-full" />
                 <div className="flex-1">
@@ -221,35 +194,35 @@ export function HomeView() {
                 </div>
                 <Skeleton className="h-12 w-12 rounded-full" />
               </div>
-            ) : healthError ? (
+            ) : error ? (
               <div className="flex items-center gap-3 w-full">
                 <AlertTriangle className="h-8 w-8 text-destructive flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-sm text-secondary-foreground/70">Error Loading</p>
-                  <p className="text-xs text-destructive/80">{healthError}</p>
+                  <p className="text-xs text-destructive/80">{error}</p>
                 </div>
               </div>
-            ) : (
+            ) : dashboard ? (
               <>
                 <div className="flex items-center gap-3">
                   <div className="w-1 h-16 bg-primary rounded-full" />
                   <div>
                     <p className="text-sm text-secondary-foreground/70">Health Score</p>
-                    <p className="text-5xl font-bold">{health?.health_score ?? "—"}/100</p>
+                    <p className="text-5xl font-bold">{dashboard.health_score}/100</p>
                   </div>
                 </div>
                 <div className={cn(
                   "h-12 w-12 rounded-full border-4 flex items-center justify-center ml-auto",
-                  health && health.health_score >= 70 ? "border-primary" : "border-amber-500"
+                  dashboard.health_score >= 70 ? "border-primary" : "border-amber-500"
                 )}>
-                  {health && health.health_score >= 70 ? (
+                  {dashboard.health_score >= 70 ? (
                     <CheckCircle className="h-6 w-6 text-primary" />
                   ) : (
                     <AlertTriangle className="h-6 w-6 text-amber-500" />
                   )}
                 </div>
               </>
-            )}
+            ) : null}
           </CardContent>
         </Card>
 
@@ -259,31 +232,31 @@ export function HomeView() {
             <CardTitle className="text-base font-semibold">AI Insights</CardTitle>
           </CardHeader>
           <CardContent>
-            {isLoadingSignals ? (
+            {isLoading ? (
               <div className="space-y-2">
                 {Array.from({ length: 3 }).map((_, i) => (
                   <Skeleton key={i} className="h-4 w-full" />
                 ))}
               </div>
-            ) : signalsError ? (
+            ) : error ? (
               <div className="text-xs text-destructive/80 flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4" />
-                {signalsError}
+                {error}
               </div>
-            ) : signals.length === 0 ? (
+            ) : !dashboard || dashboard.insights.length === 0 ? (
               <p className="text-sm text-muted-foreground">No insights available</p>
             ) : (
               <ul className="space-y-2">
-                {signals.map((signal) => (
-                  <li key={signal.id} className="flex items-start gap-2 text-sm">
+                {dashboard.insights.slice(0, 3).map((insight) => (
+                  <li key={insight.id} className="flex items-start gap-2 text-sm">
                     <span className={cn(
                       "h-1.5 w-1.5 rounded-full mt-1 flex-shrink-0",
-                      signal.type === "risk" && "bg-destructive",
-                      signal.type === "trend" && "bg-foreground",
-                      signal.type === "opportunity" && "bg-emerald-500",
-                      signal.type === "metric" && "bg-primary",
+                      insight.type === "risk" && "bg-destructive",
+                      insight.type === "trend" && "bg-foreground",
+                      insight.type === "opportunity" && "bg-emerald-500",
+                      insight.type === "metric" && "bg-primary",
                     )} />
-                    <span className="text-muted-foreground">{signal.title}</span>
+                    <span className="text-muted-foreground">{insight.title}</span>
                   </li>
                 ))}
               </ul>
@@ -313,33 +286,37 @@ export function HomeView() {
                 <CheckSquare className="h-4 w-4 text-primary" />
                 Tasks
               </CardTitle>
-              <CardDescription>{pendingTaskCount} pending</CardDescription>
+              <CardDescription>
+                {dashboard ? dashboard.tasks.filter(t => t.status === "pending").length : 0} pending
+              </CardDescription>
             </div>
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <Plus className="h-4 w-4" />
             </Button>
           </CardHeader>
           <CardContent className="space-y-2">
-            {!tasks
+            {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)
-              : tasks.slice(0, 5).map((task: any) => (
+              : !dashboard || dashboard.tasks.length === 0
+              ? <p className="text-sm text-muted-foreground">No tasks</p>
+              : dashboard.tasks.slice(0, 5).map((task) => (
                   <div
                     key={task.id}
                     className={cn(
                       "flex items-start gap-3 p-3 rounded-lg transition-colors",
-                      task.status === "done" ? "bg-muted/30" : "bg-muted/50 hover:bg-muted",
+                      task.status === "completed" ? "bg-muted/30" : "bg-muted/50 hover:bg-muted",
                     )}
                   >
                     <Checkbox
-                      checked={task.status === "done"}
-                      onCheckedChange={() => toggleTask(task.id, task.status)}
+                      checked={task.status === "completed"}
                       className="mt-0.5"
+                      disabled
                     />
                     <div className="flex-1 min-w-0">
                       <p
                         className={cn(
                           "text-sm font-medium",
-                          task.status === "done" && "line-through text-muted-foreground",
+                          task.status === "completed" && "line-through text-muted-foreground",
                         )}
                       >
                         {task.title}
@@ -521,31 +498,35 @@ export function HomeView() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-3">
-            {!activities
+            {isLoading
               ? Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)
-              : activities.map((activity: any) => (
+              : !dashboard || dashboard.activity.length === 0
+              ? <p className="text-sm text-muted-foreground">No recent activity</p>
+              : dashboard.activity.map((activity) => (
                   <div key={activity.id} className="flex items-start gap-3">
                     <div
                       className={cn(
                         "h-8 w-8 rounded-full flex items-center justify-center",
-                        activity.activity_type === "task" && "bg-emerald-500/10 text-emerald-500",
-                        activity.activity_type === "email" && "bg-blue-500/10 text-blue-500",
-                        activity.activity_type === "document" && "bg-amber-500/10 text-amber-500",
-                        activity.activity_type === "calendar" && "bg-primary/10 text-primary",
-                        activity.activity_type === "drive" && "bg-violet-500/10 text-violet-500",
+                        activity.entity_type === "task" && "bg-emerald-500/10 text-emerald-500",
+                        activity.entity_type === "email" && "bg-blue-500/10 text-blue-500",
+                        activity.entity_type === "document" && "bg-amber-500/10 text-amber-500",
+                        activity.entity_type === "event" && "bg-primary/10 text-primary",
+                        activity.entity_type === "file" && "bg-violet-500/10 text-violet-500",
                       )}
                     >
-                      {activity.activity_type === "task" && <CheckSquare className="h-4 w-4" />}
-                      {activity.activity_type === "email" && <Mail className="h-4 w-4" />}
-                      {activity.activity_type === "document" && <FileText className="h-4 w-4" />}
-                      {activity.activity_type === "calendar" && <Calendar className="h-4 w-4" />}
-                      {activity.activity_type === "drive" && <HardDrive className="h-4 w-4" />}
+                      {activity.entity_type === "task" && <CheckSquare className="h-4 w-4" />}
+                      {activity.entity_type === "email" && <Mail className="h-4 w-4" />}
+                      {activity.entity_type === "document" && <FileText className="h-4 w-4" />}
+                      {activity.entity_type === "event" && <Calendar className="h-4 w-4" />}
+                      {activity.entity_type === "file" && <HardDrive className="h-4 w-4" />}
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-card-foreground">{activity.title}</p>
-                      <p className="text-xs text-muted-foreground">{activity.description}</p>
+                      <p className="text-sm font-medium text-card-foreground">
+                        {activity.action} {activity.entity_name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{activity.entity_type}</p>
                     </div>
-                    <span className="text-xs text-muted-foreground">{formatRelativeTime(activity.created_at)}</span>
+                    <span className="text-xs text-muted-foreground">{formatRelativeTime(activity.timestamp)}</span>
                   </div>
                 ))}
           </CardContent>
