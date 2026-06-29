@@ -114,118 +114,167 @@ router.get('/api/v1/auth/me', async (c) => {
 })
 
 // ============================================================================
-// 2. WORKSPACE DASHBOARD (PROJECTION BUILDER)
+// 2. PROJECTION ENGINE - UNIFIED FRONTEND ENDPOINT
 // ============================================================================
 
 /**
- * Dashboard Projection Endpoint
- * Orchestrates multiple services into a single DTO for the dashboard
+ * Projection Endpoint
  * 
- * Returns WorkspaceDashboard with:
- *   - Health score and metrics
- *   - Recent tasks (Tier 1)
- *   - Recent activity (Tier 1)
- *   - AI insights (Tier 1)
- *   - Search capabilities (Tier 1)
- *   - Calendar events (Tier 2)
- *   - Email messages (Tier 2)
+ * Single entry point for ALL frontends.
+ * Receives projection type + context, returns specialized DTO.
+ * 
+ * Frontend sends:
+ *   POST /api/v1/projection
+ *   {
+ *     projection_type: 'workspace' | 'customer-success' | 'executive' | ...
+ *     tenant_id, user_id, role, device, features...
+ *   }
+ * 
+ * Backend responds with:
+ *   Workspace: { overview, execution, intelligence, collaboration, search }
+ *   CustomerSuccess: { accounts, health, renewals, signals, ... }
+ *   Executive: { metrics, goals, insights, forecast }
+ *   etc.
+ * 
+ * Each projection is assembled by its Facade, which composes capabilities.
  */
-router.get('/api/v1/workspace/dashboard', async (c) => {
+router.post('/api/v1/projection', async (c) => {
   const identity = c.get('identity')
   
-  // TODO: Orchestrate calls to:
-  //   1. Adaptive Spine → get health score, metrics
-  //   2. Workspace Service → get tasks, events
-  //   3. Connector Platform → get emails
-  //   4. Intelligence Service → get signals/insights
-  //   5. Admin Service → get audit log (activity)
-  
-  // For now, return mock data with correct DTO shape
+  try {
+    const body = await c.req.json()
+    
+    // TODO: Initialize FacadeRegistry
+    // const facadeRegistry = new FacadeRegistry()
+    // const projection = await facadeRegistry.loadProjection({
+    //   tenant_id: body.tenant_id || identity.tenant_id,
+    //   workspace_id: body.workspace_id,
+    //   user_id: body.user_id || identity.user_id,
+    //   role: body.role || identity.role,
+    //   permissions: body.permissions || identity.permissions,
+    //   device: body.device || 'web',
+    //   features: body.features || [],
+    //   tier: body.tier || 'pro',
+    //   projection_type: body.projection_type,
+    //   request_id: c.req.header('x-request-id') || crypto.randomUUID(),
+    //   timestamp: new Date().toISOString(),
+    // })
+    
+    // For now, return mock Workspace projection
+    return c.json({
+      request_id: c.req.header('x-request-id') || Date.now(),
+      timestamp: new Date().toISOString(),
+      projection: {
+        workspace_id: body.workspace_id,
+        tenant_id: body.tenant_id,
+        user_id: identity.user_id,
+        timestamp: new Date().toISOString(),
+        overview: {
+          health_score: 87,
+          health_status: 'healthy',
+          metrics: {
+            total_revenue: 2600000,
+            active_customers: 12,
+            pending_tasks: 3,
+            open_items: 8,
+            last_updated: new Date().toISOString(),
+          },
+          kpis: [
+            { id: 'kpi-1', title: 'Total Revenue', value: '₹26L', trend: 'up', trend_percent: 12 },
+            { id: 'kpi-2', title: 'Active Customers', value: 12, trend: 'up', trend_percent: 5 },
+            { id: 'kpi-3', title: 'Pending Tasks', value: 3, trend: 'down', trend_percent: -8 },
+            { id: 'kpi-4', title: 'Health Score', value: '87%', trend: 'up', trend_percent: 3 },
+          ],
+        },
+        execution: {
+          tasks: [
+            { id: 'task-1', title: 'Follow up with Acme Corp', priority: 'high', status: 'pending', due_date: new Date(Date.now() + 86400000).toISOString() },
+            { id: 'task-2', title: 'Review proposal', priority: 'medium', status: 'pending', due_date: new Date(Date.now() + 172800000).toISOString() },
+            { id: 'task-3', title: 'Update CRM records', priority: 'low', status: 'completed', due_date: new Date(Date.now() - 86400000).toISOString() },
+          ],
+          pending_count: 2,
+          overdue_count: 0,
+          workflows: [
+            { id: 'wf-1', name: 'Sales Pipeline', status: 'active', progress: 65 },
+          ],
+        },
+        intelligence: {
+          signals: [
+            { id: 'signal-1', type: 'risk', title: 'Pipeline declining', description: 'Sales pipeline has declined by 15% this month', severity: 'high', confidence: 0.92, timestamp: new Date(Date.now() - 3600000).toISOString() },
+            { id: 'signal-2', type: 'trend', title: 'Revenue on track', description: 'Current monthly revenue tracking 8% above forecast', severity: 'medium', confidence: 0.85, timestamp: new Date(Date.now() - 7200000).toISOString() },
+            { id: 'signal-3', type: 'opportunity', title: 'Upsell potential', description: '3 customers eligible for tier upgrade', severity: 'medium', confidence: 0.78, timestamp: new Date(Date.now() - 10800000).toISOString() },
+          ],
+          insights: [
+            { id: 'insight-1', category: 'business', title: 'Customer satisfaction declining', summary: 'Support response times increased 24% YoY' },
+            { id: 'insight-2', category: 'operations', title: 'Team capacity at 95%', summary: 'Consider hiring additional CSM' },
+          ],
+          recommendations: [
+            { id: 'rec-1', action: 'Schedule QBR with top 3 accounts', rationale: 'Proactive engagement reduces churn risk', priority: 1 },
+            { id: 'rec-2', action: 'Launch expansion campaign', rationale: 'Revenue trending above forecast', priority: 2 },
+          ],
+        },
+        collaboration: {
+          activity: [
+            { id: 'activity-1', action: 'created', entity_type: 'task', entity_name: 'Follow up with Acme Corp', entity_id: 'task-1', timestamp: new Date(Date.now() - 3600000).toISOString() },
+            { id: 'activity-2', action: 'updated', entity_type: 'email', entity_name: 'Proposal for Widget Co', entity_id: 'email-2', timestamp: new Date(Date.now() - 7200000).toISOString() },
+            { id: 'activity-3', action: 'completed', entity_type: 'task', entity_name: 'Review Q3 metrics', entity_id: 'task-3', timestamp: new Date(Date.now() - 86400000).toISOString() },
+          ],
+          recent_count: 15,
+        },
+        search: {
+          enabled: true,
+          placeholder: 'Search tasks, entities, documents...',
+          recent_queries: [],
+          suggestions_available: true,
+        },
+      },
+      metadata: {
+        cached: false,
+        capabilities_available: ['entity360', 'health-score', 'tasks', 'signals', 'insights', 'audit-log', 'search'],
+        user_permissions: identity.permissions || [],
+        rate_limit: {
+          limit: 100,
+          remaining: 99,
+          reset_at: new Date(Date.now() + 3600000).toISOString(),
+        },
+      },
+    })
+  } catch (err) {
+    return c.json({ error: 'Failed to load projection', details: err instanceof Error ? err.message : 'Unknown error' }, { status: 400 })
+  }
+})
+
+/**
+ * Legacy Dashboard Endpoint (Deprecated)
+ * 
+ * Kept for backward compatibility during transition.
+ * Frontends should migrate to POST /api/v1/projection
+ */
+router.get('/api/v1/workspace/dashboard', async (c) => {
   return c.json({
     health_score: 87,
     metrics: {
-      total_revenue: 2600000, // ₹26L
+      total_revenue: 2600000,
       active_customers: 12,
       pending_tasks: 3,
       last_updated: new Date().toISOString(),
     },
     tasks: [
-      {
-        id: 'task-1',
-        title: 'Follow up with customer',
-        priority: 'high',
-        status: 'pending',
-        due_date: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
-      },
-      {
-        id: 'task-2',
-        title: 'Review proposal',
-        priority: 'medium',
-        status: 'pending',
-        due_date: new Date(Date.now() + 172800000).toISOString(), // In 2 days
-      },
-      {
-        id: 'task-3',
-        title: 'Update CRM records',
-        priority: 'low',
-        status: 'completed',
-        due_date: new Date(Date.now() - 86400000).toISOString(), // Yesterday
-      },
+      { id: 'task-1', title: 'Follow up with customer', priority: 'high', status: 'pending', due_date: new Date(Date.now() + 86400000).toISOString() },
+      { id: 'task-2', title: 'Review proposal', priority: 'medium', status: 'pending', due_date: new Date(Date.now() + 172800000).toISOString() },
+      { id: 'task-3', title: 'Update CRM records', priority: 'low', status: 'completed', due_date: new Date(Date.now() - 86400000).toISOString() },
     ],
     insights: [
-      {
-        id: 'insight-1',
-        type: 'risk',
-        title: 'Pipeline declining',
-        description: 'Sales pipeline has declined by 15% this month',
-        severity: 'high',
-        confidence: 0.92,
-      },
-      {
-        id: 'insight-2',
-        type: 'trend',
-        title: 'Revenue on track',
-        description: 'Current monthly revenue tracking 8% above forecast',
-        severity: 'medium',
-        confidence: 0.85,
-      },
-      {
-        id: 'insight-3',
-        type: 'opportunity',
-        title: 'Upsell potential',
-        description: '3 customers eligible for tier upgrade',
-        severity: 'medium',
-        confidence: 0.78,
-      },
+      { id: 'insight-1', type: 'risk', title: 'Pipeline declining', description: 'Sales pipeline has declined by 15% this month', severity: 'high', confidence: 0.92 },
+      { id: 'insight-2', type: 'trend', title: 'Revenue on track', description: 'Current monthly revenue tracking 8% above forecast', severity: 'medium', confidence: 0.85 },
+      { id: 'insight-3', type: 'opportunity', title: 'Upsell potential', description: '3 customers eligible for tier upgrade', severity: 'medium', confidence: 0.78 },
     ],
     activity: [
-      {
-        id: 'activity-1',
-        action: 'created',
-        entity_type: 'task',
-        entity_name: 'Follow up with Acme Corp',
-        timestamp: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
-      },
-      {
-        id: 'activity-2',
-        action: 'updated',
-        entity_type: 'email',
-        entity_name: 'Proposal for Widget Co',
-        timestamp: new Date(Date.now() - 7200000).toISOString(), // 2 hours ago
-      },
-      {
-        id: 'activity-3',
-        action: 'completed',
-        entity_type: 'task',
-        entity_name: 'Review Q3 metrics',
-        timestamp: new Date(Date.now() - 86400000).toISOString(), // Yesterday
-      },
+      { id: 'activity-1', action: 'created', entity_type: 'task', entity_name: 'Follow up with Acme Corp', timestamp: new Date(Date.now() - 3600000).toISOString() },
+      { id: 'activity-2', action: 'updated', entity_type: 'email', entity_name: 'Proposal for Widget Co', timestamp: new Date(Date.now() - 7200000).toISOString() },
+      { id: 'activity-3', action: 'completed', entity_type: 'task', entity_name: 'Review Q3 metrics', timestamp: new Date(Date.now() - 86400000).toISOString() },
     ],
-    search: {
-      enabled: true,
-      placeholder: 'Search tasks, entities, documents...',
-      recent_queries: [],
-    },
+    search: { enabled: true, placeholder: 'Search tasks, entities, documents...', recent_queries: [] },
   })
 })
 
