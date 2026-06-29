@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -28,11 +28,14 @@ import {
   ImageIcon,
   FileSpreadsheet,
   Presentation,
+  AlertTriangle,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTasks, useCalendarEvents, useEmails, useDriveFiles, useActivities, useMetrics } from "@/lib/hooks/use-data"
 import { createClient } from "@/lib/supabase/client"
 import { WebhookSchedulerWidget } from "@/components/widgets/webhook-scheduler-widget"
+import { getGateway } from "@/lib"
+import type { WorkspaceHealth, Signal } from "@integratewise/lib"
 
 function getFileIcon(type: string) {
   switch (type) {
@@ -79,9 +82,16 @@ function formatRelativeTime(dateStr: string) {
   return `${diffDays} days ago`
 }
 
-const aiInsights = ["Revenue on track", "Pipeline declining urgent", "DM response down"]
-
 export function HomeView() {
+  // Backend state
+  const [health, setHealth] = useState<WorkspaceHealth | null>(null)
+  const [signals, setSignals] = useState<Signal[]>([])
+  const [healthError, setHealthError] = useState<string | null>(null)
+  const [signalsError, setSignalsError] = useState<string | null>(null)
+  const [isLoadingHealth, setIsLoadingHealth] = useState(true)
+  const [isLoadingSignals, setIsLoadingSignals] = useState(true)
+
+  // Legacy hooks (still used for some widgets)
   const { data: tasks, mutate: mutateTasks } = useTasks()
   const { data: calendarEvents } = useCalendarEvents()
   const { data: emails } = useEmails("inbox")
@@ -89,36 +99,67 @@ export function HomeView() {
   const { data: activities } = useActivities(5)
   const { data: metrics } = useMetrics()
 
+  // UI state
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
 
+  // Fetch health score and metrics from backend
+  useEffect(() => {
+    const loadHealth = async () => {
+      try {
+        setIsLoadingHealth(true)
+        setHealthError(null)
+        const gateway = getGateway()
+        const data = await gateway.getWorkspaceHealth()
+        setHealth(data)
+      } catch (err) {
+        console.error("[v0] Failed to load health:", err)
+        setHealthError(err instanceof Error ? err.message : "Failed to load health score")
+      } finally {
+        setIsLoadingHealth(false)
+      }
+    }
+    loadHealth()
+  }, [])
+
+  // Fetch AI signals from backend
+  useEffect(() => {
+    const loadSignals = async () => {
+      try {
+        setIsLoadingSignals(true)
+        setSignalsError(null)
+        const gateway = getGateway()
+        const data = await gateway.listSignals({ limit: 5 })
+        // Filter to get top insights
+        const insights = data.data || data.signals || []
+        setSignals(insights.slice(0, 3))
+      } catch (err) {
+        console.error("[v0] Failed to load signals:", err)
+        setSignalsError(err instanceof Error ? err.message : "Failed to load insights")
+      } finally {
+        setIsLoadingSignals(false)
+      }
+    }
+    loadSignals()
+  }, [])
+
   const kpiCards = useMemo(() => {
-    if (!metrics || metrics.length === 0) {
+    if (!health || !health.metrics) {
       return [
-        { title: "MRR", value: "₹26L", icon: TrendingUp },
-        { title: "Pipeline", value: "₹45L", icon: TrendingUp },
-        { title: "Revenue", value: "₹12.8L", icon: TrendingUp },
-        { title: "Active Projects", value: "3", icon: TrendingUp },
+        { title: "Total Revenue", value: "—", icon: TrendingUp },
+        { title: "Active Clients", value: "—", icon: TrendingUp },
+        { title: "Pending Tasks", value: "—", icon: TrendingUp },
+        { title: "Health Score", value: "—", icon: TrendingUp },
       ]
     }
 
-    const getMetricValue = (name: string) => {
-      const metric = metrics.find((m: any) => m.metric_name === name)
-      if (!metric) return "—"
-      const value = Number(metric.metric_value)
-      if (metric.metric_unit === "currency") {
-        return `₹${(value / 100000).toFixed(1)}L`
-      }
-      return value.toString()
-    }
-
     return [
-      { title: "MRR", value: getMetricValue("mrr"), icon: TrendingUp },
-      { title: "Pipeline", value: getMetricValue("pipeline"), icon: TrendingUp },
-      { title: "Revenue", value: getMetricValue("revenue"), icon: TrendingUp },
-      { title: "Active Projects", value: getMetricValue("active_projects"), icon: TrendingUp },
+      { title: "Total Revenue", value: health.metrics.total_revenue ? `₹${(health.metrics.total_revenue / 100000).toFixed(1)}L` : "—", icon: TrendingUp },
+      { title: "Active Clients", value: health.metrics.active_customers?.toString() || "—", icon: TrendingUp },
+      { title: "Pending Tasks", value: health.metrics.pending_tasks?.toString() || "—", icon: TrendingUp },
+      { title: "Health Score", value: health.health_score ? `${health.health_score}%` : "—", icon: TrendingUp },
     ]
-  }, [metrics])
+  }, [health])
 
   const toggleTask = async (id: string, currentStatus: string) => {
     const supabase = createClient()
@@ -168,34 +209,85 @@ export function HomeView() {
 
       {/* Top Row: Health Score + AI Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Health Score Card */}
         <Card className="bg-secondary text-secondary-foreground">
           <CardContent className="p-6 flex items-center gap-6">
-            <div className="flex items-center gap-3">
-              <div className="w-1 h-16 bg-primary rounded-full" />
-              <div>
-                <p className="text-sm text-secondary-foreground/70">Health Score</p>
-                <p className="text-5xl font-bold">8/10</p>
+            {isLoadingHealth ? (
+              <div className="flex items-center gap-3 w-full">
+                <Skeleton className="w-1 h-16 rounded-full" />
+                <div className="flex-1">
+                  <Skeleton className="h-4 w-20 mb-2" />
+                  <Skeleton className="h-12 w-24" />
+                </div>
+                <Skeleton className="h-12 w-12 rounded-full" />
               </div>
-            </div>
-            <div className="h-12 w-12 rounded-full border-4 border-primary flex items-center justify-center ml-auto">
-              <CheckCircle className="h-6 w-6 text-primary" />
-            </div>
+            ) : healthError ? (
+              <div className="flex items-center gap-3 w-full">
+                <AlertTriangle className="h-8 w-8 text-destructive flex-shrink-0" />
+                <div className="flex-1">
+                  <p className="text-sm text-secondary-foreground/70">Error Loading</p>
+                  <p className="text-xs text-destructive/80">{healthError}</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="w-1 h-16 bg-primary rounded-full" />
+                  <div>
+                    <p className="text-sm text-secondary-foreground/70">Health Score</p>
+                    <p className="text-5xl font-bold">{health?.health_score ?? "—"}/100</p>
+                  </div>
+                </div>
+                <div className={cn(
+                  "h-12 w-12 rounded-full border-4 flex items-center justify-center ml-auto",
+                  health && health.health_score >= 70 ? "border-primary" : "border-amber-500"
+                )}>
+                  {health && health.health_score >= 70 ? (
+                    <CheckCircle className="h-6 w-6 text-primary" />
+                  ) : (
+                    <AlertTriangle className="h-6 w-6 text-amber-500" />
+                  )}
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
 
+        {/* AI Insights Card */}
         <Card className="bg-card">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold">AI Insights</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
-              {aiInsights.map((insight, idx) => (
-                <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
-                  {insight}
-                </li>
-              ))}
-            </ul>
+            {isLoadingSignals ? (
+              <div className="space-y-2">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="h-4 w-full" />
+                ))}
+              </div>
+            ) : signalsError ? (
+              <div className="text-xs text-destructive/80 flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4" />
+                {signalsError}
+              </div>
+            ) : signals.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No insights available</p>
+            ) : (
+              <ul className="space-y-2">
+                {signals.map((signal) => (
+                  <li key={signal.id} className="flex items-start gap-2 text-sm">
+                    <span className={cn(
+                      "h-1.5 w-1.5 rounded-full mt-1 flex-shrink-0",
+                      signal.type === "risk" && "bg-destructive",
+                      signal.type === "trend" && "bg-foreground",
+                      signal.type === "opportunity" && "bg-emerald-500",
+                      signal.type === "metric" && "bg-primary",
+                    )} />
+                    <span className="text-muted-foreground">{signal.title}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>
