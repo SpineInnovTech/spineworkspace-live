@@ -188,6 +188,28 @@ export class GatewaySDK {
   }
 
   /**
+   * Projection: Load workspace-specific projection (single request)
+   */
+  async loadProjection(projectionId: string) {
+    return this.fetch(`/api/v1/projection/${projectionId}`)
+  }
+
+  /**
+   * Workspace: Load complete dashboard for workspace
+   */
+  workspace = {
+    dashboard: async () => {
+      return this.fetch(`/api/v1/workspace/dashboard`)
+    },
+    load: async () => {
+      return this.fetch(`/api/v1/workspace`)
+    },
+    getContext: async () => {
+      return this.fetch(`/api/v1/workspace/context`)
+    },
+  }
+
+  /**
    * Health: System health
    */
   async getHealth() {
