@@ -1,7 +1,13 @@
 import { getSession } from "@/lib/clerk-auth"
 import { redirect } from "next/navigation"
+import { HomeView } from "@/components/views/home-view"
 
 export const dynamic = "force-dynamic"
+
+export const metadata = {
+  title: "Dashboard | IntegrateWise OS",
+  description: "Unified workspace dashboard",
+}
 
 export default async function DashboardPage() {
   const session = await getSession()
@@ -10,14 +16,5 @@ export default async function DashboardPage() {
     redirect("/auth/login")
   }
 
-  const isAdmin =
-    session.user.email === "nirmal@integratewise.com" ||
-    session.user.email === "admin@integratewise.com" ||
-    session.user.email === "demo@integratewise.online"
-
-  if (isAdmin) {
-    redirect("/command-center")
-  }
-
-  redirect("/insights")
+  return <HomeView />
 }
