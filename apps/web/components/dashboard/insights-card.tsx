@@ -47,27 +47,40 @@ export function InsightsCard({ insights, isLoading, error }: InsightsCardProps) 
   const displayInsights = insights ?? []
 
   return (
-    <Card className="bg-card">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold">AI Insights</CardTitle>
+    <Card className="relative overflow-hidden border border-border/50 bg-card hover:shadow-md transition-shadow">
+      <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-full -mr-12 -mt-12" />
+      
+      <CardHeader className="pb-3 relative z-10">
+        <CardTitle className="text-sm font-bold uppercase tracking-wide text-foreground">
+          AI Insights
+        </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="relative z-10">
         {displayInsights.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No insights available</p>
+          <p className="text-xs text-muted-foreground italic">No insights available yet</p>
         ) : (
-          <ul className="space-y-2">
-            {displayInsights.slice(0, 3).map((insight) => (
-              <li key={insight.id} className="flex items-start gap-2 text-sm">
-                <span
+          <ul className="space-y-3">
+            {displayInsights.slice(0, 4).map((insight) => (
+              <li key={insight.id} className="flex items-start gap-3 group">
+                <div
                   className={cn(
-                    "h-1.5 w-1.5 rounded-full mt-1 flex-shrink-0",
+                    "h-2 w-2 rounded-full mt-1.5 flex-shrink-0 transition-all group-hover:scale-125",
                     insight.type === "risk" && "bg-destructive",
-                    insight.type === "trend" && "bg-foreground",
-                    insight.type === "opportunity" && "bg-emerald-500",
-                    insight.type === "metric" && "bg-primary"
+                    insight.type === "trend" && "bg-primary",
+                    insight.type === "opportunity" && "bg-success",
+                    insight.type === "metric" && "bg-accent"
                   )}
                 />
-                <span className="text-muted-foreground">{insight.title}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium text-foreground leading-relaxed">
+                    {insight.title}
+                  </p>
+                  {insight.description && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {insight.description}
+                    </p>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

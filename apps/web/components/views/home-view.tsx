@@ -48,32 +48,53 @@ export function HomeView() {
   const activity = dashboard?.activity ?? []
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {dashboard?.fetched_at ? `Updated ${new Date(dashboard.fetched_at).toLocaleTimeString()}` : "Loading..."}
-        </p>
+    <main className="flex-1 overflow-auto bg-gradient-to-b from-background to-background/95">
+      <div className="p-8 max-w-7xl mx-auto space-y-8">
+        {/* Page Header */}
+        <div className="flex items-end justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+              Workspace Dashboard
+            </h1>
+            <p className="text-sm text-muted-foreground mt-2">
+              {isLoading ? "Loading your workspace..." : dashboard?.fetched_at ? `Last updated ${new Date(dashboard.fetched_at).toLocaleTimeString()}` : ""}
+            </p>
+          </div>
+          {error && (
+            <div className="px-4 py-2 bg-destructive/10 border border-destructive/20 rounded-lg">
+              <p className="text-xs font-medium text-destructive">{error}</p>
+            </div>
+          )}
+        </div>
+
+        {/* KPI Cards - Always show first */}
+        <section className="space-y-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Key Metrics</p>
+          <KPICards metrics={metrics} taskCount={tasks.length} healthScore={healthScore} />
+        </section>
+
+        {/* Health + Insights - Side by side */}
+        <section className="space-y-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Workspace Health</p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <HealthCard score={healthScore} isLoading={isLoading} error={error} />
+            <InsightsCard insights={insights} isLoading={isLoading} error={error} />
+          </div>
+        </section>
+
+        {/* Tasks + Activity */}
+        <section className="space-y-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Engagement</p>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-1">
+              <TasksCard tasks={tasks} isLoading={isLoading} />
+            </div>
+            <div className="lg:col-span-2">
+              <ActivityCard activity={activity} isLoading={isLoading} />
+            </div>
+          </div>
+        </section>
       </div>
-
-      {/* Top Row: Health Score + AI Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <HealthCard score={healthScore} isLoading={isLoading} error={error} />
-        <InsightsCard insights={insights} isLoading={isLoading} error={error} />
-      </div>
-
-      {/* KPI Cards */}
-      <KPICards metrics={metrics} taskCount={tasks.length} healthScore={healthScore} />
-
-      {/* Three-column layout: Tasks, Calendar, Email */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <TasksCard tasks={tasks} isLoading={isLoading} />
-        {/* Calendar and Email placeholders - will be added as presentation components */}
-      </div>
-
-      {/* Recent Activity */}
-      <ActivityCard activity={activity} isLoading={isLoading} />
-    </div>
+    </main>
   )
 }

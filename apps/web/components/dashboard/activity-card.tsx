@@ -44,40 +44,51 @@ export function ActivityCard({ activity, isLoading }: ActivityCardProps) {
   const displayActivity = activity ?? []
 
   return (
-    <Card className="bg-card">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between">
+    <Card className="relative overflow-hidden border border-border/50 bg-card h-full">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-full -mr-16 -mt-16" />
+      
+      <CardHeader className="pb-3 flex flex-row items-start justify-between relative z-10">
         <div>
-          <CardTitle className="text-base flex items-center gap-2">
+          <CardTitle className="text-sm font-bold uppercase tracking-wide flex items-center gap-2">
             <Clock className="h-4 w-4 text-primary" />
             Recent Activity
           </CardTitle>
-          <CardDescription>Your latest actions across the system</CardDescription>
+          <CardDescription className="text-xs text-muted-foreground">Latest actions across the system</CardDescription>
         </div>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
-          <MoreHorizontal className="h-4 w-4" />
+        <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 transition-colors">
+          <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
         </Button>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 relative z-10">
         {isLoading
-          ? Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)
+          ? Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-10 w-full rounded" />)
           : displayActivity.length === 0
-          ? <p className="text-sm text-muted-foreground">No recent activity</p>
-          : displayActivity.map((item) => {
+          ? <p className="text-xs text-muted-foreground italic">No recent activity</p>
+          : displayActivity.slice(0, 6).map((item) => {
               const EntityIcon = entityIcons[item.entity_type as keyof typeof entityIcons]
               const colorClass = entityColors[item.entity_type as keyof typeof entityColors]
 
               return (
-                <div key={item.id} className="flex items-start gap-3">
-                  <div className={cn("h-8 w-8 rounded-full flex items-center justify-center", colorClass)}>
+                <div key={item.id} className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors group">
+                  <div className={cn("h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-all group-hover:scale-110", colorClass)}>
                     <EntityIcon className="h-4 w-4" />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-card-foreground">
-                      {item.action} {item.entity_name}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-foreground leading-snug">
+                      {item.action} <span className="font-semibold">{item.entity_name}</span>
                     </p>
-                    <p className="text-xs text-muted-foreground">{item.entity_type}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-muted-foreground capitalize">
+                        {item.entity_type}
+                      </span>
+                      <span className="text-xs text-muted-foreground/60">
+                        •
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {formatRelativeTime(item.timestamp)}
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-xs text-muted-foreground">{formatRelativeTime(item.timestamp)}</span>
                 </div>
               )
             })}
