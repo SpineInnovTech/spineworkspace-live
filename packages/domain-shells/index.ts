@@ -36,6 +36,9 @@ export {
 
 export { ThemeSwitcher } from './components/theme-switcher';
 
+// Workbenches - Spine-Aligned Domain Dashboards
+export * from './workbenches';
+
 // Types
 export type {
   DomainApp,
