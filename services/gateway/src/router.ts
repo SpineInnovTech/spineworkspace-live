@@ -17,6 +17,7 @@
 
 import { Hono } from 'hono'
 import { z } from 'zod'
+import { verifyJWT } from './lib/jwt'
 import { 
   GatewayRoutes,
   AuthRequestSchema,
@@ -40,19 +41,60 @@ const router = new Hono()
 // MIDDLEWARE
 // ============================================================================
 
-// Authentication middleware
+// Authentication middleware - validates JWT and extracts tenant context
 router.use('*', async (c, next) => {
-  const token = c.req.header('Authorization')?.replace('Bearer ', '')
+  const path = c.req.path
   
-  if (!token && !c.req.path.includes('/auth/login')) {
-    return c.json(
-      { code: 'UNAUTHORIZED', message: 'Missing authentication token' },
-      { status: 401 }
-    )
+  // Public routes that don't require authentication
+  const publicRoutes = ['/auth/login', '/auth/signup', '/api/v1/auth/oauth/google/start', '/api/v1/auth/oauth/github/start', '/health']
+  const isPublicRoute = publicRoutes.some(route => path.includes(route))
+  
+  if (!isPublicRoute) {
+    const authHeader = c.req.header('Authorization')
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null
+    
+    if (!token) {
+      return c.json(
+        { code: 'UNAUTHORIZED', message: 'Missing authentication token' },
+        { status: 401 }
+      )
+    }
+    
+    // Validate JWT signature and extract claims
+    try {
+      const result = await verifyJWT(token)
+      if (!result.valid || !result.payload) {
+        return c.json(
+          { code: 'UNAUTHORIZED', message: result.error || 'Invalid token' },
+          { status: 401 }
+        )
+      }
+      
+      // Extract and validate tenant_id from JWT payload
+      const tenantId = result.payload.tenant_id || result.payload.tenantId
+      if (!tenantId) {
+        return c.json(
+          { code: 'UNAUTHORIZED', message: 'Missing tenant_id in token' },
+          { status: 401 }
+        )
+      }
+      
+      // Store verified identity and tenant in context
+      c.set('identity', {
+        userId: result.payload.sub,
+        tenantId: tenantId,
+        role: result.payload.role,
+        scope: result.payload.scope,
+      })
+      c.set('verified_jwt', result.payload)
+    } catch (err) {
+      return c.json(
+        { code: 'UNAUTHORIZED', message: 'Token validation failed' },
+        { status: 401 }
+      )
+    }
   }
   
-  // TODO: Validate token against auth service
-  c.set('identity', { userId: 'user123', tenantId: 'tenant456' })
   await next()
 })
 
