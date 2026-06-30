@@ -20,8 +20,9 @@ export interface IAdaptiveSpineClient {
   getHealth(workspaceId: string): Promise<WorkspaceHealth>
   getMetrics(workspaceId: string, timeRange: string): Promise<Metrics>
   getEntityCount(workspaceId: string): Promise<EntityCount>
-  // Extended — used by Entity360Facade, TwinInterfaceFacade, AccountHealthFacade
+  // Extended — used by Entity360Facade, TwinInterfaceFacade, AccountHealthFacade, BrainstormWorkbenchFacade
   getEntity360(entityId: string): Promise<any>
+  getEntities(workspaceId: string, filters?: Record<string, string>): Promise<any[]>
   getMemory(entityId: string, limit: number): Promise<any[]>
   getGoals(workspaceId: string): Promise<any[]>
   getApprovals(workspaceId: string, limit: number): Promise<any[]>
@@ -203,6 +204,13 @@ export class MockAdaptiveSpineClient implements IAdaptiveSpineClient {
 
   async getEntity360(entityId: string): Promise<any> {
     return { id: entityId, name: 'Acme Corp', entity_type: 'account', health_score: 87 }
+  }
+
+  async getEntities(_workspaceId: string, _filters?: Record<string, string>): Promise<any[]> {
+    return [
+      { id: 'ent-1', name: 'Acme Corp', entity_type: 'account', health_score: 87 },
+      { id: 'ent-2', name: 'Widget Co', entity_type: 'account', health_score: 62 },
+    ]
   }
 
   async getMemory(entityId: string, limit: number): Promise<any[]> {
