@@ -8,7 +8,7 @@
  * Gateway routing: /api/gateway → Cloudflare Worker → backend services.
  */
 
-import type { GatewayRequest, GatewayResponse } from "./types"
+import type { GatewayRequest, GatewayResponse, ConnectorStatus } from "./types"
 import { getStoredSession } from "./auth"
 
 // ─── Config ───────────────────────────────────────────────────────────────────
@@ -85,8 +85,8 @@ export async function gatewayFetch<TReq, TRes>(
 
 export const services = {
   /** Fetch connected integrations for the current user */
-  async getConnectors() {
-    return gatewayFetch<never, ReturnType<typeof import("./types")["then"]>>({
+  async getConnectors(): Promise<GatewayResponse<ConnectorStatus[]>> {
+    return gatewayFetch<never, ConnectorStatus[]>({
       endpoint: "/connectors",
       method: "GET",
     })
