@@ -19,7 +19,7 @@ export default async function ChatPage() {
   return (
     <ChatShellView
       user={{
-        name: session.user.user_metadata?.full_name || "User",
+        name: session.user.name || "User",
         email: session.user.email || "user@integratewise.com",
       }}
     />
