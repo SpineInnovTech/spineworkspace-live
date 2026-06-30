@@ -11,11 +11,20 @@
  * Result: an adaptive schema tailored to this exact operational context.
  */
 
-import { z } from "zod"
-import type { MergeFieldDefinition } from "./merge-fields"
+import type { FieldRole } from "./merge-fields"
 
 export type FunctionalCategory = "sales" | "cs" | "finance" | "support" | "hr" | "ops"
 export type ConnectorName = string
+
+/**
+ * Connector-level merge field definition
+ * Maps connector source fields to canonical fields (before entity-specific binding)
+ */
+export interface ConnectorMergeField {
+  canonical: string
+  sources: string[]
+  role: FieldRole
+}
 
 /**
  * Capability requirement specification
@@ -51,7 +60,7 @@ export interface CategoryConnectorSchemaMap {
   connector: ConnectorName
   capabilities: CapabilityRequirement[]
   business_objects: BusinessObjectRequirement[]
-  merge_fields: MergeFieldDefinition[]
+  merge_fields: ConnectorMergeField[]
 }
 
 /**
@@ -62,7 +71,7 @@ export interface ResolvedSpineSchema {
   connector: ConnectorName
   capabilities: CapabilityRequirement[]
   business_objects: BusinessObjectRequirement[]
-  merge_fields: MergeFieldDefinition[]
+  merge_fields: ConnectorMergeField[]
   entity_types: string[]
   entity_type_fields: Record<string, string[]>
 }
@@ -168,19 +177,20 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
       merge_fields: [
         { canonical: "fit_score", sources: ["freshsales.custom_fit_score", "apollo.fit_score"], role: "score" },
         { canonical: "engagement_score", sources: ["gmail.engagement_score", "apollo.email_engagement"], role: "score" },
+        { canonical: "lead_score", sources: ["freshsales.lead_score", "apollo.lead_score"], role: "score" },
         { canonical: "stage", sources: ["freshsales.deal_stage", "deal_status"], role: "stage" },
         { canonical: "value", sources: ["freshsales.amount", "deal_value"], role: "monetary" },
         { canonical: "probability", sources: ["freshsales.probability", "deal_probability"], role: "score" },
-        { canonical: "close_date", sources: ["freshsales.close_date", "expected_close"], role: "date" },
+        { canonical: "close_date", sources: ["freshsales.close_date", "expected_close"], role: "temporal" },
         { canonical: "owner", sources: ["freshsales.owner_id", "assigned_to"], role: "identity" },
         { canonical: "seniority", sources: ["apollo.seniority", "contact_level"], role: "category" },
-        { canonical: "company_size", sources: ["apollo.company_size", "employee_count"], role: "category" },
+        { canonical: "company_size", sources: ["apollo.company_size", "employee_count"], role: "count" },
         { canonical: "industry", sources: ["apollo.industry", "company_industry"], role: "category" },
         { canonical: "days_in_stage", sources: ["freshsales.days_in_stage", "stage_duration"], role: "recency" },
         { canonical: "last_activity_date", sources: ["freshsales.last_activity", "last_touched"], role: "recency" },
-        { canonical: "champion_engaged", sources: ["freshsales.primary_contact_engaged", "key_contact_active"], role: "binary" },
-        { canonical: "budget_confirmed", sources: ["freshsales.budget_status", "has_budget"], role: "binary" },
-        { canonical: "stalled_flag", sources: ["derived_stalled"], role: "binary" },
+        { canonical: "champion_engaged", sources: ["freshsales.primary_contact_engaged", "key_contact_active"], role: "status" },
+        { canonical: "budget_confirmed", sources: ["freshsales.budget_status", "has_budget"], role: "status" },
+        { canonical: "stalled_flag", sources: ["derived_stalled"], role: "status" },
       ],
     },
     apollo: {
@@ -284,9 +294,9 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
       ],
       merge_fields: [
         { canonical: "mrr", sources: ["razorpay.recurring_amount", "subscription_monthly"], role: "monetary" },
-        { canonical: "payment_status", sources: ["razorpay.payment_status", "invoice_status"], role: "category" },
-        { canonical: "renewal_date", sources: ["razorpay.renewal_date", "next_billing"], role: "date" },
-        { canonical: "subscription_status", sources: ["razorpay.subscription_status"], role: "category" },
+        { canonical: "payment_status", sources: ["razorpay.payment_status", "invoice_status"], role: "status" },
+        { canonical: "renewal_date", sources: ["razorpay.renewal_date", "next_billing"], role: "temporal" },
+        { canonical: "subscription_status", sources: ["razorpay.subscription_status"], role: "status" },
         { canonical: "days_overdue", sources: ["razorpay.days_overdue", "payment_delay"], role: "recency" },
         { canonical: "health_score", sources: ["derived_health"], role: "score" },
       ],
@@ -348,12 +358,12 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
       ],
       merge_fields: [
         { canonical: "amount", sources: ["razorpay.amount", "invoice_amount"], role: "monetary" },
-        { canonical: "payment_status", sources: ["razorpay.status", "invoice_status"], role: "category" },
+        { canonical: "payment_status", sources: ["razorpay.status", "invoice_status"], role: "status" },
         { canonical: "days_overdue", sources: ["razorpay.days_since_due", "payment_delay"], role: "recency" },
         { canonical: "payment_history", sources: ["razorpay.payment_history", "on_time_rate"], role: "score" },
         { canonical: "mrr", sources: ["razorpay.recurring_amount"], role: "monetary" },
         { canonical: "churn_risk", sources: ["derived_churn"], role: "score" },
-        { canonical: "runway_days", sources: ["derived_runway"], role: "recency" },
+        { canonical: "runway_days", sources: ["derived_runway"], role: "count" },
       ],
     },
   },
@@ -420,7 +430,7 @@ export function getMergeFields(
   category: FunctionalCategory,
   connector: ConnectorName,
   entity_type?: string
-): MergeFieldDefinition[] {
+): ConnectorMergeField[] {
   const schema = getSpineSchema(category, connector)
   if (!entity_type) {
     return schema.merge_fields

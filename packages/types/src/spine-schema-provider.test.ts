@@ -76,10 +76,12 @@ describe("Spine Schema Provider", () => {
     it("with entity_type, returns only fields for that entity", () => {
       const leadFields = getMergeFields("sales", "freshsales", "lead")
       const leadBO = getBusinessObjects("sales", "freshsales").find((b) => b.entity_type === "lead")
+      const canonicalFields = leadFields.map((f) => f.canonical)
 
-      expect(leadFields.map((f) => f.canonical)).toEqual(
-        expect.arrayContaining(leadBO?.required_merge_fields || [])
-      )
+      // Verify all required fields are present
+      for (const required of leadBO?.required_merge_fields || []) {
+        expect(canonicalFields).toContain(required)
+      }
     })
   })
 
@@ -107,6 +109,7 @@ describe("Spine Schema Provider", () => {
         seniority: "VP",
         company_size: "1000+",
         industry: "SaaS",
+        last_activity_date: new Date().toISOString(),
       }
 
       const result = validateRecordAgainstSchema(record, "sales", "freshsales", "lead")
