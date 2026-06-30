@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "next build",
-    "dev": "next dev -p 3000",
+    "dev": "stack dev --config-file ./hexclave.config.ts -- next dev -p 3000",
+    "dev:without-stack-auth": "next dev -p 3000",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "echo 'No tests yet' && exit 0",
@@ -73,6 +74,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
+    "@stackframe/stack-cli": "^2.8.108",
     "@tailwindcss/postcss": "^4.1.9",
     "@types/node": "^22",
     "@types/react": "^19",

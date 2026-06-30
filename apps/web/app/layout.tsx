@@ -1,11 +1,14 @@
 import type React from "react"
+import { Suspense } from "react"
 import type { Metadata } from "next"
 import { ClerkProvider } from "@clerk/nextjs"
+import { StackProvider, StackTheme } from "@stackframe/stack"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { RBACProvider } from "@/lib/rbac/context"
 import { DepartmentProvider } from "@/lib/department/context"
+import { stackServerApp } from "@/stack/server"
 import "./globals.css"
 import { Inter } from "next/font/google"
 
@@ -56,13 +59,19 @@ export default function RootLayout({
     <ConditionalClerkProvider>
       <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
         <body className="font-sans antialiased">
-          <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
-            <RBACProvider defaultRole="member">
-              <DepartmentProvider defaultDepartment="personal">
-                {children}
-              </DepartmentProvider>
-            </RBACProvider>
-          </ThemeProvider>
+          <StackProvider app={stackServerApp}>
+            <StackTheme>
+              <Suspense>
+                <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
+                  <RBACProvider defaultRole="member">
+                    <DepartmentProvider defaultDepartment="personal">
+                      {children}
+                    </DepartmentProvider>
+                  </RBACProvider>
+                </ThemeProvider>
+              </Suspense>
+            </StackTheme>
+          </StackProvider>
           <Analytics />
           <SpeedInsights />
         </body>

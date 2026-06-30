@@ -12,6 +12,7 @@ async function buildMiddleware() {
   const isPublicRoute = createRouteMatcher([
     "/",
     "/workspace(.*)",
+    "/handler(.*)",
     "/demo(.*)",
     "/login(.*)",
     "/signup(.*)",
