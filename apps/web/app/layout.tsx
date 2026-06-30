@@ -38,36 +38,26 @@ export const metadata: Metadata = {
   },
 }
 
-const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
-
-function InnerProviders({ children }: { children: React.ReactNode }) {
-  const inner = (
-    <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
-      <RBACProvider defaultRole="member">
-        <DepartmentProvider defaultDepartment="personal">
-          {children}
-        </DepartmentProvider>
-      </RBACProvider>
-    </ThemeProvider>
-  )
-  if (!hasClerk) return <>{inner}</>
-  return <ClerkProvider>{inner}</ClerkProvider>
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
-      <body className="font-sans antialiased">
-        <InnerProviders>
-          {children}
-        </InnerProviders>
-        <Analytics />
-        <SpeedInsights />
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
+        <body className="font-sans antialiased">
+          <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
+            <RBACProvider defaultRole="member">
+              <DepartmentProvider defaultDepartment="personal">
+                {children}
+              </DepartmentProvider>
+            </RBACProvider>
+          </ThemeProvider>
+          <Analytics />
+          <SpeedInsights />
+        </body>
+      </html>
+    </ClerkProvider>
   )
 }

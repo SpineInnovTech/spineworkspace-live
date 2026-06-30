@@ -19,9 +19,9 @@ export function GatewayProvider({ children }: { children: React.ReactNode }) {
           sessionToken: token || undefined,
         })
         
-        console.log('[v0] Gateway SDK initialized')
+
       } catch (error) {
-        console.log('[v0] Gateway initialization failed:', error)
+
         // Still initialize with basic config for fallback
         initializeGateway({
           baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333',
