@@ -1,12 +1,12 @@
-import { BootstrapShell } from "@/components/workspace/bootstrap-shell"
+import { AccountSuccessWorkbench } from "@/components/workbench/account-success-workbench"
 
 export const metadata = {
-  title: "AI Workspace | IntegrateWise",
-  description: "Your AI-first workspace — Chat, Memory, Actions, and Connected Apps powered by the Adaptive Spine",
+  title: "Account Success Workbench | IntegrateWise",
+  description: "Account Success workbench — Powered by Platform Provider, Gateway SDK, and Intelligence Overlay",
 }
 
 export const dynamic = "force-dynamic"
 
 export default function WorkspacePage() {
-  return <BootstrapShell />
+  return <AccountSuccessWorkbench />
 }
