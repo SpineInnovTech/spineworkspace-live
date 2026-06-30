@@ -1988,6 +1988,41 @@ export async function topicList(
 // MEMORY LAYER HANDLERS
 // ============================================================================
 
+async function queryDbProxy(
+  env: Bindings,
+  table: string,
+  method: "POST" | "PATCH" | "DELETE",
+  queryStr?: string,
+  payload?: any,
+  headers?: Record<string, string>
+): Promise<any> {
+  const pipeline = env.PIPELINE;
+  if (!pipeline) {
+    throw new Error("Pipeline service binding not available for db-proxy writes");
+  }
+
+  const response = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      table,
+      method,
+      query: queryStr,
+      payload,
+      headers,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`db-proxy error: ${response.status} - ${errText}`);
+  }
+
+  return response.json();
+}
+
 export const PushRawInputSchema = z.object({
   tenant_id: z.string(),
   source: z.string(),

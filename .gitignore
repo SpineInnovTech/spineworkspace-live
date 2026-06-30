@@ -78,4 +78,3 @@ scripts/neon-schema-export.sql
 .logs/
 
 *.vite.config.*.mjs
-.vercel

@@ -1,8 +1,0 @@
-# Test artifacts
-login-page.png
-playwright-report/
-test-results/
-.vercel
-
-# clerk configuration (can include secrets)
-/.clerk/

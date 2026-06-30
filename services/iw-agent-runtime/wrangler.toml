@@ -39,15 +39,13 @@ service = "integratewise-pipeline"
 binding = "CONTINUITY"
 service = "continuity"
 
-# dev targets must equal each worker's `name=` (connector/knowledge),
-# not the package name, or wrangler deploy of this worker fails.
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "integratewise-connector"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "integratewise-knowledge"
 
 # Durable Object bindings
 [[durable_objects.bindings]]

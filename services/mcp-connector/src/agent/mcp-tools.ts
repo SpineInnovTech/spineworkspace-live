@@ -10,8 +10,9 @@
  * - agent.inbox: read pending messages for this agent
  */
 
-import { registerAgent, lookupAgent } from "./registry";
-import { sendMessage, getInbox } from "./communication";
+import { registerAgent, lookupAgent, queryAgentsByCapability } from "./registry";
+import { sendMessage, getInbox, markProcessed } from "./communication";
+import { putAgentContext, getAgentContext } from "./spine-cache";
 
 interface ToolEnv {
   DB: D1Database;

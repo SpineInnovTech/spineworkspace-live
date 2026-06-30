@@ -1264,7 +1264,7 @@ function resolveHydrationBucket(payload: Record<string, any>): string {
   return raw.toUpperCase();
 }
 
-async function refreshEntity360Entity(_env: Env, _spineId: string): Promise<void> {
+async function refreshEntity360Entity(env: Env, spineId: string): Promise<void> {
   // Desupabase: materialized entity refresh is handled via pipeline updates or triggers on D1.
   return Promise.resolve();
 }
