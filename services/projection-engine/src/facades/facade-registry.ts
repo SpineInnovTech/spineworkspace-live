@@ -16,6 +16,19 @@
 import { IProjectionFacade, ProjectionContext } from '../types'
 import WorkspaceFacade, { WorkspaceProjection } from './workspace-facade'
 import { GatingIntegration } from '../gating/gating-integration'
+import {
+  MorningContextFacade,
+  Entity360Facade,
+  GovernanceBoardFacade,
+  InboxFacade,
+  AccountHealthFacade,
+  RenewalForecastFacade,
+  MCPConsoleFacade,
+  WorkflowEditorFacade,
+  ExecutiveDashboardFacade,
+  BrainstormWorkbenchFacade,
+  TwinInterfaceFacade,
+} from './adapters'
 
 /**
  * Register all available projection facades
@@ -30,17 +43,32 @@ export class FacadeRegistry {
   }
 
   private registerFacades() {
+    // Gateway Projections (from services/gateway/src/projections.ts)
+    this.facades.set('morning-context', new MorningContextFacade())
+    this.facades.set('entity360', new Entity360Facade())
+    this.facades.set('governance-board', new GovernanceBoardFacade())
+    this.facades.set('inbox', new InboxFacade())
+
+    // Projection Registry (from services/projection-registry/src/index.ts)
+    // Customer Success Projections
+    this.facades.set('account-health', new AccountHealthFacade())
+    this.facades.set('renewal-forecast', new RenewalForecastFacade())
+
+    // Developer Projections
+    this.facades.set('mcp-console', new MCPConsoleFacade())
+    this.facades.set('workflow-editor', new WorkflowEditorFacade())
+
+    // Executive Projection
+    this.facades.set('executive-dashboard', new ExecutiveDashboardFacade())
+
+    // Brainstorm Projection
+    this.facades.set('brainstorm-workbench', new BrainstormWorkbenchFacade())
+
     // Tier 1: Workspace (Operational Hub)
     this.facades.set('workspace', new WorkspaceFacade())
 
-    // TODO: Tier 2 Facades
-    // this.facades.set('customer-success', new CustomerSuccessFacade())
-    // this.facades.set('executive', new ExecutiveFacade())
-    // this.facades.set('developer', new DeveloperFacade())
-    // this.facades.set('brainstorm', new BrainstormFacade())
-    
     // Tier 3: Twin (Full Platform)
-    // this.facades.set('twin', new TwinFacade())
+    this.facades.set('twin-interface', new TwinInterfaceFacade())
   }
 
   /**
