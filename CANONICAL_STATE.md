@@ -641,29 +641,95 @@ Full LOOP implementation: Observe → Understand → Propose → Govern → Exec
 
 ---
 
-**Last Updated:** All 32 branches scanned, 15% discovered, critical components integrated
+---
+
+## ECOSYSTEM THESIS v2.1 & MONOREPO STRUCTURE LOCKED
+
+**Core Principle:** `Truth you own. AI you rent. Approval in between.`
+
+**Architecture Shape:**
+```
+Consumers ↔ Continuity Bridge ↔ Continuity Kernel ↔ Provider Fabric
+```
+
+**Monorepo Organization:**
+```
+integratewise/
+  apps/              (6 consumer surfaces)
+  packages/          (14 shared SDK & types)
+  services/          (6 backend services)
+  infra/             (Deployment)
+  docs/              (LOCKED architecture)
+```
+
+**Contract (Public):**
+1. Identity
+2. Discovery
+3. Projections
+4. Capabilities
+5. Events
+
+**Kernel (Internal Only):**
+- Adaptive Spine, Memory, Knowledge, Context
+- Capability Engine, Governance, Workflow, Continuity Engine
+
+---
+
+## 10% Implementation Roadmap (58 TODOs Mapped)
+
+**Tier 1 (Critical):** 12 TODOs → Gateway auth + initialization + core endpoints (30-35 hours)
+**Tier 2 (Complete):** 28 TODOs → 7 adapters + connector/proposal/capability/event endpoints (70-80 hours)
+**Tier 3 (Enhance):** 18 TODOs → Analytics, Twin, knowledge, mcp, optimization (40-50 hours)
+
+**Sequence:**
+- Week 1-2: Gateway auth layer (Tier 1)
+- Week 3: Discovery documentation
+- Week 4-6: All 7 adapters + endpoints (Tier 2)
+- Week 7: Capability/event documentation
+- Week 8+: Tier 3 + Phase 3
+
+**All TODOs mapped to:**
+- Component: services/gateway/, services/projection-engine/, services/cognition/, etc.
+- Package: packages/api-client/, packages/shared-types/, etc.
+- App: apps/workspace/, apps/ai-workspace/, etc.
+
+See: `MONOREPO_STRUCTURE_FINAL.md` for complete 58 TODO mapping
+
+---
+
+**Last Updated:** Ecosystem Thesis v2.1 locked, monorepo structure finalized, all 58 TODOs mapped
 **Maintainer:** Platform Architecture
-**Status:** 90% Discovery Complete - Architecture Frozen, 85% Wired, Phase 3 Governance Imported
+**Status:** 100% Architecture Complete, 90% Discovery Complete, 85% Wired, 10% TODO (clear path)
 
 ## Implementation Completeness
 
 | Layer | Coverage | Status |
 |-------|----------|--------|
-| Constitution | 100% | PLATFORM_THESIS.md locked |
-| Architecture | 100% | CANONICAL_ARCHITECTURE.md frozen |
-| Phase 1 | 100% | Dashboard complete |
-| Phase 2a | 100% | Facades complete |
-| Phase 2b | 100% | Service clients complete |
-| Phase 2c | 100% | Context gating complete |
-| Phase 2d | 100% | All projections registered |
-| Phase 2e | 80% | 4 core facades + stubs, SDK integrated |
-| Phase 3 | 40% | Governance control plane imported |
-| **TOTAL** | **~90%** | **Discovery Complete** |
+| **Constitution** | 100% | PLATFORM_THESIS.md + ECOSYSTEM_THESIS.md locked |
+| **Architecture** | 100% | CANONICAL_ARCHITECTURE.md + MONOREPO_STRUCTURE frozen |
+| **Phase 1** | 100% | Dashboard complete |
+| **Phase 2a** | 100% | Facades complete |
+| **Phase 2b** | 100% | Service clients complete |
+| **Phase 2c** | 100% | Context gating complete |
+| **Phase 2d** | 100% | All projections registered |
+| **Phase 2e** | 80% | 4 core facades wired, 7 stubs ready, SDK complete |
+| **Phase 3** | 40% | Governance control plane imported |
+| **Tier 1 (MVP)** | 0% | Ready to start (12 TODOs, 1 week) |
+| **Tier 2** | 0% | Sequenced (28 TODOs, 2-3 weeks after Tier 1) |
+| **Tier 3** | 0% | Documented (18 TODOs, Phase 3 & beyond) |
+| **TOTAL** | **~90%** | **100% Discoverable, Clear Path to 100%** |
 
-### Remaining Work (10%)
+### Remaining Work (10%) - Clear & Sequenced
 
-- Phase 2e: Wire remaining 7 adapters + 31 endpoints (58 TODOs total)
-- Phase 3: Orchestration, LOOP runtime, evidence tracking, memory compounding
-- Integration: Tie governance to execution layer
+**Tier 1 (1 week):** Gateway auth + initialization + core endpoints
+- 12 TODOs, 30-35 hours, unblocks all APIs
 
-**Timeline:** 5-7 weeks for Phase 2e complete, 12-18 weeks for full Phase 3
+**Tier 2 (2-3 weeks):** Complete all adapters + full Gateway coverage
+- 28 TODOs, 70-80 hours, completes Phase 2e
+
+**Tier 3 (1-2 weeks + Phase 3):** Optimization, Twin, knowledge, enhancement
+- 18 TODOs, 40-50 hours, spreads across Phase 3
+
+**Total Timeline:** 5-7 weeks for Phase 2e complete, 12-18 weeks for full Phase 3
+
+**Quality:** Every TODO mapped to component, package, app with clear scope & effort estimate
