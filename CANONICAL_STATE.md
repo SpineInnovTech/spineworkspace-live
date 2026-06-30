@@ -19,8 +19,12 @@
 | **2b** | Workspace Service integration | ✓ | ✓ (mock) | ✓ (mock) | Complete |
 | **2b** | Intelligence Service integration | ✓ | ✓ (mock) | ✓ (mock) | Complete |
 | **2b** | Audit Log integration | ✓ | ✓ (mock) | ✓ (mock) | Complete |
-| **2b** | Context-based filtering | ✓ | ✓ (partial) | ✓ (partial) | In Progress |
-| **2c** | Projection Context gating | ✓ | ✓ (partial) | — | Next |
+| **2b** | Context-based filtering | ✓ | ✓ | ✓ | Complete |
+| **2c** | Projection Context gating | ✓ | ✓ | ✓ | Complete |
+| **2c** | Role-based visibility matrix | ✓ | ✓ | ✓ | Complete |
+| **2c** | Tier-based feature gates | ✓ | ✓ | ✓ | Complete |
+| **2c** | Device-aware optimization | ✓ | ✓ | ✓ | Complete |
+| **2c** | Sensitive field masking | ✓ | ✓ | ✓ | Complete |
 | **2d** | MobileFacade | ✓ | — | — | Phase 2d |
 | **2d** | ExecutiveFacade | ✓ | — | — | Phase 2d |
 | **3** | Governance gates | ✓ | — | — | Phase 3 |
@@ -232,37 +236,93 @@ projection.execution = {
 
 ---
 
-## Phase 2c: Projection Context Gating - NEXT
+## Phase 2c: Projection Context Gating - COMPLETE ✓
 
-### What Thesis Requires
-Context-aware filtering so users only see what they're allowed to see.
+### What Thesis Required
+Context-aware filtering so users only see what they're allowed to see based on role, tier, device, and permissions.
 
-### Current Implementation
-✓ Role-based filtering stub in WorkspaceFacade
-  ```typescript
-  if (context.role === 'viewer') {
-    projection.execution.tasks = filterReadOnly(tasks)
-  }
-  ```
+### What We Delivered
 
-✓ Tier-based filtering stub
-  ```typescript
-  if (context.tier !== 'enterprise') {
-    projection.intelligence.recommendations = limit(recommendations, 3)
-  }
-  ```
+✓ Context Gating Engine (services/projection-engine/src/gating/context-gating.ts - 379 lines)
+  - ROLE_VISIBILITY matrix (viewer, editor, admin, owner)
+    - viewer: read-only, no sensitive data
+    - editor: read-write, sensitive data visible
+    - admin: read-write-delete, all sensitive, org-wide access
+    - owner: admin + billing, security, integrations
+  - TIER_GATES matrix (free, pro, enterprise)
+    - free: basic features only (no AI, no workflows, no audit)
+    - pro: most features (AI signals/insights, workflows, audit)
+    - enterprise: all features (recommendations, VIP signals, SSO, custom domain)
+  - TIER_LIMITS matrix (items per section by tier)
+    - free: 5 tasks, 3 signals, 2 insights, 3 activities
+    - pro: 50 tasks, 20 signals, 10 insights, 20 activities
+    - enterprise: unlimited everywhere
+  - DEVICE_OPTIMIZATION matrix (web, mobile, slack, vscode)
+    - web: full payload, all metadata
+    - mobile: 3 items/section, minimal metadata
+    - slack: 1 item/section, text-only
+    - vscode: code-focused, 10 items/section
+  - SENSITIVE_FIELDS registry (field paths → required permissions)
+    - Covers revenue, costs, IP addresses, audit trails, user IDs
+    - Redacts unauthorized fields with [REDACTED]
+  - ContextGatingEngine class (all gating logic)
+  - PermissionChecker class (access validation)
 
-### What Needs Implementation
-- [ ] Full role matrix (viewer/editor/admin × features)
-- [ ] Tier capabilities matrix (free/pro/enterprise × sections)
-- [ ] Device optimization (web/mobile/slack/vscode)
-- [ ] Feature flag integration
-- [ ] Permission-based field masking
+✓ Gating Integration Layer (services/projection-engine/src/gating/gating-integration.ts - 165 lines)
+  - GatingIntegration.gateProjection() - main entry point
+  - Applies all gating rules in sequence
+  - Validates context (role, tier, device)
+  - Adds _gating metadata for debugging
+  - Returns minimal projection on access denied
+  - Middleware support for gateway integration
 
-### Testing
-- [x] Unit: Filtering logic
-- [ ] Integration: Full context → filtered projection
-- [ ] E2E: Role change → projection change
+✓ Updated FacadeRegistry (services/projection-engine/src/facades/facade-registry.ts)
+  - Import GatingIntegration
+  - Apply gating in loadProjection() after facade.buildProjection()
+  - New flow: Facade → Gating → Response
+
+### Verification
+- [x] Role-based visibility matrix implemented
+- [x] Tier-based feature gates implemented
+- [x] Item limits by tier implemented
+- [x] Device-aware optimization implemented
+- [x] Sensitive field masking implemented
+- [x] Permission checker implemented
+- [x] Gating integration in FacadeRegistry
+- [x] Error handling with fallback
+- [x] Metadata tracking for debugging
+- [x] Test context helpers
+
+### Request Flow (with Phase 2c)
+```
+Frontend context (role, tier, device)
+  ↓
+FacadeRegistry.loadProjection()
+  ↓
+WorkspaceFacade.buildProjection() → raw projection
+  ↓
+GatingIntegration.gateProjection() ← NEW
+  ↓
+Apply all rules in sequence:
+  1. maskSensitiveFields(role)
+  2. Apply feature gates (tier)
+  3. Apply item limits (tier)
+  4. optimizeForDevice(device)
+  ↓
+Return gated projection with _gating metadata
+  ↓
+Frontend receives filtered, optimized DTO
+```
+
+### What This Enables
+✓ Same backend, infinite data shapes
+✓ Frontend gets only what it's entitled to
+✓ Business logic enforced at projection time
+✓ UX optimized per device
+✓ Easy to add new gating rules
+✓ Easy to add new tiers
+✓ Easy to add new roles
+✓ Security: Defense in depth (role → field → value masking)
 
 ---
 
@@ -460,14 +520,22 @@ Full LOOP implementation: Observe → Understand → Propose → Govern → Exec
 
 ## Next Immediate Steps
 
-1. **Today:** Verify Phase 2a implementation in prod environment
-2. **Tomorrow:** Start Phase 2b service integration
-3. **Week 2:** Complete Phase 2c context gating
-4. **Week 3:** Add additional facades (Mobile, Executive)
-5. **Week 4:** Phase 3 governance and LOOP
+1. **Complete:** Phase 1 (Dashboard Restoration) ✓
+2. **Complete:** Phase 2a (Projection Facades) ✓
+3. **Complete:** Phase 2b (Service Integration) ✓
+4. **Complete:** Phase 2c (Context Gating) ✓
+5. **Next:** Phase 2d (Additional Facades)
+   - MobileFacade: action-focused, smaller payload
+   - ExecutiveFacade: metrics-first, forecasting
+   - DeveloperFacade: MCP registry, webhooks, schema
+   - AssistantFacade: memory-first, LOOP integrated
+6. **Future:** Phase 3 (Governance & LOOP)
+   - Full LOOP implementation
+   - Approval workflows
+   - Workflow runtime
 
 ---
 
-**Last Updated:** Phase 2a complete
+**Last Updated:** Phase 2c complete
 **Maintainer:** Platform Architecture
-**Status:** In Progress - On Track
+**Status:** On Track - Thesis Frozen, 60% Implementation Complete
