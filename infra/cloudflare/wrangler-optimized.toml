@@ -1,0 +1,216 @@
+name = "integratewise-gateway"
+type = "service"
+compatibility_date = "2024-12-18"
+main = "services/gateway/src/index.ts"
+
+# ============================================================================
+# ENVIRONMENTS
+# ============================================================================
+
+[env.production]
+name = "integratewise-gateway-prod"
+routes = [
+  { pattern = "api.integratewise.ai/*", zone_id = "YOUR_ZONE_ID" }
+]
+workers_dev = false
+
+[env.staging]
+name = "integratewise-gateway-staging"
+routes = [
+  { pattern = "api-staging.integratewise.ai/*", zone_id = "YOUR_ZONE_ID" }
+]
+workers_dev = true
+
+# ============================================================================
+# BINDINGS: CLOUDFLARE NATIVE SERVICES
+# ============================================================================
+
+[env.production.bindings]
+
+# KV Namespace: Cache layer (5-minute TTL)
+[[env.production.bindings.kv]]
+binding = "KV_CACHE"
+id = "kv_prod_cache"
+preview_id = "kv_preview_cache"
+
+# Durable Objects: Stateful services (reduce API calls)
+[[env.production.bindings.durable_objects.bindings]]
+name = "GATEWAY_STATE"
+class_name = "GatewayState"
+script_name = "integratewise-gateway-prod"
+
+[[env.production.bindings.durable_objects.bindings]]
+name = "AUTH_SESSION_STORE"
+class_name = "AuthSessionStore"
+script_name = "integratewise-gateway-prod"
+
+[[env.production.bindings.durable_objects.bindings]]
+name = "MEMORY_STORE"
+class_name = "MemoryStore"
+script_name = "integratewise-gateway-prod"
+
+[[env.production.bindings.durable_objects.bindings]]
+name = "PROPOSAL_ORCHESTRATOR"
+class_name = "ProposalOrchestrator"
+script_name = "integratewise-gateway-prod"
+
+# Queue: Async task processing (signals, proposals, events)
+[[env.production.bindings.queues.producers]]
+binding = "SIGNAL_QUEUE"
+queue = "integratewise-signals-prod"
+
+[[env.production.bindings.queues.producers]]
+binding = "PROPOSAL_QUEUE"
+queue = "integratewise-proposals-prod"
+
+[[env.production.bindings.queues.producers]]
+binding = "EVENT_QUEUE"
+queue = "integratewise-events-prod"
+
+[[env.production.bindings.queues.consumers]]
+queue = "integratewise-signals-prod"
+max_batch_timeout = 30
+max_batch_size = 100
+max_concurrency = 10
+
+[[env.production.bindings.queues.consumers]]
+queue = "integratewise-proposals-prod"
+max_batch_timeout = 30
+max_batch_size = 50
+max_concurrency = 5
+
+[[env.production.bindings.queues.consumers]]
+queue = "integratewise-events-prod"
+max_batch_timeout = 10
+max_batch_size = 100
+max_concurrency = 20
+
+# D1: SQLite database at edge (reads are instant)
+[[env.production.bindings.d1_databases]]
+binding = "DB"
+database_name = "integratewise-prod"
+database_id = "db_prod_id"
+
+# Service Binding: Call other CF Workers
+[[env.production.bindings.services]]
+binding = "MCP_SERVICE"
+service = "integratewise-mcp-connector"
+
+[[env.production.bindings.services]]
+binding = "ADK_SERVICE"
+service = "integratewise-adk"
+
+[[env.production.bindings.services]]
+binding = "SPINE_SERVICE"
+service = "integratewise-spine-zero"
+
+# R2: Object storage for file uploads
+[[env.production.bindings.r2_buckets]]
+binding = "ASSETS"
+bucket_name = "integratewise-assets-prod"
+
+# Analytics Engine: Real-time metrics
+[[env.production.analytics_engine_datasets]]
+dataset = "gateway_requests"
+
+[[env.production.analytics_engine_datasets]]
+dataset = "auth_events"
+
+[[env.production.analytics_engine_datasets]]
+dataset = "api_performance"
+
+[[env.production.analytics_engine_datasets]]
+dataset = "memory_operations"
+
+# ============================================================================
+# WORKFLOWS: ORCHESTRATION (reduces inter-service calls)
+# ============================================================================
+
+[env.production.workflows]
+
+[env.production.workflows.bindings]
+binding = "WORKFLOWS"
+class_name = "IntegrateWiseWorkflows"
+
+[[env.production.workflows.routes]]
+path = "/api/v1/workflows/*"
+method = "POST"
+
+# ============================================================================
+# STAGING ENVIRONMENT
+# ============================================================================
+
+[env.staging.bindings]
+
+[[env.staging.bindings.kv]]
+binding = "KV_CACHE"
+id = "kv_staging_cache"
+preview_id = "kv_preview_cache"
+
+[[env.staging.bindings.durable_objects.bindings]]
+name = "GATEWAY_STATE"
+class_name = "GatewayState"
+script_name = "integratewise-gateway-staging"
+
+[[env.staging.bindings.durable_objects.bindings]]
+name = "AUTH_SESSION_STORE"
+class_name = "AuthSessionStore"
+script_name = "integratewise-gateway-staging"
+
+[[env.staging.bindings.durable_objects.bindings]]
+name = "MEMORY_STORE"
+class_name = "MemoryStore"
+script_name = "integratewise-gateway-staging"
+
+[[env.staging.bindings.queues.producers]]
+binding = "SIGNAL_QUEUE"
+queue = "integratewise-signals-staging"
+
+[[env.staging.bindings.queues.producers]]
+binding = "PROPOSAL_QUEUE"
+queue = "integratewise-proposals-staging"
+
+[[env.staging.bindings.queues.consumers]]
+queue = "integratewise-signals-staging"
+max_batch_timeout = 30
+max_batch_size = 100
+max_concurrency = 10
+
+[[env.staging.bindings.services]]
+binding = "MCP_SERVICE"
+service = "integratewise-mcp-connector-staging"
+
+[[env.staging.bindings.services]]
+binding = "ADK_SERVICE"
+service = "integratewise-adk-staging"
+
+[[env.staging.bindings.services]]
+binding = "SPINE_SERVICE"
+service = "integratewise-spine-zero-staging"
+
+# ============================================================================
+# BUILD & OBSERVABILITY
+# ============================================================================
+
+[build]
+cwd = "../../"
+command = "npm run build:gateway:cf"
+watch_paths = ["services/gateway/**/*.ts"]
+
+[env.production.build]
+cwd = "../../"
+command = "NODE_ENV=production npm run build:gateway:cf"
+
+[observability]
+enabled = true
+head_sampling_rate = 0.1
+
+[limits]
+cpu_milliseconds = 50000
+
+[triggers.crons]
+crons = ["0 */6 * * *"]
+
+[[workers_kv_namespace]]
+binding = "KV_CACHE"
+id = "kv_prod_cache"
