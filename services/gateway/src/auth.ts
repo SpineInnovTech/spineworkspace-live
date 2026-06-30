@@ -18,6 +18,7 @@
  */
 
 import { signJWT, verifyJWT } from "./lib/jwt";
+import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
 
 /** Whether the quarantined email/password endpoints are enabled. Default: OFF. */
@@ -191,6 +192,15 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     env.OAUTH_PRIVATE_KEY
   );
 
+  await auditLog(tenantsDb, {
+    tenantId,
+    userId,
+    action: "auth.signup",
+    resource: `user:${userId}`,
+    detail: { email, provider: "password" },
+    ipAddress: extractClientIp(request),
+  });
+
   return json(
     {
       token,
@@ -268,6 +278,15 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
     .prepare(`UPDATE tenant_users SET last_seen_at = ? WHERE id = ?`)
     .bind(new Date().toISOString(), user.id)
     .run();
+
+  await auditLog(tenantsDb, {
+    tenantId: user.tenant_id,
+    userId: user.id,
+    action: "auth.login",
+    resource: `user:${user.id}`,
+    detail: { email, provider: "password" },
+    ipAddress: extractClientIp(request),
+  });
 
   // Issue JWT
   const token = await signJWT(
@@ -679,6 +698,14 @@ async function handleOAuthCallback(
     console.error("[auth:oauth] upsert failed:", e?.message || e);
     return appErrorRedirect(appRedirect, "account_provision_failed");
   }
+
+  await auditLog(getTenantsDb(env), {
+    tenantId: "-",
+    action: "auth.oauth",
+    resource: `user:${email}`,
+    detail: { email, provider },
+    ipAddress: extractClientIp(request),
+  });
 
   // Hand the token back via fragment (not query) so it never lands in logs/referrers.
   return Response.redirect(`${appRedirect}#token=${encodeURIComponent(token)}`, 302);

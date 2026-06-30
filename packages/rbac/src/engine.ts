@@ -1,4 +1,3 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type {
   Role,
   CreateRole,
@@ -7,80 +6,30 @@ import type {
   UserWithRoles,
   PermissionCheck,
   PermissionCheckResult,
-  Permission,
 } from "./types";
-import { DEFAULT_ROLES, DEFAULT_PERMISSIONS, ROLE_DESCRIPTIONS } from "./types";
-
-// ============================================================================
-// Supabase Client Helper (legacy during desupabase)
-// Per mapping: PostgreSQL → D1. RBAC now often carried in gateway JWT claims.
-// DB-backed CRUD is legacy; checks can work with pre-resolved permissions.
-// ============================================================================
-
-const _clientCache = new Map<string, SupabaseClient>();
-
-/**
- * Create (or return cached) Supabase client. Returns null if no credentials.
- */
-function createDbClient(dbUrl?: string): SupabaseClient | null {
-  const url = dbUrl || process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-
-  const cacheKey = `${url}|${key}`;
-  const cached = _clientCache.get(cacheKey);
-  if (cached) return cached;
-
-  const client = createClient(url, key, {
-    db: { schema: "hub" },
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }) as any;
-
-  _clientCache.set(cacheKey, client);
-  return client;
-}
+import { DEFAULT_PERMISSIONS, ROLE_DESCRIPTIONS } from "./types";
 
 // ============================================================================
 // Permission Matching Logic
 // ============================================================================
 
-/**
- * Check if a permission matches a required permission
- * Supports wildcards: '*:*' matches everything, 'account:*' matches all account operations
- */
 export function matchesPermission(userPermission: string, requiredPermission: string): boolean {
-  // Exact match
   if (userPermission === requiredPermission) return true;
-
-  // Super admin wildcard
   if (userPermission === "*:*") return true;
 
-  // Parse permissions
   const [userResource, userOperation] = userPermission.split(":");
   const [reqResource, reqOperation] = requiredPermission.split(":");
 
-  // Resource wildcard match (e.g., 'account:*' matches 'account:read')
   if (userResource === reqResource && userOperation === "*") return true;
-
-  // Operation wildcard match (e.g., '*:read' matches 'account:read')
   if (userResource === "*" && userOperation === reqOperation) return true;
 
   return false;
 }
 
-/**
- * Check if a user has a specific permission
- */
 export function hasPermission(userPermissions: string[], requiredPermission: string): boolean {
   return userPermissions.some((perm) => matchesPermission(perm, requiredPermission));
 }
 
-/**
- * Check if a user has ALL of the required permissions
- */
 export function hasAllPermissions(
   userPermissions: string[],
   requiredPermissions: string[]
@@ -88,9 +37,6 @@ export function hasAllPermissions(
   return requiredPermissions.every((req) => hasPermission(userPermissions, req));
 }
 
-/**
- * Check if a user has ANY of the required permissions
- */
 export function hasAnyPermission(
   userPermissions: string[],
   requiredPermissions: string[]
@@ -99,211 +45,204 @@ export function hasAnyPermission(
 }
 
 // ============================================================================
-// Role CRUD Operations
+// Role CRUD Operations (D1)
 // ============================================================================
 
-/**
- * List all roles for a tenant (or system roles if tenant_id is null)
- */
-export async function listRoles(_dbUrl?: string, tenant_id?: string): Promise<Role[]> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) {
-    // D1 roles table not yet; return defaults (JWT roles often sufficient for product plane)
+export async function listRoles(db: D1Database | null, tenant_id?: string): Promise<Role[]> {
+  if (!db) {
     return Object.keys(DEFAULT_PERMISSIONS).map((name) => ({
-      id: `default-${name}`,
+      id: `sys-role-${name.toLowerCase()}`,
       tenant_id: null,
       name,
       description: ROLE_DESCRIPTIONS[name as keyof typeof ROLE_DESCRIPTIONS] || null,
-      permissions: DEFAULT_PERMISSIONS[name as keyof typeof DEFAULT_PERMISSIONS] || [],
+      permissions: [...DEFAULT_PERMISSIONS[name as keyof typeof DEFAULT_PERMISSIONS]],
       is_system_role: true,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-    })) as any;
+    })) as Role[];
   }
 
-  let query = supabase
-    .from("roles")
-    .select("*")
-    .order("is_system_role", { ascending: false })
-    .order("name");
-
+  let rows: any[];
   if (tenant_id) {
-    query = query.or(`tenant_id.eq.${tenant_id},is_system_role.eq.true`);
+    const result = await db
+      .prepare(
+        `SELECT * FROM roles WHERE tenant_id = ? OR is_system_role = 1
+         ORDER BY is_system_role DESC, name`
+      )
+      .bind(tenant_id)
+      .all();
+    rows = result.results;
   } else {
-    query = query.eq("is_system_role", true);
+    const result = await db
+      .prepare(`SELECT * FROM roles WHERE is_system_role = 1 ORDER BY name`)
+      .all();
+    rows = result.results;
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data as Role[];
+  return rows.map(rowToRole);
 }
 
-/**
- * Get a role by ID
- */
-export async function getRole(_dbUrl: string, role_id: string): Promise<Role | null> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) return null; // de-Supabase: roles table not yet on D1
-
-  const { data, error } = await supabase.from("roles").select("*").eq("id", role_id).single();
-
-  if (error) return null;
-  return data as Role;
+export async function getRole(db: D1Database | null, role_id: string): Promise<Role | null> {
+  if (!db) return null;
+  const row = await db.prepare(`SELECT * FROM roles WHERE id = ?`).bind(role_id).first();
+  return row ? rowToRole(row) : null;
 }
 
-/**
- * Get a role by name
- */
 export async function getRoleByName(
-  _dbUrl: string,
+  db: D1Database | null,
   name: string,
   tenant_id?: string
 ): Promise<Role | null> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) return null; // de-Supabase: roles table not yet on D1
+  if (!db) return null;
 
-  let query = supabase.from("roles").select("*").eq("name", name);
-
+  let row: any;
   if (tenant_id) {
-    query = query.or(`tenant_id.eq.${tenant_id},is_system_role.eq.true`);
+    row = await db
+      .prepare(`SELECT * FROM roles WHERE name = ? AND (tenant_id = ? OR is_system_role = 1)`)
+      .bind(name, tenant_id)
+      .first();
   } else {
-    query = query.eq("is_system_role", true);
+    row = await db
+      .prepare(`SELECT * FROM roles WHERE name = ? AND is_system_role = 1`)
+      .bind(name)
+      .first();
   }
 
-  const { data, error } = await query.single();
-  if (error) return null;
-  return data as Role;
+  return row ? rowToRole(row) : null;
 }
 
-/**
- * Create a new role
- */
-export async function createRole(_dbUrl: string, role: CreateRole): Promise<Role> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) {
-    throw new Error("RBAC role creation unavailable: no DB configured (de-Supabase migration)");
-  }
+export async function createRole(db: D1Database, role: CreateRole): Promise<Role> {
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
 
-  const { data, error } = await supabase
-    .from("roles")
-    .insert({
-      tenant_id: role.tenant_id || null,
-      name: role.name,
-      description: role.description || null,
-      permissions: role.permissions,
-      is_system_role: role.is_system_role,
-    })
-    .select()
-    .single();
+  await db
+    .prepare(
+      `INSERT INTO roles (id, tenant_id, name, description, permissions, is_system_role, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      id,
+      role.tenant_id || null,
+      role.name,
+      role.description || null,
+      JSON.stringify(role.permissions),
+      role.is_system_role ? 1 : 0,
+      now,
+      now
+    )
+    .run();
 
-  if (error) throw error;
-  return data as Role;
+  return {
+    id,
+    tenant_id: role.tenant_id || null,
+    name: role.name,
+    description: role.description || null,
+    permissions: [...role.permissions],
+    is_system_role: role.is_system_role,
+    created_at: now,
+    updated_at: now,
+  };
 }
 
-/**
- * Update a role (cannot update system roles)
- */
 export async function updateRole(
-  _dbUrl: string,
+  db: D1Database,
   role_id: string,
   updates: UpdateRole
 ): Promise<Role | null> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) return null; // de-Supabase: roles table not yet on D1
+  const existing = await getRole(db, role_id);
+  if (!existing || existing.is_system_role) return null;
 
-  const updateData: any = {};
-  if (updates.name) updateData.name = updates.name;
-  if (updates.description) updateData.description = updates.description;
-  if (updates.permissions) updateData.permissions = updates.permissions;
-  updateData.updated_at = new Date().toISOString();
+  const now = new Date().toISOString();
+  const name = updates.name ?? existing.name;
+  const description = updates.description ?? existing.description;
+  const permissions = updates.permissions ?? existing.permissions;
 
-  const { data, error } = await supabase
-    .from("roles")
-    .update(updateData)
-    .eq("id", role_id)
-    .eq("is_system_role", false)
-    .select()
-    .single();
+  await db
+    .prepare(
+      `UPDATE roles SET name = ?, description = ?, permissions = ?, updated_at = ?
+       WHERE id = ? AND is_system_role = 0`
+    )
+    .bind(name, description, JSON.stringify(permissions), now, role_id)
+    .run();
 
-  if (error) return null;
-  return data as Role;
+  return { ...existing, name, description, permissions: [...permissions], updated_at: now };
 }
 
-/**
- * Delete a role (cannot delete system roles or roles assigned to users)
- */
-export async function deleteRole(_dbUrl: string, role_id: string): Promise<boolean> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) return false; // de-Supabase: roles table not yet on D1
+export async function deleteRole(db: D1Database, role_id: string): Promise<boolean> {
+  const assigned = await db
+    .prepare(`SELECT COUNT(*) as cnt FROM user_role_assignments WHERE role_id = ?`)
+    .bind(role_id)
+    .first<{ cnt: number }>();
 
-  // Check if role is assigned to any users
-  const { count, error: countError } = await supabase
-    .from("user_roles")
-    .select("*", { count: "exact", head: true })
-    .eq("role_id", role_id);
-
-  if (countError) throw countError;
-  if (count && count > 0) {
+  if (assigned && assigned.cnt > 0) {
     throw new Error("Cannot delete role that is assigned to users");
   }
 
-  const { error } = await supabase
-    .from("roles")
-    .delete()
-    .eq("id", role_id)
-    .eq("is_system_role", false);
+  const result = await db
+    .prepare(`DELETE FROM roles WHERE id = ? AND is_system_role = 0`)
+    .bind(role_id)
+    .run();
 
-  return !error;
+  return (result.meta?.changes ?? 0) > 0;
 }
 
 // ============================================================================
-// User Role Assignments
+// User Role Assignments (D1)
 // ============================================================================
 
-/**
- * Get user with all their roles and computed permissions
- */
 export async function getUserWithRoles(
-  _dbUrl?: string,
+  db: D1Database | null,
   user_id?: string,
   tenant_id?: string
 ): Promise<UserWithRoles | null> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase || !user_id || !tenant_id) {
-    // During desupabase / when roles provided upstream (gateway JWT), return minimal.
-    // Callers should prefer passing resolved permissions.
-    return {
-      user_id: user_id || "unknown",
-      tenant_id: tenant_id || "unknown",
-      roles: [],
-      permissions: [],
-    };
+  if (!user_id || !tenant_id) {
+    return { user_id: user_id || "unknown", tenant_id: tenant_id || "unknown", roles: [], permissions: [] };
   }
 
-  // Get user
-  const { data: user, error: userError } = await supabase
-    .from("users")
-    .select("id, org_id")
-    .eq("id", user_id)
-    .eq("org_id", tenant_id)
-    .single();
+  if (!db) {
+    // No DB — resolve from the simple role column on tenant_users (JWT-level role)
+    return { user_id, tenant_id, roles: [], permissions: [] };
+  }
 
-  if (userError || !user) return null;
-
-  // Get user's roles with a join...
-  const { data: roleData, error: rolesError } = await supabase
-    .from("user_roles")
-    .select(
-      `
-      role:roles(*)
-    `
+  const rows = await db
+    .prepare(
+      `SELECT r.* FROM roles r
+       INNER JOIN user_role_assignments ura ON ura.role_id = r.id
+       WHERE ura.user_id = ? AND ura.tenant_id = ?`
     )
-    .eq("user_id", user_id)
-    .or(`role.tenant_id.eq.${tenant_id},role.is_system_role.eq.true`);
+    .bind(user_id, tenant_id)
+    .all();
 
-  if (rolesError) throw rolesError;
+  const roles = rows.results.map(rowToRole);
 
-  const roles = (roleData?.map((r: any) => r.role).filter(Boolean) || []) as Role[];
+  // If no explicit assignments, fall back to the role column on tenant_users
+  if (roles.length === 0) {
+    const userRow = await db
+      .prepare(`SELECT role FROM tenant_users WHERE id = ? AND tenant_id = ?`)
+      .bind(user_id, tenant_id)
+      .first<{ role: string }>();
+
+    if (userRow?.role) {
+      const defaultPerms =
+        DEFAULT_PERMISSIONS[userRow.role as keyof typeof DEFAULT_PERMISSIONS];
+      if (defaultPerms) {
+        return {
+          user_id,
+          tenant_id,
+          roles: [{
+            id: `sys-role-${userRow.role.toLowerCase()}`,
+            tenant_id: null,
+            name: userRow.role,
+            description: null,
+            permissions: [...defaultPerms],
+            is_system_role: true,
+          }],
+          permissions: [...defaultPerms],
+        };
+      }
+    }
+    return { user_id, tenant_id, roles: [], permissions: [] };
+  }
 
   const permissionSet = new Set<string>();
   for (const role of roles) {
@@ -312,210 +251,144 @@ export async function getUserWithRoles(
     }
   }
 
-  return {
-    user_id: user.id,
-    tenant_id: user.org_id,
-    roles,
-    permissions: Array.from(permissionSet),
-  };
+  return { user_id, tenant_id, roles, permissions: Array.from(permissionSet) };
 }
 
-/**
- * Assign a role to a user
- */
-export async function assignRole(_dbUrl: string, assignment: AssignRole): Promise<void> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) {
-    throw new Error("RBAC role assignment unavailable: no DB configured (de-Supabase migration)");
-  }
-
-  const { error } = await supabase.from("user_roles").upsert(
-    {
-      user_id: assignment.user_id,
-      role_id: assignment.role_id,
-      assigned_by: assignment.assigned_by || null,
-      assigned_at: new Date().toISOString(),
-    },
-    {
-      onConflict: "user_id,role_id",
-      ignoreDuplicates: true,
-    }
-  );
-
-  if (error) throw error;
+export async function assignRole(db: D1Database, assignment: AssignRole, tenant_id: string): Promise<void> {
+  const id = crypto.randomUUID();
+  await db
+    .prepare(
+      `INSERT OR IGNORE INTO user_role_assignments (id, user_id, tenant_id, role_id, assigned_by, assigned_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .bind(id, assignment.user_id, tenant_id, assignment.role_id, assignment.assigned_by || null, new Date().toISOString())
+    .run();
 }
 
-/**
- * Revoke a role from a user
- */
-export async function revokeRole(_dbUrl: string, user_id: string, role_id: string): Promise<void> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) {
-    throw new Error("RBAC role revocation unavailable: no DB configured (de-Supabase migration)");
-  }
-
-  const { error } = await supabase
-    .from("user_roles")
-    .delete()
-    .eq("user_id", user_id)
-    .eq("role_id", role_id);
-
-  if (error) throw error;
+export async function revokeRole(db: D1Database, user_id: string, role_id: string): Promise<void> {
+  await db
+    .prepare(`DELETE FROM user_role_assignments WHERE user_id = ? AND role_id = ?`)
+    .bind(user_id, role_id)
+    .run();
 }
 
-/**
- * Get all users with a specific role
- */
 export async function getUsersByRole(
-  _dbUrl: string,
+  db: D1Database,
   role_id: string,
   tenant_id: string
 ): Promise<string[]> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) return []; // de-Supabase: user_roles table not yet on D1
+  const rows = await db
+    .prepare(`SELECT user_id FROM user_role_assignments WHERE role_id = ? AND tenant_id = ?`)
+    .bind(role_id, tenant_id)
+    .all();
 
-  const { data, error } = await supabase
-    .from("user_roles")
-    .select(
-      `
-      user:users(id)
-    `
-    )
-    .eq("role_id", role_id)
-    .eq("user.org_id", tenant_id);
-
-  if (error) throw error;
-  return data?.map((r: any) => r.user?.id).filter(Boolean) || [];
+  return rows.results.map((r: any) => r.user_id);
 }
 
 // ============================================================================
-// Permission Checks
+// Permission Checks (D1)
 // ============================================================================
 
-/**
- * Check if a user has a specific permission
- */
 export async function checkPermission(
-  _dbUrl: string,
+  db: D1Database | null,
   check: PermissionCheck
 ): Promise<PermissionCheckResult> {
-  const userWithRoles = await getUserWithRoles(_dbUrl, check.user_id, check.tenant_id);
+  const userWithRoles = await getUserWithRoles(db, check.user_id, check.tenant_id);
 
   if (!userWithRoles) {
-    return {
-      allowed: false,
-      reason: "User not found or not part of tenant",
-    };
+    return { allowed: false, reason: "User not found or not part of tenant" };
   }
 
-  if (userWithRoles.roles.length === 0) {
-    return {
-      allowed: false,
-      reason: "User has no roles assigned",
-    };
+  if (userWithRoles.permissions.length === 0 && userWithRoles.roles.length === 0) {
+    return { allowed: false, reason: "User has no roles assigned" };
   }
 
-  // Check if user has the required permission
   const allowed = hasPermission(userWithRoles.permissions, check.permission);
 
   if (allowed) {
-    // Find which role granted the permission
     const matchedRole = userWithRoles.roles.find((role) =>
       hasPermission(role.permissions, check.permission)
     );
+    return { allowed: true, matched_role: matchedRole?.name };
+  }
 
-    return {
-      allowed: true,
-      matched_role: matchedRole?.name,
-    };
+  return { allowed: false, reason: `Missing required permission: ${check.permission}` };
+}
+
+export async function checkAllPermissions(
+  db: D1Database | null,
+  user_id: string,
+  tenant_id: string,
+  permissions: string[]
+): Promise<PermissionCheckResult> {
+  const userWithRoles = await getUserWithRoles(db, user_id, tenant_id);
+  if (!userWithRoles) return { allowed: false, reason: "User not found" };
+
+  const allowed = hasAllPermissions(userWithRoles.permissions, permissions);
+  if (!allowed) {
+    const missing = permissions.filter((perm) => !hasPermission(userWithRoles.permissions, perm));
+    return { allowed: false, reason: `Missing required permissions: ${missing.join(", ")}` };
+  }
+
+  return { allowed: true };
+}
+
+export async function checkAnyPermission(
+  db: D1Database | null,
+  user_id: string,
+  tenant_id: string,
+  permissions: string[]
+): Promise<PermissionCheckResult> {
+  const userWithRoles = await getUserWithRoles(db, user_id, tenant_id);
+  if (!userWithRoles) return { allowed: false, reason: "User not found" };
+
+  const allowed = hasAnyPermission(userWithRoles.permissions, permissions);
+  if (!allowed) {
+    return { allowed: false, reason: `Missing any of required permissions: ${permissions.join(", ")}` };
+  }
+
+  return { allowed: true };
+}
+
+// ============================================================================
+// Seeding (D1)
+// ============================================================================
+
+export async function seedDefaultRoles(db: D1Database): Promise<void> {
+  for (const [roleName, permissions] of Object.entries(DEFAULT_PERMISSIONS)) {
+    const description = ROLE_DESCRIPTIONS[roleName as keyof typeof ROLE_DESCRIPTIONS];
+    const id = `sys-role-${roleName.toLowerCase()}`;
+
+    await db
+      .prepare(
+        `INSERT OR REPLACE INTO roles (id, tenant_id, name, description, permissions, is_system_role, created_at, updated_at)
+         VALUES (?, NULL, ?, ?, ?, 1, datetime('now'), datetime('now'))`
+      )
+      .bind(id, roleName, description, JSON.stringify(permissions))
+      .run();
+  }
+}
+
+// ============================================================================
+// Helpers
+// ============================================================================
+
+function rowToRole(row: any): Role {
+  let permissions: string[] = [];
+  try {
+    permissions = typeof row.permissions === "string" ? JSON.parse(row.permissions) : row.permissions || [];
+  } catch {
+    permissions = [];
   }
 
   return {
-    allowed: false,
-    reason: `Missing required permission: ${check.permission}`,
+    id: row.id,
+    tenant_id: row.tenant_id || null,
+    name: row.name,
+    description: row.description || null,
+    permissions,
+    is_system_role: Boolean(row.is_system_role),
+    created_at: row.created_at,
+    updated_at: row.updated_at,
   };
-}
-
-/**
- * Check if a user has multiple permissions (ALL)
- */
-export async function checkAllPermissions(
-  _dbUrl: string,
-  user_id: string,
-  tenant_id: string,
-  permissions: string[]
-): Promise<PermissionCheckResult> {
-  const userWithRoles = await getUserWithRoles(_dbUrl, user_id, tenant_id);
-
-  if (!userWithRoles) {
-    return { allowed: false, reason: "User not found" };
-  }
-
-  const allowed = hasAllPermissions(userWithRoles.permissions, permissions);
-
-  if (!allowed) {
-    const missing = permissions.filter((perm) => !hasPermission(userWithRoles.permissions, perm));
-    return {
-      allowed: false,
-      reason: `Missing required permissions: ${missing.join(", ")}`,
-    };
-  }
-
-  return { allowed: true };
-}
-
-/**
- * Check if a user has any of the permissions
- */
-export async function checkAnyPermission(
-  _dbUrl: string,
-  user_id: string,
-  tenant_id: string,
-  permissions: string[]
-): Promise<PermissionCheckResult> {
-  const userWithRoles = await getUserWithRoles(_dbUrl, user_id, tenant_id);
-
-  if (!userWithRoles) {
-    return { allowed: false, reason: "User not found" };
-  }
-
-  const allowed = hasAnyPermission(userWithRoles.permissions, permissions);
-
-  if (!allowed) {
-    return {
-      allowed: false,
-      reason: `Missing any of required permissions: ${permissions.join(", ")}`,
-    };
-  }
-
-  return { allowed: true };
-}
-
-// ============================================================================
-// Seeding & Initialization
-// ============================================================================
-
-/**
- * Seed default system roles
- */
-export async function seedDefaultRoles(_dbUrl: string): Promise<void> {
-  const supabase = createDbClient(_dbUrl);
-  if (!supabase) return; // de-Supabase: seeding skipped when no DB; defaults served from listRoles fallback
-
-  for (const [roleName, permissions] of Object.entries(DEFAULT_PERMISSIONS)) {
-    const description = ROLE_DESCRIPTIONS[roleName as keyof typeof ROLE_DESCRIPTIONS];
-
-    await supabase.from("roles").upsert(
-      {
-        name: roleName,
-        description,
-        permissions,
-        is_system_role: true,
-        tenant_id: null,
-      },
-      {
-        onConflict: "name",
-      }
-    );
-  }
 }

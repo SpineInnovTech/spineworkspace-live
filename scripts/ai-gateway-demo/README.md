@@ -1,15 +1,57 @@
-# AI Gateway Demo (Vercel AI Gateway + Vercel AI SDK)
+# AI Gateway Demo — Modelflare + HF Models (updated)
 
-This folder contains a minimal reproduction of the AI Gateway quickstart.
+This isolated `scripts/ai-gateway-demo/` folder demonstrates text generation using the Vercel AI SDK (`ai` + `streamText`).
 
-**Note:** This project (integratewise-live) primarily uses **Cloudflare AI Gateway** for production AI routing (see `services/intelligence/src/lib/ai-router.ts`, `services/iw-agent-runtime/src/ecosystem/ai-gateway.ts`, and `wrangler.toml` entries for `AI_GATEWAY_ID`).
+**Per user instruction on 2026-06-30:** use **modelflare** and **HF models** (instead of / in addition to the Vercel AI Gateway openai/gpt-5.5 path).
 
-This demo is provided exactly as requested for experimenting with **Vercel AI Gateway**.
+## Prerequisites executed (as requested)
 
-## 1. Install dependencies
+1. `npm i -g vercel`
+2. Vercel Skills (for non-Claude/Cursor agents): `npx skills add vercel-labs/agent-skills` (installed locally into `.agents/skills/` inside this demo folder for isolation)
+
+## Setup steps performed
+
+- Node project initialized (npm)
+- Installed: `ai`, `dotenv`, `@types/node`, `tsx`, `typescript`, `@ai-sdk/openai`
+- `.env.local` created with `HF_TOKEN`, `HF_MODEL`, `HF_BASE_URL`
+- `index.ts` created using `streamText` + openai-compatible provider pointing at HF (or modelflare)
+
+## Configuration (.env.local)
+
+```env
+HF_TOKEN=your_huggingface_token
+HF_MODEL=Qwen/Qwen2.5-Coder-32B-Instruct
+HF_BASE_URL=https://api-inference.huggingface.co/v1
+```
+
+### Using modelflare (AI Lab)
+
+modelflare is the **incubating** IntegrateWise AI Lab sandbox worker (CF Worker ID eb13ba6341974d17bb3c5f87b33970f7).
+
+It hosts/aggregates HF inference providers (see AGENTS.md DECISION note):
+
+- Kimi-K2.6 (`moonshot-ai/kimi-k2-instruct`) — primary reasoning
+- Llama-3.1-8B (`meta-llama/Meta-Llama-3.1-8B-Instruct`) — fast
+- GLM-5.2 (`THUDM/glm-4-9b-chat`) — structured
+- FLUX etc for images (not used here)
+- Qwen and others
+
+When modelflare is deployed and exposes an OpenAI-compatible `/v1` endpoint, set:
+
+```
+HF_BASE_URL=https://<modelflare-route>/v1
+```
+
+This demo stays isolated (npm only, never added to pnpm workspace or core services — per DECISION 26).
+
+## Run
 
 ```bash
-npm install ai
+cd scripts/ai-gateway-demo
+# fill HF_TOKEN in .env.local first
+npm start
+# or
+npx tsx index.ts
 ```
 
 (Already done in this folder.)
@@ -66,17 +108,15 @@ node --env-file=.env.local index.mjs
 
 ## Relation to IntegrateWise
 
-- **Primary production path:** Cloudflare AI Gateway (`gateway.ai.cloudflare.com`) + OpenRouter + Workers AI.
-  - Config: `AI_GATEWAY_ID` per environment.
-  - Router: `services/intelligence/src/lib/ai-router.ts`
-  - Agent facade: `services/iw-agent-runtime/src/ecosystem/ai-gateway.ts`
-
-- Use this demo if you want to compare latency/cost or test models exclusively through Vercel AI Gateway (e.g. for specific provider routing available only there).
+- **Production inference**: Cloudflare AI Gateway (`iw-cognition`) + `services/intelligence` + `iw-agent-runtime`
+- **Lab / experiments**: modelflare (HF providers) + local vLLM (see `scripts/local-inference/`)
+- This folder: only for quick isolated validation of the Vercel `ai` SDK against HF endpoints.
 
 ## Troubleshooting
 
-- "No AI Gateway API key" → ensure VERCEL_OIDC_TOKEN is present or provide the key the SDK expects for gateway usage.
-- Model not found → Vercel Gateway must have the provider/model enabled for your account.
-- For the main IntegrateWise product use the existing CF paths (no `ai` package dependency added to core).
+- 401 / auth errors → set a valid `HF_TOKEN` (from huggingface.co/settings/tokens)
+- Model not found / 404 on HF → use a model that supports the OpenAI-compatible inference API (Qwen, Llama, etc.)
+- Slow or no stream → some HF serverless models have limited streaming support.
+- For local: use the vLLM scripts and point `HF_BASE_URL` at `http://localhost:8000/v1` (or the https variant).
 
-Last updated: 2026-06-19
+Last updated: 2026-06-30 (switched to modelflare + HF models)
