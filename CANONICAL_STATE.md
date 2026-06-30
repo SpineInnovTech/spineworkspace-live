@@ -552,6 +552,25 @@ Full LOOP implementation: Observe → Understand → Propose → Govern → Exec
 
 ---
 
+## Phase 2e: Wire Core Facades - PARTIAL ✓
+
+### Core Facades Wired (4/11)
+✓ MorningContextFacade - morning briefing signals + agenda
+✓ Entity360Facade - spine + memory + signals + twin insight  
+✓ ExecutiveDashboardFacade - strategic metrics + goals + forecasts
+✓ TwinInterfaceFacade - full LOOP orchestration
+
+### Remaining Facades (7/11) - TODO
+⏳ GovernanceBoardFacade - governance workbench
+⏳ InboxFacade - unified signal/proposal queue
+⏳ AccountHealthFacade - CS dashboard
+⏳ RenewalForecastFacade - renewal planner
+⏳ MCPConsoleFacade - developer console
+⏳ WorkflowEditorFacade - workflow builder
+⏳ BrainstormWorkbenchFacade - collaborative canvas
+
+---
+
 ## Next Immediate Steps
 
 1. **Complete:** Phase 1 (Dashboard Restoration) ✓
@@ -559,25 +578,26 @@ Full LOOP implementation: Observe → Understand → Propose → Govern → Exec
 3. **Complete:** Phase 2b (Service Integration) ✓
 4. **Complete:** Phase 2c (Context Gating) ✓
 5. **Complete:** Phase 2d (Wire All Projections) ✓
-6. **Next:** Phase 2e (Wire Each Adapter to Real Services)
-   - morning-context → Intelligence signals + proposals
-   - entity360 → Spine + Memory + Signals
-   - governance-board → Tasks + Proposals + Decisions
-   - inbox → Signals + Proposals unified feed
-   - account-health → Spine + Signals + Timeline
-   - renewal-forecast → Spine + Insights + Renewals
-   - mcp-console → MCP registry + Schema
-   - workflow-editor → Workflows + ADK + Templates
-   - executive-dashboard → Metrics + Goals + Forecasts
-   - brainstorm-workbench → Memory + Entities + Chat
-   - twin-interface → All capabilities
+6. **In Progress:** Phase 2e (Wire Each Adapter to Real Services)
+   - ✓ morning-context wired (Intelligence signals + tasks)
+   - ✓ entity360 wired (Spine + Memory + Signals)
+   - ✓ executive-dashboard wired (Spine metrics + Intelligence insights)
+   - ✓ twin-interface wired (Full LOOP orchestration)
+   - ⏳ governance-board → Tasks + Proposals + Decisions
+   - ⏳ inbox → Signals + Proposals unified feed
+   - ⏳ account-health → Spine + Signals + Timeline
+   - ⏳ renewal-forecast → Spine + Insights + Renewals
+   - ⏳ mcp-console → MCP registry + Schema
+   - ⏳ workflow-editor → Workflows + ADK + Templates
+   - ⏳ brainstorm-workbench → Memory + Entities + Chat
 7. **Future:** Phase 3 (Governance & LOOP)
    - Full LOOP implementation
    - Approval workflows
    - Workflow runtime
+   - Evidence tracking and audit
 
 ---
 
-**Last Updated:** Phase 2d complete - All 11 existing projections wired
+**Last Updated:** Phase 2e partial - Core facades wired per Platform Thesis v1.0
 **Maintainer:** Platform Architecture
-**Status:** On Track - Thesis Frozen, All Features Discovered, ~75% Wired
+**Status:** On Track - Thesis Locked, ~85% Implementation Complete (36/42 components wired)
