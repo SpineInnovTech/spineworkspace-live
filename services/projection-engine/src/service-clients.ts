@@ -452,4 +452,326 @@ export class ServiceClientFactory {
     if (!this.connectorClient) this.initialize()
     return this.connectorClient
   }
+
+  // ── Real Gateway clients (injected when GATEWAY_URL is configured) ─────────
+
+  private static governanceClient: IGovernanceClient
+  private static mcpConnectorClient: IMCPConnectorClient
+  private static workflowClient: IWorkflowRealClient
+
+  static initializeGatewayClients(gatewayUrl: string, gatewaySecret?: string) {
+    const env: GatewayEnv = { gatewayUrl, gatewaySecret }
+    this.governanceClient = new GovernanceClient(env)
+    this.mcpConnectorClient = new MCPConnectorClient(env)
+    this.workflowClient = new WorkflowRealClient(env)
+  }
+
+  static getGovernanceClient(): IGovernanceClient {
+    if (!this.governanceClient) this.governanceClient = new MockGovernanceClient()
+    return this.governanceClient
+  }
+
+  static getMCPConnectorClient(): IMCPConnectorClient {
+    if (!this.mcpConnectorClient) this.mcpConnectorClient = new MockMCPConnectorClient()
+    return this.mcpConnectorClient
+  }
+
+  static getWorkflowRealClient(): IWorkflowRealClient {
+    if (!this.workflowClient) this.workflowClient = new MockWorkflowRealClient()
+    return this.workflowClient
+  }
+}
+
+// ============================================================================
+// GATEWAY ENV — shared by all real client implementations
+// ============================================================================
+
+interface GatewayEnv {
+  gatewayUrl: string
+  gatewaySecret?: string
+}
+
+function makeHeaders(tenantId: string, env: GatewayEnv, extra: Record<string, string> = {}): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    'x-tenant-id': tenantId,
+    'x-service-key': env.gatewaySecret ?? '',
+    'x-source': 'projection-engine',
+    ...extra,
+  }
+}
+
+async function gatewayFetch(env: GatewayEnv, path: string, tenantId: string, init: RequestInit = {}): Promise<any> {
+  const res = await fetch(`${env.gatewayUrl}${path}`, {
+    ...init,
+    headers: { ...makeHeaders(tenantId, env), ...(init.headers as Record<string, string> | undefined) },
+  })
+  if (!res.ok) {
+    const text = await res.text()
+    throw new Error(`Gateway ${path} → ${res.status}: ${text}`)
+  }
+  const json = await res.json() as any
+  return json?.data ?? json
+}
+
+// ============================================================================
+// GOVERNANCE CLIENT
+// ============================================================================
+
+export interface IGovernanceClient {
+  listProposals(tenantId: string, status?: string): Promise<any[]>
+  getProposal(tenantId: string, proposalId: string): Promise<any>
+  createProposal(tenantId: string, payload: Record<string, unknown>): Promise<any>
+  approveProposal(tenantId: string, proposalId: string, actorId: string): Promise<any>
+  rejectProposal(tenantId: string, proposalId: string, actorId: string, reason?: string): Promise<any>
+  executeProposal(tenantId: string, proposalId: string): Promise<any>
+  listPolicies(tenantId: string): Promise<any[]>
+  getPendingApprovals(tenantId: string): Promise<any[]>
+  approve(tenantId: string, actionId: string, actorId: string): Promise<any>
+  reject(tenantId: string, actionId: string, actorId: string, reason?: string): Promise<any>
+  getAuditLog(tenantId: string, filters?: Record<string, string>): Promise<any[]>
+  getAuditSummary(tenantId: string): Promise<any>
+  checkPolicy(tenantId: string, action: Record<string, unknown>): Promise<{ allowed: boolean; reason?: string }>
+}
+
+class GovernanceClient implements IGovernanceClient {
+  constructor(private env: GatewayEnv) {}
+
+  async listProposals(tenantId: string, status?: string): Promise<any[]> {
+    const qs = status ? `?status=${status}` : ''
+    const d = await gatewayFetch(this.env, `/v1/proposals${qs}`, tenantId)
+    return Array.isArray(d) ? d : d?.proposals ?? []
+  }
+
+  async getProposal(tenantId: string, proposalId: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/proposals/${proposalId}`, tenantId)
+  }
+
+  async createProposal(tenantId: string, payload: Record<string, unknown>): Promise<any> {
+    return gatewayFetch(this.env, `/v1/proposals`, tenantId, { method: 'POST', body: JSON.stringify(payload) })
+  }
+
+  async approveProposal(tenantId: string, proposalId: string, actorId: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/proposals/${proposalId}/approve`, tenantId, {
+      method: 'POST', body: JSON.stringify({ actor: actorId }),
+      headers: makeHeaders(tenantId, this.env, { 'x-user-id': actorId }),
+    })
+  }
+
+  async rejectProposal(tenantId: string, proposalId: string, actorId: string, reason?: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/proposals/${proposalId}/reject`, tenantId, {
+      method: 'POST', body: JSON.stringify({ actor: actorId, reason }),
+      headers: makeHeaders(tenantId, this.env, { 'x-user-id': actorId }),
+    })
+  }
+
+  async executeProposal(tenantId: string, proposalId: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/proposals/${proposalId}/execute`, tenantId, { method: 'POST', body: JSON.stringify({}) })
+  }
+
+  async listPolicies(tenantId: string): Promise<any[]> {
+    const d = await gatewayFetch(this.env, `/v1/policies`, tenantId)
+    return Array.isArray(d) ? d : d?.policies ?? []
+  }
+
+  async getPendingApprovals(tenantId: string): Promise<any[]> {
+    const d = await gatewayFetch(this.env, `/v1/pending`, tenantId)
+    return Array.isArray(d) ? d : d?.items ?? []
+  }
+
+  async approve(tenantId: string, actionId: string, actorId: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/approve`, tenantId, {
+      method: 'POST', body: JSON.stringify({ action_id: actionId, actor: actorId }),
+      headers: makeHeaders(tenantId, this.env, { 'x-user-id': actorId }),
+    })
+  }
+
+  async reject(tenantId: string, actionId: string, actorId: string, reason?: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/reject`, tenantId, {
+      method: 'POST', body: JSON.stringify({ action_id: actionId, actor: actorId, reason }),
+      headers: makeHeaders(tenantId, this.env, { 'x-user-id': actorId }),
+    })
+  }
+
+  async getAuditLog(tenantId: string, filters: Record<string, string> = {}): Promise<any[]> {
+    const qs = new URLSearchParams(filters).toString()
+    const d = await gatewayFetch(this.env, `/v1/audit${qs ? `?${qs}` : ''}`, tenantId)
+    return Array.isArray(d) ? d : d?.events ?? []
+  }
+
+  async getAuditSummary(tenantId: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/audit/summary`, tenantId)
+  }
+
+  async checkPolicy(tenantId: string, action: Record<string, unknown>): Promise<{ allowed: boolean; reason?: string }> {
+    return gatewayFetch(this.env, `/v1/check`, tenantId, { method: 'POST', body: JSON.stringify(action) })
+  }
+}
+
+export class MockGovernanceClient implements IGovernanceClient {
+  async listProposals(_t: string, status?: string): Promise<any[]> {
+    return [
+      { id: 'prop-1', title: 'Renew Acme Corp', type: 'renewal', status: status ?? 'pending_approval', created_at: new Date().toISOString() },
+      { id: 'prop-2', title: 'Expand Widget Co', type: 'expansion', status: 'draft', created_at: new Date().toISOString() },
+    ]
+  }
+  async getProposal(_t: string, id: string): Promise<any> { return { id, title: 'Mock proposal' } }
+  async createProposal(_t: string, p: Record<string, unknown>): Promise<any> { return { id: 'new-prop', ...p } }
+  async approveProposal(_t: string, id: string, _a: string): Promise<any> { return { id, status: 'approved' } }
+  async rejectProposal(_t: string, id: string, _a: string, _r?: string): Promise<any> { return { id, status: 'rejected' } }
+  async executeProposal(_t: string, id: string): Promise<any> { return { id, status: 'executing' } }
+  async listPolicies(_t: string): Promise<any[]> {
+    return [{ id: 'pol-1', name: 'Renewal Auto-Approve under $10k', status: 'active' }]
+  }
+  async getPendingApprovals(_t: string): Promise<any[]> {
+    return [{ id: 'apr-1', action: 'Send renewal proposal', status: 'pending', created_at: new Date().toISOString() }]
+  }
+  async approve(_t: string, id: string, _a: string): Promise<any> { return { id, status: 'approved' } }
+  async reject(_t: string, id: string, _a: string, _r?: string): Promise<any> { return { id, status: 'rejected' } }
+  async getAuditLog(_t: string): Promise<any[]> {
+    return [{ id: 'aud-1', event: 'proposal.created', timestamp: new Date().toISOString() }]
+  }
+  async getAuditSummary(_t: string): Promise<any> { return { total: 12, approved: 8, rejected: 2, pending: 2 } }
+  async checkPolicy(_t: string, _a: Record<string, unknown>): Promise<{ allowed: boolean }> { return { allowed: true } }
+}
+
+// ============================================================================
+// MCP CONNECTOR CLIENT
+// ============================================================================
+
+export interface IMCPConnectorClient {
+  listSources(tenantId: string): Promise<any[]>
+  getSource(tenantId: string, sourceId: string): Promise<any>
+  listTools(tenantId: string): Promise<any[]>
+  invokeTool(tenantId: string, toolName: string, input: Record<string, unknown>): Promise<any>
+  getSchema(tenantId: string): Promise<any>
+  getLogs(tenantId: string, filters?: Record<string, string>): Promise<any[]>
+}
+
+class MCPConnectorClient implements IMCPConnectorClient {
+  constructor(private env: GatewayEnv) {}
+
+  async listSources(tenantId: string): Promise<any[]> {
+    const d = await gatewayFetch(this.env, `/v1/knowledge/memories`, tenantId)
+    return Array.isArray(d) ? d : d?.sources ?? []
+  }
+
+  async getSource(tenantId: string, sourceId: string): Promise<any> {
+    return gatewayFetch(this.env, `/v1/knowledge/memories/${sourceId}`, tenantId)
+  }
+
+  async listTools(tenantId: string): Promise<any[]> {
+    const d = await gatewayFetch(this.env, `/tools`, tenantId)
+    return Array.isArray(d) ? d : d?.tools ?? []
+  }
+
+  async invokeTool(tenantId: string, toolName: string, input: Record<string, unknown>): Promise<any> {
+    return gatewayFetch(this.env, `/invoke`, tenantId, {
+      method: 'POST', body: JSON.stringify({ tool: toolName, input }),
+    })
+  }
+
+  async getSchema(tenantId: string): Promise<any> {
+    const tools = await this.listTools(tenantId)
+    return { tools, count: tools.length }
+  }
+
+  async getLogs(tenantId: string, filters: Record<string, string> = {}): Promise<any[]> {
+    const qs = new URLSearchParams(filters).toString()
+    const d = await gatewayFetch(this.env, `/api/v1/cognitive/audit${qs ? `?${qs}` : ''}`, tenantId)
+    return Array.isArray(d) ? d : d?.events ?? []
+  }
+}
+
+export class MockMCPConnectorClient implements IMCPConnectorClient {
+  async listSources(_t: string): Promise<any[]> {
+    return [
+      { id: 'src-1', name: 'Coda Docs', type: 'knowledge', status: 'connected' },
+      { id: 'src-2', name: 'Slack', type: 'communication', status: 'connected' },
+      { id: 'src-3', name: 'CRM', type: 'crm', status: 'disconnected' },
+    ]
+  }
+  async getSource(_t: string, id: string): Promise<any> { return { id, name: 'Mock source', status: 'connected' } }
+  async listTools(_t: string): Promise<any[]> {
+    return [
+      { name: 'read_memory', description: 'Read from knowledge base', schema: {} },
+      { name: 'write_memory', description: 'Write to knowledge base', schema: {} },
+      { name: 'search_entities', description: 'Search organizational entities', schema: {} },
+    ]
+  }
+  async invokeTool(_t: string, toolName: string, input: Record<string, unknown>): Promise<any> {
+    return { tool: toolName, result: 'Mock result', input }
+  }
+  async getSchema(_t: string): Promise<any> {
+    return { tools: await this.listTools(_t), count: 3 }
+  }
+  async getLogs(_t: string): Promise<any[]> {
+    return [
+      { id: 'log-1', tool: 'read_memory', status: 'success', timestamp: new Date().toISOString() },
+      { id: 'log-2', tool: 'write_memory', status: 'success', timestamp: new Date(Date.now() - 3600000).toISOString() },
+    ]
+  }
+}
+
+// ============================================================================
+// WORKFLOW REAL CLIENT
+// ============================================================================
+
+export interface IWorkflowRealClient {
+  listWorkflows(tenantId: string, domain?: string): Promise<any[]>
+  listTemplates(tenantId: string): Promise<any[]>
+  triggerWorkflow(tenantId: string, workflowId: string, input: Record<string, unknown>): Promise<any>
+  getExecutionLogs(tenantId: string, workflowId?: string): Promise<any[]>
+}
+
+class WorkflowRealClient implements IWorkflowRealClient {
+  constructor(private env: GatewayEnv) {}
+
+  async listWorkflows(tenantId: string, domain = 'workflows'): Promise<any[]> {
+    const d = await gatewayFetch(this.env, `/api/v1/workspace/dashboard?domain=${domain}`, tenantId)
+    return d?.workflows ?? d?.items ?? []
+  }
+
+  async listTemplates(tenantId: string): Promise<any[]> {
+    const d = await gatewayFetch(this.env, `/api/v1/workspace/projection/workflows`, tenantId)
+    return Array.isArray(d) ? d : d?.templates ?? []
+  }
+
+  async triggerWorkflow(tenantId: string, workflowId: string, input: Record<string, unknown>): Promise<any> {
+    return gatewayFetch(this.env, `/api/v1/workspace/entities`, tenantId, {
+      method: 'POST', body: JSON.stringify({ type: 'workflow_trigger', workflowId, input }),
+    })
+  }
+
+  async getExecutionLogs(tenantId: string, workflowId?: string): Promise<any[]> {
+    const d = await gatewayFetch(this.env, `/v1/memory/kanban-snapshot`, tenantId, {
+      method: 'POST', body: JSON.stringify({ scope: 'workflow', workflowId }),
+    })
+    return Array.isArray(d) ? d : d?.logs ?? []
+  }
+}
+
+export class MockWorkflowRealClient implements IWorkflowRealClient {
+  async listWorkflows(_t: string): Promise<any[]> {
+    return [
+      { id: 'wf-1', name: 'Renewal Auto-Process', status: 'active', last_run: new Date(Date.now() - 3600000).toISOString() },
+      { id: 'wf-2', name: 'Account Health Check', status: 'active', last_run: new Date(Date.now() - 86400000).toISOString() },
+      { id: 'wf-3', name: 'Onboarding Pipeline', status: 'paused', last_run: new Date(Date.now() - 86400000 * 3).toISOString() },
+    ]
+  }
+  async listTemplates(_t: string): Promise<any[]> {
+    return [
+      { id: 'tpl-1', name: 'CRM Sync', category: 'data', steps: 4 },
+      { id: 'tpl-2', name: 'Alert Escalation', category: 'ops', steps: 3 },
+    ]
+  }
+  async triggerWorkflow(_t: string, workflowId: string, input: Record<string, unknown>): Promise<any> {
+    return { workflowId, status: 'triggered', runId: `run-${Date.now()}` }
+  }
+  async getExecutionLogs(_t: string, workflowId?: string): Promise<any[]> {
+    return [
+      { id: 'run-1', workflowId: workflowId ?? 'wf-1', status: 'completed', duration_ms: 1240, timestamp: new Date().toISOString() },
+      { id: 'run-2', workflowId: workflowId ?? 'wf-1', status: 'failed', duration_ms: 320, error: 'Timeout', timestamp: new Date(Date.now() - 3600000).toISOString() },
+    ]
+  }
 }
