@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "dev": "turbo dev --filter=@integratewise/os",
+    "dev": "turbo dev",
     "lint": "turbo lint",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
@@ -30,16 +30,8 @@
     "deploy:pipeline:dev": "cd services/pipeline && wrangler deploy -c wrangler.toml",
     "deploy:pipeline:test": "cd services/pipeline && wrangler deploy -c wrangler.toml --env=test",
     "deploy:pipeline:prod": "cd services/pipeline && wrangler deploy -c wrangler.toml --env=prod",
-    "build:gateway": "tsc services/gateway/src/index.ts --target ES2020 --module ES2020",
-    "build:frontend": "turbo build --filter=@integratewise/workspace",
-    "build:backend:services": "turbo build --filter=@integratewise/cognition --filter=@integratewise/memory --filter=@integratewise/knowledge --filter=@integratewise/governance",
-    "deploy:backend:prod": "npm run build:backend:services && npm run migrate -- --env production",
-    "deploy:backend:staging": "npm run build:backend:services && npm run migrate -- --env staging",
-    "migrate": "node --env-file-if-exists=/vercel/share/.env.project scripts/migrate.js",
-    "migrate:undo": "node --env-file-if-exists=/vercel/share/.env.project scripts/migrate-undo.js",
     "verify-env": "bash scripts/verify-env.sh",
-    "ensure-pnpm": "bash scripts/ensure-pnpm.sh",
-    "type-check": "turbo type-check"
+    "ensure-pnpm": "bash scripts/ensure-pnpm.sh"
   },
   "devDependencies": {
     "chokidar": "^3.5.3",
