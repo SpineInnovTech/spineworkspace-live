@@ -445,6 +445,60 @@
   }
 }
 
+/* ============================================================
+   AI Workspace — Scoped Design Tokens
+   Isolated from the app theme so it can switch dark/light
+   independently via data-theme on .ai-workspace-root
+   ============================================================ */
+
+/* Dark theme (default for AI Workspace, matching Open WebUI) */
+.ai-workspace-root.ai-dark {
+  --ai-bg: #0f0f0f;
+  --ai-fg: #f0f0f0;
+  --ai-muted: #71717a;
+
+  /* Sidebar */
+  --ai-sidebar: #171717;
+  --ai-sidebar-fg: #e4e4e7;
+  --ai-sidebar-muted: #71717a;
+  --ai-sidebar-border: #27272a;
+  --ai-sidebar-hover: #1e1e20;
+  --ai-sidebar-active: #27272a;
+
+  /* Cards / panels */
+  --ai-card: #1a1a1a;
+  --ai-card-border: #27272a;
+  --ai-card-hover: #222224;
+
+  /* Input */
+  --ai-input-bg: #1a1a1a;
+  --ai-input-border: #3f3f46;
+}
+
+/* Light theme */
+.ai-workspace-root.ai-light {
+  --ai-bg: #fafafa;
+  --ai-fg: #09090b;
+  --ai-muted: #71717a;
+
+  /* Sidebar */
+  --ai-sidebar: #ffffff;
+  --ai-sidebar-fg: #18181b;
+  --ai-sidebar-muted: #71717a;
+  --ai-sidebar-border: #e4e4e7;
+  --ai-sidebar-hover: #f4f4f5;
+  --ai-sidebar-active: #e4e4e7;
+
+  /* Cards / panels */
+  --ai-card: #ffffff;
+  --ai-card-border: #e4e4e7;
+  --ai-card-hover: #f4f4f5;
+
+  /* Input */
+  --ai-input-bg: #f4f4f5;
+  --ai-input-border: #d4d4d8;
+}
+
 /* === Selection === */
 ::selection {
   background-color: rgba(37, 99, 235, 0.2);
