@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { SalesHubView } from "@/components/views/sales-hub-view"
+import { SalesHubView } from "@integratewise/ui"
 
 export default function SalesPage() {
   return (

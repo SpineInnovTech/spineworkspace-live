@@ -2,11 +2,11 @@
 
 import { useState } from "react"
 import useSWR from "swr"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
 import {
   Briefcase,
   TrendingUp,

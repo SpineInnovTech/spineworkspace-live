@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Label } from "@integratewise/ui"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
 import { Sparkles, ArrowRight, Loader2 } from "lucide-react"
 
 // Pythagorean numerology calculation

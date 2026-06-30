@@ -4,12 +4,12 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import { createBrowserClient } from "@supabase/ssr"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Input } from "@/components/ui/input"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Progress } from "@integratewise/ui"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
 import {
   Dialog,
   DialogContent,
@@ -17,10 +17,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+} from "@integratewise/ui"
+import { Label } from "@integratewise/ui"
+import { Textarea } from "@integratewise/ui"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@integratewise/ui"
 import {
   Target,
   Heart,

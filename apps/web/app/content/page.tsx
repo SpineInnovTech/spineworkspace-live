@@ -1,4 +1,4 @@
-import { ContentLibraryView } from "@/components/views/content-library-view"
+import { ContentLibraryView } from "@integratewise/ui"
 import { AppShell } from "@/components/app-shell"
 
 export default function ContentPage() {

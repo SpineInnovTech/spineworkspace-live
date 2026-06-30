@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { IQHubView } from "@/components/views/iq-hub-view"
+import { IQHubView } from "@integratewise/ui"
 
 export default function IQHubPage() {
   return (

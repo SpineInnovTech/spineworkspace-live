@@ -9,9 +9,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+} from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
 import { User, Target, Megaphone, Package, Heart, Code, DollarSign, Users, ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Department } from "@/lib/rbac/types"

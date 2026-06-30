@@ -28,7 +28,7 @@ import {
   Shield,
 } from "lucide-react"
 import { useState } from "react"
-import { Input } from "@/components/ui/input"
+import { Input } from "@integratewise/ui"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
 
 interface SidebarMailerLiteProps {

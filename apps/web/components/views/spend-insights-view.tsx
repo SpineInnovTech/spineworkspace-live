@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
+import { Tabs, TabsList, TabsTrigger } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
 import {
   DollarSign,
   TrendingUp,

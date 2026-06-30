@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { CSContactsView } from "@/components/views/cs-contacts-view"
+import { CSContactsView } from "@integratewise/ui"
 
 export default function ContactsPage() {
   return (

@@ -1,9 +1,9 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@integratewise/ui"
 import {
   Shield,
   MessageSquare,

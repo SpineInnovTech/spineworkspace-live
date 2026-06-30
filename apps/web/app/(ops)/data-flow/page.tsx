@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { DataFlowView } from "@/components/views/data-flow-view"
+import { DataFlowView } from "@integratewise/ui"
 
 export default function DataFlowPage() {
   return (

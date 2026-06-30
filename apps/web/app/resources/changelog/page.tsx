@@ -1,6 +1,6 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@integratewise/ui"
+import { Card, CardContent } from "@integratewise/ui"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import { cms } from "@/lib/cms"

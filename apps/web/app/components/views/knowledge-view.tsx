@@ -1,16 +1,16 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Card, CardContent } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@integratewise/ui"
+import { Label } from "@integratewise/ui"
+import { Textarea } from "@integratewise/ui"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@integratewise/ui"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@integratewise/ui"
 import {
   Search,
   FileText,

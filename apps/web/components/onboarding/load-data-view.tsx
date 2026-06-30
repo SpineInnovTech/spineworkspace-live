@@ -2,11 +2,11 @@
 
 import { useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Checkbox } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
 import {
   Plug,
   UploadCloud,

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, Check, Users, BarChart3, MessageSquare, Target, Zap, TrendingUp } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@integratewise/ui"
+import { Card, CardContent } from "@integratewise/ui"
 
 export const revalidate = 60
 

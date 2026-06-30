@@ -25,7 +25,7 @@ import {
   ChevronRight,
   ChevronUp,
 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@integratewise/ui"
 import { useRBAC } from "@/lib/rbac/context"
 import { useDepartment } from "@/lib/department/context"
 import type { Department } from "@/lib/rbac/types"

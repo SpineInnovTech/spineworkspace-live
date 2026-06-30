@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@integratewise/ui';
+import { Switch } from '@integratewise/ui';
+import { Label } from '@integratewise/ui';
+import { Button } from '@integratewise/ui';
+import { Alert, AlertDescription } from '@integratewise/ui';
+import { Badge } from '@integratewise/ui';
 import { Trash2, Eye, Shield, Database, Clipboard, Download } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';

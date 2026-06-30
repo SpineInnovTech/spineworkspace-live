@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ArrowRight, Check } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 

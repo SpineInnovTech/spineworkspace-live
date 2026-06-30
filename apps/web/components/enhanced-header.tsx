@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import { Search, Bell, HelpCircle, Settings } from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Input } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@integratewise/ui"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { EnhancedUserMenu } from "@/components/enhanced-user-menu"
 import { DepartmentSwitcher } from "@/components/department/department-switcher"

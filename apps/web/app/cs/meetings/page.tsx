@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { CSMeetingsView } from "@/components/views/cs-meetings-view"
+import { CSMeetingsView } from "@integratewise/ui"
 
 export default function MeetingsPage() {
   return (

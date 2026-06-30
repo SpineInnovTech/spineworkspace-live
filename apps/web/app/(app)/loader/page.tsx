@@ -1,4 +1,4 @@
-import { LoaderView } from "@/components/views/loader-view"
+import { LoaderView } from "@integratewise/ui"
 
 export const metadata = {
   title: "Loader | IntegrateWise OS",

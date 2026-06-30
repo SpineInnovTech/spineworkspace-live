@@ -1,10 +1,10 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { Plug, Search, Check, Plus, ExternalLink, Settings } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui";
+import { Button } from "@integratewise/ui";
+import { Input } from "@integratewise/ui";
+import { Badge } from "@integratewise/ui";
 
 export const metadata: Metadata = {
   title: "Integrations | IntegrateWise",

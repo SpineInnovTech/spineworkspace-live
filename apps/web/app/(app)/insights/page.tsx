@@ -1,4 +1,4 @@
-import { InsightsView } from "@/components/views/insights-view"
+import { InsightsView } from "@integratewise/ui"
 
 export const metadata = {
   title: "Insights | IntegrateWise OS",

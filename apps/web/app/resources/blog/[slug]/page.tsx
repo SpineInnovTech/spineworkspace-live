@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft, Calendar, User, Clock } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import { cms } from "@/lib/cms"

@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { StrategicHubView } from "@/components/views/strategic-hub-view"
+import { StrategicHubView } from "@integratewise/ui"
 
 export default function StrategyPage() {
   return (

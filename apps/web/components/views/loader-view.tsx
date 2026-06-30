@@ -1,11 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Progress } from "@integratewise/ui"
 import { useToast } from "@/app/hooks/use-toast"
 import {
   Upload,

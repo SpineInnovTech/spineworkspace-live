@@ -2,11 +2,11 @@
 
 import { useEntitlements } from '@/lib/billing/hooks';
 import { ENTITLEMENT_KEYS } from '@/lib/billing/types';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Progress } from '@/components/ui/progress';
+import { Alert, AlertDescription, AlertTitle } from '@integratewise/ui';
+import { Progress } from '@integratewise/ui';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@integratewise/ui';
 
 interface EntitlementBannerProps {
   orgId: string | null;

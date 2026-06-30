@@ -2,12 +2,12 @@
 
 import { useState } from "react"
 import useSWR, { mutate } from "swr"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Progress } from "@/components/ui/progress"
+import { Card, CardContent } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
+import { Progress } from "@integratewise/ui"
 import {
   Users,
   Search,
@@ -20,7 +20,7 @@ import {
   ArrowUpRight,
   TrendingUp,
 } from "lucide-react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@integratewise/ui"
 import { createClient } from "@/lib/supabase/client"
 import { AddLeadDialog } from "@/components/dialogs/add-lead-dialog"
 

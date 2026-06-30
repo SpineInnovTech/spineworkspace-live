@@ -8,11 +8,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+} from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Avatar, AvatarFallback } from "@integratewise/ui"
 import { Settings, UserIcon, LogOut, CreditCard, Building2, Shield } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@integratewise/ui"
 
 const DEMO_USER = {
   id: "demo-user-001",

@@ -7,9 +7,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+} from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Avatar, AvatarFallback } from "@integratewise/ui"
 import { Settings, UserIcon } from "lucide-react"
 
 const DEMO_USER = {

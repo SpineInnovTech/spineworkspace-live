@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui"
 import { BookOpen, Search, Folder } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { Input } from "@integratewise/ui"
 import { createClient } from "@/lib/supabase/client"
 
 interface Document {

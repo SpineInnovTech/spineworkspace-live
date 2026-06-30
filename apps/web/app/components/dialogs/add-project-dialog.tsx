@@ -10,12 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+} from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Label } from "@integratewise/ui"
+import { Textarea } from "@integratewise/ui"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@integratewise/ui"
 import { Plus } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { mutate } from "swr"

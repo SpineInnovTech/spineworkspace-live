@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { CSAccountDetailView } from "@/components/views/cs-account-detail-view"
+import { CSAccountDetailView } from "@integratewise/ui"
 import { use } from "react"
 
 // Mock data - replace with actual Spine entity queries

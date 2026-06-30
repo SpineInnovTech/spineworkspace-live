@@ -1,10 +1,10 @@
 import Link from "next/link"
 import { Book, Search, ChevronRight, FileText, Code, Shield, Zap } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
 import { Space_Grotesk } from "next/font/google"
 import { cn } from "@/lib/utils"
-import { Card } from "@/components/ui/card"
+import { Card } from "@integratewise/ui"
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading" })
 

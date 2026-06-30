@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { ArchitectureView } from "@/components/views/architecture-view"
+import { ArchitectureView } from "@integratewise/ui"
 
 export default function ArchitecturePage() {
   return (

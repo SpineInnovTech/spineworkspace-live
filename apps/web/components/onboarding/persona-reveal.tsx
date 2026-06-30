@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@integratewise/ui";
 import { ArrowRight, Cpu } from "lucide-react";
 import { motion } from "framer-motion";
 import { getVedicPersona } from "@/lib/vedic-numerology";

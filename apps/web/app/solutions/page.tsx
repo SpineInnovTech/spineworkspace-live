@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ArrowRight, Zap } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import { Space_Grotesk } from "next/font/google"
 import { cn } from "@/lib/utils"
 

@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import useSWR from "swr"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
 import { RefreshCw, CheckCircle2, XCircle, Clock, Loader2, Settings, Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 

@@ -1,8 +1,8 @@
 import { AppShell } from "@/components/app-shell"
-import { CSAccountsView } from "@/components/views/cs-accounts-view"
+import { CSAccountsView } from "@integratewise/ui"
 
 import { AppShell } from "@/components/app-shell"
-import { CSAccountsView } from "@/components/views/cs-accounts-view"
+import { CSAccountsView } from "@integratewise/ui"
 
 export default function CSAccountsPage() {
   return (

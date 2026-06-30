@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { CockpitView } from "@/components/views/cockpit-view"
+import { CockpitView } from "@integratewise/ui"
 
 export default function CockpitPage() {
   return (

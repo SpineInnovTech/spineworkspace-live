@@ -1,8 +1,8 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { CognitiveTwinChat } from "@/components/cognitive-twin-chat"

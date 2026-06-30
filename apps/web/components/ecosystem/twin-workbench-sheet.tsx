@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
 
 interface TwinWorkbenchSheetProps {
   trigger?: React.ReactNode

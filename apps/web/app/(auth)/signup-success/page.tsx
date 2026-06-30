@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
 import { Mail } from "lucide-react"
 

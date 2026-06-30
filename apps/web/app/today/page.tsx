@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { TodayView } from "@/components/views/today-view"
+import { TodayView } from "@integratewise/ui"
 
 export default function TodayPage() {
   return (
