@@ -3,11 +3,11 @@
 import { useState } from "react"
 import Link from "next/link"
 import useSWR from "swr"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
+import { ScrollArea } from "@integratewise/ui"
 import {
   AlertTriangle,
   TrendingUp,

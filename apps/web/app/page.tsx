@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { ArrowRight, Check } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@integratewise/ui"
+import { Card, CardContent } from "@integratewise/ui"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
 
 export default function LandingPage() {

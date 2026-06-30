@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import { Check, Download, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import Navbar from "@/components/navbar"

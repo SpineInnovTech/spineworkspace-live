@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import { Shield, Lock, Eye } from "lucide-react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"

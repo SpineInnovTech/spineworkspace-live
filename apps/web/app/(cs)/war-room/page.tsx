@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
 import { Zap } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 

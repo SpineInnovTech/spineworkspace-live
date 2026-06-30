@@ -1,10 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
 import { CheckCircle, XCircle, Loader2, RefreshCw, ExternalLink } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 
 type Item = {
   key: string

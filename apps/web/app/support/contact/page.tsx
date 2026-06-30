@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@integratewise/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@integratewise/ui';
+import { Input } from '@integratewise/ui';
+import { Label } from '@integratewise/ui';
+import { Textarea } from '@integratewise/ui';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@integratewise/ui';
+import { Checkbox } from '@integratewise/ui';
+import { Alert, AlertDescription } from '@integratewise/ui';
 import { Mail, FileText, Download, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';

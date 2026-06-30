@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, Sparkles, Shield, Zap } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@integratewise/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui";
 
 export default function OnboardingPage() {
   return (

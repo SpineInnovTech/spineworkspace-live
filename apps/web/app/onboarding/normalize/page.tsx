@@ -2,19 +2,19 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Progress } from "@/components/ui/progress"
-import { Badge } from "@/components/ui/badge"
+import { Button } from "@integratewise/ui"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Label } from "@integratewise/ui"
+import { Progress } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@integratewise/ui"
 import {
   ArrowLeft,
   ArrowRight,

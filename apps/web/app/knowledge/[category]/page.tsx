@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { KnowledgeView } from "@/components/views/knowledge-view"
+import { KnowledgeView } from "@integratewise/ui"
 
 export default async function KnowledgeCategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params

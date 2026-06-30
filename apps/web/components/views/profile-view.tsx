@@ -1,13 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Label } from "@integratewise/ui"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Avatar, AvatarFallback, AvatarImage } from "@integratewise/ui"
 import { User, Mail, Calendar, Star, Sparkles, Save } from "lucide-react"
 
 export function ProfileView() {

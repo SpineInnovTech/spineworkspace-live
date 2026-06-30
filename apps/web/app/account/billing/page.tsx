@@ -14,11 +14,11 @@ import {
   Download,
   ChevronRight,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { Progress } from '@/components/ui/progress';
+import { Button } from '@integratewise/ui';
+import { Card } from '@integratewise/ui';
+import { Badge } from '@integratewise/ui';
+import { Separator } from '@integratewise/ui';
+import { Progress } from '@integratewise/ui';
 import type { GetSubscriptionResponse, Invoice } from '@/lib/billing/types';
 
 function BillingPageContent() {

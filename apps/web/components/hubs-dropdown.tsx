@@ -1,13 +1,13 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@integratewise/ui"
 import { ChevronDown, BarChart3, DollarSign, Megaphone, Briefcase, Users, Globe, BookOpen, Target } from "lucide-react"
 import Link from "next/link"
 

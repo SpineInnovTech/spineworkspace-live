@@ -3,12 +3,12 @@
 import { useState } from "react"
 import useSWR from "swr"
 import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Tabs, TabsList, TabsTrigger } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
 import {
   Search,
   Plus,

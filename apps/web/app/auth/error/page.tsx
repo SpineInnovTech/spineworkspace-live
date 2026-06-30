@@ -1,7 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@integratewise/ui"
 import { Layers, AlertCircle } from "lucide-react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 
 export default async function AuthErrorPage({
   searchParams,

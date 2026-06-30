@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { ReleaseControlView } from "@/components/views/release-control-view"
+import { ReleaseControlView } from "@integratewise/ui"
 
 export default function ReleaseControlPage() {
   return (

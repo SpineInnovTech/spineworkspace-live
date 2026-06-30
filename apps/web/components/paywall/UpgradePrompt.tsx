@@ -1,8 +1,8 @@
 'use client';
 
 import { ENTITLEMENT_KEYS } from '@/lib/billing/types';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@integratewise/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@integratewise/ui';
 import { Sparkles, Zap, Shield, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 

@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
+import { Card, CardContent } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Progress } from "@integratewise/ui"
 import { Check, Loader2, Sparkles, ArrowRight } from "lucide-react"
 
 const PROCESSING_UPDATES = [

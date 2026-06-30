@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Dialog, DialogContent, DialogDescription } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Dialog, DialogContent, DialogDescription } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
 import { Search, TrendingUp, FileText, MessageSquare, Settings, User, Link2, CreditCard } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSearch } from "@/lib/hooks/use-data"

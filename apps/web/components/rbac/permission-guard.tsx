@@ -3,7 +3,7 @@
 import { ReactNode } from "react"
 import { useRBAC } from "@/lib/rbac/context"
 import type { Permission, Department } from "@/lib/rbac/types"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "@integratewise/ui"
 import { Shield, Lock } from "lucide-react"
 
 interface PermissionGuardProps {

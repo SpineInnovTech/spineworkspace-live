@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Brain, Loader2, User, Briefcase, HeadphonesIcon, CheckCircle } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui";
+import { Button } from "@integratewise/ui";
+import { Progress } from "@integratewise/ui";
 
 type LensType = "personal" | "business" | "cs";
 

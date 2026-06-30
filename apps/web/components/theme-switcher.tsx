@@ -2,13 +2,13 @@
 
 import * as React from "react"
 import { Moon, Sun } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@integratewise/ui"
 import { useTheme } from "@/components/theme-provider"
 
 export function ThemeSwitcher() {

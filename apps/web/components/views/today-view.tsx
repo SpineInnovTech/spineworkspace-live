@@ -1,11 +1,11 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Checkbox } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
 import {
   TrendingUp,
   CheckCircle,

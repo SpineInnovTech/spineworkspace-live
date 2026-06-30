@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell"
-import { ProductsView } from "@/components/views/products-view"
+import { ProductsView } from "@integratewise/ui"
 
 export default function ProductsPage() {
   return (

@@ -3,10 +3,10 @@
 import { useOnboardingState } from "@/lib/hooks/use-onboarding"
 import { useConnections } from "@/lib/hooks/use-connections"
 import { useInsights } from "@/lib/hooks/use-insights"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
+import { Skeleton } from "@integratewise/ui"
 import {
   ArrowRight,
   TrendingUp,

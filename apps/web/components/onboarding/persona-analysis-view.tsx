@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@integratewise/ui"
+import { Progress } from "@integratewise/ui"
 import { Sparkles, Loader2 } from "lucide-react"
 
 // 20 Persona Types from Relume Spec

@@ -2,14 +2,14 @@
 
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Button } from "@integratewise/ui"
+import { Label } from "@integratewise/ui"
+import { Switch } from "@integratewise/ui"
+import { Separator } from "@integratewise/ui"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
 import {
   User,
   Webhook,

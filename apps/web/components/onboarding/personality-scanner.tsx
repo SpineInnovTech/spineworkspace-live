@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { BrainCircuit, Fingerprint, Scan, Server, ShieldCheck, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@integratewise/ui";
+import { Input } from "@integratewise/ui";
 
 interface PersonalityScannerProps {
     onComplete: (name: string) => void;

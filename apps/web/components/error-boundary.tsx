@@ -4,8 +4,8 @@ import type React from "react"
 
 import { Component, type ReactNode } from "react"
 import { AlertTriangle, RefreshCw } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@integratewise/ui"
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@integratewise/ui"
 
 interface Props {
   children: ReactNode

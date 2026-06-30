@@ -1,4 +1,4 @@
-import { DealsView } from "@/components/views/deals-view"
+import { DealsView } from "@integratewise/ui"
 import { AppShell } from "@/components/app-shell"
 
 export default function DealsPage() {

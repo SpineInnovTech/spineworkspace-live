@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { HelpCircle, FileText, Shield, Zap } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@integratewise/ui"
 import { cn } from "@/lib/utils"
 
 interface EnterpriseFooterProps {

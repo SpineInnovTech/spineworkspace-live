@@ -5,7 +5,7 @@ import { useState, useMemo } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import dynamic from "next/dynamic"
-import { Input } from "@/components/ui/input"
+import { Input } from "@integratewise/ui"
 import {
   Search,
   Loader2,
@@ -26,7 +26,7 @@ import {
   ExternalLink,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@integratewise/ui"
 import { UserMenu } from "@/components/user-menu"
 import { DemoBanner } from "@/components/demo-banner"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
@@ -37,7 +37,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu"
+} from "@integratewise/ui"
 import type { UserRole } from "@/lib/types/ssot"
 
 const CommandSearch = dynamic(

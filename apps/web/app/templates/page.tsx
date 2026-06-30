@@ -1,9 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
+import { Button } from "@integratewise/ui"
+import { Input } from "@integratewise/ui"
+import { Badge } from "@integratewise/ui"
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
+} from "@integratewise/ui"
 import { Check, Search, ShoppingCart, Download, FileJson, MessageSquare, Clock } from "lucide-react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"

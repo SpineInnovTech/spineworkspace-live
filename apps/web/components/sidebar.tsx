@@ -51,7 +51,7 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@integratewise/ui"
 
 interface SidebarProps {
   onSearchClick: () => void
