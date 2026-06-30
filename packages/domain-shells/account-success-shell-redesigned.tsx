@@ -9,6 +9,7 @@
  */
 
 import { useState } from "react";
+import Image from "next/image";
 import {
   LayoutGrid, Users, TrendingUp, Brain, Bell,
   Plus, Search, Settings, ChevronDown, Command,
@@ -20,6 +21,7 @@ import {
   useSpineData,
   useConnectedAppsSync,
 } from "./hooks/use-workbench-integration";
+import { getBrandConfig, getStoredTheme } from "./utils/branding";
 
 export function AccountSuccessShellRedesigned() {
   const [activeView, setActiveView] = useState("dashboard");
@@ -33,6 +35,10 @@ export function AccountSuccessShellRedesigned() {
   const { apps } = useConnectedAppsSync();
 
   const criticalSignals = getHighSeveritySignals();
+
+  // Brand configuration
+  const { theme: selectedTheme } = getStoredTheme();
+  const brandConfig = getBrandConfig(selectedTheme);
 
   // View definitions with RBAC
   const views = [
@@ -74,8 +80,20 @@ export function AccountSuccessShellRedesigned() {
       >
         <div className="h-full flex flex-col">
           {/* Header */}
-          <div className="flex-shrink-0 px-8 py-8 border-b border-border">
+          <div className="flex-shrink-0 px-8 py-6 border-b border-border">
             <div className="space-y-4">
+              {/* Brand Logo */}
+              <div className="mb-4">
+                <Image
+                  src={brandConfig.logo}
+                  alt="Brand Logo"
+                  width={48}
+                  height={48}
+                  className="w-12 h-12"
+                  priority
+                />
+              </div>
+
               {/* User Profile */}
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary via-primary/80 to-primary/60 flex items-center justify-center flex-shrink-0">
