@@ -7,7 +7,10 @@ import {
 } from 'lucide-react';
 import { SpineCard } from './components/spine-card';
 import { DataGapPrompt } from './components/data-gap-prompt';
+import { CrossDomainContext } from './components/cross-domain-context';
+import { OrganizationalContextEngine } from './foundation/org-context';
 import type { ComputedMetric, DataQityStatus } from './foundation/metric-engine';
+import type { SpineRow } from './foundation/spine-types';
 
 interface SalesRevOpsWorkbenchProps {
   metrics: ComputedMetric[];
@@ -15,6 +18,13 @@ interface SalesRevOpsWorkbenchProps {
   onRefresh?: () => void;
   onConnectTools?: () => void;
   isLoading?: boolean;
+  
+  // Cross-domain context for real-world workflows
+  crossDomainContext?: {
+    secondary_context?: Record<string, SpineRow[]>;
+    cross_domain_actions?: string[];
+  };
+  onCrossDomainNavigate?: (action: string) => void;
 }
 
 export function SalesRevOpsWorkbench({
@@ -23,6 +33,8 @@ export function SalesRevOpsWorkbench({
   onRefresh,
   onConnectTools,
   isLoading = false,
+  crossDomainContext,
+  onCrossDomainNavigate,
 }: SalesRevOpsWorkbenchProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'deals' | 'pipeline' | 'forecast'>('all');
@@ -238,25 +250,44 @@ export function SalesRevOpsWorkbench({
         </div>
       </div>
 
-      {/* Metrics Grid */}
+      {/* Metrics Grid + Cross-Domain Context */}
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {filteredMetrics.length === 0 ? (
-          <div className="text-center py-12">
-            <AlertCircle className="w-8 h-8 text-slate-400 mx-auto mb-3" />
-            <p className="text-slate-600 dark:text-slate-400">No metrics found</p>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Main metrics grid (3 columns) */}
+          <div className="lg:col-span-3">
+            {filteredMetrics.length === 0 ? (
+              <div className="text-center py-12">
+                <AlertCircle className="w-8 h-8 text-slate-400 mx-auto mb-3" />
+                <p className="text-slate-600 dark:text-slate-400">No metrics found</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredMetrics.map(metric => (
+                  <SpineCard
+                    key={metric.metric_id}
+                    metric={metric}
+                    showTrend
+                    className="cursor-pointer hover:shadow-lg"
+                  />
+                ))}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredMetrics.map(metric => (
-              <SpineCard
-                key={metric.metric_id}
-                metric={metric}
-                showTrend
-                className="cursor-pointer hover:shadow-lg"
-              />
-            ))}
-          </div>
-        )}
+
+          {/* Cross-domain context sidebar (1 column) */}
+          {crossDomainContext && (
+            <div className="lg:col-span-1">
+              <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-4 sticky top-24">
+                <CrossDomainContext
+                  current_domain="sales"
+                  secondary_context={crossDomainContext.secondary_context || {}}
+                  cross_domain_actions={crossDomainContext.cross_domain_actions || []}
+                  onCrossDomainNavigate={onCrossDomainNavigate}
+                />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
