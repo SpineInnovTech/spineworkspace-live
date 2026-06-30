@@ -553,8 +553,10 @@ export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Serve
       };
     }
 
-    // Tenant isolation
-    const requestTenantId = (args as Record<string, unknown>).tenant_id;
+    // Tenant isolation (defense in depth): reject any explicit attempt to
+    // target a different tenant than the authenticated actor.
+    const rawArgs = (args ?? {}) as Record<string, unknown>;
+    const requestTenantId = rawArgs.tenant_id;
     if (requestTenantId && requestTenantId !== actor.tenant_id) {
       return {
         content: [
@@ -564,8 +566,19 @@ export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Serve
       };
     }
 
+    // Inject the authenticated tenant (and user) from the OAuth token so AI
+    // clients never need to know or supply tenant_id. The token is the source
+    // of truth — client-supplied values cannot widen scope.
+    const scopedArgs: Record<string, unknown> = {
+      ...rawArgs,
+      tenant_id: actor.tenant_id,
+    };
+    if (actor.user_id && scopedArgs.user_id === undefined) {
+      scopedArgs.user_id = actor.user_id;
+    }
+
     try {
-      const result = await dispatchTool(name, args as Record<string, unknown>, env, log);
+      const result = await dispatchTool(name, scopedArgs, env, log);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
