@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { L1Context } from "@/lib/l1-l2-context"
-import { generateProjectionForRole } from "@/lib/workbench-projections"
+import { generateProjectionForRole, getRoleDomainMapping } from "@/lib/workbench-projections"
 import type { L1Projection, WorkbenchContext } from "@integratewise/types"
 import type { UserRole } from "@/lib/workbench-projections"
 
@@ -57,12 +57,19 @@ export function L1Provider({ children, user_role }: L1ProviderProps) {
     },
   }
 
+  // Get domain routing from role
+  const domainMapping = getRoleDomainMapping(user_role)
+
   const contextValue = {
     projection,
     workbench_context,
     loading,
     error,
     refresh: generateProjection,
+    // Domain routing
+    domain: domainMapping.domain,
+    defaultView: domainMapping.defaultView,
+    suggestedConnectors: domainMapping.connectors,
   }
 
   return <L1Context.Provider value={contextValue}>{children}</L1Context.Provider>
