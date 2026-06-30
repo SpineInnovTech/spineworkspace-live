@@ -57,10 +57,11 @@ try {
 const CODA_API_TOKEN = process.env.CODA_API_TOKEN;
 const CODA_API_BASE = "https://coda.io/apis/v1";
 
-if (!CODA_API_TOKEN) {
-  console.error("Error: CODA_API_TOKEN environment variable is required");
-  process.exit(1);
-}
+// NOTE: Do NOT call process.exit() at module load. This file is imported as a
+// library (e.g. by services/mcp-connector/src/handlers/tools.ts), where a
+// top-level exit would crash the host worker/process and the test suite.
+// The token requirement is enforced at call time inside buildOrSyncDoc() and
+// in CLI mode at the bottom of this file.
 
 // ─── HTTP HELPERS ────────────────────────────────────────────────────────────
 
