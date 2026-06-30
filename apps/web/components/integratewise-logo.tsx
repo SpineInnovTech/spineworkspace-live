@@ -1,51 +1,78 @@
 interface IntegrateWiseLogoProps {
-  /** "icon" renders only the logomark; "horizontal" adds the wordmark to the right */
+  /**
+   * "icon"       — logomark only (default)
+   * "horizontal" — logomark + "IntegrateWise" wordmark side-by-side
+   */
   variant?: "icon" | "horizontal"
   className?: string
 }
 
 /**
- * IntegrateWise logo — canonical wavy-path mark with 4 nodes.
- * Inherits color via `currentColor` so Tailwind text-color utilities work as expected.
- * Use variant="horizontal" to include the wordmark alongside the mark.
+ * IntegrateWise logomark — accurate trace of the brand asset.
+ *
+ * Geometry: 4 large filled circles connected by a thick rounded stroke.
+ * The path rises from node 1 → arcs up to node 2 → dips deep down → node 3
+ * → curves back up → node 4, forming the characteristic S/wave silhouette.
+ *
+ * Uses `currentColor` so any Tailwind `text-*` class controls the color.
+ * Default brand color when not overridden: #1B4332 (deep forest green).
  */
 export function IntegrateWiseLogo({
   variant = "icon",
   className = "h-8 w-8",
 }: IntegrateWiseLogoProps) {
+  // Shared logomark — viewBox 200 × 100, matching the brand proportions
+  const mark = (
+    <g>
+      {/*
+        Connecting path — thick rounded stroke.
+        Node positions (cx, cy): 22,50  |  68,18  |  132,82  |  178,50
+        The curve exits each node vertically (C handles go straight up/down)
+        to replicate the deep loop visible in the brand asset.
+      */}
+      <path
+        d="
+          M 22 50
+          C 22 18, 68 18, 68 18
+          C 68 18, 68 82, 132 82
+          C 132 82, 132 18, 178 50
+        "
+        stroke="currentColor"
+        strokeWidth="16"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      {/* Node 1 — left */}
+      <circle cx="22"  cy="50" r="22" fill="currentColor" />
+      {/* Node 2 — upper-centre-left */}
+      <circle cx="68"  cy="18" r="22" fill="currentColor" />
+      {/* Node 3 — lower-centre-right */}
+      <circle cx="132" cy="82" r="22" fill="currentColor" />
+      {/* Node 4 — right */}
+      <circle cx="178" cy="50" r="22" fill="currentColor" />
+    </g>
+  )
+
   if (variant === "horizontal") {
     return (
       <svg
-        viewBox="0 0 280 40"
+        viewBox="0 0 460 100"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-label="IntegrateWise"
         className={className}
       >
-        {/* Logomark scaled to 40 height, 72 wide */}
-        <g transform="translate(0, 4)">
-          <path
-            d="M4 16 C 12 16, 12 4, 20 4 C 28 4, 28 28, 36 28 C 44 28, 44 16, 52 16"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx="4"  cy="16" r="4" fill="currentColor" />
-          <circle cx="20" cy="4"  r="4" fill="currentColor" />
-          <circle cx="36" cy="28" r="4" fill="currentColor" />
-          <circle cx="52" cy="16" r="4" fill="currentColor" />
-        </g>
-        {/* Wordmark */}
+        {mark}
         <text
-          x="64"
-          y="27"
+          x="210"
+          y="72"
           fontFamily="'Inter', system-ui, sans-serif"
           fontWeight="700"
-          fontSize="20"
+          fontSize="58"
           fill="currentColor"
-          letterSpacing="-0.5"
+          letterSpacing="-1"
         >
           IntegrateWise
         </text>
@@ -55,25 +82,14 @@ export function IntegrateWiseLogo({
 
   return (
     <svg
-      viewBox="0 0 56 32"
+      viewBox="0 0 200 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="IntegrateWise"
       className={className}
     >
-      {/* Wavy path connecting 4 nodes */}
-      <path
-        d="M4 16 C 12 16, 12 4, 20 4 C 28 4, 28 28, 36 28 C 44 28, 44 16, 52 16"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="4"  cy="16" r="4" fill="currentColor" />
-      <circle cx="20" cy="4"  r="4" fill="currentColor" />
-      <circle cx="36" cy="28" r="4" fill="currentColor" />
-      <circle cx="52" cy="16" r="4" fill="currentColor" />
+      {mark}
     </svg>
   )
 }
