@@ -22,6 +22,24 @@ interface GatewayConfig {
   sessionToken?: string
 }
 
+export interface Integration {
+  id: string
+  provider: string
+  status: 'active' | 'pending' | 'revoked' | 'expired' | 'not_connected'
+  created_by?: string
+  metadata?: Record<string, unknown>
+  created_at?: string
+  updated_at?: string
+}
+
+export interface IntegrationStatus {
+  provider: string
+  status: 'connected' | 'expired' | 'not_connected' | 'pending' | 'revoked'
+  connection_id: string
+  created_at?: string
+  metadata?: Record<string, unknown>
+}
+
 export class GatewaySDK {
   private baseUrl: string
   private projectId: string
@@ -185,6 +203,48 @@ export class GatewaySDK {
       method: 'POST',
       body: JSON.stringify(query),
     })
+  }
+
+  /**
+   * Integrations: Nango-backed external connections
+   */
+  integrations = {
+    list: async (): Promise<{ integrations: Integration[] }> => {
+      return this.fetch('/api/v1/integrations') as Promise<{ integrations: Integration[] }>
+    },
+
+    getStatus: async (provider: string): Promise<IntegrationStatus> => {
+      return this.fetch(`/api/v1/integrations/${provider}`) as Promise<IntegrationStatus>
+    },
+
+    authorize: async (
+      provider: string,
+      extraParams?: Record<string, string>
+    ): Promise<{ authorization_url: string; connection_id: string }> => {
+      return this.fetch(`/api/v1/integrations/${provider}/authorize`, {
+        method: 'POST',
+        body: JSON.stringify({ extra_params: extraParams }),
+      }) as Promise<{ authorization_url: string; connection_id: string }>
+    },
+
+    disconnect: async (provider: string): Promise<{ success: boolean }> => {
+      return this.fetch(`/api/v1/integrations/${provider}`, {
+        method: 'DELETE',
+      }) as Promise<{ success: boolean }>
+    },
+  }
+
+  /**
+   * Workspace: Dashboard & projection
+   */
+  workspace = {
+    dashboard: async (): Promise<any> => {
+      return this.fetch(`/api/v1/workspace/dashboard`)
+    },
+
+    info: async (): Promise<any> => {
+      return this.fetch(`/api/v1/workspace`)
+    },
   }
 
   /**

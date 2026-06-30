@@ -50,6 +50,7 @@ import {
 import { routeProjectionRequest } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
+import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 
 export interface Env {
@@ -88,9 +89,12 @@ export interface Env {
   SLACK_SIGNING_SECRET?: string;
   ENABLE_SIGNALS?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
+  NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   FOLDER_WATCHER?: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
+  APP_URL?: string;
+  TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -1438,6 +1442,15 @@ export default {
       return routeWebhookIngressRequest(request, env);
     }
 
+    // ─── Nango OAuth callback (public, no JWT — user returning from provider) ──
+    if (
+      url.pathname === "/api/v1/integrations/callback" ||
+      url.pathname === "/api/v1/integrations/callback/"
+    ) {
+      const cbResp = await handleNangoCallback(request, env);
+      return cbResp;
+    }
+
     let email = "";
     const authHeader = request.headers.get("Authorization");
     const isAuthApiPath =
@@ -1665,6 +1678,21 @@ export default {
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
+
+    // ─── Integration routes (Nango-backed, D1-direct) ────────────────────
+    if (url.pathname.startsWith("/api/v1/integrations")) {
+      const intResp = await routeIntegrationRequest(enrichedRequest, env, {
+        userId: user.id,
+        tenantId,
+        role: profile?.role || "member",
+        permissions: [],
+      });
+      const corsInt = new Response(intResp.body, intResp);
+      corsInt.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsInt.headers.set("Access-Control-Allow-Credentials", "true");
+      corsInt.headers.set("Vary", "Origin");
+      return corsInt;
+    }
 
     // ─── Twin Handoff (POST /v1/twin/handoff) ─────────────────────────────
     if (
