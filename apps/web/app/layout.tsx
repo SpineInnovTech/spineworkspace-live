@@ -45,7 +45,7 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
         <body className="font-sans antialiased">
           <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
             <RBACProvider defaultRole="member">
