@@ -1,535 +1,466 @@
-# IntegrateWise Platform Thesis v1.0
+# IntegrateWise Platform Thesis (Final Freeze)
 
 **Canonical Constitutional Document**
 
-**Status:** Approved and Locked
-**Version:** 1.0
-**Last Updated:** PR #37
+**Status:** Final Freeze
+**Version:** 2.0
+**Last Updated:** June 30, 2026
 
 ---
 
-## Executive Summary
+## What IntegrateWise Is
 
-IntegrateWise is **Organizational Continuity Infrastructure**.
+IntegrateWise is Organizational Continuity Infrastructure.
 
-It sits above every business system of record and preserves operational continuity across people, AI, workflows, and software. Its purpose is not to replace existing systems, but to connect them into one governed continuity layer that compounds organizational memory, protects canonical truth, and makes execution auditable.
+It is not a CRM.
+It is not an AI assistant.
+It is not an integration platform.
+It is not a workflow engine.
 
-IntegrateWise is built on a simple constitutional principle:
+It is the platform that preserves organizational continuity across people, AI, applications, workflows, and connected business systems.
 
-> **Truth you own. AI you rent. Approval in between.**
-
-This means:
-- **Truth** is owned by the platform, not by models, user interfaces, or disconnected tools.
-- **AI** is a replaceable reasoning layer, not the authority center.
-- **Approval** is the control point that prevents automation from bypassing governance.
-
-The product is **the LOOP**. Every connector, workflow, user action, AI proposal, approval, and automated execution participates in this loop. The LOOP is how IntegrateWise creates continuity over time.
+Its purpose is to ensure that context, memory, decisions, governance, and execution are never lost as work moves across tools, teams, and time.
 
 ---
 
-## 1. Product Identity
+## The Product
 
-IntegrateWise is **not** a CRM.
+The product is Continuity.
 
-It is **not** an AI assistant.
+Every capability in IntegrateWise exists to preserve, enrich, and compound continuity.
 
-It is **not** just another workspace.
-
-It is the continuity layer that sits above business systems and preserves the organization's operational memory, decision history, and execution control.
-
-The product category is **Organizational Continuity Infrastructure**.
-
-That category matters because it defines the platform's mission:
-- preserve operational truth,
-- retain decision context,
-- govern AI and automation,
-- route execution through controlled workflows,
-- and compound organizational learning over time.
-
-This is a platform for continuity, not a point solution for one department or one use case.
+The platform continuously transforms fragmented operational events into governed organizational knowledge.
 
 ---
 
-## 2. Core Doctrine
+## The Core Mechanism
 
-The platform is governed by a single constitutional principle:
+The product operates through one continuous operational loop.
 
-> **Truth you own. AI you rent. Approval in between.**
-
-This principle is the foundation of every architecture, product, and implementation decision.
-
-### Truth you own
-Canonical operational truth lives in the platform's **Adaptive Spine**. Truth is not outsourced to language models, scattered across frontends, or fragmented across integrations. The Spine is the canonical substrate that owns entity state, relationships, lineage, signals, and operational truth.
-
-### AI you rent
-AI models are treated as ephemeral reasoning engines. They can be replaced, upgraded, swapped, or omitted without changing the platform's identity. The AI layer is powerful, but it is not authoritative.
-
-### Approval in between
-All important actions must pass through a governance gate before execution. AI may propose. Automation may prepare. Humans or policy may approve. But execution only happens after governance.
-
-This doctrine is what keeps the system trustworthy.
-
----
-
-## 3. The LOOP
-
-The product is the **LOOP**.
-
-```
-Observe → Understand → Propose → Govern → Execute → Writeback → Evidence Return → Remember → Organize → Learn
+```text
+Observe
+    |
+Understand
+    |
+Propose
+    |
+Govern
+    |
+Execute
+    |
+Writeback
+    |
+Evidence Return
+    |
+Remember
+    |
+Organize
+    |
+Learn
 ```
 
-The LOOP is the platform's operating pattern. It turns raw events into durable continuity.
+Every completed loop strengthens the organization's memory and improves future decisions.
 
-### Observe
-The platform collects signals from systems of record, connectors, users, workflows, and external events.
-
-### Understand
-The platform resolves identity, context, relationships, and meaning. Data is normalized into operational objects.
-
-### Propose
-The Twin reasons over context and generates recommendations, summaries, and action proposals.
-
-### Govern
-Policies, evidence, and human approval determine whether an action may proceed.
-
-### Execute
-Approved actions are carried out by workflow runtimes, connector actions, or automation packages.
-
-### Writeback
-Execution results are written back to external systems where appropriate.
-
-### Evidence Return
-Outcomes, logs, and artifacts are returned to the platform so the loop is auditable.
-
-### Remember
-The platform records decision context, outcome context, and memory of what happened.
-
-### Organize
-Knowledge is structured into reusable operational context, policies, patterns, and institutional learning.
-
-### Learn
-The system refines future reasoning, proposals, and governance based on what happened.
-
-Every completed loop compounds continuity.
+This loop -- not chat, dashboards, or AI -- is the core product.
 
 ---
 
-## 4. Platform Architecture
+## Canonical Platform Architecture
 
-The architecture is permanent in its conceptual shape, even if implementation technologies evolve.
+```text
+                    INTEGRATEWISE
 
+      Organizational Continuity Infrastructure
+
+             Independent Applications
+                      |
+                      v
+          Gateway (Single Public Contract)
+                      |
+                      v
+             Projection Engine
+                      |
+                      v
+            Capability Platform
+                      |
+                      v
+      Continuity Kernel
+      (Adaptive Spine - Memory - Governance)
+                      |
+                      v
+      Connected Business Systems
 ```
-Projections
-   ↓
-Gateway
-   ↓
-Capability Engine
-   ↓
-Projection Engine
-   ↓
-Adaptive Spine
-   ↓
-Memory
-   ↓
-Governance
-   ↓
-Workflow Runtime
-```
 
-This architecture is layered so that concerns stay separated.
+Everything above the Gateway is replaceable.
+Everything below the Gateway is the platform.
 
-### Gateway
-The Gateway is the single public ingress point. All external access flows through it.
+---
 
-### Capability Engine
-The Capability Engine orchestrates business capabilities and platform actions. It is where shared business logic is exposed as durable platform capability.
+## Independent Applications
 
-### Projection Engine
-The Projection Engine transforms backend capability into persona-specific experiences. It adapts platform output to the needs of a customer success workspace, executive dashboard, sales environment, or any other projection.
+An application is not a module.
+An application is an independent product built on the platform.
+
+Examples include:
+
+* Customer Success
+* Executive Cockpit
+* Sales Hub
+* Marketing Hub
+* Finance Workspace
+* Operations Center
+* Website Manager
+* Knowledge Workspace
+* Developer Console
+* AI Twin
+* Admin Portal
+* Partner Portal
+* Customer Portal
+* Mobile App
+* Desktop App
+
+Each application is free to have:
+
+* different features
+* different navigation
+* different branding
+* different design systems
+* different frameworks
+* different deployment models
+* different release cycles
+
+Applications are disposable.
+Continuity is permanent.
+
+---
+
+## The Three Platform Contracts
+
+Every application shares only three platform contracts.
+
+### 1. Projection Manifest
+
+Defines:
+
+* navigation
+* workbenches
+* capabilities
+* permissions
+* layouts
+* feature flags
+
+It describes what the application exposes.
+
+### 2. Gateway SDK
+
+The only communication path between applications and the platform.
+
+Applications never call internal services directly.
+Everything flows through the Gateway.
+
+### 3. Design System
+
+Defines how an application looks and behaves visually.
+
+It may be shared or application-specific.
+It never contains business logic.
+
+---
+
+## Gateway Doctrine
+
+The Gateway is the single public contract of the platform.
+
+Responsibilities include:
+
+* Authentication
+* Identity
+* Discovery
+* Projection selection
+* Capability routing
+* Governance entry
+* Event routing
+* Streaming
+* Rate limiting
+* Multi-tenancy
+
+Applications know only the Gateway.
+They never know the internal platform topology.
+
+---
+
+## Projection Engine
+
+The Projection Engine assembles the correct experience for each application.
+
+It determines:
+
+* navigation
+* workbenches
+* available capabilities
+* permissions
+* feature flags
+* policies
+* layouts
+
+Applications request projections.
+They never assemble business data themselves.
+
+The Projection Engine hides internal complexity and delivers only what each application requires.
+
+---
+
+## Capability Platform
+
+The Capability Platform contains reusable business capabilities.
+
+Examples include:
+
+* Entity360
+* Memory
+* Signals
+* Insights
+* Tasks
+* Search
+* Timeline
+* Proposals
+* Approvals
+* Workflow
+* MCP
+* Automation
+* AI Runtime
+
+Capabilities are reusable across every application.
+Applications request capabilities.
+They never know which internal services implement them.
+
+---
+
+## Continuity Kernel
+
+The Continuity Kernel is the permanent substrate of the platform.
+
+It contains:
 
 ### Adaptive Spine
-The Adaptive Spine is the canonical operational substrate. It stores and coordinates the platform's truth layer, including entities, relationships, signals, timeline, lineage, and evidence.
+
+Canonical organizational entities.
+Relationships.
+Signals.
+Goals.
+Metrics.
+Evidence.
+Entity360.
 
 ### Memory
-Memory is a separate system that compounds context over time. It stores decisions, reflections, work context, personal context, and organizational learning.
+
+Personal memory.
+Work memory.
+Organizational memory.
+Relationship memory.
+AI memory.
 
 ### Governance
-Governance applies policy, approval, evidence review, compliance checks, and audit controls.
 
-### Workflow Runtime
-Workflow Runtime executes approved actions. It is where writeback, automation, and connector-driven execution happen.
+Policies.
+Approvals.
+Confidence scoring.
+Human review.
+Audit lineage.
+Evidence.
+Compliance.
 
----
-
-## 5. Adaptive Spine
-
-The **Adaptive Spine** is the canonical continuity substrate.
-
-It owns:
-- Entity360,
-- identity resolution,
-- relationships,
-- canonical business objects,
-- signals,
-- timelines,
-- lineage,
-- and operational truth.
-
-The Spine does **not** replace source systems of record.
-
-Instead, it aggregates, normalizes, and preserves continuity across them. It is the place where the organization's operational state becomes coherent.
-
-The Spine is not just a database. It is the platform's truth layer.
+The Continuity Kernel owns canonical continuity.
+It is internal.
+It is never exposed directly to applications.
 
 ---
 
-## 6. Memory
+## Connected Business Systems
 
-Memory is separate from truth.
+The platform connects to:
 
-That distinction is important.
+* CRM
+* ERP
+* Ticketing
+* Email
+* Calendar
+* Documents
+* Databases
+* APIs
+* SaaS
+* AI providers
+* MCP servers
 
-Truth is canonical operational state. Memory is compounding context.
-
-Memory includes:
-- personal memory,
-- work memory,
-- organizational memory,
-- conversational memory,
-- AI memory,
-- decision memory,
-- and reflection memory.
-
-Memory evolves over time. It can be promoted, versioned, scoped, linked, retrieved, or allowed to decay. It helps the system remember what happened, what was decided, what worked, and what should be repeated.
-
-The Twin reasons over memory, but memory does not replace truth.
+These systems remain operational systems of record.
+IntegrateWise preserves continuity across them rather than replacing them.
 
 ---
 
-## 7. Twin Doctrine
+## AI Doctrine
 
-The Twin is a **reasoning layer**.
+AI is a reasoning layer.
+AI is not the authority.
 
-It is not the operating system. It is not the system of record. It is not the execution authority.
+The Twin:
 
-The Twin can:
-- observe,
-- understand,
-- reason,
-- propose,
-- explain,
-- and draft.
+* reads continuity
+* reasons
+* proposes
+* explains
 
-The Twin cannot:
-- own truth,
-- bypass governance,
-- execute direct writeback,
-- or mutate systems of record without approval.
-
-This matters because the platform is designed for safe human-AI collaboration, not autonomous hidden control.
-
-The Twin helps the organization think. It does not own the organization's truth.
+The Twin never owns truth.
+The Twin never bypasses governance.
 
 ---
 
-## 8. Governance Doctrine
+## Execution Doctrine
 
-Governance is the control plane.
+Execution belongs to runtime components.
 
-Nothing writes without governance.
+Including:
 
-Every important action flows through:
-- proposal,
-- evidence,
-- policy,
-- approval,
-- execution.
+* Workflow Runtime
+* MCP Runtime
+* Agent Runtime
+* Browser Runtime
+* Provider Adapters
 
-Governance ensures that the platform remains trustworthy, auditable, and aligned with organizational intent.
-
-Governance owns:
-- policies,
-- human-in-the-loop review,
-- audit,
-- evidence,
-- confidence,
-- lineage,
-- and approval state.
-
-If a proposal cannot pass governance, it does not execute.
+Every execution passes through Governance.
+Every execution produces evidence.
+Every execution returns continuity to the kernel.
 
 ---
 
-## 9. Execution Doctrine
+## Discovery Doctrine
 
-Execution belongs to the **Workflow Runtime**.
+Every application starts with discovery.
 
-Workflows may use:
-- MCP,
-- browser agents,
-- APIs,
-- Cloudflare Workers,
-- automation packages,
-- connector actions,
-- scheduled jobs,
-- or other supported execution mechanisms.
+```http
+GET /discovery
+```
 
-The execution mechanism is replaceable.
+Discovery returns:
 
-The governance model is not.
+* identity
+* projections
+* navigation
+* capabilities
+* permissions
+* policies
+* features
+* workbenches
 
-The Twin proposes. The workflow executes approved actions. This preserves the doctrine that reasoning and execution remain separate.
-
----
-
-## 10. Source Systems
-
-Source systems remain authoritative.
-
-IntegrateWise does not replace:
-- CRM,
-- support tools,
-- finance systems,
-- collaboration platforms,
-- or knowledge systems.
-
-Instead, it preserves continuity across them.
-
-This is an essential design decision. The platform is not trying to become the system of record for every domain. It is trying to create a governed continuity layer above them.
-
-That allows the organization to unify operational context without forcing every team into one monolithic application.
+Applications are configured dynamically through discovery rather than hardcoded assumptions.
 
 ---
 
-## 11. Frontend Doctrine
+## Capability Model
 
-The frontend is a **projection**.
+Capabilities are addressed by business meaning, not implementation.
 
-It is not the platform.
+Examples:
 
-There may be many frontends:
-- Customer Success,
-- Executive Cockpit,
-- Sales,
-- Marketing,
-- Finance,
-- Operations,
-- Engineering,
-- HR,
-- Legal,
-- Website Manager,
-- Knowledge,
-- AI Home,
-- Admin,
-- Customer Zero,
-- Mobile,
-- Desktop,
-- Browser Extension,
-- Embedded Widgets,
-- and experimental prototypes.
+* `entity360.read`
+* `memory.search`
+* `proposal.create`
+* `workflow.execute`
+* `approval.review`
+* `renewal.analyze`
+* `forecast.generate`
 
-Each frontend may expose a different subset of features depending on audience, workflow, licensing, or experimentation.
-
-They are all valid because they are projections over the same backend.
-
-The backend does not care whether the request came from Sales or Executive. It serves capabilities through the same platform contracts.
+Applications request capabilities.
+The platform resolves implementation internally.
 
 ---
 
-## 12. Backend Principles
+## Selective Backend Composition
 
-The backend is the permanent asset.
+Applications do not load the entire platform.
 
-It owns:
-- continuity,
-- cognition,
-- governance,
-- execution,
-- memory,
-- and knowledge.
+Each application declares only the capabilities it requires.
 
-The frontend owns:
-- rendering,
-- interaction,
-- local UI state,
-- and user experience.
+Example:
 
-The backend follows these principles:
-- Gateway is the only public entry point.
-- Internal services communicate through platform contracts.
-- Capabilities are shared.
-- Projection decides presentation.
-- Runtime is replaceable.
-- Providers are replaceable.
-- Models are replaceable.
-- Doctrine remains stable even when implementation changes.
+**Customer Success**
 
----
+* Entity360
+* Health
+* Signals
+* Timeline
+* Tasks
 
-## 13. The Seven Agnostic Principles
+**Executive**
 
-IntegrateWise is:
-- model agnostic,
-- provider agnostic,
-- runtime agnostic,
-- frontend agnostic,
-- connector agnostic,
-- workflow agnostic,
-- and infrastructure agnostic.
+* KPIs
+* Forecast
+* Goals
+* Insights
 
-Only the platform protocol is permanent.
+**Developer**
 
-This means the platform can evolve technically without changing its identity.
+* MCP
+* Registry
+* Logs
+* Schema AI
+* Connectors
 
-That flexibility is critical for long-lived continuity infrastructure.
+**Website Manager**
+
+* CMS
+* SEO
+* Publishing
+* Analytics
+
+The Projection Engine assembles only the required capabilities.
 
 ---
 
-## 14. Canonical Laws
+## Core Principles
 
-These are the platform's constitutional laws:
-
-1. Identity belongs to IntegrateWise.
-2. The Adaptive Spine is the only canonical operational truth.
-3. Memory compounds; truth remains canonical.
-4. Nothing writes without governance.
-5. The Twin reasons and proposes; it does not execute writeback.
-6. Workflows execute approved actions.
-7. Every interaction follows the LOOP.
-8. Frontends are projections; the platform is permanent.
-9. Source systems remain the systems of record.
-10. Implementation technologies may evolve; the doctrine does not.
-
-These laws should remain stable unless the platform's philosophy itself changes.
+* Truth you own. AI you rent. Approval in between.
+* One Platform. Many Applications.
+* Applications are replaceable.
+* The Gateway is the only public contract.
+* Capabilities are reusable.
+* The Projection Engine assembles experiences.
+* The Twin reasons; runtimes execute.
+* Governance authorizes execution.
+* The Continuity Kernel preserves organizational continuity.
+* External systems remain systems of record.
+* Continuity compounds over time.
 
 ---
 
-## 15. Documentation Structure
+## Architectural Laws
 
-To avoid drift between architecture, implementation, and planning, the documentation is divided into four permanent artifacts.
-
-### 1. Platform Thesis (this document)
-Defines:
-- product identity,
-- doctrine,
-- the LOOP,
-- and platform philosophy.
-
-Changes only when the platform's constitutional assumptions change.
-
-### 2. Canonical Architecture
-Defines:
-- backend topology,
-- gateway routes,
-- projection engine,
-- capability engine,
-- Adaptive Spine,
-- memory,
-- governance,
-- workflow runtime,
-- and frontend contracts.
-
-Changes only when the architecture changes.
-
-### 3. Canonical State
-Defines:
-- what is implemented,
-- what is verified,
-- what is deployed,
-- production gates,
-- and the current reality matrix.
-
-Must be based on code and validation, not assumptions.
-
-### 4. Sprint Plan
-Defines:
-- active implementation work,
-- current priorities,
-- and short-term delivery goals.
-
-Temporary and disposable after work is complete.
+1. The Gateway is the only public entry point.
+2. Applications never call internal services directly.
+3. Business logic never lives in applications.
+4. Applications consume projections, not services.
+5. Capabilities are reusable across every application.
+6. Governance precedes execution.
+7. Every execution produces evidence.
+8. Every approved action updates continuity.
+9. AI proposes but never owns authority.
+10. The Continuity Kernel is the canonical organizational memory.
+11. Providers are replaceable.
+12. Applications are replaceable.
+13. Platform contracts remain stable even when implementation evolves.
 
 ---
 
-## 16. Authentication and Access
+## Identity Statement
 
-Every client must authenticate and authorize through the platform gateway.
-
-The platform may support identity providers such as Clerk or Supabase for user login and session issuance. Once authenticated, the user's session and tenant context determine authorization boundaries.
-
-Connector onboarding and approval are separate from identity. Identity proves who the user is. Authorization determines what they may access. Governance determines what may execute.
-
-This separation is critical for trust.
+IntegrateWise is an Organizational Continuity Infrastructure platform that connects independent applications to a shared Continuity Kernel through a single Gateway and Projection Engine. It enables governed intelligence, reusable capabilities, and compounding organizational memory while allowing every application to evolve independently over the same platform.
 
 ---
 
-## 17. Data Flow and Continuity Flow
+## Platform Motto
 
-Data enters the platform through connectors, webhooks, syncs, user actions, or automated events.
-
-It is then:
-1. ingested,
-2. normalized,
-3. identity-resolved,
-4. written into the Spine,
-5. assembled into Entity360,
-6. reasoned over by the Twin,
-7. governed,
-8. executed by workflows,
-9. written back to source systems,
-10. and returned as evidence and memory.
-
-This is how IntegrateWise compounds continuity.
-
-The platform does not merely store data. It turns data into operational memory, governed action, and reusable organizational learning.
+> **Connect Once. Gain Continuity Everywhere.**
 
 ---
 
-## 18. API and SDK Direction
-
-The platform should expose a canonical API Gateway and a type-safe SDK.
-
-The SDK is the preferred way for frontends and clients to interact with the platform. It ensures that:
-- frontends remain thin,
-- business logic stays in the backend,
-- contract boundaries stay stable,
-- and implementation details remain hidden.
-
-Clients should not talk directly to internal services, databases, or runtime primitives. They should use the Gateway and SDK.
-
-This keeps the platform swappable without exposing topology to every consumer.
-
----
-
-## 19. Stakeholder Interpretation
-
-For stakeholders, the most important idea is simple:
-
-IntegrateWise is the organizational continuity layer for the business.
-
-It keeps truth, memory, governance, and execution aligned across many tools and many frontends. It allows AI to help without letting AI become the authority. It lets the organization modernize without losing continuity.
-
-That is the real product.
-
-Not a dashboard.
-Not a chatbot.
-Not a workflow tool.
-Not a CRM.
-
-A governed system for organizational continuity.
-
----
-
-## 20. Final Identity
-
-If this platform must be reduced to one sentence, it is this:
-
-> **IntegrateWise is Organizational Continuity Infrastructure that preserves operational continuity across people, AI, workflows, and software through a governed continuity loop, while allowing unlimited frontends to project the same canonical operational truth.**
-
-That sentence should remain the anchor for every future product, engineering, and architecture decision.
-
----
-
-**Source:** PR #37 - Official Platform Thesis v1.0
+**Source:** Platform Thesis Final Freeze
 **Locked:** Constitutional document - changes require architectural review
