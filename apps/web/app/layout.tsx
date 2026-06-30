@@ -7,6 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { RBACProvider } from "@/lib/rbac/context"
 import { DepartmentProvider } from "@/lib/department/context"
+import { PlatformProvider } from "@integratewise/bootstrap"
 import "./globals.css"
 import { Inter } from "next/font/google"
 
@@ -37,17 +38,19 @@ export default function RootLayout({
     <ConditionalClerkProvider>
       <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
         <body className="font-sans antialiased">
-          <Suspense>
-            <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
-              <RBACProvider defaultRole="member">
-                <DepartmentProvider defaultDepartment="personal">
-                  {children}
-                </DepartmentProvider>
-              </RBACProvider>
-            </ThemeProvider>
-          </Suspense>
-          <Analytics />
-          <SpeedInsights />
+          <PlatformProvider>
+            <Suspense>
+              <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
+                <RBACProvider defaultRole="member">
+                  <DepartmentProvider defaultDepartment="personal">
+                    {children}
+                  </DepartmentProvider>
+                </RBACProvider>
+              </ThemeProvider>
+            </Suspense>
+            <Analytics />
+            <SpeedInsights />
+          </PlatformProvider>
         </body>
       </html>
     </ConditionalClerkProvider>
