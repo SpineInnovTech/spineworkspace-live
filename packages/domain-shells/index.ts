@@ -24,6 +24,17 @@ export {
   useConnectedAppsSync,
 } from './hooks';
 
+// Branding & Theme System
+export {
+  getBrandConfig,
+  getThemeColors,
+  applyTheme,
+  getStoredTheme,
+  generateCSSVariables,
+} from './utils/branding';
+
+export { ThemeSwitcher } from './components/theme-switcher';
+
 // Types
 export type {
   DomainApp,
@@ -35,5 +46,12 @@ export type {
   ConnectedApp,
   SpineEntity,
 } from './hooks';
+
+export type {
+  BrandTheme,
+  ThemeMode,
+  BrandConfig,
+  ThemeColors,
+} from './utils/branding';
 
 export default {};
