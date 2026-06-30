@@ -3,9 +3,11 @@
  * 
  * Automatically generates L1 projections based on user role
  * Each role sees a tailored workbench with relevant metrics, widgets, and actions
+ * Integrated with domain routing: each role maps to a specific domain workspace
  */
 
 import type { L1Projection, MetricProjection, WidgetProjection, QuickActionProjection } from "@integratewise/types"
+import type { DomainId } from "@/components/domains/domain-types"
 
 export type UserRole = 
   | "sales_rep"
@@ -24,6 +26,39 @@ export type UserRole =
   | "ops_analyst"
   | "hr_manager"
   | "ceo"
+
+/**
+ * Map role to domain and default view
+ * Used for navigation routing after L1 projection
+ */
+export interface RoleDomainMapping {
+  domain: DomainId
+  defaultView: string
+  connectors: string[]
+}
+
+export const roleDomainMappings: Record<UserRole, RoleDomainMapping> = {
+  sales_rep: { domain: "salesops", defaultView: "pipeline", connectors: ["salesforce", "linkedin", "gmail"] },
+  sales_manager: { domain: "salesops", defaultView: "team-pipeline", connectors: ["salesforce", "linkedin", "gmail"] },
+  cs_specialist: { domain: "account-success", defaultView: "accounts", connectors: ["salesforce", "zendesk", "intercom"] },
+  cs_manager: { domain: "account-success", defaultView: "health-dashboard", connectors: ["salesforce", "zendesk", "intercom"] },
+  finance_manager: { domain: "revops", defaultView: "cash-flow", connectors: ["quickbooks", "stripe", "salesforce"] },
+  finance_analyst: { domain: "revops", defaultView: "collections", connectors: ["quickbooks", "stripe", "salesforce"] },
+  support_lead: { domain: "account-success", defaultView: "tickets", connectors: ["zendesk", "slack", "salesforce"] },
+  support_agent: { domain: "account-success", defaultView: "my-queue", connectors: ["zendesk", "slack"] },
+  marketing_manager: { domain: "personal", defaultView: "campaigns", connectors: ["hubspot", "linkedin", "google-ads"] },
+  marketing_analyst: { domain: "personal", defaultView: "lead-sources", connectors: ["hubspot", "linkedin", "google-ads"] },
+  engineering_lead: { domain: "personal", defaultView: "projects", connectors: ["github", "jira", "slack"] },
+  engineering_manager: { domain: "personal", defaultView: "team-velocity", connectors: ["github", "jira", "slack"] },
+  ops_manager: { domain: "integratewise-apac", defaultView: "operations", connectors: ["slack", "google-workspace", "jira"] },
+  ops_analyst: { domain: "revops", defaultView: "process-health", connectors: ["slack", "google-workspace"] },
+  hr_manager: { domain: "personal", defaultView: "team", connectors: ["google-workspace", "slack"] },
+  ceo: { domain: "integratewise-apac", defaultView: "executive", connectors: ["salesforce", "stripe", "quickbooks"] },
+}
+
+export function getRoleDomainMapping(role: UserRole): RoleDomainMapping {
+  return roleDomainMappings[role] || roleDomainMappings.sales_rep
+}
 
 /**
  * Generate L1 Projection based on user role

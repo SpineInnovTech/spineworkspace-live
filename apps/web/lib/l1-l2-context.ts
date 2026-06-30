@@ -11,6 +11,7 @@ import type {
 /**
  * L1 Projection Context
  * Provides workbench UI rendering context: metrics, widgets, actions tailored to role/domain
+ * Includes domain routing for workspace navigation
  */
 export interface L1ContextValue {
   projection: L1Projection | null
@@ -18,6 +19,10 @@ export interface L1ContextValue {
   loading: boolean
   error: string | null
   refresh: () => Promise<void>
+  // Domain routing (from role)
+  domain?: string
+  defaultView?: string
+  suggestedConnectors?: string[]
 }
 
 export const L1Context = createContext<L1ContextValue | undefined>(undefined)
