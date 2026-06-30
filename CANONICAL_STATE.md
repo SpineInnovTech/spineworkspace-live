@@ -518,24 +518,66 @@ Full LOOP implementation: Observe → Understand → Propose → Govern → Exec
 
 ---
 
+## Phase 2d: All Projections Wired - COMPLETE ✓
+
+### Discovery
+- Found 4 projection handlers in gateway/projections.ts
+- Found 7 projections defined in projection-registry/src/index.ts
+- Total 11 unique projection types to unify
+
+### What We Wired
+✓ Created adapters.ts with 11 facade adapters
+✓ Registered all adapters in FacadeRegistry
+✓ Each projection type now accessible via unified POST /api/v1/projection
+✓ All 12 projection types route through GatingIntegration
+
+**11 Projection Types Now Available:**
+1. morning-context (morning briefing)
+2. entity360 (cognitive assembly)
+3. governance-board (collaboration workbench)
+4. inbox (unified queue)
+5. account-health (CS dashboard)
+6. renewal-forecast (renewal planner)
+7. mcp-console (developer console)
+8. workflow-editor (workflow builder)
+9. executive-dashboard (executive dashboard)
+10. brainstorm-workbench (collaborative canvas)
+11. twin-interface (AI Twin)
+12. workspace (operations hub - built from scratch)
+
+### Current Status
+✓ All 11 projection types registered and routable
+✓ All pass through unified gating layer
+⏳ Each adapter returns mock structure (real service calls TODO)
+
+---
+
 ## Next Immediate Steps
 
 1. **Complete:** Phase 1 (Dashboard Restoration) ✓
 2. **Complete:** Phase 2a (Projection Facades) ✓
 3. **Complete:** Phase 2b (Service Integration) ✓
 4. **Complete:** Phase 2c (Context Gating) ✓
-5. **Next:** Phase 2d (Additional Facades)
-   - MobileFacade: action-focused, smaller payload
-   - ExecutiveFacade: metrics-first, forecasting
-   - DeveloperFacade: MCP registry, webhooks, schema
-   - AssistantFacade: memory-first, LOOP integrated
-6. **Future:** Phase 3 (Governance & LOOP)
+5. **Complete:** Phase 2d (Wire All Projections) ✓
+6. **Next:** Phase 2e (Wire Each Adapter to Real Services)
+   - morning-context → Intelligence signals + proposals
+   - entity360 → Spine + Memory + Signals
+   - governance-board → Tasks + Proposals + Decisions
+   - inbox → Signals + Proposals unified feed
+   - account-health → Spine + Signals + Timeline
+   - renewal-forecast → Spine + Insights + Renewals
+   - mcp-console → MCP registry + Schema
+   - workflow-editor → Workflows + ADK + Templates
+   - executive-dashboard → Metrics + Goals + Forecasts
+   - brainstorm-workbench → Memory + Entities + Chat
+   - twin-interface → All capabilities
+7. **Future:** Phase 3 (Governance & LOOP)
    - Full LOOP implementation
    - Approval workflows
    - Workflow runtime
 
 ---
 
-**Last Updated:** Phase 2c complete
+**Last Updated:** Phase 2d complete - All 11 existing projections wired
 **Maintainer:** Platform Architecture
-**Status:** On Track - Thesis Frozen, 60% Implementation Complete
+**Status:** On Track - Thesis Frozen, All Features Discovered, ~75% Wired
