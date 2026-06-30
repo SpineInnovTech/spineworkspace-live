@@ -20,5 +20,6 @@ export * from "./src/adaptive-schema";
 export * from "./src/schema-updater";
 export * from "./src/merge-fields";
 export * from "./src/business-objects";
+export * from "./src/operational-domains";
 export * from "./src/success-schema";
 export * from "./src/webhooks";
