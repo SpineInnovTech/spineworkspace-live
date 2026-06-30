@@ -19,9 +19,9 @@ export interface EvolutionaryEvent {
 
 export interface IntelligenceEnv {
   D1: D1Database;
+  AI: Ai; // Cloudflare Workers AI binding — used for memory synthesis
   AI_SEARCH?: any; // AI Search Namespace (optional — semantic vector sink is guarded; write skips gracefully when absent)
-  OPENROUTER_API_KEY?: string;
-  OPENAI_API_KEY?: string;
+  OPENAI_API_KEY?: string; // optional — only used if explicitly configured; CF Workers AI is primary
 }
 
 /**
@@ -65,8 +65,8 @@ export async function uploadEvolutionaryMemory(
   const nextIteration = existingIterationCount + 1;
   let newPreface = "";
 
-  // 2. Synthesize New Preface via LLM (if chapter exists)
-  if (existingContent && (env.OPENROUTER_API_KEY || env.OPENAI_API_KEY)) {
+  // 2. Synthesize New Preface via CF Workers AI (if chapter exists)
+  if (existingContent && env.AI) {
     try {
       newPreface = await synthesizePreface(env, event.topicTitle, existingContent, event.content);
     } catch (err: any) {
@@ -77,8 +77,8 @@ export async function uploadEvolutionaryMemory(
     // First pass — the event content essentially forms the baseline preface
     newPreface = `This topic was initialized with the following core event:\n\n${event.content.substring(0, 500)}...\n\n(This overview will evolve as new events are appended).`;
   } else {
-    // Fallback if no LLM key
-    newPreface = `(LLM unavailable. Manual synthesis required. New event appended below.)`;
+    // Fallback if Workers AI binding missing
+    newPreface = `(Workers AI unavailable. Manual synthesis required. New event appended below.)`;
   }
 
   // 3. Construct the Concept Lineage Markdown
@@ -157,7 +157,8 @@ export async function uploadEvolutionaryMemory(
 }
 
 /**
- * Invokes OpenRouter (or OpenAI) to synthesize the existing chapter's context with the new event.
+ * Synthesizes the existing memory chapter with the new event using CF Workers AI.
+ * Model: @cf/meta/llama-3.3-70b-instruct-fp8-fast (balanced quality for memory synthesis).
  */
 async function synthesizePreface(
   env: IntelligenceEnv,
@@ -165,49 +166,30 @@ async function synthesizePreface(
   existingContent: string,
   newEvent: string
 ): Promise<string> {
-  const apiKey = env.OPENROUTER_API_KEY || env.OPENAI_API_KEY;
-  const baseUrl = env.OPENROUTER_API_KEY
-    ? "https://openrouter.ai/api/v1/chat/completions"
-    : "https://api.openai.com/v1/chat/completions";
-  const model = env.OPENROUTER_API_KEY ? "anthropic/claude-3.5-sonnet:beta" : "gpt-4o";
-
   const prompt = `You are the IntegrateWise Memory Compiler.
 You manage the "Book of Projects", maintaining the Evolutionary Memory of the organization.
 You are given an existing Chapter (with its history) and a NEW Event that just occurred.
 
-Your ONLY job is to write a NEW Preface/Overview for the chapter. 
+Your ONLY job is to write a NEW Preface/Overview for the chapter.
 The Preface must synthesize the old context with the new development.
 Do NOT output the raw new event or the old iterations. Output ONLY the new 2-4 paragraph overview that summarizes the current, evolving state of this topic.
 
 TOPIC: ${title}
 
 --- EXISTING CHAPTER CONTENT ---
-${existingContent}
+${existingContent.substring(0, 3000)}
 
 --- NEW EVENT TO INTEGRATE ---
-${newEvent}
+${newEvent.substring(0, 1500)}
 
 Please write the updated overview/preface now (output just the text):`;
 
-  const req = await fetch(baseUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.2,
-    }),
-  });
+  const result = (await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast" as any, {
+    messages: [{ role: "user", content: prompt }],
+    max_tokens: 800,
+  })) as { response?: string; text?: string };
 
-  if (!req.ok) {
-    throw new Error(`LLM synthesis failed: ${req.status} ${req.statusText}`);
-  }
-
-  const res = (await req.json()) as any;
-  return res.choices[0].message.content.trim();
+  return (result.response || result.text || "").trim();
 }
 
 /**

@@ -74,9 +74,9 @@ export interface Env {
   TRIAGE_WORKFLOW: Workflow;
   AI: Ai; // Cloudflare Workers AI binding (used by ai-router)
   AI_SEARCH?: any; // Cloudflare AI Search binding (optional — RAG/semantic sink degrades gracefully when absent; all call sites are guarded)
-  AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
+  AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id
   MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
-  OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
+  OPENROUTER_API_KEY?: string; // DEPRECATED — no longer used; all inference via CF Workers AI binding
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
   /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
@@ -118,7 +118,7 @@ export default {
           components: ["think", "act", "govern", "agents", "ai-router"],
           ai: {
             workers_ai: "available",
-            openrouter: "configured",
+            primary_model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
             gateway: env.AI_GATEWAY_ID || "not-configured",
           },
           ts: Date.now(),
@@ -173,11 +173,11 @@ export default {
       }
     }
 
-    // OpenAI-compatible chat completions — the canonical reasoning entrypoint.
+    // CF Workers AI chat completions — the canonical reasoning entrypoint.
     // Called internally by the Twin (gatewayChat → INTELLIGENCE.fetch) and by
-    // ai-router. Returns native OpenAI shape: { choices: [{ message }], model }.
-    // Without this route the Twin silently degraded to the Workers AI fallback
-    // model on every turn (ignoring DEFAULT_CHAT_MODEL).
+    // the Next.js /api/chat/stream route (via createOpenAI custom baseURL).
+    // Supports both streaming SSE (stream: true) and JSON (stream: false/absent).
+    // All inference via Cloudflare Workers AI binding (env.AI) — no OpenRouter.
     if (url.pathname === "/v1/chat/completions" && request.method === "POST") {
       try {
         const body = (await request.json()) as {
@@ -185,50 +185,67 @@ export default {
           messages: Array<{ role: string; content: string }>;
           temperature?: number;
           max_tokens?: number;
+          stream?: boolean;
         };
 
-        if (!env.OPENROUTER_API_KEY) {
-          return new Response(
-            JSON.stringify({ error: "OPENROUTER_API_KEY not configured" }),
-            { status: 503, headers: { "Content-Type": "application/json" } }
-          );
-        }
+        // Accept @cf/ model IDs directly; fall back to primary CF model.
+        const requestedModel = body.model?.startsWith("@cf/")
+          ? body.model
+          : "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-        // Normalize model id: callers pass "openrouter/openai/gpt-5-mini";
-        // OpenRouter expects the provider-qualified id without the leading "openrouter/".
-        const requestedModel = body.model || "openai/gpt-5-mini";
-        const orModel = requestedModel.replace(/^openrouter\//, "");
-
-        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://integratewise.ai",
-            "X-Title": "IntegrateWise Twin",
-          },
-          body: JSON.stringify({
-            model: orModel,
+        // ── Streaming path (SSE) — used by Next.js AI SDK frontend ──────────
+        if (body.stream) {
+          const cfStream = (await env.AI.run(requestedModel as any, {
             messages: body.messages,
-            temperature: body.temperature ?? 0.7,
             max_tokens: body.max_tokens ?? 1500,
-          }),
-        });
+            stream: true,
+          })) as ReadableStream<Uint8Array>;
 
-        if (!response.ok) {
-          const detail = await response.text();
-          return new Response(
-            JSON.stringify({ error: `OpenRouter error ${response.status}`, detail }),
-            { status: 502, headers: { "Content-Type": "application/json" } }
+          // CF Workers AI streaming returns SSE deltas; pass them through
+          // wrapped in an OpenAI-compatible SSE envelope so @ai-sdk/openai
+          // on the Next.js side can parse them.
+          const encoder = new TextEncoder();
+          const transformed = cfStream.pipeThrough(
+            new TransformStream<Uint8Array, Uint8Array>({
+              transform(chunk, controller) {
+                // CF already emits "data: {...}\n\n" lines — pass through as-is.
+                controller.enqueue(chunk);
+              },
+              flush(controller) {
+                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+              },
+            })
           );
+
+          return new Response(transformed, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/event-stream",
+              "Cache-Control": "no-cache",
+              "Connection": "keep-alive",
+              "Transfer-Encoding": "chunked",
+            },
+          });
         }
 
-        // OpenRouter already returns the OpenAI chat/completions shape — pass through.
-        const data = await response.json();
-        return new Response(JSON.stringify(data), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        // ── Non-streaming path — used by internal service bindings ───────────
+        const result = (await env.AI.run(requestedModel as any, {
+          messages: body.messages,
+          max_tokens: body.max_tokens ?? 1500,
+        })) as { response?: string; text?: string };
+
+        const reply = result.response || result.text || "";
+
+        // Return OpenAI-compatible shape so callers don't need to change.
+        return new Response(
+          JSON.stringify({
+            id: `chatcmpl-${Date.now()}`,
+            object: "chat.completion",
+            choices: [{ index: 0, message: { role: "assistant", content: reply }, finish_reason: "stop" }],
+            model: requestedModel,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), {
           status: 500,
@@ -237,7 +254,10 @@ export default {
       }
     }
 
-    // OpenRouter Agent endpoint for Twin orchestration
+    // CF Workers AI Agent endpoint for Twin orchestration.
+    // Replaces OpenRouter agent routing — all inference via Workers AI binding.
+    // Model selection: @cf/meta/llama-3.3-70b-instruct-fp8-fast (primary reasoning),
+    // @cf/deepseek-ai/deepseek-r1-distill-qwen-32b for structured/agentic reasoning.
     if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
       try {
         const body = (await request.json()) as {
@@ -245,43 +265,36 @@ export default {
           messages: Array<{ role: string; content: string }>;
           temperature?: number;
           max_tokens?: number;
-          transforms?: string[];
-          route?: string;
+          /** "reasoning" → DeepSeek R1; "function" → Mistral Nemo; default → Llama 3.3 70B */
+          tier?: "reasoning" | "function" | "fast" | "code";
         };
 
-        // Use OpenRouter agent routing (ecosystem agent)
-        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://integratewise.ai",
-            "X-Title": "IntegrateWise Twin Orchestrator",
-          },
-          body: JSON.stringify({
-            model: body.model || "openai/gpt-oss-120b:free",
-            messages: body.messages,
-            temperature: body.temperature || 0.7,
-            max_tokens: body.max_tokens || 1000,
-            transforms: body.transforms || ["middleware"],
-            route: body.route || "ecosystem", // Use ecosystem agent
-          }),
-        });
+        // Tier-based model routing — all CF Workers AI models
+        const MODEL_TIERS: Record<string, string> = {
+          reasoning: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+          function: "@cf/mistral/mistral-nemo-instruct-2407",
+          fast: "@cf/meta/llama-3.1-8b-instruct",
+          code: "@cf/qwen/qwen2.5-coder-32b-instruct",
+        };
 
-        if (!response.ok) {
-          throw new Error(`OpenRouter agent failed: ${response.status}`);
-        }
+        const targetModel =
+          (body.model?.startsWith("@cf/") ? body.model : null) ||
+          (body.tier ? MODEL_TIERS[body.tier] : null) ||
+          "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-        const data = (await response.json()) as any;
-        const content = data.choices?.[0]?.message?.content || "";
+        const result = (await env.AI.run(targetModel as any, {
+          messages: body.messages,
+          max_tokens: body.max_tokens ?? 1500,
+        })) as { response?: string; text?: string };
+
+        const content = result.response || result.text || "";
 
         return new Response(
           JSON.stringify({
             success: true,
             content,
-            model: data.model,
-            provider: "openrouter-agent",
-            usage: data.usage,
+            model: targetModel,
+            provider: "cf-workers-ai",
           }),
           {
             status: 200,
