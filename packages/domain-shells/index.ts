@@ -11,6 +11,7 @@
 // Shells
 export { AccountSuccessShell } from './account-success-shell';
 export { AccountSuccessShellRedesigned } from './account-success-shell-redesigned';
+export { AccountSuccessShellV0 } from './account-success-shell-v0';
 export { EnhancedIntelligenceOverlay } from './intelligence-overlay-enhanced';
 
 // Hooks - Multi-app & Backend Integration
