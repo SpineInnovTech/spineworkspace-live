@@ -231,6 +231,12 @@ function renderTemplate(templateName: string, data: Record<string, string>): str
 // ─── TEMPLATE BUILDER ────────────────────────────────────────────────────────
 
 export async function buildOrSyncDoc(docIdOverride?: string): Promise<string> {
+  // Validate token requirement at call time (not module load) so importing this
+  // function from other services (e.g. MCP tools) doesn't crash the host process.
+  if (!CODA_API_TOKEN) {
+    throw new Error("CODA_API_TOKEN environment variable is required to build/sync Coda documents");
+  }
+
   // Load secrets from Infisical dynamically if configured
   let infisicalSecrets: Record<string, string> = {};
   try {
@@ -637,5 +643,9 @@ export async function buildOrSyncDoc(docIdOverride?: string): Promise<string> {
 // ─── RUN (CLI mode) ──────────────────────────────────────────────────────────
 
 if (typeof require !== "undefined" && typeof module !== "undefined" && require.main === module) {
+  if (!CODA_API_TOKEN) {
+    console.error("Error: CODA_API_TOKEN environment variable is required");
+    process.exit(1);
+  }
   buildOrSyncDoc().catch(console.error);
 }
