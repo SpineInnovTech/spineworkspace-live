@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import useSWR, { mutate } from "swr"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -23,6 +23,8 @@ import {
 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { createClient } from "@/lib/supabase/client"
+import { getOperationalDomain } from "@/lib/operational-domain-context"
+import { executeCapability } from "@/lib/capabilities-engine"
 
 const statusConfig: Record<string, { label: string; color: string }> = {
   new: { label: "New", color: "bg-blue-500" },
@@ -46,7 +48,30 @@ const fetcher = async () => {
   const supabase = createClient()
   const { data, error } = await supabase.from("leads").select("*").order("score", { ascending: false })
   if (error) throw error
-  return data
+
+  // Apply qualify-lead capability to all leads
+  const salesDomain = getOperationalDomain("sales")
+  const enrichedLeads = await Promise.all(
+    (data || []).map(async (lead: any) => {
+      const capabilityResult = await executeCapability({
+        entityType: "lead",
+        entityId: lead.id,
+        data: lead,
+        domain: "sales",
+        capability: "qualify-lead",
+      })
+
+      return {
+        ...lead,
+        _capability_qualify_lead: capabilityResult,
+        _qualification_score: capabilityResult.output?.qualification_score || 0,
+        _action: capabilityResult.output?.action || "skip",
+      }
+    })
+  )
+
+  // Re-sort by qualification score
+  return enrichedLeads.sort((a: any, b: any) => b._qualification_score - a._qualification_score)
 }
 
 export function LeadsView() {
@@ -227,13 +252,42 @@ export function LeadsView() {
                       </div>
                     </div>
                     <div className="flex items-center gap-6">
+                      {/* Qualification Score (from qualify-lead capability) */}
+                      <div className="text-center">
+                        <div className="flex items-center gap-2">
+                          <Progress value={lead._qualification_score} className="w-16 h-2" />
+                          <span className="text-sm font-medium text-foreground">{lead._qualification_score}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">Qualification</p>
+                      </div>
+
+                      {/* Recommended Action */}
+                      <div className="text-center">
+                        <Badge
+                          className={
+                            lead._action === "call"
+                              ? "bg-green-500 text-white"
+                              : lead._action === "email"
+                                ? "bg-blue-500 text-white"
+                                : "bg-muted text-foreground"
+                          }
+                        >
+                          {lead._action === "call"
+                            ? "📞 Call"
+                            : lead._action === "email"
+                              ? "📧 Email"
+                              : "⏸️ Skip"}
+                        </Badge>
+                        <p className="text-xs text-muted-foreground mt-1">Action</p>
+                      </div>
+
                       {/* Lead Score */}
                       <div className="text-center">
                         <div className="flex items-center gap-2">
                           <Progress value={lead.score} className="w-16 h-2" />
                           <span className="text-sm font-medium text-foreground">{lead.score}</span>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">Score</p>
+                        <p className="text-xs text-muted-foreground mt-1">Raw Score</p>
                       </div>
 
                       {/* Source */}
