@@ -42,12 +42,22 @@ export const metadata: Metadata = {
 }
 
 const hasClerkKey = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+const hasStackKey = !!process.env.NEXT_PUBLIC_STACK_PROJECT_ID
 
 function ConditionalClerkProvider({ children }: { children: React.ReactNode }) {
   if (hasClerkKey) {
     return <ClerkProvider>{children}</ClerkProvider>
   }
   return <>{children}</>
+}
+
+function ConditionalStackProvider({ children }: { children: React.ReactNode }) {
+  if (!hasStackKey) return <>{children}</>
+  return (
+    <StackProvider app={stackServerApp}>
+      <StackTheme>{children}</StackTheme>
+    </StackProvider>
+  )
 }
 
 export default function RootLayout({
@@ -59,19 +69,17 @@ export default function RootLayout({
     <ConditionalClerkProvider>
       <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
         <body className="font-sans antialiased">
-          <StackProvider app={stackServerApp}>
-            <StackTheme>
-              <Suspense>
-                <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
-                  <RBACProvider defaultRole="member">
-                    <DepartmentProvider defaultDepartment="personal">
-                      {children}
-                    </DepartmentProvider>
-                  </RBACProvider>
-                </ThemeProvider>
-              </Suspense>
-            </StackTheme>
-          </StackProvider>
+          <ConditionalStackProvider>
+            <Suspense>
+              <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
+                <RBACProvider defaultRole="member">
+                  <DepartmentProvider defaultDepartment="personal">
+                    {children}
+                  </DepartmentProvider>
+                </RBACProvider>
+              </ThemeProvider>
+            </Suspense>
+          </ConditionalStackProvider>
           <Analytics />
           <SpeedInsights />
         </body>
