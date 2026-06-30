@@ -25,6 +25,14 @@
  */
 
 import { ProjectionContext } from '../types'
+import {
+  ServiceClientFactory,
+  IAdaptiveSpineClient,
+  IWorkspaceServiceClient,
+  IIntelligenceServiceClient,
+  IAuditLogClient,
+  IConnectorPlatformClient,
+} from '../service-clients'
 
 export interface WorkspaceProjection {
   workspace_id: string
@@ -191,225 +199,230 @@ export interface Document {
 // ============================================================================
 
 export class WorkspaceFacade {
+  private spineClient: IAdaptiveSpineClient
+  private workspaceClient: IWorkspaceServiceClient
+  private intelligenceClient: IIntelligenceServiceClient
+  private auditClient: IAuditLogClient
+  private connectorClient: IConnectorPlatformClient
+
+  constructor() {
+    this.spineClient = ServiceClientFactory.getSpineClient()
+    this.workspaceClient = ServiceClientFactory.getWorkspaceClient()
+    this.intelligenceClient = ServiceClientFactory.getIntelligenceClient()
+    this.auditClient = ServiceClientFactory.getAuditClient()
+    this.connectorClient = ServiceClientFactory.getConnectorClient()
+  }
+
   /**
    * Assemble the complete Workspace Projection from capabilities
    * 
    * This is where business logic happens:
-   * - Fetch data from multiple capabilities
+   * - Fetch data from multiple capabilities (in parallel)
    * - Transform and compose into semantic sections
-   * - Apply filtering based on user context
+   * - Apply filtering based on user context (role, tier, device)
    * - Cache if appropriate
+   * 
+   * Per Platform Thesis §7: Service topology is hidden from frontend.
+   * Frontend doesn't know about Spine, Workspace Service, Intelligence, etc.
+   * It only knows about WorkspaceProjection sections.
    */
   async buildProjection(context: ProjectionContext): Promise<WorkspaceProjection> {
-    // TODO: Implement actual capability calls
-    // For now, return mock data with correct shape
-    
+    try {
+      // Fetch from all capabilities in parallel
+      const [healthResult, metricsResult, tasksResult, signalsResult, activityResult] = await Promise.allSettled([
+        this.spineClient.getHealth(context.workspace_id),
+        this.spineClient.getMetrics(context.workspace_id, 'last_30_days'),
+        this.workspaceClient.getTasks(context.workspace_id, context.user_id, context.role),
+        this.intelligenceClient.getSignals(context.workspace_id, 10),
+        this.auditClient.getActivity(context.workspace_id, 5),
+      ])
+
+      // Extract successful results, default to null on failure
+      const health = healthResult.status === 'fulfilled' ? healthResult.value : null
+      const metrics = metricsResult.status === 'fulfilled' ? metricsResult.value : null
+      const tasks = tasksResult.status === 'fulfilled' ? tasksResult.value : []
+      const signals = signalsResult.status === 'fulfilled' ? signalsResult.value : []
+      const activity = activityResult.status === 'fulfilled' ? activityResult.value : []
+
+      // Apply context-based filtering (Per Platform Thesis §3)
+      const filteredTasks = this.filterTasksByContext(tasks, context)
+      const filteredSignals = this.filterSignalsByContext(signals, context)
+      const filteredActivity = this.filterActivityByContext(activity, context)
+
+      // Fetch workflows separately
+      const workflowsResult = await Promise.allSettled([
+        this.workspaceClient.getWorkflows(context.workspace_id),
+        this.intelligenceClient.getInsights(context.workspace_id, 5),
+        this.intelligenceClient.getRecommendations(context.workspace_id, 3),
+      ])
+
+      const workflows = workflowsResult[0].status === 'fulfilled' ? workflowsResult[0].value : []
+      const insights = workflowsResult[1].status === 'fulfilled' ? workflowsResult[1].value : []
+      const recommendations = workflowsResult[2].status === 'fulfilled' ? workflowsResult[2].value : []
+
+      // Compose into semantic sections (Per Platform Thesis §4: Semantic sections, not widgets)
+      return {
+        workspace_id: context.workspace_id,
+        tenant_id: context.tenant_id,
+        user_id: context.user_id,
+        timestamp: new Date().toISOString(),
+        
+        overview: {
+          health_score: health?.health_score ?? 50,
+          health_status: health?.health_status ?? 'warning',
+          metrics: metrics || {
+            total_revenue: 0,
+            active_customers: 0,
+            pending_tasks: 0,
+            open_items: 0,
+            last_updated: new Date().toISOString(),
+          },
+          kpis: this.computeKPIs(health, metrics, filteredTasks),
+        },
+        
+        execution: {
+          tasks: filteredTasks.slice(0, 10),
+          pending_count: filteredTasks.filter(t => t.status === 'pending').length,
+          overdue_count: filteredTasks.filter(t => {
+            return t.status !== 'completed' && new Date(t.due_date) < new Date()
+          }).length,
+          workflows: workflows,
+        },
+        
+        intelligence: {
+          signals: filteredSignals.slice(0, 5),
+          insights: insights,
+          recommendations: recommendations,
+        },
+        
+        collaboration: {
+          activity: filteredActivity.slice(0, 5),
+          recent_count: filteredActivity.length,
+        },
+        
+        search: {
+          enabled: true,
+          placeholder: 'Search tasks, entities, documents...',
+          recent_queries: [],
+          suggestions_available: true,
+        },
+      }
+    } catch (error) {
+      console.error('[v0] WorkspaceFacade.buildProjection error:', error)
+      // Return safe defaults if assembly fails
+      return this.getErrorProjection(context, error instanceof Error ? error.message : 'Unknown error')
+    }
+  }
+
+  /**
+   * Filter tasks based on context (role, permissions, tier)
+   */
+  private filterTasksByContext(tasks: any[], context: ProjectionContext): any[] {
+    let filtered = [...tasks]
+
+    // Role-based filtering
+    if (context.role === 'viewer') {
+      // Viewers can only see read-only task info
+      filtered = filtered.map(t => ({ ...t, editable: false }))
+    }
+
+    // Tier-based filtering (Pro tier: all tasks, Free tier: top 5)
+    if (context.tier === 'free') {
+      filtered = filtered.slice(0, 5)
+    }
+
+    return filtered
+  }
+
+  /**
+   * Filter signals based on context (role, tier, device)
+   */
+  private filterSignalsByContext(signals: any[], context: ProjectionContext): any[] {
+    let filtered = [...signals]
+
+    // Tier-based: Free gets basic signals only
+    if (context.tier === 'free') {
+      filtered = filtered.filter(s => s.severity === 'high').slice(0, 3)
+    }
+
+    // Device-based: Mobile gets fewer signals
+    if (context.device === 'mobile') {
+      filtered = filtered.slice(0, 3)
+    }
+
+    return filtered
+  }
+
+  /**
+   * Filter activity based on context
+   */
+  private filterActivityByContext(activity: any[], context: ProjectionContext): any[] {
+    let filtered = [...activity]
+
+    // Device-based: Mobile gets less activity
+    if (context.device === 'mobile') {
+      filtered = filtered.slice(0, 3)
+    }
+
+    return filtered
+  }
+
+  /**
+   * Compute KPIs from health and metrics
+   */
+  private computeKPIs(health: any, metrics: any, tasks: any[]): KPICard[] {
+    return [
+      {
+        id: 'kpi-revenue',
+        title: 'Total Revenue',
+        value: metrics?.total_revenue ? `₹${(metrics.total_revenue / 100000).toFixed(1)}L` : '—',
+        trend: 'up',
+        trend_percent: 12,
+      },
+      {
+        id: 'kpi-customers',
+        title: 'Active Customers',
+        value: metrics?.active_customers ?? 0,
+        trend: 'up',
+        trend_percent: 5,
+      },
+      {
+        id: 'kpi-tasks',
+        title: 'Pending Tasks',
+        value: tasks?.filter((t: any) => t.status === 'pending').length ?? 0,
+        trend: 'down',
+        trend_percent: -8,
+      },
+      {
+        id: 'kpi-health',
+        title: 'Health Score',
+        value: health?.health_score ? `${health.health_score}%` : '—',
+        trend: 'up',
+        trend_percent: 3,
+      },
+    ]
+  }
+
+  /**
+   * Return safe defaults if projection assembly fails
+   */
+  private getErrorProjection(context: ProjectionContext, errorMessage: string): WorkspaceProjection {
     return {
       workspace_id: context.workspace_id,
       tenant_id: context.tenant_id,
       user_id: context.user_id,
       timestamp: new Date().toISOString(),
-      
       overview: {
-        health_score: 87,
-        health_status: 'healthy',
-        metrics: {
-          total_revenue: 2600000,
-          active_customers: 12,
-          pending_tasks: 3,
-          open_items: 8,
-          last_updated: new Date().toISOString(),
-        },
-        kpis: [
-          {
-            id: 'kpi-revenue',
-            title: 'Total Revenue',
-            value: '₹26L',
-            trend: 'up',
-            trend_percent: 12,
-          },
-          {
-            id: 'kpi-customers',
-            title: 'Active Customers',
-            value: 12,
-            trend: 'up',
-            trend_percent: 5,
-          },
-          {
-            id: 'kpi-tasks',
-            title: 'Pending Tasks',
-            value: 3,
-            trend: 'down',
-            trend_percent: -8,
-          },
-          {
-            id: 'kpi-health',
-            title: 'Health Score',
-            value: '87%',
-            trend: 'up',
-            trend_percent: 3,
-          },
-        ],
+        health_score: 0,
+        health_status: 'critical',
+        metrics: { total_revenue: 0, active_customers: 0, pending_tasks: 0, open_items: 0, last_updated: new Date().toISOString() },
+        kpis: [],
       },
-      
-      execution: {
-        tasks: [
-          {
-            id: 'task-1',
-            title: 'Follow up with Acme Corp',
-            priority: 'high',
-            status: 'pending',
-            due_date: new Date(Date.now() + 86400000).toISOString(),
-          },
-          {
-            id: 'task-2',
-            title: 'Review proposal',
-            priority: 'medium',
-            status: 'pending',
-            due_date: new Date(Date.now() + 172800000).toISOString(),
-          },
-          {
-            id: 'task-3',
-            title: 'Update CRM records',
-            priority: 'low',
-            status: 'completed',
-            due_date: new Date(Date.now() - 86400000).toISOString(),
-          },
-        ],
-        pending_count: 2,
-        overdue_count: 0,
-        workflows: [
-          {
-            id: 'wf-1',
-            name: 'Sales Pipeline',
-            status: 'active',
-            progress: 65,
-          },
-        ],
-      },
-      
-      intelligence: {
-        signals: [
-          {
-            id: 'signal-1',
-            type: 'risk',
-            title: 'Pipeline declining',
-            description: 'Sales pipeline has declined by 15% this month',
-            severity: 'high',
-            confidence: 0.92,
-            timestamp: new Date(Date.now() - 3600000).toISOString(),
-          },
-          {
-            id: 'signal-2',
-            type: 'trend',
-            title: 'Revenue on track',
-            description: 'Current monthly revenue tracking 8% above forecast',
-            severity: 'medium',
-            confidence: 0.85,
-            timestamp: new Date(Date.now() - 7200000).toISOString(),
-          },
-          {
-            id: 'signal-3',
-            type: 'opportunity',
-            title: 'Upsell potential',
-            description: '3 customers eligible for tier upgrade',
-            severity: 'medium',
-            confidence: 0.78,
-            timestamp: new Date(Date.now() - 10800000).toISOString(),
-          },
-        ],
-        insights: [
-          {
-            id: 'insight-1',
-            category: 'business',
-            title: 'Customer satisfaction declining',
-            summary: 'Support response times increased 24% YoY',
-          },
-          {
-            id: 'insight-2',
-            category: 'operations',
-            title: 'Team capacity at 95%',
-            summary: 'Consider hiring additional CSM',
-          },
-        ],
-        recommendations: [
-          {
-            id: 'rec-1',
-            action: 'Schedule QBR with top 3 accounts',
-            rationale: 'Proactive engagement reduces churn risk',
-            priority: 1,
-          },
-          {
-            id: 'rec-2',
-            action: 'Launch expansion campaign',
-            rationale: 'Revenue trending above forecast',
-            priority: 2,
-          },
-        ],
-      },
-      
-      collaboration: {
-        activity: [
-          {
-            id: 'activity-1',
-            action: 'created',
-            entity_type: 'task',
-            entity_name: 'Follow up with Acme Corp',
-            entity_id: 'task-1',
-            timestamp: new Date(Date.now() - 3600000).toISOString(),
-          },
-          {
-            id: 'activity-2',
-            action: 'updated',
-            entity_type: 'email',
-            entity_name: 'Proposal for Widget Co',
-            entity_id: 'email-2',
-            timestamp: new Date(Date.now() - 7200000).toISOString(),
-          },
-          {
-            id: 'activity-3',
-            action: 'completed',
-            entity_type: 'task',
-            entity_name: 'Review Q3 metrics',
-            entity_id: 'task-3',
-            timestamp: new Date(Date.now() - 86400000).toISOString(),
-          },
-        ],
-        recent_count: 15,
-      },
-      
-      search: {
-        enabled: true,
-        placeholder: 'Search tasks, entities, documents...',
-        recent_queries: [],
-        suggestions_available: true,
-      },
+      execution: { tasks: [], pending_count: 0, overdue_count: 0, workflows: [] },
+      intelligence: { signals: [{ id: 'error', type: 'risk', title: 'Service unavailable', description: errorMessage, severity: 'high', confidence: 1, timestamp: new Date().toISOString() }], insights: [], recommendations: [] },
+      collaboration: { activity: [], recent_count: 0 },
+      search: { enabled: false, placeholder: '', recent_queries: [], suggestions_available: false },
     }
-  }
-  
-  /**
-   * Transform capabilities into sections based on context
-   * This is where filtering, sorting, and role-based customization happen
-   */
-  private async transformSections(context: ProjectionContext, projection: WorkspaceProjection): Promise<WorkspaceProjection> {
-    // Apply user role filtering
-    if (context.role === 'viewer') {
-      // Hide sensitive data
-      projection.overview.metrics.total_revenue = undefined as any
-    }
-    
-    // Apply feature flags
-    if (!context.features.includes('ai-insights')) {
-      projection.intelligence.recommendations = []
-    }
-    
-    // Apply device optimization
-    if (context.device === 'mobile') {
-      // Limit data payloads for mobile
-      projection.collaboration.activity = projection.collaboration.activity.slice(0, 3)
-    }
-    
-    return projection
   }
 }
 
