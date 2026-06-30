@@ -38,13 +38,22 @@ export const metadata: Metadata = {
   },
 }
 
+const hasClerkKey = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+
+function ConditionalClerkProvider({ children }: { children: React.ReactNode }) {
+  if (hasClerkKey) {
+    return <ClerkProvider>{children}</ClerkProvider>
+  }
+  return <>{children}</>
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <ClerkProvider>
+    <ConditionalClerkProvider>
       <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
         <body className="font-sans antialiased">
           <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
@@ -58,6 +67,6 @@ export default function RootLayout({
           <SpeedInsights />
         </body>
       </html>
-    </ClerkProvider>
+    </ConditionalClerkProvider>
   )
 }
