@@ -8,7 +8,7 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  transpilePackages: [],
+  transpilePackages: ['@integratewise/ui', '@integratewise/config', '@integratewise/lib', '@integratewise/types'],
   turbopack: {
     root: path.resolve(__dirname, '../..'),
   },

@@ -1,18 +1,9 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
+import { updateSession } from "@/lib/supabase/middleware"
+import type { NextRequest } from "next/server"
 
-const isPublicRoute = createRouteMatcher([
-  "/",
-  "/api/public(.*)",
-  "/public-demo(.*)",
-  "/architecture-explorer(.*)",
-  "/api/webhooks(.*)",
-])
-
-export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicRoute(request)) {
-    await auth.protect()
-  }
-})
+export async function middleware(request: NextRequest) {
+  return await updateSession(request)
+}
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],

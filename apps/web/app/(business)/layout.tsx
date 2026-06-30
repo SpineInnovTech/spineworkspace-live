@@ -1,18 +1,22 @@
+"use client"
+
 import type React from "react"
-import { getSession } from "@/lib/clerk-auth"
-import { GatewayProvider } from "@/components/gateway-provider"
-import { BusinessShell } from "@/components/shells/business-shell"
 
-export default async function BusinessLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession()
-  const userName = session?.user?.name || "Business User"
-  const userEmail = session?.user?.email || "business@integratewise.online"
+import Navbar from "@/components/navbar"
+import { BusinessSidebar } from "@/components/sidebars/business-sidebar"
 
+export default function BusinessLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
-    <GatewayProvider>
-      <BusinessShell user={{ name: userName, email: userEmail }}>
-        {children}
-      </BusinessShell>
-    </GatewayProvider>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <div className="flex">
+        <BusinessSidebar />
+        <main className="flex-1 overflow-auto">{children}</main>
+      </div>
+    </div>
   )
 }
