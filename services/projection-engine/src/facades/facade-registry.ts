@@ -15,6 +15,7 @@
 
 import { IProjectionFacade, ProjectionContext } from '../types'
 import WorkspaceFacade, { WorkspaceProjection } from './workspace-facade'
+import { GatingIntegration } from '../gating/gating-integration'
 
 /**
  * Register all available projection facades
@@ -45,6 +46,14 @@ export class FacadeRegistry {
   /**
    * Load and execute a projection
    * Entry point for all projection requests
+   * 
+   * Flow:
+   * 1. Route to correct facade
+   * 2. Facade assembles capabilities
+   * 3. GatingIntegration applies context-based rules
+   * 4. Return gated projection to frontend
+   * 
+   * Per Platform Thesis §3: Frontend receives only what it's entitled to see
    */
   async loadProjection<T>(context: ProjectionContext): Promise<T> {
     const facade = this.facades.get(context.projection_type)
@@ -56,13 +65,22 @@ export class FacadeRegistry {
       )
     }
 
-    // Execute facade
-    const projection = await facade.buildProjection(context)
+    try {
+      // 1. Execute facade to assemble capabilities
+      const projection = await facade.buildProjection(context)
 
-    // TODO: Apply caching if appropriate
-    // TODO: Apply rate limiting
+      // 2. Apply context-based gating (role, tier, device, permissions)
+      const gatedProjection = await GatingIntegration.gateProjection(projection, context)
 
-    return projection
+      // TODO: Apply caching if appropriate
+      // TODO: Apply rate limiting
+      // TODO: Emit audit event
+
+      return gatedProjection as T
+    } catch (error) {
+      console.error('[v0] Error in loadProjection:', error)
+      throw error
+    }
   }
 
   /**
