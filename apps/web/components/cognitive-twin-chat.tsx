@@ -1,7 +1,8 @@
 "use client"
 
-import { useRef, useEffect } from "react"
+import { useState, useRef, useEffect } from "react"
 import { useChat } from "@ai-sdk/react"
+import { DefaultChatTransport } from "ai"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -16,18 +17,23 @@ interface CognitiveTwinChatProps {
 /**
  * Compact Cognitive Twin chat widget.
  * Uses AI SDK v5 useChat → /api/chat/stream → CF Workers AI.
+ *
+ * AI SDK v5 API: useChat({ transport, messages }) returns { messages, sendMessage, status, setMessages }.
+ * Input is managed locally with useState; sendMessage({ text }) submits.
  */
 export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
+  const [input, setInput] = useState("")
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const { messages, input, handleInputChange, handleSubmit, status, setInput } = useChat({
-    api: "/api/chat/stream",
+  const { messages, sendMessage, status, setMessages } = useChat({
+    transport: new DefaultChatTransport({
+      api: "/api/chat/stream",
+      body: { tier: "fast" },
+    }),
     initialMessages: [
       {
         id: "welcome",
         role: "assistant",
-        content:
-          "Hello! I'm your Cognitive Twin. I can help you with questions, extract tasks, summarize content, and find connections across your workspace.",
         parts: [
           {
             type: "text",
@@ -36,7 +42,6 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
         ],
       },
     ],
-    body: { tier: "fast" },
   })
 
   const isLoading = status === "streaming" || status === "submitted"
@@ -45,13 +50,26 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
+  const submit = () => {
+    const text = input.trim()
+    if (!text || isLoading) return
+    setInput("")
+    sendMessage({ text })
+  }
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
-      if (input.trim() && !isLoading) {
-        handleSubmit(e as unknown as React.FormEvent)
-      }
+      submit()
     }
+  }
+
+  const getMessageText = (message: (typeof messages)[number]): string => {
+    if (!message.parts) return ""
+    return message.parts
+      .filter((p: { type: string }) => p.type === "text")
+      .map((p: { type: string; text?: string }) => p.text ?? "")
+      .join("")
   }
 
   return (
@@ -87,12 +105,7 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
                     : "bg-muted text-foreground"
                 }`}
               >
-                {message.parts
-                  ? message.parts
-                      .filter((p: { type: string }) => p.type === "text")
-                      .map((p: { type: string; text?: string }) => p.text ?? "")
-                      .join("")
-                  : (message as { content?: string }).content}
+                {getMessageText(message)}
               </div>
             </div>
           ))}
@@ -109,20 +122,26 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
         </div>
 
         {/* Input */}
-        <form onSubmit={handleSubmit} className="flex gap-2 items-end">
+        <div className="flex gap-2 items-end">
           <Textarea
             placeholder="Ask Cognitive Twin anything..."
             value={input}
-            onChange={handleInputChange}
+            onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isLoading}
             rows={1}
             className="flex-1 resize-none text-sm min-h-[2.25rem]"
           />
-          <Button type="submit" size="icon" className="h-9 w-9 flex-shrink-0" disabled={!input.trim() || isLoading}>
+          <Button
+            type="button"
+            size="icon"
+            className="h-9 w-9 flex-shrink-0"
+            disabled={!input.trim() || isLoading}
+            onClick={submit}
+          >
             {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           </Button>
-        </form>
+        </div>
 
         {/* Quick Actions */}
         <div className="flex gap-1.5 flex-wrap">
@@ -131,7 +150,7 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
             size="sm"
             className="h-7 text-xs px-2 gap-1"
             disabled={isLoading}
-            onClick={() => { setInput("Extract tasks from my recent activity"); }}
+            onClick={() => setInput("Extract tasks from my recent activity")}
           >
             <CheckCircle2 className="h-3 w-3" /> Extract Tasks
           </Button>
@@ -140,7 +159,7 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
             size="sm"
             className="h-7 text-xs px-2 gap-1"
             disabled={isLoading}
-            onClick={() => { setInput("Summarize my workspace this week"); }}
+            onClick={() => setInput("Summarize my workspace this week")}
           >
             <FileText className="h-3 w-3" /> Summarize
           </Button>
@@ -149,7 +168,7 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
             size="sm"
             className="h-7 text-xs px-2 gap-1"
             disabled={isLoading}
-            onClick={() => { setInput("Find connections in my recent data"); }}
+            onClick={() => setInput("Find connections in my recent data")}
           >
             <Lightbulb className="h-3 w-3" /> Find Connections
           </Button>

@@ -1,7 +1,8 @@
 "use client"
 
-import React, { useRef, useEffect } from "react"
+import React, { useState, useRef, useEffect } from "react"
 import { useChat } from "@ai-sdk/react"
+import { DefaultChatTransport } from "ai"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
@@ -27,62 +28,66 @@ interface ChatShellViewProps {
 /**
  * ChatShellView — Cognitive Twin chat interface.
  *
- * Uses AI SDK v5 `useChat` → /api/chat/stream → CF Intelligence Worker →
- * CF Workers AI (@cf/meta/llama-3.3-70b-instruct-fp8-fast primary model).
+ * AI SDK v5 pattern: useChat({ transport: new DefaultChatTransport({ api }) }).
+ * Returns { messages, sendMessage, status, setMessages }.
+ * Input managed locally; sendMessage({ text }) submits.
+ *
+ * Route: /api/chat/stream → CF Intelligence Worker → CF Workers AI
+ * Primary model: @cf/meta/llama-3.3-70b-instruct-fp8-fast
  */
 export function ChatShellView({ user }: ChatShellViewProps) {
+  const [input, setInput] = useState("")
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const { messages, input, handleInputChange, handleSubmit, status, setMessages, setInput } =
-    useChat({
+  const { messages, sendMessage, status, setMessages } = useChat({
+    transport: new DefaultChatTransport({
       api: "/api/chat/stream",
-      initialMessages: [
-        {
-          id: "welcome",
-          role: "assistant",
-          content: `Hello ${user.name}! I'm your IntegrateWise Cognitive Twin — powered by Cloudflare Workers AI.
-
-I have access to your Spine data and can help you:
-• Ask questions about your accounts, deals, and contacts
-• Extract actionable tasks from conversations
-• Find patterns and opportunities in your data
-• Draft responses, proposals, and playbooks
-• Get real-time insights from your connected integrations`,
-          parts: [
-            {
-              type: "text",
-              text: `Hello ${user.name}! I'm your IntegrateWise Cognitive Twin — powered by Cloudflare Workers AI.`,
-            },
-          ],
-        },
-      ],
-      body: {
-        tier: "balanced",
+      body: { tier: "balanced" },
+    }),
+    initialMessages: [
+      {
+        id: "welcome",
+        role: "assistant",
+        parts: [
+          {
+            type: "text",
+            text: `Hello ${user.name}! I'm your IntegrateWise Cognitive Twin — powered by Cloudflare Workers AI.\n\nI have access to your Spine data and can help you:\n• Ask questions about your accounts, deals, and contacts\n• Extract actionable tasks from conversations\n• Find patterns and opportunities in your data\n• Draft responses, proposals, and playbooks\n• Get real-time insights from your connected integrations`,
+          },
+        ],
       },
-    })
+    ],
+  })
 
   const isLoading = status === "streaming" || status === "submitted"
 
-  // Auto-scroll to latest message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
-  const handleQuickPrompt = (prompt: string) => {
-    setInput(prompt)
-  }
-
-  const handleClear = () => {
-    setMessages([])
+  const submit = () => {
+    const text = input.trim()
+    if (!text || isLoading) return
+    setInput("")
+    sendMessage({ text })
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
-      if (input.trim() && !isLoading) {
-        handleSubmit(e as unknown as React.FormEvent)
-      }
+      submit()
     }
+  }
+
+  const handleQuickPrompt = (prompt: string) => setInput(prompt)
+
+  const handleClear = () => setMessages([])
+
+  const getMessageText = (message: (typeof messages)[number]): string => {
+    if (!message.parts) return ""
+    return message.parts
+      .filter((p: { type: string }) => p.type === "text")
+      .map((p: { type: string; text?: string }) => p.text ?? "")
+      .join("")
   }
 
   return (
@@ -165,24 +170,14 @@ I have access to your Spine data and can help you:
                       <span className="text-[10px] font-medium text-muted-foreground">Twin</span>
                     </div>
                     <p className="text-sm whitespace-pre-wrap leading-relaxed text-foreground">
-                      {message.parts
-                        ? message.parts
-                            .filter((p: { type: string }) => p.type === "text")
-                            .map((p: { type: string; text?: string }) => p.text ?? "")
-                            .join("")
-                        : (message as { content?: string }).content}
+                      {getMessageText(message)}
                     </p>
                   </CardContent>
                 </Card>
               ) : (
                 <div className="max-w-lg bg-primary text-primary-foreground rounded-2xl rounded-tr-sm px-4 py-2.5">
                   <p className="text-sm leading-relaxed">
-                    {message.parts
-                      ? message.parts
-                          .filter((p: { type: string }) => p.type === "text")
-                          .map((p: { type: string; text?: string }) => p.text ?? "")
-                          .join("")
-                      : (message as { content?: string }).content}
+                    {getMessageText(message)}
                   </p>
                 </div>
               )}
@@ -250,21 +245,22 @@ I have access to your Spine data and can help you:
           </div>
 
           {/* Textarea + send */}
-          <form onSubmit={handleSubmit} className="flex gap-2 items-end">
+          <div className="flex gap-2 items-end">
             <Textarea
               placeholder="Ask anything about your workspace, accounts, or get help with tasks..."
               value={input}
-              onChange={handleInputChange}
+              onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isLoading}
               rows={2}
               className="flex-1 resize-none text-sm min-h-[2.5rem] max-h-32"
             />
             <Button
-              type="submit"
+              type="button"
               size="icon"
               disabled={!input.trim() || isLoading}
               className="h-10 w-10 flex-shrink-0"
+              onClick={submit}
             >
               {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -272,7 +268,7 @@ I have access to your Spine data and can help you:
                 <Send className="h-4 w-4" />
               )}
             </Button>
-          </form>
+          </div>
 
           <p className="text-[10px] text-muted-foreground">
             Powered by Cloudflare Workers AI · Enter to send, Shift+Enter for new line
