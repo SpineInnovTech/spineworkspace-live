@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useEffect } from "react"
-import { useChat } from "ai"
+import { useChat } from "@ai-sdk/react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -89,10 +89,10 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
               >
                 {message.parts
                   ? message.parts
-                      .filter((p) => p.type === "text")
-                      .map((p: any) => p.text)
+                      .filter((p: { type: string }) => p.type === "text")
+                      .map((p: { type: string; text?: string }) => p.text ?? "")
                       .join("")
-                  : (message as any).content}
+                  : (message as { content?: string }).content}
               </div>
             </div>
           ))}

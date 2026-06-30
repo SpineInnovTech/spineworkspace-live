@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useRef, useEffect } from "react"
-import { useChat } from "ai"
+import { useChat } from "@ai-sdk/react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
@@ -167,10 +167,10 @@ I have access to your Spine data and can help you:
                     <p className="text-sm whitespace-pre-wrap leading-relaxed text-foreground">
                       {message.parts
                         ? message.parts
-                            .filter((p) => p.type === "text")
-                            .map((p: any) => p.text)
+                            .filter((p: { type: string }) => p.type === "text")
+                            .map((p: { type: string; text?: string }) => p.text ?? "")
                             .join("")
-                        : (message as any).content}
+                        : (message as { content?: string }).content}
                     </p>
                   </CardContent>
                 </Card>
@@ -179,10 +179,10 @@ I have access to your Spine data and can help you:
                   <p className="text-sm leading-relaxed">
                     {message.parts
                       ? message.parts
-                          .filter((p) => p.type === "text")
-                          .map((p: any) => p.text)
+                          .filter((p: { type: string }) => p.type === "text")
+                          .map((p: { type: string; text?: string }) => p.text ?? "")
                           .join("")
-                      : (message as any).content}
+                      : (message as { content?: string }).content}
                   </p>
                 </div>
               )}
