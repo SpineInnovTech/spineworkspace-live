@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useL1Projection } from "@/lib/l1-l2-context"
+import { useL1ActionRouting } from "@/lib/use-l1-action-routing"
 import { cn } from "@/lib/utils"
 import { AlertTriangle, TrendingUp, TrendingDown } from "lucide-react"
 
@@ -15,6 +16,7 @@ import { AlertTriangle, TrendingUp, TrendingDown } from "lucide-react"
  */
 export function RoleAwareDashboard() {
   const { projection, loading, error } = useL1Projection()
+  const { handleActionClick } = useL1ActionRouting()
 
   if (error) {
     return (
@@ -74,9 +76,7 @@ export function RoleAwareDashboard() {
               key={action.id}
               variant="outline"
               className="w-full justify-start"
-              onClick={() => {
-                console.log("[v0] Quick action triggered:", action.action)
-              }}
+              onClick={() => handleActionClick(action)}
             >
               <span className="mr-2">{action.icon}</span>
               <span className="text-sm truncate">{action.label}</span>
