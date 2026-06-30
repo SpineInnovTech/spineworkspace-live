@@ -1,5 +1,10 @@
 import type React from "react"
-import { getSession, isAdminUser } from "@/lib/clerk-auth"
+import { getSession } from "@/lib/clerk-auth"
+
+const ADMIN_EMAILS = ["nirmal@integratewise.com", "admin@integratewise.com", "nirmal@integratewise.online"]
+function isAdminUser(email: string) {
+  return ADMIN_EMAILS.includes(email.toLowerCase())
+}
 import { AppShell } from "@/components/app-shell"
 import { SidebarMailerLite } from "@/components/sidebar-mailerlite"
 import { GatewayProvider } from "@/components/gateway-provider"
@@ -12,7 +17,7 @@ export default async function AppLayout({
   const session = await getSession()
 
   const userEmail = session?.user?.email || "demo@integratewise.online"
-  const userName = session?.user?.user_metadata?.full_name || "Demo User"
+  const userName = session?.user?.name || "Demo User"
   const isAdmin = isAdminUser(userEmail)
 
   if (isAdmin) {
@@ -40,12 +45,7 @@ export default async function AppLayout({
   // Regular users get standard AppShell
   return (
     <GatewayProvider>
-      <AppShell
-        user={{
-          name: userName,
-          email: userEmail,
-        }}
-      >
+      <AppShell>
         {children}
       </AppShell>
     </GatewayProvider>

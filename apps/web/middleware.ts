@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { type NextRequest, NextResponse, type NextFetchEvent } from "next/server"
 
 const hasClerkKey = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
@@ -32,9 +32,9 @@ async function buildMiddleware() {
 
 const middlewarePromise = buildMiddleware()
 
-export default async function middleware(request: NextRequest) {
+export default async function middleware(request: NextRequest, event: NextFetchEvent) {
   const handler = await middlewarePromise
-  return handler(request)
+  return handler(request, event)
 }
 
 export const config = {
