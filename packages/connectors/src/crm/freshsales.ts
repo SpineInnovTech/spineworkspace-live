@@ -149,6 +149,8 @@ export class FreshsalesConnector extends BaseConnector {
     };
   }
 
+
+
   private async getWithFallback(paths: string[], params: Record<string, unknown>) {
     let lastError: unknown = null;
     for (const path of paths) {
