@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/clerk-auth"
+import { getSession, getUserRole } from "@/lib/clerk-auth"
 import { redirect } from "next/navigation"
 import { RoleAwareDashboardWrapper } from "@/components/views/role-aware-dashboard-wrapper"
 
@@ -16,8 +16,8 @@ export default async function DashboardPage() {
     redirect("/auth/login")
   }
 
-  // Get user's role from session (or default to "sales_rep" for demo)
-  const userRole = session.user?.role || "sales_rep"
+  // Get user's role from Clerk metadata via helper
+  const userRole = await getUserRole()
 
   return <RoleAwareDashboardWrapper userRole={userRole} />
 }
