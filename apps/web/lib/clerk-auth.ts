@@ -1,4 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs/server"
+import type { UserRole } from "@/lib/workbench-projections"
 
 export interface Session {
   user: {
@@ -6,6 +7,7 @@ export interface Session {
     email: string
     name?: string
     avatar?: string
+    role?: UserRole
   }
 }
 
@@ -27,12 +29,16 @@ export async function getSession(): Promise<Session | null> {
       return null
     }
 
+    // Get role from user public metadata, default to sales_rep
+    const role = (user.publicMetadata?.role as UserRole) || "sales_rep"
+
     return {
       user: {
         id: userId,
         email: user.emailAddresses[0]?.emailAddress || "",
         name: user.firstName ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}` : undefined,
         avatar: user.imageUrl || undefined,
+        role,
       },
     }
   } catch (error) {
@@ -65,4 +71,13 @@ export async function requireUser(): Promise<Session["user"]> {
   }
 
   return session.user
+}
+
+/**
+ * Get user's role (for L1 projection system)
+ * Returns the role from session metadata, or default "sales_rep"
+ */
+export async function getUserRole(): Promise<UserRole> {
+  const session = await getSession()
+  return session?.user?.role || "sales_rep"
 }
