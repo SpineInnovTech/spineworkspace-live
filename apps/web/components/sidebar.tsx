@@ -1,409 +1,501 @@
-"use client"
-
-import type React from "react"
-
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { cn } from "@/lib/utils"
-import { BrandHeader } from "@/components/brand-header"
+import { useState } from "react";
 import {
-  Home,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Settings,
-  ChevronDown,
-  ChevronRight,
-  Webhook,
-  Package,
-  Building2,
-  Target,
-  FolderKanban,
-  ShoppingBag,
-  Database,
-  Megaphone,
-  Lightbulb,
-  ShoppingCart,
-  Compass,
-  Globe,
-  Palette,
-  Shield,
-  Lock,
-  HeadphonesIcon,
-  Monitor,
-  DollarSign,
-  FlaskConical,
-  TrendingUp,
-  Users,
-  Workflow,
-  Github,
-  FileText,
-  Sparkles,
-  Layers,
-  GitBranch,
-  Rocket,
-  Gauge,
-  Brain,
-  User,
-  Box,
-  Heart,
-  ChevronUp,
-  MessageSquare,
-} from "lucide-react"
-import { useState } from "react"
-import { IntegrateWiseLogo } from "@/components/integratewise-logo"
-import { Badge } from "@/components/ui/badge"
-import { LayerSwitcher } from "@/components/layer-switcher"
+  MessageSquare, Brain, BookOpen, Zap, Bot, Activity,
+  GitBranch, Settings, LogOut, Plug, CreditCard, User,
+  ChevronDown, ChevronRight, Sparkles, ChevronsUpDown,
+  Home, TrendingUp, AlertTriangle, Users, Building2,
+  DollarSign, FileText, BarChart3, Factory, Briefcase,
+  HeartPulse, ShieldCheck, Target, Calendar, Search,
+  Layers, RefreshCw, MessagesSquare, Timer, Play, Server, Kanban, Star
+} from "lucide-react";
+import { type CTXEnum, type L1Module } from "./spine/types";
+import { type TwinSection } from "./twin-ui/twin-shell";
+import { useSpine } from "./spine/spine-client";
+import { useGoalsSafe } from "./goal-framework/goal-context";
+import { Logo, LogoMark } from "./landing/logo";
+
+// ─── Props ────────────────────────────────────────────────────────────────────
 
 interface SidebarProps {
-  onSearchClick: () => void
-  onAIClick: () => void
+  activeModule: L1Module;
+  onModuleChange: (module: L1Module) => void;
+  activeCtx: CTXEnum;
+  onCtxChange: (ctx: CTXEnum) => void;
+  modules: L1Module[];
+  allowedWorkspaces?: CTXEnum[];
+  darkMode: boolean;
+  collapsed: boolean;
+  onToggleDarkMode: () => void;
+  onToggleCollapse: () => void;
+  onOpenCommandPalette: () => void;
+  onOpenIntelligence: () => void;
+  onLogout?: () => void;
+  activeTwinSection: TwinSection | null;
+  onTwinSectionChange: (section: TwinSection) => void;
 }
 
-const knowledgeBaseItems = [
-  { name: "All Documents", href: "/knowledge", icon: BookOpen },
-  { name: "Branding & Assets", href: "/knowledge/branding", icon: Palette },
-  { name: "Compliance & Legal", href: "/knowledge/compliance", icon: Shield },
-  { name: "Credentials & Security", href: "/knowledge/credentials", icon: Lock },
-  { name: "Customer & Support", href: "/knowledge/customer-support", icon: HeadphonesIcon },
-  { name: "Digital Presence & IT", href: "/knowledge/digital-it", icon: Monitor },
-  { name: "Finance & Billing", href: "/knowledge/finance", icon: DollarSign },
-  { name: "Innovation & R&D", href: "/knowledge/innovation", icon: FlaskConical },
-  { name: "Investor Relations", href: "/knowledge/investor-relations", icon: TrendingUp },
-  { name: "Marketing & Brand", href: "/knowledge/marketing", icon: Megaphone },
-  { name: "Metrics & Dashboard", href: "/knowledge/metrics", icon: BarChart3 },
-  { name: "Misc & General Ops", href: "/knowledge/misc-ops", icon: FolderKanban },
-  { name: "SaaS & Tech", href: "/knowledge/saas-tech", icon: Database },
-  { name: "Sales & Growth", href: "/knowledge/sales", icon: Target },
-  { name: "Startup Launch", href: "/knowledge/startup-launch", icon: Sparkles },
-  { name: "Team & Culture", href: "/knowledge/team-culture", icon: Users },
-  { name: "Automations", href: "/knowledge/automations", icon: Workflow },
-  { name: "GitHub & Internal", href: "/knowledge/github-internal", icon: Github },
-  { name: "Product Docs & Runbooks", href: "/knowledge/product-docs", icon: FileText },
-  { name: "AI Exports", href: "/knowledge/ai-exports", icon: Bot },
-]
+// ─── Context config ───────────────────────────────────────────────────────────
 
-const crmItems = [
-  { name: "Leads", href: "/leads" },
-  { name: "Campaigns", href: "/campaigns" },
-  { name: "Pipeline", href: "/pipeline" },
-  { name: "Deals", href: "/deals" },
-]
+const CTX_CONFIG: Record<CTXEnum, { label: string; icon: string; accent: string }> = {
+  CTX_CS:        { label: "Customer Success",    icon: "🚀", accent: "var(--iw-blue)" },
+  CTX_SALES:     { label: "Sales",               icon: "🎯", accent: "var(--iw-success)" },
+  CTX_SUPPORT:   { label: "Support",             icon: "🎧", accent: "var(--iw-blue-light)" },
+  CTX_PM:        { label: "Projects",            icon: "📁", accent: "var(--iw-purple)" },
+  CTX_MARKETING: { label: "Marketing",           icon: "📣", accent: "var(--iw-pink)" },
+  CTX_BIZOPS:    { label: "Business Ops",        icon: "🌏", accent: "var(--iw-blue)" },
+  CTX_TECH:      { label: "Engineering",         icon: "💻", accent: "var(--iw-blue-light)" },
+  CTX_HR:        { label: "People",              icon: "👥", accent: "var(--iw-warning)" },
+  CTX_FINANCE:   { label: "Finance",             icon: "💰", accent: "var(--iw-success)" },
+  CTX_LEGAL:     { label: "Legal",               icon: "⚖️", accent: "var(--iw-purple)" },
+};
 
-const marketingItems = [
-  { name: "Content Library", href: "/content" },
-  { name: "Campaigns", href: "/campaigns" },
-]
+// ─── Domain nav — role-named, not entity-typed ────────────────────────────────
+// Each domain gets 4-5 focused navigation items that reflect what the
+// person actually does, not a list of database entity types.
 
-const clientItems = [
-  { name: "All Clients", href: "/clients" },
-  { name: "Sessions", href: "/sessions" },
-  { name: "Projects", href: "/projects" },
-]
+interface DomainNavItem {
+  module: L1Module;
+  label: string;        // role-specific name, not entity type
+  icon: any;
+  note?: string;        // tiny descriptor
+}
 
-export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
-  const pathname = usePathname()
-  const [knowledgeOpen, setKnowledgeOpen] = useState(false)
-  const [crmOpen, setCrmOpen] = useState(false)
-  const [marketingOpen, setMarketingOpen] = useState(false)
-  const [clientsOpen, setClientsOpen] = useState(false)
+const DOMAIN_NAV: Record<CTXEnum, DomainNavItem[]> = {
+  CTX_CS: [
+    { module: "Home",      label: "Today",         icon: Home,          note: "Morning brief" },
+    { module: "Accounts",  label: "Accounts",      icon: Building2,     note: "Your portfolio" },
+    { module: "Risks",     label: "At-Risk",        icon: AlertTriangle, note: "Needs attention" },
+    { module: "Expansion", label: "Expansion",      icon: TrendingUp,    note: "Growth signals" },
+    { module: "Docs",      label: "Playbooks",      icon: BookOpen,      note: "Knowledge" },
+  ],
+  CTX_SALES: [
+    { module: "Home",     label: "Today",           icon: Home,          note: "Morning brief" },
+    { module: "Leads",    label: "Leads",            icon: Target,        note: "Pipeline entry" },
+    { module: "Pipeline", label: "Pipeline",         icon: DollarSign,    note: "Active deals" },
+    { module: "Accounts", label: "Accounts",         icon: Building2,     note: "Your book" },
+    { module: "Meetings", label: "Activity",         icon: MessageSquare, note: "Calls & meetings" },
+    { module: "Docs",     label: "Proposals",        icon: FileText,      note: "Docs & quotes" },
+  ],
+  CTX_SUPPORT: [
+    { module: "Home",            label: "Today",       icon: Home,          note: "Queue & SLA" },
+    { module: "Tasks",           label: "Tickets",      icon: AlertTriangle, note: "Open tickets" },
+    { module: "Accounts",        label: "Customers",    icon: Users,         note: "Account view" },
+    { module: "Knowledge Space", label: "Knowledge",    icon: BookOpen,      note: "KB articles" },
+  ],
+  CTX_PM: [
+    { module: "Home",     label: "Today",             icon: Home,          note: "Priorities" },
+    { module: "Projects", label: "Projects",           icon: Layers,        note: "Active work" },
+    { module: "Tasks",    label: "Tasks",              icon: Target,        note: "Assignments" },
+    { module: "Meetings", label: "Reviews",            icon: Calendar,      note: "Standups & retros" },
+    { module: "Docs",     label: "Docs",               icon: FileText,      note: "Specs & notes" },
+  ],
+  CTX_MARKETING: [
+    { module: "Home",      label: "Today",            icon: Home,           note: "MQLs & signals" },
+    { module: "Analytics", label: "Performance",       icon: BarChart3,      note: "Campaigns & ROI" },
+    { module: "Contacts",  label: "Audience",          icon: Users,          note: "Leads & segments" },
+    { module: "Docs",      label: "Content",           icon: FileText,       note: "Briefs & assets" },
+  ],
+  CTX_BIZOPS: [
+    { module: "Home",       label: "Today",        icon: Home,       note: "Morning brief · signals" },
+    { module: "Leads",      label: "Leads",        icon: Target,     note: "Pipeline entry" },
+    { module: "Accounts",   label: "Accounts",     icon: Building2,  note: "All accounts · health" },
+    { module: "Pipeline",   label: "Pipeline",     icon: TrendingUp, note: "Deals · forecast" },
+    { module: "Analytics",  label: "Metrics",      icon: BarChart3,  note: "Cross-team · NRR · ops" },
+    { module: "Projects",   label: "Initiatives",  icon: Layers,     note: "Cross-functional work" },
+  ],
+  CTX_TECH: [
+    { module: "Home",            label: "Today",          icon: Home,       note: "Incidents & ops" },
+    { module: "Projects",        label: "Projects",       icon: Layers,     note: "Sprints & repos" },
+    { module: "Tasks",           label: "Issues",         icon: Target,     note: "Open items" },
+    { module: "Ingress",          label: "Ingress",         icon: Layers,     note: "Proof · Lineage · Audit" },
+    { module: "Docs",            label: "Docs",           icon: FileText,   note: "Runbooks & specs" },
+  ],
+  CTX_HR: [
+    { module: "Home",     label: "Today",               icon: Home,         note: "Hiring & reviews" },
+    { module: "Team",     label: "People",               icon: Users,        note: "Headcount" },
+    { module: "Tasks",    label: "Actions",              icon: Target,       note: "Pending tasks" },
+    { module: "Meetings", label: "Interviews",           icon: Calendar,     note: "Scheduled" },
+    { module: "Docs",     label: "Policies",             icon: FileText,     note: "HR docs" },
+  ],
+  CTX_FINANCE: [
+    { module: "Home",      label: "Today",             icon: Home,          note: "AR & budget" },
+    { module: "Accounts",  label: "Accounts",           icon: Building2,     note: "Revenue view" },
+    { module: "Analytics", label: "Financials",         icon: BarChart3,     note: "P&L & forecasts" },
+    { module: "Docs",      label: "Reports",            icon: FileText,      note: "Board & internal" },
+  ],
+  CTX_LEGAL: [
+    { module: "Home",       label: "Today",            icon: Home,           note: "Reviews due" },
+    { module: "Docs",       label: "Contracts",         icon: FileText,       note: "Active & expiring" },
+    { module: "Tasks",      label: "Reviews",           icon: ShieldCheck,    note: "Pending sign-off" },
+    { module: "Analytics",  label: "Risk Register",     icon: AlertTriangle,  note: "Open items" },
+  ],
+};
 
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/"
-    return pathname === href || pathname.startsWith(href + "/")
-  }
+// ─── Twin items shown in sidebar ─────────────────────────────────────────────
 
-  const renderLink = (href: string, icon: React.ReactNode, label: string, badge?: string) => {
+const TWIN_ITEMS: { id: TwinSection; icon: any; label: string }[] = [
+  { id: "Chat",          icon: MessageSquare, label: "Chat" },
+  { id: "Conversations", icon: MessagesSquare, label: "Conversations" },
+  { id: "Sessions",      icon: Timer,         label: "Sessions" },
+  { id: "Memory",        icon: Brain,         label: "Working Memory" },
+  { id: "Knowledge",     icon: BookOpen,      label: "Knowledge" },
+  { id: "Bench",         icon: Kanban,        label: "Task Bench" },
+  { id: "Agents",        icon: Bot,           label: "Agents" },
+  { id: "Workflows",     icon: GitBranch,     label: "Workflows" },
+  { id: "Executions",    icon: Play,          label: "Executions" },
+  { id: "Observability", icon: Activity,      label: "Observability" },
+];
+
+// ─── Main Sidebar ─────────────────────────────────────────────────────────────
+
+export function Sidebar({
+  activeModule, onModuleChange, activeCtx, onCtxChange,
+  modules, allowedWorkspaces, collapsed, onOpenCommandPalette, onOpenIntelligence,
+  onLogout, activeTwinSection, onTwinSectionChange,
+}: SidebarProps) {
+  const [ctxOpen, setCtxOpen] = useState(false);
+  const [twinOpen, setTwinOpen] = useState(false);
+  const spine = useSpine();
+  const goalsCtx = useGoalsSafe();
+  const ctx = CTX_CONFIG[activeCtx];
+  const domainNav = DOMAIN_NAV[activeCtx] || DOMAIN_NAV.CTX_BIZOPS;
+
+  // Filter to modules that actually exist in the current context
+  const available = new Set(modules);
+  const visibleNav = domainNav.filter(n => available.has(n.module));
+  const workspaces = allowedWorkspaces || Object.keys(CTX_CONFIG) as CTXEnum[];
+
+  const NavItem = ({ item }: { item: DomainNavItem }) => {
+    const isActive = activeModule === item.module && !activeTwinSection;
     return (
-      <Link
-        href={href}
-        className={cn(
-          "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 group",
-          isActive(href)
-            ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
-            : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-        )}
+      <button
+        onClick={() => onModuleChange(item.module)}
+        title={item.label}
+        className={`w-full flex items-center transition-all rounded-lg ${collapsed ? "justify-center p-2" : "px-2.5 py-2 gap-2.5"}`}
+        style={{
+          background: isActive ? `${ctx.accent}14` : "transparent",
+          borderLeft: isActive && !collapsed ? `2px solid ${ctx.accent}` : "2px solid transparent",
+          color: isActive ? ctx.accent : "var(--muted-foreground)",
+        }}
+        onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = "var(--secondary)"; }}
+        onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = "transparent"; }}
       >
-        <span className={cn(
-          "transition-transform duration-200",
-          isActive(href) ? "scale-110" : "group-hover:scale-105"
-        )}>
-          {icon}
-        </span>
-        <span className="flex-1">{label}</span>
-        {badge && (
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0.5">
-            {badge}
-          </Badge>
+        <item.icon className="w-3.5 h-3.5 shrink-0" />
+        {!collapsed && (
+          <div className="flex-1 min-w-0 text-left">
+            <div className="text-[12px] truncate" style={{ fontWeight: isActive ? 600 : 500 }}>{item.label}</div>
+            {item.note && !isActive && (
+              <div className="text-[9px] truncate" style={{ color: "var(--muted-foreground)", opacity: 0.7 }}>{item.note}</div>
+            )}
+          </div>
         )}
-      </Link>
-    )
-  }
+      </button>
+    );
+  };
+
+  const TwinNavItem = ({ item }: { item: typeof TWIN_ITEMS[0] }) => {
+    const isActive = activeTwinSection === item.id;
+    return (
+      <button
+        onClick={() => onTwinSectionChange(item.id)}
+        title={item.label}
+        className={`w-full flex items-center transition-all rounded-lg ${collapsed ? "justify-center p-2" : "px-2.5 py-1.5 gap-2.5"}`}
+        style={{
+          background: isActive ? "rgba(66,86,171,0.1)" : "transparent",
+          color: isActive ? "var(--iw-blue)" : "var(--muted-foreground)",
+        }}
+        onMouseEnter={e => { if (!isActive) { (e.currentTarget as HTMLElement).style.background = "rgba(66,86,171,0.06)"; (e.currentTarget as HTMLElement).style.color = "var(--iw-blue)"; } }}
+        onMouseLeave={e => { if (!isActive) { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)"; } }}
+      >
+        <item.icon className="w-3.5 h-3.5 shrink-0" />
+        {!collapsed && <span className="text-[12px] truncate" style={{ fontWeight: isActive ? 600 : 400 }}>{item.label}</span>}
+      </button>
+    );
+  };
 
   return (
-    <aside className="w-64 bg-sidebar flex flex-col h-full border-r border-sidebar-border shadow-sm">
-      <BrandHeader />
+    <div className={`h-full flex flex-col border-r transition-all duration-300 ${collapsed ? "w-[52px]" : "w-[220px]"}`}
+      style={{ borderColor: "var(--border)", background: "var(--card)" }}>
 
-      <nav className="flex-1 px-3 space-y-1 overflow-y-auto scrollbar-thin scrollbar-thumb-sidebar-border scrollbar-track-transparent">
-        {/* Universal Core Navigation (v11.0) */}
-        <div className="px-2 py-1 text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider mb-1">
-          Core
-        </div>
-        {renderLink("/today", <Home className="h-5 w-5" />, "Today")}
-        {renderLink("/chat", <MessageSquare className="h-5 w-5" />, "Chat with Spine")}
-        {renderLink("/tasks", <FolderKanban className="h-5 w-5" />, "Work Queue")}
-        {renderLink("/iq-hub", <Brain className="h-5 w-5" />, "IQ Hub")}
-        {renderLink("/integrations", <Webhook className="h-5 w-5" />, "Integrations")}
-        
-        <div className="h-px bg-sidebar-border my-2" />
-        
-        {/* Hub Switcher (Relume Spec) */}
-        <div className="px-2 py-1 text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider">
-          Workspaces
-        </div>
-        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mb-2">
-          Switchable hubs for Sales, Marketing, Product, and CS workflows
-        </div>
-        {[
-          { id: "personal", name: "Personal", icon: User, enabled: true, requires: null },
-          { id: "sales", name: "Sales", icon: Target, enabled: false, requires: "Pro" },
-          { id: "marketing", name: "Marketing", icon: Megaphone, enabled: false, requires: "Pro" },
-          { id: "product", name: "Product", icon: Package, enabled: false, requires: "Pro" },
-          { id: "cs", name: "Customer Success", icon: Heart, enabled: false, requires: "Enterprise" },
-        ].map((hub) => {
-          const Icon = hub.icon
-          return (
-            <button
-              key={hub.id}
-              className={cn(
-                "flex items-center justify-between w-full px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
-                hub.enabled
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
-                  : "text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                !hub.enabled && "opacity-60 cursor-not-allowed"
-              )}
-              disabled={!hub.enabled}
-            >
-              <div className="flex items-center gap-3">
-                <Icon className="h-5 w-5" />
-                <span>{hub.name}</span>
-              </div>
-              {hub.requires && (
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 font-semibold">
-                  {hub.requires}
-                </Badge>
-              )}
-              {hub.enabled && <ChevronUp className="h-4 w-4 opacity-70" />}
-            </button>
-          )
-        })}
-        
-        <div className="h-px bg-sidebar-border my-2" />
-        
-        {/* Role-Based Views (v11.0) */}
-        <div className="px-2 py-1 text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider">
-          Role-Based Views
-        </div>
-        {renderLink("/cs/accounts", <Users className="h-5 w-5" />, "CS View")}
-        {renderLink("/pipeline", <Target className="h-5 w-5" />, "Sales View")}
-        {renderLink("/campaigns", <Megaphone className="h-5 w-5" />, "Marketing View")}
-        {renderLink("/cockpit", <Gauge className="h-5 w-5" />, "Business OS")}
-        
-        <div className="h-px bg-sidebar-border my-2" />
-        
-        {/* Admin & System */}
-        {renderLink("/admin", <Shield className="h-5 w-5" />, "Admin View")}
-        {renderLink("/governance", <Shield className="h-5 w-5" />, "Governance")}
-        {renderLink("/release-control", <Rocket className="h-5 w-5" />, "Release Control")}
-        
-        <div className="h-px bg-sidebar-border my-2" />
-        
-        {/* Additional Tools */}
-        {renderLink("/architecture", <Layers className="h-5 w-5" />, "Architecture")}
-        {renderLink("/data-flow", <GitBranch className="h-5 w-5" />, "Data Flow")}
-        {renderLink("/strategy", <Compass className="h-5 w-5" />, "Strategic Hub")}
-        {renderLink("/metrics", <BarChart3 className="h-5 w-5" />, "Metrics Dashboard")}
-        {renderLink("/website", <Globe className="h-5 w-5" />, "Website Manager")}
+      {/* Brand */}
+      <div className={`flex items-center border-b shrink-0 ${collapsed ? "justify-center py-3" : "px-3 py-3 gap-2.5"}`}
+        style={{ borderColor: "var(--border)", background: "var(--secondary)" }}>
+        {collapsed
+          ? <LogoMark size={22} />
+          : <>
+              <Logo width={22} />
+              <span className="text-sm tracking-tight" style={{ fontWeight: 700, color: "var(--iw-blue-900)" }}>
+                Integrate<span style={{ color: "var(--iw-pink)" }}>Wise</span>
+              </span>
+            </>}
+      </div>
 
-        <div>
-          <button
-            onClick={() => setCrmOpen(!crmOpen)}
-            className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
-              pathname.startsWith("/leads") || pathname === "/pipeline" || pathname === "/deals"
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
-            )}
-          >
-            <span className="flex items-center gap-3">
-              <Target className="h-5 w-5" />
-              CRM
-            </span>
-            {crmOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          </button>
-          {crmOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
-              {crmItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
-                    isActive(item.href)
-                      ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <button
-            onClick={() => setMarketingOpen(!marketingOpen)}
-            className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
-              pathname.startsWith("/content") || pathname === "/campaigns"
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
-            )}
-          >
-            <span className="flex items-center gap-3">
-              <Megaphone className="h-5 w-5" />
-              Marketing
-            </span>
-            {marketingOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          </button>
-          {marketingOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
-              {marketingItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
-                    isActive(item.href)
-                      ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {renderLink("/products", <ShoppingBag className="h-5 w-5" />, "Products")}
-        {renderLink("/services", <Box className="h-5 w-5" />, "Services")}
-        {renderLink("/sales", <ShoppingCart className="h-5 w-5" />, "Sales Hub")}
-
-        <div>
-          <button
-            onClick={() => setClientsOpen(!clientsOpen)}
-            className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
-              pathname.startsWith("/clients") || pathname === "/sessions" || pathname === "/projects"
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
-            )}
-          >
-            <span className="flex items-center gap-3">
-              <Building2 className="h-5 w-5" />
-              Clients
-            </span>
-            {clientsOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          </button>
-          {clientsOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
-              {clientItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
-                    isActive(item.href)
-                      ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {renderLink("/tasks", <FolderKanban className="h-5 w-5" />, "Tasks")}
-
-        <div>
-          <button
-            onClick={() => setKnowledgeOpen(!knowledgeOpen)}
-            className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
-              pathname.startsWith("/knowledge")
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
-            )}
-          >
-            <span className="flex items-center gap-3">
-              <BookOpen className="h-5 w-5" />
-              Knowledge Hub
-            </span>
-            {knowledgeOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          </button>
-          {knowledgeOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4 max-h-80 overflow-y-auto">
-              {knowledgeBaseItems.map((item) => {
-                const Icon = item.icon
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
-                      pathname === item.href
-                        ? "text-sidebar-primary font-medium"
-                        : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span className="truncate">{item.name}</span>
-                  </Link>
-                )
-              })}
-            </div>
-          )}
-        </div>
-
-        {renderLink("/data-sources", <Database className="h-5 w-5" />, "Data Sources")}
-        {renderLink("/integrations", <Webhook className="h-5 w-5" />, "Integrations")}
-
+      {/* Context switcher */}
+      <div className="px-2 py-2 border-b shrink-0 relative" style={{ borderColor: "var(--border)" }}>
         <button
-          onClick={onAIClick}
-          className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground transition-colors w-full text-left"
-        >
-          <Bot className="h-5 w-5" />
-          AI Assistant
+          onClick={() => !collapsed && setCtxOpen(!ctxOpen)}
+          className={`w-full flex items-center rounded-xl transition-all ${collapsed ? "justify-center p-2" : "gap-2.5 px-2.5 py-2"}`}
+          style={{ background: "var(--secondary)" }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--accent)"; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "var(--secondary)"; }}>
+          <div className="w-6 h-6 rounded-lg flex items-center justify-center text-sm shrink-0"
+            style={{ background: ctx.accent, color: "white" }}>
+            {ctx.icon}
+          </div>
+          {!collapsed && (
+            <>
+              <div className="flex-1 min-w-0 text-left">
+                <div className="text-[11px] truncate" style={{ fontWeight: 600, color: "var(--foreground)" }}>{ctx.label}</div>
+                <div className="text-[9px] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>
+                  {goalsCtx?.orgType || "ORG"} · Workbench
+                </div>
+              </div>
+              <ChevronsUpDown className="w-3 h-3 shrink-0" style={{ color: "var(--muted-foreground)" }} />
+            </>
+          )}
         </button>
 
-        {renderLink("/settings", <Settings className="h-5 w-5" />, "Settings")}
-      </nav>
-
-      <div className="p-4 border-t border-sidebar-border">
-        <Link href="/settings" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-          <div className="h-10 w-10 rounded-full bg-sidebar-muted flex items-center justify-center">
-            <span className="text-sm font-medium text-sidebar-foreground">DU</span>
-          </div>
-          <div>
-            <p className="text-sm font-medium text-sidebar-foreground">Demo User</p>
-            <p className="text-xs text-sidebar-foreground/60">demo@integratewise.online</p>
-          </div>
-        </Link>
+        {ctxOpen && !collapsed && (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setCtxOpen(false)} />
+            <div className="absolute top-full left-2 right-2 mt-1 z-50 rounded-xl shadow-xl overflow-hidden py-1"
+              style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
+              {workspaces.map(key => {
+                const c = CTX_CONFIG[key];
+                return (
+                  <button key={key} onClick={() => { onCtxChange(key); setCtxOpen(false); }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-left transition-all"
+                    style={{ background: key === activeCtx ? "var(--secondary)" : "transparent" }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--secondary)"; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = key === activeCtx ? "var(--secondary)" : "transparent"; }}>
+                    <div className="w-5 h-5 rounded-md flex items-center justify-center text-xs shrink-0"
+                      style={{ background: c.accent, color: "white" }}>
+                      {c.icon}
+                    </div>
+                    <span className="text-xs" style={{ fontWeight: key === activeCtx ? 600 : 400, color: "var(--foreground)" }}>{c.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
-    </aside>
-  )
+
+      {/* Capability Framework Navigation */}
+      <div className="flex-1 overflow-y-auto scrollbar-none">
+
+        {/* ── Search ── */}
+        {!collapsed && (
+          <div className="px-2 pt-2 pb-1">
+            <button onClick={onOpenCommandPalette}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-all"
+              style={{ background: "var(--secondary)", color: "var(--muted-foreground)", border: "1px solid var(--border)" }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "var(--foreground)"; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)"; }}>
+              <Search className="w-3 h-3 shrink-0" />
+              <span className="text-[11px] flex-1 text-left">Search or jump…</span>
+              <span className="text-[9px] opacity-40 font-mono">⌘K</span>
+            </button>
+          </div>
+        )}
+
+        {/* ── PERSONAL ── Always visible, user's own layer */}
+        {!collapsed && (
+          <div className="px-2 pt-2 pb-1">
+            <p className="text-[9px] uppercase tracking-[0.14em] px-1 mb-1.5" style={{ fontWeight: 800, color: "var(--muted-foreground)" }}>Personal</p>
+            <div className="space-y-0.5">
+              {[
+                { label: "My Day",      icon: Home,          module: "Home" as L1Module },
+                { label: "My Tasks",    icon: Target,        module: "Tasks" as L1Module },
+                { label: "Calendar",    icon: Calendar,      module: "Calendar" as L1Module },
+              ].map(item => {
+                const isActive = activeModule === item.module && !activeTwinSection && !available.has("Home" as any);
+                // For Home/My Day we treat it specially — it's always the morning brief
+                const isHomeActive = item.module === "Home" && activeModule === "Home" && !activeTwinSection;
+                const active = isHomeActive || (item.module !== "Home" && activeModule === item.module && !activeTwinSection);
+                return (
+                  <button key={item.label} onClick={() => onModuleChange(item.module)}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all"
+                    style={{
+                      background: active ? "var(--secondary)" : "transparent",
+                      borderLeft: active ? "2px solid var(--muted-foreground)" : "2px solid transparent",
+                      color: active ? "var(--foreground)" : "var(--muted-foreground)",
+                    }}
+                    onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = "var(--secondary)"; }}
+                    onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
+                    <item.icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[12px]" style={{ fontWeight: active ? 600 : 400 }}>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── DEPARTMENT (projection) ── */}
+        <div className="px-2 pt-2 pb-1">
+          {!collapsed && (
+            <div className="flex items-center gap-1.5 px-1 mb-1.5">
+              <div className="w-1 h-3 rounded-full shrink-0" style={{ background: ctx.accent }} />
+              <span className="text-[9px] uppercase tracking-[0.14em]" style={{ fontWeight: 800, color: ctx.accent }}>{ctx.label}</span>
+            </div>
+          )}
+          <div className="space-y-0.5">
+            {visibleNav.filter(n => n.module !== "Home").map(item => <NavItem key={item.module} item={item} />)}
+          </div>
+        </div>
+
+        {/* ── INTELLIGENCE ── Awareness layer */}
+        {!collapsed && (
+          <div className="px-2 pt-1 pb-1">
+            <p className="text-[9px] uppercase tracking-[0.14em] px-1 mb-1.5" style={{ fontWeight: 800, color: "var(--iw-warning)" }}>Context</p>
+            <div className="space-y-0.5">
+              {[
+                { label: "Activity",   icon: Zap,        action: () => onOpenIntelligence(),          note: "What's happening" },
+                { label: "Trends",     icon: BarChart3,   action: () => onOpenIntelligence(),          note: "What it means" },
+                { label: "Decisions",  icon: ShieldCheck, action: () => onTwinSectionChange("Bench"),  note: "Review & approve in Twin" },
+              ].map(item => (
+                <button key={item.label} onClick={item.action}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all text-left"
+                  style={{ color: "var(--muted-foreground)" }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--secondary)"; (e.currentTarget as HTMLElement).style.color = "var(--foreground)"; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)"; }}>
+                  <item.icon className="w-3.5 h-3.5 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[12px]" style={{ fontWeight: 500 }}>{item.label}</div>
+                    <div className="text-[9px]" style={{ color: "var(--muted-foreground)", opacity: 0.7 }}>{item.note}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── TWIN ── AI capability layer */}
+        <div className="px-2 pt-1 pb-1">
+          {!collapsed ? (
+            <div className="rounded-xl overflow-hidden" style={{ background: "rgba(66,86,171,0.04)", border: "1px solid rgba(66,86,171,0.1)" }}>
+              <button onClick={() => setTwinOpen(!twinOpen)}
+                className="w-full flex items-center gap-2 px-3 py-2">
+                <div className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style={{ background: "var(--iw-success)" }} />
+                <span className="text-[9px] uppercase tracking-[0.14em] flex-1 text-left" style={{ fontWeight: 800, color: "var(--iw-blue)" }}>Twin</span>
+                <span className="text-[8px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: "rgba(66,86,171,0.12)", color: "var(--iw-blue)" }}>Live</span>
+                {twinOpen ? <ChevronDown className="w-3 h-3 ml-1" style={{ color: "var(--iw-blue)" }} /> : <ChevronRight className="w-3 h-3 ml-1" style={{ color: "var(--iw-blue)" }} />}
+              </button>
+              {twinOpen && (
+                <div className="pb-1.5 px-1.5 space-y-0.5">
+                  <p className="text-[8px] uppercase tracking-widest px-2 pt-1 pb-0.5" style={{ color: "var(--muted-foreground)", fontWeight: 700 }}>Think</p>
+                  {TWIN_ITEMS.slice(0, 3).map(item => <TwinNavItem key={item.id} item={item} />)}
+                  <p className="text-[8px] uppercase tracking-widest px-2 pt-1.5 pb-0.5" style={{ color: "var(--muted-foreground)", fontWeight: 700 }}>Do</p>
+                  {TWIN_ITEMS.slice(3, 5).map(item => <TwinNavItem key={item.id} item={item} />)}
+                  <TwinNavItem key="Bench" item={{ id: "Bench" as any, icon: Kanban, label: "Task Bench" }} />
+                  <p className="text-[8px] uppercase tracking-widest px-2 pt-1.5 pb-0.5" style={{ color: "var(--muted-foreground)", fontWeight: 700 }}>Run</p>
+                  {TWIN_ITEMS.slice(5).map(item => <TwinNavItem key={item.id} item={item} />)}
+                </div>
+              )}
+              {!twinOpen && (
+                <div className="px-3 pb-2">
+                  <p className="text-[9px]" style={{ color: "var(--muted-foreground)" }}>Chat · Memory · Task Bench · Agents · {TWIN_ITEMS.length} surfaces</p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {TWIN_ITEMS.slice(0, 3).map(item => <TwinNavItem key={item.id} item={item} />)}
+            </div>
+          )}
+        </div>
+
+        {/* ── FRAMEWORK CAPABILITIES ── Fixed layers always present */}
+        {!collapsed && (
+          <div className="px-2 pt-1 pb-2 space-y-0.5">
+            <p className="text-[9px] uppercase tracking-[0.14em] px-1 mb-1.5 pt-1" style={{ fontWeight: 800, color: "var(--muted-foreground)" }}>Framework</p>
+            {([
+              // Governance + Ingress → all users
+              // Continuity is internal infrastructure — not surfaced in nav
+              // Operations → super_admin only (injected by workspace-shell)
+              { module: "Governance" as L1Module, label: "Governance",  icon: ShieldCheck, note: "Policies · Approvals · Audit" },
+              { module: "Ingress" as L1Module,    label: "Ingress",     icon: Layers,      note: "Connectors · Schema · Sources" },
+              { module: "Operations" as L1Module, label: "Operations",  icon: Server,      note: "super_admin · Platform ops" },
+              { module: "Admin" as L1Module,      label: "Admin",       icon: Star,        note: "Release gate · RBAC · Tenants" },
+            ] as (DomainNavItem & { note: string })[]).filter(n => available.has(n.module)).map(item => {
+              const isActive = activeModule === item.module && !activeTwinSection;
+              return (
+                <button key={item.module} onClick={() => onModuleChange(item.module)}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all text-left"
+                  style={{
+                    background: isActive ? "var(--secondary)" : "transparent",
+                    borderLeft: isActive ? "2px solid var(--iw-blue-900)" : "2px solid transparent",
+                    color: isActive ? "var(--foreground)" : "var(--muted-foreground)",
+                  }}
+                  onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = "var(--secondary)"; }}
+                  onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
+                  <item.icon className="w-3.5 h-3.5 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[11px] truncate" style={{ fontWeight: isActive ? 700 : 500 }}>{item.label}</p>
+                    <p className="text-[9px] truncate" style={{ color: "var(--muted-foreground)", opacity: 0.7 }}>{item.note}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom strip */}
+      <div className="border-t shrink-0" style={{ borderColor: "var(--border)" }}>
+
+        {/* Cognitive Overlay shortcut — collapsed or always */}
+        {collapsed && (
+          <div className="flex justify-center py-2">
+            <button onClick={onOpenIntelligence}
+              className="p-2 rounded-xl transition-all"
+              style={{ background: "rgba(212,103,128,0.08)", color: "var(--iw-pink)" }}>
+              <Sparkles className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+        {!collapsed && (
+          <div className="px-3 py-2 flex items-center justify-between">
+            <button onClick={onOpenIntelligence}
+              className="flex items-center gap-1.5 text-[10px] transition-all"
+              style={{ color: "var(--iw-pink)", fontWeight: 600 }}>
+              <Sparkles className="w-3 h-3" />
+              Overlay ⌘J
+            </button>
+            <button onClick={() => onModuleChange("Settings" as L1Module)}
+              className="p-1 rounded-md transition-all"
+              style={{ color: "var(--muted-foreground)" }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "var(--foreground)"; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)"; }}>
+              <Settings className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* User */}
+        <div className={`flex items-center px-2 pb-2 gap-2 ${collapsed ? "justify-center" : ""}`}>
+          <button onClick={() => onModuleChange("Profile")}
+            className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] shrink-0"
+            style={{ background: ctx.accent, fontWeight: 700 }}>
+            {spine.userName?.charAt(0) || "U"}
+          </button>
+          {!collapsed && (
+            <div className="flex-1 min-w-0">
+              <div className="text-[11px] truncate" style={{ fontWeight: 600, color: "var(--foreground)" }}>{spine.userName || "User"}</div>
+              <div className="text-[9px] truncate uppercase" style={{ color: "var(--muted-foreground)" }}>{spine.role || "Member"}</div>
+            </div>
+          )}
+          {!collapsed && (
+            <button onClick={onLogout} className="p-1 rounded-md transition-all shrink-0"
+              style={{ color: "var(--muted-foreground)" }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "var(--iw-danger)"; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)"; }}>
+              <LogOut className="w-3 h-3" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
