@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
 
-function AppProviders({ children }: { children: React.ReactNode }) {
+function InnerProviders({ children }: { children: React.ReactNode }) {
   const inner = (
     <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
       <RBACProvider defaultRole="member">
@@ -50,7 +50,7 @@ function AppProviders({ children }: { children: React.ReactNode }) {
       </RBACProvider>
     </ThemeProvider>
   )
-  if (!hasClerk) return inner
+  if (!hasClerk) return <>{inner}</>
   return <ClerkProvider>{inner}</ClerkProvider>
 }
 
@@ -60,14 +60,14 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <AppProviders>
-      <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
-        <body className="font-sans antialiased">
+    <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
+      <body className="font-sans antialiased">
+        <InnerProviders>
           {children}
-          <Analytics />
-          <SpeedInsights />
-        </body>
-      </html>
-    </AppProviders>
+        </InnerProviders>
+        <Analytics />
+        <SpeedInsights />
+      </body>
+    </html>
   )
 }
