@@ -79,7 +79,7 @@ Be concise, strategic, and actionable. Surface relevant patterns and suggest nex
       model: cfProvider(cfModel),
       system: twinSystemPrompt,
       messages,
-      maxTokens: 1500,
+      maxOutputTokens: 1500,
     })
 
     // Return as AI SDK v5 UI message stream (compatible with useChat)

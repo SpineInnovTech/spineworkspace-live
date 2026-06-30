@@ -20,6 +20,12 @@ export interface IAdaptiveSpineClient {
   getHealth(workspaceId: string): Promise<WorkspaceHealth>
   getMetrics(workspaceId: string, timeRange: string): Promise<Metrics>
   getEntityCount(workspaceId: string): Promise<EntityCount>
+  // Extended — used by Entity360Facade, TwinInterfaceFacade, AccountHealthFacade
+  getEntity360(entityId: string): Promise<any>
+  getMemory(entityId: string, limit: number): Promise<any[]>
+  getGoals(workspaceId: string): Promise<any[]>
+  getApprovals(workspaceId: string, limit: number): Promise<any[]>
+  getTimeline(entityId: string, limit: number): Promise<any[]>
 }
 
 export interface WorkspaceHealth {
@@ -88,6 +94,9 @@ export interface IIntelligenceServiceClient {
   getSignals(workspaceId: string, limit: number): Promise<Signal[]>
   getInsights(workspaceId: string, limit: number): Promise<Insight[]>
   getRecommendations(workspaceId: string, limit: number): Promise<Recommendation[]>
+  // Extended — used by MorningContextFacade, RenewalForecastFacade, InboxFacade
+  getProposals(workspaceId: string, limit: number): Promise<any[]>
+  chatCompletion(workspaceId: string, messages: Array<{ role: string; content: string }>, options?: { model?: string; tier?: string }): Promise<any>
 }
 
 export interface Signal {
@@ -190,6 +199,37 @@ export class MockAdaptiveSpineClient implements IAdaptiveSpineClient {
       workflows: 23,
       documents: 512,
     }
+  }
+
+  async getEntity360(entityId: string): Promise<any> {
+    return { id: entityId, name: 'Acme Corp', entity_type: 'account', health_score: 87 }
+  }
+
+  async getMemory(entityId: string, limit: number): Promise<any[]> {
+    return [
+      { id: 'mem-1', type: 'conversational', content: 'Last QBR discussed expansion', timestamp: new Date().toISOString() },
+      { id: 'mem-2', type: 'work', content: 'Renewal due next quarter', timestamp: new Date().toISOString() },
+    ].slice(0, limit)
+  }
+
+  async getGoals(workspaceId: string): Promise<any[]> {
+    return [
+      { id: 'goal-1', title: 'Reduce churn to <5%', status: 'on_track', progress: 72 },
+      { id: 'goal-2', title: 'Expand to 50 accounts', status: 'at_risk', progress: 48 },
+    ]
+  }
+
+  async getApprovals(workspaceId: string, limit: number): Promise<any[]> {
+    return [
+      { id: 'apr-1', action: 'Send renewal proposal', status: 'pending', created_at: new Date().toISOString() },
+    ].slice(0, limit)
+  }
+
+  async getTimeline(entityId: string, limit: number): Promise<any[]> {
+    return [
+      { id: 'tl-1', event: 'Contract signed', date: new Date(Date.now() - 86400000 * 30).toISOString() },
+      { id: 'tl-2', event: 'QBR completed', date: new Date(Date.now() - 86400000 * 7).toISOString() },
+    ].slice(0, limit)
   }
 }
 
@@ -298,6 +338,18 @@ export class MockIntelligenceServiceClient implements IIntelligenceServiceClient
         estimated_impact: 'Add $500k MRR',
       },
     ]
+  }
+
+  async getProposals(workspaceId: string, limit: number): Promise<any[]> {
+    return [
+      { id: 'prop-1', title: 'Renew Acme Corp contract', type: 'renewal', status: 'pending_approval', created_at: new Date().toISOString() },
+      { id: 'prop-2', title: 'Expand Widget Co to Enterprise tier', type: 'expansion', status: 'draft', created_at: new Date().toISOString() },
+    ].slice(0, limit)
+  }
+
+  async chatCompletion(workspaceId: string, messages: Array<{ role: string; content: string }>, options?: { model?: string; tier?: string }): Promise<any> {
+    const last = messages[messages.length - 1]
+    return { choices: [{ message: { role: 'assistant', content: `Mock response to: ${last?.content ?? ''}` } }], model: 'mock' }
   }
 }
 
