@@ -1,22 +1,18 @@
-"use client"
-
 import type React from "react"
+import { getSession } from "@/lib/clerk-auth"
+import { GatewayProvider } from "@/components/gateway-provider"
+import { PersonalShell } from "@/components/shells/personal-shell"
 
-import Navbar from "@/components/navbar"
-import { PersonalSidebar } from "@/components/sidebars/personal-sidebar"
+export default async function PersonalLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession()
+  const userName = session?.user?.name || "User"
+  const userEmail = session?.user?.email || "user@integratewise.online"
 
-export default function PersonalLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="flex">
-        <PersonalSidebar />
-        <main className="flex-1 overflow-auto">{children}</main>
-      </div>
-    </div>
+    <GatewayProvider>
+      <PersonalShell user={{ name: userName, email: userEmail }}>
+        {children}
+      </PersonalShell>
+    </GatewayProvider>
   )
 }
