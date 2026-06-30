@@ -1,9 +1,14 @@
 /**
  * Cloudflare Durable Objects
  * 
- * Stateful services that reduce API calls by maintaining state at the edge.
- * Replaces distributed service calls with local object state.
+ * Stateful services at edge that reduce API calls by:
+ * - Maintaining persistent state (no round trips to DB)
+ * - Caching service responses locally
+ * - Rate limiting per-tenant without external calls
+ * - Orchestrating proposals without external coordination
  */
+
+import { z } from 'zod'
 
 // ============================================================================
 // GATEWAY STATE: Tracks active connections, rate limits, metrics
@@ -12,6 +17,7 @@
 export class GatewayState {
   state: DurableObjectState
   env: any
+  lastHeartbeat: number = 0
 
   constructor(state: DurableObjectState, env: any) {
     this.state = state
@@ -34,31 +40,83 @@ export class GatewayState {
       })
     }
 
+    if (path === '/heartbeat' && request.method === 'POST') {
+      this.lastHeartbeat = Date.now()
+      return new Response(JSON.stringify({ success: true }))
+    }
+
+    if (path === '/rate-limit' && request.method === 'GET') {
+      const tenant = url.searchParams.get('tenant') || 'default'
+      const allowed = await this.checkRateLimit(tenant)
+      return new Response(JSON.stringify({ allowed }), {
+        status: allowed ? 200 : 429
+      })
+    }
+
     return new Response('Not found', { status: 404 })
   }
 
   async getState() {
-    const stored = await this.state.storage?.get('gateway_state')
-    return stored || { activeConnections: 0, requestsPerMin: 0 }
+    const stored = (await this.state.storage?.get('gateway_state')) || {
+      activeConnections: 0,
+      requestsPerMin: 0,
+      tenants: {}
+    }
+    return stored
   }
 
   async getMetrics() {
-    const stored = await this.state.storage?.get('metrics')
-    return stored || { totalRequests: 0, errors: 0, latencyMs: 0 }
+    const stored = (await this.state.storage?.get('metrics')) || {
+      totalRequests: 0,
+      errors: 0,
+      avgLatencyMs: 0,
+      cacheHitRate: 0
+    }
+    return stored
   }
 
-  async recordRequest(latency: number, success: boolean) {
+  async recordRequest(latency: number, success: boolean, tenant: string = 'default') {
     const metrics = await this.getMetrics()
     metrics.totalRequests += 1
     if (!success) metrics.errors += 1
-    metrics.latencyMs = (metrics.latencyMs + latency) / 2
+    metrics.avgLatencyMs = (metrics.avgLatencyMs + latency) / 2
+
     await this.state.storage?.put('metrics', metrics)
+  }
+
+  async checkRateLimit(tenant: string): Promise<boolean> {
+    const key = `rate_limit:${tenant}`
+    let bucket = (await this.state.storage?.get(key)) || { count: 0, resetAt: Date.now() + 60000 }
+
+    const now = Date.now()
+    if (now > bucket.resetAt) {
+      bucket = { count: 0, resetAt: now + 60000 }
+    }
+
+    bucket.count += 1
+    const allowed = bucket.count <= 1000 // 1000 req/min per tenant
+
+    await this.state.storage?.put(key, bucket)
+    return allowed
   }
 }
 
 // ============================================================================
-// AUTH SESSION STORE: Maintains JWT session cache (no DB calls)
+// AUTH SESSION STORE: JWT session cache (eliminates DB lookups via DO)
 // ============================================================================
+
+const SessionSchema = z.object({
+  token: z.string(),
+  userId: z.string(),
+  email: z.string(),
+  tenantId: z.string(),
+  role: z.string().optional(),
+  scope: z.array(z.string()).optional(),
+  expiresAt: z.number(),
+  createdAt: z.number(),
+})
+
+type Session = z.infer<typeof SessionSchema>
 
 export class AuthSessionStore {
   state: DurableObjectState
@@ -74,46 +132,67 @@ export class AuthSessionStore {
     
     if (request.method === 'GET') {
       const token = url.searchParams.get('token')
-      if (!token) return new Response('Missing token', { status: 400 })
+      if (!token) return new Response(JSON.stringify({ error: 'Missing token' }), { status: 400 })
       
       const session = await this.getSession(token)
+      if (!session) return new Response(JSON.stringify({ error: 'Invalid token' }), { status: 401 })
+      
       return new Response(JSON.stringify(session), {
-        headers: { 'Content-Type': 'application/json' },
-        status: session ? 200 : 404
+        headers: { 'Content-Type': 'application/json' }
       })
     }
 
     if (request.method === 'POST') {
-      const { token, userId, tenantId, expiresIn } = await request.json()
-      await this.setSession(token, { userId, tenantId, expiresAt: Date.now() + expiresIn })
+      const body = await request.json() as any
+      await this.createSession(body)
       return new Response(JSON.stringify({ success: true }))
     }
 
     if (request.method === 'DELETE') {
       const token = url.searchParams.get('token')
-      if (token) await this.state.storage?.delete(token)
+      if (token) await this.state.storage?.delete(`session:${token}`)
       return new Response(JSON.stringify({ success: true }))
     }
 
-    return new Response('Method not allowed', { status: 405 })
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405 })
   }
 
-  async getSession(token: string) {
+  async getSession(token: string): Promise<Session | null> {
     const session = await this.state.storage?.get(`session:${token}`)
-    if (session && session.expiresAt > Date.now()) {
-      return session
+    if (!session) return null
+    
+    // Check expiration
+    if (session.expiresAt < Date.now()) {
+      await this.state.storage?.delete(`session:${token}`)
+      return null
     }
-    await this.state.storage?.delete(`session:${token}`)
-    return null
+    
+    return session as Session
   }
 
-  async setSession(token: string, data: any) {
-    await this.state.storage?.put(`session:${token}`, data, { expirationTtl: 86400 })
+  async createSession(data: Partial<Session>) {
+    const token = data.token || `sess_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
+    const session: Session = {
+      token,
+      userId: data.userId || '',
+      email: data.email || '',
+      tenantId: data.tenantId || 'default',
+      role: data.role || 'member',
+      scope: data.scope || ['read:all'],
+      createdAt: Date.now(),
+      expiresAt: data.expiresAt || Date.now() + 86400000, // 24 hours
+    }
+    
+    await this.state.storage?.put(`session:${token}`, session, {
+      expirationTtl: 86400
+    })
+    
+    return session
   }
 }
 
 // ============================================================================
-// MEMORY STORE: Adaptive memory with decay/links/promotion
+// MEMORY STORE: Adaptive memory with decay/links/promotion (local to tenant)
 // ============================================================================
 
 export class MemoryStore {
@@ -129,9 +208,10 @@ export class MemoryStore {
     const url = new URL(request.url)
 
     if (request.method === 'GET') {
-      const scope = url.searchParams.get('scope')
-      const memories = await this.queryMemories(scope || 'global')
-      return new Response(JSON.stringify(memories), {
+      const scope = url.searchParams.get('scope') || 'global'
+      const limit = parseInt(url.searchParams.get('limit') || '10')
+      const memories = await this.queryMemories(scope, limit)
+      return new Response(JSON.stringify({ items: memories, total: memories.length }), {
         headers: { 'Content-Type': 'application/json' }
       })
     }
@@ -139,7 +219,10 @@ export class MemoryStore {
     if (request.method === 'POST') {
       const memory = await request.json()
       const id = await this.saveMemory(memory)
-      return new Response(JSON.stringify({ id, ...memory }), { status: 201 })
+      return new Response(JSON.stringify({ id, ...memory, createdAt: Date.now() }), { 
+        headers: { 'Content-Type': 'application/json' },
+        status: 201 
+      })
     }
 
     if (request.method === 'DELETE') {
@@ -148,45 +231,61 @@ export class MemoryStore {
       return new Response(JSON.stringify({ success: true }))
     }
 
-    return new Response('Method not allowed', { status: 405 })
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405 })
   }
 
-  async queryMemories(scope: string) {
-    const memories = await this.state.storage?.list({ prefix: `memory:${scope}:` })
+  async queryMemories(scope: string, limit: number = 10) {
+    const list = await this.state.storage?.list({ prefix: `mem:${scope}:` })
     const items = []
 
-    for (const [key, value] of memories?.entries() || []) {
+    for (const [key] of list?.entries() || []) {
       const item = await this.state.storage?.get(key)
-      // Apply decay: older items weighted lower
+      if (!item) continue
+
+      // Decay: older items weighted lower (1-week half-life)
       const ageSeconds = (Date.now() - item.createdAt) / 1000
-      const decayFactor = Math.exp(-ageSeconds / 604800) // 1 week half-life
-      
+      const decayFactor = Math.exp(-ageSeconds / 604800)
+
+      // Promotion: frequently accessed items boosted
+      const accessBoost = Math.log(item.accessCount + 1)
+
+      // Combined relevance score
+      const relevanceScore = accessBoost * decayFactor
+
       items.push({
         ...item,
-        relevanceScore: (item.accessCount || 0) * decayFactor
+        relevanceScore
       })
     }
 
-    return items.sort((a, b) => b.relevanceScore - a.relevanceScore)
+    return items
+      .sort((a, b) => b.relevanceScore - a.relevanceScore)
+      .slice(0, limit)
   }
 
   async saveMemory(memory: any) {
-    const id = `mem_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    const key = `memory:${memory.scope || 'global'}:${id}`
-    
-    await this.state.storage?.put(key, {
+    const id = `mem_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
+    const key = `mem:${memory.scope || 'global'}:${id}`
+
+    const stored = {
       ...memory,
       id,
       createdAt: Date.now(),
-      accessCount: 0
+      accessCount: 0,
+      links: memory.links || [],
+      tags: memory.tags || []
+    }
+
+    await this.state.storage?.put(key, stored, {
+      expirationTtl: 2592000 // 30 days
     })
 
     return id
   }
 
   async deleteMemory(id: string) {
-    const memories = await this.state.storage?.list({ prefix: 'memory:' })
-    for (const [key] of memories?.entries() || []) {
+    const list = await this.state.storage?.list({ prefix: 'mem:' })
+    for (const [key] of list?.entries() || []) {
       if (key.includes(id)) {
         await this.state.storage?.delete(key)
       }

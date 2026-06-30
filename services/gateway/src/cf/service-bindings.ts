@@ -1,344 +1,296 @@
 /**
  * Service Bindings: Call other Cloudflare Workers without HTTP overhead
  * 
+ * Benefits:
+ * - No HTTP latency (inter-worker calls are instant)
+ * - Reduces external API calls
+ * - Enables batching & caching
+ * - Maintains tenant isolation
+ * 
  * Connections:
- * - IW-MCP: Multi-platform Component Protocol
- * - ADK: Application Development Kit
- * - Tenant Zero Spine: Canonical truth source
+ * - IW-MCP: Knowledge base, memory, spine queries
+ * - ADK: Application development kit, capabilities, actions
+ * - Tenant Zero Spine: Canonical entity truth, signals, events
  */
 
-export interface ServiceBindings {
-  MCP_SERVICE: Fetcher
-  ADK_SERVICE: Fetcher
-  SPINE_SERVICE: Fetcher
+export interface CloudflareEnv {
+  MCP_SERVICE: Service
+  ADK_SERVICE: Service
+  SPINE_SERVICE: Service
+  KV_CACHE: KVNamespace
+  ANALYTICS: AnalyticsEngine
 }
 
 // ============================================================================
-// IW-MCP: Multi-platform Component Protocol Connector
+// IW-MCP: Knowledge Base, Memory, Spine Queries
 // ============================================================================
 
 export class MCPConnector {
-  private fetcher: Fetcher
+  private service: Service
+  private kv: KVNamespace
 
-  constructor(fetcher: Fetcher) {
-    this.fetcher = fetcher
+  constructor(service: Service, kv: KVNamespace) {
+    this.service = service
+    this.kv = kv
   }
 
-  /**
-   * Get MCP schema for a component type
-   * Reduces: Schema lookup database calls
-   */
-  async getComponentSchema(componentType: string) {
-    const response = await this.fetcher.fetch(`http://mcp/schema/${componentType}`, {
-      method: 'GET',
-      headers: { 'X-Internal-Call': 'true' }
-    })
-    return response.json()
-  }
+  async fetchEntity(type: string, id: string, tenant: string) {
+    // Check cache first
+    const cacheKey = `entity-${tenant}-${type}-${id}`
+    const cached = await this.kv.get(cacheKey)
+    if (cached) return JSON.parse(cached)
 
-  /**
-   * List all available MCP components
-   * Reduces: Registry database calls
-   */
-  async listComponents(filter?: { type?: string; platform?: string }) {
-    const query = new URLSearchParams()
-    if (filter?.type) query.append('type', filter.type)
-    if (filter?.platform) query.append('platform', filter.platform)
-
-    const response = await this.fetcher.fetch(`http://mcp/components?${query}`, {
-      method: 'GET',
-      headers: { 'X-Internal-Call': 'true' }
-    })
-    return response.json()
-  }
-
-  /**
-   * Execute MCP component action
-   * Reduces: Async task database + queue calls
-   */
-  async executeComponent(componentId: string, action: string, payload: any) {
-    const response = await this.fetcher.fetch(`http://mcp/execute`, {
+    const request = new Request(`https://mcp.internal/entity`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Internal-Call': 'true'
+        'X-Tenant-ID': tenant,
+        'X-Service-Binding': 'true',
       },
-      body: JSON.stringify({
-        componentId,
-        action,
-        payload
-      })
+      body: JSON.stringify({ entity_type: type, entity_id: id }),
     })
-    return response.json()
+
+    const response = await this.service.fetch(request)
+    const entity = await response.json()
+
+    // Cache for 5 minutes
+    await this.kv.put(cacheKey, JSON.stringify(entity), { expirationTtl: 300 })
+    return entity
   }
 
-  /**
-   * Subscribe to MCP component events
-   * Reduces: Event polling, webhook management
-   */
-  async subscribeToEvents(componentId: string, eventTypes: string[]) {
-    const response = await this.fetcher.fetch(`http://mcp/subscribe`, {
+  async searchEntities(query: string, limit: number, tenant: string) {
+    const request = new Request(`https://mcp.internal/search`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Internal-Call': 'true'
+        'X-Tenant-ID': tenant,
+        'X-Service-Binding': 'true',
       },
-      body: JSON.stringify({
-        componentId,
-        eventTypes
-      })
+      body: JSON.stringify({ q: query, limit }),
     })
-    return response.json()
+
+    const response = await this.service.fetch(request)
+    return await response.json()
+  }
+
+  async queryMemory(scope: string, filter?: any, tenant?: string) {
+    const request = new Request(`https://mcp.internal/memory/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Tenant-ID': tenant || 'default',
+        'X-Service-Binding': 'true',
+      },
+      body: JSON.stringify({ scope, filter }),
+    })
+
+    const response = await this.service.fetch(request)
+    return await response.json()
+  }
+
+  async saveMemory(content: string, scope: string, tenant?: string) {
+    const request = new Request(`https://mcp.internal/memory/save`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Tenant-ID': tenant || 'default',
+        'X-Service-Binding': 'true',
+      },
+      body: JSON.stringify({ content, scope }),
+    })
+
+    const response = await this.service.fetch(request)
+    return await response.json()
   }
 }
 
 // ============================================================================
-// ADK: Application Development Kit
+// ADK: Capabilities, Actions, Execution
 // ============================================================================
 
-export class ADKClient {
-  private fetcher: Fetcher
+export class ADKConnector {
+  private service: Service
+  private kv: KVNamespace
 
-  constructor(fetcher: Fetcher) {
-    this.fetcher = fetcher
+  constructor(service: Service, kv: KVNamespace) {
+    this.service = service
+    this.kv = kv
   }
 
-  /**
-   * Get application state from ADK
-   * Reduces: State service database calls
-   */
-  async getAppState(appId: string, stateKey: string) {
-    const response = await this.fetcher.fetch(`http://adk/state/${appId}/${stateKey}`, {
+  async getCapabilities(tenant: string) {
+    // Check cache
+    const cacheKey = `capabilities-${tenant}`
+    const cached = await this.kv.get(cacheKey)
+    if (cached) return JSON.parse(cached)
+
+    const request = new Request(`https://adk.internal/capabilities`, {
       method: 'GET',
-      headers: { 'X-Internal-Call': 'true' }
-    })
-    return response.json()
-  }
-
-  /**
-   * Set application state
-   * Reduces: State mutation service calls
-   */
-  async setAppState(appId: string, stateKey: string, value: any) {
-    const response = await this.fetcher.fetch(`http://adk/state/${appId}/${stateKey}`, {
-      method: 'PUT',
       headers: {
-        'Content-Type': 'application/json',
-        'X-Internal-Call': 'true'
+        'X-Tenant-ID': tenant,
+        'X-Service-Binding': 'true',
       },
-      body: JSON.stringify(value)
     })
-    return response.json()
+
+    const response = await this.service.fetch(request)
+    const capabilities = await response.json()
+
+    // Cache for 5 minutes
+    await this.kv.put(cacheKey, JSON.stringify(capabilities), { expirationTtl: 300 })
+    return capabilities
   }
 
-  /**
-   * Get application configuration
-   * Reduces: Config service calls
-   */
-  async getConfig(appId: string) {
-    const response = await this.fetcher.fetch(`http://adk/config/${appId}`, {
-      method: 'GET',
-      headers: { 'X-Internal-Call': 'true' }
-    })
-    return response.json()
+  async executeCapability(capabilityId: string, payload: any, tenant: string) {
+    const request = new Request(
+      `https://adk.internal/capabilities/${capabilityId}/execute`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-ID': tenant,
+          'X-Service-Binding': 'true',
+        },
+        body: JSON.stringify(payload),
+      }
+    )
+
+    const response = await this.service.fetch(request)
+    return await response.json()
   }
 
-  /**
-   * Execute application action
-   * Reduces: Action service calls
-   */
-  async executeAction(appId: string, actionName: string, params: any) {
-    const response = await this.fetcher.fetch(`http://adk/action/${appId}/${actionName}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Internal-Call': 'true'
-      },
-      body: JSON.stringify(params)
-    })
-    return response.json()
-  }
+  async getSchema(capabilityId: string, tenant: string) {
+    const cacheKey = `capability-schema-${capabilityId}`
+    const cached = await this.kv.get(cacheKey)
+    if (cached) return JSON.parse(cached)
 
-  /**
-   * List all available actions for an app
-   * Reduces: Action registry database calls
-   */
-  async listActions(appId: string) {
-    const response = await this.fetcher.fetch(`http://adk/actions/${appId}`, {
-      method: 'GET',
-      headers: { 'X-Internal-Call': 'true' }
-    })
-    return response.json()
+    const request = new Request(
+      `https://adk.internal/capabilities/${capabilityId}/schema`,
+      {
+        method: 'GET',
+        headers: {
+          'X-Tenant-ID': tenant,
+          'X-Service-Binding': 'true',
+        },
+      }
+    )
+
+    const response = await this.service.fetch(request)
+    const schema = await response.json()
+
+    // Cache for 1 hour
+    await this.kv.put(cacheKey, JSON.stringify(schema), { expirationTtl: 3600 })
+    return schema
   }
 }
 
 // ============================================================================
-// TENANT ZERO SPINE: Canonical Truth Source
+// TENANT ZERO SPINE: Canonical entity truth, signals, events
 // ============================================================================
 
 export class SpineConnector {
-  private fetcher: Fetcher
+  private service: Service
+  private kv: KVNamespace
 
-  constructor(fetcher: Fetcher) {
-    this.fetcher = fetcher
+  constructor(service: Service, kv: KVNamespace) {
+    this.service = service
+    this.kv = kv
   }
 
-  /**
-   * Get entity from Spine (canonical truth)
-   * Reduces: Entity database round-trips
-   */
-  async getEntity(entityId: string, entityType: string) {
-    const response = await this.fetcher.fetch(
-      `http://spine/entity/${entityType}/${entityId}`,
-      {
-        method: 'GET',
-        headers: { 'X-Internal-Call': 'true' }
-      }
-    )
-    return response.json()
-  }
-
-  /**
-   * Update entity in Spine (writes canonical truth)
-   * Reduces: Multiple database writes, event re-emission
-   */
-  async updateEntity(entityId: string, entityType: string, updates: any) {
-    const response = await this.fetcher.fetch(
-      `http://spine/entity/${entityType}/${entityId}`,
-      {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Internal-Call': 'true'
-        },
-        body: JSON.stringify(updates)
-      }
-    )
-    return response.json()
-  }
-
-  /**
-   * Get entity relationships from Spine
-   * Reduces: Relationship lookup database calls
-   */
-  async getRelationships(entityId: string, entityType: string, relationshipType?: string) {
-    const query = relationshipType ? `?type=${relationshipType}` : ''
-    const response = await this.fetcher.fetch(
-      `http://spine/entity/${entityType}/${entityId}/relationships${query}`,
-      {
-        method: 'GET',
-        headers: { 'X-Internal-Call': 'true' }
-      }
-    )
-    return response.json()
-  }
-
-  /**
-   * Query entities in Spine
-   * Reduces: Entity search database queries
-   */
-  async queryEntities(entityType: string, filter: any) {
-    const response = await this.fetcher.fetch(
-      `http://spine/entities/${entityType}/query`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Internal-Call': 'true'
-        },
-        body: JSON.stringify(filter)
-      }
-    )
-    return response.json()
-  }
-
-  /**
-   * Get entity timeline (historical changes)
-   * Reduces: Timeline/audit log database calls
-   */
-  async getTimeline(entityId: string, entityType: string, limit = 50) {
-    const response = await this.fetcher.fetch(
-      `http://spine/entity/${entityType}/${entityId}/timeline?limit=${limit}`,
-      {
-        method: 'GET',
-        headers: { 'X-Internal-Call': 'true' }
-      }
-    )
-    return response.json()
-  }
-
-  /**
-   * Get all signals for an entity
-   * Reduces: Signal aggregation database queries
-   */
-  async getSignals(entityId: string, entityType: string) {
-    const response = await this.fetcher.fetch(
-      `http://spine/entity/${entityType}/${entityId}/signals`,
-      {
-        method: 'GET',
-        headers: { 'X-Internal-Call': 'true' }
-      }
-    )
-    return response.json()
-  }
-
-  /**
-   * Emit signal to Spine
-   * Reduces: Signal service calls
-   */
-  async emitSignal(entityId: string, entityType: string, signal: any) {
-    const response = await this.fetcher.fetch(
-      `http://spine/entity/${entityType}/${entityId}/signal`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Internal-Call': 'true'
-        },
-        body: JSON.stringify(signal)
-      }
-    )
-    return response.json()
-  }
-
-  /**
-   * Get tenant context (multi-tenancy aware)
-   * Reduces: Tenant context lookup calls
-   */
-  async getTenantContext(tenantId: string) {
-    const response = await this.fetcher.fetch(`http://spine/tenant/${tenantId}`, {
-      method: 'GET',
-      headers: { 'X-Internal-Call': 'true' }
-    })
-    return response.json()
-  }
-
-  /**
-   * Batch get entities (atomic read)
-   * Reduces: Multiple entity lookup round-trips
-   */
-  async getEntities(entityIds: { id: string; type: string }[]) {
-    const response = await this.fetcher.fetch(`http://spine/entities/batch`, {
+  async querySignals(params: {
+    tenant_id: string
+    entity_id?: string
+    severity?: string
+    limit?: number
+  }) {
+    const request = new Request(`https://spine.internal/signals/query`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Internal-Call': 'true'
+        'X-Tenant-ID': params.tenant_id,
+        'X-Service-Binding': 'true',
       },
-      body: JSON.stringify({ entities: entityIds })
+      body: JSON.stringify({
+        entity_id: params.entity_id,
+        severity: params.severity,
+        limit: params.limit || 10,
+      }),
     })
-    return response.json()
+
+    const response = await this.service.fetch(request)
+    return await response.json()
+  }
+
+  async queryEvents(params: {
+    tenant_id: string
+    entity_id: string
+    event_type?: string
+    since?: number
+    limit?: number
+  }) {
+    const request = new Request(`https://spine.internal/events/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Tenant-ID': params.tenant_id,
+        'X-Service-Binding': 'true',
+      },
+      body: JSON.stringify({
+        entity_id: params.entity_id,
+        event_type: params.event_type,
+        since: params.since,
+        limit: params.limit || 100,
+      }),
+    })
+
+    const response = await this.service.fetch(request)
+    return await response.json()
+  }
+
+  async createEvent(params: {
+    tenant_id: string
+    entity_id: string
+    event_type: string
+    data: any
+  }) {
+    const request = new Request(`https://spine.internal/events/create`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Tenant-ID': params.tenant_id,
+        'X-Service-Binding': 'true',
+      },
+      body: JSON.stringify({
+        entity_id: params.entity_id,
+        event_type: params.event_type,
+        data: params.data,
+      }),
+    })
+
+    const response = await this.service.fetch(request)
+    return await response.json()
+  }
+
+  async streamEvents(tenant: string) {
+    const request = new Request(`https://spine.internal/events/stream`, {
+      method: 'GET',
+      headers: {
+        'X-Tenant-ID': tenant,
+        'X-Service-Binding': 'true',
+      },
+    })
+
+    return await this.service.fetch(request)
   }
 }
 
 // ============================================================================
-// FACTORY: Create all service connectors
+// FACTORY: Create all service connectors with KV caching
 // ============================================================================
 
-export function createServiceConnectors(bindings: ServiceBindings) {
+export function createServiceConnectors(env: CloudflareEnv) {
   return {
-    mcp: new MCPConnector(bindings.MCP_SERVICE),
-    adk: new ADKClient(bindings.ADK_SERVICE),
-    spine: new SpineConnector(bindings.SPINE_SERVICE)
+    mcp: new MCPConnector(env.MCP_SERVICE, env.KV_CACHE),
+    adk: new ADKConnector(env.ADK_SERVICE, env.KV_CACHE),
+    spine: new SpineConnector(env.SPINE_SERVICE, env.KV_CACHE),
   }
 }
 
