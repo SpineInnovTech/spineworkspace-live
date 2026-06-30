@@ -1,18 +1,22 @@
+"use client"
+
 import type React from "react"
-import { getSession } from "@/lib/clerk-auth"
-import { GatewayProvider } from "@/components/gateway-provider"
-import { CSShell } from "@/components/shells/cs-shell"
 
-export default async function CSLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession()
-  const userName = session?.user?.name || "CS User"
-  const userEmail = session?.user?.email || "cs@integratewise.online"
+import Navbar from "@/components/navbar"
+import { CSSidebar } from "@/components/sidebars/cs-sidebar"
 
+export default function CSLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
-    <GatewayProvider>
-      <CSShell user={{ name: userName, email: userEmail }}>
-        {children}
-      </CSShell>
-    </GatewayProvider>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <div className="flex">
+        <CSSidebar />
+        <main className="flex-1 overflow-auto">{children}</main>
+      </div>
+    </div>
   )
 }

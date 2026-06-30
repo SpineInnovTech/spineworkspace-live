@@ -1,7 +1,7 @@
 import type React from "react"
-import { getSession } from "@/lib/clerk-auth"
+import { getSession, isAdminUser } from "@/lib/auth"
 import { AppShell } from "@/components/app-shell"
-import { GatewayProvider } from "@/components/gateway-provider"
+import { SidebarMailerLite } from "@/components/sidebar-mailerlite"
 
 export default async function AppLayout({
   children,
@@ -9,14 +9,40 @@ export default async function AppLayout({
   children: React.ReactNode
 }) {
   const session = await getSession()
-  const _userEmail = session?.user?.email || "demo@integratewise.online"
-  const _userName = session?.user?.name || "Demo User"
 
+  const userEmail = session?.user?.email || "demo@integratewise.online"
+  const userName = session?.user?.user_metadata?.full_name || "Demo User"
+  const isAdmin = isAdminUser(userEmail)
+
+  if (isAdmin) {
+    return (
+      <div className="flex h-screen bg-background">
+        <SidebarMailerLite
+          user={{
+            name: userName,
+            email: userEmail,
+            initials: userName
+              .split(" ")
+              .map((n) => n[0])
+              .join("")
+              .toUpperCase(),
+            isAdmin: true,
+          }}
+        />
+        <main className="flex-1 overflow-auto">{children}</main>
+      </div>
+    )
+  }
+
+  // Regular users get standard AppShell
   return (
-    <GatewayProvider>
-      <AppShell>
-        {children}
-      </AppShell>
-    </GatewayProvider>
+    <AppShell
+      user={{
+        name: userName,
+        email: userEmail,
+      }}
+    >
+      {children}
+    </AppShell>
   )
 }
