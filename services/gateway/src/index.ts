@@ -1390,7 +1390,8 @@ export default {
       return corsResponse;
     }
 
-    // MCP tool server entrypoints bypass JWT (mcp-connector enforces MCP key or JWT itself).
+    // MCP tool server entrypoints require JWT validation via Gateway
+    // The mcp-connector will enforce additional MCP-specific authorization
     if (
       url.pathname === "/tools" ||
       url.pathname.startsWith("/tools/") ||
@@ -1404,7 +1405,31 @@ export default {
       url.pathname.startsWith("/config/") ||
       url.pathname.startsWith("/v1/mcp/")
     ) {
-      const response = await routeConnectorRequest(request, env);
+      // SECURITY: Validate JWT before routing to MCP endpoints
+      const token = request.headers.get("Authorization")?.split("Bearer ")[1];
+      if (!token) {
+        return new Response(
+          JSON.stringify({ error: "Unauthorized", message: "MCP endpoints require authentication" }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      const jwtVerification = await verifyJWT(token);
+      if (!jwtVerification.valid || !jwtVerification.payload) {
+        return new Response(
+          JSON.stringify({ error: "Unauthorized", message: "Invalid or expired token" }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      // Inject tenant context from validated JWT
+      const tenantId = jwtVerification.payload.tenant_id || jwtVerification.payload.tenantId;
+      const injectedHeaders = new Headers(request.headers);
+      injectedHeaders.set("x-tenant-id", tenantId);
+      injectedHeaders.set("x-user-id", jwtVerification.payload.sub);
+
+      const modifiedRequest = new Request(request, { headers: injectedHeaders });
+      const response = await routeConnectorRequest(modifiedRequest, env);
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
