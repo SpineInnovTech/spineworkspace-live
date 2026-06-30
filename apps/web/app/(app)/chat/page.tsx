@@ -12,9 +12,10 @@ async function getUser() {
     const { getSession } = await import("@/lib/clerk-auth")
     const session = await getSession()
     if (!session) return null
+    const u = session.user as { name?: string; email?: string; user_metadata?: { full_name?: string } }
     return {
-      name: session.user.user_metadata?.full_name || "User",
-      email: session.user.email || "user@integratewise.com",
+      name: u.user_metadata?.full_name || u.name || "User",
+      email: u.email || "user@integratewise.com",
     }
   } catch {
     return null
