@@ -31,21 +31,46 @@ const CONNECTORS = [
   { name: "Gmail", color: "#EA4335", status: "available" },
 ]
 
-const FEATURES = [
+const PROBLEMS = [
+  "Teams work in silos.",
+  "AI starts every conversation from scratch.",
+  "Decisions disappear into Slack and email.",
+  "Work gets repeated.",
+  "Knowledge leaves with employees.",
+  "Every tool knows something.",
+  "Nothing understands everything.",
+]
+
+const SOLUTIONS = [
   {
     icon: Zap,
-    title: "One click. Every tool.",
-    desc: "Connect once through any AI client marketplace. IntegrateWise becomes the shared Spine between all your systems — no duplicate integrations.",
+    title: "Customer Success",
+    desc: "Know which customers need attention before they churn.",
   },
   {
     icon: GitBranch,
-    title: "Shared Spine, not silos.",
-    desc: "5 AI clients × 28 systems = 28 integrations, not 140. One canonical truth. Compounding intelligence across every tool you use.",
+    title: "Sales",
+    desc: "Walk into every meeting fully prepared.",
   },
   {
     icon: Shield,
-    title: "Enterprise-grade isolation.",
-    desc: "OAuth 2.0 per tenant. JWT-scoped tool access. No tenant can ever see another's data. Zero Trust, always on.",
+    title: "Support",
+    desc: "Resolve issues with complete customer context.",
+  },
+  {
+    icon: Zap,
+    title: "Engineering",
+    desc: "Understand customer impact before shipping.",
+  },
+  {
+    icon: GitBranch,
+    title: "Finance",
+    desc: "See operational decisions and financial impact together.",
+  },
+  {
+    icon: Shield,
+    title: "Leadership",
+    desc: "Know what's happening without asking for updates.",
   },
 ]
 
@@ -102,33 +127,93 @@ export default function LandingPage() {
       </header>
 
       <main id="content">
-        {/* Hero */}
-        <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-20 pb-16 text-center">
-          <Badge variant="outline" className="mb-6 gap-1.5 border-primary/30 bg-primary/5 text-primary font-medium">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-            Platform Architecture v1.0 — Live
-          </Badge>
-          <h1 className="text-balance text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
-            Your AI tools.<br />
-            <span className="text-primary">One shared backbone.</span>
-          </h1>
-          <p className="mt-5 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed text-pretty">
-            Connect once from any marketplace app. IntegrateWise becomes the Continuity Bridge — every AI client instantly sees all your connected systems through a single, canonical Spine.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button size="lg" asChild>
-              <Link href="/demo">
-                See the Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href="/signup">Start Free</Link>
-            </Button>
+        {/* Hero - Premium Optimus-inspired Design */}
+        <section className="relative min-h-[90vh] flex items-center justify-center px-4 sm:px-6 py-24 overflow-hidden">
+          {/* Subtle background gradient */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background via-background to-muted/10" />
+          
+          <div className="w-full max-w-5xl">
+            {/* Eyebrow - Minimal and refined */}
+            <div className="text-center mb-12">
+              <p className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-[0.15em] letter-spacing">
+                The platform for modern business
+              </p>
+            </div>
+
+            {/* Main Headline - Bold and Dramatic with Multi-line */}
+            <h1 className="text-center text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold leading-[1.05] mb-8 tracking-[-0.02em]">
+              <span className="block">Run your</span>
+              <span className="block">business with</span>
+              <span className="block text-primary">AI that understands.</span>
+            </h1>
+
+            {/* Subheadline - Elegant and brief */}
+            <p className="text-center text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-16 leading-relaxed">
+              Shared operational context. People and AI collaborate with the same knowledge, memory, and understanding—without silos or replacement.
+            </p>
+
+            {/* Hero Stats - Clean three-column grid */}
+            <div className="grid grid-cols-3 gap-4 max-w-xl mx-auto mb-16">
+              <div className="text-center py-4 border-r border-border/30 last:border-r-0">
+                <p className="text-3xl sm:text-4xl font-bold text-foreground">16</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-2">Roles</p>
+              </div>
+              <div className="text-center py-4 border-r border-border/30 last:border-r-0">
+                <p className="text-3xl sm:text-4xl font-bold text-foreground">15+</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-2">Connectors</p>
+              </div>
+              <div className="text-center py-4">
+                <p className="text-3xl sm:text-4xl font-bold text-foreground">99.9%</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-2">Uptime</p>
+              </div>
+            </div>
+
+            {/* CTAs - Simple and strong */}
+            <div className="flex flex-col sm:flex-row justify-center gap-4 mb-16">
+              <Button size="lg" className="px-8 py-6 text-base" asChild>
+                <Link href="/demo">
+                  See It In Action <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="px-8 py-6 text-base" asChild>
+                <Link href="/contact">Book Demo</Link>
+              </Button>
+            </div>
+
+            {/* Trust/Partners - Minimal */}
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-6">
+                Trusted by modern teams using
+              </p>
+              <div className="flex justify-center items-center gap-8 flex-wrap">
+                {["Freshsales", "Razorpay", "Zoom", "Slack"].map((name) => (
+                  <p key={name} className="text-xs font-medium text-muted-foreground/70">{name}</p>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Connection flow visualizer */}
-        <section className="mx-auto max-w-6xl px-4 sm:px-6 pb-20" aria-label="Connection flow diagram">
+        {/* The Problem - Optimus Dark Section */}
+        <section className="border-t border-border bg-slate-950 py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white text-balance">
+                Every day your business loses context.
+              </h2>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {PROBLEMS.map((problem) => (
+                <div key={problem} className="rounded-lg border border-slate-800 bg-slate-900/50 p-6 backdrop-blur-sm">
+                  <p className="text-sm leading-relaxed text-slate-200 font-medium">{problem}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Connection flow visualizer - hidden for now */}
+        <section className="mx-auto max-w-6xl px-4 sm:px-6 pb-20 hidden" aria-label="Connection flow diagram">
           <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
             {/* Browser chrome */}
             <div className="flex items-center gap-2 border-b border-border px-4 py-3 bg-muted/40">
@@ -245,48 +330,88 @@ export default function LandingPage() {
           </p>
         </section>
 
-        {/* How it works */}
-        <section className="border-t border-border bg-muted/20 py-20">
+        {/* The Solution */}
+        <section className="border-t border-border py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">How it works</h2>
-              <p className="mt-3 text-muted-foreground max-w-lg mx-auto text-pretty">Three steps from marketplace click to unified AI intelligence.</p>
+            <div className="text-center mb-16">
+              <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-balance">
+                What gets better.
+              </h2>
+              <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">Every team, every function, transforms with shared operational context.</p>
             </div>
-            <div className="grid sm:grid-cols-3 gap-6">
-              {STEPS.map((step) => (
-                <div key={step.num} className="rounded-xl border border-border bg-card p-6">
-                  <span className="text-xs font-mono font-bold text-muted-foreground">{step.num}</span>
-                  <h3 className="mt-2 font-semibold text-foreground">{step.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Features */}
-        <section className="py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Built differently</h2>
-              <p className="mt-3 text-muted-foreground max-w-lg mx-auto text-pretty">Not a Zapier. Not an iPaaS. A living Spine for your business intelligence.</p>
-            </div>
-            <div className="grid sm:grid-cols-3 gap-6">
-              {FEATURES.map((f) => (
-                <div key={f.title} className="rounded-xl border border-border bg-card p-6">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary mb-4">
-                    <f.icon className="h-4 w-4" strokeWidth={1.75} />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {SOLUTIONS.map((solution, i) => (
+                <div key={i} className="rounded-lg border border-border bg-card/50 p-8 hover:bg-card/80 transition-colors">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/15 text-primary mb-4">
+                    <solution.icon className="h-5 w-5" strokeWidth={1.75} />
                   </div>
-                  <h3 className="font-semibold text-foreground">{f.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+                  <h3 className="text-lg font-semibold text-foreground">{solution.title}</h3>
+                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{solution.desc}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Workbench preview */}
-        <section className="border-t border-border bg-muted/20 py-20">
+        {/* AI Embedded */}
+        <section className="border-t border-border py-24 bg-muted/30">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl sm:text-5xl font-bold tracking-tight">AI is embedded into every piece of work.</h2>
+              <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">Not a chatbot. Not a feature. Part of how work actually gets done.</p>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                { title: "Customer Meeting?", desc: "AI prepares it." },
+                { title: "Proposal?", desc: "AI drafts it." },
+                { title: "Support Issue?", desc: "AI gathers context." },
+                { title: "Invoice?", desc: "AI checks policy." },
+                { title: "Sprint?", desc: "AI summarizes." },
+                { title: "Hiring?", desc: "AI prepares interview kits." },
+              ].map((item, i) => (
+                <div key={i} className="rounded-lg border border-border bg-card/70 p-8">
+                  <h3 className="text-lg font-semibold text-foreground">{item.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="mt-4 text-xs text-muted-foreground/70">The human stays in control.</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* The Transformation */}
+        <section className="border-t border-border py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-center mb-16">The transformation.</h2>
+            <div className="grid lg:grid-cols-2 gap-12">
+              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-8">
+                <h3 className="text-xl font-semibold text-red-600 mb-8">Before IntegrateWise</h3>
+                <ul className="space-y-4">
+                  {["AI has no context.", "People repeat themselves.", "Knowledge is fragmented.", "Decisions disappear.", "Teams chase updates."].map((item) => (
+                    <li key={item} className="flex items-start gap-3 text-sm text-foreground">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-red-500/60 shrink-0 flex-none" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-8">
+                <h3 className="text-xl font-semibold text-green-600 mb-8">After IntegrateWise</h3>
+                <ul className="space-y-4">
+                  {["AI understands the business.", "Context follows the work.", "Knowledge compounds.", "Decisions become organizational memory.", "People focus on judgment while AI handles preparation and coordination."].map((item) => (
+                    <li key={item} className="flex items-start gap-3 text-sm text-foreground">
+                      <Check className="mt-0.5 h-4 w-4 text-green-600 shrink-0 flex-none" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Workbench preview - kept for reference */}
+        <section className="border-t border-border bg-muted/20 py-20 hidden">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -354,23 +479,26 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-balance">
-              Ready to unify your stack?
+        {/* Final CTA - Premium Section */}
+        <section className="border-t border-border py-24">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center">
+            <h2 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-balance leading-[1.1]">
+              <span className="block">Every business has</span>
+              <span className="block text-muted-foreground">applications and AI.</span>
+              <span className="block text-primary">What most don&apos;t have</span>
+              <span className="block">is continuity.</span>
             </h2>
-            <p className="mt-3 text-muted-foreground max-w-lg mx-auto text-pretty">
-              One Spine. Every AI tool you already use. All your systems finally talking to each other.
+            <p className="mt-8 text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              IntegrateWise creates shared operational context so people and AI work together across every application, team, and decision—without losing knowledge, context, or control.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Button size="lg" asChild>
+            <div className="mt-12 flex flex-col sm:flex-row justify-center gap-4">
+              <Button size="lg" className="px-8 py-6 text-base" asChild>
                 <Link href="/demo">
-                  Open Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+                  See It In Action <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="/signup">Start Free</Link>
+              <Button size="lg" variant="outline" className="px-8 py-6 text-base" asChild>
+                <Link href="/contact">Book Demo</Link>
               </Button>
             </div>
           </div>
