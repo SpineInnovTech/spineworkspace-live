@@ -1,30 +1,117 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import gateway from "./index";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 
 function createMockEnv(overrides: Record<string, unknown> = {}) {
   const store = new Map<string, string>();
+  const mockSessions = {
+    get: vi.fn(async (key: string) => store.get(key) || null),
+    put: vi.fn(async (key: string, value: string) => {
+      store.set(key, value);
+    }),
+    delete: vi.fn(async (key: string) => {
+      store.delete(key);
+    }),
+    _store: store,
+  };
+
+  const activeSessions = overrides.SESSIONS || mockSessions;
+
   return {
     CONNECTOR: {
-      fetch: vi.fn(() => new Response(JSON.stringify({ status: "ok" }), { status: 200 })),
+      fetch: vi.fn(async (req: Request) => {
+        const url = new URL(req.url);
+
+        // 1. Consent UI page (GET /oauth/authorize)
+        if (url.pathname.endsWith("/oauth/authorize") && req.method === "GET") {
+          return new Response(
+            `<html><body><h1>Authorize MCP Connection</h1><div id="iw-customer-zero">Consent Screen</div></body></html>`,
+            {
+              status: 200,
+              headers: { "Content-Type": "text/html" },
+            }
+          );
+        }
+
+        // 2. Consent confirm (POST /oauth/authorize/confirm)
+        if (url.pathname.endsWith("/oauth/authorize/confirm") && req.method === "POST") {
+          const cloned = req.clone();
+          const formData = await cloned.formData();
+          const redirectUri = formData.get("redirect_uri") as string;
+          const state = formData.get("state") as string;
+          const tenantId = formData.get("tenant_id") as string;
+          const scope = formData.get("scope") as string;
+
+          const code = `code_${Math.random().toString(36).substring(2)}`;
+          const expiresAt = Date.now() + 600000;
+
+          await activeSessions.put(
+            `oauth_code:${code}`,
+            JSON.stringify({ tenant_id: tenantId, scope, expires_at: expiresAt })
+          );
+
+          const redirectUrl = new URL(redirectUri);
+          redirectUrl.searchParams.set("code", code);
+          if (state) redirectUrl.searchParams.set("state", state);
+
+          return new Response(null, {
+            status: 302,
+            headers: { Location: redirectUrl.toString() },
+          });
+        }
+
+        // 3. Token exchange (POST /oauth/token)
+        if (url.pathname.endsWith("/oauth/token") && req.method === "POST") {
+          const cloned = req.clone();
+          const bodyText = await cloned.text();
+          const params = new URLSearchParams(bodyText);
+          const code = params.get("code") as string;
+
+          const stored = await activeSessions.get(`oauth_code:${code}`);
+          if (!stored) {
+            return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 });
+          }
+
+          const { tenant_id, scope } = JSON.parse(stored);
+
+          const accessToken = await signJWT(
+            {
+              iss: "https://auth.integratewise.ai",
+              aud: "https://mcp.integratewise.ai",
+              sub: "mcp-client",
+              tenant_id,
+              role: "Member",
+              scope,
+              exp: Math.floor(Date.now() / 1000) + 3600,
+            },
+            process.env.OAUTH_PRIVATE_KEY
+          );
+
+          return new Response(
+            JSON.stringify({
+              access_token: accessToken,
+              token_type: "Bearer",
+              expires_in: 3600,
+            }),
+            {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+        }
+
+        return new Response(JSON.stringify({ status: "ok" }), { status: 200 });
+      }),
     },
     RATE_LIMITS: {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),
     },
-    SESSIONS: {
-      get: vi.fn(async (key: string) => store.get(key) || null),
-      put: vi.fn(async (key: string, value: string) => {
-        store.set(key, value);
-      }),
-      delete: vi.fn(async (key: string) => {
-        store.delete(key);
-      }),
-      _store: store,
-    },
+    SESSIONS: activeSessions,
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
     ALLOWED_ORIGINS: "https://integratewise.ai",
+    OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
     ...overrides,
   } as any;
 }
@@ -34,6 +121,23 @@ function createMockCtx(): ExecutionContext {
 }
 
 describe("Gateway - OAuth & MCP Resource Server", () => {
+  beforeAll(() => {
+    process.env.OAUTH_PRIVATE_KEY = JSON.stringify({
+      kty: "RSA",
+      n: "tHFqV3Q9zlkvFsjTXm0bhlwDoND4OJSbmyahtehe-x_kGgYfzmF9oHFAD7ptrIDQCEcepjccDRvm-LdSZBshsnFyAYFmwbWU9G8nE5iIQ0lsZIRsUnDNDi6mr82GQOPYlRnJ5wHFrMajD5ApsmfrPiZYDAddb7Dv84ptaCKq1oQ4iOJ1UsN4PtMg3CajOjpP7VftU_r5b86OQYUp7gajzcaNAjw09-78QO7XA5GO4zO-BSzpI7dV8LfJMDfnYPc1XzHqd3kqbzoBYp1X97nGXGPwKLlSab1IfXsl3crfmqc1CCd4EGCE4dDFstt3eBErdQfSRRjLeZhA5XwUyYQ3Hw",
+      e: "AQAB",
+      d: "EHGvi8XDpiz5fh2SKa5OzllPWVYB8QIWBjcokI_bLA6VdoutVV0MGlWHzYcjXI-mpcJ5eBNYopcy3uKyBv5z_TOafKmiyC94oigJCx-g92TXFHf--SpffZXhye60d_BrufbOMBe4wIyfqpjsO959kT3kU0BOkxGwZGTuoIlcQU1G7svU_avxc5ykeB-faI64b9dHmaaiWoElcApJBv9aBee49fWy2J18h-mEn7rubII-zPhR0rULGafaNf0o5JFX7tH2IXvFuwVdPOVhA6j6aK1KWvvIRAxG6kyEw8QEqU_s75AImNXWXK7DQnPdCMMR59OjLh4sNOG8nAXqHQvicQ",
+      p: "8-ps3LbmucMMZH8Z49YmkNvPkyTYfjpURj2knnVOC4mOS5h0AiHqWlRT7fEoselAlDe4Zj2nNSQhuKTZ4LZ9DNYMGQywB7JVtMQzwaJ6lzxknln94QTL8ZTgkcspO3Rv4jFBT3EhnJt1E1oDse-ymVCK5AevJb8FXATG-np-zJE",
+      q: "vWH32EgnRxt680f6h4hVdK1JtdmR4eGuJe5UL8Z1YnDZ5eoADrtXzVlTSNw_7BwPyFgRvfv-QzAzvgopdaD5DfmaiVLfSWjE06BhD7LAxxxo49oVxCuXDMYJnNN7XhjGWOI3WyRRLhOaV_X-xxIFFkBIbEoVxZLijjgEwg4gYK8",
+      dp: "q3xZZSPCO0ACanVhwmlBW_7uhUkWXEiuD2QvZKicYkgnnsZkaUtm9HLtPxCZx9tx58L1Bgy6jgYFH0fnVrF2YZvrjYD6Ea8zyo9WxABzp_hx1VL3x0gUCpjc-iOXrZFDSAfRHwUu2GgDe8OBbYxUSK3zuDYe0a7nGbbSHjAZDcE",
+      dq: "c6nTzxoyMvGLo-3ACuqvFnWHYTMiL8y_qZbnf847fwXhbtP9eQHeXCJEBWnO-Isi8H8pRtkSr0JPN6_JJnhL48cgJOKiUJlWLNH0tbu8lV66iP528LqWpEyHLmrTG-MRsNNob5e8pOGAEFzDYB2XUcGs-cY9ic9t4uI_ta0fBS0",
+      qi: "ebfxD62OtmMD_8G8WzYG57NUdSIpOBtOyOa1gL1xpXVupOBQ-n8GHGISPqX__mIqMmoLgJ-sGxQY8Cx-uyfI2jFOa_4K32cKHG3BlQruKtGRIFSl7f4KwZ5u6ZjdhH_MQ-mJSynuFZ9KW9yJFEPVizYKy_zZ3ttdHwugrXtlVNQ",
+      kid: "iw-oauth-key-1",
+      alg: "RS256",
+      use: "sig",
+    });
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -204,15 +308,18 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       const env = createMockEnv();
 
       // Generate a valid signed token
-      const token = await signJWT({
-        iss: "https://auth.integratewise.ai",
-        aud: "https://mcp.integratewise.ai",
-        sub: "mcp-client",
-        tenant_id: "tenant-test-101",
-        role: "Member",
-        scope: "mcp:tools",
-        exp: Math.floor(Date.now() / 1000) + 3600,
-      });
+      const token = await signJWT(
+        {
+          iss: "https://auth.integratewise.ai",
+          aud: "https://mcp.integratewise.ai",
+          sub: "mcp-client",
+          tenant_id: "tenant-test-101",
+          role: "Member",
+          scope: "mcp:tools",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        },
+        process.env.OAUTH_PRIVATE_KEY
+      );
 
       const req = new Request("https://mcp.integratewise.ai/tools", {
         headers: { Authorization: `Bearer ${token}` },

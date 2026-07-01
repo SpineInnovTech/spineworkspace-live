@@ -717,6 +717,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
         method: "POST",
         headers: request.headers,
         body: request.body,
+        duplex: "half",
       }),
       getTenantId(request)
     );
@@ -982,6 +983,7 @@ const handler = {
           method: request.method,
           headers: proxyHeaders,
           body: request.body,
+          duplex: "half",
         });
 
         return env.CONNECTOR.fetch(proxyRequest);
