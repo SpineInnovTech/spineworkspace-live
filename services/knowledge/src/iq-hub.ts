@@ -380,9 +380,18 @@ app.patch("/conversations/:id", async (c) => {
     // DECISION 22 — Cloudflare-only product plane: update D1 directly.
     const sets: string[] = [];
     const binds: any[] = [];
-    if (title !== undefined) { sets.push("title = ?"); binds.push(title); }
-    if (status !== undefined) { sets.push("status = ?"); binds.push(status); }
-    if (metadata !== undefined) { sets.push("metadata = ?"); binds.push(JSON.stringify(metadata)); }
+    if (title !== undefined) {
+      sets.push("title = ?");
+      binds.push(title);
+    }
+    if (status !== undefined) {
+      sets.push("status = ?");
+      binds.push(status);
+    }
+    if (metadata !== undefined) {
+      sets.push("metadata = ?");
+      binds.push(JSON.stringify(metadata));
+    }
     sets.push("updated_at = ?");
     binds.push(now);
 
