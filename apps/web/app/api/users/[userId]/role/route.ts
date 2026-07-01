@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
-import { stackServerApp } from "@/stack/server"
+import { createSdk, session } from "@descope/nextjs-sdk/server"
 import type { UserRole } from "@/lib/workbench-projections"
+
+function getSdk() {
+  return createSdk({
+    projectId: process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID,
+    managementKey: process.env.DESCOPE_MANAGEMENT_KEY,
+  })
+}
 
 /**
  * GET /api/users/[userId]/role
@@ -8,21 +15,21 @@ import type { UserRole } from "@/lib/workbench-projections"
  */
 export async function GET(
   req: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const sessionUser = await stackServerApp.getUser()
+    const { userId } = await params
+    const sessionUser = await session()
 
     if (!sessionUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const user = await stackServerApp.getUser(params.userId)
-    const role =
-      ((user?.serverMetadata?.role ??
-        user?.clientReadOnlyMetadata?.role) as UserRole) || "sales_rep"
+    const sdk = getSdk()
+    const { data: user } = await sdk.management.user.loadByUserId(userId)
+    const role = (user?.roleNames?.[0] as UserRole) || "sales_rep"
 
-    return NextResponse.json({ role, userId: params.userId })
+    return NextResponse.json({ role, userId })
   } catch (error) {
     console.error("[api/users/role] Error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
@@ -35,10 +42,11 @@ export async function GET(
  */
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const sessionUser = await stackServerApp.getUser()
+    const { userId } = await params
+    const sessionUser = await session()
 
     if (!sessionUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -74,21 +82,18 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid role" }, { status: 400 })
     }
 
-    const user = await stackServerApp.getUser(params.userId)
+    const sdk = getSdk()
 
-    if (!user) {
+    // Persist the role via Descope project-level roles
+    const { error } = await sdk.management.user.update(userId, {
+      roles: [role],
+    })
+
+    if (error) {
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
-    // Persist the role in Stack server metadata
-    await user.update({
-      serverMetadata: {
-        ...(user.serverMetadata ?? {}),
-        role,
-      },
-    })
-
-    return NextResponse.json({ role, userId: params.userId, updated: true })
+    return NextResponse.json({ role, userId, updated: true })
   } catch (error) {
     console.error("[api/users/role] Error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })

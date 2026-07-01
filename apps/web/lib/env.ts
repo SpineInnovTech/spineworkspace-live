@@ -7,11 +7,10 @@
 
 type EnvConfig = {
   // Public (available in browser)
-  NEXT_PUBLIC_STACK_PROJECT_ID: string
-  NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY: string
+  NEXT_PUBLIC_DESCOPE_PROJECT_ID: string
 
   // Server-only (never expose to browser)
-  STACK_SECRET_SERVER_KEY: string
+  DESCOPE_MANAGEMENT_KEY: string
   DATABASE_URL?: string
   NEON_DATABASE_URL?: string
   OPENAI_API_KEY?: string
@@ -38,36 +37,31 @@ function parseEnv(): EnvConfig | null {
 
   const errors: string[] = []
 
-  // Required Stack Auth vars
-  const NEXT_PUBLIC_STACK_PROJECT_ID = process.env.NEXT_PUBLIC_STACK_PROJECT_ID || ""
-  const NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY = process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY || ""
-  const STACK_SECRET_SERVER_KEY = process.env.STACK_SECRET_SERVER_KEY || ""
+  // Required Descope vars
+  const NEXT_PUBLIC_DESCOPE_PROJECT_ID = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID || ""
+  const DESCOPE_MANAGEMENT_KEY = process.env.DESCOPE_MANAGEMENT_KEY || ""
 
   // Validate in dev mode
   if (isDev) {
-    if (!NEXT_PUBLIC_STACK_PROJECT_ID) {
-      errors.push("NEXT_PUBLIC_STACK_PROJECT_ID is missing")
+    if (!NEXT_PUBLIC_DESCOPE_PROJECT_ID) {
+      errors.push("NEXT_PUBLIC_DESCOPE_PROJECT_ID is missing")
     }
-    if (!NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY) {
-      errors.push("NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY is missing")
-    }
-    if (!STACK_SECRET_SERVER_KEY) {
-      errors.push("STACK_SECRET_SERVER_KEY is missing")
+    if (!DESCOPE_MANAGEMENT_KEY) {
+      errors.push("DESCOPE_MANAGEMENT_KEY is missing")
     }
   }
 
   if (errors.length > 0 && isDev) {
     console.error("❌ Environment validation failed:")
     errors.forEach((e) => console.error(`  - ${e}`))
-    console.error("\n💡 Hint: Get your keys from https://app.stack-auth.com")
+    console.error("\n💡 Hint: Get your keys from https://app.descope.com")
   } else if (errors.length > 0 && !isDev) {
     console.warn("⚠️ Running with incomplete environment configuration")
   }
 
   return {
-    NEXT_PUBLIC_STACK_PROJECT_ID,
-    NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
-    STACK_SECRET_SERVER_KEY,
+    NEXT_PUBLIC_DESCOPE_PROJECT_ID,
+    DESCOPE_MANAGEMENT_KEY,
     DATABASE_URL: process.env.DATABASE_URL || process.env.POSTGRES_URL,
     NEON_DATABASE_URL: process.env.NEON_DATABASE_URL || process.env.NEON_POSTGRES_URL,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
@@ -90,12 +84,11 @@ export const ENV = parseEnv()
 export const getEnv = () => ENV
 
 // Helper to check if specific features are configured
-export const isStackConfigured = () =>
+export const isDescopeConfigured = () =>
   Boolean(
-    ENV?.NEXT_PUBLIC_STACK_PROJECT_ID &&
-      ENV?.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY &&
-      ENV?.STACK_SECRET_SERVER_KEY &&
-      !ENV.NEXT_PUBLIC_STACK_PROJECT_ID.includes("placeholder"),
+    ENV?.NEXT_PUBLIC_DESCOPE_PROJECT_ID &&
+      ENV?.DESCOPE_MANAGEMENT_KEY &&
+      !ENV.NEXT_PUBLIC_DESCOPE_PROJECT_ID.includes("placeholder"),
   )
 
 export const isDatabaseConfigured = () => Boolean(ENV?.DATABASE_URL || ENV?.NEON_DATABASE_URL)

@@ -1,6 +1,6 @@
 "use client"
 
-import { SignUp } from "@stackframe/stack"
+import { SignUpFlow } from "@descope/nextjs-sdk"
 import Link from "next/link"
 import { IntegrateWiseLogo } from "@/components/integratewise-logo"
 
@@ -15,7 +15,7 @@ export default function SignUpPage() {
       </div>
 
       <div className="w-full max-w-md">
-        <SignUp />
+        <SignUpFlow redirectAfterSuccess="/onboarding" />
       </div>
 
       <p className="mt-6 text-xs text-muted-foreground">

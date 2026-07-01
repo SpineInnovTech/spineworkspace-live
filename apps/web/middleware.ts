@@ -1,16 +1,25 @@
-import { NextResponse, type NextRequest } from "next/server"
+import { authMiddleware } from "@descope/nextjs-sdk/server"
 
-/**
- * Auth is handled by Stack Auth.
- *
- * Unlike Clerk, Stack Auth does not enforce protection in middleware — routes
- * and server components guard themselves via `stackServerApp.getUser()` /
- * `getSession()` (see `lib/stack-auth.ts`). This middleware is a passthrough
- * kept so future edge concerns (headers, redirects) have a single home.
- */
-export function middleware(_request: NextRequest) {
-  return NextResponse.next()
-}
+export default authMiddleware({
+  projectId: process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID,
+  redirectUrl: "/login",
+  publicRoutes: [
+    "/",
+    "/workspace/*",
+    "/demo/*",
+    "/login",
+    "/login/*",
+    "/signup",
+    "/signup/*",
+    "/signup-success/*",
+    "/auth/*",
+    "/api/public/*",
+    "/api/webhooks/*",
+    "/public-demo/*",
+    "/architecture-explorer/*",
+    "/api/gateway/user",
+  ],
+})
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
