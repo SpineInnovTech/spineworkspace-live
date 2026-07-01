@@ -11,7 +11,7 @@
  */
 
 import React, { Suspense } from 'react';
-import { PlatformProvider } from '@integratewise/bootstrap';
+import { PlatformProvider } from '@/lib/bootstrap';
 import { AccountSuccessShell } from '@integratewise/domain-shells';
 
 export function AccountSuccessWorkbench() {
