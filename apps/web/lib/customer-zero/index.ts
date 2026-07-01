@@ -42,3 +42,27 @@ export {
 export { createDemoActivationDeps } from "./demo-deps"
 export { NangoAdapter } from "./adapters/nango-adapter"
 export { createStubNangoClient } from "./adapters/stub-nango-client"
+export {
+  InMemoryEntity360Store,
+} from "./spine/spine-store"
+export {
+  ResolvingIngestionPipeline,
+} from "./spine/ingestion-pipeline"
+export {
+  DEFAULT_CONFIDENCE_THRESHOLD,
+  extractDomain,
+  bestAccountMatch,
+  type ResolutionKeys,
+  type MatchResult,
+} from "./spine/entity-resolution"
+export type {
+  AccountEntity360,
+  AccountMetrics,
+  Entity360Store,
+  RelatedRef,
+  Signal,
+  SignalKind,
+  SignalSeverity,
+  SourceRef,
+  TimelineEvent,
+} from "./spine/entity360"
