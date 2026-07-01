@@ -7,7 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { RBACProvider } from "@/lib/rbac/context"
 import { DepartmentProvider } from "@/lib/department/context"
-import { PlatformProvider } from "@integratewise/bootstrap"
+import { PlatformProvider } from "@/lib/bootstrap"
 import "./globals.css"
 import { Inter } from "next/font/google"
 

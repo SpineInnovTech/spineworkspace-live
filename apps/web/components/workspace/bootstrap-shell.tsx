@@ -1,6 +1,6 @@
 'use client'
 
-import { usePlatform } from '@integratewise/bootstrap'
+import { usePlatform } from '@/lib/bootstrap'
 import { AiWorkspaceShell } from '@/components/ai-workspace/ai-workspace-shell'
 import { BootstrapLoader } from './bootstrap-loader'
 
