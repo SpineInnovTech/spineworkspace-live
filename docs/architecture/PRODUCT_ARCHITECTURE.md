@@ -8,19 +8,19 @@
 
 ---
 
-## 0. Workbench Doctrine Alignment
+## 1. Product Positioning
+
+IntegrateWise is the system that understands, remembers, reasons, and prepares execution — while execution happens in the customer's own environment.
+
+We do not compete with workflow engines, agent runtimes, or automation platforms. We compete with the chaos of fragmented tools, disconnected context, and blind operational decisions.
+
+### 1.1 Workbench Doctrine Alignment
 
 The Workbench is the primary operating surface of IntegrateWise. Every customer-facing, internal, AI, governance, knowledge, and domain experience is a governed projection over the same Adaptive Spine. No Workbench owns data or canonical truth; each Workbench consumes governed context and presents the right perspective for its purpose.
 
 This document's L1-L7 surfaces should therefore be read as specialized Workbench projections, not as independent applications or systems of record. The Human Workbench is one projection alongside the Twin Workbench, Governance Workbench, Knowledge/Memory Workbench, Operations Workbench, Execution Workbench, and role-specific Domain Workbenches.
 
 Canonical doctrine: [Workbench Doctrine](./WORKBENCH_DOCTRINE.md).
-
-## 1. Product Positioning
-
-IntegrateWise is the system that understands, remembers, reasons, and prepares execution — while execution happens in the customer's own environment.
-
-We do not compete with workflow engines, agent runtimes, or automation platforms. We compete with the chaos of fragmented tools, disconnected context, and blind operational decisions.
 
 ### The Wedge
 
