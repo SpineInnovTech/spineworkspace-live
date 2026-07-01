@@ -61,13 +61,20 @@ These are locked architectural decisions. Read before implementing anything:
 
 1. **[docs/architecture/PRODUCT_ARCHITECTURE.md](docs/architecture/PRODUCT_ARCHITECTURE.md)** - v3.7 External Customer Surface Lock
    - Product positioning
+   - Workbench Doctrine alignment
    - Two modes (Customer Zero vs. External)
    - Five customer surfaces (L1-L4 + Approval Center)
    - Domain rules
    - User interactions
    - Handoff layer
 
-2. **[docs/architecture/SPINE_MODEL.md](docs/architecture/SPINE_MODEL.md)** - Canonical Data Model
+2. **[docs/architecture/WORKBENCH_DOCTRINE.md](docs/architecture/WORKBENCH_DOCTRINE.md)** - Workbench projection doctrine
+   - Workbench as the primary operating surface
+   - Projection principle over the Adaptive Spine
+   - Human, Twin, Governance, Knowledge, and Domain Workbenches
+   - Constitutional Workbench principles
+
+3. **[docs/architecture/SPINE_MODEL.md](docs/architecture/SPINE_MODEL.md)** - Canonical Data Model
    - The Spine definition
    - Four founding pieces (Loader, Normalizer, Spine, Traits/Resources)
    - What the Spine holds (entities, relationships, signals, memory)
@@ -75,7 +82,7 @@ These are locked architectural decisions. Read before implementing anything:
    - 12 logical domains
    - Relationships & Entity 360
 
-3. **[docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md](docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md)** - Layers & Stages
+4. **[docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md](docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md)** - Layers & Stages
    - Seven user-facing layers (L0-L7)
    - 12 backend processing stages (S0-S12)
    - Onboarding flow
@@ -84,7 +91,13 @@ These are locked architectural decisions. Read before implementing anything:
    - Memory workbench
    - Approval center
 
-4. **[AGENTS.md](AGENTS.md)** - v3.8.0 Locked Architecture Decisions
+5. **[docs/architecture/END_TO_END_ARCHITECTURE.md](docs/architecture/END_TO_END_ARCHITECTURE.md)** - End-to-end Systems View × Workbench View
+   - Engine topology
+   - Workbench projection doctrine in the full loop
+   - Day 1, Day 7, governance, and memory experiences
+   - User moment → system action mapping
+
+6. **[AGENTS.md](AGENTS.md)** - v3.8.0 Locked Architecture Decisions
    - Mandatory read order for all AI agents
    - Protocol compliance rules
    - Decision log (DECISION 1-27)
@@ -98,18 +111,22 @@ These are locked architectural decisions. Read before implementing anything:
 Deep technical references for implementation:
 
 **Frontend:**
+
 - [docs/architecture/FRONTEND_LAYERED_STACK.md](docs/architecture/FRONTEND_LAYERED_STACK.md) - React components, state management, layer switching
 
 **Data & Database:**
+
 - [docs/internal/sql-migrations/](docs/internal/sql-migrations/) - Schema migrations (001-079)
 - [docs/architecture/PROJECTION_MODEL.md](docs/architecture/PROJECTION_MODEL.md) - How projections work
 
 **Workflows:**
+
 - [docs/architecture/ONBOARDING_FLOW.md](docs/architecture/ONBOARDING_FLOW.md) - User onboarding (~2 minutes)
-- [docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) - End-to-end flows
+- [docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) - Detailed end-to-end flows and Workbench paths
 - [docs/architecture/CURRENT_CONTEXT_FLOW.md](docs/architecture/CURRENT_CONTEXT_FLOW.md) - Twin context assembly
 
 **Operations:**
+
 - [docs/operations/LOGGING_AND_AUDIT.md](docs/operations/LOGGING_AND_AUDIT.md) - Observability strategy
 - [docs/tech/CONNECTOR_RUNTIME_PROOF.md](docs/architecture/CONNECTOR_RUNTIME_PROOF.md) - Connector proofs
 
@@ -119,46 +136,46 @@ Deep technical references for implementation:
 
 ### Frontend (apps/web/)
 
-| Component | Purpose | Location |
-|-----------|---------|----------|
-| Layer Switcher | Navigate between spines (Human/AI/Collaborate/Approve) | `components/layer-switcher.tsx` |
-| Domain Sidebar | Navigation and domain selection | `components/domain-sidebar.tsx` |
-| Workbench | Domain-specific operational surface | `components/workbench/` |
-| Twin Chat | Reasoning and planning interface | `components/twin/` |
-| Cognitive Overlay | L2 signals and insights (`⌘J`) | `components/cognitive-overlay/` |
-| Approval Center | L4 governance interface | `components/approval/` |
-| Memory Search | L4 full-text + semantic search | `components/memory/` |
+| Component         | Purpose                                                | Location                        |
+| ----------------- | ------------------------------------------------------ | ------------------------------- |
+| Layer Switcher    | Navigate between spines (Human/AI/Collaborate/Approve) | `components/layer-switcher.tsx` |
+| Domain Sidebar    | Navigation and domain selection                        | `components/domain-sidebar.tsx` |
+| Workbench         | Domain-specific operational surface                    | `components/workbench/`         |
+| Twin Chat         | Reasoning and planning interface                       | `components/twin/`              |
+| Cognitive Overlay | L2 signals and insights (`⌘J`)                         | `components/cognitive-overlay/` |
+| Approval Center   | L4 governance interface                                | `components/approval/`          |
+| Memory Search     | L4 full-text + semantic search                         | `components/memory/`            |
 
 ### Backend Services (28 Cloudflare Workers)
 
-| Service | Stage | Purpose | Location |
-|---------|-------|---------|----------|
-| **GATEWAY** | S0 | Public ingress, auth, routing | `services/gateway/` |
-| **LOADER** | S1 | Universal intake (MCP-native) | `services/loader/` |
-| **CONNECTOR** | S1 | Tool integrations (OAuth, APIs) | `services/connector/` |
-| **NORMALIZER** | S2-S4 | 8-stage LLM pipeline | `services/normalizer/` |
-| **PIPELINE** | S4 | Entity resolution, Spine writes | `services/pipeline/` |
-| **INTELLIGENCE** | S5 | Signal analysis, anomalies | `services/intelligence/` |
-| **THINK** | S5 | Synchronous reasoning | `services/think/` |
-| **IW-AGENT-RUNTIME** | S6 | Twin orchestration | `services/iw-agent-runtime/` |
-| **CONTINUITY** | S7 | Memory consolidation, lifecycle | `services/continuity/` |
-| **GOVERN** | S9 | Approval gate | `services/govern/` |
-| **WORKFLOW** | S10 | Async execution orchestration | `services/workflow/` |
-| **KNOWLEDGE** | S11 | Semantic search + embeddings | `services/knowledge/` |
-| **TENANTS** | - | Tenant provisioning | `services/tenants/` |
-| **ADMIN** | - | Internal operations | `services/admin/` |
-| **BILLING** | - | Usage + SaaS management | `services/billing/` |
-| **[13+ others]** | - | Support, integrations, ops | `services/` |
+| Service              | Stage | Purpose                         | Location                     |
+| -------------------- | ----- | ------------------------------- | ---------------------------- |
+| **GATEWAY**          | S0    | Public ingress, auth, routing   | `services/gateway/`          |
+| **LOADER**           | S1    | Universal intake (MCP-native)   | `services/loader/`           |
+| **CONNECTOR**        | S1    | Tool integrations (OAuth, APIs) | `services/connector/`        |
+| **NORMALIZER**       | S2-S4 | 8-stage LLM pipeline            | `services/normalizer/`       |
+| **PIPELINE**         | S4    | Entity resolution, Spine writes | `services/pipeline/`         |
+| **INTELLIGENCE**     | S5    | Signal analysis, anomalies      | `services/intelligence/`     |
+| **THINK**            | S5    | Synchronous reasoning           | `services/think/`            |
+| **IW-AGENT-RUNTIME** | S6    | Twin orchestration              | `services/iw-agent-runtime/` |
+| **CONTINUITY**       | S7    | Memory consolidation, lifecycle | `services/continuity/`       |
+| **GOVERN**           | S9    | Approval gate                   | `services/govern/`           |
+| **WORKFLOW**         | S10   | Async execution orchestration   | `services/workflow/`         |
+| **KNOWLEDGE**        | S11   | Semantic search + embeddings    | `services/knowledge/`        |
+| **TENANTS**          | -     | Tenant provisioning             | `services/tenants/`          |
+| **ADMIN**            | -     | Internal operations             | `services/admin/`            |
+| **BILLING**          | -     | Usage + SaaS management         | `services/billing/`          |
+| **[13+ others]**     | -     | Support, integrations, ops      | `services/`                  |
 
 ### Data Storage
 
-| System | Purpose | Location |
-|--------|---------|----------|
-| **D1** | Hot edge storage (domain partitions, signals, queues) | Cloudflare-managed |
-| **Supabase Fortress** | Authoritative SSOT (entities, audit logs, RLS) | PostgreSQL |
-| **AI Search** | Vector embeddings + semantic search | Cloudflare-native |
-| **KV** | Entity 360 caching, session storage | Cloudflare-native |
-| **R2** | File storage (documents, reports) | Cloudflare-native |
+| System                | Purpose                                               | Location           |
+| --------------------- | ----------------------------------------------------- | ------------------ |
+| **D1**                | Hot edge storage (domain partitions, signals, queues) | Cloudflare-managed |
+| **Supabase Fortress** | Authoritative SSOT (entities, audit logs, RLS)        | PostgreSQL         |
+| **AI Search**         | Vector embeddings + semantic search                   | Cloudflare-native  |
+| **KV**                | Entity 360 caching, session storage                   | Cloudflare-native  |
+| **R2**                | File storage (documents, reports)                     | Cloudflare-native  |
 
 ---
 
@@ -175,6 +192,7 @@ All signals (human, AI, collaboration) flow through this unified 5-phase lifecyc
 ```
 
 **For each spine:**
+
 - **Human:** Goals, decisions, outcomes (L1 Workbench)
 - **AI:** Reasoning traces, proposals, signals (L3 Twin)
 - **Collaboration:** Approvals, feedback, compounded outcomes (L2 Overlay)
@@ -199,11 +217,13 @@ These are non-negotiable principles embedded in the system:
 ## 🚀 Deployment Reference
 
 **Environments:**
+
 - `dev` → localhost:3333 (pnpm dev)
 - `test` → staging.integratewise.ai
 - `prod` → app.integratewise.ai
 
 **Deploy Commands:**
+
 ```bash
 # Deploy all workers
 pnpm deploy:prod
@@ -216,6 +236,7 @@ git push origin main
 ```
 
 **Pre-Launch Checklist:**
+
 - [ ] Supabase Fortress provisioned (RLS active)
 - [ ] D1 schemas applied (all 12 domains)
 - [ ] Cloudflare API tokens set
@@ -230,13 +251,13 @@ git push origin main
 
 **100% Cloud Audit Trail (No Local Logging)**
 
-| System | Tables | Observability |
-|--------|--------|----------------|
-| **D1** | audit_logs, governance_audit_log, spine_audit_log | All actions logged |
-| **Supabase** | usage_logs, billing_events, support_tickets | Usage tracking |
-| **Sentry** | (errors) | 5xx, 4xx, LLM failures |
-| **Grafana** | (metrics) | P95 latency, error rates, memory |
-| **Cloudflare** | (analytics) | Requests/sec, cache hits, DDoS |
+| System         | Tables                                            | Observability                    |
+| -------------- | ------------------------------------------------- | -------------------------------- |
+| **D1**         | audit_logs, governance_audit_log, spine_audit_log | All actions logged               |
+| **Supabase**   | usage_logs, billing_events, support_tickets       | Usage tracking                   |
+| **Sentry**     | (errors)                                          | 5xx, 4xx, LLM failures           |
+| **Grafana**    | (metrics)                                         | P95 latency, error rates, memory |
+| **Cloudflare** | (analytics)                                       | Requests/sec, cache hits, DDoS   |
 
 ---
 
@@ -278,7 +299,7 @@ This architecture extraction includes:
 ✅ Observability and monitoring stack  
 ✅ Key invariants and non-negotiable principles  
 ✅ Visual ASCII diagrams for all major flows  
-✅ References to canonical architecture docs  
+✅ References to canonical architecture docs
 
 ---
 

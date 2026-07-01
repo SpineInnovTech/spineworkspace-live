@@ -19,6 +19,7 @@ IntegrateWise is built on a simple constitutional principle:
 > **Truth you own. AI you rent. Approval in between.**
 
 This means:
+
 - **Truth** is owned by the platform, not by models, user interfaces, or disconnected tools.
 - **AI** is a replaceable reasoning layer, not the authority center.
 - **Approval** is the control point that prevents automation from bypassing governance.
@@ -40,6 +41,7 @@ It is the continuity layer that sits above business systems and preserves the or
 The product category is **Organizational Continuity Infrastructure**.
 
 That category matters because it defines the platform's mission:
+
 - preserve operational truth,
 - retain decision context,
 - govern AI and automation,
@@ -59,12 +61,15 @@ The platform is governed by a single constitutional principle:
 This principle is the foundation of every architecture, product, and implementation decision.
 
 ### Truth you own
+
 Canonical operational truth lives in the platform's **Adaptive Spine**. Truth is not outsourced to language models, scattered across frontends, or fragmented across integrations. The Spine is the canonical substrate that owns entity state, relationships, lineage, signals, and operational truth.
 
 ### AI you rent
+
 AI models are treated as ephemeral reasoning engines. They can be replaced, upgraded, swapped, or omitted without changing the platform's identity. The AI layer is powerful, but it is not authoritative.
 
 ### Approval in between
+
 All important actions must pass through a governance gate before execution. AI may propose. Automation may prepare. Humans or policy may approve. But execution only happens after governance.
 
 This doctrine is what keeps the system trustworthy.
@@ -82,33 +87,43 @@ Observe → Understand → Propose → Govern → Execute → Writeback → Evid
 The LOOP is the platform's operating pattern. It turns raw events into durable continuity.
 
 ### Observe
+
 The platform collects signals from systems of record, connectors, users, workflows, and external events.
 
 ### Understand
+
 The platform resolves identity, context, relationships, and meaning. Data is normalized into operational objects.
 
 ### Propose
+
 The Twin reasons over context and generates recommendations, summaries, and action proposals.
 
 ### Govern
+
 Policies, evidence, and human approval determine whether an action may proceed.
 
 ### Execute
+
 Approved actions are carried out by workflow runtimes, connector actions, or automation packages.
 
 ### Writeback
+
 Execution results are written back to external systems where appropriate.
 
 ### Evidence Return
+
 Outcomes, logs, and artifacts are returned to the platform so the loop is auditable.
 
 ### Remember
+
 The platform records decision context, outcome context, and memory of what happened.
 
 ### Organize
+
 Knowledge is structured into reusable operational context, policies, patterns, and institutional learning.
 
 ### Learn
+
 The system refines future reasoning, proposals, and governance based on what happened.
 
 Every completed loop compounds continuity.
@@ -140,24 +155,31 @@ Workflow Runtime
 This architecture is layered so that concerns stay separated.
 
 ### Gateway
+
 The Gateway is the single public ingress point. All external access flows through it.
 
 ### Capability Engine
+
 The Capability Engine orchestrates business capabilities and platform actions. It is where shared business logic is exposed as durable platform capability.
 
 ### Projection Engine
+
 The Projection Engine transforms backend capability into persona-specific experiences. It adapts platform output to the needs of a customer success workspace, executive dashboard, sales environment, or any other projection.
 
 ### Adaptive Spine
+
 The Adaptive Spine is the canonical operational substrate. It stores and coordinates the platform's truth layer, including entities, relationships, signals, timeline, lineage, and evidence.
 
 ### Memory
+
 Memory is a separate system that compounds context over time. It stores decisions, reflections, work context, personal context, and organizational learning.
 
 ### Governance
+
 Governance applies policy, approval, evidence review, compliance checks, and audit controls.
 
 ### Workflow Runtime
+
 Workflow Runtime executes approved actions. It is where writeback, automation, and connector-driven execution happen.
 
 ---
@@ -167,6 +189,7 @@ Workflow Runtime executes approved actions. It is where writeback, automation, a
 The **Adaptive Spine** is the canonical continuity substrate.
 
 It owns:
+
 - Entity360,
 - identity resolution,
 - relationships,
@@ -193,6 +216,7 @@ That distinction is important.
 Truth is canonical operational state. Memory is compounding context.
 
 Memory includes:
+
 - personal memory,
 - work memory,
 - organizational memory,
@@ -214,6 +238,7 @@ The Twin is a **reasoning layer**.
 It is not the operating system. It is not the system of record. It is not the execution authority.
 
 The Twin can:
+
 - observe,
 - understand,
 - reason,
@@ -222,6 +247,7 @@ The Twin can:
 - and draft.
 
 The Twin cannot:
+
 - own truth,
 - bypass governance,
 - execute direct writeback,
@@ -240,6 +266,7 @@ Governance is the control plane.
 Nothing writes without governance.
 
 Every important action flows through:
+
 - proposal,
 - evidence,
 - policy,
@@ -249,6 +276,7 @@ Every important action flows through:
 Governance ensures that the platform remains trustworthy, auditable, and aligned with organizational intent.
 
 Governance owns:
+
 - policies,
 - human-in-the-loop review,
 - audit,
@@ -266,6 +294,7 @@ If a proposal cannot pass governance, it does not execute.
 Execution belongs to the **Workflow Runtime**.
 
 Workflows may use:
+
 - MCP,
 - browser agents,
 - APIs,
@@ -288,6 +317,7 @@ The Twin proposes. The workflow executes approved actions. This preserves the do
 Source systems remain authoritative.
 
 IntegrateWise does not replace:
+
 - CRM,
 - support tools,
 - finance systems,
@@ -302,38 +332,44 @@ That allows the organization to unify operational context without forcing every 
 
 ---
 
-## 11. Frontend Doctrine
+## 11. Workbench Doctrine
 
-The frontend is a **projection**.
+The Workbench is the primary operating surface of IntegrateWise.
 
-It is not the platform.
+People do not work inside applications. AI does not work inside applications. Governance does not happen inside applications. Everything operates through governed Workbenches that project continuity from the Adaptive Spine.
 
-There may be many frontends:
-- Customer Success,
-- Executive Cockpit,
-- Sales,
-- Marketing,
-- Finance,
-- Operations,
-- Engineering,
-- HR,
-- Legal,
-- Website Manager,
-- Knowledge,
-- AI Home,
-- Admin,
-- Customer Zero,
-- Mobile,
-- Desktop,
-- Browser Extension,
-- Embedded Widgets,
-- and experimental prototypes.
+Applications become capabilities rather than destinations. The Workbench is never the system of record, never owns canonical truth, and only projects governed context into the appropriate experience.
 
-Each frontend may expose a different subset of features depending on audience, workflow, licensing, or experimentation.
+The Workbench exists to eliminate operational fragmentation by bringing together context, memory, knowledge, intelligence, tasks, conversations, approvals, evidence, and actions into a continuous operating environment.
 
-They are all valid because they are projections over the same backend.
+Every Workbench is a projection:
 
-The backend does not care whether the request came from Sales or Executive. It serves capabilities through the same platform contracts.
+- No Workbench owns data.
+- No Workbench owns truth.
+- Every Workbench reads from the same governed platform.
+- Different Workbenches expose different perspectives over the same organizational continuity.
+
+Specialized Workbenches include:
+
+- **Human Workbench** — the primary workspace where people understand, decide, collaborate, approve, and act.
+- **Twin Workbench** — the reasoning workspace where the Twin observes, understands, reasons, drafts, explains, and proposes without bypassing governance.
+- **Governance Workbench** — the operational control plane for approvals, policies, evidence, lineage, confidence, audit, and governance decisions.
+- **Knowledge Workbench** — the projection for documentation, institutional memory, architecture, playbooks, and lessons learned.
+- **Domain Workbenches** — role-specific projections such as Executive, Customer Success, Sales, Finance, Engineering, Marketing, Operations, and HR.
+
+Constitutional principles:
+
+1. Every experience is a Workbench.
+2. Every Workbench is a projection.
+3. No Workbench owns canonical truth.
+4. Every Workbench consumes governed context.
+5. Specialized Workbenches share one Adaptive Spine.
+6. Governance protects all Workbenches equally.
+7. Applications remain replaceable; the Workbench remains consistent.
+
+This replaces the old Frontend Doctrine and any separate Human Workbench Doctrine. The Human Workbench is one specialized projection within the broader Workbench Doctrine, alongside the Twin, Governance, Knowledge, and role-specific Workbenches.
+
+See `docs/architecture/WORKBENCH_DOCTRINE.md` for the canonical Workbench Doctrine.
 
 ---
 
@@ -342,6 +378,7 @@ The backend does not care whether the request came from Sales or Executive. It s
 The backend is the permanent asset.
 
 It owns:
+
 - continuity,
 - cognition,
 - governance,
@@ -349,13 +386,15 @@ It owns:
 - memory,
 - and knowledge.
 
-The frontend owns:
+The Workbench layer owns:
+
 - rendering,
 - interaction,
 - local UI state,
 - and user experience.
 
 The backend follows these principles:
+
 - Gateway is the only public entry point.
 - Internal services communicate through platform contracts.
 - Capabilities are shared.
@@ -370,6 +409,7 @@ The backend follows these principles:
 ## 13. The Seven Agnostic Principles
 
 IntegrateWise is:
+
 - model agnostic,
 - provider agnostic,
 - runtime agnostic,
@@ -410,7 +450,9 @@ These laws should remain stable unless the platform's philosophy itself changes.
 To avoid drift between architecture, implementation, and planning, the documentation is divided into four permanent artifacts.
 
 ### 1. Platform Thesis (this document)
+
 Defines:
+
 - product identity,
 - doctrine,
 - the LOOP,
@@ -419,7 +461,9 @@ Defines:
 Changes only when the platform's constitutional assumptions change.
 
 ### 2. Canonical Architecture
+
 Defines:
+
 - backend topology,
 - gateway routes,
 - projection engine,
@@ -433,7 +477,9 @@ Defines:
 Changes only when the architecture changes.
 
 ### 3. Canonical State
+
 Defines:
+
 - what is implemented,
 - what is verified,
 - what is deployed,
@@ -443,7 +489,9 @@ Defines:
 Must be based on code and validation, not assumptions.
 
 ### 4. Sprint Plan
+
 Defines:
+
 - active implementation work,
 - current priorities,
 - and short-term delivery goals.
@@ -469,6 +517,7 @@ This separation is critical for trust.
 Data enters the platform through connectors, webhooks, syncs, user actions, or automated events.
 
 It is then:
+
 1. ingested,
 2. normalized,
 3. identity-resolved,
@@ -491,6 +540,7 @@ The platform does not merely store data. It turns data into operational memory, 
 The platform should expose a canonical API Gateway and a type-safe SDK.
 
 The SDK is the preferred way for frontends and clients to interact with the platform. It ensures that:
+
 - frontends remain thin,
 - business logic stays in the backend,
 - contract boundaries stay stable,
