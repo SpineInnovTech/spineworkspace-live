@@ -35,7 +35,26 @@ import {
   SyncRequestSchema,
 } from './api/v1/contract'
 
-const router = new Hono()
+/** Identity extracted from the verified JWT and shared across handlers. */
+type GatewayIdentity = {
+  userId: string
+  tenantId: string
+  role: string
+  scope: string
+  email: string
+  permissions?: string[]
+}
+
+/**
+ * Hono context variables set by middleware. `validated` holds the per-route
+ * Zod-parsed body (shape varies per endpoint, so it is a keyed record).
+ */
+type GatewayVariables = {
+  identity: GatewayIdentity
+  validated: Record<string, unknown>
+}
+
+const router = new Hono<{ Variables: GatewayVariables }>()
 
 // ============================================================================
 // MIDDLEWARE
@@ -77,6 +96,7 @@ router.use('*', async (c, next) => {
         role: payload.role,
         scope: payload.scope,
         email: payload.email,
+        permissions: payload.permissions,
       })
     } catch (error) {
       return c.json(
@@ -237,7 +257,7 @@ router.post('/api/v1/projection', async (c) => {
       projection: {
         workspace_id: body.workspace_id,
         tenant_id: body.tenant_id,
-        user_id: identity.user_id,
+        user_id: identity.userId,
         timestamp: new Date().toISOString(),
         overview: {
           health_score: 87,
@@ -641,7 +661,7 @@ router.post('/api/v1/proposals', validateRequest(ProposalCreateRequestSchema), a
     status: 'pending',
     requestedBy: identity.userId,
     createdAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString(),
+    expiresAt: new Date(Date.now() + Number(expiresIn) * 1000).toISOString(),
   })
 })
 
