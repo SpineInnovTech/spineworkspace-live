@@ -1,12 +1,12 @@
-import { getSession } from "@/lib/clerk-auth"
+import { getSession, getUserRole } from "@/lib/clerk-auth"
 import { redirect } from "next/navigation"
-import { HomeView } from "@/components/views/home-view"
+import { RoleAwareDashboardWrapper } from "@/components/views/role-aware-dashboard-wrapper"
 
 export const dynamic = "force-dynamic"
 
 export const metadata = {
   title: "Dashboard | IntegrateWise OS",
-  description: "Unified workspace dashboard",
+  description: "Role-aware unified workspace dashboard with L1 projection",
 }
 
 export default async function DashboardPage() {
@@ -16,5 +16,8 @@ export default async function DashboardPage() {
     redirect("/auth/login")
   }
 
-  return <HomeView />
+  // Get user's role from Clerk metadata via helper
+  const userRole = await getUserRole()
+
+  return <RoleAwareDashboardWrapper userRole={userRole} />
 }
