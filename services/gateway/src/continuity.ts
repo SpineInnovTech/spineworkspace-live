@@ -299,10 +299,15 @@ export class RecoveryManager {
     const plan = this.plans.find((p) => p.id === planId)
     if (!plan) return { success: false, duration: 0, details: "Plan not found" }
 
-    const recovery = {
+    const recovery: {
+      planId: string
+      startedAt: Date
+      completedAt?: Date
+      status: "in_progress" | "completed"
+    } = {
       planId,
       startedAt: new Date(),
-      status: "in_progress" as const,
+      status: "in_progress",
     }
 
     this.recoveryHistory.push(recovery)

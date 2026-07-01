@@ -1,7 +1,13 @@
-import { auth } from "@clerk/nextjs/server"
-import { clerkClient } from "@clerk/nextjs/server"
 import { NextRequest, NextResponse } from "next/server"
+import { createSdk, session } from "@descope/nextjs-sdk/server"
 import type { UserRole } from "@/lib/workbench-projections"
+
+function getSdk() {
+  return createSdk({
+    projectId: process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID,
+    managementKey: process.env.DESCOPE_MANAGEMENT_KEY,
+  })
+}
 
 /**
  * GET /api/users/[userId]/role
@@ -9,19 +15,21 @@ import type { UserRole } from "@/lib/workbench-projections"
  */
 export async function GET(
   req: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId: sessionUserId } = await auth()
+    const { userId } = await params
+    const sessionUser = await session()
 
-    if (!sessionUserId) {
+    if (!sessionUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const user = await clerkClient.users.getUser(params.userId)
-    const role = (user.publicMetadata?.role as UserRole) || "sales_rep"
+    const sdk = getSdk()
+    const { data: user } = await sdk.management.user.loadByUserId(userId)
+    const role = (user?.roleNames?.[0] as UserRole) || "sales_rep"
 
-    return NextResponse.json({ role, userId: params.userId })
+    return NextResponse.json({ role, userId })
   } catch (error) {
     console.error("[api/users/role] Error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
@@ -34,12 +42,13 @@ export async function GET(
  */
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId: sessionUserId } = await auth()
+    const { userId } = await params
+    const sessionUser = await session()
 
-    if (!sessionUserId) {
+    if (!sessionUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -73,14 +82,18 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid role" }, { status: 400 })
     }
 
-    // Update user's public metadata
-    await clerkClient.users.updateUser(params.userId, {
-      publicMetadata: {
-        role,
-      },
+    const sdk = getSdk()
+
+    // Persist the role via Descope project-level roles
+    const { error } = await sdk.management.user.update(userId, {
+      roles: [role],
     })
 
-    return NextResponse.json({ role, userId: params.userId, updated: true })
+    if (error) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 })
+    }
+
+    return NextResponse.json({ role, userId, updated: true })
   } catch (error) {
     console.error("[api/users/role] Error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })

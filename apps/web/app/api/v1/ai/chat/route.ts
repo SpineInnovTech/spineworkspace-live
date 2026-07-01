@@ -21,7 +21,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getAuth } from '@clerk/nextjs/server'
+import { session } from '@descope/nextjs-sdk/server'
 
 interface ChatRequest {
   message: string
@@ -42,7 +42,8 @@ interface ChatResponse {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const { userId } = await getAuth(req)
+    const authInfo = await session()
+    const userId = authInfo?.token.sub
 
     if (!userId) {
       return NextResponse.json(

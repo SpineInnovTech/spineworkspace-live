@@ -7,7 +7,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getAuth } from '@clerk/nextjs/server'
+import { session } from '@descope/nextjs-sdk/server'
 
 interface CaptureMemoryRequest {
   type: 'conversation' | 'insight' | 'decision' | 'pattern' | 'workflow'
@@ -36,7 +36,8 @@ interface MemoryListQuery {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const { userId } = await getAuth(req)
+    const authInfo = await session()
+    const userId = authInfo?.token.sub
 
     if (!userId) {
       return NextResponse.json(
@@ -84,7 +85,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    const { userId } = await getAuth(req)
+    const authInfo = await session()
+    const userId = authInfo?.token.sub
 
     if (!userId) {
       return NextResponse.json(
