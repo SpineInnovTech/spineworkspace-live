@@ -45,10 +45,34 @@ export interface IntegrationManagerContext {
 
 export interface EnableIntegrationInput {
   provider: IntegrationProvider
-  /** Requested scopes for THIS integration (subset of what the policy allows). */
+  /**
+   * Fine-grained provider scopes THIS integration requests from the adapter
+   * (e.g. "read:accounts"). These are how a capability is fulfilled — they are
+   * NOT checked 1:1 against the policy.
+   */
   scopes: string[]
+  /**
+   * The coarse policy capability this integration requires (e.g. "read:crm").
+   * Validated against ConnectionPolicy.allowed_scopes. Inferred from the
+   * provider when omitted.
+   */
+  capability?: string
   /** Override adapter selection; defaults to resolveAdapterKind(provider). */
   adapter?: Integration["adapter"]
+}
+
+/** Coarse policy capability a provider requires by default. */
+const PROVIDER_CAPABILITY: Record<string, string> = {
+  salesforce: "read:crm",
+  hubspot: "read:crm",
+  slack: "read:comms",
+  notion: "read:docs",
+  github: "read:code",
+  linear: "read:issues",
+}
+
+export function capabilityForProvider(provider: IntegrationProvider): string {
+  return PROVIDER_CAPABILITY[String(provider)] ?? "read:crm"
 }
 
 export interface SyncResult {
@@ -107,13 +131,13 @@ export class IntegrationManager {
       )
     }
 
-    // Every requested scope must be permitted by the connection policy.
-    const disallowed = input.scopes.filter(
-      (scope) => !isScopeAllowed(scope, this.policy.allowed_scopes),
-    )
-    if (disallowed.length > 0) {
+    // The integration's coarse capability must be granted by the connection
+    // policy. Fine-grained provider scopes are how that capability is fulfilled
+    // and are passed through to the adapter, not policy-checked individually.
+    const capability = input.capability ?? capabilityForProvider(input.provider)
+    if (!isScopeAllowed(capability, this.policy.allowed_scopes)) {
       throw new Error(
-        `Scopes not permitted by connection policy: ${disallowed.join(", ")}`,
+        `Capability "${capability}" (for ${input.provider}) is not permitted by the connection policy`,
       )
     }
 

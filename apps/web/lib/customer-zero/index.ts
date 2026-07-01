@@ -26,8 +26,19 @@ export {
   IntegrationManager,
   createEcosystemConnection,
   isScopeAllowed,
+  capabilityForProvider,
   type IntegrationManagerContext,
   type EnableIntegrationInput,
   type SyncResult,
 } from "./integration-manager"
 export { CUSTOMER_ZERO_CONFIG, type CustomerZeroConfig } from "./customer-zero.config"
+export {
+  runActivation,
+  InMemorySpineSink,
+  type ActivationInput,
+  type ActivationDeps,
+  type ActivationResult,
+} from "./activation"
+export { createDemoActivationDeps } from "./demo-deps"
+export { NangoAdapter } from "./adapters/nango-adapter"
+export { createStubNangoClient } from "./adapters/stub-nango-client"
