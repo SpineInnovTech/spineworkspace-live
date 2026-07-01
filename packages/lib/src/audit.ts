@@ -63,7 +63,7 @@ function createDbClient(_dbUrl?: string): AnySupabaseClient | null {
 /**
  * Log a general audit event to the audit_logs table (best-effort; D1 spine_audit_log is canonical for Spine events).
  */
-export async function logAuditEvent(dbUrl: string | undefined, event: AuditEvent): Promise<void> {
+export async function logAuditEvent(dbUrl?: string, event: AuditEvent): Promise<void> {
   const supabase = createDbClient(dbUrl);
   if (!supabase) {
     // Desupabase: no-op or console (real audit goes via folder-watcher / pipeline to D1 spine_audit_log)
@@ -96,7 +96,7 @@ export async function logAuditEvent(dbUrl: string | undefined, event: AuditEvent
  * Log a governance decision to the governance_audit_log table
  */
 export async function logGovernanceEvent(
-  dbUrl: string | undefined,
+  dbUrl?: string,
   event: GovernanceAuditEvent
 ): Promise<void> {
   const supabase = createDbClient(dbUrl);
@@ -128,7 +128,7 @@ export async function logGovernanceEvent(
 /**
  * Log a billing event to the billing_audit_log table (billing slice last)
  */
-export async function logBillingEvent(dbUrl: string | undefined, event: BillingAuditEvent): Promise<void> {
+export async function logBillingEvent(dbUrl?: string, event: BillingAuditEvent): Promise<void> {
   const supabase = createDbClient(dbUrl);
   if (!supabase) {
     return;

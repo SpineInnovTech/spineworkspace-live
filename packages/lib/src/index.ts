@@ -19,9 +19,3 @@ export * from "./circuit-breaker";
 export * from "./db-gate";
 export * from "./outbox";
 export * from "./ai-provider";
-
-// Dashboard DTO (single contract for frontend)
-export * from "./workspace-dashboard";
-
-// Gateway SDK (business operations, not services)
-export * from "./gateway-sdk";

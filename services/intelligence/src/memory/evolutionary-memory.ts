@@ -19,7 +19,7 @@ export interface EvolutionaryEvent {
 
 export interface IntelligenceEnv {
   D1: D1Database;
-  AI_SEARCH?: any; // AI Search Namespace (optional — semantic vector sink is guarded; write skips gracefully when absent)
+  AI_SEARCH: any; // AI Search Namespace
   OPENROUTER_API_KEY?: string;
   OPENAI_API_KEY?: string;
 }

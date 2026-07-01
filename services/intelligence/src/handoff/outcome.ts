@@ -6,8 +6,7 @@
  * triggers state transition, and emits return-loop event for memory promotion.
  */
 
-import { type HandoffState } from "@integratewise/types";
-import { OutcomeEventSchema } from "./outcome-ingestion.js";
+import { OutcomeEventSchema, type HandoffState } from "@integratewise/types";
 import { transitionTo } from "./state-machine.js";
 
 export interface OutcomeEnv {
@@ -32,7 +31,7 @@ export async function handleOutcomeIngestion(
 
   const input = parsed.data;
   const now = new Date().toISOString();
-  const eventId = `oe-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const eventId = input.id || `oe-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
   // 1. Verify the handoff package exists and belongs to this tenant
   const pkg = await env.D1.prepare(

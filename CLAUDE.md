@@ -1,17 +1,10 @@
 # IntegrateWise — IW Continuity Bridge Agent Guide
 
-> **Platform Constitution v1.0 — FROZEN** | Architecture v3.8.0 | Last updated June 27, 2026
-> This document is constitutionally frozen. Future work adds connectors, capabilities, runtimes, projections, or products — not new architectural layers.
+> **Architecture v3.7 (June 2026 state)** — last updated June 11, 2026
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
 > **Authority:** This guide must stay consistent with the constitutional doctrine in
 > `IntegrateWise - Memory/Intake/AGENTS.md`. If anything here conflicts with a locked
 > DECISION there, the constitutional doc wins — fix this file.
->
-> **v3.8.0 additions over v3.7 (June 19, 2026):**
-> DECISION 24 — 24-hour product completion mandate (all de-Supabase + D1 routing + CZ verification).
-> DECISION 25 — Mandatory session-prep + spine audit pipeline for all agents (audit-spine-*.jsonl).
-> DECISION 26 — CF AI Gateway is the primary inference contract; no direct model calls in workers.
-> DECISION 27 — Agent MCP surfaces and permissions locked (mcp.integratewise.ai scope enforcement).
 
 ## Repository Overview
 
@@ -68,56 +61,25 @@ integratewise-live/
 
 ## Architecture
 
-> **Canonical reference:** Platform Architecture v1.0 (FINAL) — "INTEGRATEWISE CONTINUITY BRIDGE"
-> Subtitle: *The Continuity Platform for Humans, AI, Agents and Connected Systems*
-> Prior L0–L7 user layer model is still valid for UI surfaces; the 16-component model below is the full platform view.
+**Layer Stack (canonical — `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`):**
 
-**16-Component Platform Architecture (v1.0 FINAL):**
+- **L0 Onboarding** — identity, workspace, sources → Spine hydration (includes the "Building your Spine…" loader sub-step)
+- **L0.5 Always-On Operating Layer** — system health, jobs, routing, policies, guardrails, continuity. No UI; outputs surface in L1/L2. (`iw-agent-runtime` crons/DO alarms + `services/workflow`)
+- **L1 User Workbench** — Personal + Work role-scoped projections
+- **L2 Intelligence Overlay** — ⌘J Awareness Drawer (signals, approvals, context)
+- **L3 Twin Workbench** — native chat surface on Cloudflare AI SDK runtime (`twin-workbench.tsx` + `hooks/use-twin-chat.ts`, streaming `POST /api/v1/cognitive/twin/:userId/chat`). NO OpenWebUI, NO Agent Zero. Pending: reroute remaining "Open Twin" entry points (which still open OWUI) to the native surface; add voice + proposals-in-context
+- **L4 Knowledge Workbench** — connected knowledge ecosystem (projection only; truth stays in Spine)
+- **L5 Operations Workbench** — plan execution sequences, track operational state
+- **L6 Execution / Handoff Workbench** — dispatch approved work / hand off playbooks
+- **L7 Governance Workbench** — approvals, proposals, promotions, evidence, audit (HARD GATE)
 
-| # | Component | What it does |
-|---|-----------|-------------|
-| 0 | **Tenant Lifecycle** | Voice/Clerk → Tenant Record (D1) → Schema AI → Connector (Nango) → Schema AI payload → Spine Hydration → First Entity written |
-| 1 | **Customer Ecosystem** | All connected tools: CRM, Comms, Engineering, Finance, Support, Productivity, Data & AI, Storage, Custom APIs |
-| 2 | **Surface Layer** | Frontends — disposable, replaceable, white-labelable. Five surface archetypes: Adaptive Workbench · Projection Applications · Embedded Experiences · Partner Applications · White-label Experiences. (Implementation choices — hosting, framework — are a separate operations document.) |
-| 3 | **Gateway Layer** | ONE Worker: `integratewise-gateway`. 10 contract endpoints. Auth: API Keys (external) + JWT (internal). Rate limit / quotas. |
-| 4 | **Identity & Organization** | Orgs · Tenants · Users · Roles & Permissions · API Keys · Service Identities |
-| 5 | **Continuity Bridge** | Connect & Sync: Connector Pool (Nango) · OAuth & Token Vault · MCP Pool (Servers) · Discovery Catalog · Sync & Webhooks · Change Capture · Normalization Engine · Schema AI |
-| 6 | **Adaptive Spine** | System of Record: Canonical Schema (the heart — defines every entity type, field, and relationship) · Entity360 Canonical Entities · Relationships Graph · Signals (Events & State) · Goals & Outcomes · Metrics & KPIs · Lineage & Audit Links |
-| 7 | **Context Assembly** | Intelligence Fabric: Entity Resolution · Memory Retrieval · Relationship Traversal · Tool Retrieval · Capability Discovery · Prompt Assembly · Context Window · Context Window Optimization · Evidence Retrieval |
-| 8 | **Adaptive Memory** | Boundaries & Ownership: Personal (user-owned, private) · Work (team/project, scoped) · Organization (org-wide, institutional) · AI/Twin (model & agent memory) · Relationship (people, accounts, interactions) |
-| 9 | **Capability Engine** | What can be done — business capability domains: Customer Success · Sales · Finance · Operations · Productivity · Executive · Architecture · Developer |
-| 10 | **Governance Layer** | Approval & Control: Proposal Engine · Approvals (HITL) · Policies & Rules · Confidence Scoring · Evidence & Justification · Audit & Lineage · Escalation Rules · Versioning & History |
-| 11 | **Capability Runtime** | Execution Layer — what "runtime" means is execution context per capability type. Runtimes: MCP Runtime (Tool Servers) · ADK Runtime (Agent Dev & Orchestration) · Workflow Runtime (Plans, Flows, Automations) · Agent Runtime (Execution & Coordination) · Event Runtime (reactive event processing) · Scheduled Runtime (cron, alarms, deferred jobs). Execution providers: Tool · Event · Queue · Scheduler · External Provider |
-| 12 | **Projection Engine** | Orchestrates how every capability appears for a given context. Six responsibilities: Capability Resolution · Layout Composition · Navigation Composition · Widget Composition · Command Composition · Permission Resolution. Reads from Projection Registry (layer 13) as its configuration. |
-| 13 | **Projection Registry** | Configuration for the Projection Engine — lens definitions: SaLens · CS Lens · Finance Lens · Executive Lens · Architecture Lens · Governance Lens · Personal Lens · Developer Lens. Every capability projected differently per role, device, and surface. |
-| 14 | **Registry Layer** | Discovery & Catalog: Connector Registry · MCP Registry · Tool Registry · Capability Registry · Skill Registry · Agent Registry · Provider Registry · Endpoint Registry · Schema Registry · Schema & Governance Policies |
-| 15 | **Continuity Engine** | The Lifecycle — 7 stages: 1. Memory Intake (everything observed becomes observation) → 2. Classification (what kind of signal?) → 3. Validation (evidence, confidence, policy-compliant?) → 4. Promotion (human approval if needed) → 5. Memory Store (persisted institutional memory) → 6. Continuity Graph (everything connected with meaning) → 7. Memory Decay (not everything lives forever — observations expire, decisions live long, hypotheses versioned, noise discarded) |
-| 16 | **Data & Infrastructure** | Durable & Owned: D1 (Spine DB, canonical truth, ACID, partitioned, append-only) · Durable Objects (twin state, workflows, coordination) · KV (sessions, cache, hot projections, entity views, aggregates) · R2 (files, artifacts, raw events, workflow data, audit logs) · Vectorize (embeddings, semantic index, hybrid search, RAG foundation) · AI Search (docs, full text, quick retrieval) · Queues (events, ingest jobs, async workflows, retries, DLQ) |
-| 17 | **Endpoint Registry** | Living contract registry — in Spine Cache (KV) + D1. The canonical source consumed by: Gateway · Projection Engine · Agents · SDKs · Documentation · Tests · Marketplace · Client generators. Columns: Path & Method · Service Owner · Auth Type · Version · Description · Status · Surface Access · When · Change Summary |
+**Engine Loop:** LOAD → NORMALIZE → STORE (Spine) → THINK → REVIEW & APPROVE (GOVERN) → ACT → REPEAT
 
-**Gateway Contract Primitives (Layer 3 — 10 platform capabilities):**
-Entity · Memory · Twin · Signals · Insights · Predictions · Handoff · Stream · MCP · Health.
-*The Gateway exposes platform capabilities, not backend implementation. Each primitive maps to one surface contract; routing to downstream workers is an internal concern.*
+**Three Data Flows:** Flow A (Structured Tool Data) | Flow B (Unstructured Docs) | Flow C (AI Chat via MCP — always HITL)
 
-**Continuity Engine Lifecycle:** INTAKE → CLASSIFY → VALIDATE → PROMOTE → STORE → GRAPH → DECAY
+**8-Stage Normalizer:** Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer
 
-**Govern is a HARD GATE:** No approval token (`x-approval-token`) = No execution. No exceptions.
-
-**Cross-Cutting (Always On):** Security (WAF/Rate Limit, DDoS, TLS, Secrets CF, Zero Trust) · Observability (Logs, Metrics, Traces, Alerts, Audit Trails) · Reliability (Idempotency, Retries, DLQ, Backpressure) · Compliance (Audit & Lineage, Data Retention, Field Level Security, Encryption, Tenant Isolation)
-
-**Nango (Credential Wall):** OAuth tokens per tool + org · Per-tenant/per-tool isolation · Refresh/rotation/revocation · Proxy requests to external APIs
-
-**Locked Decisions (v3.8.0):**
-
-*Architectural — rarely change; define what the platform is:*
-- **DECISION 22** — 100% Cloudflare product plane (D1/KV/R2/Vectorize/AI Search/DO). No Supabase, no n8n, no OpenWebUI, no VPS in the product.
-- **DECISION 23** — Product name = IW Continuity Bridge. "Knowledge Workspace" is a plain-language descriptor only.
-- **DECISION 26** — CF AI Gateway is the primary inference contract. No direct model calls in workers.
-- **DECISION 27** — Agent MCP surfaces and permissions locked at `mcp.integratewise.ai` with scope enforcement.
-
-*Operational — may evolve; define how the platform is built right now:*
-- **DECISION 24** — 24-hour product completion mandate (de-Supabase migration, D1 routing, Customer Zero verification).
-- **DECISION 25** — Mandatory session-prep and spine audit pipeline for all agents (audit-spine-*.jsonl per session).
+**Govern is a HARD GATE:** No approval token = No execution. No exceptions.
 
 ### Dashboard data path (D1-direct projections — "first victory")
 
@@ -216,5 +178,5 @@ npx wrangler deploy --config wrangler.toml
 
 ---
 
-**Last Updated:** June 27, 2026
-**Architecture Version:** 3.8.0 (June 2026 state — includes DECISIONS 24–27)
+**Last Updated:** June 11, 2026
+**Architecture Version:** 3.7 (June 2026 state)

@@ -73,7 +73,7 @@ export interface Env {
   AGENT_COLONY: Workflow;
   TRIAGE_WORKFLOW: Workflow;
   AI: Ai; // Cloudflare Workers AI binding (used by ai-router)
-  AI_SEARCH?: any; // Cloudflare AI Search binding (optional — RAG/semantic sink degrades gracefully when absent; all call sites are guarded)
+  AI_SEARCH: any; // Cloudflare AI Search bindings
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
   MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
   OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
@@ -162,70 +162,6 @@ export default {
         );
 
         return new Response(JSON.stringify({ success: true, data: response }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      } catch (err: any) {
-        return new Response(JSON.stringify({ error: err.message }), {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    // OpenAI-compatible chat completions — the canonical reasoning entrypoint.
-    // Called internally by the Twin (gatewayChat → INTELLIGENCE.fetch) and by
-    // ai-router. Returns native OpenAI shape: { choices: [{ message }], model }.
-    // Without this route the Twin silently degraded to the Workers AI fallback
-    // model on every turn (ignoring DEFAULT_CHAT_MODEL).
-    if (url.pathname === "/v1/chat/completions" && request.method === "POST") {
-      try {
-        const body = (await request.json()) as {
-          model?: string;
-          messages: Array<{ role: string; content: string }>;
-          temperature?: number;
-          max_tokens?: number;
-        };
-
-        if (!env.OPENROUTER_API_KEY) {
-          return new Response(
-            JSON.stringify({ error: "OPENROUTER_API_KEY not configured" }),
-            { status: 503, headers: { "Content-Type": "application/json" } }
-          );
-        }
-
-        // Normalize model id: callers pass "openrouter/openai/gpt-5-mini";
-        // OpenRouter expects the provider-qualified id without the leading "openrouter/".
-        const requestedModel = body.model || "openai/gpt-5-mini";
-        const orModel = requestedModel.replace(/^openrouter\//, "");
-
-        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://integratewise.ai",
-            "X-Title": "IntegrateWise Twin",
-          },
-          body: JSON.stringify({
-            model: orModel,
-            messages: body.messages,
-            temperature: body.temperature ?? 0.7,
-            max_tokens: body.max_tokens ?? 1500,
-          }),
-        });
-
-        if (!response.ok) {
-          const detail = await response.text();
-          return new Response(
-            JSON.stringify({ error: `OpenRouter error ${response.status}`, detail }),
-            { status: 502, headers: { "Content-Type": "application/json" } }
-          );
-        }
-
-        // OpenRouter already returns the OpenAI chat/completions shape — pass through.
-        const data = await response.json();
-        return new Response(JSON.stringify(data), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         });
