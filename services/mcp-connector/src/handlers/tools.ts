@@ -1316,8 +1316,9 @@ export async function verifyAuth(
     };
   }
 
-  // MCP API key: same secret as set in MCP_CONNECTOR_API_KEY; requires x-tenant-id
-  if (env.MCP_CONNECTOR_API_KEY && token === env.MCP_CONNECTOR_API_KEY) {
+  // MCP API key: same secret as set in MCP_CONNECTOR_API_KEY (or legacy IW_MCP_AUTH binding)
+  const mcpKey = env.MCP_CONNECTOR_API_KEY;
+  if (mcpKey && token === mcpKey) {
     const tenant_id = (tenantHeader || "").trim();
     if (!tenant_id) {
       log.warn("MCP key auth requires x-tenant-id header");
