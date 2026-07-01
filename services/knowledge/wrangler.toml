@@ -92,6 +92,10 @@ binding = "AI"
 binding = "VECTORIZE_INDEX"
 index_name = "integratewise-knowledge"
 
+[[vectorize]]
+binding = "AI_SEARCH"
+index_name = "integratewise-knowledge"
+
 # Triage Center AI: single hourly tick drives hourly/daily/weekly tiers.
 # handleScheduled() in memory-consolidator.ts derives the tier from UTC time,
 # so one cron is sufficient (do NOT add duplicate crons per tier).
@@ -150,6 +154,10 @@ binding = "AI"
 # Vectorize binding for test
 [[env.test.vectorize]]
 binding = "VECTORIZE_INDEX"
+index_name = "integratewise-knowledge"
+
+[[env.test.vectorize]]
+binding = "AI_SEARCH"
 index_name = "integratewise-knowledge"
 
 # Durable Objects for test
@@ -218,6 +226,10 @@ binding = "AI"
 # Vectorize binding for prod
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
+index_name = "integratewise-knowledge"
+
+[[env.prod.vectorize]]
+binding = "AI_SEARCH"
 index_name = "integratewise-knowledge"
 
 # Durable Objects for prod

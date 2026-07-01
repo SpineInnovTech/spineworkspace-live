@@ -1,6 +1,6 @@
 /**
  * @integratewise/sdk — Client Interface
- * 
+ *
  * This is the public API every frontend uses.
  * Stable across all tools (Lovable, v0, Replit, Electron, Next.js).
  */
@@ -36,188 +36,186 @@ import type {
   ListOptions,
   CreateEntityRequest,
   UpdateEntityRequest,
-} from './types'
+} from "./types";
 
 export class IntegrateWise {
-  private baseUrl: string
-  private tenant: string
-  private identity: string
-  private runtime: string
-  private timeout: number
+  private baseUrl: string;
+  private tenant: string;
+  private identity: string;
+  private runtime: string;
+  private timeout: number;
 
   constructor(options: IntegrateWiseClientOptions) {
-    this.baseUrl = options.baseUrl || 'https://api.integratewise.ai'
-    this.tenant = options.tenant
-    this.identity = options.identity
-    this.runtime = options.runtime
-    this.timeout = options.timeout || 30000
+    this.baseUrl = options.baseUrl || "https://api.integratewise.ai";
+    this.tenant = options.tenant;
+    this.identity = options.identity;
+    this.runtime = options.runtime;
+    this.timeout = options.timeout || 30000;
   }
 
   // =========================================================================
   // ENTITY CRUD
   // =========================================================================
 
-  async accounts = {
+  accounts = {
     list: (filters?: ListOptions): Promise<PlatformResponse<Entity[]>> => {
-      return this._request('read', '/capabilities/accounts-list', { filters })
+      return this._request("read", "/capabilities/accounts-list", { filters });
     },
     get: (id: EntityId): Promise<PlatformResponse<Entity>> => {
-      return this._request('read', `/entities/${id}`, {})
+      return this._request("read", `/entities/${id}`, {});
     },
     create: (data: CreateEntityRequest): Promise<PlatformResponse<Entity>> => {
-      return this._request('write', '/capabilities/accounts-create', { data })
+      return this._request("write", "/capabilities/accounts-create", { data });
     },
     update: (id: EntityId, data: UpdateEntityRequest): Promise<PlatformResponse<Entity>> => {
-      return this._request('write', `/entities/${id}`, { data })
+      return this._request("write", `/entities/${id}`, { data });
     },
     health: (id: EntityId): Promise<PlatformResponse<{ score: number; status: string }>> => {
-      return this._request('read', '/capabilities/account-health', { account: id })
+      return this._request("read", "/capabilities/account-health", { account: id });
     },
     renewalRisk: (id: EntityId): Promise<PlatformResponse<{ risk: number; signals: string[] }>> => {
-      return this._request('read', '/capabilities/renewal-risk', { account: id })
+      return this._request("read", "/capabilities/renewal-risk", { account: id });
     },
-  }
+  };
 
-  async contacts = {
+  contacts = {
     list: (filters?: ListOptions): Promise<PlatformResponse<Entity[]>> => {
-      return this._request('read', '/capabilities/contacts-list', { filters })
+      return this._request("read", "/capabilities/contacts-list", { filters });
     },
     get: (id: EntityId): Promise<PlatformResponse<Entity>> => {
-      return this._request('read', `/entities/${id}`, {})
+      return this._request("read", `/entities/${id}`, {});
     },
     create: (data: CreateEntityRequest): Promise<PlatformResponse<Entity>> => {
-      return this._request('write', '/capabilities/contacts-create', { data })
+      return this._request("write", "/capabilities/contacts-create", { data });
     },
-  }
+  };
 
-  async companies = {
+  companies = {
     list: (filters?: ListOptions): Promise<PlatformResponse<Entity[]>> => {
-      return this._request('read', '/capabilities/companies-list', { filters })
+      return this._request("read", "/capabilities/companies-list", { filters });
     },
     get: (id: EntityId): Promise<PlatformResponse<Entity>> => {
-      return this._request('read', `/entities/${id}`, {})
+      return this._request("read", `/entities/${id}`, {});
     },
-  }
+  };
 
-  async opportunities = {
+  opportunities = {
     list: (filters?: ListOptions): Promise<PlatformResponse<Entity[]>> => {
-      return this._request('read', '/capabilities/opportunities-list', { filters })
+      return this._request("read", "/capabilities/opportunities-list", { filters });
     },
     get: (id: EntityId): Promise<PlatformResponse<Entity>> => {
-      return this._request('read', `/entities/${id}`, {})
+      return this._request("read", `/entities/${id}`, {});
     },
-  }
+  };
 
   // =========================================================================
   // IDENTITY & AUTH
   // =========================================================================
 
-  async users = {
+  users = {
     me: (): Promise<PlatformResponse<{ id: string; email: string; name: string }>> => {
-      return this._request('read', '/auth/me', {})
+      return this._request("read", "/auth/me", {});
     },
     tenant: (): Promise<PlatformResponse<{ id: string; name: string; role: string }>> => {
-      return this._request('read', '/auth/tenant', {})
+      return this._request("read", "/auth/tenant", {});
     },
-  }
+  };
 
   // =========================================================================
   // ENTITY360: Joins entity + memory + signals + capabilities
   // =========================================================================
 
   async entity360(id: EntityRef): Promise<PlatformResponse<EntityBundle>> {
-    return this._request('read', `/entity360/${id}`, {})
+    return this._request("read", `/entity360/${id}`, {});
   }
 
   // =========================================================================
   // CAPABILITY DISCOVERY & EXECUTION
   // =========================================================================
 
-  async capabilities = {
+  capabilities = {
     list: (): Promise<PlatformResponse<Capability[]>> => {
-      return this._request('read', '/capabilities', {})
+      return this._request("read", "/capabilities", {});
     },
     describe: (id: CapabilityId): Promise<PlatformResponse<Capability>> => {
-      return this._request('read', `/capabilities/${id}`, {})
+      return this._request("read", `/capabilities/${id}`, {});
     },
-  }
+  };
 
   async capability<T = unknown>(
     id: CapabilityId,
     args: Record<string, unknown>
   ): Promise<PlatformResponse<T>> {
-    return this._request('execute', `/capabilities/${id}`, { args })
+    return this._request("execute", `/capabilities/${id}`, { args });
   }
 
   // =========================================================================
   // MEMORY & KNOWLEDGE
   // =========================================================================
 
-  async memory = {
+  memory = {
     write: (
       scope: MemoryScope,
       content: unknown,
       entity?: EntityRef
     ): Promise<PlatformResponse<MemoryRef>> => {
-      return this._request('write', '/memory', { scope, content, entity })
+      return this._request("write", "/memory", { scope, content, entity });
     },
     read: (ref: MemoryRef): Promise<PlatformResponse<Memory>> => {
-      return this._request('read', `/memory/${ref}`, {})
+      return this._request("read", `/memory/${ref}`, {});
     },
-    search: (
-      query: SearchQuery
-    ): Promise<PlatformResponse<MemorySearchResult>> => {
-      return this._request('search', '/memory/search', query)
+    search: (query: SearchQuery): Promise<PlatformResponse<MemorySearchResult>> => {
+      return this._request("search", "/memory/search", query);
     },
-  }
+  };
 
-  async knowledge = {
+  knowledge = {
     search: (q: string, topK?: number): Promise<PlatformResponse<any[]>> => {
-      return this._request('search', '/knowledge/search', { q, topK })
+      return this._request("search", "/knowledge/search", { q, topK });
     },
-  }
+  };
 
   // =========================================================================
   // PROPOSALS & APPROVALS
   // =========================================================================
 
-  async proposals = {
+  proposals = {
     list: (filters?: ListOptions): Promise<PlatformResponse<Proposal[]>> => {
-      return this._request('read', '/proposals', { filters })
+      return this._request("read", "/proposals", { filters });
     },
     get: (id: ProposalId): Promise<PlatformResponse<Proposal>> => {
-      return this._request('read', `/proposals/${id}`, {})
+      return this._request("read", `/proposals/${id}`, {});
     },
     create: (
       capability: CapabilityId,
       args: Record<string, unknown>,
       rationale: string
     ): Promise<PlatformResponse<Proposal>> => {
-      return this._request('write', '/proposals', { capability, args, rationale })
+      return this._request("write", "/proposals", { capability, args, rationale });
     },
     approve: (id: ProposalId, reason?: string): Promise<PlatformResponse<Approval>> => {
-      return this._request('write', `/proposals/${id}/approve`, { reason })
+      return this._request("write", `/proposals/${id}/approve`, { reason });
     },
     deny: (id: ProposalId, reason: string): Promise<PlatformResponse<Approval>> => {
-      return this._request('write', `/proposals/${id}/deny`, { reason })
+      return this._request("write", `/proposals/${id}/deny`, { reason });
     },
     execute: (id: ProposalId): Promise<PlatformResponse<any>> => {
-      return this._request('execute', `/proposals/${id}/execute`, {})
+      return this._request("execute", `/proposals/${id}/execute`, {});
     },
-  }
+  };
 
-  async governance = {
+  governance = {
     policy: (capabilityId: CapabilityId): Promise<PlatformResponse<any>> => {
-      return this._request('read', `/governance/capabilities/${capabilityId}/policy`, {})
+      return this._request("read", `/governance/capabilities/${capabilityId}/policy`, {});
     },
-  }
+  };
 
   // =========================================================================
   // PROVIDER ACTIONS & TOOLS
   // =========================================================================
 
   async tool(id: ToolRef, args: Record<string, unknown>): Promise<PlatformResponse<any>> {
-    return this._request('execute', `/tools/${id}`, { args })
+    return this._request("execute", `/tools/${id}`, { args });
   }
 
   async provider(
@@ -225,17 +223,20 @@ export class IntegrateWise {
     args: Record<string, unknown>,
     idempotencyKey?: string
   ): Promise<PlatformResponse<any>> {
-    return this._request('write', `/providers/${id}`, { args, idempotencyKey })
+    return this._request("write", `/providers/${id}`, { args, idempotencyKey });
   }
 
-  async workflow = {
-    start: (ref: WorkflowRef, args: Record<string, unknown>): Promise<PlatformResponse<WorkflowHandle>> => {
-      return this._request('execute', `/workflows/${ref}/start`, { args })
+  workflow = {
+    start: (
+      ref: WorkflowRef,
+      args: Record<string, unknown>
+    ): Promise<PlatformResponse<WorkflowHandle>> => {
+      return this._request("execute", `/workflows/${ref}/start`, { args });
     },
     status: (handle: string): Promise<PlatformResponse<WorkflowHandle>> => {
-      return this._request('read', `/workflows/${handle}/status`, {})
+      return this._request("read", `/workflows/${handle}/status`, {});
     },
-  }
+  };
 
   // =========================================================================
   // NOTIFICATIONS & SIGNALS
@@ -244,12 +245,14 @@ export class IntegrateWise {
   notifications = {
     subscribe: (topic: string, handler: (payload: any) => void): (() => void) => {
       // WebSocket subscription pattern
-      return () => { /* unsubscribe */ }
+      return () => {
+        /* unsubscribe */
+      };
     },
     publish: async (topic: string, payload: any): Promise<void> => {
-      await this._request('write', `/notifications/${topic}`, { payload })
+      await this._request("write", `/notifications/${topic}`, { payload });
     },
-  }
+  };
 
   signals = {
     observe: async function* (pattern: string): AsyncIterable<Signal> {
@@ -258,38 +261,38 @@ export class IntegrateWise {
         type: pattern,
         payload: {},
         timestamp: Date.now(),
-      }
+      };
     },
-  }
+  };
 
   // =========================================================================
   // STRATEGY & ANALYTICS
   // =========================================================================
 
-  async strategy = {
+  strategy = {
     summary: (period: string): Promise<PlatformResponse<ExecSummary>> => {
-      return this._request('read', '/capabilities/strategy-summary', { period })
+      return this._request("read", "/capabilities/strategy-summary", { period });
     },
-  }
+  };
 
-  async workbench = {
+  workbench = {
     lens: (lens: WorkbenchLens): Promise<PlatformResponse<any>> => {
-      return this._request('read', `/workbench/lens/${lens}`, {})
+      return this._request("read", `/workbench/lens/${lens}`, {});
     },
-  }
+  };
 
-  async analytics = {
+  analytics = {
     run: (query: AnalyticsQuery): Promise<PlatformResponse<AnalyticsResult>> => {
-      return this._request('read', '/analytics', { query })
+      return this._request("read", "/analytics", { query });
     },
-  }
+  };
 
   // =========================================================================
   // PRIVATE: Request envelope
   // =========================================================================
 
   private async _request(
-    op: 'read' | 'write' | 'execute' | 'search' | 'subscribe',
+    op: "read" | "write" | "execute" | "search" | "subscribe",
     path: string,
     payload: unknown
   ): Promise<PlatformResponse<any>> {
@@ -301,8 +304,8 @@ export class IntegrateWise {
       op,
       payload,
       actor: {
-        type: 'human' as const,
-        id: 'user-123',
+        type: "human" as const,
+        id: "user-123",
       },
       tenant: this.tenant,
       context: {},
@@ -311,7 +314,7 @@ export class IntegrateWise {
         spanId: `span-${Date.now()}`,
         timestamp: Date.now(),
       },
-    }
+    };
 
     // TODO: Implement actual fetch/axios call
     // const response = await fetch(`${this.baseUrl}${path}`, {
@@ -326,9 +329,9 @@ export class IntegrateWise {
 
     return {
       requestId: request.id,
-      status: 'ok',
+      status: "ok",
       result: null,
-    }
+    };
   }
 }
 
@@ -336,7 +339,7 @@ export class IntegrateWise {
  * Factory function for creating the SDK client
  */
 export function createIntegrateWise(options: IntegrateWiseClientOptions): IntegrateWise {
-  return new IntegrateWise(options)
+  return new IntegrateWise(options);
 }
 
-export default IntegrateWise
+export default IntegrateWise;
