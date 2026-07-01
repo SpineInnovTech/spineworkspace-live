@@ -1,42 +1,33 @@
-import { type NextRequest, NextResponse, type NextFetchEvent } from "next/server"
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
+import { type NextRequest } from "next/server"
 
 const hasClerkKey = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
-// Dynamically import clerk middleware only when the key is present
-async function buildMiddleware() {
+const isPublicRoute = createRouteMatcher([
+  "/",
+  "/workspace(.*)",
+  "/handler(.*)",
+  "/demo(.*)",
+  "/login(.*)",
+  "/signup(.*)",
+  "/signup-success(.*)",
+  "/auth(.*)",
+  "/api/public(.*)",
+  "/api/webhooks(.*)",
+  "/public-demo(.*)",
+  "/architecture-explorer(.*)",
+  "/api/gateway/user",  // Add this to public routes for now
+])
+
+export default clerkMiddleware(async (auth, request: NextRequest) => {
   if (!hasClerkKey) {
-    return (_req: NextRequest) => NextResponse.next()
+    return
   }
-  const { clerkMiddleware, createRouteMatcher } = await import("@clerk/nextjs/server")
 
-  const isPublicRoute = createRouteMatcher([
-    "/",
-    "/workspace(.*)",
-    "/handler(.*)",
-    "/demo(.*)",
-    "/login(.*)",
-    "/signup(.*)",
-    "/signup-success(.*)",
-    "/auth(.*)",
-    "/api/public(.*)",
-    "/api/webhooks(.*)",
-    "/public-demo(.*)",
-    "/architecture-explorer(.*)",
-  ])
-
-  return clerkMiddleware(async (auth, request) => {
-    if (!isPublicRoute(request)) {
-      await auth.protect()
-    }
-  })
-}
-
-const middlewarePromise = buildMiddleware()
-
-export default async function middleware(request: NextRequest, event: NextFetchEvent) {
-  const handler = await middlewarePromise
-  return handler(request, event)
-}
+  if (!isPublicRoute(request)) {
+    await auth.protect()
+  }
+})
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
