@@ -1,13 +1,26 @@
 'use client';
 
+/**
+ * Account Success Workbench
+ * 
+ * Entry point that combines:
+ * - Platform Provider (user/org context)
+ * - Account Success Shell (UI)
+ * - Intelligence Overlay (signals/risks)
+ * - Gateway SDK (data)
+ */
+
 import React, { Suspense } from 'react';
+import { PlatformProvider } from '@/lib/bootstrap';
 import { AccountSuccessShell } from '@integratewise/domain-shells';
 
 export function AccountSuccessWorkbench() {
   return (
-    <Suspense fallback={<WorkbenchLoading />}>
-      <AccountSuccessShell />
-    </Suspense>
+    <PlatformProvider>
+      <Suspense fallback={<WorkbenchLoading />}>
+        <AccountSuccessShell />
+      </Suspense>
+    </PlatformProvider>
   );
 }
 

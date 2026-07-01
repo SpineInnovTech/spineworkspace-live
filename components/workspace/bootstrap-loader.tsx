@@ -1,6 +1,6 @@
 'use client'
 
-import type { BootstrapFlow } from '@integratewise/bootstrap'
+import type { BootstrapFlow } from '@/lib/bootstrap'
 
 interface BootstrapLoaderProps {
   bootstrap: BootstrapFlow
