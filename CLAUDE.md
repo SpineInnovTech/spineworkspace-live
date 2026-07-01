@@ -31,14 +31,14 @@ This is the **IntegrateWise** unified monorepo (`integratewise-live`). The produ
 
 **The four founding pieces (IMMUTABLE, August 2025):** Loader → Normalizer → Spine → Trait Detection + Resource Type Resolution. 18 core traits, 7 canonical resource types. Connectors are neutralized into IW resource types, never tool-specific objects.
 
-**App domain:** **https://app.integratewise.ai** — Vite + React SPA with signup/auth/login, onboarding, and workspace. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.dev.integratewise.ai`). Marketing lives in the external `integratewise-marketing` repo.
+**App domain:** **https://app.integratewise.ai** — Next.js app (`apps/web`, package `@integratewise/os`) with signup/auth/login (Descope), onboarding, and workspace. API traffic goes through the Gateway. Marketing lives in the external `integratewise-marketing` repo.
 
 ## Codebase Structure
 
 ```
 integratewise-live/
 ├── apps/
-│   ├── web/                 # Vite + React 18 SPA (THE frontend — onboarding + workspace + app shell)
+│   ├── web/                 # Next.js app `@integratewise/os` (THE frontend — onboarding + workspace + app shell)
 │   ├── desktop/             # Placeholder
 │   └── mobile/              # Placeholder
 ├── services/                # Cloudflare Workers (gateway + consolidated downstream)
@@ -135,14 +135,14 @@ dashboard is never empty:
 
 ## Key Files for Agents
 
-### Frontend (`apps/web`)
+### Frontend (`apps/web` — Next.js, package `@integratewise/os`)
 
-- `src/AppShell.tsx` — App lifecycle (Auth → Onboarding → Loader → Workspace)
-- `src/lib/auth-manager.ts` — CF Gateway credential auth (login/signup, JWT in localStorage)
-- `src/lib/api-client.ts` — API routes / `apiFetch`
-- `src/components/activation/onboarding/OnboardingFlow.tsx` — onboarding state machine
-- `src/components/core/hydration/use-hydrate-projection.ts` — projection fetch
-- `src/hooks/use-workspace-entities.ts` — entity batch/single reads
+- `app/layout.tsx` — root layout; Descope `<AuthProvider>`
+- `middleware.ts` — Descope `authMiddleware` (public routes + `/login` redirect)
+- `lib/descope-auth.ts` — server auth facade (`getSession`/`requireAuth`/`requireUser`/`getUserRole`)
+- `components/gateway-provider.tsx` — session token → API client wiring
+- `lib/customer-zero/` — IW-CUSTOMER-ZERO model: IntegrationManager, adapters, activation, `spine/` (Entity360 + resolving ingestion pipeline)
+- `app/api/v1/customer-zero/activate/route.ts` — activation endpoint (signup → enable → hydrate)
 
 ### Backend (`services`)
 
@@ -170,13 +170,18 @@ All routes go through the Gateway. Workspace/projection and dashboard entity rea
 | /api/v1/analytics, /api/v1/cognitive/hitl\|evidence\|audit | BFF (`integratewise-bff`)                    |
 | /api/v1/tenants, /api/v1/billing, /api/v1/support          | internal tenants/billing/support             |
 
-## Auth (CF Gateway credential auth — migrated off Supabase OAuth)
+## Auth (two roots today — convergence pending)
 
-Auth is issued and verified by the Cloudflare gateway, not Supabase PKCE. The web app calls
-`/api/v1/auth/login` and `/signup` directly, stores the JWT in localStorage, and sends it as a
-Bearer token. The gateway verifies the token (issuer `auth.integratewise.ai`, audience
-`app.integratewise.ai`), resolves the tenant, and forwards enriched headers downstream. MCP
-clients use native OAuth 2.0 on `mcp.integratewise.ai` (DECISION 17).
+**Web app (`apps/web`):** Descope (`@descope/nextjs-sdk`) — `AuthProvider` in `app/layout.tsx`,
+`authMiddleware` in `middleware.ts`, server facade in `lib/descope-auth.ts`. Session tokens come
+from `useSession()` / `session()`.
+
+**Gateway (`services/gateway`):** verifies its own RS256 JWT (issuer `auth.integratewise.ai`,
+audience `app.integratewise.ai`), resolves the tenant, and forwards enriched headers downstream.
+
+⚠️ The gateway does **not** yet accept Descope tokens — the two auth roots are unreconciled
+(open decision: token exchange vs. gateway trusting Descope JWKS). MCP clients use native
+OAuth 2.0 on `mcp.integratewise.ai` (DECISION 17).
 
 | Header            | Required | Purpose                             |
 | ----------------- | -------- | ----------------------------------- |
@@ -192,8 +197,8 @@ clients use native OAuth 2.0 on `mcp.integratewise.ai` (DECISION 17).
 # Install dependencies
 pnpm install
 
-# Dev (frontend) — runs on localhost:3001
-pnpm --filter @integratewise/web dev
+# Dev (frontend)
+pnpm --filter @integratewise/os dev
 
 # Build
 pnpm build
