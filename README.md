@@ -14,12 +14,12 @@ _Work is hard. It shouldn't be because your tools don't talk to each other._
 
 ## Live Surfaces
 
-| Surface            | URL                                                            | Purpose                                                                        |
-| ------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| App                | [app.integratewise.ai](https://app.integratewise.ai)           | Authenticated workspace and product experience                                 |
+| Surface            | URL                                                                | Purpose                                                                        |
+| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| App                | [app.integratewise.ai](https://app.integratewise.ai)               | Authenticated workspace and product experience                                 |
 | Platform Landing   | [platform.integrate-voice.ai](https://platform.integrate-voice.ai) | Public platform landing page and founder metrics dashboard                     |
-| Marketing (public) | [integratewise.ai](https://integratewise.ai)                   | Public site and signup funnel (external repository: `integratewise-marketing`) |
-| Gateway            | [gateway.integratewise.ai](https://gateway.integratewise.ai)   | Single ingress for API traffic                                                 |
+| Marketing (public) | [integratewise.ai](https://integratewise.ai)                       | Public site and signup funnel (external repository: `integratewise-marketing`) |
+| Gateway            | [gateway.integratewise.ai](https://gateway.integratewise.ai)       | Single ingress for API traffic                                                 |
 
 ## What This Repo Contains
 
@@ -36,18 +36,21 @@ This repository is the active IntegrateWise monorepo.
 **Continuity Bridge maintains two classes of memory:**
 
 ### Tenant Memory (Cloud-first)
+
 - **User/Tenant data:** All entity data, signals, decisions, and context stored in the Spine (D1 for edge, Fortress for SSOT)
 - **Activity logs:** Comprehensive audit trail recorded in Cloud-native tables (`audit_logs`, `governance_audit_log`, `spine_audit_log`)
 - **Access:** Read-only for external AIs (ChatGPT, Claude, Perplexity) via MCP; write-gated for internal systems (TriageBot, Consolidation)
 - **Governance:** Every action (propose, approve, execute) is logged with actor, timestamp, reasoning, and outcome
 
 ### System Memory (Cloud-only, per-tenant isolated)
+
 - **Consolidation lifecycle:** Memory triage (via TriageBot), promotion (staging → active), aging (decay), and archival
 - **No local agent state:** v0 internal memories are isolated to development only
 - **Encryption:** Free/personal user data encrypted in vault; Fortress SSOT for enterprise
 - **Compliance:** Per-tenant isolation ensures GDPR/SOC2 compliance
 
 **All logs flow through Cloudflare:**
+
 - Direct writes: services write to Spine D1 + Fortress Supabase
 - Queue-mediated: normalizer, pipeline, and consolidation jobs enqueue → process → commit to Cloud
 - No local logging beyond development console; production is 100% Cloud audit trail
@@ -61,6 +64,7 @@ For logging details, see [`docs/operations/LOGGING_AND_AUDIT.md`](docs/operation
 The authoritative architecture lives in code plus a small set of canon docs (read these first):
 
 - **Product front door:** [`docs/architecture/PRODUCT_ARCHITECTURE.md`](docs/architecture/PRODUCT_ARCHITECTURE.md)
+- **Workbench doctrine:** [`docs/architecture/WORKBENCH_DOCTRINE.md`](docs/architecture/WORKBENCH_DOCTRINE.md)
 - **Spine data model:** [`docs/architecture/SPINE_MODEL.md`](docs/architecture/SPINE_MODEL.md)
 - **Layers & stages:** [`docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`](docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md)
 - **Locked decisions, services, bindings:** [`AGENTS.md`](AGENTS.md)
@@ -308,6 +312,7 @@ See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for the full local setup 
 If code is adapted from external sources (open-source libraries, examples, or reference implementations), always:
 
 1. **Document the origin** — add a comment at the top of the file or function:
+
    ```typescript
    // Based on: https://github.com/example/library (MIT License)
    // Adapted for tenant isolation and Cloud-first architecture
