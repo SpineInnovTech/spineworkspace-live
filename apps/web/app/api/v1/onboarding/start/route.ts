@@ -9,7 +9,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server"
-import { getAuth } from "@clerk/nextjs/server"
+import { stackServerApp } from "@/stack/server"
 
 interface StartOnboardingRequest {
   email: string
@@ -25,7 +25,8 @@ interface StartOnboardingResponse {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const { userId } = await getAuth(req)
+    const user = await stackServerApp.getUser()
+    const userId = user?.id
 
     if (!userId) {
       return NextResponse.json(

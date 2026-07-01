@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getAuth } from '@clerk/nextjs/server'
+import { stackServerApp } from '@/stack/server'
 
 /**
  * GET /api/v1/governance
@@ -11,7 +11,8 @@ import { getAuth } from '@clerk/nextjs/server'
 
 export async function GET(req: NextRequest) {
   try {
-    const { userId } = await getAuth(req)
+    const user = await stackServerApp.getUser()
+    const userId = user?.id
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const type = req.nextUrl.searchParams.get('type') || 'audit_trail'
@@ -37,7 +38,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = await getAuth(req)
+    const user = await stackServerApp.getUser()
+    const userId = user?.id
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await req.json()
