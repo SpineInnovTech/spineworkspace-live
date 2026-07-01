@@ -6,16 +6,18 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useL1Projection } from "@/lib/l1-l2-context"
 import { useL1ActionRouting } from "@/lib/use-l1-action-routing"
+import { useWorkspaceLoader, useWorkspaceMetric, useWorkspaceWidget } from "@/lib/use-workspace-loader"
 import { cn } from "@/lib/utils"
-import { AlertTriangle, TrendingUp, TrendingDown } from "lucide-react"
+import { AlertTriangle, TrendingUp, TrendingDown, RotateCw } from "lucide-react"
 
 /**
  * Role-Aware Dashboard
  * Renders workbench tailored to user's role via L1 Projection
+ * Hydrated with real Spine data through MCP connector
  * Automatically updates when role changes
  */
 export function RoleAwareDashboard() {
-  const { projection, loading, error } = useL1Projection()
+  const { projection, spineData, isLoading, error, refresh } = useWorkspaceLoader()
   const { handleActionClick } = useL1ActionRouting()
 
   if (error) {
@@ -51,13 +53,24 @@ export function RoleAwareDashboard() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-foreground capitalize">
-          {projection.workbench} Workbench
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Role: {projection.user_role.replace(/_/g, " ")} | Domain: {projection.domain}
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground capitalize">
+            {projection.workbench} Workbench
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Role: {projection.user_role.replace(/_/g, " ")} | Domain: {projection.domain}
+          </p>
+        </div>
+        <Button 
+          variant="outline" 
+          size="icon"
+          onClick={refresh}
+          disabled={isLoading}
+          title="Refresh workspace data"
+        >
+          <RotateCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
+        </Button>
       </div>
 
       {/* Metrics Grid */}
@@ -101,25 +114,21 @@ export function RoleAwareDashboard() {
 /**
  * Metric Card Component
  * Displays KPI with trend, target, and formatting
+ * Hydrated with real Spine data from MCP connector
  */
 function MetricCard({ metric }: any) {
+  const { value, trend, formatted } = useWorkspaceMetric(metric.key)
+
   const getTrendIcon = () => {
-    if (metric.trend === "up") return <TrendingUp className="h-4 w-4 text-green-600" />
-    if (metric.trend === "down") return <TrendingDown className="h-4 w-4 text-red-600" />
+    if (trend > 0) return <TrendingUp className="h-4 w-4 text-green-600" />
+    if (trend < 0) return <TrendingDown className="h-4 w-4 text-red-600" />
     return <div className="h-4 w-4 text-gray-400">→</div>
   }
 
   const getTrendColor = () => {
-    if (metric.trend === "up") return "text-green-600"
-    if (metric.trend === "down") return "text-red-600"
+    if (trend > 0) return "text-green-600"
+    if (trend < 0) return "text-red-600"
     return "text-gray-600"
-  }
-
-  const formatValue = (value: any) => {
-    if (metric.format === "percent") return `${value}%`
-    if (metric.format === "currency") return `$${(value / 1000).toFixed(0)}K`
-    if (metric.format === "duration") return `${value}d`
-    return value
   }
 
   return (
@@ -132,16 +141,16 @@ function MetricCard({ metric }: any) {
       <CardContent>
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-2xl font-bold">{formatValue(metric.value)}</p>
+            <p className="text-2xl font-bold">{formatted}</p>
             {metric.target && (
               <p className="text-xs text-muted-foreground mt-1">
-                Target: {formatValue(metric.target)}
+                Target: {metric.target}
               </p>
             )}
           </div>
           <div className={cn("text-sm font-medium flex items-center gap-1", getTrendColor())}>
             {getTrendIcon()}
-            <span>{Math.abs(metric.trend_percent)}%</span>
+            <span>{Math.abs(trend)}%</span>
           </div>
         </div>
       </CardContent>
