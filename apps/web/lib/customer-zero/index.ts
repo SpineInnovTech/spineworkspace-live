@@ -1,0 +1,33 @@
+/**
+ * IW-CUSTOMER-ZERO — One Ecosystem Connection Architecture.
+ *
+ *   One workspace. One trust boundary. One Integration Manager.
+ *   Everything else is a projection.
+ *
+ * Integration Manager connects apps to Spine. Spine connects truth to
+ * frontends. ADK/Twin connects intelligence to humans. Everything converges in
+ * the Spine.
+ *
+ * Usage:
+ *   const connection = createEcosystemConnection({ workspaceId, authProvider, identityToken })
+ *   const manager = new IntegrationManager({ workspace, connection, router, sink })
+ *   await manager.enable({ provider: "salesforce", scopes: [...] })
+ *   await manager.syncAll() // hydrates the Spine
+ */
+
+export * from "./types"
+export {
+  AdapterRouter,
+  resolveAdapterKind,
+  type IntegrationAdapter,
+  type AdapterFetchResult,
+} from "./adapters"
+export {
+  IntegrationManager,
+  createEcosystemConnection,
+  isScopeAllowed,
+  type IntegrationManagerContext,
+  type EnableIntegrationInput,
+  type SyncResult,
+} from "./integration-manager"
+export { CUSTOMER_ZERO_CONFIG, type CustomerZeroConfig } from "./customer-zero.config"
