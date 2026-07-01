@@ -91,7 +91,13 @@ These are locked architectural decisions. Read before implementing anything:
    - Memory workbench
    - Approval center
 
-5. **[AGENTS.md](AGENTS.md)** - v3.8.0 Locked Architecture Decisions
+5. **[docs/architecture/END_TO_END_ARCHITECTURE.md](docs/architecture/END_TO_END_ARCHITECTURE.md)** - End-to-end Systems View × Workbench View
+   - Engine topology
+   - Workbench projection doctrine in the full loop
+   - Day 1, Day 7, governance, and memory experiences
+   - User moment → system action mapping
+
+6. **[AGENTS.md](AGENTS.md)** - v3.8.0 Locked Architecture Decisions
    - Mandatory read order for all AI agents
    - Protocol compliance rules
    - Decision log (DECISION 1-27)
@@ -116,7 +122,7 @@ Deep technical references for implementation:
 **Workflows:**
 
 - [docs/architecture/ONBOARDING_FLOW.md](docs/architecture/ONBOARDING_FLOW.md) - User onboarding (~2 minutes)
-- [docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) - End-to-end flows
+- [docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](docs/architecture/DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) - Detailed end-to-end flows and Workbench paths
 - [docs/architecture/CURRENT_CONTEXT_FLOW.md](docs/architecture/CURRENT_CONTEXT_FLOW.md) - Twin context assembly
 
 **Operations:**
