@@ -724,13 +724,13 @@ importers:
 
   packages/rbac:
     dependencies:
-      '@supabase/supabase-js':
-        specifier: ^2.47.0
-        version: 2.98.0
       zod:
         specifier: ^3.22.4
         version: 3.25.76
     devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260317.1
+        version: 4.20260317.1
       '@swc/helpers':
         specifier: 0.5.17
         version: 0.5.17

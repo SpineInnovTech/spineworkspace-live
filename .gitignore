@@ -79,3 +79,14 @@ scripts/neon-schema-export.sql
 
 *.vite.config.*.mjs
 .vercel
+
+# Next.js auto-generated (must not be committed)
+next-env.d.ts
+
+# Build / scratch artifacts (never commit)
+*.zip
+*.patch
+file-mis/
+
+# Vendored agent skills — materialized from skills-lock.json, regenerable
+scripts/ai-gateway-demo/.agents/skills/
