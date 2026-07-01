@@ -302,38 +302,44 @@ That allows the organization to unify operational context without forcing every 
 
 ---
 
-## 11. Frontend Doctrine
+## 11. Workbench Doctrine
 
-The frontend is a **projection**.
+The Workbench is the primary operating surface of IntegrateWise.
 
-It is not the platform.
+People do not work inside applications. AI does not work inside applications. Governance does not happen inside applications. Everything operates through governed Workbenches that project continuity from the Adaptive Spine.
 
-There may be many frontends:
-- Customer Success,
-- Executive Cockpit,
-- Sales,
-- Marketing,
-- Finance,
-- Operations,
-- Engineering,
-- HR,
-- Legal,
-- Website Manager,
-- Knowledge,
-- AI Home,
-- Admin,
-- Customer Zero,
-- Mobile,
-- Desktop,
-- Browser Extension,
-- Embedded Widgets,
-- and experimental prototypes.
+Applications become capabilities rather than destinations. The Workbench is never the system of record, never owns canonical truth, and only projects governed context into the appropriate experience.
 
-Each frontend may expose a different subset of features depending on audience, workflow, licensing, or experimentation.
+The Workbench exists to eliminate operational fragmentation by bringing together context, memory, knowledge, intelligence, tasks, conversations, approvals, evidence, and actions into a continuous operating environment.
 
-They are all valid because they are projections over the same backend.
+Every Workbench is a projection:
 
-The backend does not care whether the request came from Sales or Executive. It serves capabilities through the same platform contracts.
+- No Workbench owns data.
+- No Workbench owns truth.
+- Every Workbench reads from the same governed platform.
+- Different Workbenches expose different perspectives over the same organizational continuity.
+
+Specialized Workbenches include:
+
+- **Human Workbench** — the primary workspace where people understand, decide, collaborate, approve, and act.
+- **Twin Workbench** — the reasoning workspace where the Twin observes, understands, reasons, drafts, explains, and proposes without bypassing governance.
+- **Governance Workbench** — the operational control plane for approvals, policies, evidence, lineage, confidence, audit, and governance decisions.
+- **Knowledge Workbench** — the projection for documentation, institutional memory, architecture, playbooks, and lessons learned.
+- **Domain Workbenches** — role-specific projections such as Executive, Customer Success, Sales, Finance, Engineering, Marketing, Operations, and HR.
+
+Constitutional principles:
+
+1. Every experience is a Workbench.
+2. Every Workbench is a projection.
+3. No Workbench owns canonical truth.
+4. Every Workbench consumes governed context.
+5. Specialized Workbenches share one Adaptive Spine.
+6. Governance protects all Workbenches equally.
+7. Applications remain replaceable; the Workbench remains consistent.
+
+This replaces the old Frontend Doctrine and any separate Human Workbench Doctrine. The Human Workbench is one specialized projection within the broader Workbench Doctrine, alongside the Twin, Governance, Knowledge, and role-specific Workbenches.
+
+See `docs/architecture/WORKBENCH_DOCTRINE.md` for the canonical Workbench Doctrine.
 
 ---
 
@@ -349,7 +355,7 @@ It owns:
 - memory,
 - and knowledge.
 
-The frontend owns:
+The Workbench layer owns:
 - rendering,
 - interaction,
 - local UI state,
