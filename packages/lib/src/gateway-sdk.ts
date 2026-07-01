@@ -52,7 +52,7 @@ export class GatewaySDK {
     })
 
     if (!response.ok) {
-      const error = await response.json()
+      const error = (await response.json()) as { error?: { message?: string } }
       throw new Error(`API Error: ${error.error?.message || response.statusText}`)
     }
 
