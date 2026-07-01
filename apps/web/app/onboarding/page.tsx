@@ -8,7 +8,7 @@
  */
 
 import { redirect } from "next/navigation"
-import { getAuth } from "@clerk/nextjs/server"
+import { stackServerApp } from "@/stack/server"
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard"
 
 export const metadata = {
@@ -17,10 +17,10 @@ export const metadata = {
 }
 
 export default async function OnboardingPage() {
-  const { userId } = await getAuth()
+  const user = await stackServerApp.getUser()
 
-  if (!userId) {
-    redirect("/auth/login")
+  if (!user) {
+    redirect("/login")
   }
 
   // Check if user already completed onboarding

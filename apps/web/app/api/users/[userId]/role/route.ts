@@ -1,6 +1,5 @@
-import { auth } from "@clerk/nextjs/server"
-import { clerkClient } from "@clerk/nextjs/server"
 import { NextRequest, NextResponse } from "next/server"
+import { stackServerApp } from "@/stack/server"
 import type { UserRole } from "@/lib/workbench-projections"
 
 /**
@@ -12,14 +11,16 @@ export async function GET(
   { params }: { params: { userId: string } }
 ) {
   try {
-    const { userId: sessionUserId } = await auth()
+    const sessionUser = await stackServerApp.getUser()
 
-    if (!sessionUserId) {
+    if (!sessionUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const user = await clerkClient.users.getUser(params.userId)
-    const role = (user.publicMetadata?.role as UserRole) || "sales_rep"
+    const user = await stackServerApp.getUser(params.userId)
+    const role =
+      ((user?.serverMetadata?.role ??
+        user?.clientReadOnlyMetadata?.role) as UserRole) || "sales_rep"
 
     return NextResponse.json({ role, userId: params.userId })
   } catch (error) {
@@ -37,9 +38,9 @@ export async function PATCH(
   { params }: { params: { userId: string } }
 ) {
   try {
-    const { userId: sessionUserId } = await auth()
+    const sessionUser = await stackServerApp.getUser()
 
-    if (!sessionUserId) {
+    if (!sessionUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -73,9 +74,16 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid role" }, { status: 400 })
     }
 
-    // Update user's public metadata
-    await clerkClient.users.updateUser(params.userId, {
-      publicMetadata: {
+    const user = await stackServerApp.getUser(params.userId)
+
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 })
+    }
+
+    // Persist the role in Stack server metadata
+    await user.update({
+      serverMetadata: {
+        ...(user.serverMetadata ?? {}),
         role,
       },
     })

@@ -1,7 +1,8 @@
 import type React from "react"
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { ClerkProvider } from "@clerk/nextjs"
+import { StackProvider, StackTheme } from "@stackframe/stack"
+import { stackServerApp } from "@/stack/server"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -20,39 +21,32 @@ const inter = Inter({
   variable: "--font-sans",
 })
 
-const hasClerkKey = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-
-function ConditionalClerkProvider({ children }: { children: React.ReactNode }) {
-  if (hasClerkKey) {
-    return <ClerkProvider>{children}</ClerkProvider>
-  }
-  return <>{children}</>
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <ConditionalClerkProvider>
-      <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
-        <body className="font-sans antialiased">
-          <PlatformProvider>
-            <Suspense>
-              <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
-                <RBACProvider defaultRole="member">
-                  <DepartmentProvider defaultDepartment="personal">
-                    {children}
-                  </DepartmentProvider>
-                </RBACProvider>
-              </ThemeProvider>
-            </Suspense>
-            <Analytics />
-            <SpeedInsights />
-          </PlatformProvider>
-        </body>
-      </html>
-    </ConditionalClerkProvider>
+    <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
+      <body className="font-sans antialiased">
+        <StackProvider app={stackServerApp}>
+          <StackTheme>
+            <PlatformProvider>
+              <Suspense>
+                <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
+                  <RBACProvider defaultRole="member">
+                    <DepartmentProvider defaultDepartment="personal">
+                      {children}
+                    </DepartmentProvider>
+                  </RBACProvider>
+                </ThemeProvider>
+              </Suspense>
+              <Analytics />
+              <SpeedInsights />
+            </PlatformProvider>
+          </StackTheme>
+        </StackProvider>
+      </body>
+    </html>
   )
 }

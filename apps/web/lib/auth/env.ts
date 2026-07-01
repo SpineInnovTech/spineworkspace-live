@@ -2,17 +2,21 @@
  * Auth Environment Configuration
  */
 
-const AUTH_PROVIDER = process.env.NEXT_PUBLIC_AUTH_PROVIDER as 'supabase' | 'clerk' | undefined
+const AUTH_PROVIDER = process.env.NEXT_PUBLIC_AUTH_PROVIDER as
+  | 'supabase'
+  | 'clerk'
+  | 'stack'
+  | undefined
 
 // Validation
-if (!AUTH_PROVIDER || !['supabase', 'clerk'].includes(AUTH_PROVIDER)) {
+if (!AUTH_PROVIDER || !['supabase', 'clerk', 'stack'].includes(AUTH_PROVIDER)) {
   console.error(
-    'NEXT_PUBLIC_AUTH_PROVIDER must be set to "supabase" or "clerk"'
+    'NEXT_PUBLIC_AUTH_PROVIDER must be set to "supabase", "clerk", or "stack"'
   )
 }
 
 export const authConfig = {
-  provider: AUTH_PROVIDER || 'clerk' as 'supabase' | 'clerk',
+  provider: AUTH_PROVIDER || ('stack' as 'supabase' | 'clerk' | 'stack'),
 }
 
 // Supabase config (required if using Supabase Auth)
@@ -22,10 +26,17 @@ export const supabaseConfig = {
   serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
 }
 
-// Clerk config (required if using Clerk Auth)
+// Clerk config (legacy — retained for the provider abstraction only)
 export const clerkConfig = {
   publishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '',
   secretKey: process.env.CLERK_SECRET_KEY || '',
+}
+
+// Stack Auth config (required if using Stack Auth)
+export const stackConfig = {
+  projectId: process.env.NEXT_PUBLIC_STACK_PROJECT_ID || '',
+  publishableClientKey: process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY || '',
+  secretServerKey: process.env.STACK_SECRET_SERVER_KEY || '',
 }
 
 export const env = {

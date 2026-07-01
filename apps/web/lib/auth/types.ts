@@ -1,6 +1,6 @@
 /**
  * Auth Provider Abstraction Layer
- * Supports: Supabase Auth, Clerk Auth
+ * Supports: Supabase Auth, Clerk Auth, Stack Auth
  */
 
 export interface User {
@@ -63,5 +63,5 @@ export interface AuthProvider {
   /**
    * Provider name identifier
    */
-  provider: 'supabase' | 'clerk'
+  provider: 'supabase' | 'clerk' | 'stack'
 }
