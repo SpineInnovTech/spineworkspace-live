@@ -1,37 +1,21 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useAuth } from '@clerk/nextjs'
+import { useSession } from '@descope/nextjs-sdk/client'
 import { initializeGateway } from '@/lib'
 
 export function GatewayProvider({ children }: { children: React.ReactNode }) {
-  const { getToken } = useAuth()
+  const { isSessionLoading, sessionToken } = useSession()
 
   useEffect(() => {
-    const setupGateway = async () => {
-      try {
-        const token = await getToken()
-        
-        // Initialize Gateway SDK with Clerk token
-        initializeGateway({
-          baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333',
-          projectId: process.env.NEXT_PUBLIC_PROJECT_ID || 'default',
-          sessionToken: token || undefined,
-        })
-        
+    if (isSessionLoading) return
 
-      } catch (error) {
-
-        // Still initialize with basic config for fallback
-        initializeGateway({
-          baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333',
-          projectId: process.env.NEXT_PUBLIC_PROJECT_ID || 'default',
-        })
-      }
-    }
-
-    setupGateway()
-  }, [getToken])
+    initializeGateway({
+      baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333',
+      projectId: process.env.NEXT_PUBLIC_PROJECT_ID || 'default',
+      sessionToken: sessionToken || undefined,
+    })
+  }, [isSessionLoading, sessionToken])
 
   return <>{children}</>
 }

@@ -1,32 +1,24 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
-import { type NextRequest } from "next/server"
+import { authMiddleware } from "@descope/nextjs-sdk/server"
 
-const hasClerkKey = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-
-const isPublicRoute = createRouteMatcher([
-  "/",
-  "/workspace(.*)",
-  "/handler(.*)",
-  "/demo(.*)",
-  "/login(.*)",
-  "/signup(.*)",
-  "/signup-success(.*)",
-  "/auth(.*)",
-  "/api/public(.*)",
-  "/api/webhooks(.*)",
-  "/public-demo(.*)",
-  "/architecture-explorer(.*)",
-  "/api/gateway/user",  // Add this to public routes for now
-])
-
-export default clerkMiddleware(async (auth, request: NextRequest) => {
-  if (!hasClerkKey) {
-    return
-  }
-
-  if (!isPublicRoute(request)) {
-    await auth.protect()
-  }
+export default authMiddleware({
+  projectId: process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID,
+  redirectUrl: "/login",
+  publicRoutes: [
+    "/",
+    "/workspace/*",
+    "/demo/*",
+    "/login",
+    "/login/*",
+    "/signup",
+    "/signup/*",
+    "/signup-success/*",
+    "/auth/*",
+    "/api/public/*",
+    "/api/webhooks/*",
+    "/public-demo/*",
+    "/architecture-explorer/*",
+    "/api/gateway/user",
+  ],
 })
 
 export const config = {

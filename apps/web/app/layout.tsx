@@ -1,7 +1,7 @@
 import type React from "react"
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { ClerkProvider } from "@clerk/nextjs"
+import { AuthProvider } from "@descope/nextjs-sdk"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -20,24 +20,15 @@ const inter = Inter({
   variable: "--font-sans",
 })
 
-const hasClerkKey = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-
-function ConditionalClerkProvider({ children }: { children: React.ReactNode }) {
-  if (hasClerkKey) {
-    return <ClerkProvider>{children}</ClerkProvider>
-  }
-  return <>{children}</>
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <ConditionalClerkProvider>
-      <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
-        <body className="font-sans antialiased">
+    <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
+      <body className="font-sans antialiased">
+        <AuthProvider projectId={process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID || ""}>
           <PlatformProvider>
             <Suspense>
               <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
@@ -51,8 +42,8 @@ export default function RootLayout({
             <Analytics />
             <SpeedInsights />
           </PlatformProvider>
-        </body>
-      </html>
-    </ConditionalClerkProvider>
+        </AuthProvider>
+      </body>
+    </html>
   )
 }
