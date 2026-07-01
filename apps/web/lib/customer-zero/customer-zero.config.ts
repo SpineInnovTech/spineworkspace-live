@@ -41,18 +41,14 @@ export const CUSTOMER_ZERO_CONFIG: CustomerZeroConfig = {
     {
       provider: "salesforce",
       adapter: "nango",
-      scopes: [
-        "read:crm",
-        "read:accounts",
-        "read:contacts",
-        "read:cases",
-        "read:tasks",
-      ],
+      capability: "read:crm",
+      scopes: ["read:accounts", "read:contacts", "read:cases", "read:tasks"],
     },
     {
       provider: "slack",
       adapter: "nango",
-      scopes: ["read:comms", "read:channels", "read:messages", "read:threads"],
+      capability: "read:comms",
+      scopes: ["read:channels", "read:messages", "read:threads"],
     },
   ],
   spineIngestion: {
