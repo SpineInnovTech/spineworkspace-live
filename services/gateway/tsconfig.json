@@ -19,9 +19,5 @@
     "../billing/src/**/*.ts",
     "../tenants/src/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "src/cf/**"
-  ]
+  "exclude": ["node_modules", "dist"]
 }
