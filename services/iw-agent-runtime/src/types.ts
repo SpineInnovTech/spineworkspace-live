@@ -6,28 +6,7 @@ export interface ChatParams {
   history?: Array<{ role: string; content: string }>;
 }
 
-export interface ExecutionHandoff {
-    id: string;
-    version: string;
-    source: string;
-    tenantId: string;
-    createdAt: string;
-    status: string;
-    title: string;
-    workflows: string[];
-    tools: string[];
-    executionInstructions: string;
-    relatedProposalIds: string[];
-    contextSummary: string;
-    note: string;
-    lineage: {
-      proposedBy: string;
-      approved: boolean;
-      exportedAt: string;
-    };
-  }
-
-  export interface TwinState {
+export interface TwinState {
   tenant_id: string;
   user_id: string;
   session_id?: string;
@@ -41,7 +20,6 @@ export interface ExecutionHandoff {
     status: "proposed" | "in_review" | "approved" | "rejected" | "executed";
     created_at: string;
   }>;
-  handoffs?: ExecutionHandoff[];
   last_message?: string;
   last_reply?: string;
   context_hits: number;

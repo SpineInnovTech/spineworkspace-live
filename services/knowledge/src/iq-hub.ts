@@ -265,7 +265,7 @@ app.get("/conversations", async (c) => {
     queryStr += ` ORDER BY updated_at DESC LIMIT ? OFFSET ?`;
     params.push(limit, offset);
 
-    const { results: conversations } = await c.env.DB.prepare(queryStr)
+    const { data: conversations } = await c.env.DB.prepare(queryStr)
       .bind(...params)
       .all();
 
@@ -563,7 +563,9 @@ app.post("/conversations/:id/archive", async (c) => {
         const { triageConversation } = await import("./triage-bot");
         const triageResult = await triageConversation(conversationId, tenantId, userId, {
           DB: c.env.DB,
-          DATABASE_URL: "",
+          DATABASE_URL: c.env.SUPABASE_URL
+            ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
+            : "",
           AI: (c.env as any).AI,
           OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
           SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,
@@ -835,7 +837,9 @@ app.post("/conversations/:id/extract-memories", async (c) => {
     const { triageConversation } = await import("./triage-bot");
     const triageResult = await triageConversation(conversationId, tenantId, userId, {
       DB: c.env.DB,
-      DATABASE_URL: "",
+      DATABASE_URL: c.env.SUPABASE_URL
+        ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
+        : "",
       AI: (c.env as any).AI,
       OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
       SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,

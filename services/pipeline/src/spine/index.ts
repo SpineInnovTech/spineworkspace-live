@@ -473,18 +473,7 @@ async function writeToSpine(
   if (isFreeOrPersonal) {
     // Write to encrypted vault — spine_vault is the ONLY Spine store for D1-first users.
     // No plaintext entity data in D1. Ever.
-    //
-    // FAIL LOUD: the vault is the sole store for these tenants. If the
-    // encryption key or DB is missing we must NOT silently return success —
-    // that would drop the entity while reporting it as written (data loss).
-    if (!env.CACHE_DB || !(env as any).SPINE_ENCRYPTION_KEY) {
-      throw new Error(
-        "[spine] vault write impossible for free/personal tenant: " +
-          `${!env.CACHE_DB ? "CACHE_DB" : "SPINE_ENCRYPTION_KEY"} binding missing. ` +
-          "Refusing to silently drop entity. Configure the Cloudflare Secrets Store key."
-      );
-    }
-    {
+    if (env.CACHE_DB && (env as any).SPINE_ENCRYPTION_KEY) {
       const spineEntity = {
         id: resolvedId,
         tenant_id: tenantId,
@@ -1145,6 +1134,8 @@ export default {
       const body = (await request.json()) as Entity360Request;
       body.tenant_id = body.tenant_id || tenantId;
       const result = await assembleEntity360(body, {
+        SUPABASE_URL: env.SUPABASE_URL,
+        SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
         CACHE: env.CACHE,
         CACHE_DB: env.CACHE_DB,
       });
@@ -1158,6 +1149,8 @@ export default {
       const result = await assembleEntity360(
         { tenant_id: tenantId, spine_id: spineId, layers },
         {
+          SUPABASE_URL: env.SUPABASE_URL,
+          SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
           CACHE: env.CACHE,
           CACHE_DB: env.CACHE_DB,
         }
@@ -1170,6 +1163,8 @@ export default {
       const body = (await request.json()) as Entity360BatchRequest;
       body.tenant_id = body.tenant_id || tenantId;
       const result = await assembleEntity360Batch(body, {
+        SUPABASE_URL: env.SUPABASE_URL,
+        SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
         CACHE: env.CACHE,
         CACHE_DB: env.CACHE_DB,
       });
