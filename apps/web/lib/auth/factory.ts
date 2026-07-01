@@ -6,7 +6,7 @@
 import type { AuthProvider } from './types'
 import { authConfig } from './env'
 import { supabaseAuthProvider } from './providers/supabase-auth'
-import { stackAuthProvider } from './providers/stack-auth'
+import { descopeAuthProvider } from './providers/descope-auth'
 
 let authProviderInstance: AuthProvider | null = null
 
@@ -24,10 +24,10 @@ export function getAuthProvider(): AuthProvider {
       break
     case 'clerk':
       throw new Error(
-        'Clerk auth has been removed. Set NEXT_PUBLIC_AUTH_PROVIDER to "stack".'
+        'Clerk auth has been removed. Set NEXT_PUBLIC_AUTH_PROVIDER to "descope".'
       )
-    case 'stack':
-      authProviderInstance = stackAuthProvider
+    case 'descope':
+      authProviderInstance = descopeAuthProvider
       break
     default:
       throw new Error(`Unknown auth provider: ${authConfig.provider}`)
@@ -39,7 +39,7 @@ export function getAuthProvider(): AuthProvider {
 /**
  * Get current auth provider name
  */
-export function getAuthProviderName(): 'supabase' | 'clerk' | 'stack' {
+export function getAuthProviderName(): 'supabase' | 'clerk' | 'descope' {
   return authConfig.provider
 }
 
@@ -58,8 +58,8 @@ export function isClerkAuth(): boolean {
 }
 
 /**
- * Check if using Stack Auth
+ * Check if using Descope
  */
-export function isStackAuth(): boolean {
-  return authConfig.provider === 'stack'
+export function isDescopeAuth(): boolean {
+  return authConfig.provider === 'descope'
 }

@@ -8,7 +8,7 @@
  */
 
 import { redirect } from "next/navigation"
-import { stackServerApp } from "@/stack/server"
+import { session } from "@descope/nextjs-sdk/server"
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard"
 
 export const metadata = {
@@ -17,9 +17,9 @@ export const metadata = {
 }
 
 export default async function OnboardingPage() {
-  const user = await stackServerApp.getUser()
+  const authInfo = await session()
 
-  if (!user) {
+  if (!authInfo) {
     redirect("/login")
   }
 
