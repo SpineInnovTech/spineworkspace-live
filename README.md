@@ -63,6 +63,7 @@ For logging details, see [`docs/operations/LOGGING_AND_AUDIT.md`](docs/operation
 
 The authoritative architecture lives in code plus a small set of canon docs (read these first):
 
+- **Master End-to-End System Contract:** [`docs/FINAL_E2E_SYSTEM.md`](docs/FINAL_E2E_SYSTEM.md)
 - **Product front door:** [`docs/architecture/PRODUCT_ARCHITECTURE.md`](docs/architecture/PRODUCT_ARCHITECTURE.md)
 - **Workbench doctrine:** [`docs/architecture/WORKBENCH_DOCTRINE.md`](docs/architecture/WORKBENCH_DOCTRINE.md)
 - **Spine data model:** [`docs/architecture/SPINE_MODEL.md`](docs/architecture/SPINE_MODEL.md)
