@@ -1,24 +1,22 @@
-export interface RawPayload {
-  source: string;
-  data: Record<string, any>;
-}
+import { parseRawPayload } from './stages/01-parse.js';
+import { detectTraits } from './stages/02-trait-detect.js';
+import { resolveEntityType } from './stages/03-resolve-type.js';
+import { resolveEntityIdentity } from './stages/04-resolve-entity.js';
+import { linkRelationships } from './stages/05-link-rels.js';
+import { enrichMetadata } from './stages/06-enrich-map.js';
+import { validateCanonical } from './stages/07-validate.js';
+import { emitCanonical } from './stages/08-emit-canonical.js';
 
 export class Normalizer {
-  static async normalize(payload: RawPayload): Promise<Record<string, any>> {
-    console.log('[Normalizer] Starting NA0-NA5 normalization loop');
-    const na0 = this.na0Detect(payload);
-    const na1 = this.na1Transform(na0);
-    const na2 = this.na2SsocBind(na1);
-    const na3 = this.na3Lineage(na2);
-    const na4 = this.na4RelationBind(na3);
-    const na5 = this.na5Publish(na4);
-    return na5;
+  static async normalize(payload: any): Promise<any> {
+    console.log('[Normalizer] Initiating 8-stage normalization pipeline');
+    const p1 = parseRawPayload(payload);
+    const p2 = detectTraits(p1);
+    const p3 = resolveEntityType(p2);
+    const p4 = resolveEntityIdentity(p3);
+    const p5 = linkRelationships(p4);
+    const p6 = enrichMetadata(p5);
+    const p7 = validateCanonical(p6);
+    return emitCanonical(p7);
   }
-
-  private static na0Detect(p: RawPayload) { return p; }
-  private static na1Transform(p: any) { return p; }
-  private static na2SsocBind(p: any) { return p; }
-  private static na3Lineage(p: any) { return p; }
-  private static na4RelationBind(p: any) { return p; }
-  private static na5Publish(p: any) { return p; }
 }
