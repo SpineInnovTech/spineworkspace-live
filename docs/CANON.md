@@ -22,6 +22,8 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 
 | Topic                                                        | Doc                                                  |
 | ------------------------------------------------------------ | ---------------------------------------------------- |
+| Master end-to-end system contract and resolved conflicts    | `docs/FINAL_E2E_SYSTEM.md`                          |
+| Feature mapping: User Journey, System Flows & Infrastructure | `docs/FEATURE_MAP.md`                                |
 | Active launch state, changelog, and punch list               | `docs/CANONICAL_STATE.md`                            |
 | Agent protocol, locked decisions (18–24), services, bindings | `AGENTS.md`                                          |
 | Code-derived guide                                           | `CLAUDE.md`                                          |
@@ -36,14 +38,11 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 | De-Supabase migration tracker                                | `docs/migrations/DE_SUPABASE_MIGRATION.md`           |
 | Live Cloudflare wiring                                       | `docs/operations/CF_WIRE_STATUS.md`                  |
 
-These are pointer-based: they reference source files as truth and must be updated when the code
-moves. The doctrine drift gate (`scripts/check-doctrine.mjs`) lets canon docs name retired tech so
-they can document the migration; it blocks new retired-tech usage everywhere else.
+These are pointer-based: they reference source files as truth and must be updated when the code moves.
 
 ## 2. Current truth, in one line
 
-- **Product name:** IW Continuity Bridge (DECISION 23). "Knowledge workspace" is an acceptable
-  descriptor, not the name. Not an OS / not a platform / not a tool.
+- **Product name:** IW Continuity Bridge. Category is The Operational Continuity Platform (DECISION 23 retired — "Platform" is the category, "Bridge" is the product name, "OS" and "tool" are explicitly rejected).
 - **Runtime:** 100% Cloudflare (D1/KV/R2/Vectorize/AI Search/Durable Objects). DECISION 22.
 - **Twin:** Cloudflare-native (`services/iw-agent-runtime`). No OpenWebUI, no Agent Zero.
 - **Workflows:** Cloudflare Workflows/Queues. No n8n as IW infra (n8n only as a customer-owned tool).

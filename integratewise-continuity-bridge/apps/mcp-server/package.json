@@ -1,0 +1,17 @@
+{
+  "name": "mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^4.0.0",
+    "@integratewise/mcp-types": "workspace:*",
+    "@integratewise/integration-manager": "workspace:*"
+  },
+  "devDependencies": {
+    "wrangler": "^4.98.0"
+  }
+}
