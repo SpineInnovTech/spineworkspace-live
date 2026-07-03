@@ -5,7 +5,31 @@ compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
 
-# Local dev: optional vars (secrets from .dev.vars or Secrets Store)
+# Observability
+[observability]
+enabled = true
+head_sampling_rate = 1
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+
+# Secrets from Cloudflare Secrets Store
+[[secrets_store_secrets]]
+binding = "NANGO_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NANGO_SECRET_KEY"
+
+[[secrets_store_secrets]]
+binding = "TOKEN_ENCRYPTION_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "TOKEN_ENCRYPTION_KEY"
+
+[[secrets_store_secrets]]
+binding = "MCP_CONNECTOR_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "IW_MCP_AUTH"
+
 [vars]
 ENVIRONMENT = "development"
 # Cloudflare Access OAuth for MCP

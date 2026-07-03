@@ -1,32 +1,4 @@
-import { z } from "zod";
-
-/**
- * Structured error envelope for all services (HARDENING §37, SPINE_AS_FOUNDATION guardrails).
- * Use this shape so clients and logs get consistent correlation_id, error_code, message, details.
- */
-export interface StructuredErrorEnvelope {
-  correlation_id: string;
-  error_code: string;
-  message: string;
-  details?: unknown;
-}
-
-export const StructuredErrorEnvelopeSchema = z.object({
-  correlation_id: z.string(),
-  error_code: z.string(),
-  message: z.string(),
-  details: z.unknown().optional(),
-});
-
-/** Build a StructuredErrorEnvelope for JSON responses. */
-export function createErrorEnvelope(
-  correlationId: string,
-  errorCode: string,
-  message: string,
-  details?: unknown
-): StructuredErrorEnvelope {
-  return { correlation_id: correlationId, error_code: errorCode, message, details };
-}
+import { z } from 'zod';
 
 // API Response wrapper
 export const ApiResponseSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>

@@ -1,0 +1,9 @@
+name = "integratewise-infra"
+
+[[services]]
+binding = "GATEWAY"
+service = "integratewise-gateway"
+
+[[services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"

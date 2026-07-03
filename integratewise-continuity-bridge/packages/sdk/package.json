@@ -1,0 +1,7 @@
+{
+  "name": "@integratewise/sdk",
+  "version": "1.0.0",
+  "main": "./src/client.ts",
+  "types": "./src/client.ts",
+  "private": true
+}
