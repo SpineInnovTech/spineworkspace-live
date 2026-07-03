@@ -216,9 +216,13 @@ export async function modelSwitchFetch(
   const models = [chain.primary, chain.secondary, chain.tertiary];
   for (const model of models) {
     try {
-      const switchedRequest = new Request(request, {
+      // SECURITY FIX (M1): Clone the request before each attempt.
+      // Without cloning, the body is consumed on the first fetch() and
+      // subsequent model attempts get an empty/locked body → silent failure.
+      const cloned = request.clone();
+      const switchedRequest = new Request(cloned, {
         headers: {
-          ...Object.fromEntries(request.headers.entries()),
+          ...Object.fromEntries(cloned.headers.entries()),
           "x-model-override": model,
         },
       });

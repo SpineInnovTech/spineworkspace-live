@@ -1,0 +1,7 @@
+{
+  "name": "@integratewise/twin-types",
+  "version": "1.0.0",
+  "main": "./src/proposal.ts",
+  "types": "./src/proposal.ts",
+  "private": true
+}

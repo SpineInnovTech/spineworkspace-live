@@ -50,6 +50,7 @@ import {
 import { routeProjectionRequest } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
+import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 
 export interface Env {
@@ -88,9 +89,12 @@ export interface Env {
   SLACK_SIGNING_SECRET?: string;
   ENABLE_SIGNALS?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
+  NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   FOLDER_WATCHER?: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
+  APP_URL?: string;
+  TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -190,6 +194,33 @@ const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
   "todoist",
 ]);
 
+function limitStream(
+  stream: ReadableStream<Uint8Array>,
+  maxBytes: number
+): ReadableStream<Uint8Array> {
+  let bytesRead = 0;
+  const reader = stream.getReader();
+  return new ReadableStream({
+    async pull(controller) {
+      const { done, value } = await reader.read();
+      if (done) {
+        controller.close();
+        return;
+      }
+      bytesRead += value.byteLength;
+      if (bytesRead > maxBytes) {
+        controller.error(new Error("Payload too large (stream limit exceeded)"));
+        return;
+      }
+      controller.enqueue(value);
+    },
+    cancel(reason) {
+      reader.releaseLock();
+      stream.cancel(reason);
+    },
+  });
+}
+
 function createForwardRequest(
   url: string,
   request: Request,
@@ -200,8 +231,10 @@ function createForwardRequest(
     headers,
   };
 
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    init.body = request.body;
+  if (request.method !== "GET" && request.method !== "HEAD" && request.body) {
+    const path = new URL(url).pathname.toLowerCase();
+    const maxBytes = path.startsWith("/webhooks") ? 1 * 1024 * 1024 : 10 * 1024 * 1024;
+    init.body = limitStream(request.body, maxBytes);
     init.duplex = "half";
   }
 
@@ -360,8 +393,15 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
 
-  const userId = request.headers.get("x-user-id") || "founder";
-  const tenantId = request.headers.get("x-tenant-id") || "iw-customer-zero";
+  // SECURITY FIX (C5): Never default to founder identity — reject unauthenticated requests.
+  const userId = request.headers.get("x-user-id");
+  const tenantId = request.headers.get("x-tenant-id");
+  if (!userId || !tenantId) {
+    return new Response(
+      JSON.stringify({ error: "Missing auth context for agent runtime", code: "AUTH_REQUIRED" }),
+      { status: 401, headers: { "Content-Type": "application/json" } }
+    );
+  }
 
   // /api/v1/cognitive/twin/* -> /v1/twin/:userId/*
   if (rewrittenPath.startsWith("/api/v1/cognitive/twin/")) {
@@ -681,6 +721,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
         method: "POST",
         headers: request.headers,
         body: request.body,
+        duplex: "half",
       }),
       getTenantId(request)
     );
@@ -852,7 +893,7 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
   return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, request, getTenantId(request));
 }
 
-export default {
+const handler = {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -862,18 +903,27 @@ export default {
       ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
       : [];
     let requestOrigin = request.headers.get("Origin") || "";
-    let corsOrigin = requestOrigin || allowedOrigins[0] || "*";
+    // SECURITY FIX (C1): Only reflect origins from the allowlist.
+    // Never echo an arbitrary Origin with credentials — that enables data exfiltration.
+    let corsOrigin = allowedOrigins.includes(requestOrigin)
+      ? requestOrigin
+      : allowedOrigins[0] || "";
 
     // 1. Authorization Server (auth.integratewise.ai / auth.integratewise.local)
     if (hostname.startsWith("auth.integratewise.")) {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
+        // SECURITY FIX (C3): Restrict auth domain CORS to allowlisted origins.
+        const authCorsOrigin = allowedOrigins.includes(requestOrigin)
+          ? requestOrigin
+          : allowedOrigins[0] || "https://app.integratewise.ai";
         return new Response(null, {
           headers: {
-            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Origin": authCorsOrigin,
             "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
             "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id, x-user-id",
             "Access-Control-Max-Age": "86400",
+            Vary: "Origin",
           },
         });
       }
@@ -937,6 +987,7 @@ export default {
           method: request.method,
           headers: proxyHeaders,
           body: request.body,
+          duplex: "half",
         });
 
         return env.CONNECTOR.fetch(proxyRequest);
@@ -1076,14 +1127,15 @@ export default {
     // 🔵 API ROUTES - Continue with existing gateway logic
     allowedOrigins = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : [];
     requestOrigin = request.headers.get("Origin") || "";
-    // Reflect the request origin (Bearer-token auth, no cookies — safe to echo origin).
-    // Falls back to allowlist entry only when no Origin header is present.
-    corsOrigin = requestOrigin || allowedOrigins[0] || "*";
+    // SECURITY FIX (C1-b): Same allowlist-only CORS policy as the top of the handler.
+    corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0] || "";
 
     // CORS preflight
     if (request.method === "OPTIONS") {
-      // Reflect the requesting origin so browser apps (incl. localhost dev) pass preflight.
-      const preflightOrigin = requestOrigin || corsOrigin || "*";
+      // SECURITY FIX (C1-c): Only allow preflight for allowlisted origins.
+      const preflightOrigin = allowedOrigins.includes(requestOrigin)
+        ? requestOrigin
+        : allowedOrigins[0] || "";
       return new Response(null, {
         headers: {
           "Access-Control-Allow-Origin": preflightOrigin,
@@ -1143,11 +1195,10 @@ export default {
         }
       }
     } catch (err) {
-      console.error("IP rate limiting check failed (denying for safety):", err);
-      return new Response("Service temporarily unavailable", {
-        status: 503,
-        headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": corsOrigin },
-      });
+      // SECURITY FIX (H5): Fail-open on rate limit KV errors.
+      // Rate limiting is defense-in-depth, not auth. A KV transient failure
+      // should NOT 503 all traffic (self-DoS). Log and allow the request.
+      console.error("IP rate limiting check failed (allowing — non-critical):", err);
     }
 
     // Body size limits (10 MB general, 1 MB webhooks)
@@ -1390,7 +1441,9 @@ export default {
       return corsResponse;
     }
 
-    // MCP tool server entrypoints bypass JWT (mcp-connector enforces MCP key or JWT itself).
+    // SECURITY FIX (C4): MCP routes on the main domain MUST require auth.
+    // Only mcp.integratewise.ai handles these with its own JWT gate (line 949+).
+    // On the main domain, enforce Bearer token before forwarding to connector.
     if (
       url.pathname === "/tools" ||
       url.pathname.startsWith("/tools/") ||
@@ -1404,6 +1457,22 @@ export default {
       url.pathname.startsWith("/config/") ||
       url.pathname.startsWith("/v1/mcp/")
     ) {
+      const mcpAuthHeader = request.headers.get("Authorization");
+      if (!mcpAuthHeader || !mcpAuthHeader.startsWith("Bearer ")) {
+        return new Response(
+          JSON.stringify({
+            error: "unauthorized",
+            message: "Bearer token required for MCP routes",
+          }),
+          {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
+      }
       const response = await routeConnectorRequest(request, env);
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
@@ -1438,8 +1507,30 @@ export default {
       return routeWebhookIngressRequest(request, env);
     }
 
+    // ─── Nango OAuth callback (public, no JWT — user returning from provider) ──
+    if (
+      url.pathname === "/api/v1/integrations/callback" ||
+      url.pathname === "/api/v1/integrations/callback/"
+    ) {
+      const cbResp = await handleNangoCallback(request, env);
+      return cbResp;
+    }
+
     let email = "";
-    const authHeader = request.headers.get("Authorization");
+    let authHeader = request.headers.get("Authorization");
+    // Support query parameter token fallback for EventSource/SSE/WebSockets which cannot send headers
+    if (
+      !authHeader &&
+      (path.startsWith("/stream") ||
+        path.startsWith("/ws") ||
+        path.startsWith("/sse") ||
+        path.startsWith("/api/v1/stream"))
+    ) {
+      const tokenParam = url.searchParams.get("token");
+      if (tokenParam) {
+        authHeader = `Bearer ${tokenParam}`;
+      }
+    }
     const isAuthApiPath =
       path === "/api/v1/auth/signup" ||
       path === "/api/v1/auth/login" ||
@@ -1666,6 +1757,21 @@ export default {
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
 
+    // ─── Integration routes (Nango-backed, D1-direct) ────────────────────
+    if (url.pathname.startsWith("/api/v1/integrations")) {
+      const intResp = await routeIntegrationRequest(enrichedRequest, env, {
+        userId: user.id,
+        tenantId,
+        role: profile?.role || "member",
+        permissions: [],
+      });
+      const corsInt = new Response(intResp.body, intResp);
+      corsInt.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsInt.headers.set("Access-Control-Allow-Credentials", "true");
+      corsInt.headers.set("Vary", "Origin");
+      return corsInt;
+    }
+
     // ─── Twin Handoff (POST /v1/twin/handoff) ─────────────────────────────
     if (
       (url.pathname === "/v1/twin/handoff" || url.pathname === "/api/v1/twin/handoff") &&
@@ -1741,6 +1847,28 @@ export default {
         Vary: "Origin",
       },
     });
+  },
+};
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const response = await handler.fetch(request, env, ctx);
+
+    // SECURITY FIX (L3): Inject standard security headers
+    // HSTS (HTTP Strict Transport Security) to force HTTPS
+    const secureResponse = new Response(response.body, response);
+    secureResponse.headers.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains; preload"
+    );
+    // X-Content-Type-Options: nosniff to prevent MIME type sniffing
+    secureResponse.headers.set("X-Content-Type-Options", "nosniff");
+    // X-Frame-Options: DENY to prevent clickjacking
+    secureResponse.headers.set("X-Frame-Options", "DENY");
+    // X-XSS-Protection: 1; mode=block
+    secureResponse.headers.set("X-XSS-Protection", "1; mode=block");
+
+    return secureResponse;
   },
 };
 

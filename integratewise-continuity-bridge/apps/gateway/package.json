@@ -1,0 +1,17 @@
+{
+  "name": "gateway",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^4.0.0",
+    "@integratewise/spine-schema": "workspace:*",
+    "@integratewise/integration-manager": "workspace:*"
+  },
+  "devDependencies": {
+    "wrangler": "^4.98.0"
+  }
+}
