@@ -34,18 +34,18 @@ binding = "TASKS_QUEUE"
 queue = "continuity-triage"
 
 # Queue consumer for continuity-triage
-# [[queues.consumers]]
-# queue = "continuity-triage"
-# max_batch_size = 10
-# max_batch_timeout = 30
+[[queues.consumers]]
+queue = "continuity-triage"
+max_batch_size = 10
+max_batch_timeout = 30
 
 # Cron triggers for L0.5 Operating Layer
-# [triggers]
-# crons = [
-#   "0 7 * * *",      # Morning brief at 7am (MorningBriefWorkflow)
-#   "0 0 * * *",      # Daily reindex + backup at midnight
-#   "0 */6 * * *"     # TTL cleanup every 6 hours
-# ]
+[triggers]
+crons = [
+  "0 7 * * *",
+  "0 0 * * *",
+  "0 */6 * * *"
+]
 
 # ═══════════════════════════════════════════════
 # TEST ENVIRONMENT
@@ -57,8 +57,6 @@ name = "continuity-test"
 [[env.test.services]]
 binding = "KNOWLEDGE"
 service = "knowledge-test"
-
-# NOTE: MCP_CONNECTOR binding removed — mcp-connector was merged into connector service
 
 [[env.test.services]]
 binding = "PIPELINE"
@@ -80,10 +78,6 @@ name = "continuity-prod"
 binding = "KNOWLEDGE"
 service = "knowledge-prod"
 
-# [[env.prod.services]]
-# binding = "MCP_CONNECTOR"
-# service = "mcp-connector-prod"
-
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
@@ -92,7 +86,6 @@ service = "pipeline-prod"
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
-
 
 [dev]
 port = 8806
