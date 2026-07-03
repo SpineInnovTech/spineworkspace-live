@@ -1,33 +1,25 @@
 {
   "name": "@integratewise/sdk",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "version": "1.0.0",
+  "description": "IntegrateWise Platform SDK — Unified client for accounts, capabilities, memory, and proposals",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
   "exports": {
-    ".": {
-      "import": "./src/index.ts",
-      "types": "./src/index.ts"
-    },
-    "./*": {
-      "import": "./src/*/index.ts",
-      "types": "./src/*/index.ts"
-    }
+    ".": "./src/index.ts",
+    "./accounts": "./src/accounts.ts",
+    "./capability": "./src/capability.ts",
+    "./memory": "./src/memory.ts",
+    "./proposals": "./src/proposals.ts",
+    "./types": "./src/types.ts",
+    "./contracts": "./src/contracts.ts"
   },
   "scripts": {
-    "dev": "tsup src/index.ts --watch --dts --format esm,cjs",
-    "build": "tsup src/index.ts --dts --format esm,cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@integratewise/types": "workspace:*"
   },
-  "peerDependencies": {
-    "react": ">=18"
-  },
   "devDependencies": {
-    "@types/react": "^19",
-    "typescript": "^5"
+    "typescript": "^5.5.0"
   }
 }

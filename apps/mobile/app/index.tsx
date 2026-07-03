@@ -1,11 +1,14 @@
 /**
  * Dashboard — Mobile workspace overview
  * Shows: stats, active signals, connected tools
+ * Real gateway integration via IntegrateWiseMobileClient
  */
-import { View, Text, ScrollView, StyleSheet, RefreshControl } from "react-native";
+import { View, Text, ScrollView, StyleSheet, RefreshControl, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import { getClient } from "../lib/api-client";
+import type { Stat, Signal, Connector } from "../lib/api-client";
 
 const COLORS = {
   bg: "#0C1222",
@@ -19,53 +22,60 @@ const COLORS = {
   blue: "#3B82F6",
 };
 
-type Stat = { label: string; value: number; color: string; icon: string };
-type Signal = { id: string; title: string; severity: string; description?: string };
-type Connector = { name: string; status: string; entities: number; lastSync: string };
-
-const MOCK_STATS: Stat[] = [
-  { label: "Entities", value: 247, color: COLORS.blue, icon: "people-outline" },
-  { label: "Active Signals", value: 3, color: COLORS.amber, icon: "pulse-outline" },
-  { label: "Pending", value: 1, color: COLORS.red, icon: "time-outline" },
-  { label: "Tools", value: 4, color: COLORS.green, icon: "link-outline" },
-];
-
-const MOCK_SIGNALS: Signal[] = [
-  {
-    id: "1",
-    title: "Acme Corp health dropped",
-    severity: "high",
-    description: "Health score fell from 72 to 48 in 7 days",
-  },
-  {
-    id: "2",
-    title: "SLA breach risk — TechStart",
-    severity: "critical",
-    description: "P1 ticket open 14 days, SLA in 2 days",
-  },
-  {
-    id: "3",
-    title: "Renewal approaching — GlobalCo",
-    severity: "medium",
-    description: "Renewal in 30 days, no QBR scheduled",
-  },
-];
-
-const MOCK_CONNECTORS: Connector[] = [
-  { name: "HubSpot", status: "active", entities: 142, lastSync: "2 min ago" },
-  { name: "Jira", status: "active", entities: 89, lastSync: "5 min ago" },
-  { name: "Slack", status: "active", entities: 12, lastSync: "1 min ago" },
-  { name: "Gmail", status: "active", entities: 4, lastSync: "8 min ago" },
-];
-
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<Stat[]>([]);
+  const [signals, setSignals] = useState<Signal[]>([]);
+  const [connectors, setConnectors] = useState<Connector[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1500);
+  // Load data from gateway
+  const loadDashboard = useCallback(async () => {
+    try {
+      setError(null);
+      const client = getClient();
+
+      const [statsData, signalsData, connectorsData] = await Promise.all([
+        client.getStats(),
+        client.getSignals(),
+        client.getConnectors(),
+      ]);
+
+      setStats(statsData);
+      setSignals(signalsData);
+      setConnectors(connectorsData);
+    } catch (err) {
+      console.error("[dashboard] Failed to load data:", err);
+      setError(String(err));
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  // Initial load
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  // Refresh handler
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await loadDashboard();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadDashboard]);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, styles.centerContent]}>
+        <ActivityIndicator size="large" color={COLORS.green} />
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -86,9 +96,17 @@ export default function DashboardScreen() {
         </View>
       </View>
 
+      {/* Error state */}
+      {error && (
+        <View style={styles.errorBanner}>
+          <Ionicons name="alert-circle" size={16} color={COLORS.red} />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      )}
+
       {/* Stats Grid */}
       <View style={styles.statsGrid}>
-        {MOCK_STATS.map((stat) => (
+        {stats.map((stat) => (
           <View key={stat.label} style={styles.statCard}>
             <Ionicons name={stat.icon as any} size={18} color={stat.color} />
             <Text style={[styles.statValue, { color: stat.color }]}>{stat.value}</Text>
@@ -102,41 +120,45 @@ export default function DashboardScreen() {
         <View style={styles.sectionHeader}>
           <Ionicons name="pulse" size={16} color={COLORS.amber} />
           <Text style={styles.sectionTitle}>Active Signals</Text>
-          <Text style={styles.sectionCount}>{MOCK_SIGNALS.length}</Text>
+          <Text style={styles.sectionCount}>{signals.length}</Text>
         </View>
-        {MOCK_SIGNALS.map((signal) => (
-          <View
-            key={signal.id}
-            style={[
-              styles.signalCard,
-              signal.severity === "critical" && { borderLeftColor: COLORS.red },
-              signal.severity === "high" && { borderLeftColor: COLORS.amber },
-              signal.severity === "medium" && { borderLeftColor: COLORS.blue },
-            ]}
-          >
-            <View style={styles.signalHeader}>
-              <Text style={styles.signalTitle}>{signal.title}</Text>
-              <View
-                style={[
-                  styles.severityBadge,
-                  {
-                    backgroundColor:
-                      signal.severity === "critical"
-                        ? COLORS.red
-                        : signal.severity === "high"
-                          ? COLORS.amber
-                          : COLORS.blue,
-                  },
-                ]}
-              >
-                <Text style={styles.severityText}>{signal.severity}</Text>
+        {signals.length === 0 ? (
+          <Text style={styles.emptyText}>No active signals</Text>
+        ) : (
+          signals.map((signal) => (
+            <View
+              key={signal.id}
+              style={[
+                styles.signalCard,
+                signal.severity === "critical" && { borderLeftColor: COLORS.red },
+                signal.severity === "high" && { borderLeftColor: COLORS.amber },
+                signal.severity === "medium" && { borderLeftColor: COLORS.blue },
+              ]}
+            >
+              <View style={styles.signalHeader}>
+                <Text style={styles.signalTitle}>{signal.title}</Text>
+                <View
+                  style={[
+                    styles.severityBadge,
+                    {
+                      backgroundColor:
+                        signal.severity === "critical"
+                          ? COLORS.red
+                          : signal.severity === "high"
+                            ? COLORS.amber
+                            : COLORS.blue,
+                    },
+                  ]}
+                >
+                  <Text style={styles.severityText}>{signal.severity}</Text>
+                </View>
               </View>
+              {signal.description && (
+                <Text style={styles.signalDescription}>{signal.description}</Text>
+              )}
             </View>
-            {signal.description && (
-              <Text style={styles.signalDescription}>{signal.description}</Text>
-            )}
-          </View>
-        ))}
+          ))
+        )}
       </View>
 
       {/* Connected Tools */}
@@ -145,21 +167,25 @@ export default function DashboardScreen() {
           <Ionicons name="link" size={16} color={COLORS.green} />
           <Text style={styles.sectionTitle}>Connected Tools</Text>
         </View>
-        {MOCK_CONNECTORS.map((connector) => (
-          <View key={connector.name} style={styles.connectorCard}>
-            <View style={styles.connectorInfo}>
-              <Text style={styles.connectorName}>{connector.name}</Text>
-              <View style={styles.connectorMeta}>
-                <View style={[styles.statusDot, { backgroundColor: COLORS.green }]} />
-                <Text style={styles.connectorStatus}>{connector.status}</Text>
+        {connectors.length === 0 ? (
+          <Text style={styles.emptyText}>No connected tools</Text>
+        ) : (
+          connectors.map((connector) => (
+            <View key={connector.name} style={styles.connectorCard}>
+              <View style={styles.connectorInfo}>
+                <Text style={styles.connectorName}>{connector.name}</Text>
+                <View style={styles.connectorMeta}>
+                  <View style={[styles.statusDot, { backgroundColor: connector.status === "active" ? COLORS.green : COLORS.red }]} />
+                  <Text style={styles.connectorStatus}>{connector.status}</Text>
+                </View>
+              </View>
+              <View style={styles.connectorRight}>
+                <Text style={styles.connectorEntities}>{connector.entities} entities</Text>
+                <Text style={styles.connectorSync}>{connector.lastSync}</Text>
               </View>
             </View>
-            <View style={styles.connectorRight}>
-              <Text style={styles.connectorEntities}>{connector.entities} entities</Text>
-              <Text style={styles.connectorSync}>{connector.lastSync}</Text>
-            </View>
-          </View>
-        ))}
+          ))
+        )}
       </View>
     </ScrollView>
   );
@@ -167,7 +193,19 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
+  centerContent: { justifyContent: "center", alignItems: "center" },
   content: { padding: 16, paddingBottom: 32 },
+  errorBanner: { 
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.red,
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 16,
+    gap: 8,
+  },
+  errorText: { fontSize: 13, color: "#fff", flex: 1 },
+  emptyText: { fontSize: 14, color: COLORS.muted, fontStyle: "italic", padding: 16, textAlign: "center" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
