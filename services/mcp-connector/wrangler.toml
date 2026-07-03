@@ -44,15 +44,6 @@ OAUTH_ISSUER = "https://auth.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
 
-# Durable Object for MCP SSE session persistence
-[[durable_objects.bindings]]
-name = "MCP_DO"
-class_name = "McpSession"
-
-[[migrations]]
-tag = "v1"
-new_classes = ["McpSession"]
-
 # MCP sessions -> knowledge queue
 [[queues.producers]]
 queue = "knowledge-ingest"
@@ -103,14 +94,6 @@ binding = "KNOWLEDGE_QUEUE"
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
-[[env.test.durable_objects.bindings]]
-name = "MCP_DO"
-class_name = "McpSession"
-
-[[env.test.migrations]]
-tag = "v1"
-new_classes = ["McpSession"]
-
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
@@ -147,14 +130,6 @@ binding = "KNOWLEDGE_QUEUE"
 [[env.prod.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
-
-[[env.prod.durable_objects.bindings]]
-name = "MCP_DO"
-class_name = "McpSession"
-
-[[env.prod.migrations]]
-tag = "v1"
-new_classes = ["McpSession"]
 
 [[env.prod.d1_databases]]
 binding = "DB"
