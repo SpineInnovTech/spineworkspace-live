@@ -1,0 +1,7 @@
+<svg width="200" height="100" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IntegrateWise">
+  <path d="M 22 50 C 22 18, 68 18, 68 18 C 68 18, 68 82, 132 82 C 132 82, 132 18, 178 50" stroke="#1B4332" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="22"  cy="50" r="22" fill="#1B4332"/>
+  <circle cx="68"  cy="18" r="22" fill="#1B4332"/>
+  <circle cx="132" cy="82" r="22" fill="#1B4332"/>
+  <circle cx="178" cy="50" r="22" fill="#1B4332"/>
+</svg>

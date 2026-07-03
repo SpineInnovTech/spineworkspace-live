@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { generateText, Message as AIMessage } from 'ai'
+import { generateText, type UIMessage as AIMessage } from 'ai'
 import { getSession } from '@/lib/clerk-auth'
 import { allWorkbenchTools } from '@/lib/agent/tools'
 
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       messages: conversationHistory,
       tools: allWorkbenchTools as any,
       temperature: 0.7,
-      maxTokens: 1024,
+      maxOutputTokens: 1024,
     })
 
     return NextResponse.json({

@@ -397,10 +397,10 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
   const userId = request.headers.get("x-user-id");
   const tenantId = request.headers.get("x-tenant-id");
   if (!userId || !tenantId) {
-    return new Response(
+    return Promise.resolve(new Response(
       JSON.stringify({ error: "Missing auth context for agent runtime", code: "AUTH_REQUIRED" }),
       { status: 401, headers: { "Content-Type": "application/json" } }
-    );
+    ));
   }
 
   // /api/v1/cognitive/twin/* -> /v1/twin/:userId/*
@@ -721,7 +721,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
         method: "POST",
         headers: request.headers,
         body: request.body,
-        duplex: "half",
+        ...({ duplex: "half" } as object),
       }),
       getTenantId(request)
     );
@@ -987,7 +987,7 @@ const handler = {
           method: request.method,
           headers: proxyHeaders,
           body: request.body,
-          duplex: "half",
+          ...({ duplex: "half" } as object),
         });
 
         return env.CONNECTOR.fetch(proxyRequest);

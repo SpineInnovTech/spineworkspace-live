@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       model: MODEL,
       prompt,
       temperature: 0.7,
-      maxTokens: 2048,
+      maxOutputTokens: 2048,
     })
 
     // Convert to readable stream for HTTP response

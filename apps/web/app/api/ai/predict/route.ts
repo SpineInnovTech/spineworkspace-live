@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       model: MODEL,
       prompt,
       temperature: 0.5,
-      maxTokens: 2048,
+      maxOutputTokens: 2048,
     })
 
     // Parse predictions from response

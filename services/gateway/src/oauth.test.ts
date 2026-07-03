@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import gateway from "./index";
 import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 
-function createMockEnv(overrides: Record<string, unknown> = {}) {
+function createMockEnv(overrides: Record<string, any> = {}) {
   const store = new Map<string, string>();
   const mockSessions = {
     get: vi.fn(async (key: string) => store.get(key) || null),
