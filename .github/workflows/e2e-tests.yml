@@ -1,0 +1,68 @@
+name: E2E Tests - Customer Zero
+
+on:
+  push:
+    branches:
+      - main
+      - v0/**
+  pull_request:
+    branches:
+      - main
+      - v0/**
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18.x, 20.x]
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.0.0
+      
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps
+      
+      - name: Build web app
+        run: pnpm --filter @integratewise/os run build
+        env:
+          NODE_ENV: production
+      
+      - name: Run Playwright tests
+        run: pnpm test:e2e
+        env:
+          CI: true
+          NODE_ENV: test
+      
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: playwright-report-${{ matrix.node-version }}
+          path: playwright-report/
+          retention-days: 30
+      
+      - name: Upload test videos
+        uses: actions/upload-artifact@v3
+        if: failure()
+        with:
+          name: playwright-videos-${{ matrix.node-version }}
+          path: test-results/
+          retention-days: 7
