@@ -1,15 +1,22 @@
 /**
  * HITL Orchestrator — Human-In-The-Loop coordination
  * 
- * Flow: Human Request → AI Proposes → Human Approves → Execution
+ * Maps to OODA Loop phases:
+ * - Observe (Step 1): Capture human intent + context
+ * - Orient (Step 2): AI generates proposal with reasoning
+ * - Decide (Step 3-4): Human approves/rejects + learns
+ * - Act (Step 5): Execute approved action
+ * - Learn (Step 6): Capture results + feedback for evolution
+ * 
+ * Flow: Human Request → AI Proposes → Human Approves → Execution → Learning
  * 
  * This service orchestrates the complete HITL lifecycle:
- * 1. Capture human intent from UI/API
- * 2. Send to Intelligence for AI proposal generation
- * 3. Return proposal to human for review
- * 4. Wait for human approval/rejection
- * 5. Execute approved action
- * 6. Capture results + feedback for learning
+ * 1. OBSERVE: Capture human intent from UI/API
+ * 2. ORIENT: Send to Intelligence for AI proposal generation
+ * 3. DECIDE: Return proposal to human for review
+ * 4. DECIDE: Wait for human approval/rejection
+ * 5. ACT: Execute approved action
+ * 6. LEARN: Capture results + feedback for platform evolution
  */
 
 import { nanoid } from 'nanoid';
@@ -75,7 +82,11 @@ export class HITLOrchestrator {
   }
 
   /**
-   * Step 1: Capture human intent
+   * Step 1 (OBSERVE): Capture human intent + context
+   * 
+   * This is the Observe phase of the OODA loop.
+   * We capture what the human is asking and the context in which they're asking it.
+   * The signal is now observed; next phase is orientation.
    */
   async captureIntent(c: Context, intent: string): Promise<HITLRequest> {
     const tenantId = c.get('x-tenant-id');
@@ -106,7 +117,12 @@ export class HITLOrchestrator {
   }
 
   /**
-   * Step 2: Send to Intelligence for AI proposal
+   * Step 2 (ORIENT): Send to Intelligence for AI proposal generation
+   * 
+   * This is the Orient phase of the OODA loop.
+   * We assemble context (memory, knowledge, workspace state) and send to Intelligence.
+   * Intelligence generates reasoning + proposal with alternatives and confidence scores.
+   * The human now understands what the system thinks should happen.
    */
   async generateProposal(request: HITLRequest): Promise<AIProposal> {
     const intelligence = this.env.INTELLIGENCE;
@@ -138,7 +154,12 @@ export class HITLOrchestrator {
   }
 
   /**
-   * Step 3: Wait for human approval
+   * Step 3-4 (DECIDE): Wait for human approval/rejection
+   * 
+   * This is the Decide phase of the OODA loop.
+   * We wait for the human to approve, reject, or modify the proposal.
+   * The human's decision determines whether execution happens (and how).
+   * This is where human judgment enters the loop — the irreducible point of human agency.
    */
   async waitForApproval(
     proposalId: string,
@@ -162,7 +183,10 @@ export class HITLOrchestrator {
   }
 
   /**
-   * Step 4: Handle human approval submission
+   * Handle human approval submission (DECIDE phase continues)
+   * 
+   * Captures the human's decision: approved/rejected/modified.
+   * Also captures their reasoning (feedback) — this is critical for learning.
    */
   async submitApproval(
     proposalId: string,
@@ -187,7 +211,12 @@ export class HITLOrchestrator {
   }
 
   /**
-   * Step 5: Execute approved action
+   * Step 5 (ACT): Execute approved action
+   * 
+   * This is the Act phase of the OODA loop.
+   * We execute the action the human approved (or modified).
+   * Execution is deterministic once the decision is made.
+   * Results become the next cycle's observations.
    */
   async executeApprovedAction(approval: HumanApproval): Promise<ExecutionResult> {
     const proposal = await this.db.getProposal(approval.proposalId);
@@ -281,6 +310,26 @@ export class HITLOrchestrator {
     return { workflowId: params.workflowId, triggered: true };
   }
 
+  /**
+   * Step 6 (LEARN): Capture results + feedback for platform evolution
+   * 
+   * This is the Learning/Evolve phase (HOME model).
+   * Each HITL cycle produces data:
+   * - Human's intent + context (what we observed)
+   * - AI's proposal + reasoning (how we oriented)
+   * - Human's decision + feedback (what we decided)
+   * - Execution results (what we acted on)
+   * 
+   * This data feeds back into:
+   * - Knowledge base (semantic learning)
+   * - Memory systems (context modeling)
+   * - Signals (pattern detection)
+   * - Agent decision models (outcome-based learning)
+   * 
+   * The loop is complete. The next request benefits from this learning.
+   * The platform evolves as the user's needs change.
+   */
+  
   /**
    * Get complete HITL flow state
    */
