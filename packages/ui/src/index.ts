@@ -31,10 +31,10 @@ export * from "./views/client-detail-view"
 export * from "./views/clients-view"
 export * from "./views/cockpit-view"
 export * from "./views/content-library-view"
-export * from "./views/cs-account-detail-view"
+// export * from "./views/cs-account-detail-view" // disabled: file has broken JSX (truncated generation) — repair before re-enabling
 export * from "./views/cs-accounts-view"
-export * from "./views/cs-contacts-view"
-export * from "./views/cs-meetings-view"
+// export * from "./views/cs-contacts-view" // disabled: file has broken JSX (truncated generation) — repair before re-enabling
+// export * from "./views/cs-meetings-view" // disabled: file has broken JSX (truncated generation) — repair before re-enabling
 export * from "./views/data-flow-view"
 export * from "./views/data-sources-view"
 export * from "./views/deals-view"
