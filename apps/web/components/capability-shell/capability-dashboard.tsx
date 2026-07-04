@@ -11,12 +11,13 @@ import React, { useState, useEffect } from 'react'
 import type { CapabilityDefinition, CapabilityContext } from '@integratewise/capability-fabric'
 import { useCapabilities } from '@integratewise/capability-fabric'
 import { CapabilityShell } from './capability-shell'
+import { MetricsDashboard } from './metrics-dashboard'
 
 interface CapabilityDashboardProps {
   context: CapabilityContext
 }
 
-type ViewMode = 'browser' | 'execute' | 'history'
+type ViewMode = 'browser' | 'execute' | 'history' | 'metrics'
 
 export function CapabilityDashboard({ context }: CapabilityDashboardProps) {
   const { registry, engine } = useCapabilities()
@@ -61,7 +62,7 @@ export function CapabilityDashboard({ context }: CapabilityDashboardProps) {
       <div className="border-b border-border px-6 py-4 space-y-3">
         {/* View Mode Tabs */}
         <div className="flex gap-2">
-          {(['browser', 'execute', 'history'] as ViewMode[]).map((mode) => (
+          {(['browser', 'execute', 'history', 'metrics'] as ViewMode[]).map((mode) => (
             <button
               key={mode}
               onClick={() => setViewMode(mode)}
@@ -74,6 +75,7 @@ export function CapabilityDashboard({ context }: CapabilityDashboardProps) {
               {mode === 'browser' && '📋 Browser'}
               {mode === 'execute' && '⚡ Execute'}
               {mode === 'history' && '📊 History'}
+              {mode === 'metrics' && '📈 Metrics & Learning'}
             </button>
           ))}
         </div>
@@ -172,6 +174,13 @@ export function CapabilityDashboard({ context }: CapabilityDashboardProps) {
           <div>
             <h2 className="text-2xl font-bold mb-4">Execution History</h2>
             <p className="text-muted-foreground">Execution history tracking coming soon...</p>
+          </div>
+        )}
+
+        {viewMode === 'metrics' && (
+          <div>
+            <h2 className="text-2xl font-bold mb-4">Metrics & Learning</h2>
+            <MetricsDashboard />
           </div>
         )}
       </div>
