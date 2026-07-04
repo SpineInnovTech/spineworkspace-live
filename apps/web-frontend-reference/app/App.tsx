@@ -1,3 +1,4 @@
+<<<<<<< HEAD:apps/web-frontend-reference/app/App.tsx
 import { RouterProvider } from 'react-router';
 import { router } from './routes';
 import { AuthProvider } from './context/auth-context';
@@ -12,4 +13,11 @@ export default function App() {
       <RouterProvider router={router} />
     </AuthProvider>
   );
+=======
+import { RouterProvider } from "react-router";
+import { router } from "./routes.tsx";
+
+export default function App() {
+  return <RouterProvider router={router} />;
+>>>>>>> origin/marketing:integratewise-complete/apps/web/src/App.tsx
 }
