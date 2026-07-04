@@ -344,6 +344,78 @@ NEW MODULE: services/intelligence/src/dispatch.ts (S11 guard).
 SUPERSEDES: Items 1–11 of the v3.7 product-completion punch list (CANONICAL_STATE §10).
 ```
 
+### DECISION 29 — CONSTITUTIONAL ARCHITECTURE: CONTINUITY PLATFORM DOCTRINE — 2026-06-29
+
+```
+AUTHORITY: Nirmal (Founder).
+STATUS: LOCKED. Supersedes any prior description of the platform as merely "modular" or "swappable."
+WHAT:
+  This decision codifies the First Principle and constitutional architecture of IntegrateWise.
+
+  FIRST PRINCIPLE
+  Everything exists to establish, preserve, restore, or extend operational continuity.
+  Continuity is the purpose of the platform. Everything else is an implementation that serves that purpose.
+  Every capability has a clear mandate: if it does not contribute to continuity, governance, or the
+  user experience built on continuity, it does not belong in the core platform.
+
+  MANDATORY OPERATIONAL CORE (required in every deployment)
+  Every deployment contains the operational core because continuity cannot exist without it:
+    - Ingress/Gateway  — every interaction enters through a governed connection
+    - Authentication   — establishes trusted identity
+    - Loader           — acquires operational signals
+    - Normalizer       — converts heterogeneous data into a canonical operational model
+    - Spine            — maintains operational continuity and memory
+
+  CAPABILITY MODULES (optional, composable)
+  Every other capability is optional and independently deployable:
+    Workspace, Entity360, Twin, Governance, Knowledge, Analytics,
+    Search, Automation, Connectors, Notifications, and future modules.
+  A deployment enables only the capabilities required for its operational goals.
+
+  FRONTEND DOCTRINE
+  A frontend is not the product. A frontend is an operational projection.
+  It may expose one capability, several capabilities, or the complete platform.
+  A frontend never needs to consume the entire backend.
+  Multiple frontends may coexist, each providing a different operational experience
+  while sharing the same continuity core.
+
+  BACKEND DOCTRINE
+  Capabilities are independently deployable.
+  Capabilities communicate through stable gateway contracts.
+  Capabilities never expose storage directly.
+  The Ingress/Gateway is the mandatory boundary between experiences and capabilities.
+
+  PROVIDER DOCTRINE
+  Providers are implementation details.
+  A capability may use PostgreSQL, D1, KV, R2, external systems, customer-owned systems,
+  or future providers. The rest of the platform remains unaware of the underlying provider.
+
+  ARCHITECTURAL FLOW
+    Operational Continuity
+        ↓
+    Composable Frontends (Web · Mobile · Desktop · API · AI)
+        ↓
+    Mandatory Ingress / Gateway
+        ↓
+    Mandatory Operational Core (Authentication · Loader · Normalizer · Spine)
+        ↓
+    Optional Capability Modules
+        ↓
+    Provider Abstraction Layer (D1 · KV · R2 · External APIs · Customer Systems)
+
+  ONE-SENTENCE DOCTRINE
+  IntegrateWise is a continuity platform built on a composable architecture: every deployment
+  shares a mandatory operational core that preserves continuity, while frontends, capabilities,
+  and providers remain independently composable and selectively deployable.
+
+WHY: The architecture is not modular for its own sake. It is modular so organizations can assemble
+exactly the capabilities they need while preserving a single, governed continuity layer across all
+of their systems. This decision aligns every architectural choice with the product's purpose.
+SUPERSEDES: Any description of the platform as "swappable frontend / modular backend" without
+grounding it in the continuity purpose. The composability exists to serve continuity, not as a
+goal in itself.
+```
+
 ---
 
 ### DECISION 29 — TWIN VOICE = GROK + REAL INFERENCE PATH — 2026-06-21
