@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { RBACProvider } from "@/lib/rbac/context"
 import { DepartmentProvider } from "@/lib/department/context"
 import { PlatformProvider } from "@/lib/bootstrap"
+import { isDescopeConfigured } from "@/lib/env"
 import "./globals.css"
 import { Inter } from "next/font/google"
 
@@ -20,29 +21,40 @@ const inter = Inter({
   variable: "--font-sans",
 })
 
+const descopeProjectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID
+const hasDescopeConfig = descopeProjectId && descopeProjectId.trim() !== ""
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const content = (
+    <PlatformProvider>
+      <Suspense>
+        <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
+          <RBACProvider defaultRole="member">
+            <DepartmentProvider defaultDepartment="personal">
+              {children}
+            </DepartmentProvider>
+          </RBACProvider>
+        </ThemeProvider>
+      </Suspense>
+      <Analytics />
+      <SpeedInsights />
+    </PlatformProvider>
+  )
+
   return (
     <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <AuthProvider projectId={process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID || ""}>
-          <PlatformProvider>
-            <Suspense>
-              <ThemeProvider defaultTheme="system" storageKey="integratewise-theme">
-                <RBACProvider defaultRole="member">
-                  <DepartmentProvider defaultDepartment="personal">
-                    {children}
-                  </DepartmentProvider>
-                </RBACProvider>
-              </ThemeProvider>
-            </Suspense>
-            <Analytics />
-            <SpeedInsights />
-          </PlatformProvider>
-        </AuthProvider>
+        {hasDescopeConfig ? (
+          <AuthProvider projectId={descopeProjectId}>
+            {content}
+          </AuthProvider>
+        ) : (
+          content
+        )}
       </body>
     </html>
   )
