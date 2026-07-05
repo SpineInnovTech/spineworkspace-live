@@ -1,0 +1,33 @@
+name = "hub-controller-api"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+JWT_SECRET = "integratewise-jwt-secret-change-in-production"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-prod"
+database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[dev]
+port = 8686
+inspector_port = 9270
+
+# ============ Secrets ============
+# Add these using: wrangler secret put SECRET_NAME
+#
+# JWT_SECRET                  : RS256 private key for JWT signing
+# HUBSPOT_CLIENT_SECRET     : HubSpot Developer Portal > App > Auth
+# LINKEDIN_CLIENT_SECRET    : LinkedIn Developer Portal > App
+# CANVA_WEBHOOK_SECRET      : Canva App Settings
+# SALESFORCE_SECURITY_TOKEN : Salesforce Setup > Security Token
+# PIPEDRIVE_WEBHOOK_TOKEN   : Pipedrive Settings > API
+# META_VERIFY_TOKEN         : Facebook App Dashboard
+# WHATSAPP_VERIFY_TOKEN     : WhatsApp Business API

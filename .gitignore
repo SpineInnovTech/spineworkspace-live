@@ -1,0 +1,47 @@
+# Dependencies
+node_modules
+.pnpm-store
+bun.lock
+pnpm-lock.yaml
+
+# Build outputs
+.next
+dist
+out
+.turbo
+**/*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+.envrc
+
+# Wrangler / Cloudflare
+.wrangler
+wrangler.toml
+!packages/api/wrangler.toml
+!services/*/wrangler.toml
+
+# IDE
+.vscode
+.idea
+.cursor
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+playwright-report
+test-results
+.nyc_output
+
+# Logs
+*.log
+npm-debug.log*
+
+# Misc
+*.tmp
+*.swp
+*.swo
