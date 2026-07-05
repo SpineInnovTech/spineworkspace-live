@@ -1134,8 +1134,6 @@ export default {
       const body = (await request.json()) as Entity360Request;
       body.tenant_id = body.tenant_id || tenantId;
       const result = await assembleEntity360(body, {
-        SUPABASE_URL: env.SUPABASE_URL,
-        SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
         CACHE: env.CACHE,
         CACHE_DB: env.CACHE_DB,
       });
@@ -1149,8 +1147,6 @@ export default {
       const result = await assembleEntity360(
         { tenant_id: tenantId, spine_id: spineId, layers },
         {
-          SUPABASE_URL: env.SUPABASE_URL,
-          SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
           CACHE: env.CACHE,
           CACHE_DB: env.CACHE_DB,
         }
@@ -1163,8 +1159,6 @@ export default {
       const body = (await request.json()) as Entity360BatchRequest;
       body.tenant_id = body.tenant_id || tenantId;
       const result = await assembleEntity360Batch(body, {
-        SUPABASE_URL: env.SUPABASE_URL,
-        SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
         CACHE: env.CACHE,
         CACHE_DB: env.CACHE_DB,
       });

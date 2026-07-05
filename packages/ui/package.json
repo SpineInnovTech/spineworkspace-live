@@ -16,8 +16,8 @@
     }
   },
   "scripts": {
-    "dev": "tsup src/index.ts --watch --dts --format esm,cjs",
-    "build": "tsup src/index.ts --dts --format esm,cjs",
+    "dev": "tsc --noEmit --watch",
+    "build": "tsc --noEmit",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write src/",
@@ -42,7 +42,10 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.511.0",
-    "tailwind-merge": "^3.3.0"
+    "tailwind-merge": "^3.3.0",
+    "swr": "^2.3.0",
+    "next": "^16.0.0",
+    "recharts": "^2.15.0"
   },
   "peerDependencies": {
     "react": ">=18",

@@ -78,6 +78,7 @@ scripts/neon-schema-export.sql
 .logs/
 
 *.vite.config.*.mjs
+<<<<<<< HEAD
 .vercel
 
 # Next.js auto-generated (must not be committed)
@@ -90,3 +91,12 @@ file-mis/
 
 # Vendored agent skills — materialized from skills-lock.json, regenerable
 scripts/ai-gateway-demo/.agents/skills/
+=======
+
+# Build/scratch artifacts (never commit)
+*.zip
+*.patch
+
+# Scratch mockups / working scratch
+file-mis/
+>>>>>>> origin/docs/continuity-bridge-standards

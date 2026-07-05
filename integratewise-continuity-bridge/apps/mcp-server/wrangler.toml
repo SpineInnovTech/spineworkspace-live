@@ -1,8 +1,0 @@
-name = "integratewise-mcp-server"
-main = "src/index.ts"
-compatibility_date = "2026-07-02"
-compatibility_flags = ["nodejs_compat"]
-
-[[kv_namespaces]]
-binding = "SESSIONS_PROD"
-id = "f7a3d773ff2841f7954d3cfeae82594f"

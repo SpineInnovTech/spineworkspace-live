@@ -1,0 +1,37 @@
+{
+  "name": "@integratewise/capability-fabric",
+  "version": "1.0.0",
+  "description": "IntegrateWise Capability Fabric - Runtime execution layer for organizational capabilities",
+  "main": "index.ts",
+  "types": "index.ts",
+  "files": ["**/*.ts"],
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "import": "./index.ts",
+      "require": "./index.ts"
+    },
+    "./registry": {
+      "types": "./capability-registry/registry.ts",
+      "import": "./capability-registry/registry.ts"
+    },
+    "./context": {
+      "types": "./capability-context/context-builder.ts",
+      "import": "./capability-context/context-builder.ts"
+    },
+    "./engine": {
+      "types": "./capability-engine/engine.ts",
+      "import": "./capability-engine/engine.ts"
+    }
+  }
+}
