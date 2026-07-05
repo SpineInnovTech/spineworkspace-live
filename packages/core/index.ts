@@ -30,3 +30,23 @@ export type {
 // Engine
 export { CapabilityEngine } from './capability-engine/engine';
 export type { CapabilityEngineConfig, StepExecutionResult } from './capability-engine/engine';
+
+// Workflow Router
+export { WorkflowRouter, DEFAULT_ROUTING_POLICY } from './workflow-router/router';
+export type { RoutingDecision, RoutingPolicy } from './workflow-router/router';
+
+// Execution Orchestrator
+export { ExecutionOrchestrator } from './execution-orchestrator/orchestrator';
+export type {
+  CapabilityStep,
+  OrchestrationPlan,
+  StepResult,
+} from './execution-orchestrator/orchestrator';
+
+// Capability Metrics
+export { CapabilityMetrics } from './capability-metrics/metrics';
+export type {
+  CapabilityStats,
+  ExecutionMetrics,
+  InsightPattern,
+} from './capability-metrics/metrics';
