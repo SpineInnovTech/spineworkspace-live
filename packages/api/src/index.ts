@@ -38,6 +38,14 @@ interface PersonaMatrix {
 const matrix = personaMatrix as PersonaMatrix;
 
 import authRoutes from "./auth";
+import billingRoutes from "./billing";
+import webhookRoutes from "./webhooks";
+import insightsRoutes from "./insights";
+import spendRoutes from "./spend";
+import csRoutes from "./cs";
+import goalsRoutes from "./goals";
+import syncRoutes from "./sync";
+import analyticsRoutes from "./analytics";
 // import mcpRoutes from "./mcp";
 // import adkRoutes from "./adk-routes";
 // import capabilityRoutes from "./capability-routes";
@@ -46,6 +54,14 @@ const app = new Hono<{ Bindings: Env }>();
 
 // Mount sub-routers
 app.route("/", authRoutes);
+app.route("/", billingRoutes);
+app.route("/", webhookRoutes);
+app.route("/", insightsRoutes);
+app.route("/", spendRoutes);
+app.route("/", csRoutes);
+app.route("/", goalsRoutes);
+app.route("/", syncRoutes);
+app.route("/", analyticsRoutes);
 // app.route("/", mcpRoutes);
 // app.route("/", adkRoutes);
 // app.route("/", capabilityRoutes);
@@ -529,347 +545,174 @@ app.post("/api/integrations", async (c) => {
   return c.json({ id, name, type, status: "active" }, 201);
 });
 
-// ============ Webhooks ============
+// ============ Search ============
+app.get("/api/search", async (c) => {
+  const tenantId = await getTenantIdFromAuth(c);
+  const q = c.req.query("q");
+  const type = c.req.query("type") || "all";
+  const limit = parseInt(c.req.query("limit") || "20");
 
-// HubSpot Webhook - CRM contacts, deals, forms
-app.post("/webhooks/hubspot", async (c) => {
-  const signature = c.req.header("X-HubSpot-Signature") || "";
-  const body = await c.req.text();
+  if (!q) {
+    return c.json({ error: "Query required" }, 400);
+  }
 
-  // Verify signature (HubSpot uses clientSecret + body for v1 signatures)
-  if (c.env.HUBSPOT_CLIENT_SECRET) {
-    const data = new TextEncoder().encode(c.env.HUBSPOT_CLIENT_SECRET + body);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    const expectedHex = Array.from(new Uint8Array(hashBuffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+  try {
+    const searchPattern = `%${q}%`;
+    const results: Record<string, unknown[]> = {
+      entities: [],
+      activities: [],
+    };
 
-    if (signature && signature !== expectedHex) {
-      return c.json({ error: "Invalid signature" }, 401);
+    // Search entities
+    if (type === "all" || type === "entities") {
+      const entityResults = await c.env.DB.prepare(
+        `SELECT * FROM entities WHERE tenant_id = ? AND (title LIKE ? OR description LIKE ? OR category LIKE ?)
+         ORDER BY updated_at DESC LIMIT ?`
+      ).bind(tenantId, searchPattern, searchPattern, searchPattern, limit).all();
+      results.entities = entityResults.results || [];
     }
-  }
 
-  const events = JSON.parse(body);
-  let processed = 0;
-
-  for (const event of Array.isArray(events) ? events : [events]) {
-    await db.createEntity(c.env.DB, {
-      type: "event",
-      title: `HubSpot: ${event.subscriptionType || event.eventType || "webhook"}`,
-      source: "hubspot",
-      source_id: `hubspot_${event.objectId || event.eventId || Date.now()}`,
-      status: "pending",
-      priority: "medium",
-      category: "crm",
-      metadata: { hubspot_event: event, received_at: new Date().toISOString() },
-    });
-    processed++;
-  }
-
-  await db.logActivity(c.env.DB, {
-    action: "webhook_received",
-    details: { provider: "hubspot", count: processed },
-  });
-  return c.json({ success: true, provider: "hubspot", processed });
-});
-
-// LinkedIn Webhook - Lead Gen forms, ads
-app.post("/webhooks/linkedin", async (c) => {
-  const body = await c.req.json();
-
-  await db.createEntity(c.env.DB, {
-    type: "lead",
-    title: `LinkedIn: ${body.eventType || body.type || "lead"}`,
-    source: "linkedin",
-    source_id: `linkedin_${body.id || body.leadId || Date.now()}`,
-    status: "pending",
-    priority: "high",
-    category: "marketing",
-    metadata: { linkedin_event: body, received_at: new Date().toISOString() },
-  });
-
-  await db.logActivity(c.env.DB, { action: "webhook_received", details: { provider: "linkedin" } });
-  return c.json({ success: true, provider: "linkedin" });
-});
-
-// Canva Webhook - Design exports, brand kit
-app.post("/webhooks/canva", async (c) => {
-  const body = await c.req.json();
-
-  await db.createEntity(c.env.DB, {
-    type: "document",
-    title: `Canva: ${body.design?.name || body.resource?.name || "Design Export"}`,
-    source: "canva",
-    source_id: `canva_${body.design?.id || body.resource?.id || Date.now()}`,
-    status: "active",
-    priority: "low",
-    category: "design",
-    metadata: { canva_event: body, received_at: new Date().toISOString() },
-  });
-
-  await db.logActivity(c.env.DB, { action: "webhook_received", details: { provider: "canva" } });
-  return c.json({ success: true, provider: "canva" });
-});
-
-// Salesforce Webhook - Leads, Opportunities, Accounts
-app.post("/webhooks/salesforce", async (c) => {
-  const body = await c.req.json();
-
-  const stageMap: Record<string, string> = {
-    "Closed Won": "completed",
-    "Closed Lost": "archived",
-    Negotiation: "active",
-    Proposal: "active",
-    Qualification: "pending",
-  };
-
-  await db.createEntity(c.env.DB, {
-    type: "opportunity",
-    title: body.Name || `Salesforce: ${body.attributes?.type || "record"}`,
-    source: "salesforce",
-    source_id: body.Id || `sf_${Date.now()}`,
-    status: (stageMap[body.StageName] || "active") as
-      | "active"
-      | "completed"
-      | "archived"
-      | "blocked"
-      | "pending",
-    priority: "high",
-    category: "sales",
-    metadata: {
-      amount: body.Amount,
-      account: body.Account?.Name,
-      close_date: body.CloseDate,
-      stage: body.StageName,
-      salesforce_data: body,
-      received_at: new Date().toISOString(),
-    },
-  });
-
-  await db.logActivity(c.env.DB, {
-    action: "webhook_received",
-    details: { provider: "salesforce", type: body.attributes?.type },
-  });
-  return c.json({ success: true, provider: "salesforce" });
-});
-
-// Pipedrive Webhook - Deals, Contacts, Organizations
-app.post("/webhooks/pipedrive", async (c) => {
-  const body = await c.req.json();
-  const current = body.current || body.data || body;
-
-  await db.createEntity(c.env.DB, {
-    type: "opportunity",
-    title: current.title || current.name || `Pipedrive: ${body.event || "deal"}`,
-    source: "pipedrive",
-    source_id: `pipedrive_${current.id || Date.now()}`,
-    status:
-      current.status === "won" ? "completed" : current.status === "lost" ? "archived" : "active",
-    priority: "high",
-    category: "sales",
-    metadata: {
-      value: current.value,
-      currency: current.currency,
-      stage_id: current.stage_id,
-      person_id: current.person_id,
-      org_id: current.org_id,
-      pipedrive_data: body,
-      received_at: new Date().toISOString(),
-    },
-  });
-
-  await db.logActivity(c.env.DB, {
-    action: "webhook_received",
-    details: { provider: "pipedrive", event: body.event },
-  });
-  return c.json({ success: true, provider: "pipedrive" });
-});
-
-// Google Ads Webhook - Conversions, leads
-app.post("/webhooks/google-ads", async (c) => {
-  const body = await c.req.json();
-
-  await db.createEntity(c.env.DB, {
-    type: "event",
-    title: `Google Ads: ${body.event_type || body.conversion_action || "conversion"}`,
-    source: "google_ads",
-    source_id: body.conversion_id || body.gclid || `gads_${Date.now()}`,
-    status: "active",
-    priority: "medium",
-    category: "marketing",
-    metadata: { google_ads_data: body, received_at: new Date().toISOString() },
-  });
-
-  await db.logActivity(c.env.DB, {
-    action: "webhook_received",
-    details: { provider: "google_ads" },
-  });
-  return c.json({ success: true, provider: "google_ads" });
-});
-
-// Facebook/Meta Webhook - Lead ads, conversions
-app.get("/webhooks/meta", async (c) => {
-  // Verification challenge for Meta webhooks
-  const mode = c.req.query("hub.mode");
-  const token = c.req.query("hub.verify_token");
-  const challenge = c.req.query("hub.challenge");
-
-  if (mode === "subscribe" && token === c.env.META_VERIFY_TOKEN) {
-    return c.text(challenge || "");
-  }
-  return c.text("Forbidden", 403);
-});
-
-app.post("/webhooks/meta", async (c) => {
-  const body = await c.req.json();
-
-  for (const entry of body.entry || [body]) {
-    const changes = entry.changes || [entry];
-    for (const change of changes) {
-      await db.createEntity(c.env.DB, {
-        type: "event",
-        title: `Meta: ${change.field || entry.messaging?.[0]?.message ? "message" : "event"}`,
-        source: "meta",
-        source_id: entry.id || `meta_${Date.now()}`,
-        status: "pending",
-        priority: "medium",
-        category: "marketing",
-        metadata: { meta_event: entry, change, received_at: new Date().toISOString() },
-      });
+    // Search activities
+    if (type === "all" || type === "activities") {
+      const activityResults = await c.env.DB.prepare(
+        `SELECT * FROM activities WHERE action LIKE ? OR details LIKE ?
+         ORDER BY created_at DESC LIMIT ?`
+      ).bind(searchPattern, searchPattern, limit).all();
+      results.activities = activityResults.results || [];
     }
-  }
 
-  await db.logActivity(c.env.DB, { action: "webhook_received", details: { provider: "meta" } });
-  return c.json({ success: true, provider: "meta" });
+    return c.json(results);
+  } catch (err: any) {
+    console.error("Search error:", err);
+    return c.json({ error: "Search failed" }, 500);
+  }
 });
 
-// WhatsApp Business Webhook - Messages, status updates
-app.get("/webhooks/whatsapp", async (c) => {
-  // Verification challenge for WhatsApp webhooks
-  const mode = c.req.query("hub.mode");
-  const token = c.req.query("hub.verify_token");
-  const challenge = c.req.query("hub.challenge");
+// ============ Support ============
+app.post("/api/support/contact", async (c) => {
+  const tenantId = await getTenantIdFromAuth(c);
+  if (!tenantId) return c.json({ error: "Unauthorized" }, 401);
 
-  if (mode === "subscribe" && token === c.env.WHATSAPP_VERIFY_TOKEN) {
-    return c.text(challenge || "");
-  }
-  return c.text("Forbidden", 403);
-});
-
-app.post("/webhooks/whatsapp", async (c) => {
-  const body = await c.req.json();
-  let processed = 0;
-
-  for (const entry of body.entry || []) {
-    for (const change of entry.changes || []) {
-      const value = change.value || {};
-
-      // Process messages
-      for (const msg of value.messages || []) {
-        await db.createEntity(c.env.DB, {
-          type: "event",
-          title: `WhatsApp: ${msg.type} from ${msg.from}`,
-          source: "whatsapp",
-          source_id: msg.id,
-          status: "pending",
-          priority: "high",
-          category: "communication",
-          metadata: {
-            message: msg,
-            contact: value.contacts?.[0],
-            phone_number_id: value.metadata?.phone_number_id,
-            received_at: new Date().toISOString(),
-          },
-        });
-        processed++;
-      }
-
-      // Process status updates
-      for (const status of value.statuses || []) {
-        await db.createEntity(c.env.DB, {
-          type: "event",
-          title: `WhatsApp Status: ${status.status} for ${status.recipient_id}`,
-          source: "whatsapp",
-          source_id: status.id,
-          status: "active",
-          priority: "low",
-          category: "communication",
-          metadata: { status_update: status, received_at: new Date().toISOString() },
-        });
-        processed++;
-      }
-    }
+  const { subject, message, priority } = await c.req.json();
+  if (!subject || !message) {
+    return c.json({ error: "Subject and message required" }, 400);
   }
 
-  await db.logActivity(c.env.DB, {
-    action: "webhook_received",
-    details: { provider: "whatsapp", processed },
-  });
-  return c.json({ success: true, provider: "whatsapp", processed });
+  try {
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+
+    await c.env.DB.prepare(
+      `INSERT INTO entities (id, tenant_id, entity_type, entity_key, type, title, description, status, priority, category, metadata, created_at, updated_at)
+       VALUES (?, ?, 'task', ?, 'task', ?, ?, 'pending', ?, 'support', ?, ?, ?)`
+    ).bind(
+      id, tenantId, `support_${id}`, subject, message, priority || "medium",
+      JSON.stringify({ subject, message, priority: priority || "medium" }),
+      now, now
+    ).run();
+
+    return c.json({ success: true, ticketId: id });
+  } catch (err: any) {
+    console.error("Support contact error:", err);
+    return c.json({ error: "Failed to create support ticket" }, 500);
+  }
 });
 
-// Webhook providers list endpoint
-app.get("/api/webhooks/providers", async (c) => {
-  const providers = [
+// ============ Templates ============
+app.get("/api/templates/download", async (c) => {
+  const type = c.req.query("type");
+  const templates = [
     {
-      name: "hubspot",
-      endpoint: "/webhooks/hubspot",
-      auth: "hmac-sha256",
-      category: "CRM/Sales",
-      status: "active",
+      key: "welcome_email",
+      name: "Welcome Email",
+      type: "email",
+      body: "Welcome to {{company}}!",
     },
     {
-      name: "linkedin",
-      endpoint: "/webhooks/linkedin",
-      auth: "oauth2",
-      category: "Marketing",
-      status: "active",
+      key: "meeting_notes",
+      name: "Meeting Notes",
+      type: "doc",
+      body: "# Meeting Notes\n\n## Attendees\n\n## Agenda\n\n## Action Items",
     },
     {
-      name: "canva",
-      endpoint: "/webhooks/canva",
-      auth: "hmac-sha256",
-      category: "Design",
-      status: "active",
-    },
-    {
-      name: "salesforce",
-      endpoint: "/webhooks/salesforce",
-      auth: "outbound-message",
-      category: "CRM/Sales",
-      status: "active",
-    },
-    {
-      name: "pipedrive",
-      endpoint: "/webhooks/pipedrive",
-      auth: "basic-auth",
-      category: "Sales",
-      status: "active",
-    },
-    {
-      name: "google_ads",
-      endpoint: "/webhooks/google-ads",
-      auth: "oauth2",
-      category: "Marketing",
-      status: "active",
-    },
-    {
-      name: "meta",
-      endpoint: "/webhooks/meta",
-      auth: "verify-token",
-      category: "Marketing",
-      status: "active",
-    },
-    {
-      name: "whatsapp",
-      endpoint: "/webhooks/whatsapp",
-      auth: "verify-token",
-      category: "Communication",
-      status: "active",
+      key: "ai_summary",
+      name: "AI Summary Prompt",
+      type: "prompt",
+      body: "Summarize the following content in 3 bullet points:",
     },
   ];
-  return c.json(providers);
+
+  if (type) {
+    return c.json({ success: true, data: templates.filter((t) => t.type === type) });
+  }
+  return c.json({ success: true, data: templates });
 });
+
+// ============ Workspace Bootstrap ============
+app.post("/api/workspace/bootstrap", async (c) => {
+  const tenantId = await getTenantIdFromAuth(c);
+  if (!tenantId) return c.json({ error: "Unauthorized" }, 401);
+
+  const { orgName, workspaceName } = await c.req.json();
+  const now = new Date().toISOString();
+
+  try {
+    // Check if tenant already has entities (bootstrapped)
+    const existing = await c.env.DB.prepare(
+      "SELECT COUNT(*) as count FROM entities WHERE tenant_id = ?"
+    ).bind(tenantId).first();
+
+    const count = (existing?.count as number) || 0;
+    const created = count === 0;
+
+    if (created) {
+      // Seed default templates as entities
+      const templates = [
+        { title: "Welcome Email", type: "document", body: "Welcome to {{company}}!" },
+        { title: "Meeting Notes", type: "document", body: "# Meeting Notes\n\n## Attendees\n\n## Agenda\n\n## Action Items" },
+        { title: "AI Summary Prompt", type: "document", body: "Summarize the following content in 3 bullet points:" },
+      ];
+
+      for (const tmpl of templates) {
+        const id = crypto.randomUUID();
+        await c.env.DB.prepare(
+          `INSERT INTO entities (id, tenant_id, entity_type, entity_key, type, title, description, status, priority, category, metadata, created_at, updated_at)
+           VALUES (?, ?, 'document', ?, 'document', ?, ?, 'active', 'low', 'template', ?, ?, ?)`
+        ).bind(
+          id, tenantId, `template_${tmpl.title}`, tmpl.title, tmpl.body,
+          JSON.stringify({ template_key: tmpl.title.toLowerCase().replace(/\s+/g, "_"), body: tmpl.body }),
+          now, now
+        ).run();
+      }
+    }
+
+    return c.json({ ok: true, tenantId, created });
+  } catch (err: any) {
+    console.error("Workspace bootstrap error:", err);
+    return c.json({ ok: false, error: "Failed to bootstrap workspace" }, 500);
+  }
+});
+
+// ============ Enhanced Health Check ============
+app.get("/api/health", async (c) => {
+  try {
+    const dbOk = await c.env.DB.prepare("SELECT 1 as ok").first();
+    const aiOk = c.env.AI ? true : false;
+    return c.json({
+      status: "ok",
+      service: "hub-controller-api",
+      d1: dbOk ? "connected" : "disconnected",
+      ai: aiOk ? "connected" : "disconnected",
+      env: c.env.ENVIRONMENT || "unknown",
+      version: "1.1.0",
+    });
+  } catch (err: any) {
+    return c.json({ status: "error", error: err.message }, 500);
+  }
+});
+
+// ============ Webhooks ============
+app.route("/", webhookRoutes);
 
 // ============ Onboarding ============
 app.post("/api/onboarding/start", async (c) => {

@@ -13,6 +13,14 @@ export interface Env {
   PIPEDRIVE_WEBHOOK_TOKEN?: string;
   META_VERIFY_TOKEN?: string;
   WHATSAPP_VERIFY_TOKEN?: string;
+  // Billing & checkout
+  CHECKOUT_RETURN_URL?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  RAZORPAY_WEBHOOK_SECRET?: string;
+  RAZORPAY_PLAN_ID?: string;
+  PHONEPE_WEBHOOK_SECRET?: string;
+  CASHFREE_WEBHOOK_SECRET?: string;
 }
 
 export type EntityType =
