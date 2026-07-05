@@ -196,7 +196,7 @@ export class MetricsCollector {
   }
 
   /**
-   * Export metrics for external analysis
+   * Export all metrics
    */
   export(): MetricsExport {
     return {
@@ -205,6 +205,54 @@ export class MetricsCollector {
       patterns: Array.from(this.patterns.values()),
       generatedAt: Date.now(),
     }
+  }
+
+  /**
+   * Export metrics (alias for export)
+   */
+  exportMetrics(): MetricsExport {
+    return this.export()
+  }
+
+  /**
+   * Get all learnings
+   */
+  getLearnings(): CapabilityLearning[] {
+    return this.learnings
+  }
+
+  /**
+   * Get summary statistics
+   */
+  getSummary(): PerformanceSummary {
+    const totalExecutions = this.metrics.length
+    const successfulExecutions = this.metrics.filter((m) => m.success).length
+    const failureRate = totalExecutions > 0 ? 1 - successfulExecutions / totalExecutions : 0
+    const averageExecutionTime =
+      totalExecutions > 0
+        ? this.metrics.reduce((sum, m) => sum + m.executionTime, 0) / totalExecutions
+        : 0
+
+    return {
+      totalExecutions,
+      successfulExecutions,
+      failureRate,
+      averageExecutionTime,
+      patternsDetected: this.patterns.size,
+      learningsGenerated: this.learnings.length,
+      topLearnings: this.learnings.slice(0, 5),
+    }
+  }
+
+  /**
+   * Clear all metrics (for testing)
+   */
+  clear(): void {
+    this.metrics = []
+    this.learnings = []
+    this.patterns.clear()
+  }
+}
   }
 }
 

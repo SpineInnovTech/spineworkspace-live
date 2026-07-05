@@ -344,6 +344,147 @@ NEW MODULE: services/intelligence/src/dispatch.ts (S11 guard).
 SUPERSEDES: Items 1–11 of the v3.7 product-completion punch list (CANONICAL_STATE §10).
 ```
 
+### DECISION 29 — CONSTITUTIONAL ARCHITECTURE: CONTINUITY PLATFORM DOCTRINE — 2026-06-29
+
+```
+AUTHORITY: Nirmal (Founder).
+STATUS: LOCKED. Supersedes any prior description of the platform as merely "modular" or "swappable."
+WHAT:
+  This decision codifies the First Principle and constitutional architecture of IntegrateWise.
+
+  FIRST PRINCIPLE
+  Everything exists to establish, preserve, restore, or extend operational continuity.
+  Continuity is the purpose of the platform. Everything else is an implementation that serves that purpose.
+  Every capability has a clear mandate: if it does not contribute to continuity, governance, or the
+  user experience built on continuity, it does not belong in the core platform.
+
+  MANDATORY OPERATIONAL CORE (required in every deployment)
+  Every deployment contains the operational core because continuity cannot exist without it:
+    - Ingress/Gateway  — every interaction enters through a governed connection
+    - Authentication   — establishes trusted identity
+    - Loader           — acquires operational signals
+    - Normalizer       — converts heterogeneous data into a canonical operational model
+    - Spine            — maintains operational continuity and memory
+
+  CAPABILITY MODULES (optional, composable)
+  Every other capability is optional and independently deployable:
+    Workspace, Entity360, Twin, Governance, Knowledge, Analytics,
+    Search, Automation, Connectors, Notifications, and future modules.
+  A deployment enables only the capabilities required for its operational goals.
+
+  FRONTEND DOCTRINE
+  A frontend is not the product. A frontend is an operational projection.
+  It may expose one capability, several capabilities, or the complete platform.
+  A frontend never needs to consume the entire backend.
+  Multiple frontends may coexist, each providing a different operational experience
+  while sharing the same continuity core.
+
+  BACKEND DOCTRINE
+  Capabilities are independently deployable.
+  Capabilities communicate through stable gateway contracts.
+  Capabilities never expose storage directly.
+  The Ingress/Gateway is the mandatory boundary between experiences and capabilities.
+
+  PROVIDER DOCTRINE
+  Providers are implementation details.
+  A capability may use PostgreSQL, D1, KV, R2, external systems, customer-owned systems,
+  or future providers. The rest of the platform remains unaware of the underlying provider.
+
+  ARCHITECTURAL FLOW
+    Operational Continuity
+        ↓
+    Composable Frontends (Web · Mobile · Desktop · API · AI)
+        ↓
+    Mandatory Ingress / Gateway
+        ↓
+    Mandatory Operational Core (Authentication · Loader · Normalizer · Spine)
+        ↓
+    Optional Capability Modules
+        ↓
+    Provider Abstraction Layer (D1 · KV · R2 · External APIs · Customer Systems)
+
+  ONE-SENTENCE DOCTRINE
+  IntegrateWise is a continuity platform built on a composable architecture: every deployment
+  shares a mandatory operational core that preserves continuity, while frontends, capabilities,
+  and providers remain independently composable and selectively deployable.
+
+WHY: The architecture is not modular for its own sake. It is modular so organizations can assemble
+exactly the capabilities they need while preserving a single, governed continuity layer across all
+of their systems. This decision aligns every architectural choice with the product's purpose.
+SUPERSEDES: Any description of the platform as "swappable frontend / modular backend" without
+grounding it in the continuity purpose. The composability exists to serve continuity, not as a
+goal in itself.
+```
+
+---
+
+### DECISION 29 — TWIN VOICE = GROK + REAL INFERENCE PATH — 2026-06-21
+
+```
+AUTHORITY: Nirmal (Founder).
+STATUS: CODE LANDED (commit 49e07284); takes effect on deploy of intelligence + iw-agent-runtime.
+WHAT:
+  - Twin voice/model = Grok (xAI) `x-ai/grok-4.1-fast`, model-agnostic underneath
+    (capability-contract → ai-gateway → INTELLIGENCE /v1/chat/completions → AI Gateway → OpenRouter).
+    Set in capability-contract.ts (default_model, voice:"grok") + iw-agent-runtime DEFAULT_CHAT_MODEL.
+  - Fixed the inference path that silently fell back to Workers AI llama:
+    added the missing /v1/chat/completions route on `intelligence`; new chatCompletion() honors the
+    requested model and routes AI Gateway → OpenRouter → direct OpenRouter → Workers AI (graded fallback).
+  - AI Gateway corrected to the REAL gateway `iw-cognition` (+ account id) across gateway/intelligence
+    dev/test/prod. Prior `integratewise-ai-{dev,test,prod}` did NOT exist. Vectorize index reference
+    `intelligence-embeddings` → real `integratewise-embeddings`.
+  - Fixed continuity-triage dangling queue (handler existed but `export default app` never wired it →
+    now `export default { fetch, queue }` + consumer enabled).
+WHY: Architecture claimed these capabilities but runtime bypassed them. This makes them real + observable.
+SUPERSEDES: the implicit "default_model gpt-5-mini" + the non-existent AI Gateway ids.
+```
+
+### DECISION 30 — AUTH = CLERK, BILLING = STRIPE, ENTITLEMENTS IN D1 — 2026-06-21
+
+```
+AUTHORITY: Nirmal (Founder).
+STATUS: DECISION LOCKED; implementation pending (today: gateway-issued RS256 JWT per DECISION 20).
+WHAT:
+  - Auth: Clerk — Google/GitHub OAuth, enterprise SSO (SAML/OIDC), MFA, passwordless, SCIM, and
+    organisation=tenant. Clerk `org_id` → `tenant_id` downstream; JWT carries tenant + role claims.
+  - Billing/paywall: Stripe — INR (UPI + cards), subscription tiers, usage-based metering for the
+    Figma-style "N bridge queries free → keep it running" model, webhooks for entitlement updates.
+  - Entitlement state: D1 `tenant_entitlements` (synced from Stripe webhook); Gateway reads D1 on every
+    request and meters at the edge (no Stripe API call per request).
+WHY: Resolves the "WorkOS vs Clerk" ambiguity. Clerk is the right stage/cost fit; Stripe is the only
+     real option for INR + metering. Both have CF Workers SDKs.
+SUPERSEDES: the WorkOS/Clerk ambiguity. DECISION 20 (gateway credential auth) remains the CURRENT state
+     until Clerk is wired; Clerk is the target identity provider via token exchange → IW JWT.
+```
+
+### DECISION 31 — CONNECTIVITY MODEL (BRIDGE + OURS) — 2026-06-21
+
+```
+AUTHORITY: Nirmal (Founder).
+STATUS: LOCKED. Code exists (packages/connectors, packages/accelerators, services/connector, mcp-connector).
+WHAT: The product connects via — Nango (credential wall + OAuth sync) · MCP (the bridge: external AI in +
+  internal tool access) · a curated FEW connectors (packages/connectors) · domain connectors
+  (packages/connectors/src/domain-master, 11 domains) · IntegrateWise's own ACCELERATORS
+  (packages/accelerators, 10 packs) which gate per-tenant sync (ACCELERATOR_SYNC_REGISTRY).
+DOCTRINE: Do NOT win the connector-breadth race (table stakes). The moat = normalization + accelerators
+  (domain intelligence). Bridge order: MCP-first → Webhook → Nango fallback.
+OPEN TASK: frontend integrations-hub.tsx still hardcodes the connector list — must source from the gateway
+  catalog (/api/v1/connectors/catalog). (role-industry-projection task 8.)
+```
+
+### DECISION 32 — ENDPOINT REGISTRY = LIVING API CONTRACT (D1 + KV) — 2026-06-21
+
+```
+AUTHORITY: Nirmal (Founder).
+STATUS: DATA LAYER LIVE. D1 `endpoint_registry` table + KV `ENDPOINT_REGISTRY` (bc1d1754…) created.
+WHAT: Every endpoint Kiro/agents create or modify is registered. Canonical row in D1
+  (path, method, service_owner, binding, auth_type, version, description, status, surface_access,
+  change_summary, updated_at); projected to KV `endpoint:{service}:{path}` → contract JSON for fast reads.
+  Read by gateways, agents, frontends, docs, tests. `status` carries truth (active|planned|deprecated).
+PENDING WIRING (needs deploy): bind ENDPOINT_REGISTRY KV to gateway; D1→KV projector + upsertEndpoint()
+  write helper (KV value writes require a Worker binding — not externally writable).
+```
+
 ---
 
 ## DATA ARCHITECTURE (LOCKED JUNE 2, 2026 — see DECISION 22 for v3.7 Cloudflare-only direction)

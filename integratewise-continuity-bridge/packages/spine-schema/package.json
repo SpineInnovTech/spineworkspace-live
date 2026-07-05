@@ -1,7 +1,0 @@
-{
-  "name": "@integratewise/spine-schema",
-  "version": "1.0.0",
-  "main": "./src/helpers.ts",
-  "types": "./src/helpers.ts",
-  "private": true
-}

@@ -10,14 +10,24 @@
 
 import type { CapabilityContext, CapabilityDefinition, CapabilityInput, CapabilityOutput, CapabilityState } from './types'
 import { CapabilityRegistry } from './registry'
+import { MetricsCollector } from './metrics'
 
 export class CapabilityEngine {
   private registry: CapabilityRegistry
+  private metricsCollector: MetricsCollector
   private state: CapabilityState = 'idle'
   private currentCapability: CapabilityDefinition | null = null
 
-  constructor(registry: CapabilityRegistry) {
+  constructor(registry: CapabilityRegistry, metricsCollector?: MetricsCollector) {
     this.registry = registry
+    this.metricsCollector = metricsCollector || new MetricsCollector()
+  }
+
+  /**
+   * Get metrics collector for analysis
+   */
+  getMetricsCollector(): MetricsCollector {
+    return this.metricsCollector
   }
 
   /**
@@ -127,11 +137,20 @@ export class CapabilityEngine {
    * Learn from capability execution
    */
   private learn(capabilityId: string, result: CapabilityOutput): void {
+    if (!result.metrics) return
+
+    // Record metric to collector
+    this.metricsCollector.recordMetric({
+      capabilityId,
+      success: result.success,
+      executionTime: result.metrics.executionTime,
+      timestamp: Date.now(),
+      metadata: result.metrics,
+    })
+
     if (result.metrics?.learnings) {
       console.log(`[Engine] Learning from ${capabilityId}:`, result.metrics.learnings)
     }
-
-    // TODO: Send learnings to learning service
   }
 
   /**

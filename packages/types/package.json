@@ -12,8 +12,8 @@
     }
   },
   "scripts": {
-    "dev": "tsup --watch --dts --format esm,cjs",
-    "build": "tsup --dts --format esm,cjs",
+    "dev": "tsc --noEmit --watch",
+    "build": "tsc --noEmit",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write src/",
