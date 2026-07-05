@@ -32,7 +32,6 @@ interface DispatchEnv {
  * Evaluate tenant_class and route the package to the correct execution path.
  * Emits a structured log on every decision.
  */
-<<<<<<< HEAD
 export async function dispatch(
   pkg: DispatchablePackage,
   env: DispatchEnv
@@ -41,36 +40,6 @@ export async function dispatch(
 
   const result: DispatchResult = {
     path: tenantClass === "customer_zero" ? "s11_native" : "handoff_layer",
-=======
-export async function dispatch(pkg: HandoffPackage, env: DispatchEnv): Promise<DispatchResult> {
-  const tenantClass = await getTenantClass(env.D1, env.CACHE, pkg.tenant_id);
-
-  // Structured log for every dispatch decision
-  console.log(
-    JSON.stringify({
-      event: "s11_dispatch",
-      package_id: pkg.package_id,
-      tenant_id: pkg.tenant_id,
-      tenant_class: tenantClass,
-      decision: tenantClass === "customer_zero" ? "s11_native" : "handoff_layer",
-      timestamp: new Date().toISOString(),
-    })
-  );
-
-  if (tenantClass === "customer_zero") {
-    // S11 native execution path (Customer Zero only)
-    return {
-      path: "s11_native",
-      tenant_class: tenantClass,
-      package_id: pkg.package_id,
-      tenant_id: pkg.tenant_id,
-    };
-  }
-
-  // Hard-coded: every non-CZ tenant goes to handoff layer
-  return {
-    path: "handoff_layer",
->>>>>>> origin/docs/continuity-bridge-standards
     tenant_class: tenantClass,
     package_id: pkg.package_id,
     tenant_id: pkg.tenant_id,

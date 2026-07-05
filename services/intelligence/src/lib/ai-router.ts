@@ -1,16 +1,17 @@
 /**
- * AI Router — Cloudflare Workers AI only.
+ * AI Router — Cloudflare Workers AI primary, OpenRouter fallback.
  *
- * All inference runs via the Workers AI binding (env.AI).
- * No OpenRouter. No external providers.
+ * Primary inference runs via the Workers AI binding (env.AI).
+ * OpenRouter is available as a fallback/premium path via Cloudflare AI Gateway
+ * or direct connection when configured.
  *
- * Tier routing:
+ * Tier routing (Workers AI):
  *   fast     → @cf/meta/llama-3.1-8b-instruct          (low latency, signal triage)
  *   balanced → @cf/meta/llama-3.3-70b-instruct-fp8-fast (primary reasoning)
  *   critical → @cf/deepseek-ai/deepseek-r1-distill-qwen-32b (structured deliberation)
  *
  * All requests can optionally pass through Cloudflare AI Gateway for
- * caching, rate limiting, and analytics (when AI_GATEWAY_ID is set).
+ * caching, rate limiting, and analytics (when AI_GATEWAY_ID + AI_GATEWAY_ACCOUNT_ID are set).
  */
 
 export interface AIRequest {
@@ -19,19 +20,15 @@ export interface AIRequest {
   maxTokens?: number;
   temperature?: number;
   tier?: "fast" | "balanced" | "critical";
-<<<<<<< HEAD
-  useRAG?: boolean;
-=======
   useRAG?: boolean; // Enable AI Search RAG
   model?: string; // Optional explicit model (e.g. "x-ai/grok-4.1-fast"); overrides tier
->>>>>>> origin/docs/continuity-bridge-standards
 }
 
 export interface AIResponse {
   content: string;
   model: string;
   cached: boolean;
-  provider: "workers-ai";
+  provider: "workers-ai" | "openrouter";
   cost: 0;
   sources?: Array<{ title: string; url?: string; score?: number }>;
 }
@@ -39,12 +36,9 @@ export interface AIResponse {
 interface Env {
   AI: Ai;
   AI_GATEWAY_ID?: string;
-<<<<<<< HEAD
-  AI_SEARCH?: any;
-=======
   AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare account id for the AI Gateway URL
   AI_SEARCH?: any; // AI Search namespace binding
->>>>>>> origin/docs/continuity-bridge-standards
+  OPENROUTER_API_KEY?: string;
 }
 
 /** CF Workers AI model assigned to each tier */
@@ -55,9 +49,6 @@ const TIER_MODELS: Record<NonNullable<AIRequest["tier"]>, string> = {
 };
 
 /**
-<<<<<<< HEAD
- * Route AI requests through the optimal CF Workers AI tier.
-=======
  * OpenAI-compatible chat completion honoring an explicit model id.
  *
  * Routing (responsible, never goes dark):
@@ -140,7 +131,6 @@ export async function chatCompletion(
 
 /**
  * Route AI requests through the optimal tier
->>>>>>> origin/docs/continuity-bridge-standards
  */
 export async function routeAI(request: AIRequest, env: Env): Promise<AIResponse> {
   const tier = request.tier || "fast";
@@ -218,9 +208,6 @@ async function callWorkersAI(request: AIRequest, env: Env, model: string): Promi
 }
 
 /**
-<<<<<<< HEAD
- * Preset prompts for common intelligence tasks.
-=======
  * Tier 2/3: OpenRouter via AI Gateway
  * Fallback and premium models
  */
@@ -279,7 +266,6 @@ async function callOpenRouter(request: AIRequest, env: Env, model: string): Prom
 
 /**
  * Preset prompts for common tasks
->>>>>>> origin/docs/continuity-bridge-standards
  */
 export const AIPrompts = {
   morningBrief: (signals: number, tasks: number) => ({

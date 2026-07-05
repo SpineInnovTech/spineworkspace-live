@@ -33,11 +33,7 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "TASKS_QUEUE"
 queue = "continuity-triage"
 
-<<<<<<< HEAD
-# Queue consumer for continuity-triage
-=======
 # Queue consumer for continuity-triage (handler wired via `export default { fetch, queue }`)
->>>>>>> origin/docs/continuity-bridge-standards
 [[queues.consumers]]
 queue = "continuity-triage"
 max_batch_size = 10
@@ -100,8 +96,6 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-<<<<<<< HEAD
-=======
 # continuity-prod produces session-ready events and consumes them for triage promotion.
 [[env.prod.queues.producers]]
 binding = "TASKS_QUEUE"
@@ -112,8 +106,6 @@ queue = "continuity-triage"
 max_batch_size = 10
 max_batch_timeout = 30
 
-
->>>>>>> origin/docs/continuity-bridge-standards
 [dev]
 port = 8806
 inspector_port = 9266

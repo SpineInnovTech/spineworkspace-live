@@ -381,30 +381,6 @@ app.patch("/conversations/:id", async (c) => {
   const now = new Date().toISOString();
 
   try {
-<<<<<<< HEAD
-    // DECISION 22 — Cloudflare-only product plane: update D1 directly.
-    const sets: string[] = [];
-    const binds: any[] = [];
-    if (title !== undefined) {
-      sets.push("title = ?");
-      binds.push(title);
-    }
-    if (status !== undefined) {
-      sets.push("status = ?");
-      binds.push(status);
-    }
-    if (metadata !== undefined) {
-      sets.push("metadata = ?");
-      binds.push(JSON.stringify(metadata));
-    }
-    sets.push("updated_at = ?");
-    binds.push(now);
-
-    await c.env.DB.prepare(
-      `UPDATE ai_conversations SET ${sets.join(", ")} WHERE id = ? AND tenant_id = ? AND user_id = ?`
-    )
-      .bind(...binds, conversationId, tenantId, userId)
-=======
     // v3.7: Update D1 (DECISION 22 — Cloudflare-only product plane)
     const setClauses: string[] = [];
     const params: any[] = [];
@@ -431,7 +407,6 @@ app.patch("/conversations/:id", async (c) => {
       `UPDATE ai_conversations SET ${setClauses.join(", ")} WHERE id = ? AND tenant_id = ? AND user_id = ?`
     )
       .bind(...params)
->>>>>>> origin/docs/continuity-bridge-standards
       .run();
 
     return c.json({ success: true });
