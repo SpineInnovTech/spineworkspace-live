@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Building2, Search, Plus, TrendingUp, DollarSign, Activity, ChevronRight } from "lucide-react"
+import { Building2, Search, Plus, TrendingUp, IndianRupee, Activity, ChevronRight } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 
 const statusColors: Record<string, string> = {
@@ -263,7 +263,7 @@ export function ClientsView() {
         <Card className="bg-card">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-teal-500/10 flex items-center justify-center">
-              <DollarSign className="h-6 w-6 text-teal-500" />
+              <IndianRupee className="h-6 w-6 text-teal-500" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total Revenue</p>

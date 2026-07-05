@@ -63,7 +63,7 @@
 
 **What happens:**
 
-- `TwinAgent` DO: daily reflection cron (0 5 * * *)
+- `TwinAgent` DO: daily reflection cron (0 5 \* \* \*)
 - `TenantBrainDO`: per-tenant signals, 15-min HITL timeouts, pause/resume
 - Folder Watcher DO + continuity watchers
 - Background normalization, memory promotion, audit logging
@@ -72,7 +72,11 @@
 
 **Surfaces output:** Morning brief in L1, proposals in L2/L5/L7, context for L3.
 
+<<<<<<< HEAD
 ### L1 — Human / Domain Workbench (Primary Daily Surface)
+=======
+### L1 — User Workbench (Primary Daily Surface)
+>>>>>>> origin/docs/continuity-bridge-standards
 
 **User Intent:** "Show me my world, filtered to what matters right now."
 

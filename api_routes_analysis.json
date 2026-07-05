@@ -1,0 +1,1438 @@
+[
+  {
+    "path": "ai/chat/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "ai",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "the"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "openai",
+      "supabase"
+    ],
+    "description": "Gather context from the database",
+    "lines": 61
+  },
+  {
+    "path": "billing/cancel/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "@/lib/billing/types",
+      "next/server",
+      "@/lib/billing"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "POST /api/billing/cancel",
+    "lines": 44
+  },
+  {
+    "path": "billing/change-plan/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "@/lib/billing/types",
+      "next/server",
+      "@/lib/billing"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "POST /api/billing/change-plan",
+    "lines": 44
+  },
+  {
+    "path": "billing/checkout/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "stripe",
+      "next/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_URL",
+      "STRIPE_SECRET_KEY"
+    ],
+    "services": [
+      "stripe",
+      "slack",
+      "meta/facebook",
+      "hubspot"
+    ],
+    "description": "os.integratewise.online\"",
+    "lines": 101
+  },
+  {
+    "path": "billing/entitlements/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/billing"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "GET /api/billing/entitlements?org_id=xxx",
+    "lines": 41
+  },
+  {
+    "path": "billing/invoices/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/billing"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "GET /api/billing/invoices?org_id=xxx",
+    "lines": 41
+  },
+  {
+    "path": "billing/plans/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/billing"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "GET /api/billing/plans",
+    "lines": 29
+  },
+  {
+    "path": "billing/subscribe/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "@/lib/billing/types",
+      "next/server",
+      "@/lib/billing"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "POST /api/billing/subscribe",
+    "lines": 44
+  },
+  {
+    "path": "billing/subscription/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/billing"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "GET /api/billing/subscription?org_id=xxx",
+    "lines": 51
+  },
+  {
+    "path": "billing/webhook/[provider]/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/billing/webhooks"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "PHONEPE_WEBHOOK_SECRET",
+      "STRIPE_WEBHOOK_SECRET",
+      "CASHFREE_WEBHOOK_SECRET",
+      "RAZORPAY_WEBHOOK_SECRET"
+    ],
+    "services": [
+      "stripe",
+      "razorpay"
+    ],
+    "description": "POST /api/billing/webhook/[provider]",
+    "lines": 88
+  },
+  {
+    "path": "brainstorm/analyze/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "ai",
+      "@/lib/supabase/server",
+      "zod"
+    ],
+    "tables": [
+      "brainstorming",
+      "the"
+    ],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_URL"
+    ],
+    "services": [
+      "meta/facebook",
+      "openai",
+      "supabase",
+      "linkedin"
+    ],
+    "description": "AI Analysis endpoint for brainstorming sessions",
+    "lines": 147
+  },
+  {
+    "path": "brainstorm/daily-insights/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "ai",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "all"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "openai",
+      "supabase",
+      "linkedin"
+    ],
+    "description": "Generate daily insights from all brainstorming sessions (run via cron)",
+    "lines": 146
+  },
+  {
+    "path": "brainstorm/execute/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "ai",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "deal",
+      "insight"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "meta/facebook",
+      "openai",
+      "supabase",
+      "linkedin"
+    ],
+    "description": "Execute AI-generated insights (create tasks, blog posts, etc.)",
+    "lines": 255
+  },
+  {
+    "path": "byom/route.ts",
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "imports": [
+      "next/server",
+      "@supabase/ssr",
+      "next/headers"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY"
+    ],
+    "services": [
+      "anthropic",
+      "openai",
+      "google",
+      "supabase"
+    ],
+    "description": "BYOM - Bring Your Own Model API",
+    "lines": 181
+  },
+  {
+    "path": "byot/route.ts",
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "imports": [
+      "next/server",
+      "@supabase/ssr",
+      "next/headers"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY"
+    ],
+    "services": [
+      "supabase"
+    ],
+    "description": "BYOT - Bring Your Own Templates API",
+    "lines": 161
+  },
+  {
+    "path": "capture/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "CAPTURE_API_SECRET"
+    ],
+    "services": [
+      "meta/facebook",
+      "supabase"
+    ],
+    "description": "If no secret configured, allow (for backwards compatibility)",
+    "lines": 96
+  },
+  {
+    "path": "chat/stream/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "@/lib/clerk-auth",
+      "@ai-sdk/openai",
+      "ai"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "GATEWAY_URL",
+      "INTELLIGENCE_URL"
+    ],
+    "services": [
+      "meta/facebook",
+      "vercel",
+      "openai"
+    ],
+    "description": "* POST /api/chat/stream",
+    "lines": 95
+  },
+  {
+    "path": "cron/daily-insights/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "CRON_SECRET",
+      "NEXT_PUBLIC_URL"
+    ],
+    "services": [
+      "vercel"
+    ],
+    "description": "Vercel Cron job endpoint (runs daily at 9 AM)",
+    "lines": 31
+  },
+  {
+    "path": "cron/hourly-insights/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/ai-webhook-service"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "OPENAI_API_KEY",
+      "CRON_SECRET",
+      "CLAUDE_API_KEY",
+      "SLACK_WEBHOOK_URL",
+      "DEEPSEEK_API_KEY",
+      "DISCORD_WEBHOOK_URL"
+    ],
+    "services": [
+      "slack",
+      "claude",
+      "openai",
+      "discord"
+    ],
+    "description": "Verify cron secret",
+    "lines": 78
+  },
+  {
+    "path": "cron/integrity-check/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "@/lib/logger",
+      "next/server",
+      "@/lib/neon"
+    ],
+    "tables": [
+      "outbox_events"
+    ],
+    "external_apis": [],
+    "env_vars": [
+      "CRON_SECRET"
+    ],
+    "services": [
+      "neon/neutron"
+    ],
+    "description": "* Cron job for database integrity checks.",
+    "lines": 81
+  },
+  {
+    "path": "cron/outbox/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "@/lib/logger",
+      "next/server",
+      "@/lib/outbox"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "CRON_SECRET"
+    ],
+    "services": [],
+    "description": "* Cron job to process outbox events.",
+    "lines": 36
+  },
+  {
+    "path": "cron/spend-insights/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/spend/insights"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "CRON_SECRET"
+    ],
+    "services": [
+      "supabase"
+    ],
+    "description": "* @integratewise/spend-insights-cron",
+    "lines": 62
+  },
+  {
+    "path": "cron/sync-scheduler/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/sync/scheduler"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "CRON_SECRET"
+    ],
+    "services": [
+      "supabase"
+    ],
+    "description": "* Sync Scheduler Cron Job",
+    "lines": 61
+  },
+  {
+    "path": "cs/health-score/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/cs/health-score"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* CS-019: Health Score API",
+    "lines": 70
+  },
+  {
+    "path": "data-sync/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "meta/facebook",
+      "supabase",
+      "google"
+    ],
+    "description": "Manual data sync trigger for Google Sheets, Analytics, etc.",
+    "lines": 52
+  },
+  {
+    "path": "env/health/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/env"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+      "NODE_ENV"
+    ],
+    "services": [
+      "openai",
+      "supabase"
+    ],
+    "description": "* Environment Health Check Endpoint",
+    "lines": 89
+  },
+  {
+    "path": "goals/progress/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "progress"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* GOALS-015: Progress Calculation API",
+    "lines": 88
+  },
+  {
+    "path": "health/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "@/lib/supabase/server",
+      "@/lib/neon",
+      "@/lib/resource-config",
+      "@/lib/circuit-breaker",
+      "next/server",
+      "@/lib/db-concurrency"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase",
+      "neon/neutron"
+    ],
+    "description": "* Health Check Endpoint",
+    "lines": 71
+  },
+  {
+    "path": "hubspot/sync/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "existing",
+      "conversion",
+      "sync"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "hubspot",
+      "supabase"
+    ],
+    "description": "Full HubSpot Sync - bidirectional sync of contacts, deals, companies",
+    "lines": 185
+  },
+  {
+    "path": "insights/patterns/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/insights/pattern-detection"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* INSIGHTS-013: Pattern Detection API",
+    "lines": 85
+  },
+  {
+    "path": "liveness/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [],
+    "description": "* Liveness Check Endpoint",
+    "lines": 16
+  },
+  {
+    "path": "loader/[source]/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "@/lib/loaders/hubspot",
+      "@/lib/supabase/server",
+      "@/lib/loaders/notion",
+      "@/lib/db",
+      "@/lib/loaders/sheets",
+      "@/lib/loaders/gmail",
+      "next/server",
+      "@/lib/loaders/slack"
+    ],
+    "tables": [
+      "run",
+      "a",
+      "loader",
+      "integration"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "slack",
+      "hubspot",
+      "supabase",
+      "notion"
+    ],
+    "description": "* Loader API Route",
+    "lines": 243
+  },
+  {
+    "path": "loader/analyze-template/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@notionhq/client"
+    ],
+    "tables": [
+      "database",
+      "confluence",
+      "integrations",
+      "notion"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase",
+      "notion"
+    ],
+    "description": "* Template Analyzer API",
+    "lines": 229
+  },
+  {
+    "path": "loader/creamy-preview/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "review",
+      "user",
+      "input"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* Creamy Preview API",
+    "lines": 173
+  },
+  {
+    "path": "loader/generate-schema/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "ai",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "template",
+      "llm",
+      "markdown"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "openai",
+      "supabase",
+      "notion"
+    ],
+    "description": "* Schema Generator API",
+    "lines": 208
+  },
+  {
+    "path": "loader/input-source/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "meta/facebook",
+      "supabase"
+    ],
+    "description": "* Input Source API",
+    "lines": 145
+  },
+  {
+    "path": "loader/render/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/byot/template-loader",
+      "@notionhq/client"
+    ],
+    "tables": [
+      "integrations"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase",
+      "notion"
+    ],
+    "description": "* Universal Renderer API",
+    "lines": 326
+  },
+  {
+    "path": "loader/stage1/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/ai-loader/stage1-creamy"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "meta/facebook",
+      "supabase"
+    ],
+    "description": "* Stage 1: Creamy Layer API",
+    "lines": 101
+  },
+  {
+    "path": "loader/stage2/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/ai-loader/stage2-full",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "input"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* Stage 2: Full Extraction API",
+    "lines": 174
+  },
+  {
+    "path": "loader/sync/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "@/lib/loader-utils",
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* Sync Scheduler API",
+    "lines": 155
+  },
+  {
+    "path": "metrics/kpis/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/metrics/lens-kpis"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* METRICS-016: Lens-Specific KPIs API",
+    "lines": 41
+  },
+  {
+    "path": "neutron/clear/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@supabase/ssr",
+      "next/headers"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY"
+    ],
+    "services": [
+      "supabase",
+      "neon/neutron"
+    ],
+    "description": "Clear all staged neutron data for user",
+    "lines": 44
+  },
+  {
+    "path": "neutron/ingest/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@supabase/ssr",
+      "next/headers",
+      "crypto"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY"
+    ],
+    "services": [
+      "supabase",
+      "neon/neutron"
+    ],
+    "description": "Ingest browser tabs to Neutron staging",
+    "lines": 73
+  },
+  {
+    "path": "neutron/promote/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@supabase/ssr",
+      "next/headers"
+    ],
+    "tables": [
+      "browser",
+      "neutron_tabs"
+    ],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY"
+    ],
+    "services": [
+      "supabase",
+      "neon/neutron"
+    ],
+    "description": "Transform domains from neutron_tabs to clients table",
+    "lines": 78
+  },
+  {
+    "path": "ping/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* Health check endpoint - verifies Supabase connectivity",
+    "lines": 60
+  },
+  {
+    "path": "readiness/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* Readiness Check Endpoint",
+    "lines": 43
+  },
+  {
+    "path": "search/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "Search endpoint for querying across all content",
+    "lines": 112
+  },
+  {
+    "path": "session/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "next/headers"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* GET /api/session",
+    "lines": 101
+  },
+  {
+    "path": "spend/summary/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/spend/insights"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* @integratewise/spend-summary-api",
+    "lines": 44
+  },
+  {
+    "path": "spend/trend/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/spend/insights"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* @integratewise/spend-trend-api",
+    "lines": 44
+  },
+  {
+    "path": "stripe/webhook/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/stripe"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "stripe"
+    ],
+    "description": "Disable body parsing for webhook signature verification",
+    "lines": 77
+  },
+  {
+    "path": "support/contact/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* SUPPORT-026: Support Contact API",
+    "lines": 57
+  },
+  {
+    "path": "sync/schedule/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/sync/scheduler"
+    ],
+    "tables": [
+      "schedule"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* Sync Schedule API",
+    "lines": 111
+  },
+  {
+    "path": "templates/download/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "slack",
+      "hubspot",
+      "google",
+      "notion"
+    ],
+    "description": "Template JSON definitions (in production, these would be stored in DB or S3)",
+    "lines": 43
+  },
+  {
+    "path": "webhook-scheduler/trigger/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "@/lib/env"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "SLACK_WEBHOOK_URL",
+      "DISCORD_WEBHOOK_URL"
+    ],
+    "services": [
+      "slack",
+      "supabase",
+      "discord"
+    ],
+    "description": "* Webhook Scheduler Trigger Endpoint",
+    "lines": 136
+  },
+  {
+    "path": "webhook/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "WEBHOOK_API_SECRET"
+    ],
+    "services": [
+      "meta/facebook",
+      "hubspot",
+      "supabase"
+    ],
+    "description": "If no secret configured, allow (for backwards compatibility)",
+    "lines": 77
+  },
+  {
+    "path": "webhooks/[provider]/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "crypto"
+    ],
+    "tables": [
+      "environment"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "razorpay",
+      "asana",
+      "notion",
+      "discord",
+      "meta/facebook",
+      "slack",
+      "github",
+      "supabase",
+      "vercel",
+      "hubspot",
+      "todoist"
+    ],
+    "description": "Slack/Discord kept as special cases due to signature/interaction semantics",
+    "lines": 219
+  },
+  {
+    "path": "webhooks/ai-relay/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server",
+      "crypto"
+    ],
+    "tables": [
+      "ai",
+      "header"
+    ],
+    "external_apis": [],
+    "env_vars": [
+      "AI_RELAY_WEBHOOK_SECRET"
+    ],
+    "services": [
+      "meta/facebook",
+      "supabase"
+    ],
+    "description": "* Verify AI-Relay webhook signature using HMAC-SHA256",
+    "lines": 215
+  },
+  {
+    "path": "webhooks/asana/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "asana"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "meta/facebook",
+      "asana",
+      "supabase"
+    ],
+    "description": "Asana webhook handler - sync tasks from Asana to tasks table",
+    "lines": 65
+  },
+  {
+    "path": "webhooks/brainstorm/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "webhooks"
+    ],
+    "external_apis": [],
+    "env_vars": [
+      "NEXT_PUBLIC_URL"
+    ],
+    "services": [
+      "meta/facebook",
+      "supabase"
+    ],
+    "description": "Webhook endpoint for receiving brainstorming data from webhooks.integratewise.online",
+    "lines": 68
+  },
+  {
+    "path": "webhooks/discord/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "DISCORD_PUBLIC_KEY"
+    ],
+    "services": [
+      "meta/facebook",
+      "supabase",
+      "discord"
+    ],
+    "description": "Verify Discord signature using Ed25519",
+    "lines": 128
+  },
+  {
+    "path": "webhooks/health/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "stripe",
+      "razorpay",
+      "notion",
+      "github",
+      "supabase",
+      "vercel",
+      "todoist"
+    ],
+    "description": "Check database connection",
+    "lines": 24
+  },
+  {
+    "path": "webhooks/hubspot/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "meta/facebook",
+      "hubspot",
+      "supabase"
+    ],
+    "description": "HubSpot webhook handler - sync contacts, deals, companies",
+    "lines": 71
+  },
+  {
+    "path": "webhooks/slack/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "@/lib/triage/service",
+      "next/server",
+      "@/lib/supabase/server",
+      "crypto"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [
+      "TRIAGE_AI_PROVIDER",
+      "TRIAGE_AUTO_RESPONSE",
+      "SLACK_SIGNING_SECRET"
+    ],
+    "services": [
+      "slack",
+      "claude",
+      "meta/facebook",
+      "supabase"
+    ],
+    "description": "Verify Slack signature",
+    "lines": 217
+  },
+  {
+    "path": "website/track/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [
+      "page",
+      "form",
+      "visitor"
+    ],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "Website visitor tracking endpoint",
+    "lines": 171
+  },
+  {
+    "path": "workspace/bootstrap/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "imports": [
+      "next/server",
+      "@/lib/supabase/server"
+    ],
+    "tables": [],
+    "external_apis": [],
+    "env_vars": [],
+    "services": [
+      "supabase"
+    ],
+    "description": "* POST /api/workspace/bootstrap",
+    "lines": 174
+  }
+]

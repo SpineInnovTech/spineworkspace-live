@@ -1,30 +1,29 @@
 // app/start/page.tsx
-// Start page - redirects to login or onboarding based on auth state
-// Client-side only for static export
+// Server component that handles entry point routing
+// - If not authenticated → redirect to /auth/login
+// - If authenticated → ensure workspace and redirect to /onboarding (first-time) or /dashboard
 
-"use client"
+import { redirect } from "next/navigation"
+import { getSession, computeNextTarget } from "@/lib/clerk-auth"
+import { ensureWorkspace } from "@/lib/workspace"
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
+export const dynamic = "force-dynamic"
 
-export default function StartPage() {
-  const router = useRouter()
+export default async function StartPage() {
+  const session = await getSession()
 
-  useEffect(() => {
-    const token = localStorage.getItem("token")
-    if (!token) {
-      router.push("/auth/login")
-    } else {
-      router.push("/dashboard")
-    }
-  }, [router])
+  if (!session) {
+    redirect("/auth/login")
+  }
 
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold mb-4">Starting IntegrateWise...</h1>
-        <p className="text-muted-foreground">Redirecting you to the right place</p>
-      </div>
-    </div>
-  )
+  const workspace = await ensureWorkspace(session.user.id, session.user.email)
+
+  if (!workspace) {
+    // Failed to create workspace - redirect to login with error
+    redirect("/auth/login?error=workspace_creation_failed")
+  }
+
+  // Determine where to send user based on onboarding state
+  const target = await computeNextTarget(session.user.id)
+  redirect(target)
 }

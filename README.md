@@ -6,6 +6,9 @@ This repository contains everything that runs in production. Architecture, doctr
 
 ---
 
+## What this repo contains
+
+<<<<<<< HEAD
 ## Live Surfaces
 
 | Surface            | URL                                                                | Purpose                                                                        |
@@ -24,25 +27,6 @@ This repository is the active IntegrateWise monorepo.
 - **Spine-centered architecture:** structured tools, unstructured knowledge, and AI interactions all feed the same system of context.
 - **Governed AI execution:** the system can think, propose, and prepare actions, but execution stays approval-gated.
 - **Customer support intake:** enquiries, newsletter, support, and feedback are handled through the live Gateway + admin-backed support model.
-
-## Directory Structure
-
-| Directory | Purpose |
-|---|---|
-| `apps/web` | Vite + React SPA — auth, onboarding, workspace UI |
-| `apps/desktop` | Electron shell — wraps the web app for native desktop |
-| `apps/mobile` | Placeholder |
-| `services/gateway` | Single public ingress — JWT verify, routing, tenant isolation |
-| `services/pipeline` | Normalizer — writes the Adaptive Spine (`${domain}_data` D1 tables) |
-| `services/connector` | Loader + MCP connector + sync |
-| `services/intelligence` | Think + Act + Govern + agent runtimes |
-| `services/knowledge` | KB ingestion + org-memory search |
-| `services/projection-engine` | Projection facades + registry |
-| `services/capability-resolver` | Feature manifest validation + capability resolution |
-| `services/projection-registry` | UI projection definitions |
-| `packages/types` | Typed contract bridge — implements frozen specs from AI Workspace |
-| `packages/db` | D1 schema + query helpers |
-| `packages/rbac` | Role-based access control |
 
 ## Memory & Logging Architecture
 
@@ -64,11 +48,29 @@ This repository is the active IntegrateWise monorepo.
 
 **All logs flow through Cloudflare:**
 
-- Direct writes: services write to Spine D1 and Fortress
+- Direct writes: services write to Spine D1 + Fortress Supabase
 - Queue-mediated: normalizer, pipeline, and consolidation jobs enqueue → process → commit to Cloud
 - No local logging beyond development console; production is 100% Cloud audit trail
 
 For logging details, see [`docs/operations/LOGGING_AND_AUDIT.md`](docs/operations/LOGGING_AND_AUDIT.md).
+=======
+| Directory | Purpose |
+|---|---|
+| `apps/web` | Vite + React SPA — auth, onboarding, workspace UI |
+| `apps/desktop` | Electron shell — wraps the web app for native desktop |
+| `apps/mobile` | Placeholder |
+| `services/gateway` | Single public ingress — JWT verify, routing, tenant isolation |
+| `services/pipeline` | Normalizer — writes the Adaptive Spine (`${domain}_data` D1 tables) |
+| `services/connector` | Loader + MCP connector + sync |
+| `services/intelligence` | Think + Act + Govern + agent runtimes |
+| `services/knowledge` | KB ingestion + org-memory search |
+| `services/projection-engine` | Projection facades + registry |
+| `services/capability-resolver` | Feature manifest validation + capability resolution |
+| `services/projection-registry` | UI projection definitions |
+| `packages/types` | Typed contract bridge — implements frozen specs from AI Workspace |
+| `packages/db` | D1 schema + query helpers |
+| `packages/rbac` | Role-based access control |
+>>>>>>> origin/claude/projection-facade-layer-o3yg9o
 
 ---
 
@@ -76,6 +78,7 @@ For logging details, see [`docs/operations/LOGGING_AND_AUDIT.md`](docs/operation
 
 100% Cloudflare: Workers + Pages + Queues + D1 + KV + R2 + Vectorize + Durable Objects.
 
+<<<<<<< HEAD
 - **Master End-to-End System Contract:** [`docs/FINAL_E2E_SYSTEM.md`](docs/FINAL_E2E_SYSTEM.md)
 - **Product front door:** [`docs/architecture/PRODUCT_ARCHITECTURE.md`](docs/architecture/PRODUCT_ARCHITECTURE.md)
 - **Workbench doctrine:** [`docs/architecture/WORKBENCH_DOCTRINE.md`](docs/architecture/WORKBENCH_DOCTRINE.md)
@@ -107,9 +110,21 @@ This is the serverless Cloudflare Workers infrastructure driving the workspace:
 - **Ingestion Ingress (`CONNECTOR` / Loader)**: Secure webhook receivers and scheduled API pullers that enqueue raw events without running data-transformation logic.
 - **8-Stage Pipeline (`PIPELINE` / Normalizer)**: A queue consumer that classifies, refining-filters, and neutralizes incoming raw data into standard resource schemas.
 - **Edge Memory Plane (D1 & KV)**: Holds indexed SQLite domain tables (`decide_data`, `build_data`, `grow_data`, `run_data`, `cross_data`) and hot entity KV caches, serving the Twin's morning context builder in milliseconds.
+- **Fortress DB (Supabase SSOT)**: Authoritative row-level-isolated PostgreSQL backend. Direct writes/queries from downstream workers are prohibited; all updates must proxy through the pipeline's `/api/v1/db-proxy` endpoint.
 - **Zero Trust Service Bindings**: Downstream workers are unexposed to the public internet, routing requests internally via Cloudflare edge bindings. Public traffic enters strictly through the **Gateway** (`gateway.integratewise.ai`).
-
+=======
 No Supabase. No Redis. No VPS in the product plane. (DECISION 22)
+>>>>>>> origin/claude/projection-facade-layer-o3yg9o
+
+---
+
+## Live surfaces
+
+| Surface | URL |
+|---|---|
+| App | https://app.integratewise.ai |
+| Gateway | https://gateway.integratewise.ai |
+| Marketing | https://integratewise.ai (external repo) |
 
 ---
 
@@ -135,6 +150,7 @@ pnpm test
 cd services/gateway && npx wrangler deploy --config wrangler.toml
 ```
 
+<<<<<<< HEAD
 Open [http://localhost:3000](http://localhost:3000).
 
 ### Run with live backend services
@@ -142,6 +158,8 @@ Open [http://localhost:3000](http://localhost:3000).
 Set the frontend environment values first:
 
 - `VITE_API_BASE_URL`
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
 
 See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for the full local setup flow, Cloudflare deployment notes, and environment wiring.
 
@@ -166,12 +184,14 @@ All code should be original, well-documented, and free of licensing conflicts. I
 
 **Development Best Practices**
 
-- **Cloud-first:** All logs and state go to Cloudflare (D1/KV/R2) — no local file storage
+- **Cloud-first:** All logs and state go to Cloudflare (D1/KV/Supabase) — no local file storage
 - **Per-tenant isolation:** Never store shared state; all queries filter by `tenant_id`
 - **Zero console.error in production:** Use the audit trail and governance logs instead
 - **Type-safe:** Keep `pnpm typecheck` at 0 errors
 - **No secrets in code:** Use environment variables + Cloudflare secure storage
 
+=======
+>>>>>>> origin/claude/projection-facade-layer-o3yg9o
 ---
 
 ## Deployment

@@ -19,7 +19,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Activity,
-  Code,
+  Github,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { AddProjectDialog } from "@/components/dialogs/add-project-dialog"
@@ -279,7 +279,7 @@ export function ProjectsView() {
                               onClick={(e) => e.stopPropagation()}
                             >
                               <Button size="icon" variant="ghost" className="h-8 w-8">
-                                <Code className="h-4 w-4" />
+                                <Github className="h-4 w-4" />
                               </Button>
                             </a>
                           )}

@@ -1,23 +1,37 @@
-"use client"
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
+export const dynamic = "force-dynamic"
 
-export default function StartCSPage() {
-  const router = useRouter()
+export default async function StartCSPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+  const params = await searchParams
 
-  useEffect(() => {
-    // Store lens hint in localStorage for client-side access
-    localStorage.setItem("lens_hint", "cs")
-    router.push("/onboarding")
-  }, [router])
+  // Persist lens hint in cookie
+  const cookieStore = await cookies()
+  cookieStore.set("lens_hint", "cs", {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30, // 30 days
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+  })
 
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold mb-4">Starting CS Lens...</h1>
-        <p className="text-muted-foreground">Redirecting to onboarding</p>
-      </div>
-    </div>
-  )
+  // Preserve UTM params for attribution
+  const utmParams = new URLSearchParams()
+  const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]
+  utmKeys.forEach((key) => {
+    const value = params[key]
+    if (typeof value === "string") {
+      utmParams.set(key, value)
+    }
+  })
+
+  const queryString = utmParams.toString()
+  const signupUrl = queryString ? `/signup?lens=cs&${queryString}` : "/signup?lens=cs"
+
+  redirect(signupUrl)
 }

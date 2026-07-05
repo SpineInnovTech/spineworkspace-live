@@ -1,5 +1,10 @@
-import { redirect } from "next/navigation"
+import { AppShell } from "@/components/app-shell"
+import { DataSourcesView } from "@/components/views/data-sources-view"
 
 export default function DataSourcesPage() {
-  redirect("/settings?tab=integrations")
+  return (
+    <AppShell>
+      <DataSourcesView />
+    </AppShell>
+  )
 }

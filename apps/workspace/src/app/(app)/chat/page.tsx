@@ -5,10 +5,28 @@ export const metadata = {
   description: "Your AI-first workspace — Chat, Memory, Actions, and Connected Apps powered by the Adaptive Spine",
 }
 
-export default function ChatPage() {
+export const dynamic = "force-dynamic"
+
+async function getUser() {
+  try {
+    const { getSession } = await import("@/lib/clerk-auth")
+    const session = await getSession()
+    if (!session) return null
+    return {
+      name: session.user.name || "User",
+      email: session.user.email || "user@integratewise.com",
+    }
+  } catch {
+    return null
+  }
+}
+
+export default async function ChatPage() {
+  const user = await getUser()
+
   return (
     <AiWorkspaceShell
-      user={{ name: "Nirmal", email: "nirmal@integratewise.com" }}
+      user={user ?? { name: "Nirmal", email: "nirmal@integratewise.com" }}
       defaultTheme="dark"
     />
   )

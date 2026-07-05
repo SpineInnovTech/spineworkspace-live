@@ -25,7 +25,8 @@ import {
   Calendar,
   ExternalLink,
   MoreHorizontal,
-  Play,
+  Linkedin,
+  Youtube,
   Globe,
 } from "lucide-react"
 
@@ -49,8 +50,8 @@ const typeIcons: Record<string, any> = {
 }
 
 const platformIcons: Record<string, any> = {
-  linkedin: ExternalLink,
-  youtube: Play,
+  linkedin: Linkedin,
+  youtube: Youtube,
   website: Globe,
   blog: Globe,
   email: Mail,

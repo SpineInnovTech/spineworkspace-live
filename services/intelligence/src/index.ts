@@ -73,9 +73,14 @@ export interface Env {
   AGENT_COLONY: Workflow;
   TRIAGE_WORKFLOW: Workflow;
   AI: Ai; // Cloudflare Workers AI binding (used by ai-router)
+<<<<<<< HEAD
   AI_SEARCH?: any; // Cloudflare AI Search binding (optional — RAG/semantic sink degrades gracefully when absent; all call sites are guarded)
+  AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id
+=======
+  AI_SEARCH: any; // Cloudflare AI Search bindings
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
   AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare account id for the AI Gateway URL
+>>>>>>> origin/docs/continuity-bridge-standards
   MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
   OPENROUTER_API_KEY?: string; // DEPRECATED — no longer used; all inference via CF Workers AI binding
   ENABLE_SIGNALS?: string;
@@ -174,11 +179,18 @@ export default {
       }
     }
 
+<<<<<<< HEAD
     // CF Workers AI chat completions — the canonical reasoning entrypoint.
     // Called internally by the Twin (gatewayChat → INTELLIGENCE.fetch) and by
     // the Next.js /api/chat/stream route (via createOpenAI custom baseURL).
     // Supports both streaming SSE (stream: true) and JSON (stream: false/absent).
     // All inference via Cloudflare Workers AI binding (env.AI) — no OpenRouter.
+=======
+    // OpenAI-compatible chat completions — the Twin's reasoning path.
+    // gatewayChat (iw-agent-runtime) calls this via the INTELLIGENCE binding.
+    // Honors the requested model (default = Grok), routes via AI Gateway → OpenRouter,
+    // and falls back to Workers AI so the Twin never goes dark.
+>>>>>>> origin/docs/continuity-bridge-standards
     if (url.pathname === "/v1/chat/completions" && request.method === "POST") {
       try {
         const body = (await request.json()) as {
@@ -186,6 +198,7 @@ export default {
           messages: Array<{ role: string; content: string }>;
           temperature?: number;
           max_tokens?: number;
+<<<<<<< HEAD
           stream?: boolean;
         };
 
@@ -247,6 +260,19 @@ export default {
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );
+=======
+        };
+        const { chatCompletion } = await import("./lib/ai-router");
+        const model = body.model || "openrouter/x-ai/grok-4.1-fast";
+        const result = await chatCompletion(env as any, model, body.messages || [], {
+          maxTokens: body.max_tokens,
+          temperature: body.temperature,
+        });
+        return new Response(JSON.stringify(result), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+>>>>>>> origin/docs/continuity-bridge-standards
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), {
           status: 500,
@@ -255,10 +281,14 @@ export default {
       }
     }
 
+<<<<<<< HEAD
     // CF Workers AI Agent endpoint for Twin orchestration.
     // Replaces OpenRouter agent routing — all inference via Workers AI binding.
     // Model selection: @cf/meta/llama-3.3-70b-instruct-fp8-fast (primary reasoning),
     // @cf/deepseek-ai/deepseek-r1-distill-qwen-32b for structured/agentic reasoning.
+=======
+    // OpenRouter Agent endpoint for Twin orchestration
+>>>>>>> origin/docs/continuity-bridge-standards
     if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
       try {
         const body = (await request.json()) as {

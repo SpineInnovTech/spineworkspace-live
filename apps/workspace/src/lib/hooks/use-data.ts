@@ -1,90 +1,135 @@
-"use client";
+"use client"
 
-import useSWR from "swr";
+import useSWR from "swr"
+import { createClient } from "@/lib/supabase/client"
 
-const emptyFetcher = () => Promise.resolve([] as any[]);
+const supabase = createClient()
 
+// Generic fetcher for Supabase
+async function fetcher<T>(
+  table: string,
+  options?: {
+    select?: string
+    order?: { column: string; ascending?: boolean }
+    limit?: number
+    filters?: { column: string; value: unknown }[]
+  },
+): Promise<T[]> {
+  let query = supabase.from(table).select(options?.select || "*")
+
+  if (options?.filters) {
+    options.filters.forEach((f) => {
+      query = query.eq(f.column, f.value)
+    })
+  }
+
+  if (options?.order) {
+    query = query.order(options.order.column, {
+      ascending: options.order.ascending ?? false,
+    })
+  }
+
+  if (options?.limit) {
+    query = query.limit(options.limit)
+  }
+
+  const { data, error } = await query
+
+  if (error) throw error
+  return data as T[]
+}
+
+// Tasks hook
 export function useTasks() {
-  return useSWR("tasks", emptyFetcher, { fallbackData: [] });
+  return useSWR("tasks", () =>
+    fetcher("tasks", {
+      order: { column: "due_date", ascending: true },
+    }),
+  )
 }
 
-export function useCalendarEvents() {
-  return useSWR("calendar-events", emptyFetcher, { fallbackData: [] });
+// Calendar events hook
+export function useCalendarEvents(date?: Date) {
+  const dateKey = date?.toISOString().split("T")[0] || "today"
+  return useSWR(`calendar_events_${dateKey}`, () =>
+    fetcher("calendar_events", {
+      order: { column: "start_time", ascending: true },
+    }),
+  )
 }
 
-export function useEmails(folder: string = "inbox") {
-  return useSWR(["emails", folder], emptyFetcher, { fallbackData: [] });
+// Emails hook
+export function useEmails(folder = "inbox") {
+  return useSWR(`emails_${folder}`, () =>
+    fetcher("emails", {
+      filters: [{ column: "folder", value: folder }],
+      order: { column: "received_at", ascending: false },
+      limit: 20,
+    }),
+  )
 }
 
+// Drive files hook
 export function useDriveFiles() {
-  return useSWR("drive-files", emptyFetcher, { fallbackData: [] });
+  return useSWR("drive_files", () =>
+    fetcher("drive_files", {
+      order: { column: "updated_at", ascending: false },
+      limit: 20,
+    }),
+  )
 }
 
-export function useActivities(limit: number = 5) {
-  return useSWR(["activities", limit], emptyFetcher, { fallbackData: [] });
+// Activities hook
+export function useActivities(limit = 10) {
+  return useSWR(`activities_${limit}`, () =>
+    fetcher("activities", {
+      order: { column: "created_at", ascending: false },
+      limit,
+    }),
+  )
 }
 
+// Documents hook
+export function useDocuments(category?: string) {
+  const key = category ? `documents_${category}` : "documents"
+  return useSWR(key, () =>
+    fetcher("documents", {
+      ...(category && { filters: [{ column: "category", value: category }] }),
+      order: { column: "updated_at", ascending: false },
+    }),
+  )
+}
+
+// Metrics hook
 export function useMetrics() {
-  return useSWR("metrics", emptyFetcher, { fallbackData: [] as any[] });
+  return useSWR("metrics", () =>
+    fetcher("metrics", {
+      order: { column: "recorded_at", ascending: false },
+    }),
+  )
 }
 
-export function useDeals() {
-  return useSWR("deals", emptyFetcher, { fallbackData: [] });
+// Interactions hook
+export function useInteractions(source?: string, limit = 50) {
+  const key = source ? `interactions_${source}_${limit}` : `interactions_${limit}`
+  return useSWR(key, () =>
+    fetcher("interactions", {
+      ...(source && { filters: [{ column: "source", value: source }] }),
+      order: { column: "created_at", ascending: false },
+      limit,
+    }),
+  )
 }
 
-export function useClients() {
-  return useSWR("clients", emptyFetcher, { fallbackData: [] });
-}
-
-export function useLeads() {
-  return useSWR("leads", emptyFetcher, { fallbackData: [] });
-}
-
-export function useProducts() {
-  return useSWR("products", emptyFetcher, { fallbackData: [] });
-}
-
-export function useProjects() {
-  return useSWR("projects", emptyFetcher, { fallbackData: [] });
-}
-
-export function useSessions() {
-  return useSWR("sessions", emptyFetcher, { fallbackData: [] });
-}
-
-export function useCampaigns() {
-  return useSWR("campaigns", emptyFetcher, { fallbackData: [] });
-}
-
-export function useDocuments() {
-  return useSWR("documents", emptyFetcher, { fallbackData: [] });
-}
-
-export function useKnowledgeDocs() {
-  return useSWR("knowledge-docs", emptyFetcher, { fallbackData: [] });
-}
-
-export function useSearch(query: string = "") {
+// Search hook
+export function useSearch(query: string) {
   return useSWR(
-    ["search", query],
-    () =>
-      Promise.resolve({
-        documents: [] as any[],
-        tasks: [] as any[],
-        metrics: [] as any[],
-        deals: [] as any[],
-        clients: [] as any[],
-        messages: [] as any[],
-        settings: [] as any[],
-      }),
-    { fallbackData: { documents: [], tasks: [], metrics: [], deals: [], clients: [], messages: [], settings: [] } }
-  );
-}
-
-export function useIntegrations() {
-  return useSWR("integrations", emptyFetcher, { fallbackData: [] });
-}
-
-export function useSettings() {
-  return useSWR("settings", () => Promise.resolve({} as any), { fallbackData: {} });
+    query ? `/api/search?q=${encodeURIComponent(query)}` : null,
+    async (url) => {
+      const res = await fetch(url)
+      if (!res.ok) throw new Error("Search failed")
+      return res.json()
+    },
+    { dedupingInterval: 500 },
+  )
 }

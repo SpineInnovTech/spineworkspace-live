@@ -11,7 +11,7 @@ import type { Metadata } from "next"
 export const revalidate = 60
 
 export async function generateStaticParams() {
-  return [{ slug: "example" }];
+  return generateBlogStaticParams()
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

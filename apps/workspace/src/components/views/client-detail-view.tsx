@@ -33,7 +33,7 @@ import {
   ExternalLink,
   Activity,
   Target,
-  DollarSign,
+  IndianRupee,
 } from "lucide-react"
 import Link from "next/link"
 
@@ -197,7 +197,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                <DollarSign className="h-5 w-5 text-emerald-400" />
+                <IndianRupee className="h-5 w-5 text-emerald-400" />
               </div>
               <div>
                 <p className="text-xs text-slate-400">Total Revenue</p>

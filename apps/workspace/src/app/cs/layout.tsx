@@ -1,7 +1,9 @@
 import type React from "react"
 import type { Metadata } from "next"
+import { Analytics } from "@vercel/analytics/next"
 import { Inter } from "next/font/google"
-import "../globals.css"
+import "../../app/globals.css"
+import "../../styles/theme.css"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,6 +29,7 @@ export default function CSLayout({ children }: { children: React.ReactNode }) {
     <html lang="en" className={inter.variable}>
       <body data-theme="cs" className="font-sans antialiased">
         {children}
+        <Analytics />
       </body>
     </html>
   )

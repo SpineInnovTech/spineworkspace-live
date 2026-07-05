@@ -1,35 +1,64 @@
-export function createClient() {
-  const queryResult = {
-    eq: (_column?: string, _value?: any) => queryResult,
-    neq: (_column?: string, _value?: any) => queryResult,
-    in: (_column?: string, _values?: any[]) => queryResult,
-    like: (_column?: string, _pattern?: string) => queryResult,
-    or: (_conditions?: string) => queryResult,
-    not: (_column?: string, _op?: string, _value?: any) => queryResult,
-    order: (_column?: string, _opts?: any) => queryResult,
-    limit: (_count?: number) => Promise.resolve({ data: [] as any[], error: null as any }),
-    single: () => Promise.resolve({ data: null, error: null as any }),
-  };
+import { createServerClient as createSupabaseServerClient } from "@supabase/ssr"
+import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { cookies } from "next/headers"
 
-  return {
-    from: (_table: string) => ({
-      select: (_columns?: string) => queryResult,
-      insert: () => ({ select: () => Promise.resolve({ data: [], error: null as any }) }),
-      update: () => queryResult,
-      delete: () => queryResult,
-      upsert: () => queryResult,
-    }),
-    auth: {
-      getUser: () => Promise.resolve({ data: { user: null }, error: null as any }),
-      getSession: () => Promise.resolve({ data: { session: null }, error: null as any }),
+export async function createClient() {
+  const cookieStore = await cookies()
+
+  return createSupabaseServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll()
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+        } catch {
+          // Called from Server Component - ignore
+        }
+      },
     },
-  };
+  })
+}
+
+// Named export for convenience
+export async function createServerClient() {
+  return createClient()
 }
 
 export function createServiceClient() {
-  return createClient();
+  // Return null if service role key not configured - caller should handle
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn("[Supabase] SUPABASE_SERVICE_ROLE_KEY not configured, using anon client")
+    return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    })
+  }
+
+  return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  })
 }
 
-export function createServerClient() {
-  return createClient();
+export function createAdminClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!url || !key) {
+    console.warn("[Supabase] Missing URL or key, returning null client")
+    return null
+  }
+
+  return createSupabaseClient(url, key, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  })
 }

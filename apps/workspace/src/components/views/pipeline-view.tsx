@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Progress } from "@/components/ui/progress"
-import { Target, Plus, Calendar, User, DollarSign, ArrowRight } from "lucide-react"
+import { Target, Plus, Calendar, User, IndianRupee, ArrowRight } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 
 const stages = [
@@ -157,7 +157,7 @@ export function PipelineView() {
                       <div className="flex items-center gap-6">
                         <div className="text-right">
                           <p className="text-lg font-bold text-foreground flex items-center">
-                            <DollarSign className="h-4 w-4" />
+                            <IndianRupee className="h-4 w-4" />
                             {formatValue(opp.value)}
                           </p>
                           <div className="flex items-center gap-2 mt-1">

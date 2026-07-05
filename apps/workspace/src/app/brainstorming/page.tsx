@@ -1,10 +1,10 @@
 import { AppShell } from "@/components/app-shell"
-import { IQHubView } from "@/components/views/iq-hub-view"
+import { BrainstormingView } from "@/components/views/brainstorming-view"
 
-export default function IQHubPage() {
+export default function BrainstormingPage() {
   return (
     <AppShell>
-      <IQHubView />
+      <BrainstormingView />
     </AppShell>
   )
 }
