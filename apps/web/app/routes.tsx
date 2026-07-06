@@ -1,45 +1,4 @@
-<<<<<<< HEAD:apps/web-frontend-reference/app/routes.tsx
 import { createBrowserRouter } from "react-router";
-import { AuthPage } from "./pages/auth-page";
-import { OnboardingPage } from "./pages/onboarding-page";
-import { WorkspacePage } from "./pages/workspace-page";
-import { NotFoundPage } from "./pages/not-found-page";
-
-/**
- * IntegrateWise Router Configuration
- * App starts directly at login - no public landing pages
- */
-export const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <AuthPage />,
-  },
-  {
-    path: "/login",
-    element: <AuthPage />,
-  },
-  {
-    path: "/signup",
-    element: <AuthPage />,
-  },
-  {
-    path: "/forgot-password",
-    element: <AuthPage />,
-  },
-  {
-    path: "/onboarding",
-    element: <OnboardingPage />,
-  },
-  {
-    path: "/workspace/*",
-    element: <WorkspacePage />,
-  },
-  {
-    path: "*",
-    element: <NotFoundPage />,
-  },
-=======
-import { createBrowserRouter, Outlet } from "react-router";
 import { Layout } from "./components/Layout";
 import { HomePage } from "./components/pages/HomePage";
 import { PlatformPage } from "./components/pages/PlatformPage";
@@ -60,6 +19,12 @@ import { TasksPage } from "./components/app/TasksPage";
 import { CalendarPage } from "./components/app/CalendarPage";
 import { IntelligencePage } from "./components/app/IntelligencePage";
 import { SettingsPage } from "./components/app/SettingsPage";
+import { CapabilitiesPage } from "./pages/capabilities-page";
+
+/**
+ * IntegrateWise Router Configuration
+ * Marketing site + App dashboard with protected routes
+ */
 
 // Protected app wrapper
 function ProtectedAppLayout() {
@@ -96,11 +61,11 @@ export const router = createBrowserRouter([
       { path: "accounts", Component: AccountsPage },
       { path: "tasks", Component: TasksPage },
       { path: "calendar", Component: CalendarPage },
+      { path: "capabilities", Component: CapabilitiesPage },
       { path: "intelligence", Component: IntelligencePage },
       { path: "settings", Component: SettingsPage },
     ],
   },
   // Catch all
   { path: "*", Component: NotFound },
->>>>>>> origin/marketing:integratewise-complete/apps/web/src/routes.tsx
 ]);
