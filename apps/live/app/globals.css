@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Brand */
+  --color-brand: #16a34a;
+  --color-brand-light: #22c55e;
+  --color-brand-dark: #15803d;
+
+  /* Neutrals */
+  --color-background: #0a0f0d;
+  --color-background-elevated: #111a14;
+  --color-background-subtle: #1a2419;
+  --color-foreground: #f0faf2;
+  --color-muted: #4b6b52;
+  --color-muted-foreground: #94b89a;
+
+  /* Surface */
+  --color-card: #111a14;
+  --color-card-foreground: #f0faf2;
+  --color-border: #1f3024;
+  --color-input: #1f3024;
+
+  /* Semantic */
+  --color-primary: #16a34a;
+  --color-primary-foreground: #f0faf2;
+  --color-secondary: #1a2419;
+  --color-secondary-foreground: #94b89a;
+  --color-accent: #22c55e;
+  --color-accent-foreground: #0a0f0d;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #f0faf2;
+  --color-ring: #16a34a;
+
+  /* Status */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  /* Typography */
+  --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* Radius */
+  --radius: 0.5rem;
+  --radius-sm: 0.25rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+* {
+  border-color: var(--color-border);
+  outline-color: var(--color-ring);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* Focus rings */
+:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
+/* Onboarding step animations */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-slide-up { animation: slide-up 0.35s ease-out forwards; }
+.animate-fade-in { animation: fade-in 0.25s ease-out forwards; }
