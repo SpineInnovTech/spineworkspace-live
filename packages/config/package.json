@@ -16,16 +16,25 @@
     }
   },
   "scripts": {
-    "dev": "tsup src/index.ts --watch --dts --format esm,cjs",
-    "build": "tsup src/index.ts --dts --format esm,cjs",
-    "lint": "eslint src/",
-    "lint:fix": "eslint src/ --fix",
-    "format": "prettier --write src/",
-    "format:check": "prettier --check src/",
+    "dev": "tsc -p tsconfig.json --watch",
+    "build": "tsc -p tsconfig.json",
+    "lint": "pnpm exec eslint src/",
+    "lint:fix": "pnpm exec eslint src/ --fix",
+    "format": "pnpm exec prettier --write src/",
+    "format:check": "pnpm exec prettier --check src/",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
   "dependencies": {
     "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "typescript": "^5.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2"
   }
 }

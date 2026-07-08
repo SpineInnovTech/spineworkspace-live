@@ -209,17 +209,6 @@ describe("MCP Connector - Session Memory Capture", () => {
         SUPABASE_URL: "https://test.supabase.co",
         SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
         KNOWLEDGE: { fetch: knowledgeFetch },
-        DB: {
-          prepare: vi.fn(() => ({
-            bind: vi.fn(() => ({
-              first: vi.fn(() => Promise.resolve({
-                depth_matrix_snapshot: JSON.stringify({
-                  limit_flow_c_to_approved_memory: true
-                })
-              })),
-            })),
-          })),
-        },
       } as any
     );
 
@@ -307,17 +296,6 @@ describe("MCP Connector - Session Memory Capture", () => {
         SUPABASE_URL: "https://test.supabase.co",
         SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
         KNOWLEDGE: { fetch: knowledgeFetch },
-        DB: {
-          prepare: vi.fn(() => ({
-            bind: vi.fn(() => ({
-              first: vi.fn(() => Promise.resolve({
-                depth_matrix_snapshot: JSON.stringify({
-                  limit_flow_c_to_approved_memory: true
-                })
-              })),
-            })),
-          })),
-        },
       } as any
     );
 

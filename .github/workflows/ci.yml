@@ -1,7 +1,7 @@
 name: CI — Build & Validate
 
 # Unit CI (Option A — aligned to architecture):
-#   - BLOCKING gates: typecheck, lint, build (the real guardrails — all green).
+#   - BLOCKING gates: typecheck, lint, doctrine, build (the real guardrails — all green).
 #   - Unit tests run as a NON-BLOCKING signal: there is known pre-existing test-harness
 #     debt (workers pool not configured, CODA_API_TOKEN at import, Node-22 fetch `duplex`,
 #     legacy Supabase-era assertions). Tracked in docs/operations/TEST_STRATEGY.md.
@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate (typecheck · lint · build)
+    name: Validate (typecheck · lint · doctrine · build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,6 +46,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Doctrine drift gate
+        run: node scripts/check-doctrine.mjs
+
       - name: Typecheck
         run: pnpm run typecheck
 
@@ -62,6 +65,7 @@ jobs:
       - name: Validate summary
         run: |
           echo "## CI — Validate (blocking)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Doctrine:** Passed" >> $GITHUB_STEP_SUMMARY
           echo "- **Typecheck:** Passed (37 packages + web)" >> $GITHUB_STEP_SUMMARY
           echo "- **Lint:** Passed" >> $GITHUB_STEP_SUMMARY
           echo "- **Build:** Passed" >> $GITHUB_STEP_SUMMARY

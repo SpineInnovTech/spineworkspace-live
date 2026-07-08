@@ -121,10 +121,6 @@ export async function routeWorkspaceSpineRequest(
   const url = new URL(request.url);
   const path = url.pathname.replace("/api/v1/workspace", "");
 
-  if ((path === "/dashboard" || path === "/dashboard/") && request.method === "GET") {
-    return getWorkspaceDashboard(env, tenantId);
-  }
-
   if ((path === "/initialize-spine" || path === "/initialize") && request.method === "POST") {
     return hydrateSpineSchema(request, env, tenantId);
   }
@@ -159,101 +155,6 @@ export async function routeWorkspaceSpineRequest(
   }
 
   return null;
-}
-
-/**
- * WorkspaceDashboard D1-direct handler.
- * Assembles the complete dashboard DTO from Spine tables (no BFF, no ETL).
- * Shape must match WorkspaceDashboard in apps/web/lib/types/workspace.ts.
- */
-async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promise<Response> {
-  const db = env.DB;
-
-  const [entitiesRes, tasksRes, activityRes, healthRes] = await Promise.allSettled([
-    db
-      .prepare(
-        `SELECT id, entity_type, name, status, metadata, updated_at
-         FROM spine_entities
-         WHERE tenant_id = ? AND status = 'active'
-         ORDER BY updated_at DESC LIMIT 20`
-      )
-      .bind(tenantId)
-      .all(),
-    db
-      .prepare(
-        `SELECT id, name as title, status, metadata
-         FROM spine_entities
-         WHERE tenant_id = ? AND entity_type = 'task' AND status != 'completed'
-         ORDER BY updated_at DESC LIMIT 10`
-      )
-      .bind(tenantId)
-      .all(),
-    db
-      .prepare(
-        `SELECT id, source, type, payload, timestamp
-         FROM spine_events
-         ORDER BY timestamp DESC LIMIT 10`
-      )
-      .all(),
-    db
-      .prepare(
-        `SELECT metadata FROM spine_entities
-         WHERE tenant_id = ? AND entity_type = 'workspace_health'
-         ORDER BY updated_at DESC LIMIT 1`
-      )
-      .bind(tenantId)
-      .first<{ metadata: string }>(),
-  ]);
-
-  const tasks =
-    tasksRes.status === "fulfilled"
-      ? (tasksRes.value.results || []).map((r: any) => {
-          const meta = safeParse(r.metadata, {}) as any;
-          return {
-            id: r.id,
-            title: r.title || meta.title || "Untitled",
-            status: (r.status as "pending" | "completed" | "in-progress") || "pending",
-            priority: (meta.priority as "low" | "medium" | "high") || "medium",
-            due_date: meta.due_date || undefined,
-          };
-        })
-      : [];
-
-  const activity =
-    activityRes.status === "fulfilled"
-      ? (activityRes.value.results || []).map((r: any) => {
-          const payload = safeParse(r.payload, {}) as any;
-          return {
-            id: r.id,
-            action: r.type || "updated",
-            entity_name: payload.name || payload.entity_name || r.source || "Unknown",
-            entity_type: (payload.entity_type as "task" | "email" | "document" | "event" | "file") || "task",
-            timestamp: r.timestamp || new Date().toISOString(),
-          };
-        })
-      : [];
-
-  const rawHealth =
-    healthRes.status === "fulfilled" ? healthRes.value : null;
-  const healthMeta = safeParse(rawHealth?.metadata || null, {}) as any;
-  const healthScore = healthMeta?.health_score ?? 0;
-  const metrics = healthMeta?.metrics ?? {};
-
-  const dashboard = {
-    workspace_id: tenantId,
-    user_id: tenantId,
-    health_score: healthScore,
-    metrics,
-    tasks,
-    calendar_events: [],
-    emails: [],
-    documents: [],
-    activity,
-    insights: [],
-    fetched_at: new Date().toISOString(),
-  };
-
-  return json(dashboard);
 }
 
 /**

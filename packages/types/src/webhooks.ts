@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // Stripe webhook event
 export const StripeWebhookSchema = z.object({
@@ -42,3 +42,75 @@ export const NotionWebhookSchema = z.object({
 });
 
 export type NotionWebhook = z.infer<typeof NotionWebhookSchema>;
+
+// Asana webhook
+export const AsanaWebhookSchema = z.object({
+  events: z
+    .array(
+      z.object({
+        action: z.string().optional(),
+        created_at: z.string().optional(),
+        parent: z
+          .object({
+            id: z.string().optional(),
+            type: z.string().optional(),
+          })
+          .optional(),
+        resource: z
+          .object({
+            id: z.string().optional(),
+            type: z.string().optional(),
+            name: z.string().optional(),
+          })
+          .optional(),
+        type: z.string().optional(),
+        user: z
+          .object({
+            id: z.string().optional(),
+            name: z.string().optional(),
+          })
+          .optional(),
+      })
+    )
+    .optional(),
+});
+
+export type AsanaWebhook = z.infer<typeof AsanaWebhookSchema>;
+
+// GitHub webhook
+export const GitHubWebhookSchema = z.object({
+  action: z.string().optional(),
+  number: z.number().optional(),
+  pull_request: z.record(z.unknown()).optional(),
+  issue: z.record(z.unknown()).optional(),
+  commit: z.string().optional(),
+  commits: z.array(z.record(z.unknown())).optional(),
+  push: z.boolean().optional(),
+  ref: z.string().optional(),
+  repository: z
+    .object({
+      id: z.number().optional(),
+      name: z.string().optional(),
+      full_name: z.string().optional(),
+      owner: z
+        .object({
+          login: z.string().optional(),
+          type: z.string().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+  sender: z
+    .object({
+      login: z.string().optional(),
+      id: z.number().optional(),
+    })
+    .optional(),
+  installation: z
+    .object({
+      id: z.number().optional(),
+    })
+    .optional(),
+});
+
+export type GitHubWebhook = z.infer<typeof GitHubWebhookSchema>;

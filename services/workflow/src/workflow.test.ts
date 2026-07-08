@@ -6,14 +6,6 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Mock cloudflare:workers for Vitest run in Node.js
-vi.mock("cloudflare:workers", () => ({
-  DurableObject: class DurableObject {},
-  WorkflowEntrypoint: class WorkflowEntrypoint {},
-  WorkflowEvent: class WorkflowEvent {},
-  WorkflowStep: class WorkflowStep {},
-}));
-
 // =============================================================================
 // MOCKS
 // =============================================================================

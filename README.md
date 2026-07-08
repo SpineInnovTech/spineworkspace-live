@@ -14,12 +14,11 @@ _Work is hard. It shouldn't be because your tools don't talk to each other._
 
 ## Live Surfaces
 
-| Surface            | URL                                                                | Purpose                                                                        |
-| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| App                | [app.integratewise.ai](https://app.integratewise.ai)               | Authenticated workspace and product experience                                 |
-| Platform Landing   | [platform.integrate-voice.ai](https://platform.integrate-voice.ai) | Public platform landing page and founder metrics dashboard                     |
-| Marketing (public) | [integratewise.ai](https://integratewise.ai)                       | Public site and signup funnel (external repository: `integratewise-marketing`) |
-| Gateway            | [gateway.integratewise.ai](https://gateway.integratewise.ai)       | Single ingress for API traffic                                                 |
+| Surface            | URL                                                          | Purpose                                                                        |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| App                | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience                                 |
+| Marketing (public) | [integratewise.ai](https://integratewise.ai)                 | Public site and signup funnel (external repository: `integratewise-marketing`) |
+| Gateway            | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                                                 |
 
 ## What This Repo Contains
 
@@ -31,41 +30,11 @@ This repository is the active IntegrateWise monorepo.
 - **Governed AI execution:** the system can think, propose, and prepare actions, but execution stays approval-gated.
 - **Customer support intake:** enquiries, newsletter, support, and feedback are handled through the live Gateway + admin-backed support model.
 
-## Memory & Logging Architecture
-
-**Continuity Bridge maintains two classes of memory:**
-
-### Tenant Memory (Cloud-first)
-
-- **User/Tenant data:** All entity data, signals, decisions, and context stored in the Spine (D1 for edge, Fortress for SSOT)
-- **Activity logs:** Comprehensive audit trail recorded in Cloud-native tables (`audit_logs`, `governance_audit_log`, `spine_audit_log`)
-- **Access:** Read-only for external AIs (ChatGPT, Claude, Perplexity) via MCP; write-gated for internal systems (TriageBot, Consolidation)
-- **Governance:** Every action (propose, approve, execute) is logged with actor, timestamp, reasoning, and outcome
-
-### System Memory (Cloud-only, per-tenant isolated)
-
-- **Consolidation lifecycle:** Memory triage (via TriageBot), promotion (staging → active), aging (decay), and archival
-- **No local agent state:** v0 internal memories are isolated to development only
-- **Encryption:** Free/personal user data encrypted in vault; Fortress SSOT for enterprise
-- **Compliance:** Per-tenant isolation ensures GDPR/SOC2 compliance
-
-**All logs flow through Cloudflare:**
-
-- Direct writes: services write to Spine D1 + Fortress Supabase
-- Queue-mediated: normalizer, pipeline, and consolidation jobs enqueue → process → commit to Cloud
-- No local logging beyond development console; production is 100% Cloud audit trail
-
-For logging details, see [`docs/operations/LOGGING_AND_AUDIT.md`](docs/operations/LOGGING_AND_AUDIT.md).
-
----
-
 ## Canonical Architecture
 
 The authoritative architecture lives in code plus a small set of canon docs (read these first):
 
-- **Master End-to-End System Contract:** [`docs/FINAL_E2E_SYSTEM.md`](docs/FINAL_E2E_SYSTEM.md)
 - **Product front door:** [`docs/architecture/PRODUCT_ARCHITECTURE.md`](docs/architecture/PRODUCT_ARCHITECTURE.md)
-- **Workbench doctrine:** [`docs/architecture/WORKBENCH_DOCTRINE.md`](docs/architecture/WORKBENCH_DOCTRINE.md)
 - **Spine data model:** [`docs/architecture/SPINE_MODEL.md`](docs/architecture/SPINE_MODEL.md)
 - **Layers & stages:** [`docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`](docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md)
 - **Locked decisions, services, bindings:** [`AGENTS.md`](AGENTS.md)
@@ -145,11 +114,9 @@ Every cycle makes the next one smarter. AI learns from human decisions. The Spin
 └──────────────────┘        └──────────────────┘        └──────────────────┘
 ```
 
-### Frontend (L1 Workspace + Public Surfaces)
+### Frontend (L1 Workspace)
 
 - **`apps/web`**: Main SPA (Vite 6, React 18, TypeScript)
-  - **Authenticated routes:** `/app/*` (workspace, workbenches, approvals)
-  - **Public routes:** `/landing` (platform marketing), `/dashboard` (founder metrics + system health)
   - **Schema-free**: Only organic views ("85% Healthy", "$2.4M")
   - **APIs**: Only `/api/v1/workspace/*` and `/api/v1/twin/*`
   - **No sync knowledge**: Sees data freshness, not sync state
@@ -305,35 +272,6 @@ Set the frontend environment values first:
 - `VITE_SUPABASE_ANON_KEY`
 
 See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for the full local setup flow, Cloudflare deployment notes, and environment wiring.
-
-## Code Hygiene
-
-**Attribution and Borrowed Code**
-
-If code is adapted from external sources (open-source libraries, examples, or reference implementations), always:
-
-1. **Document the origin** — add a comment at the top of the file or function:
-
-   ```typescript
-   // Based on: https://github.com/example/library (MIT License)
-   // Adapted for tenant isolation and Cloud-first architecture
-   ```
-
-2. **Link to the source** — include the repository URL and license
-
-3. **Note modifications** — explain what was changed for our use case
-
-All code should be original, well-documented, and free of licensing conflicts. If in doubt, open an issue or reach out to the team.
-
-**Development Best Practices**
-
-- **Cloud-first:** All logs and state go to Cloudflare (D1/KV/Supabase) — no local file storage
-- **Per-tenant isolation:** Never store shared state; all queries filter by `tenant_id`
-- **Zero console.error in production:** Use the audit trail and governance logs instead
-- **Type-safe:** Keep `pnpm typecheck` at 0 errors
-- **No secrets in code:** Use environment variables + Cloudflare secure storage
-
----
 
 ## Common Commands
 

@@ -12,9 +12,7 @@
 
 > **Systems View:** A Cloudflare-native event-driven architecture where connectors feed a canonical Spine (D1), a selective Memory layer (Vectorize + D1), and a Twin runtime (Workers AI) that operates through an MCP tool surface and an ADK agent orchestrator — all connected via Queues, coordinated by Durable Objects, and cached at the edge (KV).
 
-> **User View:** Connect your tools once. The Workbench projects the right governed context for your role. The Twin speaks first with insights, proposes actions, waits for approval, hands off approved playbooks, and learns from outcomes — so week 6 is smarter than week 1.
-
-**Companion doctrine:** [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md) defines every user, Twin, governance, knowledge, and domain surface as a governed Workbench projection over the Adaptive Spine. This end-to-end architecture inherits that rule: no Workbench owns canonical truth, and no Workbench is a system of record.
+> **User View:** Connect your tools once. The AI already knows your business. It speaks first with insights, proposes actions, waits for your approval, executes through playbooks, and learns from outcomes — so week 6 is smarter than week 1.
 
 ---
 
@@ -686,19 +684,6 @@ These are not preferences. They are architectural axioms. No exceptions. No comp
 
 ---
 
-## Workbench Projection Doctrine in the End-to-End Flow
-
-Every user-facing moment below happens through a Workbench projection:
-
-- **Human / Domain Workbench:** the accountable operating surface where people understand, decide, collaborate, approve, and act.
-- **Twin Workbench:** the reasoning surface where the Twin observes, explains, drafts, and proposes.
-- **Governance Workbench:** the hard-gate control plane for approvals, evidence, lineage, policy, and audit.
-- **Knowledge / Memory Workbench:** the retrieval and institutional-memory projection for documentation, lessons, playbooks, and promoted knowledge.
-
-The Workbench layer does not own data. It renders governed context assembled from the Spine, Memory, Governance, and Continuity services. Applications and UI components are replaceable capabilities; the Workbench contract remains stable.
-
----
-
 ## 1. The Personas
 
 ### 1.1 The Founder (Primary)
@@ -795,7 +780,7 @@ Result: Essential reality loaded
 ### Step 6: Workspace (First View)
 
 ```
-Screen: L1 Human / Domain Workbench — Role×Department×Industry hydrated
+Screen: L1 User Workbench — Role×Department×Industry hydrated
 Header: "Good morning, [Name] — here's your [Department] workspace"
 Navigation: Engineering | Sales | Operations | Cross-functional (based on role)
 Content: Empty states with honest messaging
@@ -975,15 +960,15 @@ Twin retrieval → Usage count ++ → Confidence refinement
 
 ## Mapping: User Moment → System Action
 
-| User Moment                    | System Action                                                            | Technologies              |
-| ------------------------------ | ------------------------------------------------------------------------ | ------------------------- |
-| "Connect my tools"             | OAuth → Nango vault → token storage                                      | Nango, Gateway            |
-| "What changed this week?"      | Brief Agent → Context Agent → MCP spine.read → D1 → AI SDK               | Twin, MCP, D1, Workers AI |
-| "Why is this stalled?"         | Chat Agent → MCP spine.search + memory.retrieve → D1 + Vectorize         | Twin, MCP, Vectorize      |
-| "Approve this proposal"        | Governance DO → approved handoff package → customer-owned execution path | DO, Queues, Handoff       |
-| "It remembered my preference"  | Session DO → Memory promotion → Continuity scope update                  | DO, Memory, D1            |
-| "It proposed before I asked"   | Signal detection → Reasoner Agent → Proposer Agent → Queue               | Pipeline, Twin, Queues    |
-| "Week 6 is better than Week 1" | Outcome feedback → Weight update → Proposal quality improvement          | Execution, Memory, AI SDK |
+| User Moment                    | System Action                                                    | Technologies              |
+| ------------------------------ | ---------------------------------------------------------------- | ------------------------- |
+| "Connect my tools"             | OAuth → Nango vault → token storage                              | Nango, Gateway            |
+| "What changed this week?"      | Brief Agent → Context Agent → MCP spine.read → D1 → AI SDK       | Twin, MCP, D1, Workers AI |
+| "Why is this stalled?"         | Chat Agent → MCP spine.search + memory.retrieve → D1 + Vectorize | Twin, MCP, Vectorize      |
+| "Approve this proposal"        | Governance DO → Queue: execution-run → Playbook handoff          | DO, Queues, Execution     |
+| "It remembered my preference"  | Session DO → Memory promotion → Continuity scope update          | DO, Memory, D1            |
+| "It proposed before I asked"   | Signal detection → Reasoner Agent → Proposer Agent → Queue       | Pipeline, Twin, Queues    |
+| "Week 6 is better than Week 1" | Outcome feedback → Weight update → Proposal quality improvement  | Execution, Memory, AI SDK |
 
 ---
 
@@ -994,7 +979,7 @@ USER                        SYSTEM
 ────                        ──────
 "Connect tools"        →    Gateway → Nango → OAuth → Token vault
                               ↓
-"See workspace"        →    Workbench projection → ProjectionContext → D1
+"See workspace"        →    Workspace Service → ProjectionContext → D1
                               ↓
 "Ask question"         →    Twin Service → ADK Router → Context Agent
                               ↓
@@ -1008,9 +993,9 @@ USER                        SYSTEM
                               ↓
 "Review & approve"     →    Governance Service → Governance DO
                               ↓
-                        →    Approved handoff package → customer-owned runtime
+                        →    Queue: execution-run → Execution Service
                               ↓
-                        →    Playbook execution outside IW product plane
+                        →    Playbook run → External tool action
                               ↓
 "See result"           →    Execution DO → Outcome capture
                               ↓
@@ -1027,13 +1012,13 @@ USER                        SYSTEM
 
 > **Systems View:** Every user action flows through a governed, auditable, event-driven pipeline. No direct API calls. No stateless execution. No bypasses.
 
-> **User View:** The Workbench projects governed context, the Twin reasons over it, governance protects consequence, and outcomes improve future context. I never have to re-explain the business.
+> **User View:** The AI knows my business, speaks first, waits for my approval, and gets smarter over time. I never have to re-explain context.
 
-> **The Bridge:** The same architecture that makes the system governable (Spine, Memory, Queues, MCP, Handoff, and Workbench projections) is what makes the user experience feel continuous and intelligent.
+> **The Bridge:** The same architecture that makes the system governable (Spine, Memory, Queues, MCP, ADK) is what makes the user experience feel continuous and intelligent.
 
 ---
 
-_This document is the canonical end-to-end architecture of IntegrateWise v3.7. It specifies both the engine (Systems View) and the experience (Workbench View), with the bridge between them. Implementation details, current build status, and remaining work are tracked in the engineering backlog and CI pipeline._
+_This document is the canonical end-to-end architecture of IntegrateWise v3.7. It specifies both the engine (Systems View) and the experience (User View), with the bridge between them. Implementation details, current build status, and remaining work are tracked in the engineering backlog and CI pipeline._
 
 ---
 

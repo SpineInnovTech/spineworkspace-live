@@ -7,8 +7,7 @@
     "allowImportingTsExtensions": false,
     "declaration": true,
     "declarationMap": true,
-    "composite": true,
-    "types": ["@cloudflare/workers-types"]
+    "composite": true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"]
