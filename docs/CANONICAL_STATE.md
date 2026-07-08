@@ -10,7 +10,6 @@
 
 Do not copy-paste or redefine these. Always refer directly to these canonical files:
 
-- **Master End-to-End System Contract:** [FINAL_E2E_SYSTEM.md](file:///Users/nirmal/integratewise-live/docs/FINAL_E2E_SYSTEM.md) (v1.0.0-FINAL, July 2, 2026) — Resolves all conflicting architectural dimensions, locks the 26-service physical topology, and defines closure criteria for all P0/P1 security hardening items.
 - **Ecosystem Master Protocol & Rules:** [AGENTS.md](file:///Users/nirmal/Github/integratewise-live/AGENTS.md) (v3.8.0, June 18, 2026) — Mandates the 24-hour product completion directive (Decision 24) and Cloudflare-only infrastructure (Decision 22).
 - **Product Specifications:** [PRODUCT_ARCHITECTURE.md](file:///Users/nirmal/Github/integratewise-live/docs/architecture/PRODUCT_ARCHITECTURE.md) (v3.7) — Defines the vendor-neutral Handoff contract, Approval Center, two-mode split (CS/ops), and async state machine.
 - **Layers & System Flow:** [USER_SYSTEM_JOURNEY_BLUEPRINT.md](file:///Users/nirmal/Github/integratewise-live/docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md) (v3.7) — Maps L0–L7 user layers, S1–S12 backend stages, Twin context hydration logic, and the 7-stage Customer Zero verification checklist.

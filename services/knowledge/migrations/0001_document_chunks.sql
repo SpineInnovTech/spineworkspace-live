@@ -27,16 +27,3 @@ CREATE INDEX IF NOT EXISTS idx_chunks_session ON document_chunks(session_id);
 CREATE INDEX IF NOT EXISTS idx_chunks_source ON document_chunks(source_type, source_name);
 CREATE INDEX IF NOT EXISTS idx_chunks_hash ON document_chunks(content_hash);
 CREATE INDEX IF NOT EXISTS idx_chunks_created ON document_chunks(tenant_id, created_at DESC);
-
--- Search history analytics table (CF D1 native)
-CREATE TABLE IF NOT EXISTS search_history (
-  id TEXT PRIMARY KEY,
-  tenant_id TEXT NOT NULL,
-  user_id TEXT,
-  query_text TEXT NOT NULL,
-  search_type TEXT NOT NULL,
-  result_count INTEGER NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_search_history_tenant ON search_history(tenant_id, created_at DESC);

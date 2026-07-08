@@ -39,8 +39,6 @@ type Bindings = {
   AI?: any; // Cloudflare Workers AI for triage bot (session/memory triage)
   DB?: D1Database; // DECISION 22: D1 is canonical store
   TASKS_QUEUE?: Queue;
-  VECTORIZE_INDEX?: any;
-  AI_SEARCH?: any;
 };
 
 type KnowledgeBindings = Bindings & {

@@ -74,6 +74,7 @@ export abstract class BaseAgent {
     const ai = new AIProvider({
       openaiApiKey: (this.env as any).OPENAI_API_KEY,
       githubToken: (this.env as any).GITHUB_TOKEN,
+      openrouterApiKey: (this.env as any).OPENROUTER_API_KEY,
       anthropicApiKey: (this.env as any).ANTHROPIC_API_KEY,
       defaultModel: task?.model || this.model,
       defaultProvider: task?.provider,

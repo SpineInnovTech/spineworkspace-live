@@ -34,10 +34,8 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
     url: "https://agent-runtime.integratewise.ai",
   },
   inference: {
-    provider: "cf-workers-ai",
-    default_model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    fallback_model: "@cf/meta/llama-3.1-8b-instruct",
-    reasoning_model: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+    provider: "intelligence-worker-bindings",
+    default_model: "openrouter/openai/gpt-5-mini",
   },
   retrieval: {
     transport: "binding_first",

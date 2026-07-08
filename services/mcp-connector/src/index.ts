@@ -414,8 +414,7 @@ app.post("/v1/mcp/save_session_memory", async (c) => {
   const log = c.get("log");
   const apiKey = c.req.header("Authorization")?.replace("Bearer ", "") || c.req.header("X-MCP-Key");
 
-  const mcpApiKey = c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH;
-  if (!apiKey || apiKey !== mcpApiKey) {
+  if (!apiKey || apiKey !== c.env.MCP_CONNECTOR_API_KEY) {
     log.warn("Unauthorized session memory capture attempt");
     return c.json({ status: "error", error: "unauthorized" }, 401);
   }
@@ -635,8 +634,7 @@ app.post("/v1/mcp/capture_session", async (c) => {
 
   const apiKey = c.req.header("Authorization")?.replace("Bearer ", "") || c.req.header("X-MCP-Key");
 
-  const mcpApiKey = c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH;
-  if (!apiKey || apiKey !== mcpApiKey) {
+  if (!apiKey || apiKey !== c.env.MCP_CONNECTOR_API_KEY) {
     log.warn("Unauthorized enhanced session capture attempt");
     return c.json({ status: "error", error: "unauthorized", correlation_id: correlationId }, 401);
   }
@@ -916,7 +914,7 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
     isServiceBinding,
     log,
     {
-      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
+      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
       SUPABASE_URL: c.env.SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -984,7 +982,7 @@ app.post("/sse/message", async (c) => {
     isServiceBinding,
     log,
     {
-      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
+      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
       SUPABASE_URL: c.env.SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,

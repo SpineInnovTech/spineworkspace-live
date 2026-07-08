@@ -43,19 +43,18 @@ for var in "${required_vars[@]}"; do
 done
 
 # Services and their required secrets
-# Note: Primary AI routing is Cloudflare AI Gateway (iw-cognition).
-# OpenRouter is legacy / backend only behind the gateway. Prefer CF path.
+# Note: OPENROUTER_API_KEY is the preferred AI provider (replaces ANTHROPIC/OPENAI)
 declare -A SERVICE_SECRETS=(
     ["spine"]="NEON_CONNECTION_STRING SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY"
     ["gateway"]="NEON_CONNECTION_STRING WEBHOOK_SECRET"
     ["loader"]="NEON_CONNECTION_STRING SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY"
     ["normalizer"]="NEON_CONNECTION_STRING"
     ["store"]="NEON_CONNECTION_STRING R2_BUCKET R2_ACCESS_KEY R2_SECRET_KEY"
-    ["knowledge"]="NEON_CONNECTION_STRING"
-    ["think"]="NEON_CONNECTION_STRING"
+    ["knowledge"]="NEON_CONNECTION_STRING OPENROUTER_API_KEY"
+    ["think"]="NEON_CONNECTION_STRING OPENROUTER_API_KEY"
     ["govern"]="NEON_CONNECTION_STRING"
     ["act"]="NEON_CONNECTION_STRING SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY"
-    ["iq-hub"]="NEON_CONNECTION_STRING"
+    ["iq-hub"]="NEON_CONNECTION_STRING OPENROUTER_API_KEY"
     ["admin"]="NEON_CONNECTION_STRING ADMIN_SECRET"
     ["mcp-connector"]="NEON_CONNECTION_STRING"
 )

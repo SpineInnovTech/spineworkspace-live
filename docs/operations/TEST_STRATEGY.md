@@ -7,7 +7,7 @@
 
 ```text
 Unit CI  (.github/workflows/ci.yml)          — runs on every push/PR, BLOCKING on guardrails
-  Validate (blocking):  typecheck · lint · build      ← all green
+  Validate (blocking):  doctrine · typecheck · lint · build      ← all green
   Unit Tests (non-blocking signal): active-package vitest        ← see harness debt below
 
 Live Verification  (.github/workflows/live-verification.yml)     — manual / post-deploy
@@ -63,5 +63,6 @@ When a package's harness is fixed, it should pass in unit CI; once all are green
 pnpm run typecheck     # 37 packages + web — green
 pnpm run lint          # green
 pnpm run build         # green
+node scripts/check-doctrine.mjs   # doctrine drift gate — green
 pnpm exec turbo test --continue   # full test signal (includes known-debt suites)
 ```

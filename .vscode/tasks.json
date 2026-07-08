@@ -36,7 +36,7 @@
     {
       "label": "pnpm: dev (web)",
       "type": "shell",
-      "command": "pnpm --filter @integratewise/os dev",
+      "command": "pnpm --filter @integratewise/web dev",
       "options": { "cwd": "${workspaceFolder}" },
       "group": "none",
       "isBackground": true,
@@ -53,7 +53,7 @@
     {
       "label": "pnpm: preview (web)",
       "type": "shell",
-      "command": "pnpm --filter @integratewise/os start",
+      "command": "pnpm --filter @integratewise/web preview",
       "options": { "cwd": "${workspaceFolder}" },
       "group": "none",
       "isBackground": true,
@@ -62,7 +62,7 @@
     {
       "label": "pnpm: test e2e (web)",
       "type": "shell",
-      "command": "pnpm --filter @integratewise/os test:e2e",
+      "command": "pnpm --filter @integratewise/web test:e2e",
       "options": { "cwd": "${workspaceFolder}" },
       "group": "test",
       "presentation": { "reveal": "always" }

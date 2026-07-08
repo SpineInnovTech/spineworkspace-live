@@ -5,7 +5,7 @@ compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 find_additional_modules = true
 
-# Observability
+# Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
 [observability]
 enabled = true
 [observability.logs]
@@ -17,11 +17,13 @@ head_sampling_rate = 0.1
 
 # NOTE: SUPABASE_* bindings removed — source code uses env.DB (D1) exclusively (DECISION 22)
 
-# Secrets from Cloudflare Secrets Store
+# Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
 [[secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
+
+# Consumes knowledge ingestion
 
 # NOTE: MCP binding removed — mcp-connector was merged into connector service
 
@@ -34,16 +36,16 @@ binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[queues.consumers]]
-queue = "knowledge-ingest"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[queues.consumers]]
+# queue = "knowledge-ingest"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 # Memory Consolidator triage queue
-[[queues.consumers]]
-queue = "memory-consolidation-tasks"
-max_batch_size = 5
-max_batch_timeout = 60
+# [[queues.consumers]]
+# queue = "memory-consolidation-tasks"
+# max_batch_size = 5
+# max_batch_timeout = 60
 
 [[queues.producers]]
 queue = "memory-consolidation-tasks"
@@ -54,7 +56,7 @@ binding = "TASKS_QUEUE"
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
 
-# KV for consolidator state
+# KV for consolidator state (last run times, locks)
 [[kv_namespaces]]
 binding = "STATE"
 id = "d546c00b8ee84d0497e4a4b3ac661db8"
@@ -69,15 +71,17 @@ bindings = [
 tag = "v1-memory-consolidator"
 new_sqlite_classes = ["MemoryConsolidator"]
 
+# Service bindings for consolidator
 [[services]]
 binding = "THINK"
 service = "integratewise-intelligence"
 
-# IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions
+# IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions (session list for consolidation)
 [[services]]
 binding = "IQ_HUB"
 service = "integratewise-knowledge"
 
+# Workers AI for Triage bot (session/memory triage after MCP capture)
 [ai]
 binding = "AI"
 
@@ -85,13 +89,9 @@ binding = "AI"
 binding = "VECTORIZE_INDEX"
 index_name = "integratewise-knowledge"
 
-[[vectorize]]
-binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
-
-# Single hourly cron — handleScheduled() derives hourly/daily/weekly tier from UTC time
-[triggers]
-crons = ["0 * * * *"]
+# Triage Center AI: hourly, daily, weekly consolidation schedules
+# [triggers]
+# crons = ["0 * * * *"]
 
 [env.test]
 name = "knowledge-test"
@@ -124,6 +124,8 @@ binding = "TASKS_QUEUE"
 binding = "FILES"
 bucket_name = "integratewise-files-staging"
 
+# NOTE: MCP binding removed — mcp-connector was merged into connector service
+
 [[env.test.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
@@ -136,22 +138,22 @@ service = "intelligence-test"
 binding = "IQ_HUB"
 service = "knowledge-test"
 
+# AI binding for test
 [env.test.ai]
 binding = "AI"
 
+# Vectorize binding for test
 [[env.test.vectorize]]
 binding = "VECTORIZE_INDEX"
 index_name = "integratewise-knowledge"
 
-[[env.test.vectorize]]
-binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
-
+# Durable Objects for test
 [env.test.durable_objects]
 bindings = [
   { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
 ]
 
+# Secrets Store Secrets for test
 [[env.test.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -188,6 +190,10 @@ binding = "TASKS_QUEUE"
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
 
+# [[env.prod.services]]
+# binding = "MCP"
+# service = "mcp-connector-prod"
+
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
@@ -200,26 +206,28 @@ service = "intelligence-prod"
 binding = "IQ_HUB"
 service = "knowledge-prod"
 
+# AI binding for prod
 [env.prod.ai]
 binding = "AI"
 
+# Vectorize binding for prod
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
 index_name = "integratewise-knowledge"
 
-[[env.prod.vectorize]]
-binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
-
+# Durable Objects for prod
 [env.prod.durable_objects]
 bindings = [
   { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
 ]
 
+# Secrets Store Secrets for prod
 [[env.prod.secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
+
+
 
 [dev]
 inspector_port = 9249

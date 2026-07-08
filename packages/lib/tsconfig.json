@@ -1,7 +1,12 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../configs/root/tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist"
+    "outDir": "dist",
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "allowImportingTsExtensions": false,
+    "skipLibCheck": true,
+    "composite": false
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

@@ -26,11 +26,11 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-# NOTE: OpenRouter removed — all inference via CF Workers AI binding (AI) only.
-# [[secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
+# NOTE: Phase 1 - OpenRouter API key (free tier)
+[[secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
 
 # Optional API keys (commented out for Phase 1)
 # [[secrets_store_secrets]]
@@ -200,11 +200,11 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 [env.test.ai]
 binding = "AI"
 
-# OpenRouter removed — all inference via CF Workers AI binding (AI) only.
-# [[env.test.secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
+# Secrets Store Secrets for test (Phase 1 - OpenRouter)
+[[env.test.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
 
 # Optional API keys (commented out for Phase 1)
 # [[env.test.secrets_store_secrets]]
@@ -332,11 +332,11 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 [env.prod.ai]
 binding = "AI"
 
-# OpenRouter removed — all inference via CF Workers AI binding (AI) only.
-# [[env.prod.secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
+# Secrets Store Secrets for prod (Phase 1 - OpenRouter)
+[[env.prod.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
 
 # Optional API keys (commented out for Phase 1)
 # [[env.prod.secrets_store_secrets]]
