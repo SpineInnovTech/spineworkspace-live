@@ -7,6 +7,6 @@ export default async function RootPage() {
   if (userId) {
     redirect('/dashboard');
   } else {
-    redirect('/login');
+    redirect('/landing');
   }
 }
