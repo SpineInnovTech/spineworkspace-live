@@ -65,6 +65,40 @@ export const BUILTIN_CAPABILITIES: Capability[] = [
     },
   },
 
+  // ─── TWIN (silent partner) ───────────────────────────────────────────
+  {
+    name: "cap_twin_query",
+    description:
+      "Ask the Silent Twin a single-turn question inline. No chat window, no greeting.",
+    min_tier: "starter",
+    scopes: ["read:twin"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "SERVICE_BINDING", target: "iw-agent-runtime", strategy: "service_call" },
+    },
+  },
+  {
+    name: "cap_twin_delegate",
+    description: "Assign the Silent Twin a task. Twin stages a proposal for human review.",
+    min_tier: "starter",
+    scopes: ["write:twin"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "SERVICE_BINDING", target: "iw-agent-runtime", strategy: "service_call" },
+    },
+  },
+  {
+    name: "cap_twin_review",
+    description:
+      "Review pending Twin proposals surfaced as badge-only signals on the Check button.",
+    min_tier: "starter",
+    scopes: ["write:twin", "read:governance"],
+    requires_connector: false,
+    routing: {
+      primary: { type: "SERVICE_BINDING", target: "intelligence", strategy: "service_call" },
+    },
+  },
+
   // ─── MEMORY (institutional knowledge) ──────────────────────────────
   {
     name: "memory.search",

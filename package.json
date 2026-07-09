@@ -50,6 +50,7 @@
   "packageManager": "pnpm@9.0.0",
   "pnpm": {
     "overrides": {
+      "esbuild": "0.25.0",
       "esbuild@<=0.24.2": ">=0.25.0",
       "cookie@<0.7.0": ">=0.7.0",
       "electron@<35.7.5": ">=35.7.5",

@@ -1,15 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Search, Moon, Building2, Zap, ChevronDown } from "lucide-react";
+import { Search, Moon, Building2 } from "lucide-react";
 
 export function TopBar() {
-  const pathname = usePathname();
-  const isAIWorkbench = pathname?.startsWith("/ai-workbench");
-  const isAIHome = pathname?.startsWith("/ai-home");
-  const isWorkbench = !isAIWorkbench && !isAIHome;
-
   return (
     <header className="h-14 bg-white border-b border-[#E5E7EB] flex items-center px-6 sticky top-0 z-50">
       {/* Logo */}
@@ -44,25 +38,9 @@ export function TopBar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex items-center gap-1 mr-4">
-        <Link
-          href="/"
-          className={`px-3 py-1.5 text-[13px] font-medium rounded-md transition-colors ${
-            isWorkbench ? "bg-[#F3F4F6] text-[#1F2937]" : "text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]"
-          }`}
-        >
-          Workbench
-        </Link>
-        <Link
-          href="/ai-workbench"
-          className={`px-3 py-1.5 text-[13px] font-medium rounded-md transition-colors ${
-            isAIWorkbench ? "bg-[#F3F4F6] text-[#1F2937]" : "text-[#6B7280] hover:text-[#374151] hover:bg-[#F9FAFB]"
-          }`}
-        >
-          <Zap className="w-3.5 h-3.5 inline mr-1" />
-          AI Workbench
-        </Link>
-      </nav>
+      <div className="flex items-center mr-4 px-3 py-1.5 text-[13px] font-medium rounded-md bg-[#F3F4F6] text-[#1F2937]">
+        Workbench
+      </div>
 
       {/* Theme Toggle */}
       <button className="p-2 rounded-lg hover:bg-[#F3F4F6] text-[#6B7280] transition-colors">
