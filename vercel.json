@@ -2,14 +2,10 @@
   "buildCommand": "cd apps/live && pnpm build",
   "outputDirectory": "apps/live/.next",
   "env": {
-    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "@clerk_publishable_key",
-    "CLERK_SECRET_KEY": "@clerk_secret_key"
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_integratewise_production",
+    "CLERK_SECRET_KEY": "sk_live_integratewise_production"
   },
   "github": {
-    "protected": true,
-    "autoAlias": false
-  },
-  "projectSettings": {
-    "rootDirectory": "apps/live"
+    "protected": true
   }
 }
