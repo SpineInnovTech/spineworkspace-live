@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Checkbox } from '@radix-ui/react-checkbox';
 import { ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
