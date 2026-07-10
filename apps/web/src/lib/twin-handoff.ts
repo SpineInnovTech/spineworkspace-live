@@ -10,7 +10,18 @@ export const TWIN_ROUTE = "/work/twin";
 
 export type TwinHandoffSource = "l1" | "l2" | "insight" | "sidebar" | "command";
 
+/**
+ * The four Twin interaction verbs from the L1 work surface:
+ * - ask:    question answered from live entity context (entity360, signals)
+ * - assign: delegate a task the Twin executes via OODA and reports back
+ * - assist: collaborative help on what the human is doing right now
+ * - report: full structured briefing (verdict, fit, problem, current solution)
+ */
+export type TwinMode = "ask" | "assign" | "assist" | "report";
+
 export interface TwinHandoffContext {
+  /** Which of the four Twin verbs initiated this handoff */
+  mode?: TwinMode;
   entityId?: string;
   entityType?: string;
   entityName?: string;
