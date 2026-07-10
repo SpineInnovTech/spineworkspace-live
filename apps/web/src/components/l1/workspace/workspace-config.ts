@@ -786,6 +786,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         label: "L1",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
+          { id: "leads", label: "Leads", icon: "Users", path: "/work/leads" },
           {
             id: "strategic-hub",
             label: "Strategic Hub",

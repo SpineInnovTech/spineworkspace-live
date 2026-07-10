@@ -440,6 +440,7 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "strategic-hub": bizopsDomainModules.strategicHub,
     metrics: bizopsDomainModules.metricsView,
     crm: bizopsDomainModules.crmView,
+    leads: bizopsDomainModules.leadsView,
     "sales-hub": bizopsDomainModules.salesHub,
     clients: bizopsDomainModules.clientsView,
     projects: bizopsDomainModules.bizopsProjects,

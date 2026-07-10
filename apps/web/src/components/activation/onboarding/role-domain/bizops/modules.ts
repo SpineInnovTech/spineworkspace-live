@@ -54,6 +54,10 @@ export const crmView = () =>
   import("@/components/l1/domains/bizops/crm-view").then((m) => ({
     default: m.CRMView,
   }));
+export const leadsView = () =>
+  import("@/components/l1/domains/leads/leads-workbench").then((m) => ({
+    default: m.LeadsWorkbench,
+  }));
 export const salesHub = () =>
   import("@/components/l1/domains/bizops/sales-hub-view").then((m) => ({
     default: m.SalesHubView,
