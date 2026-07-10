@@ -68,8 +68,8 @@ export default defineConfig({
     outDir: "dist",
   },
   server: {
-    port: 3000,
-    open: true,
+    port: 5173,
+    open: false,
     proxy: {
       // Dev proxy to the memory substrate backend.
       // Set VITE_COUCHDB_PROXY_TARGET in your local env; defaults to localhost.
@@ -80,6 +80,16 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/couchdb/, ""),
       },
     },
+  },
+  // Bake in safe dev defaults so the app renders without a live gateway.
+  // These are only applied when the env var is not already set externally.
+  define: {
+    "import.meta.env.VITE_SPINE_PROVIDER": JSON.stringify(
+      process.env.VITE_SPINE_PROVIDER ?? "local-mock"
+    ),
+    "import.meta.env.VITE_API_BASE_URL": JSON.stringify(
+      process.env.VITE_API_BASE_URL ?? ""
+    ),
   },
   // Environment variables: VITE_* and NEXT_PUBLIC_* (public-only)
   // Sourced from Doppler at build time
