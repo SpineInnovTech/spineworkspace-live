@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "dev": "pnpm --filter @integratewise/web run dev",
+    "dev": "apps/web/node_modules/.bin/vite --config apps/web/vite.config.ts apps/web",
     "lint": "turbo lint",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
