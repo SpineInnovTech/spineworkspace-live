@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "dev": "apps/web/node_modules/.bin/vite --config apps/web/vite.config.ts apps/web",
+    "dev": "apps/web/node_modules/.bin/vite",
     "lint": "turbo lint",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
