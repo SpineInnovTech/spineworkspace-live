@@ -9,8 +9,8 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import React from "react";
 
-// Import ErrorBoundary from AppShell
-import { ErrorBoundary } from "@/AppShell";
+// Standalone boundary — does NOT eagerly pull the entire AppShell module chain
+import { ErrorBoundary } from "@/components/core/error-boundary";
 
 const AppShell = React.lazy(() => import("@/AppShell"));
 const MockUnifiedShellPage = React.lazy(() =>
