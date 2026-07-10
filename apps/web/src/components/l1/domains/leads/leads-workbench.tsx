@@ -5,9 +5,10 @@
  * Screen 2: Lead detail — header, score, primary actions (Mark Contacted,
  *           Qualify, Convert), activity log. Human work only.
  *
- * Twin: no panel, no drawer. A single "Twin analysis" affordance on the
- * detail screen hands off to the native Twin workbench (/work/twin) with
- * entity context — the "next window" where OODA output lives.
+ * Twin: no panel, no drawer. Four verbs on the detail screen — Ask Your
+ * Twin, Assign Your Twin, Get Twin Assistance, Get the Twin Report — each
+ * hands off to the native Twin workbench (/work/twin) with entity context
+ * and a distinct mode. The Twin window is where OODA output lives.
  *
  * Writes are local-first (see leads-data.ts): instant UI, async sync-out.
  */
@@ -17,8 +18,12 @@ import {
   ArrowUpRight,
   Building2,
   CheckCircle2,
+  ClipboardList,
   Clock,
+  FileText,
+  Handshake,
   Mail,
+  MessageCircleQuestion,
   Phone,
   Plus,
   Search,
@@ -28,7 +33,7 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
-import { openTwinWorkbench } from "@/lib/twin-handoff";
+import { openTwinWorkbench, type TwinMode } from "@/lib/twin-handoff";
 import {
   useLeads,
   STAGE_LABELS,
@@ -413,41 +418,89 @@ function LeadDetail({
         )}
       </section>
 
-      {/* Twin handoff — the only AI affordance on the human surface */}
+      {/* Twin handoff — four verbs, each opens the Twin window with a distinct intent */}
       <section className="rounded-xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles className="w-4 h-4 text-primary" />
-              Twin analysis
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground text-pretty">
-              Open the Twin view for OODA-driven context on this lead — why qualified, fit,
-              problems they face, and suggested next actions.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              openTwinWorkbench({
-                entityId: lead.id,
-                entityType: "lead",
-                entityName: lead.name,
-                domain: "bizops",
-                source: "l1",
-                prompt: `Analyze lead ${lead.name} (${lead.company || "unknown company"}): qualification, fit, problems they face, and the next best action.`,
-              })
-            }
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10"
-          >
-            <Sparkles className="w-4 h-4" />
-            View Twin analysis
-          </button>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Sparkles className="w-4 h-4 text-primary" />
+          Your Twin
+        </h2>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {TWIN_VERBS.map((verb) => (
+            <button
+              key={verb.mode}
+              type="button"
+              onClick={() =>
+                openTwinWorkbench({
+                  mode: verb.mode,
+                  entityId: lead.id,
+                  entityType: "lead",
+                  entityName: lead.name,
+                  domain: "bizops",
+                  source: "l1",
+                  prompt: verb.prompt(lead),
+                })
+              }
+              className="flex items-start gap-3 rounded-lg border border-border bg-background p-3 text-left hover:border-primary/40 hover:bg-primary/5 transition-colors"
+            >
+              <span className="mt-0.5 rounded-md bg-primary/10 p-1.5 text-primary">
+                <verb.icon className="w-4 h-4" />
+              </span>
+              <span>
+                <span className="block text-sm font-medium text-foreground">{verb.label}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground text-pretty">
+                  {verb.description}
+                </span>
+              </span>
+            </button>
+          ))}
         </div>
       </section>
     </div>
   );
 }
+
+// ─── Twin verbs — the four interaction contracts with the Twin ──────────────
+
+const TWIN_VERBS: Array<{
+  mode: TwinMode;
+  label: string;
+  description: string;
+  icon: typeof Sparkles;
+  prompt: (lead: Lead) => string;
+}> = [
+  {
+    mode: "ask",
+    label: "Ask Your Twin",
+    description: "Get answers about this lead from live context.",
+    icon: MessageCircleQuestion,
+    prompt: (lead) =>
+      `I have a question about lead ${lead.name} (${lead.company || "unknown company"}).`,
+  },
+  {
+    mode: "assign",
+    label: "Assign Your Twin",
+    description: "Delegate a task — enrich, draft outreach, follow up.",
+    icon: ClipboardList,
+    prompt: (lead) =>
+      `Take a task for lead ${lead.name} (${lead.company || "unknown company"}): `,
+  },
+  {
+    mode: "assist",
+    label: "Get Twin Assistance",
+    description: "Work together on what you're doing right now.",
+    icon: Handshake,
+    prompt: (lead) =>
+      `Assist me while I work on lead ${lead.name} (${lead.company || "unknown company"}). Current stage: ${STAGE_LABELS[lead.stage]}.`,
+  },
+  {
+    mode: "report",
+    label: "Get the Twin Report",
+    description: "Full briefing — verdict, fit, problem, current solution.",
+    icon: FileText,
+    prompt: (lead) =>
+      `Produce the full Twin report for lead ${lead.name} (${lead.company || "unknown company"}): qualification verdict, why a first-fit, what problem they face, how they solve it now, and the next best action.`,
+  },
+];
 
 // ─── Workbench root (list ↔ detail) ─────────────────────────────────────────
 
