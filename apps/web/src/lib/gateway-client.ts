@@ -406,12 +406,13 @@ function createGatewayClient(): GatewayHttpClient {
   const baseUrl = import.meta.env.VITE_API_BASE_URL;
   const spineProvider = import.meta.env.VITE_SPINE_PROVIDER || "spine-db";
 
-  // Only throw if not in local-mock mode and URL is missing
   if (!baseUrl && spineProvider !== "local-mock") {
-    throw new Error(
+    // Warn but do not throw — a missing URL must never crash React at module
+    // evaluation time. Requests will fail gracefully at call-site instead.
+    console.warn(
       "[GatewayHttpClient] VITE_API_BASE_URL is not configured. " +
-        "Set this environment variable to the CF Gateway URL (e.g., https://gateway.dev.integratewise.ai). " +
-        "If running in development without a gateway, set VITE_SPINE_PROVIDER=local-mock."
+        "Set it to the CF Gateway URL, or set VITE_SPINE_PROVIDER=local-mock " +
+        "for development without a gateway. Falling back to localhost:8786."
     );
   }
 
