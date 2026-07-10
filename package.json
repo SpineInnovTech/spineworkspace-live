@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "dev": "pnpm --filter @integratewise/web exec vite",
+    "dev": "turbo dev",
     "lint": "turbo lint",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
