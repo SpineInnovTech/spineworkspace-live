@@ -3,149 +3,101 @@
 > The Workbench is the primary operating surface of IntegrateWise.
 
 People do not work inside applications.
-
 AI does not work inside applications.
-
 Governance does not happen inside applications.
 
-Everything operates through governed **Workbenches** that project continuity from the Adaptive Spine.
+Everything operates through governed **Work** that projects continuity from the Adaptive Spine.
 
 Applications become capabilities rather than destinations.
 
-The Workbench is never the system of record.
+Work is never the system of record.
 
-The Workbench never owns canonical truth.
+Work never owns canonical truth.
 
-The Workbench projects governed context into the appropriate experience.
+Work projects governed context into the appropriate experience.
 
 ---
 
-## Purpose
+## L1 Target
 
-The Workbench exists to eliminate operational fragmentation by bringing together:
+The human product is a single L1 Workbench.
 
-- Context
-- Memory
-- Knowledge
-- Intelligence
-- Tasks
-- Conversations
-- Approvals
-- Evidence
-- Actions
+Intelligence is a silent partner inside L1. Governance appears when policy requires it. L2/L3 are panel states inside L1, not separate product boundaries.
 
-into a continuous operating environment.
+## Product grammar
+
+```text
+CONTEXT LENS
+→ ENTITY COLLECTION
+→ ENTITY 360
+→ ACTIVITY
+→ CONTEXTUAL INTELLIGENCE
+→ ACTION
+→ GOVERNANCE WHEN REQUIRED
+→ EXECUTION STATE
+→ CONTINUITY
+```
 
 ---
 
 ## Projection Principle
 
-Every Workbench is a **projection**.
+Every projection is a view over the same governed platform.
 
-No Workbench owns data.
+No projection owns data.
+No projection owns truth.
+Every projection reads from the same governed platform.
 
-No Workbench owns truth.
-
-Every Workbench reads from the same governed platform.
-
-Different Workbenches expose different perspectives over the same organizational continuity.
+Different projections expose different perspectives over the same organizational continuity.
 
 ---
 
-## Types of Workbenches
+## Context Lens Doctrine
 
-### Human Workbench
+```text
+SAME ENTITY
++
+DIFFERENT CONTEXT LENS
+=
+DIFFERENT OPERATIONAL EMPHASIS
+```
 
-The primary workspace where people:
+Context Lenses include Account Success, Revenue Operations, Sales Operations, Finance, Marketing, HR/People, Product and Engineering, Business Operations, IT Administration, Services, and Procurement. These are role, department, industry, and capability clusters, not separate product boundaries unless separately authorized.
 
-- understand
-- decide
-- collaborate
-- approve
-- act
+---
 
-Humans remain accountable for governed decisions.
+## Twin Inside L1
 
-### Twin Workbench
+Twin is a silent partner inside L1, not a separate product interface.
 
-The reasoning workspace.
+```text
+ASK YOUR TWIN
+ASSIGN YOUR TWIN
+CHECK WITH YOUR TWIN
+```
 
-The Twin:
-
-- observes
-- understands
-- reasons
-- drafts
-- explains
-- proposes
-
-It never owns truth.
-
-It never bypasses governance.
-
-### Governance Workbench
-
-The operational control plane.
-
-Responsible for:
-
-- approvals
-- policies
-- evidence
-- lineage
-- confidence
-- audit
-- governance decisions
-
-Nothing important bypasses this Workbench.
-
-### Knowledge Workbench
-
-Projects organizational knowledge.
-
-Includes:
-
-- documentation
-- institutional memory
-- architecture
-- playbooks
-- lessons learned
-
-Knowledge compounds independently of individual people.
-
-### Domain Workbenches
-
-Role-specific projections such as:
-
-- Executive
-- Customer Success
-- Sales
-- Finance
-- Engineering
-- Marketing
-- Operations
-- HR
-
-Each derives from the same governed backend while presenting only the information relevant to that domain.
+Proposals accumulate as a badge count on “Check with your Twin.” The user pulls them when ready. No pop-ups, no chat window, no “How can I help?” greeting.
 
 ---
 
 ## Constitutional Principles
 
-1. Every experience is a Workbench.
-2. Every Workbench is a projection.
-3. No Workbench owns canonical truth.
-4. Every Workbench consumes governed context.
-5. Specialized Workbenches share one Adaptive Spine.
-6. Governance protects all Workbenches equally.
-7. Applications remain replaceable; the Workbench remains consistent.
+1. The human product is L1.
+2. Every projection is a projection.
+3. No projection owns canonical truth.
+4. Every projection consumes governed context.
+5. Context Lenses share one Adaptive Spine.
+6. Governance protects all projections equally.
+7. Applications remain replaceable; the Work remains consistent.
 
 ---
 
 ## Doctrine Replacement
 
-This doctrine replaces the old **Frontend Doctrine** and any separate **Human Workbench Doctrine**.
+This replaces prior multi-Workbench product doctrine, separate Human/Twin/Governance/Knowledge/Domain Workbench product boundaries, and any frontend doctrine that treated role-specific surfaces as separate products.
 
-The Human Workbench is now one specialized projection within the broader Workbench Doctrine, alongside the Twin, Governance, Knowledge, and role-specific Workbenches.
-
-This preserves the projection-first architecture: one continuity platform, many governed Workbenches, each presenting the right context for its purpose.
+The L1 Workbench canon is:
+- `L1-WORKBENCH.md`
+- `PRODUCT.md`
+- `PLATFORM.md`
+- `ARCHITECTURE.md`

@@ -142,13 +142,7 @@ flowchart TB
 
 This diagram reflects the locked v3.7 state (DECISION 22/23 + L0–L7 + S1–S12).
 
-<<<<<<< HEAD
 See the companion documents [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md) and [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) for the projection doctrine, exhaustive step-by-step user flows per layer, system stage details (S1–S12), end-to-end examples (onboarding, intelligence→governance→execution loop, Twin hydration), and data invariants.
-=======
-See the companion document [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) for exhaustive step-by-step user flows per layer, system stage details (S1–S12), end-to-end examples (onboarding, intelligence→governance→execution loop, Twin hydration), and data invariants.
-
-````
->>>>>>> origin/docs/continuity-bridge-standards
 
 Backend system stages run underneath (S1–S12).
 
