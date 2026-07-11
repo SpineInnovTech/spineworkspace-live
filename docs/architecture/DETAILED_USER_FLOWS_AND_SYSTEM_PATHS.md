@@ -72,11 +72,7 @@
 
 **Surfaces output:** Morning brief in L1, proposals in L2/L5/L7, context for L3.
 
-<<<<<<< HEAD
-### L1 — Human / Domain Workbench (Primary Daily Surface)
-=======
 ### L1 — User Workbench (Primary Daily Surface)
->>>>>>> origin/docs/continuity-bridge-standards
 
 **User Intent:** "Show me my world, filtered to what matters right now."
 
@@ -88,7 +84,7 @@
 - Design tokens: `--iw-forest`, `--iw-gold`, `iw-` classes.
 - Entity tables, KPI strips, insights cards, quick actions.
 
-**Domain Differentiation:** L1 is the Human Workbench projected through the active domain. L4 can also be domain-scoped. Everything else is a shared governed overlay or specialized Workbench projection.
+**Domain Differentiation:** L1 is the User Workbench projected through the active domain. L4 can also be domain-scoped. Everything else is a shared governed overlay or specialized Workbench projection.
 
 **Example (Customer Success domain):**
 
