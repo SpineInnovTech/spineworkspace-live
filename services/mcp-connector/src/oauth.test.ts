@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import app from "./index";
-import { signJWT } from "../../gateway/src/lib/jwt";
+import { signJWT } from "./lib/oauth-jwt";
 
 function createOAuthEnv(overrides: Record<string, unknown> = {}) {
   const store = new Map<string, string>();
