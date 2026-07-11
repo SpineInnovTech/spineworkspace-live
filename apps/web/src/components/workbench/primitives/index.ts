@@ -1,9 +1,33 @@
 /**
- * Workbench Primitives — 8 canonical closure components
+ * Workbench Primitives — L1 canonical surface components
  *
- * Doctrine: Do not build 132 custom pages.
- * Build ~8 primitives that can express any projected slice.
+ * Doctrine: Do not build disconnected dashboards per domain.
+ * Build ~12 primitives that compose every entity surface.
+ *
+ * New (L1 Workbench):
+ *   WorkbenchShell, EntityCollection, EntityHeader, EntityState,
+ *   EntityActivity, EntityIntelligence, EntityActions, TwinVerbs
+ *
+ * Legacy (kept for existing consumers):
+ *   MetricTile, EntityCard, InsightBlock, TimelineStream,
+ *   GovernancePanel, ActionTile, HealthRing, OperationalCanvas
  */
+
+export { WorkbenchShell } from "./WorkbenchShell";
+export type { WorkbenchShellProps } from "./WorkbenchShell";
+
+export { EntityCollection, stageBadge } from "./EntityCollection";
+export type { EntityCollectionProps, SummaryMetric, StageFilter } from "./EntityCollection";
+
+export {
+  EntityHeader,
+  EntityState,
+  EntityActivity,
+  EntityIntelligence,
+  EntityActions,
+  TwinVerbs,
+} from "./EntityDetail";
+export type { LifecycleAction } from "./EntityDetail";
 
 export { MetricTile, type MetricTileProps } from "./metric-tile";
 export { EntityCard, type EntityCardProps } from "./entity-card";
