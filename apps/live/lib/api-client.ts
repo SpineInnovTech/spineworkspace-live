@@ -9,23 +9,12 @@
  * User: x-user-id (Supabase user id for OAuth state binding)
  * Context: x-view-context (active workspace domain/view)
  *
- * Route Map (Section 22.1):
- *   /api/v1/connector/*     → ② Connector Service
- *   /api/v1/pipeline/*      → ③ Pipeline Service
- *   /api/v1/intelligence/*  → ④ Intelligence Engine
- *   /api/v1/knowledge/*     → ⑤ Knowledge Service
- *   /api/v1/workspace/*     → ⑥ Workspace BFF
- *   /api/v1/brainstorm      → ④ Intelligence Engine (SSE)
- *   /api/v1/cognitive/*     → ④ + ⑤ + ⑥ (L2 surfaces)
- *   /stream/*               → ⑥ BFF (SSE real-time)
- *   /admin/*                → ① Gateway (internal)
- *   /webhooks/*             → ① Gateway (internal)
+ *
  */
 
 // ─── Configuration ───────────────────────────────────────────────────────────
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "";
-const STREAM_BASE = process.env.NEXT_PUBLIC_STREAM_URL || "";
+const API_BASE = process.env.NEXT_PUBLIC_GATEWAY_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 /** Get auth token from Supabase session (set by AuthProvider) */
 let _getAccessToken: (() => string | null) | null = null;

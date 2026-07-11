@@ -1,6 +1,7 @@
 {
-  "buildCommand": "pnpm --filter live build",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "outputDirectory": "apps/live/.next",
-  "framework": "nextjs"
+  "_note": "Use per-app vercel.json files instead of root config.",
+  "live": "apps/live/vercel.json",
+  "web": "apps/web/vercel.json",
+  "workspace": "apps/workspace/vercel.json",
+  "docs": "apps/docs/vercel.json"
 }
