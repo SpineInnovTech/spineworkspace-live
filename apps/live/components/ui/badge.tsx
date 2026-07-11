@@ -1,30 +1,41 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+
+import { cn } from "./utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors",
+  "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
   {
     variants: {
       variant: {
-        default: "bg-[--color-primary]/20 text-[--color-brand-light] border border-[--color-primary]/30",
-        secondary: "bg-[--color-secondary] text-[--color-secondary-foreground]",
-        destructive: "bg-[--color-destructive]/20 text-[--color-destructive] border border-[--color-destructive]/30",
-        outline: "border border-[--color-border] text-[--color-muted-foreground]",
-        success: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25",
-        warning: "bg-amber-500/15 text-amber-400 border border-amber-500/25",
-        info: "bg-blue-500/15 text-blue-400 border border-blue-500/25",
-        purple: "bg-violet-500/15 text-violet-400 border border-violet-500/25",
+        default:
+          "border-transparent bg-primary text-primary-foreground shadow-sm [a&]:hover:bg-primary/90",
+        secondary:
+          "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
+        destructive:
+          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+        outline:
+          "border-[#d8d0c0] bg-white text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
       },
     },
-    defaultVariants: { variant: "default" },
-  },
-)
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+);
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
+function Badge({
+  className,
+  variant,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot : "span";
 
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  return (
+    <Comp data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />
+  );
 }
 
-export { Badge, badgeVariants }
+export { Badge, badgeVariants };
