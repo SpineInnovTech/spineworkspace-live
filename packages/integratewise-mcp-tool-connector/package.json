@@ -11,6 +11,10 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.4.1",
+<<<<<<< HEAD
+    "@neondatabase/serverless": "^0.10.0",
+=======
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
     "zod": "^3.25.76"
   },
   "devDependencies": {

@@ -4,7 +4,12 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
+<<<<<<< HEAD
+    "dev": "pnpm --filter @integratewise/live dev",
+    "dev:all": "turbo dev",
+=======
     "dev": "turbo dev",
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
     "lint": "turbo lint",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
@@ -50,7 +55,10 @@
   "packageManager": "pnpm@9.0.0",
   "pnpm": {
     "overrides": {
+<<<<<<< HEAD
+=======
       "esbuild": "0.25.0",
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
       "esbuild@<=0.24.2": ">=0.25.0",
       "cookie@<0.7.0": ">=0.7.0",
       "electron@<35.7.5": ">=35.7.5",

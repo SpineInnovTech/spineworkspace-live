@@ -253,6 +253,8 @@ service = "integratewise-l2"
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
+<<<<<<< HEAD
+=======
 [[services]]
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api"
@@ -269,6 +271,7 @@ service = "integratewise-billing"
 binding = "TENANTS"
 service = "integratewise-tenants"
 
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher worker not yet deployed.
 # Re-add once folder-watcher is live on Cloudflare.
 # [[services]]
@@ -538,6 +541,8 @@ service = "l2-test"
 binding = "WEBHOOK_INGRESS"
 service = "webhook-ingress-test"
 
+<<<<<<< HEAD
+=======
 [[env.test.services]]
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api"
@@ -554,6 +559,7 @@ service = "integratewise-billing-staging"
 binding = "TENANTS"
 service = "integratewise-tenants-staging"
 
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
 # [[env.test.services]]
 # binding = "FOLDER_WATCHER"
@@ -815,6 +821,8 @@ binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
 [[env.prod.services]]
+<<<<<<< HEAD
+=======
 binding = "HUB_CONTROLLER"
 service = "hub-controller-api"
 
@@ -831,6 +839,7 @@ binding = "TENANTS"
 service = "integratewise-tenants"
 
 [[env.prod.services]]
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 binding = "FOLDER_WATCHER"
 service = "folder-watcher-prod"
 

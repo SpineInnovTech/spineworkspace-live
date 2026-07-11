@@ -163,6 +163,8 @@ bucket_name = "integratewise-files-prod"
 # binding = "CONNECTOR_SYNC"
 # service = "connector-sync"
 
+<<<<<<< HEAD
+=======
 # Wave 1 decoupling: route to standalone Loader, MCP-Connector, and Store workers.
 [[services]]
 binding = "LOADER"
@@ -176,6 +178,7 @@ service = "integratewise-mcp-connector"
 binding = "STORE"
 service = "integratewise-store"
 
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 [env.test]
 name = "connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
@@ -217,6 +220,8 @@ service = "knowledge-test"
 binding = "CONNECTOR_SYNC"
 service = "connector-sync-test"
 
+<<<<<<< HEAD
+=======
 [[env.test.services]]
 binding = "LOADER"
 service = "integratewise-loader-staging"
@@ -225,6 +230,7 @@ service = "integratewise-loader-staging"
 binding = "STORE"
 service = "integratewise-store-staging"
 
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 [[env.test.secrets_store_secrets]]
 binding = "NANGO_SECRET_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"

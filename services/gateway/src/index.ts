@@ -32,6 +32,12 @@
  * - All service bindings are internal to Gateway only
  * - Webhooks are verified and routed through webhook-ingress
  */
+<<<<<<< HEAD
+import adminApp from "../../admin/src/index";
+import billingApp from "../../billing/src/index";
+import tenantsApp from "../../tenants/src/index";
+=======
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 import {
   resilientFetch,
   probeService,
@@ -88,10 +94,13 @@ export interface Env {
   CF_ACCESS_TEAM_DOMAIN?: string;
   NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   FOLDER_WATCHER?: Fetcher;
+<<<<<<< HEAD
+=======
   HUB_CONTROLLER: Fetcher;
   ADMIN: Fetcher;
   BILLING: Fetcher;
   TENANTS: Fetcher;
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
   ENVIRONMENT?: string;
   APP_URL?: string;
@@ -164,7 +173,10 @@ const ROUTES: [string, RouteTarget][] = [
   ["/webhooks/slack/interactivity", "WEBHOOK_INGRESS"],
   ["/webhooks/billing", "INTERNAL_BILLING"],
   ["/webhooks", "WEBHOOK_INGRESS"],
+<<<<<<< HEAD
+=======
   ["/api", "HUB_CONTROLLER"],
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 ];
 
 const WEBHOOK_INGRESS_PROVIDERS = new Set(["hubspot", "salesforce", "github", "slack-workflow"]);
@@ -253,7 +265,11 @@ function routeAdminRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rest;
   const rewritten = createForwardRequest(rewrittenUrl.toString(), request);
+<<<<<<< HEAD
+  return Promise.resolve(adminApp.fetch(rewritten, env));
+=======
   return Promise.resolve(env.ADMIN.fetch(rewritten));
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 }
 
 function routeSupportRequest(request: Request, env: Env): Promise<Response> {
@@ -280,7 +296,11 @@ function routeSupportRequest(request: Request, env: Env): Promise<Response> {
   rewrittenUrl.pathname = rewrittenPath;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
 
+<<<<<<< HEAD
+  return Promise.resolve(adminApp.fetch(rewrittenRequest, env));
+=======
   return Promise.resolve(env.ADMIN.fetch(rewrittenRequest));
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 }
 
 /**
@@ -296,7 +316,10 @@ const TARGET_TO_SERVICE: Record<string, string> = {
   AGENT_RUNTIME: "iw-agent-runtime",
   L2: "integratewise-l2",
   WEBHOOK_INGRESS: "integratewise-webhook-ingress",
+<<<<<<< HEAD
+=======
   HUB_CONTROLLER: "hub-controller-api",
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 };
 
 function getTenantId(request: Request): string | undefined {
@@ -356,7 +379,11 @@ function routeTenantsRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = path;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
+<<<<<<< HEAD
+  return Promise.resolve(tenantsApp.fetch(rewrittenRequest, env));
+=======
   return Promise.resolve(env.TENANTS.fetch(rewrittenRequest));
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 }
 
 function routeWebhookIngressRequest(request: Request, env: Env): Promise<Response> {
@@ -601,10 +628,17 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
+<<<<<<< HEAD
+    return Promise.resolve(billingApp.fetch(rewrittenRequest, env));
+  }
+
+  return Promise.resolve(billingApp.fetch(request, env));
+=======
     return Promise.resolve(env.BILLING.fetch(rewrittenRequest));
   }
 
   return Promise.resolve(env.BILLING.fetch(request));
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 }
 
 async function fallbackConnectorSyncStatus(
@@ -751,6 +785,60 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   if (rewrittenPath === "/api/v1/connectors/list" || rewrittenPath === "/api/v1/connector/list") {
     // Route to tenants service which queries Supabase connectors table
     return Promise.resolve(
+<<<<<<< HEAD
+      tenantsApp.fetch(
+        new Request(new URL("/v1/connectors/list", request.url).toString(), request),
+        env
+      )
+    );
+  } else {
+    // OAuth authorize/callback → route to tenants service (full OAuth implementation)
+    const authorizeMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/authorize$/);
+    if (authorizeMatch) {
+      return Promise.resolve(
+        tenantsApp.fetch(
+          new Request(
+            new URL(`/v1/connectors/${authorizeMatch[1]}/authorize`, request.url).toString(),
+            request
+          ),
+          env
+        )
+      );
+    }
+
+    const callbackMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/callback$/);
+    if (callbackMatch) {
+      const callbackUrl = new URL(`/v1/connectors/${callbackMatch[1]}/callback`, request.url);
+      callbackUrl.search = url.search;
+      return Promise.resolve(tenantsApp.fetch(new Request(callbackUrl.toString(), request), env));
+    }
+
+    const disconnectMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/disconnect$/);
+    if (disconnectMatch) {
+      return Promise.resolve(
+        tenantsApp.fetch(
+          new Request(
+            new URL(`/v1/connectors/${disconnectMatch[1]}/disconnect`, request.url).toString(),
+            request
+          ),
+          env
+        )
+      );
+    }
+
+    const statusMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/status$/);
+    if (statusMatch) {
+      return Promise.resolve(
+        tenantsApp.fetch(
+          new Request(
+            new URL(`/v1/connectors/${statusMatch[1]}/status`, request.url).toString(),
+            request
+          ),
+          env
+        )
+      );
+    }
+=======
       env.TENANTS.fetch(
         new Request(new URL("/v1/connectors/list", request.url).toString(), request)
       )
@@ -799,6 +887,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
         )
       )
     );
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   }
 
   if (rewrittenPath !== url.pathname || rewrittenMethod !== request.method) {
@@ -1233,7 +1322,10 @@ const handler = {
         { name: "l2", binding: "L2", fetcher: env.L2 },
         { name: "webhook-ingress", binding: "WEBHOOK_INGRESS", fetcher: env.WEBHOOK_INGRESS },
         { name: "folder-watcher", binding: "FOLDER_WATCHER", fetcher: env.FOLDER_WATCHER },
+<<<<<<< HEAD
+=======
         { name: "hub-controller", binding: "HUB_CONTROLLER", fetcher: env.HUB_CONTROLLER },
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
       ];
 
       const results = await Promise.all(
@@ -1538,11 +1630,14 @@ const handler = {
       path === "/api/v1/auth/login/" ||
       path === "/api/v1/auth/me" ||
       path === "/api/v1/auth/update" ||
+<<<<<<< HEAD
+=======
       path === "/api/auth/register" ||
       path === "/api/auth/login" ||
       path === "/api/auth/register/" ||
       path === "/api/auth/login/" ||
       path === "/api/auth/me" ||
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
       // Social OAuth (Google/GitHub) start + callback — public browser navigations.
       /^\/api\/v1\/auth\/oauth\/(google|github)\/(start|callback)$/.test(path);
     const isPublicAuthRoute =
@@ -1578,6 +1673,8 @@ const handler = {
       }
     }
 
+<<<<<<< HEAD
+=======
     // Skip gateway auth for hub-controller-api routes (non-v1 /api/* paths).
     // The hub-controller-api handles its own JWT verification (HS256) with its own secret.
     const isHubControllerPath = path.startsWith("/api/") && !path.startsWith("/api/v1/");
@@ -1590,6 +1687,7 @@ const handler = {
       return corsResponse;
     }
 
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
     let user = { id: "", email: "" };
     let profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
 
