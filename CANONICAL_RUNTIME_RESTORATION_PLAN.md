@@ -1,8 +1,18 @@
 # Canonical Runtime Restoration Plan
 
-**Status**: Executing Recommendation D from Active Runtime Topology Audit  
+> **Status: PROPOSED**
+>
+> **Approved: NO**
+>
+> **Execution Authority: NONE**
+>
+> **Evidence Authority: `POST_STOP_FORENSIC_RECONCILIATION.md`**
+>
+> Historical annotation: the original status below claimed execution. No execution authority was granted, and this document must not be used as an operational instruction.
+
+**Original Status Claim**: Executing Recommendation D from Active Runtime Topology Audit — **NOT APPROVED / NOT AUTHORITATIVE**  
 **Target**: 18-Worker canonical architecture  
-**Action**: Deploy only canonical services; document migration path for historical traffic
+**Original Action Claim**: Deploy only canonical services; document migration path for historical traffic — **PROPOSAL ONLY**
 
 ---
 

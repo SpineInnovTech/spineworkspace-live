@@ -1,5 +1,11 @@
 # Cloudflare Active Runtime Topology Audit
 
+> **Status: SUPERSEDED**
+>
+> **Superseded By: `POST_STOP_FORENSIC_RECONCILIATION.md`**
+>
+> This document is retained as a historical audit artifact. Its findings have not been rewritten; use the forensic reconciliation as the current evidence authority.
+
 **Date**: 2026-07-11  
 **Account**: IntegrateWise (a1bbbb12a32cdbb68dd170b09fe8b5f3)  
 **Audit Scope**: All deployed Workers in the canonical IntegrateWise Cloudflare account  
