@@ -18,9 +18,11 @@
     "noUnusedParameters": false,
     "plugins": [{ "name": "next" }],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@integratewise/types": ["../../packages/shared/types/src/index.ts"],
+      "@integratewise/types/*": ["../../packages/shared/types/src/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "_pages_source"]
 }

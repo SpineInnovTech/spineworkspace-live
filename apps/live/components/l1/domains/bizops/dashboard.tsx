@@ -353,7 +353,7 @@ export function BizOpsDashboard() {
                       borderRadius: 8,
                       fontSize: 12,
                     }}
-                    formatter={(v: number) => formatCurrency(v)}
+                    formatter={(v: any) => formatCurrency(v)}
                   />
                   <Area
                     type="monotone"
@@ -410,7 +410,7 @@ export function BizOpsDashboard() {
                         borderRadius: 8,
                         fontSize: 12,
                       }}
-                      formatter={(v: number) => formatCurrency(v)}
+                      formatter={(v: any) => formatCurrency(v)}
                     />
                   </PieChart>
                 </ResponsiveContainer>

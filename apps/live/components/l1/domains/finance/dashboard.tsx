@@ -107,7 +107,7 @@ export function FinanceDashboard() {
                     borderRadius: 8,
                     fontSize: 12,
                   }}
-                  formatter={(val: number) => `$${(val / 1000000).toFixed(2)}M`}
+                  formatter={(val: any) => `$${((val as number) / 1000000).toFixed(2)}M`}
                 />
                 <Area
                   type="monotone"
@@ -174,7 +174,7 @@ export function FinanceDashboard() {
                   borderRadius: 8,
                   fontSize: 12,
                 }}
-                formatter={(val: number) => `$${(val / 1000000).toFixed(2)}M`}
+                formatter={(val: any) => `$${((val as number) / 1000000).toFixed(2)}M`}
               />
               <Line
                 type="monotone"

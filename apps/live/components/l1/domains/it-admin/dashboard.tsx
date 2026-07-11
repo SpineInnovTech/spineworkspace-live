@@ -177,7 +177,7 @@ export function ITAdminDashboard() {
                   borderRadius: 8,
                   fontSize: 12,
                 }}
-                formatter={(val: number) => `${val}%`}
+                formatter={(val: any) => `${val}%`}
               />
               <Bar dataKey="uptime" fill="var(--iw-forest-mid)" radius={[4, 4, 0, 0]} />
             </BarChart>

@@ -32,7 +32,7 @@ function TaskCard({ task, onMove }: TaskCardProps) {
 
   return (
     <div
-      ref={drag}
+      ref={drag as any}
       className={cn("cursor-move transition-all hover:shadow-md", isDragging && "opacity-50")}
     >
       <Card className="border-l-4" style={{ borderLeftColor: priorityColor }}>
@@ -120,7 +120,7 @@ function KanbanColumn({ title, status, tasks, onMove, count }: KanbanColumnProps
 
   return (
     <div
-      ref={drop}
+      ref={drop as any}
       className={cn(
         "flex flex-col rounded-lg p-3 min-w-[280px] flex-1 transition-colors",
         columnColors[status],

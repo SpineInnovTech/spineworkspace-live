@@ -1,25 +1,29 @@
-import { WorkspaceShell } from '@/components/workspace-shell';
+"use client"
 
-export const metadata = {
-  title: 'Workspace | IntegrateWise',
-  description: 'Your adaptive operational workspace',
-};
+/**
+ * Workspace Page — Full Platform Entry Point
+ *
+ * Mounts the complete IntegrateWise AppShell inside a MemoryRouter so
+ * react-router hooks (useLocation, useSearchParams) work inside Next.js.
+ * The AppShell owns its own auth flow and routes between all 12 domains.
+ */
+
+import { MemoryRouter } from "react-router"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import AppShell from "@/AppShell"
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 60_000, retry: 1 },
+  },
+})
 
 export default function WorkspacePage() {
-  // In production, these would come from auth context/database
-  const mockUser = {
-    role: 'Sales Manager',
-    department: 'Sales',
-    organization: 'Acme Corp',
-  };
-
   return (
-    <main className="container mx-auto py-8">
-      <WorkspaceShell
-        role={mockUser.role}
-        department={mockUser.department}
-        organization={mockUser.organization}
-      />
-    </main>
-  );
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <AppShell />
+      </MemoryRouter>
+    </QueryClientProvider>
+  )
 }

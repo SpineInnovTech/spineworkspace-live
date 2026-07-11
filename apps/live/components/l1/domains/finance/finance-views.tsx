@@ -107,7 +107,7 @@ export function FinanceRevenueView() {
                     borderRadius: 8,
                     fontSize: 12,
                   }}
-                  formatter={(val: number) => formatCurrency(val, true)}
+                  formatter={(val: any) => formatCurrency(val as number, true)}
                 />
                 <Area
                   type="monotone"
@@ -233,7 +233,7 @@ export function FinanceExpensesView() {
                     borderRadius: 8,
                     fontSize: 12,
                   }}
-                  formatter={(val: number) => formatCurrency(val, true)}
+                  formatter={(val: any) => formatCurrency(val as number, true)}
                 />
                 <Bar dataKey="value" fill="var(--iw-warning)" radius={[4, 4, 0, 0]} barSize={28} />
               </BarChart>
@@ -550,7 +550,7 @@ export function FinanceForecastingView() {
                     borderRadius: 8,
                     fontSize: 12,
                   }}
-                  formatter={(val: number) => formatCurrency(val, true)}
+                  formatter={(val: any) => formatCurrency(val as number, true)}
                 />
                 <Bar
                   dataKey="forecast"
