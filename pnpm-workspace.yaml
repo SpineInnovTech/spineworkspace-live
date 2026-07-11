@@ -1,0 +1,15 @@
+packages:
+  - "services/*"
+  - "packages/*"
+  - "packages/connectors/*"
+  - "apps/*"
+<<<<<<< HEAD
+  # Exclude backup/reference/archive directories — they duplicate package names
+=======
+  # Exclude backup/reference/archive directories
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
+  - "!packages/*-backup-*"
+  - "!packages/lib-backup-*"
+  - "!apps/web-backup-*"
+  - "!apps/web.old"
+  - "!apps/web-frontend-reference"

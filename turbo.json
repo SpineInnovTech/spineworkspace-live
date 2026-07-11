@@ -1,0 +1,34 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/.env.*local"],
+<<<<<<< HEAD
+  "concurrency": "50",
+=======
+  "concurrency": "40",
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", ".wrangler/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {},
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "deploy": {
+      "dependsOn": ["^build", "build", "test"],
+      "outputs": [".wrangler/**"]
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}
