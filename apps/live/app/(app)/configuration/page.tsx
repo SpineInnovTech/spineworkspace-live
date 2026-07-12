@@ -48,7 +48,7 @@ export default function ConfigurationPage() {
       <PageHeader
         eyebrow="Set up"
         title="Configuration Manager"
-        description="The frontend control surface for infrastructure and workspace configuration. Selections here compile into a versioned configuration the Activation Hub consumes — provisioning itself happens behind platform contracts."
+        description="The frontend control surface for infrastructure and workspace configuration. Selections here compile into a versioned configuration the Activation Bridge consumes — provisioning itself happens behind platform contracts."
       />
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2.5 text-sm">
@@ -122,7 +122,7 @@ export default function ConfigurationPage() {
           <Card className="p-5">
             <h2 className="font-semibold text-foreground">Compiled configuration</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Compiling produces a versioned artifact the Activation Hub reads. It does not provision infrastructure directly.
+              Compiling produces a versioned artifact the Activation Bridge reads. It does not provision infrastructure directly.
             </p>
 
             <Button className="mt-4 w-full gap-2" onClick={handleCompile} disabled={compiling}>
@@ -142,7 +142,7 @@ export default function ConfigurationPage() {
                 </dl>
                 <Link href="/activation">
                   <Button size="sm" variant="outline" className="w-full gap-1.5 border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:bg-transparent dark:text-emerald-400">
-                    Continue to Activation Hub <ArrowRight className="size-3.5" />
+                    Continue to Activation Bridge <ArrowRight className="size-3.5" />
                   </Button>
                 </Link>
               </div>

@@ -13,6 +13,7 @@ import { CapabilityBadges } from "@/components/patterns/capability-badges";
 import { seedConnections, seedConnectors } from "@/lib/data/seed/connectors";
 import { buildPipelineRun, pipelineStageOrder } from "@/lib/data/seed/pipeline";
 import { connectionStatusMeta } from "@/lib/status-tone";
+import { connectionPathMeta } from "@/lib/connection-paths";
 import { formatRelativeTime } from "@/lib/format";
 import type { ConnectionStatus } from "@/lib/data/types";
 
@@ -73,13 +74,19 @@ export default function ConnectionDetailPage() {
           <div className="flex items-center gap-4">
             <ConnectorIcon token={connector.logoToken} size="lg" />
             <div>
-              <h1 className="text-xl font-semibold text-foreground">{connector.name}</h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-semibold text-foreground">{connector.name}</h1>
+                <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  {connectionPathMeta[connector.connectionPath].label}
+                </span>
+              </div>
               <p className="text-sm text-muted-foreground">{connector.description}</p>
             </div>
           </div>
           <StatusBadge label={statusMeta.label} tone={statusMeta.tone} />
         </div>
 
+        <p className="mt-4 text-xs text-muted-foreground">{connectionPathMeta[connector.connectionPath].description}</p>
         <CapabilityBadges capabilities={connector.capabilities} className="mt-5" />
       </Card>
 

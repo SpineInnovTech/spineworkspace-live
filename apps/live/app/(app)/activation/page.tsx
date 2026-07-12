@@ -33,7 +33,7 @@ const quickActions = [
   { icon: UserPlus, label: "Invite Team Members", href: "/settings" },
 ];
 
-export default function ActivationHubPage() {
+export default function ActivationBridgePage() {
   const router = useRouter();
   const [stages, setStages] = useState<ActivationStage[]>(seedActivationStages);
   const [activeStageId, setActiveStageId] = useState(
@@ -71,8 +71,8 @@ export default function ActivationHubPage() {
     <PageShell>
       <PageHeader
         eyebrow="Configuration · Workspace Activation"
-        title="Activation Hub"
-        description="Consumes your compiled configuration and guides the rest of workspace activation, stage by stage."
+        title="Activation Bridge"
+        description="Compiles your configuration, connections, and user context into an active workspace, hydrating stage by stage."
       />
 
       <Card className="p-6">

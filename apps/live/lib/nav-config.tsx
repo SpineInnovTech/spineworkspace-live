@@ -46,7 +46,7 @@ export const navGroups: NavGroupDef[] = [
     label: "Configuration",
     items: [
       { href: "/configuration", label: "Configuration Manager", icon: SlidersHorizontal, description: "Infrastructure & workspace config" },
-      { href: "/activation", label: "Activation Hub", icon: Rocket, description: "Workspace activation" },
+      { href: "/activation", label: "Activation Bridge", icon: Rocket, description: "Workspace activation" },
     ],
   },
   {

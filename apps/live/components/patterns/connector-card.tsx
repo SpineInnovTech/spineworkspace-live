@@ -6,6 +6,7 @@ import { ConnectorIcon } from "@/components/patterns/connector-icon";
 import { StatusBadge } from "@/components/patterns/status-badge";
 import type { Connection, Connector } from "@/lib/data/types";
 import { connectionStatusMeta } from "@/lib/status-tone";
+import { connectionPathMeta } from "@/lib/connection-paths";
 
 interface ConnectorCardProps {
   connector: Connector;
@@ -30,6 +31,9 @@ export function ConnectorCard({ connector, connection }: ConnectorCardProps) {
             )}
           </div>
           <p className="text-sm text-muted-foreground line-clamp-2">{connector.description}</p>
+          <Badge variant="outline" className="rounded-full font-normal text-muted-foreground">
+            {connectionPathMeta[connector.connectionPath].label}
+          </Badge>
         </div>
         <div className="mt-4 flex items-center justify-between gap-2">
           {statusMeta ? (

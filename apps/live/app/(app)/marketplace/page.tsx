@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { PageHeader, PageShell } from "@/components/patterns/page-header";
 import { ConnectorCard } from "@/components/patterns/connector-card";
 import { seedConnections, seedConnectors } from "@/lib/data/seed/connectors";
-import type { ConnectorCategory } from "@/lib/data/types";
+import { connectionPathMeta } from "@/lib/connection-paths";
+import type { ConnectionPath, ConnectorCategory } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
 const categories: { id: ConnectorCategory | "all"; label: string }[] = [
@@ -20,19 +21,30 @@ const categories: { id: ConnectorCategory | "all"; label: string }[] = [
   { id: "devops", label: "DevOps" },
   { id: "finance", label: "Finance" },
   { id: "storage", label: "Storage" },
+  { id: "ai", label: "AI Intelligence" },
+];
+
+const connectionPaths: { id: ConnectionPath | "all"; label: string }[] = [
+  { id: "all", label: "All paths" },
+  { id: "api_connector", label: connectionPathMeta.api_connector.label },
+  { id: "ai_connector", label: connectionPathMeta.ai_connector.label },
+  { id: "mcp", label: connectionPathMeta.mcp.label },
+  { id: "api_wrapper", label: connectionPathMeta.api_wrapper.label },
 ];
 
 export default function ConnectorMarketplacePage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<ConnectorCategory | "all">("all");
+  const [path, setPath] = useState<ConnectionPath | "all">("all");
 
   const filtered = useMemo(() => {
     return seedConnectors.filter((c) => {
       const matchesCategory = category === "all" || c.category === category;
+      const matchesPath = path === "all" || c.connectionPath === path;
       const matchesQuery = c.name.toLowerCase().includes(query.toLowerCase()) || c.description.toLowerCase().includes(query.toLowerCase());
-      return matchesCategory && matchesQuery;
+      return matchesCategory && matchesPath && matchesQuery;
     });
-  }, [query, category]);
+  }, [query, category, path]);
 
   return (
     <PageShell>
@@ -60,6 +72,21 @@ export default function ConnectorMarketplacePage() {
             </Button>
           ))}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-xs font-medium text-muted-foreground">Connection path</span>
+        {connectionPaths.map((p) => (
+          <Button
+            key={p.id}
+            size="sm"
+            variant={path === p.id ? "secondary" : "ghost"}
+            className="rounded-full"
+            onClick={() => setPath(p.id)}
+          >
+            {p.label}
+          </Button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

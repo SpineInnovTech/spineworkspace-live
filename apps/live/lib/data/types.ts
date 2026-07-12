@@ -19,7 +19,8 @@ export type PrimaryRole =
   | "sales_revenue"
   | "operations"
   | "business_intelligence"
-  | "engineering";
+  | "engineering"
+  | "customer_zero";
 
 export interface WorkspaceProfile {
   fullName: string;
@@ -70,7 +71,7 @@ export interface CompiledConfiguration {
   warnings: string[];
 }
 
-// ─── Activation Hub ───────────────────────────────────────────────────
+// ─── Activation Bridge ────────────────────────────────────────────────
 
 export type ActivationStepStatus = "pending" | "ready" | "in_progress" | "complete" | "blocked";
 
@@ -102,12 +103,23 @@ export type ConnectorCategory =
   | "data_warehouse"
   | "devops"
   | "finance"
-  | "storage";
+  | "storage"
+  | "ai";
+
+/**
+ * The four connection paths Integration Manager preserves rather than
+ * treating every connection as an API integration:
+ * MCP = tool protocol, AI Connector = intelligence provider,
+ * API Connector = stateful system integration, API Wrapper = an existing
+ * callable turned into a governed capability.
+ */
+export type ConnectionPath = "mcp" | "ai_connector" | "api_connector" | "api_wrapper";
 
 export interface Connector {
   id: ID;
   name: string;
   category: ConnectorCategory;
+  connectionPath: ConnectionPath;
   description: string;
   logoToken: string; // maps to a local icon/gradient, never a remote URL
   popular?: boolean;

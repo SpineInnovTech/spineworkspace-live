@@ -9,6 +9,7 @@ import {
   Cog,
   Code2,
   FileText,
+  Layers,
   MessageSquare,
   Rocket,
   ShieldCheck,
@@ -45,6 +46,7 @@ const roles: { id: PrimaryRole; title: string; description: string; icon: typeof
   { id: "operations", title: "Operations", description: "Streamline processes and operational excellence", icon: Cog },
   { id: "business_intelligence", title: "Business Intelligence", description: "Analyze data and drive insights across the organization", icon: BarChart3 },
   { id: "engineering", title: "Engineering", description: "Build, integrate and improve systems and workflows", icon: Code2 },
+  { id: "customer_zero", title: "Customer Zero", description: "Running every walk of the company alone — one Workbench spanning all of it", icon: Layers },
 ];
 
 const priorities = [
@@ -391,7 +393,7 @@ export default function OnboardingPage() {
             <Rocket className="mt-0.5 size-4.5 shrink-0 text-primary" />
             <p className="text-sm text-foreground">
               Activating takes you to the <span className="font-medium">Configuration Manager</span> to compile your
-              infrastructure setup, then the <span className="font-medium">Activation Hub</span> to guide the rest of the way.
+              infrastructure setup, then the <span className="font-medium">Activation Bridge</span> to guide the rest of the way.
             </p>
           </div>
         </div>

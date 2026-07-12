@@ -9,6 +9,10 @@ import {
   LifeBuoy,
   MessageSquare,
   Plug,
+  Sparkles,
+  Wand2,
+  Webhook,
+  Workflow,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +27,11 @@ const tokenMeta: Record<string, { icon: typeof Plug; bg: string }> = {
   notion: { icon: FileText, bg: "bg-gradient-to-br from-slate-500 to-slate-700" },
   stripe: { icon: CreditCard, bg: "bg-gradient-to-br from-indigo-500 to-violet-600" },
   jira: { icon: Boxes, bg: "bg-gradient-to-br from-blue-500 to-indigo-600" },
+  openai: { icon: Sparkles, bg: "bg-gradient-to-br from-teal-500 to-emerald-600" },
+  gemini: { icon: Wand2, bg: "bg-gradient-to-br from-blue-500 to-violet-600" },
+  perplexity: { icon: Sparkles, bg: "bg-gradient-to-br from-cyan-500 to-teal-600" },
+  mcp: { icon: Workflow, bg: "bg-gradient-to-br from-slate-500 to-zinc-700" },
+  apiWrapper: { icon: Webhook, bg: "bg-gradient-to-br from-orange-500 to-rose-600" },
 };
 
 interface ConnectorIconProps {
