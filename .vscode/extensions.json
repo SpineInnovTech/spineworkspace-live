@@ -5,7 +5,8 @@
     "bradlc.vscode-tailwindcss",
     "usernamehw.errorlens",
     "ZixuanChen.vitest-explorer",
-    "ms-playwright.playwright"
+    "ms-playwright.playwright",
+    "arch-as-code.aac"
   ],
   "unwantedRecommendations": []
 }

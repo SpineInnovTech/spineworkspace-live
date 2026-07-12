@@ -34,18 +34,20 @@ binding = "TASKS_QUEUE"
 queue = "continuity-triage"
 
 # Queue consumer for continuity-triage
-# [[queues.consumers]]
-# queue = "continuity-triage"
-# max_batch_size = 10
-# max_batch_timeout = 30
+
+# Queue consumer for continuity-triage (handler wired via `export default { fetch, queue }`)
+[[queues.consumers]]
+queue = "continuity-triage"
+max_batch_size = 10
+max_batch_timeout = 30
 
 # Cron triggers for L0.5 Operating Layer
-# [triggers]
-# crons = [
-#   "0 7 * * *",      # Morning brief at 7am (MorningBriefWorkflow)
-#   "0 0 * * *",      # Daily reindex + backup at midnight
-#   "0 */6 * * *"     # TTL cleanup every 6 hours
-# ]
+[triggers]
+crons = [
+  "0 7 * * *",
+  "0 0 * * *",
+  "0 */6 * * *"
+]
 
 # ═══════════════════════════════════════════════
 # TEST ENVIRONMENT
@@ -58,8 +60,6 @@ name = "continuity-test"
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
-# NOTE: MCP_CONNECTOR binding removed — mcp-connector was merged into connector service
-
 [[env.test.services]]
 binding = "PIPELINE"
 service = "pipeline-test"
@@ -68,6 +68,15 @@ service = "pipeline-test"
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.test.queues.producers]]
+binding = "TASKS_QUEUE"
+queue = "continuity-triage"
+
+[[env.test.queues.consumers]]
+queue = "continuity-triage"
+max_batch_size = 10
+max_batch_timeout = 30
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
@@ -80,10 +89,6 @@ name = "continuity-prod"
 binding = "KNOWLEDGE"
 service = "knowledge-prod"
 
-# [[env.prod.services]]
-# binding = "MCP_CONNECTOR"
-# service = "mcp-connector-prod"
-
 [[env.prod.services]]
 binding = "PIPELINE"
 service = "pipeline-prod"
@@ -94,6 +99,21 @@ database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 
+# continuity-prod produces session-ready events and consumes them for triage promotion.
+[[env.prod.queues.producers]]
+binding = "TASKS_QUEUE"
+queue = "continuity-triage"
+
+[[env.prod.queues.consumers]]
+queue = "continuity-triage"
+max_batch_size = 10
+max_batch_timeout = 30
+
+
 [dev]
 port = 8806
 inspector_port = 9266
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"

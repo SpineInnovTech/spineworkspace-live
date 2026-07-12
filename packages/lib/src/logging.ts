@@ -5,8 +5,6 @@
  * Follows best practices: no PII, no secrets, structured JSON output.
  */
 
-import type { CorrelationContext } from "./correlation";
-
 // ============================================================================
 // Types
 // ============================================================================

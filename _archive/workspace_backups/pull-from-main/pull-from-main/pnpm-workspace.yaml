@@ -1,0 +1,11 @@
+packages:
+  - "services/*"
+  - "packages/*"
+  - "packages/connectors/*"
+  - "apps/*"
+  # Exclude backup/reference/archive directories — they duplicate package names
+  - "!packages/*-backup-*"
+  - "!packages/lib-backup-*"
+  - "!apps/web-backup-*"
+  - "!apps/web.old"
+  - "!apps/web-frontend-reference"

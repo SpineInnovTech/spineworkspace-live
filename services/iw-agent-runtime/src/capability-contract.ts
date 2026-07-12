@@ -35,7 +35,11 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
   },
   inference: {
     provider: "intelligence-worker-bindings",
-    default_model: "openrouter/openai/gpt-5-mini",
+    // Twin voice = Grok (xAI) per founder decision. Model-agnostic underneath:
+    // capability-contract → ai-gateway → INTELLIGENCE /v1/chat/completions → AI Gateway → OpenRouter.
+    // Workers AI (@cf/meta/llama-3.1-8b-instruct) remains the edge fallback.
+    default_model: "openrouter/x-ai/grok-4.1-fast",
+    voice: "grok",
   },
   retrieval: {
     transport: "binding_first",
