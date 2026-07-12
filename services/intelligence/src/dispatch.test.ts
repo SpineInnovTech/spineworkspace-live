@@ -10,8 +10,6 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { dispatch, type DispatchablePackage } from "./dispatch";
-import { describe, it, expect } from "vitest";
-import { dispatch, type DispatchEnv } from "./dispatch";
 import type { HandoffPackage } from "@integratewise/types";
 
 // Mock env with D1 and optional KV
@@ -23,11 +21,7 @@ function mockEnv(tenantClass: string | null) {
           first: async () =>
             tenantClass !== null ? { tenant_class: tenantClass } : null,
         }),
-    prepare: () => ({
-      bind: () => ({
-        first: async () => (tenantClass !== null ? { tenant_class: tenantClass } : null),
-      }),
-    } as unknown as D1Database,
+      }) as unknown as D1Database,
     CACHE: {
       get: async () => null,
       put: async () => {},
