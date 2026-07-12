@@ -104,12 +104,15 @@ async function updateSyncCheckpoint(
   if (!env.DB) return;
 
   // Known, fixed column names (no user input) — safe to interpolate into SET.
+  const allowedKeys = ["status", "last_cursor", "records_processed", "error", "completed_at"];
   const cols: string[] = [];
   const binds: unknown[] = [];
   for (const [key, value] of Object.entries(updates)) {
     if (value === undefined) continue;
-    cols.push(`${key} = ?`);
-    binds.push(value);
+    if (allowedKeys.includes(key)) {
+      cols.push(`${key} = ?`);
+      binds.push(value);
+    }
   }
   cols.push("updated_at = ?");
   binds.push(new Date().toISOString());

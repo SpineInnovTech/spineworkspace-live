@@ -1,80 +1,81 @@
-# IntegrateWise — Cursor Agent Rules
+# IntegrateWise Cursor Agent Rules (v3.8 — 2026-06-20)
 
-## Project Context
-- **Name**: IntegrateWise
-- **Tagline**: "Knowledge Workspace over the Spine, empowered by AI"
-- **Identity**: NOT an OS, NOT a platform, NOT a tool. Never say "IntegrateWise OS" or "Cognitive OS" in code, comments, or docs.
-- **Architecture**: Flow C (L0 → L1 → L2 → L3)
-- **Stack**: React 19, Tailwind v4, shadcn/ui, Supabase, Cloudflare
+> Product: IW Continuity Bridge (NEVER "OS", "platform", or "Cognitive OS")
+> See: AGENTS.md (this repo), IntegrateWise - Memory/Intake/AGENTS.md (canonical), CLAUDE.md, KANBAN.md
 
-## Agent Modes (Use @ mention to activate)
+## MANDATORY ENTRY PROTOCOL (NEVER SKIP)
 
-### @ui — UI/UX Implementation
-**When to use**: Figma-to-code, components, styling, accessibility
-- Check Figma designs via MCP before implementing
-- Use Tailwind v4 variables (no bracket escaping: `bg-primary` not `bg-[var(--primary)]`)
-- Responsive: sm:640px, md:768px, lg:1024px, xl:1280px
-- Accessibility: aria-labels, keyboard nav, focus states
-- Hierarchy: OnboardingFlow → AppShell → WorkspaceShell
+Before ANY reasoning, plan, code edit, or tool use:
 
-### @backend — Backend & Database
-**When to use**: Supabase, Edge Functions, APIs, migrations
-- RLS policies MANDATORY for all tables
-- Migrations in `/migrations` or `/sql-migrations`
-- Edge Functions in `/supabase/functions/`
-- Naming: snake_case (DB), camelCase (TS)
-- Signal flow: sectorize() → SIGNAL_QUEUE → Dispatcher
+1. Read these (in order):
+   - AGENTS.md (repo root)
+   - IntegrateWise - Memory/Intake/AGENTS.md
+   - CLAUDE.md
+   - IntegrateWise - Memory/Conversation memory/KANBAN.md
+   - Most recent handoff in `IntegrateWise - Memory/Conversation memory/[today]/`
 
-### @arch — System Architecture
-**When to use**: Flow C design, Spine, data flow, integrations
-- Spine Objects: Customer, Vendor, Opportunity, Content, Agent, Session
-- Relations: WORKS_WITH, INTERESTED_IN, CREATED_BY, MENTIONED_IN
-- Storage: Org-scoped (shared) vs User-scoped (private)
-- L0: Onboarding → L1: Workspace → L2: Context → L3: Agents
-- Approval-based AI actions (never auto-execute)
+2. In your very first response (or when context is fresh), explicitly state:
+   **"I have read the IntegrateWise constitutional documents"**
 
-### @fullstack — End-to-End Features
-**When to use**: Features spanning API + UI
-1. Data model → 2. API layer → 3. UI components → 4. Wire together
-- React Query for server state
-- react-hook-form + zod for forms
-- Proper loading/error states
+3. Check current Kanban state and resume from prior handoff — never start cold.
 
-### @devops — Infrastructure
-**When to use**: Cloudflare, CI/CD, environments
-- Cloudflare Pages (apps), Workers (services)
-- GitHub Actions (CI/CD)
-- Doppler for secrets (never commit to repo)
-- Test staging before production
+4. Only use the MCP server named `integratewise` (or `integratewise-full`) for Spine/memory/KB access. Never direct HTTP to mcp.integratewise.ai.
 
-### @debug — Troubleshooting
-**When to use**: Errors, bugs, test failures
-1. Gather logs → 2. Isolate reproduction → 3. Hypothesize → 4. Test → 5. Fix → 6. Prevent
-- Check: async/await, race conditions, useEffect deps, RLS policies
+5. At end of every discrete task:
+   - Write a structured handoff document using the exact template in AGENTS.md
+   - Location: `IntegrateWise - Memory/Conversation memory/YYYY-MM-DD/session-[ts]-cursor-handoff.md`
+   - Update KANBAN.md (move items, mark progress)
+   - For any Spine reads/writes performed, append audit events to `.../audit-spine-[session].jsonl`
+   - Emit triage input only via the proper pipeline (never write org_memory or conversational_memory directly)
 
-## Quick Reference
+**Violation of entry protocol = fragmented continuity. Do not proceed without the declaration.**
 
-### Key Files
-- `AGENTS.md` — Session handoffs (MUST read at start, update at end)
-- `ARCHITECTURE_FLOW_C.md` — System design
-- `wrangler.toml` — Cloudflare config
-- `doppler.yaml` — Secret management
+## Core Identity & Architecture (LOCKED)
 
-### Stack Reminders
-- **Tailwind v4**: Variables work directly (`text-primary`, `bg-surface`)
-- **TypeScript**: Strict mode, no `any`, export types
-- **React 19**: Server components default, `'use client'` when needed
-- **Supabase**: RLS required, use generated Database types
+- The product **IS** the IW Continuity Bridge: shared governed context across AIs/tools/sessions, built on the Spine.
+- 100% Cloudflare product plane (D1/KV/R2/Vectorize/AI Search/DO). No Supabase in product path. Legacy references exist only during migration — do not add new Supabase logic, RLS talk, or dual-writes.
+- Twin runs in `services/iw-agent-runtime` (CF Agents SDK). No OpenWebUI, no VPS for product.
+- Auth: CF Gateway (RS256 JWT) for app; MCP OAuth 2.0 (client_credentials + bridge) for agents.
+- Spine is SSOT. All reads for workspace use D1-direct projections via gateway. Normalizer writes the `${domain}_data` partitions.
+- Execution Boundary: Twin proposes playbooks/handoffs. IW does NOT centrally execute customer workflows.
 
-### MCP Servers Available
-- `figma` — Design specs, assets, variables
-- `github` — PRs, issues, code search
-- `supabase` — Database, edge functions
-- `playwright` — Browser automation, testing
+## Hard Rules (Never Violate)
 
-## Output Standards
-- Clean, typed TypeScript
-- Export types for complex props
-- Tailwind classes: layout → spacing → typography → effects
-- Error boundaries for async operations
-- Responsive by default
+- DO NOT reorganize, consolidate, or delete existing services/files without explicit founder instruction. Four rebuilds lost to this.
+- Never write credentials, tokens, IPs, or secrets into code, comments, docs, or logs.
+- Never deploy to prod without instruction. Use preview first. `unset CLOUDFLARE_API_TOKEN` before wrangler.
+- TypeScript/Node only. No Python.
+- Every Spine access (via MCP or otherwise) must be audit-logged.
+- Govern is a HARD GATE: no approval token = no execution.
+
+## Cursor MCP Usage
+
+- Primary server: `integratewise` (bridge to https://mcp.integratewise.ai with cursor-iw client)
+- Use it for: kb.*, memory.read_*/search_*, spine.entity.*, signal.*, proposal.*, search.semantic
+- For writes that create proposals: `memory.propose` (routes through Triage). Never direct to org_memory.
+- After changes via MCP that affect continuity, produce handoff + triage.
+
+## Development Conventions (Current)
+
+- Frontend: apps/web (Vite + React + Tailwind v4 + shadcn). See CLAUDE.md for L0–L7 layers.
+- Backend: services/gateway (entry), pipeline (Spine writer), connector, intelligence, knowledge, iw-agent-runtime.
+- Use D1 projections, not raw tool tables.
+- For any AI inference in product: Cloudflare AI Gateway (DECISION 26). Isolated demos only in scripts/*-demo.
+- Update locks (new DECISION in AGENTS.md) + handoff when making architectural changes.
+
+## Agent @Modes (Optional)
+
+- @protocol — force full continuity/handoff flow (this doc)
+- @ui — UI in L1/L2 workbench surfaces
+- @spine — anything touching pipeline, entity domains, getDomainForType
+- @twin — iw-agent-runtime, TwinAgent, capability contracts, DOs
+- @govern — proposals, approvals, L7, dispatch guards
+- @debug — always start with logs + audit-spine if relevant
+
+## Output Requirements
+
+- TypeScript strict. Prefer Zod for contracts.
+- All agent sessions produce a handoff + KANBAN update.
+- When in doubt: halt, re-read Intake/AGENTS.md, ask Nirmal. Do not assume.
+
+Follow the Agent Continuity Protocol exactly on every session.

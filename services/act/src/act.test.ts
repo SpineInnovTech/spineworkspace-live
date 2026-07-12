@@ -82,7 +82,7 @@ describe("Act Service", () => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action_proposal_id: "p-1" }),
+          body: JSON.stringify({ action_proposal_id: "p-1", approval_token: "test-approval-token" }),
         },
         env()
       );
@@ -100,7 +100,7 @@ describe("Act Service", () => {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
           },
-          body: JSON.stringify({ action_proposal_id: "nonexistent" }),
+          body: JSON.stringify({ action_proposal_id: "nonexistent", approval_token: "test-approval-token" }),
         },
         env()
       );
@@ -114,6 +114,8 @@ describe("Act Service", () => {
         action_type: "send_email",
         priority: "medium",
         parameters: "{}",
+        status: "approved",
+        approval_token: "test-approval-token",
       };
       mockFetch({ action_proposals: [proposal] });
 
@@ -125,7 +127,7 @@ describe("Act Service", () => {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
           },
-          body: JSON.stringify({ action_proposal_id: "p-1" }),
+          body: JSON.stringify({ action_proposal_id: "p-1", approval_token: "test-approval-token" }),
         },
         env({ GOVERN: undefined })
       );
@@ -139,6 +141,8 @@ describe("Act Service", () => {
         action_type: "send_email",
         priority: "medium",
         parameters: "{}",
+        status: "approved",
+        approval_token: "test-approval-token",
       };
       mockFetch({ action_proposals: [proposal] });
       const e = env({
@@ -159,7 +163,7 @@ describe("Act Service", () => {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
           },
-          body: JSON.stringify({ action_proposal_id: "p-1" }),
+          body: JSON.stringify({ action_proposal_id: "p-1", approval_token: "test-approval-token" }),
         },
         e
       );
@@ -173,6 +177,8 @@ describe("Act Service", () => {
         action_type: "send_email",
         priority: "medium",
         parameters: "{}",
+        status: "approved",
+        approval_token: "test-approval-token",
       };
       mockFetch({ action_proposals: [proposal] });
 
@@ -184,7 +190,7 @@ describe("Act Service", () => {
             "Content-Type": "application/json",
             "x-tenant-id": "tenant-1",
           },
-          body: JSON.stringify({ action_proposal_id: "p-1" }),
+          body: JSON.stringify({ action_proposal_id: "p-1", approval_token: "test-approval-token" }),
         },
         env()
       );
