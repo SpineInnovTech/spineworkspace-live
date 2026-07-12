@@ -110,6 +110,17 @@ export interface MutationResult {
   readonly updatedAt: string;
 }
 
+export interface RequestResult<T = unknown> {
+  readonly data: T;
+  readonly provenance: {
+    readonly route: string;
+    readonly baseUrl: string;
+    readonly service: string;
+    readonly transport: string;
+    readonly requestedAt: string;
+  };
+}
+
 export interface Proposal {
   readonly id: string;
   readonly entityId: string;
