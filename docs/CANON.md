@@ -61,7 +61,8 @@ drift when you touch it. If a Tier B doc and Canon disagree, Canon wins.
 | Feature specs                 | `.kiro/specs/**`                                              | the relevant Tier A doc                      |
 | Public / marketing / GTM      | `docs/public/**`                                              | `PRODUCT_ARCHITECTURE.md` (identity, naming) |
 | Design specs                  | `docs/public/design/**`                                       | `PROJECTION_MODEL.md`, journey blueprint     |
-| Developer / operations guides | `docs/internal/operations/**`, `docs/FOLDER_MONITOR_SETUP.md` | `AGENTS.md`, `CF_WIRE_STATUS.md`             |
+|| Developer / operations guides | `docs/internal/operations/**`, `docs/FOLDER_MONITOR_SETUP.md` | `AGENTS.md`, `CF_WIRE_STATUS.md`             |
+|| Frontend creator guide        | `FRONTEND_CREATOR_INSTRUCTIONS.md`                            | Tier A workbench/Twin doctrine               |
 | Product catalog / features    | `docs/public/product/**`                                      | `PRODUCT_ARCHITECTURE.md`                    |
 
 "Knowledge workspace" as a plain-language descriptor is allowed in Tier B; the product **name** is
