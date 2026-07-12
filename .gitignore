@@ -2,7 +2,7 @@
 node_modules/
 .pnpm-store/
 
-# Python (e.g. apps/dev-portal/python-intelligence)
+# Python
 .venv/
 venv/
 __pycache__/
@@ -25,11 +25,18 @@ build/
 .dev.vars
 
 # IDE
+.vscode
+.idea
+.cursor
+
+# OS
 .DS_Store
-*.swp
-*.swo
-*~
-.idea/
+Thumbs.db
+
+# Test artifacts
+playwright-report
+test-results
+.nyc_output
 
 # Logs
 *.log
@@ -38,30 +45,29 @@ npm-debug.log*
 # Cloudflare
 .wrangler/
 
-# Lock files (pnpm only)
+# Lock files
 package-lock.json
 yarn.lock
+bun.lock
+pnpm-lock.yaml
 
 # Coverage
 coverage/
-test-results/
 
-# Firebase (legacy)
+# Firebase
 .firebase/
 .firebaserc
 
-# Migration export (Neon schema dump; run scripts/export-neon-schema.sh)
+# Migration export
 scripts/neon-schema-export.sql
 
-# Legacy/backup (see docs/REPO_STRUCTURE.md §7)
-# Uncomment to ignore backup dirs when you no longer need them in repo:
-# **/src.bak/
+# Legacy/backup
 .aider*
 
-# Cursor IDE config (may contain secrets in MCP env blocks)
+# Cursor MCP config
 .cursor/mcp.json
 
-# direnv (cross-repo isolation)
+# direnv
 .direnv/
 .envrc.local
 .iw/secrets.json
@@ -72,9 +78,23 @@ scripts/neon-schema-export.sql
 .kimi/
 .kiro/
 .opencode/
-.aider*
 .agent-browser/
 .agent-zero/
 .logs/
 
-*.vite.config.*.mjs
+# Vercel
+.vercel
+
+# Next.js auto-generated
+next-env.d.ts
+
+# Build/scratch artifacts
+*.zip
+*.patch
+file-mis/
+
+# Vendored agent skills
+scripts/ai-gateway-demo/.agents/skills/
+
+# Hermes attachments — local working scratch, not repo content
+.hermes/desktop-attachments/
