@@ -209,7 +209,9 @@ secret_name = "ZOHO_CRM_CLIENT_SECRET"
 [vars]
 ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+# (dev) AI Gateway — was integratewise-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 
@@ -250,6 +252,23 @@ service = "integratewise-l2"
 [[services]]
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
+
+
+[[services]]
+binding = "HUB_CONTROLLER"
+service = "hub-controller-api"
+
+[[services]]
+binding = "ADMIN"
+service = "integratewise-admin"
+
+[[services]]
+binding = "BILLING"
+service = "integratewise-billing"
+
+[[services]]
+binding = "TENANTS"
+service = "integratewise-tenants"
 
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher worker not yet deployed.
 # Re-add once folder-watcher is live on Cloudflare.
@@ -304,7 +323,8 @@ route = { pattern = "gateway.test.integratewise.ai", custom_domain = true }
 [env.test.vars]
 ENVIRONMENT = "test"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 
@@ -519,6 +539,23 @@ service = "l2-test"
 binding = "WEBHOOK_INGRESS"
 service = "webhook-ingress-test"
 
+
+[[env.test.services]]
+binding = "HUB_CONTROLLER"
+service = "hub-controller-api"
+
+[[env.test.services]]
+binding = "ADMIN"
+service = "integratewise-admin-staging"
+
+[[env.test.services]]
+binding = "BILLING"
+service = "integratewise-billing-staging"
+
+[[env.test.services]]
+binding = "TENANTS"
+service = "integratewise-tenants-staging"
+
 # NOTE: FOLDER_WATCHER binding removed — folder-watcher-test worker not yet deployed.
 # [[env.test.services]]
 # binding = "FOLDER_WATCHER"
@@ -563,7 +600,8 @@ routes = [
 [env.prod.vars]
 ENVIRONMENT = "prod"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 
@@ -779,6 +817,23 @@ binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
 [[env.prod.services]]
+
+binding = "HUB_CONTROLLER"
+service = "hub-controller-api"
+
+[[env.prod.services]]
+binding = "ADMIN"
+service = "integratewise-admin"
+
+[[env.prod.services]]
+binding = "BILLING"
+service = "integratewise-billing"
+
+[[env.prod.services]]
+binding = "TENANTS"
+service = "integratewise-tenants"
+
+[[env.prod.services]]
 binding = "FOLDER_WATCHER"
 service = "folder-watcher-prod"
 
@@ -810,3 +865,7 @@ id = "d610b2da55bf437ba90444f93077e1c6"
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "integratewise-files-prod"

@@ -45,14 +45,15 @@ export async function handleOutcomeIngestion(
   }
 
   // 2. Idempotency check
-  const existing = await env.D1.prepare(
-    `SELECT id FROM outcome_events WHERE idempotency_key = ?`
-  )
+  const existing = await env.D1.prepare(`SELECT id FROM outcome_events WHERE idempotency_key = ?`)
     .bind(input.idempotency_key)
     .first<{ id: string }>();
 
   if (existing) {
-    return jsonResponse({ error: "Duplicate outcome (idempotency key already processed)", existing_id: existing.id }, 409);
+    return jsonResponse(
+      { error: "Duplicate outcome (idempotency key already processed)", existing_id: existing.id },
+      409
+    );
   }
 
   // 3. Determine target state based on outcome status
@@ -109,7 +110,11 @@ export async function handleOutcomeIngestion(
         memoryProposalId,
         tenantId,
         `Handoff ${input.handoff_id} completed with status: ${input.status}`,
-        JSON.stringify({ handoff_id: input.handoff_id, outcome_event_id: eventId, source: input.source }),
+        JSON.stringify({
+          handoff_id: input.handoff_id,
+          outcome_event_id: eventId,
+          source: input.source,
+        }),
         now,
         now,
         input.handoff_id,
@@ -120,10 +125,13 @@ export async function handleOutcomeIngestion(
     memoryProposalId = null; // Non-blocking
   }
 
-  return jsonResponse({
-    package_state: targetState,
-    memory_proposal_id: memoryProposalId,
-  }, 200);
+  return jsonResponse(
+    {
+      package_state: targetState,
+      memory_proposal_id: memoryProposalId,
+    },
+    200
+  );
 }
 
 function jsonResponse(body: unknown, status: number): Response {

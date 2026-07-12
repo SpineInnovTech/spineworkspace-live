@@ -524,6 +524,10 @@ export class TwinAgent extends VoiceTwin<Env, TwinState> {
       tenantId,
       createdAt: now,
       status: "exported",
+      title:
+        params.workflows && params.workflows.length > 0
+          ? `Execution: ${params.workflows.join(", ").slice(0, 80)}`
+          : "Execution Package",
       // What to execute
       workflows: params.workflows || [],
       tools: params.tools || [],

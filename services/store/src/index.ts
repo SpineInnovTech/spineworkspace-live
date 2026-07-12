@@ -3,6 +3,9 @@
  *
  * Handles file uploads, R2 storage, processing pipeline, and version management.
  * Part of the "Ingestion" Layer of IntegrateWise.
+ *
+ * v3.7 (DECISION 22): Cloudflare-only product plane. File metadata lives in D1
+ * (`files` table); blobs live in R2. Legacy external REST store removed.
  */
 
 import { Hono } from "hono";
@@ -12,7 +15,7 @@ import { secureHeaders } from "hono/secure-headers";
 
 type Bindings = {
   DB: D1Database;
-  // Cloudflare D1 is now the sole source of truth; Supabase support removed.
+  // Cloudflare D1 is now the sole source of truth for file metadata.
   R2_BUCKET: R2Bucket;
   KNOWLEDGE: Fetcher; // Service Binding → integratewise-knowledge
   KNOWLEDGE_SERVICE_URL?: string; // Fallback (deprecated)
@@ -26,54 +29,36 @@ type Variables = {
 };
 
 // ============================================================================
-// v3.6: Supabase REST API Helpers
+// File metadata row (D1 `files` table)
 // ============================================================================
 
-async function supabaseQuery(
-  url: string,
-  key: string,
-  table: string,
-  query: string
-): Promise<any[]> {
-  try {
-    const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-    });
-    if (!res.ok) return [];
-    return res.json();
-  } catch {
-    return [];
-  }
+interface FileRow {
+  id: string;
+  tenant_id: string;
+  name: string;
+  content_type: string | null;
+  size_bytes: number | null;
+  entity_type: string | null;
+  entity_id: string | null;
+  metadata: string | null; // JSON string
+  status: string;
+  created_at: string;
+  updated_at: string;
 }
 
-async function supabaseMutate(
-  url: string,
-  key: string,
-  table: string,
-  method: string,
-  body?: any,
-  query?: string
-): Promise<any> {
+/** Parse the stored metadata JSON string back into an object for API responses. */
+function hydrateFile(row: FileRow): Record<string, unknown> {
+  return {
+    ...row,
+    metadata: row.metadata ? safeParse(row.metadata) : {},
+  };
+}
+
+function safeParse(raw: string): unknown {
   try {
-    const endpoint = query ? `${url}/rest/v1/${table}?${query}` : `${url}/rest/v1/${table}`;
-    const res = await fetch(endpoint, {
-      method,
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) return null;
-    return res.json();
+    return JSON.parse(raw);
   } catch {
-    return null;
+    return {};
   }
 }
 
@@ -122,7 +107,7 @@ app.get("/", (c) =>
 );
 
 /**
- * Initiate file upload
+ * Initiate file upload — records metadata in D1, returns an upload URL.
  */
 app.post("/store/files", async (c) => {
   const tenantId = c.get("tenantId");
@@ -135,24 +120,28 @@ app.post("/store/files", async (c) => {
 
   const { name, content_type, size, metadata } = parsed.data;
   const fileId = crypto.randomUUID();
+  const now = new Date().toISOString();
 
   try {
-    if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-      // D1/R2 is primary for files now.
-      return c.json({ success: true, id: fileId, note: "legacy supabase skipped" });
-    }
-    // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "files", "POST", {
-      id: fileId,
-      tenant_id: tenantId,
-      name,
-      content_type: content_type || "application/octet-stream",
-      size_bytes: size || 0,
-      entity_type: metadata?.entity_type || null,
-      entity_id: metadata?.entity_id || null,
-      metadata: metadata || {},
-      status: "pending_upload",
-    });
+    await c.env.DB.prepare(
+      `INSERT INTO files
+         (id, tenant_id, name, content_type, size_bytes, entity_type, entity_id, metadata, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        fileId,
+        tenantId,
+        name,
+        content_type || "application/octet-stream",
+        size || 0,
+        metadata?.entity_type || null,
+        metadata?.entity_id || null,
+        JSON.stringify(metadata || {}),
+        "pending_upload",
+        now,
+        now
+      )
+      .run();
 
     return c.json({
       success: true,
@@ -167,7 +156,7 @@ app.post("/store/files", async (c) => {
 });
 
 /**
- * Upload file content to R2
+ * Upload file content to R2 (D1 holds metadata).
  */
 app.put("/store/files/:id/upload", async (c) => {
   const tenantId = c.get("tenantId");
@@ -177,40 +166,29 @@ app.put("/store/files/:id/upload", async (c) => {
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
   try {
-    // 1. Check if file record exists (v3.6: Query Supabase - SINGLE SOURCE OF TRUTH)
-    if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-      return c.json({ files: [], note: "legacy supabase skipped" });
-    }
-    const files = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
-      "files",
-      `id=eq.${fileId}&tenant_id=eq.${tenantId}&limit=1`
-    );
+    // 1. Check the file record exists (D1)
+    const file = await c.env.DB.prepare(
+      `SELECT name, content_type FROM files WHERE id = ? AND tenant_id = ? LIMIT 1`
+    )
+      .bind(fileId, tenantId)
+      .first<{ name: string; content_type: string | null }>();
 
-    const file = files?.[0] as { name: string; content_type: string } | undefined;
     if (!file) return c.json({ error: "File not found" }, 404);
 
     // 2. Upload to R2
     const r2Key = `${tenantId}/${fileId}/${file.name}`;
     await c.env.R2_BUCKET.put(r2Key, content, {
-      httpMetadata: { contentType: file.content_type },
+      httpMetadata: { contentType: file.content_type || "application/octet-stream" },
     });
 
-    // 3. Update status to ready (v3.6: Update Supabase - SINGLE SOURCE OF TRUTH)
-    await supabaseMutate(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
-      "files",
-      "PATCH",
-      {
-        status: "ready",
-        updated_at: new Date().toISOString(),
-      },
-      `id=eq.${fileId}`
-    );
+    // 3. Update status to ready (D1)
+    await c.env.DB.prepare(
+      `UPDATE files SET status = ?, updated_at = ? WHERE id = ? AND tenant_id = ?`
+    )
+      .bind("ready", new Date().toISOString(), fileId, tenantId)
+      .run();
 
-    // 4. Trigger Knowledge Ingestion (Async)
+    // 4. Trigger Knowledge Ingestion (async)
     c.executionCtx.waitUntil(triggerKnowledgeIngest(c.env, tenantId, fileId, file.name, content));
 
     return c.json({ success: true, file_id: fileId, status: "ready" });
@@ -220,55 +198,40 @@ app.put("/store/files/:id/upload", async (c) => {
 });
 
 /**
- * Get file details
+ * Get file details (D1).
  */
 app.get("/store/files/:id", async (c) => {
   const tenantId = c.get("tenantId");
   const fileId = c.req.param("id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-    return c.json({ error: "Supabase not configured" }, 503);
-  }
+  const file = await c.env.DB.prepare(`SELECT * FROM files WHERE id = ? AND tenant_id = ? LIMIT 1`)
+    .bind(fileId, tenantId)
+    .first<FileRow>();
 
-  // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-  const files = await supabaseQuery(
-    c.env.SUPABASE_URL,
-    c.env.SUPABASE_SERVICE_KEY,
-    "files",
-    `id=eq.${fileId}&tenant_id=eq.${tenantId}&limit=1`
-  );
-
-  const file = files?.[0];
   if (!file) return c.json({ error: "File not found" }, 404);
-  return c.json({ success: true, data: file });
+  return c.json({ success: true, data: hydrateFile(file) });
 });
 
 /**
- * List files
+ * List files (D1).
  */
 app.get("/store/files", async (c) => {
   const tenantId = c.get("tenantId");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SERVICE_KEY) {
-    return c.json({ success: true, data: [] });
-  }
+  const { results } = await c.env.DB.prepare(
+    `SELECT * FROM files WHERE tenant_id = ? ORDER BY created_at DESC`
+  )
+    .bind(tenantId)
+    .all<FileRow>();
 
-  // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-  const files = await supabaseQuery(
-    c.env.SUPABASE_URL,
-    c.env.SUPABASE_SERVICE_KEY,
-    "files",
-    `tenant_id=eq.${tenantId}&order=created_at.desc`
-  );
-
-  return c.json({ success: true, data: files });
+  return c.json({ success: true, data: (results || []).map(hydrateFile) });
 });
 
 /**
  * Gateway-facing upload route: POST /v1/store/upload
- * Handles multipart file upload in a single request.
+ * Handles multipart file upload in a single request (D1 metadata + R2 blob).
  */
 app.post("/v1/store/upload", async (c) => {
   const tenantId = c.get("tenantId");
@@ -283,21 +246,28 @@ app.post("/v1/store/upload", async (c) => {
 
     const metadata = metadataStr ? JSON.parse(metadataStr) : {};
     const fileId = crypto.randomUUID();
+    const now = new Date().toISOString();
 
-    // 1. Record in Supabase (v3.6: SINGLE SOURCE OF TRUTH)
-    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_KEY) {
-      await supabaseMutate(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, "files", "POST", {
-        id: fileId,
-        tenant_id: tenantId,
-        name: file.name,
-        content_type: file.type || "application/octet-stream",
-        size_bytes: file.size,
-        entity_type: metadata.entity_type || null,
-        entity_id: metadata.entity_id || null,
-        metadata,
-        status: "ready",
-      });
-    }
+    // 1. Record metadata in D1
+    await c.env.DB.prepare(
+      `INSERT INTO files
+         (id, tenant_id, name, content_type, size_bytes, entity_type, entity_id, metadata, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        fileId,
+        tenantId,
+        file.name,
+        file.type || "application/octet-stream",
+        file.size,
+        metadata.entity_type || null,
+        metadata.entity_id || null,
+        JSON.stringify(metadata),
+        "ready",
+        now,
+        now
+      )
+      .run();
 
     // 2. Upload to R2
     const r2Key = `${tenantId}/${fileId}/${file.name}`;

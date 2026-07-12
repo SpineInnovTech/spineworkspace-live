@@ -4,7 +4,11 @@ import { cors } from "hono/cors";
 
 type Bindings = {
   DB: D1Database;
+  AI?: Ai;
   KNOWLEDGE_SERVICE_URL?: string;
+  OPENROUTER_API_KEY?: string;
+  SLACK_BOT_TOKEN?: string;
+  SLACK_TRIAGE_CHANNEL?: string;
   ENVIRONMENT?: string;
 };
 
@@ -163,7 +167,7 @@ app.post("/iq/sessions/search", async (c) => {
     return c.json({
       success: true,
       data: {
-        results: [], // Should return results from Vectorize/Supabase
+        results: [], // TODO: return results from Vectorize/AI Search
         query,
         top_k,
         include_memories,
@@ -265,7 +269,7 @@ app.get("/conversations", async (c) => {
     queryStr += ` ORDER BY updated_at DESC LIMIT ? OFFSET ?`;
     params.push(limit, offset);
 
-    const { data: conversations } = await c.env.DB.prepare(queryStr)
+    const { results: conversations } = await c.env.DB.prepare(queryStr)
       .bind(...params)
       .all();
 
@@ -377,22 +381,29 @@ app.patch("/conversations/:id", async (c) => {
   const now = new Date().toISOString();
 
   try {
-    // v3.6: Update Supabase (SINGLE SOURCE OF TRUTH)
-    const updateData: Record<string, any> = {};
+    // DECISION 22 — Cloudflare-only product plane: update D1 directly.
+    const setClauses: string[] = [];
+    const params: any[] = [];
+    if (title !== undefined) {
+      setClauses.push("title = ?");
+      params.push(title);
+    }
+    if (status !== undefined) {
+      setClauses.push("status = ?");
+      params.push(status);
+    }
+    if (metadata !== undefined) {
+      setClauses.push("metadata = ?");
+      params.push(JSON.stringify(metadata));
+    }
+    setClauses.push("updated_at = ?");
+    params.push(now);
 
-    if (title !== undefined) updateData.title = title;
-    if (status !== undefined) updateData.status = status;
-    if (metadata !== undefined) updateData.metadata = metadata;
-    updateData.updated_at = now;
-
-    await supabaseMutate(
-      c.env.SUPABASE_URL || "",
-      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
-      "ai_conversations",
-      "PATCH",
-      updateData,
-      `id=eq.${conversationId}&tenant_id=eq.${tenantId}&user_id=eq.${userId}`
-    );
+    await c.env.DB.prepare(
+      `UPDATE ai_conversations SET ${setClauses.join(", ")} WHERE id = ? AND tenant_id = ? AND user_id = ?`
+    )
+      .bind(...params, conversationId, tenantId, userId)
+      .run();
 
     return c.json({ success: true });
   } catch (err: any) {
@@ -556,13 +567,11 @@ app.post("/conversations/:id/archive", async (c) => {
         const { triageConversation } = await import("./triage-bot");
         const triageResult = await triageConversation(conversationId, tenantId, userId, {
           DB: c.env.DB,
-          DATABASE_URL: c.env.SUPABASE_URL
-            ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
-            : "",
-          AI: (c.env as any).AI,
-          OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
-          SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,
-          SLACK_TRIAGE_CHANNEL: (c.env as any).SLACK_TRIAGE_CHANNEL,
+          DATABASE_URL: "", // Neon triage_results migration pending — D1 path via env.DB
+          AI: c.env.AI,
+          OPENROUTER_API_KEY: c.env.OPENROUTER_API_KEY,
+          SLACK_BOT_TOKEN: c.env.SLACK_BOT_TOKEN,
+          SLACK_TRIAGE_CHANNEL: c.env.SLACK_TRIAGE_CHANNEL,
         });
         memoryResult = { extracted: triageResult.extracted, saved: triageResult.triageIds };
         console.log(
@@ -830,13 +839,11 @@ app.post("/conversations/:id/extract-memories", async (c) => {
     const { triageConversation } = await import("./triage-bot");
     const triageResult = await triageConversation(conversationId, tenantId, userId, {
       DB: c.env.DB,
-      DATABASE_URL: c.env.SUPABASE_URL
-        ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
-        : "",
-      AI: (c.env as any).AI,
-      OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
-      SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,
-      SLACK_TRIAGE_CHANNEL: (c.env as any).SLACK_TRIAGE_CHANNEL,
+      DATABASE_URL: "", // Neon triage_results migration pending — D1 path via env.DB
+      AI: c.env.AI,
+      OPENROUTER_API_KEY: c.env.OPENROUTER_API_KEY,
+      SLACK_BOT_TOKEN: c.env.SLACK_BOT_TOKEN,
+      SLACK_TRIAGE_CHANNEL: c.env.SLACK_TRIAGE_CHANNEL,
     });
 
     return c.json({
