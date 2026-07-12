@@ -53,7 +53,9 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
 
   const hasResults =
     searchResults &&
-    (searchResults.documents?.length > 0 || searchResults.tasks?.length > 0 || searchResults.metrics?.length > 0)
+    ((searchResults.documents?.length ?? 0) > 0 ||
+      (searchResults.tasks?.length ?? 0) > 0 ||
+      (searchResults.metrics?.length ?? 0) > 0)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

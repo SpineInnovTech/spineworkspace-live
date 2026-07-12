@@ -6,7 +6,7 @@ export interface ToolSelection {
   platform: string[]
 }
 
-export const TOOL_CATALOG: Record<string, any[]> = {
+export const TOOL_CATALOG: Record<keyof ToolSelection, any[]> = {
   ai: [],
   messaging: [],
   payments: [],

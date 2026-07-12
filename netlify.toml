@@ -1,0 +1,13 @@
+# Scoped to apps/live only — never touches backend packages/services.
+# Mirrors the same "pnpm --filter live" scoping used in vercel.json so the
+# frontend's deploy never depends on unrelated packages building cleanly.
+[build]
+  command = "pnpm install --frozen-lockfile && pnpm --filter live build"
+  publish = "apps/live/.next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -144,7 +144,7 @@ export function IntegrationsSelection() {
                             <div className="pt-4 border-t border-slate-200">
                               <p className="text-xs font-semibold text-slate-500 mb-2">Required variables:</p>
                               <div className="flex flex-wrap gap-1">
-                                {tool.envKeys.slice(0, 2).map((key) => (
+                                {tool.envKeys.slice(0, 2).map((key: string) => (
                                   <code key={key} className="text-xs bg-slate-100 px-2 py-1 rounded">
                                     {key}
                                   </code>
