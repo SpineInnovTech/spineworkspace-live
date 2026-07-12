@@ -2,7 +2,7 @@
 # Mirrors the same "pnpm --filter live" scoping used in vercel.json so the
 # frontend's deploy never depends on unrelated packages building cleanly.
 [build]
-  command = "pnpm install --frozen-lockfile && pnpm --filter live build"
+  command = "pnpm install --frozen-lockfile --filter live... && pnpm --filter live build"
   publish = "apps/live/.next"
 
 [build.environment]

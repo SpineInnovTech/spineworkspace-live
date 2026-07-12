@@ -1,6 +1,6 @@
 {
   "buildCommand": "pnpm --filter live build",
-  "installCommand": "pnpm install --frozen-lockfile",
+  "installCommand": "pnpm install --frozen-lockfile --filter live...",
   "outputDirectory": "apps/live/.next",
   "framework": "nextjs"
 }

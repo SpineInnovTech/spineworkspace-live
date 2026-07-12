@@ -12,7 +12,7 @@ language = "nodejs"
 
 [deployment]
 deploymentTarget = "autoscale"
-build = ["sh", "-c", "corepack enable && pnpm install --frozen-lockfile && pnpm --filter live build"]
+build = ["sh", "-c", "corepack enable && pnpm install --frozen-lockfile --filter live... && pnpm --filter live build"]
 run = ["sh", "-c", "pnpm --filter live start"]
 
 [[ports]]
@@ -28,4 +28,4 @@ author = "system"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "corepack enable && pnpm install --frozen-lockfile && pnpm --filter live dev"
+args = "corepack enable && pnpm install --frozen-lockfile --filter live... && pnpm --filter live dev"
