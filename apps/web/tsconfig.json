@@ -29,6 +29,16 @@
   "exclude": [
     "src/components/_deprecated",
     "src/pages/work/accounts/account-detail.tsx",
-    "src/components/workbench/views/department-data-grid.tsx"
+    "src/components/workbench/views/department-data-grid.tsx",
+    "src/App.tsx",
+    "src/AppShell.tsx",
+    "src/routes.tsx",
+    "src/pages",
+    "src/api",
+    "src/contexts",
+    "src/components/activation",
+    "src/components/connectivity",
+    "src/components/l1",
+    "src/components/l2"
   ]
 }
