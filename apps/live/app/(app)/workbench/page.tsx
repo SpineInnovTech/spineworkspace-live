@@ -23,9 +23,8 @@ import { StatusBadge } from "@/components/patterns/status-badge";
 import { ConnectorIcon } from "@/components/patterns/connector-icon";
 import { Sparkline } from "@/components/patterns/sparkline";
 import { DonutStat } from "@/components/patterns/donut-stat";
-import { TwinActionBar } from "@/components/patterns/twin-action-bar";
+import { TwinInsightPanel } from "@/components/patterns/twin-insight-panel";
 import { CapabilityBadges } from "@/components/patterns/capability-badges";
-import { oodaStageMeta } from "@/lib/status-tone";
 import { seedWorkbenchItems } from "@/lib/data/seed/workbench";
 import { seedConnectors } from "@/lib/data/seed/connectors";
 import { seedTwinInsights } from "@/lib/data/seed/twin";
@@ -301,27 +300,12 @@ export default function WorkbenchPage() {
                 ))}
               </div>
 
-              {relatedInsight && (
-                <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
-                      <Sparkles className="size-3.5" />
-                      Twin — {oodaStageMeta[relatedInsight.oodaStage].label}
-                    </div>
-                    <StatusBadge
-                      label={oodaStageMeta[relatedInsight.oodaStage].label}
-                      tone={oodaStageMeta[relatedInsight.oodaStage].tone}
-                      withDot={false}
-                    />
-                  </div>
-                  <p className="mt-1.5 text-sm text-foreground">{relatedInsight.body}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Read directly from Spine — no context needed from you.
-                  </p>
-                </div>
-              )}
-
-              <TwinActionBar entityLabel={selected.title} hasPendingApproval={Boolean(relatedInsight)} className="mt-5" />
+              <TwinInsightPanel
+                entityLabel={selected.title}
+                insight={relatedInsight}
+                observation={`Twin is watching ${selected.title.toLowerCase()} — ${selected.memoryContext[0]?.toLowerCase() ?? "nothing flagged yet"}.`}
+                className="mt-5"
+              />
             </Card>
           ) : (
             <Card className="p-8 text-center text-sm text-muted-foreground">Select an item to see details</Card>
