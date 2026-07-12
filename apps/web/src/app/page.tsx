@@ -1,39 +1,28 @@
 "use client";
 
-import { CustomerZeroRouter, type CanonicalStep, type CustomerZeroState } from "@/components/router/CustomerZeroRouter";
+import { LifecycleRouter, type RuntimeRouterState, type RouterAction, type LifecycleRoute } from "@/components/router/CustomerZeroRouter";
 import { OnboardingFlow, type OnboardingResult } from "@/components/customer-zero/OnboardingFlow";
+import { ConfigurationManager } from "@/components/customer-zero/ConfigurationManager";
 import { AIActivationHub } from "@/components/customer-zero/AIActivationHub";
+import type { TenantRuntimeConfig } from "@/lib/config/tenant-runtime-config";
+import type React from "react";
 
-// Placeholder step components
-function LoginStep({ dispatch }: { dispatch: (step: CanonicalStep) => void }) {
+// ─── Step views ───────────────────────────────────────────────────────────────
+
+function LoginView({ dispatch }: { dispatch: React.Dispatch<RouterAction> }) {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="max-w-md w-full bg-paper rounded-lg border border-border p-8">
-        <h1 className="text-2xl font-bold text-forest mb-2">IntegrateWise</h1>
-        <p className="text-muted-foreground mb-6">Sign in to continue</p>
+        <p className="text-xs font-semibold tracking-widest text-accent uppercase mb-6">IntegrateWise</p>
+        <h1 className="text-2xl font-bold text-forest mb-2">Sign in</h1>
+        <p className="text-muted-foreground mb-8 text-sm">
+          Operational Continuity Infrastructure with Governed Intelligence.
+        </p>
         <button
-          onClick={() => dispatch("onboarding")}
-          className="w-full bg-accent text-white px-4 py-2 rounded font-medium hover:bg-accent/90"
-        >
-          Sign in
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function ConfigurationManagerStep({ dispatch }: { dispatch: (step: CanonicalStep) => void }) {
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="max-w-2xl w-full bg-paper rounded-lg border border-border p-8 text-center">
-        <h1 className="text-2xl font-bold text-forest mb-2">Build My Workspace</h1>
-        <p className="text-muted-foreground mb-8">Configuring your IntegrateWise environment...</p>
-        <div className="inline-block">
-          <div className="w-8 h-8 border-3 border-accent border-t-transparent rounded-full animate-spin" />
-        </div>
-        <button
-          onClick={() => dispatch("activation-hub")}
-          className="mt-8 px-6 py-2 bg-accent text-white rounded font-medium hover:bg-accent/90 block mx-auto"
+          onClick={() =>
+            dispatch({ type: "AUTHENTICATE", tenantId: "tenant_cz_001", userId: "usr_cz_001" })
+          }
+          className="w-full bg-accent text-white px-4 py-2.5 rounded-lg font-medium hover:bg-accent/90 transition-colors"
         >
           Continue
         </button>
@@ -42,72 +31,108 @@ function ConfigurationManagerStep({ dispatch }: { dispatch: (step: CanonicalStep
   );
 }
 
-function PlaceholderStep({ title }: { title: string }) {
+function ActivationView({
+  state,
+  dispatch,
+}: {
+  state: RuntimeRouterState;
+  dispatch: React.Dispatch<RouterAction>;
+}) {
+  const config = state.configuration.compiledConfig;
+  return (
+    <AIActivationHub
+      activationPlan={config?.activationPlan}
+      onSurfaceConnect={(surfaceId) => dispatch({ type: "SURFACE_CONNECTED", surfaceId })}
+      onDiscoveryComplete={(surfaces) => {
+        dispatch({ type: "ACTIVATION_COMPLETE" });
+        dispatch({ type: "DISCOVERY_COMPLETE", itemCount: surfaces.length * 15 });
+      }}
+      onNext={() => dispatch({ type: "ACTIVATION_COMPLETE" })}
+    />
+  );
+}
+
+function PlaceholderView({ route }: { route: LifecycleRoute }) {
+  const labels: Record<string, string> = {
+    discovery:             "Discover Your Context",
+    configuration_review:  "Review Configuration",
+    hydration:             "Hydrating Digital Memory",
+    workbench:             "Your Workbench",
+    error:                 "Something went wrong",
+  };
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-forest mb-2">{title}</h1>
-        <p className="text-muted-foreground">Step implementation coming soon</p>
+        <p className="text-xs font-semibold tracking-widest text-accent uppercase mb-4">{route.replace(/_/g, " ")}</p>
+        <h1 className="text-2xl font-bold text-forest mb-2">{labels[route] ?? route}</h1>
+        <p className="text-muted-foreground text-sm">Implementation in progress.</p>
       </div>
     </div>
   );
 }
 
-// Step router
-function StepRenderer({ state, dispatch }: { state: CustomerZeroState; dispatch: (step: CanonicalStep, data?: any) => void }) {
-  const dispatchStep = (step: CanonicalStep) => dispatch(step);
+// ─── Route renderer ───────────────────────────────────────────────────────────
+// Maps lifecycle route → view. Never branches on profile.id or tenant identity.
 
-  switch (state.currentStep) {
+function RouteRenderer({
+  state,
+  dispatch,
+}: {
+  state: RuntimeRouterState;
+  dispatch: React.Dispatch<RouterAction>;
+}) {
+  switch (state.currentRoute) {
     case "login":
-      return <LoginStep dispatch={dispatchStep} />;
+      return <LoginView dispatch={dispatch} />;
+
     case "onboarding":
       return (
         <OnboardingFlow
           onComplete={(result: OnboardingResult) => {
-            dispatch("configuration-manager", { onboardingData: result });
+            dispatch({ type: "ONBOARDING_COMPLETE", result });
+            dispatch({ type: "CONFIG_COMPILING" });
           }}
-          onCancel={() => dispatch("login")}
+          onCancel={() => {
+            // Allow going back to login (re-auth)
+            dispatch({ type: "NAVIGATE", route: "login" } as any);
+          }}
         />
       );
-    case "configuration-manager":
-      return <ConfigurationManagerStep dispatch={dispatchStep} />;
-    case "activation-hub":
+
+    case "configuration":
+      // ConfigurationManager only renders when onboarding is complete
+      if (!state.onboarding.result) return <PlaceholderView route="configuration" />;
       return (
-        <AIActivationHub
-          onSurfaceConnect={(surface) => console.log("[v0] Connecting AI surface:", surface)}
-          onDiscoveryComplete={(surfaces) => console.log("[v0] Discovered from:", surfaces)}
-          onNext={() => dispatch("ai-discovery")}
+        <ConfigurationManager
+          onboardingResult={state.onboarding.result as OnboardingResult}
+          tenantId={state.identity.tenantId ?? "tenant_unknown"}
+          onConfigReady={(config: TenantRuntimeConfig) =>
+            dispatch({ type: "CONFIG_READY", compiledConfig: config })
+          }
         />
       );
-    case "ai-discovery":
-      return <PlaceholderStep title="Discover Your AI Work" />;
-    case "digital-memory":
-      return <PlaceholderStep title="Build Digital Memory" />;
-    case "continuity-review":
-      return <PlaceholderStep title="Review Your Context" />;
-    case "business-activation":
-      return <PlaceholderStep title="Activate Business Systems" />;
-    case "entity-resolution":
-      return <PlaceholderStep title="Resolve Entities" />;
-    case "continuity-activation":
-      return <PlaceholderStep title="Continuity Activated" />;
+
+    case "activation":
+      return <ActivationView state={state} dispatch={dispatch} />;
+
+    case "discovery":
+    case "configuration_review":
+    case "hydration":
     case "workbench":
-      return <PlaceholderStep title="Your Workbench" />;
-    case "twin":
-      return <PlaceholderStep title="Twin / OODA Loop" />;
+    case "error":
+      return <PlaceholderView route={state.currentRoute} />;
+
     default:
-      return <PlaceholderStep title="Unknown Step" />;
+      return <PlaceholderView route={state.currentRoute} />;
   }
 }
 
+// ─── Entry point ──────────────────────────────────────────────────────────────
+
 export default function Home() {
   return (
-    <CustomerZeroRouter
-      onStateChange={(state) => {
-        console.log("[v0] Customer Zero state:", state);
-      }}
-    >
-      {(state, dispatch) => <StepRenderer state={state} dispatch={dispatch} />}
-    </CustomerZeroRouter>
+    <LifecycleRouter>
+      {(state, dispatch) => <RouteRenderer state={state} dispatch={dispatch} />}
+    </LifecycleRouter>
   );
 }
