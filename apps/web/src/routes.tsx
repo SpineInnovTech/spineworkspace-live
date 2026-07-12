@@ -20,6 +20,10 @@ const MockUnifiedShellPage = React.lazy(() =>
 const WorkbenchAppPage = React.lazy(() =>
   import("@/components/workbench/WorkbenchApp").then((m) => ({ default: m.WorkbenchApp }))
 );
+// Enterprise Activation Hub — no auth required in /dev/activation-hub
+const ActivationHubPage = React.lazy(() =>
+  import("@/components/marketplace/ActivationHub").then((m) => ({ default: m.ActivationHub }))
+);
 const OAuthCallbackPage = React.lazy(
   () => import("@/components/connectivity/connectors/oauth-callback")
 );
@@ -153,6 +157,30 @@ export const router = createBrowserRouter([
         }
       >
         <WorkbenchAppPage />
+      </React.Suspense>
+    ),
+  },
+
+  // Enterprise Activation Hub preview — NO AUTH REQUIRED
+  // Navigate to /dev/activation-hub to preview outcome-led integration hub.
+  // Remove before production.
+  {
+    path: "/dev/activation-hub",
+    element: (
+      <React.Suspense
+        fallback={
+          <div
+            className="min-h-screen flex items-center justify-center"
+            style={{ background: "var(--iw-paper, #f4f0e8)" }}
+          >
+            <div
+              className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: "var(--iw-forest, #1a3a2a)" }}
+            />
+          </div>
+        }
+      >
+        <ActivationHubPage />
       </React.Suspense>
     ),
   },
