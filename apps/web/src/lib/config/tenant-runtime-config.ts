@@ -106,12 +106,35 @@ export interface ActivationPlanEntry {
   state: "ready_to_connect" | "pending_auth" | "connected" | "discovering" | "active";
 }
 
+// ─── Profile ─────────────────────────────────────────────────────────────────
+
+export type OperatingMode =
+  | "founder_operator"
+  | "department_lead"
+  | "individual_contributor"
+  | "customer_success"
+  | "sales_revenue"
+  | "operations"
+  | "business_intelligence"
+  | "engineering";
+
+export type ContinuityScope = "organization" | "department" | "accounts" | "project" | "personal";
+
+export interface ProfileConfig {
+  id: string; // e.g. "customer-zero", "customer-success"
+  operatingMode: OperatingMode;
+  continuityScope: ContinuityScope;
+}
+
 // ─── Root Config ──────────────────────────────────────────────────────────────
 
 export interface TenantRuntimeConfig {
   tenantId: string;
   compiledAt: string;
   version: "1.0";
+
+  // Profile identifies what this config is — the router reads lifecycle, not profile.id
+  profile: ProfileConfig;
 
   identity: IdentityConfig;
   connectivity: ConnectivityConfig;
@@ -125,6 +148,30 @@ export interface TenantRuntimeConfig {
   /** Ordered activation plan produced by the Wiring Resolver. */
   activationPlan: ActivationPlanEntry[];
 }
+
+// ─── Compiled Config Envelope ─────────────────────────────────────────────────
+// The transport wrapper. Lifecycle Router consumes the envelope.
+// Config Manager is the only authority that produces it.
+
+export interface CompiledConfigEnvelope {
+  configId: string;
+  tenantId: string;
+  configVersion: string;
+  schemaVersion: string;
+  sourceIntentVersion: string;
+  compiledAt: string;
+  checksum: string;
+  config: TenantRuntimeConfig;
+}
+
+// ─── Customer Zero canonical config ──────────────────────────────────────────
+// A static reference profile. The WiringResolver produces the real one from onboarding.
+
+export const CUSTOMER_ZERO_PROFILE: ProfileConfig = {
+  id: "customer-zero",
+  operatingMode: "founder_operator",
+  continuityScope: "organization",
+};
 
 // ─── Resolved Runtime Bindings ────────────────────────────────────────────────
 

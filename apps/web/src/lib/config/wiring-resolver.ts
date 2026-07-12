@@ -12,6 +12,9 @@ import type {
   ResolvedRuntime,
   ConnectorBinding,
   ActivationPlanEntry,
+  ProfileConfig,
+  OperatingMode,
+  ContinuityScope,
 } from "./tenant-runtime-config";
 import type { OnboardingResult } from "@/components/customer-zero/OnboardingFlow";
 
@@ -130,6 +133,25 @@ function selectWorkspaceProjection(intent: string): TenantRuntimeConfig["workspa
   }
 }
 
+function resolveProfile(result: OnboardingResult): ProfileConfig {
+  const roleToMode: Record<string, OperatingMode> = {
+    founder_operator:        "founder_operator",
+    department_lead:         "department_lead",
+    individual_contributor:  "individual_contributor",
+  };
+  const intentToScope: Record<string, ContinuityScope> = {
+    operator_continuity: "organization",
+    project_focus:       "project",
+    team_continuity:     "department",
+  };
+
+  return {
+    id: result.continuityIntent === "operator_continuity" ? "customer-zero" : result.continuityIntent.replace(/_/g, "-"),
+    operatingMode: roleToMode[result.operatingRole] ?? "founder_operator",
+    continuityScope: intentToScope[result.continuityIntent] ?? "organization",
+  };
+}
+
 // ─── Compile activation plan ──────────────────────────────────────────────────
 
 function buildActivationPlan(result: OnboardingResult): ActivationPlanEntry[] {
@@ -178,6 +200,7 @@ function buildActivationPlan(result: OnboardingResult): ActivationPlanEntry[] {
 
 export function compileConfig(result: OnboardingResult, tenantId: string): TenantRuntimeConfig {
   const activationPlan = buildActivationPlan(result);
+  const profile = resolveProfile(result);
 
   // Build providers map for connectivity config
   const providers: TenantRuntimeConfig["connectivity"]["providers"] = {};
@@ -189,6 +212,8 @@ export function compileConfig(result: OnboardingResult, tenantId: string): Tenan
     tenantId,
     compiledAt: new Date().toISOString(),
     version: "1.0",
+
+    profile,
 
     identity: {
       provider: "descope",

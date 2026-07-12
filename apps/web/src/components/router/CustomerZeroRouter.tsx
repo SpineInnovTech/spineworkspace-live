@@ -1,76 +1,224 @@
+/**
+ * LifecycleRouter
+ *
+ * General configuration-driven lifecycle router.
+ * Knows only lifecycle state — nothing about tenants, products, or infra choices.
+ *
+ * Customer Zero is one CompiledConfigEnvelope consumed by this router.
+ * Sales, CS, Ops would be different envelopes consumed by the same router.
+ *
+ * Rule: The router resolves lifecycle. Configuration resolves everything else.
+ */
 "use client";
 
-import React, { useState } from "react";
+import React, { useReducer } from "react";
+import type { TenantRuntimeConfig } from "@/lib/config/tenant-runtime-config";
 
-export type CanonicalStep =
+// ─── Lifecycle routes ─────────────────────────────────────────────────────────
+
+export type LifecycleRoute =
   | "login"
   | "onboarding"
-  | "configuration-manager"
-  | "activation-hub"
-  | "ai-discovery"
-  | "digital-memory"
-  | "continuity-review"
-  | "business-activation"
-  | "entity-resolution"
-  | "continuity-activation"
+  | "configuration"
+  | "activation"
+  | "discovery"
+  | "configuration_review"
+  | "hydration"
   | "workbench"
-  | "twin";
+  | "error";
 
-export interface CustomerZeroState {
-  currentStep: CanonicalStep;
-  userId?: string;
-  tenantId?: string;
-  onboardingData?: {
-    operatingRole?: string;
-    workDomains?: string[];
-    aiSurfaces?: string[];
-    continuityIntent?: string;
+// ─── Runtime router state ─────────────────────────────────────────────────────
+
+export interface RuntimeRouterState {
+  identity: {
+    authenticated: boolean;
+    tenantId?: string;
+    userId?: string;
   };
-  connectorState?: {
-    aiConnected: string[];
-    businessConnected: string[];
+
+  onboarding: {
+    complete: boolean;
+    result?: {
+      operatingRole: string;
+      workDomains: string[];
+      aiSurfaces: string[];
+      continuityIntent: string;
+    };
   };
-  memoryState?: {
-    aiContextCount: number;
-    discoveredEntities: number;
+
+  configuration: {
+    status: "missing" | "compiling" | "compiled" | "stale" | "error";
+    compiledConfig?: TenantRuntimeConfig;
   };
+
+  activation: {
+    ready: boolean;
+    activePlanId?: string;
+    connectedSurfaces: string[];
+  };
+
+  discovery: {
+    complete: boolean;
+    requiresReview: boolean;
+    itemCount: number;
+  };
+
+  hydration: {
+    ready: boolean;
+    entityCount: number;
+  };
+
+  currentRoute: LifecycleRoute;
 }
 
-interface CustomerZeroRouterProps {
-  children?: (state: CustomerZeroState, dispatch: (step: CanonicalStep, data?: any) => void) => React.ReactNode;
-  onStateChange?: (state: CustomerZeroState) => void;
+// ─── Actions ──────────────────────────────────────────────────────────────────
+
+export type RouterAction =
+  | { type: "AUTHENTICATE"; tenantId: string; userId: string }
+  | { type: "ONBOARDING_COMPLETE"; result: RuntimeRouterState["onboarding"]["result"] }
+  | { type: "CONFIG_COMPILING" }
+  | { type: "CONFIG_READY"; compiledConfig: TenantRuntimeConfig }
+  | { type: "CONFIG_ERROR" }
+  | { type: "SURFACE_CONNECTED"; surfaceId: string }
+  | { type: "ACTIVATION_COMPLETE" }
+  | { type: "DISCOVERY_COMPLETE"; itemCount: number }
+  | { type: "HYDRATION_COMPLETE"; entityCount: number }
+  | { type: "NAVIGATE"; route: LifecycleRoute };
+
+// ─── Pure lifecycle routing function ─────────────────────────────────────────
+// This is the only place routing decisions are made.
+// It reads lifecycle state only — never config content.
+
+export function resolveLifecycleRoute(state: RuntimeRouterState): LifecycleRoute {
+  if (!state.identity.authenticated) return "login";
+  if (!state.onboarding.complete) return "onboarding";
+  if (state.configuration.status !== "compiled") return "configuration";
+  if (!state.activation.ready) return "activation";
+  if (!state.discovery.complete) return "discovery";
+  if (state.discovery.requiresReview) return "configuration_review";
+  if (!state.hydration.ready) return "hydration";
+  return "workbench";
 }
 
-export function CustomerZeroRouter({ children, onStateChange }: CustomerZeroRouterProps) {
-  const [state, setState] = useState<CustomerZeroState>({
-    currentStep: "login",
-  });
+// ─── Reducer ──────────────────────────────────────────────────────────────────
 
-  const dispatch = (step: CanonicalStep, data?: any) => {
-    setState((prev) => {
-      const next = { ...prev, currentStep: step, ...data };
-      onStateChange?.(next);
-      return next;
-    });
-  };
+const INITIAL_STATE: RuntimeRouterState = {
+  identity: { authenticated: false },
+  onboarding: { complete: false },
+  configuration: { status: "missing" },
+  activation: { ready: false, connectedSurfaces: [] },
+  discovery: { complete: false, requiresReview: false, itemCount: 0 },
+  hydration: { ready: false, entityCount: 0 },
+  currentRoute: "login",
+};
 
-  if (children) {
-    return <>{children(state, dispatch)}</>;
+function routerReducer(state: RuntimeRouterState, action: RouterAction): RuntimeRouterState {
+  let next: RuntimeRouterState;
+
+  switch (action.type) {
+    case "AUTHENTICATE":
+      next = {
+        ...state,
+        identity: { authenticated: true, tenantId: action.tenantId, userId: action.userId },
+      };
+      break;
+
+    case "ONBOARDING_COMPLETE":
+      next = {
+        ...state,
+        onboarding: { complete: true, result: action.result },
+      };
+      break;
+
+    case "CONFIG_COMPILING":
+      next = {
+        ...state,
+        configuration: { status: "compiling" },
+      };
+      break;
+
+    case "CONFIG_READY":
+      next = {
+        ...state,
+        configuration: { status: "compiled", compiledConfig: action.compiledConfig },
+      };
+      break;
+
+    case "CONFIG_ERROR":
+      next = {
+        ...state,
+        configuration: { status: "error" },
+      };
+      break;
+
+    case "SURFACE_CONNECTED":
+      next = {
+        ...state,
+        activation: {
+          ...state.activation,
+          connectedSurfaces: [...state.activation.connectedSurfaces, action.surfaceId],
+        },
+      };
+      break;
+
+    case "ACTIVATION_COMPLETE":
+      next = {
+        ...state,
+        activation: { ...state.activation, ready: true },
+      };
+      break;
+
+    case "DISCOVERY_COMPLETE":
+      next = {
+        ...state,
+        discovery: { complete: true, requiresReview: action.itemCount > 50, itemCount: action.itemCount },
+      };
+      break;
+
+    case "HYDRATION_COMPLETE":
+      next = {
+        ...state,
+        hydration: { ready: true, entityCount: action.entityCount },
+      };
+      break;
+
+    case "NAVIGATE":
+      return { ...state, currentRoute: action.route };
+
+    default:
+      return state;
   }
 
-  return (
-    <div className="min-h-screen bg-background p-4">
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-paper rounded-lg border border-border p-8 text-center">
-          <h1 className="text-2xl font-bold text-forest mb-4">IntegrateWise</h1>
-          <p className="text-muted-foreground">
-            Step: {state.currentStep}
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            Router ready. Implement steps at: /components/customer-zero/
-          </p>
-        </div>
-      </div>
-    </div>
-  );
+  // After any state mutation, re-resolve the current route
+  return { ...next, currentRoute: resolveLifecycleRoute(next) };
 }
+
+// ─── LifecycleRouter component ────────────────────────────────────────────────
+
+interface LifecycleRouterProps {
+  children: (state: RuntimeRouterState, dispatch: React.Dispatch<RouterAction>) => React.ReactNode;
+  onRouteChange?: (route: LifecycleRoute, state: RuntimeRouterState) => void;
+}
+
+export function LifecycleRouter({ children, onRouteChange }: LifecycleRouterProps) {
+  const [state, dispatch] = useReducer(routerReducer, INITIAL_STATE);
+
+  const trackedDispatch: React.Dispatch<RouterAction> = (action) => {
+    dispatch(action);
+  };
+
+  // Notify on route changes via effect would require useEffect;
+  // keep the component pure — consumers observe via state.currentRoute.
+
+  return <>{children(state, trackedDispatch)}</>;
+}
+
+// ─── Legacy re-export — keeps old import paths working during migration ────────
+// Remove once page.tsx and all callers are updated to LifecycleRouter.
+
+/** @deprecated Use LifecycleRouter */
+export const CustomerZeroRouter = LifecycleRouter;
+/** @deprecated Use RuntimeRouterState */
+export type CustomerZeroState = RuntimeRouterState;
+/** @deprecated Use LifecycleRoute */
+export type CanonicalStep = LifecycleRoute;
