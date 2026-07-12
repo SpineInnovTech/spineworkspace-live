@@ -77,6 +77,12 @@ export interface GovernanceAdapter {
   reject(proposalId: string): Promise<{ success: boolean; id: string; updatedAt: string }>;
 }
 
+export interface KnowledgeAdapter {
+  search(query: string): Promise<readonly { id: string; entityId?: string; kind: string; body: string; createdAt: string }[]>;
+  documents(query: string): Promise<readonly { id: string; name: string; mimeType: string; sizeBytes: number; url: string; createdAt: string }[]>;
+  sessions(query: string): Promise<readonly { id: string; entityId?: string; title: string; startedAt: string; endedAt?: string }[]>;
+}
+
 export interface StorageAdapter {
   upload(file: File, metadata?: Record<string, string>): Promise<{ item: { id: string; name: string; mimeType: string; sizeBytes: number; url: string } }>;
   list(query?: { prefix?: string; limit?: number }): Promise<readonly { id: string; name: string; mimeType: string; sizeBytes: number; url: string }[]>;
