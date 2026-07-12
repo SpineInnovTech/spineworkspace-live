@@ -22,15 +22,6 @@ vi.mock("@neondatabase/serverless", () => ({
   neon: mockNeon,
 }));
 
-vi.mock("./audit", () => ({
-  logDecision: async (_env: any, entry: any, _key: string) => ({
-    id: "audit-001",
-    ...entry,
-    created_at: new Date().toISOString(),
-    signature: "mock-signature",
-  }),
-}));
-
 // Import after mocking
 import {
   canExecute,
@@ -45,7 +36,13 @@ import type { Policy, ActionCheck, CheckResult, CreatePolicy } from "./types";
 
 // Mock Env for D1-based audit calls
 const mockEnv = {
-  D1: {} as D1Database,
+  D1: {
+    prepare: vi.fn(() => ({
+      bind: vi.fn(() => ({
+        run: vi.fn(() => Promise.resolve({ success: true })),
+      })),
+    })),
+  } as any,
   SUPABASE_URL: "https://test.supabase.co",
   SUPABASE_SERVICE_KEY: "test-key",
   CACHE: {} as KVNamespace,
@@ -415,13 +412,6 @@ describe("Governance", () => {
 
   describe("approveAction()", () => {
     it("should update action status to approved", async () => {
-      mockSql.mockResolvedValueOnce([
-        {
-          id: "audit-001",
-          decision: "approved",
-        },
-      ]);
-
       // Note: approveAction function should be implemented in the service
       // This test demonstrates the expected behavior
       const auditResult = await logDecision(
@@ -442,18 +432,6 @@ describe("Governance", () => {
     });
 
     it("should write to audit log", async () => {
-      mockSql.mockResolvedValueOnce([
-        {
-          id: "audit-001",
-          tenant_id: "tenant-001",
-          action_id: "action-001",
-          user_id: "user-001",
-          decision: "approved",
-          reason: "Complies with policy",
-          created_at: new Date().toISOString(),
-        },
-      ]);
-
       const auditEntry = await logDecision(
         mockEnv,
         {
@@ -479,15 +457,6 @@ describe("Governance", () => {
 
   describe("rejectAction()", () => {
     it("should update action status to rejected", async () => {
-      // Mock audit log write for rejection
-      mockSql.mockResolvedValueOnce([
-        {
-          id: "audit-001",
-          decision: "rejected",
-          reason: "Does not meet compliance requirements",
-        },
-      ]);
-
       const auditResult = await logDecision(
         mockEnv,
         {
@@ -524,19 +493,6 @@ describe("Governance", () => {
     });
 
     it("should write to audit log on rejection", async () => {
-      mockSql.mockResolvedValueOnce([
-        {
-          id: "audit-002",
-          tenant_id: "tenant-001",
-          action_id: "action-002",
-          user_id: "user-002",
-          decision: "rejected",
-          reason: "Exceeds budget limit",
-          action_type: "billing.expense.approve",
-          created_at: new Date().toISOString(),
-        },
-      ]);
-
       const auditEntry = await logDecision(
         mockEnv,
         {
@@ -644,21 +600,6 @@ describe("Governance", () => {
 
   describe("Audit Logging", () => {
     it("should log governance decisions with all fields", async () => {
-      mockSql.mockResolvedValueOnce([
-        {
-          id: "audit-001",
-          tenant_id: "tenant-001",
-          action_id: "action-001",
-          policy_id: "policy-001",
-          user_id: "user-001",
-          decision: "allowed",
-          reason: "Policy check passed",
-          action_type: "billing.invoice.create",
-          metadata: { client_ip: "192.168.1.1" },
-          created_at: new Date().toISOString(),
-        },
-      ]);
-
       const result = await logDecision(
         mockEnv,
         {
@@ -674,24 +615,17 @@ describe("Governance", () => {
         "test-signature-key"
       );
 
-      expect(result.id).toBe("audit-001");
+      expect(result.id).toBeDefined();
       expect(result.tenant_id).toBe("tenant-001");
       expect(result.decision).toBe("allowed");
       expect(result.metadata).toEqual({ client_ip: "192.168.1.1" });
+      expect(result.signature).toBeDefined();
     });
 
     it("should support all decision types", async () => {
       const decisions = ["allowed", "denied", "approved", "rejected", "auto_approved"];
 
       for (const decision of decisions) {
-        mockSql.mockResolvedValueOnce([
-          {
-            id: `audit-${decision}`,
-            decision,
-            created_at: new Date().toISOString(),
-          },
-        ]);
-
         const result = await logDecision(
           mockEnv,
           {
@@ -703,6 +637,7 @@ describe("Governance", () => {
         );
 
         expect(result.decision).toBe(decision);
+        expect(result.signature).toBeDefined();
       }
     });
   });

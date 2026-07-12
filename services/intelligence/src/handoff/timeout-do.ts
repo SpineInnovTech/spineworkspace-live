@@ -86,6 +86,68 @@ export class HandoffTimeoutDO extends DurableObject {
         timestamp: now,
       }));
       // CZ escalation logic can be extended here
+    if (url.pathname === "/schedule" && request.method === "POST") {
+      const body = (await request.json()) as TimeoutState;
+
+      // Store package metadata for alarm handler
+      await this.ctx.storage.put("timeout_state", body);
+
+      // Schedule alarm
+      const alarmTime = Date.now() + body.timeout_seconds * 1000;
+      await this.ctx.storage.setAlarm(alarmTime);
+
+      return new Response(
+        JSON.stringify({
+          scheduled: true,
+          package_id: body.package_id,
+          alarm_at: new Date(alarmTime).toISOString(),
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    if (url.pathname === "/cancel" && request.method === "POST") {
+      // Cancel alarm (outcome arrived before timeout)
+      await this.ctx.storage.deleteAlarm();
+      await this.ctx.storage.delete("timeout_state");
+
+      return new Response(JSON.stringify({ cancelled: true }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response("Not Found", { status: 404 });
+  }
+
+  async alarm(): Promise<void> {
+    const state = await this.ctx.storage.get<TimeoutState>("timeout_state");
+    if (!state) return; // Already cancelled or processed
+
+    const { package_id, tenant_id, tenant_class } = state;
+
+    // Check if package is still in AWAITING_OUTCOME
+    const pkg = await this.env.D1.prepare(`SELECT state FROM handoff_packages WHERE package_id = ?`)
+      .bind(package_id)
+      .first<{ state: string }>();
+
+    if (!pkg || pkg.state !== "AWAITING_OUTCOME") {
+      // Already moved on — outcome arrived before alarm
+      await this.ctx.storage.delete("timeout_state");
+      return;
+    }
+
+    if (tenant_class === "customer_zero") {
+      // Customer Zero: notify escalation per policy (no hard fail)
+      console.warn(
+        JSON.stringify({
+          event: "handoff_timeout",
+          action: "cz_escalation",
+          package_id,
+          tenant_id,
+          timestamp: new Date().toISOString(),
+        })
+      );
+      // Future: emit signal via INTELLIGENCE binding for CZ escalation queue
       return;
     }
 
@@ -107,6 +169,29 @@ export class HandoffTimeoutDO extends DurableObject {
       reason: "outcome_timeout",
       timestamp: now,
     }));
+    await this.env.D1.prepare(
+      `INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at)
+       VALUES (?, ?, 'AWAITING_OUTCOME', 'FAILED', 'timeout_do', 'outcome_timeout', ?)`
+    )
+      .bind(logId, package_id, now)
+      .run();
+
+    await this.env.D1.prepare(
+      `UPDATE handoff_packages SET state = 'FAILED', updated_at = ? WHERE package_id = ?`
+    )
+      .bind(now, package_id)
+      .run();
+
+    console.error(
+      JSON.stringify({
+        event: "handoff_timeout",
+        action: "failed_external",
+        package_id,
+        tenant_id,
+        reason: "outcome_timeout",
+        timestamp: now,
+      })
+    );
 
     // Cleanup
     await this.ctx.storage.deleteAll();

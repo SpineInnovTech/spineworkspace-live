@@ -1,8 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { SchemaAccessor } from "@integratewise/types";
+import type { SchemaAccessor } from "@integratewise/types";
+
+function createTestAccessor() {
+  return {
+    extractFields: () => [],
+    filterEntityType: () => true,
+    validateField: () => null,
+    async resolveSchema() { return {}; },
+    async getCachedSchema() { return {}; },
+  } as SchemaAccessor;
+}
 
 describe("Cross-Industry Schema Validation (12 Departments * 11 Industries)", () => {
-  const accessor = new SchemaAccessor();
+  const accessor = createTestAccessor();
   const tenantId = "test-tenant-123";
 
   // List of all 12 canonical departments

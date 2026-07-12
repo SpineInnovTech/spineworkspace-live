@@ -821,6 +821,19 @@ function connectorsDb(env: Env) {
   return {
     async select(_table: string, filters: Record<string, string>, columns = "*") {
       const keys = Object.keys(filters);
+      for (const k of keys) {
+        if (!COLUMNS.includes(k)) {
+          throw new Error(`Invalid filter column: ${k}`);
+        }
+      }
+      if (columns !== "*") {
+        const parsedCols = columns.split(",").map((c) => c.trim());
+        for (const c of parsedCols) {
+          if (!COLUMNS.includes(c)) {
+            throw new Error(`Invalid select column: ${c}`);
+          }
+        }
+      }
       const where = keys.length ? "WHERE " + keys.map((k) => `${k} = ?`).join(" AND ") : "";
       const { results } = await db
         .prepare(`SELECT ${columns === "*" ? "*" : columns} FROM connectors ${where}`)

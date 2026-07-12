@@ -12,7 +12,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",
     "@integratewise/tenancy": "workspace:*",
-    "hono": "^4.12.4"
+    "hono": "^4.12.4",
+    "jose": "^5.9.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

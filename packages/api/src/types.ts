@@ -4,6 +4,10 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
   ENVIRONMENT: string;
+<<<<<<< HEAD
+=======
+  JWT_SECRET?: string;
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   // Webhook secrets
   HUBSPOT_CLIENT_SECRET?: string;
   LINKEDIN_CLIENT_SECRET?: string;
@@ -12,6 +16,17 @@ export interface Env {
   PIPEDRIVE_WEBHOOK_TOKEN?: string;
   META_VERIFY_TOKEN?: string;
   WHATSAPP_VERIFY_TOKEN?: string;
+<<<<<<< HEAD
+=======
+  // Billing & checkout
+  CHECKOUT_RETURN_URL?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  RAZORPAY_WEBHOOK_SECRET?: string;
+  RAZORPAY_PLAN_ID?: string;
+  PHONEPE_WEBHOOK_SECRET?: string;
+  CASHFREE_WEBHOOK_SECRET?: string;
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 }
 
 export type EntityType =
@@ -122,3 +137,60 @@ export interface CommandResult {
   message: string;
   data?: unknown;
 }
+<<<<<<< HEAD
+=======
+
+export interface OnboardingSession {
+  id: string;
+  user_id: string;
+  tenant_id: string;
+  status: "in_progress" | "completed" | "abandoned";
+  current_step: number;
+  completed_steps: number[];
+  payload: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TenantSpineConfig {
+  tenant_id: string;
+  industry?: string;
+  department?: string;
+  sub_role?: string;
+  user_type?: string;
+  company_size?: string;
+  enabled_entities?: string[];
+  north_star_metric?: string;
+  schema_version: string;
+  governance_posture?: Record<string, unknown>;
+  twin_greeting_id?: string;
+  onboarding_complete: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RBACUser {
+  user_id: string;
+  tenant_id: string;
+  role_id: string;
+  level?: string;
+  scope?: string;
+  created_at: string;
+}
+
+export interface RBACRole {
+  role_id: string;
+  tenant_id: string;
+  name?: string;
+  capabilities?: string[];
+  inherits?: string[];
+  created_at: string;
+}
+
+export interface RBACPermission {
+  perm_id: string;
+  name?: string;
+  scope?: string;
+  gate_posture?: string;
+}
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688

@@ -4,10 +4,10 @@
  * All entities must conform to these schemas with versioning
  */
 
-import { z } from "zod";
+import { z } from "zod"
 
 // Version constant
-export const SPINE_SCHEMA_VERSION = "1.0.0";
+export const SPINE_SCHEMA_VERSION = "1.0.0"
 
 // Common fields schema
 const SpineBaseSchema = z.object({
@@ -35,10 +35,10 @@ const SpineBaseSchema = z.object({
   metadata: z.object({
     raw: z.record(z.unknown()).describe("Original provider payload"),
   }),
-});
+})
 
 // Task Schema
-export const SpineTaskSchema = SpineBaseSchema.extend({
+export const TaskSchema = SpineBaseSchema.extend({
   title: z.string().min(1).max(500),
   description: z.string().optional(),
   status: z.enum(["todo", "in_progress", "blocked", "done", "cancelled"]).default("todo"),
@@ -54,17 +54,12 @@ export const SpineTaskSchema = SpineBaseSchema.extend({
     .enum(["public", "internal", "confidential", "pii"])
     .default("internal")
     .describe("PII classification"),
-});
+})
 
-export type SpineTask = z.infer<typeof SpineTaskSchema>;
-
-/** @deprecated Use SpineTask instead */
-export type Task = SpineTask;
-/** @deprecated Use SpineTaskSchema instead */
-export const TaskSchema = SpineTaskSchema;
+export type Task = z.infer<typeof TaskSchema>
 
 // Note Schema
-export const SpineNoteSchema = SpineBaseSchema.extend({
+export const NoteSchema = SpineBaseSchema.extend({
   title: z.string().min(1).max(500).optional(),
   content: z.string().min(1),
   tags: z.array(z.string()).default([]),
@@ -78,14 +73,9 @@ export const SpineNoteSchema = SpineBaseSchema.extend({
     .default([]),
   format: z.enum(["plain", "markdown", "html"]).default("plain"),
   data_class: z.enum(["public", "internal", "confidential", "pii"]).default("internal"),
-});
+})
 
-export type SpineNote = z.infer<typeof SpineNoteSchema>;
-
-/** @deprecated Use SpineNote instead */
-export type Note = SpineNote;
-/** @deprecated Use SpineNoteSchema instead */
-export const NoteSchema = SpineNoteSchema;
+export type Note = z.infer<typeof NoteSchema>
 
 // Conversation Schema
 export const ConversationSchema = SpineBaseSchema.extend({
@@ -113,9 +103,9 @@ export const ConversationSchema = SpineBaseSchema.extend({
   action_items: z.array(z.string().uuid()).default([]).describe("Linked task IDs"),
   sentiment: z.enum(["positive", "neutral", "negative"]).optional(),
   data_class: z.enum(["public", "internal", "confidential", "pii"]).default("confidential"),
-});
+})
 
-export type Conversation = z.infer<typeof ConversationSchema>;
+export type Conversation = z.infer<typeof ConversationSchema>
 
 // Plan Schema
 export const PlanSchema = SpineBaseSchema.extend({
@@ -141,9 +131,9 @@ export const PlanSchema = SpineBaseSchema.extend({
     })
     .optional(),
   data_class: z.enum(["public", "internal", "confidential", "pii"]).default("internal"),
-});
+})
 
-export type Plan = z.infer<typeof PlanSchema>;
+export type Plan = z.infer<typeof PlanSchema>
 
 // Integration Schema
 export const IntegrationSchema = z.object({
@@ -174,9 +164,9 @@ export const IntegrationSchema = z.object({
   spine_schema_version: z.string().default(SPINE_SCHEMA_VERSION),
   created_at: z.string().datetime(),
   updated_at: z.string().datetime(),
-});
+})
 
-export type Integration = z.infer<typeof IntegrationSchema>;
+export type Integration = z.infer<typeof IntegrationSchema>
 
 // Loader Audit Schema
 export const LoaderAuditSchema = z.object({
@@ -193,9 +183,9 @@ export const LoaderAuditSchema = z.object({
     })
   ),
   duration_ms: z.number().int().min(0),
-});
+})
 
-export type LoaderAudit = z.infer<typeof LoaderAuditSchema>;
+export type LoaderAudit = z.infer<typeof LoaderAuditSchema>
 
 // Loader Result Schema
 export const LoaderResultSchema = z.object({
@@ -206,16 +196,16 @@ export const LoaderResultSchema = z.object({
     until: z.string().datetime(),
   }),
   spine: z.object({
-    tasks: z.array(SpineTaskSchema).default([]),
-    notes: z.array(SpineNoteSchema).default([]),
+    tasks: z.array(TaskSchema).default([]),
+    notes: z.array(NoteSchema).default([]),
     conversations: z.array(ConversationSchema).default([]),
     plans: z.array(PlanSchema).default([]),
     integrations: z.array(IntegrationSchema).default([]),
   }),
   audit: LoaderAuditSchema,
-});
+})
 
-export type LoaderResult = z.infer<typeof LoaderResultSchema>;
+export type LoaderResult = z.infer<typeof LoaderResultSchema>
 
 // Approval Schema
 export const ApprovalSchema = z.object({
@@ -237,56 +227,56 @@ export const ApprovalSchema = z.object({
   approved: z.boolean(),
   created_at: z.string().datetime(),
   expires_at: z.string().datetime().optional(),
-});
+})
 
-export type Approval = z.infer<typeof ApprovalSchema>;
+export type Approval = z.infer<typeof ApprovalSchema>
 
 // Validation utilities
-export function validateTask(data: unknown): SpineTask {
-  return SpineTaskSchema.parse(data);
+export function validateTask(data: unknown): Task {
+  return TaskSchema.parse(data)
 }
 
-export function validateNote(data: unknown): SpineNote {
-  return SpineNoteSchema.parse(data);
+export function validateNote(data: unknown): Note {
+  return NoteSchema.parse(data)
 }
 
 export function validateConversation(data: unknown): Conversation {
-  return ConversationSchema.parse(data);
+  return ConversationSchema.parse(data)
 }
 
 export function validatePlan(data: unknown): Plan {
-  return PlanSchema.parse(data);
+  return PlanSchema.parse(data)
 }
 
 export function validateIntegration(data: unknown): Integration {
-  return IntegrationSchema.parse(data);
+  return IntegrationSchema.parse(data)
 }
 
 export function validateLoaderResult(data: unknown): LoaderResult {
-  return LoaderResultSchema.parse(data);
+  return LoaderResultSchema.parse(data)
 }
 
 export function validateApproval(data: unknown): Approval {
-  return ApprovalSchema.parse(data);
+  return ApprovalSchema.parse(data)
 }
 
 // Safe validation (returns errors instead of throwing)
 export function safeValidateTask(data: unknown) {
-  return SpineTaskSchema.safeParse(data);
+  return TaskSchema.safeParse(data)
 }
 
 export function safeValidateNote(data: unknown) {
-  return SpineNoteSchema.safeParse(data);
+  return NoteSchema.safeParse(data)
 }
 
 export function safeValidateConversation(data: unknown) {
-  return ConversationSchema.safeParse(data);
+  return ConversationSchema.safeParse(data)
 }
 
 export function safeValidatePlan(data: unknown) {
-  return PlanSchema.safeParse(data);
+  return PlanSchema.safeParse(data)
 }
 
 export function safeValidateLoaderResult(data: unknown) {
-  return LoaderResultSchema.safeParse(data);
+  return LoaderResultSchema.safeParse(data)
 }
