@@ -3,6 +3,7 @@ import type {
   ActivationStepStatus,
   ApprovalStatus,
   ConnectionStatus,
+  OodaStage,
   PipelineStageStatus,
   WorkbenchItemPriority,
   WorkbenchItemState,
@@ -51,4 +52,12 @@ export const workbenchPriorityMeta: Record<WorkbenchItemPriority, { label: strin
   normal: { label: "Normal", tone: "info" },
   high: { label: "High", tone: "warning" },
   urgent: { label: "Urgent", tone: "error" },
+};
+
+/** Twin's reasoning loop: Observe → Orient → Decide → Act. */
+export const oodaStageMeta: Record<OodaStage, { label: string; description: string; tone: StatusTone }> = {
+  observe: { label: "Observe", description: "Raw signal read from the Spine", tone: "neutral" },
+  orient: { label: "Orient", description: "Contextualized against workspace history", tone: "info" },
+  decide: { label: "Decide", description: "A course of action is proposed", tone: "warning" },
+  act: { label: "Act", description: "Ready for a governed capability to execute", tone: "brand" },
 };

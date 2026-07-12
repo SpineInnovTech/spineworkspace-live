@@ -218,9 +218,17 @@ export interface ApprovalRequest {
 
 export type TwinInsightKind = "suggestion" | "risk" | "summary" | "automation";
 
+/**
+ * OODA stage (Observe, Orient, Decide, Act) — the Twin's reasoning loop.
+ * Twin never asks the user for context; it observes and orients from
+ * Spine data alone, then proposes a decision for governed action.
+ */
+export type OodaStage = "observe" | "orient" | "decide" | "act";
+
 export interface TwinInsight {
   id: ID;
   kind: TwinInsightKind;
+  oodaStage: OodaStage;
   title: string;
   body: string;
   confidence: number;

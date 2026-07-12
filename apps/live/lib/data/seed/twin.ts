@@ -4,6 +4,7 @@ export const seedTwinInsights: TwinInsight[] = [
   {
     id: "twin_1",
     kind: "risk",
+    oodaStage: "decide",
     title: "Globex Corp renewal likely to slip",
     body: "Support sentiment, usage decline, and an overdue QBR together put renewal probability at 61%, down from 88% last month.",
     confidence: 0.82,
@@ -14,6 +15,7 @@ export const seedTwinInsights: TwinInsight[] = [
   {
     id: "twin_2",
     kind: "suggestion",
+    oodaStage: "orient",
     title: "Initech shows expansion readiness",
     body: "Seat utilization and Slack engagement both crossed expansion thresholds used in your last 6 successful upsells.",
     confidence: 0.74,
@@ -24,6 +26,7 @@ export const seedTwinInsights: TwinInsight[] = [
   {
     id: "twin_3",
     kind: "automation",
+    oodaStage: "act",
     title: "Auto-tagging rule ready to enable",
     body: "Zendesk tickets mentioning 'billing' could be auto-routed based on 94% historical tagging consistency.",
     confidence: 0.65,
@@ -33,6 +36,7 @@ export const seedTwinInsights: TwinInsight[] = [
   {
     id: "twin_4",
     kind: "summary",
+    oodaStage: "observe",
     title: "Weekly workbench digest",
     body: "6 open items, 2 urgent. Umbrella Corp escalation is closest to SLA breach.",
     confidence: 0.97,
