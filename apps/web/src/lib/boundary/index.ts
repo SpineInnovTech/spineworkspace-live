@@ -12,4 +12,4 @@ export { configManager } from "../platform/config-manager";
 export { authAdapter } from "../platform/adapters/auth-adapter";
 export { tenantAdapter } from "../platform/tenant-adapter";
 
-export { httpRequest, apiStream as streamRequest } from "../platform/transport/http-transport";
+export { httpRequest } from "../platform/transport/http-transport";
