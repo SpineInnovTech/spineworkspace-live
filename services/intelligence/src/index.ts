@@ -73,10 +73,13 @@ export interface Env {
   AGENT_COLONY: Workflow;
   TRIAGE_WORKFLOW: Workflow;
   AI: Ai; // Cloudflare Workers AI binding (used by ai-router)
+  AI_SEARCH?: any; // Cloudflare AI Search binding (optional — RAG/semantic sink degrades gracefully when absent; all call sites are guarded)
+  AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id
   AI_SEARCH: any; // Cloudflare AI Search bindings
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
+  AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare account id for the AI Gateway URL
   MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
-  OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
+  OPENROUTER_API_KEY?: string; // DEPRECATED — no longer used; all inference via CF Workers AI binding
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
   /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
@@ -118,7 +121,7 @@ export default {
           components: ["think", "act", "govern", "agents", "ai-router"],
           ai: {
             workers_ai: "available",
-            openrouter: "configured",
+            primary_model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
             gateway: env.AI_GATEWAY_ID || "not-configured",
           },
           ts: Date.now(),
@@ -173,6 +176,106 @@ export default {
       }
     }
 
+    // CF Workers AI chat completions — the canonical reasoning entrypoint.
+    // Called internally by the Twin (gatewayChat → INTELLIGENCE.fetch) and by
+    // the Next.js /api/chat/stream route (via createOpenAI custom baseURL).
+    // Supports both streaming SSE (stream: true) and JSON (stream: false/absent).
+    // All inference via Cloudflare Workers AI binding (env.AI) — no OpenRouter.
+    // OpenAI-compatible chat completions — the Twin's reasoning path.
+    // gatewayChat (iw-agent-runtime) calls this via the INTELLIGENCE binding.
+    // Honors the requested model (default = Grok), routes via AI Gateway → OpenRouter,
+    // and falls back to Workers AI so the Twin never goes dark.
+    if (url.pathname === "/v1/chat/completions" && request.method === "POST") {
+      try {
+        const body = (await request.json()) as {
+          model?: string;
+          messages: Array<{ role: string; content: string }>;
+          temperature?: number;
+          max_tokens?: number;
+          stream?: boolean;
+        };
+
+        // Accept @cf/ model IDs directly; fall back to primary CF model.
+        const requestedModel = body.model?.startsWith("@cf/")
+          ? body.model
+          : "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+
+        // ── Streaming path (SSE) — used by Next.js AI SDK frontend ──────────
+        if (body.stream) {
+          const cfStream = (await env.AI.run(requestedModel as any, {
+            messages: body.messages,
+            max_tokens: body.max_tokens ?? 1500,
+            stream: true,
+          })) as ReadableStream<Uint8Array>;
+
+          // CF Workers AI streaming returns SSE deltas; pass them through
+          // wrapped in an OpenAI-compatible SSE envelope so @ai-sdk/openai
+          // on the Next.js side can parse them.
+          const encoder = new TextEncoder();
+          const transformed = cfStream.pipeThrough(
+            new TransformStream<Uint8Array, Uint8Array>({
+              transform(chunk, controller) {
+                // CF already emits "data: {...}\n\n" lines — pass through as-is.
+                controller.enqueue(chunk);
+              },
+              flush(controller) {
+                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+              },
+            })
+          );
+
+          return new Response(transformed, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/event-stream",
+              "Cache-Control": "no-cache",
+              "Connection": "keep-alive",
+              "Transfer-Encoding": "chunked",
+            },
+          });
+        }
+
+        // ── Non-streaming path — used by internal service bindings ───────────
+        const result = (await env.AI.run(requestedModel as any, {
+          messages: body.messages,
+          max_tokens: body.max_tokens ?? 1500,
+        })) as { response?: string; text?: string };
+
+        const reply = result.response || result.text || "";
+
+        // Return OpenAI-compatible shape so callers don't need to change.
+        return new Response(
+          JSON.stringify({
+            id: `chatcmpl-${Date.now()}`,
+            object: "chat.completion",
+            choices: [{ index: 0, message: { role: "assistant", content: reply }, finish_reason: "stop" }],
+            model: requestedModel,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+        };
+        const { chatCompletion } = await import("./lib/ai-router");
+        const model = body.model || "openrouter/x-ai/grok-4.1-fast";
+        const result = await chatCompletion(env as any, model, body.messages || [], {
+          maxTokens: body.max_tokens,
+          temperature: body.temperature,
+        });
+        return new Response(JSON.stringify(result), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // CF Workers AI Agent endpoint for Twin orchestration.
+    // Replaces OpenRouter agent routing — all inference via Workers AI binding.
+    // Model selection: @cf/meta/llama-3.3-70b-instruct-fp8-fast (primary reasoning),
+    // @cf/deepseek-ai/deepseek-r1-distill-qwen-32b for structured/agentic reasoning.
     // OpenRouter Agent endpoint for Twin orchestration
     if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
       try {
@@ -181,43 +284,36 @@ export default {
           messages: Array<{ role: string; content: string }>;
           temperature?: number;
           max_tokens?: number;
-          transforms?: string[];
-          route?: string;
+          /** "reasoning" → DeepSeek R1; "function" → Mistral Nemo; default → Llama 3.3 70B */
+          tier?: "reasoning" | "function" | "fast" | "code";
         };
 
-        // Use OpenRouter agent routing (ecosystem agent)
-        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://integratewise.ai",
-            "X-Title": "IntegrateWise Twin Orchestrator",
-          },
-          body: JSON.stringify({
-            model: body.model || "openai/gpt-oss-120b:free",
-            messages: body.messages,
-            temperature: body.temperature || 0.7,
-            max_tokens: body.max_tokens || 1000,
-            transforms: body.transforms || ["middleware"],
-            route: body.route || "ecosystem", // Use ecosystem agent
-          }),
-        });
+        // Tier-based model routing — all CF Workers AI models
+        const MODEL_TIERS: Record<string, string> = {
+          reasoning: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+          function: "@cf/mistral/mistral-nemo-instruct-2407",
+          fast: "@cf/meta/llama-3.1-8b-instruct",
+          code: "@cf/qwen/qwen2.5-coder-32b-instruct",
+        };
 
-        if (!response.ok) {
-          throw new Error(`OpenRouter agent failed: ${response.status}`);
-        }
+        const targetModel =
+          (body.model?.startsWith("@cf/") ? body.model : null) ||
+          (body.tier ? MODEL_TIERS[body.tier] : null) ||
+          "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-        const data = (await response.json()) as any;
-        const content = data.choices?.[0]?.message?.content || "";
+        const result = (await env.AI.run(targetModel as any, {
+          messages: body.messages,
+          max_tokens: body.max_tokens ?? 1500,
+        })) as { response?: string; text?: string };
+
+        const content = result.response || result.text || "";
 
         return new Response(
           JSON.stringify({
             success: true,
             content,
-            model: data.model,
-            provider: "openrouter-agent",
-            usage: data.usage,
+            model: targetModel,
+            provider: "cf-workers-ai",
           }),
           {
             status: 200,
@@ -746,10 +842,8 @@ async function storeSignal(
   }
 }
 
-// ============================================================================
-// Knowledge Handler — Edge-fast reads from D1 org_memory
-// ============================================================================
-
+// =====================================================================// Knowledge Handler — Edge-fast reads from D1 org_memory
+// =====================================================================
 async function handleKnowledge(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
@@ -867,10 +961,8 @@ async function handleKnowledge(request: Request, env: Env): Promise<Response> {
   });
 }
 
-// ============================================================================
-// Memory Handler — Edge-fast reads/writes from D1 (personal, conversational, org)
-// ============================================================================
-
+// =====================================================================// Memory Handler — Edge-fast reads/writes from D1 (personal, conversational, org)
+// =====================================================================
 async function handleMemory(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
@@ -1421,10 +1513,8 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
   });
 }
 
-// ============================================================================
-// Swarm Handler — Bulk Data Cleanup Initial Loads
-// ============================================================================
-async function handleSwarm(request: Request, env: Env): Promise<Response> {
+// =====================================================================// Swarm Handler — Bulk Data Cleanup Initial Loads
+// =====================================================================async function handleSwarm(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
 
@@ -1466,10 +1556,8 @@ async function handleSwarm(request: Request, env: Env): Promise<Response> {
   return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
 }
 
-// ============================================================================
-// Triage Workflow Handler — Entry point for Autonomous Cognitive Triage
-// ============================================================================
-async function handleTriage(request: Request, env: any): Promise<Response> {
+// =====================================================================// Triage Workflow Handler — Entry point for Autonomous Cognitive Triage
+// =====================================================================async function handleTriage(request: Request, env: any): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
 
@@ -1519,10 +1607,8 @@ async function handleTriage(request: Request, env: any): Promise<Response> {
   return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
 }
 
-// ============================================================================
-// Ops Handler — Maintainer writes/reads (sync status in governance_data, metrics in run_data)
-// ============================================================================
-
+// =====================================================================// Ops Handler — Maintainer writes/reads (sync status in governance_data, metrics in run_data)
+// =====================================================================
 async function handleOps(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
@@ -1722,10 +1808,8 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
   });
 }
 
-// ============================================================================
-// L0.5 Operating Layer: Scheduled Cron Triggers
-// ============================================================================
-
+// =====================================================================// L0.5 Operating Layer: Scheduled Cron Triggers
+// =====================================================================
 async function handleMorningBriefTrigger(env: Env): Promise<void> {
   console.log("[Intelligence MorningBrief] Starting 7am brief generation");
 

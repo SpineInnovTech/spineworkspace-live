@@ -100,15 +100,136 @@ print(f"Updated {path}")
 PY
 echo ""
 
-# 5. Verify
+# 5. Cursor (project) — write .cursor/mcp.json + .vscode/mcp.json (stdio bridge + cursor-iw)
+for CURSOR_MCP in "$REPO/.cursor/mcp.json" "$REPO/.vscode/mcp.json"; do
+  mkdir -p "$(dirname "$CURSOR_MCP")"
+  python3 - <<'PY' "$CURSOR_MCP" "$BRIDGE" "$MCP_URL"
+import json, sys, os
+path, bridge, mcp_url = sys.argv[1:4]
+cfg = {}
+if os.path.exists(path):
+    with open(path) as f:
+        try:
+            cfg = json.load(f)
+        except Exception:
+            cfg = {}
+# Support both Cursor (mcpServers) and VSCode-style (servers) shapes
+key = "mcpServers" if "mcpServers" in cfg or not cfg.get("servers") else "servers"
+servers = cfg.setdefault(key, {})
+servers["integratewise"] = {
+    "command": "node",
+    "args": [bridge] if key == "mcpServers" else ["scripts/integratewise-mcp-bridge.mjs"],
+    "env": {
+        "INTEGRATEWISE_MCP_URL": mcp_url,
+        "INTEGRATEWISE_TENANT_ID": "integratewise",
+        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+    },
+}
+# Also keep a -full variant for governed writes when user explicitly enables
+servers["integratewise-full"] = {
+    "command": "node",
+    "args": [bridge] if key == "mcpServers" else ["scripts/integratewise-mcp-bridge.mjs"],
+    "env": {
+        "INTEGRATEWISE_MCP_URL": mcp_url,
+        "INTEGRATEWISE_TENANT_ID": "integratewise",
+        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+    },
+}
+with open(path, "w") as f:
+    json.dump(cfg, f, indent=2)
+    f.write("\n")
+print(f"Updated {path}")
+PY
+done
+echo ""
+
+# 6. OpenCode — update its JSON configs (stdio bridge)
+for OPENCODE_CFG in "${HOME}/.config/opencode/opencode.json" "${HOME}/.opencode/opencode.json"; do
+  if [ -f "$OPENCODE_CFG" ] || [ "$OPENCODE_CFG" = "${HOME}/.config/opencode/opencode.json" ]; then
+    mkdir -p "$(dirname "$OPENCODE_CFG")"
+    python3 - <<'PY' "$OPENCODE_CFG" "$BRIDGE" "$MCP_URL"
+import json, sys, os
+path, bridge, mcp_url = sys.argv[1:4]
+cfg = {}
+if os.path.exists(path):
+    with open(path) as f:
+        try:
+            cfg = json.load(f)
+        except Exception:
+            cfg = {}
+mcp = cfg.setdefault("mcp", {})
+mcp["integratewise"] = {
+    "command": "node",
+    "args": [bridge],
+    "env": {
+        "INTEGRATEWISE_MCP_URL": mcp_url,
+        "INTEGRATEWISE_TENANT_ID": "integratewise",
+        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+    },
+    "enabled": True,
+}
+with open(path, "w") as f:
+    json.dump(cfg, f, indent=2)
+    f.write("\n")
+print(f"Updated {path}")
+PY
+  fi
+done
+echo ""
+
+# 6b. Codex.app (OpenAI Codex desktop) — write mcp.json in its support dir (Chromium profile style, mcpServers)
+CODEX_MCP_DIR="${HOME}/Library/Application Support/Codex"
+mkdir -p "$CODEX_MCP_DIR"
+python3 - <<'PY' "$CODEX_MCP_DIR/mcp.json" "$BRIDGE" "$MCP_URL"
+import json, sys
+path, bridge, mcp_url = sys.argv[1:4]
+cfg = {"mcpServers": {}}
+try:
+    with open(path) as f:
+        cfg = json.load(f)
+except:
+    pass
+cfg.setdefault("mcpServers", {})["integratewise"] = {
+    "name": "IntegrateWise (Codex)",
+    "command": "node",
+    "args": [bridge],
+    "env": {
+        "INTEGRATEWISE_MCP_URL": mcp_url,
+        "INTEGRATEWISE_TENANT_ID": "integratewise",
+        "INTEGRATEWISE_CLIENT_ID": "cursor-iw",
+        "NODE_ENV": "production"
+    },
+    "autoApprove": [
+        "kb.list_recent", "kb.get_artifact", "kb.search", "kb.topic_list",
+        "memory.read_conversational", "memory.search_org",
+        "spine.entity.get", "spine.entity.list", "spine.entity.search",
+        "signal.list", "proposal.list", "search.semantic"
+    ],
+    "disabled": False,
+    "description": "Bridge to IntegrateWise Continuity Bridge. Follow IW Agent Continuity Protocol (declare read, use handoffs, KANBAN, bridge only)."
+}
+with open(path, "w") as f:
+    json.dump(cfg, f, indent=2)
+    f.write("\n")
+print(f"Updated {path}")
+PY
+echo " (Codex profile dir: $CODEX_MCP_DIR ; app: /Applications/Codex.app ; restart Codex after changes)"
+echo ""
+
+# 7. Verify
 echo "🧪 Verifying connection..."
 "$REPO/scripts/test-mcp-oauth.sh"
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "Done. Restart your AI tools, then:"
 echo ""
-echo "  Cursor / VS Code  → use .vscode/mcp.json server \"integratewise\""
-echo "                    → OAuth browser flow on first connect"
+echo "  Cursor / VS Code  → project .cursor/mcp.json or .vscode/mcp.json server \"integratewise\""
+echo "                    → uses cursor-iw client + bridge (auto token)"
+echo ""
+echo "  OpenCode          → ~/.config/opencode/opencode.json  (and ~/.opencode)"
+echo "                    → uses stdio bridge + cursor-iw"
+echo "  Codex.app         → ~/Library/Application Support/Codex/mcp.json"
+echo "                    → uses stdio bridge + cursor-iw (auto-written by setup)"
 echo ""
 echo "  Kiro              → server \"integratewise\" (HTTP OAuth)"
 echo "                    → or \"integratewise-cloud\" (stdio bridge)"
@@ -116,4 +237,5 @@ echo ""
 echo "  Kimi              → server \"integratewise\" (stdio bridge)"
 echo ""
 echo "  Token refresh     → ./scripts/mcp-get-token.sh --write-env"
+echo "  (Note: bridge does not need the token env; it fetches via client_id)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

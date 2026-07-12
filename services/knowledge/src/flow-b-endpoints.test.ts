@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { createSearchService } from "./search";
 
+// Mock cloudflare:workers for Vitest run in Node.js
+vi.mock("cloudflare:workers", () => ({
+  DurableObject: class DurableObject {},
+}));
+
 // Mock neon serverless
 vi.mock("@neondatabase/serverless", () => ({
   neon: () => {

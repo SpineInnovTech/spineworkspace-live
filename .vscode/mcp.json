@@ -30,16 +30,23 @@
       "version": "0.30.3"
     },
     "integratewise": {
-      "url": "https://mcp.integratewise.ai/mcp"
-    },
-    "integratewise-cloud": {
       "type": "stdio",
       "command": "node",
       "args": ["scripts/integratewise-mcp-bridge.mjs"],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "${input:integratewise_mcp_url}",
-        "INTEGRATEWISE_MCP_TOKEN": "${input:integratewise_mcp_token}",
-        "INTEGRATEWISE_TENANT_ID": "${input:integratewise_tenant_id}"
+        "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
+        "INTEGRATEWISE_TENANT_ID": "integratewise",
+        "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
+      }
+    },
+    "integratewise-full": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["scripts/integratewise-mcp-bridge.mjs"],
+      "env": {
+        "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
+        "INTEGRATEWISE_TENANT_ID": "integratewise",
+        "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
       }
     },
     "cloudflare": {
@@ -64,19 +71,14 @@
     {
       "id": "integratewise_mcp_url",
       "type": "promptString",
-      "description": "IntegrateWise MCP base URL (default: https://gateway.integratewise.ai/api/v1/connector)",
+      "description": "Optional override for IntegrateWise MCP (leave to use project default https://mcp.integratewise.ai)",
       "default": "https://mcp.integratewise.ai"
-    },
-    {
-      "id": "integratewise_mcp_token",
-      "type": "promptString",
-      "description": "IntegrateWise JWT or MCP key (Bearer token)",
-      "password": true
     },
     {
       "id": "integratewise_tenant_id",
       "type": "promptString",
-      "description": "IntegrateWise tenant ID for tool invocation"
+      "description": "Optional tenant override (default: integratewise)",
+      "default": "integratewise"
     },
     {
       "id": "cloudflare_account_id",

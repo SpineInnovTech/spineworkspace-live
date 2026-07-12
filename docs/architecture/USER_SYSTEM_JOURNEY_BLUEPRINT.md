@@ -5,10 +5,13 @@
 **Date:** June 18, 2026  
 **Status:** Canonical architecture doctrine  
 **Supersedes:** journey sections scattered across README.md, USER_FLOW_AND_VIEWS.md, FRONTEND_LAYER_MAP.md
+**Companion doctrines:** [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md), [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md)
 
 ---
 
 ## 1. The Fundamental Model (User Spec)
+
+All layers below are Workbench projections over governed Adaptive Spine context. No layer owns canonical truth; each layer renders the right projection for the user, Twin, governance, knowledge, or domain purpose.
 
 Every user gets exactly two views — never more:
 
@@ -61,7 +64,7 @@ flowchart TB
         L5["L5 Operations<br/>(Signals + Proposals)"]
         L6["L6 Execution<br/>(Handoff + Playbooks)"]
         L7["L7 Governance<br/>(HARD GATE Approvals)"]
-        
+
         L0 --> L1
         L1 --> L2 & L3 & L4 & L5 & L6 & L7
     end
@@ -131,6 +134,7 @@ flowchart TB
 ```
 
 **Legend**
+
 - **User Layers (left)**: What the human sees and interacts with.
 - **Services (center)**: The active engine (all Cloudflare Workers).
 - **Data Plane (bottom-right)**: 100% Cloudflare (D1 is the Spine of truth).
@@ -138,8 +142,7 @@ flowchart TB
 
 This diagram reflects the locked v3.7 state (DECISION 22/23 + L0–L7 + S1–S12).
 
-See the companion document [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) for exhaustive step-by-step user flows per layer, system stage details (S1–S12), end-to-end examples (onboarding, intelligence→governance→execution loop, Twin hydration), and data invariants.
-```
+See the companion documents [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md) and [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md) for the projection doctrine, exhaustive step-by-step user flows per layer, system stage details (S1–S12), end-to-end examples (onboarding, intelligence→governance→execution loop, Twin hydration), and data invariants.
 
 Backend system stages run underneath (S1–S12).
 
@@ -177,7 +180,7 @@ const LAYER_MODULES = {
   governance,
 };
 const withLayerModules = (map) => ({ ...map, ...LAYER_MODULES });
-```
+````
 
 5. L4–L7 all wrap content in the common `LayerShell` (consistent header, badge "L4"/"L5"/"L6"/"L7", system wire label, design tokens).
 

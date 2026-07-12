@@ -3,7 +3,7 @@
 **Status:** Canonical reference  
 **Last updated:** 2026-06-19  
 **Authority:** Extracted from architecture docs, session handoffs, code, and locked decisions (DECISIONS 18–27)  
-**Companion:** [USER_SYSTEM_JOURNEY_BLUEPRINT.md](USER_SYSTEM_JOURNEY_BLUEPRINT.md) (layers + stages overview + diagram)
+**Companions:** [USER_SYSTEM_JOURNEY_BLUEPRINT.md](USER_SYSTEM_JOURNEY_BLUEPRINT.md) (layers + stages overview + diagram), [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md) (Workbench projection doctrine)
 
 ---
 
@@ -13,7 +13,10 @@
 **System Paths (S1–S12):** The invisible backend engine that makes it possible.
 
 **Core Invariants (locked):**
+
 - All data originates from or projects from the **Spine** (D1 domain partitions).
+- Every user, Twin, governance, knowledge, and domain surface is a **Workbench projection** over governed context.
+- No Workbench owns data, canonical truth, or system-of-record authority.
 - L7 is the **HARD GATE** — no execution without approval token.
 - Three data flows:
   - **Flow A** (structured tools) — repeatable loop.
@@ -27,15 +30,18 @@
 ## 1. User Flows (L0–L7) — Detailed
 
 ### L0 — Onboarding (Spine Context Creation)
+
 **User Intent:** "Connect my world so the AI actually knows my business."
 
 **Detailed Steps (4-step wizard in `apps/web/src/components/activation/onboarding/`):**
+
 1. **Welcome** — Choose useCase (personal | work | business).
 2. **Profile** — Industry, department, company size, role. Produces `activeDomain` (e.g. `CUSTOMER_SUCCESS`) and `CTX_*` context.
 3. **Goals** — Primary objective + workspace name.
 4. **Connect** — OAuth connectors (Nango/MCP). Tagged Flow A/B/C.
 
 **Outcome:**
+
 - `OnboardingData` → `initializeWorkspace({ domain })`
 - Spine Context created (`tenant_spine_config`)
 - 12×11 schema (domain base + industry overlay) resolved
@@ -47,14 +53,17 @@
 **Exit:** User lands at **L1 Workbench** with pre-populated data (not empty dashboard).
 
 **Personal vs Work:**
+
 - Personal always uses `PERSONAL` domain.
 - Work uses the chosen domain.
 
 ### L0.5 — Always-On Operating Layer (Background)
+
 **User Intent:** Never sees this directly. "The system just works and remembers."
 
 **What happens:**
-- `TwinAgent` DO: daily reflection cron (0 5 * * *)
+
+- `TwinAgent` DO: daily reflection cron (0 5 \* \* \*)
 - `TenantBrainDO`: per-tenant signals, 15-min HITL timeouts, pause/resume
 - Folder Watcher DO + continuity watchers
 - Background normalization, memory promotion, audit logging
@@ -64,28 +73,33 @@
 **Surfaces output:** Morning brief in L1, proposals in L2/L5/L7, context for L3.
 
 ### L1 — User Workbench (Primary Daily Surface)
+
 **User Intent:** "Show me my world, filtered to what matters right now."
 
 **Detailed Experience:**
+
 - Left nav: Personal + one Work domain (domain-specific modules).
 - `DOMAIN_CONTENT_MAP` + `LAYER_MODULES` (twin, memory, operations, execution, governance).
 - Creamy projections from Spine (`${domain}_data` via D1-direct or gateway).
 - Design tokens: `--iw-forest`, `--iw-gold`, `iw-` classes.
 - Entity tables, KPI strips, insights cards, quick actions.
 
-**Domain Differentiation:** Only L1 (and L4) are domain-specific. Everything else is shared overlay.
+**Domain Differentiation:** L1 is the User Workbench projected through the active domain. L4 can also be domain-scoped. Everything else is a shared governed overlay or specialized Workbench projection.
 
 **Example (Customer Success domain):**
+
 - Accounts, Success Plans, At-Risk signals, Renewals, Initiatives.
 
-**System Path:** S4 (Entity Resolution) + S5 (Spine Write) + projections (gateway workspace-spine).
+**System Path:** S4 (Entity Resolution) + S5 (Spine Write) + governed Workbench projections (gateway workspace-spine).
 
 **Data Rule:** Never raw connector data. Always Spine projection.
 
 ### L2 — Intelligence Overlay (⌘J Awareness Drawer)
+
 **User Intent:** "What should I pay attention to right now?"
 
 **Detailed Experience:**
+
 - Global hotkey (⌘J) or sidebar trigger.
 - Signals strip (severity, entity-linked).
 - Insights panel, Think results, Govern queue, Evidence.
@@ -95,9 +109,11 @@
 **System Path:** S6 (Intelligence) — signals, think, proposals. Reads from Spine + memory.
 
 ### L3 — Twin Workbench (Reasoning Surface)
+
 **User Intent:** "Talk to the AI that actually knows my context."
 
 **Detailed Experience:**
+
 - Full chat + reasoning blocks (not just bubbles).
 - Context seeds from L1 entities + L2 signals + L4 memory.
 - Proposes playbooks (never executes directly).
@@ -105,6 +121,7 @@
 - Daily brief, reflection, proposals-in-context.
 
 **Hydration Flow (see Mermaid in blueprint):**
+
 1. Assemble continuity (conversational + org + personal memory).
 2. Activation gate (min memories + promoted count).
 3. Parallel search: aiSearch + conversationalSearch + mcpSearch.
@@ -118,9 +135,11 @@
 **Execution Boundary:** Twin outputs → proposal → L7 gate → L6 handoff.
 
 ### L4 — Knowledge Workbench ("Remember")
+
 **User Intent:** "Find or promote what the organization knows."
 
 **Detailed Experience:**
+
 - Semantic search across org_memory + promoted knowledge.
 - Documents, AI sessions, artifacts.
 - Promote / govern flow (staging → approved → published).
@@ -129,9 +148,11 @@
 **System Path:** S7 (Memory) + governance (S8).
 
 ### L5 — Operations Workbench ("Plan")
+
 **User Intent:** "What's happening and what needs planning?"
 
 **Detailed Experience:**
+
 - Situations board, signals stream.
 - Proposal pipeline (draft → pending → approved).
 - Team / cross-functional views.
@@ -139,14 +160,17 @@
 **System Path:** S6 (Intelligence) + S8 (Governance).
 
 ### L6 — Execution / Handoff Workbench ("Execute")
+
 **User Intent:** "Approved work ready to run or hand off."
 
 **Detailed Experience:**
+
 - Approved queue, running executions, history.
 - Playbook viewer + status.
 - Writeback audit.
 
 **Two Paths (after L7 approval):**
+
 - **Customer Zero (internal):** Direct execution on Spine partitions.
 - **External Customer:** Export canonical Execution Package (JSON). Customer agent runs it. Outcome reported back via `/handoff/outcome`.
 
@@ -155,9 +179,11 @@
 **Hard Gate:** Requires `x-approval-token` from L7.
 
 ### L7 — Governance Workbench ("Govern" — HARD GATE)
+
 **User Intent:** "Review, approve, or reject AI proposals. See the full audit."
 
 **Detailed Experience:**
+
 - Pending approvals queue.
 - Policy editor.
 - Full audit trail (spine_audit_log + governance_data).
@@ -183,6 +209,7 @@ Raw payload intake. Creamy (initial bounded) or delta sync. Sends to `pipeline-p
 
 **S3 — Normalizer (8-stage LLM-in-the-loop)**  
 Implemented in `services/pipeline`:
+
 1. Analyze (schema resolution from `tenant_spine_config`)
 2. Classify
 3. Filter (idempotency, schema membership)
@@ -228,6 +255,7 @@ Record outcomes, update Spine, emit memory events, close the loop.
 ## 3. End-to-End Example Flows
 
 ### Onboarding Flow (L0 → L1 Desk)
+
 1. User completes L0 wizard → `initializeWorkspace`
 2. S1–S2: Connectors registered + creamy job queued
 3. S3–S5: Normalizer processes → Spine populated
@@ -236,6 +264,7 @@ Record outcomes, update Spine, emit memory events, close the loop.
 6. L0.5 background jobs activate
 
 ### Daily Intelligence + Twin Loop (L1 → L2 → L3 → L7 → L6)
+
 1. L1 shows domain dashboard (Spine projections).
 2. L2 (⌘J) surfaces signals from S6.
 3. User opens L3 Twin → hydrated context (S9 + S10).
@@ -245,6 +274,7 @@ Record outcomes, update Spine, emit memory events, close the loop.
 7. Outcome → memory promotion (S7) → future context improved.
 
 ### Governance Enforcement (Always)
+
 - Any proposal path must hit L7.
 - No `x-approval-token` = execution blocked.
 - All actions logged to `spine_audit_log` + governance_data.
@@ -262,6 +292,6 @@ Record outcomes, update Spine, emit memory events, close the loop.
 
 ---
 
-This document is the detailed expansion of the high-level layers and stages. It is derived from the locked blueprint, end-to-end docs, flow traces, handoffs, and code. When in doubt, code + this file + `USER_SYSTEM_JOURNEY_BLUEPRINT.md` are authoritative.
+This document is the detailed expansion of the high-level layers and stages. It is derived from the locked blueprint, end-to-end docs, flow traces, handoffs, and code. When in doubt, code + this file + `USER_SYSTEM_JOURNEY_BLUEPRINT.md` + `WORKBENCH_DOCTRINE.md` are authoritative.
 
 For visual overview, see the Mermaid diagram in the blueprint.

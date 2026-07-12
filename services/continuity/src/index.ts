@@ -1017,7 +1017,10 @@ async function handleTriageRequest(
   }
 }
 
-export default app;
+// Wire both the HTTP app and the continuity-triage queue consumer into the worker.
+// (Previously only `app` was exported, so the queue() handler below was never invoked —
+// the continuity-triage queue had 0 consumers and messages dangled.)
+export default { fetch: app.fetch, queue };
 
 // Export scheduled handler for Cloudflare Workers cron triggers
 export { handleScheduled as scheduled };
