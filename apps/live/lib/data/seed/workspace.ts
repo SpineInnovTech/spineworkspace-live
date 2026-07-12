@@ -15,6 +15,6 @@ export const seedProfile: WorkspaceProfile = {
   workEmail: "alex.smith@acme.com",
   jobTitle: "Customer Success Manager",
   timezone: "(GMT+05:30) Asia/Kolkata",
-  primaryRole: null,
-  goal: "",
+  primaryRole: "customer_success",
+  goal: "Keep every account's health visible without hopping between tools.",
 };

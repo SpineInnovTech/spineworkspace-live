@@ -29,9 +29,10 @@ import { oodaStageMeta } from "@/lib/status-tone";
 import { seedWorkbenchItems } from "@/lib/data/seed/workbench";
 import { seedConnectors } from "@/lib/data/seed/connectors";
 import { seedTwinInsights } from "@/lib/data/seed/twin";
-import { seedWorkspace } from "@/lib/data/seed/workspace";
+import { seedWorkspace, seedProfile } from "@/lib/data/seed/workspace";
 import { workbenchPriorityMeta, workbenchStateMeta } from "@/lib/status-tone";
 import { formatRelativeTime } from "@/lib/format";
+import { categoryLabels, roleCategoryFocus, roleLabels } from "@/lib/role-composition";
 import type { WorkbenchItemState } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +104,19 @@ export default function WorkbenchPage() {
   ];
   const continuityScore = 86;
 
+  const role = seedProfile.primaryRole;
+  const focusCategories = role ? roleCategoryFocus[role] : [];
+  const categoryGroups = useMemo(() => {
+    return focusCategories.map((category) => ({
+      category,
+      label: categoryLabels[category],
+      items: seedWorkbenchItems.filter((item) => {
+        const connector = item.sourceConnectorId ? seedConnectors.find((c) => c.id === item.sourceConnectorId) : undefined;
+        return connector?.category === category;
+      }),
+    }));
+  }, [focusCategories]);
+
   return (
     <PageShell>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -162,6 +176,47 @@ export default function WorkbenchPage() {
           </div>
         </Card>
       </div>
+
+      {role && (
+        <Card className="p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Composed for your role</h2>
+              <p className="text-xs text-muted-foreground">
+                {roleLabels[role]} pulls fields and data from {focusCategories.length} tool categories into this one view.
+              </p>
+            </div>
+            <StatusBadge label={roleLabels[role]} tone="brand" withDot={false} />
+          </div>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {categoryGroups.map(({ category, label, items }) => (
+              <div key={category} className="rounded-xl border border-border p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-foreground">{label}</span>
+                  <span className="text-xs text-muted-foreground">{items.length}</span>
+                </div>
+                <div className="mt-2 space-y-1.5">
+                  {items.slice(0, 3).map((item) => {
+                    const itemConnector = item.sourceConnectorId ? seedConnectors.find((c) => c.id === item.sourceConnectorId) : undefined;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSelectedId(item.id)}
+                        className="flex w-full items-center gap-1.5 truncate text-left text-xs text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {itemConnector && <ConnectorIcon token={itemConnector.logoToken} size="sm" />}
+                        <span className="truncate">{item.title}</span>
+                      </button>
+                    );
+                  })}
+                  {items.length === 0 && <p className="text-xs text-muted-foreground/70">Nothing here yet</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
