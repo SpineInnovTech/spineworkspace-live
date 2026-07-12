@@ -24,6 +24,7 @@ import { ConnectorIcon } from "@/components/patterns/connector-icon";
 import { Sparkline } from "@/components/patterns/sparkline";
 import { DonutStat } from "@/components/patterns/donut-stat";
 import { TwinActionBar } from "@/components/patterns/twin-action-bar";
+import { CapabilityBadges } from "@/components/patterns/capability-badges";
 import { oodaStageMeta } from "@/lib/status-tone";
 import { seedWorkbenchItems } from "@/lib/data/seed/workbench";
 import { seedConnectors } from "@/lib/data/seed/connectors";
@@ -216,6 +217,16 @@ export default function WorkbenchPage() {
                 <span>·</span>
                 <StatusBadge label={workbenchStateMeta[selected.state].label} tone={workbenchStateMeta[selected.state].tone} />
               </div>
+
+              {selectedConnector && (
+                <div className="mt-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {selectedConnector.name} capabilities
+                  </h3>
+                  <p className="mt-1 text-xs text-muted-foreground">What this tool is authorized to read into the Spine.</p>
+                  <CapabilityBadges capabilities={selectedConnector.capabilities} className="mt-2" />
+                </div>
+              )}
 
               <div className="mt-5">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Memory context</h3>

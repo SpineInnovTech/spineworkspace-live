@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ConnectorIcon } from "@/components/patterns/connector-icon";
@@ -31,12 +31,16 @@ export function ConnectorCard({ connector, connection }: ConnectorCardProps) {
           </div>
           <p className="text-sm text-muted-foreground line-clamp-2">{connector.description}</p>
         </div>
-        <div className="mt-4">
+        <div className="mt-4 flex items-center justify-between gap-2">
           {statusMeta ? (
             <StatusBadge label={statusMeta.label} tone={statusMeta.tone} />
           ) : (
             <StatusBadge label="Not connected" tone="neutral" />
           )}
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Zap className="size-3 text-primary" />
+            {connector.capabilities.length} capabilities
+          </span>
         </div>
       </Card>
     </Link>

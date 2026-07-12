@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { ConnectorIcon } from "@/components/patterns/connector-icon";
 import { StatusBadge } from "@/components/patterns/status-badge";
 import { PipelineStageTracker } from "@/components/patterns/pipeline-stage-tracker";
+import { CapabilityBadges } from "@/components/patterns/capability-badges";
 import { seedConnections, seedConnectors } from "@/lib/data/seed/connectors";
 import { buildPipelineRun, pipelineStageOrder } from "@/lib/data/seed/pipeline";
 import { connectionStatusMeta } from "@/lib/status-tone";
@@ -79,11 +80,7 @@ export default function ConnectionDetailPage() {
           <StatusBadge label={statusMeta.label} tone={statusMeta.tone} />
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {connector.capabilities.map((cap) => (
-            <span key={cap} className="rounded-md bg-muted px-2 py-1 text-xs font-mono text-muted-foreground">{cap}</span>
-          ))}
-        </div>
+        <CapabilityBadges capabilities={connector.capabilities} className="mt-5" />
       </Card>
 
       {!isConnected && (
