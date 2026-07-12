@@ -1,0 +1,27 @@
+{
+  "name": "@integratewise/docs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3004 --turbopack",
+    "build": "next build",
+    "start": "next start --port 3004",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@integratewise/ui": "workspace:*",
+    "@integratewise/sdk": "workspace:*",
+    "@integratewise/types": "workspace:*",
+    "next": "15.2.4",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "swr": "^2.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "typescript": "^5"
+  }
+}

@@ -7,6 +7,14 @@
 
 import { describe, it, expect, vi } from "vitest";
 
+// Mock cloudflare:workers for Vitest run in Node.js
+vi.mock("cloudflare:workers", () => ({
+  DurableObject: class DurableObject {},
+  WorkflowEntrypoint: class WorkflowEntrypoint {},
+  WorkflowEvent: class WorkflowEvent {},
+  WorkflowStep: class WorkflowStep {},
+}));
+
 // =============================================================================
 // MOCKS — stub out the sub-services this consolidator imports
 // =============================================================================
@@ -23,7 +31,7 @@ vi.mock("../../govern/src/index", () => ({
   default: { fetch: vi.fn(() => new Response("govern ok")) },
 }));
 
-vi.mock("../../agents/src/index", () => ({
+vi.mock("./agents/index", () => ({
   default: { fetch: vi.fn(() => new Response("agents ok")) },
 }));
 
@@ -37,7 +45,7 @@ const env = {} as any;
 // =============================================================================
 
 describe("Intelligence (Consolidated Worker)", () => {
-  it("should return health check with all 4 components", async () => {
+  it("should return health check with all 5 components", async () => {
     const req = new Request("http://intelligence/health");
     const res = await intelligence.fetch(req, env, ctx);
     const body = (await res.json()) as any;
@@ -45,7 +53,7 @@ describe("Intelligence (Consolidated Worker)", () => {
     expect(res.status).toBe(200);
     expect(body.status).toBe("ok");
     expect(body.service).toBe("intelligence");
-    expect(body.components).toEqual(["think", "act", "govern", "agents"]);
+    expect(body.components).toEqual(["think", "act", "govern", "agents", "ai-router"]);
   });
 
   it("should route /think/* to think service", async () => {

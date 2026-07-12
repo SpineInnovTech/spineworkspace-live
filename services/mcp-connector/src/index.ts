@@ -43,9 +43,6 @@ type Bindings = OAuthAuthServerEnv & {
   MCP_CONNECTOR_API_KEY?: string;
   MCP_IDEMPOTENCY?: KVNamespace;
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
-  // Spine-native routing
   INTELLIGENCE_URL?: string;
   SERVICE_SECRET?: string;
   // Cloudflare Access OAuth
@@ -414,7 +411,8 @@ app.post("/v1/mcp/save_session_memory", async (c) => {
   const log = c.get("log");
   const apiKey = c.req.header("Authorization")?.replace("Bearer ", "") || c.req.header("X-MCP-Key");
 
-  if (!apiKey || apiKey !== c.env.MCP_CONNECTOR_API_KEY) {
+  const mcpApiKey = c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH;
+  if (!apiKey || apiKey !== mcpApiKey) {
     log.warn("Unauthorized session memory capture attempt");
     return c.json({ status: "error", error: "unauthorized" }, 401);
   }
@@ -634,7 +632,8 @@ app.post("/v1/mcp/capture_session", async (c) => {
 
   const apiKey = c.req.header("Authorization")?.replace("Bearer ", "") || c.req.header("X-MCP-Key");
 
-  if (!apiKey || apiKey !== c.env.MCP_CONNECTOR_API_KEY) {
+  const mcpApiKey = c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH;
+  if (!apiKey || apiKey !== mcpApiKey) {
     log.warn("Unauthorized enhanced session capture attempt");
     return c.json({ status: "error", error: "unauthorized", correlation_id: correlationId }, 401);
   }
@@ -914,10 +913,8 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
     isServiceBinding,
     log,
     {
-      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
+      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
-      SUPABASE_URL: c.env.SUPABASE_URL,
-      SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,
       CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
       CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
     },
@@ -982,7 +979,7 @@ app.post("/sse/message", async (c) => {
     isServiceBinding,
     log,
     {
-      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
+      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
       SUPABASE_URL: c.env.SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,

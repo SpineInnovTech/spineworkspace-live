@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { Entity, Metric, Activity, EntityType, EntityStatus, Priority } from "./types";
+=======
+import { Entity, Metric, Activity, EntityType, EntityStatus, Priority, OnboardingSession, TenantSpineConfig, RBACUser, RBACRole } from "./types";
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 
 function generateId(): string {
   return crypto.randomUUID();
@@ -7,6 +11,10 @@ function generateId(): string {
 // Entity CRUD operations
 export async function createEntity(
   db: D1Database,
+<<<<<<< HEAD
+=======
+  tenantId: string,
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   data: Omit<Entity, "id" | "created_at" | "updated_at">
 ): Promise<Entity> {
   const id = generateId();
@@ -15,13 +23,25 @@ export async function createEntity(
   await db
     .prepare(
       `
+<<<<<<< HEAD
     INSERT INTO entities (id, type, title, description, status, priority, category, tags, metadata, parent_id, owner, source, source_id, due_date, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+=======
+    INSERT INTO entities (id, tenant_id, entity_type, entity_key, type, title, description, status, priority, category, tags, metadata, parent_id, owner, source, source_id, due_date, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   `
     )
     .bind(
       id,
+<<<<<<< HEAD
       data.type,
+=======
+      tenantId,
+      data.type,  // entity_type
+      id,        // entity_key
+      data.type, // type
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
       data.title,
       data.description || null,
       data.status || "active",
@@ -116,6 +136,10 @@ export async function deleteEntity(db: D1Database, id: string): Promise<boolean>
 
 export async function listEntities(
   db: D1Database,
+<<<<<<< HEAD
+=======
+  tenantId: string,
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   filters: {
     type?: EntityType;
     status?: EntityStatus;
@@ -126,8 +150,13 @@ export async function listEntities(
     offset?: number;
   } = {}
 ): Promise<Entity[]> {
+<<<<<<< HEAD
   let query = "SELECT * FROM entities WHERE 1=1";
   const values: unknown[] = [];
+=======
+  let query = "SELECT * FROM entities WHERE tenant_id = ?";
+  const values: unknown[] = [tenantId];
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 
   if (filters.type) {
     query += " AND type = ?";
@@ -337,16 +366,26 @@ export async function getActivities(
 }
 
 // Dashboard aggregations
+<<<<<<< HEAD
 export async function getDashboardStats(db: D1Database): Promise<{
+=======
+export async function getDashboardStats(db: D1Database, tenantId: string): Promise<{
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   totalEntities: number;
   byType: Record<string, number>;
   byStatus: Record<string, number>;
   recentActivity: Activity[];
 }> {
   const [total, byType, byStatus, activity] = await Promise.all([
+<<<<<<< HEAD
     db.prepare("SELECT COUNT(*) as count FROM entities").first(),
     db.prepare("SELECT type, COUNT(*) as count FROM entities GROUP BY type").all(),
     db.prepare("SELECT status, COUNT(*) as count FROM entities GROUP BY status").all(),
+=======
+    db.prepare("SELECT COUNT(*) as count FROM entities WHERE tenant_id = ?").bind(tenantId).first(),
+    db.prepare("SELECT type, COUNT(*) as count FROM entities WHERE tenant_id = ? GROUP BY type").bind(tenantId).all(),
+    db.prepare("SELECT status, COUNT(*) as count FROM entities WHERE tenant_id = ? GROUP BY status").bind(tenantId).all(),
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
     getActivities(db, undefined, 10),
   ]);
 
@@ -379,3 +418,310 @@ function parseEntity(row: Record<string, unknown>): Entity {
     updated_at: row.updated_at as string,
   };
 }
+<<<<<<< HEAD
+=======
+
+// ============ Onboarding ============
+export async function createOnboardingSession(
+  db: D1Database,
+  data: {
+    id?: string;
+    user_id: string;
+    tenant_id: string;
+    status?: string;
+    current_step?: number;
+    completed_steps?: number[];
+    payload?: Record<string, unknown>;
+  }
+): Promise<OnboardingSession> {
+  const id = data.id || generateId();
+  const now = new Date().toISOString();
+  const current_step = data.current_step ?? 0;
+  const completed_steps = data.completed_steps ?? [];
+  const payload = data.payload ?? {};
+  const status = data.status || "in_progress";
+
+  await db
+    .prepare(
+      `
+    INSERT INTO onboarding_sessions (id, user_id, tenant_id, status, current_step, completed_steps, payload, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `
+    )
+    .bind(
+      id,
+      data.user_id,
+      data.tenant_id,
+      status,
+      current_step,
+      JSON.stringify(completed_steps),
+      JSON.stringify(payload),
+      now,
+      now
+    )
+    .run();
+
+  return {
+    id,
+    user_id: data.user_id,
+    tenant_id: data.tenant_id,
+    status: status as "in_progress" | "completed" | "abandoned",
+    current_step,
+    completed_steps,
+    payload,
+    created_at: now,
+    updated_at: now,
+  };
+}
+
+export async function getOnboardingSession(
+  db: D1Database,
+  token: string
+): Promise<OnboardingSession | null> {
+  const result = await db
+    .prepare("SELECT * FROM onboarding_sessions WHERE id = ?")
+    .bind(token)
+    .first();
+  if (!result) return null;
+  return parseOnboardingSession(result);
+}
+
+export async function updateOnboardingSession(
+  db: D1Database,
+  token: string,
+  step: number,
+  payload: Record<string, unknown>
+): Promise<OnboardingSession | null> {
+  const now = new Date().toISOString();
+  const session = await getOnboardingSession(db, token);
+  if (!session) return null;
+
+  const completed_steps = [...new Set([...session.completed_steps, step])].sort((a, b) => a - b);
+  const mergedPayload = { ...session.payload, ...payload };
+  const nextStep = Math.min(step + 1, 6);
+
+  await db
+    .prepare(
+      `
+    UPDATE onboarding_sessions
+    SET current_step = ?, completed_steps = ?, payload = ?, updated_at = ?
+    WHERE id = ?
+  `
+    )
+    .bind(nextStep, JSON.stringify(completed_steps), JSON.stringify(mergedPayload), now, token)
+    .run();
+
+  return getOnboardingSession(db, token);
+}
+
+function parseOnboardingSession(row: Record<string, unknown>): OnboardingSession {
+  return {
+    id: row.id as string,
+    user_id: row.user_id as string,
+    tenant_id: row.tenant_id as string,
+    status: row.status as "in_progress" | "completed" | "abandoned",
+    current_step: row.current_step as number,
+    completed_steps: row.completed_steps ? JSON.parse(row.completed_steps as string) : [],
+    payload: row.payload ? JSON.parse(row.payload as string) : {},
+    created_at: row.created_at as string,
+    updated_at: row.updated_at as string,
+  };
+}
+
+// ============ Tenant Spine Config ============
+export async function createTenantSpineConfig(
+  db: D1Database,
+  data: Omit<TenantSpineConfig, "created_at" | "updated_at">
+): Promise<TenantSpineConfig> {
+  const now = new Date().toISOString();
+
+  await db
+    .prepare(
+      `
+    INSERT INTO tenant_spine_config (
+      tenant_id, industry, department, sub_role, user_type, company_size,
+      enabled_entities, north_star_metric, schema_version, governance_posture,
+      twin_greeting_id, onboarding_complete, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `
+    )
+    .bind(
+      data.tenant_id,
+      data.industry || null,
+      data.department || null,
+      data.sub_role || null,
+      data.user_type || null,
+      data.company_size || null,
+      data.enabled_entities ? JSON.stringify(data.enabled_entities) : null,
+      data.north_star_metric || null,
+      data.schema_version || "v2.0",
+      data.governance_posture ? JSON.stringify(data.governance_posture) : null,
+      data.twin_greeting_id || null,
+      data.onboarding_complete ?? 0,
+      now,
+      now
+    )
+    .run();
+
+  return { ...data, created_at: now, updated_at: now };
+}
+
+export async function getTenantSpineConfig(
+  db: D1Database,
+  tenantId: string
+): Promise<TenantSpineConfig | null> {
+  const result = await db
+    .prepare("SELECT * FROM tenant_spine_config WHERE tenant_id = ?")
+    .bind(tenantId)
+    .first();
+  if (!result) return null;
+  return parseTenantSpineConfig(result);
+}
+
+export async function updateTenantSpineConfig(
+  db: D1Database,
+  tenantId: string,
+  data: Partial<TenantSpineConfig>
+): Promise<TenantSpineConfig | null> {
+  const now = new Date().toISOString();
+  const existing = await getTenantSpineConfig(db, tenantId);
+  if (!existing) return null;
+
+  const updates: string[] = [];
+  const values: unknown[] = [];
+
+  if (data.industry !== undefined) {
+    updates.push("industry = ?");
+    values.push(data.industry);
+  }
+  if (data.department !== undefined) {
+    updates.push("department = ?");
+    values.push(data.department);
+  }
+  if (data.sub_role !== undefined) {
+    updates.push("sub_role = ?");
+    values.push(data.sub_role);
+  }
+  if (data.user_type !== undefined) {
+    updates.push("user_type = ?");
+    values.push(data.user_type);
+  }
+  if (data.company_size !== undefined) {
+    updates.push("company_size = ?");
+    values.push(data.company_size);
+  }
+  if (data.enabled_entities !== undefined) {
+    updates.push("enabled_entities = ?");
+    values.push(JSON.stringify(data.enabled_entities));
+  }
+  if (data.north_star_metric !== undefined) {
+    updates.push("north_star_metric = ?");
+    values.push(data.north_star_metric);
+  }
+  if (data.schema_version !== undefined) {
+    updates.push("schema_version = ?");
+    values.push(data.schema_version);
+  }
+  if (data.governance_posture !== undefined) {
+    updates.push("governance_posture = ?");
+    values.push(JSON.stringify(data.governance_posture));
+  }
+  if (data.twin_greeting_id !== undefined) {
+    updates.push("twin_greeting_id = ?");
+    values.push(data.twin_greeting_id);
+  }
+  if (data.onboarding_complete !== undefined) {
+    updates.push("onboarding_complete = ?");
+    values.push(data.onboarding_complete);
+  }
+
+  updates.push("updated_at = ?");
+  values.push(now);
+  values.push(tenantId);
+
+  await db
+    .prepare(`UPDATE tenant_spine_config SET ${updates.join(", ")} WHERE tenant_id = ?`)
+    .bind(...values)
+    .run();
+
+  return getTenantSpineConfig(db, tenantId);
+}
+
+function parseTenantSpineConfig(row: Record<string, unknown>): TenantSpineConfig {
+  return {
+    tenant_id: row.tenant_id as string,
+    industry: row.industry as string | undefined,
+    department: row.department as string | undefined,
+    sub_role: row.sub_role as string | undefined,
+    user_type: row.user_type as string | undefined,
+    company_size: row.company_size as string | undefined,
+    enabled_entities: row.enabled_entities ? JSON.parse(row.enabled_entities as string) : undefined,
+    north_star_metric: row.north_star_metric as string | undefined,
+    schema_version: (row.schema_version as string) || "v2.0",
+    governance_posture: row.governance_posture ? JSON.parse(row.governance_posture as string) : undefined,
+    twin_greeting_id: row.twin_greeting_id as string | undefined,
+    onboarding_complete: (row.onboarding_complete as number) ?? 0,
+    created_at: row.created_at as string,
+    updated_at: row.updated_at as string,
+  };
+}
+
+// ============ RBAC ============
+export async function createRBACUser(
+  db: D1Database,
+  data: Omit<RBACUser, "created_at">
+): Promise<RBACUser> {
+  const now = new Date().toISOString();
+
+  await db
+    .prepare(
+      `
+    INSERT INTO rbac_users (user_id, tenant_id, role_id, level, scope, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `
+    )
+    .bind(data.user_id, data.tenant_id, data.role_id, data.level || null, data.scope || null, now)
+    .run();
+
+  return { ...data, created_at: now };
+}
+
+export async function createRBACRole(
+  db: D1Database,
+  data: Omit<RBACRole, "created_at">
+): Promise<RBACRole> {
+  const now = new Date().toISOString();
+
+  await db
+    .prepare(
+      `
+    INSERT INTO rbac_roles (role_id, tenant_id, name, capabilities, inherits, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `
+    )
+    .bind(
+      data.role_id,
+      data.tenant_id,
+      data.name || null,
+      data.capabilities ? JSON.stringify(data.capabilities) : null,
+      data.inherits ? JSON.stringify(data.inherits) : null,
+      now
+    )
+    .run();
+
+  return { ...data, created_at: now };
+}
+
+export async function getRBACRole(db: D1Database, roleId: string): Promise<RBACRole | null> {
+  const result = await db.prepare("SELECT * FROM rbac_roles WHERE role_id = ?").bind(roleId).first();
+  if (!result) return null;
+  return {
+    role_id: result.role_id as string,
+    tenant_id: result.tenant_id as string,
+    name: result.name as string | undefined,
+    capabilities: result.capabilities ? JSON.parse(result.capabilities as string) : undefined,
+    inherits: result.inherits ? JSON.parse(result.inherits as string) : undefined,
+    created_at: result.created_at as string,
+  };
+}
+>>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688

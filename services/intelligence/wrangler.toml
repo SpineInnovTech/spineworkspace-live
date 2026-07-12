@@ -26,11 +26,11 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-# NOTE: Phase 1 - OpenRouter API key (free tier)
-[[secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# NOTE: OpenRouter removed — all inference via CF Workers AI binding (AI) only.
+# [[secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 # Optional API keys (commented out for Phase 1)
 # [[secrets_store_secrets]]
@@ -65,8 +65,9 @@ secret_name = "OPENROUTER_API_KEY"
 
 [vars]
 ENVIRONMENT = "dev"
-VECTORIZE_INDEX = "intelligence-embeddings"
-AI_GATEWAY_ID = "integratewise-ai-dev"
+VECTORIZE_INDEX = "integratewise-embeddings"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
@@ -191,7 +192,8 @@ route = { pattern = "intelligence.test.integratewise.ai", custom_domain = true }
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "integratewise-ai-test"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
@@ -200,11 +202,11 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 [env.test.ai]
 binding = "AI"
 
-# Secrets Store Secrets for test (Phase 1 - OpenRouter)
-[[env.test.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# OpenRouter removed — all inference via CF Workers AI binding (AI) only.
+# [[env.test.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 # Optional API keys (commented out for Phase 1)
 # [[env.test.secrets_store_secrets]]
@@ -323,7 +325,8 @@ route = { pattern = "intelligence.integratewise.ai", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "integratewise-ai-prod"
+AI_GATEWAY_ID = "iw-cognition"
+AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
@@ -332,11 +335,11 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 [env.prod.ai]
 binding = "AI"
 
-# Secrets Store Secrets for prod (Phase 1 - OpenRouter)
-[[env.prod.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# OpenRouter removed — all inference via CF Workers AI binding (AI) only.
+# [[env.prod.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 # Optional API keys (commented out for Phase 1)
 # [[env.prod.secrets_store_secrets]]

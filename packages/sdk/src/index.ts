@@ -1,3 +1,4 @@
+declare const process: { env: Record<string, string | undefined> };
 /**
  * @integratewise/sdk — IntegrateWise Platform SDK
  * 

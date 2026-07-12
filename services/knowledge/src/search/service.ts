@@ -65,44 +65,6 @@ export interface SearchResponse {
 }
 
 // ============================================================================
-// DB Proxy Helper
-// ============================================================================
-
-async function queryDbProxy(
-  env: any,
-  table: string,
-  method: "GET" | "POST" | "PATCH" | "DELETE",
-  query?: string,
-  payload?: any,
-  headers?: Record<string, string>
-): Promise<any> {
-  const pipeline = env?.PIPELINE;
-  if (!pipeline) {
-    throw new Error("Pipeline service binding not available for db-proxy write");
-  }
-  const response = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      table,
-      method,
-      query,
-      payload,
-      headers,
-    }),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`db-proxy error: ${response.status} - ${errText}`);
-  }
-
-  return response.json();
-}
-
-// ============================================================================
 // Search Service Class
 // ============================================================================
 
@@ -522,21 +484,10 @@ export class SearchService {
 
       if (!sourceChunk) return [];
 
-      // 2. Query Vectorize by chunk_id metadata to fetch the vector, or check if we can query directly
-      // Since Vectorize cannot search by source_id vector directly without vector input, we can fetch
-      // the vector first. Since D1 doesn't have vectors, we fetch the vector from Supabase.
-      const embRes = await queryDbProxy(
-        this.env,
-        "knowledge.chunk_embeddings",
-        "GET",
-        `select=embedding&chunk_id=eq.${chunkId}&limit=1`
-      );
-
-      if (!embRes || embRes.length === 0) return [];
-
-      const embeddingStr = embRes[0].embedding;
-      // parse vector format [1.0, 2.0, ...]
-      const vector: number[] = JSON.parse(embeddingStr);
+      // 2. Fetch the vector directly from Cloudflare Vectorize (Supabase bypass)
+      const getRes = await this.env.VECTORIZE_INDEX.getByIds([chunkId]);
+      if (!getRes || getRes.length === 0) return [];
+      const vector = getRes[0].values;
 
       // 3. Query Vectorize
       const vecRes = await this.env.VECTORIZE_INDEX.query(vector, {
@@ -576,7 +527,7 @@ export class SearchService {
   }
 
   /**
-   * Log search for analytics (via db-proxy)
+   * Log search for analytics directly in Cloudflare D1
    */
   async logSearch(
     tenantId: string,
@@ -588,22 +539,25 @@ export class SearchService {
     userId?: string,
     correlationId?: string
   ): Promise<void> {
+    if (!this.env.DB) return;
     try {
-      await queryDbProxy(this.env, "knowledge.search_history", "POST", undefined, {
-        tenant_id: tenantId,
-        user_id: userId || null,
-        query_text: query,
-        query_embedding: formatForPgVector(queryEmbedding),
-        search_type: searchType,
-        top_k: results.length,
-        result_count: results.length,
-        result_ids: results.map((r) => r.chunkId),
-        relevance_scores: results.map((r) => r.combinedScore),
-        duration_ms: durationMs,
-        correlation_id: correlationId || null,
-      });
+      await this.env.DB.prepare(
+        `INSERT INTO search_history (
+          id, tenant_id, user_id, query_text, search_type, result_count, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          crypto.randomUUID(),
+          tenantId,
+          userId || null,
+          query,
+          searchType,
+          results.length,
+          new Date().toISOString()
+        )
+        .run();
     } catch (err: any) {
-      console.error("Failed to log search history:", err.message);
+      console.error("Failed to log search history in D1:", err.message);
     }
   }
 
