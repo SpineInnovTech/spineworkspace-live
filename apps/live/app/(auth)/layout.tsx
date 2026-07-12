@@ -1,57 +1,50 @@
-import { ReactNode } from 'react';
-import { IntegrateWiseLogo } from '@/components/integratewise-logo';
+import { ReactNode } from "react";
+import { Database, GitCompareArrows, ShieldCheck } from "lucide-react";
+import { BrandMark } from "@/components/patterns/brand-mark";
+
+const highlights = [
+  { icon: Database, title: "Adaptive Spine", body: "One canonical Digital Memory layer across every connected system." },
+  { icon: GitCompareArrows, title: "Continuity Bridge", body: "Context stays synchronized wherever your team works." },
+  { icon: ShieldCheck, title: "Governed by default", body: "Every automated action is policy-checked before it runs." },
+];
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex">
-      {/* Left side - Brand */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 flex-col items-center justify-center p-12">
-        <div className="max-w-md text-center">
-          <div className="flex justify-center mb-8">
-            <IntegrateWiseLogo className="h-16 w-16" />
-          </div>
-          <h1 className="text-4xl font-bold text-white mb-4">IntegrateWise</h1>
-          <p className="text-blue-100 text-lg mb-8">
-            Unified operational workspace for your entire business. One login, infinite possibilities.
+    <div className="flex min-h-screen">
+      {/* Brand panel */}
+      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 p-12 lg:flex">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.12),transparent_45%)]" />
+        <BrandMark size="md" className="relative [&_span]:text-white" />
+        <div className="relative max-w-md">
+          <h1 className="text-4xl font-semibold leading-tight text-white">
+            Total continuity across your tools, teams, and data.
+          </h1>
+          <p className="mt-4 text-indigo-100">
+            One login, one workspace, one governed Digital Memory.
           </p>
-          
-          <div className="space-y-4 text-left text-blue-100">
-            <div className="flex gap-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center flex-shrink-0">
-                <span className="text-white font-bold">✓</span>
+          <div className="mt-10 space-y-5">
+            {highlights.map((h) => (
+              <div key={h.title} className="flex gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                  <h.icon className="size-4.5 text-white" />
+                </div>
+                <div>
+                  <div className="font-medium text-white">{h.title}</div>
+                  <div className="text-sm text-indigo-100/90">{h.body}</div>
+                </div>
               </div>
-              <div>
-                <div className="font-semibold text-white">Connected Data</div>
-                <div className="text-sm">All your systems in one place</div>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center flex-shrink-0">
-                <span className="text-white font-bold">✓</span>
-              </div>
-              <div>
-                <div className="font-semibold text-white">AI-Powered Insights</div>
-                <div className="text-sm">Intelligent automation at scale</div>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center flex-shrink-0">
-                <span className="text-white font-bold">✓</span>
-              </div>
-              <div>
-                <div className="font-semibold text-white">Role-Based Workspaces</div>
-                <div className="text-sm">Custom experiences for every team</div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
+        <p className="relative text-xs text-indigo-100/70">Your data stays yours. We never sell or share it.</p>
       </div>
 
-      {/* Right side - Form */}
-      <div className="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 bg-white">
-        <div className="w-full max-w-md">
-          {children}
+      {/* Form panel */}
+      <div className="flex w-full flex-col items-center justify-center bg-background p-6 lg:w-1/2 lg:p-8">
+        <div className="mb-8 lg:hidden">
+          <BrandMark size="md" />
         </div>
+        <div className="w-full max-w-md">{children}</div>
       </div>
     </div>
   );

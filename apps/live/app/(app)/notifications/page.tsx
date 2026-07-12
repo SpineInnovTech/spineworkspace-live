@@ -1,69 +1,73 @@
-'use client';
-import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Bell, CheckCircle2, AlertCircle, XCircle } from 'lucide-react';
+"use client";
 
-type Notification = { id: string; title: string; description: string; status: 'info' | 'success' | 'warning' | 'error'; timestamp: string };
+import { useMemo, useState } from "react";
+import { CheckCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader, PageShell } from "@/components/patterns/page-header";
+import { NotificationItem } from "@/components/patterns/notification-item";
+import { seedNotifications } from "@/lib/data/seed/notifications";
+import type { AppNotification, NotificationKind } from "@/lib/data/types";
 
-const MOCK_NOTIFICATIONS: Notification[] = [
-  { id: '1', title: 'Salesforce connected', description: 'Connected successfully with read access.', status: 'success', timestamp: '2 min ago' },
-  { id: '2', title: 'Governance review pending', description: 'Proposal #1024 requires approval.', status: 'warning', timestamp: '18 min ago' },
-  { id: '3', title: 'Pipeline hydration failed', description: 'HubSpot ingestion failed for account stream.', status: 'error', timestamp: '1 hr ago' },
-  { id: '4', title: 'Schema discovery complete', description: 'Discovered 142 fields across 12 entities.', status: 'info', timestamp: '2 hr ago' },
+const filters: { id: NotificationKind | "all"; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "approval", label: "Approvals" },
+  { id: "pipeline", label: "Pipeline" },
+  { id: "governance", label: "Governance" },
+  { id: "twin", label: "AI Twin" },
+  { id: "system", label: "System" },
 ];
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<AppNotification[]>(seedNotifications);
+  const [filter, setFilter] = useState<NotificationKind | "all">("all");
 
-  const statusIcon = (status: Notification['status']) => {
-    if (status === 'success') return <CheckCircle2 className="h-4 w-4 text-green-600" />;
-    if (status === 'warning') return <AlertCircle className="h-4 w-4 text-amber-600" />;
-    if (status === 'error') return <XCircle className="h-4 w-4 text-red-600" />;
-    return <Bell className="h-4 w-4 text-blue-600" />;
-  };
+  const filtered = useMemo(() => notifications.filter((n) => filter === "all" || n.kind === filter), [notifications, filter]);
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  function markRead(id: string) {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  }
+
+  function markAllRead() {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold text-foreground">Notifications</h1>
-          <p className="text-muted-foreground">Governance alerts, pipeline events, and connection state changes.</p>
-        </div>
-        <Button variant="outline" onClick={() => setNotifications([])} disabled={!notifications.length}>Mark all as read</Button>
+    <PageShell className="max-w-3xl">
+      <PageHeader
+        eyebrow="Manage"
+        title="Notifications"
+        description={`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`}
+        actions={
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={markAllRead} disabled={unreadCount === 0}>
+            <CheckCheck className="size-4" />
+            Mark all read
+          </Button>
+        }
+      />
+
+      <div className="flex flex-wrap gap-1.5">
+        {filters.map((f) => (
+          <Button
+            key={f.id}
+            size="sm"
+            variant={filter === f.id ? "default" : "outline"}
+            className="rounded-full"
+            onClick={() => setFilter(f.id)}
+          >
+            {f.label}
+          </Button>
+        ))}
       </div>
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Status</TableHead>
-                <TableHead>Title</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {notifications.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="py-10 text-center text-muted-foreground">No notifications.</TableCell></TableRow>
-              ) : (
-                notifications.map((notification) => (
-                  <TableRow key={notification.id}>
-                    <TableCell>{statusIcon(notification.status)}</TableCell>
-                    <TableCell className="font-medium">{notification.title}</TableCell>
-                    <TableCell className="text-muted-foreground">{notification.description}</TableCell>
-                    <TableCell className="text-muted-foreground">{notification.timestamp}</TableCell>
-                    <TableCell className="text-right"><Button variant="ghost" size="sm" onClick={() => setNotifications((prev) => prev.filter((item) => item.id !== notification.id))}>Dismiss</Button></TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-    </div>
+
+      <div className="space-y-2.5">
+        {filtered.map((notification) => (
+          <NotificationItem key={notification.id} notification={notification} onRead={markRead} />
+        ))}
+        {filtered.length === 0 && (
+          <p className="py-16 text-center text-sm text-muted-foreground">You&apos;re all caught up.</p>
+        )}
+      </div>
+    </PageShell>
   );
 }

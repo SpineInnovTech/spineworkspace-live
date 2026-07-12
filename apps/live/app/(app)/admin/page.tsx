@@ -1,104 +1,112 @@
-'use client';
-import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Shield } from 'lucide-react';
+"use client";
 
-const MOCK_TENANTS = [
-  { id: 'tenant-iw-101', name: 'Acme Corp', plan: 'Business', users: 24, status: 'active' },
-  { id: 'tenant-iw-102', name: 'Northwind', plan: 'Enterprise', users: 118, status: 'active' },
-  { id: 'tenant-iw-103', name: 'Contoso', plan: 'Starter', users: 5, status: 'suspended' },
-];
+import { Blocks, Building2, ShieldAlert, Users } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PageHeader, PageShell } from "@/components/patterns/page-header";
+import { StatTile } from "@/components/patterns/stat-tile";
+import { StatusBadge } from "@/components/patterns/status-badge";
+import { seedConnectorRegistry, seedTenants } from "@/lib/data/seed/admin";
+import type { AdminConnectorRegistryEntry, AdminTenantSummary } from "@/lib/data/types";
 
-const MOCK_USERS = [
-  { id: 'usr_1', name: 'Alex Smith', email: 'alex@acme.com', role: 'Admin', status: 'active' },
-  { id: 'usr_2', name: 'Priya Nair', email: 'priya@northwind.com', role: 'Editor', status: 'active' },
-  { id: 'usr_3', name: 'James Lee', email: 'james@contoso.com', role: 'Viewer', status: 'invited' },
-];
+const tenantStatusTone: Record<AdminTenantSummary["status"], "success" | "info" | "error"> = {
+  active: "success",
+  trial: "info",
+  suspended: "error",
+};
 
-export default function AdminPage() {
-  const [section, setSection] = useState<'tenants' | 'users' | 'providers' | 'runtime'>('tenants');
+const registryStatusTone: Record<AdminConnectorRegistryEntry["status"], "success" | "warning" | "neutral"> = {
+  ga: "success",
+  beta: "warning",
+  deprecated: "neutral",
+};
+
+export default function PlatformAdminPage() {
+  const totalSeats = seedTenants.reduce((s, t) => s + t.seats, 0);
+  const activeTenants = seedTenants.filter((t) => t.status === "active").length;
+  const totalConnections = seedTenants.reduce((s, t) => s + t.activeConnections, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-foreground">Platform Admin</h1>
-        <p className="text-muted-foreground">Operational admin surface for tenants, users, providers, and runtime health.</p>
+    <PageShell>
+      <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-500/10 dark:text-amber-400">
+        <ShieldAlert className="size-4 shrink-0" />
+        Platform Admin — visible only to IntegrateWise operators, not workspace members.
       </div>
-      <div className="grid gap-4 md:grid-cols-4">
-        {(['tenants', 'users', 'providers', 'runtime'] as const).map((item) => (
-          <button key={item} onClick={() => setSection(item)} className={`rounded-lg border p-3 text-left transition-colors ${section === item ? 'border-brand bg-brand/5' : 'border-border hover:border-muted-foreground'}`}>
-            <div className="text-sm font-medium capitalize">{item}</div>
-            <div className="text-xs text-muted-foreground">{section === item ? 'Selected' : 'View'}</div>
-          </button>
-        ))}
+
+      <PageHeader
+        eyebrow="Manage"
+        title="Platform Admin"
+        description="Product-side oversight of tenants and the connector registry. Mutations here are platform actions, not workspace-scoped ones."
+      />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        <StatTile label="Tenants" value={seedTenants.length} icon={<Building2 className="size-4" />} />
+        <StatTile label="Active tenants" value={activeTenants} />
+        <StatTile label="Total seats" value={totalSeats} icon={<Users className="size-4" />} />
+        <StatTile label="Active connections" value={totalConnections} icon={<Blocks className="size-4" />} />
       </div>
-      {section === 'tenants' && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5" /> Tenants</CardTitle>
-            <CardDescription>Tenant registry with plan, member count, and status.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>ID</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Users</TableHead>
-                  <TableHead>Status</TableHead>
+
+      <Card className="overflow-hidden p-0">
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="font-semibold text-foreground">Tenants</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Workspace</TableHead>
+                <TableHead>Plan</TableHead>
+                <TableHead>Connections</TableHead>
+                <TableHead>Seats</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {seedTenants.map((tenant) => (
+                <TableRow key={tenant.id}>
+                  <TableCell className="font-medium text-foreground">{tenant.name}</TableCell>
+                  <TableCell className="capitalize text-muted-foreground">{tenant.plan}</TableCell>
+                  <TableCell className="text-muted-foreground">{tenant.activeConnections}</TableCell>
+                  <TableCell className="text-muted-foreground">{tenant.seats}</TableCell>
+                  <TableCell>
+                    <StatusBadge label={tenant.status} tone={tenantStatusTone[tenant.status]} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {MOCK_TENANTS.map((tenant) => (
-                  <TableRow key={tenant.id}>
-                    <TableCell className="font-mono text-xs">{tenant.id}</TableCell>
-                    <TableCell className="font-medium">{tenant.name}</TableCell>
-                    <TableCell>{tenant.plan}</TableCell>
-                    <TableCell>{tenant.users}</TableCell>
-                    <TableCell><Badge variant={tenant.status === 'active' ? 'default' : 'destructive'}>{tenant.status}</Badge></TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
-      {section === 'users' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Users</CardTitle>
-            <CardDescription>User directory with roles and invitation status.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>ID</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
+
+      <Card className="overflow-hidden p-0">
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="font-semibold text-foreground">Connector registry</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Connector</TableHead>
+                <TableHead>Version</TableHead>
+                <TableHead>Installs</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {seedConnectorRegistry.map((entry) => (
+                <TableRow key={entry.id}>
+                  <TableCell className="font-medium text-foreground">{entry.name}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{entry.version}</TableCell>
+                  <TableCell className="text-muted-foreground">{entry.installs.toLocaleString()}</TableCell>
+                  <TableCell>
+                    <StatusBadge label={entry.status.toUpperCase()} tone={registryStatusTone[entry.status]} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {MOCK_USERS.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-mono text-xs">{user.id}</TableCell>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{user.email}</TableCell>
-                    <TableCell>{user.role}</TableCell>
-                    <TableCell><Badge variant={user.status === 'active' ? 'default' : 'outline'}>{user.status}</Badge></TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
+    </PageShell>
   );
 }
