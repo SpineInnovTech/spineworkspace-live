@@ -2,9 +2,13 @@
  * Enterprise Activation Hub — Types and Configuration
  * Outcome-led discovery modes: Solution Packs, Departments & Functions, Applications
  * Continuity Rail: Connect → Discover → Map → Memory → Entity360 → Twin → Sync → Active
+ *
+ * Customer Zero V0: AI continuity first (ChatGPT, Claude, Perplexity), then business systems
  */
 
 export type ActivationMode = "packs" | "departments" | "applications";
+export type ConnectorClass = "ai_surface" | "knowledge" | "engineering" | "runtime" | "crm" | "communication" | "automation";
+export type AISurfaceType = "chatgpt" | "claude" | "perplexity" | "gemini" | "copilot";
 export type ActivationStage =
   | "ready"
   | "connecting"
@@ -19,6 +23,7 @@ export interface ActivationConnector {
   name: string;
   icon: string;
   domain: string;
+  connectorClass: ConnectorClass;
   status: "connected" | "available" | "error" | "syncing";
   stage: ActivationStage;
   lastSync: string | null;
@@ -33,6 +38,31 @@ export interface ActivationConnector {
   entity360Coverage: number; // 0-100
   twinReady: boolean;
   continuityScore: number; // 0-100
+}
+
+// AI Surface specific discovery model
+export interface AISurfaceDiscovery {
+  connector: AISurfaceType;
+  conversations: number;
+  threads: number;
+  projects: number;
+  artifacts: number;
+  sources: number;
+  decisions: number;
+  topics: string[];
+  unresolvedWork: string[];
+  contextTransitions: Array<{ date: string; summary: string }>;
+}
+
+export interface AIContextEntity {
+  type: "conversation" | "work" | "decision" | "artifact" | "research" | "source" | "topic" | "question" | "action";
+  id: string;
+  title: string;
+  source: AISurfaceType;
+  createdAt: string;
+  updatedAt: string;
+  summary?: string;
+  relatedEntities?: string[];
 }
 
 export interface SolutionPack {
