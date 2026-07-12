@@ -19,12 +19,9 @@ export interface AIRequest {
   maxTokens?: number;
   temperature?: number;
   tier?: "fast" | "balanced" | "critical";
-<<<<<<< HEAD
   useRAG?: boolean;
-=======
   useRAG?: boolean; // Enable AI Search RAG
   model?: string; // Optional explicit model (e.g. "x-ai/grok-4.1-fast"); overrides tier
->>>>>>> origin/docs/continuity-bridge-standards
 }
 
 export interface AIResponse {
@@ -39,12 +36,9 @@ export interface AIResponse {
 interface Env {
   AI: Ai;
   AI_GATEWAY_ID?: string;
-<<<<<<< HEAD
   AI_SEARCH?: any;
-=======
   AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare account id for the AI Gateway URL
   AI_SEARCH?: any; // AI Search namespace binding
->>>>>>> origin/docs/continuity-bridge-standards
 }
 
 /** CF Workers AI model assigned to each tier */
@@ -55,9 +49,7 @@ const TIER_MODELS: Record<NonNullable<AIRequest["tier"]>, string> = {
 };
 
 /**
-<<<<<<< HEAD
  * Route AI requests through the optimal CF Workers AI tier.
-=======
  * OpenAI-compatible chat completion honoring an explicit model id.
  *
  * Routing (responsible, never goes dark):
@@ -140,7 +132,6 @@ export async function chatCompletion(
 
 /**
  * Route AI requests through the optimal tier
->>>>>>> origin/docs/continuity-bridge-standards
  */
 export async function routeAI(request: AIRequest, env: Env): Promise<AIResponse> {
   const tier = request.tier || "fast";
@@ -218,9 +209,7 @@ async function callWorkersAI(request: AIRequest, env: Env, model: string): Promi
 }
 
 /**
-<<<<<<< HEAD
  * Preset prompts for common intelligence tasks.
-=======
  * Tier 2/3: OpenRouter via AI Gateway
  * Fallback and premium models
  */
@@ -279,7 +268,6 @@ async function callOpenRouter(request: AIRequest, env: Env, model: string): Prom
 
 /**
  * Preset prompts for common tasks
->>>>>>> origin/docs/continuity-bridge-standards
  */
 export const AIPrompts = {
   morningBrief: (signals: number, tasks: number) => ({

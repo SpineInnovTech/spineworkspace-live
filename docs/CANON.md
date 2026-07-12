@@ -34,11 +34,12 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 | Onboarding flow (L0 → Spine Context)                         | `docs/architecture/ONBOARDING_FLOW.md`               |
 | Layers (user) & stages (system)                              | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` |
 | End-to-end Systems View × Workbench View                     | `docs/architecture/END_TO_END_ARCHITECTURE.md`       |
+| Final AI / Provider Independence Law                         | `docs/architecture/v2-ai-capability-fabric.md`       |
 | Ecosystem map (all repos)                                    | `ECOSYSTEM.md`                                       |
 | De-Supabase migration tracker                                | `docs/migrations/DE_SUPABASE_MIGRATION.md`           |
 | Live Cloudflare wiring                                       | `docs/operations/CF_WIRE_STATUS.md`                  |
 
-These are pointer-based: they reference source files as truth and must be updated when the code moves.
+---
 
 ## 2. Current truth, in one line
 

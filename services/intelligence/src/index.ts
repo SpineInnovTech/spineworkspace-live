@@ -73,14 +73,11 @@ export interface Env {
   AGENT_COLONY: Workflow;
   TRIAGE_WORKFLOW: Workflow;
   AI: Ai; // Cloudflare Workers AI binding (used by ai-router)
-<<<<<<< HEAD
   AI_SEARCH?: any; // Cloudflare AI Search binding (optional — RAG/semantic sink degrades gracefully when absent; all call sites are guarded)
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id
-=======
   AI_SEARCH: any; // Cloudflare AI Search bindings
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
   AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare account id for the AI Gateway URL
->>>>>>> origin/docs/continuity-bridge-standards
   MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
   OPENROUTER_API_KEY?: string; // DEPRECATED — no longer used; all inference via CF Workers AI binding
   ENABLE_SIGNALS?: string;
@@ -179,18 +176,15 @@ export default {
       }
     }
 
-<<<<<<< HEAD
     // CF Workers AI chat completions — the canonical reasoning entrypoint.
     // Called internally by the Twin (gatewayChat → INTELLIGENCE.fetch) and by
     // the Next.js /api/chat/stream route (via createOpenAI custom baseURL).
     // Supports both streaming SSE (stream: true) and JSON (stream: false/absent).
     // All inference via Cloudflare Workers AI binding (env.AI) — no OpenRouter.
-=======
     // OpenAI-compatible chat completions — the Twin's reasoning path.
     // gatewayChat (iw-agent-runtime) calls this via the INTELLIGENCE binding.
     // Honors the requested model (default = Grok), routes via AI Gateway → OpenRouter,
     // and falls back to Workers AI so the Twin never goes dark.
->>>>>>> origin/docs/continuity-bridge-standards
     if (url.pathname === "/v1/chat/completions" && request.method === "POST") {
       try {
         const body = (await request.json()) as {
@@ -198,7 +192,6 @@ export default {
           messages: Array<{ role: string; content: string }>;
           temperature?: number;
           max_tokens?: number;
-<<<<<<< HEAD
           stream?: boolean;
         };
 
@@ -260,7 +253,6 @@ export default {
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );
-=======
         };
         const { chatCompletion } = await import("./lib/ai-router");
         const model = body.model || "openrouter/x-ai/grok-4.1-fast";
@@ -272,7 +264,6 @@ export default {
           status: 200,
           headers: { "Content-Type": "application/json" },
         });
->>>>>>> origin/docs/continuity-bridge-standards
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), {
           status: 500,
@@ -281,14 +272,11 @@ export default {
       }
     }
 
-<<<<<<< HEAD
     // CF Workers AI Agent endpoint for Twin orchestration.
     // Replaces OpenRouter agent routing — all inference via Workers AI binding.
     // Model selection: @cf/meta/llama-3.3-70b-instruct-fp8-fast (primary reasoning),
     // @cf/deepseek-ai/deepseek-r1-distill-qwen-32b for structured/agentic reasoning.
-=======
     // OpenRouter Agent endpoint for Twin orchestration
->>>>>>> origin/docs/continuity-bridge-standards
     if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
       try {
         const body = (await request.json()) as {
@@ -854,10 +842,8 @@ async function storeSignal(
   }
 }
 
-// ============================================================================
-// Knowledge Handler — Edge-fast reads from D1 org_memory
-// ============================================================================
-
+// =====================================================================// Knowledge Handler — Edge-fast reads from D1 org_memory
+// =====================================================================
 async function handleKnowledge(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
@@ -975,10 +961,8 @@ async function handleKnowledge(request: Request, env: Env): Promise<Response> {
   });
 }
 
-// ============================================================================
-// Memory Handler — Edge-fast reads/writes from D1 (personal, conversational, org)
-// ============================================================================
-
+// =====================================================================// Memory Handler — Edge-fast reads/writes from D1 (personal, conversational, org)
+// =====================================================================
 async function handleMemory(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
@@ -1529,10 +1513,8 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
   });
 }
 
-// ============================================================================
-// Swarm Handler — Bulk Data Cleanup Initial Loads
-// ============================================================================
-async function handleSwarm(request: Request, env: Env): Promise<Response> {
+// =====================================================================// Swarm Handler — Bulk Data Cleanup Initial Loads
+// =====================================================================async function handleSwarm(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
 
@@ -1574,10 +1556,8 @@ async function handleSwarm(request: Request, env: Env): Promise<Response> {
   return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
 }
 
-// ============================================================================
-// Triage Workflow Handler — Entry point for Autonomous Cognitive Triage
-// ============================================================================
-async function handleTriage(request: Request, env: any): Promise<Response> {
+// =====================================================================// Triage Workflow Handler — Entry point for Autonomous Cognitive Triage
+// =====================================================================async function handleTriage(request: Request, env: any): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
 
@@ -1627,10 +1607,8 @@ async function handleTriage(request: Request, env: any): Promise<Response> {
   return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
 }
 
-// ============================================================================
-// Ops Handler — Maintainer writes/reads (sync status in governance_data, metrics in run_data)
-// ============================================================================
-
+// =====================================================================// Ops Handler — Maintainer writes/reads (sync status in governance_data, metrics in run_data)
+// =====================================================================
 async function handleOps(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const tenantId = request.headers.get("x-tenant-id");
@@ -1830,10 +1808,8 @@ async function handleOps(request: Request, env: Env): Promise<Response> {
   });
 }
 
-// ============================================================================
-// L0.5 Operating Layer: Scheduled Cron Triggers
-// ============================================================================
-
+// =====================================================================// L0.5 Operating Layer: Scheduled Cron Triggers
+// =====================================================================
 async function handleMorningBriefTrigger(env: Env): Promise<void> {
   console.log("[Intelligence MorningBrief] Starting 7am brief generation");
 

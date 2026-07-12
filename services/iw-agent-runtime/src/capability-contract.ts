@@ -34,19 +34,12 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
     url: "https://agent-runtime.integratewise.ai",
   },
   inference: {
-<<<<<<< HEAD
-    provider: "cf-workers-ai",
-    default_model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    fallback_model: "@cf/meta/llama-3.1-8b-instruct",
-    reasoning_model: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-=======
     provider: "intelligence-worker-bindings",
     // Twin voice = Grok (xAI) per founder decision. Model-agnostic underneath:
     // capability-contract → ai-gateway → INTELLIGENCE /v1/chat/completions → AI Gateway → OpenRouter.
     // Workers AI (@cf/meta/llama-3.1-8b-instruct) remains the edge fallback.
     default_model: "openrouter/x-ai/grok-4.1-fast",
     voice: "grok",
->>>>>>> origin/docs/continuity-bridge-standards
   },
   retrieval: {
     transport: "binding_first",

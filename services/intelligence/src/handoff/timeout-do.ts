@@ -51,7 +51,6 @@ export class HandoffTimeoutDO extends DurableObject {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
 
-<<<<<<< HEAD
     if (state) {
       console.log(JSON.stringify({
         event: "handoff_timeout_cancelled",
@@ -87,7 +86,6 @@ export class HandoffTimeoutDO extends DurableObject {
         timestamp: now,
       }));
       // CZ escalation logic can be extended here
-=======
     if (url.pathname === "/schedule" && request.method === "POST") {
       const body = (await request.json()) as TimeoutState;
 
@@ -150,7 +148,6 @@ export class HandoffTimeoutDO extends DurableObject {
         })
       );
       // Future: emit signal via INTELLIGENCE binding for CZ escalation queue
->>>>>>> origin/docs/continuity-bridge-standards
       return;
     }
 
@@ -163,7 +160,6 @@ export class HandoffTimeoutDO extends DurableObject {
       "outcome_timeout"
     );
 
-<<<<<<< HEAD
     console.log(JSON.stringify({
       event: "handoff_timeout_fired",
       package_id,
@@ -173,7 +169,6 @@ export class HandoffTimeoutDO extends DurableObject {
       reason: "outcome_timeout",
       timestamp: now,
     }));
-=======
     await this.env.D1.prepare(
       `INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at)
        VALUES (?, ?, 'AWAITING_OUTCOME', 'FAILED', 'timeout_do', 'outcome_timeout', ?)`
@@ -197,7 +192,6 @@ export class HandoffTimeoutDO extends DurableObject {
         timestamp: now,
       })
     );
->>>>>>> origin/docs/continuity-bridge-standards
 
     // Cleanup
     await this.ctx.storage.deleteAll();

@@ -16,23 +16,13 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
-<<<<<<< HEAD
-import { getValidAccessToken, TokenExpiredError } from "../../connector/src/token-refresh";
-=======
 import { getValidAccessToken, TokenExpiredError } from "./lib/token-refresh";
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 import {
   getConnectionToken,
   verifyNangoWebhook,
   toNangoIntegrationId,
-<<<<<<< HEAD
-} from "../../connector/src/lib/nango";
-=======
 } from "./lib/nango";
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
 import { universalSync, createGitHubConnector } from "@integratewise/connectors";
-import type { PipelineQueueMessage } from "@integratewise/types";
-import type { SyncOptions } from "@integratewise/connectors";
 
 // ───────────────────────────────────────────────────────────────────────
 // Types

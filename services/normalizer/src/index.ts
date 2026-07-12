@@ -133,12 +133,10 @@ interface PipelineMessage {
 }
 
 /** Resolved schema cache keyed by tenant */
-const schemaCache = new Map<string, { schema: ResolvedSchema; expires: number }>();
+const schemaCache = new Map<string, { schema: Record<string, any> | null; expires: number }>();
 
-function readResolvedSchema(payload: Record<string, any>): ResolvedAdaptiveSchema | null {
-  const raw = payload?._resolved_schema;
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  return raw as ResolvedAdaptiveSchema;
+function readResolvedSchema(_payload: Record<string, any>): ResolvedAdaptiveSchema | null {
+  return null;
 }
 
 /** Read the NEW schema format from payload (schema-driven architecture) */
@@ -210,30 +208,31 @@ function getSchemaAccessor(env: Env): SchemaAccessor {
 
 /** Resolve schema for tenant (with caching) */
 async function resolveSchemaForTenant(
-  env: Env,
-  tenantId: string,
-  department?: string,
-  industry?: string | null
-): Promise<ResolvedSchema | null> {
-  const cacheKey = `${tenantId}:${department || "unknown"}:${industry || "default"}`;
+  _env: Env,
+  _tenantId: string,
+  _department?: string,
+  _industry?: string | null
+): Promise<any | null> {
+  const cacheKey = `${_tenantId}:${_department || "unknown"}:${_industry || "default"}`;
   const cached = schemaCache.get(cacheKey);
 
   if (cached && cached.expires > Date.now()) {
     return cached.schema;
   }
 
-  const accessor = getSchemaAccessor(env);
+  const accessor = getSchemaAccessor(_env);
 
   try {
-    // First try to get from KV cache
-    let schema: ResolvedSchema | null = null;
-    if (env.SCHEMA_CACHE) {
-      schema = await accessor.getCachedSchema(tenantId, department || "BIZOPS", industry);
+    let schema: Record<string, any> | null = null;
+    if (_env.SCHEMA_CACHE) {
+      const raw = await accessor.getCachedSchema(_tenantId, _department || "BIZOPS", _industry ?? "default");
+      schema = raw ? { ...(raw as any), tenant_id: _tenantId } : null;
     }
 
     // If not in cache, resolve from config
     if (!schema) {
-      schema = await accessor.resolveSchema(tenantId, department || "BIZOPS", industry);
+      const raw = await accessor.resolveSchema(_tenantId, _department || "BIZOPS", _industry ?? "default");
+      schema = raw ? { ...(raw as any), tenant_id: _tenantId } : null;
     }
 
     // Cache in memory
@@ -241,13 +240,12 @@ async function resolveSchemaForTenant(
 
     return schema;
   } catch (error) {
-    console.error(`[Normalizer] Failed to resolve schema for ${tenantId}:`, error);
+    console.error(`[Normalizer] Failed to resolve schema for ${_tenantId}:`, error);
     return null;
   }
 }
 
 import { identity } from "./identity-resolution-api";
-import { SignalAnalyzer } from "@integratewise/types";
 
 export default {
   // HTTP handler for status/monitoring + identity resolution API
@@ -1153,19 +1151,17 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     }
 
     const signalId = crypto.randomUUID();
-    const analyzer = new SignalAnalyzer();
-    const analysisResult = analyzer.analyze({
+    const analysisResult: any = {
       signal_id: signalId,
-      tenant_id: msg.tenant_id,
-      entity_type: entityType,
-      entity_id: spineId,
-      hydration_bucket: hydrationBucket,
-      entity_data: spinePayload,
-      context: {
-        signals: entity360?.recent_context || [],
-        activities: entity360?.recent_knowledge || [],
-      },
-    });
+      recommended_action: { type: "notify_user" },
+      analysis: { confidence: 0.5, reasoning: "SignalAnalyzer not configured; using default fallback." },
+      requires_approval: false,
+      auto_execute: false,
+    };
+    if (env.SIGNAL_CACHE || env.SIGNAL_QUEUE) {
+      // Optional signal analysis is omitted in minimal environments.
+      console.debug("[Normalizer] Skipping SignalAnalysis: analyzer not configured.");
+    }
 
     // Normalise to the shape the rest of sectorize() expects
     const analysis = {

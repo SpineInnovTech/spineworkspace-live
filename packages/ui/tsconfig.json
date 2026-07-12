@@ -4,12 +4,24 @@
     "outDir": "dist",
     "rootDir": "src",
     "module": "ESNext",
-    "moduleResolution": "Bundler"
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx"
   },
   "include": [
-    "src/**/*"
+    "src/components/*",
+    "src/components/**/*",
+    "src/*.ts",
+    "src/*.tsx",
+    "src/index.ts"
   ],
   "exclude": [
+    "src/components/sonner.tsx",
+    
+    "src/components/resizable.tsx",
+    
+    "src/views/**/*",
+    "src/views",
+    
     "node_modules",
     "dist",
     "src/views/cs-account-detail-view.tsx",

@@ -43,9 +43,6 @@ type Bindings = OAuthAuthServerEnv & {
   MCP_CONNECTOR_API_KEY?: string;
   MCP_IDEMPOTENCY?: KVNamespace;
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
-  // Spine-native routing
   INTELLIGENCE_URL?: string;
   SERVICE_SECRET?: string;
   // Cloudflare Access OAuth

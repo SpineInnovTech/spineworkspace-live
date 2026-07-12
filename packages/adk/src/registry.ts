@@ -65,8 +65,6 @@ export const BUILTIN_CAPABILITIES: Capability[] = [
     },
   },
 
-<<<<<<< HEAD
-=======
   // ─── TWIN (silent partner) ───────────────────────────────────────────
   {
     name: "cap_twin_query",
@@ -101,7 +99,6 @@ export const BUILTIN_CAPABILITIES: Capability[] = [
     },
   },
 
->>>>>>> 251ba7d588578287b0ba7df27cd33eec02cc1688
   // ─── MEMORY (institutional knowledge) ──────────────────────────────
   {
     name: "memory.search",
