@@ -11,7 +11,7 @@
 
 import { z } from "zod";
 import { transitionTo } from "./state-machine";
-import type { HandoffState } from "@integratewise/types/handoff";
+import type { HandoffState } from "@integratewise/types";
 
 export const OutcomeEventSchema = z.object({
   handoff_id: z.string().uuid(),

@@ -1,16 +1,14 @@
 /**
- * AI Router — Cloudflare Workers AI only.
+ * AI Router - Multi-tier AI integration
  *
- * All inference runs via the Workers AI binding (env.AI).
- * No OpenRouter. No external providers.
+ * Tier 1: Cloudflare Workers AI (free, edge-native)
+ * Tier 2: OpenRouter free models (fallback)
+ * Tier 3: OpenRouter fusion (critical decisions)
  *
- * Tier routing:
- *   fast     → @cf/meta/llama-3.1-8b-instruct          (low latency, signal triage)
- *   balanced → @cf/meta/llama-3.3-70b-instruct-fp8-fast (primary reasoning)
- *   critical → @cf/deepseek-ai/deepseek-r1-distill-qwen-32b (structured deliberation)
- *
- * All requests can optionally pass through Cloudflare AI Gateway for
- * caching, rate limiting, and analytics (when AI_GATEWAY_ID is set).
+ * All requests go through Cloudflare AI Gateway for:
+ * - Caching (reduce costs)
+ * - Rate limiting
+ * - Logging and analytics
  */
 
 export interface AIRequest {
@@ -19,115 +17,23 @@ export interface AIRequest {
   maxTokens?: number;
   temperature?: number;
   tier?: "fast" | "balanced" | "critical";
-  useRAG?: boolean;
   useRAG?: boolean; // Enable AI Search RAG
-  model?: string; // Optional explicit model (e.g. "x-ai/grok-4.1-fast"); overrides tier
 }
 
 export interface AIResponse {
   content: string;
   model: string;
   cached: boolean;
-  provider: "workers-ai";
-  cost: 0;
-  sources?: Array<{ title: string; url?: string; score?: number }>;
+  provider: "workers-ai" | "openrouter";
+  cost: number;
+  sources?: Array<{ title: string; url?: string; score?: number }>; // RAG sources
 }
 
 interface Env {
   AI: Ai;
+  OPENROUTER_API_KEY: string;
   AI_GATEWAY_ID?: string;
-  AI_SEARCH?: any;
-  AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare account id for the AI Gateway URL
   AI_SEARCH?: any; // AI Search namespace binding
-}
-
-/** CF Workers AI model assigned to each tier */
-const TIER_MODELS: Record<NonNullable<AIRequest["tier"]>, string> = {
-  fast: "@cf/meta/llama-3.1-8b-instruct",
-  balanced: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  critical: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-};
-
-/**
- * Route AI requests through the optimal CF Workers AI tier.
- * OpenAI-compatible chat completion honoring an explicit model id.
- *
- * Routing (responsible, never goes dark):
- *   1. Cloudflare AI Gateway → OpenRouter  (observability + caching) — when AI_GATEWAY_ID + account id set
- *   2. Direct OpenRouter                    (if gateway errors / not configured)
- *   3. Workers AI @cf/meta/llama-3.1-8b     (final fallback if OpenRouter unavailable)
- *
- * Accepts model ids with or without a leading "openrouter/" prefix.
- */
-export async function chatCompletion(
-  env: Env,
-  model: string,
-  messages: Array<{ role: string; content: string }>,
-  opts?: { maxTokens?: number; temperature?: number }
-): Promise<{
-  choices: Array<{ message: { role: string; content: string } }>;
-  model: string;
-  provider: string;
-  cached: boolean;
-}> {
-  const orModel = model.replace(/^openrouter\//, "");
-  const maxTokens = opts?.maxTokens ?? 1500;
-  const temperature = opts?.temperature ?? 0.7;
-  const payload = JSON.stringify({ model: orModel, messages, max_tokens: maxTokens, temperature });
-  const headers = {
-    Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-    "Content-Type": "application/json",
-  };
-
-  // Build the candidate URLs in priority order.
-  const urls: Array<{ url: string; via: string }> = [];
-  if (env.AI_GATEWAY_ID && env.AI_GATEWAY_ACCOUNT_ID) {
-    urls.push({
-      url: `https://gateway.ai.cloudflare.com/v1/${env.AI_GATEWAY_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/openrouter/api/v1/chat/completions`,
-      via: "ai-gateway",
-    });
-  }
-  urls.push({ url: "https://openrouter.ai/api/v1/chat/completions", via: "openrouter-direct" });
-
-  let lastErr = "";
-  if (env.OPENROUTER_API_KEY) {
-    for (const { url, via } of urls) {
-      try {
-        const res = await fetch(url, { method: "POST", headers, body: payload });
-        if (!res.ok) {
-          lastErr = `${via} ${res.status}`;
-          continue;
-        }
-        const data = (await res.json()) as any;
-        const content = data?.choices?.[0]?.message?.content;
-        if (content != null) {
-          return {
-            choices: [{ message: { role: "assistant", content } }],
-            model: data.model || orModel,
-            provider: via,
-            cached: data.cached || false,
-          };
-        }
-        lastErr = `${via} empty-content`;
-      } catch (e: any) {
-        lastErr = `${via} ${e?.message || e}`;
-      }
-    }
-  }
-
-  // Final fallback: Workers AI edge model (never leave the Twin without a reply).
-  console.warn(`[AI Router] OpenRouter path failed (${lastErr}); falling back to Workers AI`);
-  const run = (await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as keyof AiModels, {
-    messages: messages as any,
-    max_tokens: maxTokens,
-    temperature,
-  })) as { response?: string };
-  return {
-    choices: [{ message: { role: "assistant", content: run.response || "" } }],
-    model: "@cf/meta/llama-3.1-8b-instruct (fallback)",
-    provider: "workers-ai",
-    cached: false,
-  };
 }
 
 /**
@@ -136,7 +42,8 @@ export async function chatCompletion(
 export async function routeAI(request: AIRequest, env: Env): Promise<AIResponse> {
   const tier = request.tier || "fast";
 
-  // RAG: retrieve context from AI Search when available
+  // If RAG is enabled and AI_SEARCH is available, retrieve context first
+  let ragContext = "";
   let sources: Array<{ title: string; url?: string; score?: number }> = [];
 
   if (request.useRAG && env.AI_SEARCH) {
@@ -153,63 +60,87 @@ export async function routeAI(request: AIRequest, env: Env): Promise<AIResponse>
           score: r.score,
         }));
 
-        const ragContext = searchResult.results.map((r: any) => r.text).join("\n\n");
+        ragContext = searchResult.results.map((r: any) => r.text).join("\n\n");
+
+        // Augment prompt with RAG context
         request.prompt = `Context from knowledge base:\n${ragContext}\n\nQuestion: ${request.prompt}`;
       }
     } catch (ragError) {
       console.error("[AI Router] RAG search failed:", ragError);
+      // Continue without RAG context
     }
   }
 
-  const model = TIER_MODELS[tier] ?? TIER_MODELS.balanced;
-
   try {
-    const response = await callWorkersAI(request, env, model);
-    return { ...response, sources: sources.length > 0 ? sources : undefined };
-  } catch (primaryError) {
-    console.error(`[AI Router] ${tier} (${model}) failed:`, primaryError);
+    switch (tier) {
+      case "fast":
+        // Tier 1: Workers AI (free, instant)
+        const fastResponse = await callWorkersAI(request, env);
+        return { ...fastResponse, sources: sources.length > 0 ? sources : undefined };
 
-    // Degrade: critical → balanced → fast
-    if (tier === "critical") {
+      case "balanced":
+        // Tier 2: OpenRouter free models
+        const balancedResponse = await callOpenRouter(request, env, "openai/gpt-oss-120b:free");
+        return { ...balancedResponse, sources: sources.length > 0 ? sources : undefined };
+
+      case "critical":
+        // Tier 3: OpenRouter free models (larger context)
+        const criticalResponse = await callOpenRouter(request, env, "openai/gpt-oss-120b:free");
+        return { ...criticalResponse, sources: sources.length > 0 ? sources : undefined };
+
+      default:
+        const defaultResponse = await callWorkersAI(request, env);
+        return { ...defaultResponse, sources: sources.length > 0 ? sources : undefined };
+    }
+  } catch (error) {
+    console.error(`[AI Router] ${tier} tier failed:`, error);
+
+    // Fallback chain: Workers AI → OpenRouter free → Error
+    if (tier === "critical" || tier === "balanced") {
       try {
-        const r = await callWorkersAI(request, env, TIER_MODELS.balanced);
-        return { ...r, sources: sources.length > 0 ? sources : undefined };
-      } catch {}
-    }
-    if (tier !== "fast") {
-      const r = await callWorkersAI(request, env, TIER_MODELS.fast);
-      return { ...r, sources: sources.length > 0 ? sources : undefined };
+        const fallbackResponse = await callOpenRouter(request, env, "openai/gpt-oss-120b:free");
+        return { ...fallbackResponse, sources: sources.length > 0 ? sources : undefined };
+      } catch (fallbackError) {
+        try {
+          const finalResponse = await callWorkersAI(request, env);
+          return { ...finalResponse, sources: sources.length > 0 ? sources : undefined };
+        } catch (finalError) {
+          throw new Error(`All AI tiers failed: ${finalError}`);
+        }
+      }
     }
 
-    throw primaryError;
+    throw error;
   }
 }
 
 /**
- * Core Workers AI inference call.
+ * Tier 1: Cloudflare Workers AI via AI Gateway
+ * Free, edge-native, instant
  */
-async function callWorkersAI(request: AIRequest, env: Env, model: string): Promise<AIResponse> {
+async function callWorkersAI(request: AIRequest, env: Env): Promise<AIResponse> {
   const messages = [
     ...(request.systemPrompt ? [{ role: "system" as const, content: request.systemPrompt }] : []),
     { role: "user" as const, content: request.prompt },
   ];
 
-  const response = await env.AI.run(model as keyof AiModels, {
+  // Direct Workers AI call (no gateway for now, avoiding auth issues)
+  const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as keyof AiModels, {
     messages,
-    max_tokens: request.maxTokens ?? 500,
+    max_tokens: request.maxTokens || 500,
+    temperature: request.temperature || 0.7,
   });
 
   return {
     content: (response as { response?: string }).response || String(response),
-    model,
+    model: "@cf/meta/llama-3.1-8b-instruct",
     cached: false,
     provider: "workers-ai",
-    cost: 0,
+    cost: 0, // Free tier
   };
 }
 
 /**
- * Preset prompts for common intelligence tasks.
  * Tier 2/3: OpenRouter via AI Gateway
  * Fallback and premium models
  */
@@ -219,32 +150,22 @@ async function callOpenRouter(request: AIRequest, env: Env, model: string): Prom
     { role: "user" as const, content: request.prompt },
   ];
 
-  // Prefer AI Gateway (observability + caching) when configured; fall back to direct OpenRouter.
-  const gatewayUrl =
-    env.AI_GATEWAY_ID && env.AI_GATEWAY_ACCOUNT_ID
-      ? `https://gateway.ai.cloudflare.com/v1/${env.AI_GATEWAY_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/openrouter/api/v1/chat/completions`
-      : null;
-  const directUrl = "https://openrouter.ai/api/v1/chat/completions";
+  // Use AI Gateway for caching and logging
+  const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${env.AI_GATEWAY_ID}/openrouter`;
 
-  const doFetch = (url: string) =>
-    fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        max_tokens: request.maxTokens || 500,
-        temperature: request.temperature || 0.7,
-      }),
-    });
-
-  let response = gatewayUrl ? await doFetch(gatewayUrl).catch(() => null) : null;
-  if (!response || !response.ok) {
-    response = await doFetch(directUrl);
-  }
+  const response = await fetch(`${gatewayUrl}/api/v1/chat/completions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      max_tokens: request.maxTokens || 500,
+      temperature: request.temperature || 0.7,
+    }),
+  });
 
   if (!response.ok) {
     throw new Error(`OpenRouter failed: ${response.status} ${await response.text()}`);
@@ -290,8 +211,8 @@ Focus on what needs immediate action.`,
 
   criticalDecision: (context: unknown) => ({
     systemPrompt:
-      "You are a decision support system. Use deliberation to evaluate options carefully.",
-    prompt: `Critical decision required. Context: ${JSON.stringify(context)}\n\nProvide: recommended action, risks, alternatives, and confidence level.`,
+      "You are a decision support system. Use multi-model deliberation to evaluate options.",
+    prompt: `Critical decision required. Context: ${JSON.stringify(context)}\n\nProvide: recommended action, risks, alternatives, and confidence level. Use deliberation.`,
     maxTokens: 1000,
     tier: "critical" as const,
   }),

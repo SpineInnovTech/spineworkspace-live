@@ -9,7 +9,7 @@
  * Requirements: 6.5
  */
 
-import type { HandoffState } from "@integratewise/types/handoff";
+import type { HandoffState } from "@integratewise/types";
 
 export interface StateQueryResult {
   package_id: string;

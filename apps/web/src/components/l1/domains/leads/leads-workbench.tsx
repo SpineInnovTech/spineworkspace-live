@@ -5,10 +5,10 @@
  * Screen 2: Lead detail — header, score, primary actions (Mark Contacted,
  *           Qualify, Convert), activity log. Human work only.
  *
- * Twin: no panel, no drawer. Four verbs on the detail screen — Ask Your
- * Twin, Assign Your Twin, Get Twin Assistance, Get the Twin Report — each
- * hands off to the native Twin workbench (/work/twin) with entity context
- * and a distinct mode. The Twin window is where OODA output lives.
+ * Twin: No panel. Twin is resident in the cognitive runtime of the Workbench.
+ * When the user focuses a lead, the runtime assembles a Continuity Bundle
+ * and Twin returns inline interventions — NOTICE, EXPLAIN, RELATE, PREPARE,
+ * SUGGEST, PROPOSE — directly in the lead detail canvas.
  *
  * Writes are local-first (see leads-data.ts): instant UI, async sync-out.
  */
@@ -18,30 +18,20 @@ import {
   ArrowUpRight,
   Building2,
   CheckCircle2,
-  ClipboardList,
   Clock,
-  FileText,
-  Handshake,
   Mail,
-  MessageCircleQuestion,
   Phone,
   Plus,
   Search,
-  Sparkles,
   Star,
   TrendingUp,
   UserCheck,
   Users,
 } from "lucide-react";
-import { openTwinWorkbench, type TwinMode } from "@/lib/twin-handoff";
-import {
-  useLeads,
-  STAGE_LABELS,
-  stageBadgeClass,
-  initials,
-  type Lead,
-  type LeadStage,
-} from "./leads-data";
+import { useLeads, STAGE_LABELS, stageBadgeClass, initials, type Lead, type LeadStage } from "./leads-data";
+import { useActiveContext } from "@/components/l1/workbench/active-context-provider";
+import { TwinInlineInterventions } from "@/components/l1/workbench/twin-inline-intervention";
+import { useTwinInterventions } from "@/components/l1/workbench/use-twin-interventions";
 
 // ─── Shared bits ────────────────────────────────────────────────────────────
 
@@ -258,6 +248,19 @@ function LeadDetail({
   onLog: (summary: string) => void;
 }) {
   const [note, setNote] = useState("");
+  const { publishContext } = useActiveContext();
+  const twinInterventions = useTwinInterventions();
+
+  // Publish context when lead is focused
+  useMemo(() => {
+    publishContext({
+      type: "entity_select",
+      view: "lead",
+      entityId: lead.id,
+      entityType: "lead",
+      entityName: lead.name,
+    });
+  }, [lead.id, lead.name, publishContext]);
 
   const submitNote = () => {
     const trimmed = note.trim();
@@ -418,89 +421,11 @@ function LeadDetail({
         )}
       </section>
 
-      {/* Twin handoff — four verbs, each opens the Twin window with a distinct intent */}
-      <section className="rounded-xl border border-border bg-card p-4">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <Sparkles className="w-4 h-4 text-primary" />
-          Your Twin
-        </h2>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {TWIN_VERBS.map((verb) => (
-            <button
-              key={verb.mode}
-              type="button"
-              onClick={() =>
-                openTwinWorkbench({
-                  mode: verb.mode,
-                  entityId: lead.id,
-                  entityType: "lead",
-                  entityName: lead.name,
-                  domain: "bizops",
-                  source: "l1",
-                  prompt: verb.prompt(lead),
-                })
-              }
-              className="flex items-start gap-3 rounded-lg border border-border bg-background p-3 text-left hover:border-primary/40 hover:bg-primary/5 transition-colors"
-            >
-              <span className="mt-0.5 rounded-md bg-primary/10 p-1.5 text-primary">
-                <verb.icon className="w-4 h-4" />
-              </span>
-              <span>
-                <span className="block text-sm font-medium text-foreground">{verb.label}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground text-pretty">
-                  {verb.description}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
+      {/* Twin inline interventions — cognitive canvas, not a panel */}
+      <TwinInlineInterventions interventions={twinInterventions} />
     </div>
   );
 }
-
-// ─── Twin verbs — the four interaction contracts with the Twin ──────────────
-
-const TWIN_VERBS: Array<{
-  mode: TwinMode;
-  label: string;
-  description: string;
-  icon: typeof Sparkles;
-  prompt: (lead: Lead) => string;
-}> = [
-  {
-    mode: "ask",
-    label: "Ask Your Twin",
-    description: "Get answers about this lead from live context.",
-    icon: MessageCircleQuestion,
-    prompt: (lead) =>
-      `I have a question about lead ${lead.name} (${lead.company || "unknown company"}).`,
-  },
-  {
-    mode: "assign",
-    label: "Assign Your Twin",
-    description: "Delegate a task — enrich, draft outreach, follow up.",
-    icon: ClipboardList,
-    prompt: (lead) =>
-      `Take a task for lead ${lead.name} (${lead.company || "unknown company"}): `,
-  },
-  {
-    mode: "assist",
-    label: "Get Twin Assistance",
-    description: "Work together on what you're doing right now.",
-    icon: Handshake,
-    prompt: (lead) =>
-      `Assist me while I work on lead ${lead.name} (${lead.company || "unknown company"}). Current stage: ${STAGE_LABELS[lead.stage]}.`,
-  },
-  {
-    mode: "report",
-    label: "Get the Twin Report",
-    description: "Full briefing — verdict, fit, problem, current solution.",
-    icon: FileText,
-    prompt: (lead) =>
-      `Produce the full Twin report for lead ${lead.name} (${lead.company || "unknown company"}): qualification verdict, why a first-fit, what problem they face, how they solve it now, and the next best action.`,
-  },
-];
 
 // ─── Workbench root (list ↔ detail) ─────────────────────────────────────────
 

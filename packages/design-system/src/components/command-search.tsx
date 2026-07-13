@@ -53,7 +53,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
 
   const hasResults =
     searchResults &&
-    (searchResults.documents?.length > 0 || searchResults.tasks?.length > 0 || searchResults.metrics?.length > 0)
+    ((searchResults.documents?.length ?? 0) > 0 || (searchResults.tasks?.length ?? 0) > 0 || (searchResults.metrics?.length ?? 0) > 0)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -99,10 +99,10 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
           ) : (
             <>
               {/* Metrics Results */}
-              {searchResults?.metrics && searchResults.metrics.length > 0 && (
+              {(searchResults?.metrics?.length ?? 0) > 0 && (
                 <div className="px-2 py-2">
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Metrics</p>
-                  {searchResults.metrics.map((item: any, idx: number) => (
+                  {(searchResults.metrics ?? []).map((item: any, idx: number) => (
                     <button
                       key={item.id || idx}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-left"
@@ -123,10 +123,10 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
               )}
 
               {/* Documents Results */}
-              {searchResults?.documents && searchResults.documents.length > 0 && (
+              {(searchResults?.documents?.length ?? 0) > 0 && (
                 <div className="px-2 py-2">
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Documents</p>
-                  {searchResults.documents.map((item: any, idx: number) => (
+                  {(searchResults.documents ?? []).map((item: any, idx: number) => (
                     <button
                       key={item.id || idx}
                       className={cn(
@@ -162,10 +162,10 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
               )}
 
               {/* Tasks Results */}
-              {searchResults?.tasks && searchResults.tasks.length > 0 && (
+              {(searchResults?.tasks?.length ?? 0) > 0 && (
                 <div className="px-2 py-2">
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Tasks</p>
-                  {searchResults.tasks.map((item: any, idx: number) => (
+                  {(searchResults.tasks ?? []).map((item: any, idx: number) => (
                     <button
                       key={item.id || idx}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-left"

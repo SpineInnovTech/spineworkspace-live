@@ -81,9 +81,13 @@ export type ConnectorCategory =
   | "analytics"
   | "communication"
   | "productivity"
-  | "project_management"
+  | "project"
   | "ai"
-  | "custom";
+  | "custom"
+  | "marketing"
+  | "engineering"
+  | "commerce"
+  | "hr";
 
 export interface ConnectorClassification {
   provider: string;

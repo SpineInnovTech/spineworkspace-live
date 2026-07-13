@@ -2,30 +2,33 @@
  * Regression Tests: S11 Bypass Guard
  *
  * Asserts that ONLY customer_zero can enter S11 native execution.
- * All other tenant_class values (external, null, undefined, malformed)
- * MUST route to the handoff layer.
- *
- * Requirements: 1.7
+ * All other tenant_class values MUST route to the handoff layer.
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { dispatch, type DispatchablePackage } from "./dispatch";
-import type { HandoffPackage } from "@integratewise/types";
 
-// Mock env with D1 and optional KV
-function mockEnv(tenantClass: string | null) {
+type MockEnv = {
+  D1: {
+    prepare: () => {
+      bind: () => {
+        first: () => Promise<{ tenant_class?: string } | null>;
+      };
+    };
+  };
+  CACHE?: any;
+};
+
+function mockEnv(tenantClass: string | null): MockEnv {
   return {
     D1: {
       prepare: () => ({
         bind: () => ({
-          first: async () =>
-            tenantClass !== null ? { tenant_class: tenantClass } : null,
+          first: async () => (tenantClass !== null ? { tenant_class: tenantClass } : null),
         }),
-      }) as unknown as D1Database,
-    CACHE: {
-      get: async () => null,
-      put: async () => {},
-    } as unknown as KVNamespace,
+      }),
+    },
+    CACHE: undefined,
   };
 }
 
@@ -36,37 +39,37 @@ const basePkg: DispatchablePackage = {
 
 describe("S11 Dispatch Guard", () => {
   it("routes customer_zero to s11_native", async () => {
-    const result = await dispatch(basePkg, mockEnv("customer_zero"));
+    const result = await dispatch(basePkg, mockEnv("customer_zero") as any);
     expect(result.path).toBe("s11_native");
     expect(result.tenant_class).toBe("customer_zero");
   });
 
   it("routes 'external' to handoff_layer", async () => {
-    const result = await dispatch(basePkg, mockEnv("external"));
+    const result = await dispatch(basePkg, mockEnv("external") as any);
     expect(result.path).toBe("handoff_layer");
     expect(result.tenant_class).toBe("external");
   });
 
   it("routes null tenant_class (not found in DB) to handoff_layer", async () => {
-    const result = await dispatch(basePkg, mockEnv(null));
+    const result = await dispatch(basePkg, mockEnv(null) as any);
     expect(result.path).toBe("handoff_layer");
     expect(result.tenant_class).toBe("external");
   });
 
   it("routes unknown/malformed tenant_class to handoff_layer", async () => {
-    const result = await dispatch(basePkg, mockEnv("admin"));
+    const result = await dispatch(basePkg, mockEnv("admin") as any);
     expect(result.path).toBe("handoff_layer");
     expect(result.tenant_class).toBe("external");
   });
 
   it("routes empty string tenant_class to handoff_layer", async () => {
-    const result = await dispatch(basePkg, mockEnv(""));
+    const result = await dispatch(basePkg, mockEnv("") as any);
     expect(result.path).toBe("handoff_layer");
     expect(result.tenant_class).toBe("external");
   });
 
-  it("routes when D1 throws (fail-safe) to handoff_layer", async () => {
-    const env = {
+  it("handles D1 error gracefully — defaults to external", async () => {
+    const errorDb = {
       D1: {
         prepare: () => ({
           bind: () => ({
@@ -74,25 +77,18 @@ describe("S11 Dispatch Guard", () => {
               throw new Error("D1 unavailable");
             },
           }),
-  it("handles D1 error gracefully — defaults to external", async () => {
-    const errorDb = {
-      prepare: () => ({
-        bind: () => ({
-          first: async () => {
-            throw new Error("D1 unavailable");
-          },
         }),
-      } as unknown as D1Database,
-      CACHE: undefined,
+      } as unknown as MockEnv["D1"],
     };
-    const result = await dispatch(basePkg, env);
+
+    const result = await dispatch(basePkg, errorDb as any);
     expect(result.path).toBe("handoff_layer");
     expect(result.tenant_class).toBe("external");
   });
 
   it("routes when tenant_id is empty to handoff_layer", async () => {
     const pkg = { ...basePkg, tenant_id: "" };
-    const result = await dispatch(pkg, mockEnv("customer_zero"));
+    const result = await dispatch(pkg as any, mockEnv("customer_zero") as any);
     expect(result.path).toBe("handoff_layer");
     expect(result.tenant_class).toBe("external");
   });

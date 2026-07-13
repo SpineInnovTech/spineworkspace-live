@@ -47,7 +47,7 @@ export function OnboardingWizard() {
     })
   }
 
-  const categories = Object.keys(TOOL_CATALOG) as Array<keyof typeof TOOL_CATALOG>
+  const categories = Object.keys(TOOL_CATALOG) as (keyof ToolSelection)[] as Array<keyof typeof TOOL_CATALOG>
   const totalSelected = Object.values(selected).flat().length
 
   return (
@@ -82,8 +82,8 @@ export function OnboardingWizard() {
           {categories.map((category) => (
             <TabsContent key={category} value={category} className="mt-6">
               <div className="grid md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto pr-2">
-                {TOOL_CATALOG[category].map((tool) => {
-                  const isSelected = selected[category].includes(tool.id)
+                {TOOL_CATALOG[category].map((tool: any) => {
+                  const isSelected = (selected as any)[category]?.includes(tool.id) ?? false
 
                   return (
                     <div
@@ -91,7 +91,7 @@ export function OnboardingWizard() {
                       className={`p-4 border-2 rounded-lg transition-all cursor-pointer ${
                         isSelected ? "border-[#2563EB] bg-blue-50/50" : "border-slate-200 hover:border-slate-300"
                       }`}
-                      onClick={() => handleToggle(category, tool.id)}
+                      onClick={() => handleToggle(category as keyof ToolSelection, tool.id)}
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2">

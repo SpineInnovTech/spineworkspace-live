@@ -85,6 +85,7 @@ import { ContentRouter } from "./content-router";
 import { AnimatedContentRouter, FadeInSection } from "./animated-content-router";
 import { useModuleDataContext } from "@/hooks/use-module-data-context";
 import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
+import { ActiveContextProvider } from "@/components/l1/workbench/active-context-provider";
 import { useFabricStatus, useScopedSlots } from "@/components/core/hydration";
 import { useTenantProducts, useProductNav } from "@/hooks/use-tenant-products";
 import { useDemoData } from "@/hooks/use-demo-data";
@@ -906,7 +907,8 @@ export function WorkspaceShellNew({
   }, [activeDomain]);
 
   return (
-    <L2DrawerProvider>
+    <ActiveContextProvider>
+      <L2DrawerProvider>
       <div
         className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-iw-sans"
         style={{ fontFamily: "var(--font-iw-sans)" }}
@@ -1238,5 +1240,6 @@ export function WorkspaceShellNew({
         />
       </div>
     </L2DrawerProvider>
+      </ActiveContextProvider>
   );
 }

@@ -4,7 +4,9 @@
   "description": "IntegrateWise Capability Fabric - Runtime execution layer for organizational capabilities",
   "main": "index.ts",
   "types": "index.ts",
-  "files": ["**/*.ts"],
+  "files": [
+    "**/*.ts"
+  ],
   "scripts": {
     "build": "tsc",
     "test": "jest",
@@ -32,6 +34,10 @@
     "./engine": {
       "types": "./capability-engine/engine.ts",
       "import": "./capability-engine/engine.ts"
+    },
+    "./workspace-context/types": {
+      "types": "./workspace-context/types.ts",
+      "import": "./workspace-context/types.ts"
     }
   }
 }
