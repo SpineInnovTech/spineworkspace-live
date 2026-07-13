@@ -1,157 +1,114 @@
-/**
- * IntegrateWise Unified API Client
- * All backend communication goes through this layer.
- */
+import { spineClient } from "@/utils/spine/client";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://gateway.integratewise.ai/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL; // Gateway worker URL
 
-export async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const url = `${API_BASE}${path}`;
-  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options?.headers || {}),
-    },
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(err.error || `API error: ${res.status}`);
-  }
-  return res.json() as Promise<T>;
+export { spineClient };
+
+const API_TIMEOUT_MS = 30_000;
+
+export interface WorkspaceDashboardResponse {
+  entity_count: number;
+  active_signals: number;
+  pending_approvals: number;
+  connectors: Array<{
+    tool_name: string;
+    status: string;
+    entity_count: number;
+    last_sync_at: string;
+  }>;
+  signals: Array<{
+    id: string;
+    title: string;
+    severity: string;
+    description: string;
+    created_at: string;
+  }>;
 }
 
-/* ─── Onboarding ─── */
+async function apiCall<T = unknown>(path: string, options?: RequestInit): Promise<T> {
+  const {
+    data: { session },
+  } = await spineClient.auth.getSession();
+  if (!session) throw new Error("Not authenticated");
 
-export interface OnboardingStartPayload {
-  email: string;
-  name: string;
-  picture?: string;
-  oauthProvider: string;
-  oauthSub: string;
-}
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 
-export interface OnboardingStartResponse {
-  userId: string;
-  tenantId: string;
-  onboardingToken: string;
-  status: string;
-}
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      signal: options?.signal ?? controller.signal,
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        "x-tenant-id": session.user.user_metadata?.tenant_id || "",
+        "Content-Type": "application/json",
+        ...options?.headers,
+      },
+    });
 
-export function onboardingStart(payload: OnboardingStartPayload) {
-  return api<OnboardingStartResponse>("/onboarding/start", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-}
-
-export function onboardingStep(step: number, payload: Record<string, unknown>, token: string) {
-  return api<{ success: boolean; nextStep: number; committedFields: string[]; status: string; onboardingToken?: string }>(
-    `/onboarding/step/${step}`,
-    {
-      method: "POST",
-      body: JSON.stringify({ ...payload, onboardingToken: token }),
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(error.error || `API Error: ${response.status}`);
     }
-  );
+
+    return response.json();
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new Error(`Request to ${path} timed out after ${API_TIMEOUT_MS / 1000}s`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
-export function onboardingComplete(token: string) {
-  return api<{ success: boolean; redirectUrl: string; dashboardUrl: string }>("/onboarding/complete", {
-    method: "POST",
-    body: JSON.stringify({ onboardingToken: token }),
-  });
-}
+export const api = {
+  // Dashboard
+  getDashboard: () => apiCall<WorkspaceDashboardResponse>("/api/v1/workspace/dashboard"),
 
-/* ─── Tenant Spine Config ─── */
+  // Entities
+  getEntities: (type?: string) =>
+    apiCall(`/api/v1/workspace/entities${type ? `?type=${type}` : ""}`),
+  getEntity: (id: string) => apiCall(`/api/v1/pipeline/entities/${id}`),
 
-export interface TenantSpineConfig {
-  tenant_id: string;
-  industry: string;
-  department: string;
-  sub_role: string;
-  user_type: string;
-  company_size: string;
-  enabled_entities: string[];
-  north_star_metric: string;
-  schema_version: string;
-  governance_posture: Record<string, unknown>;
-  twin_greeting_id: string;
-  onboarding_complete: boolean;
-  created_at: string;
-  updated_at: string;
-}
+  // Signals
+  getSignals: () => apiCall("/api/v1/cognitive/signals"),
 
-export function getTenantSpineConfig(jwt: string) {
-  return api<{
-    userId: string;
-    email: string;
-    name: string;
-    tenantId: string;
-    role: string;
-    industry: string;
-    department: string;
-    subRole: string;
-    companySize: string;
-  }>("/auth/me", {
-    headers: { Authorization: `Bearer ${jwt}` },
-  });
-}
+  // HITL
+  getApprovals: () => apiCall("/api/v1/cognitive/hitl/queue"),
+  approve: (actionId: string) =>
+    apiCall("/api/v1/cognitive/hitl/queue", {
+      method: "POST",
+      body: JSON.stringify({ action_id: actionId, decision: "approve" }),
+    }),
+  deny: (actionId: string) =>
+    apiCall("/api/v1/cognitive/hitl/queue", {
+      method: "POST",
+      body: JSON.stringify({ action_id: actionId, decision: "deny" }),
+    }),
 
-/* ─── Entities ─── */
+  // Knowledge
+  search: (query: string) => apiCall(`/api/v1/knowledge/search?q=${encodeURIComponent(query)}`),
 
-export interface Entity {
-  id: string;
-  type: string;
-  title: string;
-  description?: string;
-  status: string;
-  priority: string;
-  category?: string;
-  tags?: string[];
-  metadata?: Record<string, unknown>;
-  owner?: string;
-  source?: string;
-  due_date?: string;
-  created_at: string;
-  updated_at: string;
-}
+  // Connectors
+  listConnectors: () => apiCall("/api/v1/connector/list"),
+  connectTool: (tool: string) =>
+    apiCall(`/api/v1/connector/oauth/init/${tool}`, { method: "POST" }),
 
-export function listEntities(params?: { type?: string; status?: string; limit?: number; offset?: number }) {
-  const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
-  return api<Entity[]>(`/entities${qs}`);
-}
+  // Manual data ingestion
+  ingestData: (source: string, data: any[]) =>
+    apiCall("/api/v1/connector/ingest", {
+      method: "POST",
+      body: JSON.stringify({ source, data }),
+    }),
 
-export function getEntity(id: string) {
-  return api<Entity>(`/entities/${id}`);
-}
+  // Brainstorm (Cmd+J)
+  brainstorm: (prompt: string) =>
+    apiCall("/api/v1/brainstorm", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    }),
 
-export function createEntity(data: Partial<Entity>) {
-  return api<Entity>("/entities", { method: "POST", body: JSON.stringify(data) });
-}
-
-/* ─── Metrics ─── */
-
-export interface Metric {
-  id: string;
-  key: string;
-  value: number;
-  unit?: string;
-  category: string;
-  period?: string;
-  created_at: string;
-}
-
-export function getKPIs(category?: string, period?: string) {
-  const qs = new URLSearchParams();
-  if (category) qs.set("category", category);
-  if (period) qs.set("period", period);
-  return api<Metric[]>(`/metrics/kpis?${qs.toString()}`);
-}
-
-export function getLatestMetrics(category?: string) {
-  const qs = category ? `?category=${category}` : "";
-  return api<Metric[]>(`/metrics/latest${qs}`);
-}
-
+  // Audit
+  getAuditLog: (limit?: number) => apiCall(`/api/v1/cognitive/audit?limit=${limit || 50}`),
+};

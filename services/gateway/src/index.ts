@@ -32,10 +32,6 @@
  * - All service bindings are internal to Gateway only
  * - Webhooks are verified and routed through webhook-ingress
  */
-import adminApp from "../../admin/src/index";
-import billingApp from "../../billing/src/index";
-import tenantsApp from "../../tenants/src/index";
-
 import {
   resilientFetch,
   probeService,
@@ -259,7 +255,7 @@ function routeAdminRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rest;
   const rewritten = createForwardRequest(rewrittenUrl.toString(), request);
-  return Promise.resolve(adminApp.fetch(rewritten, env));
+  if (!env.ADMIN) { return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 })); } return env.ADMIN.fetch(rewritten);
 
   return Promise.resolve(env.ADMIN.fetch(rewritten));
 }
@@ -288,7 +284,7 @@ function routeSupportRequest(request: Request, env: Env): Promise<Response> {
   rewrittenUrl.pathname = rewrittenPath;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
 
-  return Promise.resolve(adminApp.fetch(rewrittenRequest, env));
+  if (!env.ADMIN) { return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 })); } return env.ADMIN.fetch(rewrittenRequest);
 
   return Promise.resolve(env.ADMIN.fetch(rewrittenRequest));
 }
@@ -367,7 +363,7 @@ function routeTenantsRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = path;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
-  return Promise.resolve(tenantsApp.fetch(rewrittenRequest, env));
+  if (!env.TENANTS) { return Promise.resolve(new Response("TENANTS service unavailable", { status: 503 })); } return env.TENANTS.fetch(rewrittenRequest);
 
   return Promise.resolve(env.TENANTS.fetch(rewrittenRequest));
 }
@@ -614,10 +610,10 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return Promise.resolve(billingApp.fetch(rewrittenRequest, env));
+    if (!env.BILLING) { return Promise.resolve(new Response("BILLING service unavailable", { status: 503 })); } return env.BILLING.fetch(rewrittenRequest);
   }
 
-  return Promise.resolve(billingApp.fetch(request, env));
+  if (!env.BILLING) { return Promise.resolve(new Response("BILLING service unavailable", { status: 503 })); } return env.BILLING.fetch(request);
 }
 
 async function fallbackConnectorSyncStatus(
@@ -764,22 +760,19 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   if (rewrittenPath === "/api/v1/connectors/list" || rewrittenPath === "/api/v1/connector/list") {
     // Route to tenants service which queries Supabase connectors table
     return Promise.resolve(
-      tenantsApp.fetch(
-        new Request(new URL("/v1/connectors/list", request.url).toString(), request),
-        env
-      )
+      env.TENANTS.fetch(
+        new Request(new URL("/v1/connectors/list", request.url).toString(), request))
     );
   } else {
     // OAuth authorize/callback → route to tenants service (full OAuth implementation)
     const authorizeMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/authorize$/);
     if (authorizeMatch) {
       return Promise.resolve(
-        tenantsApp.fetch(
+        env.TENANTS.fetch(
           new Request(
             new URL(`/v1/connectors/${authorizeMatch[1]}/authorize`, request.url).toString(),
             request
-          ),
-          env
+          )
         )
       );
     }
@@ -788,18 +781,24 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     if (callbackMatch) {
       const callbackUrl = new URL(`/v1/connectors/${callbackMatch[1]}/callback`, request.url);
       callbackUrl.search = url.search;
-      return Promise.resolve(tenantsApp.fetch(new Request(callbackUrl.toString(), request), env));
+      return Promise.resolve(
+        env.TENANTS.fetch(
+          new Request(
+            new URL(`/v1/connectors/${callbackMatch[1]}/callback`, request.url).toString(),
+            request
+          )
+        )
+      );
     }
 
     const disconnectMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/disconnect$/);
     if (disconnectMatch) {
       return Promise.resolve(
-        tenantsApp.fetch(
+        env.TENANTS.fetch(
           new Request(
             new URL(`/v1/connectors/${disconnectMatch[1]}/disconnect`, request.url).toString(),
             request
-          ),
-          env
+          )
         )
       );
     }
@@ -807,12 +806,11 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     const statusMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/status$/);
     if (statusMatch) {
       return Promise.resolve(
-        tenantsApp.fetch(
+        env.TENANTS.fetch(
           new Request(
             new URL(`/v1/connectors/${statusMatch[1]}/status`, request.url).toString(),
             request
-          ),
-          env
+          )
         )
       );
     }

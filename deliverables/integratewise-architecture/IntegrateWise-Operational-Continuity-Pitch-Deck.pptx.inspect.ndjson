@@ -1,0 +1,241 @@
+{"kind":"deck","id":"pr/0dcb1d","name":"Deck"}
+{"kind":"layout","layoutId":"0ea90034-6e84-48d6-b524-757e5f830ee1","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"0dbab3ec-1f11-48e6-969e-26b5a448f81d","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/xl9r63","slide":1,"title":"INTEGRATEWISE","textShapes":8}
+{"kind":"textbox","id":"sh/e94rqdsj","slide":1,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/1cvalsbu","slide":1,"text":"OPERATIONAL CONTINUITY WORKSPACE","textPreview":"OPERATIONAL CONTINUITY WORKSPACE","textChars":32,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/0bm9snap","slide":1,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/nyxsn2t0","slide":1,"text":"Operational work\nregains continuity.","textPreview":"Operational work | regains continuity.","textChars":36,"textLines":2,"bbox":[72,176,680,190]}
+{"kind":"textbox","id":"sh/mxoruxsf","slide":1,"text":"IntegrateWise connects the tools a company already uses, organizes the context around work, and gives every user a governed AI partner.","textPreview":"IntegrateWise connects the tools a company already uses, organizes the context around work, and gives every user a governed AI partner.","textChars":135,"textLines":1,"bbox":[76,402,610,82]}
+{"kind":"shape","id":"sh/90fapcb6","slide":1,"bbox":[76,514,112,6]}
+{"kind":"textbox","id":"sh/oz69w7al","slide":1,"text":"PRODUCT + PLATFORM NARRATIVE","textPreview":"PRODUCT + PLATFORM NARRATIVE","textChars":28,"textLines":1,"bbox":[76,537,360,18]}
+{"kind":"shape","id":"sh/32t8bytw","slide":1,"bbox":[826,146,310,310]}
+{"kind":"shape","id":"sh/21kritcb","slide":1,"bbox":[874,194,214,214]}
+{"kind":"shape","id":"sh/436t47id","slide":1,"bbox":[922,242,118,118]}
+{"kind":"textbox","id":"sh/54fadcjy","slide":1,"text":"CONTEXT","textPreview":"CONTEXT","textChars":7,"textLines":1,"bbox":[930,277,102,20]}
+{"kind":"textbox","id":"sh/i1ob2h07","slide":1,"text":"The connective layer\nfor operational work","textPreview":"The connective layer | for operational work","textChars":41,"textLines":2,"bbox":[825,500,315,55]}
+{"kind":"notes","id":"nt/xl9r63","slide":1,"text":""}
+{"kind":"slide","id":"sl/735ckq","slide":2,"title":"INTEGRATEWISE","textShapes":14}
+{"kind":"textbox","id":"sh/g76x0vux","slide":2,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/f6xwrqdc","slide":2,"text":"THE OPERATIONAL CONTINUITY GAP","textPreview":"THE OPERATIONAL CONTINUITY GAP","textChars":30,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/u54fylcr","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/pcfex0ve","slide":2,"text":"Teams do not lack tools.\nThey lack continuity across them.","textPreview":"Teams do not lack tools. | They lack continuity across them.","textChars":58,"textLines":2,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/4b6x4vut","slide":2,"text":"Fragmented context slows decisions, masks meaningful change, and makes AI difficult to trust.","textPreview":"Fragmented context slows decisions, masks meaningful change, and makes AI difficult to trust.","textChars":93,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/3axwvqd8","slide":2,"bbox":[72,310,344,245]}
+{"kind":"shape","id":"sh/29of2lc3","slide":2,"bbox":[92,330,34,4]}
+{"kind":"textbox","id":"sh/d0ze10bq","slide":2,"text":"FRAGMENTED","textPreview":"FRAGMENTED","textChars":10,"textLines":1,"bbox":[92,344,304,20]}
+{"kind":"textbox","id":"sh/czqx8fu5","slide":2,"text":"Context is scattered","textPreview":"Context is scattered","textChars":20,"textLines":1,"bbox":[92,376,304,58]}
+{"kind":"textbox","id":"sh/q5sby58r","slide":2,"text":"Customer, project, service, and decision history is split across systems of record and communication channels.","textPreview":"Customer, project, service, and decision history is split across systems of record and communication channels.","textChars":110,"textLines":1,"bbox":[92,442,304,97]}
+{"kind":"shape","id":"sh/r61cra9c","slide":2,"bbox":[468,310,344,245]}
+{"kind":"shape","id":"sh/crat0fqx","slide":2,"bbox":[488,330,34,4]}
+{"kind":"textbox","id":"sh/dsjutkri","slide":2,"text":"NOISY","textPreview":"NOISY","textChars":5,"textLines":1,"bbox":[488,344,304,20]}
+{"kind":"textbox","id":"sh/etsb2p83","slide":2,"text":"Events lack meaning","textPreview":"Events lack meaning","textChars":19,"textLines":1,"bbox":[488,376,304,58]}
+{"kind":"textbox","id":"sh/zu1cvu98","slide":2,"text":"Users receive low-level updates, then spend time reconstructing what changed and why it matters.","textPreview":"Users receive low-level updates, then spend time reconstructing what changed and why it matters.","textChars":96,"textLines":1,"bbox":[488,442,304,97]}
+{"kind":"shape","id":"sh/0vud4zqt","slide":2,"bbox":[864,310,344,245]}
+{"kind":"shape","id":"sh/1w3ux4re","slide":2,"bbox":[884,330,34,4]}
+{"kind":"textbox","id":"sh/ux8bql8j","slide":2,"text":"UNSAFE","textPreview":"UNSAFE","textChars":6,"textLines":1,"bbox":[884,344,304,20]}
+{"kind":"textbox","id":"sh/vyhcjq94","slide":2,"text":"AI lacks control","textPreview":"AI lacks control","textChars":16,"textLines":1,"bbox":[884,376,304,58]}
+{"kind":"textbox","id":"sh/j2d8rmpw","slide":2,"text":"Generic assistants do not inherit operational context, evidence, permission, or execution boundaries.","textPreview":"Generic assistants do not inherit operational context, evidence, permission, or execution boundaries.","textChars":101,"textLines":1,"bbox":[884,442,304,97]}
+{"kind":"notes","id":"nt/735ckq","slide":2,"text":""}
+{"kind":"slide","id":"sl/u5vb1j","slide":3,"title":"INTEGRATEWISE","textShapes":18}
+{"kind":"textbox","id":"sh/d4nu9wv6","slide":3,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/q1cvehwv","slide":3,"text":"THE INTEGRATEWISE WORKSPACE","textPreview":"THE INTEGRATEWISE WORKSPACE","textChars":27,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/b2lc7md0","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/07edkbex","slide":3,"text":"One continuous operational experience.","textPreview":"One continuous operational experience.","textChars":38,"textLines":1,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/lsnedgvi","slide":3,"text":"IntegrateWise connects the existing stack and returns a coherent place to understand, decide, and move work forward.","textPreview":"IntegrateWise connects the existing stack and returns a coherent place to understand, decide, and move work forward.","textChars":116,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/y5wvi1wr","slide":3,"bbox":[72,330,130,42]}
+{"kind":"textbox","id":"sh/z65wb6dc","slide":3,"text":"Connect","textPreview":"Connect","textChars":7,"textLines":1,"bbox":[82,335,110,34]}
+{"kind":"shape","id":"sh/gbad87ed","slide":3,"bbox":[202,350,22,2]}
+{"kind":"shape","id":"sh/1c3u1cvy","slide":3,"bbox":[228,330,130,42]}
+{"kind":"textbox","id":"sh/x8v21sne","slide":3,"text":"Hydrate","textPreview":"Hydrate","textChars":7,"textLines":1,"bbox":[238,335,110,34]}
+{"kind":"shape","id":"sh/cnm1snmt","slide":3,"bbox":[358,350,22,2]}
+{"kind":"shape","id":"sh/bmdkzi58","slide":3,"bbox":[384,330,130,42]}
+{"kind":"textbox","id":"sh/al4jqdon","slide":3,"text":"Focus","textPreview":"Focus","textChars":5,"textLines":1,"bbox":[394,335,110,34]}
+{"kind":"shape","id":"sh/lcf25sna","slide":3,"bbox":[514,350,22,2]}
+{"kind":"shape","id":"sh/kb61wnm5","slide":3,"bbox":[540,330,130,42]}
+{"kind":"textbox","id":"sh/zadk325k","slide":3,"text":"Understand","textPreview":"Understand","textChars":10,"textLines":1,"bbox":[550,335,110,34]}
+{"kind":"shape","id":"sh/y94jux4z","slide":3,"bbox":[670,350,22,2]}
+{"kind":"shape","id":"sh/9gf29cnm","slide":3,"bbox":[696,330,130,42]}
+{"kind":"textbox","id":"sh/8f6107m1","slide":3,"text":"Decide","textPreview":"Decide","textChars":6,"textLines":1,"bbox":[706,335,110,34]}
+{"kind":"shape","id":"sh/sjelcbud","slide":3,"bbox":[826,350,22,2]}
+{"kind":"shape","id":"sh/tknm5gvi","slide":3,"bbox":[852,330,130,42]}
+{"kind":"textbox","id":"sh/6hw3alc7","slide":3,"text":"Execute","textPreview":"Execute","textChars":7,"textLines":1,"bbox":[862,335,110,34]}
+{"kind":"shape","id":"sh/7i5436ds","slide":3,"bbox":[982,350,22,2]}
+{"kind":"shape","id":"sh/gny5gvu9","slide":3,"bbox":[1008,330,130,42]}
+{"kind":"textbox","id":"sh/1o7m90vu","slide":3,"text":"Continue","textPreview":"Continue","textChars":8,"textLines":1,"bbox":[1018,335,110,34]}
+{"kind":"textbox","id":"sh/ulw3elc3","slide":3,"text":"Connect my tools","textPreview":"Connect my tools","textChars":16,"textLines":1,"bbox":[72,430,160,26]}
+{"kind":"textbox","id":"sh/fm547qdo","slide":3,"text":"Understand my work","textPreview":"Understand my work","textChars":18,"textLines":1,"bbox":[292,430,185,26]}
+{"kind":"textbox","id":"sh/wrul4ru5","slide":3,"text":"Show me what changed","textPreview":"Show me what changed","textChars":20,"textLines":1,"bbox":[517,430,200,26]}
+{"kind":"textbox","id":"sh/xs3mxwvq","slide":3,"text":"Give me intelligence","textPreview":"Give me intelligence","textChars":20,"textLines":1,"bbox":[757,430,180,26]}
+{"kind":"textbox","id":"sh/z6to3ux8","slide":3,"text":"Bring me back with continuity","textPreview":"Bring me back with continuity","textChars":29,"textLines":1,"bbox":[956,430,245,26]}
+{"kind":"textbox","id":"sh/y507apwn","slide":3,"text":"The product does not replace systems of record. It creates the operational layer across them.","textPreview":"The product does not replace systems of record. It creates the operational layer across them.","textChars":93,"textLines":1,"bbox":[228,525,825,34]}
+{"kind":"notes","id":"nt/u5vb1j","slide":3,"text":""}
+{"kind":"slide","id":"sl/9e1l6o","slide":4,"title":"INTEGRATEWISE","textShapes":20}
+{"kind":"textbox","id":"sh/6tcbuh8v","slide":4,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/twnu5wrm","slide":4,"text":"UNIVERSAL WORKBENCH","textPreview":"UNIVERSAL WORKBENCH","textChars":19,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/svetwrq1","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/j6lczm9k","slide":4,"text":"One workbench model.\nMany role-aware projections.","textPreview":"One workbench model. | Many role-aware projections.","textChars":49,"textLines":2,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/i5cbqh8z","slide":4,"text":"The structural loop stays stable whether the user works in Customer Success, Operations, BI, Engineering, Finance, or Leadership.","textPreview":"The structural loop stays stable whether the user works in Customer Success, Operations, BI, Engineering, Finance, or Leadership.","textChars":129,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/5s3u1cra","slide":4,"bbox":[72,302,252,102]}
+{"kind":"textbox","id":"sh/4ruts7q5","slide":4,"text":"WORK","textPreview":"WORK","textChars":4,"textLines":1,"bbox":[90,320,210,18]}
+{"kind":"textbox","id":"sh/32pcb6po","slide":4,"text":"What am I doing?","textPreview":"What am I doing?","textChars":16,"textLines":1,"bbox":[90,350,210,35]}
+{"kind":"shape","id":"sh/21wv2183","slide":4,"bbox":[356,302,252,102]}
+{"kind":"textbox","id":"sh/4juhwn6d","slide":4,"text":"CONTEXT","textPreview":"CONTEXT","textChars":7,"textLines":1,"bbox":[374,320,210,18]}
+{"kind":"textbox","id":"sh/5k3i5s7y","slide":4,"text":"What am I working on?","textPreview":"What am I working on?","textChars":21,"textLines":1,"bbox":[374,350,210,35]}
+{"kind":"shape","id":"sh/ixczudon","slide":4,"bbox":[640,302,252,102]}
+{"kind":"textbox","id":"sh/jil03ip8","slide":4,"text":"CHANGE","textPreview":"CHANGE","textChars":6,"textLines":1,"bbox":[658,320,210,18]}
+{"kind":"textbox","id":"sh/wvahsn6h","slide":4,"text":"What changed?","textPreview":"What changed?","textChars":13,"textLines":1,"bbox":[658,350,210,35]}
+{"kind":"shape","id":"sh/hw3i1872","slide":4,"bbox":[924,302,252,102]}
+{"kind":"textbox","id":"sh/utszqdob","slide":4,"text":"ATTENTION","textPreview":"ATTENTION","textChars":9,"textLines":1,"bbox":[942,320,210,18]}
+{"kind":"textbox","id":"sh/vu10zipw","slide":4,"text":"What needs me?","textPreview":"What needs me?","textChars":14,"textLines":1,"bbox":[942,350,210,35]}
+{"kind":"shape","id":"sh/8raho36l","slide":4,"bbox":[72,434,252,102]}
+{"kind":"textbox","id":"sh/9sjix87q","slide":4,"text":"INTELLIGENCE","textPreview":"INTELLIGENCE","textChars":12,"textLines":1,"bbox":[90,452,210,18]}
+{"kind":"textbox","id":"sh/pcr650vi","slide":4,"text":"What should I understand?","textPreview":"What should I understand?","textChars":25,"textLines":1,"bbox":[90,482,210,35]}
+{"kind":"shape","id":"sh/obipcvex","slide":4,"bbox":[356,434,252,102]}
+{"kind":"textbox","id":"sh/3a9o3qdc","slide":4,"text":"DECISION","textPreview":"DECISION","textChars":8,"textLines":1,"bbox":[374,452,210,18]}
+{"kind":"textbox","id":"sh/2907a5wr","slide":4,"text":"What must I approve?","textPreview":"What must I approve?","textChars":20,"textLines":1,"bbox":[374,482,210,35]}
+{"kind":"shape","id":"sh/18r610vm","slide":4,"bbox":[640,434,252,102]}
+{"kind":"textbox","id":"sh/g7ip8ve1","slide":4,"text":"CONTINUITY","textPreview":"CONTINUITY","textChars":10,"textLines":1,"bbox":[658,452,210,18]}
+{"kind":"textbox","id":"sh/f6pozqdg","slide":4,"text":"Where was I next?","textPreview":"Where was I next?","textChars":17,"textLines":1,"bbox":[658,482,210,35]}
+{"kind":"textbox","id":"sh/e5gn6lwv","slide":4,"text":"Twin sits across every object—adding contextual intelligence without becoming the system of record.","textPreview":"Twin sits across every object—adding contextual intelligence without becoming the system of record.","textChars":99,"textLines":1,"bbox":[72,594,850,24]}
+{"kind":"notes","id":"nt/9e1l6o","slide":4,"text":""}
+{"kind":"slide","id":"sl/qgkl5v","slide":5,"title":"INTEGRATEWISE","textShapes":13}
+{"kind":"textbox","id":"sh/yxkjyp4b","slide":5,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/lkv29432","slide":5,"text":"TWIN: INTELLIGENCE WITH CONTROL","textPreview":"TWIN: INTELLIGENCE WITH CONTROL","textChars":31,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/kj210zmh","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/butk3ul0","slide":5,"text":"Twin is not a generic chatbot.","textPreview":"Twin is not a generic chatbot.","textChars":30,"textLines":1,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/atkjup4f","slide":5,"text":"It is the governed AI overlay for operational work.","textPreview":"It is the governed AI overlay for operational work.","textChars":51,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/xwb25k3q","slide":5,"bbox":[86,292,116,38]}
+{"kind":"textbox","id":"sh/wv21wfml","slide":5,"text":"ASK","textPreview":"ASK","textChars":3,"textLines":1,"bbox":[96,297,96,30]}
+{"kind":"shape","id":"sh/vqdkfel4","slide":5,"bbox":[215,310,45,2]}
+{"kind":"shape","id":"sh/up4j694j","slide":5,"bbox":[280,282,710,58]}
+{"kind":"textbox","id":"sh/4bel4zat","slide":5,"text":"Request analysis, context, explanation, and operational intelligence.","textPreview":"Request analysis, context, explanation, and operational intelligence.","textChars":69,"textLines":1,"bbox":[304,295,665,32]}
+{"kind":"shape","id":"sh/5cnmx4be","slide":5,"bbox":[86,388,116,38]}
+{"kind":"textbox","id":"sh/i9w32psn","slide":5,"text":"ASSIGN","textPreview":"ASSIGN","textChars":6,"textLines":1,"bbox":[96,393,96,30]}
+{"kind":"shape","id":"sh/ja54vut8","slide":5,"bbox":[215,406,45,2]}
+{"kind":"shape","id":"sh/w7el0fax","slide":5,"bbox":[280,378,710,58]}
+{"kind":"textbox","id":"sh/h8nmtkbi","slide":5,"text":"Delegate bounded work through approved capabilities and execution contracts.","textPreview":"Delegate bounded work through approved capabilities and execution contracts.","textChars":76,"textLines":1,"bbox":[304,391,665,32]}
+{"kind":"shape","id":"sh/ulc3y5sr","slide":5,"bbox":[86,484,116,38]}
+{"kind":"textbox","id":"sh/v6lkratc","slide":5,"text":"CHECK","textPreview":"CHECK","textChars":5,"textLines":1,"bbox":[96,489,96,30]}
+{"kind":"shape","id":"sh/8julwfal","slide":5,"bbox":[215,502,45,2]}
+{"kind":"shape","id":"sh/9k32pkb6","slide":5,"bbox":[280,474,710,58]}
+{"kind":"textbox","id":"sh/pobadczy","slide":5,"text":"Review accumulated observations, changes, risks, recommendations, and proposals.","textPreview":"Review accumulated observations, changes, risks, recommendations, and proposals.","textChars":80,"textLines":1,"bbox":[304,487,665,32]}
+{"kind":"shape","id":"sh/on2947id","slide":5,"bbox":[1026,292,172,250]}
+{"kind":"textbox","id":"sh/32tsb2hs","slide":5,"text":"TWIN\nCONTEXT","textPreview":"TWIN | CONTEXT","textChars":12,"textLines":2,"bbox":[1046,321,132,48]}
+{"kind":"textbox","id":"sh/21kr2x07","slide":5,"text":"Tenant\nUser\nWorkspace\nEntity\nCapabilities\nPolicy","textPreview":"Tenant | User | Workspace | Entity | Capabilities | Policy","textChars":48,"textLines":6,"bbox":[1045,395,134,118]}
+{"kind":"notes","id":"nt/qgkl5v","slide":5,"text":""}
+{"kind":"slide","id":"sl/lsc2ae","slide":6,"title":"INTEGRATEWISE","textShapes":20}
+{"kind":"textbox","id":"sh/0zils3ml","slide":6,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/zy94jyl0","slide":6,"text":"CONNECT TOOLS, THEN HYDRATE CONTEXT","textPreview":"CONNECT TOOLS, THEN HYDRATE CONTEXT","textChars":35,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/ed03qd4f","slide":6,"text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/dcrmh83u","slide":6,"text":"A simple connection experience.\nA progressively richer workspace.","textPreview":"A simple connection experience. | A progressively richer workspace.","textChars":65,"textLines":2,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/cbilo3m9","slide":6,"text":"Users connect a business tool; the Platform handles the underlying authorization and integration mechanics.","textPreview":"Users connect a business tool; the Platform handles the underlying authorization and integration mechanics.","textChars":107,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/ra94fyl4","slide":6,"bbox":[72,318,240,184]}
+{"kind":"shape","id":"sh/q9g3mt4j","slide":6,"bbox":[94,340,36,36]}
+{"kind":"textbox","id":"sh/587mdo3y","slide":6,"text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[94,349,36,20]}
+{"kind":"textbox","id":"sh/47ylkjmd","slide":6,"text":"Select","textPreview":"Select","textChars":6,"textLines":1,"bbox":[94,398,190,24]}
+{"kind":"textbox","id":"sh/6x4fi90r","slide":6,"text":"Choose a connector by business purpose.","textPreview":"Choose a connector by business purpose.","textChars":39,"textLines":1,"bbox":[94,432,190,48]}
+{"kind":"shape","id":"sh/7ydgru1c","slide":6,"bbox":[312,408,44,2]}
+{"kind":"shape","id":"sh/8z6xkzix","slide":6,"bbox":[356,318,240,184]}
+{"kind":"shape","id":"sh/t0fyt4ji","slide":6,"bbox":[378,340,36,36]}
+{"kind":"textbox","id":"sh/y94fep0v","slide":6,"text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[378,349,36,20]}
+{"kind":"textbox","id":"sh/judgnu1g","slide":6,"text":"Authorize","textPreview":"Authorize","textChars":9,"textLines":1,"bbox":[378,398,190,24]}
+{"kind":"textbox","id":"sh/kvmxgzi1","slide":6,"text":"Review capabilities and connect securely.","textPreview":"Review capabilities and connect securely.","textChars":41,"textLines":1,"bbox":[378,432,190,48]}
+{"kind":"shape","id":"sh/lwvyp4jm","slide":6,"bbox":[596,408,44,2]}
+{"kind":"shape","id":"sh/a5kfap0j","slide":6,"bbox":[640,318,240,184]}
+{"kind":"shape","id":"sh/b6tgja14","slide":6,"bbox":[662,340,36,36]}
+{"kind":"textbox","id":"sh/za9crqhw","slide":6,"text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[662,349,36,20]}
+{"kind":"textbox","id":"sh/e90vilgb","slide":6,"text":"Hydrate","textPreview":"Hydrate","textChars":7,"textLines":1,"bbox":[662,398,190,24]}
+{"kind":"textbox","id":"sh/1crutgz2","slide":6,"text":"Begin with immediate context; deepen over time.","textPreview":"Begin with immediate context; deepen over time.","textChars":47,"textLines":1,"bbox":[662,432,190,48]}
+{"kind":"shape","id":"sh/0bidkbyh","slide":6,"bbox":[880,408,44,2]}
+{"kind":"shape","id":"sh/ne9wvqh8","slide":6,"bbox":[924,318,240,184]}
+{"kind":"shape","id":"sh/md0vmlgn","slide":6,"bbox":[946,340,36,36]}
+{"kind":"textbox","id":"sh/90bex0ze","slide":6,"text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[946,349,36,20]}
+{"kind":"textbox","id":"sh/of2dovyt","slide":6,"text":"Ready","textPreview":"Ready","textChars":5,"textLines":1,"bbox":[946,398,190,24]}
+{"kind":"textbox","id":"sh/3ipcj6ho","slide":6,"text":"Work from a connected, contextual workspace.","textPreview":"Work from a connected, contextual workspace.","textChars":44,"textLines":1,"bbox":[946,432,190,48]}
+{"kind":"textbox","id":"sh/ihgva1gj","slide":6,"text":"Instant hydration","textPreview":"Instant hydration","textChars":17,"textLines":1,"bbox":[125,568,210,18]}
+{"kind":"textbox","id":"sh/8nu9kne1","slide":6,"text":"Operational hydration","textPreview":"Operational hydration","textChars":21,"textLines":1,"bbox":[432,568,210,18]}
+{"kind":"textbox","id":"sh/to3adsfm","slide":6,"text":"Historical hydration","textPreview":"Historical hydration","textChars":20,"textLines":1,"bbox":[740,568,210,18]}
+{"kind":"notes","id":"nt/lsc2ae","slide":6,"text":""}
+{"kind":"slide","id":"sl/3nbt78","slide":7,"title":"INTEGRATEWISE","textShapes":12}
+{"kind":"textbox","id":"sh/614nipsv","slide":7,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/t4f6d4rm","slide":7,"text":"GOVERNED ACTION LOOP","textPreview":"GOVERNED ACTION LOOP","textChars":20,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/s3mpkzq1","slide":7,"text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/jydo7u94","slide":7,"text":"AI moves work forward\nwithout bypassing control.","textPreview":"AI moves work forward | without bypassing control.","textChars":48,"textLines":2,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/ix4nepsj","slide":7,"text":"Twin can propose and execute work through capability, policy, approval, and audit boundaries.","textPreview":"Twin can propose and execute work through capability, policy, approval, and audit boundaries.","textChars":93,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/50v69kra","slide":7,"bbox":[78,345,142,74]}
+{"kind":"textbox","id":"sh/kzm5gzap","slide":7,"text":"Proposal","textPreview":"Proposal","textChars":8,"textLines":1,"bbox":[90,369,118,25]}
+{"kind":"shape","id":"sh/3uxoje9o","slide":7,"bbox":[220,381,42,2]}
+{"kind":"shape","id":"sh/2to7q983","slide":7,"bbox":[264,345,142,74]}
+{"kind":"textbox","id":"sh/ofu1wb2t","slide":7,"text":"Evidence","textPreview":"Evidence","textChars":8,"textLines":1,"bbox":[276,369,118,25]}
+{"kind":"shape","id":"sh/pg32pw3e","slide":7,"bbox":[406,381,42,2]}
+{"kind":"shape","id":"sh/2tcju1kn","slide":7,"bbox":[450,345,142,74]}
+{"kind":"textbox","id":"sh/3ulkn6l8","slide":7,"text":"Policy","textPreview":"Policy","textChars":6,"textLines":1,"bbox":[462,369,118,25]}
+{"kind":"shape","id":"sh/gru1sr2h","slide":7,"bbox":[592,381,42,2]}
+{"kind":"shape","id":"sh/1s32lw32","slide":7,"bbox":[636,345,142,74]}
+{"kind":"textbox","id":"sh/epcjqhkr","slide":7,"text":"Approval","textPreview":"Approval","textChars":8,"textLines":1,"bbox":[648,369,118,25]}
+{"kind":"shape","id":"sh/fqlkjmlw","slide":7,"bbox":[778,381,42,2]}
+{"kind":"shape","id":"sh/sna1or2l","slide":7,"bbox":[822,345,142,74]}
+{"kind":"textbox","id":"sh/toj2hc36","slide":7,"text":"Execution","textPreview":"Execution","textChars":9,"textLines":1,"bbox":[834,369,118,25]}
+{"kind":"shape","id":"sh/98bq5ori","slide":7,"bbox":[964,381,42,2]}
+{"kind":"shape","id":"sh/87i9wjax","slide":7,"bbox":[1008,345,142,74]}
+{"kind":"textbox","id":"sh/n6983e9s","slide":7,"text":"Audit","textPreview":"Audit","textChars":5,"textLines":1,"bbox":[1020,369,118,25]}
+{"kind":"textbox","id":"sh/m507u9s7","slide":7,"text":"A governed proposal makes the what, why, evidence, risk, policy outcome, and expected execution clear to the person making the decision.","textPreview":"A governed proposal makes the what, why, evidence, risk, policy outcome, and expected execution clear to the person making the decision.","textChars":136,"textLines":1,"bbox":[180,505,920,42]}
+{"kind":"notes","id":"nt/3nbt78","slide":7,"text":""}
+{"kind":"slide","id":"sl/cndsm8","slide":8,"title":"INTEGRATEWISE","textShapes":15}
+{"kind":"textbox","id":"sh/1sf2tkfa","slide":8,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/epoji5gz","slide":8,"text":"PROVIDER-INDEPENDENT PLATFORM","textPreview":"PROVIDER-INDEPENDENT PLATFORM","textChars":29,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/fqxkraxk","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/ovq1ofy1","slide":8,"text":"A durable product boundary.\nA configurable execution substrate.","textPreview":"A durable product boundary. | A configurable execution substrate.","textChars":63,"textLines":2,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/pwz2xkfm","slide":8,"text":"Stable contracts keep customer workflows independent from infrastructure and AI provider choices.","textPreview":"Stable contracts keep customer workflows independent from infrastructure and AI provider choices.","textChars":97,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/2t8jm5gv","slide":8,"bbox":[150,286,980,80]}
+{"kind":"textbox","id":"sh/nuhkvaxg","slide":8,"text":"PRODUCT PLANE","textPreview":"PRODUCT PLANE","textChars":13,"textLines":1,"bbox":[178,303,185,16]}
+{"kind":"textbox","id":"sh/cjqlszyx","slide":8,"text":"Experience","textPreview":"Experience","textChars":10,"textLines":1,"bbox":[178,325,260,23]}
+{"kind":"textbox","id":"sh/xkj214fi","slide":8,"text":"Landing · Onboarding · Workbench · Governance · Twin","textPreview":"Landing · Onboarding · Workbench · Governance · Twin","textChars":52,"textLines":1,"bbox":[472,316,615,30]}
+{"kind":"shape","id":"sh/507q1gfi","slide":8,"bbox":[637,368,4,24]}
+{"kind":"shape","id":"sh/4zy98vyx","slide":8,"bbox":[150,396,980,80]}
+{"kind":"textbox","id":"sh/3y58zqxc","slide":8,"text":"PLATFORM","textPreview":"PLATFORM","textChars":8,"textLines":1,"bbox":[178,413,185,16]}
+{"kind":"textbox","id":"sh/ixwr6lg7","slide":8,"text":"Capability & authority","textPreview":"Capability & authority","textChars":22,"textLines":1,"bbox":[178,435,260,23]}
+{"kind":"textbox","id":"sh/do7q50fu","slide":8,"text":"15 stable domains · Spine · Memory · Governance · Execution","textPreview":"15 stable domains · Spine · Memory · Governance · Execution","textChars":59,"textLines":1,"bbox":[472,426,615,30]}
+{"kind":"shape","id":"sh/s3y9cvy9","slide":8,"bbox":[637,478,4,24]}
+{"kind":"shape","id":"sh/r2p83qxo","slide":8,"bbox":[150,506,980,80]}
+{"kind":"textbox","id":"sh/q1gralg3","slide":8,"text":"PROVIDER PLANE","textPreview":"PROVIDER PLANE","textChars":14,"textLines":1,"bbox":[178,523,185,16]}
+{"kind":"textbox","id":"sh/9snqtwfa","slide":8,"text":"Configurable execution","textPreview":"Configurable execution","textChars":22,"textLines":1,"bbox":[178,545,260,23]}
+{"kind":"textbox","id":"sh/87up0ryp","slide":8,"text":"Auth · DB · Cache · Queue · Storage · Vector · AI · MCP · OAuth","textPreview":"Auth · DB · Cache · Queue · Storage · Vector · AI · MCP · OAuth","textChars":63,"textLines":1,"bbox":[472,536,615,30]}
+{"kind":"textbox","id":"sh/0by9gb6l","slide":8,"text":"Product code never imports provider SDKs. Deployment configuration selects providers; product architecture does not.","textPreview":"Product code never imports provider SDKs. Deployment configuration selects providers; product architecture does not.","textChars":116,"textLines":1,"bbox":[165,625,950,18]}
+{"kind":"notes","id":"nt/cndsm8","slide":8,"text":""}
+{"kind":"slide","id":"sl/d3z6x8","slide":9,"title":"INTEGRATEWISE","textShapes":17}
+{"kind":"textbox","id":"sh/pkn2tknm","slide":9,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/2hcji5ov","slide":9,"text":"THE PROOF PATH","textPreview":"THE PROOF PATH","textChars":14,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/nilkra5g","slide":9,"text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/0vu1gv6p","slide":9,"text":"Prove the operational loop\nbefore scaling the story.","textPreview":"Prove the operational loop | before scaling the story.","textChars":52,"textLines":2,"bbox":[72,92,880,96]}
+{"kind":"textbox","id":"sh/1w3ip0na","slide":9,"text":"The supplied architecture establishes a product thesis, not market or traction claims. Build evidence deliberately.","textPreview":"The supplied architecture establishes a product thesis, not market or traction claims. Build evidence deliberately.","textChars":115,"textLines":1,"bbox":[72,195,930,46]}
+{"kind":"shape","id":"sh/etcje5oz","slide":9,"bbox":[72,302,536,112]}
+{"kind":"textbox","id":"sh/ful0nq5k","slide":9,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[96,328,50,24]}
+{"kind":"textbox","id":"sh/kry1sz69","slide":9,"text":"Design partners","textPreview":"Design partners","textChars":15,"textLines":1,"bbox":[164,324,195,24]}
+{"kind":"textbox","id":"sh/ls7214nu","slide":9,"text":"Validate the priority workflows, buying context, and operational language.","textPreview":"Validate the priority workflows, buying context, and operational language.","textChars":74,"textLines":1,"bbox":[164,357,398,38]}
+{"kind":"shape","id":"sh/9kji5cnq","slide":9,"bbox":[640,302,536,112]}
+{"kind":"textbox","id":"sh/8jahw7m5","slide":9,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[664,328,50,24]}
+{"kind":"textbox","id":"sh/ni10325k","slide":9,"text":"Product proof","textPreview":"Product proof","textChars":13,"textLines":1,"bbox":[732,324,195,24]}
+{"kind":"textbox","id":"sh/mhszux4z","slide":9,"text":"Measure time-to-context, decision cycle, work completion, and continuity recovery.","textPreview":"Measure time-to-context, decision cycle, work completion, and continuity recovery.","textChars":82,"textLines":1,"bbox":[732,357,398,38]}
+{"kind":"shape","id":"sh/lgji1sne","slide":9,"bbox":[72,442,536,112]}
+{"kind":"textbox","id":"sh/0fahsnmt","slide":9,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[96,468,50,24]}
+{"kind":"textbox","id":"sh/ze10z25o","slide":9,"text":"Platform proof","textPreview":"Platform proof","textChars":14,"textLines":1,"bbox":[164,464,195,24]}
+{"kind":"textbox","id":"sh/yd8zqx43","slide":9,"text":"Demonstrate connector reliability, data freshness, governance, and provider flexibility.","textPreview":"Demonstrate connector reliability, data freshness, governance, and provider flexibility.","textChars":88,"textLines":1,"bbox":[164,497,398,38]}
+{"kind":"shape","id":"sh/5c3idwny","slide":9,"bbox":[640,442,536,112]}
+{"kind":"textbox","id":"sh/kbu14rmd","slide":9,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[664,468,50,24]}
+{"kind":"textbox","id":"sh/4f210vu9","slide":9,"text":"Commercial proof","textPreview":"Commercial proof","textChars":16,"textLines":1,"bbox":[732,464,195,24]}
+{"kind":"textbox","id":"sh/5gb290bu","slide":9,"text":"Define an initial ICP, buying committee, packaging, and repeatable deployment motion.","textPreview":"Define an initial ICP, buying committee, packaging, and repeatable deployment motion.","textChars":85,"textLines":1,"bbox":[732,497,398,38]}
+{"kind":"notes","id":"nt/d3z6x8","slide":9,"text":""}
+{"kind":"slide","id":"sl/3oukm1","slide":10,"title":"INTEGRATEWISE","textShapes":7}
+{"kind":"textbox","id":"sh/ahs72dsr","slide":10,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,160,18]}
+{"kind":"textbox","id":"sh/xk3qxsr2","slide":10,"text":"THE PRODUCT PRINCIPLE","textPreview":"THE PRODUCT PRINCIPLE","textChars":21,"textLines":1,"bbox":[246,30,530,18]}
+{"kind":"textbox","id":"sh/cjup4nax","slide":10,"text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1155,30,53,18]}
+{"kind":"textbox","id":"sh/ne1ori90","slide":10,"text":"Connect my tools.\nUnderstand my work.\nShow me what changed.","textPreview":"Connect my tools. | Understand my work. | Show me what changed.","textChars":59,"textLines":3,"bbox":[72,134,800,164]}
+{"kind":"textbox","id":"sh/2ds7ydsf","slide":10,"text":"Keep my context. Give me intelligence. Let me decide. Execute with control. Bring me back with continuity.","textPreview":"Keep my context. Give me intelligence. Let me decide. Execute with control. Bring me back with continuity.","textChars":106,"textLines":1,"bbox":[76,340,685,76]}
+{"kind":"shape","id":"sh/pgjqtsr6","slide":10,"bbox":[76,476,128,6]}
+{"kind":"textbox","id":"sh/ofap0nal","slide":10,"text":"INTEGRATEWISE IS WHERE OPERATIONAL WORK REGAINS CONTINUITY.","textPreview":"INTEGRATEWISE IS WHERE OPERATIONAL WORK REGAINS CONTINUITY.","textChars":59,"textLines":1,"bbox":[76,505,600,24]}
+{"kind":"shape","id":"sh/7a58329k","slide":10,"bbox":[890,178,206,206]}
+{"kind":"shape","id":"sh/m9c7axsz","slide":10,"bbox":[927,215,132,132]}
+{"kind":"textbox","id":"sh/sfutw36p","slide":10,"text":"NEXT\nWORK","textPreview":"NEXT | WORK","textChars":9,"textLines":2,"bbox":[936,259,114,42]}
+{"kind":"notes","id":"nt/3oukm1","slide":10,"text":""}

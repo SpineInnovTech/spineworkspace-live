@@ -19,7 +19,7 @@ export class MCPJWTValidator {
   /**
    * Validate MCP request has valid JWT
    */
-  static validateMCPRequest(request: Request): { valid: boolean; payload?: any; error?: string } {
+  static async validateMCPRequest(request: Request): Promise<{ valid: boolean; payload?: any; error?: string }> {
     const authHeader = request.headers.get("Authorization");
 
     if (!authHeader) {
@@ -33,25 +33,27 @@ export class MCPJWTValidator {
     const token = authHeader.substring(7);
 
     try {
-      const payload = verifyJWT(token);
-      if (!payload) {
-        return { valid: false, error: "Invalid JWT signature" };
+      const result = await verifyJWT(token);
+      if (!result.valid) {
+        return { valid: false, error: result.error || "Invalid JWT signature" };
       }
 
-      if (!payload.sub || !payload.tenant_id) {
+      const payload = result.payload;
+      if (!payload || !("sub" in payload) || !("tenant_id" in payload)) {
         return {
           valid: false,
           error: "JWT missing required claims (sub, tenant_id)",
         };
       }
 
-      if (payload.exp && payload.exp < Date.now() / 1000) {
+      const exp = (payload as any).exp;
+      if (exp && exp < Math.floor(Date.now() / 1000)) {
         return { valid: false, error: "JWT token expired" };
       }
 
       return { valid: true, payload };
-    } catch (err) {
-      return { valid: false, error: `JWT validation failed: ${String(err)}` };
+    } catch (err: unknown) {
+      return { valid: false, error: err instanceof Error ? err.message : String(err) };
     }
   }
 
@@ -59,13 +61,13 @@ export class MCPJWTValidator {
    * Middleware to enforce MCP JWT validation
    */
   static createMiddleware() {
-    return (request: Request): Response | null => {
+    return async (request: Request): Promise<Response | null> => {
       // Only enforce on MCP-related paths
       if (!request.url.includes("/mcp")) {
         return null;
       }
 
-      const validation = MCPJWTValidator.validateMCPRequest(request);
+      const validation = await MCPJWTValidator.validateMCPRequest(request);
       if (!validation.valid) {
         return new Response(
           JSON.stringify({
