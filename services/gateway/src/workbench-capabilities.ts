@@ -1,0 +1,1249 @@
+/**
+ * Workbench Capability Fabric
+ *
+ * This is the product-facing execution seam for connected-tool work.  It is
+ * deliberately separate from the generic ADK capability APIs: the browser
+ * never chooses a provider, OAuth connection, action name, or remote endpoint.
+ * It can only select a stable capability id from this server-owned manifest,
+ * supply schema-validated business input, and approve the immutable plan that
+ * the Gateway prepared in its active work context.
+ */
+
+import { z } from "zod";
+import { createNangoClient, type NangoClient } from "./lib/nango-client";
+import {
+  BOOTSTRAP_WORKBENCH_RUNTIME_WIRING,
+  activateRuntimeBindings,
+  compileRuntimeWiring,
+  isActivatedRuntimeRoute,
+  restrictBootstrapRuntimeWiring,
+  resolveRuntimeBindings,
+  selectActivatedRuntimeRoute,
+  type ActivatedRuntimeManifest,
+  type ActivatedRuntimeRoute,
+  type CompiledRuntimeWiring,
+  type RuntimeProviderRegistryEntry,
+} from "./runtime-wiring";
+
+export interface WorkbenchCapabilityEnv {
+  DB?: D1Database;
+  NANGO_SECRET_KEY?: string | { get(): Promise<string> };
+}
+
+export interface WorkbenchCapabilityActor {
+  tenantId: string;
+  userId: string;
+  role: string;
+}
+
+interface ActiveWorkbenchContext {
+  contextId: string;
+  route: string;
+  viewId: string;
+  entityType?: string;
+  entityId?: string;
+  eventId: string;
+  expiresAt: string;
+  metadata: {
+    entityName?: string;
+  };
+}
+
+interface TenantIntegration extends RuntimeProviderRegistryEntry {
+  metadata: Record<string, unknown>;
+}
+
+/** Safe internal reference for evidence surfaces; never includes a connection id. */
+export interface RuntimeIntegrationStatusReference {
+  providerConfigKey: string;
+  status: string;
+}
+
+export interface ActivatedWorkbenchRuntimeEvidence {
+  manifest: ActivatedRuntimeManifest;
+  integrations: readonly RuntimeIntegrationStatusReference[];
+}
+
+interface ProviderRequest {
+  method: "POST" | "PATCH";
+  endpoint: string;
+  data: Record<string, unknown>;
+}
+
+interface CapabilityPlanExecution {
+  version: "workbench-capability-plan.v1";
+  capabilityId: string;
+  /** Immutable configuration + activated-route snapshot used to prepare this plan. */
+  runtimeManifestVersion: string;
+  adapter: "nango";
+  provider: string;
+  providerConfigKey: string;
+  connectionId: string;
+  activeContext: {
+    contextId: string;
+    route: string;
+    viewId: string;
+    entityType?: string;
+    entityId?: string;
+    eventId: string;
+  };
+  request: ProviderRequest;
+  /** Human-readable, schema-validated data shown in the approval surface. */
+  review: Record<string, unknown>;
+  preparedBy: string;
+  preparedAt: string;
+  expiresAt: string;
+}
+
+interface StoredCapabilityPlan {
+  execution: CapabilityPlanExecution;
+  signature: string;
+}
+
+interface InputField {
+  name: string;
+  label: string;
+  type: "text" | "email" | "textarea" | "datetime" | "select";
+  required: boolean;
+  multiple?: boolean;
+  options?: string[];
+}
+
+interface WorkbenchCapabilityDefinition {
+  id: string;
+  title: string;
+  description: string;
+  provider: string;
+  category: "crm" | "communication" | "productivity" | "project";
+  risk: "medium" | "high";
+  inputFields: readonly InputField[];
+  inputSchema: z.ZodType<Record<string, unknown>>;
+  isContextCompatible?: (
+    db: D1Database,
+    actor: WorkbenchCapabilityActor,
+    context: ActiveWorkbenchContext
+  ) => Promise<boolean>;
+  buildRequest: (
+    db: D1Database,
+    actor: WorkbenchCapabilityActor,
+    context: ActiveWorkbenchContext,
+    input: Record<string, unknown>
+  ) => Promise<ProviderRequest>;
+}
+
+class CapabilityError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string
+  ) {
+    super(message);
+    this.name = "CapabilityError";
+  }
+}
+
+const EmailInput = z.string().trim().email().max(320);
+const NoHeaderBreaks = (value: string) => !/[\r\n]/.test(value);
+
+const SalesforceAccountUpdateInput = z
+  .object({
+    name: z.string().trim().min(1).max(255).optional(),
+    website: z.string().trim().url().max(2_000).optional(),
+    phone: z.string().trim().min(1).max(64).optional(),
+    industry: z.string().trim().min(1).max(120).optional(),
+    description: z.string().trim().min(1).max(8_000).optional(),
+  })
+  .strict()
+  .refine((input) => Object.values(input).some((value) => value !== undefined), {
+    message: "At least one Salesforce field is required",
+  });
+
+const SlackMessageInput = z
+  .object({
+    channel: z.string().trim().min(1).max(100),
+    text: z.string().trim().min(1).max(4_000),
+    threadTs: z.string().trim().regex(/^\d+\.\d+$/).optional(),
+  })
+  .strict();
+
+const GmailMessageInput = z
+  .object({
+    to: z.array(EmailInput).min(1).max(50),
+    cc: z.array(EmailInput).max(50).optional(),
+    subject: z.string().trim().min(1).max(250).refine(NoHeaderBreaks),
+    body: z.string().trim().min(1).max(20_000),
+  })
+  .strict();
+
+const CalendarEventInput = z
+  .object({
+    summary: z.string().trim().min(1).max(250),
+    start: z.string().datetime({ offset: true }),
+    end: z.string().datetime({ offset: true }),
+    description: z.string().trim().max(10_000).optional(),
+    location: z.string().trim().max(500).optional(),
+    attendees: z.array(EmailInput).max(50).optional(),
+  })
+  .strict()
+  .refine((input) => Date.parse(input.end) > Date.parse(input.start), {
+    message: "Event end must be after its start",
+  });
+
+const JiraIssueInput = z
+  .object({
+    projectKey: z.string().trim().regex(/^[A-Z][A-Z0-9_]{1,19}$/),
+    summary: z.string().trim().min(1).max(255),
+    description: z.string().trim().min(1).max(12_000).optional(),
+    issueType: z.enum(["Task", "Bug", "Story"]).default("Task"),
+  })
+  .strict();
+
+async function salesforceRecordForActiveContext(
+  db: D1Database,
+  actor: WorkbenchCapabilityActor,
+  context: ActiveWorkbenchContext
+): Promise<string | null> {
+  if (!context.entityId || context.entityType !== "account") return null;
+
+  try {
+    const row = await db
+      .prepare(
+        `SELECT source_id
+           FROM spine_entities
+          WHERE tenant_id = ? AND id = ? AND source = 'salesforce' AND status = 'active'
+          LIMIT 1`
+      )
+      .bind(actor.tenantId, context.entityId)
+      .first<{ source_id?: string | null }>();
+    return row?.source_id || null;
+  } catch {
+    // A client-published active entity is not enough authority to target an
+    // external record. If its canonical Spine projection cannot be verified,
+    // we do not make the capability available.
+    return null;
+  }
+}
+
+function encodeBase64Url(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function gmailRawMessage(input: z.infer<typeof GmailMessageInput>): string {
+  const headers = [
+    `To: ${input.to.join(", ")}`,
+    input.cc?.length ? `Cc: ${input.cc.join(", ")}` : "",
+    `Subject: ${input.subject}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "",
+    input.body,
+  ].filter(Boolean);
+  return encodeBase64Url(headers.join("\r\n"));
+}
+
+const WORKBENCH_CAPABILITIES: readonly WorkbenchCapabilityDefinition[] = [
+  {
+    id: "salesforce.account.update",
+    title: "Update Salesforce account",
+    description: "Update the Salesforce account represented by the focused Spine entity.",
+    provider: "salesforce",
+    category: "crm",
+    risk: "high",
+    inputFields: [
+      { name: "name", label: "Account name", type: "text", required: false },
+      { name: "website", label: "Website", type: "text", required: false },
+      { name: "phone", label: "Phone", type: "text", required: false },
+      { name: "industry", label: "Industry", type: "text", required: false },
+      { name: "description", label: "Description", type: "textarea", required: false },
+    ],
+    inputSchema: SalesforceAccountUpdateInput as z.ZodType<Record<string, unknown>>,
+    isContextCompatible: async (db, actor, context) => Boolean(await salesforceRecordForActiveContext(db, actor, context)),
+    buildRequest: async (db, actor, context, input) => {
+      const recordId = await salesforceRecordForActiveContext(db, actor, context);
+      if (!recordId) {
+        throw new CapabilityError(
+          409,
+          "focused_entity_not_backed_by_salesforce",
+          "The focused account does not have a verified Salesforce record."
+        );
+      }
+      const fields = input as z.infer<typeof SalesforceAccountUpdateInput>;
+      const data: Record<string, unknown> = {};
+      if (fields.name) data.Name = fields.name;
+      if (fields.website) data.Website = fields.website;
+      if (fields.phone) data.Phone = fields.phone;
+      if (fields.industry) data.Industry = fields.industry;
+      if (fields.description) data.Description = fields.description;
+      return {
+        method: "PATCH",
+        endpoint: `/services/data/v60.0/sobjects/Account/${encodeURIComponent(recordId)}`,
+        data,
+      };
+    },
+  },
+  {
+    id: "slack.message.send",
+    title: "Send Slack message",
+    description: "Send a reviewed message through the connected Slack workspace.",
+    provider: "slack",
+    category: "communication",
+    risk: "medium",
+    inputFields: [
+      { name: "channel", label: "Channel", type: "text", required: true },
+      { name: "text", label: "Message", type: "textarea", required: true },
+      { name: "threadTs", label: "Thread timestamp", type: "text", required: false },
+    ],
+    inputSchema: SlackMessageInput as z.ZodType<Record<string, unknown>>,
+    buildRequest: async (_db, _actor, _context, input) => {
+      const message = input as z.infer<typeof SlackMessageInput>;
+      return {
+        method: "POST",
+        endpoint: "/api/chat.postMessage",
+        data: {
+          channel: message.channel,
+          text: message.text,
+          ...(message.threadTs ? { thread_ts: message.threadTs } : {}),
+        },
+      };
+    },
+  },
+  {
+    id: "gmail.message.send",
+    title: "Send Gmail message",
+    description: "Send a reviewed plain-text email through the connected Gmail account.",
+    provider: "gmail",
+    category: "communication",
+    risk: "high",
+    inputFields: [
+      { name: "to", label: "Recipients", type: "email", required: true, multiple: true },
+      { name: "cc", label: "CC", type: "email", required: false, multiple: true },
+      { name: "subject", label: "Subject", type: "text", required: true },
+      { name: "body", label: "Message", type: "textarea", required: true },
+    ],
+    inputSchema: GmailMessageInput as z.ZodType<Record<string, unknown>>,
+    buildRequest: async (_db, _actor, _context, input) => ({
+      method: "POST",
+      endpoint: "/gmail/v1/users/me/messages/send",
+      data: { raw: gmailRawMessage(input as z.infer<typeof GmailMessageInput>) },
+    }),
+  },
+  {
+    id: "google-calendar.event.create",
+    title: "Create calendar event",
+    description: "Create a reviewed event in the connected primary Google Calendar.",
+    provider: "google-calendar",
+    category: "productivity",
+    risk: "high",
+    inputFields: [
+      { name: "summary", label: "Title", type: "text", required: true },
+      { name: "start", label: "Start", type: "datetime", required: true },
+      { name: "end", label: "End", type: "datetime", required: true },
+      { name: "description", label: "Description", type: "textarea", required: false },
+      { name: "location", label: "Location", type: "text", required: false },
+      { name: "attendees", label: "Attendees", type: "email", required: false, multiple: true },
+    ],
+    inputSchema: CalendarEventInput as z.ZodType<Record<string, unknown>>,
+    buildRequest: async (_db, _actor, _context, input) => {
+      const event = input as z.infer<typeof CalendarEventInput>;
+      return {
+        method: "POST",
+        endpoint: "/calendar/v3/calendars/primary/events?sendUpdates=all",
+        data: {
+          summary: event.summary,
+          start: { dateTime: event.start },
+          end: { dateTime: event.end },
+          ...(event.description ? { description: event.description } : {}),
+          ...(event.location ? { location: event.location } : {}),
+          ...(event.attendees?.length
+            ? { attendees: event.attendees.map((email) => ({ email })) }
+            : {}),
+        },
+      };
+    },
+  },
+  {
+    id: "jira.issue.create",
+    title: "Create Jira issue",
+    description: "Create a reviewed issue in the connected Jira project.",
+    provider: "jira",
+    category: "project",
+    risk: "medium",
+    inputFields: [
+      { name: "projectKey", label: "Project key", type: "text", required: true },
+      { name: "summary", label: "Summary", type: "text", required: true },
+      { name: "description", label: "Description", type: "textarea", required: false },
+      { name: "issueType", label: "Issue type", type: "select", required: true, options: ["Task", "Bug", "Story"] },
+    ],
+    inputSchema: JiraIssueInput as z.ZodType<Record<string, unknown>>,
+    buildRequest: async (_db, _actor, _context, input) => {
+      const issue = input as z.infer<typeof JiraIssueInput>;
+      return {
+        method: "POST",
+        endpoint: "/rest/api/3/issue",
+        data: {
+          fields: {
+            project: { key: issue.projectKey },
+            summary: issue.summary,
+            issuetype: { name: issue.issueType },
+            ...(issue.description
+              ? {
+                  description: {
+                    type: "doc",
+                    version: 1,
+                    content: [
+                      {
+                        type: "paragraph",
+                        content: [{ type: "text", text: issue.description }],
+                      },
+                    ],
+                  },
+                }
+              : {}),
+          },
+        },
+      };
+    },
+  },
+];
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function publicContext(context: ActiveWorkbenchContext) {
+  return {
+    contextId: context.contextId,
+    route: context.route,
+    viewId: context.viewId,
+    entityType: context.entityType,
+    entityId: context.entityId,
+    entityName: context.metadata.entityName,
+  };
+}
+
+function publicCapability(definition: WorkbenchCapabilityDefinition) {
+  return {
+    id: definition.id,
+    title: definition.title,
+    description: definition.description,
+    provider: definition.provider,
+    category: definition.category,
+    requiresApproval: true,
+    risk: definition.risk,
+    inputFields: definition.inputFields,
+  };
+}
+
+function publicPlan(planId: string, execution: CapabilityPlanExecution) {
+  const definition = getCapability(execution.capabilityId);
+  return {
+    id: planId,
+    status: "pending_approval" as const,
+    capabilityId: execution.capabilityId,
+    title: definition?.title || execution.capabilityId,
+    provider: execution.provider,
+    risk: definition?.risk || "high",
+    review: execution.review,
+    context: {
+      contextId: execution.activeContext.contextId,
+      route: execution.activeContext.route,
+      viewId: execution.activeContext.viewId,
+      entityType: execution.activeContext.entityType,
+      entityId: execution.activeContext.entityId,
+    },
+    expiresAt: execution.expiresAt,
+  };
+}
+
+function getCapability(capabilityId: string): WorkbenchCapabilityDefinition | undefined {
+  return WORKBENCH_CAPABILITIES.find((definition) => definition.id === capabilityId);
+}
+
+function safeJson(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "string") return {};
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+async function readSecret(value: WorkbenchCapabilityEnv["NANGO_SECRET_KEY"]): Promise<string> {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  try {
+    return (await value.get()) || "";
+  } catch {
+    return "";
+  }
+}
+
+async function getActiveContext(
+  db: D1Database,
+  actor: WorkbenchCapabilityActor
+): Promise<ActiveWorkbenchContext> {
+  let row: Record<string, string | null> | null;
+  try {
+    row = await db
+      .prepare(
+        `SELECT context_id, route, view_id, entity_type, entity_id, event_id, expires_at, metadata
+           FROM active_work_context
+          WHERE tenant_id = ? AND user_id = ? AND expires_at > ?
+          LIMIT 1`
+      )
+      .bind(actor.tenantId, actor.userId, new Date().toISOString())
+      .first<Record<string, string | null>>();
+  } catch {
+    throw new CapabilityError(
+      503,
+      "active_context_unavailable",
+      "The active work context store is unavailable."
+    );
+  }
+
+  if (!row) {
+    throw new CapabilityError(
+      409,
+      "active_context_required",
+      "Open or focus work in the Workbench before using a connected capability."
+    );
+  }
+
+  return {
+    contextId: row.context_id || "",
+    route: row.route || "/",
+    viewId: row.view_id || "workspace",
+    entityType: row.entity_type || undefined,
+    entityId: row.entity_id || undefined,
+    eventId: row.event_id || "",
+    expiresAt: row.expires_at || new Date().toISOString(),
+    metadata: safeJson(row.metadata),
+  };
+}
+
+async function getTenantIntegrations(
+  db: D1Database,
+  tenantId: string
+): Promise<TenantIntegration[]> {
+  try {
+    const result = await db
+      .prepare(
+        `SELECT provider_config_key, nango_connection_id, status, metadata
+           FROM tenant_integrations
+          WHERE tenant_id = ?`
+      )
+      .bind(tenantId)
+      .all<{
+        provider_config_key?: string | null;
+        nango_connection_id?: string | null;
+        status?: string | null;
+        metadata?: string | null;
+      }>();
+    return (result.results || [])
+      .map((row) => ({
+        providerConfigKey: row.provider_config_key || "",
+        connectionId: row.nango_connection_id || "",
+        status: row.status || "",
+        metadata: safeJson(row.metadata),
+      }))
+      .filter((integration) => Boolean(integration.providerConfigKey && integration.connectionId));
+  } catch {
+    throw new CapabilityError(
+      503,
+      "integration_registry_unavailable",
+      "The connected capability registry is unavailable."
+    );
+  }
+}
+
+function parseConfiguredProviderKeys(value: string | null | undefined): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  } catch {
+    // A present but invalid tenant configuration must not quietly widen back to
+    // the bootstrap profile. Activation will receive an empty allow-list.
+    return [];
+  }
+}
+
+function isMissingTenantConfigurationTable(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /no such table:\s*tenant_spine_config/i.test(message);
+}
+
+/**
+ * Current Configuration Manager adapter.
+ *
+ * `tenant_spine_config.connected_connectors` is the only persisted tenant
+ * configuration input available to this Gateway today. It can restrict the
+ * server-owned deployment bootstrap profile but cannot invent a new provider
+ * binding. Once a full CompiledTenantConfig service exists, this is the sole
+ * loader that needs to change; compilation, activation, and routing stay the
+ * same.
+ */
+async function getCompiledRuntimeWiring(
+  db: D1Database,
+  tenantId: string
+): Promise<CompiledRuntimeWiring> {
+  let row: { connected_connectors?: string | null; schema_version?: string | null; updated_at?: string | null } | null;
+  try {
+    row = await db
+      .prepare(
+        `SELECT connected_connectors, schema_version, updated_at
+           FROM tenant_spine_config
+          WHERE tenant_id = ?
+          LIMIT 1`
+      )
+      .bind(tenantId)
+      .first<{ connected_connectors?: string | null; schema_version?: string | null; updated_at?: string | null }>();
+  } catch (error) {
+    // Older unified D1 deployments may not yet carry tenant_spine_config. In
+    // that narrowly identified deployment state, use the explicit bootstrap
+    // profile. Any other configuration-read failure fails closed.
+    if (isMissingTenantConfigurationTable(error)) {
+      return compileRuntimeWiring(BOOTSTRAP_WORKBENCH_RUNTIME_WIRING);
+    }
+    throw new CapabilityError(
+      503,
+      "runtime_configuration_unavailable",
+      "The tenant runtime configuration could not be loaded."
+    );
+  }
+
+  if (!row) {
+    return compileRuntimeWiring(BOOTSTRAP_WORKBENCH_RUNTIME_WIRING);
+  }
+
+  const configVersion = ["tenant-spine-runtime-wiring", row.schema_version || "unversioned", row.updated_at || "unknown"]
+    .join(":");
+  return compileRuntimeWiring(
+    restrictBootstrapRuntimeWiring(
+      parseConfiguredProviderKeys(row.connected_connectors),
+      configVersion
+    )
+  );
+}
+
+async function getActivatedRuntimeManifest(
+  db: D1Database,
+  tenantId: string
+): Promise<ActivatedRuntimeManifest> {
+  return (await getActivatedWorkbenchRuntimeEvidence(db, tenantId)).manifest;
+}
+
+/**
+ * Shared Gateway evidence seam. Consumers receive activation state and
+ * integration lifecycle labels only; connection IDs stay inside the adapter
+ * execution path.
+ */
+export async function getActivatedWorkbenchRuntimeEvidence(
+  db: D1Database,
+  tenantId: string
+): Promise<ActivatedWorkbenchRuntimeEvidence> {
+  const [configuration, integrations] = await Promise.all([
+    getCompiledRuntimeWiring(db, tenantId),
+    getTenantIntegrations(db, tenantId),
+  ]);
+  const resolved = resolveRuntimeBindings(configuration, integrations);
+  return Object.freeze({
+    manifest: activateRuntimeBindings(resolved),
+    integrations: Object.freeze(
+      integrations.map((integration) =>
+        Object.freeze({
+          providerConfigKey: integration.providerConfigKey,
+          status: integration.status,
+        })
+      )
+    ),
+  });
+}
+
+function routeForDefinition(
+  manifest: ActivatedRuntimeManifest,
+  definition: WorkbenchCapabilityDefinition
+): ActivatedRuntimeRoute | null {
+  const route = selectActivatedRuntimeRoute(manifest, definition.id);
+  // A configuration mistake must not silently pair a capability contract with
+  // a different provider label. The contract and configured route agree before
+  // the action is made available.
+  return route?.provider === definition.provider ? route : null;
+}
+
+async function requireReadyCapability(
+  db: D1Database,
+  actor: WorkbenchCapabilityActor,
+  capabilityId: string
+): Promise<{
+  definition: WorkbenchCapabilityDefinition;
+  activeContext: ActiveWorkbenchContext;
+  route: ActivatedRuntimeRoute;
+  manifest: ActivatedRuntimeManifest;
+}> {
+  const definition = getCapability(capabilityId);
+  if (!definition) {
+    throw new CapabilityError(404, "capability_not_found", "That Workbench capability is not available.");
+  }
+
+  const [activeContext, manifest] = await Promise.all([
+    getActiveContext(db, actor),
+    getActivatedRuntimeManifest(db, actor.tenantId),
+  ]);
+  const route = routeForDefinition(manifest, definition);
+  if (!route) {
+    throw new CapabilityError(
+      409,
+      "capability_not_activated",
+      "This capability is not configured and active for the tenant."
+    );
+  }
+  if (definition.isContextCompatible && !(await definition.isContextCompatible(db, actor, activeContext))) {
+    throw new CapabilityError(
+      409,
+      "capability_not_available_in_context",
+      "This capability is not available for the active work context."
+    );
+  }
+  return { definition, activeContext, route, manifest };
+}
+
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+async function planSignature(secret: string, value: unknown): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const result = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(canonicalJson(value))
+  );
+  return [...new Uint8Array(result)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function appendAudit(
+  db: D1Database,
+  actor: WorkbenchCapabilityActor,
+  action: string,
+  entityId: string,
+  metadata: Record<string, unknown>
+): Promise<void> {
+  try {
+    await db
+      .prepare(
+        `INSERT INTO audit_logs
+           (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata, created_at)
+         VALUES (?, ?, ?, 'human', ?, 'workbench_capability', ?, ?, ?)`
+      )
+      .bind(
+        crypto.randomUUID(),
+        actor.tenantId,
+        actor.userId,
+        action,
+        entityId,
+        JSON.stringify(metadata),
+        new Date().toISOString()
+      )
+      .run();
+  } catch {
+    // Audit tables vary across older tenant databases. Execution is still
+    // tracked in action_proposals/action_runs; do not turn an audit schema
+    // migration gap into an untracked mock success.
+  }
+}
+
+async function insertActionRun(
+  db: D1Database,
+  actor: WorkbenchCapabilityActor,
+  planId: string
+): Promise<string | null> {
+  const runId = crypto.randomUUID();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO action_runs
+           (id, tenant_id, action_proposal_id, status, started_at, idempotency_key, created_at)
+         VALUES (?, ?, ?, 'running', ?, ?, ?)`
+      )
+      .bind(runId, actor.tenantId, planId, new Date().toISOString(), `workbench-plan:${planId}`, new Date().toISOString())
+      .run();
+    return runId;
+  } catch {
+    return null;
+  }
+}
+
+async function completeActionRun(
+  db: D1Database,
+  runId: string | null,
+  status: "success" | "failed",
+  result?: Record<string, unknown>,
+  error?: string
+): Promise<void> {
+  if (!runId) return;
+  try {
+    await db
+      .prepare(
+        `UPDATE action_runs
+            SET status = ?, completed_at = ?, result = ?, error_details = ?
+          WHERE id = ?`
+      )
+      .bind(status, new Date().toISOString(), JSON.stringify(result || {}), error || null, runId)
+      .run();
+  } catch {
+    // Best-effort secondary execution ledger; the proposal state remains the
+    // primary idempotency guard.
+  }
+}
+
+function canApprove(role: string): boolean {
+  return !["viewer", "read_only", "readonly"].includes(role.trim().toLowerCase());
+}
+
+function mayApproveAnotherUsersPlan(role: string): boolean {
+  return ["owner", "admin", "manager"].includes(role.trim().toLowerCase());
+}
+
+function resultReference(capabilityId: string, providerResult: unknown): Record<string, unknown> {
+  const record = providerResult && typeof providerResult === "object"
+    ? (providerResult as Record<string, unknown>)
+    : {};
+  switch (capabilityId) {
+    case "slack.message.send":
+      return { channel: record.channel, timestamp: record.ts };
+    case "gmail.message.send":
+      return { messageId: record.id, threadId: record.threadId };
+    case "google-calendar.event.create":
+      return { eventId: record.id, htmlLink: record.htmlLink };
+    case "jira.issue.create":
+      return { issueId: record.id, issueKey: record.key };
+    default:
+      return {};
+  }
+}
+
+async function resolveCapabilities(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor
+): Promise<Response> {
+  if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
+
+  try {
+    if (!(await readSecret(env.NANGO_SECRET_KEY))) {
+      throw new CapabilityError(
+        503,
+        "provider_runtime_unavailable",
+        "The connected capability runtime is not configured."
+      );
+    }
+    const [activeContext, manifest] = await Promise.all([
+      getActiveContext(env.DB, actor),
+      getActivatedRuntimeManifest(env.DB, actor.tenantId),
+    ]);
+
+    const capabilities = [] as ReturnType<typeof publicCapability>[];
+    for (const definition of WORKBENCH_CAPABILITIES) {
+      if (!routeForDefinition(manifest, definition)) continue;
+      if (definition.isContextCompatible && !(await definition.isContextCompatible(env.DB, actor, activeContext))) {
+        continue;
+      }
+      capabilities.push(publicCapability(definition));
+    }
+
+    return json({
+      activeContext: publicContext(activeContext),
+      capabilities,
+    });
+  } catch (error) {
+    return capabilityErrorResponse(error);
+  }
+}
+
+async function preparePlan(
+  request: Request,
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  capabilityId: string
+): Promise<Response> {
+  if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
+
+  try {
+    // A prepared plan must be signed before it reaches an approval surface.
+    // Creating an unexecutable unsigned proposal would make the UI lie about
+    // its ability to complete the work.
+    const secret = await readSecret(env.NANGO_SECRET_KEY);
+    if (!secret) {
+      throw new CapabilityError(503, "provider_runtime_unavailable", "The connected capability runtime is not configured.");
+    }
+    const body = await request.json().catch(() => null);
+    const inputEnvelope = z.object({ input: z.record(z.unknown()) }).strict().safeParse(body);
+    if (!inputEnvelope.success) {
+      throw new CapabilityError(400, "invalid_request", "Provide a capability input object.");
+    }
+
+    const { definition, activeContext, route, manifest } = await requireReadyCapability(
+      env.DB,
+      actor,
+      capabilityId
+    );
+    const parsedInput = definition.inputSchema.safeParse(inputEnvelope.data.input);
+    if (!parsedInput.success) {
+      throw new CapabilityError(
+        400,
+        "invalid_input",
+        "The input does not match this capability's requirements."
+      );
+    }
+
+    const providerRequest = await definition.buildRequest(env.DB, actor, activeContext, parsedInput.data);
+    const preparedAt = new Date().toISOString();
+    const execution: CapabilityPlanExecution = {
+      version: "workbench-capability-plan.v1",
+      capabilityId: definition.id,
+      runtimeManifestVersion: manifest.manifestVersion,
+      adapter: route.adapter,
+      provider: route.provider,
+      providerConfigKey: route.providerConfigKey,
+      connectionId: route.connectionId,
+      activeContext: {
+        contextId: activeContext.contextId,
+        route: activeContext.route,
+        viewId: activeContext.viewId,
+        entityType: activeContext.entityType,
+        entityId: activeContext.entityId,
+        eventId: activeContext.eventId,
+      },
+      request: providerRequest,
+      review: parsedInput.data,
+      preparedBy: actor.userId,
+      preparedAt,
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+    };
+    const storedPlan: StoredCapabilityPlan = {
+      execution,
+      signature: await planSignature(secret, execution),
+    };
+    const planId = `wcp_${crypto.randomUUID()}`;
+
+    await env.DB
+      .prepare(
+        `INSERT INTO action_proposals
+           (id, tenant_id, action_type, autonomy_level, confidence_score, parameters, priority, status, created_at)
+         VALUES (?, ?, ?, 0, 1, ?, ?, 'pending', ?)`
+      )
+      .bind(
+        planId,
+        actor.tenantId,
+        `workbench.capability.${definition.id}`,
+        JSON.stringify(storedPlan),
+        definition.risk === "high" ? "high" : "medium",
+        preparedAt
+      )
+      .run();
+    await appendAudit(env.DB, actor, "workbench_capability.plan_prepared", planId, {
+      capabilityId: definition.id,
+      provider: route.provider,
+      contextId: activeContext.contextId,
+      runtimeManifestVersion: manifest.manifestVersion,
+      expiresAt: execution.expiresAt,
+    });
+
+    return json({ status: "pending_approval", plan: publicPlan(planId, execution) }, 201);
+  } catch (error) {
+    return capabilityErrorResponse(error);
+  }
+}
+
+function parseStoredPlan(value: unknown): StoredCapabilityPlan | null {
+  if (!value || typeof value !== "string") return null;
+  try {
+    const parsed = JSON.parse(value) as StoredCapabilityPlan;
+    if (
+      parsed?.execution?.version !== "workbench-capability-plan.v1" ||
+      typeof parsed.signature !== "string" ||
+      typeof parsed.execution.runtimeManifestVersion !== "string" ||
+      parsed.execution.adapter !== "nango" ||
+      typeof parsed.execution.provider !== "string" ||
+      typeof parsed.execution.providerConfigKey !== "string" ||
+      typeof parsed.execution.connectionId !== "string" ||
+      !parsed.execution.review ||
+      typeof parsed.execution.review !== "object" ||
+      Array.isArray(parsed.execution.review)
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+async function approvePlan(
+  request: Request,
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  planId: string
+): Promise<Response> {
+  if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
+  if (!canApprove(actor.role)) {
+    return json({ error: "forbidden", message: "This role cannot approve external actions." }, 403);
+  }
+
+  try {
+    const confirmation = z.object({ confirmation: z.literal("approve") }).strict().safeParse(
+      await request.json().catch(() => null)
+    );
+    if (!confirmation.success) {
+      throw new CapabilityError(
+        400,
+        "approval_confirmation_required",
+        "Confirm this reviewed plan before it can be approved."
+      );
+    }
+    const row = await env.DB
+      .prepare(
+        `SELECT id, action_type, status, parameters
+           FROM action_proposals
+          WHERE id = ? AND tenant_id = ?
+          LIMIT 1`
+      )
+      .bind(planId, actor.tenantId)
+      .first<{
+        id?: string;
+        action_type?: string;
+        status?: string;
+        parameters?: string | null;
+      }>();
+    if (!row || !row.id) {
+      throw new CapabilityError(404, "plan_not_found", "That capability plan was not found.");
+    }
+    if (row.status !== "pending") {
+      throw new CapabilityError(409, "plan_not_pending", "That capability plan is no longer awaiting approval.");
+    }
+
+    const storedPlan = parseStoredPlan(row.parameters);
+    if (!storedPlan) {
+      throw new CapabilityError(409, "invalid_plan", "That capability plan cannot be executed.");
+    }
+    const execution = storedPlan.execution;
+    const definition = getCapability(execution.capabilityId);
+    if (!definition || row.action_type !== `workbench.capability.${execution.capabilityId}`) {
+      throw new CapabilityError(409, "unrecognized_plan", "That capability plan is not executable.");
+    }
+    if (execution.preparedBy !== actor.userId && !mayApproveAnotherUsersPlan(actor.role)) {
+      throw new CapabilityError(
+        403,
+        "approval_not_authorized",
+        "Only the plan preparer or an authorized approver can approve this action."
+      );
+    }
+    const secret = await readSecret(env.NANGO_SECRET_KEY);
+    if (!secret) {
+      throw new CapabilityError(503, "provider_runtime_unavailable", "The connected capability runtime is not configured.");
+    }
+    if (!timingSafeEqual(storedPlan.signature, await planSignature(secret, execution))) {
+      throw new CapabilityError(409, "plan_integrity_failed", "The capability plan integrity check failed.");
+    }
+    if (Date.parse(execution.expiresAt) <= Date.now()) {
+      throw new CapabilityError(409, "plan_expired", "That capability plan has expired. Prepare it again in context.");
+    }
+    const manifest = await getActivatedRuntimeManifest(env.DB, actor.tenantId);
+    const route = routeForDefinition(manifest, definition);
+    if (!route) {
+      throw new CapabilityError(
+        409,
+        "activated_route_unavailable",
+        "The configured connected route is no longer active. Prepare the action again in the current Workbench context."
+      );
+    }
+    if (manifest.manifestVersion !== execution.runtimeManifestVersion) {
+      throw new CapabilityError(
+        409,
+        "activated_route_changed",
+        "The tenant runtime wiring changed after this plan was prepared. Prepare it again for review."
+      );
+    }
+    if (
+      !isActivatedRuntimeRoute(manifest, {
+        capabilityId: execution.capabilityId,
+        adapter: execution.adapter,
+        provider: execution.provider,
+        providerConfigKey: execution.providerConfigKey,
+        connectionId: execution.connectionId,
+      })
+    ) {
+      throw new CapabilityError(
+        409,
+        "activated_route_changed",
+        "The plan route is no longer the tenant's activated route. Prepare it again for review."
+      );
+    }
+
+    // Conditional state transition is the idempotency gate. Only the request
+    // which changes pending → approved may call Nango.
+    const approval = await env.DB
+      .prepare(
+        `UPDATE action_proposals
+            SET status = 'approved'
+          WHERE id = ? AND tenant_id = ? AND status = 'pending'`
+      )
+      .bind(planId, actor.tenantId)
+      .run();
+    if ((approval.meta?.changes || 0) !== 1) {
+      throw new CapabilityError(409, "plan_already_decided", "That capability plan was already decided.");
+    }
+
+    await appendAudit(env.DB, actor, "workbench_capability.plan_approved", planId, {
+      capabilityId: execution.capabilityId,
+      provider: execution.provider,
+      contextId: execution.activeContext.contextId,
+    });
+
+    const runId = await insertActionRun(env.DB, actor, planId);
+    try {
+      const nango = createNangoClient(secret);
+      const providerResult = await executeProviderRequest(nango, execution, route);
+      const reference = resultReference(execution.capabilityId, providerResult);
+      const completed = await env.DB
+        .prepare(
+          `UPDATE action_proposals
+              SET status = 'executed'
+            WHERE id = ? AND tenant_id = ? AND status = 'approved'`
+        )
+        .bind(planId, actor.tenantId)
+        .run();
+      if ((completed.meta?.changes || 0) !== 1) {
+        throw new Error("Execution state could not be persisted");
+      }
+      await completeActionRun(env.DB, runId, "success", reference);
+      await appendAudit(env.DB, actor, "workbench_capability.executed", planId, {
+        capabilityId: execution.capabilityId,
+        provider: execution.provider,
+        contextId: execution.activeContext.contextId,
+      });
+      return json({ status: "executed", planId, result: { provider: execution.provider, ...reference } });
+    } catch (error) {
+      await completeActionRun(env.DB, runId, "failed", undefined, "Provider execution failed");
+      await appendAudit(env.DB, actor, "workbench_capability.execution_failed", planId, {
+        capabilityId: execution.capabilityId,
+        provider: execution.provider,
+      });
+      // Never relay a provider response body; it can contain credential- or
+      // tenant-specific diagnostics. The plan remains approved for a human
+      // operator to reconcile rather than silently retrying a side effect.
+      throw new CapabilityError(
+        502,
+        "provider_execution_failed",
+        "The provider did not confirm the action. It was not retried automatically."
+      );
+    }
+  } catch (error) {
+    return capabilityErrorResponse(error);
+  }
+}
+
+function timingSafeEqual(left: string, right: string): boolean {
+  if (left.length !== right.length) return false;
+  let mismatch = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  }
+  return mismatch === 0;
+}
+
+async function executeProviderRequest(
+  nango: NangoClient,
+  execution: CapabilityPlanExecution,
+  route: ActivatedRuntimeRoute
+): Promise<unknown> {
+  // Execution receives the currently activated route, not a route reconstructed
+  // from a static capability definition or a plan-controlled provider field.
+  // The caller has already verified that this exact route matches the signed
+  // immutable plan.
+  if (route.adapter !== "nango") {
+    throw new Error("Activated route adapter is not executable by the Workbench capability runtime");
+  }
+  return nango.proxy(
+    execution.request.method,
+    route.providerConfigKey,
+    route.connectionId,
+    execution.request.endpoint,
+    execution.request.data
+  );
+}
+
+function capabilityErrorResponse(error: unknown): Response {
+  if (error instanceof CapabilityError) {
+    return json({ error: error.code, message: error.message }, error.status);
+  }
+  if (error instanceof z.ZodError) {
+    return json({ error: "invalid_input", message: "The capability input is invalid." }, 400);
+  }
+  console.error("Workbench capability request failed", error);
+  return json({ error: "capability_request_failed", message: "The capability request could not be completed." }, 500);
+}
+
+/**
+ * Authenticated Gateway routes. This function intentionally receives the
+ * already-derived actor; it never reads tenant or user identity from the body.
+ */
+export async function routeWorkbenchCapabilityRequest(
+  request: Request,
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor
+): Promise<Response | null> {
+  const path = new URL(request.url).pathname;
+  if (path === "/api/v1/workbench/capabilities/resolve") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    return resolveCapabilities(env, actor);
+  }
+
+  const invokeMatch = path.match(/^\/api\/v1\/workbench\/capabilities\/([^/]+)\/invoke$/);
+  if (invokeMatch) {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    return preparePlan(request, env, actor, decodeURIComponent(invokeMatch[1]));
+  }
+
+  const approveMatch = path.match(/^\/api\/v1\/workbench\/capability-plans\/([^/]+)\/approve$/);
+  if (approveMatch) {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    return approvePlan(request, env, actor, decodeURIComponent(approveMatch[1]));
+  }
+
+  return null;
+}
+
+export const __test__ = {
+  WORKBENCH_CAPABILITIES,
+  canonicalJson,
+  planSignature,
+  gmailRawMessage,
+};

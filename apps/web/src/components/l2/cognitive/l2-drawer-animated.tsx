@@ -11,7 +11,6 @@ import {
   Layers,
   RefreshCw,
   Sparkles,
-  Users,
   X,
   Zap,
 } from "lucide-react";
@@ -21,7 +20,6 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SpinePanel, ContextPanel } from "@/components/l2/cognitive/panels";
 import { TwinInsightsSurface } from "@/components/l2/insights/twin-insights-surface";
-import { openTwinWorkbench } from "@/lib/twin-handoff";
 import type { CTXEnum } from "@/components/l2/spine/types";
 import {
   SignalsPanel,
@@ -32,8 +30,6 @@ import {
   PolicyPanel,
   EvidencePanel,
   AuditPanel,
-  ProactiveTwinPanel,
-  WorkflowsPanel,
 } from "@/components/_deprecated/l2-removed/panels-index-full";
 
 export type L2Surface =
@@ -45,10 +41,10 @@ export type L2Surface =
   | "act"
   | "adjust"
   | "twin"
-  | "twin-handoff"
   | "signals";
 
 type DrawerHeight = "standard" | "deep" | "fullscreen";
+type DrawerPresentation = "legacy" | "contextual";
 type TriggerSource =
   | "keyboard"
   | "ui_click"
@@ -116,7 +112,7 @@ const SURFACES: SurfaceDef[] = [
   { id: "think", label: "HITL (Think)", icon: Brain, flow: "c" },
   { id: "act", label: "Act", icon: Zap, flow: "c" },
   { id: "adjust", label: "Adjust", icon: RefreshCw, flow: "c" },
-  { id: "twin", label: "Twin Insights", icon: Sparkles, flow: "c" },
+  { id: "twin", label: "Contextual guidance", icon: Sparkles, flow: "c" },
 ];
 
 const FLOW_AB_SURFACES = SURFACES.filter((s) => s.flow === "ab");
@@ -135,7 +131,14 @@ const DEFAULT_INTENT: L2Intent = {
   trigger: "system",
 };
 
-export function L2DrawerProvider({ children }: { children: ReactNode }) {
+export function L2DrawerProvider({
+  children,
+  presentation = "legacy",
+}: {
+  children: ReactNode;
+  /** Contextual mode keeps deep evidence review available without a persistent AI panel. */
+  presentation?: DrawerPresentation;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [surface, setSurface] = useState<L2Surface>("spine");
   const [height, setHeight] = useState<DrawerHeight>("standard");
@@ -164,6 +167,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    if (presentation !== "legacy") return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
         e.preventDefault();
@@ -177,7 +182,7 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, presentation]);
 
   useEffect(() => {
     const onOpenGeneric = () => openDrawer({ trigger: "ui_click", requestedSurface: "spine" });
@@ -211,7 +216,9 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
       });
     };
 
-    window.addEventListener("open-cognitive-layer", onOpenGeneric);
+    if (presentation === "legacy") {
+      window.addEventListener("open-cognitive-layer", onOpenGeneric);
+    }
     window.addEventListener("iw:evidence:open", onEvidenceOpen as EventListener);
     window.addEventListener("iw:cognitive:open", onCognitiveOpen as EventListener);
     return () => {
@@ -219,7 +226,7 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("iw:evidence:open", onEvidenceOpen as EventListener);
       window.removeEventListener("iw:cognitive:open", onCognitiveOpen as EventListener);
     };
-  }, []);
+  }, [presentation]);
 
   const onTouchStart = (e: React.TouchEvent) => setTouchStartY(e.touches[0]?.clientY ?? null);
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -251,7 +258,7 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
       {children}
 
       <AnimatePresence>
-        {!isOpen && (
+        {presentation === "legacy" && !isOpen && (
           <motion.button
             key="l2-closed-bar"
             className="fixed bottom-0 left-0 right-0 h-8 text-white flex items-center justify-center gap-2 z-[900]"
@@ -698,35 +705,6 @@ function ActSurface({ onCloseAfterApproval }: { onCloseAfterApproval: () => void
           </div>
         );
       })}
-    </div>
-  );
-}
-
-function TwinAgentSurface({ entityType, entityId }: { entityType?: string; entityId?: string }) {
-  return (
-    <div className="space-y-4">
-      <div className="p-3 border border-iw-forest/20 rounded-lg bg-iw-forest/10">
-        <h3 className="font-semibold flex items-center gap-2 text-iw-forest">
-          <Users className="h-5 w-5 text-iw-forest" />
-          Twin Agent &amp; Workflows
-        </h3>
-        <p className="text-sm text-muted-foreground mt-1">
-          Your proactive digital twin. Monitors patterns, surfaces insights, and runs configured
-          workflows.
-        </p>
-      </div>
-
-      <div className="space-y-3">
-        <div className="iw-intelligence-card p-4">
-          <p className="font-medium">Proactive Twin</p>
-          <ProactiveTwinPanel entityType={entityType} entityId={entityId} />
-        </div>
-
-        <div className="iw-intelligence-card p-4">
-          <p className="font-medium mb-3">Configured Workflows</p>
-          <WorkflowsPanel entityType={entityType} entityId={entityId} />
-        </div>
-      </div>
     </div>
   );
 }

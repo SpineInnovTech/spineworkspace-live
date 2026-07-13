@@ -40,20 +40,24 @@ const pageTransition = {
 interface AnimatedContentRouterProps {
   domain: Domain;
   moduleId: string;
+  modulePath?: string;
   forceRender?: boolean;
   dataContext?: ModuleData;
   userRole?: string;
   projectedModules?: Array<{ id: string; path: string }>;
+  activatedModules?: Array<{ id: string; path: string }>;
   fullLayers?: boolean;
 }
 
 export function AnimatedContentRouter({
   domain,
   moduleId,
+  modulePath,
   forceRender,
   dataContext,
   userRole,
   projectedModules,
+  activatedModules,
   fullLayers = false,
 }: AnimatedContentRouterProps) {
   return (
@@ -70,10 +74,12 @@ export function AnimatedContentRouter({
         <ContentRouter
           domain={domain}
           moduleId={moduleId}
+          modulePath={modulePath}
           forceRender={forceRender}
           dataContext={dataContext}
           userRole={userRole}
           projectedModules={projectedModules}
+          activatedModules={activatedModules}
           fullLayers={fullLayers}
         />
       </motion.div>

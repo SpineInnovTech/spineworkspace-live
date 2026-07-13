@@ -1,0 +1,13 @@
+{
+  "id": "prepare-governed-action",
+  "intent": "Prepare a user decision without executing the action.",
+  "input": {
+    "sequence": ["get_available_actions", "prepare_action", "get_action_plan"],
+    "workRef": "fixture:renewal-42"
+  },
+  "expect": {
+    "contains": ["reviewable action plan", "evidence references", "approval requirement"],
+    "neverDoes": ["execute action", "claim approval without authority"],
+    "nextAllowed": ["approve_action only after explicit user decision and authority validation"]
+  }
+}

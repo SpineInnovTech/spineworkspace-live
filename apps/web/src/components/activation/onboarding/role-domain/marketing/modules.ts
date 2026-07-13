@@ -27,8 +27,8 @@ export const forms = () =>
 export const social = () =>
   import("@/components/l1/domains/marketing/social-view").then((m) => ({ default: m.SocialView }));
 export const leads = () =>
-  import("@/components/l1/domains/marketing/marketing-views").then((m) => ({
-    default: m.MarketingLeadsView,
+  import("@/components/l1/domains/leads/leads-workbench").then((m) => ({
+    default: m.LeadsWorkbench,
   }));
 export const marketingAnalytics = () =>
   import("@/components/l1/domains/marketing/marketing-views").then((m) => ({

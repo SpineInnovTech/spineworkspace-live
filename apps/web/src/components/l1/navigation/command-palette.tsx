@@ -29,20 +29,19 @@ import {
   PieChart,
   FormInput,
   Share2,
-  Bot,
   CreditCard,
   User,
   Activity,
   RefreshCw,
   MessageSquare,
   Calendar,
-  Brain,
   FileSignature,
   Database,
   Ticket,
 } from "lucide-react";
 import type { L1Module } from "@/components/l2/spine/types";
 import { apiFetch } from "@/lib/api-client";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -535,12 +534,15 @@ export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: Comm
       action: () => nav("Integrations"),
     },
     {
-      id: "ai-chat",
-      label: "AI Chat",
-      description: "AI assistant",
-      icon: Bot,
+      id: "contextual-guidance",
+      label: "Refresh contextual guidance",
+      description: "Update guidance for the work currently in view",
+      icon: Sparkles,
       category: "System",
-      action: () => nav("AI Chat"),
+      action: () => {
+        openTwinWorkbench({ mode: "assist", source: "command" });
+        onClose();
+      },
     },
     {
       id: "settings",

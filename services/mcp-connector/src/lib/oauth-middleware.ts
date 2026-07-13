@@ -22,6 +22,8 @@ export type OAuthMiddlewareBindings = {
   SUPABASE_SERVICE_ROLE_KEY?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
+  OAUTH_ISSUER?: string;
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
 };
 
 export function isOAuthRequired(env: OAuthMiddlewareBindings): boolean {
@@ -62,10 +64,16 @@ export async function oauthResourceMiddleware(
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
       CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
       CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
+      OAUTH_ISSUER: c.env.OAUTH_ISSUER,
+      OAUTH_RESOURCE: c.env.OAUTH_RESOURCE,
+      GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,
-    c.req.header("CF-Access-JWT-Assertion") || null
+    c.req.header("CF-Access-JWT-Assertion") || null,
+    c.req.header("x-user-role") || null,
+    c.req.header("x-oauth-scope") || null,
+    c.req.header("x-iw-gateway-auth") || null
   );
 
   if (!auth) {

@@ -64,8 +64,10 @@ export async function verifyClientSecret(client: OAuthClient, secret: string): P
  * Check if a redirect_uri is in the client's allowed list.
  */
 export function isRedirectUriAllowed(client: OAuthClient, redirectUri: string): boolean {
-  // If no redirect URIs registered, allow any (for dev/local clients)
-  if (client.redirect_uris.length === 0) return true;
+  // A confidential continuity client must have an exact registered redirect.
+  // Allowing an empty list to mean "any" turns a client-record omission into
+  // an authorization-code exfiltration path.
+  if (client.redirect_uris.length === 0) return false;
   return client.redirect_uris.includes(redirectUri);
 }
 

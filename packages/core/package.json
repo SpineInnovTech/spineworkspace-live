@@ -1,5 +1,5 @@
 {
-  "name": "@integratewise/capability-fabric",
+  "name": "@integratewise/core",
   "version": "1.0.0",
   "description": "IntegrateWise Capability Fabric - Runtime execution layer for organizational capabilities",
   "main": "index.ts",
@@ -38,6 +38,10 @@
     "./workspace-context/types": {
       "types": "./workspace-context/types.ts",
       "import": "./workspace-context/types.ts"
+    },
+    "./web-compat": {
+      "types": "./web-compat.ts",
+      "import": "./web-compat.ts"
     }
   }
 }

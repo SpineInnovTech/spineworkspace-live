@@ -2,7 +2,7 @@
  * useTwinChat — native L3 Twin chat over the Cloudflare-native Twin Runtime.
  *
  * Streams from `services/iw-agent-runtime` via the gateway:
- *   POST /api/v1/cognitive/twin/:userId/chat  (Server-Sent Events)
+ *   POST /api/v1/cognitive/twin/chat  (Server-Sent Events)
  *
  * SSE event types emitted by the runtime (see iw-agent-runtime/src/index.ts):
  *   { type: "status", message }     — connecting / retrieving context
@@ -33,13 +33,28 @@ export interface TwinContextChip {
   type: string;
 }
 
+/**
+ * A bounded reference for an inline, context-bound Twin request. The Gateway
+ * derives the user identity from the authenticated session; a caller may only
+ * add the work reference that the runtime can display with the response.
+ */
+export interface TwinChatRequestContext {
+  entityId?: string;
+}
+
+/** The streamed response returned to an inline Workbench caller. */
+export interface TwinChatResponse {
+  content: string;
+  contextChip: TwinContextChip | null;
+}
+
 export interface UseTwinChat {
   messages: TwinMessage[];
   status: string | null;
   contextChip: TwinContextChip | null;
   isStreaming: boolean;
   error: string | null;
-  send: (text: string) => Promise<void>;
+  send: (text: string, context?: TwinChatRequestContext) => Promise<TwinChatResponse | null>;
   reset: () => void;
 }
 
@@ -71,9 +86,9 @@ export function useTwinChat(): UseTwinChat {
   }, []);
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, context?: TwinChatRequestContext): Promise<TwinChatResponse | null> => {
       const message = text.trim();
-      if (!message || isStreaming) return;
+      if (!message || isStreaming) return null;
 
       setError(null);
       setStatus("Connecting to Twin…");
@@ -88,15 +103,21 @@ export function useTwinChat(): UseTwinChat {
         const session = await authManager.getSession();
         if (!session) throw new Error("Not authenticated — sign in to use the Twin.");
 
-        const userId = encodeURIComponent(session.user.id);
-        const res = await fetch(`${API_BASE}/api/v1/cognitive/twin/${userId}/chat`, {
+        // The Gateway owns the authenticated user route. Including a user id
+        // in the browser path would both duplicate that identity and make the
+        // route disagree with the gateway's `/v1/twin/:userId/chat` rewrite.
+        const res = await fetch(`${API_BASE}/api/v1/cognitive/twin/chat`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${session.accessToken}`,
             "x-tenant-id": session.user.tenant_id,
           },
-          body: JSON.stringify({ message, session_id: sessionIdRef.current }),
+          body: JSON.stringify({
+            message,
+            session_id: sessionIdRef.current,
+            ...(context?.entityId ? { entity_id: context.entityId } : {}),
+          }),
         });
 
         if (!res.ok || !res.body) {
@@ -106,6 +127,9 @@ export function useTwinChat(): UseTwinChat {
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
+        let reply = "";
+        let responseContext: TwinContextChip | null = null;
+        let streamError: string | null = null;
 
         // eslint-disable-next-line no-constant-condition
         while (true) {
@@ -139,16 +163,23 @@ export function useTwinChat(): UseTwinChat {
                 setStatus(evt.message ?? null);
                 break;
               case "context":
-                if (evt.entity) setContextChip(evt.entity);
+                if (evt.entity) {
+                  responseContext = evt.entity;
+                  setContextChip(evt.entity);
+                }
                 break;
               case "twin_chunk":
-                if (evt.content) appendToAssistant(evt.content);
+                if (evt.content) {
+                  reply += evt.content;
+                  appendToAssistant(evt.content);
+                }
                 break;
               case "twin_complete":
                 setStatus(null);
                 break;
               case "error":
-                setError(evt.message ?? "Twin processing error");
+                streamError = evt.message ?? "Twin processing error";
+                setError(streamError);
                 break;
               case "done":
                 setStatus(null);
@@ -158,8 +189,12 @@ export function useTwinChat(): UseTwinChat {
             }
           }
         }
+
+        if (streamError) return null;
+        return { content: reply, contextChip: responseContext };
       } catch (e) {
         setError(e instanceof Error ? e.message : "Twin request failed");
+        return null;
       } finally {
         setIsStreaming(false);
         setStatus(null);

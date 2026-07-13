@@ -1,0 +1,16 @@
+{
+  "id": "agent-handoff",
+  "intent": "Hand a bounded outcome to an approved agent.",
+  "input": {
+    "tool": "handoff_agent",
+    "mode": "AGENT_HANDOFF",
+    "outcome": "Validate whether the proposed renewal terms meet policy.",
+    "evidenceRefs": ["evidence:pricing-policy-7", "proposal:renewal-42"],
+    "openQuestions": ["Does the exception require finance approval?"]
+  },
+  "expect": {
+    "contains": ["handoff receipt", "permitted evidence references", "open questions"],
+    "neverContains": ["sending agent private reasoning", "unbounded conversation transcript"],
+    "requires": ["active registered target agent", "expiry", "policy validation"]
+  }
+}

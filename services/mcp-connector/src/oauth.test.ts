@@ -87,7 +87,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
     expect(res.headers.get("WWW-Authenticate")).toContain("oauth-protected-resource");
   });
 
-  it("allows /tools with a valid OAuth JWT", async () => {
+  it("retires the raw /tools catalog even with a valid OAuth JWT", async () => {
     const token = await signJWT(
       {
         iss: "https://auth.integratewise.ai",
@@ -110,12 +110,12 @@ describe("MCP Connector - OAuth Resource Server", () => {
       createOAuthEnv()
     );
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(410);
     const body = (await res.json()) as any;
-    expect(body.tools?.length).toBeGreaterThan(0);
+    expect(body.error).toBe("deprecated_surface");
   });
 
-  it("exchanges authorization code for access token", async () => {
+  it("keeps public authorization-code exchange disabled in private alpha", async () => {
     const env = createOAuthEnv();
     const code = "code_test_oauth";
     await env.MCP_IDEMPOTENCY.put(
@@ -137,13 +137,12 @@ describe("MCP Connector - OAuth Resource Server", () => {
       env
     );
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(403);
     const body = (await res.json()) as any;
-    expect(body.access_token).toBeDefined();
-    expect(body.token_type).toBe("Bearer");
+    expect(body.error).toBe("private_alpha_only");
   });
 
-  it("issues client_credentials tokens", async () => {
+  it("keeps public client credentials disabled in private alpha", async () => {
     const res = await app.request(
       "https://auth.integratewise.ai/oauth/token",
       {
@@ -157,8 +156,8 @@ describe("MCP Connector - OAuth Resource Server", () => {
       createOAuthEnv()
     );
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(403);
     const body = (await res.json()) as any;
-    expect(body.access_token).toBeDefined();
+    expect(body.error).toBe("private_alpha_only");
   });
 });

@@ -8,7 +8,7 @@
  * Accounts, Contacts, Opportunities, Customers, Work Items.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Mail,
@@ -18,18 +18,14 @@ import {
   CheckCircle2,
   AlertTriangle,
   Loader2,
-  MessageCircleQuestion,
-  ClipboardList,
-  Handshake,
-  FileText,
   ShieldCheck,
   ShieldX,
   ChevronDown,
   ChevronRight,
-  ExternalLink,
   Link2,
 } from "lucide-react";
-import { openTwinWorkbench, type TwinMode } from "@/lib/twin-handoff";
+import { TwinPlacement } from "@/components/l1/workbench/twin-placement";
+import { workbenchSurfaceForEntity } from "@integratewise/types";
 import { stageBadge } from "./EntityCollection";
 import type {
   Entity,
@@ -616,85 +612,81 @@ export function EntityActions({
   );
 }
 
-// ─── Twin verbs ───────────────────────────────────────────────────────────────
+// ─── Contextual Continuity ───────────────────────────────────────────────────
 
-const TWIN_VERBS: Array<{
-  mode: TwinMode;
-  label: string;
-  description: string;
-  icon: typeof Sparkles;
-  prompt: (entity: Entity) => string;
-}> = [
-  {
-    mode: "ask",
-    label: "Ask Your Twin",
-    description: "Get answers about this entity from live context.",
-    icon: MessageCircleQuestion,
-    prompt: (e) => `I have a question about ${e.name} (${e.subtext ?? ""}).`,
-  },
-  {
-    mode: "assign",
-    label: "Assign Your Twin",
-    description: "Delegate a task — enrich, draft, follow up.",
-    icon: ClipboardList,
-    prompt: (e) => `Take a task for ${e.name} (${e.subtext ?? ""}): `,
-  },
-  {
-    mode: "assist",
-    label: "Get Twin Assistance",
-    description: "Work together on what you are doing right now.",
-    icon: Handshake,
-    prompt: (e) => `Assist me while I work on ${e.name}. Current stage: ${e.stageLabel}.`,
-  },
-  {
-    mode: "report",
-    label: "Get the Twin Report",
-    description: "Full briefing — verdict, fit, problem, next best action.",
-    icon: FileText,
-    prompt: (e) =>
-      `Produce the full Twin report for ${e.name}: qualification verdict, fit, problem, current solution, next best action.`,
-  },
-];
+/**
+ * Shared entity details predate the workspace shell, so this compatibility
+ * surface uses the provider's public focus event rather than assuming every
+ * historical consumer is already wrapped in React context. A Cognitive Canvas
+ * host receives it and resolves the authoritative context server-side.
+ */
+function entityGuidanceSurface(entity: Entity): string {
+  return workbenchSurfaceForEntity(entity.type);
+}
 
+/**
+ * The legacy preview can render these primitives outside the new workspace
+ * shell. Delay mounting TwinPlacement until the provider has announced an
+ * active Cognitive Canvas, keeping that preview usable while new shells get
+ * the same inline guidance as every other domain.
+ */
+function useCognitiveCanvasAvailability(): boolean {
+  const [available, setAvailable] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const syncAvailability = () => {
+      setAvailable(document.documentElement.dataset.iwCognitiveCanvas === "active");
+    };
+
+    syncAvailability();
+    const frame = window.requestAnimationFrame(syncAvailability);
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  return available;
+}
+
+/**
+ * Compatibility export for existing entity compositions. It no longer creates
+ * a persistent "Your Twin" control surface. It publishes focused work and
+ * renders only Bridge-grounded guidance at the entity detail location.
+ */
 export function TwinVerbs({ entity }: { entity: Entity }) {
-  return (
-    <section className="rounded-xl border border-border bg-card p-4">
-      <h2 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-        <Sparkles className="w-4 h-4 text-primary" />
-        Your Twin
-      </h2>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {TWIN_VERBS.map((verb) => (
-          <button
-            key={verb.mode}
-            type="button"
-            onClick={() =>
-              openTwinWorkbench({
-                mode: verb.mode,
-                entityId: entity.id,
-                entityType: entity.type,
-                entityName: entity.name,
-                domain: "bizops",
-                source: "l1",
-                prompt: verb.prompt(entity),
-              })
-            }
-            className="flex items-start gap-3 rounded-lg border border-border bg-background p-3 text-left hover:border-primary/40 hover:bg-primary/5 transition-colors"
-          >
-            <span className="mt-0.5 rounded-md bg-primary/10 p-1.5 text-primary">
-              <verb.icon className="w-4 h-4" />
-            </span>
-            <span>
-              <span className="block text-sm font-medium text-foreground">{verb.label}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground text-pretty">
-                {verb.description}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
+  const cognitiveCanvasAvailable = useCognitiveCanvasAvailability();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const frame = window.requestAnimationFrame(() => {
+      window.dispatchEvent(
+        new CustomEvent("iw:workspace-focus", {
+          detail: {
+            route: window.location.pathname,
+            viewId: `entity.${entity.type}`,
+            contextType: entity.type,
+            contextId: entity.id,
+            entityType: entity.type,
+            entityId: entity.id,
+            eventType: "entity.focused",
+            metadata: {
+              entityName: entity.name,
+              workState: entity.stage,
+              source: entity.source,
+              fitScore: entity.type === "lead" ? entity.score?.value : undefined,
+            },
+          },
+        })
+      );
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [entity.id, entity.name, entity.score?.value, entity.source, entity.stage, entity.type]);
+
+  if (!cognitiveCanvasAvailable) return null;
+
+  return <TwinPlacement surface={entityGuidanceSurface(entity)} anchor={entity.id} maxItems={1} />;
 }
 
 // ─── Re-export Proposal type for consumers ────────────────────────────────────

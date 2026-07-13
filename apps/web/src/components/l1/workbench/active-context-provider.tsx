@@ -1,11 +1,9 @@
 /**
  * Active Context Provider
  *
- * Publishes a structured context event every time the user focuses
- * a view, tile, or entity in the Workbench. The runtime (Continuity Bridge)
- * consumes this to assemble the Continuity Bundle that feeds Twin cognition.
- *
- * The user never types context. Context is inherited from their actions.
+ * A Workbench view publishes references to the work in focus. It never builds a
+ * prompt or fabricates canonical state; the Continuity Bridge resolves identity,
+ * authority, Spine state, memory, and knowledge on the platform side.
  */
 "use client";
 
@@ -15,67 +13,48 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
+import type {
+  ActiveWorkContext,
+  ContextEventType,
+  WorkbenchContextEvent,
+} from "@integratewise/types";
 import { useAuth } from "@/hooks/use-auth";
 import { useProjection } from "@/lib/projection";
+import { publishActiveContext } from "@/lib/continuity-bridge-client";
+import { TWIN_CONTEXT_EVENT, type TwinHandoffContext } from "@/lib/twin-handoff";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
-export interface ActiveWorkContext {
-  /** Who is working */
-  actor: {
-    userId: string;
-    userName: string;
-    role: string;
-    department: string;
-    authorityScope: string[];
-  };
-  /** What they are looking at right now */
-  activeFocus: {
-    view: string;
-    entityId?: string;
-    entityType?: string;
-    entityName?: string;
-    workState?: string;
-  };
-  /** What is relevant to this focus */
-  canonicalState: {
-    recentChanges: string[];
-    openConditions: string[];
-    upcomingEvents: string[];
-    openCommitments: string[];
-    previousDecisions: string[];
-  };
-  /** Timestamp of last context change */
-  lastUpdated: string;
-}
-
-export interface ContextEvent {
-  type: "view_focus" | "entity_select" | "work_update" | "decision_log";
-  view: string;
-  entityId?: string;
-  entityType?: string;
-  entityName?: string;
-  workState?: string;
-  meta?: Record<string, unknown>;
-}
+export type WorkbenchContextInput = Omit<
+  WorkbenchContextEvent,
+  | "eventId"
+  | "tenantId"
+  | "workspaceId"
+  | "userId"
+  | "department"
+  | "role"
+  | "occurredAt"
+  | "correlationId"
+> & {
+  eventId?: string;
+  occurredAt?: string;
+  correlationId?: string;
+};
 
 interface ActiveContextProviderProps {
   children: ReactNode;
+  /** Keep the observer aligned with the same resolved workspace scope as the shell. */
+  department?: string;
+  domain?: string;
 }
 
-// ─── Context ─────────────────────────────────────────────────────────────────
-
 interface ActiveContextValue {
-  /** The current active work context */
+  /** Ephemeral focus only; authoritative work state remains on the platform. */
   context: ActiveWorkContext;
-  /** Publish a context event when user focuses something */
-  publishContext: (event: ContextEvent) => void;
-  /** Update canonical state fields */
-  updateCanonicalState: (patch: Partial<ActiveWorkContext["canonicalState"]>) => void;
+  latestEvent: WorkbenchContextEvent;
+  /** Publish a typed work-reference event when a person changes focus or work. */
+  publishContext: (event: WorkbenchContextInput) => void;
 }
 
 const ActiveContext = createContext<ActiveContextValue | null>(null);
@@ -88,58 +67,165 @@ export function useActiveContext(): ActiveContextValue {
   return ctx;
 }
 
-// ─── Provider ────────────────────────────────────────────────────────────────
+function createId(prefix: string): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${prefix}_${crypto.randomUUID()}`;
+  }
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
 
-export function ActiveContextProvider({ children }: ActiveContextProviderProps) {
+function contextIdFor(event: WorkbenchContextEvent): string {
+  if (event.contextId) return event.contextId;
+  if (event.entityType && event.entityId) return `${event.entityType}:${event.entityId}`;
+  if (event.workId) return `work:${event.workId}`;
+  return `view:${event.viewId}`;
+}
+
+function activeContextFrom(event: WorkbenchContextEvent): ActiveWorkContext {
+  return {
+    contextId: contextIdFor(event),
+    latestEvent: event,
+    route: event.route,
+    viewId: event.viewId,
+    entity:
+      event.entityType && event.entityId
+        ? {
+            type: event.entityType,
+            id: event.entityId,
+            name: typeof event.metadata?.entityName === "string" ? event.metadata.entityName : undefined,
+          }
+        : undefined,
+    work: event.workId
+      ? {
+          id: event.workId,
+          state: typeof event.metadata?.workState === "string" ? event.metadata.workState : undefined,
+        }
+      : undefined,
+    updatedAt: event.occurredAt,
+  };
+}
+
+function eventTypeForHandoff(mode: TwinHandoffContext["mode"]): ContextEventType {
+  return mode === "assign" ? "capability.considered" : "entity.focused";
+}
+
+export function ActiveContextProvider({
+  children,
+  department,
+  domain,
+}: ActiveContextProviderProps) {
   const { user } = useAuth();
-  const projection = useProjection();
-  const [activeFocus, setActiveFocus] = useState<ActiveWorkContext["activeFocus"]>({
-    view: "dashboard",
-  });
-  const [canonicalState, setCanonicalState] = useState<ActiveWorkContext["canonicalState"]>({
-    recentChanges: [],
-    openConditions: [],
-    upcomingEvents: [],
-    openCommitments: [],
-    previousDecisions: [],
-  });
+  const projection = useProjection({ department, domain });
 
-  const context: ActiveWorkContext = useMemo(
+  const identity = useMemo(
     () => ({
-      actor: {
-        userId: user?.id ?? "",
-        userName: user?.name ?? "",
-        role: projection.user.role ?? "",
-        department: projection.user.department ?? "",
-        authorityScope: [],
-      },
-      activeFocus,
-      canonicalState,
-      lastUpdated: new Date().toISOString(),
+      tenantId: projection.tenant.tenantId || undefined,
+      // The current shell does not yet expose a durable workspace id. This is a
+      // route scope only; the Bridge derives the authoritative workspace server-side.
+      workspaceId: domain || department || undefined,
+      userId: projection.user.userId || user?.id || undefined,
+      department: projection.user.department || department || domain || undefined,
+      role: projection.user.role || undefined,
     }),
-    [user, projection, activeFocus, canonicalState]
+    [
+      department,
+      domain,
+      projection.tenant.tenantId,
+      projection.user.department,
+      projection.user.role,
+      projection.user.userId,
+      user?.id,
+    ]
   );
 
-  const publishContext = useCallback((event: ContextEvent) => {
-    setActiveFocus({
-      view: event.view,
-      entityId: event.entityId,
-      entityType: event.entityType,
-      entityName: event.entityName,
-      workState: event.workState,
-    });
-  }, []);
+  const [latestEvent, setLatestEvent] = useState<WorkbenchContextEvent>(() => ({
+    eventId: createId("ctx"),
+    route: typeof window === "undefined" ? "/" : window.location.pathname,
+    viewId: "workspace",
+    eventType: "view.opened",
+    occurredAt: new Date().toISOString(),
+  }));
 
-  const updateCanonicalState = useCallback(
-    (patch: Partial<ActiveWorkContext["canonicalState"]>) => {
-      setCanonicalState((prev) => ({ ...prev, ...patch }));
+  const context = useMemo(() => activeContextFrom(latestEvent), [latestEvent]);
+
+  const publishContext = useCallback(
+    (input: WorkbenchContextInput) => {
+      const event: WorkbenchContextEvent = {
+        ...input,
+        eventId: input.eventId || createId("ctx"),
+        tenantId: identity.tenantId,
+        workspaceId: identity.workspaceId,
+        userId: identity.userId,
+        department: identity.department,
+        role: identity.role,
+        occurredAt: input.occurredAt || new Date().toISOString(),
+        correlationId: input.correlationId || createId("corr"),
+      };
+
+      setLatestEvent(event);
+
+      // Sending focus is best-effort and deliberately debounced in the client.
+      // The product remains usable if the Bridge is temporarily unavailable.
+      void publishActiveContext(event);
     },
-    []
+    [identity]
   );
 
-  const value: ActiveContextValue = useMemo(
-    () => ({ context, publishContext, updateCanonicalState }),
-    [context, publishContext, updateCanonicalState]
+  // Keep identity references current if profile/projection resolution completes
+  // after the shell has already emitted its first baseline event.
+  useEffect(() => {
+    setLatestEvent((previous) => ({
+      ...previous,
+      tenantId: identity.tenantId,
+      workspaceId: identity.workspaceId,
+      userId: identity.userId,
+      department: identity.department,
+      role: identity.role,
+    }));
+  }, [identity]);
+
+  // Any routed category can publish focus without importing this React hook.
+  useEffect(() => {
+    const handleWorkspaceFocus = (nativeEvent: Event) => {
+      const event = (nativeEvent as CustomEvent<WorkbenchContextInput>).detail;
+      if (!event?.viewId || !event?.route || !event?.eventType) return;
+      publishContext(event);
+    };
+
+    const handleTwinContext = (nativeEvent: Event) => {
+      const handoff = (nativeEvent as CustomEvent<TwinHandoffContext>).detail;
+      if (!handoff) return;
+      publishContext({
+        route: handoff.l1Path || window.location.pathname,
+        viewId: handoff.domain || "workspace",
+        contextType: handoff.entityType,
+        contextId: handoff.entityId,
+        entityType: handoff.entityType,
+        entityId: handoff.entityId,
+        eventType: eventTypeForHandoff(handoff.mode),
+        metadata: {
+          entityName: handoff.entityName,
+          interaction: handoff.mode || "ask",
+          source: handoff.source || "workspace",
+          explicitAsk: handoff.mode === "ask",
+        },
+      });
+    };
+
+    window.addEventListener("iw:workspace-focus", handleWorkspaceFocus);
+    window.addEventListener(TWIN_CONTEXT_EVENT, handleTwinContext);
+    document.documentElement.dataset.iwCognitiveCanvas = "active";
+
+    return () => {
+      window.removeEventListener("iw:workspace-focus", handleWorkspaceFocus);
+      window.removeEventListener(TWIN_CONTEXT_EVENT, handleTwinContext);
+      delete document.documentElement.dataset.iwCognitiveCanvas;
+    };
+  }, [publishContext]);
+
+  const value = useMemo<ActiveContextValue>(
+    () => ({ context, latestEvent, publishContext }),
+    [context, latestEvent, publishContext]
   );
 
   return <ActiveContext.Provider value={value}>{children}</ActiveContext.Provider>;

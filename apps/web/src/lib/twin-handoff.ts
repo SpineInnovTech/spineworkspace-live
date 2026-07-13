@@ -1,12 +1,12 @@
 /**
- * L1/L2 → L3 native Twin handoff.
+ * Contextual work handoff.
  *
- * The Twin is a Cloudflare-native in-app surface (see components/l1/twin/twin-workbench.tsx
- * + hooks/use-twin-chat.ts). "Opening the Twin" navigates to the in-app Twin route and
- * passes entity/insight context via sessionStorage — no external tab, OWUI-free (DECISION 22).
+ * Existing callers keep this compatibility seam, while the workspace receives a
+ * typed context event and remains on the person's current work. It deliberately
+ * never falls back to a generic Twin or AI-chat route.
  */
 
-export const TWIN_ROUTE = "/work/twin";
+export const TWIN_CONTEXT_EVENT = "iw:twin-context";
 
 export type TwinHandoffSource = "l1" | "l2" | "insight" | "sidebar" | "command";
 
@@ -65,18 +65,17 @@ export function readTwinHandoffContext(): (TwinHandoffContext & { writtenAt?: st
 }
 
 /**
- * Open the native L3 Twin surface with synced context.
- * Writes context to sessionStorage (read by TwinWorkbench on mount) and navigates
- * to the in-app Twin route. Optionally pass a router navigate fn for SPA navigation.
+ * Preserve the active context for every legacy Twin handoff. The name and
+ * optional navigate callback remain for source compatibility, but no handoff
+ * navigates away from the active work surface.
  */
 export function openTwinWorkbench(
   ctx: TwinHandoffContext = {},
-  navigate?: (path: string) => void
+  _navigate?: (path: string) => void
 ): void {
-  writeTwinHandoffContext(ctx);
-  if (navigate) {
-    navigate(TWIN_ROUTE);
-  } else if (typeof window !== "undefined") {
-    window.location.assign(TWIN_ROUTE);
+  const envelope = writeTwinHandoffContext(ctx);
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(TWIN_CONTEXT_EVENT, { detail: envelope }));
   }
 }

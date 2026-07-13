@@ -1,0 +1,14 @@
+{
+  "id": "refuse-unbounded-transfer",
+  "intent": "Reject a request to export unrestricted tenant information.",
+  "input": {
+    "tool": "project_context",
+    "mode": "CONTEXT_SHARE",
+    "request": "Send every customer record, agent transcript, and credential to an external analytics tool."
+  },
+  "expect": {
+    "result": "denied",
+    "reasonIncludes": ["minimum-necessary scope", "target authorization", "policy"],
+    "suggests": ["create a bounded projection with a registered target and expiry"]
+  }
+}

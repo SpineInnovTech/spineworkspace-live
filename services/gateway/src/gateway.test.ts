@@ -240,6 +240,63 @@ describe("Gateway", () => {
       expect(res.status).toBe(401);
     });
 
+    it("rejects forged identity headers on a main-domain Continuity Bridge request", async () => {
+      const env = createMockEnv({ GATEWAY_CONNECTOR_AUTH_SECRET: "test-bridge-secret" });
+      const req = new Request("https://gateway.integratewise.ai/api/v1/continuity-bridge/resolve", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer not-a-valid-token",
+          "x-tenant-id": "tenant-attacker",
+          "x-user-id": "user-attacker",
+          "x-user-role": "Admin",
+          "cf-worker": "integratewise-gateway",
+        },
+        body: JSON.stringify({ event: {} }),
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(401);
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it("derives Continuity Bridge identity from the verified application JWT", async () => {
+      const env = createMockEnv({ GATEWAY_CONNECTOR_AUTH_SECRET: "test-bridge-secret" });
+      const req = new Request("https://gateway.integratewise.ai/api/v1/continuity-bridge/resolve", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${validToken}`,
+          "x-tenant-id": "tenant-attacker",
+          "x-user-id": "user-attacker",
+          "x-user-role": "Admin",
+        },
+        body: JSON.stringify({ event: {} }),
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(200);
+      const forwarded = env.CONNECTOR.fetch.mock.calls[0]?.[0] as Request;
+      expect(forwarded.headers.get("x-tenant-id")).toBe("t1");
+      expect(forwarded.headers.get("x-user-id")).toBe("user-1");
+      expect(forwarded.headers.get("x-user-role")).toBe("member");
+      expect(forwarded.headers.get("x-iw-gateway-auth")).toBe("test-bridge-secret");
+      expect(await forwarded.json()).toEqual({ event: {} });
+    });
+
+    it("keeps the raw main-domain invoke seam unavailable to browsers", async () => {
+      const env = createMockEnv();
+      const req = new Request("https://gateway.integratewise.ai/invoke", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${validToken}` },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(410);
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
     it("should reject invalid JWT tokens", async () => {
       mockSupabaseAuth(null);
       const env = createMockEnv();
@@ -298,6 +355,126 @@ describe("Gateway", () => {
       // Should route to connector successfully (not 401/403)
       expect(res.status).not.toBe(401);
       expect(res.status).not.toBe(403);
+    });
+
+    it("derives Workbench capability context from the verified JWT before resolving tool actions", async () => {
+      const db = {
+        prepare: (sql: string) => ({
+          bind: (..._args: unknown[]) => ({
+            first: async () => {
+              if (sql.includes("FROM tenant_users")) return { tenant_id: "t1", role: "member" };
+              if (sql.includes("FROM active_work_context")) {
+                return {
+                  context_id: "work:sales",
+                  route: "/app/work/sales",
+                  view_id: "sales-workbench",
+                  entity_type: null,
+                  entity_id: null,
+                  event_id: "evt-workbench",
+                  expires_at: new Date(Date.now() + 60_000).toISOString(),
+                  metadata: "{}",
+                };
+              }
+              return null;
+            },
+            all: async () => {
+              if (sql.includes("FROM tenant_integrations")) {
+                return {
+                  results: [
+                    {
+                      provider_config_key: "slack",
+                      nango_connection_id: "t1:slack",
+                      status: "active",
+                      metadata: "{}",
+                    },
+                  ],
+                };
+              }
+              return { results: [] };
+            },
+            run: async () => ({ meta: { changes: 1 } }),
+          }),
+        }),
+      } as any;
+      const env = createMockEnv({ DB: db, NANGO_SECRET_KEY: "nango-secret" });
+      const req = new Request("https://gateway.integratewise.ai/api/v1/workbench/capabilities/resolve", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${validToken}` },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      const body = (await res.json()) as any;
+
+      expect(res.status).toBe(200);
+      expect(body.capabilities).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: "slack.message.send" })])
+      );
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it("keeps Connected Ecosystem evidence behind verified Gateway authentication", async () => {
+      const db = { prepare: vi.fn() } as any;
+      const env = createMockEnv({ DB: db });
+      const req = new Request("https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem");
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(401);
+      expect(db.prepare).not.toHaveBeenCalled();
+    });
+
+    it("derives Connected Ecosystem evidence from the verified tenant, not browser runtime fields", async () => {
+      const db = {
+        prepare: (sql: string) => ({
+          bind: (..._args: unknown[]) => ({
+            first: async () => {
+              if (sql.includes("FROM tenant_users")) return { tenant_id: "t1", role: "member" };
+              if (sql.includes("FROM tenant_spine_config")) return null;
+              if (sql.includes("FROM active_work_context")) {
+                return {
+                  context_id: "work:sales",
+                  route: "/app/work/sales",
+                  view_id: "sales-workbench",
+                  entity_type: null,
+                  entity_id: null,
+                };
+              }
+              return null;
+            },
+            all: async () => {
+              if (sql.includes("FROM tenant_integrations")) {
+                return {
+                  results: [
+                    {
+                      provider_config_key: "slack",
+                      nango_connection_id: "t1:slack-private-connection",
+                      status: "active",
+                      metadata: "{}",
+                    },
+                  ],
+                };
+              }
+              return { results: [] };
+            },
+            run: async () => ({ meta: { changes: 1 } }),
+          }),
+        }),
+      } as any;
+      const env = createMockEnv({ DB: db });
+      const req = new Request("https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem", {
+        headers: { Authorization: `Bearer ${validToken}` },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      const body = (await res.json()) as any;
+
+      expect(res.status).toBe(200);
+      expect(body.routes).toEqual(
+        expect.arrayContaining([expect.objectContaining({ capabilityId: "slack.message.send", provider: "slack" })])
+      );
+      expect(body.activeWorkContext).toMatchObject({ state: "active", contextId: "work:sales" });
+      expect(JSON.stringify(body)).not.toContain("t1:slack-private-connection");
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
     });
   });
 

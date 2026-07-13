@@ -184,12 +184,12 @@ export function MetricsView() {
         )}
       </div>
 
-      {/* AI Business Insights */}
+      {/* Business context */}
       <div className="bg-card border border-border rounded-lg p-4">
         <h3 className="text-sm font-semibold flex items-center gap-2 mb-4">
-          <Zap className="w-4 h-4 text-[var(--iw-pink)]" /> AI Business Insights
+          <Zap className="w-4 h-4 text-[var(--iw-pink)]" /> Business context
           <span className="text-[10px] text-muted-foreground font-normal ml-auto">
-            Twin-generated signals
+            Recorded signals
           </span>
         </h3>
         {insights.length > 0 ? (

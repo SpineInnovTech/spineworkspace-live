@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Capability } from '@integratewise/core';
+import type { Capability } from '@integratewise/core/web-compat';
 import { CapabilityShell } from './capability-shell';
 
 interface CapabilityDashboardProps {

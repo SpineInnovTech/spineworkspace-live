@@ -4,7 +4,7 @@
  * Main navigation contains exactly 7 primary items:
  * 1. Home, 2. My Work, 3. Contexts, 4. Meetings, 5. Knowledge, 6. Approvals, 7. Timeline
  *
- * Secondary items: Connections, Twin Activity, Settings, Help, Administration
+ * Secondary items: Connections, Contextual Guidance, Settings, Help, Administration
  */
 
 import { useState } from "react";
@@ -17,7 +17,7 @@ import {
   Shield,
   Clock,
   Plug,
-  Brain,
+  Sparkles,
   Settings,
   HelpCircle,
   Users,
@@ -35,6 +35,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -52,7 +53,8 @@ export interface SecondaryNavItem {
   id: string;
   label: string;
   icon: React.ReactNode;
-  path: string;
+  path?: string;
+  contextual?: boolean;
 }
 
 export interface GlobalNavBarProps {
@@ -66,20 +68,76 @@ export interface GlobalNavBarProps {
 
 const PRIMARY_NAV: NavItem[] = [
   { id: "home", label: "Home", icon: <Home className="w-4 h-4" />, path: "/app/work/dashboard" },
-  { id: "my-work", label: "My Work", icon: <Briefcase className="w-4 h-4" />, path: "/app/work/tasks", shortcut: "⌘1" },
-  { id: "contexts", label: "Contexts", icon: <LayoutGrid className="w-4 h-4" />, path: "/app/work/accounts", shortcut: "⌘2" },
-  { id: "meetings", label: "Meetings", icon: <Calendar className="w-4 h-4" />, path: "/app/work/meetings", shortcut: "⌘3" },
-  { id: "knowledge", label: "Knowledge", icon: <BookOpen className="w-4 h-4" />, path: "/app/work/knowledge", shortcut: "⌘4" },
-  { id: "approvals", label: "Approvals", icon: <Shield className="w-4 h-4" />, path: "/app/work/compliance", shortcut: "⌘5" },
-  { id: "timeline", label: "Timeline", icon: <Clock className="w-4 h-4" />, path: "/app/work/timeline", shortcut: "⌘6" },
+  {
+    id: "my-work",
+    label: "My Work",
+    icon: <Briefcase className="w-4 h-4" />,
+    path: "/app/work/tasks",
+    shortcut: "⌘1",
+  },
+  {
+    id: "contexts",
+    label: "Contexts",
+    icon: <LayoutGrid className="w-4 h-4" />,
+    path: "/app/work/accounts",
+    shortcut: "⌘2",
+  },
+  {
+    id: "meetings",
+    label: "Meetings",
+    icon: <Calendar className="w-4 h-4" />,
+    path: "/app/work/meetings",
+    shortcut: "⌘3",
+  },
+  {
+    id: "knowledge",
+    label: "Knowledge",
+    icon: <BookOpen className="w-4 h-4" />,
+    path: "/app/work/knowledge",
+    shortcut: "⌘4",
+  },
+  {
+    id: "approvals",
+    label: "Approvals",
+    icon: <Shield className="w-4 h-4" />,
+    path: "/app/work/compliance",
+    shortcut: "⌘5",
+  },
+  {
+    id: "timeline",
+    label: "Timeline",
+    icon: <Clock className="w-4 h-4" />,
+    path: "/app/work/timeline",
+    shortcut: "⌘6",
+  },
 ];
 
 const SECONDARY_NAV: SecondaryNavItem[] = [
-  { id: "connections", label: "Connections", icon: <Plug className="w-4 h-4" />, path: "/app/work/integrations" },
-  { id: "twin-activity", label: "Twin Activity", icon: <Brain className="w-4 h-4" />, path: "/app/work/ai-chat" },
-  { id: "settings", label: "Settings", icon: <Settings className="w-4 h-4" />, path: "/app/work/settings" },
+  {
+    id: "connections",
+    label: "Connections",
+    icon: <Plug className="w-4 h-4" />,
+    path: "/app/work/integrations",
+  },
+  {
+    id: "contextual-guidance",
+    label: "Contextual guidance",
+    icon: <Sparkles className="w-4 h-4" />,
+    contextual: true,
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: <Settings className="w-4 h-4" />,
+    path: "/app/work/settings",
+  },
   { id: "help", label: "Help", icon: <HelpCircle className="w-4 h-4" />, path: "/app/help" },
-  { id: "admin", label: "Administration", icon: <Users className="w-4 h-4" />, path: "/admin/home" },
+  {
+    id: "admin",
+    label: "Administration",
+    icon: <Users className="w-4 h-4" />,
+    path: "/admin/home",
+  },
 ];
 
 // ─── Desktop Nav Button ──────────────────────────────────────────────────────
@@ -108,10 +166,7 @@ function DesktopNavButton({
       {item.icon}
       <span className="hidden lg:inline">{item.label}</span>
       {badgeCount !== undefined && badgeCount > 0 && (
-        <Badge
-          variant="destructive"
-          className="h-4 min-w-4 px-1 text-[10px] ml-1"
-        >
+        <Badge variant="destructive" className="h-4 min-w-4 px-1 text-[10px] ml-1">
           {badgeCount > 99 ? "99+" : badgeCount}
         </Badge>
       )}
@@ -128,6 +183,14 @@ export function GlobalNavBar({
   className,
 }: GlobalNavBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleSecondaryItem = (item: SecondaryNavItem) => {
+    if (item.contextual) {
+      openTwinWorkbench({ mode: "assist", source: "sidebar" });
+      return;
+    }
+    if (item.path) onNavigate(item.path);
+  };
 
   const isActive = (path: string) => {
     const normalizedPath = path.replace(/\/$/, "");
@@ -173,20 +236,16 @@ export function GlobalNavBar({
             {SECONDARY_NAV.map((item) => (
               <DropdownMenuItem
                 key={item.id}
-                onClick={() => onNavigate(item.path)}
+                onClick={() => handleSecondaryItem(item)}
                 className="flex items-center gap-2 cursor-pointer"
               >
                 {item.icon}
                 <span>{item.label}</span>
-                {notificationCounts[item.id] !== undefined &&
-                  notificationCounts[item.id]! > 0 && (
-                    <Badge
-                      variant="destructive"
-                      className="h-4 min-w-4 px-1 text-[10px] ml-auto"
-                    >
-                      {notificationCounts[item.id]}
-                    </Badge>
-                  )}
+                {notificationCounts[item.id] !== undefined && notificationCounts[item.id]! > 0 && (
+                  <Badge variant="destructive" className="h-4 min-w-4 px-1 text-[10px] ml-auto">
+                    {notificationCounts[item.id]}
+                  </Badge>
+                )}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -230,10 +289,7 @@ export function GlobalNavBar({
                   <span>{item.label}</span>
                   {notificationCounts[item.id] !== undefined &&
                     notificationCounts[item.id]! > 0 && (
-                      <Badge
-                        variant="destructive"
-                        className="h-4 min-w-4 px-1 text-[10px] ml-auto"
-                      >
+                      <Badge variant="destructive" className="h-4 min-w-4 px-1 text-[10px] ml-auto">
                         {notificationCounts[item.id]}
                       </Badge>
                     )}
@@ -244,7 +300,7 @@ export function GlobalNavBar({
                 <button
                   key={item.id}
                   onClick={() => {
-                    onNavigate(item.path);
+                    handleSecondaryItem(item);
                     setMobileOpen(false);
                   }}
                   className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -267,17 +323,14 @@ export function GlobalNavBar({
               onClick={() => onNavigate(item.path)}
               className={cn(
                 "flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg transition-colors min-w-0",
-                isActive(item.path)
-                  ? "text-[var(--iw-forest)]"
-                  : "text-muted-foreground"
+                isActive(item.path) ? "text-[var(--iw-forest)]" : "text-muted-foreground"
               )}
             >
               <div className="relative">
                 {item.icon}
-                {notificationCounts[item.id] !== undefined &&
-                  notificationCounts[item.id]! > 0 && (
-                    <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500" />
-                  )}
+                {notificationCounts[item.id] !== undefined && notificationCounts[item.id]! > 0 && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500" />
+                )}
               </div>
               <span className="text-[10px] truncate">{item.label}</span>
             </button>

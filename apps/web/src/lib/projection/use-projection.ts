@@ -408,14 +408,28 @@ export function useProjection(seed?: { department?: string; domain?: string }): 
       tenant: {
         tenantId: "",
         industryVertical: "personal",
+        industrySubsector: null,
         depthMatrix: {},
         twinTier: "basic_twin",
       },
+      // The personal projection is intentionally empty, but it must still be
+      // a complete ProjectionResult. Workspace composition builds both work
+      // and personal manifests before selecting a route, so an omitted array
+      // is a runtime contract violation rather than a harmless shortcut.
+      modules: [],
+      entityTypes: [],
+      metrics: [],
+      canAct: false,
+      canApprove: false,
+      canAdmin: false,
       context: ctx,
       isLoading: false,
       error: null,
       refetch: () => {},
-      // minimal for personal nav
+      projectedConnectors,
+      connectorsLoading,
+      connectorsError,
+      refetchConnectors,
     } as any;
   }
 

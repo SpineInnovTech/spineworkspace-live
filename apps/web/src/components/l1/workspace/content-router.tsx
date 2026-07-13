@@ -152,18 +152,10 @@ const biDashboardLoader = () =>
     default: m.default,
   }));
 
-// ─── Dedicated Layer Workbenches ────────────────────────────────────────────
-// Customer Product (Intelligence Infrastructure):
-//   L1 Workbench + L2 Overlay + L3 Twin + L4 Memory + L7 Approval Center (insights)
-// Internal / Customer Zero only (full stack including execution):
-//   + L5 Operations + L6 Execution
-//
-// Doctrine: IntegrateWise Collects / Understands / Remembers / Reasons / Proposes / Governs / Packages.
-// Execution happens in the customer's environment (their Hermes, Claw, n8n, etc.).
-// Twin produces formal "Execution Packages" as first-class handoff artifacts.
+// ─── Explicit review surfaces ───────────────────────────────────────────────
+// Product work is composed in-domain. These are human review surfaces, not
+// a persistent generic AI destination.
 const LAYER_MODULES: Record<string, () => Promise<any>> = {
-  twin: () =>
-    import("@/components/l1/twin/twin-workbench").then((m) => ({ default: m.TwinWorkbench })),
   memory: () =>
     import("@/components/layers/l4-memory-hub").then((m) => ({ default: m.L4MemoryHub })),
   governance: () =>
@@ -184,6 +176,27 @@ const FULL_LAYER_MODULES: Record<string, () => Promise<any>> = {
       default: m.L6ExecutionWorkbench,
     })),
 };
+
+const connectedEcosystemLoader = () =>
+  import("@/components/l1/ecosystem/connected-ecosystem-page").then((m) => ({
+    default: m.ConnectedEcosystemPage,
+  }));
+
+/** Retired product routes must never revive a generic AI surface. */
+const RETIRED_GENERIC_MODULES = new Set(["twin", "ai-chat"]);
+
+function RetiredGenericModule() {
+  return (
+    <div className="flex h-full items-center justify-center p-12 font-iw-sans">
+      <div className="max-w-md space-y-3 text-center">
+        <h2 className="text-lg font-semibold text-foreground">This work surface has moved</h2>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Contextual guidance and connected actions now appear beside the work they concern.
+        </p>
+      </div>
+    </div>
+  );
+}
 
 const CS_MAP: Record<string, () => Promise<any>> = {
   dashboard: csModules.dashboard,
@@ -510,6 +523,9 @@ const withLayerModules = (
   map: Record<string, () => Promise<any>>,
   fullLayers = false
 ): Record<string, () => Promise<any>> => ({
+  // A user-facing evidence surface, deliberately separate from Integration
+  // Manager. It is materialized only when composition policy enables it.
+  ecosystem: connectedEcosystemLoader,
   ...map,
   ...(fullLayers ? FULL_LAYER_MODULES : LAYER_MODULES),
 });
@@ -544,6 +560,34 @@ const FULL_DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>
   BIZOPS: withLayerModules(buildBizOpsMap(), true),
   PERSONAL: withLayerModules(PERSONAL_MAP, true),
 };
+
+/**
+ * Browser component registry used by the workspace composition materializer.
+ * It intentionally reports only local render bindings; it is not a provider or
+ * connection activation registry.
+ */
+const SHELL_RENDERED_MODULES = new Set([
+  "dashboard",
+  "workbench",
+  "home",
+  "today",
+  "hub-home",
+  "hub-today",
+  "profile",
+]);
+
+export function getAvailableWorkspaceModuleIds(
+  domain: Domain,
+  fullLayers = false
+): readonly string[] {
+  const contentMap = fullLayers ? FULL_DOMAIN_CONTENT_MAP : CUSTOMER_DOMAIN_CONTENT_MAP;
+  // A lazy component remains a possibility in the registry, not an active
+  // product surface. Never materialize retired generic Twin/AI modules into a
+  // composition manifest simply because their legacy loader still exists.
+  return [
+    ...new Set([...Object.keys(contentMap[domain] || {}), ...SHELL_RENDERED_MODULES]),
+  ].filter((moduleId) => !RETIRED_GENERIC_MODULES.has(moduleId) && !moduleId.endsWith("--ai-chat"));
+}
 
 // ─── UI COMPONENTS ────────────────────────────────────────────────────────
 function LoadingSkeleton() {
@@ -595,10 +639,18 @@ const DOMAIN_TO_CTX: Record<string, string> = {
 export interface ContentRouterProps {
   domain: Domain;
   moduleId: string;
+  /** Current route supplied by the composition-aware shell for exact binding checks. */
+  modulePath?: string;
   dataContext?: ModuleData;
   forceRender?: boolean;
   userRole?: string;
   projectedModules?: Array<{ id: string; path: string }>;
+  /**
+   * Frontend composition bindings compiled from effective configuration and
+   * materialized by WorkspaceShellNew. When present, this is the routing
+   * authority; a lazy loader alone is never sufficient to render a module.
+   */
+  activatedModules?: Array<{ id: string; path: string }>;
   /**
    * fullLayers = true only for IntegrateWise internal / Customer Zero showcase.
    * Customers get: L1 + L2 + L3(Twin) + L4(Memory) + L7(Governance insights-only)
@@ -610,14 +662,47 @@ export interface ContentRouterProps {
 export function ContentRouter({
   domain,
   moduleId,
+  modulePath,
   dataContext,
   forceRender = false,
   userRole,
   projectedModules,
+  activatedModules,
   fullLayers = false,
 }: ContentRouterProps) {
+  if (RETIRED_GENERIC_MODULES.has(moduleId) || moduleId.endsWith("--ai-chat")) {
+    return <RetiredGenericModule />;
+  }
+
   const contentMap = fullLayers ? FULL_DOMAIN_CONTENT_MAP : CUSTOMER_DOMAIN_CONTENT_MAP;
   const componentLoader = contentMap[domain]?.[moduleId];
+
+  // Routing may select only browser components that the configuration compiler
+  // materialized. This must run before the static loader lookup: loaders are a
+  // registry of possibilities, not tenant configuration.
+  const activePathname = modulePath?.split(/[?#]/, 1)[0];
+  if (
+    activatedModules &&
+    !activatedModules.some(
+      (module) =>
+        module.id === moduleId &&
+        (!activePathname || module.path.split(/[?#]/, 1)[0] === activePathname)
+    )
+  ) {
+    return (
+      <div className="flex items-center justify-center h-full p-12 font-iw-sans">
+        <div className="text-center space-y-4 max-w-md">
+          <div className="w-14 h-14 rounded-full bg-card border border-border flex items-center justify-center mx-auto shadow-xs">
+            <span className="text-3xl opacity-60">🔒</span>
+          </div>
+          <div className="font-medium text-muted-foreground">Module is not configured</div>
+          <div className="text-xs text-muted-foreground/80">
+            Choose a work surface available in this workspace.
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!componentLoader) {
     return (

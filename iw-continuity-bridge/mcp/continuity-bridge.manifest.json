@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "iw-continuity-bridge",
+  "name": "IW-Continuity-Bridge",
+  "version": "0.1.0-private-alpha",
+  "availability": "private-alpha",
+  "publication": {
+    "publicMarketplace": false,
+    "releaseGate": "Server-side tenant membership authorization is required before public release.",
+    "allowedClients": "Approved private-alpha clients only"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://mcp.integratewise.ai/",
+    "authentication": "Private-alpha Gateway-authenticated actor; public OAuth remains disabled pending tenant-membership consent"
+  },
+  "facade": {
+    "purpose": "Provide minimum-necessary, role-aware continuity for active work.",
+    "nonGoals": [
+      "Raw platform-memory access",
+      "Unrestricted tenant-state transfer",
+      "Agent private-reasoning transfer",
+      "Ungoverned execution"
+    ],
+    "tools": [
+      { "name": "get_my_continuity", "group": "orientation", "summary": "Return the actor's prepared continuity bundle." },
+      { "name": "get_active_context", "group": "orientation", "summary": "Return the current bounded work reference." },
+      { "name": "get_my_focus", "group": "orientation", "summary": "Return the actor's prioritized focus." },
+      { "name": "get_context", "group": "context", "summary": "Retrieve grounded context for the active work reference." },
+      { "name": "get_changes", "group": "context", "summary": "Retrieve material changes since the relevant checkpoint." },
+      { "name": "get_related", "group": "context", "summary": "Retrieve permitted related work and relationships." },
+      { "name": "get_history", "group": "context", "summary": "Retrieve relevant decision and work history." },
+      { "name": "get_commitments", "group": "context", "summary": "Retrieve active commitments and owners." },
+      { "name": "get_decisions", "group": "context", "summary": "Retrieve recorded decisions and their authority." },
+      { "name": "get_memory", "group": "context", "summary": "Retrieve a bounded, policy-filtered memory projection." },
+      { "name": "get_relevant_knowledge", "group": "context", "summary": "Retrieve evidence-backed knowledge relevant to work." },
+      { "name": "ask_twin", "group": "thinking", "summary": "Request bounded preparation or explanation; do not execute work." },
+      { "name": "assign_twin", "group": "thinking", "summary": "Assign a bounded preparation task; return a governed outcome." },
+      { "name": "get_prepared_work", "group": "preparation", "summary": "Retrieve prepared drafts, briefs, and next steps." },
+      { "name": "get_available_actions", "group": "preparation", "summary": "Return actions available to this actor in this context." },
+      { "name": "prepare_action", "group": "preparation", "summary": "Prepare a reviewable action without performing it." },
+      { "name": "get_action_plan", "group": "preparation", "summary": "Return the governed action plan and approval level." },
+      { "name": "approve_action", "group": "governance", "summary": "Approve an already governed action when authority permits." },
+      { "name": "store_in_spine", "group": "governance", "summary": "Propose durable continuity state through governance; never write raw memory." },
+      { "name": "project_context", "group": "boundary", "summary": "Create a minimum-necessary context projection for an approved target." },
+      { "name": "relay_state", "group": "boundary", "summary": "Relay canonical work-state references across an approved boundary." },
+      { "name": "handoff_agent", "group": "boundary", "summary": "Send bounded outcomes, evidence references, and open questions to an approved agent." },
+      { "name": "delegate_action", "group": "boundary", "summary": "Prepare a bounded, governed action delegation; never execute directly." }
+    ]
+  },
+  "contextBoundary": {
+    "required": ["subject", "source", "target", "scope", "purpose", "permissions", "policyRefs", "expiry"],
+    "modes": ["CONTEXT_SHARE", "STATE_RELAY", "AGENT_HANDOFF", "ACTION_DELEGATION"],
+    "rules": [
+      "Resolve authority on the server; never trust client-supplied identity.",
+      "Share references, bounded outcomes, and evidence—not credentials, raw state, or private reasoning.",
+      "Validate target registration, policy, permission, and expiry before projection."
+    ]
+  }
+}

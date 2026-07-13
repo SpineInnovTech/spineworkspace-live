@@ -1,0 +1,864 @@
+/**
+ * IW-Continuity-Bridge
+ *
+ * The single semantic, identity-resolved MCP surface for IntegrateWise. Tools
+ * receive no tenant_id or user_id arguments: the authenticated actor is the
+ * authority boundary. Raw storage, provider APIs, and private agent reasoning
+ * remain behind this facade.
+ */
+
+import { Server } from "@modelcontextprotocol/sdk/server";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+  type Tool,
+} from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
+import type {
+  ContextExchangeMode,
+  ContinuityFact,
+  TwinIntervention,
+  TwinTriggerAction,
+  WorkbenchContinuityResponse,
+} from "@integratewise/types";
+import { workbenchSurfaceForEntity } from "@integratewise/types";
+import type { Bindings, Log } from "./handlers/tools";
+import { proposeMemory } from "./handlers/tools";
+import {
+  proposalApprove,
+  semanticSearch,
+  signalList,
+} from "./handlers/spine-tools";
+import {
+  filterContinuityBridgeToolsByScope,
+  hasContinuityBridgeToolScope,
+} from "./lib/oauth-scopes";
+import {
+  ActiveContextEventSchema,
+  getActiveContext,
+  upsertActiveContext,
+  type ActiveContextEvent,
+  type StoredActiveContext,
+} from "./active-context";
+import {
+  ContextBoundaryRequestSchema,
+  createContextBoundary,
+  hasProjectableContextScope,
+  hasRequestedContextScope,
+  projectBoundaryContext,
+  recordContextExchange,
+  targetPermitsCapability,
+} from "./context-boundary";
+
+export interface ContinuityBridgeActor {
+  tenant_id: string;
+  user_id: string;
+  roles: string[];
+  scope?: string;
+}
+
+type ContinuityBridgeEnv = Bindings;
+
+type ContinuityMemory = {
+  id: string;
+  topic?: string;
+  category?: string;
+  content?: string;
+  confidence?: number | null;
+  updatedAt?: string;
+  lineageRef?: string | null;
+};
+
+type MemoryAssembly = {
+  scopes?: Record<string, ContinuityMemory[]>;
+  generatedAt?: string;
+};
+
+function tool(
+  name: string,
+  description: string,
+  properties: Record<string, object> = {},
+  required: string[] = []
+): Tool {
+  return {
+    name,
+    description,
+    inputSchema: {
+      type: "object",
+      properties,
+      required,
+      additionalProperties: false,
+    },
+  };
+}
+
+/** Small, semantic surface: one governed entry into continuity, never raw D1. */
+export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
+  tool("get_my_continuity", "Get the governed continuity relevant to the authenticated actor's work."),
+  tool("get_active_context", "Get the authenticated actor's latest active work context."),
+  tool("get_my_focus", "Get the current work, entity, or view in focus for the authenticated actor."),
+  tool(
+    "get_context",
+    "Get an authorized canonical context by entity reference.",
+    { context_type: { type: "string" }, context_id: { type: "string" } },
+    ["context_type", "context_id"]
+  ),
+  tool(
+    "get_changes",
+    "Get material changes related to the active or referenced work context.",
+    { context_id: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 } }
+  ),
+  tool(
+    "get_related",
+    "Get authorized relationships for a referenced canonical context.",
+    { context_type: { type: "string" }, context_id: { type: "string" } },
+    ["context_type", "context_id"]
+  ),
+  tool("get_history", "Get governed continuity history for the active work context."),
+  tool("get_commitments", "Get open commitments in the authenticated actor's permitted continuity."),
+  tool("get_decisions", "Get relevant prior decisions in the authenticated actor's permitted continuity."),
+  tool("get_memory", "Get permitted memory only; staging and private reasoning never cross this boundary."),
+  tool(
+    "get_relevant_knowledge",
+    "Retrieve relevant governed knowledge for a question or active work context.",
+    { query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 20 } },
+    ["query"]
+  ),
+  tool(
+    "ask_twin",
+    "Open an explicit, context-inheriting Twin inquiry. This does not grant execution authority.",
+    { question: { type: "string" } },
+    ["question"]
+  ),
+  tool(
+    "assign_twin",
+    "Request a reviewable preparation artifact; Twin never executes the assignment directly.",
+    { objective: { type: "string" } },
+    ["objective"]
+  ),
+  tool("get_prepared_work", "List reviewable prepared work available to the authenticated actor."),
+  tool("get_available_actions", "List currently addressable, governed actions for the active context."),
+  tool(
+    "prepare_action",
+    "Prepare a proposed action for governance; it does not perform the action.",
+    { capability_id: { type: "string" }, intent: { type: "string" } },
+    ["capability_id", "intent"]
+  ),
+  tool(
+    "get_action_plan",
+    "Get an immutable, reviewable plan or proposal by reference.",
+    { execution_plan_ref: { type: "string" } },
+    ["execution_plan_ref"]
+  ),
+  tool(
+    "approve_action",
+    "Approve a governed action plan when the authenticated actor has approval authority.",
+    { execution_plan_ref: { type: "string" }, review_notes: { type: "string" } },
+    ["execution_plan_ref"]
+  ),
+  tool(
+    "store_in_spine",
+    "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
+    {
+      content_type: { type: "string", enum: ["decision", "commitment", "insight", "risk", "solution", "preference", "relationship", "context", "pattern", "error_resolution", "skill_update", "external_signal"] },
+      title: { type: "string" },
+      body: { type: "string" },
+      target_layer: { type: "string", enum: ["personal", "organisational", "entity"] },
+      target_entity_type: { type: "string" },
+      target_entity_id: { type: "string" },
+      evidence_refs: { type: "array", items: { type: "string" } },
+    },
+    ["content_type", "title", "body"]
+  ),
+  tool(
+    "project_context",
+    "Create a minimum-necessary context projection for an authorized human, tool, or agent boundary.",
+    {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+    },
+    ["target", "purpose"]
+  ),
+  tool(
+    "relay_state",
+    "Prepare a bounded tool-to-tool state relay. Delivery is delegated to the authorized connector runtime.",
+    {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+    },
+    ["target", "purpose"]
+  ),
+  tool(
+    "handoff_agent",
+    "Prepare a bounded agent-to-agent handoff containing outcomes, evidence, and open questions only.",
+    {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+      outcome: { type: "string" },
+      evidence_refs: { type: "array", items: { type: "string" } },
+      open_questions: { type: "array", items: { type: "string" } },
+    },
+    ["target", "purpose", "outcome"]
+  ),
+  tool(
+    "delegate_action",
+    "Prepare a bounded action delegation for an authorized tool, application, or agent. It never executes directly.",
+    {
+      target: { type: "object" },
+      purpose: { type: "string" },
+      scope: { type: "object" },
+      permissions: { type: "object" },
+      policyRefs: { type: "array", items: { type: "string" } },
+      capability_id: { type: "string" },
+    },
+    ["target", "purpose", "capability_id"]
+  ),
+];
+
+const ContextSchema = z.object({ context_type: z.string().min(1), context_id: z.string().min(1) }).strict();
+const ChangeSchema = z.object({ context_id: z.string().min(1).optional(), limit: z.number().int().min(1).max(50).default(20) }).strict();
+const KnowledgeSchema = z.object({ query: z.string().min(1), limit: z.number().int().min(1).max(20).default(8) }).strict();
+const AskSchema = z.object({ question: z.string().min(1).max(4_000) }).strict();
+const AssignSchema = z.object({ objective: z.string().min(1).max(4_000) }).strict();
+const PrepareActionSchema = z.object({ capability_id: z.string().min(1), intent: z.string().min(1).max(4_000) }).strict();
+const PlanSchema = z.object({ execution_plan_ref: z.string().min(1) }).strict();
+const ApproveSchema = z.object({ execution_plan_ref: z.string().min(1), review_notes: z.string().max(2_000).optional() }).strict();
+const StoreSchema = z.object({
+  content_type: z.enum(["decision", "commitment", "insight", "risk", "solution", "preference", "relationship", "context", "pattern", "error_resolution", "skill_update", "external_signal"]),
+  title: z.string().min(1).max(500),
+  body: z.string().min(1).max(20_000),
+  target_layer: z.enum(["personal", "organisational", "entity"]).default("organisational"),
+  target_entity_type: z.string().max(120).optional(),
+  target_entity_id: z.string().max(240).optional(),
+  evidence_refs: z.array(z.string().max(240)).max(50).default([]),
+}).strict();
+
+function makeId(prefix: string): string {
+  return `${prefix}_${crypto.randomUUID()}`;
+}
+
+function primaryRole(actor: ContinuityBridgeActor): string {
+  return actor.roles[0] || "Member";
+}
+
+function canApprove(actor: ContinuityBridgeActor): boolean {
+  return actor.roles.some((role) =>
+    ["admin", "approver", "manager", "owner"].includes(role.trim().toLowerCase())
+  );
+}
+
+function transientActiveContext(actor: ContinuityBridgeActor, event: ActiveContextEvent): StoredActiveContext {
+  const contextId = event.contextId || (event.entityType && event.entityId ? `${event.entityType}:${event.entityId}` : `view:${event.viewId}`);
+  const now = new Date().toISOString();
+  return {
+    ...event,
+    tenantId: actor.tenant_id,
+    userId: actor.user_id,
+    role: primaryRole(actor),
+    contextId,
+    updatedAt: now,
+    expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
+  };
+}
+
+async function loadMemoryAssembly(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor
+): Promise<MemoryAssembly | null> {
+  if (!env.CONTINUITY) return null;
+
+  const query = new URLSearchParams({ user_id: actor.user_id, role: primaryRole(actor), limit: "25" });
+  const response = await env.CONTINUITY.fetch(
+    new Request(`http://internal/v1/continuity/assemble?${query.toString()}`, {
+      headers: {
+        "x-tenant-id": actor.tenant_id,
+        "x-user-id": actor.user_id,
+        "x-user-role": primaryRole(actor),
+      },
+    })
+  );
+
+  if (!response.ok) return null;
+  return (await response.json()) as MemoryAssembly;
+}
+
+function memoryFacts(assembly: MemoryAssembly | null): ContinuityFact[] {
+  if (!assembly?.scopes) return [];
+  return Object.entries(assembly.scopes).flatMap(([scope, memories]) =>
+    (memories || []).map((memory) => ({
+      id: memory.id,
+      summary: memory.content || memory.topic || "Continuity memory",
+      state: "OBSERVED" as const,
+      evidenceRefs: [
+        {
+          id: memory.lineageRef || memory.id,
+          type: "MEMORY" as const,
+          label: memory.topic || memory.category || "Continuity memory",
+          source: `continuity:${scope}`,
+          observedAt: memory.updatedAt,
+          freshness: freshnessFor(memory.updatedAt),
+        },
+      ],
+      occurredAt: memory.updatedAt,
+    }))
+  );
+}
+
+function triggerFor(event: ActiveContextEvent): TwinTriggerAction {
+  switch (event.eventType) {
+    case "view.opened":
+      return "PREFETCH_CONTEXT";
+    case "entity.focused":
+      return "RETRIEVE_MEMORY";
+    case "entity.changed":
+    case "field.changed":
+    case "work.completed":
+    case "decision.recorded":
+    case "evidence.attached":
+      return "RUN_LIGHT_ANALYSIS";
+    default:
+      return "NO_INFERENCE";
+  }
+}
+
+function stringValue(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function humanizeSignal(value: string): string {
+  return value
+    .replace(/[._-]+/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+/** Evidence may be fresh only when its timestamp substantiates that claim. */
+function freshnessFor(observedAt?: string): "FRESH" | "STALE" | "UNKNOWN" {
+  if (!observedAt) return "UNKNOWN";
+  const timestamp = Date.parse(observedAt);
+  if (!Number.isFinite(timestamp)) return "UNKNOWN";
+  return Date.now() - timestamp > 24 * 60 * 60 * 1000 ? "STALE" : "FRESH";
+}
+
+/**
+ * Convert an already-recorded, entity-bound signal into a quiet inline notice.
+ * This is intentionally not a heuristic: without a persisted signal there is
+ * no intervention. The query selects `*` because the Spine has historical
+ * signal migrations with slightly different optional columns.
+ */
+async function groundedSignalInterventions(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  event: ActiveContextEvent
+): Promise<TwinIntervention[]> {
+  if (!env.DB || !event.entityId) return [];
+
+  try {
+    const result = await env.DB
+      .prepare("SELECT * FROM signals WHERE tenant_id = ? ORDER BY rowid DESC LIMIT 100")
+      .bind(actor.tenant_id)
+      .all<Record<string, unknown>>();
+    const signal = (result.results || []).find((row) => {
+      const entityId = stringValue(row.entity_id) || stringValue(row.source_entity_id);
+      const entityType = stringValue(row.entity_type);
+      const processed = Number(row.processed ?? 0);
+      return entityId === event.entityId && (!event.entityType || !entityType || entityType === event.entityType) && processed !== 1;
+    });
+    if (!signal) return [];
+
+    let payload: Record<string, unknown> = {};
+    if (typeof signal.payload === "string") {
+      try {
+        payload = JSON.parse(signal.payload) as Record<string, unknown>;
+      } catch {
+        payload = {};
+      }
+    } else if (signal.payload && typeof signal.payload === "object") {
+      payload = signal.payload as Record<string, unknown>;
+    }
+
+    const band = (stringValue(signal.band) || stringValue(signal.severity) || stringValue(payload.severity) || "notice").toLowerCase();
+    const isAttention = band === "critical" || band === "high";
+    const title = stringValue(payload.title) || stringValue(signal.title) || humanizeSignal(
+      stringValue(signal.signal_key) || stringValue(signal.signal_type) || "Recorded signal"
+    );
+    const description = stringValue(payload.description) || stringValue(signal.description);
+    const metric = signal.metric_value ?? payload.metric_value;
+    const summary = description || [
+      `A recorded signal is marked ${band}.`,
+      metric !== undefined && metric !== null ? `Observed value: ${String(metric)}.` : undefined,
+    ].filter(Boolean).join(" ");
+    const createdAt = stringValue(signal.computed_at) || stringValue(signal.created_at) || event.occurredAt;
+    const contextRef = event.contextId || `${event.entityType || "entity"}:${event.entityId}`;
+
+    return [{
+      interventionId: `signal:${String(signal.id)}`,
+      contextRef,
+      kind: band === "critical" || band === "warning" || band === "high" ? "RISK" : "NOTICE",
+      priority: isAttention ? "REQUIRES_ATTENTION" : "INLINE",
+      title,
+      summary,
+      evidenceRefs: [{
+        id: String(signal.id),
+        type: "SIGNAL",
+        label: title,
+        source: "spine:signals",
+        entityType: event.entityType,
+        entityId: event.entityId,
+        observedAt: createdAt,
+        freshness: freshnessFor(createdAt),
+      }],
+      placement: {
+        surface: workbenchSurfaceForEntity(event.entityType),
+        anchor: event.entityId,
+      },
+      actions: [],
+      generatedAt: new Date().toISOString(),
+      confidence: 1,
+    }];
+  } catch {
+    // Schema drift or a temporarily unavailable signal store must keep the
+    // Workbench quiet; never replace evidence with a client-side guess.
+    return [];
+  }
+}
+
+/**
+ * Platform response for the Workbench. It purposefully returns no synthetic
+ * intervention: only an intelligence policy/runtime may append grounded output.
+ */
+export async function resolveWorkbenchContinuity(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  input: ActiveContextEvent
+): Promise<WorkbenchContinuityResponse> {
+  const event = ActiveContextEventSchema.parse(input);
+  const activeContext = env.DB
+    ? await upsertActiveContext(env.DB, {
+        tenantId: actor.tenant_id,
+        userId: actor.user_id,
+        role: primaryRole(actor),
+      }, event)
+    : transientActiveContext(actor, event);
+  const assembly = await loadMemoryAssembly(env, actor);
+  const permittedMemory = memoryFacts(assembly);
+  const action = triggerFor(event);
+  const role = primaryRole(actor);
+  const interventions = await groundedSignalInterventions(env, actor, event);
+
+  return {
+    continuityBundle: {
+      bundleId: makeId("bundle"),
+      eventId: event.eventId,
+      correlationId: event.correlationId || makeId("corr"),
+      generatedAt: new Date().toISOString(),
+      freshness: assembly ? "FRESH" : "DEGRADED",
+      degradedReasons: assembly ? undefined : ["Continuity memory service is unavailable or not configured."],
+      actor: { userId: actor.user_id },
+      role,
+      department: activeContext.department || role,
+      activeContext: {
+        contextId: activeContext.contextId,
+        latestEvent: {
+          ...event,
+          tenantId: actor.tenant_id,
+          userId: actor.user_id,
+          role,
+          department: activeContext.department,
+        },
+        route: activeContext.route,
+        viewId: activeContext.viewId,
+        entity: activeContext.entityType && activeContext.entityId
+          ? { type: activeContext.entityType, id: activeContext.entityId, name: activeContext.metadata?.entityName }
+          : undefined,
+        work: activeContext.workId ? { id: activeContext.workId, state: activeContext.metadata?.workState } : undefined,
+        updatedAt: activeContext.updatedAt,
+      },
+      activeView: { id: activeContext.viewId, route: activeContext.route },
+      activeWork: activeContext.workId ? { id: activeContext.workId, state: activeContext.metadata?.workState } : undefined,
+      canonicalState: {
+        contextType: activeContext.contextType,
+        entityType: activeContext.entityType,
+        entityId: activeContext.entityId,
+        workId: activeContext.workId,
+      },
+      relationships: [],
+      recentChanges: [],
+      timeline: [],
+      decisions: permittedMemory.filter((fact) => fact.evidenceRefs[0]?.label?.toLowerCase().includes("decision")),
+      commitments: permittedMemory.filter((fact) => fact.evidenceRefs[0]?.label?.toLowerCase().includes("commitment")),
+      permittedMemory,
+      relevantKnowledge: [],
+      availableCapabilities: [],
+      authorityContext: {
+        actorId: actor.user_id,
+        tenantId: actor.tenant_id,
+        role,
+        permissions: ["continuity:read"],
+        approvalScopes: canApprove(actor) ? ["governed-action"] : [],
+        policyVersion: "continuity.minimum-necessary.v1",
+      },
+      evidenceRefs: permittedMemory.flatMap((fact) => fact.evidenceRefs),
+    },
+    trigger: {
+      decisionId: makeId("trigger"),
+      eventId: event.eventId,
+      action,
+      reason: action === "NO_INFERENCE"
+        ? "The event does not justify reasoning output."
+        : "Context was assembled under the Continuity Bridge trigger policy.",
+      suppressed: action !== "INVOKE_TWIN",
+      policyVersion: "continuity-trigger.v1",
+    },
+    interventions,
+  };
+}
+
+async function activeContextOrThrow(env: ContinuityBridgeEnv, actor: ContinuityBridgeActor): Promise<StoredActiveContext> {
+  if (!env.DB) throw new Error("Active context storage is not available");
+  const active = await getActiveContext(env.DB, { tenantId: actor.tenant_id, userId: actor.user_id });
+  if (!active) throw new Error("No active work context is available yet");
+  return active;
+}
+
+async function getActionPlan(env: ContinuityBridgeEnv, actor: ContinuityBridgeActor, ref: string): Promise<unknown> {
+  if (!env.DB) throw new Error("Governance store is not available");
+  const plan = await env.DB
+    .prepare("SELECT * FROM proposals WHERE tenant_id = ? AND id = ? LIMIT 1")
+    .bind(actor.tenant_id, ref)
+    .first<Record<string, unknown>>();
+  if (!plan) return { found: false, plan: null };
+  return {
+    found: true,
+    plan: {
+      id: plan.id,
+      status: plan.status,
+      requires_approval: plan.requires_approval,
+      created_at: plan.created_at,
+      updated_at: plan.updated_at,
+    },
+  };
+}
+
+function activeContextReference(active: StoredActiveContext) {
+  return {
+    type: active.entityType || active.contextType || "workbench-view",
+    id: active.entityId || active.contextId,
+    route: active.route,
+    view_id: active.viewId,
+  };
+}
+
+function assertActiveReference(
+  active: StoredActiveContext,
+  input: { context_type: string; context_id: string }
+): void {
+  const reference = activeContextReference(active);
+  if (input.context_type !== reference.type || input.context_id !== reference.id) {
+    throw new Error("The Bridge only exposes the authenticated actor's active context without a separate approved boundary");
+  }
+}
+
+function activeContextFact(active: StoredActiveContext): ContinuityFact {
+  return {
+    id: active.eventId,
+    summary: `${active.eventType} in ${active.viewId}`,
+    state: "OBSERVED",
+    evidenceRefs: [
+      {
+        id: active.eventId,
+        type: "EVENT",
+        label: "Active work context",
+        source: "workbench-context-observer",
+        observedAt: active.occurredAt,
+        freshness: "FRESH",
+      },
+    ],
+    occurredAt: active.occurredAt,
+  };
+}
+
+function safeSignalFact(signal: Record<string, unknown>): ContinuityFact {
+  const id = String(signal.id || signal.signal_id || crypto.randomUUID());
+  const label = stringValue(signal.signal_key) || stringValue(signal.signal_type) || "Recorded signal";
+  const observedAt = stringValue(signal.computed_at) || stringValue(signal.created_at);
+  return {
+    id,
+    summary: humanizeSignal(label),
+    state: "OBSERVED",
+    evidenceRefs: [
+      {
+        id,
+        type: "SIGNAL",
+        label: humanizeSignal(label),
+        source: "spine:signals",
+        observedAt,
+        freshness: "UNKNOWN",
+      },
+    ],
+    occurredAt: observedAt,
+  };
+}
+
+async function projectExchange(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  args: Record<string, unknown>,
+  mode: ContextExchangeMode,
+  supplement?: Record<string, unknown>
+): Promise<unknown> {
+  if (!env.DB) throw new Error("Context boundary storage is not available");
+  const active = await activeContextOrThrow(env, actor);
+  const boundaryRequest = ContextBoundaryRequestSchema.parse(args);
+  if (!hasRequestedContextScope(boundaryRequest.scope)) {
+    throw new Error("A context exchange requires an explicit entity, relationship, or memory scope");
+  }
+  if (!hasProjectableContextScope(boundaryRequest.scope)) {
+    throw new Error("This Bridge version can project only an explicitly scoped active entity; relationship and memory projections require their dedicated projector");
+  }
+  const boundary = await createContextBoundary(env.DB, {
+    tenantId: actor.tenant_id,
+    userId: actor.user_id,
+    role: primaryRole(actor),
+  }, active, boundaryRequest);
+  const projection = projectBoundaryContext(boundary, active, mode);
+  await recordContextExchange(env.DB, projection, boundary, "prepared", supplement);
+  return { status: "prepared", boundary, projection, delivery: "connector-or-agent-runtime" };
+}
+
+/**
+ * Shared semantic dispatcher for MCP and the authenticated Product Workbench.
+ * The browser never selects an internal tool name: the HTTP facade maps the
+ * four canonical controls to this constrained dispatcher server-side.
+ */
+export async function dispatchBridgeTool(
+  name: string,
+  rawArgs: Record<string, unknown>,
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  log: Log
+): Promise<unknown> {
+  switch (name) {
+    case "get_my_continuity": {
+      const active = env.DB ? await getActiveContext(env.DB, { tenantId: actor.tenant_id, userId: actor.user_id }) : null;
+      return {
+        active_context: active,
+        continuity: await loadMemoryAssembly(env, actor),
+        authority: { tenant_id: actor.tenant_id, user_id: actor.user_id, role: primaryRole(actor) },
+      };
+    }
+    case "get_active_context":
+    case "get_my_focus":
+      return { active_context: await activeContextOrThrow(env, actor) };
+    case "get_context": {
+      const input = ContextSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      assertActiveReference(active, input);
+      return {
+        context: activeContextReference(active),
+        facts: [activeContextFact(active)],
+        policy: "continuity.minimum-necessary.v1",
+      };
+    }
+    case "get_changes": {
+      const input = ChangeSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      if (input.context_id && input.context_id !== active.contextId && input.context_id !== active.entityId) {
+        throw new Error("Changes may be read only for the active context without a separate approved boundary");
+      }
+      const activeReferences = new Set(
+        [active.contextId, active.entityId].filter((reference): reference is string => Boolean(reference))
+      );
+      const result = await signalList({ tenant_id: actor.tenant_id, status: "all", limit: input.limit }, env, log) as { signals?: Array<Record<string, unknown>> };
+      const changes = (result.signals || [])
+        .filter((signal) => {
+          const signalReference = stringValue(signal.source_entity_id) || stringValue(signal.entity_id);
+          return Boolean(signalReference && activeReferences.has(signalReference));
+        })
+        .map(safeSignalFact);
+      return { changes, count: changes.length };
+    }
+    case "get_related": {
+      const input = ContextSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      assertActiveReference(active, input);
+      return {
+        context: activeContextReference(active),
+        related: [],
+        message: "Relationship projections require a purpose-bound Context Boundary.",
+      };
+    }
+    case "get_history": {
+      const active = await activeContextOrThrow(env, actor);
+      return { active_context: active, continuity: await loadMemoryAssembly(env, actor) };
+    }
+    case "get_commitments":
+    case "get_decisions":
+    case "get_memory": {
+      const facts = memoryFacts(await loadMemoryAssembly(env, actor));
+      if (name === "get_memory") return { memory: facts };
+      const category = name === "get_commitments" ? "commitment" : "decision";
+      return { [category === "commitment" ? "commitments" : "decisions"]: facts.filter((fact) => fact.evidenceRefs[0]?.label?.toLowerCase().includes(category)) };
+    }
+    case "get_relevant_knowledge": {
+      const input = KnowledgeSchema.parse(rawArgs);
+      return semanticSearch({ tenant_id: actor.tenant_id, q: input.query, limit: input.limit }, env, log);
+    }
+    case "ask_twin": {
+      const input = AskSchema.parse(rawArgs);
+      const active = await activeContextOrThrow(env, actor);
+      return {
+        status: "requires_interactive_twin",
+        question: input.question,
+        active_context: active,
+        message: "The request is grounded and ready for the authenticated Twin surface; this Bridge does not mint a second execution identity.",
+      };
+    }
+    case "assign_twin": {
+      const input = AssignSchema.parse(rawArgs);
+      return {
+        status: "preparation_requested",
+        objective: input.objective,
+        active_context: await activeContextOrThrow(env, actor),
+        message: "Assignment may produce prepared work for review; it cannot execute directly.",
+      };
+    }
+    case "get_prepared_work":
+      return { prepared_work: [], message: "Prepared work is supplied by the authenticated Twin runtime when available." };
+    case "get_available_actions":
+      return {
+        available_actions: [
+          { id: "store_in_spine", requires_approval: true },
+          { id: "project_context", requires_approval: false },
+          { id: "relay_state", requires_approval: true },
+          { id: "delegate_action", requires_approval: true },
+        ],
+      };
+    case "prepare_action": {
+      const input = PrepareActionSchema.parse(rawArgs);
+      return {
+        status: "governance_required",
+        capability_id: input.capability_id,
+        intent: input.intent,
+        message: "A capability-specific planner must produce an immutable action plan before review or approval.",
+      };
+    }
+    case "get_action_plan":
+      return getActionPlan(env, actor, PlanSchema.parse(rawArgs).execution_plan_ref);
+    case "approve_action": {
+      const input = ApproveSchema.parse(rawArgs);
+      if (!canApprove(actor)) throw new Error("The authenticated actor does not have approval authority");
+      return proposalApprove({ tenant_id: actor.tenant_id, proposal_id: input.execution_plan_ref, review_notes: input.review_notes }, env, log);
+    }
+    case "store_in_spine": {
+      const input = StoreSchema.parse(rawArgs);
+      return proposeMemory({
+        tenant_id: actor.tenant_id,
+        content_type: input.content_type,
+        title: input.title,
+        body: input.body,
+        target_layer: input.target_layer,
+        target_entity_type: input.target_entity_type,
+        target_entity_id: input.target_entity_id,
+        confidence: 0.5,
+        evidence_chain: input.evidence_refs,
+        source_context: "iw-continuity-bridge",
+      }, env, log);
+    }
+    case "project_context":
+      return projectExchange(env, actor, rawArgs, "CONTEXT_SHARE");
+    case "relay_state": {
+      const input = ContextBoundaryRequestSchema.parse(rawArgs);
+      if (input.target.actorType !== "tool" && input.target.actorType !== "application") {
+        throw new Error("State relay target must be an authorized tool or application");
+      }
+      if (!input.permissions.store) {
+        throw new Error("State relay requires an explicit target storage permission");
+      }
+      return projectExchange(env, actor, input, "STATE_RELAY");
+    }
+    case "handoff_agent": {
+      const handoffSchema = ContextBoundaryRequestSchema.extend({
+        outcome: z.string().min(1).max(20_000),
+        evidence_refs: z.array(z.string().max(240)).max(50).default([]),
+        open_questions: z.array(z.string().max(2_000)).max(50).default([]),
+      }).strict();
+      const input = handoffSchema.parse(rawArgs);
+      if (input.target.actorType !== "agent") throw new Error("Agent handoff target must be an agent");
+      const { outcome, evidence_refs, open_questions, ...boundaryRequest } = input;
+      return projectExchange(env, actor, boundaryRequest, "AGENT_HANDOFF", {
+        handoff: { outcome, evidence_refs, open_questions },
+      });
+    }
+    case "delegate_action": {
+      const delegationSchema = ContextBoundaryRequestSchema.extend({
+        capability_id: z.string().min(1).max(160),
+      }).strict();
+      const input = delegationSchema.parse(rawArgs);
+      if (input.target.actorType === "human") {
+        throw new Error("Action delegation target must be an authorized tool, application, or agent");
+      }
+      const { capability_id, ...boundaryRequest } = input;
+      if (!env.DB || !(await targetPermitsCapability(env.DB, actor.tenant_id, input.target, capability_id))) {
+        throw new Error("Action delegation target does not declare the requested capability");
+      }
+      return projectExchange(env, actor, {
+        ...boundaryRequest,
+        permissions: {
+          ...boundaryRequest.permissions,
+          invoke: Array.from(new Set([...boundaryRequest.permissions.invoke, capability_id])),
+        },
+      }, "ACTION_DELEGATION", {
+        capability_id,
+        execution: "not_started",
+        message: "The action is prepared for governance and capability-specific authorization; no execution occurred.",
+      });
+    }
+    default:
+      throw new Error(`Unknown Continuity Bridge tool: ${name}`);
+  }
+}
+
+export function createContinuityBridgeServer(
+  actor: ContinuityBridgeActor,
+  env: ContinuityBridgeEnv,
+  log: Log
+): Server {
+  const server = new Server(
+    { name: "iw-continuity-bridge", version: "1.0.0" },
+    { capabilities: { tools: {} } }
+  );
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    tools: filterContinuityBridgeToolsByScope(CONTINUITY_BRIDGE_TOOL_DEFINITIONS, actor.scope),
+  }));
+
+  server.setRequestHandler(CallToolRequestSchema, async (request: any) => {
+    const { name, arguments: args } = request.params;
+    if (!hasContinuityBridgeToolScope(name, actor.scope)) {
+      return {
+        content: [{ type: "text", text: JSON.stringify({ error: "Forbidden: insufficient scope" }) }],
+        isError: true,
+      };
+    }
+
+    try {
+      const result = await dispatchBridgeTool(name, (args || {}) as Record<string, unknown>, env, actor, log);
+      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown Continuity Bridge error";
+      log.error("Continuity Bridge tool invocation error", { tool: name, error: message });
+      return { content: [{ type: "text", text: JSON.stringify({ error: message }) }], isError: true };
+    }
+  });
+
+  return server;
+}

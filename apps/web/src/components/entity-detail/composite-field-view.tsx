@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { CompositeField } from '@integratewise/core/workspace-context/types';
+import type { CompositeField } from '@integratewise/core/workspace-context/types';
 
 interface CompositeFieldViewProps {
   field: CompositeField;

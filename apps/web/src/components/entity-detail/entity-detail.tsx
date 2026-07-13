@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { CompositeField, ProactiveCapability, EntityDetail } from '@integratewise/core/workspace-context/types';
+import type { CompositeField, ProactiveCapability, EntityDetail as EntityDetailData } from '@integratewise/core/workspace-context/types';
 import { CompositeFieldView } from './composite-field-view';
 import { ProactiveCapabilitiesSidebar } from '../proactive-capabilities/proactive-capabilities-sidebar';
 import { InlineCapabilityExecutor } from '../inline-executor/inline-capability-executor';
@@ -25,7 +25,7 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
   entityType,
   onCapabilityExecuted,
 }) => {
-  const [entity, setEntity] = useState<EntityDetail | null>(null);
+  const [entity, setEntity] = useState<EntityDetailData | null>(null);
   const [proactiveCapabilities, setProactiveCapabilities] = useState<ProactiveCapability[]>([]);
   const [selectedCapability, setSelectedCapability] = useState<ProactiveCapability | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +41,7 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
         setError(null);
 
         // In production, fetch from /spine/entities/{entityId}
-        const mockEntity: EntityDetail = {
+        const mockEntity: EntityDetailData = {
           entity_id: entityId,
           entity_type: entityType,
           display_name: `${entityType.charAt(0).toUpperCase() + entityType.slice(1)} #${entityId.slice(0, 8)}`,

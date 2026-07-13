@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, ExternalLink, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignalsPanel } from "@/components/_deprecated/l2-removed/panels-index-full";
 import { openTwinWorkbench } from "@/lib/twin-handoff";
@@ -14,8 +14,9 @@ interface TwinInsightsSurfaceProps {
 }
 
 /**
- * L2 Twin insights — digest and signals only.
- * Full chat/voice/execute lives in L3 (native Twin Workbench), opened via handoff.
+ * L2 contextual insights — signal digest and evidence only.
+ * A handoff refreshes the active work context; it does not open a generic
+ * assistant or route the person away from the entity they are reviewing.
  */
 export function TwinInsightsSurface({
   entityType,
@@ -31,13 +32,13 @@ export function TwinInsightsSurface({
       <div className="rounded-xl border border-border bg-muted/30 p-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2d5a3d] to-[#c79f4a] flex items-center justify-center shrink-0">
-            <Bot className="w-5 h-5 text-white" />
+            <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold">Twin Insights (L2)</h4>
+            <h4 className="text-sm font-semibold">Contextual guidance</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Signals and scoring digests stay here. Chat, voice, and execution run in the Twin
-              Workbench (L3).
+              Signals and evidence stay connected to this work. Any prepared guidance appears beside
+              the relevant item in the canvas.
             </p>
             {hasEntity && (
               <p className="text-xs font-medium mt-2 truncate">
@@ -55,8 +56,10 @@ export function TwinInsightsSurface({
         </div>
         <Button
           className="w-full mt-4"
+          variant="outline"
           onClick={() =>
             openTwinWorkbench({
+              mode: "assist",
               entityId,
               entityType,
               entityName,
@@ -66,8 +69,8 @@ export function TwinInsightsSurface({
             })
           }
         >
-          <ExternalLink className="w-4 h-4 mr-2" />
-          Open Twin Workbench
+          <Sparkles className="w-4 h-4 mr-2" />
+          Refresh contextual guidance
         </Button>
       </div>
 

@@ -37,11 +37,11 @@ test("aliases normalize (CS, Customer Success, business ops)", () => {
   assert.equal(resolveContext({ role: "business ops" }).domain, "BIZOPS");
 });
 
-test("missing role => documented default with isDefault flag", () => {
+test("missing work context falls back to the documented personal default", () => {
   const r = resolveContext({});
   assert.equal(r.isDefault, true);
-  assert.equal(r.domain, "BIZOPS");
-  assert.equal(r.ctx, "CTX_BIZOPS");
+  assert.equal(r.domain, "PERSONAL");
+  assert.equal(r.ctx, "CTX_PERSONAL");
 });
 
 test("department-only resolution still coheres", () => {

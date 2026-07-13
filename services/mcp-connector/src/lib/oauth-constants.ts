@@ -6,6 +6,11 @@ export const MCP_OAUTH_SCOPES = [
   "tenant:write",
   "memory:read",
   "memory:write",
+  "continuity:read",
+  "continuity:think",
+  "continuity:write",
+  "continuity:approve",
+  "context:share",
 ] as const;
 
 export type McpOAuthScope = (typeof MCP_OAUTH_SCOPES)[number];
@@ -56,7 +61,8 @@ export function isProtectedMcpPath(path: string): boolean {
     path.startsWith("/sessions/") ||
     path === "/config/mcp-server" ||
     path.startsWith("/config/") ||
-    path.startsWith("/v1/mcp/")
+    path.startsWith("/v1/mcp/") ||
+    path.startsWith("/v1/continuity-bridge/")
   );
 }
 

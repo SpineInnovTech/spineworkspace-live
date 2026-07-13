@@ -451,7 +451,7 @@ export function CSAtRiskView() {
                   return (
                     <div className="px-5 py-3 border-t border-border/50 bg-muted/10">
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2 font-semibold">
-                        Twin Proposals
+                        Prepared proposals
                       </p>
                       <div className="space-y-2">
                         {accountProposals.map((proposal) => (

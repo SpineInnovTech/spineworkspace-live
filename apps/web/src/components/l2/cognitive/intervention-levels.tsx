@@ -45,7 +45,7 @@ export interface SignalMetadata {
   timeSensitive: boolean;
   /** Confidence score 0-1 */
   confidence: number;
-  /** Requires policy decision */
+  /** A governed approval or decision is required; this is not a blocking condition. */
   policyRequired: boolean;
   /** User explicitly requested notification */
   userRequested: boolean;
@@ -150,16 +150,18 @@ export function resolveInterventionLevel(metadata: SignalMetadata): ResolvedInte
   const reasons: string[] = [];
   let level = InterventionLevel.NONE;
 
-  // Level 5: Blocking Policy Event
-  if (metadata.executionBlocked || metadata.policyRequired) {
+  // Level 5: an operation is explicitly prevented by policy, security, or data
+  // integrity. A request for approval is consequential, but not a block.
+  if (metadata.executionBlocked) {
     level = InterventionLevel.BLOCKING;
-    reasons.push(metadata.policyRequired ? "Policy decision required" : "Execution blocked");
+    reasons.push("Execution blocked by policy, security, or data integrity");
   }
 
-  // Level 4: Decision Required
-  if (level < InterventionLevel.DECISION && metadata.materialImpact && metadata.confidence > 0.7) {
+  // Level 4: Decision Required. Confidence is evidence quality only; it can
+  // never create authority or turn an observation into an approval request.
+  if (level < InterventionLevel.DECISION && metadata.policyRequired) {
     level = InterventionLevel.DECISION;
-    reasons.push("Material impact with high confidence");
+    reasons.push("Governed decision required");
   }
 
   // Level 3: Attention Notification

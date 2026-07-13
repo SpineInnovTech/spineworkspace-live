@@ -30,11 +30,16 @@ export type Bindings = {
   DB?: D1Database; // Spine read cache
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
   PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
+  CONTINUITY?: Fetcher; // Service binding to continuity
+  INTELLIGENCE?: Fetcher; // Service binding to integratewise-intelligence
+  AGENT_RUNTIME?: Fetcher; // Service binding to iw-agent-runtime
   PIPELINE_QUEUE?: Queue; // Queue producer binding
   // DECISION 22: Supabase env vars removed. Auth via IW OAuth / MCP API key / CF Access only.
   // Spine-native routing
   INTELLIGENCE_URL?: string; // Fallback URL for intelligence worker (signals, proposals)
   SERVICE_SECRET?: string; // Internal service auth
+  /** Shared only by Gateway and this connector Worker. */
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   CODA_API_TOKEN?: string; // Coda API Secret token
   // Cloudflare Access OAuth
   CF_ACCESS_TEAM_DOMAIN?: string;
@@ -1195,7 +1200,7 @@ type ErrorCode =
 
 /**
  * Verify Bearer token and extract tenant/user info.
- * Supports: (1) service-to-service binding, (2) MCP API key (Bearer or X-MCP-Key + x-tenant-id), (3) JWT.
+ * Supports: (1) authenticated Gateway forwarding, (2) MCP API key (Bearer or X-MCP-Key + x-tenant-id), (3) JWT.
  */
 export async function verifyAuth(
   authHeader: string | null,
@@ -1207,26 +1212,42 @@ export async function verifyAuth(
     TRIAGE_BOT_API_KEY?: string;
     CF_ACCESS_TEAM_DOMAIN?: string;
     CF_ACCESS_AUD?: string;
+    OAUTH_ISSUER?: string;
+    OAUTH_RESOURCE?: string;
+    GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   },
   tenantHeader: string | null,
   userHeader: string | null,
-  cfAccessToken?: string | null
+  cfAccessToken?: string | null,
+  roleHeader?: string | null,
+  scopeHeader?: string | null,
+  internalGatewayAssertion?: string | null
 ): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string } | null> {
-  // Service-to-service requests (no auth header needed due to Cloudflare binding)
-  if (isServiceBinding) {
+  // A public caller can forge a `cf-worker` header. Identity headers become
+  // trustworthy only when Gateway includes the private shared assertion.
+  const trustedGatewayRequest =
+    isServiceBinding &&
+    Boolean(env.GATEWAY_CONNECTOR_AUTH_SECRET) &&
+    internalGatewayAssertion === env.GATEWAY_CONNECTOR_AUTH_SECRET;
+
+  if (trustedGatewayRequest) {
     const tenant_id = (tenantHeader || "").trim();
-    if (tenant_id) {
+    const user_id = (userHeader || "").trim();
+    const forwardedRole = (roleHeader || "").trim();
+    const forwardedScope = (scopeHeader || "").trim();
+    if (tenant_id && user_id) {
       return {
         tenant_id,
-        user_id: (userHeader || "").trim() || "service-account",
-        roles: ["Admin"],
+        user_id,
+        // Gateway has already verified the user session or MCP token before
+        // this service binding. Preserve that authority rather than silently
+        // upgrading every proxied actor to Admin.
+        roles: [forwardedRole || "Admin"],
+        scope: forwardedScope || undefined,
       };
     }
-    return {
-      tenant_id: "service-account",
-      user_id: "service-account",
-      roles: ["Admin"],
-    };
+    log.warn("Authenticated Gateway request missing resolved actor context");
+    return null;
   }
 
   // Cloudflare Access: prioritize CF-Access-JWT-Assertion header
@@ -1272,29 +1293,25 @@ export async function verifyAuth(
   // --- Start IntegrateWise OAuth Verification ---
   if (token.split(".").length === 3) {
     try {
-      const parts = token.split(".");
-      const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-      const payload = JSON.parse(atob(b64));
-      const issuer = payload.iss || "";
-      const audience = payload.aud || "";
-
-      if (issuer.includes("integratewise.")) {
-        const { verifyJWT } = await import("../../../gateway/src/lib/jwt");
-        const result = await verifyJWT(token, issuer, audience);
-        if (result.valid && result.payload) {
-          log.info("IntegrateWise OAuth token verification successful", {
-            tenant_id: result.payload.tenant_id,
-            user_id: result.payload.sub,
-          });
-          return {
-            tenant_id: result.payload.tenant_id,
-            user_id: result.payload.sub,
-            roles: [result.payload.role || "Member"],
-            scope: result.payload.scope || undefined,
-          };
-        } else {
-          log.warn("IntegrateWise OAuth token verification failed", { error: result.error });
-        }
+      const { verifyJWT } = await import("../../../gateway/src/lib/jwt");
+      const result = await verifyJWT(
+        token,
+        env.OAUTH_ISSUER?.trim() || "https://auth.integratewise.ai",
+        env.OAUTH_RESOURCE?.trim() || "https://mcp.integratewise.ai"
+      );
+      if (result.valid && result.payload) {
+        log.info("IntegrateWise OAuth token verification successful", {
+          tenant_id: result.payload.tenant_id,
+          user_id: result.payload.sub,
+        });
+        return {
+          tenant_id: result.payload.tenant_id,
+          user_id: result.payload.sub,
+          roles: [result.payload.role || "Member"],
+          scope: result.payload.scope || undefined,
+        };
+      } else {
+        log.warn("IntegrateWise OAuth token verification failed", { error: result.error });
       }
     } catch (e: any) {
       log.info("Not an IntegrateWise OAuth token or verification error", { error: e.message });
@@ -2845,10 +2862,16 @@ export async function invokeHandler(c: Context) {
       TRIAGE_BOT_API_KEY: env.TRIAGE_BOT_API_KEY,
       CF_ACCESS_TEAM_DOMAIN: env.CF_ACCESS_TEAM_DOMAIN,
       CF_ACCESS_AUD: env.CF_ACCESS_AUD,
+      OAUTH_ISSUER: (env as any).OAUTH_ISSUER,
+      OAUTH_RESOURCE: (env as any).OAUTH_RESOURCE,
+      GATEWAY_CONNECTOR_AUTH_SECRET: env.GATEWAY_CONNECTOR_AUTH_SECRET,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,
-    c.req.header("CF-Access-JWT-Assertion") || null
+    c.req.header("CF-Access-JWT-Assertion") || null,
+    c.req.header("x-user-role") || null,
+    c.req.header("x-oauth-scope") || null,
+    c.req.header("x-iw-gateway-auth") || null
   );
 
   if (!auth) {

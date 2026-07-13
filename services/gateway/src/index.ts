@@ -49,6 +49,8 @@ import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
+import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
+import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -94,6 +96,8 @@ export interface Env {
   BILLING: Fetcher;
   TENANTS: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
+  /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   ENVIRONMENT?: string;
   APP_URL?: string;
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
@@ -124,6 +128,9 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/support", "INTERNAL_SUPPORT"],
   ["/api/v1/analytics", "BFF"],
   ["/api/v1/agents", "INTELLIGENCE"],
+  // Semantic continuity facade used by the Product Workbench. This precedes
+  // the generic /api route so context never falls through to Hub Controller.
+  ["/api/v1/continuity-bridge", "CONNECTOR"],
   ["/api/v1/connectors", "CONNECTOR"],
   ["/api/v1/connector", "CONNECTOR"],
   ["/api/v1/loader", "CONNECTOR"],
@@ -711,9 +718,29 @@ function routeConnectorSyncStatusRequest(
 }
 
 function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
+  // Strip any client-supplied internal markers. The connector trusts resolved
+  // tenant/user headers only when this private service assertion is present.
+  const internalHeaders = new Headers(request.headers);
+  internalHeaders.delete("cf-worker");
+  internalHeaders.delete("x-iw-gateway-auth");
+  if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+    internalHeaders.set("cf-worker", "integratewise-gateway");
+    internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  }
+  request = createForwardRequest(request.url, request, internalHeaders);
+
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
   let rewrittenMethod = request.method;
+
+  // Workbench → Gateway → IW-Continuity-Bridge. The connector is the single
+  // deployed host for the semantic facade; identity arrives in trusted headers
+  // resolved by this Gateway, not in the browser event payload.
+  if (rewrittenPath.startsWith("/api/v1/continuity-bridge/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/continuity-bridge/", "/v1/continuity-bridge/");
+  } else if (rewrittenPath === "/api/v1/continuity-bridge") {
+    rewrittenPath = "/v1/continuity-bridge";
+  }
 
   // Backward compatibility for legacy tenant-scoped connector status route.
   // Route to provider-scoped status endpoint handled by connector service.
@@ -865,11 +892,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     rewrittenUrl.search = url.search;
-    const rewrittenRequest = new Request(rewrittenUrl.toString(), {
-      method: rewrittenMethod,
-      headers: request.headers,
-      body: rewrittenMethod === "GET" || rewrittenMethod === "HEAD" ? undefined : request.body,
-    });
+    const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
     return resilientFetch(
       "integratewise-connector",
       env.CONNECTOR,
@@ -1006,6 +1029,11 @@ const handler = {
             "tenant:write",
             "memory:read",
             "memory:write",
+            "continuity:read",
+            "continuity:think",
+            "continuity:write",
+            "continuity:approve",
+            "context:share",
           ],
           response_types_supported: ["code"],
           grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
@@ -1069,6 +1097,11 @@ const handler = {
             "tenant:write",
             "memory:read",
             "memory:write",
+            "continuity:read",
+            "continuity:think",
+            "continuity:write",
+            "continuity:approve",
+            "context:share",
           ],
         };
         return new Response(JSON.stringify(metadata), {
@@ -1091,7 +1124,8 @@ const handler = {
         path.startsWith("/sessions/") ||
         path === "/config/mcp-server" ||
         path.startsWith("/config/") ||
-        path.startsWith("/v1/mcp/");
+        path.startsWith("/v1/mcp/") ||
+        path.startsWith("/v1/continuity-bridge/");
 
       if (isMcpPath) {
         const authHeader = request.headers.get("Authorization");
@@ -1159,6 +1193,7 @@ const handler = {
       "/sessions",
       "/config",
       "/v1/mcp",
+      "/v1/continuity-bridge",
       "/admin/",
       "/stream/",
       "/health",
@@ -1502,21 +1537,40 @@ const handler = {
       return corsResponse;
     }
 
-    // SECURITY FIX (C4): MCP routes on the main domain MUST require auth.
-    // Only mcp.integratewise.ai handles these with its own JWT gate (line 949+).
-    // On the main domain, enforce Bearer token before forwarding to connector.
+    // Raw /invoke is an internal migration seam. Public callers use the
+    // semantic Bridge or the MCP resource host; never turn a browser Bearer
+    // token into permission to invoke raw storage tools.
+    if (url.pathname === "/invoke" || url.pathname.startsWith("/invoke/")) {
+      return new Response(
+        JSON.stringify({
+          error: "deprecated_surface",
+          message: "Use the semantic IW-Continuity-Bridge interface.",
+        }),
+        {
+          status: 410,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        }
+      );
+    }
+
+    // Main-domain Bridge requests are product traffic. Verify the app JWT
+    // before deriving identity headers or adding the private Gateway
+    // assertion. Merely presenting `Bearer anything` is never enough.
     if (
       url.pathname === "/tools" ||
       url.pathname.startsWith("/tools/") ||
-      url.pathname === "/invoke" ||
-      url.pathname.startsWith("/invoke") ||
       url.pathname === "/mcp" ||
       url.pathname.startsWith("/mcp/") ||
       url.pathname === "/sessions" ||
       url.pathname.startsWith("/sessions/") ||
       url.pathname === "/config/mcp-server" ||
       url.pathname.startsWith("/config/") ||
-      url.pathname.startsWith("/v1/mcp/")
+      url.pathname.startsWith("/v1/mcp/") ||
+      url.pathname.startsWith("/v1/continuity-bridge/") ||
+      url.pathname.startsWith("/api/v1/continuity-bridge/")
     ) {
       const mcpAuthHeader = request.headers.get("Authorization");
       if (!mcpAuthHeader || !mcpAuthHeader.startsWith("Bearer ")) {
@@ -1534,7 +1588,42 @@ const handler = {
           }
         );
       }
-      const response = await routeConnectorRequest(request, env);
+
+      const result = await verifyJWT(
+        mcpAuthHeader.slice(7),
+        "https://auth.integratewise.ai",
+        "https://app.integratewise.ai"
+      );
+      if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
+        return new Response(
+          JSON.stringify({
+            error: "invalid_token",
+            message: result.error || "A tenant-bound application token is required for this route.",
+          }),
+          {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
+      }
+
+      // Never pass caller-controlled identity through to the trusted connector
+      // assertion. The signed JWT is the only source for these fields.
+      const enrichedHeaders = new Headers(request.headers);
+      enrichedHeaders.delete("x-tenant-id");
+      enrichedHeaders.delete("x-user-id");
+      enrichedHeaders.delete("x-user-role");
+      enrichedHeaders.delete("x-oauth-scope");
+      enrichedHeaders.set("x-tenant-id", result.payload.tenant_id);
+      enrichedHeaders.set("x-user-id", result.payload.sub);
+      enrichedHeaders.set("x-user-role", result.payload.role || "Member");
+      enrichedHeaders.set("x-oauth-scope", result.payload.scope || "");
+
+      const verifiedRequest = createForwardRequest(request.url, request, enrichedHeaders);
+      const response = await routeConnectorRequest(verifiedRequest, env);
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
       corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
@@ -1850,6 +1939,42 @@ const handler = {
       corsInt.headers.set("Access-Control-Allow-Credentials", "true");
       corsInt.headers.set("Vary", "Origin");
       return corsInt;
+    }
+
+    // ─── Workbench Capability Fabric ─────────────────────────────────────
+    // Product actions are resolved from a server-owned manifest using the
+    // verified tenant/user above. The browser never supplies a provider,
+    // connection id, remote endpoint, or execution action.
+    if (url.pathname.startsWith("/api/v1/workbench/capabilities") || url.pathname.startsWith("/api/v1/workbench/capability-plans")) {
+      const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
+        tenantId,
+        userId: user.id,
+        role: profile?.role || "member",
+      });
+      if (capabilityResponse) {
+        const corsCapability = new Response(capabilityResponse.body, capabilityResponse);
+        corsCapability.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsCapability.headers.set("Access-Control-Allow-Credentials", "true");
+        corsCapability.headers.set("Vary", "Origin");
+        return corsCapability;
+      }
+    }
+
+    // ─── Connected Ecosystem evidence ────────────────────────────────────
+    // This is a read-only projection of the tenant's activated runtime routes.
+    // It intentionally cannot discover providers or expose connection details.
+    if (url.pathname === "/api/v1/workbench/connected-ecosystem") {
+      const ecosystemResponse = await routeConnectedEcosystemRequest(enrichedRequest, env, {
+        tenantId,
+        userId: user.id,
+      });
+      if (ecosystemResponse) {
+        const corsEcosystem = new Response(ecosystemResponse.body, ecosystemResponse);
+        corsEcosystem.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsEcosystem.headers.set("Access-Control-Allow-Credentials", "true");
+        corsEcosystem.headers.set("Vary", "Origin");
+        return corsEcosystem;
+      }
     }
 
     // ─── Twin Handoff (POST /v1/twin/handoff) ─────────────────────────────
