@@ -185,32 +185,33 @@ export class ProjectionEngine {
   private transformData(
     facadeId: string,
     canonical: any,
-    role: string,
-    tenantId: string
+    role?: string,
+    _tenantId?: string
   ): Record<string, any> {
+    const r = role || "owner";
     switch (facadeId) {
       case "executive_dashboard":
-        return this.transformExecutiveDashboard(canonical, role);
+        return this.transformExecutiveDashboard(canonical, r);
       case "twin_interface":
-        return this.transformTwinInterface(canonical, role);
+        return this.transformTwinInterface(canonical, r);
       case "morning_context":
-        return this.transformMorningContext(canonical, role);
+        return this.transformMorningContext(canonical, r);
       case "entity_360":
-        return this.transformEntity360(canonical, role);
+        return this.transformEntity360(canonical, r);
       case "governance_board":
-        return this.transformGovernanceBoard(canonical, role);
+        return this.transformGovernanceBoard(canonical, r);
       case "inbox":
-        return this.transformInbox(canonical, role);
+        return this.transformInbox(canonical, r);
       case "account_health":
-        return this.transformAccountHealth(canonical, role);
+        return this.transformAccountHealth(canonical, r);
       case "renewal_forecast":
-        return this.transformRenewalForecast(canonical, role);
+        return this.transformRenewalForecast(canonical, r);
       case "mcp_console":
-        return this.transformMCPConsole(canonical, role);
+        return this.transformMCPConsole(canonical, r);
       case "workflow_editor":
-        return this.transformWorkflowEditor(canonical, role);
+        return this.transformWorkflowEditor(canonical, r);
       case "brainstorm_workbench":
-        return this.transformBrainstormWorkbench(canonical, role);
+        return this.transformBrainstormWorkbench(canonical, r);
       default:
         return canonical;
     }
@@ -226,7 +227,7 @@ export class ProjectionEngine {
     };
   }
 
-  private transformTwinInterface(data: any, role: string): any {
+  private transformTwinInterface(data: any, _role: string): any {
     // Show AI-driven insights and actions
     return {
       insights: data.insights || [],
@@ -257,7 +258,7 @@ export class ProjectionEngine {
     };
   }
 
-  private transformGovernanceBoard(data: any, role: string): any {
+  private transformGovernanceBoard(data: any, _role: string): any {
     // Approval board for workflows
     return {
       pending: data.pending || [],
@@ -291,7 +292,7 @@ export class ProjectionEngine {
     };
   }
 
-  private transformRenewalForecast(data: any, role: string): any {
+  private transformRenewalForecast(data: any, _role: string): any {
     // Renewal pipeline forecasting
     return {
       byQuarter: data.byQuarter || {},
@@ -310,7 +311,7 @@ export class ProjectionEngine {
     };
   }
 
-  private transformWorkflowEditor(data: any, role: string): any {
+  private transformWorkflowEditor(data: any, _role: string): any {
     // Workflow creation and editing
     return {
       templates: data.templates || [],
@@ -320,7 +321,7 @@ export class ProjectionEngine {
     };
   }
 
-  private transformBrainstormWorkbench(data: any, role: string): any {
+  private transformBrainstormWorkbench(data: any, _role: string): any {
     // AI brainstorming interface
     return {
       ideas: data.ideas || [],
@@ -353,8 +354,10 @@ export async function projectionMiddleware(
     const engine = new ProjectionEngine(resolver);
 
     // Get request body
-    const body = await request.json();
-    const { data, role, industry } = body;
+    const body = (await request.json()) as Record<string, any>;
+    const data = body.data ?? {};
+    const role = (body.role as string | undefined) || "owner";
+    const industry = body.industry as string | undefined;
 
     // Project the data
     const projected = await engine.project(

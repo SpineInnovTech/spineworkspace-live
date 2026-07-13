@@ -4,13 +4,14 @@
  * Test the 12 facades and their role-based data transformations
  */
 
-import { describe, it, expect } from "vitest";
+/// <reference types="vitest" />
+import { describe, it, expect, beforeEach } from "vitest";
 import {
   ProjectionFacadeResolver,
   ProjectionEngine,
   projectionMiddleware,
-  type PlatformContext,
 } from "./projection-facade-wiring";
+import type { PlatformContext } from "@integratewise/sdk/contracts";
 
 describe("ProjectionFacadeResolver", () => {
   let resolver: ProjectionFacadeResolver;
@@ -307,7 +308,7 @@ describe("Projection Middleware", () => {
     expect(response).toBeDefined();
     expect(response?.status).toBe(200);
 
-    const data = await response?.json();
+    const data = await response?.json() as any;
     expect(data.facadeId).toBe("entity_360");
   });
 

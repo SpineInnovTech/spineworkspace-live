@@ -78,17 +78,35 @@ export class CapabilityRouter {
     const body = await request.json();
 
     try {
-      // Get capability details
-      const capability = await this.resolver.resolve(capabilityId, {
-        tenantId: context.identity.tenantId,
-      });
+      const response: { resolved: boolean; target?: { target: string }; message?: string } =
+        (await (this.resolver.resolve as any)({
+          capability: capabilityId,
+          arguments: {},
+          context: {
+            tenant_id: context.identity.tenantId || "",
+          },
+        })) || { resolved: false };
 
-      if (!capability) {
+      if (!response.resolved || !response.target) {
         return new Response(JSON.stringify({ error: "Capability not found" }), {
           status: 404,
           headers: { "Content-Type": "application/json" },
         });
       }
+
+      const capability: Capability = {
+        id: capabilityId,
+        name: response.target.target,
+        description: response.message || "",
+        ownerService: response.target.target,
+        inputSchema: {},
+        outputSchema: {},
+        tags: [],
+        runtime: "adk",
+        requiresApproval: false,
+        version: "1.0.0",
+        availableSince: Date.now(),
+      };
 
       // Route to appropriate runtime
       switch (capability.runtime) {
@@ -163,7 +181,7 @@ export class CapabilityRouter {
     capability: Capability,
     input: any,
     context: PlatformContext,
-    request: Request
+    _request: Request
   ): Promise<Response> {
     const execution: CapabilityExecution = {
       capabilityId: capability.id,
@@ -194,7 +212,7 @@ export class CapabilityRouter {
     capability: Capability,
     input: any,
     context: PlatformContext,
-    request: Request
+    _request: Request
   ): Promise<Response> {
     // Route to specific service based on capability ownership
     const targetService = this.getServiceForCapability(capability);
@@ -228,7 +246,7 @@ export class CapabilityRouter {
     capability: Capability,
     input: any,
     context: PlatformContext,
-    request: Request
+    _request: Request
   ): Promise<Response> {
     // ADX is advanced execution with workflow orchestration
     const execution: CapabilityExecution = {

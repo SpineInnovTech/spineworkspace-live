@@ -123,7 +123,7 @@ describe("ADK Middleware", () => {
         },
       };
 
-      router = new CapabilityRouter(mockResolver, mockEnv);
+      router = new CapabilityRouter(mockResolver as any, mockEnv as any);
     });
 
     it("should route ADK capability to Intelligence service", async () => {
@@ -254,7 +254,7 @@ describe("ADK Middleware", () => {
         ADK_CACHE: {},
       };
 
-      router = new CapabilityRouter(mockResolver, mockEnv);
+      router = new CapabilityRouter(mockResolver as any, mockEnv as any);
     });
 
     it("should handle missing capability gracefully", async () => {
@@ -271,7 +271,7 @@ describe("ADK Middleware", () => {
       const response = await router.routeRequest(request, context);
 
       expect(response?.status).toBe(404);
-      const data = await response?.json();
+      const data = (await response?.json()) as any;
       expect(data?.error).toBe("Capability not found");
     });
 
@@ -301,7 +301,7 @@ describe("ADK Middleware", () => {
         ADK_CACHE: {},
       };
 
-      router = new CapabilityRouter(mockResolver, mockEnv);
+      router = new CapabilityRouter(mockResolver as any, mockEnv as any);
 
       const context: PlatformContext = {
         identity: { userId: "user-123", organizationId: "org-456", tenantId: "tenant-789" },

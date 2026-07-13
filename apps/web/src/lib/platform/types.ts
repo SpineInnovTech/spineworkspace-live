@@ -1,206 +1,217 @@
-export interface Session {
-  readonly id: string;
-  readonly accessToken: string;
-  readonly expiresAt: string;
-  readonly user: {
-    readonly id: string;
-    readonly email: string;
-    readonly name: string;
-    readonly provider?: string;
-  };
+/**
+ * Platform Facade — Typed Contract
+ *
+ * The UI consumes capability states only. Never exposes infrastructure
+ * details (service names, worker names, env vars, binding failures).
+ *
+ * Product states only:
+ *   context-assembling | awaiting-data | unavailable | ready |
+ *   missing-evidence | high-confidence | risk-detected |
+ *   proposed | approval-required | executing | complete
+ */
+
+// ─── Capability state ───────────────────────────────────────────────────────
+
+export type CapabilityState =
+  | "context-assembling"   // Spine is hydrating the entity
+  | "awaiting-data"        // Waiting for connected system data
+  | "unavailable"          // Intelligence not available for this entity
+  | "ready"                // Fully hydrated, all context present
+  | "missing-evidence"     // Intelligence present but gaps in evidence
+  | "high-confidence"      // Strong signal, clear recommendation
+  | "risk-detected"        // Anomaly or risk pattern identified
+  | "proposed"             // Twin has generated a proposal
+  | "approval-required"    // Governance gate active — human must act
+  | "executing"            // Action in flight
+  | "complete";            // Action executed and confirmed
+
+// ─── Entity types ───────────────────────────────────────────────────────────
+
+export type EntityType =
+  | "lead"
+  | "account"
+  | "contact"
+  | "opportunity"
+  | "customer"
+  | "work-item"
+  | "deal"
+  | "campaign"
+  | "ticket";
+
+export type LifecycleStage = string; // domain-specific (new/qualified/won/at-risk/etc.)
+
+export interface EntityRef {
+  id: string;
+  type: EntityType;
+  name: string;
+  subtext?: string;        // company, org, project, etc.
+}
+
+// ─── Activity ───────────────────────────────────────────────────────────────
+
+export type ActivityType =
+  | "note"
+  | "email"
+  | "call"
+  | "meeting"
+  | "task"
+  | "system"
+  | "ai-observation"
+  | "stage-change"
+  | "connector-event";
+
+export interface Activity {
+  id: string;
+  entityId: string;
+  type: ActivityType;
+  summary: string;
+  detail?: string;
+  user: string;
+  timestamp: string;
+  source?: string;         // "salesforce" | "hubspot" | "you" | "twin"
+}
+
+// ─── Intelligence ────────────────────────────────────────────────────────────
+
+export interface EvidenceItem {
+  id: string;
+  label: string;
+  value: string;
+  source: string;
+  confidence: number;      // 0–1
+  gap?: boolean;           // true = evidence is missing
+}
+
+export interface Intelligence {
+  state: CapabilityState;
+  qualification?: string;  // e.g. "Qualified — strong ICP match"
+  fit?: string;            // e.g. "First-fit: revenue ops, 50-500 seat"
+  problem?: string;        // e.g. "Manual revenue reconciliation across 4 tools"
+  currentSolution?: string;
+  nextBestAction?: string;
+  confidence: number;      // 0–1
+  evidence: EvidenceItem[];
+  gaps: string[];
+  generatedAt?: string;
+}
+
+// ─── Proposal / Governance ──────────────────────────────────────────────────
+
+export type ProposalStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "executing"
+  | "complete"
+  | "expired";
+
+export interface Proposal {
+  id: string;
+  entityId: string;
+  title: string;
+  description: string;
+  action: string;          // e.g. "send-email" | "update-stage" | "enrich"
+  confidence: number;
+  requiresApproval: boolean;
+  policyLabel?: string;    // e.g. "Deal > $50k requires manager approval"
+  status: ProposalStatus;
+  evidence: EvidenceItem[];
+  createdAt: string;
+  expiresAt?: string;
+}
+
+// ─── Entity 360 ─────────────────────────────────────────────────────────────
+
+export interface Score {
+  value: number;           // 0–100
+  label?: string;          // e.g. "Lead score" | "Health score" | "Risk score"
+  trend?: "up" | "down" | "flat";
 }
 
 export interface Entity {
-  readonly id: string;
-  readonly type: string;
-  readonly name: string;
-  readonly status: string;
-  readonly updatedAt: string;
+  id: string;
+  type: EntityType;
+  name: string;
+  subtext?: string;
+  email?: string;
+  phone?: string;
+  avatarInitials?: string;
+  stage: LifecycleStage;
+  stageLabel: string;
+  score?: Score;
+  tags?: string[];
+  source?: string;
+  connectedSystems?: string[];
+  createdAt: string;
+  updatedAt: string;
+  // Domain-specific extended fields (typed per entity type on use)
+  fields?: Record<string, unknown>;
 }
 
-export interface EntityQuery {
-  readonly types?: readonly string[];
-  readonly query?: string;
-  readonly limit?: number;
-  readonly cursor?: string;
+// ─── Context lens ────────────────────────────────────────────────────────────
+
+export interface ContextLens {
+  id: string;
+  label: string;           // "Revenue" | "Customer Success" | "Marketing"
+  icon: string;            // lucide icon name
+  entityTypes: EntityType[];
+  stages?: string[];
+  color?: string;          // CSS var or hex
 }
 
-export interface EntityResult {
-  readonly items: readonly Entity[];
-  readonly nextCursor?: string;
+// ─── Collection filter ───────────────────────────────────────────────────────
+
+export interface CollectionFilter {
+  id: string;
+  label: string;
+  stage?: LifecycleStage;
+  count?: number;
 }
 
-export interface ActivityItem {
-  readonly id: string;
-  readonly entityId: string;
-  readonly body: string;
-  readonly createdAt: string;
+// ─── Platform capability surface ────────────────────────────────────────────
+
+export interface PlatformEntitiesQuery {
+  type: EntityType;
+  lens?: string;
+  stage?: LifecycleStage;
+  search?: string;
+  limit?: number;
 }
 
-export interface SignalItem {
-  readonly id: string;
-  readonly entityId: string;
-  readonly kind: string;
-  readonly value: number;
-  readonly createdAt: string;
+export interface PlatformEntitiesResult {
+  entities: Entity[];
+  total: number;
+  state: CapabilityState;
 }
 
-export interface Entity360 {
-  readonly entity: Entity;
-  readonly activities: readonly ActivityItem[];
-  readonly signals: readonly SignalItem[];
-  readonly memories: readonly MemoryItem[];
+export interface PlatformEntity360Result {
+  entity: Entity;
+  activities: Activity[];
+  intelligence: Intelligence;
+  proposals: Proposal[];
+  state: CapabilityState;
 }
 
-export interface MemoryItem {
-  readonly id: string;
-  readonly entityId?: string;
-  readonly kind: string;
-  readonly body: string;
-  readonly createdAt: string;
+export interface PlatformMutationResult {
+  ok: boolean;
+  entity?: Entity;
+  queued?: boolean;        // true = written locally, pending sync
 }
 
-export interface DocumentItem {
-  readonly id: string;
-  readonly name: string;
-  readonly mimeType: string;
-  readonly sizeBytes: number;
-  readonly url: string;
-  readonly createdAt: string;
-}
+// ─── The platform facade interface ──────────────────────────────────────────
 
-export interface SessionItem {
-  readonly id: string;
-  readonly entityId?: string;
-  readonly title: string;
-  readonly startedAt: string;
-  readonly endedAt?: string;
-}
+export interface Platform {
+  // Entity collection
+  getEntities(query: PlatformEntitiesQuery): Promise<PlatformEntitiesResult>;
 
-export interface ChatParams {
-  readonly message: string;
-  readonly sessionId?: string;
-  readonly context?: readonly string[];
-}
+  // Entity 360 (all panels for one entity)
+  getEntity360(id: string, type: EntityType): Promise<PlatformEntity360Result>;
 
-export interface Handoff {
-  readonly id: string;
-  readonly fromUserId: string;
-  readonly toUserId: string;
-  readonly reason: string;
-  readonly status: string;
-  readonly createdAt: string;
-}
+  // Mutations (local-first: instant UI, async sync)
+  updateEntityStage(id: string, type: EntityType, stage: LifecycleStage): Promise<PlatformMutationResult>;
+  logActivity(id: string, type: EntityType, summary: string): Promise<PlatformMutationResult>;
 
-export interface StorageItem {
-  readonly id: string;
-  readonly name: string;
-  readonly mimeType: string;
-  readonly sizeBytes: number;
-  readonly url: string;
-}
-
-export interface StorageResult {
-  readonly item: StorageItem;
-}
-
-export interface MutationResult {
-  readonly success: boolean;
-  readonly id: string;
-  readonly updatedAt: string;
-}
-
-export interface RequestResult<T = unknown> {
-  readonly data: T;
-  readonly provenance: {
-    readonly route: string;
-    readonly baseUrl: string;
-    readonly service: string;
-    readonly transport: string;
-    readonly requestedAt: string;
-  };
-}
-
-export interface Proposal {
-  readonly id: string;
-  readonly entityId: string;
-  readonly kind: string;
-  readonly status: string;
-  readonly payload: Record<string, unknown>;
-  readonly createdAt: string;
-}
-
-export interface RouterAdapter {
-  resolve(capability: string): { capability: string; service: string; path: string; transport: string; method?: string } | undefined;
-}
-
-export interface ConfigAdapter {
-  resolveBaseUrl(service: string): string;
-}
-
-export interface TransportAdapter {
-  request<T = unknown>(options: { capability: string; method?: string; body?: unknown; signal?: AbortSignal }): Promise<RequestResult<T>>;
-  stream?(options: { capability: string; body?: unknown; signal?: AbortSignal; onToken: (token: string) => void; onComplete: (final: string) => void; onError: (error: Error) => void; }): Promise<void>;
-}
-
-export interface TenantAdapter {
-  resolveTenant(raw?: string | null): Promise<{ canonicalTenantId: string; rawValue: string; resolved: boolean }>;
-  tenantId(): Promise<string>;
-}
-
-export interface AuthAdapter {
-  getSession(): Promise<{ id: string; accessToken: string; email?: string } | null>;
-  signIn(): Promise<void>;
-  signInWithProvider(provider: string): Promise<void>;
-  signOut(): Promise<void>;
-}
-
-export interface SpineAdapter {
-  getEntities(query: EntityQuery): Promise<EntityResult>;
-  getEntity360(id: string): Promise<Entity360>;
-  subscribe(callback: (entity: Entity) => void): () => void;
-}
-
-export interface AiAdapter {
-  streamChat(params: ChatParams, callbacks: { onToken: (token: string) => void; onComplete: (final: string) => void; onError: (error: Error) => void; }): Promise<void>;
-  generateHandoff(params: { entityId?: string; reason?: string }): Promise<Handoff>;
-  listHandoffs(): Promise<readonly Handoff[]>;
-}
-
-export interface KnowledgeAdapter {
-  search(query: string): Promise<readonly MemoryItem[]>;
-  documents(query: string): Promise<readonly DocumentItem[]>;
-  sessions(query: string): Promise<readonly SessionItem[]>;
-  saveMemory(item: { entityId?: string; kind: string; body: string }): Promise<MemoryItem>;
-}
-
-export interface StorageAdapter {
-  upload(file: File, metadata?: Record<string, string>): Promise<StorageResult>;
-  list(query?: { prefix?: string; limit?: number }): Promise<readonly StorageItem[]>;
-  remove(id: string): Promise<MutationResult>;
-}
-
-export interface GovernanceAdapter {
-  proposals(): Promise<readonly Proposal[]>;
-  approve(proposalId: string): Promise<MutationResult>;
-  reject(proposalId: string): Promise<MutationResult>;
-  actionsStream(callbacks: { onAction: (action: Record<string, unknown>) => void; onError: (error: Error) => void; }): () => void;
-}
-
-export interface RealtimeAdapter {
-  subscribe(channel: string, callbacks: { onInsert: (payload: Record<string, unknown>) => void; onUpdate: (payload: Record<string, unknown>) => void; onDelete: (payload: Record<string, unknown>) => void; onError: (error: Error) => void; }): () => void;
-}
-
-export interface PlatformClient {
-  auth: AuthAdapter;
-  spine: SpineAdapter;
-  ai: AiAdapter;
-  knowledge: KnowledgeAdapter;
-  storage: StorageAdapter;
-  governance: GovernanceAdapter;
-  realtime: RealtimeAdapter;
-  router: RouterAdapter;
-  config: ConfigAdapter;
-  transport: TransportAdapter;
-  tenant: TenantAdapter;
+  // Governance
+  approveProposal(proposalId: string): Promise<PlatformMutationResult>;
+  rejectProposal(proposalId: string): Promise<PlatformMutationResult>;
 }

@@ -290,12 +290,12 @@ export class HITLOrchestrator {
     }
   }
 
-  private async executeEmailAction(params: any) {
+  private async executeEmailAction(_params: any) {
     // Call email service
     return { emailId: nanoid(), sent: true };
   }
 
-  private async executeTaskAction(params: any) {
+  private async executeTaskAction(_params: any) {
     // Call task service
     return { taskId: nanoid(), created: true };
   }
@@ -390,7 +390,7 @@ export function createHITLRoutes() {
      * Get current flow state
      */
     'GET /hitl/request/:id/state': async (c: Context, orchestrator: HITLOrchestrator) => {
-      const state = await orchestrator.getFlowState(c.req.param('id'));
+      const state = await orchestrator.getFlowState((String(String(c.req.param('id') || '') || '') || ''));
       return c.json(state);
     },
 
@@ -403,7 +403,7 @@ export function createHITLRoutes() {
       const userId = c.get('user-id');
 
       const approval = await orchestrator.submitApproval(
-        c.req.param('proposalId'),
+        (String(String(c.req.param('proposalId') || '') || '') || ''),
         userId,
         approved,
         feedback,

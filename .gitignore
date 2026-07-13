@@ -98,3 +98,4 @@ scripts/ai-gateway-demo/.agents/skills/
 
 # Hermes attachments — local working scratch, not repo content
 .hermes/desktop-attachments/
+.archive/*.tar.gz

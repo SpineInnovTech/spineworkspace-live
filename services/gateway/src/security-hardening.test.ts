@@ -4,6 +4,7 @@
  * Verify P0 security fixes work correctly
  */
 
+/// <reference types="vitest" />
 import { describe, it, expect } from "vitest";
 import {
   MCPJWTValidator,
@@ -14,33 +15,33 @@ import {
 
 describe("Security Hardening", () => {
   describe("MCPJWTValidator", () => {
-    it("should reject requests without Authorization header", () => {
+    it("should reject requests without Authorization header", async () => {
       const request = new Request("http://localhost/mcp/test");
 
-      const result = MCPJWTValidator.validateMCPRequest(request);
+      const result = (await MCPJWTValidator.validateMCPRequest(request)) as any;
 
       expect(result.valid).toBe(false);
       expect(result.error).toBe("Missing Authorization header");
     });
 
-    it("should reject requests with invalid Authorization format", () => {
+    it("should reject requests with invalid Authorization format", async () => {
       const request = new Request("http://localhost/mcp/test", {
         headers: { "Authorization": "InvalidFormat token123" },
       });
 
-      const result = MCPJWTValidator.validateMCPRequest(request);
+      const result = (await MCPJWTValidator.validateMCPRequest(request)) as any;
 
       expect(result.valid).toBe(false);
       expect(result.error).toBe("Invalid Authorization format");
     });
 
-    it("should require sub and tenant_id claims", () => {
+    it("should require sub and tenant_id claims", async () => {
       const request = new Request("http://localhost/mcp/test", {
         headers: { "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.e30." },
       });
 
       // This will fail JWT validation, testing claim checking
-      const result = MCPJWTValidator.validateMCPRequest(request);
+      const result = (await MCPJWTValidator.validateMCPRequest(request)) as any;
 
       expect(result.valid).toBe(false);
     });
@@ -246,9 +247,9 @@ describe("Security Hardening", () => {
       let loggedValue: any;
 
       const mockLogs = {
-        put: async (key: string, value: string, options: any) => {
-          loggedKey = key;
-          loggedValue = JSON.parse(value);
+        put: async (..._args: any[]) => {
+          const value = typeof _args[1] === "string" ? _args[1] : "{}";
+          loggedValue = JSON.parse(_args[1] ?? "{}");
         },
       } as any;
 
@@ -272,8 +273,8 @@ describe("Security Hardening", () => {
       let storedOptions: any = {};
 
       const mockLogs = {
-        put: async (key: string, value: string, options: any) => {
-          storedOptions = options;
+        put: async (..._args: any[]) => {
+          storedOptions = _args[2] ?? {};
         },
       } as any;
 
@@ -289,7 +290,7 @@ describe("Security Hardening", () => {
     it("should enforce all three security layers", async () => {
       // JWT validation
       const request = new Request("http://localhost/mcp/test");
-      const jwtValidator = MCPJWTValidator.validateMCPRequest(request);
+      const jwtValidator = (await MCPJWTValidator.validateMCPRequest(request)) as any;
       expect(jwtValidator.valid).toBe(false);
 
       // Tenant isolation
@@ -297,10 +298,10 @@ describe("Security Hardening", () => {
         headers: { "x-tenant-id": "attacker" },
       });
       const jwtPayload = { sub: "user-123", tenant_id: "legitimate" };
-      const tenantValidator = TenantIsolationEnforcer.validateTenantContext(
+      const tenantValidator = (await TenantIsolationEnforcer.validateTenantContext(
         request2,
         jwtPayload
-      );
+      )) as any;
       expect(tenantValidator.valid).toBe(false);
 
       // Credentials in vault (not hardcoded)

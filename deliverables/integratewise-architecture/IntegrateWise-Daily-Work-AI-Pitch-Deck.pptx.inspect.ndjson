@@ -1,0 +1,221 @@
+{"kind":"deck","id":"pr/yjc342","name":"Deck"}
+{"kind":"layout","layoutId":"992c589a-a23c-4193-9e52-de241ae8dc44","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"1e6a97a8-b3d8-455b-a382-050d0339a1a8","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/ea2idx","slide":1,"title":"INTEGRATEWISE","textShapes":8}
+{"kind":"textbox","id":"sh/jedkrydg","slide":1,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/4fml03e1","slide":1,"text":"DAILY WORK AI","textPreview":"DAILY WORK AI","textChars":13,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/5gv2t8vm","slide":1,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/61432dw7","slide":1,"text":"Your work,\nready for you.","textPreview":"Your work, | ready for you.","textChars":25,"textLines":2,"bbox":[72,165,650,160]}
+{"kind":"textbox","id":"sh/r2dkvids","slide":1,"text":"IntegrateWise connects the tools your team already uses and has the hard lifting done before you start the day.","textPreview":"IntegrateWise connects the tools your team already uses and has the hard lifting done before you start the day.","textChars":111,"textLines":1,"bbox":[76,390,610,78]}
+{"kind":"shape","id":"sh/s3ml43ex","slide":1,"bbox":[76,510,130,6]}
+{"kind":"textbox","id":"sh/t4v2x8vi","slide":1,"text":"THE HARD LIFTING, HANDLED. YOU STAY IN CONTROL.","textPreview":"THE HARD LIFTING, HANDLED. YOU STAY IN CONTROL.","textChars":47,"textLines":1,"bbox":[76,537,510,20]}
+{"kind":"shape","id":"sh/m50jq9wn","slide":1,"bbox":[832,142,300,300]}
+{"kind":"shape","id":"sh/n6tkjex8","slide":1,"bbox":[878,188,208,208]}
+{"kind":"shape","id":"sh/ja9wzi58","slide":1,"bbox":[924,234,116,116]}
+{"kind":"textbox","id":"sh/i90fqdon","slide":1,"text":"READY","textPreview":"READY","textChars":5,"textLines":1,"bbox":[933,275,98,20]}
+{"kind":"textbox","id":"sh/5cry1sne","slide":1,"text":"Start with the work\nalready prepared.","textPreview":"Start with the work | already prepared.","textChars":37,"textLines":2,"bbox":[824,493,320,48]}
+{"kind":"notes","id":"nt/ea2idx","slide":1,"text":""}
+{"kind":"slide","id":"sl/igbmf2","slide":2,"title":"INTEGRATEWISE","textShapes":14}
+{"kind":"textbox","id":"sh/x4nqpkbq","slide":2,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/a1w7upcf","slide":2,"text":"THE DAILY GRIND","textPreview":"THE DAILY GRIND","textChars":15,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/b258nut0","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/ofepsfu9","slide":2,"text":"Too much of the day is spent\nfinding the work.","textPreview":"Too much of the day is spent | finding the work.","textChars":46,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/90nqlkbu","slide":2,"text":"People are the bridge between their tools—rebuilding context, checking status, and trying not to miss what changed.","textPreview":"People are the bridge between their tools—rebuilding context, checking status, and trying not to miss what changed.","textChars":115,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/mdw7q5c3","slide":2,"bbox":[72,312,344,226]}
+{"kind":"shape","id":"sh/ne58jato","slide":2,"bbox":[92,332,34,4]}
+{"kind":"textbox","id":"sh/8by94jad","slide":2,"text":"SEARCH","textPreview":"SEARCH","textChars":6,"textLines":1,"bbox":[92,346,304,18]}
+{"kind":"textbox","id":"sh/twrqx4by","slide":2,"text":"Where did I see that?","textPreview":"Where did I see that?","textChars":21,"textLines":1,"bbox":[92,376,304,48]}
+{"kind":"textbox","id":"sh/p43edcry","slide":2,"text":"A question sends people through CRM, email, chat, notes, support, and spreadsheets.","textPreview":"A question sends people through CRM, email, chat, notes, support, and spreadsheets.","textChars":83,"textLines":1,"bbox":[92,436,304,84]}
+{"kind":"shape","id":"sh/o3uxk7qd","slide":2,"bbox":[468,312,344,226]}
+{"kind":"shape","id":"sh/32lwb29s","slide":2,"bbox":[488,332,34,4]}
+{"kind":"textbox","id":"sh/21cfix87","slide":2,"text":"REBUILD","textPreview":"REBUILD","textChars":7,"textLines":1,"bbox":[488,346,304,18]}
+{"kind":"textbox","id":"sh/10je9srm","slide":2,"text":"What happened yesterday?","textPreview":"What happened yesterday?","textChars":24,"textLines":1,"bbox":[488,376,304,48]}
+{"kind":"textbox","id":"sh/gzaxgnqh","slide":2,"text":"A task switch or day away means manually reconstructing the thread of work.","textPreview":"A task switch or day away means manually reconstructing the thread of work.","textChars":75,"textLines":1,"bbox":[488,436,304,84]}
+{"kind":"shape","id":"sh/fy1w7i9w","slide":2,"bbox":[864,312,344,226]}
+{"kind":"shape","id":"sh/exsved8b","slide":2,"bbox":[884,332,34,4]}
+{"kind":"textbox","id":"sh/lwnylwr6","slide":2,"text":"REPEAT","textPreview":"REPEAT","textChars":6,"textLines":1,"bbox":[884,346,304,18]}
+{"kind":"textbox","id":"sh/0vexsrql","slide":2,"text":"What needs follow-through?","textPreview":"What needs follow-through?","textChars":26,"textLines":1,"bbox":[884,376,304,48]}
+{"kind":"textbox","id":"sh/kzmhovyx","slide":2,"text":"The same information gathering, drafting, and checking is repeated again and again.","textPreview":"The same information gathering, drafting, and checking is repeated again and again.","textChars":83,"textLines":1,"bbox":[884,436,304,84]}
+{"kind":"notes","id":"nt/igbmf2","slide":2,"text":""}
+{"kind":"slide","id":"sl/smxzde","slide":3,"title":"INTEGRATEWISE","textShapes":14}
+{"kind":"textbox","id":"sh/9o3y1gf6","slide":3,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/mlsz61gv","slide":3,"text":"A BETTER START TO THE DAY","textPreview":"A BETTER START TO THE DAY","textChars":25,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/nm1gz6x0","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/wbuhcbex","slide":3,"text":"I showed up.\nThe hard work was already in progress.","textPreview":"I showed up. | The hard work was already in progress.","textChars":51,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/xc3y5gfi","slide":3,"text":"IntegrateWise prepares the work around the user so they can spend their energy on judgment—not reconstruction.","textPreview":"IntegrateWise prepares the work around the user so they can spend their energy on judgment—not reconstruction.","textChars":110,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/apczalwr","slide":3,"bbox":[72,322,246,154]}
+{"kind":"textbox","id":"sh/balg36xc","slide":3,"text":"MORNING","textPreview":"MORNING","textChars":7,"textLines":1,"bbox":[92,346,200,18]}
+{"kind":"textbox","id":"sh/cfqh0ryd","slide":3,"text":"What changed? What needs me?","textPreview":"What changed? What needs me?","textChars":28,"textLines":1,"bbox":[92,385,205,54]}
+{"kind":"shape","id":"sh/dgjytwfy","slide":3,"bbox":[354,322,246,154]}
+{"kind":"textbox","id":"sh/9wzaxonq","slide":3,"text":"PREPARING","textPreview":"PREPARING","textChars":9,"textLines":1,"bbox":[374,346,200,18]}
+{"kind":"textbox","id":"sh/ovq9ojm5","slide":3,"text":"Everything for this work item, together.","textPreview":"Everything for this work item, together.","textChars":40,"textLines":1,"bbox":[374,385,205,54]}
+{"kind":"shape","id":"sh/nuhsve5k","slide":3,"bbox":[636,322,246,154]}
+{"kind":"textbox","id":"sh/mt8rm94z","slide":3,"text":"DECIDING","textPreview":"DECIDING","textChars":8,"textLines":1,"bbox":[656,346,200,18]}
+{"kind":"textbox","id":"sh/xkja1onm","slide":3,"text":"The signal, the evidence, the context.","textPreview":"The signal, the evidence, the context.","textChars":38,"textLines":1,"bbox":[656,385,205,54]}
+{"kind":"shape","id":"sh/wjqtsjmh","slide":3,"bbox":[918,322,246,154]}
+{"kind":"textbox","id":"sh/bihsze5w","slide":3,"text":"RETURNING","textPreview":"RETURNING","textChars":9,"textLines":1,"bbox":[938,346,200,18]}
+{"kind":"textbox","id":"sh/ax8bqt4b","slide":3,"text":"Where you left off—plus what changed.","textPreview":"Where you left off—plus what changed.","textChars":37,"textLines":1,"bbox":[938,385,205,54]}
+{"kind":"textbox","id":"sh/loja58ny","slide":3,"text":"Less hunting. Less context rebuilding. More time for the call only a person can make.","textPreview":"Less hunting. Less context rebuilding. More time for the call only a person can make.","textChars":85,"textLines":1,"bbox":[172,545,940,28]}
+{"kind":"notes","id":"nt/smxzde","slide":3,"text":""}
+{"kind":"slide","id":"sl/mp7vs2","slide":4,"title":"INTEGRATEWISE","textShapes":18}
+{"kind":"textbox","id":"sh/t036hk7m","slide":4,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/6xsnm58v","slide":4,"text":"THE HARD LIFTING","textPreview":"THE HARD LIFTING","textChars":16,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/7y1ofapg","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/kva5kvqp","slide":4,"text":"AI does the lifting\naround the work.","textPreview":"AI does the lifting | around the work.","textChars":36,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/lwj6d07a","slide":4,"text":"It is not another chatbot to brief. It is the quiet preparation that makes each task easier to start and easier to finish.","textPreview":"It is not another chatbot to brief. It is the quiet preparation that makes each task easier to start and easier to finish.","textChars":122,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/ytsnil8z","slide":4,"bbox":[72,294,350,102]}
+{"kind":"textbox","id":"sh/ju1obqpk","slide":4,"text":"FIND","textPreview":"FIND","textChars":4,"textLines":1,"bbox":[92,314,105,18]}
+{"kind":"textbox","id":"sh/wrq5gvqt","slide":4,"text":"Bring the right information together.","textPreview":"Bring the right information together.","textChars":37,"textLines":1,"bbox":[92,344,295,30]}
+{"kind":"shape","id":"sh/xsj6907e","slide":4,"bbox":[454,294,350,102]}
+{"kind":"textbox","id":"sh/ps3adgna","slide":4,"text":"REMEMBER","textPreview":"REMEMBER","textChars":8,"textLines":1,"bbox":[474,314,105,18]}
+{"kind":"textbox","id":"sh/oru9kbm5","slide":4,"text":"Keep the thread when work gets interrupted.","textPreview":"Keep the thread when work gets interrupted.","textChars":43,"textLines":1,"bbox":[474,344,295,30]}
+{"kind":"shape","id":"sh/nqlsb65k","slide":4,"bbox":[836,294,350,102]}
+{"kind":"textbox","id":"sh/2pcri14z","slide":4,"text":"NOTICE","textPreview":"NOTICE","textChars":6,"textLines":1,"bbox":[856,314,105,18]}
+{"kind":"textbox","id":"sh/1o3a9gne","slide":4,"text":"Surface the change that deserves attention.","textPreview":"Surface the change that deserves attention.","textChars":43,"textLines":1,"bbox":[856,344,295,30]}
+{"kind":"shape","id":"sh/0nu9gbmt","slide":4,"bbox":[72,426,350,102]}
+{"kind":"textbox","id":"sh/f2187658","slide":4,"text":"ORGANIZE","textPreview":"ORGANIZE","textChars":8,"textLines":1,"bbox":[92,446,105,18]}
+{"kind":"textbox","id":"sh/e1sre14n","slide":4,"text":"Prepare the context for the task at hand.","textPreview":"Prepare the context for the task at hand.","textChars":41,"textLines":1,"bbox":[92,476,295,30]}
+{"kind":"shape","id":"sh/d0jq5wni","slide":4,"bbox":[454,426,350,102]}
+{"kind":"textbox","id":"sh/sza9crmx","slide":4,"text":"DRAFT","textPreview":"DRAFT","textChars":5,"textLines":1,"bbox":[474,446,105,18]}
+{"kind":"textbox","id":"sh/43e9srut","slide":4,"text":"Start at 70%, grounded in real work.","textPreview":"Start at 70%, grounded in real work.","textChars":36,"textLines":1,"bbox":[474,476,295,30]}
+{"kind":"shape","id":"sh/54na1wvy","slide":4,"bbox":[836,426,350,102]}
+{"kind":"textbox","id":"sh/ihwrq1cn","slide":4,"text":"TRACK","textPreview":"TRACK","textChars":5,"textLines":1,"bbox":[856,446,105,18]}
+{"kind":"textbox","id":"sh/ji5szmd8","slide":4,"text":"Make pending work and follow-through visible.","textPreview":"Make pending work and follow-through visible.","textChars":45,"textLines":1,"bbox":[856,476,295,30]}
+{"kind":"textbox","id":"sh/wfu9oruh","slide":4,"text":"The user does not need to prompt the AI to rediscover the work. The context is already there.","textPreview":"The user does not need to prompt the AI to rediscover the work. The context is already there.","textChars":93,"textLines":1,"bbox":[72,596,830,22]}
+{"kind":"notes","id":"nt/mp7vs2","slide":4,"text":""}
+{"kind":"slide","id":"sl/cxgw1d","slide":5,"title":"INTEGRATEWISE","textShapes":16}
+{"kind":"textbox","id":"sh/q14fa5sj","slide":5,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/d4fel0ru","slide":5,"text":"PEOPLE STAY IN CONTROL","textPreview":"PEOPLE STAY IN CONTROL","textChars":22,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/s36xcvap","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/3edwfqts","slide":5,"text":"Useful AI does not run\nthe work on its own.","textPreview":"Useful AI does not run | the work on its own.","textChars":43,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/id4v6ls7","slide":5,"text":"It reads, connects, remembers, notices, and suggests. The user decides what happens next.","textPreview":"It reads, connects, remembers, notices, and suggests. The user decides what happens next.","textChars":89,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/50veh0by","slide":5,"bbox":[72,306,520,246]}
+{"kind":"shape","id":"sh/4fmx8vad","slide":5,"bbox":[688,306,520,246]}
+{"kind":"textbox","id":"sh/naxwru9c","slide":5,"text":"AI CAN","textPreview":"AI CAN","textChars":6,"textLines":1,"bbox":[98,336,160,18]}
+{"kind":"textbox","id":"sh/29ofipsr","slide":5,"text":"AI NEVER","textPreview":"AI NEVER","textChars":8,"textLines":1,"bbox":[714,336,160,18]}
+{"kind":"shape","id":"sh/4bmhsne1","slide":5,"bbox":[98,378,290,28]}
+{"kind":"textbox","id":"sh/5cvi1sf6","slide":5,"text":"Surface a change","textPreview":"Surface a change","textChars":16,"textLines":1,"bbox":[108,383,270,20]}
+{"kind":"shape","id":"sh/i94zqdwv","slide":5,"bbox":[98,414,290,28]}
+{"kind":"textbox","id":"sh/jad0zixg","slide":5,"text":"Assemble context","textPreview":"Assemble context","textChars":16,"textLines":1,"bbox":[108,419,270,20]}
+{"kind":"shape","id":"sh/wn2ho3yp","slide":5,"bbox":[98,450,290,28]}
+{"kind":"textbox","id":"sh/h8vix8fa","slide":5,"text":"Prepare a draft","textPreview":"Prepare a draft","textChars":15,"textLines":1,"bbox":[108,455,270,20]}
+{"kind":"shape","id":"sh/ulkzmdgj","slide":5,"bbox":[98,486,290,28]}
+{"kind":"textbox","id":"sh/vmt0vyx4","slide":5,"text":"Track follow-through","textPreview":"Track follow-through","textChars":20,"textLines":1,"bbox":[108,491,270,20]}
+{"kind":"shape","id":"sh/8j2hk3yt","slide":5,"bbox":[714,378,290,28]}
+{"kind":"textbox","id":"sh/9kbit8fe","slide":5,"text":"Send without approval","textPreview":"Send without approval","textChars":21,"textLines":1,"bbox":[724,383,270,20]}
+{"kind":"shape","id":"sh/p4j6103q","slide":5,"bbox":[714,414,290,28]}
+{"kind":"textbox","id":"sh/o3ap8vm5","slide":5,"text":"Change records","textPreview":"Change records","textChars":14,"textLines":1,"bbox":[724,419,270,20]}
+{"kind":"shape","id":"sh/321ozqlk","slide":5,"bbox":[714,450,290,28]}
+{"kind":"textbox","id":"sh/21s76l4z","slide":5,"text":"Make the decision","textPreview":"Make the decision","textChars":17,"textLines":1,"bbox":[724,455,270,20]}
+{"kind":"shape","id":"sh/10j6xg3u","slide":5,"bbox":[714,486,290,28]}
+{"kind":"textbox","id":"sh/gzap4bm9","slide":5,"text":"Hide uncertainty","textPreview":"Hide uncertainty","textChars":16,"textLines":1,"bbox":[724,491,270,20]}
+{"kind":"textbox","id":"sh/fyhovqlo","slide":5,"text":"Nothing is sent, changed, or run without explicit user approval.","textPreview":"Nothing is sent, changed, or run without explicit user approval.","textChars":64,"textLines":1,"bbox":[210,596,860,23]}
+{"kind":"notes","id":"nt/cxgw1d","slide":5,"text":""}
+{"kind":"slide","id":"sl/sxwl0x","slide":6,"title":"INTEGRATEWISE","textShapes":13}
+{"kind":"textbox","id":"sh/mxojutsz","slide":6,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/90f25ora","slide":6,"text":"ONE WORK ITEM, READY","textPreview":"ONE WORK ITEM, READY","textChars":20,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/8z61wjq5","slide":6,"text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/v2hk7y9g","slide":6,"text":"Open the work.\nEverything relevant is already there.","textPreview":"Open the work. | Everything relevant is already there.","textChars":52,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/a1ojyt8v","slide":6,"text":"The product turns scattered updates into a prepared place to understand, decide, and follow through.","textPreview":"The product turns scattered updates into a prepared place to understand, decide, and follow through.","textChars":100,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/x4z298rm","slide":6,"bbox":[72,305,550,252]}
+{"kind":"textbox","id":"sh/w3q103q1","slide":6,"text":"ACME RENEWAL","textPreview":"ACME RENEWAL","textChars":12,"textLines":1,"bbox":[98,330,220,18]}
+{"kind":"textbox","id":"sh/j6hkbi9s","slide":6,"text":"Risk increased overnight","textPreview":"Risk increased overnight","textChars":24,"textLines":1,"bbox":[98,367,350,28]}
+{"kind":"textbox","id":"sh/i58j2d87","slide":6,"text":"Executive engagement is down. Support activity increased. The last meeting noted an unresolved adoption concern.","textPreview":"Executive engagement is down. Support activity increased. The last meeting noted an unresolved adoption concern.","textChars":112,"textLines":1,"bbox":[98,415,438,54]}
+{"kind":"shape","id":"sh/4nmd4r2d","slide":6,"bbox":[98,500,130,28]}
+{"kind":"textbox","id":"sh/povuxwji","slide":6,"text":"See the evidence","textPreview":"See the evidence","textChars":16,"textLines":1,"bbox":[108,505,110,20]}
+{"kind":"shape","id":"sh/2lkb2hk7","slide":6,"bbox":[684,305,524,252]}
+{"kind":"textbox","id":"sh/3mdcvm1s","slide":6,"text":"PREPARED FOR YOU","textPreview":"PREPARED FOR YOU","textChars":16,"textLines":1,"bbox":[710,330,220,18]}
+{"kind":"textbox","id":"sh/crmd8b29","slide":6,"text":"Executive follow-up draft","textPreview":"Executive follow-up draft","textChars":25,"textLines":1,"bbox":[710,367,350,28]}
+{"kind":"textbox","id":"sh/dsvu1gju","slide":6,"text":"A context-aware starting point based on recent meetings, engagement, and support history.","textPreview":"A context-aware starting point based on recent meetings, engagement, and support history.","textChars":89,"textLines":1,"bbox":[710,415,430,48]}
+{"kind":"shape","id":"sh/qp4v61k3","slide":6,"bbox":[710,500,150,28]}
+{"kind":"textbox","id":"sh/rqdcz61o","slide":6,"text":"Review the draft","textPreview":"Review the draft","textChars":16,"textLines":1,"bbox":[720,505,130,20]}
+{"kind":"notes","id":"nt/sxwl0x","slide":6,"text":""}
+{"kind":"slide","id":"sl/p3718j","slide":7,"title":"INTEGRATEWISE","textShapes":12}
+{"kind":"textbox","id":"sh/jehojils","slide":7,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/kfqpcnmd","slide":7,"text":"YOUR TOOLS, ONE PREPARED WORKSPACE","textPreview":"YOUR TOOLS, ONE PREPARED WORKSPACE","textChars":34,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/5gz6ls3y","slide":7,"text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/a9o76t4b","slide":7,"text":"Keep the tools.\nLose the scavenger hunt.","textPreview":"Keep the tools. | Lose the scavenger hunt.","textChars":40,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/vaxofy5w","slide":7,"text":"IntegrateWise works with the systems already in use. The user sees the connected work, not the integration mechanics.","textPreview":"IntegrateWise works with the systems already in use. The user sees the connected work, not the integration mechanics.","textChars":117,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/wb6p83m1","slide":7,"bbox":[188,326,212,44]}
+{"kind":"textbox","id":"sh/xcf6h83m","slide":7,"text":"CRM","textPreview":"CRM","textChars":3,"textLines":1,"bbox":[198,331,192,36]}
+{"kind":"shape","id":"sh/u5s7ix4f","slide":7,"bbox":[492,326,212,44]}
+{"kind":"textbox","id":"sh/f618r2l0","slide":7,"text":"Email","textPreview":"Email","textChars":5,"textLines":1,"bbox":[502,331,192,36]}
+{"kind":"shape","id":"sh/3e1o76ho","slide":7,"bbox":[706,347,90,2]}
+{"kind":"shape","id":"sh/2dsnylg3","slide":7,"bbox":[796,326,212,44]}
+{"kind":"textbox","id":"sh/pgj69gzu","slide":7,"text":"Chat","textPreview":"Chat","textChars":4,"textLines":1,"bbox":[806,331,192,36]}
+{"kind":"shape","id":"sh/4fa50by9","slide":7,"bbox":[188,408,212,44]}
+{"kind":"textbox","id":"sh/r2lobqh0","slide":7,"text":"Support","textPreview":"Support","textChars":7,"textLines":1,"bbox":[198,413,192,36]}
+{"kind":"shape","id":"sh/q1cn2lgf","slide":7,"bbox":[492,408,212,44]}
+{"kind":"textbox","id":"sh/d436d0zq","slide":7,"text":"Notes","textPreview":"Notes","textChars":5,"textLines":1,"bbox":[502,413,192,36]}
+{"kind":"shape","id":"sh/c3u54vyl","slide":7,"bbox":[706,429,90,2]}
+{"kind":"shape","id":"sh/z6lofqhw","slide":7,"bbox":[796,408,212,44]}
+{"kind":"textbox","id":"sh/e5c765gb","slide":7,"text":"Calendar","textPreview":"Calendar","textChars":8,"textLines":1,"bbox":[806,413,192,36]}
+{"kind":"shape","id":"sh/a1gre90j","slide":7,"bbox":[506,496,268,64]}
+{"kind":"textbox","id":"sh/b2p87u14","slide":7,"text":"YOUR WORK, READY","textPreview":"YOUR WORK, READY","textChars":16,"textLines":1,"bbox":[526,519,228,20]}
+{"kind":"notes","id":"nt/p3718j","slide":7,"text":""}
+{"kind":"slide","id":"sl/ndqtgb","slide":8,"title":"INTEGRATEWISE","textShapes":13}
+{"kind":"textbox","id":"sh/47698jyx","slide":8,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/36x8fehc","slide":8,"text":"THE VALUE PEOPLE FEEL","textPreview":"THE VALUE PEOPLE FEEL","textChars":21,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/i5or69gr","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/dczqlofe","slide":8,"text":"Make the day easier\nwithout asking people to change how they work.","textPreview":"Make the day easier | without asking people to change how they work.","textChars":66,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/sbq9cjyt","slide":8,"text":"The first value should be visible with a single role, a single workflow, and a single connected source of truth.","textPreview":"The first value should be visible with a single role, a single workflow, and a single connected source of truth.","textChars":112,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/rah8jeho","slide":8,"bbox":[72,304,536,102]}
+{"kind":"shape","id":"sh/q98ra9g3","slide":8,"bbox":[92,324,34,4]}
+{"kind":"textbox","id":"sh/10zqpofq","slide":8,"text":"START READY","textPreview":"START READY","textChars":11,"textLines":1,"bbox":[92,338,496,18]}
+{"kind":"textbox","id":"sh/0zq9g3y5","slide":8,"text":"Stop spending the first hour getting oriented.","textPreview":"Stop spending the first hour getting oriented.","textChars":46,"textLines":1,"bbox":[92,368,496,48]}
+{"kind":"shape","id":"sh/2p8rud47","slide":8,"bbox":[92,428,496,-40]}
+{"kind":"shape","id":"sh/nqhs3ilc","slide":8,"bbox":[640,304,536,102]}
+{"kind":"shape","id":"sh/orq9wnmx","slide":8,"bbox":[660,324,34,4]}
+{"kind":"textbox","id":"sh/psza5s3i","slide":8,"text":"MISS LESS","textPreview":"MISS LESS","textChars":9,"textLines":1,"bbox":[660,338,496,18]}
+{"kind":"textbox","id":"sh/at8ryx43","slide":8,"text":"See the change or risk before it becomes a surprise.","textPreview":"See the change or risk before it becomes a surprise.","textChars":52,"textLines":1,"bbox":[660,368,496,48]}
+{"kind":"shape","id":"sh/buhs72lo","slide":8,"bbox":[660,428,496,-40]}
+{"kind":"shape","id":"sh/cvq90nm9","slide":8,"bbox":[72,436,536,102]}
+{"kind":"shape","id":"sh/xwja9s3u","slide":8,"bbox":[92,456,34,4]}
+{"kind":"textbox","id":"sh/6xormt4z","slide":8,"text":"MOVE FASTER","textPreview":"MOVE FASTER","textChars":11,"textLines":1,"bbox":[92,470,496,18]}
+{"kind":"textbox","id":"sh/ryx8vyl4","slide":8,"text":"Start with the context and draft already prepared.","textPreview":"Start with the context and draft already prepared.","textChars":50,"textLines":1,"bbox":[92,500,496,48]}
+{"kind":"shape","id":"sh/v2to3u1w","slide":8,"bbox":[92,560,496,-40]}
+{"kind":"shape","id":"sh/u1k7upkr","slide":8,"bbox":[640,436,536,102]}
+{"kind":"shape","id":"sh/h4b654j2","slide":8,"bbox":[660,456,34,4]}
+{"kind":"textbox","id":"sh/w32pwz2h","slide":8,"text":"STAY IN CONTROL","textPreview":"STAY IN CONTROL","textChars":15,"textLines":1,"bbox":[660,470,496,18]}
+{"kind":"textbox","id":"sh/7etozu10","slide":8,"text":"Review every recommendation before anything happens.","textPreview":"Review every recommendation before anything happens.","textChars":52,"textLines":1,"bbox":[660,500,496,48]}
+{"kind":"shape","id":"sh/md0nqpkf","slide":8,"bbox":[660,560,496,-40]}
+{"kind":"notes","id":"nt/ndqtgb","slide":8,"text":""}
+{"kind":"slide","id":"sl/7o469m","slide":9,"title":"INTEGRATEWISE","textShapes":18}
+{"kind":"textbox","id":"sh/ozixobq5","slide":9,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/ny9gv69k","slide":9,"text":"START NARROW, PROVE THE RELIEF","textPreview":"START NARROW, PROVE THE RELIEF","textChars":30,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/2x0fm18z","slide":9,"text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/1wretwre","slide":9,"text":"One role. One connected tool.\nOne daily pain made lighter.","textPreview":"One role. One connected tool. | One daily pain made lighter.","textChars":58,"textLines":2,"bbox":[72,94,880,92]}
+{"kind":"textbox","id":"sh/gbixkrqt","slide":9,"text":"Start with the workflow users repeat every day, prove that they come back tomorrow, then expand from real work.","textPreview":"Start with the workflow users repeat every day, prove that they come back tomorrow, then expand from real work.","textChars":111,"textLines":1,"bbox":[72,198,920,44]}
+{"kind":"shape","id":"sh/fa9wrm9o","slide":9,"bbox":[72,324,240,178]}
+{"kind":"textbox","id":"sh/e9gfi183","slide":9,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[94,348,45,18]}
+{"kind":"textbox","id":"sh/t87epwri","slide":9,"text":"Connect","textPreview":"Connect","textChars":7,"textLines":1,"bbox":[94,383,180,24]}
+{"kind":"textbox","id":"sh/s7yxgrqx","slide":9,"text":"Bring in the one source the role already trusts.","textPreview":"Bring in the one source the role already trusts.","textChars":48,"textLines":1,"bbox":[94,423,188,48]}
+{"kind":"shape","id":"sh/i1cz6tsj","slide":9,"bbox":[312,412,44,2]}
+{"kind":"shape","id":"sh/j2lgfy94","slide":9,"bbox":[356,324,240,178]}
+{"kind":"textbox","id":"sh/4nuh83qp","slide":9,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[378,348,45,18]}
+{"kind":"textbox","id":"sh/5o3yh8ru","slide":9,"text":"Prepare","textPreview":"Prepare","textChars":7,"textLines":1,"bbox":[378,383,180,24]}
+{"kind":"textbox","id":"sh/uxsf2ts7","slide":9,"text":"Show the account, project, or issue with changes assembled.","textPreview":"Show the account, project, or issue with changes assembled.","textChars":59,"textLines":1,"bbox":[378,423,188,48]}
+{"kind":"shape","id":"sh/vy1gby9s","slide":9,"bbox":[596,412,44,2]}
+{"kind":"shape","id":"sh/wzax43ad","slide":9,"bbox":[640,324,240,178]}
+{"kind":"textbox","id":"sh/h0jydory","slide":9,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[662,348,45,18]}
+{"kind":"textbox","id":"sh/mt8fy9sb","slide":9,"text":"Notice","textPreview":"Notice","textChars":6,"textLines":1,"bbox":[662,383,180,24]}
+{"kind":"textbox","id":"sh/7u1g7e9w","slide":9,"text":"Surface a small number of useful signals.","textPreview":"Surface a small number of useful signals.","textChars":41,"textLines":1,"bbox":[662,423,188,48]}
+{"kind":"shape","id":"sh/byxwfapo","slide":9,"bbox":[880,412,44,2]}
+{"kind":"shape","id":"sh/adov6583","slide":9,"bbox":[924,324,240,178]}
+{"kind":"textbox","id":"sh/x0fehk7u","slide":9,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[946,348,45,18]}
+{"kind":"textbox","id":"sh/cz6d8fq9","slide":9,"text":"Draft","textPreview":"Draft","textChars":5,"textLines":1,"bbox":[946,383,180,24]}
+{"kind":"textbox","id":"sh/z2hwjupk","slide":9,"text":"Prepare a reviewable next step from that context.","textPreview":"Prepare a reviewable next step from that context.","textChars":49,"textLines":1,"bbox":[946,423,188,48]}
+{"kind":"textbox","id":"sh/y1ovap8z","slide":9,"text":"The proof is simple: would this person open it tomorrow morning?","textPreview":"The proof is simple: would this person open it tomorrow morning?","textChars":64,"textLines":1,"bbox":[200,572,880,26]}
+{"kind":"notes","id":"nt/7o469m","slide":9,"text":""}
+{"kind":"slide","id":"sl/lwfyni","slide":10,"title":"INTEGRATEWISE","textShapes":7}
+{"kind":"textbox","id":"sh/54r6x4n6","slide":10,"text":"INTEGRATEWISE","textPreview":"INTEGRATEWISE","textChars":13,"textLines":1,"bbox":[72,30,150,18]}
+{"kind":"textbox","id":"sh/ih0nm94f","slide":10,"text":"THE CLOSE","textPreview":"THE CLOSE","textChars":9,"textLines":1,"bbox":[255,30,520,18]}
+{"kind":"textbox","id":"sh/ji9ove50","slide":10,"text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1152,30,56,18]}
+{"kind":"textbox","id":"sh/s725sjmh","slide":10,"text":"Your work,\nready for you.","textPreview":"Your work, | ready for you.","textChars":25,"textLines":2,"bbox":[72,144,620,130]}
+{"kind":"textbox","id":"sh/t8b61on2","slide":10,"text":"The hard lifting, handled.\nYou stay in control.","textPreview":"The hard lifting, handled. | You stay in control.","textChars":47,"textLines":2,"bbox":[76,336,520,64]}
+{"kind":"shape","id":"sh/65knq94r","slide":10,"bbox":[76,464,130,6]}
+{"kind":"textbox","id":"sh/r6toze5c","slide":10,"text":"CONNECT YOUR TOOLS. START WITH THE WORK ALREADY PREPARED.","textPreview":"CONNECT YOUR TOOLS. START WITH THE WORK ALREADY PREPARED.","textChars":57,"textLines":1,"bbox":[76,496,605,22]}
+{"kind":"shape","id":"sh/8by5gfmd","slide":10,"bbox":[900,172,210,210]}
+{"kind":"shape","id":"sh/9c76pkny","slide":10,"bbox":[938,210,134,134]}
+{"kind":"textbox","id":"sh/5wjyd072","slide":10,"text":"READY\nWORK","textPreview":"READY | WORK","textChars":10,"textLines":2,"bbox":[948,253,114,40]}
+{"kind":"notes","id":"nt/lwfyni","slide":10,"text":""}
