@@ -2,36 +2,31 @@
  * Accounts View — Grid / List / Kanban by health status
  * CSM Intelligence L1 Workspace — Clean, work-focused, no AI noise.
  */
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Grid3x3,
   List,
   KanbanSquare,
   Filter,
-  Download,
   Plus,
   TrendingUp,
   TrendingDown,
   Clock,
-  ChevronDown,
-  ExternalLink,
   MoreHorizontal,
   X,
-  HeartPulse,
-  Users,
-  BarChart3,
-  Bot,
 } from "lucide-react";
 import { getHealthColor, getHealthLabel, type CSMAccount } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
-import { openTwinWorkbench } from "@/lib/twin-handoff";
+import { useActiveContext } from "@/components/l1/workbench/active-context-provider";
+import { TwinPlacement } from "@/components/l1/workbench/twin-placement";
 import type { EngagementLog } from "./csm-intelligence-data";
 
 type ViewLayout = "grid" | "list" | "kanban";
 
 export function AccountsView() {
   const { data: allAccounts, isLoading, error } = useWorkspaceEntities<CSMAccount>("account");
+  const { publishContext } = useActiveContext();
   const [layout, setLayout] = useState<ViewLayout>("grid");
   const [search, setSearch] = useState("");
   const [tierFilter, setTierFilter] = useState<string>("all");
@@ -56,6 +51,18 @@ export function AccountsView() {
   }, [allAccounts, search, tierFilter, healthFilter]);
 
   const totalARR = filtered.reduce((s, a) => s + (a.arr || 0), 0);
+
+  useEffect(() => {
+    publishContext({
+      route: "/work/accounts",
+      viewId: "accounts",
+      eventType: "view.opened",
+      metadata: {
+        workState: layout,
+        source: "account-success",
+      },
+    });
+  }, [layout, publishContext]);
 
   if (isLoading)
     return (
@@ -464,10 +471,29 @@ function AccountDetailDrawer({
   onClose: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<"overview" | "health" | "activity">("overview");
+  const { publishContext } = useActiveContext();
   const { data: engagements } = useWorkspaceEntities<EngagementLog>("engagement_log");
   const accountEngagements = engagements
     .filter((e) => e.account === acc.name || e.account === acc.id)
     .sort((a, b) => new Date(b.engagementDate).getTime() - new Date(a.engagementDate).getTime());
+
+  useEffect(() => {
+    publishContext({
+      route: "/work/accounts",
+      viewId: "accounts",
+      contextType: "account",
+      contextId: acc.id,
+      entityType: "account",
+      entityId: acc.id,
+      eventType: "entity.focused",
+      metadata: {
+        entityName: acc.name,
+        workState: getHealthLabel(acc.healthScore).toLowerCase().replace(/\s+/g, "-"),
+        source: "account-success",
+      },
+    });
+  }, [acc.healthScore, acc.id, acc.name, publishContext]);
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
@@ -487,23 +513,6 @@ function AccountDetailDrawer({
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => {
-                  openTwinWorkbench({
-                    entityId: acc.id,
-                    entityType: "account",
-                    entityName: acc.name,
-                    domain: "CTX_CS",
-                    source: "l1",
-                  });
-                  onClose();
-                }}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-iw-slate/5 text-iw-slate hover:bg-iw-forest/10 dark:bg-iw-slate/90/30 dark:text-iw-forest dark:hover:bg-iw-forest/10 transition-colors"
-                title="Open Digital Twin scoped to this account"
-              >
-                <Bot className="w-3.5 h-3.5" />
-                Ask Twin
-              </button>
               <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-secondary">
                 <X className="w-4 h-4" />
               </button>
@@ -524,6 +533,10 @@ function AccountDetailDrawer({
         </div>
 
         <div className="p-6 space-y-6">
+          {activeTab !== "activity" && (
+            <TwinPlacement surface="account.overview.health" anchor={acc.id} maxItems={1} />
+          )}
+
           {activeTab === "overview" && (
             <>
               {/* KPIs */}

@@ -1,115 +1,132 @@
 /**
- * useTwinInterventions — Computes inline Twin interventions
- * based on the active work context.
+ * Reads placement-aware interventions from the Continuity Bridge.
  *
- * This is the UI-side rendering of the Twin cognitive loop:
- *   Active Context → Continuity Bundle → Twin Cognition → Inline Interventions
- *
- * When the runtime is connected, this hook calls the gateway for interventions.
- * The gateway assembles the Continuity Bundle from Spine + Memory + Knowledge
- * and returns the next useful thing for the current context.
+ * There is deliberately no local heuristic fallback. An empty response means
+ * the Workbench stays quiet, which is a valid and often preferable outcome.
  */
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type {
+  TwinIntervention,
+  WorkbenchContextEvent,
+  WorkbenchContinuityResponse,
+} from "@integratewise/types";
+import { resolveWorkbenchContinuity } from "@/lib/continuity-bridge-client";
 import { useActiveContext } from "./active-context-provider";
-import type { TwinIntervention } from "./twin-inline-intervention";
 
-// ─── Hook ────────────────────────────────────────────────────────────────────
+export interface TwinPlacementQuery {
+  surface?: string;
+  anchor?: string;
+  enabled?: boolean;
+}
 
-export function useTwinInterventions(): TwinIntervention[] {
-  const { context } = useActiveContext();
+/**
+ * A work event can have several semantic placements (for example a deal header,
+ * risk callout, and next-step area). Resolve its Continuity Bundle once, then
+ * let each placement filter the same grounded response. This keeps a composed
+ * canvas quiet and avoids multiplying Bridge calls as a view gains slots.
+ */
+type ResolutionCacheEntry = {
+  response?: WorkbenchContinuityResponse | null;
+  pending?: Promise<void>;
+  listeners: Set<(response: WorkbenchContinuityResponse | null) => void>;
+};
 
-  return useMemo(() => {
-    const { activeFocus, canonicalState } = context;
-    const interventions: TwinIntervention[] = [];
+const resolutionCache = new Map<string, ResolutionCacheEntry>();
+const MAX_CACHED_EVENTS = 24;
 
-    // Generate interventions based on the active context
-    // In production, this calls the gateway: POST /api/v1/cognitive/twin/interventions
-    // with the ContinuityBundle assembled from Spine + Memory + Knowledge
+function resolutionKey(event: WorkbenchContextEvent): string {
+  return [event.eventId, event.correlationId || "", event.occurredAt].join(":");
+}
 
-    // NOTICE — something changed that matters
-    if (canonicalState.recentChanges.length > 0) {
-      canonicalState.recentChanges.slice(0, 2).forEach((change, i) => {
-        interventions.push({
-          id: `notice-${i}`,
-          kind: "notice",
-          title: "Twin noticed",
-          body: change,
-        });
-      });
+function trimResolutionCache(): void {
+  while (resolutionCache.size > MAX_CACHED_EVENTS) {
+    const oldest = resolutionCache.entries().next().value as
+      | [string, ResolutionCacheEntry]
+      | undefined;
+    if (!oldest) return;
+    const [key, entry] = oldest;
+    if (entry.pending || entry.listeners.size > 0) return;
+    resolutionCache.delete(key);
+  }
+}
+
+function resolveSharedContinuity(event: WorkbenchContextEvent): ResolutionCacheEntry {
+  const key = resolutionKey(event);
+  let entry = resolutionCache.get(key);
+  if (entry) return entry;
+
+  entry = { listeners: new Set() };
+  resolutionCache.set(key, entry);
+  const currentEntry = entry;
+
+  currentEntry.pending = resolveWorkbenchContinuity(event)
+    .then((response) => {
+      currentEntry.response = response;
+      currentEntry.listeners.forEach((listener) => listener(response));
+    })
+    .catch(() => {
+      // The browser adapter is already deliberately quiet on failures. Keep
+      // this defensive branch for future adapters that may reject directly.
+      currentEntry.response = null;
+      currentEntry.listeners.forEach((listener) => listener(null));
+    })
+    .finally(() => {
+      currentEntry.pending = undefined;
+      trimResolutionCache();
+    });
+
+  trimResolutionCache();
+  return currentEntry;
+}
+
+function shouldResolve(eventType: string): boolean {
+  // Opening a view is a valid prefetch moment. The Bridge still owns the
+  // rendering decision: it may return an empty intervention list, which keeps
+  // the canvas quiet while allowing prepared work to appear on arrival.
+  return Boolean(eventType);
+}
+
+function matchesPlacement(intervention: TwinIntervention, query: TwinPlacementQuery): boolean {
+  if (!query.surface) return true;
+  if (intervention.placement.surface !== query.surface) return false;
+  return !query.anchor || !intervention.placement.anchor || intervention.placement.anchor === query.anchor;
+}
+
+/**
+ * Returns only grounded interventions matching a semantic Workbench slot.
+ * Views may call it without a slot during migration, but new work should always
+ * supply one so intelligence appears with the work it concerns.
+ */
+export function useTwinInterventions(query: TwinPlacementQuery = {}): TwinIntervention[] {
+  const { latestEvent } = useActiveContext();
+  const [response, setResponse] = useState<WorkbenchContinuityResponse | null>(null);
+  const eventKey = useMemo(
+    () => resolutionKey(latestEvent),
+    [latestEvent.correlationId, latestEvent.eventId, latestEvent.occurredAt]
+  );
+
+  useEffect(() => {
+    if (query.enabled === false || !shouldResolve(latestEvent.eventType)) {
+      setResponse(null);
+      return;
     }
 
-    // EXPLAIN — why it changed, with evidence
-    if (canonicalState.previousDecisions.length > 0) {
-      interventions.push({
-        id: "explain-context",
-        kind: "explain",
-        title: "Why this matters",
-        body: canonicalState.previousDecisions[0],
-      });
-    }
+    setResponse(null);
+    const entry = resolveSharedContinuity(latestEvent);
+    const receive = (next: WorkbenchContinuityResponse | null) => setResponse(next);
+    entry.listeners.add(receive);
 
-    // PREPARE — draft, brief, summary, comparison
-    if (canonicalState.upcomingEvents.length > 0) {
-      interventions.push({
-        id: "prepare-upcoming",
-        kind: "prepare",
-        title: "Prepared for you",
-        body: `${canonicalState.upcomingEvents.length} upcoming items to review.`,
-        action: {
-          label: "Review Brief",
-          onAction: () => {
-            console.log("[Twin] Review brief", activeFocus);
-          },
-        },
-      });
-    }
+    if ("response" in entry) receive(entry.response ?? null);
 
-    // SUGGEST — one primary next action
-    if (canonicalState.openCommitments.length > 0) {
-      interventions.push({
-        id: "suggest-commitment",
-        kind: "suggest",
-        title: "Suggested next step",
-        body: canonicalState.openCommitments[0],
-        action: {
-          label: "Add to My Work",
-          onAction: () => {
-            console.log("[Twin] Add to My Work", activeFocus);
-          },
-        },
-        secondaryAction: {
-          label: "Assign Your Twin",
-          onAction: () => {
-            console.log("[Twin] Assign Your Twin", activeFocus);
-          },
-        },
-      });
-    }
+    return () => {
+      entry.listeners.delete(receive);
+    };
+  }, [eventKey, latestEvent, query.enabled]);
 
-    // PROPOSE — governed execution plan requiring approval
-    if (canonicalState.openConditions.length > 0) {
-      interventions.push({
-        id: "propose-action",
-        kind: "propose",
-        title: "Ready for your review",
-        body: canonicalState.openConditions[0],
-        action: {
-          label: "Review",
-          onAction: () => {
-            console.log("[Twin] Review proposal", activeFocus);
-          },
-        },
-        secondaryAction: {
-          label: "Edit",
-          onAction: () => {
-            console.log("[Twin] Edit proposal", activeFocus);
-          },
-        },
-      });
-    }
-
-    return interventions;
-  }, [context]);
+  return useMemo(
+    () => (response?.interventions || []).filter((intervention) => matchesPlacement(intervention, query)),
+    [query, response]
+  );
 }

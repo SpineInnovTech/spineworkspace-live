@@ -41,6 +41,55 @@ const TOOL_SCOPE_MAP: Record<string, string[]> = {
 };
 
 /**
+ * IW-Continuity-Bridge deliberately does not treat `mcp:tools` as a blanket
+ * grant for state promotion, cross-boundary sharing, or approval. Those
+ * capabilities must be explicitly consented to and remain subject to runtime
+ * authority checks.
+ */
+const CONTINUITY_BRIDGE_SCOPE_MAP: Record<string, string[]> = {
+  get_my_continuity: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_active_context: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_my_focus: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_context: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_changes: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_related: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_history: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_commitments: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_decisions: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_memory: ["continuity:read", "mcp:resources", "memory:read"],
+  get_relevant_knowledge: ["continuity:read", "mcp:resources", "memory:read"],
+  ask_twin: ["continuity:think"],
+  assign_twin: ["continuity:think", "continuity:write"],
+  get_prepared_work: ["continuity:read", "mcp:resources"],
+  get_available_actions: ["continuity:read", "mcp:resources"],
+  prepare_action: ["continuity:write"],
+  get_action_plan: ["continuity:read", "mcp:resources"],
+  approve_action: ["continuity:approve"],
+  store_in_spine: ["continuity:write"],
+  project_context: ["context:share"],
+  relay_state: ["context:share"],
+  handoff_agent: ["context:share"],
+  delegate_action: ["continuity:write"],
+};
+
+const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
+  "get_my_continuity",
+  "get_active_context",
+  "get_my_focus",
+  "get_context",
+  "get_changes",
+  "get_related",
+  "get_history",
+  "get_commitments",
+  "get_decisions",
+  "get_memory",
+  "get_relevant_knowledge",
+  "get_prepared_work",
+  "get_available_actions",
+  "get_action_plan",
+]);
+
+/**
  * Check if the given token scopes allow access to a specific tool.
  *
  * Rules:
@@ -77,4 +126,36 @@ export function filterToolsByScope<T extends { name: string }>(
 ): T[] {
   if (!tokenScopes || tokenScopes.trim() === "") return tools;
   return tools.filter((t) => hasToolScope(t.name, tokenScopes));
+}
+
+/** Scope check for the semantic Continuity Bridge facade. */
+export function hasContinuityBridgeToolScope(
+  toolName: string,
+  tokenScopes: string | undefined
+): boolean {
+  // An unscoped credential can inspect its own continuity but can never
+  // promote state, cross an exchange boundary, or approve/delegate work.
+  if (!tokenScopes || tokenScopes.trim() === "") {
+    return UNSCOPED_BRIDGE_READ_TOOLS.has(toolName);
+  }
+
+  const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
+  if (toolName === "approve_action") {
+    return scopes.has("continuity:approve");
+  }
+  if (toolName === "delegate_action") {
+    return scopes.has("continuity:write") && scopes.has("context:share");
+  }
+  const requiredScopes = CONTINUITY_BRIDGE_SCOPE_MAP[toolName];
+  if (!requiredScopes) return false;
+
+  return requiredScopes.some((scope) => scopes.has(scope));
+}
+
+/** Filter the Bridge catalog without accidentally granting privileged tools. */
+export function filterContinuityBridgeToolsByScope<T extends { name: string }>(
+  tools: T[],
+  tokenScopes: string | undefined
+): T[] {
+  return tools.filter((tool) => hasContinuityBridgeToolScope(tool.name, tokenScopes));
 }

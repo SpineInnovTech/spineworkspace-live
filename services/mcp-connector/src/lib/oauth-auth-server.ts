@@ -28,7 +28,12 @@ export type OAuthAuthServerEnv = {
   OAUTH_STATE_KV?: OAuthStore;
   MCP_IDEMPOTENCY?: OAuthStore;
   DB?: D1Database;
+  MCP_EXTERNAL_OAUTH_ENABLED?: string;
 };
+
+function publicOAuthEnabled(env: OAuthAuthServerEnv): boolean {
+  return (env.MCP_EXTERNAL_OAUTH_ENABLED || "").trim().toLowerCase() === "true";
+}
 
 function oauthStore(env: OAuthAuthServerEnv): OAuthStore | undefined {
   return env.OAUTH_STATE_KV || env.MCP_IDEMPOTENCY;
@@ -57,6 +62,7 @@ export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
     token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic", "none"],
+    integratewise_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
   };
 }
 
@@ -67,6 +73,7 @@ export function protectedResourceMetadata(url: URL, env: OAuthAuthServerEnv) {
     resource,
     authorization_servers: [issuer],
     scopes_supported: [...MCP_OAUTH_SCOPES],
+    integratewise_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
   };
 }
 
@@ -107,9 +114,7 @@ export function renderAuthorizeConsentHtml(params: {
       <input type="hidden" name="redirect_uri" value="${redirect_uri}">
       <input type="hidden" name="state" value="${state || ""}">
       <input type="hidden" name="scope" value="${scope}">
-      <label>Tenant ID
-        <input name="tenant_id" required placeholder="iw-customer-zero" value="iw-customer-zero">
-      </label>
+      <p>Your tenant is resolved from the registered client and authenticated membership. It cannot be selected in this form.</p>
       <div class="scopes">Scopes: ${scope || MCP_OAUTH_SCOPES.join(" ")}</div>
       <button type="submit">Authorize</button>
     </form>
@@ -126,25 +131,27 @@ export async function handleAuthorizeConfirm(
   const clientId = formData.get("client_id")?.toString() || "";
   const redirect_uri = formData.get("redirect_uri")?.toString();
   const state = formData.get("state")?.toString() || "";
-  const tenant_id = formData.get("tenant_id")?.toString();
   const scope = formData.get("scope")?.toString() || "mcp:tools mcp:resources";
 
-  if (!redirect_uri || !tenant_id) {
-    return new Response("Missing redirect_uri or tenant_id", { status: 400 });
+  if (!redirect_uri || !clientId) {
+    return new Response("Missing redirect_uri or client_id", { status: 400 });
   }
 
-  // Validate client against D1 registry if DB is available
-  let resolvedScope = scope;
-  if (env.DB && clientId) {
-    const client = await getClient(env.DB, clientId);
-    if (client) {
-      if (!isRedirectUriAllowed(client, redirect_uri)) {
-        return new Response("Invalid redirect_uri for this client", { status: 400 });
-      }
-      resolvedScope = resolveScopes(client, scope);
-    }
-    // If client not found in DB, still allow (backward compat for unregistered clients)
+  // The consent form never owns tenant selection. Until a real user-session
+  // membership resolver is introduced, public OAuth is feature-gated and this
+  // fallback permits only pre-provisioned tenant-bound clients.
+  if (!env.DB) {
+    return new Response("OAuth client registry is unavailable", { status: 503 });
   }
+  const client = await getClient(env.DB, clientId);
+  if (!client) {
+    return new Response("Unknown OAuth client", { status: 400 });
+  }
+  if (!isRedirectUriAllowed(client, redirect_uri)) {
+    return new Response("Invalid redirect_uri for this client", { status: 400 });
+  }
+  const resolvedScope = resolveScopes(client, scope);
+  const tenant_id = client.tenant_id;
 
   const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
   const store = oauthStore(env);
@@ -240,17 +247,21 @@ export async function handleTokenExchange(
     clientId = cached.client_id || clientId;
     if (store) await store.delete(`oauth_code:${code}`);
   } else if (grant_type === "client_credentials") {
-    tenant_id = request.headers.get("x-tenant-id") || body.tenant_id || "integratewise";
-    scope = body.scope || "mcp:tools mcp:resources";
-
-    // For client_credentials, resolve scopes against client registry
-    if (env.DB && clientId) {
-      const client = await getClient(env.DB, clientId);
-      if (client) {
-        scope = resolveScopes(client, scope);
-        tenant_id = client.tenant_id;
-      }
+    // Machine credentials are only valid for an explicitly provisioned
+    // confidential client. Tenant and granted scopes are server-owned; a
+    // caller can never nominate a tenant in this grant.
+    if (!env.DB || !clientId || !clientSecret) {
+      return jsonError(401, "invalid_client", "Registered confidential client authentication is required");
     }
+    const client = await getClient(env.DB, clientId);
+    if (!client || !(await verifyClientSecret(client, clientSecret))) {
+      return jsonError(401, "invalid_client", "Client authentication failed");
+    }
+    if (!client.grant_types.includes("client_credentials")) {
+      return jsonError(400, "unauthorized_client", "Grant type not allowed for this client");
+    }
+    tenant_id = client.tenant_id;
+    scope = resolveScopes(client, body.scope || client.allowed_scopes.join(" "));
   } else if (grant_type === "refresh_token") {
     const refreshToken = body.refresh_token;
     if (!refreshToken) {

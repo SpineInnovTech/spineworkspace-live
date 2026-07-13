@@ -6,7 +6,7 @@
  * ├─────────────┬───────────────────────────────────────────────────┤
  * │ L0 Onboard  │ OnboardingFlowNew (6-step foundation gate)        │
  * │ L1 Workspace│ WorkspaceShellNew → ContentRouter (lazy modules) │
- * │ L2 Cognitive│ Bottom Cognitive Drawer (event-driven, ⌘J)        │
+ * │ L2 Review   │ Contextual evidence and governed review, explicit │
  * │ L3 Backend  │ API client → Gateway → Workers (6 services)      │
  * ├─────────────┴───────────────────────────────────────────────────┤
  * │ Provider Stack (outermost → innermost):                        │
@@ -16,10 +16,10 @@
  * │ Stage Flow:                                                    │
  * │   login → signup → onboarding (L0) → loading → workspace (L1) │
  * ├─────────────────────────────────────────────────────────────────┤
- * │ L2 Events (dispatched → CognitiveLayer listener):              │
+ * │ L2 Events (dispatched → contextual review listener):           │
  * │   iw:evidence:open  — open evidence panel                      │
  * │   iw:cognitive:open — open specific cognitive surface           │
- * │   open-cognitive-layer — generic open (defaults to signals)     │
+ * │   open-cognitive-layer — legacy/dev-only generic open           │
  * └─────────────────────────────────────────────────────────────────┘
  *
  * Auth: Supabase PKCE (Google SSO, GitHub SSO, email/password)
@@ -65,7 +65,6 @@ import { SignUpPage } from "@/components/core/auth/signup-page";
 import { OnboardingFlow } from "@/components/activation/onboarding/OnboardingFlow";
 import { LoaderPhase1 } from "@/components/l1/workspace/loader-phase1";
 import { WorkspaceShellNew } from "@/components/l1/workspace/workspace-shell-new";
-import { UnifiedShell } from "@/components/shells/UnifiedShell";
 import { HydrationFabric } from "@/components/core/hydration";
 import { HelpWidget } from "@/components/common/support/help-widget";
 import { TenantProvider } from "@/contexts/tenant-context";
@@ -502,44 +501,19 @@ function WorkspaceApp() {
       );
     case "workspace": {
       const p = location.pathname;
+      // A former parallel UnifiedShell route exposed a persistent Twin
+      // substrate. Preserve its deep-link compatibility, but compose it into
+      // the canonical contextual Workbench rather than exposing a second AI
+      // product surface.
+      const workspacePath = p.startsWith("/app/unified/")
+        ? p.replace("/app/unified", "/app")
+        : p;
 
-      // ── Option C: UnifiedShell at /app/unified/* ───────────────────────
-      // Parallel route — zero impact on existing /app/work/* shell.
-      // Kill switch: remove this block and the import above.
-      if (p.startsWith("/app/unified")) {
-        return (
-          <GoalProvider initialOrgType="PRODUCT">
-            <TenantProvider initialTenantId={auth.user?.tenant_id || undefined}>
-              <HydrationFabric
-                initialContext={{
-                  domain,
-                  role: userRole,
-                  department,
-                  userName,
-                  connectedApps: Object.values(connectors).filter(Boolean) as string[],
-                  tenantId: auth.user?.tenant_id || "default",
-                }}
-              >
-                <UnifiedShell
-                  domain={domain}
-                  userName={userName}
-                  department={department}
-                  userRole={userRole}
-                  onLogout={handleLogout}
-                  useCase={useCase}
-                />
-              </HydrationFabric>
-            </TenantProvider>
-          </GoalProvider>
-        );
-      }
-
-      // ── Existing shell (untouched) ─────────────────────────────────────
       let initialPath: string | undefined;
-      if (p === "/app/settings") {
+      if (workspacePath === "/app/settings") {
         initialPath = "/work/settings";
-      } else if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
-        initialPath = p.slice(4);
+      } else if (workspacePath.startsWith("/app/work/") || workspacePath.startsWith("/app/personal/")) {
+        initialPath = workspacePath.slice(4);
       } else {
         initialPath = undefined;
       }
@@ -583,14 +557,32 @@ function ActionRealtimeWatcher() {
 }
 
 // ─── Mock Workspace App (for local development testing) ──────
-function MockWorkspaceApp() {
+export function MockWorkspaceApp() {
+  const location = useLocation();
   const [stage, setStage] = useState<"workspace">("workspace");
   const [userName] = useState("Test User");
   const [useCase] = useState<"personal" | "work" | "business">("work");
-  const [domain] = useState<Domain>("CUSTOMER_SUCCESS");
-  const [userRole] = useState("CUSTOMER_SUCCESS");
+  const requestedDomain = new URLSearchParams(location.search).get("domain")?.toUpperCase();
+  const previewDomains: Domain[] = [
+    "CUSTOMER_SUCCESS",
+    "SALES",
+    "MARKETING",
+    "REVOPS",
+    "PRODUCT_ENGINEERING",
+    "FINANCE",
+    "SERVICE",
+    "PROCUREMENT",
+    "IT_ADMIN",
+    "STUDENT_TEACHER",
+    "BIZOPS",
+    "PERSONAL",
+  ];
+  const domain: Domain = previewDomains.includes(requestedDomain as Domain)
+    ? (requestedDomain as Domain)
+    : "CUSTOMER_SUCCESS";
+  const userRole = domain;
   const [workspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">("WORK");
-  const [department] = useState<string | undefined>(undefined);
+  const department = domain === "PERSONAL" ? undefined : domain.replace(/_/g, " ");
   const [connectors] = useState<{ crm?: string; task?: string; workspace?: string }>({});
 
   // Mock logout for testing
@@ -600,74 +592,40 @@ function MockWorkspaceApp() {
 
   if (stage === "workspace") {
     return (
-      <GoalProvider initialOrgType="PRODUCT">
-        <TenantProvider initialTenantId="mock-tenant">
-          <HydrationFabric
-            initialContext={{
-              domain,
-              role: userRole,
-              department,
-              userName,
-              connectedApps: Object.values(connectors).filter(Boolean) as string[],
-              tenantId: "mock-tenant",
-            }}
-          >
-            <WorkspaceShellNew
-              domain={domain}
-              userName={userName}
-              department={department}
-              userRole={userRole}
-              initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
-              initialPath={undefined}
-              onLogout={handleLogout}
-              useCase={useCase}
-            />
-          </HydrationFabric>
-        </TenantProvider>
-      </GoalProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <GoalProvider initialOrgType="PRODUCT">
+            <TenantProvider initialTenantId="mock-tenant">
+              <HydrationFabric
+                initialContext={{
+                  domain,
+                  role: userRole,
+                  department,
+                  userName,
+                  connectedApps: Object.values(connectors).filter(Boolean) as string[],
+                  tenantId: "mock-tenant",
+                }}
+              >
+                <WorkspaceShellNew
+                  domain={domain}
+                  userName={userName}
+                  department={department}
+                  userRole={userRole}
+                  initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
+                  initialPath={undefined}
+                  routeBase="/dev/workspace"
+                  onLogout={handleLogout}
+                  useCase={useCase}
+                />
+              </HydrationFabric>
+            </TenantProvider>
+          </GoalProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
     );
   }
 
   return null;
-}
-
-// ─── Mock Unified Shell (auth-free dev preview) ──────────────
-// Accessible at /dev/unified/* — no login required.
-// Shows UnifiedShell with Nirmal / CUSTOMER_SUCCESS defaults.
-export function MockUnifiedShell() {
-  const handleLogout = useCallback(() => {
-    console.log("[MockUnifiedShell] Logout clicked");
-  }, []);
-
-  return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <GoalProvider initialOrgType="PRODUCT">
-          <TenantProvider initialTenantId="mock-tenant">
-            <HydrationFabric
-              initialContext={{
-                domain: "CUSTOMER_SUCCESS",
-                role: "CUSTOMER_SUCCESS",
-                department: "Customer Success",
-                userName: "Nirmal",
-                connectedApps: [],
-                tenantId: "mock-tenant",
-              }}
-            >
-              <UnifiedShell
-                domain="CUSTOMER_SUCCESS"
-                userName="Nirmal"
-                department="Customer Success"
-                userRole="CUSTOMER_SUCCESS"
-                onLogout={handleLogout}
-                useCase="business"
-              />
-            </HydrationFabric>
-          </TenantProvider>
-        </GoalProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
-  );
 }
 
 // ─── AppShell (exported as default for lazy loading) ─────────

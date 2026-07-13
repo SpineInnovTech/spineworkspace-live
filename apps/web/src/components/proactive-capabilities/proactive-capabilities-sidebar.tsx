@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { ProactiveCapability } from '@integratewise/core/workspace-context/types';
+import type { ProactiveCapability } from '@integratewise/core/workspace-context/types';
 
 interface ProactiveCapabilitiesSidebarProps {
   capabilities: ProactiveCapability[];

@@ -283,8 +283,8 @@ export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } =
               />
               <GetStartedCard
                 icon={<Brain className="w-5 h-5" />}
-                title="Try AI Chat"
-                description="Ask your Digital Twin anything about your workspace"
+                title="Review work context"
+                description="Start from the calendar, tasks, and work you have connected"
               />
               <GetStartedCard
                 icon={<CheckSquare className="w-5 h-5" />}

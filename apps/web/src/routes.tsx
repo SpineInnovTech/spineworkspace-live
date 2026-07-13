@@ -13,8 +13,8 @@ import React from "react";
 import { ErrorBoundary } from "@/components/core/error-boundary";
 
 const AppShell = React.lazy(() => import("@/AppShell"));
-const MockUnifiedShellPage = React.lazy(() =>
-  import("@/AppShell").then((m) => ({ default: m.MockUnifiedShell }))
+const MockWorkspacePage = React.lazy(() =>
+  import("@/AppShell").then((m) => ({ default: m.MockWorkspaceApp }))
 );
 // L1 Operational Workbench — no auth required in /dev/workbench/*
 const WorkbenchAppPage = React.lazy(() =>
@@ -109,26 +109,20 @@ export const router = createBrowserRouter([
     ),
   },
 
-  // Dev-only: UnifiedShell preview — NO AUTH REQUIRED
-  // Navigate to /dev/unified/work/dashboard to preview the new shell.
-  // Remove this route before going to production.
+  // Dev-only: Cognitive Canvas / role-composed Workbench preview — no auth.
+  // This previews the production WorkspaceShellNew rather than the legacy
+  // UnifiedShell so every work category can be checked in local development.
   {
-    path: "/dev/unified/*",
+    path: "/dev/workspace/*",
     element: (
       <React.Suspense
         fallback={
-          <div
-            className="min-h-screen flex items-center justify-center"
-            style={{ background: "#1A3A2A" }}
-          >
-            <div
-              className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin"
-              style={{ borderColor: "#B8943F" }}
-            />
+          <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
+            <p className="text-sm text-muted-foreground">Loading workspace...</p>
           </div>
         }
       >
-        <MockUnifiedShellPage />
+        <MockWorkspacePage />
       </React.Suspense>
     ),
   },

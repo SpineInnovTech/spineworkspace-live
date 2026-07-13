@@ -140,7 +140,143 @@ describe("MCP Connector - Session Memory Capture", () => {
     expect(body.error).toBe("validation_failed");
   });
 
-  it("should honor approved-only Flow C policy for kb.list_recent via MCP invoke", async () => {
+  it("resolves active context identity from the trusted gateway, not the browser event", async () => {
+    const db = {
+      prepare: vi.fn(() => ({
+        bind: vi.fn(() => ({
+          run: vi.fn(async () => ({ success: true })),
+        })),
+      })),
+    };
+
+    const res = await app.request(
+      "/v1/continuity-bridge/active-context",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-worker": "integratewise-gateway",
+          "x-iw-gateway-auth": "test-gateway-secret",
+          "x-tenant-id": "tenant-server",
+          "x-user-id": "user-server",
+          "x-user-role": "Member",
+          "x-oauth-scope": "continuity:read",
+        },
+        body: JSON.stringify({
+          event: {
+            eventId: "ctx-1",
+            tenantId: "tenant-attacker",
+            userId: "user-attacker",
+            route: "/work/accounts",
+            viewId: "accounts",
+            entityType: "account",
+            entityId: "acc-1",
+            eventType: "entity.focused",
+            occurredAt: "2026-07-13T12:00:00.000Z",
+          },
+        }),
+      },
+      {
+        ...env,
+        GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret",
+        DB: db,
+      } as any
+    );
+
+    expect(res.status).toBe(202);
+    const body: any = await res.json();
+    expect(body.activeContext.tenantId).toBe("tenant-server");
+    expect(body.activeContext.userId).toBe("user-server");
+    expect(body.activeContext.tenantId).not.toBe("tenant-attacker");
+  });
+
+  it("does not treat a forged cf-worker header as Gateway authentication", async () => {
+    const res = await app.request(
+      "/v1/continuity-bridge/active-context",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-worker": "integratewise-gateway",
+          "x-tenant-id": "tenant-attacker",
+          "x-user-id": "user-attacker",
+        },
+        body: JSON.stringify({
+          event: {
+            eventId: "ctx-forged",
+            route: "/work/accounts",
+            viewId: "accounts",
+            eventType: "view.opened",
+            occurredAt: "2026-07-13T12:00:00.000Z",
+          },
+        }),
+      },
+      {
+        ...env,
+        GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret",
+        DB: {},
+      } as any
+    );
+
+    expect(res.status).toBe(401);
+  });
+
+  it("accepts only the four canonical Workbench controls from the trusted Gateway", async () => {
+    const res = await app.request(
+      "/v1/continuity-bridge/actions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-worker": "integratewise-gateway",
+          "x-iw-gateway-auth": "test-gateway-secret",
+          "x-tenant-id": "tenant-server",
+          "x-user-id": "user-server",
+          "x-user-role": "member",
+        },
+        body: JSON.stringify({
+          action: "invoke_raw_connector",
+          provider: "salesforce",
+        }),
+      },
+      {
+        ...env,
+        GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret",
+      } as any
+    );
+
+    expect(res.status).toBe(400);
+    const body: any = await res.json();
+    expect(body.error).toBe("invalid_canonical_control");
+  });
+
+  it("requires a concrete plan reference before a Workbench approval can be requested", async () => {
+    const res = await app.request(
+      "/v1/continuity-bridge/actions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-worker": "integratewise-gateway",
+          "x-iw-gateway-auth": "test-gateway-secret",
+          "x-tenant-id": "tenant-server",
+          "x-user-id": "user-server",
+          "x-user-role": "manager",
+        },
+        body: JSON.stringify({ action: "APPROVE_TWINS_ACTION" }),
+      },
+      {
+        ...env,
+        GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-secret",
+      } as any
+    );
+
+    expect(res.status).toBe(400);
+    const body: any = await res.json();
+    expect(body.error).toBe("invalid_canonical_control");
+  });
+
+  it("retires the public raw kb.list_recent invoke surface", async () => {
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url =
         typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -223,19 +359,13 @@ describe("MCP Connector - Session Memory Capture", () => {
       } as any
     );
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(410);
     const body: any = await res.json();
-    expect(body.status).toBe("ok");
-    expect(body.result.items).toEqual([
-      expect.objectContaining({
-        artifact_id: "memory-1",
-        topics: ["risk", "approved"],
-      }),
-    ]);
-    expect(knowledgeFetch).toHaveBeenCalledTimes(1);
+    expect(body.error).toBe("deprecated_surface");
+    expect(knowledgeFetch).not.toHaveBeenCalled();
   });
 
-  it("should honor approved-only Flow C policy for kb.search via MCP invoke", async () => {
+  it("retires the public raw kb.search invoke surface", async () => {
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url =
         typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -321,16 +451,9 @@ describe("MCP Connector - Session Memory Capture", () => {
       } as any
     );
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(410);
     const body: any = await res.json();
-    expect(body.status).toBe("ok");
-    expect(body.result.results).toEqual([
-      expect.objectContaining({
-        artifact_id: "memory-2",
-        snippet: "Risk flagged for account",
-        score: 0.88,
-      }),
-    ]);
-    expect(knowledgeFetch).toHaveBeenCalledTimes(1);
+    expect(body.error).toBe("deprecated_surface");
+    expect(knowledgeFetch).not.toHaveBeenCalled();
   });
 });

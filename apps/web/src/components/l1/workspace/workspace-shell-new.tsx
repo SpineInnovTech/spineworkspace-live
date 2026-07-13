@@ -72,33 +72,39 @@ import {
   FilePen,
   HeartPulse,
   ChevronDown,
-  Bot,
-  ExternalLink,
   Brain,
 } from "lucide-react";
 import { LogoMark } from "@/components/common/brand/logo";
 import { CommandPalette } from "../navigation/command-palette";
 import { NotificationCenter } from "../notifications/notification-center";
 import type { Domain } from "./workspace-config";
-import { getDomainConfig, getWorkNavigation, getPersonalNavigation } from "./workspace-config";
-import { ContentRouter } from "./content-router";
+import {
+  getDomainConfig,
+  getWorkNavigation,
+  getPersonalNavigation,
+  withConnectedEcosystemNavigation,
+} from "./workspace-config";
+import { getAvailableWorkspaceModuleIds } from "./content-router";
 import { AnimatedContentRouter, FadeInSection } from "./animated-content-router";
 import { useModuleDataContext } from "@/hooks/use-module-data-context";
 import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
 import { ActiveContextProvider } from "@/components/l1/workbench/active-context-provider";
+import { WorkbenchContextObserver } from "@/components/l1/workbench/workbench-context-observer";
 import { useFabricStatus, useScopedSlots } from "@/components/core/hydration";
 import { useTenantProducts, useProductNav } from "@/hooks/use-tenant-products";
 import { useDemoData } from "@/hooks/use-demo-data";
 import { useProjection, buildNavFromProjection } from "@/lib/projection";
+import {
+  compileWorkspaceComposition,
+  materializeWorkspaceComposition,
+  selectActivatedWorkspaceRoute,
+} from "@/lib/projection/workspace-composition-manifest";
 import { DemoDataBanner } from "./demo-data-banner";
 
 // ─── Stream C: Surface Shells ───────────────────────────────────────────────
 import { PersonalShell } from "@/components/shells/PersonalShell";
 import { WorkShell } from "@/components/shells/WorkShell";
 import { GovernanceOverlay } from "@/components/shells/shared/GovernanceOverlay";
-import { openTwinWorkbench } from "@/lib/twin-handoff";
-import { InsightPopupProvider } from "@/components/l2/insights/insight-popup-provider";
-import type { InsightPopup } from "@/components/l2/insights/types";
 import type { DepartmentWorkbenchMetric } from "@/components/workbench/department-workbench";
 
 export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
@@ -110,6 +116,8 @@ interface WorkspaceShellNewProps {
   userRole?: string;
   initialView?: WorkspaceView;
   initialPath?: string;
+  /** Router mount point. Production uses `/app`; local previews can stay isolated. */
+  routeBase?: string;
   useCase?: "personal" | "work" | "business";
   onLogout?: () => void;
 }
@@ -186,7 +194,9 @@ const MODULE_PATH_MAP: Record<string, string> = {
   Expansion: "/work/expansion",
   Analytics: "/work/analytics",
   "Business Intelligence": "/work/bi",
-  "AI Chat": "/work/ai-chat",
+  "Connected Ecosystem": "/work/ecosystem",
+  Ecosystem: "/work/ecosystem",
+  "Personal Ecosystem": "/personal/ecosystem",
   Settings: "/work/settings",
   Subscriptions: "/work/subscriptions",
   Profile: "/personal/dashboard",
@@ -267,25 +277,37 @@ export function WorkspaceShellNew({
   userRole,
   initialView = "WORK",
   initialPath,
+  routeBase = "/app",
   useCase = "work",
   onLogout,
 }: WorkspaceShellNewProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const normalizedRouteBase = routeBase.replace(/\/$/, "") || "/app";
 
   const pathFromUrl = (() => {
     const p = location.pathname;
     const fullPath = `${location.pathname}${location.search}`;
-    if (p === "/app/settings") return "/work/settings";
-    if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
-      return fullPath.replace(/^\/app/, ""); // "/app/work/dashboard?x=1" -> "/work/dashboard?x=1"
+    if (p === `${normalizedRouteBase}/settings`) return "/work/settings";
+    if (
+      p.startsWith(`${normalizedRouteBase}/work/`) ||
+      p.startsWith(`${normalizedRouteBase}/personal/`)
+    ) {
+      return fullPath.slice(normalizedRouteBase.length);
     }
     return null;
   })();
 
   const defaultPath = initialView === "PERSONAL" ? DEFAULT_PERSONAL_PATH : DEFAULT_WORK_PATH;
-  const [activeView, setActiveView] = useState<WorkspaceView>(initialView);
-  const [activePath, setActivePath] = useState(pathFromUrl || initialPath || defaultPath);
+  // A deep-linked personal route must initialize the view as PERSONAL on the
+  // first render. Waiting for the URL-sync effect leaves the path personal but
+  // materializes the WORK manifest, which correctly rejects the route as an
+  // exact-binding mismatch.
+  const initialActivePath = pathFromUrl || initialPath || defaultPath;
+  const [activeView, setActiveView] = useState<WorkspaceView>(() =>
+    initialActivePath.startsWith("/personal") ? "PERSONAL" : initialView
+  );
+  const [activePath, setActivePath] = useState(initialActivePath);
 
   // Domain is IMMUTABLE — always the user's role domain from onboarding.
   // Users do not switch between domains. They switch between Work and Personal views only.
@@ -293,14 +315,18 @@ export function WorkspaceShellNew({
   const activeDomain = domain;
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // Sync URL when activePath changes (e.g. nav click)
+  // Normalize only a route-less workspace mount. All in-workspace navigation
+  // calls `handleNavigate` directly; a passive activePath→URL effect races a
+  // browser/React Router location update and can immediately undo a sidebar
+  // selection with the stale previous path.
   useEffect(() => {
-    const targetPath = `/app${activePath}`;
+    if (pathFromUrl) return;
+    const targetPath = `${normalizedRouteBase}${activePath}`;
     const currentPath = `${location.pathname}${location.search}`;
     if (currentPath !== targetPath) {
       navigate(targetPath, { replace: true });
     }
-  }, [activePath, navigate, location.pathname, location.search]);
+  }, [activePath, navigate, location.pathname, location.search, normalizedRouteBase, pathFromUrl]);
 
   // Sync activePath when URL changes externally (e.g. browser back, deep link)
   useEffect(() => {
@@ -354,12 +380,17 @@ export function WorkspaceShellNew({
   // (passed from AppShell) so the nav cannot diverge from the workbench/content.
   const projection = useProjection({ department, domain: activeDomain });
 
-  // Build projection-native nav sections (Three Doors: Dept / Org / Personal)
-  const projectionNativeNav = buildNavFromProjection(
+  // Configuration Manager input: the gateway-resolved projection is the
+  // effective work configuration. Product and bootstrap profiles are explicit
+  // lower-precedence configuration sources, never router fallbacks.
+  const projectedWorkNavigation = buildNavFromProjection(
     projection,
-    activeView === "PERSONAL" ? "PERSONAL" : "WORK",
+    "WORK",
     { includeCrossDept: true, maxCrossDepth: 3 }
   );
+  const projectedPersonalNavigation = buildNavFromProjection(projection, "PERSONAL", {
+    includeCrossDept: false,
+  });
 
   // ─── Product-based navigation (legacy fallback) ──────────────────────────
   // Load the tenant's assigned products and their nav items from DB.
@@ -370,21 +401,65 @@ export function WorkspaceShellNew({
   // For display logic
   const domainConfig = getDomainConfig(activeDomain);
 
-  // Navigation priority: projection-native > product > domain
+  // Compile configuration → materialize browser component bindings. This is a
+  // frontend composition manifest only; provider/runtime activation stays in
+  // the backend Configuration and Capability Fabric layers.
   const domainWorkNav = getWorkNavigation(activeDomain, false); // customer default: no ops/execution
   const domainPersonalNav = getPersonalNavigation();
-  const currentNav =
-    activeView === "PERSONAL"
-      ? projectionNativeNav.length > 0
-        ? projectionNativeNav
-        : personalProductNav.length > 0
-          ? personalProductNav
-          : domainPersonalNav
-      : projectionNativeNav.length > 0
-        ? projectionNativeNav
-        : workProductNav.length > 0
-          ? workProductNav
-          : domainWorkNav;
+  // The ecosystem policy augments a configured navigation source; it must not
+  // turn an otherwise empty projection into a one-item projection and thereby
+  // suppress the tenant product/bootstrap workspace. An empty projection means
+  // "no projected configuration available yet", not "hide every module except
+  // the ecosystem".
+  const withEcosystemWhenConfigured = useCallback(
+    (navigation: ReturnType<typeof getWorkNavigation>, view: "WORK" | "PERSONAL" = "WORK") =>
+      navigation.length > 0 ? withConnectedEcosystemNavigation(navigation, view) : navigation,
+    []
+  );
+  const workCompositionConfig = useMemo(
+    () =>
+      compileWorkspaceComposition({
+        view: "WORK",
+        projectedNavigation: withEcosystemWhenConfigured(projectedWorkNavigation),
+        tenantProductNavigation: withEcosystemWhenConfigured(workProductNav),
+        bootstrapNavigation: domainWorkNav,
+      }),
+    [projectedWorkNavigation, workProductNav, domainWorkNav, withEcosystemWhenConfigured]
+  );
+  const personalCompositionConfig = useMemo(
+    () =>
+      compileWorkspaceComposition({
+        view: "PERSONAL",
+        projectedNavigation: withEcosystemWhenConfigured(projectedPersonalNavigation, "PERSONAL"),
+        tenantProductNavigation: withEcosystemWhenConfigured(personalProductNav, "PERSONAL"),
+        bootstrapNavigation: domainPersonalNav,
+      }),
+    [
+      projectedPersonalNavigation,
+      personalProductNav,
+      domainPersonalNav,
+      withEcosystemWhenConfigured,
+    ]
+  );
+  const workCompositionManifest = useMemo(
+    () =>
+      materializeWorkspaceComposition(
+        workCompositionConfig,
+        getAvailableWorkspaceModuleIds(activeDomain, false)
+      ),
+    [activeDomain, workCompositionConfig]
+  );
+  const personalCompositionManifest = useMemo(
+    () =>
+      materializeWorkspaceComposition(
+        personalCompositionConfig,
+        getAvailableWorkspaceModuleIds("PERSONAL", false)
+      ),
+    [personalCompositionConfig]
+  );
+  const activeCompositionManifest =
+    activeView === "PERSONAL" ? personalCompositionManifest : workCompositionManifest;
+  const currentNav = activeCompositionManifest.navigation;
   const navigationPathIndex = useMemo(() => {
     const index = new Map<string, string>();
     const add = (key: string | undefined, path: string) => {
@@ -414,6 +489,40 @@ export function WorkspaceShellNew({
 
   // Density-gated rendering: compute data context for the active module
   const moduleDataContext = useModuleDataContext(contentDomain, moduleId);
+
+  // Routing Manager boundary: a deep link may select only a materialized
+  // component binding. It falls back inside the current composition manifest;
+  // it never reaches into the static loader registry to invent a route.
+  useEffect(() => {
+    const targetManifest = modulePath.startsWith("/personal")
+      ? personalCompositionManifest
+      : workCompositionManifest;
+    const preferredFallback =
+      targetManifest.view === "PERSONAL" ? DEFAULT_PERSONAL_PATH : DEFAULT_WORK_PATH;
+    const resolvedPath = selectActivatedWorkspaceRoute(
+      targetManifest,
+      activePath,
+      preferredFallback
+    );
+
+    if (resolvedPath && resolvedPath !== activePath) {
+      setActivePath(resolvedPath);
+      setActiveView(resolvedPath.startsWith("/personal") ? "PERSONAL" : "WORK");
+      const targetPath = `${normalizedRouteBase}${resolvedPath}`;
+      if (`${location.pathname}${location.search}` !== targetPath) {
+        navigate(targetPath, { replace: true });
+      }
+    }
+  }, [
+    activePath,
+    location.pathname,
+    location.search,
+    modulePath,
+    navigate,
+    normalizedRouteBase,
+    personalCompositionManifest,
+    workCompositionManifest,
+  ]);
 
   // ─── View Scope Documentation ──────────────────────────────────────────────
   // The workspace uses view-scoped slot loading for data optimization:
@@ -456,23 +565,32 @@ export function WorkspaceShellNew({
 
   const resolveNavigationTarget = useCallback(
     (value: string) => {
-      if (value.startsWith("/")) return value;
+      const selectFromActivatedComposition = (candidate: string) => {
+        const targetManifest = candidate.split("?")[0].startsWith("/personal")
+          ? personalCompositionManifest
+          : workCompositionManifest;
+        const fallback =
+          targetManifest.view === "PERSONAL" ? DEFAULT_PERSONAL_PATH : DEFAULT_WORK_PATH;
+        return selectActivatedWorkspaceRoute(targetManifest, candidate, fallback) || fallback;
+      };
+
+      if (value.startsWith("/")) return selectFromActivatedComposition(value);
 
       const normalized = normalizeNavigationToken(value);
-      if (!normalized) return DEFAULT_WORK_PATH;
+      if (!normalized) return selectFromActivatedComposition(DEFAULT_WORK_PATH);
 
       const exact = navigationPathIndex.get(normalized);
-      if (exact) return exact;
+      if (exact) return selectFromActivatedComposition(exact);
 
       const singularOrPlural = normalized.endsWith("s")
         ? normalized.slice(0, -1)
         : `${normalized}s`;
       const fallback = navigationPathIndex.get(singularOrPlural);
-      if (fallback) return fallback;
+      if (fallback) return selectFromActivatedComposition(fallback);
 
-      return DEFAULT_WORK_PATH;
+      return selectFromActivatedComposition(DEFAULT_WORK_PATH);
     },
-    [navigationPathIndex]
+    [navigationPathIndex, personalCompositionManifest, workCompositionManifest]
   );
 
   const handleNavigate = useCallback(
@@ -486,8 +604,12 @@ export function WorkspaceShellNew({
       } else if (pathRoot.startsWith("/work")) {
         setActiveView("WORK");
       }
+      const targetPath = `${normalizedRouteBase}${path}`;
+      if (`${location.pathname}${location.search}` !== targetPath) {
+        navigate(targetPath, { replace: true });
+      }
     },
-    [resolveNavigationTarget]
+    [location.pathname, location.search, navigate, normalizedRouteBase, resolveNavigationTarget]
   );
 
   const handleDeepDive = useCallback(
@@ -508,26 +630,6 @@ export function WorkspaceShellNew({
       handleNavigate(deepDivePathMap[target] || "/work/dashboard");
     },
     [handleNavigate]
-  );
-
-  // Insight popup action handlers
-  const handleInsightAct = useCallback((popup: InsightPopup) => {
-    // Open governance overlay for approval
-    setGovernanceOverlayOpen(true);
-  }, []);
-
-  const handleInsightAskTwin = useCallback(
-    (popup: InsightPopup) => {
-      openTwinWorkbench({
-        entityId: popup.entityId,
-        entityType: popup.entityType,
-        entityName: popup.entityName,
-        domain: contentDomain,
-        insightTitle: popup.title,
-        source: "insight",
-      });
-    },
-    [contentDomain]
   );
 
   // ─── Workbench config mapping (domain → DepartmentWorkbench props) ─────────
@@ -907,14 +1009,23 @@ export function WorkspaceShellNew({
   }, [activeDomain]);
 
   return (
-    <ActiveContextProvider>
-      <L2DrawerProvider>
+    <ActiveContextProvider department={department} domain={activeDomain}>
+      <WorkbenchContextObserver
+        route={activePath}
+        viewId={moduleId}
+        domain={contentDomain}
+        view={activeView}
+        category={activeView === "PERSONAL" ? "personal" : "work"}
+      />
+      <L2DrawerProvider presentation="contextual">
       <div
         className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-iw-sans"
         style={{ fontFamily: "var(--font-iw-sans)" }}
         /* Single-authority observability: the one projection context every surface reads. */
         data-iw-projection-department={projection.user.department}
         data-iw-active-domain={activeDomain}
+        data-iw-composition-source={activeCompositionManifest.source}
+        data-iw-composition-version={activeCompositionManifest.configVersion}
       >
         {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
         <aside className="w-[260px] border-r border-border bg-card flex flex-col shrink-0 z-20">
@@ -965,8 +1076,7 @@ export function WorkspaceShellNew({
                 {/* Work view — always the user's role domain, never switchable */}
                 <button
                   onClick={() => {
-                    setActiveView("WORK");
-                    setActivePath(DEFAULT_WORK_PATH);
+                    handleNavigate(DEFAULT_WORK_PATH);
                     setIsDropdownOpen(false);
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
@@ -990,8 +1100,7 @@ export function WorkspaceShellNew({
                 {/* Personal view — private space, same for every user */}
                 <button
                   onClick={() => {
-                    setActiveView("PERSONAL");
-                    setActivePath(DEFAULT_PERSONAL_PATH);
+                    handleNavigate(DEFAULT_PERSONAL_PATH);
                     setIsDropdownOpen(false);
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "PERSONAL" ? "bg-muted" : ""}`}
@@ -1054,37 +1163,6 @@ export function WorkspaceShellNew({
               </div>
             ))}
 
-            {/* L2 insights + L3 Twin workbench */}
-            <div className="mt-6 px-3 pb-2 shrink-0 space-y-1">
-              <button
-                onClick={() =>
-                  openTwinWorkbench({
-                    domain: contentDomain,
-                    source: "sidebar",
-                  })
-                }
-                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-primary hover:bg-primary/10 transition-colors border border-primary/20"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Bot className="w-4 h-4" />
-                  <span>Twin</span>
-                </div>
-                <ExternalLink className="w-3.5 h-3.5 opacity-60" />
-              </button>
-              <button
-                onClick={() => window.dispatchEvent(new CustomEvent("open-cognitive-layer"))}
-                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-destructive hover:bg-destructive/10 transition-colors"
-                style={{ background: "rgba(139, 32, 32, 0.05)" }}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Zap className="w-4 h-4" />
-                  <span>Insights (L2)</span>
-                </div>
-                <span className="text-[10px] bg-destructive/10 px-1.5 py-0.5 rounded text-destructive opacity-80">
-                  ⌘J
-                </span>
-              </button>
-            </div>
           </div>
 
           {/* Bottom Profile Block */}
@@ -1186,33 +1264,30 @@ export function WorkspaceShellNew({
 
           {/* Main Content Area */}
           <div className="flex-1 flex overflow-hidden">
-            <InsightPopupProvider
-              domain={contentDomain}
-              moduleId={moduleId}
-              onAct={handleInsightAct}
-              onAskTwin={handleInsightAskTwin}
-            >
-              <main className="flex-1 overflow-hidden bg-background">
-                {activeView === "PERSONAL" ? (
-                  <PersonalShell
-                    moduleId={moduleId}
-                    domain={contentDomain}
-                    dataContext={moduleDataContext}
-                    userRole={userRole}
-                    fullLayers={true} // CZ full layers for demo
-                  />
-                ) : (
-                  <WorkShell
-                    {...workbenchConfig}
-                    moduleId={moduleId}
-                    domain={contentDomain}
-                    dataContext={moduleDataContext}
-                    userRole={userRole}
-                    fullLayers={true} // CZ: full L5/L6 for end-to-end with real handoffs
-                  />
-                )}
-              </main>
-            </InsightPopupProvider>
+            <main className="flex-1 overflow-hidden bg-background">
+              {activeView === "PERSONAL" ? (
+                <PersonalShell
+                  moduleId={moduleId}
+                  modulePath={activePath}
+                  domain={contentDomain}
+                  dataContext={moduleDataContext}
+                  userRole={userRole}
+                  activatedModules={personalCompositionManifest.bindings}
+                  fullLayers={false}
+                />
+              ) : (
+                <WorkShell
+                  {...workbenchConfig}
+                  moduleId={moduleId}
+                  modulePath={activePath}
+                  domain={contentDomain}
+                  dataContext={moduleDataContext}
+                  userRole={userRole}
+                  activatedModules={workCompositionManifest.bindings}
+                  fullLayers={false}
+                />
+              )}
+            </main>
           </div>
         </div>
 

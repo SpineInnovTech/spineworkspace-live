@@ -7,11 +7,22 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { z } from "zod";
 import { structuredLog, getRequestId } from "./lib/logging";
-import { toolsHandler, invokeHandler } from "./handlers/tools";
+import { invokeHandler } from "./handlers/tools";
 // Coda proxy removed — Coda is a connector, not an MCP tool. See D2026-05-27-001.
-import { createMcpServer, type McpActor } from "./mcp-server";
+import {
+  createContinuityBridgeServer,
+  dispatchBridgeTool,
+  resolveWorkbenchContinuity,
+  type ContinuityBridgeActor,
+} from "./continuity-bridge";
 import { handleMcpRequest } from "./mcp-transport";
+import {
+  ActiveContextEventSchema,
+  getActiveContext,
+  upsertActiveContext,
+} from "./active-context";
 import {
   authorizationServerMetadata,
   protectedResourceMetadata,
@@ -48,6 +59,10 @@ type Bindings = OAuthAuthServerEnv & {
   CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "integratewise.cloudflareaccess.com" (Cloudflare Zero Trust team domain)
   CF_ACCESS_AUD?: string; // Application Audience (AUD) tag from Access
   MCP_OAUTH_REQUIRED?: string; // "true" | "false" — require Bearer on protected MCP paths
+  /** Public OAuth/DCR remains disabled until authenticated membership consent exists. */
+  MCP_EXTERNAL_OAUTH_ENABLED?: string; // "true" enables public authorization-code/DCR flows
+  /** Private assertion shared only with the Gateway service binding. */
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
 };
 
 type Variables = {
@@ -56,6 +71,52 @@ type Variables = {
 };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
+
+function externalOAuthEnabled(env: Bindings): boolean {
+  return (env.MCP_EXTERNAL_OAUTH_ENABLED || "").trim().toLowerCase() === "true";
+}
+
+function isTrustedGatewayRequest(c: any): boolean {
+  return (
+    c.req.header("cf-worker") === "integratewise-gateway" &&
+    Boolean(c.env.GATEWAY_CONNECTOR_AUTH_SECRET) &&
+    c.req.header("x-iw-gateway-auth") === c.env.GATEWAY_CONNECTOR_AUTH_SECRET
+  );
+}
+
+async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActor | null> {
+  const { verifyAuth } = await import("./handlers/tools");
+  const auth = await verifyAuth(
+    c.req.header("Authorization") || null,
+    c.req.header("X-MCP-Key") || null,
+    c.req.header("cf-worker") !== undefined,
+    c.get("log"),
+    {
+      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
+      TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
+      CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
+      CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
+      OAUTH_ISSUER: c.env.OAUTH_ISSUER,
+      OAUTH_RESOURCE: c.env.OAUTH_RESOURCE,
+      GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
+    },
+    c.req.header("x-tenant-id") || null,
+    c.req.header("x-user-id") || null,
+    c.req.header("CF-Access-JWT-Assertion") || null,
+    c.req.header("x-user-role") || null,
+    c.req.header("x-oauth-scope") || null,
+    c.req.header("x-iw-gateway-auth") || null
+  );
+
+  return auth
+    ? {
+        tenant_id: auth.tenant_id,
+        user_id: auth.user_id,
+        roles: auth.roles,
+        scope: auth.scope,
+      }
+    : null;
+}
 
 // CORS for preflight
 app.use("*", cors());
@@ -156,6 +217,12 @@ app.get("/.well-known/jwks.json", (c) => {
 });
 
 app.get("/oauth/authorize", (c) => {
+  if (!externalOAuthEnabled(c.env)) {
+    return c.json({
+      error: "private_alpha_only",
+      message: "Public IW-Continuity-Bridge OAuth authorization is disabled pending verified tenant-membership consent.",
+    }, 403);
+  }
   const url = new URL(c.req.url);
   const redirect_uri = url.searchParams.get("redirect_uri");
   if (!redirect_uri) {
@@ -172,12 +239,28 @@ app.get("/oauth/authorize", (c) => {
   );
 });
 
-app.post("/oauth/authorize/confirm", (c) => handleAuthorizeConfirm(c.req.raw, c.env));
-app.post("/oauth/token", (c) => handleTokenExchange(c.req.raw, c.env));
+app.post("/oauth/authorize/confirm", (c) => {
+  if (!externalOAuthEnabled(c.env)) {
+    return c.json({ error: "private_alpha_only" }, 403);
+  }
+  return handleAuthorizeConfirm(c.req.raw, c.env);
+});
+app.post("/oauth/token", (c) => {
+  if (!externalOAuthEnabled(c.env)) {
+    return c.json({ error: "private_alpha_only" }, 403);
+  }
+  return handleTokenExchange(c.req.raw, c.env);
+});
 
 // OAuth 2.0 Dynamic Client Registration (RFC 7591)
 // Required by MCP spec for clients like Kiro, Claude Desktop, Cursor to auto-register
 app.post("/oauth/register", async (c) => {
+  if (!externalOAuthEnabled(c.env)) {
+    return c.json({
+      error: "private_alpha_only",
+      message: "Dynamic client registration is disabled until client ownership and tenant membership are verified.",
+    }, 403);
+  }
   try {
     const body = (await c.req.json()) as {
       client_name?: string;
@@ -277,9 +360,10 @@ app.get("/", (c) => {
   const url = new URL(c.req.url);
   const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
   return c.json({
-    name: "IntegrateWise MCP Tool Server",
+    name: "IW-Continuity-Bridge",
     version: "1.0.0",
     status: "ok",
+    availability: "private_alpha",
     protocol: "mcp-2025-03-26",
     auth: "oauth2",
     oauth: {
@@ -288,8 +372,8 @@ app.get("/", (c) => {
     },
     endpoints: {
       mcp: "/",
-      tools: "/tools",
-      invoke: "/invoke",
+      active_context: "/v1/continuity-bridge/active-context",
+      resolve: "/v1/continuity-bridge/resolve",
       health: "/health",
     },
     timestamp: new Date().toISOString(),
@@ -300,31 +384,29 @@ app.get("/", (c) => {
 app.get("/health", (c) => {
   return c.json({
     status: "ok",
-    worker: "integratewise-mcp-tool-server",
-    version: "2.0.0-semantic",
+    worker: "iw-continuity-bridge",
+    version: "1.0.0",
     environment: c.env.ENVIRONMENT,
     timestamp: new Date().toISOString(),
-    features: ["session-capture", "auto-embedding", "entity-linking", "correlation-tracing"],
+    features: ["active-work-context", "bounded-context-projection", "governed-spine-promotion"],
     tools: {
-      count: 18,
+      count: 23,
       names: [
-        "kb.write_session_summary",
-        "kb.write_article",
-        "kb.get_artifact",
-        "kb.list_recent",
-        "kb.search",
-        "kb.topic_upsert",
-        "kb.topic_list",
-        "memory.write_conversational",
-        "memory.read_conversational",
-        "memory.upsert_org",
-        "memory.search_org",
-        "memory.propose",
-        "book.get_episodes",
-        "book.get_episode",
-        "book.create_episode",
-        "book.add_primitive",
-        "book.search_by_entity",
+        "get_my_continuity",
+        "get_active_context",
+        "get_context",
+        "get_changes",
+        "get_related",
+        "get_memory",
+        "ask_twin",
+        "assign_twin",
+        "prepare_action",
+        "approve_action",
+        "store_in_spine",
+        "project_context",
+        "relay_state",
+        "handoff_agent",
+        "delegate_action",
       ],
     },
   });
@@ -341,8 +423,9 @@ app.get("/config/mcp-server", (c) => {
       auth: "oauth2",
       oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
       providers: ["claude", "chatgpt", "perplexity", "cursor"],
-      description: "IntegrateWise MCP server endpoint for AI provider integration",
-      purpose: "Multi-system tool orchestration and connector discovery",
+      description: "A governed semantic continuity facade for authenticated work context.",
+      purpose: "Continuity retrieval, bounded context exchange, governed preparation, and Spine promotion.",
+      availability: "private_alpha",
     },
     timestamp: new Date().toISOString(),
   });
@@ -352,11 +435,222 @@ app.get("/config/mcp-server", (c) => {
 // MCP TOOL SERVER ENDPOINTS
 // ============================================================================
 
-// Tool discovery
-app.get("/tools", toolsHandler);
+// Legacy raw tool endpoints are deliberately retired from the public contract.
+// The MCP root exposes the smaller, semantic Continuity Bridge catalog instead.
+app.get("/tools", (c) => c.json({
+  error: "deprecated_surface",
+  message: "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw storage tools are not part of the public contract.",
+}, 410));
+app.post("/invoke", (c) => {
+  // Existing internal normalizers still use this transport while they migrate
+  // to the semantic facade. It is unavailable to public callers.
+  if (isTrustedGatewayRequest(c)) return invokeHandler(c);
+  return c.json({
+    error: "deprecated_surface",
+    message: "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw invocation is not part of the public contract.",
+  }, 410);
+});
 
-// Tool invocation
-app.post("/invoke", invokeHandler);
+// ============================================================================
+// WORKBENCH CONTINUITY FACADE
+// ============================================================================
+// These endpoints are used only through the Gateway. They accept a bounded
+// work-reference event; authenticated identity and authority are resolved from
+// the request boundary, never from browser-provided tenant/user fields.
+
+app.post("/v1/continuity-bridge/active-context", async (c) => {
+  const actor = await authenticateContinuityActor(c);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "continuity_storage_unavailable" }, 503);
+
+  const body = await c.req.json().catch(() => null) as { event?: unknown } | null;
+  const parsed = ActiveContextEventSchema.safeParse(body?.event);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_active_context", details: parsed.error.flatten() }, 400);
+  }
+
+  const activeContext = await upsertActiveContext(c.env.DB, {
+    tenantId: actor.tenant_id,
+    userId: actor.user_id,
+    role: actor.roles[0] || "Member",
+  }, parsed.data);
+
+  return c.json({ activeContext }, 202);
+});
+
+app.get("/v1/continuity-bridge/active-context", async (c) => {
+  const actor = await authenticateContinuityActor(c);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "continuity_storage_unavailable" }, 503);
+
+  const activeContext = await getActiveContext(c.env.DB, {
+    tenantId: actor.tenant_id,
+    userId: actor.user_id,
+  });
+  return c.json({ activeContext });
+});
+
+app.post("/v1/continuity-bridge/resolve", async (c) => {
+  const actor = await authenticateContinuityActor(c);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+
+  const body = await c.req.json().catch(() => null) as { event?: unknown } | null;
+  const parsed = ActiveContextEventSchema.safeParse(body?.event);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_active_context", details: parsed.error.flatten() }, 400);
+  }
+
+  const response = await resolveWorkbenchContinuity(c.env as any, actor, parsed.data);
+  return c.json(response);
+});
+
+// ============================================================================
+// CANONICAL WORKBENCH CONTROL FACADE
+// ============================================================================
+// This is intentionally smaller than the MCP tool catalog. The application
+// can express only the four human controls; it cannot name a tool, tenant,
+// provider, plan payload, or execution endpoint. Gateway-authenticated actor
+// identity and the stored active context remain the authority boundary.
+
+const WorkbenchCanonicalControlSchema = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("STORE_IN_SPINE"),
+      message: z.string().trim().min(1).max(20_000),
+      observationKind: z.enum(["fact", "decision", "commitment", "evidence", "outcome"]),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("ASK_YOUR_TWIN"),
+      message: z.string().trim().min(1).max(4_000),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("ASSIGN_YOUR_TWIN"),
+      message: z.string().trim().min(1).max(4_000),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("APPROVE_TWINS_ACTION"),
+      executionPlanRef: z.string().trim().min(1).max(240).optional(),
+      proposalRef: z.string().trim().min(1).max(240).optional(),
+    })
+    .strict(),
+]);
+
+function spineContentTypeForObservation(
+  kind: "fact" | "decision" | "commitment" | "evidence" | "outcome"
+): "context" | "decision" | "commitment" | "insight" | "pattern" {
+  switch (kind) {
+    case "decision":
+      return "decision";
+    case "commitment":
+      return "commitment";
+    case "evidence":
+      return "insight";
+    case "outcome":
+      return "pattern";
+    case "fact":
+    default:
+      return "context";
+  }
+}
+
+function workbenchObservationTitle(kind: string, active: Awaited<ReturnType<typeof getActiveContext>>): string {
+  const rawName = active?.metadata?.entityName || active?.entityType || active?.viewId || "workbench context";
+  const name = String(rawName).trim().slice(0, 180) || "workbench context";
+  return `Workbench ${kind}: ${name}`;
+}
+
+app.post("/v1/continuity-bridge/actions", async (c) => {
+  const actor = await authenticateContinuityActor(c);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+
+  const body = await c.req.json().catch(() => null);
+  const parsed = WorkbenchCanonicalControlSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "invalid_canonical_control", details: parsed.error.flatten() }, 400);
+  }
+
+  try {
+    const request = parsed.data;
+    if (
+      request.action === "APPROVE_TWINS_ACTION" &&
+      !request.executionPlanRef &&
+      !request.proposalRef
+    ) {
+      return c.json(
+        {
+          error: "invalid_canonical_control",
+          message: "A reviewable execution plan reference is required",
+        },
+        400
+      );
+    }
+    const active = c.env.DB
+      ? await getActiveContext(c.env.DB, { tenantId: actor.tenant_id, userId: actor.user_id })
+      : null;
+    let result: unknown;
+
+    switch (request.action) {
+      case "STORE_IN_SPINE":
+        result = await dispatchBridgeTool(
+          "store_in_spine",
+          {
+            content_type: spineContentTypeForObservation(request.observationKind),
+            title: workbenchObservationTitle(request.observationKind, active),
+            body: request.message,
+            target_layer: active?.entityType && active?.entityId ? "entity" : "organisational",
+            target_entity_type: active?.entityType,
+            target_entity_id: active?.entityId,
+            evidence_refs: active ? [active.eventId] : [],
+          },
+          c.env as any,
+          actor,
+          c.get("log")
+        );
+        return c.json({
+          action: request.action,
+          status: "pending_promotion",
+          result,
+        }, 202);
+      case "ASK_YOUR_TWIN":
+        result = await dispatchBridgeTool(
+          "ask_twin",
+          { question: request.message },
+          c.env as any,
+          actor,
+          c.get("log")
+        );
+        return c.json({ action: request.action, result }, 202);
+      case "ASSIGN_YOUR_TWIN":
+        result = await dispatchBridgeTool(
+          "assign_twin",
+          { objective: request.message },
+          c.env as any,
+          actor,
+          c.get("log")
+        );
+        return c.json({ action: request.action, result }, 202);
+      case "APPROVE_TWINS_ACTION":
+        result = await dispatchBridgeTool(
+          "approve_action",
+          { execution_plan_ref: request.executionPlanRef || request.proposalRef },
+          c.env as any,
+          actor,
+          c.get("log")
+        );
+        return c.json({ action: request.action, status: "approved", result });
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to process canonical control";
+    const status = /active work context|approval authority|not found/i.test(message) ? 409 : 400;
+    return c.json({ error: "canonical_control_rejected", message }, status);
+  }
+});
 
 // ============================================================================
 // AI SESSION MEMORY CAPTURE (Part 1)
@@ -562,8 +856,6 @@ app.post("/v1/mcp/save_session_memory", async (c) => {
 // ============================================================================
 // Day 2: ENHANCED SESSION CAPTURE WITH ENTITY LINKING
 // ============================================================================
-
-import { z } from "zod";
 
 const EnhancedSessionSchema = z.object({
   tenant_id: z.string().uuid(),
@@ -888,34 +1180,12 @@ app.post("/v1/mcp/capture_session", async (c) => {
 // MCP protocol handler — reused at both POST / and /mcp
 async function handleMcpEndpoint(c: any): Promise<Response> {
   const log = c.get("log");
-
-  // Auth for MCP transport: Cloudflare Access > API key > JWT
-  const authHeader = c.req.header("Authorization");
-  const mcpKeyHeader = c.req.header("X-MCP-Key");
-  const cfAccessToken = c.req.header("CF-Access-JWT-Assertion");
-  const isServiceBinding = c.req.header("cf-worker") !== undefined;
-
-  // Import verifyAuth from tools handler (inline to avoid circular deps)
-  const { verifyAuth } = await import("./handlers/tools");
-  const auth = await verifyAuth(
-    authHeader || null,
-    mcpKeyHeader || null,
-    isServiceBinding,
-    log,
-    {
-      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
-      TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
-      CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
-      CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
-    },
-    c.req.header("x-tenant-id") || null,
-    c.req.header("x-user-id") || null,
-    cfAccessToken || null
-  );
-
-  if (!auth) {
+  const actor = await authenticateContinuityActor(c);
+  if (!actor) {
     const url = new URL(c.req.url);
     const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
+    const authHeader = c.req.header("Authorization");
+    const mcpKeyHeader = c.req.header("X-MCP-Key");
     const hasToken = Boolean(authHeader?.startsWith("Bearer ") || mcpKeyHeader);
     return c.json(
       { error: hasToken ? "invalid_token" : "unauthorized", message: "Bearer token required" },
@@ -930,14 +1200,7 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
     );
   }
 
-  const actor: McpActor = {
-    tenant_id: auth.tenant_id,
-    user_id: auth.user_id,
-    roles: auth.roles,
-    scope: auth.scope,
-  };
-
-  const server = createMcpServer(actor, c.env as any, log);
+  const server = createContinuityBridgeServer(actor, c.env as any, log);
   return handleMcpRequest(c.req.raw, server);
 }
 
@@ -955,32 +1218,8 @@ app.get("/sse", (c) => {
 
 app.post("/sse/message", async (c) => {
   const log = c.get("log");
-  const { verifyAuth } = await import("./handlers/tools");
-
-  // Auth check (same as /mcp endpoint)
-  const authHeader = c.req.header("Authorization");
-  const mcpKeyHeader = c.req.header("X-MCP-Key");
-  const cfAccessToken = c.req.header("CF-Access-JWT-Assertion");
-  const isServiceBinding = c.req.header("cf-worker") !== undefined;
-
-  const auth = await verifyAuth(
-    authHeader || null,
-    mcpKeyHeader || null,
-    isServiceBinding,
-    log,
-    {
-      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
-      TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
-
-      CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
-      CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
-    },
-    c.req.header("x-tenant-id") || null,
-    c.req.header("x-user-id") || null,
-    cfAccessToken || null
-  );
-
-  if (!auth) {
+  const actor = await authenticateContinuityActor(c);
+  if (!actor) {
     const url = new URL(c.req.url);
     const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
     return c.json({ error: "unauthorized" }, 401, {
@@ -988,14 +1227,7 @@ app.post("/sse/message", async (c) => {
     });
   }
 
-  const actor: McpActor = {
-    tenant_id: auth.tenant_id,
-    user_id: auth.user_id,
-    roles: auth.roles,
-    scope: auth.scope,
-  };
-
-  const server = createMcpServer(actor, c.env as any, log);
+  const server = createContinuityBridgeServer(actor, c.env as any, log);
   return handleSseMessage(c.req.raw, server);
 });
 

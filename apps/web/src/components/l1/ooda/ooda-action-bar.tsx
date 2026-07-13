@@ -4,13 +4,13 @@
  * The universal four-button grammar across every L1 User Workbench:
  *
  *   OBSERVE → Store in Spine
- *   ORIENT  → Ask Your Twin
- *   DECIDE  → Assign Your Twin
- *   ACT     → Approve Twin's Action
+ *   ORIENT  → Retrieve context
+ *   DECIDE  → Prepare an option
+ *   ACT     → Approve an action plan
  *
  * Governing doctrine:
  * - Twin never receives a direct Act button
- * - “Approve Twin's Action” approves an ExecutionPlan, not an AI message
+ * - “Approve action plan” approves an ExecutionPlan, not an AI message
  * - These 4 buttons are the interaction grammar, not domain-specific actions
  */
 
@@ -171,7 +171,7 @@ function QuickActButton({ phase, onClick, executionState }: { phase: OodaPhase; 
       onClick={onClick}
     >
       <CheckCircle2 className="w-4 h-4 text-violet-600" />
-      <span className="text-sm font-medium">Approve Twin's Action</span>
+      <span className="text-sm font-medium">Approve action plan</span>
     </Button>
   );
 }

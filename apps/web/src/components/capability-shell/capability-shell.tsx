@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Capability, ExecutionContext, ExecutionResult } from '@integratewise/core';
+import type { Capability, ExecutionContext, ExecutionResult } from '@integratewise/core/web-compat';
 
 interface CapabilityShellProps {
   capability: Capability;

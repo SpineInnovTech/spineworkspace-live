@@ -4,7 +4,7 @@
  * The Twin runs entirely in Cloudflare (services/iw-agent-runtime — Cloudflare
  * Agents/AI SDK: TwinAgent + TenantBrainDO). This surface is a NATIVE chat UI
  * that streams from the runtime via the gateway:
- *   POST /api/v1/cognitive/twin/:userId/chat  (SSE)
+ *   POST /api/v1/cognitive/twin/chat  (SSE; Gateway derives user identity)
  *
  * OWUI-free, Agent-Zero-free, VPS-free. (DECISION 22)
  *

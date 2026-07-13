@@ -234,20 +234,27 @@ export async function signalList(
     }
   }
 
-  // Fallback: Route to intelligence worker
-  const intelligenceUrl =
-    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
-
   const qs = new URLSearchParams();
   qs.set("tenant_id", input.tenant_id);
   qs.set("limit", String(input.limit));
 
-  const res = await fetch(`${intelligenceUrl}/v1/signals?${qs.toString()}`, {
-    headers: {
-      "x-tenant-id": input.tenant_id,
-      "x-service-auth": env.SERVICE_SECRET || "",
-    },
+  const request = new Request(`http://internal/v1/signals?${qs.toString()}`, {
+    headers: { "x-tenant-id": input.tenant_id },
   });
+  const res = env.INTELLIGENCE
+    ? await env.INTELLIGENCE.fetch(request)
+    : env.INTELLIGENCE_URL
+      ? await fetch(`${env.INTELLIGENCE_URL}/v1/signals?${qs.toString()}`, {
+          headers: {
+            "x-tenant-id": input.tenant_id,
+            "x-service-auth": env.SERVICE_SECRET || "",
+          },
+        })
+      : null;
+
+  if (!res) {
+    throw new Error("Intelligence service binding not available");
+  }
 
   if (!res.ok) {
     throw new Error(`Intelligence service error: ${res.status}`);
@@ -324,21 +331,28 @@ export async function proposalList(
     }
   }
 
-  // Fallback: Route to intelligence/govern worker
-  const intelligenceUrl =
-    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
-
   const qs = new URLSearchParams();
   qs.set("tenant_id", input.tenant_id);
   qs.set("limit", String(input.limit));
   if (input.status) qs.set("status", input.status);
 
-  const res = await fetch(`${intelligenceUrl}/v1/proposals?${qs.toString()}`, {
-    headers: {
-      "x-tenant-id": input.tenant_id,
-      "x-service-auth": env.SERVICE_SECRET || "",
-    },
+  const request = new Request(`http://internal/v1/proposals?${qs.toString()}`, {
+    headers: { "x-tenant-id": input.tenant_id },
   });
+  const res = env.INTELLIGENCE
+    ? await env.INTELLIGENCE.fetch(request)
+    : env.INTELLIGENCE_URL
+      ? await fetch(`${env.INTELLIGENCE_URL}/v1/proposals?${qs.toString()}`, {
+          headers: {
+            "x-tenant-id": input.tenant_id,
+            "x-service-auth": env.SERVICE_SECRET || "",
+          },
+        })
+      : null;
+
+  if (!res) {
+    throw new Error("Intelligence service binding not available");
+  }
 
   if (!res.ok) {
     throw new Error(`Intelligence service error: ${res.status}`);
@@ -362,20 +376,31 @@ export async function proposalApprove(
   env: Bindings,
   log: Log
 ): Promise<unknown> {
-  const intelligenceUrl =
-    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
-
-  const res = await fetch(`${intelligenceUrl}/v1/proposals/${input.proposal_id}/approve`, {
+  const request = new Request(`http://internal/v1/proposals/${input.proposal_id}/approve`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "x-tenant-id": input.tenant_id,
-      "x-service-auth": env.SERVICE_SECRET || "",
     },
-    body: JSON.stringify({
-      review_notes: input.review_notes,
-    }),
+    body: JSON.stringify({ review_notes: input.review_notes }),
   });
+  const res = env.INTELLIGENCE
+    ? await env.INTELLIGENCE.fetch(request)
+    : env.INTELLIGENCE_URL
+      ? await fetch(`${env.INTELLIGENCE_URL}/v1/proposals/${input.proposal_id}/approve`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": input.tenant_id,
+            "x-service-auth": env.SERVICE_SECRET || "",
+          },
+          body: JSON.stringify({ review_notes: input.review_notes }),
+        })
+      : null;
+
+  if (!res) {
+    throw new Error("Intelligence service binding not available");
+  }
 
   if (!res.ok) {
     throw new Error(`Intelligence service error: ${res.status}`);
@@ -403,20 +428,31 @@ export async function proposalReject(
   env: Bindings,
   log: Log
 ): Promise<unknown> {
-  const intelligenceUrl =
-    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
-
-  const res = await fetch(`${intelligenceUrl}/v1/proposals/${input.proposal_id}/reject`, {
+  const request = new Request(`http://internal/v1/proposals/${input.proposal_id}/reject`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "x-tenant-id": input.tenant_id,
-      "x-service-auth": env.SERVICE_SECRET || "",
     },
-    body: JSON.stringify({
-      review_notes: input.review_notes,
-    }),
+    body: JSON.stringify({ review_notes: input.review_notes }),
   });
+  const res = env.INTELLIGENCE
+    ? await env.INTELLIGENCE.fetch(request)
+    : env.INTELLIGENCE_URL
+      ? await fetch(`${env.INTELLIGENCE_URL}/v1/proposals/${input.proposal_id}/reject`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": input.tenant_id,
+            "x-service-auth": env.SERVICE_SECRET || "",
+          },
+          body: JSON.stringify({ review_notes: input.review_notes }),
+        })
+      : null;
+
+  if (!res) {
+    throw new Error("Intelligence service binding not available");
+  }
 
   if (!res.ok) {
     throw new Error(`Intelligence service error: ${res.status}`);

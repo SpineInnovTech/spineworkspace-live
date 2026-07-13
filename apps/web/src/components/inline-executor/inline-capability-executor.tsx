@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { ProactiveCapability, InlineCapabilityRequest, InlineCapabilityResult } from '@integratewise/core/workspace-context/types';
+import type { ProactiveCapability, InlineCapabilityRequest, InlineCapabilityResult } from '@integratewise/core/workspace-context/types';
 
 interface InlineCapabilityExecutorProps {
   capability: ProactiveCapability;

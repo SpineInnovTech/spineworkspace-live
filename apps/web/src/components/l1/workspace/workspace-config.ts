@@ -941,7 +941,6 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           },
           { id: "bookmarks", label: "Bookmarks", icon: "Bookmark", path: "/personal/bookmarks" },
           { id: "whats-new", label: "What's New", icon: "Sparkles", path: "/personal/whats-new" },
-          { id: "ai-chat", label: "AI Chat", icon: "MessageSquare", path: "/personal/ai-chat" },
         ],
       },
       createAdminNav(),
@@ -971,48 +970,96 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
 // Customer: Executes on their own infrastructure.
 // Twin produces first-class Execution Packages for handoff.
 export const LAYER_NAV_SECTION: NavSection = {
-  label: "Layers",
+  label: "Review",
   items: [
-    { id: "twin", label: "Twin Workbench", icon: "MessageSquare", path: "/work/twin" },
-    { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/work/memory" },
-    { id: "governance", label: "Approval Center", icon: "Shield", path: "/work/governance" },
+    { id: "memory", label: "Knowledge", icon: "Brain", path: "/work/memory" },
+    { id: "governance", label: "Approvals", icon: "Shield", path: "/work/governance" },
   ],
 };
 
 // Full layers only for internal Customer Zero showcase
 export const FULL_LAYER_NAV_SECTION: NavSection = {
-  label: "Layers",
+  label: "Review",
   items: [
-    { id: "twin", label: "Twin Workbench", icon: "MessageSquare", path: "/work/twin" },
-    { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/work/memory" },
-    {
-      id: "operations",
-      label: "Operations Workbench",
-      icon: "GitBranch",
-      path: "/work/operations",
-    },
-    { id: "execution", label: "Execution / Handoff", icon: "Zap", path: "/work/execution" },
-    { id: "governance", label: "Governance Workbench", icon: "Shield", path: "/work/governance" },
+    { id: "memory", label: "Knowledge", icon: "Brain", path: "/work/memory" },
+    { id: "operations", label: "Operations", icon: "GitBranch", path: "/work/operations" },
+    { id: "execution", label: "Execution", icon: "Zap", path: "/work/execution" },
+    { id: "governance", label: "Approvals", icon: "Shield", path: "/work/governance" },
   ],
 };
 
 const PERSONAL_LAYER_NAV_SECTION: NavSection = {
-  label: "Layers",
+  label: "Review",
   items: [
-    { id: "twin", label: "Twin Workbench", icon: "MessageSquare", path: "/personal/twin" },
-    { id: "memory", label: "Knowledge Workbench", icon: "Brain", path: "/personal/memory" },
+    { id: "memory", label: "Knowledge", icon: "Brain", path: "/personal/memory" },
     {
       id: "governance",
-      label: "Approval Center",
+      label: "Approvals",
       icon: "Shield",
       path: "/personal/governance",
     },
   ],
 };
 
+/**
+ * A product understanding surface, not the administrator's Integration
+ * Manager. It is a platform composition default for every work workspace and
+ * remains subject to the effective composition manifest.
+ */
+export const CONNECTED_ECOSYSTEM_NAV_SECTION: NavSection = {
+  label: "Connected ecosystem",
+  items: [
+    {
+      id: "ecosystem",
+      label: "Connected ecosystem",
+      icon: "Globe",
+      path: "/work/ecosystem",
+    },
+  ],
+};
+
+export const PERSONAL_CONNECTED_ECOSYSTEM_NAV_SECTION: NavSection = {
+  label: "Connected ecosystem",
+  items: [
+    {
+      id: "ecosystem",
+      label: "Connected ecosystem",
+      icon: "Globe",
+      path: "/personal/ecosystem",
+    },
+  ],
+};
+
+/** Apply the explicit platform composition policy once, without duplicating it. */
+export function withConnectedEcosystemNavigation(
+  sections: NavSection[],
+  view: WorkspaceView = "WORK"
+): NavSection[] {
+  if (sections.some((section) => section.items.some((item) => item.id === "ecosystem"))) {
+    return sections;
+  }
+
+  const insertBefore = sections.findIndex(
+    (section) => section.label === "Review" || section.label === "System" || section.label === "Tools"
+  );
+  if (insertBefore >= 0) {
+    return [
+      ...sections.slice(0, insertBefore),
+      view === "PERSONAL"
+        ? PERSONAL_CONNECTED_ECOSYSTEM_NAV_SECTION
+        : CONNECTED_ECOSYSTEM_NAV_SECTION,
+      ...sections.slice(insertBefore),
+    ];
+  }
+  return [
+    ...sections,
+    view === "PERSONAL" ? PERSONAL_CONNECTED_ECOSYSTEM_NAV_SECTION : CONNECTED_ECOSYSTEM_NAV_SECTION,
+  ];
+}
+
 /** Append the layer section unless the nav already includes one */
 function withLayerNav(sections: NavSection[], layerSection: NavSection): NavSection[] {
-  if (sections.some((s) => s.label === "Layers")) return sections;
+  if (sections.some((s) => s.label === "Layers" || s.label === "Review")) return sections;
   // Insert before the trailing "System" section when present
   const systemIdx = sections.findIndex((s) => s.label === "System");
   if (systemIdx >= 0) {
@@ -1023,12 +1070,18 @@ function withLayerNav(sections: NavSection[], layerSection: NavSection): NavSect
 
 // ─── NAVIGATION GETTERS ────────────────────────────────────────────────────
 export function getPersonalNavigation(): NavSection[] {
-  return withLayerNav(DOMAIN_CONFIGS.PERSONAL.workNavigation, PERSONAL_LAYER_NAV_SECTION);
+  return withLayerNav(
+    withConnectedEcosystemNavigation(DOMAIN_CONFIGS.PERSONAL.workNavigation, "PERSONAL"),
+    PERSONAL_LAYER_NAV_SECTION
+  );
 }
 
 export function getWorkNavigation(domain: Domain, fullLayers = false): NavSection[] {
   const layerSection = fullLayers ? FULL_LAYER_NAV_SECTION : LAYER_NAV_SECTION;
-  return withLayerNav(DOMAIN_CONFIGS[domain].workNavigation, layerSection);
+  return withLayerNav(
+    withConnectedEcosystemNavigation(DOMAIN_CONFIGS[domain].workNavigation),
+    layerSection
+  );
 }
 
 export function getDomainConfig(domain: Domain): DomainConfig {

@@ -72,7 +72,7 @@ export function FounderProjectsView() {
       <div className="mb-4">
         <h1 className="text-xl font-semibold">Project recommendations</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          AI suggestions for projects, follow-ups, and next steps. Approve or reject; decisions are
+          Prepared recommendations for projects, follow-ups, and next steps. Approve or reject; decisions are
           logged.
         </p>
       </div>
@@ -89,7 +89,7 @@ export function FounderProjectsView() {
           />
         ) : (
           <div className="rounded-lg border border-border bg-card p-6 text-muted-foreground text-sm">
-            No pending project recommendations. The twin will surface suggestions here when signals
+            No pending project recommendations. New prepared work appears here when signals
             warrant action.
           </div>
         )}

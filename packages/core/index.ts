@@ -50,3 +50,7 @@ export type {
   ExecutionMetrics,
   InsightPattern,
 } from './capability-metrics/metrics';
+
+// Workbench compatibility types — migrate callers to execution-plan contracts
+// rather than coupling UI components to Capability Fabric internals.
+export type { Capability, ExecutionContext, ExecutionResult } from './web-compat';

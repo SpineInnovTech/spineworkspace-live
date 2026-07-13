@@ -38,6 +38,9 @@ CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
+# The public OAuth/DCR flow stays off until browser identity is bound to an
+# active tenant membership. Gateway-authenticated product traffic is unaffected.
+MCP_EXTERNAL_OAUTH_ENABLED = "false"
 
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
 
@@ -97,6 +100,14 @@ service = "continuity"
 binding = "PIPELINE"
 service = "integratewise-pipeline"
 
+[[services]]
+binding = "INTELLIGENCE"
+service = "integratewise-intelligence"
+
+[[services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime"
+
 # D1 for Flow C sessions / entity linking
 # NOTE: MCP-Connector is embedded in the Connector worker (v3.6). The Connector passes
 # env.EDGE_DB as env.DB at runtime. This standalone D1 binding is for dev/testing only.
@@ -142,9 +153,18 @@ service = "continuity-test"
 binding = "PIPELINE"
 service = "pipeline-test"
 
+[[env.test.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
+[[env.test.services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime-test"
+
 [env.test.vars]
 ENVIRONMENT = "test"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+MCP_EXTERNAL_OAUTH_ENABLED = "false"
 
 [[env.test.secrets_store_secrets]]
 
@@ -187,12 +207,21 @@ service = "continuity-prod"
 binding = "PIPELINE"
 service = "pipeline-prod"
 
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
+
+[[env.prod.services]]
+binding = "AGENT_RUNTIME"
+service = "iw-agent-runtime"
+
 [env.prod.vars]
 ENVIRONMENT = "prod"
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
+MCP_EXTERNAL_OAUTH_ENABLED = "false"
 
 [[env.prod.secrets_store_secrets]]
 

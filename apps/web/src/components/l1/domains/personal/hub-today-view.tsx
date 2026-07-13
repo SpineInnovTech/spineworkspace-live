@@ -264,9 +264,9 @@ export function HubTodayView() {
               <GetStartedCard
                 icon={<MessageSquare className="w-5 h-5" />}
                 color="amber"
-                title="Talk to Your Twin"
-                description="Your AI Digital Twin can help you plan your day and manage tasks"
-                cta="Open AI Chat"
+                title="Review prepared work"
+                description="Bring calendar, task, and connected work context into the next decision"
+                cta="Open work context"
               />
               <GetStartedCard
                 icon={<CheckSquare className="w-5 h-5" />}
@@ -312,9 +312,9 @@ export function HubTodayView() {
                     (upcomingMeetings.length > 0 ? 1 : 0) +
                     1
                   }
-                  title="Ask your Digital Twin for suggestions"
-                  desc="Your Twin analyzes your workspace and surfaces actionable recommendations"
-                  cta="Open AI Chat"
+                  title="Review prepared context"
+                  desc="Bring the current task, calendar, and work state into the next decision"
+                  cta="Open work context"
                 />
               </>
             ) : (
@@ -333,9 +333,9 @@ export function HubTodayView() {
                 />
                 <NextStepRow
                   step={3}
-                  title="Chat with your Digital Twin"
-                  desc="Your Twin learns about your workspace and helps you work faster"
-                  cta="Open AI Chat"
+                  title="Continue with work context"
+                  desc="Use the connected work already in your workspace to choose a useful next step"
+                  cta="Open work context"
                 />
               </>
             )}

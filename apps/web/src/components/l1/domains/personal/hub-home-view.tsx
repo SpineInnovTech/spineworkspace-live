@@ -10,7 +10,6 @@ import {
   TrendingUp,
   CheckCircle2,
   Activity,
-  ArrowRight,
   Sparkles,
   CheckSquare,
   Calendar,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 
 export function HubHomeView() {
   const navigate = useNavigate();
@@ -124,7 +124,7 @@ export function HubHomeView() {
           />
         </div>
 
-        {/* AI Insight Banner */}
+        {/* Work context — grounded in the person's connected work, not a chat surface. */}
         <div
           className="rounded-xl p-6 mb-8 border"
           style={{
@@ -138,20 +138,26 @@ export function HubHomeView() {
               <Sparkles className="w-6 h-6 text-[var(--brand-primary-light)]" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-lg font-semibold text-white mb-2">AI Insight</h3>
+              <h3 className="text-lg font-semibold text-white mb-2">Work context</h3>
               <p className="text-sm text-[var(--iw-text-secondary)] mb-3">
                 {highPriorityTasks.length > 0
                   ? `You have ${highPriorityTasks.length} high-priority task${highPriorityTasks.length !== 1 ? "s" : ""} pending. Consider tackling these first to keep your workflow unblocked.`
                   : upcomingEvents.length > 0
                     ? `You have ${upcomingEvents.length} upcoming event${upcomingEvents.length !== 1 ? "s" : ""}. Review your calendar to prepare agendas and attendees.`
-                    : "Your workspace is clear. Use this time for deep work or connect more tools to see AI-powered insights."}
+                    : "Your workspace is clear. Use this time for deep work or connect more tools to bring more work context together."}
               </p>
               <button
                 type="button"
-                onClick={() => navigate("/work/twin")}
+                onClick={() =>
+                  openTwinWorkbench({
+                    mode: "assist",
+                    domain: "PERSONAL",
+                    source: "l1",
+                  })
+                }
                 className="text-sm font-medium text-[var(--brand-primary-light)] hover:text-white transition-colors flex items-center gap-1"
               >
-                Ask your Twin <ArrowRight className="w-4 h-4" />
+                Refresh contextual guidance <Sparkles className="w-4 h-4" />
               </button>
             </div>
           </div>

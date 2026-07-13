@@ -54,17 +54,19 @@ try {
   }
 } catch (e) {}
 
-const CODA_API_TOKEN = process.env.CODA_API_TOKEN;
 const CODA_API_BASE = "https://coda.io/apis/v1";
-
-if (!CODA_API_TOKEN) {
-  console.error("Error: CODA_API_TOKEN environment variable is required");
-  process.exit(1);
-}
 
 // ─── HTTP HELPERS ────────────────────────────────────────────────────────────
 
 async function codaRequest(method: string, path: string, body?: any): Promise<any> {
+  // This module is also imported by the legacy connector. Failing at module
+  // evaluation made unrelated Workbench/Bridge tests exit before they ran.
+  // Validate only when a Coda operation is actually invoked.
+  const codaApiToken = process.env.CODA_API_TOKEN;
+  if (!codaApiToken) {
+    throw new Error("CODA_API_TOKEN environment variable is required for Coda operations");
+  }
+
   return new Promise((resolve, reject) => {
     const url = new URL(`${CODA_API_BASE}${path}`);
     const options: https.RequestOptions = {
@@ -72,7 +74,7 @@ async function codaRequest(method: string, path: string, body?: any): Promise<an
       path: url.pathname + url.search,
       method,
       headers: {
-        Authorization: `Bearer ${CODA_API_TOKEN}`,
+        Authorization: `Bearer ${codaApiToken}`,
         "Content-Type": "application/json",
       },
     };
