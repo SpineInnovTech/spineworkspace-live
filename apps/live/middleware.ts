@@ -2,10 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 /**
- * Session-based middleware — checks for `iw_session` cookie set by the
- * client after successful Descope authentication.
- *
- * Public routes bypass the check; all other routes require the cookie.
+ * Lightweight session middleware — checks for the `DS` cookie set by
+ * Descope's AuthProvider. Full token validation happens client-side
+ * via the SDK's automatic refresh cycle.
  */
 
 const PUBLIC_PATHS = [
@@ -19,12 +18,12 @@ const PUBLIC_PATHS = [
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // API routes are always public (auth is handled client-side)
+  // API routes are always public
   if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 
-  // Static assets, Next internals
+  // Static assets
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
@@ -33,7 +32,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Explicit public routes (exact match or prefix)
+  // Public routes
   const isPublic = PUBLIC_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
@@ -42,9 +41,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Check for session cookie
-  const sessionCookie = request.cookies.get("iw_session");
-  if (!sessionCookie?.value) {
+  // Check for Descope session cookie
+  const sessionCookie = request.cookies.get("DS")?.value;
+
+  if (!sessionCookie) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);

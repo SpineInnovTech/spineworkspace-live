@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@descope/nextjs-sdk": "^0.15.54",
     "@descope/react-sdk": "^2.30.5",
     "@descope/web-component": "^3.70.2",
     "@nangohq/frontend": "^0.70.9",
