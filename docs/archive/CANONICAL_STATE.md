@@ -1,5 +1,8 @@
 # CANONICAL STATE
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Reality Matrix: What's Implemented vs. What Thesis Requires**
 
 **🟢 STATUS: TIER 1 LIVE & DEPLOYED - MVP in production, 87% complete**

@@ -1,5 +1,8 @@
 # Phase 1: Dashboard Restoration - Complete
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 Implemented the Workspace Projection Architecture - a clean separation between frontend and backend that eliminates widget-by-widget API coupling.

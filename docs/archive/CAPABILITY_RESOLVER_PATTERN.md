@@ -1,5 +1,8 @@
 # Selective Backend Architecture: Capability Resolver Pattern
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** ✅ ARCHITECTURAL ENHANCEMENT  
 **Date:** June 27, 2026  
 **Motivation:** "Backend is capable of everything. Don't make everything follow everything."  

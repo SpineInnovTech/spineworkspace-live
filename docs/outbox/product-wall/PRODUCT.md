@@ -1,5 +1,8 @@
 # PRODUCT
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 Status: CURRENT
 Scope: Product identity, target grammar, boundaries
 Canonical Owner: Product
@@ -54,7 +57,7 @@ Target product boundary:
 - one L1 Workbench surface
 - one tenant context at a time
 - one entity collection/entity 360/activity/intelligence/action/execution/continuity grammar
-- Twin buttons: Ask your Twin, Assign your Twin, Check with your Twin
+- Twin buttons (OODA): Store in Spine, Ask Your Twin, Assign Your Twin, Approve Twin's Action
 
 Twin is a silent partner inside L1, not a separate chat surface.
 

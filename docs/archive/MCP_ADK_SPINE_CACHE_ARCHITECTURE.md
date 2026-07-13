@@ -1,5 +1,8 @@
 # MCP + ADK + Spine Cache — Universal Communication Architecture
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Executive Summary
 
 IntegrateWise provides **three distinct connectivity paths** all converging on the **Spine** (Cloudflare D1 + KV + R2 + Vectorize), enabling universal agent-to-agent communication regardless of runtime location or protocol:

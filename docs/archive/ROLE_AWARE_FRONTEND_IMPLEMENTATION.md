@@ -1,5 +1,8 @@
 # Role-Aware Frontend: L1 Projection Integration
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 Enhanced the frontend with a complete **role-aware L1 projection system**. The workbench automatically adapts based on user role—each person sees a tailored dashboard with role-specific metrics, widgets, and actions.

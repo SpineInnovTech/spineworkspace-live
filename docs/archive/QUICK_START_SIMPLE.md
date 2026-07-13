@@ -1,5 +1,8 @@
 # Quick Start: 3-Step Implementation
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Goal**: Click marketplace app → OAuth → Features available
 
 **Time**: 2 days (1 day OAuth endpoint, 1 day frontend integration)

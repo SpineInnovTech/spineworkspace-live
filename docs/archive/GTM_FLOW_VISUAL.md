@@ -1,5 +1,8 @@
 # GTM Flow: Visual Architecture
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Three Simple Pieces
 
 ### Piece 1: Marketplace Apps (Multiple)

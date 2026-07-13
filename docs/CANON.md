@@ -22,6 +22,12 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 
 | Topic                                                        | Doc                                                  |
 | ------------------------------------------------------------ | ---------------------------------------------------- |
+| **Canonical Platform Architecture (authoritative reference)** | `docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md` |
+| **Platform Plane ↔ Layer Stack Cross-Reference** | `docs/architecture/PLANE_LAYER_CROSS_REFERENCE.md` |
+| **Unified Governance Specification** | `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md` |
+| **Entity360 V2 Cross-Tool Data Model** | `docs/architecture/ENTITY360_V2_MODEL.md` |
+| **Fundraise Strategy & Scenarios** | `docs/product/FUNDRAISE.md` |
+| **Technical Co-Founder Role & Equity** | `docs/product/TECHNICAL_COFOUNDER.md` |
 | Master end-to-end system contract and resolved conflicts    | `docs/FINAL_E2E_SYSTEM.md`                          |
 | Feature mapping: User Journey, System Flows & Infrastructure | `docs/FEATURE_MAP.md`                                |
 | Active launch state, changelog, and punch list               | `docs/CANONICAL_STATE.md`                            |

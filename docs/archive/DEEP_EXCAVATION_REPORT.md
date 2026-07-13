@@ -1,5 +1,8 @@
 # IntegrateWise Deep Excavation Report
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Date**: July 10, 2026  
 **Codebase Scale**: 1,288 TypeScript files | 335,469 lines of code  
 **Status**: Massively complex platform with most subsystems implemented but not visibly wired  

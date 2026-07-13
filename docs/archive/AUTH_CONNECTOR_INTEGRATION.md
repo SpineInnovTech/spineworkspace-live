@@ -1,5 +1,8 @@
 # Auth ↔ Connector Integration Guide
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## IntegrateWise - Continuity Bridge: Complete Flow
 
 The authentication system is seamlessly integrated with the One Connector to create a unified ecosystem experience.

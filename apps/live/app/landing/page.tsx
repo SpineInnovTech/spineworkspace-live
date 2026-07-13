@@ -6,8 +6,8 @@ import { LandingPricing } from '@/components/landing-pricing';
 import { Footer } from '@/components/footer';
 
 export const metadata = {
-  title: 'IntegrateWise - Your Operational Twin',
-  description: 'Unify your data, discover capabilities, and orchestrate workflows across every department. One platform. Infinite possibilities.',
+  title: 'IntegrateWise — Your work, ready for you.',
+  description: 'Connect your tools, remember your context, and have the hard work done before you start. AI that knows your business — without running your business.',
 };
 
 export default function LandingPage() {
@@ -15,8 +15,8 @@ export default function LandingPage() {
     <main className="min-h-screen bg-background">
       <LandingHero />
       <LandingFeatures />
-      <LandingIntegrations />
       <LandingBenefits />
+      <LandingIntegrations />
       <LandingPricing />
       <Footer />
     </main>

@@ -1,5 +1,8 @@
 # Phase 3: Gateway API Contract
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 The binding contract between all frontends and the IntegrateWise platform. Every HTTP request flows through this contract. No exceptions.
 
 ## Core Principle

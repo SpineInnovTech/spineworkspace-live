@@ -1,5 +1,8 @@
 # Complete System Delivery: 12 Department Workbenches + Spine Foundation
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Executive Summary
 
 You now have a **production-ready, Spine-first dashboard system** for all 12 departments. Each workbench is V0-style minimal, renders real metrics from the Spine, and gracefully handles missing data.

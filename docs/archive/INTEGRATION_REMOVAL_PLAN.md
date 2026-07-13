@@ -1,5 +1,8 @@
 # Integration Removal & Clerk Auth Migration Plan
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Current State Analysis
 
 ### Currently Installed Integrations

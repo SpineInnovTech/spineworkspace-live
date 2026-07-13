@@ -1,5 +1,8 @@
 # Product Mapping: From Current to Recovered State
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Understanding the Drift
 
 | Dimension | Jan 2025 (Strong) | Current (Diluted) | Fixed (Recovered) |

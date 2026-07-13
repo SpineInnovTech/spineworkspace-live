@@ -1,13 +1,9 @@
 import { ReactNode } from 'react';
-import { auth } from '@clerk/nextjs/server';
-import { redirect } from 'next/navigation';
 
-export default async function AppLayout({ children }: { children: ReactNode }) {
-  const { userId } = await auth();
-
-  if (!userId) {
-    redirect('/login');
-  }
-
+/**
+ * App layout — auth check is handled client-side by ProtectedRoute + AuthProvider.
+ * Server-side route protection is handled by middleware.ts (cookie-based).
+ */
+export default function AppLayout({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }

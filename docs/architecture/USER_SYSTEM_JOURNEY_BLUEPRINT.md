@@ -7,6 +7,9 @@
 **Supersedes:** journey sections scattered across README.md, USER_FLOW_AND_VIEWS.md, FRONTEND_LAYER_MAP.md
 **Companion doctrines:** [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md), [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md)
 
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 ---
 
 ## 1. The Fundamental Model (User Spec)

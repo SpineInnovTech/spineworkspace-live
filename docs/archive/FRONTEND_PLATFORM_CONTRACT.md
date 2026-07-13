@@ -1,5 +1,8 @@
 # Frontend Platform Contract
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Version:** 1.0  
 **Status:** Frozen  
 **Date:** 2026-07-01

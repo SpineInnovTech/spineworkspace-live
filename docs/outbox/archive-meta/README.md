@@ -1,3 +1,5 @@
+> **Tier C — Historical.** This document is a point-in-time snapshot. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 # integratewise-live
 
 **Deployable runtime for IntegrateWise: gateway, services, workers, SDK, APIs, and frontends.**
@@ -14,7 +16,7 @@ This repository is the active IntegrateWise monorepo.
 - **Gateway-first backend:** `services/gateway` is the single public ingress. Downstream workers are reachable through service bindings; public traffic should not bypass the Gateway.
 - **Platform capability model:** ingest, normalize, synthesize, canonicalize, remember, understand, propose, govern, execute, continue.
 - **Product grammar:** context lens → entity collection → entity 360 → activity → contextual intelligence → action → governance when required → execution state → continuity.
-- **Twin inside L1:** Ask your Twin, Assign your Twin, Check with your Twin. The Twin is a silent partner inside L1, not a separate chat surface.
+- **Twin inside L1:** Store in Spine, Ask Your Twin, Assign Your Twin, Approve Twin's Action. The Twin is a silent partner inside L1, not a separate chat surface.
 - **Customer Zero:** IntegrateWise is its own first real tenant. Customer Zero is activation evidence, not a demo wizard.
 
 ## Memory & Logging Architecture

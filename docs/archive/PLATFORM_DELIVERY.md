@@ -1,5 +1,8 @@
 # Platform Delivery Summary — code-excavation Branch
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** Ready for merge to main. All platform work complete. Front-end transferred to Replit.
 
 ## Commits in this branch

@@ -90,11 +90,11 @@ const INSTALLED_INTEGRATIONS = [
     updated: "Jun 30",
   },
   {
-    id: "clerk",
-    name: "Clerk",
+    id: "descope",
+    name: "Descope",
     category: "Authentication",
     source: "Billed via Vercel",
-    updated: "Jun 30",
+    updated: "Jul 12",
   },
   {
     id: "kernel",

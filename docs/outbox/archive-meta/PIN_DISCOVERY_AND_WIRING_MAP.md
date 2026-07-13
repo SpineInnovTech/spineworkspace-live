@@ -1,5 +1,8 @@
 # IntegrateWise: Pin Discovery & Wiring Map
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## The Situation: 1000+ Commits, All Pins Exist
 
 Every pin already exists in the codebase. The 12 frameworks are implemented across 1000+ commits across services, packages, and apps. 

@@ -1,0 +1,83 @@
+import { NextResponse } from 'next/server';
+
+const MOCK_CONNECTIONS = [
+  {
+    id: 'conn_001',
+    provider: 'salesforce',
+    name: 'Salesforce',
+    status: 'connected',
+    last_sync: '2026-07-12T14:00:00Z',
+    next_sync: '2026-07-12T15:00:00Z',
+    capabilities: ['accounts', 'contacts', 'opportunities', 'activities'],
+    entity_count: 1250,
+    health: 'healthy',
+    sync_frequency: 'hourly',
+    created_at: '2026-01-10T09:00:00Z',
+  },
+  {
+    id: 'conn_002',
+    provider: 'hubspot',
+    name: 'HubSpot',
+    status: 'connected',
+    last_sync: '2026-07-12T13:30:00Z',
+    next_sync: '2026-07-12T14:30:00Z',
+    capabilities: ['contacts', 'deals', 'companies', 'engagements'],
+    entity_count: 890,
+    health: 'healthy',
+    sync_frequency: 'hourly',
+    created_at: '2026-02-15T11:00:00Z',
+  },
+  {
+    id: 'conn_003',
+    provider: 'slack',
+    name: 'Slack',
+    status: 'connected',
+    last_sync: '2026-07-12T14:15:00Z',
+    next_sync: null,
+    capabilities: ['channels', 'messages', 'users'],
+    entity_count: 45,
+    health: 'healthy',
+    sync_frequency: 'realtime',
+    created_at: '2026-03-01T08:00:00Z',
+  },
+  {
+    id: 'conn_004',
+    provider: 'github',
+    name: 'GitHub',
+    status: 'degraded',
+    last_sync: '2026-07-11T22:00:00Z',
+    next_sync: '2026-07-12T10:00:00Z',
+    capabilities: ['repositories', 'issues', 'pull_requests'],
+    entity_count: 320,
+    health: 'degraded',
+    sync_frequency: 'hourly',
+    error: 'Rate limit exceeded. Retrying at 10:00 UTC.',
+    created_at: '2026-04-20T10:00:00Z',
+  },
+  {
+    id: 'conn_005',
+    provider: 'jira',
+    name: 'Jira',
+    status: 'available',
+    last_sync: null,
+    next_sync: null,
+    capabilities: ['projects', 'issues', 'sprints'],
+    entity_count: 0,
+    health: null,
+    sync_frequency: null,
+    created_at: null,
+  },
+];
+
+export async function GET() {
+  return NextResponse.json({
+    success: true,
+    data: MOCK_CONNECTIONS,
+    summary: {
+      total: MOCK_CONNECTIONS.length,
+      connected: MOCK_CONNECTIONS.filter(c => c.status === 'connected').length,
+      degraded: MOCK_CONNECTIONS.filter(c => c.status === 'degraded').length,
+      available: MOCK_CONNECTIONS.filter(c => c.status === 'available').length,
+    },
+  });
+}

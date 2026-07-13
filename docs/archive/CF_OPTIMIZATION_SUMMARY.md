@@ -1,5 +1,8 @@
 # Cloudflare-Native Optimization Summary
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Executive Summary
 
 Deployed **Cloudflare-native serverless architecture** using Durable Objects, Service Bindings, Queues, and distributed cache to eliminate 99% of external API calls.

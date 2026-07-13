@@ -1,5 +1,8 @@
 # Complete Deployment Analysis: Dec 14, 2025 - Jan 31, 2026
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** Code recovered. Deployment analysis complete.  
 **Recovery Branch:** `recovery/integratewise-os-deployed`  
 **Current State:** Build has 13 errors requiring fixes.

@@ -1,5 +1,8 @@
 # Workspace Projection Architecture
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 This document defines the architectural contract between frontend and backend for the IntegrateWise dashboard.

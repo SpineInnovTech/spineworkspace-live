@@ -46,6 +46,8 @@ These documents are the authoritative source for IntegrateWise architecture, pro
 | `docs/FEATURE_MAP.md` | Feature mapping | A | CURRENT | Tier A canon |
 | `docs/migrations/DE_SUPABASE_MIGRATION.md` | De-Supabase migration tracker | A | CURRENT | Platform |
 | `docs/operations/CF_WIRE_STATUS.md` | Live Cloudflare wiring | A | CURRENT | Platform |
+| `docs/product/FUNDRAISE.md` | Fundraise strategy and scenarios | A | CURRENT | Product |
+| `docs/product/TECHNICAL_COFOUNDER.md` | Technical co-founder role and equity | A | CURRENT | Product |
 
 ### Canonical Topology and State Documents
 

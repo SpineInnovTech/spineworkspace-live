@@ -1,9 +1,12 @@
 # IntegrateWise Continuity Bridge — Canonical Architecture Specification v2.0
 
+> **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
+> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+
 > **Status:** LOCKED — Supersedes v1.0.1-FINAL, FINAL_E2E_SYSTEM.md, and all prior documents
 > **Date:** 2026-07-03
 > **Product:** One click to make tools and AI work for humans.
-> **Doctrine:** Context you own. AI you rent. Approval in between.
+> **Doctrine:** Truth you own. AI you rent. Approval in between.
 > **Moat:** The Continuity Layer — time-accumulated memory, entity graph, and workflow intelligence.
 
 ---

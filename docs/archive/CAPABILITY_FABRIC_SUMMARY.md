@@ -1,5 +1,8 @@
 # IntegrateWise Capability Fabric - Complete Implementation Summary
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Project Status**: COMPLETE - All 4 Stages Deployed  
 **Total Implementation**: ~2,550 lines across 13 files  
 **Timeline**: July 5, 2026  

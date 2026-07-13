@@ -1,5 +1,8 @@
 # IntegrateWise — 4-Way Merge Summary (by App & Department)
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Date:** 2026-07-05  
 **Sources:** `app_real.zip` | `v0-core` | `web.old.zip` | `pull-from-main 2.zip`
 

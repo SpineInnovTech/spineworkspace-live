@@ -1,5 +1,8 @@
 # Human-AI Collaboration Architecture for IntegrateWise Operations
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Core Philosophy
 
 **AI doesn't replace humans. AI augments human judgment at scale.**

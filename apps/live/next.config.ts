@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "**.clerk.com" },
+      { protocol: "https", hostname: "**.descope.com" },
       { protocol: "https", hostname: "**.gravatar.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
     ],

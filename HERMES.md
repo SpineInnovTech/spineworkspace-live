@@ -3,10 +3,13 @@
 Status: CURRENT
 Scope: Hermes cognitive orchestration runtime, ownership boundaries, migration state
 Canonical Owner: Hermes
-Last Verified: 2026-07-11
-Evidence Basis: docs/CANON.md, docs/architecture/PRODUCT_ARCHITECTURE.md, docs/architecture/WORKBENCH_DOCTRINE.md, docs/platform-specs/23-agent-runtime.md, docs/platform-specs/06-twin-runtime.md, docs/platform-specs/10-signal-engine.md, Option B divergence audit, wrangler manifests, AGENTS.md
+Last Verified: 2026-07-12
+Evidence Basis: docs/CANON.md, docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md, docs/architecture/PRODUCT_ARCHITECTURE.md, docs/architecture/WORKBENCH_DOCTRINE.md, docs/platform-specs/23-agent-runtime.md, docs/platform-specs/06-twin-runtime.md, docs/platform-specs/10-signal-engine.md, Option B divergence audit, wrangler manifests, AGENTS.md
 Supersedes: none
 Superseded By: none
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
 
 ---
 
@@ -75,10 +78,11 @@ Hermes is the cognitive orchestration runtime.
 
 Twin and Hermes are not the same runtime identity.
 
-Twin-authored proposals surface through L1 buttons:
-- Ask your Twin
-- Assign your Twin
-- Check with your Twin
+Twin-authored proposals surface through L1 buttons (Four-Button OODA Grammar):
+- Store in Spine (OBSERVE)
+- Ask Your Twin (ORIENT)
+- Assign Your Twin (DECIDE)
+- Approve Twin's Action (ACT)
 
 Hermes owns the coordination path behind proposal generation and action orchestration.
 

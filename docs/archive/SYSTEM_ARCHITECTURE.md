@@ -1,5 +1,8 @@
 # IntegrateWise System Architecture
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 > ⚠️ **TIER C — HISTORICAL SNAPSHOT (Pre-DECISION 22)**
 > This document was written before DECISION 22 (June 12, 2026) locked the product plane
 > as **100% Cloudflare** (D1/KV/R2/Vectorize/AI Search/Durable Objects). It references

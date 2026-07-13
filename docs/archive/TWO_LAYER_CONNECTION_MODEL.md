@@ -1,5 +1,8 @@
 # Two-Layer Connection Model: The Complete GTM Motion
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 IntegrateWise operates on a **two-layer connection model**:

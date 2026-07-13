@@ -1,5 +1,8 @@
 # Platform Delivery vs. Diagram Verification
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 Complete mapping of the Continuity Bridge diagram to the implemented codebase.
 
 ## Executive Summary

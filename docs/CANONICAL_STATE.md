@@ -4,6 +4,10 @@
 > **Status:** Authoritative Active State  
 > **Directive:** This file is the single source of active context. Paste this file into every new agent session to ensure continuity and prevent assumption drift.
 
+**Canonical Reference:** [docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md](docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 ---
 
 ## 1. Authoritative Architecture References

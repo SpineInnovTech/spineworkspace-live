@@ -6,6 +6,9 @@
 **Status:** Canonical — Engineering & Product Source of Truth  
 **Classification:** Internal + Customer-Facing Specification
 
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 ---
 
 ## 1. Product Positioning

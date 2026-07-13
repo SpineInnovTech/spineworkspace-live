@@ -7,6 +7,9 @@
 **Supersedes:** `docs/architecture/v2-provider-fabric.md` §AI surface; prior provider/routing drafts  
 **Authority:** Founder / Platform Doctrine  
 
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 ---
 
 ## 1. Architecture Law

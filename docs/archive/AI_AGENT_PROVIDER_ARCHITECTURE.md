@@ -1,5 +1,8 @@
 # AI & Agent Provider Architecture
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 IntegrateWise supports **multiple AI and Agent providers** through abstraction layers. You can switch between providers via environment configuration without changing application code.

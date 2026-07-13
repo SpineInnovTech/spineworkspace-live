@@ -4,6 +4,10 @@
 **Date:** 2026-07-02  
 **Status:** LOCKED — all §14 conflicts resolved, all P0 blockers defined with closure criteria  
 **Scope:** Multi-tenant continuity bridge, 26-service Cloudflare-native mesh, MCP-first ingress, governance-gated AI Twin  
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+
+> This document is downstream of the Canonical Platform Architecture. When this document
+> contradicts the canonical architecture, the canonical architecture wins.
 
 ---
 
@@ -13,7 +17,7 @@
 
 The IntegrateWise Continuity Bridge is a multi-tenant continuity ecosystem that preserves identity, context, memory, governance, and execution across all consumers (humans, AI assistants, apps, tools) through one stable continuity contract. Consumers never hold provider credentials, never import internal topology, and never bypass the governance gate.
 
-**Doctrine:** *Context you own. AI you rent. Approval in between.*
+**Doctrine:** *Truth you own. AI you rent. Approval in between.*
 
 **Product Name:** IW Continuity Bridge (DECISION 23 retired — "Platform" is the operational continuity platform, "Bridge" is the product name, "OS" and "tool" are explicitly rejected).  
 **Category:** The Operational Continuity Platform

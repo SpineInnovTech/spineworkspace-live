@@ -1,5 +1,8 @@
 # 🧪 Test Tomorrow - Quick Reference
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Where to Test
 
 **✅ USE THIS LOCATION:**

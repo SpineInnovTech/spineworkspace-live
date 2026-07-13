@@ -6,6 +6,9 @@
 **Date:** June 2026
 **Status:** Architecture Locked
 
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 ---
 
 ## Executive Summary

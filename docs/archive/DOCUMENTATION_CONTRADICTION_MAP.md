@@ -1,3 +1,5 @@
+> **Tier C — Historical.** This document is a point-in-time snapshot. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 # DOCUMENTATION CONTRADICTION MAP
 
 Status: CURRENT

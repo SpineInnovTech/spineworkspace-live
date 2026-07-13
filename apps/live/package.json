@@ -10,11 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "next": "^15.3.0",
-    "react": "^19",
-    "react-dom": "^19",
-    "@clerk/nextjs": "^6.21.0",
     "@base-ui/react": "^1.5.0",
+    "@descope/react-sdk": "^2.30.5",
+    "@descope/web-component": "^3.70.2",
     "@nangohq/frontend": "^0.70.9",
     "@radix-ui/react-accordion": "^1.2.16",
     "@radix-ui/react-alert-dialog": "^1.1.19",
@@ -56,10 +54,13 @@
     "input-otp": "^1.4.2",
     "lucide-react": "^1.16.0",
     "motion": "^12.42.2",
+    "next": "^15.3.0",
     "next-themes": "^0.4.6",
+    "react": "^19",
     "react-day-picker": "^10.0.1",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
+    "react-dom": "^19",
     "react-hook-form": "^7.81.0",
     "react-intersection-observer": "^10.0.3",
     "react-resizable-panels": "^4.12.1",
@@ -75,15 +76,15 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.2.0",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4.2.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^15.3.0",
     "postcss": "^8.5",
     "tailwindcss": "^4.2.0",
-    "typescript": "5.7.3",
-    "eslint": "^9.0.0",
-    "eslint-config-next": "^15.3.0"
+    "typescript": "5.7.3"
   },
   "pnpm": {
     "overrides": {

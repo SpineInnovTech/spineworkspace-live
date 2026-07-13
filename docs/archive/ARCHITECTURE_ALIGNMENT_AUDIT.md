@@ -1,4 +1,7 @@
 # Architecture Alignment Audit
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## L0, L1, L2, L3 Verification
 
 **Date:** February 27, 2026  

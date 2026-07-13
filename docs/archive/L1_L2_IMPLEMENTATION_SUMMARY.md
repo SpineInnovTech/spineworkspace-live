@@ -1,5 +1,8 @@
 # IntegrateWise: Complete L1/L2 Projection + Twin Memory Implementation
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## What Was Built
 
 A complete, type-safe implementation of:

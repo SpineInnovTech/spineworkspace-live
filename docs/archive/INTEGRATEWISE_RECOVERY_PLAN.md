@@ -1,4 +1,7 @@
 # IntegrateWise Recovery Plan
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Restore the Human Layer First (June 26, 2026)
 
 ---

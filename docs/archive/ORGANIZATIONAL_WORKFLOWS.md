@@ -1,5 +1,8 @@
 # ORGANIZATIONAL WORKFLOWS — Cross-Domain Intelligence
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Philosophy
 
 Organizations don't work in silos. Teams constantly need context from other domains to make decisions:

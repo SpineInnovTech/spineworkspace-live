@@ -237,6 +237,8 @@ class AuthManagerImpl implements IAuthManager {
     // Store token for page reload persistence
     try {
       localStorage.setItem(ACCESS_TOKEN_KEY, token);
+      // Set session cookie for middleware
+      document.cookie = `iw_session=1; path=/; max-age=86400; SameSite=Lax`;
     } catch {
       /* ignore */
     }
@@ -338,6 +340,8 @@ class AuthManagerImpl implements IAuthManager {
     // Clear stored JWT
     try {
       localStorage.removeItem(ACCESS_TOKEN_KEY);
+      // Clear session cookie
+      document.cookie = 'iw_session=; path=/; max-age=0';
     } catch {
       /* ignore */
     }

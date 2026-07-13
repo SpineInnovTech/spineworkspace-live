@@ -1,5 +1,8 @@
 # Deep Excavation Complete - Executive Brief
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **What We Found**: A complete, production-scale platform waiting to be connected  
 **Scale**: 335,469 lines of code | 1,288 TypeScript files | 27 services | 30+ packages  
 **Status**: 90% built, 10% wiring needed  

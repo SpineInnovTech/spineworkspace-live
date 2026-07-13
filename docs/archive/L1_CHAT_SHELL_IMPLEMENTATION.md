@@ -1,4 +1,7 @@
 # L1 Chat Shell: First-Class Chat Interface
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Context-Aware AI Chat with Spine Integration**
 
 ---

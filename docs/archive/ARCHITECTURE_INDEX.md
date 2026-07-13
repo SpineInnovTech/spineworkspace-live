@@ -1,5 +1,8 @@
 # IntegrateWise Architecture Documentation Index
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** Complete System Architecture Extraction  
 **Date:** June 25, 2026  
 **Last Updated:** Production v3.8.0

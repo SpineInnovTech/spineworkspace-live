@@ -1,5 +1,8 @@
 # Cleanup & Documentation Summary
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Date:** June 24, 2026  
 **Branch:** `v0/integratewi-fad0b45c`  
 **Commits:** 4 commits (landing page, cleanup, logging guide, contributing guide)

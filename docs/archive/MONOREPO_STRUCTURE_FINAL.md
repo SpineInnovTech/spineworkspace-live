@@ -1,5 +1,8 @@
 # IntegrateWise: Monorepo Structure & 10% Implementation Roadmap
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Architecture:** Canonical Ecosystem v2.1
 **Structure:** Single monorepo with clear Consumer → Bridge → Kernel → Provider separation
 **Status:** Architecture locked, 58 TODOs mapped to structure

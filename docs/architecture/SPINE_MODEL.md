@@ -8,6 +8,9 @@
 > valid as history; this doc is the single authoritative model. When a doc contradicts this file,
 > this file wins.
 
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 ---
 
 ## 0. The One-Line Truth

@@ -1,5 +1,8 @@
 # IntegrateWise - Consolidated Delivery Document
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Date**: July 1, 2026  
 **Branch**: `v0/integratewi-6d89e410`  
 **Status**: PRODUCTION READY ✓

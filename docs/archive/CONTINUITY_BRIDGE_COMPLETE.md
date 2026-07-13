@@ -1,5 +1,8 @@
 # IntegrateWise - Continuity Bridge: Complete Implementation
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 **Continuity Bridge** is the unified ecosystem platform built on the **One Single Connector** architecture. It seamlessly integrates authentication, authorization, multi-provider support, and the Spine central nervous system into a cohesive platform.

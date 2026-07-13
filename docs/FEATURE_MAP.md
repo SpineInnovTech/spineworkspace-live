@@ -1,5 +1,9 @@
 # IntegrateWise Feature Mapping Document: Journey, Flow, & Infrastructure
 
+**Canonical Reference:** [docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md](docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 This document maps every core feature of the IntegrateWise Continuity Bridge to its respective **User Journey step**, **System Data Flow**, and **Cloudflare/Replit infrastructure runtime**.
 
 ---

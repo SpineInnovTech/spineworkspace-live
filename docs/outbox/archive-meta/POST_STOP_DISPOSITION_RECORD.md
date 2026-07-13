@@ -1,5 +1,8 @@
 # Post-Stop Disposition Record
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Date:** 2026-07-11  
 **Evidence Authority:** `POST_STOP_FORENSIC_RECONCILIATION.md`  
 **Scope:** Approved recovery disposition only  

@@ -1,5 +1,8 @@
 # Option B — Wave 0 Log
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** Baseline and Git safety checkpoint — **RESOLVED.**
 
 **Date:** 2026-07-11

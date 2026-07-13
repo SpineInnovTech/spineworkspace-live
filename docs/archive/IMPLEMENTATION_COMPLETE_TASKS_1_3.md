@@ -1,5 +1,8 @@
 # IntegrateWise Pipeline Implementation: Tasks 1-3 Complete
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** 3 of 6 tasks complete (50% of critical path)
 **Timeline:** All tasks fully implemented and documented
 **Next:** Wire implementations together + complete tasks 4-6

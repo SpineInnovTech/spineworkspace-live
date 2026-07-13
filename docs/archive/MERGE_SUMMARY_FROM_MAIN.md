@@ -1,5 +1,8 @@
 # Merge Summary: Main → v0/integratewi-addf5148
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Date:** 2026-06-25  
 **Commits merged:** c0720fe → c6288ab (19 files changed)  
 **Status:** ✅ Clean merge, 0 conflicts, TypeScript clean

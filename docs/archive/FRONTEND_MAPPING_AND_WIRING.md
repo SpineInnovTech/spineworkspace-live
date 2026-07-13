@@ -1,5 +1,8 @@
 # Frontend Architecture: Pin-to-Pin Mapping & L1 Projection Wiring
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Frontend Structure Copied
 
 ```

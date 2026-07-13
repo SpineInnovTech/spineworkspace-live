@@ -1,5 +1,8 @@
 # V0 Dashboard Style Guide — Account Success Shell
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 The `AccountSuccessShellV0` component implements the clean, minimal V0 dashboard aesthetic. This guide documents the design system, component patterns, and implementation details.

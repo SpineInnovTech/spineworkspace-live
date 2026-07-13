@@ -1,5 +1,8 @@
 # Post-Stop Forensic Reconciliation
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Audit date:** 2026-07-11  
 **Mode:** Evidence-only. No deployment, migration, deletion, reversion, test creation, or product implementation was performed.  
 **Scope:** Post-stop Git changes, Customer Zero activation lineage, activation tests, live Cloudflare inventory, and unresolved Wrangler merge conflicts.

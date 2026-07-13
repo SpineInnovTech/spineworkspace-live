@@ -1,5 +1,8 @@
 # IntegrateWise Codebase Alignment Plan
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Strategic Direction
 
 User feedback: "Capabilities should be directly executable in our workspace. The AI should be proactive—not waiting for context, but surfacing relevant capabilities based on what the user is viewing. Support inline operations: viewing contacts, updating fields, marking leads active. Mix fields from multiple tools (e.g., Website Manager shows visitor count from analytics + blog content from CMS)."

@@ -1,4 +1,7 @@
 # IntegrateWise Deep Level Audit Report
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Date:** February 27, 2026  
 **Version:** 1.0  
 **Scope:** Full Stack Analysis

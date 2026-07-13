@@ -1,6 +1,9 @@
 # IntegrateWise Enterprise Architecture
 ## The Business Operating System Map
 
+> **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
+> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+
 **Version:** 1.0.0  
 **Date:** 2026-07-06  
 **Status:** FINAL — The unified map that explains how every specification fits together as one business operating system.  
@@ -51,7 +54,7 @@ When you combine both:
 
 The IntegrateWise Continuity Bridge is a multi-tenant continuity ecosystem that preserves identity, context, memory, governance, and execution across all consumers (humans, AI assistants, apps, tools) through one stable continuity contract. Consumers never hold provider credentials, never import internal topology, and never bypass the governance gate.
 
-**Doctrine:** *Context you own. AI you rent. Approval in between.*
+**Doctrine:** *Truth you own. AI you rent. Approval in between.*
 
 ### The Real Product
 
@@ -131,9 +134,8 @@ When a team uses IntegrateWise, context flows continuously. Decisions are preser
 
 | Doctrine | Meaning |
 |---|---|
-| **Context you own. AI you rent. Approval in between.** | The organization owns its data and decisions. AI is a reasoning service, not an authority. Human approval is the gate before any action. |
-| **Continuity over asking.** | The system never re-asks for context already established. If it's on screen, in the Spine, or inferred from conversation, the Twin knows it. |
 | **Truth you own. AI you rent. Approval in between.** | The Spine is the organization's truth. AI proposes. Humans approve. No AI executes without consent. |
+| **Continuity over asking.** | The system never re-asks for context already established. If it's on screen, in the Spine, or inferred from conversation, the Twin knows it. |
 | **One Spine. Many Projections.** | All UI surfaces are views of the same Spine. No duplication. No drift. |
 | **Never reason at intake.** | Data enters raw. Reasoning happens once, in the normalizer, not at every ingestion point. |
 | **No execution without approval.** | Every action is governance-gated. Every approval is audit-logged. |
