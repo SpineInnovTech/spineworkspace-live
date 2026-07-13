@@ -1,7 +1,13 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { AuthProvider } from '@descope/nextjs-sdk';
 
-export function Providers({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+const DESCOPE_PROJECT_ID = process.env.NEXT_PUBLIC_Auth_DESCOPE_PROJECT_ID!;
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <AuthProvider projectId={DESCOPE_PROJECT_ID}>
+      {children}
+    </AuthProvider>
+  );
 }
