@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
-import type { SchemaAccessor } from "@integratewise/types";
+import type { SchemaAccessor, ResolvedSchema } from "@integratewise/types";
 
 function createTestAccessor() {
   return {
     extractFields: () => [],
     filterEntityType: () => true,
     validateField: () => null,
-    async resolveSchema() { return {}; },
-    async getCachedSchema() { return {}; },
-  } as SchemaAccessor;
+    async resolveSchema() { return {} as ResolvedSchema; },
+    async getCachedSchema() { return null; },
+  } as unknown as SchemaAccessor;
 }
 
 describe("Cross-Industry Schema Validation (12 Departments * 11 Industries)", () => {

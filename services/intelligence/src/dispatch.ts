@@ -38,13 +38,6 @@ export async function dispatch(
 ): Promise<DispatchResult> {
   const tenantClass = await getTenantClass(pkg.tenant_id, env);
 
-  const tenantClass2 = await getTenantClass(env.D1, env.CACHE, pkg.tenant_id);
-
-  const result: DispatchResult = {
-    path: tenantClass2 === "customer_zero" ? "s11_native" : "handoff_layer",
-  };
-
-  // Structured log for every dispatch decision
   console.log(
     JSON.stringify({
       event: "s11_dispatch",
@@ -56,35 +49,11 @@ export async function dispatch(
     })
   );
 
-  if (tenantClass === "customer_zero") {
-    // S11 native execution path (Customer Zero only)
-    return {
-      path: "s11_native",
-      tenant_class: tenantClass,
-      package_id: pkg.package_id,
-      tenant_id: pkg.tenant_id,
-    };
-  }
-
-  // Hard-coded: every non-CZ tenant goes to handoff layer
   return {
-    path: "handoff_layer",
+    path: tenantClass === "customer_zero" ? "s11_native" : "handoff_layer",
     tenant_class: tenantClass,
     package_id: pkg.package_id,
     tenant_id: pkg.tenant_id,
   };
-
-  // Structured log on every dispatch decision
-  console.log(
-    JSON.stringify({
-      event: "s11_dispatch_decision",
-      tenant_id: pkg.tenant_id,
-      package_id: pkg.package_id,
-      tenant_class: tenantClass,
-      decision: result.path,
-      timestamp: new Date().toISOString(),
-    })
-  );
-
-  return result;
 }
+

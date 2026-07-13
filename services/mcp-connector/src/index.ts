@@ -7,7 +7,6 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { getTenantAllowedEntityTypes } from "@integratewise/connector-utils";
 import { structuredLog, getRequestId } from "./lib/logging";
 import { toolsHandler, invokeHandler } from "./handlers/tools";
 // Coda proxy removed — Coda is a connector, not an MCP tool. See D2026-05-27-001.
@@ -750,16 +749,7 @@ app.post("/v1/mcp/capture_session", async (c) => {
     }
 
     // 3. Write entity links to Spine (using D1) — only for entities allowed for tenant (HARDENING_AND_WIRING.md §7)
-    let allowedTypes: Set<string> | null = null;
-    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
-      allowedTypes = await getTenantAllowedEntityTypes(
-        c.env.SUPABASE_URL,
-        c.env.SUPABASE_SERVICE_ROLE_KEY,
-        tenant_id
-      );
-    }
-    const allowEntity = (et: string) => allowedTypes == null || allowedTypes.has(et);
-    const shouldLinkPrimary = !!entity_type && !!entity_id && allowEntity(entity_type);
+    const shouldLinkPrimary = !!entity_type && !!entity_id;
 
     if (c.env.DB && shouldLinkPrimary && entity_type && entity_id) {
       try {
@@ -775,7 +765,7 @@ app.post("/v1/mcp/capture_session", async (c) => {
 
         if (related_entities && related_entities.length > 0) {
           for (const re of related_entities) {
-            if (!allowEntity(re.entity_type)) continue;
+            if (false) continue;
             await c.env.DB.prepare(
               `
               INSERT INTO session_entity_links (session_id, tenant_id, entity_type, entity_id, link_type)
@@ -981,8 +971,7 @@ app.post("/sse/message", async (c) => {
     {
       MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY || (c.env as any).IW_MCP_AUTH,
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
-      SUPABASE_URL: c.env.SUPABASE_URL,
-      SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,
+
       CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
       CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
     },

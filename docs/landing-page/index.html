@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntegrateWise — Truth you own. AI you rent. Approval in between.</title>
+  <meta name="description" content="One workbench. A persistent AI Twin. The daily coordination work disappears. Truth you own. AI you rent. Approval in between." />
+  <style>
+    :root {
+      --bg: #0a0f14;
+      --bg-2: #121820;
+      --line: rgba(255,255,255,0.08);
+      --text: #f3f4f6;
+      --muted: rgba(255,255,255,0.62);
+      --accent: #1560BD;
+      --accent-2: #0F4D96;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; height: auto; }
+
+    .container {
+      width: min(1200px, calc(100% - 48px));
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 700ms ease-out, transform 700ms ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Nav */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: saturate(140%) blur(14px);
+      background: rgba(10,15,20,0.72);
+      border-bottom: 1px solid var(--line);
+    }
+    .topnav .inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .logo img {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 14px;
+      transition: transform 150ms ease, background 200ms ease, box-shadow 200ms ease;
+      cursor: pointer;
+      border: 0;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      box-shadow: 0 10px 28px rgba(15,96,69,0.24);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(21,96,189,0.18), transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(15,77,150,0.12), transparent 45%);
+      pointer-events: none;
+    }
+    .hero .content {
+      position: relative;
+      padding: 108px 0 120px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.18px;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 8px rgba(21,96,189,0.25);
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6.5vw, 70px);
+      line-height: 1.03;
+      margin: 28px 0 18px;
+      letter-spacing: -0.6px;
+      max-width: 900px;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 0 36px;
+    }
+    .actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Sections */
+    .section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+    .section.alt { background: var(--bg-2); }
+    .section-label {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.24px;
+      text-transform: uppercase;
+    }
+    .section h2 {
+      font-size: clamp(28px, 5vw, 53px);
+      line-height: 1.1;
+      margin: 14px 0 22px;
+      letter-spacing: -0.3px;
+      max-width: 940px;
+    }
+    .section p { color: var(--muted); max-width: 680px; margin: 0; }
+    .section.lead-large p {
+      font-size: 18px;
+      color: #ced4da;
+    }
+
+    /* Proof strip */
+    .proof-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .proof-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      padding: 26px;
+      border-radius: 14px;
+    }
+    .proof-card h3 {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 8px 0 8px;
+    }
+    .proof-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: none;
+      margin: 0;
+    }
+    .icon-circle {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    /* OODA */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 56px;
+    }
+    .action-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      padding: 26px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 300ms ease, border-color 300ms ease, background 400ms ease;
+    }
+    .pill {
+      display: inline-flex;
+      height: 28px;
+      padding: 0 10px;
+      align-items: center;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #cfe0ff;
+      background: rgba(21,96,189,0.16);
+      width: fit-content;
+      border: 1px solid rgba(21,96,189,0.28);
+    }
+    .action-card:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.16);
+      transform: translateY(-4px);
+    }
+    .action-card h3 { margin: 0; font-size: 18px; font-weight: 500; }
+    .action-card p { color: var(--muted); font-size: 14px; max-width: none; margin: 0; }
+
+    /* Four promises */
+    .promise-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 56px;
+    }
+    .promise-card {
+      height: 100%;
+      border: 1px solid #1b2530;
+      background: linear-gradient(180deg, rgba(21,96,189,0.08), rgba(15,77,150,0.02));
+      padding: 26px;
+      border-radius: 14px;
+    }
+    .promise-card .marker {
+      height: 4px;
+      width: 36px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      margin-bottom: 18px;
+    }
+    .promise-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .promise-card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+      max-width: none;
+    }
+
+    /* Before/after */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 56px;
+    }
+    .compare-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px;
+      background: rgba(255,255,255,0.02);
+    }
+    .compare-card.before { border-color: rgba(255,255,255,0.08); }
+    .compare-card.after { border-color: rgba(21,96,189,0.35); }
+    .compare-card h3 { margin: 4px 0 14px; font-size: 18px; }
+    .compare-card ul { color: var(--muted); padding: 0; list-style: none; font-size: 14px; }
+    .compare-card ul li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .compare-card ul li:last-child { border-bottom: 0; }
+    .compare-card ul li::before { content: "•"; color: var(--accent); margin-right: 10px; }
+    .compare-card.after ul li::before { color: #6fb5ff; }
+
+    /* Who for */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 56px;
+    }
+    .role-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      padding: 22px;
+      border-radius: 14px;
+    }
+    .role-card h3 { margin: 0 0 8px; font-size: 15px; }
+    .role-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Objections */
+    .objection-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 56px;
+    }
+    .objection {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      padding: 22px;
+      border-radius: 14px;
+    }
+    .objection h3 { margin: 0 0 8px; font-size: 15px; color: #8aa8cc; }
+    .objection p { color: var(--muted); font-size: 14px; max-width: none; margin: 0; }
+
+    /* CTA */
+    .cta {
+      padding: 110px 0 120px;
+      text-align: center;
+    }
+    .cta h2 {
+      font-size: clamp(28px, 5vw, 48px);
+      margin: 14px 0 14px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cta p { color: var(--muted); max-width: 560px; margin: 0 auto 28px; }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 48px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer .inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid-4, .promise-grid, .proof-strip, .objection-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .roles-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 620px) {
+      .compare {
+        grid-template-columns: 1fr;
+      }
+      .grid-4, .promise-grid, .proof-strip, .objection-grid, .roles-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="container inner">
+      <a class="logo" href="#" aria-label="IntegrateWise home">
+        <img src="assets/logo-primary.svg" alt="IntegrateWise" />
+        <span>IntegrateWise</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+        <a href="#who-its-for">Who it's for</a>
+        <a href="#objections">Questions</a>
+        <a class="btn btn-primary" href="#cta">Request access</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container content reveal">
+      <div class="eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        Operational workbench with a persistent AI Twin
+      </div>
+      <h1 id="hero-title">
+        Your work is already in context. Your Twin remembers. AI does the hard lifting. You stay in control.
+      </h1>
+      <p class="lead">
+        Most AI starts from a blank conversation every time. IntegrateWise ends that cycle—bringing your connected work into one place and giving it to a Twin that stays with the job.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#cta">Request access</a>
+        <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pain" aria-labelledby="pain-title">
+    <div class="container reveal">
+      <div class="section-label">The problem</div>
+      <h2 id="pain-title">The job is surrounded by coordination work that shouldn't exist.</h2>
+      <p>
+        Every day starts with the same overhead: open email, Slack, CRM, support, project board, calendar—and reconstruct yesterday's context. By the time real work begins, energy is already spent. Then AI starts from zero again anyway.
+      </p>
+      <div class="proof-strip">
+        <div class="proof-card">
+          <div class="icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2">
+              <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+            </svg>
+          </div>
+          <h3>Tool switching is the baseline cost</h3>
+          <p>Work is split across systems, so operators spend hours reproducing context rather than acting on it.</p>
+        </div>
+        <div class="proof-card">
+          <div class="icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <h3>AI loses continuity from day to day</h3>
+          <p>It forgets useful work context, needs the same recap every session, and leaves rediscovery for the user.</p>
+        </div>
+        <div class="proof-card">
+          <div class="icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+          </div>
+          <h3>Free AI can act without visibility</h3>
+          <p>Without a hard approval gate, the most useful capability also becomes the highest risk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="how-it-works" aria-labelledby="how-title">
+    <div class="container reveal">
+      <div class="section-label">How it works</div>
+      <h2 id="how-title">Four actions. One consistent experience. A governed engine underneath.</h2>
+      <p>
+        You do not need to understand pipelines, runtimes, or architecture. The product language is simple. The responsibility model is simple. The protection model is simple.
+      </p>
+      <div class="grid-4">
+        <article class="action-card">
+          <span class="pill" aria-hidden="true">Observe</span>
+          <div>
+            <h3>Store in Spine</h3>
+            <p>Keep the right information as governed operational truth. Your day-to-day record stays intact, searchable, and owned by you.</p>
+          </div>
+        </article>
+        <article class="action-card">
+          <span class="pill" aria-hidden="true">Orient</span>
+          <div>
+            <h3>Ask Your Twin</h3>
+            <p>Understand this. Summarize what changed. Get answers without rereading, re-explaining, or re-searching the same sources.</p>
+          </div>
+        </article>
+        <article class="action-card">
+          <span class="pill" aria-hidden="true">Decide</span>
+          <div>
+            <h3>Assign Your Twin</h3>
+            <p>Do the hard preparation. Drafts, comparisons, follow-ups, briefs, issue analysis—prepared inside the workbench and returned to you.</p>
+          </div>
+        </article>
+        <article class="action-card">
+          <span class="pill" aria-hidden="true">Act</span>
+          <div>
+            <h3>Approve Twin's Action</h3>
+            <p>See what will happen, where, and why. Review it. Approve it. Nothing consequential executes without explicit consent.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="promises-title">
+    <div class="container reveal">
+      <div class="section-label">The promise</div>
+      <h2 id="promises-title">Four promise words. Every capability exists to make them reliable.</h2>
+      <p>
+        IntegrateWise is not a dashboard to monitor. It is the place work happens, and the Twin is an assistant that stays on the job.
+      </p>
+      <div class="promise-grid">
+        <div class="promise-card">
+          <div class="marker" aria-hidden="true"></div>
+          <h3>Your work is already in context</h3>
+          <p>Open IntegrateWise and the current work is already there. See what changed, what needs attention, and where you left off.</p>
+        </div>
+        <div class="promise-card">
+          <div class="marker" aria-hidden="true"></div>
+          <h3>Your Twin remembers the work</h3>
+          <p>Durable memory where permission allows. No blank-conversation rediscovery. Approved decisions become tomorrow's starting point.</p>
+        </div>
+        <div class="promise-card">
+          <div class="marker" aria-hidden="true"></div>
+          <h3>AI does the hard lifting</h3>
+          <p>Preparation, not chat noise. Summaries, drafts, comparisons, research, and next-step plans—returned for review.</p>
+        </div>
+        <div class="promise-card">
+          <div class="marker" aria-hidden="true"></div>
+          <h3>You stay in control</h3>
+          <p>No silent emails, record updates, or background decisions. Approve everything consequential. Confidence never grants authority.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="day-title">
+    <div class="container reveal">
+      <div class="section-label">Before / After</div>
+      <h2 id="day-title">A working day changes in measurable ways.</h2>
+      <div class="compare">
+        <div class="compare-card before">
+          <h3>Before IntegrateWise</h3>
+          <ul>
+            <li>Start by reconstructing yesterday's context from five systems</li>
+            <li>Explain the same situation to an AI that doesn't remember</li>
+            <li>Manually repeat summaries, comparisons, and follow-ups</li>
+            <li>Update records and worry whether anything was missed</li>
+            <li>End with loose commitments and a blank start tomorrow</li>
+          </ul>
+        </div>
+        <div class="compare-card after">
+          <h3>After IntegrateWise</h3>
+          <ul>
+            <li>Open one place and see the work already in front of you</li>
+            <li>Twin knows what changed while you were away—no briefing required</li>
+            <li>Assign preparation once and reuse it across requests</li>
+            <li>See proposed actions before anything executes</li>
+            <li>Leave with approved commitments continuing into tomorrow's context</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="who-its-for" aria-labelledby="roles-title">
+    <div class="container reveal">
+      <div class="section-label">Who it's for</div>
+      <h2 id="roles-title">Built for work that depends on connected systems.</h2>
+      <p>
+        IntegrateWise does not replace specialist tools. It coordinates around them.
+      </p>
+      <div class="roles-grid">
+        <div class="role-card">
+          <h3>Customer Success</h3>
+          <p>Account details, support history, renewals, commitments, and prior conversations—prepared for the next interaction.</p>
+        </div>
+        <div class="role-card">
+          <h3>Engineering</h3>
+          <p>Issues, incidents, dependencies, code activity, and current decisions, with the Twin explaining what changed.</p>
+        </div>
+        <div class="role-card">
+          <h3>Finance</h3>
+          <p>Invoices, vendors, approvals, exceptions, and cash-related work visible alongside commitments and deadlines.</p>
+        </div>
+        <div class="role-card">
+          <h3>Founders</h3>
+          <p>Customers, revenue, product, hiring, finance, and company decisions in one operational view.</p>
+        </div>
+        <div class="role-card">
+          <h3>Managers</h3>
+          <p>Visibility into what is changing, who is waiting, and what is proposed—before execution.</p>
+        </div>
+        <div class="role-card">
+          <h3>Enterprise buyers</h3>
+          <p>Governance-grade continuity, approval gating, audit trail, and data ownership without ambient model access.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="proof-title">
+    <div class="container reveal">
+      <div class="section-label">Proof principles</div>
+      <h2 id="proof-title">What buyers are actually buying.</h2>
+      <p>
+        The mark, product, and deployment teams validate against a short list of customer-facing assurances.
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:56px">
+        <div class="action-card">
+          <h3>Pain removal first, architecture second</h3>
+          <p>The buyer should feel the difference in their day before they ever consider how it works.</p>
+        </div>
+        <div class="action-card">
+          <h3>Memory without drift</h3>
+          <p>Twin memory is durable and permitted, not ambient. Canonical truth remains governed and owned by you.</p>
+        </div>
+        <div class="action-card">
+          <h3>Approval is the hard gate</h3>
+          <p>No authorization, no execution. Confidence never overrides authority.</p>
+        </div>
+        <div class="action-card">
+          <h3>Enterprise continuity</h3>
+          <p>Staff change, role transition, and audit trail are first-class outcomes, not afterthoughts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="objections" aria-labelledby="obj-title">
+    <div class="container reveal">
+      <div class="section-label">Questions</div>
+      <h2 id="obj-title">Straight answers, with no architecture sales.</h2>
+      <div class="objection-grid">
+        <div class="objection">
+          <h3>"We already have integrations."</h3>
+          <p>Most integrate data. IntegrateWise connects work. The difference is between synchronized records and a synchronized way of working.</p>
+        </div>
+        <div class="objection">
+          <h3>"What if AI does something wrong?"</h3>
+          <p>Nothing is sent or updated without approval. Twin prepares. You review. Confidence never grants authority.</p>
+        </div>
+        <div class="objection">
+          <h3>"Does this replace our systems?"</h3>
+          <p>No. It works with the tools the team already uses. The Workbench is the common surface, not a replacement stack.</p>
+        </div>
+        <div class="objection">
+          <h3>"How is this different from another AI assistant?"</h3>
+          <p>Typical assistants are stateless conversations. IntegrateWise gives you a persistent partner that remembers approved context and moves with the work.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta reveal" id="cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="section-label" style="text-align:center">Get started</div>
+      <h2 id="cta-title">Change the day your team starts with context instead of search.</h2>
+      <p>Reserve access and we'll help your team evaluate what the workbench, Twin continuity, and governed AI mean in practice.</p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn btn-primary" href="#">Reserve access</a>
+        <a class="btn btn-ghost" href="#">Talk with the team</a>
+      </div>
+      <p style="margin-top:18px; font-size:13.5px; color:rgba(255,255,255,0.48); max-width:none;">
+        Approval remains yours. Governance by design.
+      </p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container inner">
+      <div>
+        IntegrateWise — The Continuity Bridge
+      </div>
+      <div>
+        Truth you own. AI you rent. Approval in between.
+      </div>
+      <div>
+        <a href="#" style="margin-right:18px;">Privacy</a>
+        <a href="#" style="margin-right:18px;">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          setTimeout(() => el.classList.add('visible'), (i % 6) * 60);
+          io.unobserve(el);
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    });
+  </script>
+</body>
+</html>

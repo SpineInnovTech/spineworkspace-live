@@ -8,7 +8,7 @@
  * Requirements: 6.1, 6.2, 6.3, 6.4
  */
 
-import { isValidTransition, ALLOWED_TRANSITIONS, type HandoffState } from "@integratewise/types/handoff";
+import { isValidTransition, ALLOWED_TRANSITIONS, type HandoffState } from "@integratewise/types";
 
 export interface TransitionResult {
   success: boolean;
