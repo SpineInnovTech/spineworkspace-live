@@ -4,7 +4,7 @@
 **Date:** July 12, 2026  
 **Authority:** Nirmal (Founder)  
 **Supersedes:** All prior architecture documents unless explicitly versioned  
-**Version:** 2.0 (Expanded with Continuity Bridge, Proactive Twin, Workbench Tool Categories)
+**Version:** 2.1 (Architecture corrections: Spine network topology, Activation/Continuity Bridge separation, Capability Fabric expansion)
 
 ---
 
@@ -239,11 +239,34 @@ REHYDRATE ACTIVE CONTEXT
 
 ### Spine Networking — The Network Effect
 
-IntegrateWise changes the integration topology from N × M point-to-point to:
+IntegrateWise changes the integration topology. Without a continuity layer, organizations create point-to-point integration complexity — every new system increases integration proportional to N × M. IntegrateWise replaces that with a governed canonical context network:
 
 ```
-TOOL → SPINE NETWORK → TOOL
+POINT-TO-POINT
+Tool A ↔ Tool B
+Tool A ↔ Tool C
+Tool B ↔ Tool C
+Tool C ↔ Tool D
+
+        N × (N - 1)
+        integration relationships
+
+
+INTEGRATEWISE
+Tool A ─┐
+Tool B ─┤
+Tool C ─┼──► IW CONNECTED SURFACE / SPINE NETWORK
+Tool D ─┤
+Tool E ─┘
+
+        N provider connections
+        +
+        governed capability routes
 ```
+
+The Spine is not an ESB routing hub. It is the canonical context and continuity network.
+
+> **Tools connect once to IntegrateWise. Canonical entities and governed context become reusable across every authorized Workbench, Twin, agent, and capability.**
 
 The Spine network enables:
 
@@ -1068,7 +1091,7 @@ REPEAT           the connected surface continuously evolves
 | **Integration Manager** | Connects and discovers the tenant ecosystem |
 | **Activation Bridge** | Compiles configuration + connections + user context into an active workspace |
 | **Pipeline** | Converts provider activity into canonical operational state |
-| **Adaptive Spine** | Owns canonical operational truth and creates the Spine network effect |
+| **Adaptive Spine** | Owns canonical operational truth and creates the governed context network |
 | **Spine Cache** | Accelerates hydration and derived views |
 | **Knowledge** | Owns semantic retrieval representations |
 | **Blobs** | Owns files, raw artifacts, and evidence |
@@ -1172,9 +1195,26 @@ REPEAT           the connected surface continuously evolves
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                       CONTINUITY / ACTIVATION BRIDGE                        │
+│                         ACTIVATION BRIDGE                                   │
+│                                                                             │
+│       CONFIGURATION              CONNECTIONS              USER CONTEXT       │
+│             │                         │                         │             │
+│             └─────────────────────────┼─────────────────────────┘             │
+│                                       ▼                                     │
+│                         COMPILE ACTIVE WORKSPACE                            │
+│                                                                             │
+│                      Instant → Operational → Historical Hydration            │
+└───────────────────────────────────┬─────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CONTINUITY BRIDGE                                   │
+│                                                                             │
 │               SPINE + CACHE + KNOWLEDGE + USER CONTEXT                      │
+│                                      │                                      │
+│                                      ▼                                      │
 │                         ACTIVE CONTEXT BUNDLE                               │
+│                                      │                                      │
 │                   USER / WORK / ORG MEMORY SCOPE                            │
 └───────────────────────────────────┬─────────────────────────────────────────┘
                                     │
@@ -1271,17 +1311,19 @@ REPEAT           the connected surface continuously evolves
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                         CAPABILITY FABRIC                                   │
+│                                                                             │
 │                     RESOLVE HOW WORK GETS DONE                              │
 │                                                                             │
 │  TOOL → TOOL       MEMORY FETCH       MCP             AGENT → AGENT         │
-│  LOCAL EXECUTION   API CALL           FUNCTION        PROVIDER ACTION       │
-│  DATA TRANSFORM    ENRICHMENT         SYNC            WORKFLOW              │
+│                                                                             │
+│  API CONNECTOR     API WRAPPER        LOCAL           AI EXECUTION          │
+│  ACTION            CAPABILITY         EXECUTION       (AI CONNECTOR)        │
 │                                                                             │
 │                       CAPABILITY REGISTRY                                   │
-│  Schema · Input · Output · Authority · Execution Mode · Sync Mode           │
+│                                                                             │
+│ Schema · Input · Output · Authority · Execution Mode · Sync Mode            │
 └───────────────────────────────────┬─────────────────────────────────────────┘
                                     │
-                                    ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                         GOVERNANCE ENGINE                                   │
 │ Policy · Authority · Evidence · Risk · Scope · Approval                     │
