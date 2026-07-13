@@ -1,5 +1,8 @@
 # L3 Twin Workbench — AI Reasoning & Chat Implementation Scan
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** Production-Ready | **Version:** 2.0 Pro | **Date:** 2026-06-30
 
 ---

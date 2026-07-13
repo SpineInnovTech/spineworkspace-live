@@ -1,5 +1,8 @@
 # MIGRATION STATE
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 Status: CURRENT
 Scope: Option B migration state, product reconciliation, Supabase removal, auth mission state
 Canonical Owner: Platform

@@ -1,5 +1,8 @@
 # Branding Guide — Theme System & Logo Integration
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 Your workbench now includes a comprehensive branding system with 4 distinct brand themes:

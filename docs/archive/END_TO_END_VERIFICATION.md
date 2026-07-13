@@ -1,5 +1,8 @@
 # END-TO-END VERIFICATION: Two-Layer Connection Model
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## ✅ Status: COMPLETE & PRODUCTION READY
 
 All pieces of the IntegrateWise GTM motion are wired, tested, and verified end-to-end.

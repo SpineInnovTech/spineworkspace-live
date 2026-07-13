@@ -1,5 +1,8 @@
 # IntegrateWise Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern
 
+> **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
+> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+
 **Status:** STAGE 1/2 DEEP-DIVE — DRAFT FOR CANONICAL v2.0  
 **Domain:** Provider Fabric and Adapter Pattern — Outbound adapters (Nango/MCP/Native), Inbound sync adapters, Credential wall, Tool-to-tool communication protocol, Entity360 injection, Provider health, Circuit breaker  
 **Date:** 2026-07-03  
@@ -36,7 +39,7 @@ The Provider Fabric is Layer 6 of the IntegrateWise Continuity Bridge — the **
 
 **Core responsibility:** The Provider Fabric makes the platform **provider-agnostic** at the Continuity Layer. Swapping Salesforce for HubSpot, or Nango for direct OAuth, or MCP for REST, is a configuration change — never a consumer-facing change.
 
-**Doctrine:** *Context you own. AI you rent. Providers you adapt. The Continuity Layer is the moat.*
+**Doctrine:** *Truth you own. AI you rent. Providers you adapt. The Continuity Layer is the moat.*
 
 **Key invariant:** No service outside the Provider Fabric ever holds a provider credential, constructs a provider API call, or parses a provider-specific response schema. The Continuity Layer (Spine, Memory, Knowledge) is entirely provider-agnostic.
 

@@ -1,17 +1,16 @@
-import { Badge } from './ui/badge';
-
 const integrations = [
-  { name: 'Salesforce', icon: '⚡' },
-  { name: 'HubSpot', icon: '🎯' },
-  { name: 'SAP', icon: '📊' },
-  { name: 'NetSuite', icon: '💰' },
-  { name: 'QuickBooks', icon: '📑' },
-  { name: 'Slack', icon: '💬' },
-  { name: 'Google Workspace', icon: '📧' },
-  { name: 'Microsoft 365', icon: '☁️' },
-  { name: 'Jira', icon: '🎫' },
-  { name: 'Zendesk', icon: '🆘' },
-  { name: '+ 50 more', icon: '🔌' },
+  { name: 'Salesforce', category: 'CRM' },
+  { name: 'HubSpot', category: 'CRM' },
+  { name: 'Zendesk', category: 'Support' },
+  { name: 'Slack', category: 'Communication' },
+  { name: 'Jira', category: 'Engineering' },
+  { name: 'Notion', category: 'Documents' },
+  { name: 'Google Workspace', category: 'Productivity' },
+  { name: 'Microsoft 365', category: 'Productivity' },
+  { name: 'Stripe', category: 'Billing' },
+  { name: 'Intercom', category: 'Support' },
+  { name: 'Linear', category: 'Engineering' },
+  { name: '+ 50 more', category: '' },
 ];
 
 export function LandingIntegrations() {
@@ -20,28 +19,31 @@ export function LandingIntegrations() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Connect Everything
+            Connect once. Everything connected.
           </h2>
-          <p className="text-xl text-muted-foreground">
-            IntegrateWise works with 60+ pre-built connectors and supports custom integrations via API.
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            Your team uses 20, 50, 100 tools. None of them talk to each other. IntegrateWise connects them all. One connection per tool. Everything flows into one workspace.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {integrations.map((integration, idx) => (
-            <div 
-              key={idx} 
+            <div
+              key={idx}
               className="p-6 rounded-lg bg-background border border-border flex flex-col items-center justify-center text-center hover:border-accent hover:bg-background-subtle transition-all"
             >
-              <div className="text-3xl mb-2">{integration.icon}</div>
-              <span className="text-sm font-medium text-foreground">{integration.name}</span>
+              <span className="text-lg font-medium text-foreground">{integration.name}</span>
+              {integration.category && (
+                <span className="text-xs text-muted-foreground mt-1">{integration.category}</span>
+              )}
             </div>
           ))}
         </div>
 
-        <div className="mt-16 text-center">
-          <p className="text-muted-foreground mb-4">Custom integrations also supported via REST API and webhooks</p>
-          <Badge variant="outline" className="inline-block">Ready to connect in minutes</Badge>
+        <div className="mt-12 text-center">
+          <p className="text-muted-foreground">
+            Custom integrations supported via REST API and webhooks. Connect any tool your team uses.
+          </p>
         </div>
       </div>
     </section>

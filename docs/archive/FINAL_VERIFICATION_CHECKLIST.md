@@ -1,5 +1,8 @@
 # Final Verification Checklist - All Implementations Complete
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## ✅ TYPE SYSTEM & INFRASTRUCTURE
 - [x] L1Projection types defined in @integratewise/types
 - [x] L2Twin memory types defined

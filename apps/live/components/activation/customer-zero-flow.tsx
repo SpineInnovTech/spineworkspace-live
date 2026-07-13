@@ -16,8 +16,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { useAuth } from '@clerk/nextjs'
 import useSWR from 'swr'
+import { useAuthContext } from '@/contexts/auth-context'
 
 interface CustomerZeroState {
   step: 'landing' | 'onboarding' | 'login' | 'workspace' | 'error'
@@ -50,7 +50,7 @@ interface WorkspaceContext {
 
 export function CustomerZeroFlow() {
   const router = useRouter()
-  const { userId, isLoaded, isSignedIn } = useAuth()
+  const { user: authUser, isAuthenticated: isSignedIn, isLoading: isLoaded } = useAuthContext()
   const [state, setState] = useState<CustomerZeroState>({
     step: 'landing',
     activationProgress: 0,
@@ -91,6 +91,8 @@ export function CustomerZeroFlow() {
       }),
     { revalidateOnFocus: false, dedupingInterval: 5000 }
   )
+
+  const userId = authUser?.id ?? null;
 
   // Step 1: Detect tenant from domain or allow selection
   useEffect(() => {
@@ -331,7 +333,7 @@ function LoginStep({
 
         <div className="bg-slate-800 rounded-lg p-6">
           <div className="text-slate-400 text-center py-8">
-            Clerk authentication integration here — will be rendered by parent route
+            Authentication — will be rendered by parent route
           </div>
         </div>
 

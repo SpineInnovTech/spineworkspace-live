@@ -6,85 +6,92 @@ import Link from 'next/link';
 
 const plans = [
   {
-    name: 'Starter',
-    description: 'Perfect for teams just getting started',
+    name: 'Free',
+    description: 'Try it with one user and three tools',
     price: '$0',
     period: '/month',
     highlighted: false,
     features: [
-      'Up to 5 users',
-      '2 system integrations',
-      'Basic capabilities',
+      '1 user',
+      'Connect up to 3 tools',
+      'Full workspace',
+      'Limited AI observations per month',
       'Community support',
-      'Core dashboard',
-      'Manual workflows',
     ],
   },
   {
-    name: 'Professional',
-    description: 'For growing operations teams',
-    price: '$499',
-    period: '/month',
+    name: 'Team',
+    description: 'For small teams ready to connect everything',
+    price: '$29',
+    period: '/seat/month',
     highlighted: true,
     features: [
-      'Up to 50 users',
-      'Unlimited integrations',
-      'Custom capabilities',
+      'Unlimited users',
+      'Unlimited tool connections',
+      'Full AI — observe, draft, track',
+      'Continuity — context preserved across sessions',
+      'Standard support',
+    ],
+  },
+  {
+    name: 'Business',
+    description: 'For growing teams that need governance',
+    price: '$59',
+    period: '/seat/month',
+    highlighted: false,
+    features: [
+      'Everything in Team',
+      'Governance and approval workflows',
+      'Admin controls and RBAC',
       'Priority support',
-      'Advanced analytics',
-      'AI automation',
-      'Approval workflows',
-      'Role-based access',
+      'Advanced AI — deeper context, better drafts',
     ],
   },
   {
     name: 'Enterprise',
     description: 'For large organizations',
     price: 'Custom',
-    period: 'pricing',
+    period: '',
     highlighted: false,
     features: [
-      'Unlimited users',
-      'Custom infrastructure',
-      'Dedicated support',
+      'Everything in Business',
+      'Deployment options (self-hosted, private cloud)',
+      'Advanced security and SSO',
       'SLA guarantees',
-      'Advanced security',
-      'Custom training',
-      'API access',
-      'On-premises option',
+      'Dedicated support and custom connectors',
     ],
   },
 ];
 
 export function LandingPricing() {
   return (
-    <section className="py-20 bg-background-elevated px-4">
+    <section className="py-20 bg-background px-4">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Simple, Transparent Pricing
+            Simple pricing. AI included at every tier.
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Start free. Scale as you grow. No surprises.
+            The buyer never chooses between &quot;with AI&quot; and &quot;without AI.&quot; AI is the product. It is always included.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
           {plans.map((plan, idx) => (
-            <Card 
-              key={idx} 
+            <Card
+              key={idx}
               className={`p-8 flex flex-col transition-all ${
-                plan.highlighted 
-                  ? 'border-accent border-2 ring-1 ring-accent/20 bg-background-subtle' 
+                plan.highlighted
+                  ? 'border-accent border-2 ring-1 ring-accent/20 bg-background-subtle'
                   : 'border-border'
               }`}
             >
               {plan.highlighted && (
                 <Badge className="w-fit mb-4 bg-accent text-accent-foreground">Most Popular</Badge>
               )}
-              
+
               <h3 className="text-2xl font-bold text-foreground mb-2">{plan.name}</h3>
-              <p className="text-muted-foreground mb-6">{plan.description}</p>
+              <p className="text-muted-foreground mb-6 text-sm">{plan.description}</p>
 
               <div className="mb-8">
                 <span className="text-4xl font-bold text-accent">{plan.price}</span>
@@ -92,7 +99,7 @@ export function LandingPricing() {
               </div>
 
               <Link href="/signup" className="mb-8">
-                <Button 
+                <Button
                   className="w-full"
                   variant={plan.highlighted ? 'default' : 'outline'}
                 >
@@ -104,7 +111,7 @@ export function LandingPricing() {
                 {plan.features.map((feature, fidx) => (
                   <div key={fidx} className="flex gap-3 items-start">
                     <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground">{feature}</span>
+                    <span className="text-foreground text-sm">{feature}</span>
                   </div>
                 ))}
               </div>
@@ -112,12 +119,14 @@ export function LandingPricing() {
           ))}
         </div>
 
-        <div className="bg-background border border-border rounded-lg p-12 text-center">
+        {/* ROI callout */}
+        <div className="bg-background-elevated border border-border rounded-lg p-12 text-center">
           <h3 className="text-2xl font-bold text-foreground mb-4">
-            Ready to get started?
+            The ROI is math, not hope.
           </h3>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Start your free trial today. No credit card required. Get full access to all features.
+            If a $100K/year employee saves 45 minutes a day, that is $9,000/year in recovered productivity.
+            At $59/seat/month, the ROI is 12.7x. You can verify this in week one.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/signup">

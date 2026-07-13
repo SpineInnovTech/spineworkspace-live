@@ -1,5 +1,8 @@
 # Branding Integration Complete
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## What You Now Have
 
 ### 1. Four Professional Brand Themes

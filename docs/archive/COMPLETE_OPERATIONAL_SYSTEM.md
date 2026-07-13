@@ -1,5 +1,8 @@
 # Complete Operational System for IntegrateWise
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## What You Have Built
 
 A comprehensive **human-AI operational collaboration architecture** for running IntegrateWise with 12 departments, 44 core business functions, and real-time cross-domain coordination.

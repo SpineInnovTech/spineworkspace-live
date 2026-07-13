@@ -1,5 +1,8 @@
 # Two-Layer Connection Model: Visual Diagrams
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Diagram 1: The Complete Two-Layer Architecture
 
 ```

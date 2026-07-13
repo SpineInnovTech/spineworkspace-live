@@ -1,5 +1,8 @@
 # IntegrateWise Strategic Action Plan
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Based On**: Complete deep excavation of 335K LOC codebase  
 **Date**: July 10, 2026  
 **Objective**: Create Customer Zero—end-to-end proof that all 34 subsystems work together

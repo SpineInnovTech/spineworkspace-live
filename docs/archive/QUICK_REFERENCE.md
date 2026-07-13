@@ -1,5 +1,8 @@
 # IntegrateWise Quick Reference Card
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## One-Liner
 **Unified operational platform where one role = one automatically-loaded domain workbench, with intelligent metric/action routing.**
 

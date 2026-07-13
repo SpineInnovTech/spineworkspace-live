@@ -1,36 +1,36 @@
-import { Brain, Zap, Network, Shield, TrendingUp, Clock } from 'lucide-react';
+import { Link2, Brain, Shield } from 'lucide-react';
 import { Card } from './ui/card';
 
-const features = [
+const pillars = [
+  {
+    icon: Link2,
+    title: 'Connected tools',
+    description: 'Connect your tools once. See everything in one place. Update once, syncs everywhere. No more switching between tabs to answer one question.',
+    details: [
+      'One connection per tool — Salesforce, HubSpot, Slack, Zendesk, Jira, and more',
+      'Updates sync back to source tools automatically',
+      'No custom integration projects. No engineering required.',
+    ],
+  },
   {
     icon: Brain,
-    title: 'AI Twin',
-    description: 'Your personal AI that learns your operations, makes decisions in real-time, and continuously improves.',
-  },
-  {
-    icon: Network,
-    title: 'Unified Data Layer',
-    description: 'Connect any system, normalize data, and create a single source of truth across your organization.',
-  },
-  {
-    icon: Zap,
-    title: 'Instant Capabilities',
-    description: 'Pre-built and custom capabilities that execute workflows automatically with human oversight.',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Real-time Insights',
-    description: 'Monitor KPIs, detect patterns, and surface opportunities before your competitors do.',
-  },
-  {
-    icon: Clock,
-    title: 'Adaptive Workbench',
-    description: 'Every team gets a custom workspace that evolves based on role, department, and current needs.',
+    title: 'AI that knows your business',
+    description: 'AI that watches across all your connected tools. Catches changes you would miss. Remembers what you were working on. Surfaces what matters. Never acts without you.',
+    details: [
+      'Not a chatbot — a silent partner that already knows your context',
+      'Catches risks, patterns, and opportunities across tools',
+      'Improves every day through deepening context, not model upgrades',
+    ],
   },
   {
     icon: Shield,
-    title: 'Enterprise Security',
-    description: 'Built-in governance, audit trails, approval chains, and role-based access controls.',
+    title: 'You are in control',
+    description: 'AI proposes. You decide. Nothing is sent, changed, or executed without your approval. The AI does the hard lifting. You make the judgment calls.',
+    details: [
+      'Every AI action requires human approval',
+      'Transparent — you see what the AI observed and why',
+      'The AI drafts. You review. You approve. You decide.',
+    ],
   },
 ];
 
@@ -40,21 +40,29 @@ export function LandingFeatures() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Everything You Need to Orchestrate Your Operations
+            Stop switching tools. Start getting work done.
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Six core pillars that work together to transform how your organization operates.
+            Three things change when your team adopts IntegrateWise.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((feature, idx) => {
-            const Icon = feature.icon;
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {pillars.map((pillar, idx) => {
+            const Icon = pillar.icon;
             return (
               <Card key={idx} className="p-8 hover:bg-background-elevated transition-colors">
                 <Icon className="w-12 h-12 text-accent mb-4" />
-                <h3 className="text-xl font-semibold text-foreground mb-3">{feature.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
+                <h3 className="text-xl font-semibold text-foreground mb-3">{pillar.title}</h3>
+                <p className="text-muted-foreground leading-relaxed mb-6">{pillar.description}</p>
+                <ul className="space-y-2">
+                  {pillar.details.map((detail, didx) => (
+                    <li key={didx} className="text-sm text-muted-foreground flex gap-2">
+                      <span className="text-accent mt-0.5">→</span>
+                      <span>{detail}</span>
+                    </li>
+                  ))}
+                </ul>
               </Card>
             );
           })}

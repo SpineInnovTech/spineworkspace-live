@@ -1,5 +1,8 @@
 # IntegrateWise Build Summary — Auth + Onboarding + AI Connector + Spine Hydration
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Completed:** July 1, 2026  
 **Focus:** Multi-step onboarding pipeline with auth integration, app connectors, IW Bridge context brokerage, and Spine hydration loader leading to User Workbench.
 

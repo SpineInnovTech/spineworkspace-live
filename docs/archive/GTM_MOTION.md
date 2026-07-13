@@ -1,5 +1,8 @@
 # IntegrateWise GTM Motion: "One Connection, Infinite Intelligence"
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Executive Summary
 
 **The Motion:**

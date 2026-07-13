@@ -1,5 +1,8 @@
 # Domain Surfaces Inventory - Complete Product
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status**: VERIFIED - 12 Domains × 11 Department-Specific Surfaces = 132+ Production UIs  
 **Location**: apps/web/app/components/domains + packages/domain-shells  
 **Deployment**: Ready for full-stack integration

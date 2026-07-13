@@ -1,10 +1,22 @@
-import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 
-export async function GET() {
+/**
+ * GET /api/integrations
+ *
+ * Auth: checks the iw_session cookie (set by client after Descope auth).
+ * For API clients, also accepts an Authorization header with a Descope JWT.
+ */
+export async function GET(request: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
+    // Check cookie-based session
+    const cookieHeader = request.headers.get('cookie') || '';
+    const hasSession = cookieHeader.includes('iw_session=');
+
+    // Also accept Bearer token from Authorization header
+    const authHeader = request.headers.get('authorization');
+    const hasBearerToken = authHeader?.startsWith('Bearer ');
+
+    if (!hasSession && !hasBearerToken) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

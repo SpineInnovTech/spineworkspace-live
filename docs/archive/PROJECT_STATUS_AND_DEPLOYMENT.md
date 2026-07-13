@@ -1,5 +1,8 @@
 # IntegrateWise Project Status & Deployment Overview
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Last Updated:** 2026-06-25  
 **Deployment URL:** https://v0-integrate-wise-operating-system-9gg7ctap4-integratewize.vercel.app/  
 **Status:** ✅ PRODUCTION READY (Provider-Agnostic Architecture Complete)

@@ -1,10 +1,18 @@
-import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 
-export async function GET() {
+/**
+ * GET /api/capabilities/discover
+ *
+ * Auth: checks the iw_session cookie or Authorization header.
+ */
+export async function GET(request: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
+    const cookieHeader = request.headers.get('cookie') || '';
+    const hasSession = cookieHeader.includes('iw_session=');
+    const authHeader = request.headers.get('authorization');
+    const hasBearerToken = authHeader?.startsWith('Bearer ');
+
+    if (!hasSession && !hasBearerToken) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

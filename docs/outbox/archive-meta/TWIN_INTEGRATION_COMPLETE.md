@@ -1,5 +1,8 @@
 # Twin 2.0 Pro Integration - Complete
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status**: ✅ PRODUCTION READY  
 **Commit**: 87ea416  
 **Date**: July 6, 2026

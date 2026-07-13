@@ -1,5 +1,8 @@
 # Implementation Verification Checklist
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## ✅ Complete Architecture Implemented
 
 ### Phase 1: L1/L2 Core Infrastructure

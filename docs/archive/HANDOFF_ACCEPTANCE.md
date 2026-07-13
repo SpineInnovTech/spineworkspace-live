@@ -1,5 +1,8 @@
 # Platform Handoff to Replit — Acceptance Criteria Met
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Plan Execution Summary
 
 **Objective:** Clean v0 experimental files, verify backend contract, hand FE to Replit for universal app build.

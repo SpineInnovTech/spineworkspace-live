@@ -1,5 +1,8 @@
 # V0 Rendered UI Reality Audit
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Audit date:** July 11, 2026  
 **Repository:** `NirmalPrinceJ/integratewise-live`  
 **Branch:** `v0/integratewi-1ebfc754`  

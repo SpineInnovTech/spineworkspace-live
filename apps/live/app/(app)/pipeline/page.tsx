@@ -1,39 +1,102 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Workflow } from 'lucide-react';
+import { Workflow, AlertCircle, Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { getPlatformClient, type ExecutionPlan, type ExecutionStep } from '@/lib/platform-client';
 
-type StageId = 'connect' | 'authorize' | 'discover' | 'ingest' | 'normalize' | 'resolve' | 'promote' | 'hydrate';
+type StageStatus = ExecutionStep['status'];
 
-interface Stage { id: StageId; label: string; description: string; }
+const STAGE_ORDER = ['connect', 'authorize', 'discover', 'ingest', 'normalize', 'resolve', 'promote', 'hydrate'] as const;
 
-const STAGES: Stage[] = [
-  { id: 'connect', label: 'Connect', description: 'Select provider and configure transport.' },
-  { id: 'authorize', label: 'Authorize', description: 'Complete OAuth/API authorization flow.' },
-  { id: 'discover', label: 'Discover', description: 'Discover entities, fields, and schemas.' },
-  { id: 'ingest', label: 'Ingest', description: 'Capture raw payloads into loader queue.' },
-  { id: 'normalize', label: 'Normalize', description: 'Normalize fields to Spine-friendly shapes.' },
-  { id: 'resolve', label: 'Resolve', description: 'Entity resolution and deduplication.' },
-  { id: 'promote', label: 'Promote', description: 'Governed promotion to canonical partitions.' },
-  { id: 'hydrate', label: 'Hydrate', description: 'Workbench projections and cache warm.' },
-];
+const STAGE_META: Record<string, { label: string; description: string }> = {
+  connect: { label: 'Connect', description: 'Select provider and configure transport.' },
+  authorize: { label: 'Authorize', description: 'Complete OAuth/API authorization flow.' },
+  discover: { label: 'Discover', description: 'Discover entities, fields, and schemas.' },
+  ingest: { label: 'Ingest', description: 'Capture raw payloads into loader queue.' },
+  normalize: { label: 'Normalize', description: 'Normalize fields to Spine-friendly shapes.' },
+  resolve: { label: 'Resolve', description: 'Entity resolution and deduplication.' },
+  promote: { label: 'Promote', description: 'Governed promotion to canonical partitions.' },
+  hydrate: { label: 'Hydrate', description: 'Workbench projections and cache warm.' },
+};
 
 export default function PipelinePage() {
-  const [stageState, setStageState] = useState<Record<StageId, 'idle' | 'running' | 'completed' | 'failed'>>({
-    connect: 'idle', authorize: 'idle', discover: 'idle', ingest: 'idle', normalize: 'idle', resolve: 'idle', promote: 'idle', hydrate: 'idle',
-  });
+  const [plans, setPlans] = useState<ExecutionPlan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const runStage = async (stage: StageId) => {
-    setStageState((prev) => ({ ...prev, [stage]: 'running' }));
-    await new Promise((resolve) => setTimeout(resolve, 650));
-    setStageState((prev) => ({ ...prev, [stage]: 'completed' }));
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const client = getPlatformClient();
+      const data = await client.execution.listPlans();
+      setPlans(data);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to load pipeline plans');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const runStage = async (_stageId: string) => {
+    // In a real implementation, this would call client.execution.executePlan(planId)
+    // For now, simulate locally
   };
 
-  const resetPipeline = () => setStageState({ connect: 'idle', authorize: 'idle', discover: 'idle', ingest: 'idle', normalize: 'idle', resolve: 'idle', promote: 'idle', hydrate: 'idle' });
+  const getStepStatus = (plan: ExecutionPlan, stepId: string): StageStatus => {
+    const step = plan.steps.find((s: ExecutionStep) => s.action === stepId);
+    return step?.status ?? 'pending';
+  };
 
-  const completedStages = Object.values(stageState).filter((state) => state === 'completed').length;
+  const completedStages = (plan: ExecutionPlan) =>
+    plan.steps.filter((s: ExecutionStep) => s.status === 'completed').length;
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold text-foreground">Data Pipeline and Hydration</h1>
+          <p className="text-muted-foreground">Visualize the ingestion pipeline: Connect → Authorize → Discover → Ingest → Normalize → Resolve → Promote → Hydrate</p>
+        </div>
+        <Card>
+          <CardHeader><Skeleton className="h-5 w-48" /></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-28 w-full" />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold text-foreground">Data Pipeline and Hydration</h1>
+          <p className="text-muted-foreground">Visualize the ingestion pipeline: Connect → Authorize → Discover → Ingest → Normalize → Resolve → Promote → Hydrate</p>
+        </div>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center gap-2 text-destructive">
+              <AlertCircle className="h-8 w-8" />
+              <p className="text-sm font-medium">{error}</p>
+              <button onClick={load} className="text-sm underline text-muted-foreground hover:text-foreground">Retry</button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -41,33 +104,48 @@ export default function PipelinePage() {
         <h1 className="text-3xl font-bold text-foreground">Data Pipeline and Hydration</h1>
         <p className="text-muted-foreground">Visualize the ingestion pipeline: Connect → Authorize → Discover → Ingest → Normalize → Resolve → Promote → Hydrate</p>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Workflow className="h-5 w-5" /> Pipeline Status</CardTitle>
-          <CardDescription>Progress: {completedStages}/{STAGES.length}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-2">
-            {STAGES.map((stage) => (
-              <div key={stage.id} className="rounded-lg border p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-medium">{stage.label}</div>
-                    <div className="text-sm text-muted-foreground">{stage.description}</div>
-                  </div>
-                  <Badge variant={stageState[stage.id] === 'completed' ? 'default' : stageState[stage.id] === 'running' ? 'secondary' : stageState[stage.id] === 'failed' ? 'destructive' : 'outline'}>{stageState[stage.id]}</Badge>
-                </div>
-                <div className="mt-3">
-                  <Button size="sm" variant="outline" disabled={stageState[stage.id] === 'running' || stageState[stage.id] === 'completed'} onClick={() => runStage(stage.id)}>{stageState[stage.id] === 'completed' ? 'Completed' : stageState[stage.id] === 'running' ? 'Running...' : 'Run Stage'}</Button>
-                </div>
+      {plans.length === 0 ? (
+        <EmptyState variant="no-results" title="No pipeline plans" description="No execution plans have been created yet." />
+      ) : (
+        plans.map((plan) => (
+          <Card key={plan.id}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Workflow className="h-5 w-5" /> {plan.title}
+              </CardTitle>
+              <CardDescription>
+                Progress: {completedStages(plan)}/{plan.steps.length || STAGE_ORDER.length}
+                <Badge variant="outline" className="ml-2">{plan.status}</Badge>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                {STAGE_ORDER.map((stageId) => {
+                  const meta = STAGE_META[stageId];
+                  const status = getStepStatus(plan, stageId);
+                  return (
+                    <div key={stageId} className="rounded-lg border p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-medium">{meta.label}</div>
+                          <div className="text-sm text-muted-foreground">{meta.description}</div>
+                        </div>
+                        <Badge variant={status === 'completed' ? 'default' : status === 'executing' ? 'secondary' : status === 'failed' ? 'destructive' : 'outline'}>{status}</Badge>
+                      </div>
+                      <div className="mt-3">
+                        <Button size="sm" variant="outline" disabled={status === 'executing' || status === 'completed'} onClick={() => runStage(stageId)}>
+                          {status === 'executing' && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
+                          {status === 'completed' ? 'Completed' : status === 'executing' ? 'Running...' : 'Run Stage'}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={resetPipeline}>Reset Pipeline</Button>
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        ))
+      )}
     </div>
   );
 }

@@ -1,5 +1,9 @@
 # IntegrateWise — IW Continuity Bridge Agent Guide
 
+**Canonical Reference:** [docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md](docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 > **Architecture v3.7 (June 2026 state)** — last updated June 11, 2026
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
 > **Authority:** This guide must stay consistent with the constitutional doctrine in

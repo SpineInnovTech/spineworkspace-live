@@ -1,5 +1,9 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
+**Canonical Reference:** [docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md](docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 > Last updated: 2026-06-19
 > Version: 3.8.0
 > Supersedes: All prior versions (June 12, 2026 and earlier). v3.7 architecture remains valid;

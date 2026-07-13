@@ -1,5 +1,8 @@
 # Provider-Agnostic Architecture
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 IntegrateWise now supports **multiple auth and database providers** through an abstraction layer. You can switch between providers via environment configuration without changing application code.

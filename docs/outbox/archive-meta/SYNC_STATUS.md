@@ -1,5 +1,8 @@
 # Sync Status: v0/integratewi-a2d6d137
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Branch Overview
 
 **Current Branch**: `v0/integratewi-a2d6d137`

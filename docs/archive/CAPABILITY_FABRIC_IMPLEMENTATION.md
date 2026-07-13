@@ -1,5 +1,8 @@
 # Capability Fabric Layer - Implementation Guide
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 The **Capability Fabric** is the runtime execution layer that transforms organizational capabilities into AI-powered workflows. It's the missing link between architecture (what COULD happen) and execution (what WILL happen).

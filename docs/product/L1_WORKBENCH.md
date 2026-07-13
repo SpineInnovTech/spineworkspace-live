@@ -1,5 +1,8 @@
 # L1 WORKBENCH
 
+> **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
+> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+
 Status: CURRENT
 Scope: Human product grammar, surface doctrine, Context Lenses
 Canonical Owner: Product
@@ -71,12 +74,17 @@ Department surfaces seen in repository code/docs should be documented as Context
 Twin is not a separate product interface.
 
 ```text
-ASK YOUR TWIN
-ASSIGN YOUR TWIN
-CHECK WITH YOUR TWIN
+┌──────────────────────────────────────────────────────────────────┐
+│                      FOUR-BUTTON OODA GRAMMAR                   │
+├──────────────────────────────────────────────────────────────────┤
+│ OBSERVE  → STORE IN SPINE        (persist truth to Spine)      │
+│ ORIENT   → ASK YOUR TWIN         (query Twin for insight)      │
+│ DECIDE   → ASSIGN YOUR TWIN      (delegate to Twin for plan)   │
+│ ACT      → APPROVE TWIN'S ACTION (human approval gates exec)   │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
-Proposals accumulate as a badge count on “Check with your Twin.” The user pulls them when ready.
+Twin never gets a direct Act button. Every consequential execution is gated by human approval.
 
 No pop-ups, no chat window, no “How can I help?” greeting.
 

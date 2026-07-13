@@ -1,4 +1,7 @@
 # IntegrateWise Repo Cleanup Audit
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 > Generated: 2026-06-30 | Auditor: Claude (Cowork)
 > Architecture baseline: v3.8.0, DECISIONS 22–27
 

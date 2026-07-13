@@ -1,4 +1,7 @@
 # Projection OS Architecture
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## IntegrateWise v1.0 Final — Architecture Score: 10.0/10
 
 **Status:** ✅ ARCHITECTURE COMPLETE & FROZEN  

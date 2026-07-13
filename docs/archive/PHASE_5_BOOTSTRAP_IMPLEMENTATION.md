@@ -1,5 +1,8 @@
 # Phase 5: Platform Bootstrap Implementation
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 Executable architecture validating the frozen design from Phases 0-4.
 
 ## What Was Built

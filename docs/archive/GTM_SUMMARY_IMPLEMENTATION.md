@@ -1,5 +1,8 @@
 # GTM Motion Implementation Summary
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## The Headline
 
 > **"One marketplace connection, one auth. Your AI tools are now wired into your organizational Spine."**

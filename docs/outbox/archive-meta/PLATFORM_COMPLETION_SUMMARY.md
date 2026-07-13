@@ -1,5 +1,8 @@
 # IntegrateWise Platform - Phase 3 Complete
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status**: PRODUCTION READY - Ready for Staging Deployment  
 **Latest Release**: v3.0.0-phase3-complete  
 **Date**: July 6, 2026  

@@ -459,7 +459,7 @@ The defensibility is not in connector breadth. That is commoditized. The defensi
 The moat is memory gravity.
 The more context you store in the Spine, the more valuable the platform becomes to you, and the higher the cost of leaving. Every entity, every relationship, every timeline entry, every learned pattern — all of it makes every future decision better. That compounds. It does not transfer.
 When you connect your first tool, the Spine starts building context. When you connect your fifth tool, the context from the first four makes the fifth more valuable. When the Twin has 90 days of reasoning history, switching to a different system means starting from zero. Not because you are locked in by contract — but because your context lives here.
-Context you own, that compounds in place, that makes every tool and every AI better — that is the moat.
+Truth you own, that compounds in place, that makes every tool and every AI better — that is the moat.
 ⁠
 The seven agnostic dimensions
 ⁠

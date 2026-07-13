@@ -1,5 +1,8 @@
 # Integration Hooks Guide — Multi-App & Backend Connectivity
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 The `@integratewise/domain-shells` package now includes **7 comprehensive integration hooks** that connect:

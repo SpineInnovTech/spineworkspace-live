@@ -1,5 +1,8 @@
 # Phase 2e Remaining Implementation (15%)
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** 58 TODOs across codebase
 **Est. Effort:** 50-70 engineering hours
 **Pattern:** All follow consistent Service Client → Compose → Response pattern

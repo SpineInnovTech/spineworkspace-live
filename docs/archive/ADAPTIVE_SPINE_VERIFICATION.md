@@ -1,5 +1,8 @@
 # Adaptive Spine Model Verification Guide
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Purpose:** Verify that the Spine deepens as tools are connected, without breaking UX or metrics  
 **Principle:** System gracefully degrades (shallow → deep); never degrades  
 **Status:** Verification Checklist & Test Scenarios  

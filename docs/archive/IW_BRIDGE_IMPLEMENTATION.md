@@ -1,5 +1,8 @@
 # IW Bridge + MCP Server Setup
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## What Was Built
 
 Enhanced MCP server with production-grade auth middleware and actor resolution. The server is now ready to be registered as a ChatGPT connector and can serve AI conversations with full tenant isolation and permission gating.

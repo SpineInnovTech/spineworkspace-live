@@ -1,5 +1,8 @@
 # Spine Schema Validation & Audit Framework
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** Implementation Guide  
 **Last Updated:** June 2026  
 **Scope:** 12 Domains, 974 CANONICAL_FIELDS, 4 Migrations (033–047)  

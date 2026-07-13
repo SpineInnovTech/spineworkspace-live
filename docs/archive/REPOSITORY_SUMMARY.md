@@ -1,5 +1,8 @@
 # IntegrateWise Repository Summary
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 IntegrateWise v1.0 is a complete B2B SaaS platform designed for multi-product scaling with a unified backend architecture and selective frontend integration. The platform serves multiple customer success and business intelligence products through a single optimized frontend.

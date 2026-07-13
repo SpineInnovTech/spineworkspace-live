@@ -1,5 +1,8 @@
 # INTEGRATEWISE v1.0 — GO-LIVE DEPLOYMENT GUIDE
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status:** Ready for Production  
 **Date:** June 27, 2026  
 **Architecture:** Locked (15 layers, 30 Gateway endpoints)  

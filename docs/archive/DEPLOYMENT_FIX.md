@@ -1,5 +1,8 @@
 # Preview Deployment Fix — Root Cause & Solution
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Problem
 
 Preview deployment was failing with 404 errors. The platform was fully built and working locally, but Vercel couldn't properly deploy it.

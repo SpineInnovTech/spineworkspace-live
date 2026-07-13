@@ -1,5 +1,8 @@
 # Pain-Point Driven Architecture: Capabilities Invisible, Outcomes Visible
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## The Shift
 
 **Wrong:** "Here are 200 capabilities you can use" (capability-first)

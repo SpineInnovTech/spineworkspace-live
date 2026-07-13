@@ -1,5 +1,8 @@
 # IntegrateWise Complete Pipeline: Auth → IW Bridge → Spine Hydration → Workbench → Memory
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Executive Overview
 
 This document specifies the **complete end-to-end pipeline** for IntegrateWise, building on the existing infrastructure:

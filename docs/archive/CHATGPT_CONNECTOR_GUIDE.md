@@ -1,5 +1,8 @@
 # ChatGPT Connector Registration for IntegrateWise
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## Overview
 
 IntegrateWise MCP Server is registered as a **ChatGPT Connector** allowing enterprise ChatGPT users to access:

@@ -1,5 +1,8 @@
 # Architecture Visualization — Complete Documentation Package
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## What Was Delivered
 
 You asked: **"Create a visual architecture document that maps this diagram to the code?"**

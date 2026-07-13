@@ -1,0 +1,92 @@
+import { NextResponse } from 'next/server';
+
+const MOCK_CAPABILITIES = [
+  {
+    id: 'cap_001',
+    uri: 'cap:account.read',
+    name: 'Read Account',
+    description: 'Read account entity data from the Spine',
+    domain: 'spine',
+    ooda_phase: 'OBSERVE',
+    connection_path: 'DIRECT',
+    runtime_type: 'DIRECT',
+    permissions: ['account:read'],
+    input_schema: { type: 'object', properties: { accountId: { type: 'string' } } },
+    output_schema: { type: 'object', properties: { account: { type: 'object' } } },
+  },
+  {
+    id: 'cap_002',
+    uri: 'cap:account.update',
+    name: 'Update Account',
+    description: 'Update account entity data in the Spine',
+    domain: 'spine',
+    ooda_phase: 'ACT',
+    connection_path: 'DIRECT',
+    runtime_type: 'DIRECT',
+    permissions: ['account:write'],
+    governance_required: true,
+    input_schema: { type: 'object', properties: { accountId: { type: 'string' }, updates: { type: 'object' } } },
+    output_schema: { type: 'object', properties: { success: { type: 'boolean' } } },
+  },
+  {
+    id: 'cap_003',
+    uri: 'cap:integration.sync.contacts',
+    name: 'Sync Contacts',
+    description: 'Sync contacts from an external integration',
+    domain: 'integration',
+    ooda_phase: 'ACT',
+    connection_path: 'API_CONNECTOR',
+    runtime_type: 'PIPELINE',
+    permissions: ['integration:sync'],
+    governance_required: true,
+    input_schema: { type: 'object', properties: { connectionId: { type: 'string' }, mode: { type: 'string', enum: ['full', 'delta'] } } },
+    output_schema: { type: 'object', properties: { synced: { type: 'number' }, failed: { type: 'number' } } },
+  },
+  {
+    id: 'cap_004',
+    uri: 'cap:ai.reason',
+    name: 'AI Reasoning',
+    description: 'Execute AI reasoning task via the Think runtime',
+    domain: 'ai',
+    ooda_phase: 'DECIDE',
+    connection_path: 'AI_CONNECTOR',
+    runtime_type: 'AI',
+    permissions: ['ai:execute'],
+    input_schema: { type: 'object', properties: { task: { type: 'string' }, context: { type: 'object' } } },
+    output_schema: { type: 'object', properties: { result: { type: 'string' }, confidence: { type: 'number' } } },
+  },
+  {
+    id: 'cap_005',
+    uri: 'cap:mcp.salesforce.opportunity.read',
+    name: 'Read Salesforce Opportunity',
+    description: 'Read opportunity data from Salesforce via MCP',
+    domain: 'integration',
+    ooda_phase: 'OBSERVE',
+    connection_path: 'MCP',
+    runtime_type: 'MCP',
+    permissions: ['mcp:salesforce:read'],
+    input_schema: { type: 'object', properties: { opportunityId: { type: 'string' } } },
+    output_schema: { type: 'object', properties: { opportunity: { type: 'object' } } },
+  },
+];
+
+export async function GET() {
+  return NextResponse.json({
+    success: true,
+    data: MOCK_CAPABILITIES,
+    summary: {
+      total: MOCK_CAPABILITIES.length,
+      by_domain: {
+        spine: MOCK_CAPABILITIES.filter(c => c.domain === 'spine').length,
+        integration: MOCK_CAPABILITIES.filter(c => c.domain === 'integration').length,
+        ai: MOCK_CAPABILITIES.filter(c => c.domain === 'ai').length,
+      },
+      by_ooda_phase: {
+        OBSERVE: MOCK_CAPABILITIES.filter(c => c.ooda_phase === 'OBSERVE').length,
+        ORIENT: MOCK_CAPABILITIES.filter(c => c.ooda_phase === 'ORIENT').length,
+        DECIDE: MOCK_CAPABILITIES.filter(c => c.ooda_phase === 'DECIDE').length,
+        ACT: MOCK_CAPABILITIES.filter(c => c.ooda_phase === 'ACT').length,
+      },
+    },
+  });
+}

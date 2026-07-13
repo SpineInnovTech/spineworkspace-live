@@ -1,5 +1,8 @@
 # Launch Playbook: Two-Layer Connection Model
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## The Complete Go-To-Market Motion
 
 **Headline**: "One marketplace connection, one auth. Your AI tools automatically access all your business systems."

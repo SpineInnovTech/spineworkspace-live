@@ -1,5 +1,8 @@
 # Spine Hydration from Connectors Implementation
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 ## What Was Built
 
 Two production-ready connector adapters for Customer-Zero GTM (Sales + CS B2B SaaS):

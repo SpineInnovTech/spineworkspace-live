@@ -5,6 +5,9 @@ Scope: Canonical frontend execution boundary for the Live repo
 Canonical Owner: IntegrateWise Product Engineering
 Last Verified: 2026-07-12
 
+**Canonical Reference:** [docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md](docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+> This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
+
 These instructions override any earlier frontend guidance in this repo that describes Twin as a chat interface, a bottom drawer, a standalone surface, or a generic AI overlay.
 
 If this document conflicts with legacy AI chat UI, L2/L3 screen shells, inferred chat paths, or inferred global drawers, this document is canonical.

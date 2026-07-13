@@ -1,5 +1,8 @@
 # Implementation Ready: Complete GTM Motion
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Status**: PRODUCTION READY | Build Time: 2 Days | Launch: This Week
 
 ---

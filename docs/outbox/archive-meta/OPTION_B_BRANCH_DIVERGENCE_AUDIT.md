@@ -1,5 +1,8 @@
 # OPTION B BRANCH DIVERGENCE AUDIT
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Generated**: 2025-07-11  
 **Audit Scope**: Gateway/Connector Service-Binding Decoupling (Wave 0) vs. `origin/main` Restructure
 

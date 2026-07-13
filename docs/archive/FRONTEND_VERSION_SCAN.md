@@ -1,4 +1,7 @@
 # IntegrateWise Frontend — Final Version Scan
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Generated:** 2026-07-01  
 **Branch:** main (v0/integratewi-68477475)  
 **Status:** Production-Ready Alpha (v1.0.0)

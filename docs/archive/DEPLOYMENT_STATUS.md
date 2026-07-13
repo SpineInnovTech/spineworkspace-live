@@ -1,5 +1,8 @@
 # IntegrateWise Deployment Status - Cloudflare Native Edition
 
+
+> **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
+
 **Current:** Cloudflare-Native Serverless (Tier 1+) - PRODUCTION READY
 **Last Updated:** June 30, 2026 - CF Optimization Complete
 **Status:** ✅ Ready for Deployment

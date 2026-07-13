@@ -1,5 +1,8 @@
 # IntegrateWise Continuity Bridge — One Full Prompt to Replit
 
+> **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
+> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+
 > **Handoff package.** This is the single source of truth. Everything built must be traceable to a section here. If a decision conflicts with this doc, this doc wins.
 
 ---
@@ -10,7 +13,7 @@
 
 A multi-tenant continuity bridge that preserves organizational context, memory, governance, and execution across all tools, humans, and AI agents — through one stable continuity contract. Consumers (humans, ChatGPT, Claude, Cursor) connect once. The Bridge connects to everything else.
 
-**Doctrine:** *Context you own. AI you rent. Approval in between.*
+**Doctrine:** *Truth you own. AI you rent. Approval in between.*
 
 **Core Loop (OODA):** Every tool, every user, every AI agent runs the same four-phase decision cycle:
 1. **Observe** — Read from the Spine (unified context)
