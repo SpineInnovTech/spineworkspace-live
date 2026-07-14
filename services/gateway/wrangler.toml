@@ -65,6 +65,12 @@ binding = "SLACK_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_SIGNING_SECRET"
 
+# --- Descope (session validation) ---
+[[secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
+
 # --- OAuth Provider Credentials (required by embedded Tenants service) ---
 [[secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
@@ -214,6 +220,9 @@ AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 # (dev) AI Gateway — was integratewise-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
+
+# Descope project ID (public — not a secret)
+DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
 
 # Service bindings to sibling Workers (dev instances)
 [[services]]
@@ -604,6 +613,9 @@ AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
+
+# Descope project ID (public — not a secret)
+DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
 
 # AI binding
 [env.prod.ai]
