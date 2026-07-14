@@ -652,6 +652,12 @@ binding = "SLACK_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_SIGNING_SECRET"
 
+# --- Descope (session validation) ---
+[[env.prod.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
+
 [[env.prod.secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
