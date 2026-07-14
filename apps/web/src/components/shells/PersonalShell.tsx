@@ -44,7 +44,9 @@ export function PersonalShell({
   const isShellModule = SHELL_MODULES.has(moduleId);
   const showShellNavigation = isShellModule;
   const intelligenceContext = {
-    route: `/personal/${moduleId}`,
+    // Keep the exact personal route as the context boundary. Rebuilding the
+    // path from an id loses nested/deep route information.
+    route: modulePath?.split("?")[0] || `/personal/${moduleId}`,
     viewId: moduleId,
     domain,
   };

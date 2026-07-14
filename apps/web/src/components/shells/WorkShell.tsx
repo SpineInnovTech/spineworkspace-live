@@ -62,7 +62,9 @@ export function WorkShell({
   // Keep the secondary workbench modes for the home canvas only, not every page.
   const showShellNavigation = isShellModule;
   const intelligenceContext = {
-    route: `/work/${moduleId}`,
+    // Preserve the canonical, activated route rather than reconstructing it
+    // from a view id. Nested/deep routes are meaningful context boundaries.
+    route: modulePath?.split("?")[0] || `/work/${moduleId}`,
     viewId: moduleId,
     domain,
   };

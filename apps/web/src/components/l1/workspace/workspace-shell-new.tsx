@@ -73,6 +73,8 @@ import {
   HeartPulse,
   ChevronDown,
   Brain,
+  Menu,
+  X,
 } from "lucide-react";
 import { LogoMark } from "@/components/common/brand/logo";
 import { CommandPalette } from "../navigation/command-palette";
@@ -314,6 +316,7 @@ export function WorkspaceShellNew({
   // activeDomain is only kept as a ref to domain prop for contentDomain derivation.
   const activeDomain = domain;
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Normalize only a route-less workspace mount. All in-workspace navigation
   // calls `handleNavigate` directly; a passive activePath→URL effect races a
@@ -595,6 +598,11 @@ export function WorkspaceShellNew({
 
   const handleNavigate = useCallback(
     (pathOrModule: string) => {
+      // A destination is the natural close boundary for the mobile drawer. It
+      // keeps navigation direct instead of leaving an opaque overlay on top of
+      // the newly selected work.
+      setIsMobileNavOpen(false);
+      setIsDropdownOpen(false);
       const path = resolveNavigationTarget(pathOrModule);
       setActivePath(path);
       const pathRoot = path.split("?")[0];
@@ -1019,7 +1027,7 @@ export function WorkspaceShellNew({
       />
       <L2DrawerProvider presentation="contextual">
       <div
-        className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-iw-sans"
+        className="flex h-[100dvh] w-full overflow-hidden bg-background text-foreground font-iw-sans"
         style={{ fontFamily: "var(--font-iw-sans)" }}
         /* Single-authority observability: the one projection context every surface reads. */
         data-iw-projection-department={projection.user.department}
@@ -1028,13 +1036,28 @@ export function WorkspaceShellNew({
         data-iw-composition-version={activeCompositionManifest.configVersion}
       >
         {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
-        <aside className="w-[260px] border-r border-border bg-card flex flex-col shrink-0 z-20">
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 flex w-[calc(100vw-3.5rem)] max-w-[18rem] flex-col border-r border-border bg-card shadow-2xl transition-transform duration-200 ease-out md:static md:z-20 md:w-[260px] md:max-w-none md:translate-x-0 md:shrink-0 md:shadow-none ${
+            isMobileNavOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+          aria-label="Workspace navigation"
+        >
           {/* Logo Area */}
-          <div className="h-16 flex items-center px-6 border-b border-border shrink-0">
-            <LogoMark size={24} />
-            <span className="ml-2 font-bold text-foreground tracking-tight text-lg">
-              IntegrateWise
-            </span>
+          <div className="h-16 flex items-center justify-between px-5 border-b border-border shrink-0 md:px-6">
+            <div className="flex items-center">
+              <LogoMark size={24} />
+              <span className="ml-2 font-bold text-foreground tracking-tight text-lg">
+                IntegrateWise
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen(false)}
+              className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+              aria-label="Close workspace navigation"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
           {/* Workspace / View Selector — 2 options only: Work (role domain) + Personal */}
@@ -1188,15 +1211,33 @@ export function WorkspaceShellNew({
           </div>
         </aside>
 
+        {isMobileNavOpen && (
+          <button
+            type="button"
+            aria-label="Close workspace navigation"
+            onClick={() => setIsMobileNavOpen(false)}
+            className="fixed inset-0 z-40 bg-foreground/25 backdrop-blur-[1px] md:hidden"
+          />
+        )}
+
         {/* ─── RIGHT MAIN AREA ────────────────────────────────────────────────── */}
-        <div className="flex-1 flex flex-col overflow-hidden relative">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Header */}
-          <header className="h-16 flex items-center justify-between px-8 border-b border-border bg-card shrink-0 z-10 transition-all">
+          <header className="z-10 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-3 transition-all sm:px-4 md:px-8">
             {/* Left: Breadcrumbs */}
-            <div className="flex items-center gap-2.5">
-              <span className="text-muted-foreground font-semibold text-[13px]">Workspace</span>
-              <ChevronRight className="w-3.5 h-3.5 text-border" />
-              <span className="text-foreground font-bold text-[13px]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsMobileNavOpen(true)}
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+                aria-label="Open workspace navigation"
+                aria-expanded={isMobileNavOpen}
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+              <span className="whitespace-nowrap text-[13px] font-semibold text-muted-foreground">Workspace</span>
+              <ChevronRight className="hidden h-3.5 w-3.5 text-border sm:block" />
+              <span className="hidden truncate text-[13px] font-bold text-foreground sm:block">
                 {moduleId === "dashboard"
                   ? "Home"
                   : moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace("-", " ")}
@@ -1204,15 +1245,15 @@ export function WorkspaceShellNew({
             </div>
 
             {/* Right: Actions */}
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-1 sm:gap-3 md:gap-5">
               {/* Search */}
               <button
                 onClick={() => setCommandPaletteOpen(true)}
-                className="flex items-center gap-2.5 pl-3 pr-1.5 py-1.5 rounded-full border border-border bg-muted/40 text-muted-foreground hover:border-border/80 transition-colors group"
+                className="group flex items-center gap-2.5 rounded-full border border-border bg-muted/40 px-2.5 py-2 text-muted-foreground transition-colors hover:border-border/80 sm:py-1.5 sm:pl-3 sm:pr-1.5"
               >
                 <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
-                <span className="text-[12.5px] font-medium mr-16">Search everything...</span>
-                <span className="text-[10px] font-bold bg-card text-muted-foreground border border-border shadow-sm rounded px-1.5 py-0.5">
+                <span className="mr-16 hidden text-[12.5px] font-medium sm:inline">Search everything...</span>
+                <span className="hidden rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm sm:inline">
                   ⌘K
                 </span>
               </button>
@@ -1220,7 +1261,7 @@ export function WorkspaceShellNew({
               {/* Governance */}
               <button
                 onClick={() => setGovernanceOverlayOpen(true)}
-                className="relative p-1.5 text-muted-foreground hover:text-foreground transition-colors"
+                className="relative hidden p-1.5 text-muted-foreground transition-colors hover:text-foreground sm:block"
                 title="Governance"
               >
                 <Shield className="w-4 h-4" />
@@ -1243,7 +1284,7 @@ export function WorkspaceShellNew({
               </button>
 
               {/* Pill Profile */}
-              <div className="flex items-center gap-2.5 pl-5 border-l border-border cursor-pointer group">
+              <div className="group hidden items-center gap-2.5 border-l border-border pl-5 cursor-pointer md:flex">
                 <div className="flex flex-col items-end">
                   <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">
                     {department || "OPERATIONS LEAD"}
@@ -1263,8 +1304,8 @@ export function WorkspaceShellNew({
           {hasDemoData && <DemoDataBanner onCleanup={cleanupDemoData} isCleaning={isCleaning} />}
 
           {/* Main Content Area */}
-          <div className="flex-1 flex overflow-hidden">
-            <main className="flex-1 overflow-hidden bg-background">
+          <div className="flex flex-1 min-w-0 overflow-hidden">
+            <main className="min-w-0 flex-1 overflow-hidden bg-background">
               {activeView === "PERSONAL" ? (
                 <PersonalShell
                   moduleId={moduleId}
