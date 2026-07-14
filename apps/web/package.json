@@ -15,7 +15,9 @@
     "test:unit": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@descope/web-js-sdk": "^1.51.2",
     "@integratewise/config": "workspace:*",
+    "@integratewise/core": "workspace:*",
     "@integratewise/rbac": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@nangohq/frontend": "^0.70.7",
@@ -69,8 +71,7 @@
     "recharts": "^2.15.2",
     "sonner": "^2.0.3",
     "tailwind-merge": "^2.5.0",
-    "vaul": "^1.1.2",
-    "@integratewise/core": "workspace:*"
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
