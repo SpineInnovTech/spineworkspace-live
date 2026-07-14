@@ -227,14 +227,14 @@ async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promi
             id: r.id,
             action: r.type || "updated",
             entity_name: payload.name || payload.entity_name || r.source || "Unknown",
-            entity_type: (payload.entity_type as "task" | "email" | "document" | "event" | "file") || "task",
+            entity_type:
+              (payload.entity_type as "task" | "email" | "document" | "event" | "file") || "task",
             timestamp: r.timestamp || new Date().toISOString(),
           };
         })
       : [];
 
-  const rawHealth =
-    healthRes.status === "fulfilled" ? healthRes.value : null;
+  const rawHealth = healthRes.status === "fulfilled" ? healthRes.value : null;
   const healthMeta = safeParse(rawHealth?.metadata || null, {}) as any;
   const healthScore = healthMeta?.health_score ?? 0;
   const metrics = healthMeta?.metrics ?? {};

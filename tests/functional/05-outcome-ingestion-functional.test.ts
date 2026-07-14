@@ -40,11 +40,15 @@ describe("Functional: Outcome Event Schema", () => {
   });
 
   it("rejects empty idempotency_key", () => {
-    expect(OutcomeEventSchema.safeParse({ ...validOutcome, idempotency_key: "" }).success).toBe(false);
+    expect(OutcomeEventSchema.safeParse({ ...validOutcome, idempotency_key: "" }).success).toBe(
+      false
+    );
   });
 
   it("rejects non-UUID handoff_id", () => {
-    expect(OutcomeEventSchema.safeParse({ ...validOutcome, handoff_id: "not-a-uuid" }).success).toBe(false);
+    expect(
+      OutcomeEventSchema.safeParse({ ...validOutcome, handoff_id: "not-a-uuid" }).success
+    ).toBe(false);
   });
 
   it("accepts empty evidence array", () => {

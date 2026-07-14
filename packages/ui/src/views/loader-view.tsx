@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { useToast } from "@/app/hooks/use-toast"
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/app/hooks/use-toast";
 import {
   Upload,
   Link2,
@@ -19,20 +19,20 @@ import {
   Play,
   RefreshCw,
   Sparkles,
-} from "lucide-react"
-import { TemplateBYOT } from "@/components/loader/template-byot"
-import { CreamyPreview } from "@/components/loader/creamy-preview"
+} from "lucide-react";
+import { TemplateBYOT } from "@/components/loader/template-byot";
+import { CreamyPreview } from "@/components/loader/creamy-preview";
 
 interface LoaderRun {
-  id: string
-  source: string
-  status: "running" | "completed" | "failed"
-  itemsProcessed: number
-  itemsCreated: number
-  itemsUpdated: number
-  itemsSkipped: number
-  startedAt: string
-  completedAt?: string
+  id: string;
+  source: string;
+  status: "running" | "completed" | "failed";
+  itemsProcessed: number;
+  itemsCreated: number;
+  itemsUpdated: number;
+  itemsSkipped: number;
+  startedAt: string;
+  completedAt?: string;
 }
 
 const mockLoaderRuns: LoaderRun[] = [
@@ -58,38 +58,38 @@ const mockLoaderRuns: LoaderRun[] = [
     startedAt: "2026-01-10T09:30:00Z",
     completedAt: "2026-01-10T09:31:45Z",
   },
-]
+];
 
 export function LoaderView() {
-  const { toast } = useToast()
-  const [activeTab, setActiveTab] = useState("ingest")
-  const [isLoading, setIsLoading] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState(0)
-  const [inputSourceId, setInputSourceId] = useState<string | null>(null)
-  const [creamyExtractId, setCreamyExtractId] = useState<string | null>(null)
-  const [extractionJobId, setExtractionJobId] = useState<string | null>(null)
-  const [workspaceId] = useState("current-workspace") // TODO: Get from context
+  const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("ingest");
+  const [isLoading, setIsLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [inputSourceId, setInputSourceId] = useState<string | null>(null);
+  const [creamyExtractId, setCreamyExtractId] = useState<string | null>(null);
+  const [extractionJobId, setExtractionJobId] = useState<string | null>(null);
+  const [workspaceId] = useState("current-workspace"); // TODO: Get from context
 
   const handleSync = async (source: string) => {
-    setIsLoading(true)
+    setIsLoading(true);
     // Simulate sync
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-    setIsLoading(false)
-  }
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    setIsLoading(false);
+  };
 
   const handleFileUpload = async () => {
-    setUploadProgress(0)
-    
+    setUploadProgress(0);
+
     // Simulate file upload
     const interval = setInterval(() => {
       setUploadProgress((prev) => {
         if (prev >= 100) {
-          clearInterval(interval)
-          return 100
+          clearInterval(interval);
+          return 100;
         }
-        return prev + 10
-      })
-    }, 200)
+        return prev + 10;
+      });
+    }, 200);
 
     // TODO: Actual file upload implementation
     // After upload, create input source and trigger Stage 1
@@ -102,7 +102,7 @@ export function LoaderView() {
       // })
       // const result = await response.json()
       // setInputSourceId(result.inputSourceId)
-      // 
+      //
       // // Trigger Stage 1
       // const stage1Response = await fetch('/api/loader/stage1', {
       //   method: 'POST',
@@ -113,15 +113,17 @@ export function LoaderView() {
       // setCreamyExtractId(stage1Result.creamyExtractId)
       // setActiveTab('preview')
     } catch (error) {
-      console.error('Upload failed:', error)
+      console.error("Upload failed:", error);
     }
-  }
+  };
 
   return (
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">AI Loader</h1>
-        <p className="text-muted-foreground mt-1">Import, normalize, and structure your data from any source</p>
+        <p className="text-muted-foreground mt-1">
+          Import, normalize, and structure your data from any source
+        </p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -154,13 +156,17 @@ export function LoaderView() {
                   onClick={handleFileUpload}
                 >
                   <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                  <p className="text-sm text-muted-foreground">Drop CSV, JSON, or Excel files here</p>
+                  <p className="text-sm text-muted-foreground">
+                    Drop CSV, JSON, or Excel files here
+                  </p>
                   <p className="text-xs text-muted-foreground mt-1">or click to browse</p>
                 </div>
                 {uploadProgress > 0 && uploadProgress < 100 && (
                   <div className="mt-4">
                     <Progress value={uploadProgress} className="h-2" />
-                    <p className="text-xs text-muted-foreground mt-1">Uploading... {uploadProgress}%</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Uploading... {uploadProgress}%
+                    </p>
                   </div>
                 )}
               </CardContent>
@@ -245,7 +251,11 @@ export function LoaderView() {
             <CardContent>
               <div className="flex gap-4">
                 <Button onClick={() => handleSync("all")} disabled={isLoading}>
-                  {isLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Play className="h-4 w-4 mr-2" />
+                  )}
                   Sync All Sources
                 </Button>
                 <Button variant="outline">
@@ -267,14 +277,19 @@ export function LoaderView() {
             <CardContent>
               <div className="space-y-4">
                 {mockLoaderRuns.map((run) => (
-                  <div key={run.id} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div
+                    key={run.id}
+                    className="flex items-center justify-between p-4 border rounded-lg"
+                  >
                     <div className="flex items-center gap-4">
                       <div className="p-2 bg-muted rounded-lg">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div>
                         <p className="font-medium capitalize">{run.source}</p>
-                        <p className="text-sm text-muted-foreground">{new Date(run.startedAt).toLocaleString()}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(run.startedAt).toLocaleString()}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-6">
@@ -286,7 +301,9 @@ export function LoaderView() {
                           {" / "}
                           <span className="text-muted-foreground">{run.itemsSkipped} skipped</span>
                         </p>
-                        <p className="text-xs text-muted-foreground">{run.itemsProcessed} items processed</p>
+                        <p className="text-xs text-muted-foreground">
+                          {run.itemsProcessed} items processed
+                        </p>
                       </div>
                       <Badge
                         variant={
@@ -318,20 +335,22 @@ export function LoaderView() {
               workspaceId={workspaceId}
               onApprove={(jobId) => {
                 if (jobId) {
-                  setExtractionJobId(jobId)
+                  setExtractionJobId(jobId);
                 }
                 toast({
                   title: "Full extraction started",
                   description: "Processing all files in the background",
-                })
-                setActiveTab("history")
+                });
+                setActiveTab("history");
               }}
             />
           ) : (
             <Card>
               <CardHeader>
                 <CardTitle>Preview Mode</CardTitle>
-                <CardDescription>See how your data will be normalized before committing</CardDescription>
+                <CardDescription>
+                  See how your data will be normalized before committing
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="bg-muted/50 rounded-lg p-6 text-center">
@@ -340,9 +359,14 @@ export function LoaderView() {
                     Upload or connect a data source to see a preview of the normalized output
                   </p>
                   <p className="text-sm text-muted-foreground mt-2">
-                    Stage 1 processing takes ~60 seconds and shows you a preview before full extraction
+                    Stage 1 processing takes ~60 seconds and shows you a preview before full
+                    extraction
                   </p>
-                  <Button variant="outline" className="mt-4 bg-transparent" onClick={() => setActiveTab("ingest")}>
+                  <Button
+                    variant="outline"
+                    className="mt-4 bg-transparent"
+                    onClick={() => setActiveTab("ingest")}
+                  >
                     Upload Data
                   </Button>
                 </div>
@@ -357,5 +381,5 @@ export function LoaderView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

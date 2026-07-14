@@ -1,6 +1,6 @@
 /**
  * Capability Registry and Service Discovery
- * 
+ *
  * Central registry of:
  * - Available capabilities (tools, skills, services)
  * - Service endpoints and bindings
@@ -12,11 +12,11 @@ export interface Capability {
   id: string;
   name: string;
   description: string;
-  category: 'tool' | 'skill' | 'service' | 'integration';
+  category: "tool" | "skill" | "service" | "integration";
   version: string;
-  status: 'available' | 'unavailable' | 'deprecated';
+  status: "available" | "unavailable" | "deprecated";
   endpoints: {
-    method: 'POST' | 'GET' | 'PUT' | 'DELETE';
+    method: "POST" | "GET" | "PUT" | "DELETE";
     path: string;
     description: string;
   }[];
@@ -43,9 +43,9 @@ export interface Service {
   id: string;
   name: string;
   binding: string;
-  type: 'worker' | 'durable_object' | 'database' | 'kv' | 'external';
+  type: "worker" | "durable_object" | "database" | "kv" | "external";
   endpoint?: string;
-  status: 'connected' | 'disconnected' | 'degraded';
+  status: "connected" | "disconnected" | "degraded";
   health_check_interval_ms: number;
   last_health_check: string;
   capabilities: string[];
@@ -58,19 +58,23 @@ export interface CapabilityRegistry {
   getCapability(capability_id: string, env: any): Promise<Capability | null>;
   listCapabilities(filters?: Record<string, any>, env?: any): Promise<Capability[]>;
   searchCapabilities(query: string, env: any): Promise<Capability[]>;
-  updateCapabilityStatus(capability_id: string, status: Capability['status'], env: any): Promise<void>;
-  
+  updateCapabilityStatus(
+    capability_id: string,
+    status: Capability["status"],
+    env: any
+  ): Promise<void>;
+
   // Service discovery
   registerService(service: Service, env: any): Promise<void>;
   getService(service_id: string, env: any): Promise<Service | null>;
   listServices(tenant_id: string, env: any): Promise<Service[]>;
-  updateServiceHealth(service_id: string, status: Service['status'], env: any): Promise<void>;
-  
+  updateServiceHealth(service_id: string, status: Service["status"], env: any): Promise<void>;
+
   // Capability resolution
   findCapabilityFor(requirement: string, tenant_id: string, env: any): Promise<Capability[]>;
   resolveCapabilities(required: string[], tenant_id: string, env: any): Promise<Capability[]>;
   checkCapabilityChain(capability_id: string, env: any): Promise<string[]>;
-  
+
   // Registry stats
   getRegistryStats(env: any): Promise<any>;
 }
@@ -80,8 +84,10 @@ export interface CapabilityRegistry {
  */
 export async function initializeCapabilitySchema(env: any): Promise<void> {
   const db = env.D1;
-  
-  await db.prepare(`
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS capabilities (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL UNIQUE,
@@ -102,9 +108,13 @@ export async function initializeCapabilitySchema(env: any): Promise<void> {
       INDEX idx_status (status),
       INDEX idx_name (name)
     )
-  `).run();
-  
-  await db.prepare(`
+  `
+    )
+    .run();
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS services (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
@@ -122,9 +132,13 @@ export async function initializeCapabilitySchema(env: any): Promise<void> {
       INDEX idx_status (status),
       INDEX idx_type (type)
     )
-  `).run();
-  
-  await db.prepare(`
+  `
+    )
+    .run();
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS capability_usage (
       id TEXT PRIMARY KEY,
       tenant_id TEXT NOT NULL,
@@ -138,7 +152,9 @@ export async function initializeCapabilitySchema(env: any): Promise<void> {
       FOREIGN KEY (service_id) REFERENCES services(id),
       INDEX idx_tenant_capability (tenant_id, capability_id)
     )
-  `).run();
+  `
+    )
+    .run();
 }
 
 /**
@@ -147,11 +163,13 @@ export async function initializeCapabilitySchema(env: any): Promise<void> {
 export function createCapabilityRegistry(): CapabilityRegistry {
   return {
     async registerCapability(capability: Capability, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         INSERT OR REPLACE INTO capabilities
         (id, name, description, category, version, status, endpoints, parameters, returns, dependencies, required_permissions, rate_limit, metadata, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
         .bind(
           capability.id,
           capability.name,
@@ -173,14 +191,16 @@ export function createCapabilityRegistry(): CapabilityRegistry {
     },
 
     async getCapability(capability_id: string, env: any): Promise<Capability | null> {
-      const result = await env.D1.prepare(`
+      const result = await env.D1.prepare(
+        `
         SELECT * FROM capabilities WHERE id = ?
-      `)
+      `
+      )
         .bind(capability_id)
         .first();
-      
+
       if (!result) return null;
-      
+
       return {
         id: result.id,
         name: result.name,
@@ -201,21 +221,23 @@ export function createCapabilityRegistry(): CapabilityRegistry {
     async listCapabilities(filters?: Record<string, any>, env?: any): Promise<Capability[]> {
       let sql = 'SELECT * FROM capabilities WHERE status = "available"';
       const params: any[] = [];
-      
+
       if (filters?.category) {
-        sql += ' AND category = ?';
+        sql += " AND category = ?";
         params.push(filters.category);
       }
-      
+
       if (filters?.name) {
-        sql += ' AND name LIKE ?';
+        sql += " AND name LIKE ?";
         params.push(`%${filters.name}%`);
       }
-      
-      sql += ' ORDER BY name ASC';
-      
-      const results = await env.D1.prepare(sql).bind(...params).all();
-      
+
+      sql += " ORDER BY name ASC";
+
+      const results = await env.D1.prepare(sql)
+        .bind(...params)
+        .all();
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         name: row.name,
@@ -234,15 +256,17 @@ export function createCapabilityRegistry(): CapabilityRegistry {
     },
 
     async searchCapabilities(query: string, env: any): Promise<Capability[]> {
-      const results = await env.D1.prepare(`
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM capabilities
         WHERE (name LIKE ? OR description LIKE ?) AND status = 'available'
         ORDER BY name ASC
         LIMIT 50
-      `)
+      `
+      )
         .bind(`%${query}%`, `%${query}%`)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         name: row.name,
@@ -260,20 +284,28 @@ export function createCapabilityRegistry(): CapabilityRegistry {
       }));
     },
 
-    async updateCapabilityStatus(capability_id: string, status: Capability['status'], env: any): Promise<void> {
-      await env.D1.prepare(`
+    async updateCapabilityStatus(
+      capability_id: string,
+      status: Capability["status"],
+      env: any
+    ): Promise<void> {
+      await env.D1.prepare(
+        `
         UPDATE capabilities SET status = ?, updated_at = ? WHERE id = ?
-      `)
+      `
+      )
         .bind(status, new Date().toISOString(), capability_id)
         .run();
     },
 
     async registerService(service: Service, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         INSERT OR REPLACE INTO services
         (id, name, binding, type, endpoint, status, health_check_interval_ms, last_health_check, capabilities, metadata, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
         .bind(
           service.id,
           service.name,
@@ -292,14 +324,16 @@ export function createCapabilityRegistry(): CapabilityRegistry {
     },
 
     async getService(service_id: string, env: any): Promise<Service | null> {
-      const result = await env.D1.prepare(`
+      const result = await env.D1.prepare(
+        `
         SELECT * FROM services WHERE id = ?
-      `)
+      `
+      )
         .bind(service_id)
         .first();
-      
+
       if (!result) return null;
-      
+
       return {
         id: result.id,
         name: result.name,
@@ -315,12 +349,13 @@ export function createCapabilityRegistry(): CapabilityRegistry {
     },
 
     async listServices(tenant_id: string, env: any): Promise<Service[]> {
-      const results = await env.D1.prepare(`
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM services WHERE status IN ('connected', 'degraded')
         ORDER BY name ASC
-      `)
-        .all();
-      
+      `
+      ).all();
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         name: row.name,
@@ -335,25 +370,37 @@ export function createCapabilityRegistry(): CapabilityRegistry {
       }));
     },
 
-    async updateServiceHealth(service_id: string, status: Service['status'], env: any): Promise<void> {
-      await env.D1.prepare(`
+    async updateServiceHealth(
+      service_id: string,
+      status: Service["status"],
+      env: any
+    ): Promise<void> {
+      await env.D1.prepare(
+        `
         UPDATE services SET status = ?, last_health_check = ?, updated_at = ?
         WHERE id = ?
-      `)
+      `
+      )
         .bind(status, new Date().toISOString(), new Date().toISOString(), service_id)
         .run();
     },
 
-    async findCapabilityFor(requirement: string, tenant_id: string, env: any): Promise<Capability[]> {
-      const results = await env.D1.prepare(`
+    async findCapabilityFor(
+      requirement: string,
+      tenant_id: string,
+      env: any
+    ): Promise<Capability[]> {
+      const results = await env.D1.prepare(
+        `
         SELECT DISTINCT c.* FROM capabilities c
         WHERE (c.name LIKE ? OR c.description LIKE ? OR c.metadata LIKE ?)
         AND c.status = 'available'
         LIMIT 20
-      `)
+      `
+      )
         .bind(`%${requirement}%`, `%${requirement}%`, `%${requirement}%`)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         name: row.name,
@@ -371,30 +418,34 @@ export function createCapabilityRegistry(): CapabilityRegistry {
       }));
     },
 
-    async resolveCapabilities(required: string[], tenant_id: string, env: any): Promise<Capability[]> {
+    async resolveCapabilities(
+      required: string[],
+      tenant_id: string,
+      env: any
+    ): Promise<Capability[]> {
       const capabilities: Capability[] = [];
       const processed = new Set<string>();
-      
+
       const toProcess = [...required];
       while (toProcess.length > 0) {
         const req = toProcess.shift()!;
         if (processed.has(req)) continue;
         processed.add(req);
-        
+
         const found = await this.findCapabilityFor(req, tenant_id, env);
         if (found.length > 0) {
           capabilities.push(found[0]);
           toProcess.push(...found[0].dependencies);
         }
       }
-      
+
       return capabilities;
     },
 
     async checkCapabilityChain(capability_id: string, env: any): Promise<string[]> {
       const chain: string[] = [capability_id];
       const cap = await this.getCapability(capability_id, env);
-      
+
       if (cap && cap.dependencies.length > 0) {
         for (const dep of cap.dependencies) {
           const depCap = await this.getCapability(dep, env);
@@ -403,25 +454,27 @@ export function createCapabilityRegistry(): CapabilityRegistry {
           }
         }
       }
-      
+
       return [...new Set(chain)];
     },
 
     async getRegistryStats(env: any): Promise<any> {
-      const capCount = await env.D1.prepare(`
+      const capCount = await env.D1.prepare(
+        `
         SELECT COUNT(*) as count, category, status
         FROM capabilities
         GROUP BY category, status
-      `)
-        .all();
-      
-      const serviceCount = await env.D1.prepare(`
+      `
+      ).all();
+
+      const serviceCount = await env.D1.prepare(
+        `
         SELECT COUNT(*) as count, type, status
         FROM services
         GROUP BY type, status
-      `)
-        .all();
-      
+      `
+      ).all();
+
       return {
         total_capabilities: (capCount.results || []).reduce((sum: number) => sum + 1, 0),
         capabilities_by_type: capCount.results || [],

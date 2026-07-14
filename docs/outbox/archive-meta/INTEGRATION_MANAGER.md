@@ -1,6 +1,5 @@
 # INTEGRATION MANAGER
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
@@ -20,12 +19,14 @@ Integration Manager is the configuration center and adapter router for external 
 It does not own canonical truth.
 It does not act as canonical transport layer except where explicitly authored.
 It resolves capability routing for domain adapters such as:
+
 - Nango
 - MCP outbound adapters
 - Native REST connections
 - Webhook ingestion
 
 Connection lifecycle:
+
 - configuration and selection
 - tenancy and credential isolation
 - credential acquisition and refresh
@@ -39,6 +40,7 @@ Connection lifecycle:
 ## 2. INTEGRATION MANAGER AND HYDRATION
 
 Hydration follows:
+
 - onboarding connection approval
 - initial data/event ingestion
 - transformation/normalization

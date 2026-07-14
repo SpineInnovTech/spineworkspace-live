@@ -11,12 +11,14 @@
 ### Phase 1A: Gateway Request Entry Point
 
 **Current State**
+
 - Gateway service exists with routing logic
 - ADK middleware detects capability type
 - Projection facades are wired
 - **Missing**: Actually calling the appropriate service for each request
 
 **What Needs to Be Wired**
+
 ```
 User Request
     ↓
@@ -38,11 +40,13 @@ ADK middleware (adk-middleware.ts) - detects capability type ✓
 ```
 
 **Specific Files to Wire**
+
 - `services/gateway/src/index.ts` - Add service dispatcher logic
 - `services/gateway/src/adk-middleware.ts` - Hook up capability selection
 - `services/gateway/src/projection-facade-wiring.ts` - Actually call facades
 
 **Success Criteria**
+
 - Single POST to gateway routes correctly to at least 3 different services
 - Response includes proper tenant context
 - Error handling propagates correctly
@@ -52,11 +56,13 @@ ADK middleware (adk-middleware.ts) - detects capability type ✓
 ### Phase 1B: Database Connectivity
 
 **Current State**
+
 - D1 schema defined in `services/loader/schema.sql`
 - Services have database query logic written
 - **Missing**: Connection string setup, migration execution, query execution
 
 **What Needs to Be Wired**
+
 ```
 Service wants data
     ↓
@@ -72,11 +78,13 @@ Cache in KV if needed
 ```
 
 **Specific Files to Wire**
+
 - Each service's database queries (e.g., `services/tenants/src/rbac.ts`)
 - Environment configuration for D1 connection
 - Migration script for schema.sql
 
 **Success Criteria**
+
 - Services can read/write to D1
 - Queries are tenant-scoped
 - Data survives between requests
@@ -86,6 +94,7 @@ Cache in KV if needed
 ### Phase 1C: HITL Orchestrator Integration
 
 **Current State**
+
 - HITL orchestrator fully implemented (867 lines, tested)
 - Intelligence service exists for proposal generation
 - Govern service exists for approvals
@@ -93,6 +102,7 @@ Cache in KV if needed
 - **Missing**: Gateway → HITL → Intelligence → Govern → Pipeline chain
 
 **What Needs to Be Wired**
+
 ```
 Human submits intent via gateway
     ↓
@@ -120,11 +130,13 @@ Pipeline executes the approved action ✓
 ```
 
 **Specific Files to Wire**
+
 - `services/gateway/src/index.ts` - Add HITL endpoints
 - `services/gateway/src/hitl-orchestrator.ts` - Hook into intelligence/govern/pipeline
 - `services/intelligence/src/index.ts` - Accept proposal requests
 
 **Success Criteria**
+
 - Complete HITL flow works end-to-end
 - Human can approve/reject proposals
 - Execution happens and results are captured
@@ -134,12 +146,14 @@ Pipeline executes the approved action ✓
 ### Phase 1D: Continuity Context Chains
 
 **Current State**
+
 - Continuity service retrieves memory + context
 - Twin orchestrator manages per-user context
 - Knowledge service provides semantic knowledge
 - **Missing**: Request → context retrieval → enrichment → capability execution
 
 **What Needs to Be Wired**
+
 ```
 Gateway receives request
     ↓
@@ -162,11 +176,13 @@ Each service uses context for decisions
 ```
 
 **Specific Files to Wire**
+
 - `services/gateway/src/index.ts` - Request enrichment
 - `services/continuity/src/index.ts` - Context aggregation
 - `services/twin-orchestrator/src/index.ts` - Twin state retrieval
 
 **Success Criteria**
+
 - Requests include user context
 - Context is consistent across service calls
 - Context improves decision-making
@@ -178,6 +194,7 @@ Each service uses context for decisions
 ### Phase 2A: Intelligence ↔ Knowledge Bridge
 
 **What Needs to Be Wired**
+
 ```
 Intelligence agent needs knowledge
     ↓
@@ -191,6 +208,7 @@ Intelligence integrates into reasoning
 ```
 
 **Specific Wiring**
+
 - `services/intelligence/src/index.ts` - Add knowledge.query() calls
 - `services/knowledge/src/index.ts` - Add semantic search API
 - Inter-service authentication tokens
@@ -200,6 +218,7 @@ Intelligence integrates into reasoning
 ### Phase 2B: Pipeline ↔ Connector Bridge
 
 **What Needs to Be Wired**
+
 ```
 Pipeline needs to execute action on external system
     ↓
@@ -215,6 +234,7 @@ Results returned through pipeline
 ```
 
 **Specific Wiring**
+
 - `services/pipeline/src/index.ts` - Call connector service
 - `services/connector/src/index.ts` - Provider selection logic
 - `services/mcp-connector/src/index.ts` - MCP call execution
@@ -224,6 +244,7 @@ Results returned through pipeline
 ### Phase 2C: Govern ↔ Tenants Bridge
 
 **What Needs to Be Wired**
+
 ```
 Govern checks if action is allowed
     ↓
@@ -238,6 +259,7 @@ Approval/rejection returned
 ```
 
 **Specific Wiring**
+
 - `services/govern/src/index.ts` - Call tenants for RBAC
 - `services/tenants/src/rbac.ts` - Permission evaluation
 
@@ -248,6 +270,7 @@ Approval/rejection returned
 ### Phase 3A: Signal Ingestion
 
 **What Needs to Be Wired**
+
 ```
 External event happens (webhook, connector event, user action)
     ↓
@@ -261,6 +284,7 @@ Services react to signals
 ```
 
 **Specific Wiring**
+
 - `services/webhook-ingress/src/index.ts` - Parse incoming events
 - `services/signals/src/index.ts` - Store and broadcast events
 - Service subscriptions to signal types
@@ -270,6 +294,7 @@ Services react to signals
 ### Phase 3B: Signal ↔ Learning Loop
 
 **What Needs to Be Wired**
+
 ```
 HITL execution completes
     ↓
@@ -287,6 +312,7 @@ Agent models are adjusted
 ```
 
 **Specific Wiring**
+
 - `services/signals/src/index.ts` - Capture execution results
 - Learning feedback integration points
 
@@ -297,6 +323,7 @@ Agent models are adjusted
 ### Phase 4A: Service Discovery
 
 **What Needs to Be Done**
+
 ```
 Service A needs to call Service B
     ↓
@@ -309,6 +336,7 @@ Service discovery mechanism needed:
 ```
 
 **Implementation Options**
+
 1. **Environment-based** (simplest for Cloudflare)
    - Each service.wrangler.toml includes URLs of services it calls
    - Services env section has INTELLIGENCE_URL, PIPELINE_URL, etc.
@@ -324,6 +352,7 @@ Service discovery mechanism needed:
 ### Phase 4B: Inter-Service Authentication
 
 **What Needs to Be Done**
+
 ```
 Service A calls Service B
     ↓
@@ -337,6 +366,7 @@ If valid, execute; if not, reject
 ```
 
 **Implementation**
+
 - Create service-to-service JWT tokens
 - Each service has INTERNAL_JWT_SECRET
 - Services sign requests with their secret
@@ -349,6 +379,7 @@ If valid, execute; if not, reject
 ### Phase 5A: Integration Test Wiring
 
 **What Needs to Be Done**
+
 ```
 Test creates request
     ↓
@@ -363,6 +394,7 @@ Test creates request
 **Missing**: Integration tests calling actual services
 
 **Key Integration Tests to Add**
+
 1. Test complete HITL flow (capture → propose → approve → execute)
 2. Test capability discovery and execution
 3. Test context enrichment
@@ -377,6 +409,7 @@ Test creates request
 ### Phase 6A: CI/CD Setup
 
 **What Needs to Be Done**
+
 ```
 Push to main branch
     ↓
@@ -394,6 +427,7 @@ Services are live
 ```
 
 **Specific Needs**
+
 - GitHub Actions workflow file
 - Wrangler authentication tokens
 - Database migration scripts
@@ -404,6 +438,7 @@ Services are live
 ## Priority Ordering (Recommended)
 
 ### Week 1: Critical Path (Enables all features)
+
 1. **Phase 1A**: Gateway service dispatcher
    - Effort: 2 days
    - Impact: High (unblocks everything else)
@@ -417,6 +452,7 @@ Services are live
    - Impact: High (core feature)
 
 ### Week 2: Continuity & Context
+
 4. **Phase 1D**: Continuity context chains
    - Effort: 2 days
    - Impact: High (improves decision-making)
@@ -426,6 +462,7 @@ Services are live
    - Impact: High (enables distributed execution)
 
 ### Week 3: Data & Operations
+
 6. **Phase 3A-3B**: Signal processing
    - Effort: 2 days
    - Impact: Medium (enables learning loop)
@@ -458,22 +495,30 @@ Services are live
 ## Risk Mitigation
 
 ### Risk 1: Service Communication Breaks
+
 **Mitigation**: Implement circuit breakers and fallback chains
+
 - If Intelligence is down, use cached proposals
 - If Connector fails, retry with exponential backoff
 
 ### Risk 2: Database Deadlocks
+
 **Mitigation**: Implement query timeouts and connection pooling
+
 - D1 max query timeout: 30 seconds
 - Connection pool size: 5-10
 
 ### Risk 3: Cascading Failures
+
 **Mitigation**: Implement timeout and bulkhead patterns
+
 - Each service call times out after 10 seconds
 - Limit concurrent calls to dependent services
 
 ### Risk 4: Data Inconsistency
+
 **Mitigation**: Implement event sourcing and audit trails
+
 - All changes captured in signals service
 - Replay capability for recovery
 

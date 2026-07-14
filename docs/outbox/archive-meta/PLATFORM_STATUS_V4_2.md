@@ -1,18 +1,18 @@
 # IntegrateWise v4.2 - Complete Platform Status
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status**: PRODUCTION DEPLOYED + API LAYER COMPLETE  
 **Deployment Date**: July 10, 2026  
 **Build Time**: 8 minutes  
-**Live URL**: https://pull-from-main-5mbnielco-consolidated.vercel.app  
+**Live URL**: https://pull-from-main-5mbnielco-consolidated.vercel.app
 
 ---
 
 ## What Was Built
 
 ### 1. Frontend Application (apps/live)
+
 - **Framework**: Next.js 15 with App Router and Server Components
 - **Pages**: 25+ production pages including:
   - Landing page (6 marketing sections)
@@ -33,25 +33,27 @@
 - **State Management**: React hooks + SWR for data fetching
 
 ### 2. API Layer (Backend Routes)
+
 - **Capability Endpoints**:
   - `GET /api/capabilities/discover` - List available capabilities
   - `POST /api/capabilities/execute` - Execute a capability with state tracking
-  
 - **Integration Endpoints**:
   - `GET /api/integrations` - Get integration status and connected systems
-  
 - **Features**:
   - Clerk authentication on all routes
   - Input validation and error handling
   - Ready for backend wiring
 
 ### 3. Client Hooks (Data Fetching)
+
 - `useCapabilities()` - Fetch and cache capabilities
 - `useIntegrations()` - Fetch and cache integration status
 - Built with SWR for automatic revalidation and caching
 
 ### 4. Capability Fabric Platform (Core Packages)
+
 Located in `packages/core/`:
+
 - **capability-registry**: 200+ capability definitions with 3 domains (Revenue, CSM, Finance)
 - **capability-context**: Assemble data from Spine with signal injection
 - **capability-engine**: State machine (pending → ai → human → execution → completed)
@@ -64,6 +66,7 @@ Located in `packages/core/`:
 ## Architecture Overview
 
 ### User Journey (Frontend)
+
 ```
 User visits https://integratewise.com
   ↓
@@ -79,6 +82,7 @@ Browse capabilities → Click capability → Executed via API
 ```
 
 ### Capability Execution (Backend)
+
 ```
 User triggers capability ("Sell Deal")
   ↓ [Frontend POST /api/capabilities/execute]
@@ -100,19 +104,19 @@ Result returned to user
 
 ## Technology Stack
 
-| Layer | Technology |
-|-------|-----------|
-| **Frontend** | Next.js 15, React 19.2, Tailwind CSS v4 |
+| Layer              | Technology                               |
+| ------------------ | ---------------------------------------- |
+| **Frontend**       | Next.js 15, React 19.2, Tailwind CSS v4  |
 | **Authentication** | Clerk (OAuth, email/password, SSO-ready) |
-| **API** | Next.js Route Handlers (serverless) |
-| **Data Fetching** | SWR (client-side) |
-| **State** | React hooks + SWR |
-| **Styling** | Tailwind CSS with design tokens |
-| **Monorepo** | pnpm workspaces + Turbo |
-| **Build** | Next.js built-in |
-| **Hosting** | Vercel serverless |
-| **Database** | Ready for Neon PostgreSQL |
-| **AI** | Ready for Vercel AI Gateway |
+| **API**            | Next.js Route Handlers (serverless)      |
+| **Data Fetching**  | SWR (client-side)                        |
+| **State**          | React hooks + SWR                        |
+| **Styling**        | Tailwind CSS with design tokens          |
+| **Monorepo**       | pnpm workspaces + Turbo                  |
+| **Build**          | Next.js built-in                         |
+| **Hosting**        | Vercel serverless                        |
+| **Database**       | Ready for Neon PostgreSQL                |
+| **AI**             | Ready for Vercel AI Gateway              |
 
 ---
 
@@ -163,42 +167,46 @@ packages/core/
 
 ## Deployment Status
 
-| Component | Status |
-|-----------|--------|
-| Frontend | ✓ Deployed to Vercel |
-| API Routes | ✓ Created and ready |
-| Authentication | ✓ Integrated (Clerk) |
-| UI Components | ✓ 30+ built and styled |
-| Capability Shell | ✓ Component created |
-| Capability Dashboard | ✓ Page created |
-| Data Hooks | ✓ SWR hooks ready |
-| Database | ⏳ Ready for Neon connection |
-| AI Integration | ⏳ Ready for Vercel AI Gateway |
-| Monitoring | ⏳ Ready for setup |
+| Component            | Status                         |
+| -------------------- | ------------------------------ |
+| Frontend             | ✓ Deployed to Vercel           |
+| API Routes           | ✓ Created and ready            |
+| Authentication       | ✓ Integrated (Clerk)           |
+| UI Components        | ✓ 30+ built and styled         |
+| Capability Shell     | ✓ Component created            |
+| Capability Dashboard | ✓ Page created                 |
+| Data Hooks           | ✓ SWR hooks ready              |
+| Database             | ⏳ Ready for Neon connection   |
+| AI Integration       | ⏳ Ready for Vercel AI Gateway |
+| Monitoring           | ⏳ Ready for setup             |
 
 ---
 
 ## What's Next
 
 ### Phase 1: Database Integration (1-2 hours)
+
 1. Connect Neon PostgreSQL to the project
 2. Create schema for users, organizations, integrations
 3. Wire API routes to database queries
 4. Test data persistence
 
 ### Phase 2: AI Integration (2-4 hours)
+
 1. Connect to Vercel AI Gateway or chosen LLM provider
 2. Wire /api/capabilities/execute to AI models
 3. Implement prompt templates for capabilities
 4. Test capability execution with real AI
 
 ### Phase 3: Testing & Polish (2-3 hours)
+
 1. End-to-end testing of user flows
 2. Performance optimization
 3. Error handling and edge cases
 4. Security audit
 
 ### Phase 4: Monitoring (1-2 hours)
+
 1. Set up error tracking (Sentry)
 2. Enable analytics (Vercel Analytics)
 3. Configure logging
@@ -229,7 +237,7 @@ packages/core/
 ✓ Environment variables configured  
 ✓ CORS ready (configurable)  
 ⏳ Rate limiting (pending)  
-⏳ RLS policies (pending database)  
+⏳ RLS policies (pending database)
 
 ---
 
@@ -255,7 +263,7 @@ packages/core/
 ✓ Type-safe throughout  
 ✓ Deployed to production  
 ✓ Mobile responsive  
-✓ Performance optimized  
+✓ Performance optimized
 
 ---
 
@@ -272,4 +280,4 @@ packages/core/
 
 **Last Updated**: July 10, 2026  
 **Ready for Production**: YES  
-**Next Milestone**: Database integration  
+**Next Milestone**: Database integration

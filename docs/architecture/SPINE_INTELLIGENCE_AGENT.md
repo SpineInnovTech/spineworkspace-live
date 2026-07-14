@@ -78,16 +78,16 @@ Business Definitions
 
 The agent accepts any combination of these inputs. The more inputs, the richer the graph.
 
-| Input | Format | What it provides | Example |
-|-------|--------|-----------------|---------|
-| `repository` | Git repo, code files | Existing data models, TypeScript types, API handlers | `packages/types/src/schema.ts` |
-| `documentation` | Markdown, PDF, Confluence | Business definitions, process descriptions, domain language | Account Success PDF |
-| `connector_metadata` | Nango connector manifest, API schema | External system entity types, field mappings, sync rules | Salesforce connector spec |
-| `database_schema` | SQL DDL, D1 schema, ER diagram | Existing tables, columns, indexes, constraints | `033_spine_accounts_intelligence.sql` |
-| `openapi_specs` | OpenAPI 3.0 JSON/YAML | API contract definitions, endpoints, request/response schemas | `/api/v1/accounts` spec |
-| `typescript_types` | `.ts` files, interfaces, enums | Type-level entity definitions, runtime validation schemas | `zod` schemas, `interface` defs |
-| `existing_spine` | JSON/YAML, SQL | Current canonical entities, aliases, domain configs | `DOMAIN_SPINE_CONFIG` |
-| `business_definitions` | Natural language, structured docs | Domain vocabulary, business rules, entity relationships | "An Account has many Contacts. A Contact works for one Organization." |
+| Input                  | Format                               | What it provides                                              | Example                                                               |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `repository`           | Git repo, code files                 | Existing data models, TypeScript types, API handlers          | `packages/types/src/schema.ts`                                        |
+| `documentation`        | Markdown, PDF, Confluence            | Business definitions, process descriptions, domain language   | Account Success PDF                                                   |
+| `connector_metadata`   | Nango connector manifest, API schema | External system entity types, field mappings, sync rules      | Salesforce connector spec                                             |
+| `database_schema`      | SQL DDL, D1 schema, ER diagram       | Existing tables, columns, indexes, constraints                | `033_spine_accounts_intelligence.sql`                                 |
+| `openapi_specs`        | OpenAPI 3.0 JSON/YAML                | API contract definitions, endpoints, request/response schemas | `/api/v1/accounts` spec                                               |
+| `typescript_types`     | `.ts` files, interfaces, enums       | Type-level entity definitions, runtime validation schemas     | `zod` schemas, `interface` defs                                       |
+| `existing_spine`       | JSON/YAML, SQL                       | Current canonical entities, aliases, domain configs           | `DOMAIN_SPINE_CONFIG`                                                 |
+| `business_definitions` | Natural language, structured docs    | Domain vocabulary, business rules, entity relationships       | "An Account has many Contacts. A Contact works for one Organization." |
 
 ---
 
@@ -102,7 +102,12 @@ Parse all inputs into a normalized intermediate representation. Do not judge yet
 ```json
 {
   "sources": [
-    { "source_id": "src_001", "type": "database_schema", "file": "033_spine_accounts_intelligence.sql", "confidence": 1.0 }
+    {
+      "source_id": "src_001",
+      "type": "database_schema",
+      "file": "033_spine_accounts_intelligence.sql",
+      "confidence": 1.0
+    }
   ],
   "entities": [
     {
@@ -113,7 +118,12 @@ Parse all inputs into a normalized intermediate representation. Do not judge yet
       "attributes": [
         { "name": "id", "type": "uuid", "nullable": false, "is_primary": true },
         { "name": "tenant_id", "type": "uuid", "nullable": false },
-        { "name": "data", "type": "jsonb", "nullable": false, "comment": "JSONB blob containing name, industry, region, tier, arr_usd..." }
+        {
+          "name": "data",
+          "type": "jsonb",
+          "nullable": false,
+          "comment": "JSONB blob containing name, industry, region, tier, arr_usd..."
+        }
       ],
       "extracted_from": "033_spine_accounts_intelligence.sql"
     }
@@ -224,13 +234,13 @@ Find relationships that were not explicitly stated in any input. Infer connectio
 
 ### 5.2 Discovery methods
 
-| Method | What it does | Example |
-|--------|-------------|---------|
-| `naming_inference` | Similar names suggest relationships | `account_id` in `scope` → `Account` |
-| `co_occurrence` | Entities that appear together in docs | "Account health" → Account → Health |
-| `business_logic` | Domain rules imply connections | "A renewal is a subscription event" → Contract → Subscription |
-| `graph_traversal` | Transitive closure over known edges | Account → Contract → Subscription → Capability → Integration |
-| `signal_propagation` | How signals flow across the domain | Usage → Health → Risk → Playbook |
+| Method               | What it does                          | Example                                                       |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| `naming_inference`   | Similar names suggest relationships   | `account_id` in `scope` → `Account`                           |
+| `co_occurrence`      | Entities that appear together in docs | "Account health" → Account → Health                           |
+| `business_logic`     | Domain rules imply connections        | "A renewal is a subscription event" → Contract → Subscription |
+| `graph_traversal`    | Transitive closure over known edges   | Account → Contract → Subscription → Capability → Integration  |
+| `signal_propagation` | How signals flow across the domain    | Usage → Health → Risk → Playbook                              |
 
 ### 5.3 Output: `EnrichedOntology`
 
@@ -266,14 +276,14 @@ For every attribute and every node, decide: **Spine or Memory?** This is the cri
 
 ### 7.2 Classification criteria
 
-| Criterion | Spine | Memory |
-|-----------|-------|--------|
-| Source | External system, manual entry, legal document | Derived, computed, AI-generated |
-| Mutability | Changes only when the world changes | Changes when the model changes |
-| Truth claim | "This is what exists" | "This is what we believe" |
-| Versioning | Append-only, immutable history | Ephemeral, TTL-driven, overwritable |
-| Human authority | Data entry, system sync | AI inference, heuristic, ML model |
-| Confidence | 1.0 (assumed) | 0.0–1.0 (explicit) |
+| Criterion       | Spine                                         | Memory                              |
+| --------------- | --------------------------------------------- | ----------------------------------- |
+| Source          | External system, manual entry, legal document | Derived, computed, AI-generated     |
+| Mutability      | Changes only when the world changes           | Changes when the model changes      |
+| Truth claim     | "This is what exists"                         | "This is what we believe"           |
+| Versioning      | Append-only, immutable history                | Ephemeral, TTL-driven, overwritable |
+| Human authority | Data entry, system sync                       | AI inference, heuristic, ML model   |
+| Confidence      | 1.0 (assumed)                                 | 0.0–1.0 (explicit)                  |
 
 ### 7.3 Classification process
 
@@ -288,12 +298,14 @@ For each node in the NormalizedOntology:
 ### 7.4 Example: splitting a mixed node
 
 Input: `spine_platform_metrics` from old schema
+
 - `metric_name` → Spine (it's a real thing being measured)
 - `current_value` → Memory (it's a measurement at a point in time)
 - `health_status` → Memory (it's an interpretation)
 - `business_impact_status` → Memory (it's an assessment)
 
 Output:
+
 - `spine_metric_definitions` (canonical_spine) — `metric_name`, `unit`, `measurement_frequency`, `data_source`
 - `memory_usage` (dynamic_memory) — `current_value`, `target_value`, `health_status`, `business_impact_status`, `measured_at`
 
@@ -320,9 +332,7 @@ Identify what the domain **can do** — not just what it has. Capabilities map t
     { "node": "node_account", "layer": "canonical_spine", "access": "read" },
     { "node": "node_health", "layer": "dynamic_memory", "access": "read" }
   ],
-  "produces": [
-    { "node": "node_health", "layer": "dynamic_memory", "action": "generate" }
-  ],
+  "produces": [{ "node": "node_health", "layer": "dynamic_memory", "action": "generate" }],
   "governance_gate": "can_view_health",
   "projections": ["projection-account-success", "projection-executive"],
   "routes": ["GET /api/v1/accounts/{id}/health"]
@@ -373,20 +383,20 @@ Emit all downstream artifacts from the graph. Every artifact is a deterministic 
 
 ### 10.2 Emission map
 
-| Artifact | Source | Format | Destination |
-|----------|--------|--------|-------------|
-| `spine_*.sql` | `canonical_spine` nodes | SQL DDL | `migrations/spine/` |
-| `memory_*.sql` | `dynamic_memory` nodes | SQL DDL | `migrations/memory/` |
-| `routes.json` | CapabilityCatalog | JSON | `services/gateway/config/routes.json` |
-| `navigation.json` | ProjectionConfigs | JSON | `apps/web/config/navigation.json` |
-| `projection-*.json` | ProjectionConfigs | JSON | `domains/{domain}/projection-*.json` |
-| `rbac.json` | CapabilityCatalog + projections | JSON | `services/governance/config/rbac.json` |
-| `search.json` | All nodes + field policies | JSON | `services/knowledge/config/search.json` |
-| `entity360.json` | ProjectionConfigs | JSON | `domains/{domain}/entity360.json` |
-| `knowledge-schema.json` | All nodes + relationships | JSON | `services/knowledge/config/knowledge-schema.json` |
-| TypeScript types | All nodes + attributes | `.ts` | `packages/types/src/generated/` |
-| OpenAPI specs | CapabilityCatalog + routes | YAML | `docs/api/openapi/` |
-| Documentation | Everything | Markdown | `docs/generated/` |
+| Artifact                | Source                          | Format   | Destination                                       |
+| ----------------------- | ------------------------------- | -------- | ------------------------------------------------- |
+| `spine_*.sql`           | `canonical_spine` nodes         | SQL DDL  | `migrations/spine/`                               |
+| `memory_*.sql`          | `dynamic_memory` nodes          | SQL DDL  | `migrations/memory/`                              |
+| `routes.json`           | CapabilityCatalog               | JSON     | `services/gateway/config/routes.json`             |
+| `navigation.json`       | ProjectionConfigs               | JSON     | `apps/web/config/navigation.json`                 |
+| `projection-*.json`     | ProjectionConfigs               | JSON     | `domains/{domain}/projection-*.json`              |
+| `rbac.json`             | CapabilityCatalog + projections | JSON     | `services/governance/config/rbac.json`            |
+| `search.json`           | All nodes + field policies      | JSON     | `services/knowledge/config/search.json`           |
+| `entity360.json`        | ProjectionConfigs               | JSON     | `domains/{domain}/entity360.json`                 |
+| `knowledge-schema.json` | All nodes + relationships       | JSON     | `services/knowledge/config/knowledge-schema.json` |
+| TypeScript types        | All nodes + attributes          | `.ts`    | `packages/types/src/generated/`                   |
+| OpenAPI specs           | CapabilityCatalog + routes      | YAML     | `docs/api/openapi/`                               |
+| Documentation           | Everything                      | Markdown | `docs/generated/`                                 |
 
 ### 10.3 Generation rules
 
@@ -454,6 +464,7 @@ When a new domain is onboarded:
 ### 12.2 Change detection
 
 The agent compares its output to the previous run:
+
 - **New nodes/edges:** Added to Spine or Memory schema.
 - **Removed nodes/edges:** Flagged for deprecation review. Never auto-delete.
 - **Changed attributes:** Generate migration scripts. Flag for data migration.
@@ -507,35 +518,35 @@ Learn:    Capture signal of what changed, feed into next cycle
 
 ### 13.3 Binding to existing services
 
-| Existing Service | Agent Integration |
-|-----------------|-------------------|
-| `services/pipeline` | Agent emits `spine_*.sql` + `memory_*.sql`; Pipeline executes migrations |
-| `services/gateway` | Agent emits `routes.json` + `rbac.json`; Gateway loads at startup |
-| `apps/web` | Agent emits `navigation.json` + `projection-*.json`; UI consumes at runtime |
-| `services/knowledge` | Agent emits `search.json` + `knowledge-schema.json`; Vector search uses schema |
+| Existing Service        | Agent Integration                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `services/pipeline`     | Agent emits `spine_*.sql` + `memory_*.sql`; Pipeline executes migrations          |
+| `services/gateway`      | Agent emits `routes.json` + `rbac.json`; Gateway loads at startup                 |
+| `apps/web`              | Agent emits `navigation.json` + `projection-*.json`; UI consumes at runtime       |
+| `services/knowledge`    | Agent emits `search.json` + `knowledge-schema.json`; Vector search uses schema    |
 | `services/intelligence` | Agent emits capability catalog; Intelligence service routes based on capabilities |
-| `services/continuity` | Agent emits memory classification rules; Continuity manages TTL lifecycle |
+| `services/continuity`   | Agent emits memory classification rules; Continuity manages TTL lifecycle         |
 
 ---
 
 ## 14. Source-of-Truth Index
 
-| Concept | Authoritative source |
-|---------|-------------------|
-| Three-layer model | `docs/architecture/SPINE_DOMAIN.md` |
-| Agent pipeline (this doc) | `docs/architecture/SPINE_INTELLIGENCE_AGENT.md` |
-| Internal graph format | `services/spine-intelligence-agent/src/graph/graph-model.ts` |
-| Graph store | `services/spine-intelligence-agent/src/graph/graph-store.ts` |
-| Pipeline stages | `services/spine-intelligence-agent/src/pipeline/` |
-| Input parsers | `services/spine-intelligence-agent/src/inputs/parsers/` |
-| Output emitters | `services/spine-intelligence-agent/src/outputs/emitters/` |
+| Concept                      | Authoritative source                                          |
+| ---------------------------- | ------------------------------------------------------------- |
+| Three-layer model            | `docs/architecture/SPINE_DOMAIN.md`                           |
+| Agent pipeline (this doc)    | `docs/architecture/SPINE_INTELLIGENCE_AGENT.md`               |
+| Internal graph format        | `services/spine-intelligence-agent/src/graph/graph-model.ts`  |
+| Graph store                  | `services/spine-intelligence-agent/src/graph/graph-store.ts`  |
+| Pipeline stages              | `services/spine-intelligence-agent/src/pipeline/`             |
+| Input parsers                | `services/spine-intelligence-agent/src/inputs/parsers/`       |
+| Output emitters              | `services/spine-intelligence-agent/src/outputs/emitters/`     |
 | Default classification rules | `services/spine-intelligence-agent/config/default-rules.json` |
-| Domain templates | `services/spine-intelligence-agent/config/domain-templates/` |
-| Generated artifacts | `domains/{domain}/` + `services/*/config/` + `migrations/` |
-| Physical storage | `docs/architecture/SPINE_MODEL.md` |
-| Projection engine | `docs/architecture/PROJECTION_MODEL.md` |
-| Layer/stage doctrine | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` |
-| Locked decisions | `AGENTS.md` (DECISIONS 18–23) |
+| Domain templates             | `services/spine-intelligence-agent/config/domain-templates/`  |
+| Generated artifacts          | `domains/{domain}/` + `services/*/config/` + `migrations/`    |
+| Physical storage             | `docs/architecture/SPINE_MODEL.md`                            |
+| Projection engine            | `docs/architecture/PROJECTION_MODEL.md`                       |
+| Layer/stage doctrine         | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`          |
+| Locked decisions             | `AGENTS.md` (DECISIONS 18–23)                                 |
 
 ---
 

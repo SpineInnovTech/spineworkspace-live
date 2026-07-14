@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useSearchParams } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import {
   User,
   Webhook,
@@ -24,13 +24,13 @@ import {
   XCircle,
   Clock,
   AlertTriangle,
-} from "lucide-react"
-import { AUTHORIZED_DESTINATIONS } from "@/lib/types/ssot"
+} from "lucide-react";
+import { AUTHORIZED_DESTINATIONS } from "@/lib/types/ssot";
 
 export function SettingsView() {
-  const searchParams = useSearchParams()
-  const defaultTab = searchParams.get("tab") || "profile"
-  const [isPro, setIsPro] = useState(false) // Simulate paid tier
+  const searchParams = useSearchParams();
+  const defaultTab = searchParams.get("tab") || "profile";
+  const [isPro, setIsPro] = useState(false); // Simulate paid tier
 
   return (
     <div className="p-6 space-y-6 max-w-4xl">
@@ -78,7 +78,12 @@ export function SettingsView() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" defaultValue="demo@integratewise.online" disabled />
+                  <Input
+                    id="email"
+                    type="email"
+                    defaultValue="demo@integratewise.online"
+                    disabled
+                  />
                 </div>
               </div>
               <div className="space-y-2">
@@ -121,9 +126,16 @@ export function SettingsView() {
                     key={view}
                     className="flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:bg-muted/50"
                   >
-                    <input type="radio" name="default-view" value={view} defaultChecked={view === "work"} />
+                    <input
+                      type="radio"
+                      name="default-view"
+                      value={view}
+                      defaultChecked={view === "work"}
+                    />
                     <div>
-                      <div className="font-medium capitalize">{view === "work" ? "Work / Freelance" : view}</div>
+                      <div className="font-medium capitalize">
+                        {view === "work" ? "Work / Freelance" : view}
+                      </div>
                       <div className="text-xs text-muted-foreground">
                         {view === "personal" && "My personal tasks and notes"}
                         {view === "work" && "Projects, clients, invoices"}
@@ -143,7 +155,9 @@ export function SettingsView() {
           <Card className="bg-card">
             <CardHeader>
               <CardTitle>Data Sources</CardTitle>
-              <CardDescription>Connected tools for the AI Loader to ingest data from</CardDescription>
+              <CardDescription>
+                Connected tools for the AI Loader to ingest data from
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {[
@@ -155,7 +169,10 @@ export function SettingsView() {
                 { name: "Discord", connected: false, icon: "🎮" },
                 { name: "Asana", connected: false, icon: "✅" },
               ].map((source) => (
-                <div key={source.name} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                <div
+                  key={source.name}
+                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                >
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{source.icon}</span>
                     <div>
@@ -191,7 +208,10 @@ export function SettingsView() {
                 { id: "jira", name: "Jira", connected: false, icon: "🎯" },
                 { id: "linear", name: "Linear", connected: false, icon: "📐" },
               ].map((dest) => (
-                <div key={dest.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                <div
+                  key={dest.id}
+                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                >
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{dest.icon}</span>
                     <div>
@@ -225,13 +245,18 @@ export function SettingsView() {
                   { id: "none", label: "Manual Only", desc: "No scheduled renders", tier: "free" },
                   { id: "daily", label: "Daily", desc: "Once per day", tier: "pro" },
                   { id: "hourly", label: "Hourly", desc: "Once per hour", tier: "pro" },
-                  { id: "realtime", label: "Realtime", desc: "As events occur", tier: "enterprise" },
+                  {
+                    id: "realtime",
+                    label: "Realtime",
+                    desc: "As events occur",
+                    tier: "enterprise",
+                  },
                 ].map((schedule) => (
                   <label
                     key={schedule.id}
                     className={cn(
                       "flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:bg-muted/50",
-                      !isPro && schedule.tier !== "free" && "opacity-50 cursor-not-allowed",
+                      !isPro && schedule.tier !== "free" && "opacity-50 cursor-not-allowed"
                     )}
                   >
                     <input
@@ -269,7 +294,9 @@ export function SettingsView() {
                     <Bot className="h-5 w-5" />
                     BYOM - Bring Your Own Model
                   </CardTitle>
-                  <CardDescription>Use your own AI model API keys for enhanced privacy</CardDescription>
+                  <CardDescription>
+                    Use your own AI model API keys for enhanced privacy
+                  </CardDescription>
                 </div>
                 {!isPro && (
                   <Badge variant="secondary" className="gap-1">
@@ -333,7 +360,9 @@ export function SettingsView() {
             <CardContent className="space-y-4">
               <div className={!isPro ? "opacity-50 pointer-events-none" : ""}>
                 <div className="p-4 rounded-lg border border-dashed text-center">
-                  <p className="text-sm text-muted-foreground mb-2">Drop your template files here or click to upload</p>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Drop your template files here or click to upload
+                  </p>
                   <Button variant="outline" size="sm" disabled={!isPro}>
                     Upload Templates
                   </Button>
@@ -352,13 +381,27 @@ export function SettingsView() {
           <Card className="bg-card">
             <CardHeader>
               <CardTitle>Approval Queue</CardTitle>
-              <CardDescription>Pending approvals for L2+ operations (render, execute, delete)</CardDescription>
+              <CardDescription>
+                Pending approvals for L2+ operations (render, execute, delete)
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Sample approval items */}
               {[
-                { id: "1", type: "render", level: "L2", status: "pending", requested: "2 hours ago" },
-                { id: "2", type: "execute", level: "L3", status: "pending", requested: "1 day ago" },
+                {
+                  id: "1",
+                  type: "render",
+                  level: "L2",
+                  status: "pending",
+                  requested: "2 hours ago",
+                },
+                {
+                  id: "2",
+                  type: "execute",
+                  level: "L3",
+                  status: "pending",
+                  requested: "1 day ago",
+                },
               ].length > 0 ? (
                 [
                   {
@@ -378,7 +421,10 @@ export function SettingsView() {
                     desc: "Create tasks in Linear from insights",
                   },
                 ].map((approval) => (
-                  <div key={approval.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <div
+                    key={approval.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                  >
                     <div className="flex items-center gap-3">
                       <Clock className="h-5 w-5 text-yellow-500" />
                       <div>
@@ -401,7 +447,9 @@ export function SettingsView() {
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-muted-foreground text-center py-4">No pending approvals</p>
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No pending approvals
+                </p>
               )}
             </CardContent>
           </Card>
@@ -414,7 +462,13 @@ export function SettingsView() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 {[
-                  { id: "1", action: "Insight generated", agent: "insight-agent", time: "10 min ago", success: true },
+                  {
+                    id: "1",
+                    action: "Insight generated",
+                    agent: "insight-agent",
+                    time: "10 min ago",
+                    success: true,
+                  },
                   {
                     id: "2",
                     action: "Task created from Slack",
@@ -430,7 +484,10 @@ export function SettingsView() {
                     success: false,
                   },
                 ].map((log) => (
-                  <div key={log.id} className="flex items-center justify-between p-2 rounded bg-muted/30">
+                  <div
+                    key={log.id}
+                    className="flex items-center justify-between p-2 rounded bg-muted/30"
+                  >
                     <div className="flex items-center gap-2">
                       {log.success ? (
                         <CheckCircle className="h-4 w-4 text-green-500" />
@@ -462,7 +519,9 @@ export function SettingsView() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium">Auto-redact PII</p>
-                  <p className="text-sm text-muted-foreground">Automatically redact emails, phone numbers, SSNs</p>
+                  <p className="text-sm text-muted-foreground">
+                    Automatically redact emails, phone numbers, SSNs
+                  </p>
                 </div>
                 <Switch defaultChecked />
               </div>
@@ -470,7 +529,9 @@ export function SettingsView() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium">Require approval for PII access</p>
-                  <p className="text-sm text-muted-foreground">Manual approval needed to view redacted data</p>
+                  <p className="text-sm text-muted-foreground">
+                    Manual approval needed to view redacted data
+                  </p>
                 </div>
                 <Switch defaultChecked />
               </div>
@@ -492,9 +553,9 @@ export function SettingsView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }
 
 function cn(...classes: (string | boolean | undefined)[]) {
-  return classes.filter(Boolean).join(" ")
+  return classes.filter(Boolean).join(" ");
 }

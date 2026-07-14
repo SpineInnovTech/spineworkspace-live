@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "./ui/button"
-import { Input } from "./ui/input"
-import { ScrollArea } from "./ui/scroll-area"
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
-import { Bot, Send, User, Loader2 } from "lucide-react"
+import { useState } from "react";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { ScrollArea } from "./ui/scroll-area";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet";
+import { Bot, Send, User, Loader2 } from "lucide-react";
 
 interface AIAssistantProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 interface Message {
-  role: "user" | "assistant"
-  content: string
+  role: "user" | "assistant";
+  content: string;
 }
 
 const suggestedQuestions = [
@@ -22,7 +22,7 @@ const suggestedQuestions = [
   "Compare actual to targets",
   "What tasks need attention?",
   "Summarize recent activity",
-]
+];
 
 export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
@@ -31,43 +31,43 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
       content:
         "Hello! I'm your AI assistant with access to all your business metrics, documents, and tasks. How can I help you today?",
     },
-  ])
-  const [input, setInput] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
+  ]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSend = async () => {
-    if (!input.trim() || isLoading) return
+    if (!input.trim() || isLoading) return;
 
-    const userMessage = input.trim()
-    setInput("")
-    setMessages((prev) => [...prev, { role: "user", content: userMessage }])
-    setIsLoading(true)
+    const userMessage = input.trim();
+    setInput("");
+    setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
+    setIsLoading(true);
 
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: userMessage }),
-      })
+      });
 
-      const data = await res.json()
+      const data = await res.json();
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: data.response || "I couldn't process that request." },
-      ])
+      ]);
     } catch (error) {
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: "Sorry, I encountered an error. Please try again." },
-      ])
+      ]);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const handleSuggestedQuestion = (question: string) => {
-    setInput(question)
-  }
+    setInput(question);
+  };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -75,7 +75,11 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
         <SheetHeader className="border-b border-border pb-4">
           <div className="flex items-center justify-between">
             <SheetTitle className="flex items-center gap-2">AI Chat</SheetTitle>
-            <Button variant="outline" size="sm" className="text-primary border-primary bg-transparent">
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-primary border-primary bg-transparent"
+            >
               Upgrade Plan
             </Button>
           </div>
@@ -83,13 +87,18 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
 
         <div className="py-3 px-4 bg-muted/50 rounded-lg my-4 flex items-center gap-2">
           <Bot className="h-5 w-5 text-primary" />
-          <p className="text-sm font-medium">AI Assistant - Connected to your metrics and documents</p>
+          <p className="text-sm font-medium">
+            AI Assistant - Connected to your metrics and documents
+          </p>
         </div>
 
         <ScrollArea className="flex-1 py-4">
           <div className="space-y-4">
             {messages.map((message, idx) => (
-              <div key={idx} className={`flex gap-3 ${message.role === "user" ? "justify-end" : ""}`}>
+              <div
+                key={idx}
+                className={`flex gap-3 ${message.role === "user" ? "justify-end" : ""}`}
+              >
                 {message.role === "assistant" && (
                   <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
                     <Bot className="h-4 w-4 text-muted-foreground" />
@@ -97,7 +106,9 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
                 )}
                 <div
                   className={`rounded-2xl px-4 py-2 max-w-[80%] ${
-                    message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                    message.role === "user"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground"
                   }`}
                 >
                   <p className="text-sm whitespace-pre-line">{message.content}</p>
@@ -152,10 +163,14 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
             className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
             disabled={isLoading}
           >
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
           </Button>
         </div>
       </SheetContent>
     </Sheet>
-  )
+  );
 }

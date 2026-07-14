@@ -14,20 +14,22 @@ app.post("/api/website/track", async (c) => {
     await c.env.DB.prepare(
       `INSERT INTO activities (id, action, details, created_at)
        VALUES (?, ?, ?, ?)`
-    ).bind(
-      id,
-      event || "page_view",
-      JSON.stringify({
-        pageUrl,
-        referrer,
-        sessionId,
-        visitorId,
-        metadata: metadata || {},
-        userAgent: c.req.header("User-Agent"),
-        ip: c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For") || "unknown",
-      }),
-      now
-    ).run();
+    )
+      .bind(
+        id,
+        event || "page_view",
+        JSON.stringify({
+          pageUrl,
+          referrer,
+          sessionId,
+          visitorId,
+          metadata: metadata || {},
+          userAgent: c.req.header("User-Agent"),
+          ip: c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For") || "unknown",
+        }),
+        now
+      )
+      .run();
 
     return c.json({ success: true, tracked: true });
   } catch (err: any) {

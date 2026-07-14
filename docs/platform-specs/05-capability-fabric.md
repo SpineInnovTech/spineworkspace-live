@@ -13,30 +13,30 @@ Resolve invocation surfaces uniformly.
 Bind sync mode (soft|real|propose) and rollback strategy.
 Mints governance tokens when required.
 5.2 Capability definition
-Copyid:                 cap_draft_outreach          # canonical
-name:               Draft Outreach
-description:        Free-text. Includes the persona-fit profile.
-version:            1.4.2
+Copyid: cap_draft_outreach # canonical
+name: Draft Outreach
+description: Free-text. Includes the persona-fit profile.
+version: 1.4.2
 inputs:
-to_lead_id:       { type: ent_id, required: true, scope: leads }
-template_id:      { type: ent_id, required: false }
-personalization:  { type: string, required: false, max: 4000 }
+to_lead_id: { type: ent_id, required: true, scope: leads }
+template_id: { type: ent_id, required: false }
+personalization: { type: string, required: false, max: 4000 }
 outputs:
-draft_id:         { type: ent_id, scope: messages }
-confidence:       { type: number, range: [0,1] }
-requiredScopes:     [leads:read, messaging:write]
+draft_id: { type: ent_id, scope: messages }
+confidence: { type: number, range: [0,1] }
+requiredScopes: [leads:read, messaging:write]
 confidenceThreshold: 0.7
-defaultSyncMode:    soft
-governancePolicy:   propose                       # soft|real|propose
-auditSchema:        { actor, lead_id, delta_text_hash, proposal_only }
-rollbackStrategy:   delete_draft                  # or restore_field
+defaultSyncMode: soft
+governancePolicy: propose # soft|real|propose
+auditSchema: { actor, lead_id, delta_text_hash, proposal_only }
+rollbackStrategy: delete_draft # or restore_field
 surfaceCompatibility:
 workbench: true
-twin:      true
-chat:      true
-cli:       true
-slack:     true
-mobile:    true
+twin: true
+chat: true
+cli: true
+slack: true
+mobile: true
 5.3 Lifecycle
 Copydeclared ──▶ registered ──▶ versioned ──▶ deprecated ──▶ removed
 │

@@ -195,7 +195,9 @@ capabilityApp.get("/api/capabilities", async (c) => {
 
   query += " ORDER BY name ASC LIMIT 100";
 
-  const result = await c.env.DB.prepare(query).bind(...params).all();
+  const result = await c.env.DB.prepare(query)
+    .bind(...params)
+    .all();
   const rows: Capability[] = (result.results || []).map((r) => ({
     id: r.id as string,
     name: r.name as string,
@@ -227,11 +229,10 @@ capabilityApp.post("/api/capabilities", async (c) => {
   const now = new Date().toISOString();
 
   try {
-    await c.env.DB
-      .prepare(
-        `INSERT INTO capabilities (id, name, description, scope, category, created_at, updated_at)
+    await c.env.DB.prepare(
+      `INSERT INTO capabilities (id, name, description, scope, category, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`
-      )
+    )
       .bind(
         id,
         name,
@@ -268,10 +269,7 @@ capabilityApp.post("/api/capabilities", async (c) => {
 // GET /api/capabilities/:id
 capabilityApp.get("/api/capabilities/:id", async (c) => {
   const id = c.req.param("id");
-  const row = await c.env.DB
-    .prepare("SELECT * FROM capabilities WHERE id = ?")
-    .bind(id)
-    .first();
+  const row = await c.env.DB.prepare("SELECT * FROM capabilities WHERE id = ?").bind(id).first();
 
   if (!row) {
     return c.json({ error: "Not found" }, 404);
@@ -297,8 +295,7 @@ capabilityApp.put("/api/capabilities/:id", async (c) => {
   const id = c.req.param("id");
   const body = (await c.req.json()) as Record<string, unknown>;
 
-  const existing = await c.env.DB
-    .prepare("SELECT id FROM capabilities WHERE id = ?")
+  const existing = await c.env.DB.prepare("SELECT id FROM capabilities WHERE id = ?")
     .bind(id)
     .first();
 
@@ -335,8 +332,7 @@ capabilityApp.put("/api/capabilities/:id", async (c) => {
   values.push(now);
   values.push(id);
 
-  await c.env.DB
-    .prepare(`UPDATE capabilities SET ${updates.join(", ")} WHERE id = ?`)
+  await c.env.DB.prepare(`UPDATE capabilities SET ${updates.join(", ")} WHERE id = ?`)
     .bind(...values)
     .run();
 
@@ -347,10 +343,7 @@ capabilityApp.put("/api/capabilities/:id", async (c) => {
 // DELETE /api/capabilities/:id
 capabilityApp.delete("/api/capabilities/:id", async (c) => {
   const id = c.req.param("id");
-  const result = await c.env.DB
-    .prepare("DELETE FROM capabilities WHERE id = ?")
-    .bind(id)
-    .run();
+  const result = await c.env.DB.prepare("DELETE FROM capabilities WHERE id = ?").bind(id).run();
 
   if (result.meta.changes === 0) {
     return c.json({ error: "Not found" }, 404);
@@ -376,10 +369,9 @@ capabilityApp.post("/api/capabilities/check", async (c) => {
   }
 
   // Resolve user role
-  const rbacUser = await c.env.DB
-    .prepare(
-      "SELECT role_id FROM rbac_users WHERE user_id = ? AND tenant_id = ?"
-    )
+  const rbacUser = await c.env.DB.prepare(
+    "SELECT role_id FROM rbac_users WHERE user_id = ? AND tenant_id = ?"
+  )
     .bind(user.userId, user.tenantId)
     .first();
 
@@ -387,10 +379,9 @@ capabilityApp.post("/api/capabilities/check", async (c) => {
     return c.json({ granted: false, reason: "No role assigned" });
   }
 
-  const role = await c.env.DB
-    .prepare(
-      "SELECT capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
-    )
+  const role = await c.env.DB.prepare(
+    "SELECT capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
+  )
     .bind(rbacUser.role_id as string, user.tenantId)
     .first();
 
@@ -398,13 +389,8 @@ capabilityApp.post("/api/capabilities/check", async (c) => {
     return c.json({ granted: false, reason: "Role not found" });
   }
 
-  const caps: string[] = role.capabilities
-    ? JSON.parse(role.capabilities as string)
-    : [];
-  const granted =
-    caps.includes(capability) ||
-    caps.includes("admin:manage") ||
-    caps.includes("*");
+  const caps: string[] = role.capabilities ? JSON.parse(role.capabilities as string) : [];
+  const granted = caps.includes(capability) || caps.includes("admin:manage") || caps.includes("*");
 
   return c.json({
     granted,
@@ -424,10 +410,9 @@ capabilityApp.get("/api/roles/:roleId/capabilities", async (c) => {
   const user = c.get("user" as unknown as string) as AuthUser;
   const roleId = c.req.param("roleId");
 
-  const role = await c.env.DB
-    .prepare(
-      "SELECT role_id, name, capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
-    )
+  const role = await c.env.DB.prepare(
+    "SELECT role_id, name, capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
+  )
     .bind(roleId, user.tenantId)
     .first();
 
@@ -435,9 +420,7 @@ capabilityApp.get("/api/roles/:roleId/capabilities", async (c) => {
     return c.json({ error: "Role not found" }, 404);
   }
 
-  const caps: string[] = role.capabilities
-    ? JSON.parse(role.capabilities as string)
-    : [];
+  const caps: string[] = role.capabilities ? JSON.parse(role.capabilities as string) : [];
 
   return c.json({
     role_id: role.role_id as string,
@@ -459,10 +442,9 @@ capabilityApp.post("/api/roles/:roleId/capabilities", async (c) => {
     return c.json({ error: "capabilities must be an array of strings" }, 400);
   }
 
-  const role = await c.env.DB
-    .prepare(
-      "SELECT role_id, capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
-    )
+  const role = await c.env.DB.prepare(
+    "SELECT role_id, capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
+  )
     .bind(roleId, user.tenantId)
     .first();
 
@@ -470,16 +452,13 @@ capabilityApp.post("/api/roles/:roleId/capabilities", async (c) => {
     return c.json({ error: "Role not found" }, 404);
   }
 
-  const existingCaps: string[] = role.capabilities
-    ? JSON.parse(role.capabilities as string)
-    : [];
+  const existingCaps: string[] = role.capabilities ? JSON.parse(role.capabilities as string) : [];
   const toAdd = capsInput as string[];
   const merged = Array.from(new Set([...existingCaps, ...toAdd]));
 
-  await c.env.DB
-    .prepare(
-      "UPDATE rbac_roles SET capabilities = ? WHERE role_id = ? AND tenant_id = ?"
-    )
+  await c.env.DB.prepare(
+    "UPDATE rbac_roles SET capabilities = ? WHERE role_id = ? AND tenant_id = ?"
+  )
     .bind(JSON.stringify(merged), roleId, user.tenantId)
     .run();
 
@@ -493,10 +472,9 @@ capabilityApp.delete("/api/roles/:roleId/capabilities/:capName", async (c) => {
   const roleId = c.req.param("roleId");
   const capName = c.req.param("capName");
 
-  const role = await c.env.DB
-    .prepare(
-      "SELECT role_id, capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
-    )
+  const role = await c.env.DB.prepare(
+    "SELECT role_id, capabilities FROM rbac_roles WHERE role_id = ? AND tenant_id = ?"
+  )
     .bind(roleId, user.tenantId)
     .first();
 
@@ -504,19 +482,16 @@ capabilityApp.delete("/api/roles/:roleId/capabilities/:capName", async (c) => {
     return c.json({ error: "Role not found" }, 404);
   }
 
-  const existingCaps: string[] = role.capabilities
-    ? JSON.parse(role.capabilities as string)
-    : [];
+  const existingCaps: string[] = role.capabilities ? JSON.parse(role.capabilities as string) : [];
   const filtered = existingCaps.filter((c) => c !== capName);
 
   if (filtered.length === existingCaps.length) {
     return c.json({ error: "Capability not found on role" }, 404);
   }
 
-  await c.env.DB
-    .prepare(
-      "UPDATE rbac_roles SET capabilities = ? WHERE role_id = ? AND tenant_id = ?"
-    )
+  await c.env.DB.prepare(
+    "UPDATE rbac_roles SET capabilities = ? WHERE role_id = ? AND tenant_id = ?"
+  )
     .bind(JSON.stringify(filtered), roleId, user.tenantId)
     .run();
 
@@ -550,20 +525,11 @@ capabilityApp.post("/api/capabilities/tokens", async (c) => {
   const now = new Date().toISOString();
   const expiresAt = new Date(Date.now() + expiresInDays * 86_400_000).toISOString();
 
-  await c.env.DB
-    .prepare(
-      `INSERT INTO capability_tokens (id, tenant_id, name, hash, capabilities, created_at, expires_at)
+  await c.env.DB.prepare(
+    `INSERT INTO capability_tokens (id, tenant_id, name, hash, capabilities, created_at, expires_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
-      id,
-      user.tenantId,
-      name,
-      hash,
-      JSON.stringify(capsInput),
-      now,
-      expiresAt
-    )
+  )
+    .bind(id, user.tenantId, name, hash, JSON.stringify(capsInput), now, expiresAt)
     .run();
 
   return c.json(
@@ -594,8 +560,7 @@ capabilityApp.post("/api/capabilities/tokens/verify", async (c) => {
   }
 
   const now = new Date().toISOString();
-  const allTokens = await c.env.DB
-    .prepare("SELECT * FROM capability_tokens WHERE expires_at > ?")
+  const allTokens = await c.env.DB.prepare("SELECT * FROM capability_tokens WHERE expires_at > ?")
     .bind(now)
     .all();
 
@@ -605,11 +570,8 @@ capabilityApp.post("/api/capabilities/tokens/verify", async (c) => {
     const hash = row.hash as string;
     const match = await bcryptjs.compare(token, hash);
     if (match) {
-      const caps: string[] = row.capabilities
-        ? JSON.parse(row.capabilities as string)
-        : [];
-      const granted =
-        caps.includes(capability) || caps.includes("*");
+      const caps: string[] = row.capabilities ? JSON.parse(row.capabilities as string) : [];
+      const granted = caps.includes(capability) || caps.includes("*");
       return c.json({
         granted,
         capability,

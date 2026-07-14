@@ -262,7 +262,10 @@ function routeAdminRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rest;
   const rewritten = createForwardRequest(rewrittenUrl.toString(), request);
-  if (!env.ADMIN) { return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 })); } return env.ADMIN.fetch(rewritten);
+  if (!env.ADMIN) {
+    return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 }));
+  }
+  return env.ADMIN.fetch(rewritten);
 
   return Promise.resolve(env.ADMIN.fetch(rewritten));
 }
@@ -291,7 +294,10 @@ function routeSupportRequest(request: Request, env: Env): Promise<Response> {
   rewrittenUrl.pathname = rewrittenPath;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
 
-  if (!env.ADMIN) { return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 })); } return env.ADMIN.fetch(rewrittenRequest);
+  if (!env.ADMIN) {
+    return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 }));
+  }
+  return env.ADMIN.fetch(rewrittenRequest);
 
   return Promise.resolve(env.ADMIN.fetch(rewrittenRequest));
 }
@@ -370,7 +376,10 @@ function routeTenantsRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = path;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
-  if (!env.TENANTS) { return Promise.resolve(new Response("TENANTS service unavailable", { status: 503 })); } return env.TENANTS.fetch(rewrittenRequest);
+  if (!env.TENANTS) {
+    return Promise.resolve(new Response("TENANTS service unavailable", { status: 503 }));
+  }
+  return env.TENANTS.fetch(rewrittenRequest);
 
   return Promise.resolve(env.TENANTS.fetch(rewrittenRequest));
 }
@@ -416,10 +425,12 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
   const userId = request.headers.get("x-user-id");
   const tenantId = request.headers.get("x-tenant-id");
   if (!userId || !tenantId) {
-    return Promise.resolve(new Response(
-      JSON.stringify({ error: "Missing auth context for agent runtime", code: "AUTH_REQUIRED" }),
-      { status: 401, headers: { "Content-Type": "application/json" } }
-    ));
+    return Promise.resolve(
+      new Response(
+        JSON.stringify({ error: "Missing auth context for agent runtime", code: "AUTH_REQUIRED" }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      )
+    );
   }
 
   // /api/v1/cognitive/twin/* -> /v1/twin/:userId/*
@@ -617,10 +628,16 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    if (!env.BILLING) { return Promise.resolve(new Response("BILLING service unavailable", { status: 503 })); } return env.BILLING.fetch(rewrittenRequest);
+    if (!env.BILLING) {
+      return Promise.resolve(new Response("BILLING service unavailable", { status: 503 }));
+    }
+    return env.BILLING.fetch(rewrittenRequest);
   }
 
-  if (!env.BILLING) { return Promise.resolve(new Response("BILLING service unavailable", { status: 503 })); } return env.BILLING.fetch(request);
+  if (!env.BILLING) {
+    return Promise.resolve(new Response("BILLING service unavailable", { status: 503 }));
+  }
+  return env.BILLING.fetch(request);
 }
 
 async function fallbackConnectorSyncStatus(
@@ -788,7 +805,8 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     // Route to tenants service which queries Supabase connectors table
     return Promise.resolve(
       env.TENANTS.fetch(
-        new Request(new URL("/v1/connectors/list", request.url).toString(), request))
+        new Request(new URL("/v1/connectors/list", request.url).toString(), request)
+      )
     );
   } else {
     // OAuth authorize/callback → route to tenants service (full OAuth implementation)
@@ -841,7 +859,6 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
         )
       );
     }
-
   }
 
   // OAuth authorize/callback → route to tenants service (full OAuth implementation)
@@ -1688,7 +1705,6 @@ const handler = {
       path === "/api/v1/auth/login/" ||
       path === "/api/v1/auth/me" ||
       path === "/api/v1/auth/update" ||
-
       path === "/api/auth/register" ||
       path === "/api/auth/login" ||
       path === "/api/auth/register/" ||
@@ -1728,7 +1744,6 @@ const handler = {
         }
       }
     }
-
 
     // Skip gateway auth for hub-controller-api routes (non-v1 /api/* paths).
     // The hub-controller-api handles its own JWT verification (HS256) with its own secret.
@@ -1945,7 +1960,10 @@ const handler = {
     // Product actions are resolved from a server-owned manifest using the
     // verified tenant/user above. The browser never supplies a provider,
     // connection id, remote endpoint, or execution action.
-    if (url.pathname.startsWith("/api/v1/workbench/capabilities") || url.pathname.startsWith("/api/v1/workbench/capability-plans")) {
+    if (
+      url.pathname.startsWith("/api/v1/workbench/capabilities") ||
+      url.pathname.startsWith("/api/v1/workbench/capability-plans")
+    ) {
       const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
         tenantId,
         userId: user.id,

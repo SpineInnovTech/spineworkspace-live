@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import type { Capability } from '@integratewise/core/web-compat';
-import { CapabilityShell } from './capability-shell';
+import React, { useState } from "react";
+import type { Capability } from "@integratewise/core/web-compat";
+import { CapabilityShell } from "./capability-shell";
 
 interface CapabilityDashboardProps {
   capabilities: Capability[];
@@ -25,16 +25,16 @@ export function CapabilityDashboard({
       duration: number;
     }>
   >([]);
-  const [filter, setFilter] = useState<string>('all');
+  const [filter, setFilter] = useState<string>("all");
 
   // Filter capabilities by role
-  const availableCapabilities = capabilities.filter(c => {
-    if (filter === 'all') return true;
+  const availableCapabilities = capabilities.filter((c) => {
+    if (filter === "all") return true;
     return c.domain === filter;
   });
 
   // Get unique domains
-  const domains = Array.from(new Set(capabilities.map(c => c.domain)));
+  const domains = Array.from(new Set(capabilities.map((c) => c.domain)));
 
   const handleCapabilityExecute = (capabilityId: string) => {
     setExecutionHistory([
@@ -86,25 +86,25 @@ export function CapabilityDashboard({
           {/* Filters */}
           <div className="flex gap-2 flex-wrap">
             <button
-              onClick={() => setFilter('all')}
+              onClick={() => setFilter("all")}
               className={`px-4 py-2 rounded-lg font-medium transition ${
-                filter === 'all'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
+                filter === "all"
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-200 text-gray-900 hover:bg-gray-300"
               }`}
             >
               All ({capabilities.length})
             </button>
-            {domains.map(domain => {
-              const count = capabilities.filter(c => c.domain === domain).length;
+            {domains.map((domain) => {
+              const count = capabilities.filter((c) => c.domain === domain).length;
               return (
                 <button
                   key={domain}
                   onClick={() => setFilter(domain)}
                   className={`px-4 py-2 rounded-lg font-medium transition ${
                     filter === domain
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-200 text-gray-900 hover:bg-gray-300"
                   }`}
                 >
                   {domain.charAt(0).toUpperCase() + domain.slice(1)} ({count})
@@ -115,7 +115,7 @@ export function CapabilityDashboard({
 
           {/* Capabilities Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {availableCapabilities.map(capability => (
+            {availableCapabilities.map((capability) => (
               <div
                 key={capability.id}
                 className="p-4 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition cursor-pointer"
@@ -167,34 +167,37 @@ export function CapabilityDashboard({
             <div className="bg-white border border-gray-200 rounded-lg p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Execution History</h2>
               <div className="space-y-2">
-                {executionHistory.slice(-5).reverse().map(execution => {
-                  const cap = capabilities.find(c => c.id === execution.capabilityId);
-                  return (
-                    <div
-                      key={execution.id}
-                      className="flex justify-between items-center p-3 bg-gray-50 rounded"
-                    >
-                      <div>
-                        <p className="font-medium text-gray-900">{cap?.name}</p>
-                        <p className="text-sm text-gray-600">
-                          {execution.timestamp.toLocaleTimeString()}
-                        </p>
+                {executionHistory
+                  .slice(-5)
+                  .reverse()
+                  .map((execution) => {
+                    const cap = capabilities.find((c) => c.id === execution.capabilityId);
+                    return (
+                      <div
+                        key={execution.id}
+                        className="flex justify-between items-center p-3 bg-gray-50 rounded"
+                      >
+                        <div>
+                          <p className="font-medium text-gray-900">{cap?.name}</p>
+                          <p className="text-sm text-gray-600">
+                            {execution.timestamp.toLocaleTimeString()}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          {execution.success ? (
+                            <span className="inline-block px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium">
+                              Success
+                            </span>
+                          ) : (
+                            <span className="inline-block px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium">
+                              Failed
+                            </span>
+                          )}
+                          <span className="text-sm text-gray-600">{execution.duration}ms</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                        {execution.success ? (
-                          <span className="inline-block px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium">
-                            Success
-                          </span>
-                        ) : (
-                          <span className="inline-block px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium">
-                            Failed
-                          </span>
-                        )}
-                        <span className="text-sm text-gray-600">{execution.duration}ms</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             </div>
           )}
@@ -211,7 +214,7 @@ export function CapabilityDashboard({
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-4 text-center">
               <div className="text-2xl font-bold text-purple-600">
-                {executionHistory.filter(e => e.success).length}
+                {executionHistory.filter((e) => e.success).length}
               </div>
               <div className="text-sm text-gray-600">Successful</div>
             </div>

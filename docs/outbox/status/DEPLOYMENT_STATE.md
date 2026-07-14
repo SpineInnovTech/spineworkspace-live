@@ -21,6 +21,7 @@ Disclaimer: This document records observed deployment evidence and repository ma
 - classified Worker inventory
 
 Full Worker inventory must be combined with:
+
 - Cloudflare runtime review
 - traffic/binding review
 - trigger review
@@ -31,16 +32,16 @@ Full Worker inventory must be combined with:
 
 From wrangler manifests across services/ and packages/:
 
-| Worker Name / Route | Service | Route | Observations |
-|---------------------|---------|-------|--------------|
-| gateway | services/gateway | gateway.dev.integratewise.ai | production route documented |
-| pipeline | services/pipeline | pipeline.dev.integratewise.ai | production route documented |
-| intelligence | services/intelligence | intelligence.dev.integratewise.ai | production route documented |
-| twin-orchestrator | services/twin-orchestrator | twin.dev.integratewise.ai | cron trigger + custom domain documented |
-| mcp-connector | services/mcp-connector | mcp.integratewise.ai | MCP route documented |
-| hub-controller-api | packages/api | no explicit custom domain | deployable package worker |
-| iw-mcp-tool-connector | packages/integratewise-mcp-tool-connector | no explicit custom domain | deployable package worker |
-| integratewise-webhooks | packages/webhooks | webhook route in manifest | package worker |
+| Worker Name / Route    | Service                                   | Route                             | Observations                            |
+| ---------------------- | ----------------------------------------- | --------------------------------- | --------------------------------------- |
+| gateway                | services/gateway                          | gateway.dev.integratewise.ai      | production route documented             |
+| pipeline               | services/pipeline                         | pipeline.dev.integratewise.ai     | production route documented             |
+| intelligence           | services/intelligence                     | intelligence.dev.integratewise.ai | production route documented             |
+| twin-orchestrator      | services/twin-orchestrator                | twin.dev.integratewise.ai         | cron trigger + custom domain documented |
+| mcp-connector          | services/mcp-connector                    | mcp.integratewise.ai              | MCP route documented                    |
+| hub-controller-api     | packages/api                              | no explicit custom domain         | deployable package worker               |
+| iw-mcp-tool-connector  | packages/integratewise-mcp-tool-connector | no explicit custom domain         | deployable package worker               |
+| integratewise-webhooks | packages/webhooks                         | webhook route in manifest         | package worker                          |
 
 Many additional service manifests deploy without documented routes and are presumed to be accessible via internal service bindings from gateway or adjacent Workers.
 
@@ -49,12 +50,14 @@ Many additional service manifests deploy without documented routes and are presu
 ## 3. OBSERVED DEPLOYMENT EVIDENCE
 
 Documented deployment events:
+
 - Option B Wave 0 worker decoupling documented as cherry-pickable LOW risk
 - MCP OAuth 2.0 Worker reportedly deployed based on `docs/archive/DEPLOYMENT_ANALYSIS_FULL.md` and docs.internal/MCP_SETUP_COMPLETE.md
 - Twin agent runtime reportedly deployed
 - Wave 0 log documents operation day evidence as ca. July 2026 landing sheet claims
 
 Verified deployment evidence from manifest:
+
 - Worker names with wrangler.toml present: 30
 - Production custom domain route or documented route: gateway, pipeline, intelligence, iw-agent-runtime, mcp-connector, twin-orchestrator
 - Durable Objects: iw-agent-runtime (TWIN_AGENT, TENANT_BRAIN); folder-watcher DO
@@ -68,34 +71,34 @@ These are runtime evidence of deployment configuration, not proof of active oper
 
 ## 4. DEPLOYED RUNTIME CLASSIFICATION
 
-| Worker Name | Documented Classification | Notes |
-|-------------|---------------------------|-------|
-| gateway | TARGET_RUNTIME | canonical ingress |
-| pipeline | HISTORICAL_ACTIVE/TARGET | actively deployed; legacy writer semantics may remain |
-| intelligence | HISTORICAL_ACTIVE/TARGET | active runtime; may have cognitive primitives already consolidated |
-| iw-agent-runtime | CURRENT/TARGET | active Twin runtime documented |
-| mcp-connector | CURRENT/TARGET | active MCP route documented |
+| Worker Name       | Documented Classification            | Notes                                                                 |
+| ----------------- | ------------------------------------ | --------------------------------------------------------------------- |
+| gateway           | TARGET_RUNTIME                       | canonical ingress                                                     |
+| pipeline          | HISTORICAL_ACTIVE/TARGET             | actively deployed; legacy writer semantics may remain                 |
+| intelligence      | HISTORICAL_ACTIVE/TARGET             | active runtime; may have cognitive primitives already consolidated    |
+| iw-agent-runtime  | CURRENT/TARGET                       | active Twin runtime documented                                        |
+| mcp-connector     | CURRENT/TARGET                       | active MCP route documented                                           |
 | twin-orchestrator | CURRENT/TARGET or HISTORICAL_DORMANT | active cron route/call surface; migrations may shift responsibilities |
-| continuity | CURRENT/TARGET | documented; routing evidence not explicitly surfaced here |
-| hermes | CURRENT/TARGET | documented |
-| knowledge | CURRENT/TARGET | documented |
-| workflow | CURRENT/TARGET | documented |
-| webhook-ingress | CURRENT/TARGET | documented bindings |
-| normalizer | CURRENT/TARGET | documented |
-| loader | CURRENT/TARGET | documented |
-| admin | CURRENT/TARGET | documented |
-| tenants | CURRENT/TARGET | documented; still references SUPABASE_URL |
-| billing | CURRENT/TARGET | documented; still references SUPABASE_URL |
-| govern | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | present; named differently than governance target |
-| act | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | present; may be retired; retires tech secret present |
-| think | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | present; no further runtime evidence here |
-| signals | UNKNOWN | present; no opinion yet |
-| l2 | UNKNOWN | present; no opinion yet |
-| store | CURRENT/HISTORICAL_ACTIVE | still referencing SUPABASE_URL secret |
-| telemetry | CURRENT/TARGET | documented |
-| agent-registry | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | documented with pipeline binding |
-| folder-watcher | HISTORICAL_ACTIVE/DORMANT | documented |
-| connector | CURRENT/TARGET | documented; option-b attempted decoupled routing |
+| continuity        | CURRENT/TARGET                       | documented; routing evidence not explicitly surfaced here             |
+| hermes            | CURRENT/TARGET                       | documented                                                            |
+| knowledge         | CURRENT/TARGET                       | documented                                                            |
+| workflow          | CURRENT/TARGET                       | documented                                                            |
+| webhook-ingress   | CURRENT/TARGET                       | documented bindings                                                   |
+| normalizer        | CURRENT/TARGET                       | documented                                                            |
+| loader            | CURRENT/TARGET                       | documented                                                            |
+| admin             | CURRENT/TARGET                       | documented                                                            |
+| tenants           | CURRENT/TARGET                       | documented; still references SUPABASE_URL                             |
+| billing           | CURRENT/TARGET                       | documented; still references SUPABASE_URL                             |
+| govern            | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | present; named differently than governance target                     |
+| act               | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | present; may be retired; retires tech secret present                  |
+| think             | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | present; no further runtime evidence here                             |
+| signals           | UNKNOWN                              | present; no opinion yet                                               |
+| l2                | UNKNOWN                              | present; no opinion yet                                               |
+| store             | CURRENT/HISTORICAL_ACTIVE            | still referencing SUPABASE_URL secret                                 |
+| telemetry         | CURRENT/TARGET                       | documented                                                            |
+| agent-registry    | HISTORICAL_ACTIVE/DORMANT/MIGRATING? | documented with pipeline binding                                      |
+| folder-watcher    | HISTORICAL_ACTIVE/DORMANT            | documented                                                            |
+| connector         | CURRENT/TARGET                       | documented; option-b attempted decoupled routing                      |
 
 This table is conservative. Do not claim any current runtime is fully verified operational without end-to-end playback or traffic evidence.
 
@@ -106,6 +109,7 @@ This table is conservative. Do not claim any current runtime is fully verified o
 Reports indicate roughly 98 total deployed Workers exist across the Cloudflare account. The exact classification, canonical/runtime mapping, routing, and activation state are unknown in this document. A deduction beyond repository evidence would be unsupported.
 
 Recommended next evidence:
+
 - current Cloudflare account worker listing
 - current route/binding audit
 - traffic review

@@ -29,6 +29,7 @@ This repository is the active IntegrateWise monorepo.
 - **Product expression:** continuity appears in L1 through activity history, unresolved state, approval history, execution history, and continuation markers — it does not create those artifacts itself.
 
 **Platform boundary:**
+
 - Product plane is 100% Cloudflare: Workers + Pages + Queues + D1 + KV + R2 + Vectorize + AI Search + Durable Objects.
 - Historical Supabase/Fortress references, legacy Next.js auth, and retired SSOT paths must be treated as historical evidence unless the migration docs classify them as active canonical substrate.
 
@@ -55,10 +56,10 @@ Cloudflare-native (`services/iw-agent-runtime`).
 
 ## Live surfaces
 
-| Surface | URL |
-|---|---|
-| App | https://app.integratewise.ai |
-| Gateway | https://gateway.integratewise.ai |
+| Surface   | URL                                      |
+| --------- | ---------------------------------------- |
+| App       | https://app.integratewise.ai             |
+| Gateway   | https://gateway.integratewise.ai         |
 | Marketing | https://integratewise.ai (external repo) |
 
 For boundary rules and migration state, see the sections above and [`MIGRATION-STATE.md`](MIGRATION-STATE.md).
@@ -92,17 +93,20 @@ Open [http://localhost:3001](http://localhost:3001).
 ### Development notes
 
 Use Cloudflare-bound environment values only:
+
 - `VITE_API_BASE_URL`
 - Cloudflare secure storage for secrets
 
 Do not reintroduce retired product-plane dependencies. If local setup docs drift from the canonical Cloudflare-only boundary, consult [`MIGRATION-STATE.md`](MIGRATION-STATE.md) and [`docs/CANON.md`](docs/CANON.md) before authoring new setup steps.
 
 **Development principles:**
+
 - **Cloud-first:** persisted state and logs belong in Cloudflare; no local file-backed product state
 - **Per-tenant isolation:** never store shared state; all queries filter by `tenant_id`
 - **Governed observability:** use audit trail and governance logs instead of ad-hoc console output
 - **Type-safe:** keep `pnpm typecheck` at 0 errors
 - **No secrets in code:** use environment variables + Cloudflare secure storage
+
 ---
 
 ## Deployment

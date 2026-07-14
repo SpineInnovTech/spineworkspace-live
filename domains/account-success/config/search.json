@@ -13,7 +13,15 @@
         "region": 1.0,
         "tier": 1.2
       },
-      "filters": ["industry", "region", "tier", "arr_usd", "contract_start", "contract_end", "tenant_id"],
+      "filters": [
+        "industry",
+        "region",
+        "tier",
+        "arr_usd",
+        "contract_start",
+        "contract_end",
+        "tenant_id"
+      ],
       "vector_index": true,
       "vector_fields": ["name", "industry"]
     },
@@ -226,7 +234,14 @@
         "reasoning": 2.0,
         "findings": 1.5
       },
-      "filters": ["assessment_type", "score", "confidence", "entity_type", "canonical_id", "tenant_id"],
+      "filters": [
+        "assessment_type",
+        "score",
+        "confidence",
+        "entity_type",
+        "canonical_id",
+        "tenant_id"
+      ],
       "vector_index": true,
       "vector_fields": ["reasoning", "findings"]
     },
@@ -238,7 +253,14 @@
         "description": 2.0,
         "impact": 1.5
       },
-      "filters": ["debt_type", "severity", "confidence", "entity_type", "canonical_id", "tenant_id"],
+      "filters": [
+        "debt_type",
+        "severity",
+        "confidence",
+        "entity_type",
+        "canonical_id",
+        "tenant_id"
+      ],
       "vector_index": true,
       "vector_fields": ["description", "impact"]
     },
@@ -263,7 +285,14 @@
         "sentiment": 1.5,
         "participants": 1.0
       },
-      "filters": ["engagement_type", "sentiment", "confidence", "entity_type", "canonical_id", "tenant_id"],
+      "filters": [
+        "engagement_type",
+        "sentiment",
+        "confidence",
+        "entity_type",
+        "canonical_id",
+        "tenant_id"
+      ],
       "vector_index": true,
       "vector_fields": ["summary"]
     },
@@ -275,7 +304,14 @@
         "insights": 3.0,
         "recommendations": 2.0
       },
-      "filters": ["relationship_type", "influence_level", "confidence", "entity_type", "canonical_id", "tenant_id"],
+      "filters": [
+        "relationship_type",
+        "influence_level",
+        "confidence",
+        "entity_type",
+        "canonical_id",
+        "tenant_id"
+      ],
       "vector_index": true,
       "vector_fields": ["insights", "recommendations"]
     },
@@ -288,7 +324,14 @@
         "description": 2.0,
         "expected_impact": 1.5
       },
-      "filters": ["recommendation_type", "priority", "confidence", "entity_type", "canonical_id", "tenant_id"],
+      "filters": [
+        "recommendation_type",
+        "priority",
+        "confidence",
+        "entity_type",
+        "canonical_id",
+        "tenant_id"
+      ],
       "vector_index": true,
       "vector_fields": ["title", "description"]
     },
@@ -312,7 +355,14 @@
         "source": 1.5,
         "content": 3.0
       },
-      "filters": ["evidence_type", "source", "relevance", "entity_type", "canonical_id", "tenant_id"],
+      "filters": [
+        "evidence_type",
+        "source",
+        "relevance",
+        "entity_type",
+        "canonical_id",
+        "tenant_id"
+      ],
       "vector_index": true,
       "vector_fields": ["content"]
     },
@@ -335,7 +385,14 @@
         "forecast_type": 3.0,
         "metric": 2.0
       },
-      "filters": ["forecast_type", "period", "confidence", "entity_type", "canonical_id", "tenant_id"],
+      "filters": [
+        "forecast_type",
+        "period",
+        "confidence",
+        "entity_type",
+        "canonical_id",
+        "tenant_id"
+      ],
       "vector_index": false,
       "vector_fields": []
     },

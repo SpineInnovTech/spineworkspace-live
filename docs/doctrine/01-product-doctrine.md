@@ -43,12 +43,12 @@ The Workbench makes the Twin useful through four stable, user-facing controls.
 They are the human control grammar over connected work, not a set of generic AI
 buttons:
 
-| Work loop | User control | Meaning |
-| --- | --- | --- |
-| Observe | **Store in Spine** | Preserve a fact, commitment, decision, evidence, or outcome through the governed truth pipeline. |
-| Orient | **Ask Your Twin** | Understand the current work from its already-grounded Continuity Bundle. |
-| Decide | **Assign Your Twin** | Delegate bounded investigation, analysis, drafting, and plan preparation. |
-| Act | **Approve Twin's Action** | Authorize a reviewable, immutable ExecutionPlan across permitted connected capabilities. |
+| Work loop | User control              | Meaning                                                                                          |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------ |
+| Observe   | **Store in Spine**        | Preserve a fact, commitment, decision, evidence, or outcome through the governed truth pipeline. |
+| Orient    | **Ask Your Twin**         | Understand the current work from its already-grounded Continuity Bundle.                         |
+| Decide    | **Assign Your Twin**      | Delegate bounded investigation, analysis, drafting, and plan preparation.                        |
+| Act       | **Approve Twin's Action** | Authorize a reviewable, immutable ExecutionPlan across permitted connected capabilities.         |
 
 Connected-tool capabilities are a separate layer from these controls. The Twin
 prepares and recommends; connected capabilities perform work only after the

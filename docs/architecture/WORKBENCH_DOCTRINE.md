@@ -56,8 +56,8 @@ CONTEXT LENS
 
 The User Workbench interaction model is exactly four canonical buttons, mapped directly to the OODA loop. These are the universal interaction grammar across **every Workbench** — not domain-specific action button chaos.
 
-| OODA    | Canonical Action   | Button                          | System Meaning                                                                                |
-| ------- | ------------------ | ------------------------------- | --------------------------------------------------------------------------------------------- |
+| OODA    | Canonical Action   | Button                    | System Meaning                                                                                |
+| ------- | ------------------ | ------------------------- | --------------------------------------------------------------------------------------------- |
 | Observe | Capture truth      | **Store in Spine**        | Persist context, evidence, decision, note, or artifact into canonical Digital Memory.         |
 | Orient  | Understand context | **Ask Your Twin**         | Query the Twin using current workspace + Continuity Bridge + Spine context.                   |
 | Decide  | Delegate intent    | **Assign Your Twin**      | Give the Twin an objective to plan, reason, draft, or prepare an action.                      |
@@ -163,6 +163,7 @@ Proposals accumulate as a badge count on "Approve Twin's Action." The user pulls
 This replaces prior multi-Workbench product doctrine, separate Human/Twin/Governance/Knowledge/Domain Workbench product boundaries, and any frontend doctrine that treated role-specific surfaces as separate products.
 
 The L1 Workbench canon is:
+
 - `CANONICAL_PLATFORM_ARCHITECTURE.md`
 - `PRODUCT_ARCHITECTURE.md`
 - `WORKBENCH_DOCTRINE.md`

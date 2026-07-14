@@ -19,7 +19,12 @@ import {
   X,
 } from "lucide-react";
 import { logoSrc } from "@/components/common/brand/logo";
-import { CONTEXT_LENSES, LENS_DEFAULT_ENTITY, type ContextLens, type EntityType } from "@/lib/platform";
+import {
+  CONTEXT_LENSES,
+  LENS_DEFAULT_ENTITY,
+  type ContextLens,
+  type EntityType,
+} from "@/lib/platform";
 
 // ─── Icon map ────────────────────────────────────────────────────────────────
 

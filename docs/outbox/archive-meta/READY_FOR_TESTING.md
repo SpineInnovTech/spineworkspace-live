@@ -1,6 +1,5 @@
 # ✅ IntegrateWise - Ready for Testing
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** 98% Complete  
@@ -12,12 +11,14 @@
 ## 🎯 Quick Start (Choose One)
 
 ### Option 1: Interactive Quick Start
+
 ```bash
 cd /Users/nirmal/Github/integratewise-live
 ./scripts/quick-start.sh
 ```
 
 ### Option 2: Direct Commands
+
 ```bash
 cd integratewise-complete/apps/web
 
@@ -29,6 +30,7 @@ doppler run -- npm run dev
 ```
 
 ### Option 3: Full Verification
+
 ```bash
 cd /Users/nirmal/Github/integratewise-live
 ./scripts/preflight-check.sh
@@ -39,51 +41,56 @@ cd /Users/nirmal/Github/integratewise-live
 ## ✅ What's Complete (98%)
 
 ### L1: UI Layer (100%)
-| Component | Status | Notes |
-|-----------|--------|-------|
-| Marketing Pages | ✅ | Home, Pricing, Security, Story, Integrations, Login |
-| Dashboard | ✅ | 12 domain views working |
-| Accounts Page | ✅ | Real entity data binding |
-| Tasks Page | ✅ | Full CRUD with auth |
-| Calendar Page | ✅ | Event management |
-| Intelligence Page | ✅ | Insights feed |
-| Settings Page | ✅ | User/workspace prefs |
-| UI Components | ✅ | 45 shadcn components |
+
+| Component         | Status | Notes                                               |
+| ----------------- | ------ | --------------------------------------------------- |
+| Marketing Pages   | ✅     | Home, Pricing, Security, Story, Integrations, Login |
+| Dashboard         | ✅     | 12 domain views working                             |
+| Accounts Page     | ✅     | Real entity data binding                            |
+| Tasks Page        | ✅     | Full CRUD with auth                                 |
+| Calendar Page     | ✅     | Event management                                    |
+| Intelligence Page | ✅     | Insights feed                                       |
+| Settings Page     | ✅     | User/workspace prefs                                |
+| UI Components     | ✅     | 45 shadcn components                                |
 
 ### L2: API Layer (100%)
-| Service | Status | File |
-|---------|--------|------|
-| Auth API | ✅ | `src/lib/api/auth.ts` |
-| Entities API | ✅ | `src/lib/api/entities.ts` |
-| Insights API | ✅ | `src/lib/api/insights.ts` |
-| Actions API | ✅ | `src/lib/api/actions.ts` |
-| Tasks API | ✅ | `src/lib/api/tasks.ts` |
-| Calendar API | ✅ | `src/lib/api/calendar.ts` |
-| Dashboard API | ✅ | `src/lib/api/dashboard.ts` |
-| Settings API | ✅ | `src/lib/api/settings.ts` |
+
+| Service       | Status | File                       |
+| ------------- | ------ | -------------------------- |
+| Auth API      | ✅     | `src/lib/api/auth.ts`      |
+| Entities API  | ✅     | `src/lib/api/entities.ts`  |
+| Insights API  | ✅     | `src/lib/api/insights.ts`  |
+| Actions API   | ✅     | `src/lib/api/actions.ts`   |
+| Tasks API     | ✅     | `src/lib/api/tasks.ts`     |
+| Calendar API  | ✅     | `src/lib/api/calendar.ts`  |
+| Dashboard API | ✅     | `src/lib/api/dashboard.ts` |
+| Settings API  | ✅     | `src/lib/api/settings.ts`  |
 
 ### L3: Data Layer (100%)
-| Component | Status |
-|-----------|--------|
-| Supabase Client | ✅ |
-| React Hooks | ✅ 8 hooks |
-| Auth Context | ✅ |
-| Error Boundaries | ✅ |
-| Protected Routes | ✅ |
+
+| Component        | Status     |
+| ---------------- | ---------- |
+| Supabase Client  | ✅         |
+| React Hooks      | ✅ 8 hooks |
+| Auth Context     | ✅         |
+| Error Boundaries | ✅         |
+| Protected Routes | ✅         |
 
 ### Database (100%)
-| Migration | Status |
-|-----------|--------|
-| Core Schema (001-049) | ✅ 49 migrations |
-| RLS Policies (050) | ✅ Ready to apply |
+
+| Migration             | Status            |
+| --------------------- | ----------------- |
+| Core Schema (001-049) | ✅ 49 migrations  |
+| RLS Policies (050)    | ✅ Ready to apply |
 
 ### DevOps (95%)
-| Component | Status |
-|-----------|--------|
-| Build System | ✅ Vite |
-| Test Framework | ✅ Vitest + smoke tests |
-| Deploy Scripts | ✅ 4 scripts ready |
-| Doppler Integration | ⚠️ Optional |
+
+| Component           | Status                  |
+| ------------------- | ----------------------- |
+| Build System        | ✅ Vite                 |
+| Test Framework      | ✅ Vitest + smoke tests |
+| Deploy Scripts      | ✅ 4 scripts ready      |
+| Doppler Integration | ⚠️ Optional             |
 
 ---
 
@@ -92,17 +99,20 @@ cd /Users/nirmal/Github/integratewise-live
 ### Functional Testing
 
 #### Marketing Site
+
 - [ ] Homepage loads and animates
 - [ ] Navigation works (Pricing, Security, Story, Integrations)
 - [ ] Login page accessible at `/login`
 - [ ] Responsive on mobile/desktop
 
 #### Authentication
+
 - [ ] Can view login page
 - [ ] OAuth buttons visible (Google, GitHub, Microsoft)
 - [ ] Protected routes redirect to login (try `/app/dashboard`)
 
 #### Dashboard (12 Domain Views)
+
 - [ ] Dashboard page structure loads
 - [ ] Can switch between 12 domains
 - [ ] Sidebar navigation works
@@ -111,6 +121,7 @@ cd /Users/nirmal/Github/integratewise-live
 - [ ] Signal bar shows/hides
 
 #### App Pages
+
 - [ ] Accounts page loads
 - [ ] Tasks page loads
 - [ ] Calendar page loads
@@ -118,19 +129,23 @@ cd /Users/nirmal/Github/integratewise-live
 - [ ] Settings page loads with tabs
 
 #### Error Handling
+
 - [ ] 404 page works (try `/nonexistent`)
 - [ ] Error boundary catches crashes
 
 ### Build Testing
+
 ```bash
 cd integratewise-complete/apps/web
 npm run build
 ```
+
 - [ ] Build succeeds
 - [ ] No errors in console
 - [ ] dist/ folder created
 
 ### Performance Testing
+
 - [ ] Page loads < 3 seconds
 - [ ] Animations smooth (60fps)
 - [ ] No memory leaks
@@ -142,11 +157,13 @@ npm run build
 If you want to test with real data:
 
 ### 1. Install Doppler
+
 ```bash
 brew install doppler
 ```
 
 ### 2. Configure Doppler
+
 ```bash
 cd integratewise-complete/apps/web
 doppler login
@@ -155,12 +172,14 @@ doppler setup
 ```
 
 ### 3. Apply Database Migrations
+
 ```bash
 # In Supabase SQL Editor, run:
 # sql-migrations/050_rls_policies.sql
 ```
 
 ### 4. Run with Real Backend
+
 ```bash
 doppler run -- npm run dev
 ```
@@ -169,20 +188,21 @@ doppler run -- npm run dev
 
 ## 📁 Key Files
 
-| File | Purpose |
-|------|---------|
-| `apps/web/src/main.tsx` | App entry point |
-| `apps/web/src/routes.tsx` | All routes defined |
-| `apps/web/src/lib/api/` | All API calls |
-| `apps/web/src/hooks/` | All React hooks |
-| `apps/web/src/components/app/` | Dashboard pages |
-| `sql-migrations/050_rls_policies.sql` | Security policies |
+| File                                  | Purpose            |
+| ------------------------------------- | ------------------ |
+| `apps/web/src/main.tsx`               | App entry point    |
+| `apps/web/src/routes.tsx`             | All routes defined |
+| `apps/web/src/lib/api/`               | All API calls      |
+| `apps/web/src/hooks/`                 | All React hooks    |
+| `apps/web/src/components/app/`        | Dashboard pages    |
+| `sql-migrations/050_rls_policies.sql` | Security policies  |
 
 ---
 
 ## 🆘 Troubleshooting
 
 ### Build Errors
+
 ```bash
 # Clean and reinstall
 rm -rf node_modules package-lock.json
@@ -191,6 +211,7 @@ npm run build
 ```
 
 ### Port Already in Use
+
 ```bash
 # Vite will auto-suggest another port
 # Or specify manually:
@@ -198,6 +219,7 @@ npm run dev -- --port 3001
 ```
 
 ### Doppler Not Working
+
 ```bash
 # Test without Doppler first
 npm run dev
@@ -223,15 +245,15 @@ You're ready for production when:
 
 ## 📊 Current Metrics
 
-| Metric | Value |
-|--------|-------|
-| Code Coverage | 19,572 lines |
-| React Components | 63 |
-| API Services | 8 |
-| SQL Migrations | 49 |
-| Build Size | 1,040 KB JS + 68 KB CSS |
-| Test Coverage | Smoke tests added |
-| Completion | **98%** |
+| Metric           | Value                   |
+| ---------------- | ----------------------- |
+| Code Coverage    | 19,572 lines            |
+| React Components | 63                      |
+| API Services     | 8                       |
+| SQL Migrations   | 49                      |
+| Build Size       | 1,040 KB JS + 68 KB CSS |
+| Test Coverage    | Smoke tests added       |
+| Completion       | **98%**                 |
 
 ---
 
@@ -248,6 +270,7 @@ You're ready for production when:
 ## 📞 Support
 
 If something breaks:
+
 1. Check `AUDIT_REPORT.md` for detailed analysis
 2. Run `./scripts/deploy-check.sh` for diagnostics
 3. Check browser console for errors

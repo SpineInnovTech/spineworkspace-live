@@ -23,13 +23,13 @@ It should feel like this:
 
 ## The daily cycle
 
-| Moment | Before | With IntegrateWise |
-| --- | --- | --- |
-| Morning | Reconstruct the day across email, chat, CRM, and notes. | Open one place. See what changed, what matters, and what needs you. |
-| Preparing work | Gather account, project, or issue context from several tools. | Open the work item. The relevant history, people, changes, and open threads are already assembled. |
-| Making a decision | Pull facts, check status, and form an answer under pressure. | Review the evidence and a clear explanation of what changed; make the judgment call. |
-| Following through | Start drafts from zero and manually track what is pending. | Review a context-aware draft and see what still needs attention. |
-| Returning tomorrow | Try to remember where you were and what changed overnight. | Pick up from the same thread, with a clear update since you last looked. |
+| Moment             | Before                                                        | With IntegrateWise                                                                                 |
+| ------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Morning            | Reconstruct the day across email, chat, CRM, and notes.       | Open one place. See what changed, what matters, and what needs you.                                |
+| Preparing work     | Gather account, project, or issue context from several tools. | Open the work item. The relevant history, people, changes, and open threads are already assembled. |
+| Making a decision  | Pull facts, check status, and form an answer under pressure.  | Review the evidence and a clear explanation of what changed; make the judgment call.               |
+| Following through  | Start drafts from zero and manually track what is pending.    | Review a context-aware draft and see what still needs attention.                                   |
+| Returning tomorrow | Try to remember where you were and what changed overnight.    | Pick up from the same thread, with a clear update since you last looked.                           |
 
 ## What AI does
 

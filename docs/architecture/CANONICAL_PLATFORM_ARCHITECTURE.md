@@ -30,12 +30,12 @@ The organization owns its operational truth in the Adaptive Spine. The Twin prov
 
 The User Workbench interaction model is exactly four canonical buttons, mapped directly to the OODA loop. These are the universal interaction grammar across every Workbench — not domain-specific action button chaos.
 
-| OODA | Canonical Action | Button | System Meaning |
-|---|---|---|---|
-| Observe | Capture truth | **Store in Spine** | Persist context, evidence, decision, note, or artifact into canonical Digital Memory |
-| Orient | Understand context | **Ask Your Twin** | Query the Twin using current workspace + Continuity Bridge + Spine context |
-| Decide | Delegate intent | **Assign Your Twin** | Give the Twin an objective to plan, reason, draft, or prepare an action |
-| Act | Govern execution | **Approve Twin's Action** | Human approval authorizes Hermes / capability execution. Twin never gets a direct Act button |
+| OODA    | Canonical Action   | Button                    | System Meaning                                                                               |
+| ------- | ------------------ | ------------------------- | -------------------------------------------------------------------------------------------- |
+| Observe | Capture truth      | **Store in Spine**        | Persist context, evidence, decision, note, or artifact into canonical Digital Memory         |
+| Orient  | Understand context | **Ask Your Twin**         | Query the Twin using current workspace + Continuity Bridge + Spine context                   |
+| Decide  | Delegate intent    | **Assign Your Twin**      | Give the Twin an objective to plan, reason, draft, or prepare an action                      |
+| Act     | Govern execution   | **Approve Twin's Action** | Human approval authorizes Hermes / capability execution. Twin never gets a direct Act button |
 
 The critical authority boundary is:
 
@@ -106,12 +106,12 @@ Configuration Manager produces the **Compiled Tenant Config**. The platform runt
 
 IntegrateWise does not treat every connection as an API integration. Different systems expose different operating contracts. IntegrateWise preserves those differences through four distinct paths.
 
-| Path | Purpose | Contract |
-|---|---|---|
-| **MCP** | Tool / resource discovery and invocation | Tool protocol |
-| **AI Connector** | Connect models and AI runtimes | Intelligence provider contract |
-| **API Connector** | Connect external SaaS / system APIs | Provider integration contract |
-| **API Wrapper** | Convert an API / function into an IW-governed capability | Capability abstraction contract |
+| Path              | Purpose                                                  | Contract                        |
+| ----------------- | -------------------------------------------------------- | ------------------------------- |
+| **MCP**           | Tool / resource discovery and invocation                 | Tool protocol                   |
+| **AI Connector**  | Connect models and AI runtimes                           | Intelligence provider contract  |
+| **API Connector** | Connect external SaaS / system APIs                      | Provider integration contract   |
+| **API Wrapper**   | Convert an API / function into an IW-governed capability | Capability abstraction contract |
 
 ### MCP — Tool Protocol
 
@@ -283,13 +283,13 @@ Cross-tool continuity
 
 The Spine does not blindly replicate every field to every system. It understands:
 
-| Spine Discipline | Meaning |
-|---|---|
-| **Source Ownership** | Which system owns the authoritative source field |
-| **Canonical State** | What operational truth IntegrateWise currently understands |
-| **Consumer Scope** | Which Workbench / Twin / agent / capability / system may consume it |
-| **Write Authority** | Which system or capability may change the state |
-| **Sync Policy** | When a resulting mutation should return to a connected source |
+| Spine Discipline     | Meaning                                                             |
+| -------------------- | ------------------------------------------------------------------- |
+| **Source Ownership** | Which system owns the authoritative source field                    |
+| **Canonical State**  | What operational truth IntegrateWise currently understands          |
+| **Consumer Scope**   | Which Workbench / Twin / agent / capability / system may consume it |
+| **Write Authority**  | Which system or capability may change the state                     |
+| **Sync Policy**      | When a resulting mutation should return to a connected source       |
 
 ### Data Sharing Between Tools
 
@@ -337,18 +337,18 @@ Changes reach canonical state through governed promotion.
 
 IntegrateWise separates state according to semantic ownership.
 
-| Plane | Ownership |
-|---|---|
-| **Adaptive Spine** | Canonical operational truth |
-| **Spine Cache** | Disposable acceleration state — Hot Entity 360, Hydration Views, Context Bundles |
-| **Twin Memory** | Durable AI and user continuity — Preferences, Learned context, Memory summaries |
-| **Twin Session Logs** | Interaction history — Conversations, Tool calls, Session state, Context lifecycle |
-| **Twin Audit Logs** | AI accountability — Intent, Model identity, Policy decisions, Approval lineage |
-| **Knowledge** | Semantic retrieval — Document chunks, Embeddings, Semantic indexes, Graph context |
-| **Blobs** | Binary and raw artifacts — Files, Attachments, Evidence, Exports |
-| **Sync State** | Convergence progress — Cursors, Checkpoints, Pending mutations, DLQ, Conflict state |
-| **Config State** | Tenant runtime choices — Compiled configuration, Composition rules, Policies |
-| **Ephemeral Runtime** | Temporary coordination — Locks, Leases, Rate limits, Agent scratch state |
+| Plane                 | Ownership                                                                           |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| **Adaptive Spine**    | Canonical operational truth                                                         |
+| **Spine Cache**       | Disposable acceleration state — Hot Entity 360, Hydration Views, Context Bundles    |
+| **Twin Memory**       | Durable AI and user continuity — Preferences, Learned context, Memory summaries     |
+| **Twin Session Logs** | Interaction history — Conversations, Tool calls, Session state, Context lifecycle   |
+| **Twin Audit Logs**   | AI accountability — Intent, Model identity, Policy decisions, Approval lineage      |
+| **Knowledge**         | Semantic retrieval — Document chunks, Embeddings, Semantic indexes, Graph context   |
+| **Blobs**             | Binary and raw artifacts — Files, Attachments, Evidence, Exports                    |
+| **Sync State**        | Convergence progress — Cursors, Checkpoints, Pending mutations, DLQ, Conflict state |
+| **Config State**      | Tenant runtime choices — Compiled configuration, Composition rules, Policies        |
+| **Ephemeral Runtime** | Temporary coordination — Locks, Leases, Rate limits, Agent scratch state            |
 
 Identity and Secrets, Telemetry, Queues, Events, Billing, Entitlements, Deployment, and Platform Administration operate as cross-cutting infrastructure planes.
 
@@ -473,11 +473,11 @@ USER DECIDES
 
 ### The Three Companion Stores
 
-| Store | Contents |
-|---|---|
-| **Twin Memory** | Durable AI continuity, user preferences, learned context, what the user cares about, how the user works, what patterns the user responds to |
-| **Session Logs** | Conversations, tool calls, session state, context lifecycle, what was suggested and what was done |
-| **Twin Audit Logs** | Model / agent identity, intent, policy decision, approval lineage, full accountability trail |
+| Store               | Contents                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Twin Memory**     | Durable AI continuity, user preferences, learned context, what the user cares about, how the user works, what patterns the user responds to |
+| **Session Logs**    | Conversations, tool calls, session state, context lifecycle, what was suggested and what was done                                           |
+| **Twin Audit Logs** | Model / agent identity, intent, policy decision, approval lineage, full accountability trail                                                |
 
 AI Connectors feed intelligence into Twin, Specialist Agents, Hermes AI Tasks, and Synthesis / Embedding / Reasoning. Models remain replaceable. Continuity persists outside the model.
 
@@ -522,6 +522,7 @@ Every department works across a different combination of tools, data, memory, an
 **The Workbench reads and writes to Salesforce without opening Salesforce.** The API Connector handles authentication, schema mapping, and bidirectional sync. The user sees a composed field view and performs actions. The sync engine converges with the CRM according to policy.
 
 **Twin Behavior:**
+
 - Surfaces renewal risk when deal stage stalls beyond normal duration
 - Suggests next-best-action based on deal stage, competitor presence, and historical win patterns
 - Drafts follow-up emails using communication history and deal context
@@ -549,6 +550,7 @@ Every department works across a different combination of tools, data, memory, an
 - Create and manage CTA (calls to action)
 
 **Twin Behavior:**
+
 - Auto-generates QBR decks from cross-tool context (CRM + Support + Product + Billing)
 - Predicts churn risk based on usage decline, support sentiment, and communication gaps
 - Suggests intervention playbooks based on similar account patterns
@@ -577,6 +579,7 @@ Every department works across a different combination of tools, data, memory, an
 **The user handles support tickets alongside the account context, billing state, product usage, and communication history — all on one Workbench surface.**
 
 **Twin Behavior:**
+
 - Suggests ticket responses based on similar resolved tickets and knowledge base content
 - Surfaces relevant documentation and runbooks for the current issue
 - Detects escalation signals from sentiment analysis
@@ -604,6 +607,7 @@ Every department works across a different combination of tools, data, memory, an
 **Communication is not a separate tool the user opens. Communication is an action available on the Workbench. The user composes and sends from the same surface where they review account context.**
 
 **Twin Behavior:**
+
 - Drafts communication based on the entity context, the user's voice, and the history of interactions
 - Suggests when to send a message based on engagement patterns
 - Surfaces the best channel for reaching a contact based on response history
@@ -630,6 +634,7 @@ Every department works across a different combination of tools, data, memory, an
 - Manage subscription lifecycle (trial, active, paused, cancelled)
 
 **Twin Behavior:**
+
 - Surfaces billing anomalies (unexpected churn, payment failures, downgrade signals)
 - Suggests renewal pricing based on usage trends and comparable accounts
 - Drafts payment reminder emails with context about the account relationship
@@ -656,6 +661,7 @@ Every department works across a different combination of tools, data, memory, an
 - Map product usage to account health and renewal risk
 
 **Twin Behavior:**
+
 - Surfaces feature requests that correlate with churn risk
 - Recommends which product feedback to escalate based on revenue impact
 - Suggests product updates to communicate to specific account segments
@@ -679,6 +685,7 @@ Every department works across a different combination of tools, data, memory, an
 - View sprint progress alongside customer commitments
 
 **Twin Behavior:**
+
 - Surfaces engineering issues that affect at-risk accounts
 - Correlates incident reports with support ticket spikes
 - Drafts customer-facing incident communications
@@ -703,6 +710,7 @@ Every department works across a different combination of tools, data, memory, an
 - Track brand mentions and sentiment
 
 **Twin Behavior:**
+
 - Suggests content topics based on support trends and product feedback
 - Recommends campaign targeting based on account segmentation
 - Drafts marketing copy using brand voice and historical performance
@@ -727,6 +735,7 @@ Every department works across a different combination of tools, data, memory, an
 - View departmental spend
 
 **Twin Behavior:**
+
 - Surfaces cash flow risks and unusual spend patterns
 - Suggests budget reallocations based on departmental performance
 - Drafts vendor negotiation talking points based on contract history
@@ -751,6 +760,7 @@ Every department works across a different combination of tools, data, memory, an
 - Manage employee records and updates
 
 **Twin Behavior:**
+
 - Suggests candidate outreach based on role requirements and market data
 - Drafts offer letters using compensation policy and candidate context
 - Surfaces candidates at risk of dropping out based on communication gaps
@@ -774,6 +784,7 @@ Every department works across a different combination of tools, data, memory, an
 - Handle NDA and DPA workflows
 
 **Twin Behavior:**
+
 - Surfaces upcoming contract renewals and suggests negotiation strategy
 - Drafts contract summaries and risk assessments
 - Alerts when vendor contracts auto-renew without review
@@ -795,6 +806,7 @@ Every department works across a different combination of tools, data, memory, an
 - Drill into entity-level detail from aggregate views
 
 **Twin Behavior:**
+
 - Generates narrative summaries of dashboards and metrics
 - Surfaces anomalies and trends in cross-departmental data
 - Suggests new metrics based on business goals
@@ -816,6 +828,7 @@ Every department works across a different combination of tools, data, memory, an
 - Create and manage runbooks and playbooks
 
 **Twin Behavior:**
+
 - Drafts meeting summaries from session context
 - Surfaces decisions that may need revisiting based on changed conditions
 - Tracks OKR alignment across departments
@@ -836,6 +849,7 @@ Every department works across a different combination of tools, data, memory, an
 - Surface relevant knowledge in the current context
 
 **Twin Behavior:**
+
 - Automatically surfaces relevant knowledge entries based on the current entity and user action
 - Suggests documentation updates when processes change
 - Identifies knowledge gaps based on recurring questions
@@ -855,6 +869,7 @@ Every department works across a different combination of tools, data, memory, an
 - Prepare board materials from cross-departmental data
 
 **Twin Behavior:**
+
 - Drafts investor updates from revenue, product, and operational metrics
 - Surfaces investor engagement signals
 - Recommends investor outreach timing and content
@@ -936,16 +951,16 @@ Different capabilities have different sync contracts. The capability definition 
 
 User intent or Twin intent enters the Capability Fabric. The Capability Fabric identifies available execution possibilities.
 
-| Path | Purpose |
-|---|---|
-| **Tool → Tool** | Move, transform, enrich, or coordinate information between tools |
-| **Memory Fetch** | Retrieve relevant operational or continuity memory |
-| **MCP Invocation** | Invoke a discovered MCP tool or resource through its protocol contract |
-| **Agent → Agent** | Delegate specialized work between Twins, agents, or domain workers |
-| **API Connector Action** | Read or write through an established operational system connection |
-| **API Wrapper Capability** | Invoke an IW capability created around an endpoint, function, service, or workflow |
-| **Local Execution** | Perform a capability against local Workbench or runtime state |
-| **AI Execution** | Use an AI Connector for reasoning, synthesis, embeddings, multimodal analysis, or specialized intelligence |
+| Path                       | Purpose                                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Tool → Tool**            | Move, transform, enrich, or coordinate information between tools                                           |
+| **Memory Fetch**           | Retrieve relevant operational or continuity memory                                                         |
+| **MCP Invocation**         | Invoke a discovered MCP tool or resource through its protocol contract                                     |
+| **Agent → Agent**          | Delegate specialized work between Twins, agents, or domain workers                                         |
+| **API Connector Action**   | Read or write through an established operational system connection                                         |
+| **API Wrapper Capability** | Invoke an IW capability created around an endpoint, function, service, or workflow                         |
+| **Local Execution**        | Perform a capability against local Workbench or runtime state                                              |
+| **AI Execution**           | Use an AI Connector for reasoning, synthesis, embeddings, multimodal analysis, or specialized intelligence |
 
 The Capability Registry describes: Capability identity, Intent, Input schema, Output schema, Authority, Risk, Evidence requirements, Execution mode, Sync mode, Provider dependency.
 
@@ -1085,39 +1100,39 @@ REPEAT           the connected surface continuously evolves
 
 ## The Platform Planes
 
-| Plane | Canonical Responsibility |
-|---|---|
-| **Configuration Manager** | Defines how the tenant operates |
-| **Integration Manager** | Connects and discovers the tenant ecosystem |
-| **Activation Bridge** | Compiles configuration + connections + user context into an active workspace |
-| **Pipeline** | Converts provider activity into canonical operational state |
-| **Adaptive Spine** | Owns canonical operational truth and creates the governed context network |
-| **Spine Cache** | Accelerates hydration and derived views |
-| **Knowledge** | Owns semantic retrieval representations |
-| **Blobs** | Owns files, raw artifacts, and evidence |
-| **User Workbench** | Department hub composing cross-tool fields, data, memory, and capabilities |
-| **Twin** | Reasons, retrieves, plans, delegates, proposes — always present, always contextual |
-| **Twin Memory** | Owns durable AI/user continuity |
-| **Session Logs** | Own interaction and runtime session history |
-| **Twin Audit Logs** | Own AI accountability and lineage |
-| **Capability Fabric** | Resolves how an intent can be performed |
-| **Governance Engine** | Resolves whether and under whose authority it may be performed |
-| **Hermes** | Orchestrates execution |
-| **Sync Engine** | Controls system convergence |
-| **Continuity Pipeline** | Converts outcomes back into persistent operational memory |
+| Plane                     | Canonical Responsibility                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| **Configuration Manager** | Defines how the tenant operates                                                    |
+| **Integration Manager**   | Connects and discovers the tenant ecosystem                                        |
+| **Activation Bridge**     | Compiles configuration + connections + user context into an active workspace       |
+| **Pipeline**              | Converts provider activity into canonical operational state                        |
+| **Adaptive Spine**        | Owns canonical operational truth and creates the governed context network          |
+| **Spine Cache**           | Accelerates hydration and derived views                                            |
+| **Knowledge**             | Owns semantic retrieval representations                                            |
+| **Blobs**                 | Owns files, raw artifacts, and evidence                                            |
+| **User Workbench**        | Department hub composing cross-tool fields, data, memory, and capabilities         |
+| **Twin**                  | Reasons, retrieves, plans, delegates, proposes — always present, always contextual |
+| **Twin Memory**           | Owns durable AI/user continuity                                                    |
+| **Session Logs**          | Own interaction and runtime session history                                        |
+| **Twin Audit Logs**       | Own AI accountability and lineage                                                  |
+| **Capability Fabric**     | Resolves how an intent can be performed                                            |
+| **Governance Engine**     | Resolves whether and under whose authority it may be performed                     |
+| **Hermes**                | Orchestrates execution                                                             |
+| **Sync Engine**           | Controls system convergence                                                        |
+| **Continuity Pipeline**   | Converts outcomes back into persistent operational memory                          |
 
 ## Cross-Cutting Infrastructure
 
-| Infrastructure Layer | Concerns |
-|---|---|
-| **Identity + Secrets** | OAuth, API Keys, Service Identity, Delegated Authority, RBAC |
-| **Config State** | Tenant Config, Provider Selection, Composition Rules, Sync Policy |
-| **Ephemeral Runtime** | Locks, Leases, Agent Scratch State, Rate Limits, Temporary Context |
-| **Queues + Events** | Ingestion, Capability Jobs, Agent Jobs, Sync Jobs, Promotion Events |
-| **Observability** | Metrics, Traces, Errors, Model Usage, Capability Latency, Sync Health |
-| **Deployment + Runtime** | Edge, Workers, Containers, Local Runtime, Regional Compute |
-| **Billing + Entitlements** | Plan, Usage, Model Spend, Capability Access, Limits |
-| **Admin + Operations** | Tenant Control, Runtime Health, Replay, DLQ, Policy Inspection |
+| Infrastructure Layer       | Concerns                                                              |
+| -------------------------- | --------------------------------------------------------------------- |
+| **Identity + Secrets**     | OAuth, API Keys, Service Identity, Delegated Authority, RBAC          |
+| **Config State**           | Tenant Config, Provider Selection, Composition Rules, Sync Policy     |
+| **Ephemeral Runtime**      | Locks, Leases, Agent Scratch State, Rate Limits, Temporary Context    |
+| **Queues + Events**        | Ingestion, Capability Jobs, Agent Jobs, Sync Jobs, Promotion Events   |
+| **Observability**          | Metrics, Traces, Errors, Model Usage, Capability Latency, Sync Health |
+| **Deployment + Runtime**   | Edge, Workers, Containers, Local Runtime, Regional Compute            |
+| **Billing + Entitlements** | Plan, Usage, Model Spend, Capability Access, Limits                   |
+| **Admin + Operations**     | Tenant Control, Runtime Health, Replay, DLQ, Policy Inspection        |
 
 ---
 

@@ -1,6 +1,5 @@
 # IntegrateWise Strategic Action Plan
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Based On**: Complete deep excavation of 335K LOC codebase  
@@ -12,6 +11,7 @@
 ## The Situation
 
 You have a **complete, production-scale platform** but it's architecturally separated:
+
 - **Frontend** (apps/live): Beautiful UI, deployed on Vercel, returns mock data
 - **Backend** (services/): 27 services, fully functional, undeployed
 - **Packages** (30+): Capability Fabric, Memory, Twin, Connectors all built
@@ -26,6 +26,7 @@ A single user action that flows through **all three Life Cycles**:
 ### Action: User clicks "Sell Deal" capability
 
 ### LC1 (Work Surface):
+
 ```
 1. Frontend: User on /capabilities page
 2. Clicks "Sell Deal"
@@ -35,6 +36,7 @@ A single user action that flows through **all three Life Cycles**:
 ```
 
 ### LC2 (Silent Partner):
+
 ```
 Behind the scenes:
 - Twin generates recommendation
@@ -43,6 +45,7 @@ Behind the scenes:
 ```
 
 ### LC3 (Connected Fabric):
+
 ```
 - System queries Salesforce for account data
 - Signals engine highlights deal risks
@@ -66,19 +69,20 @@ Behind the scenes:
    - OR configure for staging environment
 
 2. **Update API Route** (30 min)
+
    ```typescript
    // apps/live/app/api/capabilities/execute/route.ts
-   
+
    // Current: returns mock data
    // Update to: call services/gateway endpoint
    const response = await fetch(`${GATEWAY_URL}/capabilities/execute`, {
-     method: 'POST',
+     method: "POST",
      headers: {
-       'Authorization': `Bearer ${session.idToken}`,
-       'Content-Type': 'application/json',
+       Authorization: `Bearer ${session.idToken}`,
+       "Content-Type": "application/json",
      },
      body: JSON.stringify({
-       capabilityId: 'sell-deal',
+       capabilityId: "sell-deal",
        entityId,
        context,
      }),
@@ -103,6 +107,7 @@ Behind the scenes:
 **What**: Actually execute the capability through the stack
 
 **Components Involved**:
+
 - services/gateway → routes request
 - packages/core/capability-registry → looks up "Sell Deal"
 - packages/core/capability-context → assembles data from Spine
@@ -136,6 +141,7 @@ Behind the scenes:
 **What**: Record to memory system and update Twin
 
 **Components**:
+
 - services/hermes (memory)
 - services/twin-orchestrator (Twin)
 - packages/hermes-spine-memory
@@ -143,16 +149,17 @@ Behind the scenes:
 **Steps**:
 
 1. **After Capability Executes**:
+
    ```typescript
    // In capability execution response
    await memory.record({
-     type: 'capability_execution',
-     capabilityId: 'sell-deal',
-     result: { dealId: '...' },
+     type: "capability_execution",
+     capabilityId: "sell-deal",
+     result: { dealId: "..." },
      userId,
      timestamp,
    });
-   
+
    await twin.update({
      userId,
      newContext: { recentDeal: dealId },
@@ -174,6 +181,7 @@ Behind the scenes:
 
 1. **Add /customer-zero route** to apps/live
 2. **Create interactive flow**:
+
    ```
    Step 1: View available capabilities (/api/capabilities/discover)
    Step 2: Click "Sell Deal"
@@ -193,12 +201,14 @@ Behind the scenes:
 ## Priority: Focus Only On Sell Deal
 
 **Don't try to**:
+
 - Wire all 24 capabilities
 - Connect all 27 services
 - Build entire memory pipeline
 - Create full Twin
 
 **Do try to**:
+
 - Make ONE capability work end-to-end
 - Call ONE external system (Salesforce)
 - Record ONE memory entry
@@ -211,21 +221,25 @@ Behind the scenes:
 ## What Each Service Needs
 
 ### services/gateway
+
 - ✅ Has routing table to other services
 - ❌ Needs to know about apps/live endpoints
 - Action: Check `services/gateway/src/routes.ts`
 
 ### services/intelligence
+
 - ✅ Has AI pipeline
 - ❌ Needs LLM credentials
 - Action: Check `.env` or config
 
 ### services/connector
+
 - ✅ Has 80+ integration templates
 - ❌ Might need Salesforce OAuth setup
 - Action: Check `services/connector/src/integrations/salesforce.ts`
 
 ### services/hermes
+
 - ✅ Has memory recording
 - ❌ Needs database connection
 - Action: Check Supabase integration
@@ -235,21 +249,25 @@ Behind the scenes:
 ## Immediate Next Steps
 
 ### Day 1 (Now):
+
 1. Read `services/gateway/src/routes.ts` - understand routing
 2. Find Sell Deal capability definition
 3. Trace where it routes for execution
 
 ### Day 2:
+
 1. Update apps/live/api/capabilities/execute to call gateway
 2. Deploy gateway (or set up local)
 3. Test request flow
 
 ### Day 3:
+
 1. Fix any missing service-to-service wiring
 2. Test full execution
 3. Check Salesforce updated
 
 ### Day 4:
+
 1. Add memory recording
 2. Check Twin updated
 3. Create /customer-zero page
@@ -291,11 +309,13 @@ Once Customer Zero works:
 ## Why This Matters
 
 Right now:
+
 - Beautiful frontend ✓
 - Powerful backend ✓
 - But they don't talk ✗
 
 After Customer Zero:
+
 - Beautiful frontend ✓
 - Powerful backend ✓
 - Talking together ✓

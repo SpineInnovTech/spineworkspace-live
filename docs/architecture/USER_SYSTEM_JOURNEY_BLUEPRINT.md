@@ -8,6 +8,7 @@
 **Companion doctrines:** [WORKBENCH_DOCTRINE.md](WORKBENCH_DOCTRINE.md), [DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md](DETAILED_USER_FLOWS_AND_SYSTEM_PATHS.md)
 
 **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+
 > This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
 
 ---
@@ -183,7 +184,7 @@ const LAYER_MODULES = {
   governance,
 };
 const withLayerModules = (map) => ({ ...map, ...LAYER_MODULES });
-````
+```
 
 5. L4–L7 all wrap content in the common `LayerShell` (consistent header, badge "L4"/"L5"/"L6"/"L7", system wire label, design tokens).
 

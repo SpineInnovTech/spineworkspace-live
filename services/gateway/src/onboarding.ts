@@ -1,48 +1,48 @@
 /**
  * Onboarding Service
- * 
+ *
  * Handles the flow: OAuth callback → role selection → connector approval → workspace redirect
- * 
+ *
  * This is called from auth.ts after successful OAuth (Google/GitHub).
  * It determines whether this is a NEW user or EXISTING user and routes appropriately.
  */
 
-import type { Env } from "./index"
+import type { Env } from "./index";
 
 export interface OnboardingContext {
-  userId: string
-  email: string
-  name: string
-  tenantId: string
-  isNewUser: boolean
-  createdAt: string
+  userId: string;
+  email: string;
+  name: string;
+  tenantId: string;
+  isNewUser: boolean;
+  createdAt: string;
 }
 
 export interface RoleOption {
-  role: string
-  label: string
-  description: string
-  suggestedConnectors: string[]
-  defaultDomain: string
-  defaultView: string
+  role: string;
+  label: string;
+  description: string;
+  suggestedConnectors: string[];
+  defaultDomain: string;
+  defaultView: string;
 }
 
 export interface ConnectorOption {
-  id: string
-  name: string
-  category: "crm" | "enrichment" | "accounting" | "communications" | "analytics"
-  description: string
-  icon: string
-  tier: "free" | "starter" | "pro" | "enterprise"
+  id: string;
+  name: string;
+  category: "crm" | "enrichment" | "accounting" | "communications" | "analytics";
+  description: string;
+  icon: string;
+  tier: "free" | "starter" | "pro" | "enterprise";
 }
 
 export interface OnboardingWizardConfig {
-  step: number // 1: role selection, 2: connector selection, 3: review
-  roles: RoleOption[]
-  connectors: ConnectorOption[]
-  suggestedConnectorsForRole: string[]
-  selectedRole?: string
-  selectedConnectors?: string[]
+  step: number; // 1: role selection, 2: connector selection, 3: review
+  roles: RoleOption[];
+  connectors: ConnectorOption[];
+  suggestedConnectorsForRole: string[];
+  selectedRole?: string;
+  selectedConnectors?: string[];
 }
 
 /**
@@ -59,9 +59,9 @@ export async function userExistsInTenant(
       "SELECT id FROM users WHERE email = ? AND tenant_id = ? AND onboarding_completed_at IS NOT NULL"
     )
     .bind(email, tenantId)
-    .first()
+    .first();
 
-  return !!result
+  return !!result;
 }
 
 /**
@@ -74,16 +74,14 @@ export async function getOrCreateUser(
   name: string,
   tenantId: string
 ): Promise<OnboardingContext> {
-  const now = new Date().toISOString()
-  const userId = `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  const now = new Date().toISOString();
+  const userId = `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
   // Check if user exists
   const existing = await db
-    .prepare(
-      "SELECT id, created_at FROM users WHERE email = ? AND tenant_id = ?"
-    )
+    .prepare("SELECT id, created_at FROM users WHERE email = ? AND tenant_id = ?")
     .bind(email, tenantId)
-    .first<{ id: string; created_at: string }>()
+    .first<{ id: string; created_at: string }>();
 
   if (existing) {
     return {
@@ -93,7 +91,7 @@ export async function getOrCreateUser(
       tenantId,
       isNewUser: false,
       createdAt: existing.created_at,
-    }
+    };
   }
 
   // Create new user
@@ -103,7 +101,7 @@ export async function getOrCreateUser(
        VALUES (?, ?, ?, ?, ?, ?)`
     )
     .bind(userId, email, name, tenantId, now, now)
-    .run()
+    .run();
 
   return {
     userId,
@@ -112,7 +110,7 @@ export async function getOrCreateUser(
     tenantId,
     isNewUser: true,
     createdAt: now,
-  }
+  };
 }
 
 /**
@@ -201,16 +199,14 @@ export async function getAvailableRoles(): Promise<RoleOption[]> {
       defaultDomain: "integratewise-apac",
       defaultView: "executive",
     },
-  ]
+  ];
 }
 
 /**
  * Get available connectors for selection
  * Filtered by subscription tier
  */
-export async function getAvailableConnectors(
-  tier: string = "starter"
-): Promise<ConnectorOption[]> {
+export async function getAvailableConnectors(tier: string = "starter"): Promise<ConnectorOption[]> {
   const allConnectors: ConnectorOption[] = [
     {
       id: "salesforce",
@@ -332,7 +328,7 @@ export async function getAvailableConnectors(
       icon: "google-analytics",
       tier: "pro",
     },
-  ]
+  ];
 
   // Filter by tier
   const tierHierarchy: Record<string, number> = {
@@ -340,13 +336,11 @@ export async function getAvailableConnectors(
     starter: 1,
     pro: 2,
     enterprise: 3,
-  }
+  };
 
-  const userTierLevel = tierHierarchy[tier] || 0
+  const userTierLevel = tierHierarchy[tier] || 0;
 
-  return allConnectors.filter(
-    (c) => tierHierarchy[c.tier] <= userTierLevel
-  )
+  return allConnectors.filter((c) => tierHierarchy[c.tier] <= userTierLevel);
 }
 
 /**
@@ -360,7 +354,7 @@ export async function completeOnboarding(
   selectedRole: string,
   selectedConnectors: string[]
 ): Promise<boolean> {
-  const now = new Date().toISOString()
+  const now = new Date().toISOString();
 
   try {
     // Update user profile with role
@@ -371,7 +365,7 @@ export async function completeOnboarding(
          WHERE id = ? AND tenant_id = ?`
       )
       .bind(selectedRole, now, now, userId, tenantId)
-      .run()
+      .run();
 
     // Store connector selections in tenant_spine_config
     await db
@@ -381,7 +375,7 @@ export async function completeOnboarding(
          VALUES (?, ?, 'starter', ?)`
       )
       .bind(tenantId, JSON.stringify(selectedConnectors), now)
-      .run()
+      .run();
 
     // Log onboarding event
     await db
@@ -396,12 +390,12 @@ export async function completeOnboarding(
         JSON.stringify({ role: selectedRole, connectors: selectedConnectors }),
         now
       )
-      .run()
+      .run();
 
-    return true
+    return true;
   } catch (error) {
-    console.error("[Onboarding] Failed to complete:", error)
-    return false
+    console.error("[Onboarding] Failed to complete:", error);
+    return false;
   }
 }
 
@@ -413,12 +407,12 @@ export async function getOnboardingWizardConfig(
   step: number,
   selectedRole?: string
 ): Promise<OnboardingWizardConfig> {
-  const roles = await getAvailableRoles()
-  const connectors = await getAvailableConnectors("starter")
+  const roles = await getAvailableRoles();
+  const connectors = await getAvailableConnectors("starter");
 
   const suggestedConnectorsForRole = selectedRole
-    ? (roles.find((r) => r.role === selectedRole)?.suggestedConnectors || [])
-    : []
+    ? roles.find((r) => r.role === selectedRole)?.suggestedConnectors || []
+    : [];
 
   return {
     step,
@@ -427,5 +421,5 @@ export async function getOnboardingWizardConfig(
     suggestedConnectorsForRole,
     selectedRole,
     selectedConnectors: [],
-  }
+  };
 }

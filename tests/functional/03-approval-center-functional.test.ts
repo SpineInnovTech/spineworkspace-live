@@ -5,7 +5,12 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { isValidTransition, ALLOWED_TRANSITIONS, HANDOFF_STATES, type HandoffState } from "../../packages/types/src/handoff";
+import {
+  isValidTransition,
+  ALLOWED_TRANSITIONS,
+  HANDOFF_STATES,
+  type HandoffState,
+} from "../../packages/types/src/handoff";
 
 describe("Functional: State Machine Transitions", () => {
   it("PROPOSED → APPROVED is valid", () => {
@@ -37,7 +42,14 @@ describe("Functional: State Machine Transitions", () => {
   });
 
   it("any non-terminal state → CANCELLED is valid (manual cancel)", () => {
-    const nonTerminal: HandoffState[] = ["PROPOSED", "APPROVED", "EXECUTING", "AWAITING_OUTCOME", "COMPLETED", "FAILED"];
+    const nonTerminal: HandoffState[] = [
+      "PROPOSED",
+      "APPROVED",
+      "EXECUTING",
+      "AWAITING_OUTCOME",
+      "COMPLETED",
+      "FAILED",
+    ];
     for (const state of nonTerminal) {
       expect(isValidTransition(state, "CANCELLED")).toBe(true);
     }

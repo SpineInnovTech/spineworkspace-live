@@ -1,15 +1,24 @@
 /**
  * Enhanced Intelligence Overlay — Wired to Gateway Signals
- * 
+ *
  * L2 Cognitive Layer: Never inline with L1, accessed via deliberate triggers.
  * Shows real signals, risks, and opportunities from Platform Spine.
  */
 
 import { useState, useEffect } from "react";
 import {
-  X, Maximize2, Minimize2, Network, Activity,
-  AlertCircle, TrendingUp, Eye, Brain, Sparkles,
-  Search, RefreshCw
+  X,
+  Maximize2,
+  Minimize2,
+  Network,
+  Activity,
+  AlertCircle,
+  TrendingUp,
+  Eye,
+  Brain,
+  Sparkles,
+  Search,
+  RefreshCw,
 } from "lucide-react";
 import { useGateway } from "@integratewise/gateway-sdk";
 
@@ -38,21 +47,21 @@ export function EnhancedIntelligenceOverlay({
   const [activeTab, setActiveTab] = useState<IntelTab>("signals");
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
-  
+
   const { getSignals } = useGateway();
   const [signals, setSignals] = useState<any[]>([]);
 
   // Load signals from Gateway
   useEffect(() => {
     if (!isOpen || !orgId) return;
-    
+
     setLoading(true);
     getSignals(orgId, userId)
-      .then(data => {
+      .then((data) => {
         setSignals(data || []);
         setLoading(false);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error("[v0] Failed to load signals:", err);
         setLoading(false);
       });
@@ -119,14 +128,13 @@ export function EnhancedIntelligenceOverlay({
           className="flex-shrink-0 px-3 py-2 flex gap-1 overflow-x-auto"
           style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
         >
-          {tabs.map(tab => (
+          {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors"
               style={{
-                backgroundColor:
-                  activeTab === tab.id ? "rgba(0,188,212,0.15)" : "transparent",
+                backgroundColor: activeTab === tab.id ? "rgba(0,188,212,0.15)" : "transparent",
                 color: activeTab === tab.id ? "#00BCD4" : "rgba(255,255,255,0.5)",
                 fontWeight: activeTab === tab.id ? 600 : 400,
               }}
@@ -150,9 +158,7 @@ export function EnhancedIntelligenceOverlay({
             <>
               {activeTab === "signals" && <SignalsTab signals={signals} />}
               {activeTab === "risks" && <RisksTab signals={signals} />}
-              {activeTab === "opportunities" && (
-                <OpportunitiesTab signals={signals} />
-              )}
+              {activeTab === "opportunities" && <OpportunitiesTab signals={signals} />}
               {activeTab === "spine" && <SpineTab />}
             </>
           )}
@@ -185,24 +191,15 @@ function SignalsTab({ signals }: { signals: any[] }) {
               <h4 className="text-sm text-white font-medium">
                 {signal.title || `Signal ${i + 1}`}
               </h4>
-              <span
-                className="text-[10px] font-mono"
-                style={{ color: "#00BCD4" }}
-              >
+              <span className="text-[10px] font-mono" style={{ color: "#00BCD4" }}>
                 {signal.confidence || 85}%
               </span>
             </div>
-            <p
-              className="text-[11px] leading-relaxed"
-              style={{ color: "rgba(255,255,255,0.6)" }}
-            >
+            <p className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>
               {signal.description || "No description available"}
             </p>
             {signal.source && (
-              <p
-                className="text-[10px] mt-2"
-                style={{ color: "rgba(255,255,255,0.3)" }}
-              >
+              <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
                 From: {signal.source}
               </p>
             )}
@@ -216,9 +213,7 @@ function SignalsTab({ signals }: { signals: any[] }) {
             border: "1px solid rgba(255,255,255,0.06)",
           }}
         >
-          <p style={{ color: "rgba(255,255,255,0.4)" }}>
-            No signals available yet
-          </p>
+          <p style={{ color: "rgba(255,255,255,0.4)" }}>No signals available yet</p>
         </div>
       )}
     </div>
@@ -227,7 +222,7 @@ function SignalsTab({ signals }: { signals: any[] }) {
 
 // Risks Tab: Risk signals
 function RisksTab({ signals }: { signals: any[] }) {
-  const riskSignals = signals.filter(s => s.type === "risk").slice(0, 10);
+  const riskSignals = signals.filter((s) => s.type === "risk").slice(0, 10);
 
   return (
     <div className="space-y-3">
@@ -254,14 +249,9 @@ function RisksTab({ signals }: { signals: any[] }) {
               >
                 {risk.severity || "HIGH"}
               </span>
-              <span className="text-xs text-white font-medium">
-                {risk.title}
-              </span>
+              <span className="text-xs text-white font-medium">{risk.title}</span>
             </div>
-            <p
-              className="text-[11px] leading-relaxed"
-              style={{ color: "rgba(255,255,255,0.6)" }}
-            >
+            <p className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>
               {risk.description}
             </p>
             <button
@@ -283,9 +273,7 @@ function RisksTab({ signals }: { signals: any[] }) {
             border: "1px solid rgba(255,255,255,0.06)",
           }}
         >
-          <p style={{ color: "rgba(255,255,255,0.4)" }}>
-            No active risks detected
-          </p>
+          <p style={{ color: "rgba(255,255,255,0.4)" }}>No active risks detected</p>
         </div>
       )}
     </div>
@@ -294,9 +282,7 @@ function RisksTab({ signals }: { signals: any[] }) {
 
 // Opportunities Tab: Growth signals
 function OpportunitiesTab({ signals }: { signals: any[] }) {
-  const opportunitySignals = signals
-    .filter(s => s.type === "opportunity")
-    .slice(0, 10);
+  const opportunitySignals = signals.filter((s) => s.type === "opportunity").slice(0, 10);
 
   return (
     <div className="space-y-3">
@@ -317,10 +303,7 @@ function OpportunitiesTab({ signals }: { signals: any[] }) {
               <TrendingUp className="w-4 h-4" style={{ color: "#00C853" }} />
               <span className="text-xs text-white font-medium">{opp.title}</span>
             </div>
-            <p
-              className="text-[11px] leading-relaxed"
-              style={{ color: "rgba(255,255,255,0.6)" }}
-            >
+            <p className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>
               {opp.description}
             </p>
             <button
@@ -342,9 +325,7 @@ function OpportunitiesTab({ signals }: { signals: any[] }) {
             border: "1px solid rgba(255,255,255,0.06)",
           }}
         >
-          <p style={{ color: "rgba(255,255,255,0.4)" }}>
-            No opportunities identified yet
-          </p>
+          <p style={{ color: "rgba(255,255,255,0.4)" }}>No opportunities identified yet</p>
         </div>
       )}
     </div>
@@ -367,13 +348,8 @@ function SpineTab() {
         }}
       >
         <div className="text-center">
-          <Network
-            className="w-8 h-8 mx-auto mb-2"
-            style={{ color: "rgba(255,255,255,0.2)" }}
-          />
-          <p style={{ color: "rgba(255,255,255,0.4)" }}>
-            Entity graph visualization coming soon
-          </p>
+          <Network className="w-8 h-8 mx-auto mb-2" style={{ color: "rgba(255,255,255,0.2)" }} />
+          <p style={{ color: "rgba(255,255,255,0.4)" }}>Entity graph visualization coming soon</p>
         </div>
       </div>
     </div>

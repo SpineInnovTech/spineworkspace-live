@@ -55,15 +55,17 @@ app.get("/api/billing/subscription", async (c) => {
   try {
     const sub = await c.env.DB.prepare(
       "SELECT * FROM tenant_subscriptions WHERE tenant_id = ? ORDER BY activated_at DESC LIMIT 1"
-    ).bind(tenantId).first();
+    )
+      .bind(tenantId)
+      .first();
 
     if (!sub) {
       return c.json({ success: true, data: null, status: "none" });
     }
 
-    const sku = await c.env.DB.prepare(
-      "SELECT * FROM product_skus WHERE id = ?"
-    ).bind(sub.sku_id).first();
+    const sku = await c.env.DB.prepare("SELECT * FROM product_skus WHERE id = ?")
+      .bind(sub.sku_id)
+      .first();
 
     return c.json({
       success: true,
@@ -86,7 +88,9 @@ app.get("/api/billing/entitlements", async (c) => {
   try {
     const sub = await c.env.DB.prepare(
       "SELECT sku_id FROM tenant_subscriptions WHERE tenant_id = ? AND status = 'active' ORDER BY activated_at DESC LIMIT 1"
-    ).bind(tenantId).first();
+    )
+      .bind(tenantId)
+      .first();
 
     if (!sub) {
       // Free tier defaults
@@ -102,7 +106,9 @@ app.get("/api/billing/entitlements", async (c) => {
 
     const sku = await c.env.DB.prepare(
       "SELECT tier, features, limits FROM product_skus WHERE id = ?"
-    ).bind(sub.sku_id).first();
+    )
+      .bind(sub.sku_id)
+      .first();
 
     return c.json({
       success: true,
@@ -126,7 +132,9 @@ app.get("/api/billing/invoices", async (c) => {
   try {
     const result = await c.env.DB.prepare(
       "SELECT * FROM payment_transactions WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 100"
-    ).bind(tenantId).all();
+    )
+      .bind(tenantId)
+      .all();
 
     return c.json({ success: true, data: result.results || [] });
   } catch (err: any) {
@@ -146,7 +154,9 @@ app.get("/api/billing/checkout", async (c) => {
   try {
     const sku = await c.env.DB.prepare(
       "SELECT * FROM product_skus WHERE id = ? AND status = 'active'"
-    ).bind(skuId).first();
+    )
+      .bind(skuId)
+      .first();
 
     if (!sku) return c.json({ error: "Plan not found" }, 404);
 
@@ -158,7 +168,8 @@ app.get("/api/billing/checkout", async (c) => {
 
     // In production, call Stripe API to create checkout session
     // For now, return the price ID and a mock checkout URL
-    const baseUrl = c.env.CHECKOUT_RETURN_URL || "https://integratewise-platform.pages.dev/dashboard";
+    const baseUrl =
+      c.env.CHECKOUT_RETURN_URL || "https://integratewise-platform.pages.dev/dashboard";
     return c.json({
       success: true,
       data: {
@@ -184,7 +195,9 @@ app.post("/api/billing/subscribe", async (c) => {
   try {
     const sku = await c.env.DB.prepare(
       "SELECT * FROM product_skus WHERE id = ? AND status = 'active'"
-    ).bind(skuId).first();
+    )
+      .bind(skuId)
+      .first();
 
     if (!sku) return c.json({ error: "Plan not found" }, 404);
 
@@ -195,7 +208,9 @@ app.post("/api/billing/subscribe", async (c) => {
     await c.env.DB.prepare(
       `INSERT INTO tenant_subscriptions (id, tenant_id, sku_id, status, activated_at, gateway, gateway_subscription_id)
        VALUES (?, ?, ?, 'active', ?, ?, ?)`
-    ).bind(id, tenantId, skuId, now, gateway || "stripe", gatewaySub).run();
+    )
+      .bind(id, tenantId, skuId, now, gateway || "stripe", gatewaySub)
+      .run();
 
     return c.json({ success: true, data: { subscriptionId: id, status: "active" } }, 201);
   } catch (err: any) {
@@ -213,7 +228,9 @@ app.post("/api/billing/cancel", async (c) => {
     const now = new Date().toISOString();
     await c.env.DB.prepare(
       "UPDATE tenant_subscriptions SET status = 'cancelled', cancelled_at = ? WHERE tenant_id = ? AND status = 'active'"
-    ).bind(now, tenantId).run();
+    )
+      .bind(now, tenantId)
+      .run();
 
     return c.json({ success: true, message: "Subscription cancelled" });
   } catch (err: any) {
@@ -233,7 +250,9 @@ app.post("/api/billing/change-plan", async (c) => {
   try {
     const sku = await c.env.DB.prepare(
       "SELECT * FROM product_skus WHERE id = ? AND status = 'active'"
-    ).bind(skuId).first();
+    )
+      .bind(skuId)
+      .first();
 
     if (!sku) return c.json({ error: "Plan not found" }, 404);
 
@@ -242,14 +261,18 @@ app.post("/api/billing/change-plan", async (c) => {
     // Cancel existing
     await c.env.DB.prepare(
       "UPDATE tenant_subscriptions SET status = 'cancelled', cancelled_at = ? WHERE tenant_id = ? AND status = 'active'"
-    ).bind(now, tenantId).run();
+    )
+      .bind(now, tenantId)
+      .run();
 
     // Create new
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       `INSERT INTO tenant_subscriptions (id, tenant_id, sku_id, status, activated_at, gateway)
        VALUES (?, ?, ?, 'active', ?, ?)`
-    ).bind(id, tenantId, skuId, now, "stripe").run();
+    )
+      .bind(id, tenantId, skuId, now, "stripe")
+      .run();
 
     return c.json({ success: true, data: { subscriptionId: id, status: "active" } });
   } catch (err: any) {

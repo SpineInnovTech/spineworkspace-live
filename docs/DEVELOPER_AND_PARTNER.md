@@ -29,12 +29,14 @@ The AI layer is a silent partner, not a replacement for user judgment.
 ### 1.2 The Daily Loop From a Technical Perspective
 
 From the user's perspective:
+
 1. The Workbench opens with current context already assembled.
 2. The Twin understands the active work.
 3. The user asks, assigns, stores, or approves.
 4. The system executes, syncs, and remembers.
 
 From the runtime perspective:
+
 1. Configuration Manager compiles the effective tenant configuration.
 2. Integration Manager manages connections and capability sources.
 3. Activation Bridge compiles the active workspace.
@@ -55,6 +57,7 @@ The platform is precise.
 ### 1.3 Where You Fit
 
 Developers and partners interact with IntegrateWise at three levels:
+
 - Connection: connect tools, systems, intelligence, and capabilities
 - Composition: extend Workbench behavior and context projection
 - Execution: implement runtime adapters, capability contracts, and governance hooks
@@ -69,12 +72,12 @@ You do not need to understand the full platform to contribute.
 
 IntegrateWise preserves four distinct connection and capability paths.
 
-| Path | Purpose | Typical Integrator |
-| --- | --- | --- |
-| API Connector | Connect operational systems | SaaS integrations, CRM/ERP/Support APIs |
-| MCP | Connect tools and resource protocols | MCP servers, tool providers |
-| AI Connector | Connect intelligence providers | Model providers, embedding providers, reasoning systems |
-| API Wrapper | Turn an API or function into a governed capability | Internal APIs, serverless functions, legacy services |
+| Path          | Purpose                                            | Typical Integrator                                      |
+| ------------- | -------------------------------------------------- | ------------------------------------------------------- |
+| API Connector | Connect operational systems                        | SaaS integrations, CRM/ERP/Support APIs                 |
+| MCP           | Connect tools and resource protocols               | MCP servers, tool providers                             |
+| AI Connector  | Connect intelligence providers                     | Model providers, embedding providers, reasoning systems |
+| API Wrapper   | Turn an API or function into a governed capability | Internal APIs, serverless functions, legacy services    |
 
 ### 2.2 Connection vs Capability
 
@@ -87,6 +90,7 @@ A capability defines how IntegrateWise uses that reachability: intent, inputs, o
 ### 2.3 Integration Manager Ownership
 
 Integration Manager owns:
+
 - connector lifecycle;
 - provider authentication binding;
 - capability discovery;
@@ -102,11 +106,11 @@ That belongs to Configuration Manager.
 
 ### 2.4 Partner Entry Points
 
-| Partner type | Recommended path |
-| --- | --- |
-| SaaS vendor | API Connector or API Wrapper |
-| Tool developer | MCP |
-| AI provider | AI Connector |
+| Partner type         | Recommended path                     |
+| -------------------- | ------------------------------------ |
+| SaaS vendor          | API Connector or API Wrapper         |
+| Tool developer       | MCP                                  |
+| AI provider          | AI Connector                         |
 | Internal engineering | API Wrapper + custom runtime adapter |
 
 ---
@@ -116,6 +120,7 @@ That belongs to Configuration Manager.
 ### 3.1 What a Capability Contract Defines
 
 A capability contract describes:
+
 - intent;
 - input schema;
 - output schema;
@@ -134,6 +139,7 @@ A capability contract describes:
 Capability Fabric answers: How can this intent be performed?
 
 The valid execution paths are:
+
 - Local Execution
 - API Connector Action
 - API Wrapper Capability
@@ -145,6 +151,7 @@ The valid execution paths are:
 ### 3.3 Runtime Adapter Contract
 
 A runtime adapter:
+
 - receives an authorized ExecutionPlan or capability invocation;
 - binds active context;
 - executes the capability;
@@ -163,15 +170,16 @@ Hermes does not replace the adapter.
 
 ### 4.1 The Three Canonical Contexts
 
-| Context | Responsibility |
-| --- | --- |
-| SpineContext | Canonical operational context retrieved from continuity state |
-| WorkbenchComposition | Role-aware UI, data, and capability composition |
-| ContinuityBundle | Portable active runtime context delivered to Twin, agent, capability, or AI runtime |
+| Context              | Responsibility                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| SpineContext         | Canonical operational context retrieved from continuity state                       |
+| WorkbenchComposition | Role-aware UI, data, and capability composition                                     |
+| ContinuityBundle     | Portable active runtime context delivered to Twin, agent, capability, or AI runtime |
 
 ### 4.2 Continuity Bundle Contents
 
 A continuity bundle contains:
+
 - spineContext;
 - optional workbench composition;
 - memory context;
@@ -200,6 +208,7 @@ The Workbench is configuration-driven.
 Configuration Manager resolves the effective platform and tenant configuration before Workbench composition.
 
 CompiledTenantConfig determines:
+
 - enabled departments;
 - enabled domains;
 - role definitions;
@@ -226,6 +235,7 @@ It is the compositional operating hub for every department.
 Each department sees the fields, data, memory, knowledge, and capabilities relevant to its work.
 
 Examples:
+
 - Customer Success Hub
 - Revenue Hub
 - Engineering Hub
@@ -234,14 +244,14 @@ Examples:
 
 ### 5.3 Extension Points
 
-| Extension area | Contract boundary |
-| --- | --- |
-| New domain | Domain definition + Workbench composition rules |
-| New capability | Capability contract + runtime binding |
-| New connectivity path | Integration Manager connection contract |
-| New governance rule | Governance policy reference |
-| New storage substrate | Repository contract + adapter implementation |
-| New experience surface | Gateway-projection API |
+| Extension area         | Contract boundary                               |
+| ---------------------- | ----------------------------------------------- |
+| New domain             | Domain definition + Workbench composition rules |
+| New capability         | Capability contract + runtime binding           |
+| New connectivity path  | Integration Manager connection contract         |
+| New governance rule    | Governance policy reference                     |
+| New storage substrate  | Repository contract + adapter implementation    |
+| New experience surface | Gateway-projection API                          |
 
 ---
 
@@ -250,22 +260,26 @@ Examples:
 ### 6.1 Two Gates
 
 **Pre-Proposal Gate**
+
 - Authority
 - Scope
 - Policy
 
 Result:
+
 - ALLOW_PROCEED
 - REQUIRE_PRE_APPROVAL
 - DENY
 
 **Post-Proposal Gate**
+
 - Risk
 - Evidence
 - Confidence
 - Approval Requirement
 
 Result:
+
 - AUTO_APPROVE
 - REQUIRE_HUMAN_APPROVAL
 - DENY
@@ -285,6 +299,7 @@ A 0.99 confidence proposal for a consequential action can still require human ap
 Approve Twin's Action approves an ExecutionPlan, not an AI message.
 
 The plan must describe:
+
 - what will happen;
 - where it will happen;
 - which records will change;
@@ -303,6 +318,7 @@ The plan must describe:
 Execution mode and synchronization mode are independent.
 
 Execution modes:
+
 - Local Execution
 - API Connector Action
 - MCP Invocation
@@ -312,6 +328,7 @@ Execution modes:
 - Tool-to-Tool
 
 Sync modes:
+
 - Immediate
 - Deferred
 - Scheduled
@@ -326,6 +343,7 @@ Not every execution outcome promotes to the Spine.
 Promotion is capability-aware and governance-aware.
 
 The promotion decision may result in:
+
 - PROMOTE
 - HOLD
 - REJECT
@@ -337,15 +355,15 @@ The promotion decision may result in:
 
 ### 8.1 Semantic Planes
 
-| Semantic Plane | Responsibility |
-| --- | --- |
-| Adaptive Spine | canonical operational truth |
-| Spine Cache | hot projections and hydration acceleration |
-| Memory Fabric | memory metadata and lifecycle |
-| Knowledge | semantic retrieval representations |
-| Twin Runtime | session coordination and active runtime |
-| Blobs | large immutable or versioned artifacts |
-| Sync State | convergence progress |
+| Semantic Plane | Responsibility                             |
+| -------------- | ------------------------------------------ |
+| Adaptive Spine | canonical operational truth                |
+| Spine Cache    | hot projections and hydration acceleration |
+| Memory Fabric  | memory metadata and lifecycle              |
+| Knowledge      | semantic retrieval representations         |
+| Twin Runtime   | session coordination and active runtime    |
+| Blobs          | large immutable or versioned artifacts     |
+| Sync State     | convergence progress                       |
 
 ### 8.2 Swappable Provider Contract
 
@@ -357,15 +375,15 @@ No product logic imports D1, KV, R2, Vectorize, OpenAI, Supabase, or Redis SDKs 
 
 ### 8.3 Customer Zero Physical Bindings
 
-| Semantic Plane | Customer Zero Binding |
-| --- | --- |
-| Adaptive Spine | D1 / Postgres |
-| Spine Cache | KV |
-| Memory Fabric | D1 + KV + Vectorize |
-| Knowledge | D1 metadata + R2 source + Vectorize |
-| Twin Runtime | Durable Object |
-| Blobs | R2 |
-| Sync State | D1 + queues |
+| Semantic Plane | Customer Zero Binding               |
+| -------------- | ----------------------------------- |
+| Adaptive Spine | D1 / Postgres                       |
+| Spine Cache    | KV                                  |
+| Memory Fabric  | D1 + KV + Vectorize                 |
+| Knowledge      | D1 metadata + R2 source + Vectorize |
+| Twin Runtime   | Durable Object                      |
+| Blobs          | R2                                  |
+| Sync State     | D1 + queues                         |
 
 ---
 
@@ -376,6 +394,7 @@ No product logic imports D1, KV, R2, Vectorize, OpenAI, Supabase, or Redis SDKs 
 The repository is organized around platform services and packages.
 
 Key areas:
+
 - packages: shared contracts, types, SDKs, utilities
 - services: runtime services, workers, APIs
 - apps: user-facing experiences and surfaces
@@ -383,14 +402,14 @@ Key areas:
 
 ### 9.2 Canonical Document Map
 
-| Document | Purpose |
-| --- | --- |
-| `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md` | Top-level product and platform specification |
-| `docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md` | Platform architecture reference |
-| `docs/product/L1_WORKBENCH.md` | L1 Workbench surface specification |
-| `docs/architecture/WORKBENCH_DOCTRINE.md` | Workbench composition doctrine |
-| `docs/architecture/SPINE_MODEL.md` | Spine data model |
-| `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md` | Unified governance specification |
+| Document                                               | Purpose                                      |
+| ------------------------------------------------------ | -------------------------------------------- |
+| `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`       | Top-level product and platform specification |
+| `docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md` | Platform architecture reference              |
+| `docs/product/L1_WORKBENCH.md`                         | L1 Workbench surface specification           |
+| `docs/architecture/WORKBENCH_DOCTRINE.md`              | Workbench composition doctrine               |
+| `docs/architecture/SPINE_MODEL.md`                     | Spine data model                             |
+| `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md`         | Unified governance specification             |
 
 ### 9.3 Contribution Rules
 
@@ -408,13 +427,13 @@ Key areas:
 
 ### 10.1 What Partners Build
 
-| Partner archetype | Typical contribution |
-| --- | --- |
-| SaaS vendor | API Connector or API Wrapper |
-| Tool vendor | MCP server or MCP-compatible tool interface |
-| AI provider | AI Connector adapter |
+| Partner archetype  | Typical contribution                                     |
+| ------------------ | -------------------------------------------------------- |
+| SaaS vendor        | API Connector or API Wrapper                             |
+| Tool vendor        | MCP server or MCP-compatible tool interface              |
+| AI provider        | AI Connector adapter                                     |
 | Systems integrator | API Wrapper capabilities and Workbench composition rules |
-| Embedded partner | Experience surface using Gateway Projection APIs |
+| Embedded partner   | Experience surface using Gateway Projection APIs         |
 
 ### 10.2 What Partners Should Not Build
 
@@ -427,6 +446,7 @@ Key areas:
 ### 10.3 Partner Success Criteria
 
 A partner integration is complete when:
+
 - The connection is discoverable and healthy;
 - The capability has a valid contract;
 - The capability respects authority and scope;
@@ -440,6 +460,7 @@ A partner integration is complete when:
 ### 11.1 Integration Issues
 
 Check:
+
 - connection health in Integration Manager;
 - provider authentication and credential status;
 - schema discovery logs;
@@ -449,6 +470,7 @@ Check:
 ### 11.2 Capability Issues
 
 Check:
+
 - capability registry entry and contract validity;
 - required authority and scopes;
 - execution mode binding;
@@ -458,6 +480,7 @@ Check:
 ### 11.3 Governance Issues
 
 Check:
+
 - Pre-Proposal and Post-Proposal decision history;
 - approval policy assignment;
 - affected systems and entity scope;
@@ -468,19 +491,19 @@ Check:
 
 ## 12. Glossary
 
-| Term | Meaning |
-| --- | --- |
-| User Workbench | The compositional operating hub for every department |
-| Twin | A persistent AI assistant that reasons over active context |
-| Continuity | Operational memory that persists across tools, sessions, and providers |
-| Adaptive Spine | The canonical truth layer |
-| Capability Fabric | The runtime resolver for how work can be performed |
-| ExecutionPlan | The governed, versioned plan approved by the user |
-| Hermes | The execution coordinator |
-| Sync Engine | The convergence controller for connected systems |
-| Continuity Pipeline | The transformation and promotion path for outcomes |
-| Governance | The authority boundary evaluated in two gates |
-| Store in Spine | Observe action |
-| Ask Your Twin | Orient action |
-| Assign Your Twin | Decide action |
-| Approve Twin's Action | Act action |
+| Term                  | Meaning                                                                |
+| --------------------- | ---------------------------------------------------------------------- |
+| User Workbench        | The compositional operating hub for every department                   |
+| Twin                  | A persistent AI assistant that reasons over active context             |
+| Continuity            | Operational memory that persists across tools, sessions, and providers |
+| Adaptive Spine        | The canonical truth layer                                              |
+| Capability Fabric     | The runtime resolver for how work can be performed                     |
+| ExecutionPlan         | The governed, versioned plan approved by the user                      |
+| Hermes                | The execution coordinator                                              |
+| Sync Engine           | The convergence controller for connected systems                       |
+| Continuity Pipeline   | The transformation and promotion path for outcomes                     |
+| Governance            | The authority boundary evaluated in two gates                          |
+| Store in Spine        | Observe action                                                         |
+| Ask Your Twin         | Orient action                                                          |
+| Assign Your Twin      | Decide action                                                          |
+| Approve Twin's Action | Act action                                                             |

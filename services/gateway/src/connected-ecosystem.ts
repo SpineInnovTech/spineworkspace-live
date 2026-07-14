@@ -77,7 +77,10 @@ export interface ConnectedEcosystemResponse {
   verifiedRelationshipSummary?: ConnectedEcosystemRelationshipSummary;
 }
 
-const CAPABILITY_EVIDENCE: Record<string, { contribution: string; capabilities: readonly string[] }> = {
+const CAPABILITY_EVIDENCE: Record<
+  string,
+  { contribution: string; capabilities: readonly string[] }
+> = {
   "salesforce.account.update": {
     contribution: "Keeps the focused Salesforce-backed account current after human review.",
     capabilities: ["Review and update focused account fields"],
@@ -111,20 +114,32 @@ function healthState(value: string): "active" | "connected" {
   return value.trim().toLowerCase() === "active" ? "active" : "connected";
 }
 
-function capabilityEvidence(capabilityId: string): { contribution: string; capabilities: readonly string[] } {
-  return CAPABILITY_EVIDENCE[capabilityId] || {
-    contribution: "Makes an explicitly activated, governed capability available in the Workbench.",
-    capabilities: [capabilityId],
-  };
+function capabilityEvidence(capabilityId: string): {
+  contribution: string;
+  capabilities: readonly string[];
+} {
+  return (
+    CAPABILITY_EVIDENCE[capabilityId] || {
+      contribution:
+        "Makes an explicitly activated, governed capability available in the Workbench.",
+      capabilities: [capabilityId],
+    }
+  );
 }
 
 function runtimeErrorResponse(error: unknown): Response {
   const status =
-    error && typeof error === "object" && "status" in error && typeof (error as { status?: unknown }).status === "number"
+    error &&
+    typeof error === "object" &&
+    "status" in error &&
+    typeof (error as { status?: unknown }).status === "number"
       ? (error as { status: number }).status
       : 503;
   const code =
-    error && typeof error === "object" && "code" in error && typeof (error as { code?: unknown }).code === "string"
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    typeof (error as { code?: unknown }).code === "string"
       ? (error as { code: string }).code
       : "connected_ecosystem_unavailable";
   return json(
@@ -204,8 +219,14 @@ async function readVerifiedRelationshipSummary(
       .bind(tenantId, entity.id, entity.id)
       .all<{ relationship_type?: string | null; relationship_count?: number | null }>();
     const byType = (result.results || [])
-      .filter((row) => Boolean(row.relationship_type) && Number.isFinite(Number(row.relationship_count || 0)))
-      .map((row) => ({ type: row.relationship_type || "relationship", count: Number(row.relationship_count || 0) }));
+      .filter(
+        (row) =>
+          Boolean(row.relationship_type) && Number.isFinite(Number(row.relationship_count || 0))
+      )
+      .map((row) => ({
+        type: row.relationship_type || "relationship",
+        count: Number(row.relationship_count || 0),
+      }));
     return {
       verification: "verified",
       entity: { id: entity.id, type: entity.entity_type },
@@ -236,11 +257,15 @@ export async function routeConnectedEcosystemRequest(
       readActiveWorkContext(env.DB, actor),
     ]);
     const healthByProviderKey = new Map(
-      runtime.integrations.map((integration) => [integration.providerConfigKey.trim().toLowerCase(), healthState(integration.status)])
+      runtime.integrations.map((integration) => [
+        integration.providerConfigKey.trim().toLowerCase(),
+        healthState(integration.status),
+      ])
     );
     const routes = runtime.manifest.bindings.map((route) => {
       const descriptor = capabilityEvidence(route.capabilityId);
-      const health = healthByProviderKey.get(route.providerConfigKey.trim().toLowerCase()) || "connected";
+      const health =
+        healthByProviderKey.get(route.providerConfigKey.trim().toLowerCase()) || "connected";
       return {
         capabilityId: route.capabilityId,
         provider: route.provider,
@@ -258,18 +283,20 @@ export async function routeConnectedEcosystemRequest(
       } satisfies ConnectedEcosystemRouteEvidence;
     });
 
-    const integrations = [...new Map(
-      routes.map((route) => [
-        route.provider,
-        {
-          provider: route.provider,
-          activatedCapabilityIds: routes
-            .filter((candidate) => candidate.provider === route.provider)
-            .map((candidate) => candidate.capabilityId),
-          health: route.health.state,
-        } satisfies ConnectedEcosystemIntegrationEvidence,
-      ])
-    ).values()];
+    const integrations = [
+      ...new Map(
+        routes.map((route) => [
+          route.provider,
+          {
+            provider: route.provider,
+            activatedCapabilityIds: routes
+              .filter((candidate) => candidate.provider === route.provider)
+              .map((candidate) => candidate.capabilityId),
+            health: route.health.state,
+          } satisfies ConnectedEcosystemIntegrationEvidence,
+        ])
+      ).values(),
+    ];
 
     const verifiedRelationshipSummary = await readVerifiedRelationshipSummary(
       env.DB,

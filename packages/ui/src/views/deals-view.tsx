@@ -1,27 +1,39 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import useSWR from "swr"
-import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Search, Plus, DollarSign, TrendingUp, Calendar, User, Building2, MoreHorizontal, Target } from "lucide-react"
+import { useState } from "react";
+import useSWR from "swr";
+import { createClient } from "@/lib/supabase/client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Search,
+  Plus,
+  DollarSign,
+  TrendingUp,
+  Calendar,
+  User,
+  Building2,
+  MoreHorizontal,
+  Target,
+} from "lucide-react";
 
 const fetcher = async () => {
-  const supabase = createClient()
+  const supabase = createClient();
   const { data, error } = await supabase
     .from("deals")
-    .select(`
+    .select(
+      `
       *,
       lead:leads(name, email, company, title)
-    `)
-    .order("expected_close_date", { ascending: true })
-  if (error) throw error
-  return data
-}
+    `
+    )
+    .order("expected_close_date", { ascending: true });
+  if (error) throw error;
+  return data;
+};
 
 const stages = [
   { id: "discovery", label: "Discovery", color: "bg-slate-500" },
@@ -30,46 +42,50 @@ const stages = [
   { id: "negotiation", label: "Negotiation", color: "bg-orange-500" },
   { id: "closed_won", label: "Closed Won", color: "bg-green-500" },
   { id: "closed_lost", label: "Closed Lost", color: "bg-red-500" },
-]
+];
 
 const formatCurrency = (value: number, currency = "INR") => {
   if (currency === "INR") {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
-    return `₹${value.toLocaleString()}`
+    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+    return `₹${value.toLocaleString()}`;
   }
-  return `$${value.toLocaleString()}`
-}
+  return `$${value.toLocaleString()}`;
+};
 
 export function DealsView() {
-  const { data: deals, isLoading } = useSWR("deals", fetcher)
-  const [search, setSearch] = useState("")
+  const { data: deals, isLoading } = useSWR("deals", fetcher);
+  const [search, setSearch] = useState("");
 
   const filteredDeals = deals?.filter((deal: any) => {
     const matchesSearch =
       deal.name.toLowerCase().includes(search.toLowerCase()) ||
-      deal.lead?.company?.toLowerCase().includes(search.toLowerCase())
-    return matchesSearch
-  })
+      deal.lead?.company?.toLowerCase().includes(search.toLowerCase());
+    return matchesSearch;
+  });
 
   // Group deals by stage
   const dealsByStage = stages.reduce((acc: any, stage) => {
-    acc[stage.id] = filteredDeals?.filter((d: any) => d.stage === stage.id) || []
-    return acc
-  }, {})
+    acc[stage.id] = filteredDeals?.filter((d: any) => d.stage === stage.id) || [];
+    return acc;
+  }, {});
 
   // Calculate stats
   const stats = {
     totalPipeline:
-      deals?.filter((d: any) => !d.stage.includes("closed")).reduce((sum: number, d: any) => sum + (d.value || 0), 0) ||
-      0,
+      deals
+        ?.filter((d: any) => !d.stage.includes("closed"))
+        .reduce((sum: number, d: any) => sum + (d.value || 0), 0) || 0,
     weightedPipeline:
       deals
         ?.filter((d: any) => !d.stage.includes("closed"))
-        .reduce((sum: number, d: any) => sum + ((d.value || 0) * (d.probability || 0)) / 100, 0) || 0,
+        .reduce((sum: number, d: any) => sum + ((d.value || 0) * (d.probability || 0)) / 100, 0) ||
+      0,
     dealsCount: deals?.filter((d: any) => !d.stage.includes("closed")).length || 0,
-    avgDealSize: deals?.length ? deals.reduce((sum: number, d: any) => sum + (d.value || 0), 0) / deals.length : 0,
-  }
+    avgDealSize: deals?.length
+      ? deals.reduce((sum: number, d: any) => sum + (d.value || 0), 0) / deals.length
+      : 0,
+  };
 
   if (isLoading) {
     return (
@@ -86,7 +102,7 @@ export function DealsView() {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -112,7 +128,9 @@ export function DealsView() {
                 <DollarSign className="h-5 w-5 text-teal-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{formatCurrency(stats.totalPipeline)}</p>
+                <p className="text-2xl font-bold text-slate-800">
+                  {formatCurrency(stats.totalPipeline)}
+                </p>
                 <p className="text-sm text-slate-500">Total Pipeline</p>
               </div>
             </div>
@@ -125,7 +143,9 @@ export function DealsView() {
                 <TrendingUp className="h-5 w-5 text-green-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{formatCurrency(stats.weightedPipeline)}</p>
+                <p className="text-2xl font-bold text-slate-800">
+                  {formatCurrency(stats.weightedPipeline)}
+                </p>
                 <p className="text-sm text-slate-500">Weighted Pipeline</p>
               </div>
             </div>
@@ -151,7 +171,9 @@ export function DealsView() {
                 <DollarSign className="h-5 w-5 text-purple-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{formatCurrency(stats.avgDealSize)}</p>
+                <p className="text-2xl font-bold text-slate-800">
+                  {formatCurrency(stats.avgDealSize)}
+                </p>
                 <p className="text-sm text-slate-500">Avg Deal Size</p>
               </div>
             </div>
@@ -175,8 +197,8 @@ export function DealsView() {
         {stages
           .filter((s) => !s.id.includes("closed"))
           .map((stage) => {
-            const stageDeals = dealsByStage[stage.id] || []
-            const stageValue = stageDeals.reduce((sum: number, d: any) => sum + (d.value || 0), 0)
+            const stageDeals = dealsByStage[stage.id] || [];
+            const stageValue = stageDeals.reduce((sum: number, d: any) => sum + (d.value || 0), 0);
 
             return (
               <div key={stage.id} className="flex-shrink-0 w-72">
@@ -199,7 +221,9 @@ export function DealsView() {
                     >
                       <CardContent className="p-3 space-y-2">
                         <div className="flex items-start justify-between">
-                          <h4 className="font-medium text-sm text-slate-800 line-clamp-2">{deal.name}</h4>
+                          <h4 className="font-medium text-sm text-slate-800 line-clamp-2">
+                            {deal.name}
+                          </h4>
                           <Button variant="ghost" size="icon" className="h-6 w-6 -mr-1 -mt-1">
                             <MoreHorizontal className="h-3.5 w-3.5" />
                           </Button>
@@ -224,7 +248,9 @@ export function DealsView() {
                         {deal.expected_close_date && (
                           <div className="flex items-center gap-1 text-xs text-slate-500">
                             <Calendar className="h-3 w-3" />
-                            <span>Close: {new Date(deal.expected_close_date).toLocaleDateString()}</span>
+                            <span>
+                              Close: {new Date(deal.expected_close_date).toLocaleDateString()}
+                            </span>
                           </div>
                         )}
 
@@ -245,9 +271,9 @@ export function DealsView() {
                   )}
                 </div>
               </div>
-            )
+            );
           })}
       </div>
     </div>
-  )
+  );
 }

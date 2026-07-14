@@ -1,6 +1,5 @@
 # IntegrateWise - Unified Vite App
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## ✅ Status: READY FOR DEPLOYMENT
@@ -10,6 +9,7 @@
 ## What Was Built
 
 ### Unified Vite Application
+
 Location: `integratewise-complete/apps/web-vite/`
 
 Combines **Marketing Site** + **App Dashboard** in a single clean codebase.
@@ -59,40 +59,42 @@ apps/web-vite/
 ## Routes
 
 ### Marketing Site (Public)
-| Route | Page |
-|-------|------|
-| `/` | Home |
-| `/pricing` | Pricing tiers |
-| `/security` | Security features |
-| `/story` | About us |
-| `/integrations` | Integrations |
-| `/login` | Login |
+
+| Route           | Page              |
+| --------------- | ----------------- |
+| `/`             | Home              |
+| `/pricing`      | Pricing tiers     |
+| `/security`     | Security features |
+| `/story`        | About us          |
+| `/integrations` | Integrations      |
+| `/login`        | Login             |
 
 ### App Dashboard (Authenticated)
-| Route | Page |
-|-------|------|
-| `/app` | Dashboard (default) |
-| `/app/dashboard` | Main workspace |
-| `/app/accounts` | Account management |
-| `/app/tasks` | Task list |
-| `/app/calendar` | Calendar view |
-| `/app/intelligence` | AI insights |
-| `/app/settings` | Settings |
+
+| Route               | Page                |
+| ------------------- | ------------------- |
+| `/app`              | Dashboard (default) |
+| `/app/dashboard`    | Main workspace      |
+| `/app/accounts`     | Account management  |
+| `/app/tasks`        | Task list           |
+| `/app/calendar`     | Calendar view       |
+| `/app/intelligence` | AI insights         |
+| `/app/settings`     | Settings            |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Framework | Vite + React 18 |
-| Routing | React Router v7 |
-| Styling | Tailwind CSS v4 |
-| Components | shadcn/ui |
-| Animation | Framer Motion |
-| Icons | Lucide React |
-| Charts | Recharts |
-| Forms | React Hook Form |
+| Layer      | Technology      |
+| ---------- | --------------- |
+| Framework  | Vite + React 18 |
+| Routing    | React Router v7 |
+| Styling    | Tailwind CSS v4 |
+| Components | shadcn/ui       |
+| Animation  | Framer Motion   |
+| Icons      | Lucide React    |
+| Charts     | Recharts        |
+| Forms      | React Hook Form |
 
 ---
 
@@ -124,6 +126,7 @@ wrangler pages deploy dist
 ### Environment Variables
 
 Create `.env.local`:
+
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
@@ -134,26 +137,28 @@ VITE_API_URL=https://api.integratewise.com
 
 ## Why Vite vs Next.js?
 
-| Aspect | Next.js (Old) | Vite (New) |
-|--------|--------------|------------|
-| Dev Speed | Good | ⚡ Faster |
-| Build Output | Complex | Clean |
-| Styling | Tailwind v3 | Tailwind v4 |
-| Visual Polish | Standard | Premium (Figma) |
-| Complexity | High (App Router) | Low (React Router) |
-| Mental Model | Multiple concepts | Simple SPA |
+| Aspect        | Next.js (Old)     | Vite (New)         |
+| ------------- | ----------------- | ------------------ |
+| Dev Speed     | Good              | ⚡ Faster          |
+| Build Output  | Complex           | Clean              |
+| Styling       | Tailwind v3       | Tailwind v4        |
+| Visual Polish | Standard          | Premium (Figma)    |
+| Complexity    | High (App Router) | Low (React Router) |
+| Mental Model  | Multiple concepts | Simple SPA         |
 
 ---
 
 ## Key Features
 
 ### Marketing
+
 - Anti-gravity background animation
 - Responsive design
 - 5 marketing pages
 - Professional polish
 
 ### App Dashboard
+
 - Role-based sidebar navigation
 - Real-time data display
 - AI insights feed
@@ -167,12 +172,14 @@ VITE_API_URL=https://api.integratewise.com
 ## Next Steps
 
 1. **Set environment variables**
+
    ```bash
    wrangler secret put VITE_SUPABASE_URL
    wrangler secret put VITE_SUPABASE_ANON_KEY
    ```
 
 2. **Deploy to Cloudflare Pages**
+
    ```bash
    wrangler pages deploy dist
    ```
@@ -191,15 +198,15 @@ VITE_API_URL=https://api.integratewise.com
 
 ## Timeline
 
-| Phase | Status |
-|-------|--------|
-| Vite app setup | ✅ DONE |
-| Figma integration | ✅ DONE |
-| Marketing pages | ✅ DONE |
-| Dashboard pages | ✅ DONE |
-| Build & test | ✅ DONE |
-| Deploy | ⏳ READY |
-| Backend wiring | ⏳ PENDING |
+| Phase             | Status     |
+| ----------------- | ---------- |
+| Vite app setup    | ✅ DONE    |
+| Figma integration | ✅ DONE    |
+| Marketing pages   | ✅ DONE    |
+| Dashboard pages   | ✅ DONE    |
+| Build & test      | ✅ DONE    |
+| Deploy            | ⏳ READY   |
+| Backend wiring    | ⏳ PENDING |
 
 ---
 

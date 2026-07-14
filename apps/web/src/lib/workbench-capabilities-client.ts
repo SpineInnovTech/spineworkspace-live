@@ -88,7 +88,9 @@ export function prepareWorkbenchCapability(
   );
 }
 
-export function approveWorkbenchCapabilityPlan(planId: string): Promise<ApprovedCapabilityResponse> {
+export function approveWorkbenchCapabilityPlan(
+  planId: string
+): Promise<ApprovedCapabilityResponse> {
   return apiFetch<ApprovedCapabilityResponse>(
     `/api/v1/workbench/capability-plans/${encodeURIComponent(planId)}/approve`,
     { method: "POST", body: { confirmation: "approve" }, timeout: 20_000 },

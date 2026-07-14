@@ -7,16 +7,7 @@
  */
 
 import { useState } from "react";
-import {
-  X,
-  AlertCircle,
-  Brain,
-  Heart,
-  Clock,
-  Ban,
-  Check,
-  Undo2,
-} from "lucide-react";
+import { X, AlertCircle, Brain, Heart, Clock, Ban, Check, Undo2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -41,12 +32,7 @@ import { cn } from "@/lib/utils";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export type CorrectionType =
-  | "assumption"
-  | "memory"
-  | "preference"
-  | "stale"
-  | "similar";
+export type CorrectionType = "assumption" | "memory" | "preference" | "stale" | "similar";
 
 export interface CorrectionPayload {
   type: CorrectionType;
@@ -227,9 +213,7 @@ export function CorrectionPanel({
                   </SelectContent>
                 </Select>
                 {selectedType && (
-                  <p className="text-xs text-muted-foreground">
-                    {selectedType.description}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{selectedType.description}</p>
                 )}
               </div>
 
@@ -262,10 +246,7 @@ export function CorrectionPanel({
                     Twin won't suggest this type of thing again
                   </p>
                 </div>
-                <Switch
-                  checked={preventSimilar}
-                  onCheckedChange={setPreventSimilar}
-                />
+                <Switch checked={preventSimilar} onCheckedChange={setPreventSimilar} />
               </div>
             </div>
 
@@ -273,10 +254,7 @@ export function CorrectionPanel({
               <Button variant="outline" onClick={handleClose}>
                 Cancel
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={!description.trim() || submitting}
-              >
+              <Button onClick={handleSubmit} disabled={!description.trim() || submitting}>
                 {submitting ? "Submitting..." : "Submit Correction"}
               </Button>
             </DialogFooter>

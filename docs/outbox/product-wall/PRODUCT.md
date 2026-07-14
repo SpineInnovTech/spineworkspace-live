@@ -1,13 +1,12 @@
 # PRODUCT
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
 Scope: Product identity, target grammar, boundaries
 Canonical Owner: Product
 Last Verified: 2026-07-11
-Evidence Basis: docs/CANON.md, docs/architecture/PRODUCT_ARCHITECTURE.md, docs/architecture/WORKBENCH_DOCTRINE.md, docs/platform-specs/_MASTER_INDEX.md, Option B evidence
+Evidence Basis: docs/CANON.md, docs/architecture/PRODUCT_ARCHITECTURE.md, docs/architecture/WORKBENCH_DOCTRINE.md, docs/platform-specs/\_MASTER_INDEX.md, Option B evidence
 Supersedes: none
 Superseded By: none
 
@@ -36,9 +35,11 @@ PRODUCT  = L1 experience
 ```
 
 PLATFORM delivers capability:
+
 - ingest, normalize, synthesize, canonicalize, remember, understand, propose, govern, execute, continue
 
 PRODUCT delivers human experience:
+
 - context lens, entity collection, entity 360, activity, intelligence, action, governance when required, execution state, continuity
 
 They share data and behavior. They are not the same surface and must not be documented interchangeably.
@@ -54,6 +55,7 @@ The human product is L1.
 Current repositories and documentation contain multiple app directories and multiple workbench narratives. Those are implementation evidence and historical choice, not target product architecture.
 
 Target product boundary:
+
 - one L1 Workbench surface
 - one tenant context at a time
 - one entity collection/entity 360/activity/intelligence/action/execution/continuity grammar
@@ -64,6 +66,7 @@ Twin is a silent partner inside L1, not a separate chat surface.
 ### 3.2 What L1 is not
 
 L1 is not:
+
 - a separate Department Workbench product per department
 - a separate Twin Workbench product
 - a separate Governance Workbench product
@@ -103,6 +106,7 @@ They are not separate products unless a separately authorized boundary is establ
 ## 5. FRONTEND APP REALITY
 
 Current repository contains:
+
 - apps/web
 - apps/workspace
 - apps/desktop
@@ -115,13 +119,13 @@ If another app directory currently hosts the strongest corpus, that is an implem
 
 Classification table:
 
-| App | Lifecycle | Deployment Status | Product Role | Canonical Target | Notes |
-|------|-----------|------------------|--------------|------------------|-------|
-| apps/web | TARGET | UNKNOWN | canonical L1 product application | YES | Must be evaluated against Next.js/Vercel entanglement and Vite target |
-| apps/workspace | CURRENT/CURRENT_EVIDENCE | UNKNOWN | integrated runnable product corpus evidence | IF holds corpus | Separate evaluation required; preserve evidence, do not declare canonical until verified |
-| apps/desktop | HISTORICAL/UNKNOWN | UNKNOWN | Electron wrapper | NO | Wraps web app; does not establish product boundary |
-| apps/mobile | HISTORICAL | placeholder | placeholder | NO | |
-| apps/docs | UNKNOWN | UNKNOWN | docs-only app | UNKNOWN | |
+| App            | Lifecycle                | Deployment Status | Product Role                                | Canonical Target | Notes                                                                                    |
+| -------------- | ------------------------ | ----------------- | ------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| apps/web       | TARGET                   | UNKNOWN           | canonical L1 product application            | YES              | Must be evaluated against Next.js/Vercel entanglement and Vite target                    |
+| apps/workspace | CURRENT/CURRENT_EVIDENCE | UNKNOWN           | integrated runnable product corpus evidence | IF holds corpus  | Separate evaluation required; preserve evidence, do not declare canonical until verified |
+| apps/desktop   | HISTORICAL/UNKNOWN       | UNKNOWN           | Electron wrapper                            | NO               | Wraps web app; does not establish product boundary                                       |
+| apps/mobile    | HISTORICAL               | placeholder       | placeholder                                 | NO               |                                                                                          |
+| apps/docs      | UNKNOWN                  | UNKNOWN           | docs-only app                               | UNKNOWN          |                                                                                          |
 
 Do not document department surfaces as separate product architectures.
 

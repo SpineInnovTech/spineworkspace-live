@@ -80,20 +80,15 @@ function buildMetrics(entities: Entity[], type: EntityType): SummaryMetric[] {
           arr >= 1_000_000
             ? `$${(arr / 1_000_000).toFixed(1)}M`
             : arr >= 1000
-            ? `$${Math.round(arr / 1000)}K`
-            : `$${arr}`,
+              ? `$${Math.round(arr / 1000)}K`
+              : `$${arr}`,
       },
     ];
   }
   if (type === "opportunity") {
     const total = entities.length;
-    const inPlay = entities.filter(
-      (e) => e.stage !== "won" && e.stage !== "lost_deal"
-    ).length;
-    const totalValue = entities.reduce(
-      (sum, e) => sum + ((e.fields?.value as number) ?? 0),
-      0
-    );
+    const inPlay = entities.filter((e) => e.stage !== "won" && e.stage !== "lost_deal").length;
+    const totalValue = entities.reduce((sum, e) => sum + ((e.fields?.value as number) ?? 0), 0);
     return [
       { label: "Opportunities", value: total },
       { label: "In Play", value: inPlay },
@@ -178,10 +173,7 @@ function buildLifecycleActions(entity: Entity): LifecycleAction[] {
 
 // ─── Collection titles / descriptions ────────────────────────────────────────
 
-const COLLECTION_META: Record<
-  EntityType,
-  { title: string; description: string }
-> = {
+const COLLECTION_META: Record<EntityType, { title: string; description: string }> = {
   lead: {
     title: "Leads",
     description: "Capture, qualify, and convert — your real pipeline",
@@ -431,12 +423,9 @@ export function WorkbenchApp({
 
   // ── Handlers ──
 
-  const handleLensChange = useCallback(
-    (lensId: string, entityType: EntityType) => {
-      dispatch({ type: "SET_LENS", lensId, entityType });
-    },
-    []
-  );
+  const handleLensChange = useCallback((lensId: string, entityType: EntityType) => {
+    dispatch({ type: "SET_LENS", lensId, entityType });
+  }, []);
 
   const handleSearchChange = useCallback((search: string) => {
     dispatch({ type: "SET_SEARCH", search });
@@ -476,11 +465,7 @@ export function WorkbenchApp({
         patch: { stage: toStage, stageLabel: stageLabels[toStage] ?? toStage },
       });
       dispatch({ type: "INC_PENDING_SYNC" });
-      await platform.updateEntityStage(
-        state.selectedEntityId,
-        state.activeEntityType,
-        toStage
-      );
+      await platform.updateEntityStage(state.selectedEntityId, state.activeEntityType, toStage);
     },
     [state.selectedEntityId, state.detailEntity, state.activeEntityType]
   );
@@ -508,17 +493,14 @@ export function WorkbenchApp({
     [state.selectedEntityId, state.activeEntityType]
   );
 
-  const handleApproveProposal = useCallback(
-    async (proposalId: string) => {
-      dispatch({ type: "UPDATE_PROPOSAL", proposalId, status: "executing" });
-      await platform.approveProposal(proposalId);
-      // Poll for completion after 3s (mock sets it after 3s)
-      setTimeout(() => {
-        dispatch({ type: "UPDATE_PROPOSAL", proposalId, status: "complete" });
-      }, 3200);
-    },
-    []
-  );
+  const handleApproveProposal = useCallback(async (proposalId: string) => {
+    dispatch({ type: "UPDATE_PROPOSAL", proposalId, status: "executing" });
+    await platform.approveProposal(proposalId);
+    // Poll for completion after 3s (mock sets it after 3s)
+    setTimeout(() => {
+      dispatch({ type: "UPDATE_PROPOSAL", proposalId, status: "complete" });
+    }, 3200);
+  }, []);
 
   const handleRejectProposal = useCallback(async (proposalId: string) => {
     dispatch({ type: "UPDATE_PROPOSAL", proposalId, status: "rejected" });
@@ -542,8 +524,10 @@ export function WorkbenchApp({
     [state.detailEntity]
   );
 
-  const collectionMeta =
-    COLLECTION_META[state.activeEntityType] ?? { title: "Entities", description: "" };
+  const collectionMeta = COLLECTION_META[state.activeEntityType] ?? {
+    title: "Entities",
+    description: "",
+  };
 
   // ── Render ──
 
@@ -571,7 +555,9 @@ export function WorkbenchApp({
           metrics={metrics}
           pendingSync={state.pendingSync}
           onEntitySelect={handleEntitySelect}
-          onAddEntity={() => {/* Add entity flow TBD */}}
+          onAddEntity={() => {
+            /* Add entity flow TBD */
+          }}
         />
       )}
 
@@ -672,11 +658,7 @@ function DetailView({
       />
 
       {/* 2. State (score + lifecycle actions) */}
-      <EntityState
-        entity={entity}
-        actions={lifecycleActions}
-        onAction={onStageChange}
-      />
+      <EntityState entity={entity} actions={lifecycleActions} onAction={onStageChange} />
 
       {/* 3. Operational Activity */}
       <EntityActivity activities={activities} onLog={onLogActivity} />

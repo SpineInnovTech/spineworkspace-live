@@ -1,6 +1,6 @@
 /**
  * Security Hardening Tests
- * 
+ *
  * Verify P0 security fixes work correctly
  */
 
@@ -26,7 +26,7 @@ describe("Security Hardening", () => {
 
     it("should reject requests with invalid Authorization format", async () => {
       const request = new Request("http://localhost/mcp/test", {
-        headers: { "Authorization": "InvalidFormat token123" },
+        headers: { Authorization: "InvalidFormat token123" },
       });
 
       const result = (await MCPJWTValidator.validateMCPRequest(request)) as any;
@@ -37,7 +37,7 @@ describe("Security Hardening", () => {
 
     it("should require sub and tenant_id claims", async () => {
       const request = new Request("http://localhost/mcp/test", {
-        headers: { "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.e30." },
+        headers: { Authorization: "Bearer eyJhbGciOiJIUzI1NiJ9.e30." },
       });
 
       // This will fail JWT validation, testing claim checking
@@ -50,7 +50,7 @@ describe("Security Hardening", () => {
       const middleware = MCPJWTValidator.createMiddleware();
 
       const requestWithAuth = new Request("http://localhost/api/test", {
-        headers: { "Authorization": "Bearer valid" },
+        headers: { Authorization: "Bearer valid" },
       });
 
       // Non-MCP request should pass through
@@ -64,10 +64,7 @@ describe("Security Hardening", () => {
       const request = new Request("http://localhost/test");
       const jwtPayload = { sub: "user-123" };
 
-      const result = TenantIsolationEnforcer.validateTenantContext(
-        request,
-        jwtPayload
-      );
+      const result = TenantIsolationEnforcer.validateTenantContext(request, jwtPayload);
 
       expect(result.valid).toBe(false);
       expect(result.error).toContain("tenant_id");
@@ -79,10 +76,7 @@ describe("Security Hardening", () => {
       });
       const jwtPayload = { sub: "user-123", tenant_id: "legitimate-tenant" };
 
-      const result = TenantIsolationEnforcer.validateTenantContext(
-        request,
-        jwtPayload
-      );
+      const result = TenantIsolationEnforcer.validateTenantContext(request, jwtPayload);
 
       expect(result.valid).toBe(false);
       expect(result.error).toContain("Tenant mismatch");
@@ -94,10 +88,7 @@ describe("Security Hardening", () => {
       });
       const jwtPayload = { sub: "user-123", tenant_id: "tenant-123" };
 
-      const result = TenantIsolationEnforcer.validateTenantContext(
-        request,
-        jwtPayload
-      );
+      const result = TenantIsolationEnforcer.validateTenantContext(request, jwtPayload);
 
       expect(result.valid).toBe(true);
       expect(result.tenantId).toBe("tenant-123");
@@ -108,10 +99,7 @@ describe("Security Hardening", () => {
         method: "POST",
       });
 
-      const secured = TenantIsolationEnforcer.injectTenantHeaders(
-        request,
-        "tenant-789"
-      );
+      const secured = TenantIsolationEnforcer.injectTenantHeaders(request, "tenant-789");
 
       expect(secured.headers.get("x-tenant-id")).toBe("tenant-789");
     });
@@ -121,25 +109,17 @@ describe("Security Hardening", () => {
         headers: { "x-bypass-tenant-check": "true", "x-admin-override": "true" },
       });
 
-      const secured = TenantIsolationEnforcer.injectTenantHeaders(
-        request,
-        "tenant-789"
-      );
+      const secured = TenantIsolationEnforcer.injectTenantHeaders(request, "tenant-789");
 
       expect(secured.headers.get("x-bypass-tenant-check")).toBeNull();
       expect(secured.headers.get("x-admin-override")).toBeNull();
     });
 
     it("should reject path-based tenant mismatch", () => {
-      const request = new Request(
-        "http://localhost/tenants/evil-tenant/data"
-      );
+      const request = new Request("http://localhost/tenants/evil-tenant/data");
       const jwtPayload = { sub: "user-123", tenant_id: "legitimate-tenant" };
 
-      const result = TenantIsolationEnforcer.validateTenantContext(
-        request,
-        jwtPayload
-      );
+      const result = TenantIsolationEnforcer.validateTenantContext(request, jwtPayload);
 
       expect(result.valid).toBe(false);
       expect(result.error).toContain("Path tenant mismatch");
@@ -255,12 +235,7 @@ describe("Security Hardening", () => {
 
       const auditLog = new SecurityAuditLog(mockLogs);
 
-      await auditLog.logEvent(
-        "tenant-123",
-        "user-456",
-        "credential_access",
-        { provider: "slack" }
-      );
+      await auditLog.logEvent("tenant-123", "user-456", "credential_access", { provider: "slack" });
 
       expect(loggedKey).toContain("audit:");
       expect(loggedValue.tenantId).toBe("tenant-123");
@@ -305,7 +280,11 @@ describe("Security Hardening", () => {
       expect(tenantValidator.valid).toBe(false);
 
       // Credentials in vault (not hardcoded)
-      const mockVault = { get: async () => null, put: async () => {}, delete: async () => {} } as any;
+      const mockVault = {
+        get: async () => null,
+        put: async () => {},
+        delete: async () => {},
+      } as any;
       const credManager = new CredentialManager(mockVault);
       const cred = await credManager.getMCPCredential("tenant-123", "slack");
       expect(cred).toBeNull(); // Not hardcoded, fetched from vault

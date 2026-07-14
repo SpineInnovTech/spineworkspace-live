@@ -20,30 +20,30 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 
 ## Tier A — Canon (authoritative; keep current)
 
-| Topic                                                        | Doc                                                  |
-| ------------------------------------------------------------ | ---------------------------------------------------- |
+| Topic                                                         | Doc                                                    |
+| ------------------------------------------------------------- | ------------------------------------------------------ |
 | **Canonical Platform Architecture (authoritative reference)** | `docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md` |
-| **Platform Plane ↔ Layer Stack Cross-Reference** | `docs/architecture/PLANE_LAYER_CROSS_REFERENCE.md` |
-| **Unified Governance Specification** | `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md` |
-| **Entity360 V2 Cross-Tool Data Model** | `docs/architecture/ENTITY360_V2_MODEL.md` |
-| **Fundraise Strategy & Scenarios** | `docs/product/FUNDRAISE.md` |
-| **Technical Co-Founder Role & Equity** | `docs/product/TECHNICAL_COFOUNDER.md` |
-| Master end-to-end system contract and resolved conflicts    | `docs/FINAL_E2E_SYSTEM.md`                          |
-| Feature mapping: User Journey, System Flows & Infrastructure | `docs/FEATURE_MAP.md`                                |
-| Active launch state, changelog, and punch list               | `docs/CANONICAL_STATE.md`                            |
-| Agent protocol, locked decisions (18–24), services, bindings | `AGENTS.md`                                          |
-| Code-derived guide                                           | `CLAUDE.md`                                          |
-| Product front door (start here)                              | `docs/architecture/PRODUCT_ARCHITECTURE.md`          |
-| Workbench doctrine (projection-first operating surfaces)     | `docs/architecture/WORKBENCH_DOCTRINE.md`            |
-| Spine data model                                             | `docs/architecture/SPINE_MODEL.md`                   |
-| Projection model (views from the Spine)                      | `docs/architecture/PROJECTION_MODEL.md`              |
-| Onboarding flow (L0 → Spine Context)                         | `docs/architecture/ONBOARDING_FLOW.md`               |
-| Layers (user) & stages (system)                              | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` |
-| End-to-end Systems View × Workbench View                     | `docs/architecture/END_TO_END_ARCHITECTURE.md`       |
-| Final AI / Provider Independence Law                         | `docs/architecture/v2-ai-capability-fabric.md`       |
-| Ecosystem map (all repos)                                    | `ECOSYSTEM.md`                                       |
-| De-Supabase migration tracker                                | `docs/migrations/DE_SUPABASE_MIGRATION.md`           |
-| Live Cloudflare wiring                                       | `docs/operations/CF_WIRE_STATUS.md`                  |
+| **Platform Plane ↔ Layer Stack Cross-Reference**              | `docs/architecture/PLANE_LAYER_CROSS_REFERENCE.md`     |
+| **Unified Governance Specification**                          | `docs/architecture/UNIFIED_GOVERNANCE_SPEC.md`         |
+| **Entity360 V2 Cross-Tool Data Model**                        | `docs/architecture/ENTITY360_V2_MODEL.md`              |
+| **Fundraise Strategy & Scenarios**                            | `docs/product/FUNDRAISE.md`                            |
+| **Technical Co-Founder Role & Equity**                        | `docs/product/TECHNICAL_COFOUNDER.md`                  |
+| Master end-to-end system contract and resolved conflicts      | `docs/FINAL_E2E_SYSTEM.md`                             |
+| Feature mapping: User Journey, System Flows & Infrastructure  | `docs/FEATURE_MAP.md`                                  |
+| Active launch state, changelog, and punch list                | `docs/CANONICAL_STATE.md`                              |
+| Agent protocol, locked decisions (18–24), services, bindings  | `AGENTS.md`                                            |
+| Code-derived guide                                            | `CLAUDE.md`                                            |
+| Product front door (start here)                               | `docs/architecture/PRODUCT_ARCHITECTURE.md`            |
+| Workbench doctrine (projection-first operating surfaces)      | `docs/architecture/WORKBENCH_DOCTRINE.md`              |
+| Spine data model                                              | `docs/architecture/SPINE_MODEL.md`                     |
+| Projection model (views from the Spine)                       | `docs/architecture/PROJECTION_MODEL.md`                |
+| Onboarding flow (L0 → Spine Context)                          | `docs/architecture/ONBOARDING_FLOW.md`                 |
+| Layers (user) & stages (system)                               | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`   |
+| End-to-end Systems View × Workbench View                      | `docs/architecture/END_TO_END_ARCHITECTURE.md`         |
+| Final AI / Provider Independence Law                          | `docs/architecture/v2-ai-capability-fabric.md`         |
+| Ecosystem map (all repos)                                     | `ECOSYSTEM.md`                                         |
+| De-Supabase migration tracker                                 | `docs/migrations/DE_SUPABASE_MIGRATION.md`             |
+| Live Cloudflare wiring                                        | `docs/operations/CF_WIRE_STATUS.md`                    |
 
 ---
 
@@ -62,14 +62,14 @@ These are real, active docs — but they are **downstream** of Tier A. They may 
 _for whom_, never redefine _what_. When a Tier B doc states architecture, it must match Tier A; fix
 drift when you touch it. If a Tier B doc and Canon disagree, Canon wins.
 
-| Category                      | Location                                                      | References                                   |
-| ----------------------------- | ------------------------------------------------------------- | -------------------------------------------- |
-| Feature specs                 | `.kiro/specs/**`                                              | the relevant Tier A doc                      |
-| Public / marketing / GTM      | `docs/public/**`                                              | `PRODUCT_ARCHITECTURE.md` (identity, naming) |
-| Design specs                  | `docs/public/design/**`                                       | `PROJECTION_MODEL.md`, journey blueprint     |
-|| Developer / operations guides | `docs/internal/operations/**`, `docs/FOLDER_MONITOR_SETUP.md` | `AGENTS.md`, `CF_WIRE_STATUS.md`             |
-|| Frontend creator guide        | `FRONTEND_CREATOR_INSTRUCTIONS.md`                            | Tier A workbench/Twin doctrine               |
-| Product catalog / features    | `docs/public/product/**`                                      | `PRODUCT_ARCHITECTURE.md`                    |
+| Category                   | Location                      | References                                                    |
+| -------------------------- | ----------------------------- | ------------------------------------------------------------- | -------------------------------- |
+| Feature specs              | `.kiro/specs/**`              | the relevant Tier A doc                                       |
+| Public / marketing / GTM   | `docs/public/**`              | `PRODUCT_ARCHITECTURE.md` (identity, naming)                  |
+| Design specs               | `docs/public/design/**`       | `PROJECTION_MODEL.md`, journey blueprint                      |
+|                            | Developer / operations guides | `docs/internal/operations/**`, `docs/FOLDER_MONITOR_SETUP.md` | `AGENTS.md`, `CF_WIRE_STATUS.md` |
+|                            | Frontend creator guide        | `FRONTEND_CREATOR_INSTRUCTIONS.md`                            | Tier A workbench/Twin doctrine   |
+| Product catalog / features | `docs/public/product/**`      | `PRODUCT_ARCHITECTURE.md`                                     |
 
 "Knowledge workspace" as a plain-language descriptor is allowed in Tier B; the product **name** is
 IW Continuity Bridge.

@@ -1,6 +1,5 @@
 # IntegrateWise Repository Layer Mapping (REPOSITION_MAP)
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 This file maps the active codebase directories to the 9 logical architecture layers. To maintain codebase integrity and comply with the [AGENTS.md](file:///Users/nirmal/integratewise-live/AGENTS.md) safety protocol, physical directories are kept in their canonical locations, and this schema serves as the authoritative map.
@@ -16,66 +15,39 @@ This file maps the active codebase directories to the 9 logical architecture lay
   "layers": {
     "auth": {
       "description": "Authentication, JWT verification, and credential handling",
-      "paths": [
-        "services/gateway/src/auth.ts",
-        "services/tenants/"
-      ]
+      "paths": ["services/gateway/src/auth.ts", "services/tenants/"]
     },
     "ingress": {
       "description": "Webhook receivers, delta monitors, and file event listeners",
-      "paths": [
-        "services/webhook-ingress/",
-        "services/folder-watcher/",
-        "services/connector-sync/"
-      ]
+      "paths": ["services/webhook-ingress/", "services/folder-watcher/", "services/connector-sync/"]
     },
     "userworkbench": {
       "description": "Dashboard interface workbench and read projections",
-      "paths": [
-        "apps/web/",
-        "services/gateway/src/workspace-spine.ts"
-      ]
+      "paths": ["apps/web/", "services/gateway/src/workspace-spine.ts"]
     },
     "intelligent_layer": {
       "description": "Cognitive reasoning engines, AI gateway, and sandbox agents",
-      "paths": [
-        "services/intelligence/"
-      ]
+      "paths": ["services/intelligence/"]
     },
     "twin_workbench": {
       "description": "Stateful user twin conversational runtime and sessions",
-      "paths": [
-        "services/iw-agent-runtime/"
-      ]
+      "paths": ["services/iw-agent-runtime/"]
     },
     "memory": {
       "description": "KB ingestion, semantic D1 chunks, and Vectorize indexes",
-      "paths": [
-        "services/knowledge/",
-        "/Users/nirmal/.iw-memory/"
-      ]
+      "paths": ["services/knowledge/", "/Users/nirmal/.iw-memory/"]
     },
     "notification": {
       "description": "Governance approvals, workflows, and billing escalations",
-      "paths": [
-        "services/workflow/",
-        "services/billing/",
-        "services/intelligence/src/handoff/"
-      ]
+      "paths": ["services/workflow/", "services/billing/", "services/intelligence/src/handoff/"]
     },
     "spine": {
       "description": "Canonical database partitions and normalization pipeline",
-      "paths": [
-        "services/pipeline/"
-      ]
+      "paths": ["services/pipeline/"]
     },
     "backend": {
       "description": "Shared configurations, connectors, and admin utilities",
-      "paths": [
-        "packages/types/",
-        "packages/connectors/",
-        "services/admin/"
-      ]
+      "paths": ["packages/types/", "packages/connectors/", "services/admin/"]
     }
   }
 }

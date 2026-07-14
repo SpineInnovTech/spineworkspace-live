@@ -15,13 +15,13 @@ CopyCapability (05)
 ↓
 Integration Manager
 ↓
-Nango        ── managed OAuth & vendor APIs
-MCP          ── tool servers, structured contexts
-Native       ── first-party adapters (Salesforce, HubSpot)
-Custom API   ── raw HTTP/GraphQL/protobuf
+Nango ── managed OAuth & vendor APIs
+MCP ── tool servers, structured contexts
+Native ── first-party adapters (Salesforce, HubSpot)
+Custom API ── raw HTTP/GraphQL/protobuf
 24.3 Responsibilities
-Resolve Capability transport_hints[] to one of {nango, mcp, native, custom}.
-Mint & cache short-lived conn_ tokens through 08 / 14.
+Resolve Capability transport*hints[] to one of {nango, mcp, native, custom}.
+Mint & cache short-lived conn* tokens through 08 / 14.
 Aggregate Connector Deltas into a unified ConnectorDelta shape.
 Health-impose per-transport breakers.
 24.4 Inputs

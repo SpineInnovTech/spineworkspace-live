@@ -26,31 +26,64 @@ const ContextRefSchema = z.object({
 });
 
 const ScopeSchema = z.object({
-  entities: z.array(z.object({ type: z.string().min(1).max(120), ids: z.array(z.string().max(240)).max(100).optional() })).max(50).default([]),
-  fields: z.array(z.object({ entityType: z.string().min(1).max(120), field: z.string().min(1).max(160) })).max(250).default([]),
-  relationships: z.array(z.object({ type: z.string().min(1).max(120), from: ContextRefSchema.optional(), to: ContextRefSchema.optional() })).max(100).default([]),
-  memoryScopes: z.array(z.enum(["personal", "role", "team", "org"])).max(4).default([]),
-  temporalWindow: z.object({ from: z.string().datetime().optional(), to: z.string().datetime().optional(), lookbackDays: z.number().int().min(0).max(3650).optional() }).optional(),
+  entities: z
+    .array(
+      z.object({
+        type: z.string().min(1).max(120),
+        ids: z.array(z.string().max(240)).max(100).optional(),
+      })
+    )
+    .max(50)
+    .default([]),
+  fields: z
+    .array(z.object({ entityType: z.string().min(1).max(120), field: z.string().min(1).max(160) }))
+    .max(250)
+    .default([]),
+  relationships: z
+    .array(
+      z.object({
+        type: z.string().min(1).max(120),
+        from: ContextRefSchema.optional(),
+        to: ContextRefSchema.optional(),
+      })
+    )
+    .max(100)
+    .default([]),
+  memoryScopes: z
+    .array(z.enum(["personal", "role", "team", "org"]))
+    .max(4)
+    .default([]),
+  temporalWindow: z
+    .object({
+      from: z.string().datetime().optional(),
+      to: z.string().datetime().optional(),
+      lookbackDays: z.number().int().min(0).max(3650).optional(),
+    })
+    .optional(),
 });
 
-export const ContextBoundaryRequestSchema = z.object({
-  source: ContextRefSchema.optional(),
-  target: z.object({
-    actorId: z.string().min(1).max(240),
-    actorType: ActorTypeSchema,
-    displayName: z.string().max(240).optional(),
-  }),
-  purpose: z.string().min(3).max(500),
-  scope: ScopeSchema.default({}),
-  permissions: z.object({
-    read: z.boolean().default(true),
-    derive: z.boolean().default(false),
-    store: z.boolean().default(false),
-    invoke: z.array(z.string().min(1).max(160)).max(50).default([]),
-  }).default({}),
-  policyRefs: z.array(z.string().min(1).max(240)).max(50).default([]),
-  expiresAt: z.string().datetime().optional(),
-}).strict();
+export const ContextBoundaryRequestSchema = z
+  .object({
+    source: ContextRefSchema.optional(),
+    target: z.object({
+      actorId: z.string().min(1).max(240),
+      actorType: ActorTypeSchema,
+      displayName: z.string().max(240).optional(),
+    }),
+    purpose: z.string().min(3).max(500),
+    scope: ScopeSchema.default({}),
+    permissions: z
+      .object({
+        read: z.boolean().default(true),
+        derive: z.boolean().default(false),
+        store: z.boolean().default(false),
+        invoke: z.array(z.string().min(1).max(160)).max(50).default([]),
+      })
+      .default({}),
+    policyRefs: z.array(z.string().min(1).max(240)).max(50).default([]),
+    expiresAt: z.string().datetime().optional(),
+  })
+  .strict();
 
 export type ContextBoundaryRequest = z.infer<typeof ContextBoundaryRequestSchema>;
 
@@ -68,7 +101,11 @@ function sourceFromActiveContext(context: StoredActiveContext): ContextRef {
   if (context.entityType && context.entityId) {
     return { type: context.entityType, id: context.entityId, route: context.route };
   }
-  return { type: context.contextType || "workbench-view", id: context.contextId, route: context.route };
+  return {
+    type: context.contextType || "workbench-view",
+    id: context.contextId,
+    route: context.route,
+  };
 }
 
 async function targetExists(
@@ -81,14 +118,18 @@ async function targetExists(
   try {
     if (target.actorType === "agent") {
       const row = await db
-        .prepare("SELECT agent_id FROM agent_registry WHERE tenant_id = ? AND agent_id = ? AND status = 'active' LIMIT 1")
+        .prepare(
+          "SELECT agent_id FROM agent_registry WHERE tenant_id = ? AND agent_id = ? AND status = 'active' LIMIT 1"
+        )
         .bind(tenantId, target.actorId)
         .first();
       return Boolean(row);
     }
 
     const row = await db
-      .prepare("SELECT id FROM connector_catalog WHERE tenant_id = ? AND provider = ? AND status = 'active' LIMIT 1")
+      .prepare(
+        "SELECT id FROM connector_catalog WHERE tenant_id = ? AND provider = ? AND status = 'active' LIMIT 1"
+      )
       .bind(tenantId, target.actorId)
       .first();
     return Boolean(row);
@@ -110,7 +151,10 @@ function parseDeclaredCapabilities(value: unknown): string[] {
   } catch {
     // Older registry rows may use a simple comma-delimited representation.
   }
-  return value.split(",").map((item) => item.trim()).filter(Boolean);
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 /** Verify an action target declared the exact capability before delegation. */
@@ -125,14 +169,18 @@ export async function targetPermitsCapability(
   try {
     if (target.actorType === "agent") {
       const row = await db
-          .prepare("SELECT capabilities FROM agent_registry WHERE tenant_id = ? AND agent_id = ? AND status = 'active' LIMIT 1")
-          .bind(tenantId, target.actorId)
-          .first<{ capabilities?: string | null }>();
+        .prepare(
+          "SELECT capabilities FROM agent_registry WHERE tenant_id = ? AND agent_id = ? AND status = 'active' LIMIT 1"
+        )
+        .bind(tenantId, target.actorId)
+        .first<{ capabilities?: string | null }>();
       const declared = parseDeclaredCapabilities(row?.capabilities);
       return declared.includes("*") || declared.includes(capabilityId);
     }
     const row = await db
-      .prepare("SELECT operations FROM connector_catalog WHERE tenant_id = ? AND provider = ? AND status = 'active' LIMIT 1")
+      .prepare(
+        "SELECT operations FROM connector_catalog WHERE tenant_id = ? AND provider = ? AND status = 'active' LIMIT 1"
+      )
       .bind(tenantId, target.actorId)
       .first<{ operations?: string | null }>();
     const declared = parseDeclaredCapabilities(row?.operations);
@@ -144,9 +192,7 @@ export async function targetPermitsCapability(
 
 export function hasRequestedContextScope(scope: ContextBoundary["scope"]): boolean {
   return (
-    scope.entities.length > 0 ||
-    scope.relationships.length > 0 ||
-    scope.memoryScopes.length > 0
+    scope.entities.length > 0 || scope.relationships.length > 0 || scope.memoryScopes.length > 0
   );
 }
 
@@ -169,7 +215,9 @@ export async function createContextBoundary(
   const nowMs = Date.now();
   const now = new Date(nowMs).toISOString();
   const maxExpiryMs = nowMs + 60 * 60 * 1000;
-  const requestedExpiryMs = parsed.expiresAt ? Date.parse(parsed.expiresAt) : nowMs + 15 * 60 * 1000;
+  const requestedExpiryMs = parsed.expiresAt
+    ? Date.parse(parsed.expiresAt)
+    : nowMs + 15 * 60 * 1000;
   if (!Number.isFinite(requestedExpiryMs) || requestedExpiryMs <= nowMs) {
     throw new Error("Context boundary expiry must be in the future");
   }
@@ -192,7 +240,10 @@ export async function createContextBoundary(
     throw new Error("Cross-user context sharing requires a delegated membership policy");
   }
 
-  if (parsed.target.actorType !== "human" && !(await targetExists(db, actor.tenantId, parsed.target))) {
+  if (
+    parsed.target.actorType !== "human" &&
+    !(await targetExists(db, actor.tenantId, parsed.target))
+  ) {
     throw new Error("Target is not an active, tenant-authorized tool or agent");
   }
 
@@ -256,12 +307,12 @@ export function projectBoundaryContext(
   const contextRef = boundary.source;
   const sourceInScope = boundary.scope.entities.some(
     (entity) =>
-      entity.type === contextRef.type &&
-      (!entity.ids || entity.ids.includes(contextRef.id))
+      entity.type === contextRef.type && (!entity.ids || entity.ids.includes(contextRef.id))
   );
-  const entityLabel = activeContext.entityType && activeContext.entityId
-    ? ` on ${activeContext.entityType} ${activeContext.entityId}`
-    : "";
+  const entityLabel =
+    activeContext.entityType && activeContext.entityId
+      ? ` on ${activeContext.entityType} ${activeContext.entityId}`
+      : "";
 
   return {
     exchangeId: createId("exchange"),
@@ -307,7 +358,11 @@ export function projectBoundaryContext(
     expiresAt: boundary.expiresAt,
     redactions: [
       "Private reasoning, prompts, credentials, and unrestricted entity fields are excluded.",
-      ...(sourceInScope ? [] : ["No active source reference was released because the requested scope did not authorize it."]),
+      ...(sourceInScope
+        ? []
+        : [
+            "No active source reference was released because the requested scope did not authorize it.",
+          ]),
     ],
   };
 }

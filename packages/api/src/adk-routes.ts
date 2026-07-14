@@ -307,8 +307,9 @@ const BUILTIN_CAPABILITIES: Omit<AdkCapability, "id" | "created_at" | "updated_a
 
 async function initSchema(db: D1Database): Promise<void> {
   // Capabilities table
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS adk_capabilities (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL UNIQUE,
@@ -326,11 +327,13 @@ async function initSchema(db: D1Database): Promise<void> {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `
-  ).run();
+    )
+    .run();
 
   // Agents table
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS adk_agents (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
@@ -344,11 +347,13 @@ async function initSchema(db: D1Database): Promise<void> {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `
-  ).run();
+    )
+    .run();
 
   // Agent capability junction
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS adk_agent_capabilities (
       agent_id TEXT NOT NULL,
       capability_name TEXT NOT NULL,
@@ -356,11 +361,13 @@ async function initSchema(db: D1Database): Promise<void> {
       PRIMARY KEY (agent_id, capability_name)
     )
   `
-  ).run();
+    )
+    .run();
 
   // Cache entries table
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS adk_cache_entries (
       id TEXT PRIMARY KEY,
       tenant_id TEXT NOT NULL,
@@ -373,17 +380,21 @@ async function initSchema(db: D1Database): Promise<void> {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `
-  ).run();
+    )
+    .run();
 
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE INDEX IF NOT EXISTS idx_adk_cache_tenant_key ON adk_cache_entries(tenant_id, cache_type, cache_key)
   `
-  ).run();
+    )
+    .run();
 
   // Tenant context cache
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS adk_tenant_contexts (
       tenant_id TEXT PRIMARY KEY,
       tier TEXT NOT NULL DEFAULT 'free',
@@ -396,11 +407,13 @@ async function initSchema(db: D1Database): Promise<void> {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `
-  ).run();
+    )
+    .run();
 
   // Resolution audit log
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS adk_resolution_logs (
       id TEXT PRIMARY KEY,
       capability_name TEXT NOT NULL,
@@ -412,11 +425,13 @@ async function initSchema(db: D1Database): Promise<void> {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `
-  ).run();
+    )
+    .run();
 
   // Admin users
-  await db.prepare(
-    `
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS adk_users (
       id TEXT PRIMARY KEY,
       email TEXT NOT NULL UNIQUE,
@@ -425,10 +440,13 @@ async function initSchema(db: D1Database): Promise<void> {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `
-  ).run();
+    )
+    .run();
 
   // Seed built-in capabilities if table is empty
-  const count = await db.prepare("SELECT COUNT(*) as c FROM adk_capabilities").first<{ c: number }>();
+  const count = await db
+    .prepare("SELECT COUNT(*) as c FROM adk_capabilities")
+    .first<{ c: number }>();
   if (count && count.c === 0) {
     for (const cap of BUILTIN_CAPABILITIES) {
       const id = crypto.randomUUID();
@@ -465,7 +483,9 @@ async function initSchema(db: D1Database): Promise<void> {
   }
 
   // Seed default agents if table is empty
-  const agentCount = await db.prepare("SELECT COUNT(*) as c FROM adk_agents").first<{ c: number }>();
+  const agentCount = await db
+    .prepare("SELECT COUNT(*) as c FROM adk_agents")
+    .first<{ c: number }>();
   if (agentCount && agentCount.c === 0) {
     const now = new Date().toISOString();
     const defaultAgents: Omit<AdkAgent, "id" | "created_at" | "updated_at">[] = [
@@ -529,12 +549,25 @@ async function initSchema(db: D1Database): Promise<void> {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `
         )
-        .bind(id, agent.name, agent.description, agent.endpoint, agent.auth, agent.status, agent.last_seen, agent.version, now, now)
+        .bind(
+          id,
+          agent.name,
+          agent.description,
+          agent.endpoint,
+          agent.auth,
+          agent.status,
+          agent.last_seen,
+          agent.version,
+          now,
+          now
+        )
         .run();
 
       for (const cap of defaultCapabilities[agent.name] || []) {
         await db
-          .prepare("INSERT OR IGNORE INTO adk_agent_capabilities (agent_id, capability_name, created_at) VALUES (?, ?, ?)")
+          .prepare(
+            "INSERT OR IGNORE INTO adk_agent_capabilities (agent_id, capability_name, created_at) VALUES (?, ?, ?)"
+          )
           .bind(id, cap, now)
           .run();
       }
@@ -778,7 +811,9 @@ adkRoutes.get("/capabilities", async (c) => {
     sql += " ORDER BY name LIMIT ? OFFSET ?";
     params.push(limit, offset);
 
-    const result = await c.env.DB.prepare(sql).bind(...params).all();
+    const result = await c.env.DB.prepare(sql)
+      .bind(...params)
+      .all();
     const rows = (result.results || []).map((r) => ({
       ...(r as Record<string, unknown>),
       requires_connector: (r as Record<string, unknown>).requires_connector === 1,
@@ -898,7 +933,9 @@ adkRoutes.get("/agents", async (c) => {
     sql += " ORDER BY updated_at DESC LIMIT ? OFFSET ?";
     params.push(limit, offset);
 
-    const result = await c.env.DB.prepare(sql).bind(...params).all();
+    const result = await c.env.DB.prepare(sql)
+      .bind(...params)
+      .all();
     return c.json({ agents: result.results || [], pagination: { limit, offset } });
   } catch (err: any) {
     return c.json({ error: err.message }, 500);
@@ -1007,7 +1044,9 @@ adkRoutes.put("/agents/:id", requireAuth("admin"), async (c) => {
       .run();
 
     if (capabilities !== undefined) {
-      await c.env.DB.prepare("DELETE FROM adk_agent_capabilities WHERE agent_id = ?").bind(id).run();
+      await c.env.DB.prepare("DELETE FROM adk_agent_capabilities WHERE agent_id = ?")
+        .bind(id)
+        .run();
       for (const cap of capabilities) {
         await c.env.DB.prepare(
           "INSERT OR IGNORE INTO adk_agent_capabilities (agent_id, capability_name, created_at) VALUES (?, ?, ?)"
@@ -1188,7 +1227,9 @@ adkRoutes.get("/resolution-logs", requireAuth("admin"), async (c) => {
     sql += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
     params.push(limit, offset);
 
-    const result = await c.env.DB.prepare(sql).bind(...params).all();
+    const result = await c.env.DB.prepare(sql)
+      .bind(...params)
+      .all();
     return c.json({ logs: result.results || [], pagination: { limit, offset } });
   } catch (err: any) {
     return c.json({ error: err.message }, 500);
@@ -1212,8 +1253,7 @@ adkRoutes.get("/cache/entity/:tenantId/:entityId", async (c) => {
 
     if (!entry) return c.json({ error: "Cache miss" }, 404);
 
-    const expired =
-      new Date(entry.cached_at).getTime() + entry.ttl_seconds * 1000 < Date.now();
+    const expired = new Date(entry.cached_at).getTime() + entry.ttl_seconds * 1000 < Date.now();
 
     if (expired) {
       await c.env.DB.prepare(
@@ -1296,8 +1336,7 @@ adkRoutes.get("/cache/signals/:tenantId", async (c) => {
 
     if (!entry) return c.json({ error: "Cache miss" }, 404);
 
-    const expired =
-      new Date(entry.cached_at).getTime() + entry.ttl_seconds * 1000 < Date.now();
+    const expired = new Date(entry.cached_at).getTime() + entry.ttl_seconds * 1000 < Date.now();
 
     if (expired) {
       await c.env.DB.prepare(
@@ -1363,9 +1402,9 @@ adkRoutes.delete("/cache/tenant/:tenantId", async (c) => {
 
 adkRoutes.get("/cache/stats", async (c) => {
   try {
-    const total = await c.env.DB.prepare(
-      "SELECT COUNT(*) as count FROM adk_cache_entries"
-    ).first<{ count: number }>();
+    const total = await c.env.DB.prepare("SELECT COUNT(*) as count FROM adk_cache_entries").first<{
+      count: number;
+    }>();
 
     const byType = await c.env.DB.prepare(
       "SELECT cache_type, COUNT(*) as count FROM adk_cache_entries GROUP BY cache_type"
@@ -1374,7 +1413,10 @@ adkRoutes.get("/cache/stats", async (c) => {
     return c.json({
       total: total?.count || 0,
       by_type: Object.fromEntries(
-        (byType.results || []).map((r) => [(r as Record<string, string>).cache_type, (r as Record<string, number>).count])
+        (byType.results || []).map((r) => [
+          (r as Record<string, string>).cache_type,
+          (r as Record<string, number>).count,
+        ])
       ),
     });
   } catch (err: any) {

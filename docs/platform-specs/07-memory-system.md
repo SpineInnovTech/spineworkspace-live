@@ -12,14 +12,14 @@ Own the 8-layer memory pipeline (already defined in existing spec).
 Bind three-axis separation: Spine (truth), Memory (meaning), Knowledge (docs).
 Operate the Promotion Queue as the human-in-the-loop gate.
 7.2 The eight layers (preserved and made deterministic)
-CopyL1 Twin Memory        — conversational working memory (ephemeral, ≤10 turns)
-L2 Memory Intake      — raw observations, immutable for 24h
-L3 Triage Bot         — classification (fact | decision | observation | relationship | noise)
-L4 Memory Evolution   — pattern detection (cluster, dedupe, propose promotion)
-L5 Promotion Queue    — staging surface (single most important screen)
-L6 Human Approval     — gating event (MemoryApproved | MemoryRejected)
+CopyL1 Twin Memory — conversational working memory (ephemeral, ≤10 turns)
+L2 Memory Intake — raw observations, immutable for 24h
+L3 Triage Bot — classification (fact | decision | observation | relationship | noise)
+L4 Memory Evolution — pattern detection (cluster, dedupe, propose promotion)
+L5 Promotion Queue — staging surface (single most important screen)
+L6 Human Approval — gating event (MemoryApproved | MemoryRejected)
 L7 Organizational Memory — durable, indexed, queryable
-L8 Knowledge          — SOPs, playbooks, runbooks (curated from L7 + human authored)
+L8 Knowledge — SOPs, playbooks, runbooks (curated from L7 + human authored)
 7.3 Inputs
 TwinMemoryIntake events (from 06).
 Manual memory creation (Admin).

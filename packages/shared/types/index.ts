@@ -23,8 +23,15 @@ export interface User {
   createdAt: Date;
 }
 
-export type UserRole = 'admin' | 'manager' | 'team-member' | 'viewer';
-export type Department = 'sales' | 'customer-success' | 'finance' | 'operations' | 'support' | 'executive' | 'hr';
+export type UserRole = "admin" | "manager" | "team-member" | "viewer";
+export type Department =
+  | "sales"
+  | "customer-success"
+  | "finance"
+  | "operations"
+  | "support"
+  | "executive"
+  | "hr";
 
 // Workspace
 export interface Workspace {
@@ -32,7 +39,7 @@ export interface Workspace {
   organizationId: string;
   name: string;
   blueprint: WorkspaceBlueprint;
-  status: 'initializing' | 'active' | 'paused' | 'archived';
+  status: "initializing" | "active" | "paused" | "archived";
   createdAt: Date;
   initializedAt?: Date;
 }
@@ -50,7 +57,7 @@ export interface Integration {
   id: string;
   providerId: string;
   name: string;
-  status: 'connected' | 'disconnected' | 'error' | 'syncing';
+  status: "connected" | "disconnected" | "error" | "syncing";
   credentials: Record<string, any>;
   lastSyncAt?: Date;
   nextSyncAt?: Date;
@@ -60,9 +67,9 @@ export interface Connector {
   id: string;
   name: string;
   description: string;
-  category: 'crm' | 'erp' | 'hr' | 'finance' | 'marketing' | 'communication' | 'storage';
+  category: "crm" | "erp" | "hr" | "finance" | "marketing" | "communication" | "storage";
   apiEndpoint: string;
-  authType: 'oauth2' | 'api_key' | 'basic' | 'jwt';
+  authType: "oauth2" | "api_key" | "basic" | "jwt";
   capabilities: string[];
 }
 
@@ -103,7 +110,7 @@ export interface Capability {
   category: string;
   skills: Skill[];
   permissions: string[];
-  status: 'available' | 'enabled' | 'disabled';
+  status: "available" | "enabled" | "disabled";
 }
 
 export interface Skill {
@@ -122,7 +129,7 @@ export interface AiTwin {
   model: string;
   skills: string[];
   autonomyLevel: 1 | 2 | 3 | 4;
-  status: 'initializing' | 'active' | 'learning' | 'inactive';
+  status: "initializing" | "active" | "learning" | "inactive";
   memory: MemoryState;
 }
 
@@ -186,7 +193,7 @@ export interface Workflow {
   name: string;
   trigger: WorkflowTrigger;
   actions: WorkflowAction[];
-  status: 'draft' | 'active' | 'paused' | 'archived';
+  status: "draft" | "active" | "paused" | "archived";
   createdAt: Date;
 }
 
@@ -223,7 +230,7 @@ export interface GovernancePolicy {
 export interface Rule {
   condition: string;
   action: string;
-  severity: 'info' | 'warning' | 'error';
+  severity: "info" | "warning" | "error";
 }
 
 export interface RoleConfig {

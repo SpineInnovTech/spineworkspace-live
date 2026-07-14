@@ -3,6 +3,7 @@
 This page captures the current platform progress and likely near-term direction from canonical docs. It is not a marketing commitment timeline.
 
 For canonical state, see:
+
 - `docs/CANONICAL_STATE.md`
 - `docs/README.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`
@@ -26,6 +27,7 @@ For canonical state, see:
 ## Architectural guardrails for roadmap items
 
 Any new capability must preserve:
+
 - Workbench-first composition.
 - four-button interaction grammar.
 - four distinct connection paths.
@@ -40,6 +42,7 @@ Any new capability must preserve:
 ## Documentation direction
 
 This docs site should grow with:
+
 - API versioning and breaking-change policy
 - example handoff contracts per adapter target
 - partner integration tests and verification scripts

@@ -15,6 +15,7 @@ Superseded By: none
 Capability Fabric is the governed execution language between intelligence and operational action.
 
 It does:
+
 - discover capabilities
 - select capabilities by policy and context
 - validate parameters
@@ -23,6 +24,7 @@ It does:
 - return the result as canonical evidence
 
 It does not:
+
 - own canonical truth
 - decide outcomes alone
 - bypass governance
@@ -49,20 +51,21 @@ CANONICAL CONTINUITY
 Each major component must be classified.
 Classification is required across three independent readiness dimensions.
 
-| Component | Lifecycle | Implemented | Wired | Deployed | Verified E2E |
-|-----------|-----------|-------------|-------|----------|--------------|
-| Capability Registry | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
-| Capability Execution Engine | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
-| Workflow Router / Engine | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
-| Context Builder | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
-| Execution Orchestrator | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
-| Metrics and Learning Structures | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
-| Capability Discovery UI | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
-| Capability Shell Components | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
+| Component                       | Lifecycle | Implemented | Wired   | Deployed | Verified E2E |
+| ------------------------------- | --------- | ----------- | ------- | -------- | ------------ |
+| Capability Registry             | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
+| Capability Execution Engine     | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
+| Workflow Router / Engine        | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
+| Context Builder                 | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
+| Execution Orchestrator          | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
+| Metrics and Learning Structures | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
+| Capability Discovery UI         | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
+| Capability Shell Components     | UNKNOWN   | UNKNOWN     | UNKNOWN | UNKNOWN  | UNKNOWN      |
 
 These cells must be filled with evidence, not aspiration.
 
 Populate via:
+
 - `services/workflow` manifest and code review
 - `docs/platform-specs/05-capability-fabric.md`
 - `docs/platform-specs/11-workflow-engine.md`
@@ -75,6 +78,7 @@ Populate via:
 ## 3. READY-STATE LANGUAGE
 
 Do not describe Capability Fabric as:
+
 - operational end-to-end
 - fully wired
 - complete

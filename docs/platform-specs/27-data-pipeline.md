@@ -25,7 +25,7 @@ Projection
 Storage
 27.2 Responsibilities
 Run the pipeline for every Connector Delta (08), Memory intake (07), and Knowledge import (07/L8).
-Idempotency keyed on (source, source_record_id, observed_at, hash).
+Idempotency keyed on (source, source*record_id, observed_at, hash).
 Strict stage ordering; failure of one stage quarantines the artifact (DLQ).
 27.3 Inputs
 ConnectorDeltaReceived, MemoryIntake, KnowledgeImportRequested, admin batch uploads.
@@ -42,7 +42,7 @@ Ingestion: parse vendor payload; schema check.
 Normalization: apply tenant_spine_config.field_extensions, normalize dates/currency.
 Validation: cross-field, cross-entity (12).
 Deduplication: hash + semhash; resolve via Spine ?as_of.
-Canonical Mapping: map to ent_ via 12 inheritance.
+Canonical Mapping: map to ent* via 12 inheritance.
 Enrichment: Signals (10) may attach; capability cap_enrich_x may run pre-storage.
 Projection: build per-persona projection shape (04).
 Storage: write to Spine (02); archive snapshot to R2.

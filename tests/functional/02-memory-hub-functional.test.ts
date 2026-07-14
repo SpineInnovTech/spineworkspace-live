@@ -5,7 +5,11 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { writeMemoryWithRetry, type MemoryWritebackParams, type MemoryWritebackEnv } from "../../services/intelligence/src/memory-writeback";
+import {
+  writeMemoryWithRetry,
+  type MemoryWritebackParams,
+  type MemoryWritebackEnv,
+} from "../../services/intelligence/src/memory-writeback";
 
 describe("Functional: Memory Writeback", () => {
   const baseParams: MemoryWritebackParams = {
@@ -24,7 +28,10 @@ describe("Functional: Memory Writeback", () => {
   }
 
   it("successful write returns success=true, attempts=1", async () => {
-    const result = await writeMemoryWithRetry(baseParams, successEnv(), { maxRetries: 3, backoffBaseMs: 1 });
+    const result = await writeMemoryWithRetry(baseParams, successEnv(), {
+      maxRetries: 3,
+      backoffBaseMs: 1,
+    });
     expect(result.success).toBe(true);
     expect(result.attempts).toBe(1);
     expect(result.dlq).toBeUndefined();
@@ -37,8 +44,8 @@ describe("Functional: Memory Writeback", () => {
     await writeMemoryWithRetry(baseParams, successEnv(), { maxRetries: 3, backoffBaseMs: 1 });
     console.log = origLog;
 
-    const parsed = logs.map(l => JSON.parse(l));
-    const attempt = parsed.find(l => l.event === "memory_writeback_attempt");
+    const parsed = logs.map((l) => JSON.parse(l));
+    const attempt = parsed.find((l) => l.event === "memory_writeback_attempt");
     expect(attempt?.handoff_id).toBe("hoff-func-001");
     expect(attempt?.memory_id).toBe("mem-func-001");
   });
@@ -46,9 +53,21 @@ describe("Functional: Memory Writeback", () => {
   it("retries exactly maxRetries times before failing", async () => {
     let attempts = 0;
     const failEnv: MemoryWritebackEnv = {
-      D1: { prepare: () => ({ bind: () => ({ run: async () => { attempts++; throw new Error("fail"); } }) }) } as any,
+      D1: {
+        prepare: () => ({
+          bind: () => ({
+            run: async () => {
+              attempts++;
+              throw new Error("fail");
+            },
+          }),
+        }),
+      } as any,
     };
-    const result = await writeMemoryWithRetry(baseParams, failEnv, { maxRetries: 4, backoffBaseMs: 1 });
+    const result = await writeMemoryWithRetry(baseParams, failEnv, {
+      maxRetries: 4,
+      backoffBaseMs: 1,
+    });
     expect(result.success).toBe(false);
     expect(attempts).toBe(4);
   });
@@ -56,8 +75,20 @@ describe("Functional: Memory Writeback", () => {
   it("DLQ message contains all required fields", async () => {
     let dlqMessage: any;
     const failEnv: MemoryWritebackEnv = {
-      D1: { prepare: () => ({ bind: () => ({ run: async () => { throw new Error("persistent"); } }) }) } as any,
-      OPS_DLQ_QUEUE: { send: async (msg: any) => { dlqMessage = msg; } },
+      D1: {
+        prepare: () => ({
+          bind: () => ({
+            run: async () => {
+              throw new Error("persistent");
+            },
+          }),
+        }),
+      } as any,
+      OPS_DLQ_QUEUE: {
+        send: async (msg: any) => {
+          dlqMessage = msg;
+        },
+      },
     };
     await writeMemoryWithRetry(baseParams, failEnv, { maxRetries: 1, backoffBaseMs: 1 });
     expect(dlqMessage.type).toBe("memory_writeback_failure");

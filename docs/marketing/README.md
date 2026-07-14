@@ -8,10 +8,10 @@
 
 ## Contents
 
-| Document | Audience | Purpose |
-|----------|----------|---------|
-| [README.md](README.md) | All | Core brand statement and navigation |
-| [pitch.md](pitch.md) | Investor, exec, board | Unified product pitch |
-| [buyer-value.md](buyer-value.md) | Customer, buyer | Pain/solution and daily value |
-| [daily-work.md](daily-work.md) | End user, customer | Day-in-the-life experience and four-button workflow |
-| [MESSAGING_GUIDE.md](MESSAGING_GUIDE.md) | GTM, sales, content | Canonical message library and language guardrails |
+| Document                                 | Audience              | Purpose                                             |
+| ---------------------------------------- | --------------------- | --------------------------------------------------- |
+| [README.md](README.md)                   | All                   | Core brand statement and navigation                 |
+| [pitch.md](pitch.md)                     | Investor, exec, board | Unified product pitch                               |
+| [buyer-value.md](buyer-value.md)         | Customer, buyer       | Pain/solution and daily value                       |
+| [daily-work.md](daily-work.md)           | End user, customer    | Day-in-the-life experience and four-button workflow |
+| [MESSAGING_GUIDE.md](MESSAGING_GUIDE.md) | GTM, sales, content   | Canonical message library and language guardrails   |

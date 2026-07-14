@@ -4,12 +4,7 @@
  * Provides discovery, permission checking, and capability loading
  */
 
-import {
-  CapabilityDefinition,
-  CapabilityDomain,
-  CapabilityRegistry,
-  HandlerType,
-} from './types';
+import { CapabilityDefinition, CapabilityDomain, CapabilityRegistry, HandlerType } from "./types";
 
 export class CapabilityRegistryImpl implements CapabilityRegistry {
   capabilities: Map<string, CapabilityDefinition> = new Map();
@@ -34,9 +29,7 @@ export class CapabilityRegistryImpl implements CapabilityRegistry {
    * List all capabilities in a domain
    */
   listByDomain(domain: CapabilityDomain): CapabilityDefinition[] {
-    return Array.from(this.capabilities.values()).filter(
-      (cap) => cap.domain === domain
-    );
+    return Array.from(this.capabilities.values()).filter((cap) => cap.domain === domain);
   }
 
   /**
@@ -76,12 +69,9 @@ export class CapabilityRegistryImpl implements CapabilityRegistry {
   /**
    * Validate that input data meets capability requirements
    */
-  validateInput(
-    capabilityId: string,
-    data: Record<string, any>
-  ): string[] | null {
+  validateInput(capabilityId: string, data: Record<string, any>): string[] | null {
     const cap = this.getCapability(capabilityId);
-    if (!cap) return ['Capability not found'];
+    if (!cap) return ["Capability not found"];
 
     const errors: string[] = [];
 
@@ -95,9 +85,7 @@ export class CapabilityRegistryImpl implements CapabilityRegistry {
         // Check required fields
         req.fields.forEach((field) => {
           if (!data[req.entity_type][field]) {
-            errors.push(
-              `Missing required field: ${req.entity_type}.${field}`
-            );
+            errors.push(`Missing required field: ${req.entity_type}.${field}`);
           }
         });
       }
@@ -116,243 +104,243 @@ export function createDefaultRegistry(): CapabilityRegistry {
   registry.load([
     // Revenue Domain: Sell Deal
     {
-      id: 'sell-deal',
-      name: 'Sell Deal',
-      description: 'Close a sales opportunity and create order',
+      id: "sell-deal",
+      name: "Sell Deal",
+      description: "Close a sales opportunity and create order",
       domain: CapabilityDomain.REVENUE,
       steps: [
         {
-          id: 'assess-fit',
-          name: 'Assess Deal Fit',
-          description: 'AI assesses if deal meets product fit criteria',
+          id: "assess-fit",
+          name: "Assess Deal Fit",
+          description: "AI assesses if deal meets product fit criteria",
           handler: HandlerType.AI,
-          ai_model: 'gpt-4',
+          ai_model: "gpt-4",
           ai_prompt:
-            'Assess if this opportunity meets our product fit and value alignment criteria.',
+            "Assess if this opportunity meets our product fit and value alignment criteria.",
         },
         {
-          id: 'pricing-analysis',
-          name: 'Pricing Analysis',
-          description: 'Calculate optimal pricing for deal',
+          id: "pricing-analysis",
+          name: "Pricing Analysis",
+          description: "Calculate optimal pricing for deal",
           handler: HandlerType.AI,
-          ai_model: 'gpt-4',
+          ai_model: "gpt-4",
           requires_approval: true,
         },
         {
-          id: 'close-approval',
-          name: 'Close Approval',
-          description: 'Sales leader approves deal close',
+          id: "close-approval",
+          name: "Close Approval",
+          description: "Sales leader approves deal close",
           handler: HandlerType.HUMAN,
           requires_approval: true,
         },
         {
-          id: 'create-order',
-          name: 'Create Order',
-          description: 'System creates order in ERP',
+          id: "create-order",
+          name: "Create Order",
+          description: "System creates order in ERP",
           handler: HandlerType.SYSTEM,
         },
       ],
       parallel_allowed: false,
-      requires_handoff: ['onboard-customer'],
+      requires_handoff: ["onboard-customer"],
       requires_data: [
         {
-          entity_type: 'Opportunity',
-          fields: ['name', 'arr', 'stage', 'customer_id'],
+          entity_type: "Opportunity",
+          fields: ["name", "arr", "stage", "customer_id"],
           must_exist: true,
         },
         {
-          entity_type: 'Account',
-          fields: ['name', 'industry', 'employee_count'],
+          entity_type: "Account",
+          fields: ["name", "industry", "employee_count"],
           must_exist: true,
         },
       ],
       requires_signals: [
         {
-          signal_type: 'engagement',
+          signal_type: "engagement",
           time_window_days: 30,
           threshold: 5,
         },
       ],
       permissions: [
-        { role: 'sales-rep', can_invoke: true, can_approve: false },
+        { role: "sales-rep", can_invoke: true, can_approve: false },
         {
-          role: 'sales-manager',
+          role: "sales-manager",
           can_invoke: true,
           can_approve: true,
           can_execute: true,
         },
-        { role: 'cro', can_invoke: true, can_approve: true, can_execute: true },
+        { role: "cro", can_invoke: true, can_approve: true, can_execute: true },
       ],
       requires_audit: true,
       produces: {
-        type: 'order',
-        fields: { order_id: 'string', amount: 'number', term_months: 'number' },
-        destinations: ['salesforce', 'erp', 'timeline'],
+        type: "order",
+        fields: { order_id: "string", amount: "number", term_months: "number" },
+        destinations: ["salesforce", "erp", "timeline"],
       },
       typical_duration_ms: 3600000,
       success_rate_target: 0.95,
       human_approval_rate_target: 0.1,
       ai_confidence_threshold: 0.85,
       ai_override_allowed: true,
-      version: '1.0.0',
-      created_at: new Date('2026-01-01'),
-      updated_at: new Date('2026-07-01'),
+      version: "1.0.0",
+      created_at: new Date("2026-01-01"),
+      updated_at: new Date("2026-07-01"),
     },
 
     // CSM Domain: Monitor Health
     {
-      id: 'monitor-health',
-      name: 'Monitor Customer Health',
-      description: 'Assess customer health and identify risks or opportunities',
+      id: "monitor-health",
+      name: "Monitor Customer Health",
+      description: "Assess customer health and identify risks or opportunities",
       domain: CapabilityDomain.CSM,
       steps: [
         {
-          id: 'gather-signals',
-          name: 'Gather Signals',
-          description: 'Collect engagement, usage, support signals',
+          id: "gather-signals",
+          name: "Gather Signals",
+          description: "Collect engagement, usage, support signals",
           handler: HandlerType.SYSTEM,
         },
         {
-          id: 'analyze-health',
-          name: 'Analyze Health',
-          description: 'AI analyzes customer health indicators',
+          id: "analyze-health",
+          name: "Analyze Health",
+          description: "AI analyzes customer health indicators",
           handler: HandlerType.AI,
-          ai_model: 'gpt-4',
+          ai_model: "gpt-4",
           ai_prompt:
-            'Analyze customer engagement, usage, and support signals to assess overall health. Identify risks and opportunities.',
+            "Analyze customer engagement, usage, and support signals to assess overall health. Identify risks and opportunities.",
         },
         {
-          id: 'csm-review',
-          name: 'CSM Review',
-          description: 'CSM reviews AI recommendations',
+          id: "csm-review",
+          name: "CSM Review",
+          description: "CSM reviews AI recommendations",
           handler: HandlerType.HUMAN,
           requires_approval: true,
         },
         {
-          id: 'create-action-plan',
-          name: 'Create Action Plan',
-          description: 'Generate action items for CSM',
+          id: "create-action-plan",
+          name: "Create Action Plan",
+          description: "Generate action items for CSM",
           handler: HandlerType.SYSTEM,
         },
       ],
       parallel_allowed: false,
       requires_data: [
         {
-          entity_type: 'Account',
-          fields: ['name', 'arr', 'customer_since'],
+          entity_type: "Account",
+          fields: ["name", "arr", "customer_since"],
           must_exist: true,
         },
       ],
       requires_signals: [
-        { signal_type: 'engagement' },
-        { signal_type: 'usage' },
-        { signal_type: 'support' },
+        { signal_type: "engagement" },
+        { signal_type: "usage" },
+        { signal_type: "support" },
       ],
       permissions: [
-        { role: 'csm', can_invoke: true, can_approve: false },
+        { role: "csm", can_invoke: true, can_approve: false },
         {
-          role: 'csm-manager',
+          role: "csm-manager",
           can_invoke: true,
           can_approve: true,
           can_execute: true,
         },
-        { role: 'vp-csm', can_invoke: true, can_approve: true, can_execute: true },
+        { role: "vp-csm", can_invoke: true, can_approve: true, can_execute: true },
       ],
       requires_audit: false,
       produces: {
-        type: 'health_report',
-        fields: { health_score: 'number', risks: 'string[]', opportunities: 'string[]' },
-        destinations: ['timeline', 'csm_dashboard'],
+        type: "health_report",
+        fields: { health_score: "number", risks: "string[]", opportunities: "string[]" },
+        destinations: ["timeline", "csm_dashboard"],
       },
       typical_duration_ms: 600000,
       success_rate_target: 0.99,
       ai_confidence_threshold: 0.8,
       ai_override_allowed: true,
-      version: '1.0.0',
-      created_at: new Date('2026-01-01'),
-      updated_at: new Date('2026-07-01'),
+      version: "1.0.0",
+      created_at: new Date("2026-01-01"),
+      updated_at: new Date("2026-07-01"),
     },
 
     // Finance Domain: Collect Payment
     {
-      id: 'collect-payment',
-      name: 'Collect Payment',
-      description: 'Process payment collection and update AR',
+      id: "collect-payment",
+      name: "Collect Payment",
+      description: "Process payment collection and update AR",
       domain: CapabilityDomain.FINANCE,
       steps: [
         {
-          id: 'verify-invoice',
-          name: 'Verify Invoice',
-          description: 'Verify invoice details and customer',
+          id: "verify-invoice",
+          name: "Verify Invoice",
+          description: "Verify invoice details and customer",
           handler: HandlerType.SYSTEM,
         },
         {
-          id: 'process-payment',
-          name: 'Process Payment',
-          description: 'Send payment request to customer',
+          id: "process-payment",
+          name: "Process Payment",
+          description: "Send payment request to customer",
           handler: HandlerType.SYSTEM,
         },
         {
-          id: 'confirm-receipt',
-          name: 'Confirm Receipt',
-          description: 'Wait for payment confirmation',
+          id: "confirm-receipt",
+          name: "Confirm Receipt",
+          description: "Wait for payment confirmation",
           handler: HandlerType.SYSTEM,
           timeout_ms: 86400000, // 24 hours
         },
         {
-          id: 'update-ar',
-          name: 'Update AR',
-          description: 'Update accounts receivable',
+          id: "update-ar",
+          name: "Update AR",
+          description: "Update accounts receivable",
           handler: HandlerType.SYSTEM,
         },
       ],
       parallel_allowed: false,
       requires_data: [
         {
-          entity_type: 'Invoice',
-          fields: ['invoice_id', 'amount', 'due_date'],
+          entity_type: "Invoice",
+          fields: ["invoice_id", "amount", "due_date"],
           must_exist: true,
         },
         {
-          entity_type: 'Account',
-          fields: ['name', 'billing_contact'],
+          entity_type: "Account",
+          fields: ["name", "billing_contact"],
           must_exist: true,
         },
       ],
       permissions: [
         {
-          role: 'finance-analyst',
+          role: "finance-analyst",
           can_invoke: true,
           can_approve: false,
-          data_access_level: 'own',
+          data_access_level: "own",
         },
         {
-          role: 'finance-manager',
+          role: "finance-manager",
           can_invoke: true,
           can_approve: true,
           can_execute: true,
-          data_access_level: 'team',
+          data_access_level: "team",
         },
         {
-          role: 'cfo',
+          role: "cfo",
           can_invoke: true,
           can_approve: true,
           can_execute: true,
-          data_access_level: 'org',
+          data_access_level: "org",
         },
       ],
       requires_audit: true,
       produces: {
-        type: 'payment_record',
-        fields: { payment_id: 'string', amount: 'number', received_at: 'date' },
-        destinations: ['erp', 'timeline'],
+        type: "payment_record",
+        fields: { payment_id: "string", amount: "number", received_at: "date" },
+        destinations: ["erp", "timeline"],
       },
       typical_duration_ms: 86400000,
       success_rate_target: 0.99,
       ai_override_allowed: false,
-      version: '1.0.0',
-      created_at: new Date('2026-01-01'),
-      updated_at: new Date('2026-07-01'),
+      version: "1.0.0",
+      created_at: new Date("2026-01-01"),
+      updated_at: new Date("2026-07-01"),
     },
   ]);
 

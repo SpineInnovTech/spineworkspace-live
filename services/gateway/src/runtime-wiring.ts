@@ -189,8 +189,15 @@ export function compileRuntimeWiring(
   for (const binding of configuration.bindings) {
     const capabilityId = binding.capabilityId.trim();
     const provider = binding.provider.trim();
-    const providerConfigKeys = [...new Set(binding.providerConfigKeys.map(normalized).filter(Boolean))];
-    if (!capabilityId || !provider || binding.adapter !== "nango" || providerConfigKeys.length === 0) {
+    const providerConfigKeys = [
+      ...new Set(binding.providerConfigKeys.map(normalized).filter(Boolean)),
+    ];
+    if (
+      !capabilityId ||
+      !provider ||
+      binding.adapter !== "nango" ||
+      providerConfigKeys.length === 0
+    ) {
       throw new RuntimeWiringError("Runtime wiring contains an invalid capability binding.");
     }
     if (seenCapabilities.has(capabilityId)) {
@@ -264,9 +271,13 @@ export function activateRuntimeBindings(
   resolved: ResolvedRuntimeBindings,
   activatedAt = new Date().toISOString()
 ): ActivatedRuntimeManifest {
-  const routeFingerprint = resolved.bindings
-    .map((binding) => `${binding.capabilityId}:${binding.adapter}:${binding.providerConfigKey}:${binding.connectionId}`)
-    .join("|") || "empty";
+  const routeFingerprint =
+    resolved.bindings
+      .map(
+        (binding) =>
+          `${binding.capabilityId}:${binding.adapter}:${binding.providerConfigKey}:${binding.connectionId}`
+      )
+      .join("|") || "empty";
   return Object.freeze({
     manifestVersion: `${resolved.configVersion}:${routeFingerprint}`,
     source: resolved.source,
@@ -290,14 +301,17 @@ export function selectActivatedRuntimeRoute(
 
 export function isActivatedRuntimeRoute(
   manifest: ActivatedRuntimeManifest,
-  route: Pick<ActivatedRuntimeRoute, "capabilityId" | "adapter" | "provider" | "providerConfigKey" | "connectionId">
+  route: Pick<
+    ActivatedRuntimeRoute,
+    "capabilityId" | "adapter" | "provider" | "providerConfigKey" | "connectionId"
+  >
 ): boolean {
   const selected = selectActivatedRuntimeRoute(manifest, route.capabilityId);
   return Boolean(
     selected &&
-      selected.adapter === route.adapter &&
-      selected.provider === route.provider &&
-      selected.providerConfigKey === normalized(route.providerConfigKey) &&
-      selected.connectionId === route.connectionId
+    selected.adapter === route.adapter &&
+    selected.provider === route.provider &&
+    selected.providerConfigKey === normalized(route.providerConfigKey) &&
+    selected.connectionId === route.connectionId
   );
 }

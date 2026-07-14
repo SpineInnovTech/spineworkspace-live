@@ -53,18 +53,18 @@ Current canon forbids any model from owning canonical truth.
 
 Historical runtime identities or modules that target canonical collapse or repositioning into Hermes:
 
-| Historical Identity | Documented Role | Migration State | Evidence Required |
-|---------------------|-----------------|-----------------|-------------------|
-| think | semantic reasoning stage | PROPOSED/UNKNOWN | Need runtime manifest + retirement decision |
-| act | semantic execution stage | PROPOSED/UNKNOWN | Need runtime manifest + retirement decision |
-| govern | semantic governance stage | MIGRATING? current worker still named integratewise-govern | Need explicit target owner migration |
-| l2 | cognitive overlay schema | PROPOSED/UNKNOWN | Need separation of runtime vs product grammar |
-| signals | event/notification semantic | PROPOSED/UNKNOWN | Need repo evidence |
-| intelligence | analytics + signal rendering | PARTIAL/CURRENT? | Need repo evidence for runtime overlap |
-| twin-orchestrator | governed AI runtime | PARTIAL/HISTORICAL? | Some responsibilities may remain in iw-agent-runtime |
-| iw-agent-runtime | Twin stateful runtime | PARTIAL/CURRENT | Active Durable Object runtime is deployed |
-| agent-registry | registry/runtime identity | PROPOSED? | Classify after registry state review |
-| iw-agent-runtime | per-user stateful Twin runtime | CURRENT/TARGET | Need end-to-end routing evidence |
+| Historical Identity | Documented Role                | Migration State                                            | Evidence Required                                    |
+| ------------------- | ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------------- |
+| think               | semantic reasoning stage       | PROPOSED/UNKNOWN                                           | Need runtime manifest + retirement decision          |
+| act                 | semantic execution stage       | PROPOSED/UNKNOWN                                           | Need runtime manifest + retirement decision          |
+| govern              | semantic governance stage      | MIGRATING? current worker still named integratewise-govern | Need explicit target owner migration                 |
+| l2                  | cognitive overlay schema       | PROPOSED/UNKNOWN                                           | Need separation of runtime vs product grammar        |
+| signals             | event/notification semantic    | PROPOSED/UNKNOWN                                           | Need repo evidence                                   |
+| intelligence        | analytics + signal rendering   | PARTIAL/CURRENT?                                           | Need repo evidence for runtime overlap               |
+| twin-orchestrator   | governed AI runtime            | PARTIAL/HISTORICAL?                                        | Some responsibilities may remain in iw-agent-runtime |
+| iw-agent-runtime    | Twin stateful runtime          | PARTIAL/CURRENT                                            | Active Durable Object runtime is deployed            |
+| agent-registry      | registry/runtime identity      | PROPOSED?                                                  | Classify after registry state review                 |
+| iw-agent-runtime    | per-user stateful Twin runtime | CURRENT/TARGET                                             | Need end-to-end routing evidence                     |
 
 Do not declare any of these merged into Hermes solely because the collapse is proposed. Document migration state explicitly.
 
@@ -79,6 +79,7 @@ Hermes is the cognitive orchestration runtime.
 Twin and Hermes are not the same runtime identity.
 
 Twin-authored proposals surface through L1 buttons (Four-Button OODA Grammar):
+
 - Store in Spine (OBSERVE)
 - Ask Your Twin (ORIENT)
 - Assign Your Twin (DECIDE)
@@ -93,6 +94,7 @@ Documents that blur Hermes and Twin roles must be reviewed and classified as CON
 ## 5. RUNTIME EVIDENCE
 
 Current wrangler manifests show:
+
 - services/hermes/wrangler.toml name = integratewise-hermes
 - services/iw-agent-runtime/wrangler.toml name = iw-agent-runtime
 - services/twin-orchestrator/wrangler.toml name = twin-orchestrator

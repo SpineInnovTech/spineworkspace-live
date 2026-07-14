@@ -512,7 +512,13 @@
         { "name": "valid_until", "type": "integer", "required": false },
         { "name": "created_at", "type": "integer", "required": false }
       ],
-      "embedding_fields": ["summary", "market_position", "competitive_landscape", "recent_changes", "key_drivers"],
+      "embedding_fields": [
+        "summary",
+        "market_position",
+        "competitive_landscape",
+        "recent_changes",
+        "key_drivers"
+      ],
       "summary_template": "Business Context for {{entity_type}} {{canonical_id}}: {{summary}} Market position: {{market_position}}. Recent changes: {{recent_changes}}."
     },
     {
@@ -564,7 +570,12 @@
         { "name": "valid_until", "type": "integer", "required": false },
         { "name": "created_at", "type": "integer", "required": false }
       ],
-      "embedding_fields": ["influence_map", "key_stakeholders", "engagement_patterns", "decision_makers"],
+      "embedding_fields": [
+        "influence_map",
+        "key_stakeholders",
+        "engagement_patterns",
+        "decision_makers"
+      ],
       "summary_template": "Stakeholder Intelligence for {{entity_type}} {{canonical_id}}: key stakeholders {{key_stakeholders}}, decision makers {{decision_makers}}."
     },
     {

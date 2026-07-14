@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { Check, X, Zap, Sparkles, Shield } from "lucide-react"
-import { Button } from "./ui/button"
-import { Card } from "./ui/card"
-import { Badge } from "./ui/badge"
-import { Space_Grotesk } from "next/font/google"
-import { cn } from "../lib/utils"
-import { useState } from "react"
+import Link from "next/link";
+import { Check, X, Zap, Sparkles, Shield } from "lucide-react";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Space_Grotesk } from "next/font/google";
+import { cn } from "../lib/utils";
+import { useState } from "react";
 
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading" })
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading" });
 
 const tiers = [
   {
@@ -58,10 +58,10 @@ const tiers = [
       { name: "Private adapters", included: true },
     ],
   },
-]
+];
 
 export function PricingPage() {
-  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly")
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
 
   return (
     <div className={cn("min-h-screen bg-white", spaceGrotesk.variable)}>
@@ -71,7 +71,9 @@ export function PricingPage() {
           <h1 className="font-heading text-5xl font-bold text-[#0B1220] mb-4">
             Simple, transparent <span className="text-[#2563EB]">pricing</span>
           </h1>
-          <p className="text-xl text-slate-600 mb-8">Start free and scale as you grow. No hidden fees.</p>
+          <p className="text-xl text-slate-600 mb-8">
+            Start free and scale as you grow. No hidden fees.
+          </p>
         </div>
       </section>
 
@@ -83,7 +85,9 @@ export function PricingPage() {
               <Card
                 key={tier.code}
                 className={`p-8 ${
-                  tier.recommended ? "border-2 border-[#2563EB] shadow-xl relative" : "border border-slate-200"
+                  tier.recommended
+                    ? "border-2 border-[#2563EB] shadow-xl relative"
+                    : "border border-slate-200"
                 }`}
               >
                 {tier.recommended && (
@@ -96,7 +100,9 @@ export function PricingPage() {
                   <div className="w-12 h-12 rounded-lg bg-blue-50 flex items-center justify-center mb-4">
                     <tier.icon className="w-6 h-6 text-[#2563EB]" />
                   </div>
-                  <h3 className="font-heading text-2xl font-bold text-[#0B1220] mb-2">{tier.name}</h3>
+                  <h3 className="font-heading text-2xl font-bold text-[#0B1220] mb-2">
+                    {tier.name}
+                  </h3>
                   <p className="text-sm text-slate-600">{tier.description}</p>
                 </div>
 
@@ -145,7 +151,9 @@ export function PricingPage() {
                           <X className="w-3 h-3 text-slate-400" />
                         </div>
                       )}
-                      <span className={`text-sm ${feature.included ? "text-slate-700" : "text-slate-400"}`}>
+                      <span
+                        className={`text-sm ${feature.included ? "text-slate-700" : "text-slate-400"}`}
+                      >
                         {feature.name}
                       </span>
                     </li>
@@ -161,9 +169,15 @@ export function PricingPage() {
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#2563EB]">
         <div className="max-w-4xl mx-auto text-center text-white">
           <h2 className="font-heading text-4xl font-bold mb-6">Ready to get started?</h2>
-          <p className="text-xl mb-8 opacity-90">Join teams automating their enterprise systems with confidence</p>
+          <p className="text-xl mb-8 opacity-90">
+            Join teams automating their enterprise systems with confidence
+          </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" className="bg-white text-[#2563EB] hover:bg-slate-100 font-semibold px-8" asChild>
+            <Button
+              size="lg"
+              className="bg-white text-[#2563EB] hover:bg-slate-100 font-semibold px-8"
+              asChild
+            >
               <Link href="/contact">Get a Demo</Link>
             </Button>
             <Button
@@ -178,7 +192,7 @@ export function PricingPage() {
         </div>
       </section>
     </div>
-  )
+  );
 }
 
-export default PricingPage
+export default PricingPage;

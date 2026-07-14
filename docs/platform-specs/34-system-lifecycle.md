@@ -13,19 +13,19 @@ The Lifecycle section was added because the platform needed a superseding view t
 34.2 Tenant lifecycle (canonical, preserved)
 CopyTenant
 ↓
-Activated      — OAuth complete; identity record created
+Activated — OAuth complete; identity record created
 ↓
-Hydrated       — tenant_spine_config written; Spine seeded
+Hydrated — tenant_spine_config written; Spine seeded
 ↓
-Operational    — first capability invocation succeeded
+Operational — first capability invocation succeeded
 ↓
-Growing        — usage metrics in green band (30.3)
+Growing — usage metrics in green band (30.3)
 ↓
-Dormant        — zero activity for N days; admin notified
+Dormant — zero activity for N days; admin notified
 ↓
-Archived       — soft-archived; data retained
+Archived — soft-archived; data retained
 ↓
-Deleted        — judicial hard-delete only (02.11)
+Deleted — judicial hard-delete only (02.11)
 34.3 Connector lifecycle
 Refer to 08.2: declared → sandboxed → certified → active → degraded → retired → archived → revoked.
 
@@ -211,24 +211,24 @@ When the next stage begins, the canonical hand-off rule is: every implementation
 Agreed. The architectural work is done; what remains is execution. The three buckets below should each be owned by a distinct team, with the architecture suite as their shared contract.
 
 1. Implementation artifacts — owned by Engineering
-Artifact Hand-off rule
-PRDs per module Author cites the relevant 02–34 contract URLs; never redefines an event name, ID prefix, or governance default.
-Database DDL Each CREATE TABLE cites the Spine section that defines its entity (e.g., tenant_spine_config → references tenant_spine_config doc + 21 inheritance), plus tnt_id sharding from 14.3 and retention partitions from 16.5.
-OpenAPI specs Generated from 19 API Contracts; CI diff prevents drift. Each route links back to its architecture section.
-Infrastructure-as-Code wrangler.toml bindings map 1:1 to the topology in 15.1; Terraform covers only non-Cloudflare dependencies (Stripe, Nango, observability backends).
-Coding standards & onboarding README/CONTRIBUTING reference the runtime-contract template from 01.3 so contributors recognize the structure when reading 02–34.
+   Artifact Hand-off rule
+   PRDs per module Author cites the relevant 02–34 contract URLs; never redefines an event name, ID prefix, or governance default.
+   Database DDL Each CREATE TABLE cites the Spine section that defines its entity (e.g., tenant_spine_config → references tenant_spine_config doc + 21 inheritance), plus tnt_id sharding from 14.3 and retention partitions from 16.5.
+   OpenAPI specs Generated from 19 API Contracts; CI diff prevents drift. Each route links back to its architecture section.
+   Infrastructure-as-Code wrangler.toml bindings map 1:1 to the topology in 15.1; Terraform covers only non-Cloudflare dependencies (Stripe, Nango, observability backends).
+   Coding standards & onboarding README/CONTRIBUTING reference the runtime-contract template from 01.3 so contributors recognize the structure when reading 02–34.
 2. Operational artifacts — owned by SRE + SecOps + Compliance
-Artifact Hand-off rule
-Security audits Tested against the security model in 14; auditors do not alter the model, they produce evidence against it.
-Compliance evidence SOC 2 / GDPR / HIPAA / FedRAMP packages cite the sections that justify each control (e.g., 12.4 Healthcare extensions support HIPAA scoping; 14.5 RBAC supports SOC 2 CC6; 16.5 audit retention supports SOX).
-SLOs / SLIs Targets derived from 16.4 metrics and 30.3 canonical operational metrics; burn alerts route through 30.10 anomaly detection.
-Capacity planning Inputs from 30 metrics, 29 metering, adoption forecasts; outputs are dashboards, not spec edits.
+   Artifact Hand-off rule
+   Security audits Tested against the security model in 14; auditors do not alter the model, they produce evidence against it.
+   Compliance evidence SOC 2 / GDPR / HIPAA / FedRAMP packages cite the sections that justify each control (e.g., 12.4 Healthcare extensions support HIPAA scoping; 14.5 RBAC supports SOC 2 CC6; 16.5 audit retention supports SOX).
+   SLOs / SLIs Targets derived from 16.4 metrics and 30.3 canonical operational metrics; burn alerts route through 30.10 anomaly detection.
+   Capacity planning Inputs from 30 metrics, 29 metering, adoption forecasts; outputs are dashboards, not spec edits.
 3. End-user artifacts — owned by Product + Documentation
-Artifact Hand-off rule
-End-user docs Lives outside the arch repo; written for the persona (Sales/CS/HR/etc.) defined in tenant_spine_config, references Marketplace (13) and the capability names exposed in 05.
-Administrator guides Cross-references 28 SCIM/SAML, 09 audit, 13 listing lifecycle; written for tenant admins, not engineers.
-Hand-off contract between architecture and execution
-The single rule that prevents drift:
+   Artifact Hand-off rule
+   End-user docs Lives outside the arch repo; written for the persona (Sales/CS/HR/etc.) defined in tenant_spine_config, references Marketplace (13) and the capability names exposed in 05.
+   Administrator guides Cross-references 28 SCIM/SAML, 09 audit, 13 listing lifecycle; written for tenant admins, not engineers.
+   Hand-off contract between architecture and execution
+   The single rule that prevents drift:
 
 Every implementation artifact cites the architecture doc that defines its contract. No artifact redefines what the architecture already defines.
 
@@ -401,7 +401,7 @@ Headline: Reacting to the world and safely changing it.
 
 10 — Signal Engine: Connector Delta → Detection Rule → Aggregation → Scoring → Priority → Signal → Insight → Proposal.
 11 — Workflow Engine: Triggers (events / cron), composes capabilities + approvals + human tasks, retries with exponential backoff.
-09 — Governance Engine: Token minting (gov_), confidence thresholds (≥0.85 auto, 0.70–0.85 single, <0.70 multi-level), judicial posture, break-glass overrides.
+09 — Governance Engine: Token minting (gov\_), confidence thresholds (≥0.85 auto, 0.70–0.85 single, <0.70 multi-level), judicial posture, break-glass overrides.
 31 — Evolution Strategy: Schema, capability, connector, persona, API, memory evolution. Reversible migrations, dry-run, schema_version bumps, flag-gated progressive rollout.
 Slide 9 — Continuity & Retrieval
 Headline: Knowing what happened and what is true right now.
@@ -531,37 +531,37 @@ Owner Office of the Architecture DRI
 Status Submitted for Formal Approval
 
 1. Document Purpose and Audience
-This document presents, for formal executive sign-off, the IntegrateWise Architecture Suite v1.0 — a complete, contractually binding specification governing all subsequent construction of the IntegrateWise platform. It is intended for review and signature by the CEO, CTO, CPO, Head of Security & Compliance, Head of Site Reliability Engineering, and the Architecture DRI as countersignatory. The architectural work is complete; the document requests approval to formally close the specification phase and authorize the execution phase.
+   This document presents, for formal executive sign-off, the IntegrateWise Architecture Suite v1.0 — a complete, contractually binding specification governing all subsequent construction of the IntegrateWise platform. It is intended for review and signature by the CEO, CTO, CPO, Head of Security & Compliance, Head of Site Reliability Engineering, and the Architecture DRI as countersignatory. The architectural work is complete; the document requests approval to formally close the specification phase and authorize the execution phase.
 2. Executive Summary
-The IntegrateWise Architecture Suite comprises 35 formal documents (numbered 00–34) that define, end-to-end, every structural and behavioral property of the IntegrateWise platform. The suite originated from the original Marketplace Onboarding & Persona Architecture specification, which established the 12 × 11 Industry × Department matrix, marketplace OAuth handling, RBAC hydration, the Twin interaction model, the eight-layer Memory Pipeline, and the Capability Fabric. A subsequent leadership review identified more than thirty functional, product, and engineering gaps. A two-phase architecture program was authorized, and the program has now produced a comprehensive specification suite that closes every identified gap.
+   The IntegrateWise Architecture Suite comprises 35 formal documents (numbered 00–34) that define, end-to-end, every structural and behavioral property of the IntegrateWise platform. The suite originated from the original Marketplace Onboarding & Persona Architecture specification, which established the 12 × 11 Industry × Department matrix, marketplace OAuth handling, RBAC hydration, the Twin interaction model, the eight-layer Memory Pipeline, and the Capability Fabric. A subsequent leadership review identified more than thirty functional, product, and engineering gaps. A two-phase architecture program was authorized, and the program has now produced a comprehensive specification suite that closes every identified gap.
 
 The suite is organized into ten tiers — Doctrine & Platform, Foundational, Operating Layer, Capability & Integration, Intelligence & Evolution, Context & Retrieval, Platform & Trust, Surfaces & Extensibility, Customers/Devs/Tools, and Operations & Lifecycle — and is unified by four cross-cutting standards: a canonical ID prefix convention; a uniform Runtime Contract Template applied to every numbered subsystem; a foundational Business Ontology from which all entities inherit; and an append-only Timeline acting as the single source of event-sourced truth. The suite is structurally complete, internally consistent, and ready to anchor parallel execution work.
 
 The Architecture DRI recommends formal approval of v1.0 and immediate transition to the execution phase, which is organized into three buckets — Implementation, Operational, and End-User — each owned by a named DRI and governed by the hand-off rule that every execution artifact must cite, not duplicate, its architecture contract.
 
 1. Background and Origin
-The original Marketplace Onboarding & Persona Architecture specification was approved and adopted into engineering practice. While that spec defined marketplace onboarding, the persona-shaped workbench, RBAC and the tenant_spine_config matrix, the morning brief and Twin interaction model, and the Capability Fabric with Soft/Real/Propose sync modes, it implicitly referenced many architectural components that were themselves not yet specified. Leadership conducted a structured review and identified significant gaps across functional subsystems (no Spine specification, no Twin Runtime, no AI Gateway routing, no Agent lifecycle, no Governance runtime, no Search or Pipeline architectures, no Identity or Billing platforms, no Plugin runtime, no System Lifecycle), engineering layers (no SDK contracts, no error model, no pagination strategy, no feature-flag or migration framework), and product surfaces (no Universal Search, no Command Palette, no Widget or Extension SDKs, no canonical design tokens).
+   The original Marketplace Onboarding & Persona Architecture specification was approved and adopted into engineering practice. While that spec defined marketplace onboarding, the persona-shaped workbench, RBAC and the tenant_spine_config matrix, the morning brief and Twin interaction model, and the Capability Fabric with Soft/Real/Propose sync modes, it implicitly referenced many architectural components that were themselves not yet specified. Leadership conducted a structured review and identified significant gaps across functional subsystems (no Spine specification, no Twin Runtime, no AI Gateway routing, no Agent lifecycle, no Governance runtime, no Search or Pipeline architectures, no Identity or Billing platforms, no Plugin runtime, no System Lifecycle), engineering layers (no SDK contracts, no error model, no pagination strategy, no feature-flag or migration framework), and product surfaces (no Universal Search, no Command Palette, no Widget or Extension SDKs, no canonical design tokens).
 
 A two-phase architecture program was commissioned. Phase I produced the foundational core — Spine, Workspace Runtime, Projection Engine, Capability Fabric, Twin Runtime, Memory System, Connector Framework, Governance Engine, Signal Engine, Workflow Engine, Entity Framework, Marketplace, Security, Deployment, Observability, SDKs, UI/Design System, API Contracts, and Operations Runbooks (documents 00–20). Phase II closed the remaining gaps — Business Ontology, AI Model Runtime, Agent Runtime, Integration Manager, Continuity Engine, Search Engine, Data Pipeline, Identity Platform, Billing Platform, Operational Metrics, Evolution Strategy, Plugin Runtime, Testing Architecture, and System Lifecycle (documents 21–34). The program has now reached its defined completion criteria.
 
 1. Scope of the Architecture Program
-In scope: Architectural specification only. This includes canonical entity definitions and lifecycles, runtime contracts, inheritance models, event-bus naming, ID conventions, governance postures, security posture, deployment topology, and lifecycle doctrine.
+   In scope: Architectural specification only. This includes canonical entity definitions and lifecycles, runtime contracts, inheritance models, event-bus naming, ID conventions, governance postures, security posture, deployment topology, and lifecycle doctrine.
 
 Out of scope: Implementation artifacts (database DDL, OpenAPI specifications, infrastructure-as-code, source code), operational artifacts (penetration tests, compliance attestations, production SLOs, capacity plans), and end-user artifacts (help center content, in-product tooltips, administrator guides). These are distinct deliverables owned by other teams in the next phase and are subject to the hand-off rule stated in Section 9.
 
 1. Architecture Maturity Statement
-The Architecture DRI affirms that, as of the date of this document, the IntegrateWise Architecture Suite is production-ready for formal sign-off as the canonical, contractually binding specification for all subsequent work. Four architectural pillars support this affirmation:
+   The Architecture DRI affirms that, as of the date of this document, the IntegrateWise Architecture Suite is production-ready for formal sign-off as the canonical, contractually binding specification for all subsequent work. Four architectural pillars support this affirmation:
 
 5.1 Unified Runtime Contract Template. Every numbered subsystem from 02 through 34 carries the same nine-section template: Responsibilities, Inputs, Outputs, Events Produced, Events Consumed, APIs, State Transitions, Failure Handling, and Extension Points. This uniformity enables engineers reading any subsystem to know exactly where to find each category of information, and it makes cross-subsystem impact analysis (produced by Subsystem X; consumed by Subsystem Y) mechanically derivable.
 
 5.2 Business Ontology (Document 21). Sixteen root concepts — Organization, Workspace, Person, Team, Process, Project, Objective, Outcome, Asset, Knowledge, Decision, Policy, Capability, Signal, Memory, Conversation, and Time — are defined as the foundational inheritance root. Every entity in Documents 02 and 12 inherits from at least one root concept. Cross-concept reference rules are codified, ensuring that a Capability always belongs to a Process, an Outcome always measures against an Objective, a Decision always references an Outcome or Signal, and a Policy always references a Capability or Entity type.
 
-5.3 Canonical ID Prefixes. A single, enforced prefix convention (tnt_, wsp_, usr_, ent_, rel_, tl_, act_, evd_, sig_, cap_, mem_, knw_, tw_, prj_, evt_, wf_, gov_, obs_, mkt_, conn_) is applied uniformly across the suite. ID prefixes are part of CI drift detection.
+5.3 Canonical ID Prefixes. A single, enforced prefix convention (tnt*, wsp*, usr*, ent*, rel*, tl*, act*, evd*, sig*, cap*, mem*, knw*, tw*, prj*, evt*, wf*, gov*, obs*, mkt*, conn*) is applied uniformly across the suite. ID prefixes are part of CI drift detection.
 
-5.4 Append-only Timeline. The Operational Spine (Document 02) defines the canonical Timeline (tl_) as an append-only, event-sourced journal of every state change in the system. Every downstream subsystem — Projection Engine, Memory System, Signal Engine, Governance Engine, Continuity Engine, Search Engine, and Operational Metrics — derives its state from Timeline reads, never from mutable shared tables. This guarantees audit integrity and enables temporal (as_of) queries.
+5.4 Append-only Timeline. The Operational Spine (Document 02) defines the canonical Timeline (tl\_) as an append-only, event-sourced journal of every state change in the system. Every downstream subsystem — Projection Engine, Memory System, Signal Engine, Governance Engine, Continuity Engine, Search Engine, and Operational Metrics — derives its state from Timeline reads, never from mutable shared tables. This guarantees audit integrity and enables temporal (as_of) queries.
 
 1. The 35 Documents at a Glance
-Tier I — Doctrine & Platform
+   Tier I — Doctrine & Platform
 
 Document Purpose
 
@@ -635,30 +635,29 @@ Document Purpose
 
 20 Operations Runbooks Daily motion, incident response, compliance, disaster recovery
 33 Testing Architecture Unit, Integration, Connector simulation, Synthetic tenants, AI evaluation, Persona validation, E2E, Load, Chaos
-34 System Lifecycle Unified Tenant / Connector / Workspace / Memory / Agent / Capability lifecycles with cross-lifecycle policy
-7. Cross-Cutting Standards Enforced Across the Suite
+34 System Lifecycle Unified Tenant / Connector / Workspace / Memory / Agent / Capability lifecycles with cross-lifecycle policy 7. Cross-Cutting Standards Enforced Across the Suite
 7.1 Canonical ID Prefixes
 Prefix Domain
-tnt_ Tenant
-wsp_ Workspace
-usr_ User
-ent_ Entity
-rel_ Relationship
-tl_ Timeline entry
-act_ Activity
-evd_ Evidence
-sig_ Signal
-cap_ Capability
-mem_ Memory
-knw_ Knowledge
-tw_ Twin
-prj_ Projection
-evt_ Bus event
-wf_ Workflow
-gov_ Governance token
-obs_ Observability record
-mkt_ Marketplace listing
-conn_ Connector
+tnt* Tenant
+wsp* Workspace
+usr* User
+ent* Entity
+rel* Relationship
+tl* Timeline entry
+act* Activity
+evd* Evidence
+sig* Signal
+cap* Capability
+mem* Memory
+knw* Knowledge
+tw* Twin
+prj* Projection
+evt* Bus event
+wf* Workflow
+gov* Governance token
+obs* Observability record
+mkt* Marketplace listing
+conn* Connector
 7.2 Runtime Contract Template
 Every numbered subsystem (02–13, 22–34) carries this exact nine-section structure:
 
@@ -688,7 +687,7 @@ Roll out under feature flag (dark launch → canary → progressive → stable).
 This rule is codified in Document 31 (Evolution Strategy).
 
 1. What Remains: The Three Execution Buckets
-The architecture is closed. What remains is execution, organized into three named buckets. Each bucket is owned by a named DRI. No bucket redefines architecture; each bucket’s artifacts cite the architecture contract.
+   The architecture is closed. What remains is execution, organized into three named buckets. Each bucket is owned by a named DRI. No bucket redefines architecture; each bucket’s artifacts cite the architecture contract.
 
 Implementation Bucket — Owned by Engineering DRI
 Module-level Product Requirements Documents (cited 02–34).
@@ -704,8 +703,7 @@ Capacity planning, informed by adoption forecasts, 30 metrics, 29 metering.
 End-User Bucket — Owned by Product DRI + Documentation DRI
 Help center articles, written per persona in tenant_spine_config.
 In-product tooltips, onboarding tour.
-Administrator guides (SCIM configuration, audit, Marketplace, billing).
-9. Hand-off Plan and Ownership
+Administrator guides (SCIM configuration, audit, Marketplace, billing). 9. Hand-off Plan and Ownership
 9.1 Bucket Ownership
 Bucket DRI Scope
 Architecture Architecture DRI Permanent ownership of Documents 00–34
@@ -743,8 +741,7 @@ Risk Likelihood Impact Mitigation
 4 Insufficient staffing in execution teams Medium High Explicit DRI assignment (9.1); recommended headcount provided in Section 11
 5 Over-evolution: too many changes flow through Doc 31 Low Medium Steering Committee gate for non-additive structural changes
 6 Implementation teams adopt inconsistent terminology Medium Medium Canonical ID prefixes and event names are CI-linted; deviations block merge
-7 Customers and partners reference early public summaries Low Medium Publication gating is owned by Product DRI and tied to architecture freezes
-11. Resource Implications and Recommended Headcount
+7 Customers and partners reference early public summaries Low Medium Publication gating is owned by Product DRI and tied to architecture freezes 11. Resource Implications and Recommended Headcount
 The Architecture DRI recommends, as a leadership guidance block, the following team sizing for the execution phase. These are guidance, not commitments, and reflect the complexity of each bucket.
 
 Bucket DRI Recommended Team Size First 90-Day Deliverable
@@ -755,37 +752,37 @@ End-User Product DRI + Documentation DRI 4–6 Help center MVP; administrator gu
 Total recommended execution team size for the first 90 days: 25–36 FTEs, plus the Architecture DRI’s 3-person permanent team.
 
 1. Recommendation
-The Architecture DRI recommends that the Chief Executive Officer, the Chief Technology Officer, the Chief Product Officer, the Head of Security & Compliance, the Head of Site Reliability Engineering, and the Architecture DRI as countersignatory approve and sign off on the IntegrateWise Architecture Suite v1.0 as the canonical, contractually binding specification governing all subsequent engineering, operational, and end-user production work for the IntegrateWise platform. Upon approval, execution proceeds via the three-bucket hand-off plan described in Sections 8 and 9, with the Architecture DRI retaining permanent stewardship of Documents 00–34 and authority over any amendment flowing through Document 31 (Evolution Strategy).
+   The Architecture DRI recommends that the Chief Executive Officer, the Chief Technology Officer, the Chief Product Officer, the Head of Security & Compliance, the Head of Site Reliability Engineering, and the Architecture DRI as countersignatory approve and sign off on the IntegrateWise Architecture Suite v1.0 as the canonical, contractually binding specification governing all subsequent engineering, operational, and end-user production work for the IntegrateWise platform. Upon approval, execution proceeds via the three-bucket hand-off plan described in Sections 8 and 9, with the Architecture DRI retaining permanent stewardship of Documents 00–34 and authority over any amendment flowing through Document 31 (Evolution Strategy).
 
 The Architecture DRI further recommends that this approval be effective immediately upon countersignature, that the Architecture DRI publish v1.0 to Engineering, SRE, SecOps, Compliance, Product, and Documentation channels within five business days, and that the first architecture freeze review be scheduled within 90 days of approval.
 
 1. Approval and Sign-off
-Each undersigned executive affirms that they have reviewed the IntegrateWise Architecture Suite v1.0 and concurs with the Architecture DRI’s recommendation in Section 12.
+   Each undersigned executive affirms that they have reviewed the IntegrateWise Architecture Suite v1.0 and concurs with the Architecture DRI’s recommendation in Section 12.
 
 Chief Executive Officer
-Name _________________________________
-Signature _________________________________
-Date _________________________________
+Name **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Signature **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Date **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
 Chief Technology Officer
-Name _________________________________
-Signature _________________________________
-Date _________________________________
+Name **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Signature **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Date **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
 Chief Product Officer
-Name _________________________________
-Signature _________________________________
-Date _________________________________
+Name **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Signature **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Date **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
 Head of Security & Compliance
-Name _________________________________
-Signature _________________________________
-Date _________________________________
+Name **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Signature **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Date **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
 Head of Site Reliability Engineering
-Name _________________________________
-Signature _________________________________
-Date _________________________________
+Name **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Signature **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Date **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
 Architecture DRI (Countersignatory)
-Name _________________________________
-Signature _________________________________
-Date _________________________________
+Name **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Signature **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+Date **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
 Appendix A — Hand-off Matrix: 35 Documents to Three Execution Buckets
 This appendix maps each numbered document to its primary downstream execution consumer(s).
 
@@ -839,7 +836,7 @@ Architectural pillars.
 
 Unified Runtime Contract Template. Every numbered subsystem carries the same nine-section structure: Responsibilities, Inputs, Outputs, Events Produced, Events Consumed, APIs, State Transitions, Failure Handling, Extension Points. Engineers know where to find each category of information in any doc.
 Business Ontology (Doc 21). Sixteen root concepts — Organization, Workspace, Person, Team, Process, Project, Objective, Outcome, Asset, Knowledge, Decision, Policy, Capability, Signal, Memory, Conversation, Time — are defined as the foundational inheritance root. Every entity inherits from these.
-Canonical ID prefixes (tnt_, ent_, cap_, sig_, etc.) are enforced across the suite and CI-linted.
+Canonical ID prefixes (tnt*, ent*, cap*, sig*, etc.) are enforced across the suite and CI-linted.
 Append-only Timeline (Doc 02). Single source of event-sourced truth; enables temporal (as_of) queries and seven-year audit integrity.
 What remains. Three execution buckets, each owned by a named DRI.
 

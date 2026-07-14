@@ -12,12 +12,12 @@ Identity, Organizations, Invitations, Teams, SCIM, SAML, Enterprise SSO, MFA, Se
 28.2 Identity layers
 Person Identity: email/password, OAuth, SAML, magic-link.
 Organization Identity: SCIM-issued users, federated mapping.
-Service Identity: Service Accounts (svc_), API Keys (key_), scoped to workspaces and capabilities.
+Service Identity: Service Accounts (svc*), API Keys (key*), scoped to workspaces and capabilities.
 28.3 Inputs
 Marketplace OAuth (per existing spec).
 Admin invites, SCIM provisioning, SAML IdP assertions.
 28.4 Outputs
-usr_, org_, team_, inv_, key_ records.
+usr*, org*, team*, inv*, key\_ records.
 Session JWTs bound to device fingerprint (14).
 Audit events for every identity operation.
 28.5 Events produced
@@ -30,11 +30,11 @@ POST /identity/invitations, POST /identity/invitations/{inv_id}/accept, POST /id
 User: pending → active → suspended → deleted. Invitation: sent → accepted | expired | revoked. Service Account: active → rotating → retired. API Key: active → rotated → revoked.
 
 28.9 RBAC + ABAC cross-reference
-RBAC tables (per existing spec) bind usr_ → role → cap.
+RBAC tables (per existing spec) bind usr* → role → cap.
 ABAC layer (14.6) reads identity attributes: is_service, mfa_verified_within, device_posture, geo_region.
 28.10 SCIM
-Endpoint: /scim/v2/{org_}.
-Mappings: SCIM user ↔ usr_; SCIM group ↔ team_.
+Endpoint: /scim/v2/{org*}.
+Mappings: SCIM user ↔ usr*; SCIM group ↔ team*.
 Provisioning direction configurable: pull (SCIM → platform) or push (platform → SCIM).
 28.11 SAML / Enterprise SSO
 ACS endpoint: /identity/saml/acs.

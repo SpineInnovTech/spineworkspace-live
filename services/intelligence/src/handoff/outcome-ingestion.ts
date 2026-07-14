@@ -53,15 +53,13 @@ export async function ingestOutcome(
   const now = new Date().toISOString();
 
   // 1. Check idempotency — same key = no duplicate transition
-  const existing = await env.D1
-    .prepare("SELECT id FROM outcome_events WHERE idempotency_key = ?")
+  const existing = await env.D1.prepare("SELECT id FROM outcome_events WHERE idempotency_key = ?")
     .bind(idempotency_key)
     .first();
 
   if (existing) {
     // Return current state without re-processing
-    const pkg = await env.D1
-      .prepare("SELECT state FROM handoff_packages WHERE package_id = ?")
+    const pkg = await env.D1.prepare("SELECT state FROM handoff_packages WHERE package_id = ?")
       .bind(handoff_id)
       .first<{ state: string }>();
     return {
@@ -71,8 +69,9 @@ export async function ingestOutcome(
   }
 
   // 2. Verify package exists and belongs to tenant
-  const pkg = await env.D1
-    .prepare("SELECT package_id, tenant_id, state FROM handoff_packages WHERE package_id = ?")
+  const pkg = await env.D1.prepare(
+    "SELECT package_id, tenant_id, state FROM handoff_packages WHERE package_id = ?"
+  )
     .bind(handoff_id)
     .first<{ package_id: string; tenant_id: string; state: string }>();
 
@@ -87,19 +86,33 @@ export async function ingestOutcome(
   const targetState: HandoffState = status === "success" ? "COMPLETED" : "FAILED";
 
   // 4. Transition state
-  const transition = await transitionTo(env.D1, handoff_id, targetState, source, `outcome_${status}`);
+  const transition = await transitionTo(
+    env.D1,
+    handoff_id,
+    targetState,
+    source,
+    `outcome_${status}`
+  );
   if (!transition.success) {
     return { status: 409, body: { error: transition.error } };
   }
 
   // 5. Persist outcome event
   const outcomeId = crypto.randomUUID();
-  await env.D1
-    .prepare(
-      `INSERT INTO outcome_events (id, package_id, status, evidence_json, source, idempotency_key, occurred_at, received_at)
+  await env.D1.prepare(
+    `INSERT INTO outcome_events (id, package_id, status, evidence_json, source, idempotency_key, occurred_at, received_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      outcomeId,
+      handoff_id,
+      status,
+      JSON.stringify(evidence),
+      source,
+      idempotency_key,
+      occurred_at,
+      now
     )
-    .bind(outcomeId, handoff_id, status, JSON.stringify(evidence), source, idempotency_key, occurred_at, now)
     .run();
 
   // 6. Emit memory promotion event (execution_memory proposal)
@@ -119,27 +132,31 @@ export async function ingestOutcome(
         emitted_at: now,
       });
     } catch (err) {
-      console.error(JSON.stringify({
-        event: "memory_promote_send_failed",
-        handoff_id,
-        error: String(err),
-        timestamp: now,
-      }));
+      console.error(
+        JSON.stringify({
+          event: "memory_promote_send_failed",
+          handoff_id,
+          error: String(err),
+          timestamp: now,
+        })
+      );
       memoryProposalId = undefined;
     }
   }
 
   // 7. Structured log
-  console.log(JSON.stringify({
-    event: "outcome_ingested",
-    handoff_id,
-    status,
-    target_state: targetState,
-    source,
-    idempotency_key,
-    memory_proposal_id: memoryProposalId,
-    timestamp: now,
-  }));
+  console.log(
+    JSON.stringify({
+      event: "outcome_ingested",
+      handoff_id,
+      status,
+      target_state: targetState,
+      source,
+      idempotency_key,
+      memory_proposal_id: memoryProposalId,
+      timestamp: now,
+    })
+  );
 
   return {
     status: 200,

@@ -1,6 +1,6 @@
 /**
  * Security Hardening — P0 fixes for JWT, tenant isolation, and credentials
- * 
+ *
  * Addresses three critical issues from the architecture diagram:
  * 1. MCP JWT bypass — Enforce JWT validation for all MCP requests
  * 2. Tenant middleware no-op — Actual tenant isolation enforcement
@@ -11,7 +11,7 @@ import { verifyJWT } from "./lib/jwt";
 
 /**
  * MCP JWT Validator — Enforce strict JWT validation
- * 
+ *
  * The issue: MCP requests bypassed JWT validation
  * The fix: All MCP requests must present valid JWT
  */
@@ -19,7 +19,9 @@ export class MCPJWTValidator {
   /**
    * Validate MCP request has valid JWT
    */
-  static async validateMCPRequest(request: Request): Promise<{ valid: boolean; payload?: any; error?: string }> {
+  static async validateMCPRequest(
+    request: Request
+  ): Promise<{ valid: boolean; payload?: any; error?: string }> {
     const authHeader = request.headers.get("Authorization");
 
     if (!authHeader) {
@@ -88,7 +90,7 @@ export class MCPJWTValidator {
 
 /**
  * Tenant Isolation Enforcer — Actual enforcement, not no-op
- * 
+ *
  * The issue: Tenant middleware existed but didn't enforce isolation
  * The fix: Verify all requests are scoped to authenticated tenant
  */
@@ -120,9 +122,7 @@ export class TenantIsolationEnforcer {
     }
 
     // Verify request path doesn't reference a different tenant
-    const pathTenant = TenantIsolationEnforcer.extractTenantFromPath(
-      request.url
-    );
+    const pathTenant = TenantIsolationEnforcer.extractTenantFromPath(request.url);
     if (pathTenant && pathTenant !== jwtTenant) {
       return {
         valid: false,
@@ -136,10 +136,7 @@ export class TenantIsolationEnforcer {
   /**
    * Inject tenant headers on all outbound service requests
    */
-  static injectTenantHeaders(
-    request: Request,
-    tenantId: string
-  ): Request {
+  static injectTenantHeaders(request: Request, tenantId: string): Request {
     const headers = new Headers(request.headers);
     headers.set("x-tenant-id", tenantId);
 
@@ -173,7 +170,7 @@ export class TenantIsolationEnforcer {
 
 /**
  * Credential Manager — Replaces hardcoded secrets with encrypted vault
- * 
+ *
  * The issue: MCP credentials, API keys hardcoded in code/config
  * The fix: Fetch from encrypted vault with per-request validation
  */
@@ -197,9 +194,7 @@ export class CredentialManager {
     try {
       const encrypted = await this.vault.get(key);
       if (!encrypted) {
-        console.warn(
-          `[security] Credential not found: ${key}`
-        );
+        console.warn(`[security] Credential not found: ${key}`);
         return null;
       }
 
@@ -215,11 +210,7 @@ export class CredentialManager {
   /**
    * Store encrypted credential (admin operation)
    */
-  async setMCPCredential(
-    tenantId: string,
-    provider: string,
-    credential: any
-  ): Promise<void> {
+  async setMCPCredential(tenantId: string, provider: string, credential: any): Promise<void> {
     const key = `creds:${tenantId}:${provider}`;
 
     try {
@@ -264,14 +255,14 @@ export class CredentialManager {
     requestId: string
   ): Promise<any> {
     // Log the access attempt
-    console.log(`[security] Credential access: tenant=${tenantId} provider=${provider} user=${userId} request=${requestId}`);
+    console.log(
+      `[security] Credential access: tenant=${tenantId} provider=${provider} user=${userId} request=${requestId}`
+    );
 
     const credential = await this.getMCPCredential(tenantId, provider);
 
     if (!credential) {
-      console.warn(
-        `[security] Credential not found: tenant=${tenantId} provider=${provider}`
-      );
+      console.warn(`[security] Credential not found: tenant=${tenantId} provider=${provider}`);
     }
 
     return credential;

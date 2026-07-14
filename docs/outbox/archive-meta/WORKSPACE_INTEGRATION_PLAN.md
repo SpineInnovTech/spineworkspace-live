@@ -1,6 +1,5 @@
 # IntegrateWise Workspace Integration Plan
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Repository Structure Overview
@@ -41,7 +40,9 @@
 ## Current State Analysis
 
 ### Location 1: `integratewise-brainstroming/apps/frontend-figma/`
+
 **Status:** Original Figma export, 185+ components
+
 - ✅ Complete UI component library
 - ✅ Domain shells (5 domains)
 - ✅ Landing pages
@@ -49,7 +50,9 @@
 - ❌ Not bound to backend
 
 ### Location 2: `integratewise-brainstroming/integratewise-complete/apps/web/`
+
 **Status:** Our consolidated work
+
 - ✅ Unified Vite + React app
 - ✅ 8 API modules (L3)
 - ✅ 8 React hooks (L2)
@@ -68,15 +71,16 @@
 **Source:** `apps/frontend-figma/src/components/`
 **Target:** `integratewise-complete/apps/web/src/components/`
 
-| Component Type | Count | Action |
-|----------------|-------|--------|
-| UI primitives (Button, Input, etc.) | 45 | ✅ Already have (shadcn) |
-| Domain shells | 5 | 🔄 Migrate and enhance |
-| Layout components | 12 | 🔄 Review and adapt |
-| Marketing sections | 24 | ✅ Already have |
-| Utility components | 8 | 🔄 Migrate as needed |
+| Component Type                      | Count | Action                   |
+| ----------------------------------- | ----- | ------------------------ |
+| UI primitives (Button, Input, etc.) | 45    | ✅ Already have (shadcn) |
+| Domain shells                       | 5     | 🔄 Migrate and enhance   |
+| Layout components                   | 12    | 🔄 Review and adapt      |
+| Marketing sections                  | 24    | ✅ Already have          |
+| Utility components                  | 8     | 🔄 Migrate as needed     |
 
 **Migration Rules:**
+
 1. Keep shadcn/ui components (better maintained)
 2. Migrate domain-specific layouts
 3. Adapt Figma components to new data binding
@@ -85,6 +89,7 @@
 ### Phase 2: Domain Shell Integration
 
 **Current (frontend-figma):** 5 domain shells
+
 - Account Success
 - RevOps
 - SalesOps
@@ -92,6 +97,7 @@
 - Marketing
 
 **Target (AGENTS.md):** 12 domain views
+
 - Customer Success ← Account Success
 - RevOps ← RevOps
 - Sales ← SalesOps
@@ -110,12 +116,14 @@
 ### Phase 3: L0-L3 Wiring
 
 **Current State:**
+
 - L3: ✅ Complete (8 API modules)
 - L2: ⚠️ Partial (5 of 14 components)
 - L1: ⚠️ Partial (6 of 15 modules)
 - L0: ❌ Missing (login only)
 
 **Integration Work:**
+
 ```
 frontend-figma components
     ↓ Extract domain layouts
@@ -134,16 +142,16 @@ Supabase (spine_entities)
 
 ### Critical Files to Sync
 
-| File | Location | Action |
-|------|----------|--------|
-| `agents.md` | Root | ✅ Reference architecture |
-| `NAVIGATION.md` | Root | ✅ Maintain navigation |
-| `SYSTEM_SPECIFICATION.md` | Root | ✅ Reference spec |
-| Domain shell components | `apps/frontend-figma/` | 🔄 Migrate to web app |
-| UI components | `apps/frontend-figma/` | ⚠️ Review against shadcn |
-| Marketing pages | `apps/frontend-figma/` | ✅ Already migrated |
-| SQL migrations | `integratewise-complete/` | ✅ Current work |
-| API modules | `integratewise-complete/apps/web/` | ✅ Current work |
+| File                      | Location                           | Action                    |
+| ------------------------- | ---------------------------------- | ------------------------- |
+| `agents.md`               | Root                               | ✅ Reference architecture |
+| `NAVIGATION.md`           | Root                               | ✅ Maintain navigation    |
+| `SYSTEM_SPECIFICATION.md` | Root                               | ✅ Reference spec         |
+| Domain shell components   | `apps/frontend-figma/`             | 🔄 Migrate to web app     |
+| UI components             | `apps/frontend-figma/`             | ⚠️ Review against shadcn  |
+| Marketing pages           | `apps/frontend-figma/`             | ✅ Already migrated       |
+| SQL migrations            | `integratewise-complete/`          | ✅ Current work           |
+| API modules               | `integratewise-complete/apps/web/` | ✅ Current work           |
 
 ### One-Way Sync (Current Work → Main)
 
@@ -178,19 +186,23 @@ rsync -av --progress \
 ### For Testing Tomorrow:
 
 **Option A: Use Current Location (integratewise-live)**
+
 ```bash
 cd /Users/nirmal/Github/integratewise-live/integratewise-complete/apps/web
 ./scripts/quick-start.sh
 ```
+
 - ✅ All our work is here
 - ✅ Latest bindings
 - ✅ Ready to test
 
 **Option B: Use Main Repository (integratewise-brainstroming)**
+
 ```bash
 cd /Users/nirmal/Github/integratewise-brainstroming/integratewise-complete/apps/web
 npm run dev
 ```
+
 - ⚠️ Need to verify sync
 - ⚠️ May have older versions
 
@@ -201,12 +213,14 @@ npm run dev
 ## Consolidation Checklist
 
 ### Pre-Test (Done)
+
 - ✅ Build succeeds
 - ✅ No errors
 - ✅ All imports work
 - ✅ 98% pre-flight score
 
 ### Post-Test (After Tomorrow)
+
 - [ ] Sync working code to main repo
 - [ ] Migrate domain shells from frontend-figma
 - [ ] Build missing L1 modules
@@ -214,6 +228,7 @@ npm run dev
 - [ ] Complete L2 components
 
 ### Final State (Target)
+
 ```
 integratewise-brainstroming/
 ├── apps/
@@ -232,6 +247,7 @@ integratewise-brainstroming/
 ## Quick Commands
 
 ### Test Current Work
+
 ```bash
 cd /Users/nirmal/Github/integratewise-live
 ./scripts/preflight-check.sh
@@ -239,6 +255,7 @@ cd /Users/nirmal/Github/integratewise-live
 ```
 
 ### Sync to Main Repo
+
 ```bash
 cd /Users/nirmal/Github/integratewise-live
 rsync -av integratewise-complete/apps/web/src/lib/api/ \
@@ -246,6 +263,7 @@ rsync -av integratewise-complete/apps/web/src/lib/api/ \
 ```
 
 ### Reference Original Components
+
 ```bash
 cd /Users/nirmal/Github/integratewise-brainstroming
 ls apps/frontend-figma/src/components/domains/
@@ -260,6 +278,7 @@ ls apps/frontend-figma/src/components/domains/
 **Original Components:** `apps/frontend-figma/` ← **MIGRATE FROM**
 
 **Workflow:**
+
 1. Test in `integratewise-live` tomorrow
 2. Fix any issues found
 3. Sync working code to main repo

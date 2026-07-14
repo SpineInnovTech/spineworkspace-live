@@ -1,1 +1,1 @@
-export { InlineCapabilityExecutor } from './inline-capability-executor';
+export { InlineCapabilityExecutor } from "./inline-capability-executor";

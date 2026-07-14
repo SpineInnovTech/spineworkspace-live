@@ -8,7 +8,7 @@
 
 IntegrateWise is a connected operational workbench with a persistent AI Twin that stays on the job.
 
-The user's daily work already happens across many tools—CRM, email, projects, messaging, docs, tickets. Right now, the job of *coordinating* that work is manual, repetitive, and exhausting even before the actual work begins. IntegrateWise replaces that coordination cycle with one place to work and an AI Twin that carries the context from task to task, day to day.
+The user's daily work already happens across many tools—CRM, email, projects, messaging, docs, tickets. Right now, the job of _coordinating_ that work is manual, repetitive, and exhausting even before the actual work begins. IntegrateWise replaces that coordination cycle with one place to work and an AI Twin that carries the context from task to task, day to day.
 
 ---
 
@@ -21,8 +21,6 @@ You stay in control.
 
 These are not new messages taken in isolation. Every IntegrateWise capability exists to make those four promise-words reliable, every day, across every connected department.
 
-
-
 ## The Problem We Solve
 
 People already know how to do the job. The problem is everything they have to do around the job.
@@ -33,20 +31,19 @@ Most AI today is a blank conversation that forgets context the moment a session 
 
 IntegrateWise ends that exact cycle.
 
-
-
 ## What Makes It Different
 
 ### Continuity, not chat.
+
 A typical AI assistant starts from blank context every session. Your IntegrateWise Twin remembers the work you allowed it to remember. The next day does not begin from zero.
 
 ### Memory you own, memory it rents.
+
 Twin memory exists only where the user has allowed it to develop. The Twin does not drift away from operational reality. Canonical operational truth remains governed, owned, and controlled by you.
 
 ### AI that prepares, not acts.
+
 The Twin prepares the work. It drafts, summarizes, compares, researches, and flags changes. Before anything consequential is sent, updated, or changed in your systems, you review and approve. That is the difference between help and an unpoliced background process.
-
-
 
 ## The Four-Button Model
 

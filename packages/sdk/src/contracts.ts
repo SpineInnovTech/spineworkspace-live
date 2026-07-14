@@ -1,6 +1,6 @@
 /**
  * @integratewise/sdk — Platform Contracts
- * 
+ *
  * The fundamental request/response contracts that all platform services implement.
  * These are the boundaries between Capability Layer, Continuity Layer, and Governance Layer.
  */

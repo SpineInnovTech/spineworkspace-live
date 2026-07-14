@@ -56,4 +56,3 @@ export async function dispatch(
     tenant_id: pkg.tenant_id,
   };
 }
-

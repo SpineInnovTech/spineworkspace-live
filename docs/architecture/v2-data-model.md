@@ -56,14 +56,14 @@ The Data Model of the IntegrateWise Continuity Bridge is not a passive storage l
 
 ### Core Invariants
 
-| # | Invariant | Enforcement |
-|---|-----------|-------------|
-| 1 | **Pipeline is the only writer** | All INSERT/UPDATE/DELETE to Spine tables route through `iw-pipeline` service binding. Read replicas may be served by `store`, `l2`, `intelligence`. |
-| 2 | **Every query carries `WHERE tenant_id = ?`** | Drizzle ORM `withTenant()` helper injects tenant filter on every query. Cross-tenant = 403 fail-loud. |
-| 3 | **Audit write failure halts operation** | If `spine_audit_log` or `governance_audit_log` write fails, the triggering operation is rolled back. No silent drops. |
-| 4 | **SSOC is the identity anchor** | Every entity resolves to a Stable Single Object Canonical UUID. Provider-native IDs are foreign keys, not primary keys. |
-| 5 | **Memory is scoped and tiered** | Four scopes (Personal, Work, Organization, AI) × three tiers (active, staging, archived) × decay rules. |
-| 6 | **Governance is schema-native** | Approval states, confidence scores, and HITL sessions are first-class columns — not application-layer concerns. |
+| #   | Invariant                                     | Enforcement                                                                                                                                         |
+| --- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Pipeline is the only writer**               | All INSERT/UPDATE/DELETE to Spine tables route through `iw-pipeline` service binding. Read replicas may be served by `store`, `l2`, `intelligence`. |
+| 2   | **Every query carries `WHERE tenant_id = ?`** | Drizzle ORM `withTenant()` helper injects tenant filter on every query. Cross-tenant = 403 fail-loud.                                               |
+| 3   | **Audit write failure halts operation**       | If `spine_audit_log` or `governance_audit_log` write fails, the triggering operation is rolled back. No silent drops.                               |
+| 4   | **SSOC is the identity anchor**               | Every entity resolves to a Stable Single Object Canonical UUID. Provider-native IDs are foreign keys, not primary keys.                             |
+| 5   | **Memory is scoped and tiered**               | Four scopes (Personal, Work, Organization, AI) × three tiers (active, staging, archived) × decay rules.                                             |
+| 6   | **Governance is schema-native**               | Approval states, confidence scores, and HITL sessions are first-class columns — not application-layer concerns.                                     |
 
 ---
 
@@ -114,25 +114,26 @@ The Spine is the canonical context graph. It is not an event log — it is a **l
 
 The `entities` table stores every canonical object in the system. It is **not** provider-specific — a Salesforce Account and a HubSpot Company both resolve to `entity_type = 'organization'` with distinct `provider_id` entries. The SSOC UUID is the cross-provider identity anchor.
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `entity_id` | `TEXT` | PRIMARY KEY | CUID2 — internal row identifier |
-| `ssoc_uuid` | `TEXT` | NOT NULL, UNIQUE per tenant | Stable Single Object Canonical UUID — survives provider swaps |
-| `tenant_id` | `TEXT` | NOT NULL, FK → tenants | Hard isolation boundary |
-| `entity_type` | `TEXT` | NOT NULL, FK → entity_types | Canonical type: `organization`, `contact`, `deal`, `task`, `document`, `event`, `metric`, `intent` |
-| `provider` | `TEXT` | NOT NULL | Source provider: `salesforce`, `hubspot`, `slack`, `stripe`, `linear`, `manual` |
-| `provider_id` | `TEXT` | NOT NULL, composite unique with provider+tenant | Native ID in provider system |
-| `display_name` | `TEXT` | | Human-readable label |
-| `traits` | `TEXT` (JSON) | NOT NULL | Normalized key-value traits — see §2.5 |
-| `raw_payload` | `TEXT` (JSON) | | Original provider payload (for lineage/debug) |
-| `confidence_score` | `REAL` | DEFAULT 1.0 | TriageBot confidence at time of creation |
-| `version` | `INTEGER` | DEFAULT 1 | Optimistic locking / MVCC |
-| `lineage_id` | `TEXT` | FK → lineage_records | Provenance — which sync/normalizer run created this |
-| `created_at` | `INTEGER` (timestamp) | | Unix ms |
-| `updated_at` | `INTEGER` (timestamp) | | Unix ms |
-| `archived_at` | `INTEGER` (timestamp) | NULLABLE | Soft delete / archive |
+| Column             | Type                  | Constraints                                     | Description                                                                                        |
+| ------------------ | --------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `entity_id`        | `TEXT`                | PRIMARY KEY                                     | CUID2 — internal row identifier                                                                    |
+| `ssoc_uuid`        | `TEXT`                | NOT NULL, UNIQUE per tenant                     | Stable Single Object Canonical UUID — survives provider swaps                                      |
+| `tenant_id`        | `TEXT`                | NOT NULL, FK → tenants                          | Hard isolation boundary                                                                            |
+| `entity_type`      | `TEXT`                | NOT NULL, FK → entity_types                     | Canonical type: `organization`, `contact`, `deal`, `task`, `document`, `event`, `metric`, `intent` |
+| `provider`         | `TEXT`                | NOT NULL                                        | Source provider: `salesforce`, `hubspot`, `slack`, `stripe`, `linear`, `manual`                    |
+| `provider_id`      | `TEXT`                | NOT NULL, composite unique with provider+tenant | Native ID in provider system                                                                       |
+| `display_name`     | `TEXT`                |                                                 | Human-readable label                                                                               |
+| `traits`           | `TEXT` (JSON)         | NOT NULL                                        | Normalized key-value traits — see §2.5                                                             |
+| `raw_payload`      | `TEXT` (JSON)         |                                                 | Original provider payload (for lineage/debug)                                                      |
+| `confidence_score` | `REAL`                | DEFAULT 1.0                                     | TriageBot confidence at time of creation                                                           |
+| `version`          | `INTEGER`             | DEFAULT 1                                       | Optimistic locking / MVCC                                                                          |
+| `lineage_id`       | `TEXT`                | FK → lineage_records                            | Provenance — which sync/normalizer run created this                                                |
+| `created_at`       | `INTEGER` (timestamp) |                                                 | Unix ms                                                                                            |
+| `updated_at`       | `INTEGER` (timestamp) |                                                 | Unix ms                                                                                            |
+| `archived_at`      | `INTEGER` (timestamp) | NULLABLE                                        | Soft delete / archive                                                                              |
 
 **Composite Indexes:**
+
 - `idx_entities_tenant_type` → `(tenant_id, entity_type)` — projection queries
 - `idx_entities_ssoc` → `(tenant_id, ssoc_uuid)` — cross-provider resolution
 - `idx_entities_provider` → `(tenant_id, provider, provider_id)` — writeback lookups
@@ -143,23 +144,24 @@ The `entities` table stores every canonical object in the system. It is **not** 
 
 The `relationships` table is the graph edge store. It enables the Continuity Graph traversal that powers Entity360, Twin reasoning, and Context Assembly.
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `rel_id` | `TEXT` | PRIMARY KEY | CUID2 |
-| `tenant_id` | `TEXT` | NOT NULL | Hard isolation |
-| `source_id` | `TEXT` | NOT NULL, FK → entities.ssoc_uuid | Graph edge origin |
-| `target_id` | `TEXT` | NOT NULL, FK → entities.ssoc_uuid | Graph edge destination |
-| `rel_type` | `TEXT` | NOT NULL | `belongs_to`, `manages`, `participated_in`, `authored`, `referenced_by`, `depends_on`, `triggered`, `blocked_by` |
-| `direction` | `TEXT` | DEFAULT 'directed' | `directed`, `bidirectional` |
-| `confidence` | `REAL` | DEFAULT 1.0 | Relationship certainty (0.0–1.0) |
-| `metadata` | `TEXT` (JSON) | | Edge properties: `strength`, `recency`, `source_context` |
-| `valid_from` | `INTEGER` | | Temporal validity start |
-| `valid_until` | `INTEGER` | NULLABLE | Temporal validity end (NULL = permanent) |
-| `version` | `INTEGER` | DEFAULT 1 | MVCC |
-| `lineage_id` | `TEXT` | FK → lineage_records | Provenance |
-| `created_at` | `INTEGER` | | Unix ms |
+| Column        | Type          | Constraints                       | Description                                                                                                      |
+| ------------- | ------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `rel_id`      | `TEXT`        | PRIMARY KEY                       | CUID2                                                                                                            |
+| `tenant_id`   | `TEXT`        | NOT NULL                          | Hard isolation                                                                                                   |
+| `source_id`   | `TEXT`        | NOT NULL, FK → entities.ssoc_uuid | Graph edge origin                                                                                                |
+| `target_id`   | `TEXT`        | NOT NULL, FK → entities.ssoc_uuid | Graph edge destination                                                                                           |
+| `rel_type`    | `TEXT`        | NOT NULL                          | `belongs_to`, `manages`, `participated_in`, `authored`, `referenced_by`, `depends_on`, `triggered`, `blocked_by` |
+| `direction`   | `TEXT`        | DEFAULT 'directed'                | `directed`, `bidirectional`                                                                                      |
+| `confidence`  | `REAL`        | DEFAULT 1.0                       | Relationship certainty (0.0–1.0)                                                                                 |
+| `metadata`    | `TEXT` (JSON) |                                   | Edge properties: `strength`, `recency`, `source_context`                                                         |
+| `valid_from`  | `INTEGER`     |                                   | Temporal validity start                                                                                          |
+| `valid_until` | `INTEGER`     | NULLABLE                          | Temporal validity end (NULL = permanent)                                                                         |
+| `version`     | `INTEGER`     | DEFAULT 1                         | MVCC                                                                                                             |
+| `lineage_id`  | `TEXT`        | FK → lineage_records              | Provenance                                                                                                       |
+| `created_at`  | `INTEGER`     |                                   | Unix ms                                                                                                          |
 
 **Composite Indexes:**
+
 - `idx_rels_tenant_source` → `(tenant_id, source_id, rel_type)` — outbound traversal
 - `idx_rels_tenant_target` → `(tenant_id, target_id, rel_type)` — inbound traversal
 - `idx_rels_confidence` → `(tenant_id, confidence)` — weak link pruning
@@ -171,18 +173,18 @@ The `entity_types` table defines the canonical type system. Types are tenant-ext
 
 **Core Type Taxonomy (Platform-Provided):**
 
-| Type | Description | Default Traits | Typical Providers |
-|------|-------------|----------------|-------------------|
-| `organization` | Company/Account | name, domain, industry, size, revenue, health_score | Salesforce, HubSpot, Stripe |
-| `contact` | Person | email, phone, title, department, timezone | Salesforce, HubSpot, Slack |
-| `deal` | Opportunity/Pipeline | amount, stage, probability, close_date, arr | Salesforce, HubSpot, Stripe |
-| `task` | Action item | title, status, due_date, priority, assignee | Salesforce, Linear, Asana |
-| `document` | File/Content | title, mime_type, url, extracted_text | Notion, Google Drive, Confluence |
-| `event` | Calendar/Log | start_time, end_time, attendees, outcome | Google Calendar, Salesforce |
-| `metric` | KPI/Measurement | value, unit, period, target, trend | Stripe, Mixpanel, Custom |
-| `intent` | User/AI Intent | action, target_entity, urgency, context | Twin, MCP, Manual |
-| `workspace` | Tenant sub-space | name, lens, department, settings | Platform |
-| `capability` | Named action | name, input_schema, output_schema, tier | Platform |
+| Type           | Description          | Default Traits                                      | Typical Providers                |
+| -------------- | -------------------- | --------------------------------------------------- | -------------------------------- |
+| `organization` | Company/Account      | name, domain, industry, size, revenue, health_score | Salesforce, HubSpot, Stripe      |
+| `contact`      | Person               | email, phone, title, department, timezone           | Salesforce, HubSpot, Slack       |
+| `deal`         | Opportunity/Pipeline | amount, stage, probability, close_date, arr         | Salesforce, HubSpot, Stripe      |
+| `task`         | Action item          | title, status, due_date, priority, assignee         | Salesforce, Linear, Asana        |
+| `document`     | File/Content         | title, mime_type, url, extracted_text               | Notion, Google Drive, Confluence |
+| `event`        | Calendar/Log         | start_time, end_time, attendees, outcome            | Google Calendar, Salesforce      |
+| `metric`       | KPI/Measurement      | value, unit, period, target, trend                  | Stripe, Mixpanel, Custom         |
+| `intent`       | User/AI Intent       | action, target_entity, urgency, context             | Twin, MCP, Manual                |
+| `workspace`    | Tenant sub-space     | name, lens, department, settings                    | Platform                         |
+| `capability`   | Named action         | name, input_schema, output_schema, tier             | Platform                         |
 
 ### 2.5 Traits Schema — Normalized Entity Payload
 
@@ -195,40 +197,40 @@ interface EntityTraits {
   name: string;
   description?: string;
   slug?: string;
-  
+
   // Classification
   labels?: string[];
   tags?: string[];
   category?: string;
-  
+
   // State
-  status: 'active' | 'inactive' | 'archived' | 'pending' | 'blocked';
-  stage?: string;           // pipeline stage, maturity, etc.
-  priority?: 'low' | 'medium' | 'high' | 'critical';
-  
+  status: "active" | "inactive" | "archived" | "pending" | "blocked";
+  stage?: string; // pipeline stage, maturity, etc.
+  priority?: "low" | "medium" | "high" | "critical";
+
   // Quantitative
   value?: number;
   currency?: string;
   count?: number;
   percentage?: number;
-  
+
   // Temporal
-  created_at: number;       // unix ms
+  created_at: number; // unix ms
   updated_at: number;
   due_date?: number;
   expires_at?: number;
-  
+
   // Relationships (denormalized for fast lookup)
-  owner_id?: string;        // SSOC of owner contact
-  parent_id?: string;       // SSOC of parent entity
-  related_ids?: string[];   // SSOCs of related entities
-  
+  owner_id?: string; // SSOC of owner contact
+  parent_id?: string; // SSOC of parent entity
+  related_ids?: string[]; // SSOCs of related entities
+
   // Provider-specific (namespaced)
   _salesforce?: Record<string, unknown>;
   _hubspot?: Record<string, unknown>;
   _stripe?: Record<string, unknown>;
   _slack?: Record<string, unknown>;
-  
+
   // Computed (by Intelligence / Twin)
   _computed?: {
     health_score?: number;
@@ -244,16 +246,16 @@ interface EntityTraits {
 
 The `ssoc_index` table maps provider-native IDs to canonical SSOC UUIDs. This is the resolution layer that makes provider swaps transparent.
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `ssoc_uuid` | `TEXT` PK | The canonical UUID |
-| `tenant_id` | `TEXT` NOT NULL | Isolation |
-| `canonical_type` | `TEXT` | Resolved entity type |
-| `provider_map` | `TEXT` (JSON) | `{ "salesforce": "001ABC...", "hubspot": "12345", "stripe": "cus_xyz" }` |
-| `merge_history` | `TEXT` (JSON) | Array of merge events: `{from_ssoc, to_ssoc, reason, timestamp}` |
-| `resolution_confidence` | `REAL` | How certain the resolution is (0.0–1.0) |
-| `created_at` | `INTEGER` | |
-| `updated_at` | `INTEGER` | |
+| Column                  | Type            | Description                                                              |
+| ----------------------- | --------------- | ------------------------------------------------------------------------ |
+| `ssoc_uuid`             | `TEXT` PK       | The canonical UUID                                                       |
+| `tenant_id`             | `TEXT` NOT NULL | Isolation                                                                |
+| `canonical_type`        | `TEXT`          | Resolved entity type                                                     |
+| `provider_map`          | `TEXT` (JSON)   | `{ "salesforce": "001ABC...", "hubspot": "12345", "stripe": "cus_xyz" }` |
+| `merge_history`         | `TEXT` (JSON)   | Array of merge events: `{from_ssoc, to_ssoc, reason, timestamp}`         |
+| `resolution_confidence` | `REAL`          | How certain the resolution is (0.0–1.0)                                  |
+| `created_at`            | `INTEGER`       |                                                                          |
+| `updated_at`            | `INTEGER`       |                                                                          |
 
 **Resolution Flow:**
 
@@ -278,21 +280,21 @@ Pipeline INSERT entities (with ssoc_uuid bound)
 
 The `spine_audit_log` is **append-only, tenant-scoped, and operation-halting**. If a write to this table fails, the triggering operation must not complete.
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `audit_id` | `TEXT` | PRIMARY KEY | CUID2 |
-| `tenant_id` | `TEXT` | NOT NULL | |
-| `entity_id` | `TEXT` | FK → entities | May be NULL for schema-level events |
-| `action_type` | `TEXT` | NOT NULL | `create`, `update`, `delete`, `merge`, `read`, `mcp_access`, `sync_inbound`, `sync_outbound` |
-| `actor_type` | `TEXT` | NOT NULL | `user`, `agent`, `twin`, `system`, `webhook`, `mcp` |
-| `actor_id` | `TEXT` | NOT NULL | User ID, Agent ID, or `system` |
-| `payload_hash` | `TEXT` | NOT NULL | SHA-256 of the action payload (for integrity) |
-| `previous_state` | `TEXT` (JSON) | | Full previous entity state (for rollback) |
-| `new_state` | `TEXT` (JSON) | | Full new entity state |
-| `confidence_score` | `REAL` | | If AI-generated |
-| `via` | `TEXT` | | `mcp`, `webhook`, `api`, `sync`, `twin`, `governance` |
-| `correlation_id` | `TEXT` | NOT NULL | x-correlation-id for distributed tracing |
-| `timestamp` | `INTEGER` | NOT NULL | Unix ms (nanosecond precision if available) |
+| Column             | Type          | Constraints   | Description                                                                                  |
+| ------------------ | ------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `audit_id`         | `TEXT`        | PRIMARY KEY   | CUID2                                                                                        |
+| `tenant_id`        | `TEXT`        | NOT NULL      |                                                                                              |
+| `entity_id`        | `TEXT`        | FK → entities | May be NULL for schema-level events                                                          |
+| `action_type`      | `TEXT`        | NOT NULL      | `create`, `update`, `delete`, `merge`, `read`, `mcp_access`, `sync_inbound`, `sync_outbound` |
+| `actor_type`       | `TEXT`        | NOT NULL      | `user`, `agent`, `twin`, `system`, `webhook`, `mcp`                                          |
+| `actor_id`         | `TEXT`        | NOT NULL      | User ID, Agent ID, or `system`                                                               |
+| `payload_hash`     | `TEXT`        | NOT NULL      | SHA-256 of the action payload (for integrity)                                                |
+| `previous_state`   | `TEXT` (JSON) |               | Full previous entity state (for rollback)                                                    |
+| `new_state`        | `TEXT` (JSON) |               | Full new entity state                                                                        |
+| `confidence_score` | `REAL`        |               | If AI-generated                                                                              |
+| `via`              | `TEXT`        |               | `mcp`, `webhook`, `api`, `sync`, `twin`, `governance`                                        |
+| `correlation_id`   | `TEXT`        | NOT NULL      | x-correlation-id for distributed tracing                                                     |
+| `timestamp`        | `INTEGER`     | NOT NULL      | Unix ms (nanosecond precision if available)                                                  |
 
 **Security Rule:** Read operations on Spine entities via MCP or API are ALSO logged (action_type = `read`). This creates a complete access trail.
 
@@ -341,31 +343,32 @@ Memory is not a cache. It is the **compounding context layer** that ensures ever
 
 All memory lives in a single `memory` table with a `tier` column. This enables atomic tier transitions and unified querying.
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `memory_id` | `TEXT` | PRIMARY KEY | CUID2 |
-| `tenant_id` | `TEXT` | NOT NULL | |
-| `scope` | `TEXT` | NOT NULL | `personal`, `work`, `organization`, `ai` |
-| `tier` | `TEXT` | NOT NULL | `active`, `staging`, `archived` |
-| `entity_id` | `TEXT` | FK → entities.ssoc_uuid | Optional — linked entity |
-| `memory_type` | `TEXT` | NOT NULL | `fact`, `observation`, `decision`, `preference`, `pattern`, `conversation`, `insight` |
-| `content` | `TEXT` | NOT NULL | Human-readable memory content |
-| `content_vector` | `BLOB` | | Vectorize embedding (for semantic retrieval) |
-| `confidence` | `REAL` | NOT NULL | TriageBot score at intake |
-| `source` | `TEXT` | NOT NULL | `twin`, `user`, `sync`, `mcp`, `governance`, `intelligence` |
-| `source_ref` | `TEXT` | | Correlation ID or audit log reference |
-| `actor_id` | `TEXT` | | Who created this memory |
-| `access_count` | `INTEGER` | DEFAULT 0 | How many times retrieved |
-| `last_accessed_at` | `INTEGER` | | Unix ms — drives decay calculation |
-| `decay_score` | `REAL` | DEFAULT 1.0 | Current relevance (0.0–1.0), updated by decay job |
-| `reinforcement_count` | `INTEGER` | DEFAULT 0 | Times confirmed/reinforced |
-| `valid_from` | `INTEGER` | | When memory becomes valid |
-| `valid_until` | `INTEGER` | NULLABLE | When memory expires (NULL = never) |
-| `created_at` | `INTEGER` | NOT NULL | |
-| `updated_at` | `INTEGER` | NOT NULL | |
-| `archived_at` | `INTEGER` | NULLABLE | Set on tier → archived transition |
+| Column                | Type      | Constraints             | Description                                                                           |
+| --------------------- | --------- | ----------------------- | ------------------------------------------------------------------------------------- |
+| `memory_id`           | `TEXT`    | PRIMARY KEY             | CUID2                                                                                 |
+| `tenant_id`           | `TEXT`    | NOT NULL                |                                                                                       |
+| `scope`               | `TEXT`    | NOT NULL                | `personal`, `work`, `organization`, `ai`                                              |
+| `tier`                | `TEXT`    | NOT NULL                | `active`, `staging`, `archived`                                                       |
+| `entity_id`           | `TEXT`    | FK → entities.ssoc_uuid | Optional — linked entity                                                              |
+| `memory_type`         | `TEXT`    | NOT NULL                | `fact`, `observation`, `decision`, `preference`, `pattern`, `conversation`, `insight` |
+| `content`             | `TEXT`    | NOT NULL                | Human-readable memory content                                                         |
+| `content_vector`      | `BLOB`    |                         | Vectorize embedding (for semantic retrieval)                                          |
+| `confidence`          | `REAL`    | NOT NULL                | TriageBot score at intake                                                             |
+| `source`              | `TEXT`    | NOT NULL                | `twin`, `user`, `sync`, `mcp`, `governance`, `intelligence`                           |
+| `source_ref`          | `TEXT`    |                         | Correlation ID or audit log reference                                                 |
+| `actor_id`            | `TEXT`    |                         | Who created this memory                                                               |
+| `access_count`        | `INTEGER` | DEFAULT 0               | How many times retrieved                                                              |
+| `last_accessed_at`    | `INTEGER` |                         | Unix ms — drives decay calculation                                                    |
+| `decay_score`         | `REAL`    | DEFAULT 1.0             | Current relevance (0.0–1.0), updated by decay job                                     |
+| `reinforcement_count` | `INTEGER` | DEFAULT 0               | Times confirmed/reinforced                                                            |
+| `valid_from`          | `INTEGER` |                         | When memory becomes valid                                                             |
+| `valid_until`         | `INTEGER` | NULLABLE                | When memory expires (NULL = never)                                                    |
+| `created_at`          | `INTEGER` | NOT NULL                |                                                                                       |
+| `updated_at`          | `INTEGER` | NOT NULL                |                                                                                       |
+| `archived_at`         | `INTEGER` | NULLABLE                | Set on tier → archived transition                                                     |
 
 **Composite Indexes:**
+
 - `idx_memory_tenant_scope_tier` → `(tenant_id, scope, tier, memory_type)` — primary retrieval
 - `idx_memory_entity` → `(tenant_id, entity_id, tier)` — Entity360 memory pane
 - `idx_memory_confidence` → `(tenant_id, confidence, tier)` — triage filtering
@@ -403,15 +406,15 @@ All memory lives in a single `memory` table with a `tier` column. This enables a
 
 The `memory_graph` table (sparse, computed) stores high-confidence relationship-derived memories. It is populated by the Continuity Service during graph traversal.
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `graph_id` | `TEXT` PK | CUID2 |
-| `tenant_id` | `TEXT` NOT NULL | |
-| `source_memory_id` | `TEXT` FK → memory | |
-| `target_memory_id` | `TEXT` FK → memory | |
-| `connection_type` | `TEXT` | `caused`, `enabled`, `contradicted`, `reinforced`, `similar_to` |
-| `connection_strength` | `REAL` | 0.0–1.0 |
-| `derived_at` | `INTEGER` | When the connection was inferred |
+| Column                | Type               | Description                                                     |
+| --------------------- | ------------------ | --------------------------------------------------------------- |
+| `graph_id`            | `TEXT` PK          | CUID2                                                           |
+| `tenant_id`           | `TEXT` NOT NULL    |                                                                 |
+| `source_memory_id`    | `TEXT` FK → memory |                                                                 |
+| `target_memory_id`    | `TEXT` FK → memory |                                                                 |
+| `connection_type`     | `TEXT`             | `caused`, `enabled`, `contradicted`, `reinforced`, `similar_to` |
+| `connection_strength` | `REAL`             | 0.0–1.0                                                         |
+| `derived_at`          | `INTEGER`          | When the connection was inferred                                |
 
 ---
 
@@ -453,85 +456,85 @@ Tenant isolation is the **primary security boundary**. Every table carries `tena
 
 ### 4.2 Tenants Table
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `tenant_id` | `TEXT` | PRIMARY KEY | CUID2 — the isolation boundary |
-| `slug` | `TEXT` | UNIQUE | URL-friendly name: `acme-corp` |
-| `name` | `TEXT` | NOT NULL | Display name |
-| `plan_id` | `TEXT` | FK → plans | `free`, `pro`, `enterprise`, `customer_zero` |
-| `config` | `TEXT` (JSON) | | Tenant-specific settings: lenses, features, custom types |
-| `spine_config` | `TEXT` (JSON) | | Entity types, trait rules, schema overrides |
-| `rbac_config` | `TEXT` (JSON) | | Custom roles, permission overrides |
-| `owner_id` | `TEXT` | FK → users | Organization owner |
-| `billing_email` | `TEXT` | | |
-| `created_at` | `INTEGER` | | |
-| `updated_at` | `INTEGER` | | |
-| `deleted_at` | `INTEGER` | NULLABLE | Soft delete |
+| Column          | Type          | Constraints | Description                                              |
+| --------------- | ------------- | ----------- | -------------------------------------------------------- |
+| `tenant_id`     | `TEXT`        | PRIMARY KEY | CUID2 — the isolation boundary                           |
+| `slug`          | `TEXT`        | UNIQUE      | URL-friendly name: `acme-corp`                           |
+| `name`          | `TEXT`        | NOT NULL    | Display name                                             |
+| `plan_id`       | `TEXT`        | FK → plans  | `free`, `pro`, `enterprise`, `customer_zero`             |
+| `config`        | `TEXT` (JSON) |             | Tenant-specific settings: lenses, features, custom types |
+| `spine_config`  | `TEXT` (JSON) |             | Entity types, trait rules, schema overrides              |
+| `rbac_config`   | `TEXT` (JSON) |             | Custom roles, permission overrides                       |
+| `owner_id`      | `TEXT`        | FK → users  | Organization owner                                       |
+| `billing_email` | `TEXT`        |             |                                                          |
+| `created_at`    | `INTEGER`     |             |                                                          |
+| `updated_at`    | `INTEGER`     |             |                                                          |
+| `deleted_at`    | `INTEGER`     | NULLABLE    | Soft delete                                              |
 
 ### 4.3 Users Table
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `user_id` | `TEXT` | PRIMARY KEY | CUID2 |
-| `tenant_id` | `TEXT` | NOT NULL, FK → tenants | Hard isolation |
-| `email` | `TEXT` | NOT NULL | |
-| `auth_provider` | `TEXT` | | `password`, `google`, `github`, `saml` |
-| `auth_subject` | `TEXT` | | Provider-specific subject ID |
-| `profile` | `TEXT` (JSON) | | name, avatar, timezone, preferences |
-| `role_id` | `TEXT` | FK → rbac_roles | Primary role |
-| `mfa_enabled` | `INTEGER` | DEFAULT 0 | |
-| `last_login_at` | `INTEGER` | | |
-| `created_at` | `INTEGER` | | |
-| `updated_at` | `INTEGER` | | |
+| Column          | Type          | Constraints            | Description                            |
+| --------------- | ------------- | ---------------------- | -------------------------------------- |
+| `user_id`       | `TEXT`        | PRIMARY KEY            | CUID2                                  |
+| `tenant_id`     | `TEXT`        | NOT NULL, FK → tenants | Hard isolation                         |
+| `email`         | `TEXT`        | NOT NULL               |                                        |
+| `auth_provider` | `TEXT`        |                        | `password`, `google`, `github`, `saml` |
+| `auth_subject`  | `TEXT`        |                        | Provider-specific subject ID           |
+| `profile`       | `TEXT` (JSON) |                        | name, avatar, timezone, preferences    |
+| `role_id`       | `TEXT`        | FK → rbac_roles        | Primary role                           |
+| `mfa_enabled`   | `INTEGER`     | DEFAULT 0              |                                        |
+| `last_login_at` | `INTEGER`     |                        |                                        |
+| `created_at`    | `INTEGER`     |                        |                                        |
+| `updated_at`    | `INTEGER`     |                        |                                        |
 
 **Security Rule:** `user_id` is unique per tenant. A user with the same email in two tenants has two distinct `user_id` values. Cross-tenant user linking requires explicit federation (future feature).
 
 ### 4.4 RBAC Roles Table
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `role_id` | `TEXT` | PRIMARY KEY | CUID2 |
-| `tenant_id` | `TEXT` | NOT NULL, FK → tenants | |
-| `name` | `TEXT` | NOT NULL | `owner`, `admin`, `member`, `viewer`, `tam`, `account_success` |
-| `permissions` | `TEXT` (JSON) | NOT NULL | Array of permission strings |
-| `level` | `INTEGER` | NOT NULL | 1–4 (L1–L4 capability access) |
-| `is_system` | `INTEGER` | DEFAULT 0 | Platform-provided roles cannot be deleted |
-| `created_at` | `INTEGER` | | |
+| Column        | Type          | Constraints            | Description                                                    |
+| ------------- | ------------- | ---------------------- | -------------------------------------------------------------- |
+| `role_id`     | `TEXT`        | PRIMARY KEY            | CUID2                                                          |
+| `tenant_id`   | `TEXT`        | NOT NULL, FK → tenants |                                                                |
+| `name`        | `TEXT`        | NOT NULL               | `owner`, `admin`, `member`, `viewer`, `tam`, `account_success` |
+| `permissions` | `TEXT` (JSON) | NOT NULL               | Array of permission strings                                    |
+| `level`       | `INTEGER`     | NOT NULL               | 1–4 (L1–L4 capability access)                                  |
+| `is_system`   | `INTEGER`     | DEFAULT 0              | Platform-provided roles cannot be deleted                      |
+| `created_at`  | `INTEGER`     |                        |                                                                |
 
 **Default Permission Strings:**
 
-| Permission | Description | Levels |
-|-----------|-------------|--------|
-| `spine:read` | Read Spine entities | L1+ |
-| `spine:write` | Create/update entities | L3+ |
-| `spine:delete` | Delete/archival | L3+ (owner only) |
-| `memory:read` | Read memory | L1+ |
-| `memory:write` | Create memory | L2+ |
-| `twin:read` | View Twin proposals | L1+ |
-| `twin:write` | Approve/reject proposals | L3+ |
-| `governance:read` | View audit logs | L2+ |
-| `governance:admin` | Override governance | L4 (owner) |
-| `connector:manage` | Add/remove connectors | L3+ |
-| `billing:read` | View billing | L3+ |
-| `billing:manage` | Change plan | L4 (owner) |
-| `admin:tenant` | Full tenant admin | L4 (owner) |
+| Permission         | Description              | Levels           |
+| ------------------ | ------------------------ | ---------------- |
+| `spine:read`       | Read Spine entities      | L1+              |
+| `spine:write`      | Create/update entities   | L3+              |
+| `spine:delete`     | Delete/archival          | L3+ (owner only) |
+| `memory:read`      | Read memory              | L1+              |
+| `memory:write`     | Create memory            | L2+              |
+| `twin:read`        | View Twin proposals      | L1+              |
+| `twin:write`       | Approve/reject proposals | L3+              |
+| `governance:read`  | View audit logs          | L2+              |
+| `governance:admin` | Override governance      | L4 (owner)       |
+| `connector:manage` | Add/remove connectors    | L3+              |
+| `billing:read`     | View billing             | L3+              |
+| `billing:manage`   | Change plan              | L4 (owner)       |
+| `admin:tenant`     | Full tenant admin        | L4 (owner)       |
 
 ### 4.5 Connectors Table
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `connector_id` | `TEXT` PK | CUID2 |
-| `tenant_id` | `TEXT` NOT NULL | |
-| `provider` | `TEXT` NOT NULL | `salesforce`, `hubspot`, `slack`, `stripe`, `linear`, `github`, `notion`, `figma` |
-| `connection_type` | `TEXT` | `oauth`, `api_key`, `mcp`, `webhook` |
-| `nango_connection_id` | `TEXT` | Reference to Nango vault (if OAuth) |
-| `config` | `TEXT` (JSON) | Provider-specific config: scopes, sync frequency, filters |
-| `status` | `TEXT` | `active`, `paused`, `error`, `revoked` |
-| `last_sync_at` | `INTEGER` | |
-| `last_sync_status` | `TEXT` | `success`, `partial`, `failed` |
-| `sync_error_count` | `INTEGER` DEFAULT 0 | Consecutive failures |
-| `created_at` | `INTEGER` | |
-| `updated_at` | `INTEGER` | |
+| Column                | Type                | Description                                                                       |
+| --------------------- | ------------------- | --------------------------------------------------------------------------------- |
+| `connector_id`        | `TEXT` PK           | CUID2                                                                             |
+| `tenant_id`           | `TEXT` NOT NULL     |                                                                                   |
+| `provider`            | `TEXT` NOT NULL     | `salesforce`, `hubspot`, `slack`, `stripe`, `linear`, `github`, `notion`, `figma` |
+| `connection_type`     | `TEXT`              | `oauth`, `api_key`, `mcp`, `webhook`                                              |
+| `nango_connection_id` | `TEXT`              | Reference to Nango vault (if OAuth)                                               |
+| `config`              | `TEXT` (JSON)       | Provider-specific config: scopes, sync frequency, filters                         |
+| `status`              | `TEXT`              | `active`, `paused`, `error`, `revoked`                                            |
+| `last_sync_at`        | `INTEGER`           |                                                                                   |
+| `last_sync_status`    | `TEXT`              | `success`, `partial`, `failed`                                                    |
+| `sync_error_count`    | `INTEGER` DEFAULT 0 | Consecutive failures                                                              |
+| `created_at`          | `INTEGER`           |                                                                                   |
+| `updated_at`          | `INTEGER`           |                                                                                   |
 
 ---
 
@@ -575,25 +578,25 @@ Governance is not an afterthought. It is a **first-class schema concern** — ev
 
 ### 5.2 Action Proposals Table
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `proposal_id` | `TEXT` | PRIMARY KEY | CUID2 |
-| `tenant_id` | `TEXT` | NOT NULL | |
-| `entity_id` | `TEXT` | FK → entities | Target entity (optional) |
-| `proposed_by` | `TEXT` | NOT NULL | `twin`, `user`, `agent`, `system` |
-| `actor_id` | `TEXT` | NOT NULL | Specific actor identifier |
-| `capability` | `TEXT` | NOT NULL | e.g., `salesforce.opportunity.update` |
-| `payload` | `TEXT` (JSON) | NOT NULL | Proposed action parameters |
-| `confidence_score` | `REAL` | NOT NULL | 0.0–1.0 |
-| `status` | `TEXT` | NOT NULL | `pending`, `approved`, `rejected`, `auto_approved`, `discarded`, `expired` |
-| `reviewer_id` | `TEXT` | FK → users | Human reviewer (NULL for auto-approved) |
-| `reviewed_at` | `INTEGER` | | When human made decision |
-| `review_reason` | `TEXT` | | Human-provided rationale |
-| `expires_at` | `INTEGER` | NOT NULL | Auto-expiry for pending proposals (default: 7 days) |
-| `executed_at` | `INTEGER` | | When action was executed |
-| `execution_result` | `TEXT` (JSON) | | Outcome of executed action |
-| `correlation_id` | `TEXT` | NOT NULL | |
-| `created_at` | `INTEGER` | NOT NULL | |
+| Column             | Type          | Constraints   | Description                                                                |
+| ------------------ | ------------- | ------------- | -------------------------------------------------------------------------- |
+| `proposal_id`      | `TEXT`        | PRIMARY KEY   | CUID2                                                                      |
+| `tenant_id`        | `TEXT`        | NOT NULL      |                                                                            |
+| `entity_id`        | `TEXT`        | FK → entities | Target entity (optional)                                                   |
+| `proposed_by`      | `TEXT`        | NOT NULL      | `twin`, `user`, `agent`, `system`                                          |
+| `actor_id`         | `TEXT`        | NOT NULL      | Specific actor identifier                                                  |
+| `capability`       | `TEXT`        | NOT NULL      | e.g., `salesforce.opportunity.update`                                      |
+| `payload`          | `TEXT` (JSON) | NOT NULL      | Proposed action parameters                                                 |
+| `confidence_score` | `REAL`        | NOT NULL      | 0.0–1.0                                                                    |
+| `status`           | `TEXT`        | NOT NULL      | `pending`, `approved`, `rejected`, `auto_approved`, `discarded`, `expired` |
+| `reviewer_id`      | `TEXT`        | FK → users    | Human reviewer (NULL for auto-approved)                                    |
+| `reviewed_at`      | `INTEGER`     |               | When human made decision                                                   |
+| `review_reason`    | `TEXT`        |               | Human-provided rationale                                                   |
+| `expires_at`       | `INTEGER`     | NOT NULL      | Auto-expiry for pending proposals (default: 7 days)                        |
+| `executed_at`      | `INTEGER`     |               | When action was executed                                                   |
+| `execution_result` | `TEXT` (JSON) |               | Outcome of executed action                                                 |
+| `correlation_id`   | `TEXT`        | NOT NULL      |                                                                            |
+| `created_at`       | `INTEGER`     | NOT NULL      |                                                                            |
 
 **State Machine:**
 
@@ -627,52 +630,52 @@ Governance is not an afterthought. It is a **first-class schema concern** — ev
 
 ### 5.3 Governance Audit Log
 
-| Column | Type | Constraints | Description |
-|--------|------|-------------|-------------|
-| `audit_id` | `TEXT` | PRIMARY KEY | CUID2 |
-| `tenant_id` | `TEXT` | NOT NULL | |
-| `proposal_id` | `TEXT` | FK → action_proposals | |
-| `action_type` | `TEXT` | NOT NULL | `propose`, `review`, `approve`, `reject`, `discard`, `execute`, `override` |
-| `decision` | `TEXT` | | `approved`, `rejected`, `discarded`, `auto_approved` |
-| `actor_type` | `TEXT` | NOT NULL | `user`, `twin`, `system`, `governance_rule` |
-| `actor_id` | `TEXT` | NOT NULL | |
-| `reason` | `TEXT` | | Rationale for decision |
-| `confidence_at_decision` | `REAL` | | Confidence score at time of decision |
-| `policy_id` | `TEXT` | FK → policy_registry | Which governance rule applied |
-| `payload_hash` | `TEXT` | NOT NULL | SHA-256 |
-| `timestamp` | `INTEGER` | NOT NULL | |
+| Column                   | Type      | Constraints           | Description                                                                |
+| ------------------------ | --------- | --------------------- | -------------------------------------------------------------------------- |
+| `audit_id`               | `TEXT`    | PRIMARY KEY           | CUID2                                                                      |
+| `tenant_id`              | `TEXT`    | NOT NULL              |                                                                            |
+| `proposal_id`            | `TEXT`    | FK → action_proposals |                                                                            |
+| `action_type`            | `TEXT`    | NOT NULL              | `propose`, `review`, `approve`, `reject`, `discard`, `execute`, `override` |
+| `decision`               | `TEXT`    |                       | `approved`, `rejected`, `discarded`, `auto_approved`                       |
+| `actor_type`             | `TEXT`    | NOT NULL              | `user`, `twin`, `system`, `governance_rule`                                |
+| `actor_id`               | `TEXT`    | NOT NULL              |                                                                            |
+| `reason`                 | `TEXT`    |                       | Rationale for decision                                                     |
+| `confidence_at_decision` | `REAL`    |                       | Confidence score at time of decision                                       |
+| `policy_id`              | `TEXT`    | FK → policy_registry  | Which governance rule applied                                              |
+| `payload_hash`           | `TEXT`    | NOT NULL              | SHA-256                                                                    |
+| `timestamp`              | `INTEGER` | NOT NULL              |                                                                            |
 
 ### 5.4 HITL Sessions Table
 
 Human-in-the-Loop sessions for 0.70–0.85 confidence proposals. Each session is a Durable Object instance keyed by `tenant_id + user_id`.
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `session_id` | `TEXT` PK | DO identifier |
-| `tenant_id` | `TEXT` NOT NULL | |
-| `user_id` | `TEXT` NOT NULL | Reviewer |
-| `proposal_id` | `TEXT` FK → action_proposals | Current proposal under review |
-| `status` | `TEXT` | `active`, `idle`, `closed` |
-| `context_snapshot` | `TEXT` (JSON) | Full Entity360 at time of proposal |
-| `started_at` | `INTEGER` | |
-| `resolved_at` | `INTEGER` | |
-| `resolution` | `TEXT` | `approved`, `rejected`, `modified`, `escalated` |
+| Column             | Type                         | Description                                     |
+| ------------------ | ---------------------------- | ----------------------------------------------- |
+| `session_id`       | `TEXT` PK                    | DO identifier                                   |
+| `tenant_id`        | `TEXT` NOT NULL              |                                                 |
+| `user_id`          | `TEXT` NOT NULL              | Reviewer                                        |
+| `proposal_id`      | `TEXT` FK → action_proposals | Current proposal under review                   |
+| `status`           | `TEXT`                       | `active`, `idle`, `closed`                      |
+| `context_snapshot` | `TEXT` (JSON)                | Full Entity360 at time of proposal              |
+| `started_at`       | `INTEGER`                    |                                                 |
+| `resolved_at`      | `INTEGER`                    |                                                 |
+| `resolution`       | `TEXT`                       | `approved`, `rejected`, `modified`, `escalated` |
 
 **Security Rule:** HITL DO uses `idFromName(tenant_id + ":" + user_id)`, NOT `idFromName("global")`. This is a P0 security requirement.
 
 ### 5.5 Policy Registry Table
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `policy_id` | `TEXT` PK | CUID2 |
-| `tenant_id` | `TEXT` NOT NULL | |
-| `name` | `TEXT` | e.g., `high_value_deal_approval` |
-| `description` | `TEXT` | |
-| `condition` | `TEXT` (JSON) | Rule expression: `{ "field": "deal.amount", "op": ">", "value": 50000 }` |
-| `action` | `TEXT` | `require_approval`, `auto_approve`, `auto_reject`, `escalate` |
-| `priority` | `INTEGER` | Evaluation order (lower = first) |
-| `enabled` | `INTEGER` DEFAULT 1 | |
-| `created_at` | `INTEGER` | |
+| Column        | Type                | Description                                                              |
+| ------------- | ------------------- | ------------------------------------------------------------------------ |
+| `policy_id`   | `TEXT` PK           | CUID2                                                                    |
+| `tenant_id`   | `TEXT` NOT NULL     |                                                                          |
+| `name`        | `TEXT`              | e.g., `high_value_deal_approval`                                         |
+| `description` | `TEXT`              |                                                                          |
+| `condition`   | `TEXT` (JSON)       | Rule expression: `{ "field": "deal.amount", "op": ">", "value": 50000 }` |
+| `action`      | `TEXT`              | `require_approval`, `auto_approve`, `auto_reject`, `escalate`            |
+| `priority`    | `INTEGER`           | Evaluation order (lower = first)                                         |
+| `enabled`     | `INTEGER` DEFAULT 1 |                                                                          |
+| `created_at`  | `INTEGER`           |                                                                          |
 
 ---
 
@@ -793,19 +796,19 @@ Human-in-the-Loop sessions for 0.70–0.85 confidence proposals. Each session is
 
 ### 6.2 Relationship Cardinality
 
-| Relationship | Cardinality | Description |
-|-------------|-------------|-------------|
-| `tenants` → `users` | 1:N | One tenant has many users |
-| `tenants` → `entities` | 1:N | One tenant has many entities |
-| `tenants` → `memory` | 1:N | One tenant has many memory records |
-| `entities` → `relationships` (source) | 1:N | One entity has many outbound relationships |
-| `entities` → `relationships` (target) | 1:N | One entity has many inbound relationships |
-| `entities` → `memory` | 1:N | One entity has many memory entries |
-| `entities` → `action_proposals` | 1:N | One entity may have many proposals |
-| `users` → `action_proposals` (reviewer) | 1:N | One user may review many proposals |
-| `action_proposals` → `governance_audit_log` | 1:N | One proposal generates many audit entries |
-| `action_proposals` → `hitl_sessions` | 1:1 | One proposal maps to one HITL session |
-| `ssoc_index` → `entities` | 1:N | One SSOC may map to many provider records (merged) |
+| Relationship                                | Cardinality | Description                                        |
+| ------------------------------------------- | ----------- | -------------------------------------------------- |
+| `tenants` → `users`                         | 1:N         | One tenant has many users                          |
+| `tenants` → `entities`                      | 1:N         | One tenant has many entities                       |
+| `tenants` → `memory`                        | 1:N         | One tenant has many memory records                 |
+| `entities` → `relationships` (source)       | 1:N         | One entity has many outbound relationships         |
+| `entities` → `relationships` (target)       | 1:N         | One entity has many inbound relationships          |
+| `entities` → `memory`                       | 1:N         | One entity has many memory entries                 |
+| `entities` → `action_proposals`             | 1:N         | One entity may have many proposals                 |
+| `users` → `action_proposals` (reviewer)     | 1:N         | One user may review many proposals                 |
+| `action_proposals` → `governance_audit_log` | 1:N         | One proposal generates many audit entries          |
+| `action_proposals` → `hitl_sessions`        | 1:1         | One proposal maps to one HITL session              |
+| `ssoc_index` → `entities`                   | 1:N         | One SSOC may map to many provider records (merged) |
 
 ---
 
@@ -835,25 +838,31 @@ export const tenants = sqliteTable("tenants", {
   deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
 });
 
-export const users = sqliteTable("users", {
-  userId: text("user_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  email: text("email").notNull(),
-  authProvider: text("auth_provider"),
-  authSubject: text("auth_subject"),
-  profile: text("profile", { mode: "json" }).$type<Record<string, unknown>>().default({}),
-  roleId: text("role_id"),
-  mfaEnabled: integer("mfa_enabled", { mode: "boolean" }).default(false),
-  lastLoginAt: integer("last_login_at", { mode: "timestamp_ms" }),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-}, (table) => [
-  uniqueIndex("idx_users_tenant_email").on(table.tenantId, table.email),
-]);
+export const users = sqliteTable(
+  "users",
+  {
+    userId: text("user_id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    email: text("email").notNull(),
+    authProvider: text("auth_provider"),
+    authSubject: text("auth_subject"),
+    profile: text("profile", { mode: "json" }).$type<Record<string, unknown>>().default({}),
+    roleId: text("role_id"),
+    mfaEnabled: integer("mfa_enabled", { mode: "boolean" }).default(false),
+    lastLoginAt: integer("last_login_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+  },
+  (table) => [uniqueIndex("idx_users_tenant_email").on(table.tenantId, table.email)]
+);
 
 export const rbacRoles = sqliteTable("rbac_roles", {
   roleId: text("role_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
+  tenantId: text("tenant_id")
+    .notNull()
+    .references(() => tenants.tenantId),
   name: text("name").notNull(),
   permissions: text("permissions", { mode: "json" }).$type<string[]>().notNull().default([]),
   level: integer("level").notNull(),
@@ -870,7 +879,9 @@ import { sqliteTable, text, integer, real, uniqueIndex, index } from "drizzle-or
 
 export const entityTypes = sqliteTable("entity_types", {
   typeId: text("type_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
+  tenantId: text("tenant_id")
+    .notNull()
+    .references(() => tenants.tenantId),
   name: text("name").notNull(),
   description: text("description"),
   schemaDef: text("schema_def", { mode: "json" }).$type<Record<string, unknown>>().default({}),
@@ -880,82 +891,117 @@ export const entityTypes = sqliteTable("entity_types", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
 });
 
-export const entities = sqliteTable("entities", {
-  entityId: text("entity_id").primaryKey(),
-  ssocUuid: text("ssoc_uuid").notNull(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  entityType: text("entity_type").notNull().references(() => entityTypes.typeId),
-  provider: text("provider").notNull(),
-  providerId: text("provider_id").notNull(),
-  displayName: text("display_name"),
-  traits: text("traits", { mode: "json" }).$type<Record<string, unknown>>().notNull().default({}),
-  rawPayload: text("raw_payload", { mode: "json" }).$type<Record<string, unknown>>(),
-  confidenceScore: real("confidence_score").notNull().default(1.0),
-  version: integer("version").notNull().default(1),
-  lineageId: text("lineage_id"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-  archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
-}, (table) => [
-  uniqueIndex("idx_entities_tenant_ssoc").on(table.tenantId, table.ssocUuid),
-  uniqueIndex("idx_entities_tenant_provider").on(table.tenantId, table.provider, table.providerId),
-  index("idx_entities_tenant_type").on(table.tenantId, table.entityType),
-  index("idx_entities_confidence").on(table.tenantId, table.confidenceScore),
-  index("idx_entities_lineage").on(table.tenantId, table.lineageId),
-]);
+export const entities = sqliteTable(
+  "entities",
+  {
+    entityId: text("entity_id").primaryKey(),
+    ssocUuid: text("ssoc_uuid").notNull(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    entityType: text("entity_type")
+      .notNull()
+      .references(() => entityTypes.typeId),
+    provider: text("provider").notNull(),
+    providerId: text("provider_id").notNull(),
+    displayName: text("display_name"),
+    traits: text("traits", { mode: "json" }).$type<Record<string, unknown>>().notNull().default({}),
+    rawPayload: text("raw_payload", { mode: "json" }).$type<Record<string, unknown>>(),
+    confidenceScore: real("confidence_score").notNull().default(1.0),
+    version: integer("version").notNull().default(1),
+    lineageId: text("lineage_id"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+    archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [
+    uniqueIndex("idx_entities_tenant_ssoc").on(table.tenantId, table.ssocUuid),
+    uniqueIndex("idx_entities_tenant_provider").on(
+      table.tenantId,
+      table.provider,
+      table.providerId
+    ),
+    index("idx_entities_tenant_type").on(table.tenantId, table.entityType),
+    index("idx_entities_confidence").on(table.tenantId, table.confidenceScore),
+    index("idx_entities_lineage").on(table.tenantId, table.lineageId),
+  ]
+);
 
-export const relationships = sqliteTable("relationships", {
-  relId: text("rel_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  sourceId: text("source_id").notNull(),
-  targetId: text("target_id").notNull(),
-  relType: text("rel_type").notNull(),
-  direction: text("direction").notNull().default("directed"),
-  confidence: real("confidence").notNull().default(1.0),
-  metadata: text("metadata", { mode: "json" }).$type<Record<string, unknown>>().default({}),
-  validFrom: integer("valid_from", { mode: "timestamp_ms" }),
-  validUntil: integer("valid_until", { mode: "timestamp_ms" }),
-  version: integer("version").notNull().default(1),
-  lineageId: text("lineage_id"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-}, (table) => [
-  index("idx_rels_source").on(table.tenantId, table.sourceId, table.relType),
-  index("idx_rels_target").on(table.tenantId, table.targetId, table.relType),
-  index("idx_rels_confidence").on(table.tenantId, table.confidence),
-]);
+export const relationships = sqliteTable(
+  "relationships",
+  {
+    relId: text("rel_id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    sourceId: text("source_id").notNull(),
+    targetId: text("target_id").notNull(),
+    relType: text("rel_type").notNull(),
+    direction: text("direction").notNull().default("directed"),
+    confidence: real("confidence").notNull().default(1.0),
+    metadata: text("metadata", { mode: "json" }).$type<Record<string, unknown>>().default({}),
+    validFrom: integer("valid_from", { mode: "timestamp_ms" }),
+    validUntil: integer("valid_until", { mode: "timestamp_ms" }),
+    version: integer("version").notNull().default(1),
+    lineageId: text("lineage_id"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("idx_rels_source").on(table.tenantId, table.sourceId, table.relType),
+    index("idx_rels_target").on(table.tenantId, table.targetId, table.relType),
+    index("idx_rels_confidence").on(table.tenantId, table.confidence),
+  ]
+);
 
-export const ssocIndex = sqliteTable("ssoc_index", {
-  ssocUuid: text("ssoc_uuid").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  canonicalType: text("canonical_type").notNull(),
-  providerMap: text("provider_map", { mode: "json" }).$type<Record<string, string>>().notNull().default({}),
-  mergeHistory: text("merge_history", { mode: "json" }).$type<Record<string, unknown>[]>().default([]),
-  resolutionConfidence: real("resolution_confidence").notNull().default(1.0),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-}, (table) => [
-  index("idx_ssoc_tenant").on(table.tenantId),
-]);
+export const ssocIndex = sqliteTable(
+  "ssoc_index",
+  {
+    ssocUuid: text("ssoc_uuid").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    canonicalType: text("canonical_type").notNull(),
+    providerMap: text("provider_map", { mode: "json" })
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    mergeHistory: text("merge_history", { mode: "json" })
+      .$type<Record<string, unknown>[]>()
+      .default([]),
+    resolutionConfidence: real("resolution_confidence").notNull().default(1.0),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+  },
+  (table) => [index("idx_ssoc_tenant").on(table.tenantId)]
+);
 
-export const spineAuditLog = sqliteTable("spine_audit_log", {
-  auditId: text("audit_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  entityId: text("entity_id"),
-  actionType: text("action_type").notNull(),
-  actorType: text("actor_type").notNull(),
-  actorId: text("actor_id").notNull(),
-  payloadHash: text("payload_hash").notNull(),
-  previousState: text("previous_state", { mode: "json" }).$type<Record<string, unknown>>(),
-  newState: text("new_state", { mode: "json" }).$type<Record<string, unknown>>(),
-  confidenceScore: real("confidence_score"),
-  via: text("via"),
-  correlationId: text("correlation_id").notNull(),
-  timestamp: integer("timestamp", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
-}, (table) => [
-  index("idx_audit_tenant_entity").on(table.tenantId, table.entityId),
-  index("idx_audit_correlation").on(table.correlationId),
-  index("idx_audit_timestamp").on(table.tenantId, table.timestamp),
-]);
+export const spineAuditLog = sqliteTable(
+  "spine_audit_log",
+  {
+    auditId: text("audit_id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    entityId: text("entity_id"),
+    actionType: text("action_type").notNull(),
+    actorType: text("actor_type").notNull(),
+    actorId: text("actor_id").notNull(),
+    payloadHash: text("payload_hash").notNull(),
+    previousState: text("previous_state", { mode: "json" }).$type<Record<string, unknown>>(),
+    newState: text("new_state", { mode: "json" }).$type<Record<string, unknown>>(),
+    confidenceScore: real("confidence_score"),
+    via: text("via"),
+    correlationId: text("correlation_id").notNull(),
+    timestamp: integer("timestamp", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("idx_audit_tenant_entity").on(table.tenantId, table.entityId),
+    index("idx_audit_correlation").on(table.correlationId),
+    index("idx_audit_timestamp").on(table.tenantId, table.timestamp),
+  ]
+);
 ```
 
 ### 7.3 Drizzle Schema — Memory Tables
@@ -964,52 +1010,71 @@ export const spineAuditLog = sqliteTable("spine_audit_log", {
 // packages/spine-schema/src/schema/memory.ts
 import { sqliteTable, text, integer, real, index, blob } from "drizzle-orm/sqlite-core";
 
-export const memory = sqliteTable("memory", {
-  memoryId: text("memory_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  scope: text("scope", { enum: ["personal", "work", "organization", "ai"] }).notNull(),
-  tier: text("tier", { enum: ["active", "staging", "archived"] }).notNull(),
-  entityId: text("entity_id"),
-  memoryType: text("memory_type", { 
-    enum: ["fact", "observation", "decision", "preference", "pattern", "conversation", "insight"] 
-  }).notNull(),
-  content: text("content").notNull(),
-  contentVector: blob("content_vector"),
-  confidence: real("confidence").notNull(),
-  source: text("source").notNull(),
-  sourceRef: text("source_ref"),
-  actorId: text("actor_id"),
-  accessCount: integer("access_count").default(0),
-  lastAccessedAt: integer("last_accessed_at", { mode: "timestamp_ms" }),
-  decayScore: real("decay_score").notNull().default(1.0),
-  reinforcementCount: integer("reinforcement_count").default(0),
-  validFrom: integer("valid_from", { mode: "timestamp_ms" }),
-  validUntil: integer("valid_until", { mode: "timestamp_ms" }),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-  archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
-}, (table) => [
-  index("idx_memory_tenant_scope_tier").on(table.tenantId, table.scope, table.tier, table.memoryType),
-  index("idx_memory_entity").on(table.tenantId, table.entityId, table.tier),
-  index("idx_memory_decay").on(table.tenantId, table.decayScore, table.lastAccessedAt),
-]);
+export const memory = sqliteTable(
+  "memory",
+  {
+    memoryId: text("memory_id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    scope: text("scope", { enum: ["personal", "work", "organization", "ai"] }).notNull(),
+    tier: text("tier", { enum: ["active", "staging", "archived"] }).notNull(),
+    entityId: text("entity_id"),
+    memoryType: text("memory_type", {
+      enum: ["fact", "observation", "decision", "preference", "pattern", "conversation", "insight"],
+    }).notNull(),
+    content: text("content").notNull(),
+    contentVector: blob("content_vector"),
+    confidence: real("confidence").notNull(),
+    source: text("source").notNull(),
+    sourceRef: text("source_ref"),
+    actorId: text("actor_id"),
+    accessCount: integer("access_count").default(0),
+    lastAccessedAt: integer("last_accessed_at", { mode: "timestamp_ms" }),
+    decayScore: real("decay_score").notNull().default(1.0),
+    reinforcementCount: integer("reinforcement_count").default(0),
+    validFrom: integer("valid_from", { mode: "timestamp_ms" }),
+    validUntil: integer("valid_until", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+    archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [
+    index("idx_memory_tenant_scope_tier").on(
+      table.tenantId,
+      table.scope,
+      table.tier,
+      table.memoryType
+    ),
+    index("idx_memory_entity").on(table.tenantId, table.entityId, table.tier),
+    index("idx_memory_decay").on(table.tenantId, table.decayScore, table.lastAccessedAt),
+  ]
+);
 
-export const memoryGraph = sqliteTable("memory_graph", {
-  graphId: text("graph_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  sourceMemoryId: text("source_memory_id").notNull(),
-  targetMemoryId: text("target_memory_id").notNull(),
-  connectionType: text("connection_type").notNull(),
-  connectionStrength: real("connection_strength").notNull().default(0.5),
-  derivedAt: integer("derived_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-}, (table) => [
-  index("idx_memgraph_source").on(table.tenantId, table.sourceMemoryId),
-  index("idx_memgraph_target").on(table.tenantId, table.targetMemoryId),
-]);
+export const memoryGraph = sqliteTable(
+  "memory_graph",
+  {
+    graphId: text("graph_id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    sourceMemoryId: text("source_memory_id").notNull(),
+    targetMemoryId: text("target_memory_id").notNull(),
+    connectionType: text("connection_type").notNull(),
+    connectionStrength: real("connection_strength").notNull().default(0.5),
+    derivedAt: integer("derived_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("idx_memgraph_source").on(table.tenantId, table.sourceMemoryId),
+    index("idx_memgraph_target").on(table.tenantId, table.targetMemoryId),
+  ]
+);
 
 export const decayLog = sqliteTable("decay_log", {
   decayId: text("decay_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
+  tenantId: text("tenant_id")
+    .notNull()
+    .references(() => tenants.tenantId),
   memoryId: text("memory_id").notNull(),
   oldTier: text("old_tier").notNull(),
   newTier: text("new_tier").notNull(),
@@ -1027,53 +1092,69 @@ export const decayLog = sqliteTable("decay_log", {
 // packages/spine-schema/src/schema/governance.ts
 import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
 
-export const actionProposals = sqliteTable("action_proposals", {
-  proposalId: text("proposal_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  entityId: text("entity_id"),
-  proposedBy: text("proposed_by").notNull(),
-  actorId: text("actor_id").notNull(),
-  capability: text("capability").notNull(),
-  payload: text("payload", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
-  confidenceScore: real("confidence_score").notNull(),
-  status: text("status", { 
-    enum: ["pending", "approved", "rejected", "auto_approved", "discarded", "expired"] 
-  }).notNull(),
-  reviewerId: text("reviewer_id"),
-  reviewedAt: integer("reviewed_at", { mode: "timestamp_ms" }),
-  reviewReason: text("review_reason"),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-  executedAt: integer("executed_at", { mode: "timestamp_ms" }),
-  executionResult: text("execution_result", { mode: "json" }).$type<Record<string, unknown>>(),
-  correlationId: text("correlation_id").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
-}, (table) => [
-  index("idx_proposals_tenant_status").on(table.tenantId, table.status),
-  index("idx_proposals_reviewer").on(table.tenantId, table.reviewerId, table.status),
-  index("idx_proposals_confidence").on(table.tenantId, table.confidenceScore),
-]);
+export const actionProposals = sqliteTable(
+  "action_proposals",
+  {
+    proposalId: text("proposal_id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    entityId: text("entity_id"),
+    proposedBy: text("proposed_by").notNull(),
+    actorId: text("actor_id").notNull(),
+    capability: text("capability").notNull(),
+    payload: text("payload", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    confidenceScore: real("confidence_score").notNull(),
+    status: text("status", {
+      enum: ["pending", "approved", "rejected", "auto_approved", "discarded", "expired"],
+    }).notNull(),
+    reviewerId: text("reviewer_id"),
+    reviewedAt: integer("reviewed_at", { mode: "timestamp_ms" }),
+    reviewReason: text("review_reason"),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    executedAt: integer("executed_at", { mode: "timestamp_ms" }),
+    executionResult: text("execution_result", { mode: "json" }).$type<Record<string, unknown>>(),
+    correlationId: text("correlation_id").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("idx_proposals_tenant_status").on(table.tenantId, table.status),
+    index("idx_proposals_reviewer").on(table.tenantId, table.reviewerId, table.status),
+    index("idx_proposals_confidence").on(table.tenantId, table.confidenceScore),
+  ]
+);
 
-export const governanceAuditLog = sqliteTable("governance_audit_log", {
-  auditId: text("audit_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
-  proposalId: text("proposal_id"),
-  actionType: text("action_type").notNull(),
-  decision: text("decision"),
-  actorType: text("actor_type").notNull(),
-  actorId: text("actor_id").notNull(),
-  reason: text("reason"),
-  confidenceAtDecision: real("confidence_at_decision"),
-  policyId: text("policy_id"),
-  payloadHash: text("payload_hash").notNull(),
-  timestamp: integer("timestamp", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
-}, (table) => [
-  index("idx_gov_audit_proposal").on(table.proposalId),
-  index("idx_gov_audit_tenant_time").on(table.tenantId, table.timestamp),
-]);
+export const governanceAuditLog = sqliteTable(
+  "governance_audit_log",
+  {
+    auditId: text("audit_id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.tenantId),
+    proposalId: text("proposal_id"),
+    actionType: text("action_type").notNull(),
+    decision: text("decision"),
+    actorType: text("actor_type").notNull(),
+    actorId: text("actor_id").notNull(),
+    reason: text("reason"),
+    confidenceAtDecision: real("confidence_at_decision"),
+    policyId: text("policy_id"),
+    payloadHash: text("payload_hash").notNull(),
+    timestamp: integer("timestamp", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("idx_gov_audit_proposal").on(table.proposalId),
+    index("idx_gov_audit_tenant_time").on(table.tenantId, table.timestamp),
+  ]
+);
 
 export const hitlSessions = sqliteTable("hitl_sessions", {
   sessionId: text("session_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
+  tenantId: text("tenant_id")
+    .notNull()
+    .references(() => tenants.tenantId),
   userId: text("user_id").notNull(),
   proposalId: text("proposal_id"),
   status: text("status", { enum: ["active", "idle", "closed"] }).notNull(),
@@ -1085,7 +1166,9 @@ export const hitlSessions = sqliteTable("hitl_sessions", {
 
 export const policyRegistry = sqliteTable("policy_registry", {
   policyId: text("policy_id").primaryKey(),
-  tenantId: text("tenant_id").notNull().references(() => tenants.tenantId),
+  tenantId: text("tenant_id")
+    .notNull()
+    .references(() => tenants.tenantId),
   name: text("name").notNull(),
   description: text("description"),
   condition: text("condition", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
@@ -1107,13 +1190,8 @@ import { SQLiteSelectQueryBuilder } from "drizzle-orm/sqlite-core";
  * Injects tenant_id filter into any Drizzle query.
  * Usage: db.select().from(entities).where(withTenant(eq(entities.entityType, 'contact'), tenantId))
  */
-export function withTenant<T extends SQLiteSelectQueryBuilder>(
-  query: T,
-  tenantId: string
-): T {
-  return query.where(
-    and(query._.where, eq(query._.table.tenantId, tenantId))
-  ) as T;
+export function withTenant<T extends SQLiteSelectQueryBuilder>(query: T, tenantId: string): T {
+  return query.where(and(query._.where, eq(query._.table.tenantId, tenantId))) as T;
 }
 
 /**
@@ -1124,9 +1202,7 @@ export function enforceTenantBound<T extends { tenantId: string }>(
   expectedTenantId: string
 ): T {
   if (record.tenantId !== expectedTenantId) {
-    throw new Error(
-      `CROSS-TENANT VIOLATION: expected ${expectedTenantId}, got ${record.tenantId}`
-    );
+    throw new Error(`CROSS-TENANT VIOLATION: expected ${expectedTenantId}, got ${record.tenantId}`);
   }
   return record;
 }
@@ -1146,31 +1222,47 @@ export function enforceTenantBound<T extends { tenantId: string }>(
  * All provider records resolve to this shape.
  */
 export interface SpineEntity {
-  entityId: string;           // CUID2
-  ssocUuid: string;           // Stable UUID — survives provider swaps
-  tenantId: string;           // Isolation boundary
+  entityId: string; // CUID2
+  ssocUuid: string; // Stable UUID — survives provider swaps
+  tenantId: string; // Isolation boundary
   entityType: EntityType;
   provider: ProviderName;
-  providerId: string;         // Native ID in provider system
+  providerId: string; // Native ID in provider system
   displayName: string;
   traits: EntityTraits;
   rawPayload?: Record<string, unknown>;
-  confidenceScore: number;    // 0.0–1.0
-  version: number;            // Optimistic locking
-  lineageId?: string;         // Provenance
-  createdAt: number;          // Unix ms
+  confidenceScore: number; // 0.0–1.0
+  version: number; // Optimistic locking
+  lineageId?: string; // Provenance
+  createdAt: number; // Unix ms
   updatedAt: number;
   archivedAt?: number;
 }
 
-export type EntityType = 
-  | 'organization' | 'contact' | 'deal' | 'task' 
-  | 'document' | 'event' | 'metric' | 'intent'
-  | 'workspace' | 'capability' | string;  // tenant-extensible
+export type EntityType =
+  | "organization"
+  | "contact"
+  | "deal"
+  | "task"
+  | "document"
+  | "event"
+  | "metric"
+  | "intent"
+  | "workspace"
+  | "capability"
+  | string; // tenant-extensible
 
-export type ProviderName = 
-  | 'salesforce' | 'hubspot' | 'slack' | 'stripe' | 'linear' 
-  | 'github' | 'notion' | 'figma' | 'manual' | string;
+export type ProviderName =
+  | "salesforce"
+  | "hubspot"
+  | "slack"
+  | "stripe"
+  | "linear"
+  | "github"
+  | "notion"
+  | "figma"
+  | "manual"
+  | string;
 
 /**
  * Entity relationship (graph edge).
@@ -1178,10 +1270,10 @@ export type ProviderName =
 export interface EntityRelationship {
   relId: string;
   tenantId: string;
-  sourceId: string;           // SSOC UUID
-  targetId: string;           // SSOC UUID
+  sourceId: string; // SSOC UUID
+  targetId: string; // SSOC UUID
   relType: RelationType;
-  direction: 'directed' | 'bidirectional';
+  direction: "directed" | "bidirectional";
   confidence: number;
   metadata?: Record<string, unknown>;
   validFrom?: number;
@@ -1192,10 +1284,19 @@ export interface EntityRelationship {
 }
 
 export type RelationType =
-  | 'belongs_to' | 'manages' | 'participated_in' | 'authored'
-  | 'referenced_by' | 'depends_on' | 'triggered' | 'blocked_by'
-  | 'owns' | 'influences' | 'succeeded' | 'preceded'
-  | string;  // tenant-extensible
+  | "belongs_to"
+  | "manages"
+  | "participated_in"
+  | "authored"
+  | "referenced_by"
+  | "depends_on"
+  | "triggered"
+  | "blocked_by"
+  | "owns"
+  | "influences"
+  | "succeeded"
+  | "preceded"
+  | string; // tenant-extensible
 ```
 
 ### 8.2 Memory Contracts
@@ -1208,13 +1309,13 @@ export interface MemoryRecord {
   tenantId: string;
   scope: MemoryScope;
   tier: MemoryTier;
-  entityId?: string;          // Optional linked entity SSOC
+  entityId?: string; // Optional linked entity SSOC
   memoryType: MemoryType;
   content: string;
   contentVector?: Uint8Array; // Vectorize embedding
   confidence: number;
   source: MemorySource;
-  sourceRef?: string;         // Audit correlation
+  sourceRef?: string; // Audit correlation
   actorId?: string;
   accessCount: number;
   lastAccessedAt?: number;
@@ -1227,27 +1328,58 @@ export interface MemoryRecord {
   archivedAt?: number;
 }
 
-export type MemoryScope = 'personal' | 'work' | 'organization' | 'ai';
-export type MemoryTier = 'active' | 'staging' | 'archived';
-export type MemoryType = 'fact' | 'observation' | 'decision' | 'preference' | 'pattern' | 'conversation' | 'insight';
-export type MemorySource = 'twin' | 'user' | 'sync' | 'mcp' | 'governance' | 'intelligence';
+export type MemoryScope = "personal" | "work" | "organization" | "ai";
+export type MemoryTier = "active" | "staging" | "archived";
+export type MemoryType =
+  | "fact"
+  | "observation"
+  | "decision"
+  | "preference"
+  | "pattern"
+  | "conversation"
+  | "insight";
+export type MemorySource = "twin" | "user" | "sync" | "mcp" | "governance" | "intelligence";
 
 /**
  * Memory decay calculation.
  */
 export interface DecayRule {
   scope: MemoryScope;
-  halfLifeDays: number;       // Days until decay_score = 0.5 without access
+  halfLifeDays: number; // Days until decay_score = 0.5 without access
   reinforcementBoost: number; // Decay score increase per reinforcement
-  minDecayScore: number;      // Floor (e.g., 0.05)
-  archiveThreshold: number;   // Score at which tier → archived
+  minDecayScore: number; // Floor (e.g., 0.05)
+  archiveThreshold: number; // Score at which tier → archived
 }
 
 export const DEFAULT_DECAY_RULES: DecayRule[] = [
-  { scope: 'personal', halfLifeDays: 60, reinforcementBoost: 0.2, minDecayScore: 0.1, archiveThreshold: 0.3 },
-  { scope: 'work', halfLifeDays: 30, reinforcementBoost: 0.15, minDecayScore: 0.05, archiveThreshold: 0.2 },
-  { scope: 'organization', halfLifeDays: 90, reinforcementBoost: 0.1, minDecayScore: 0.1, archiveThreshold: 0.25 },
-  { scope: 'ai', halfLifeDays: 14, reinforcementBoost: 0.25, minDecayScore: 0.05, archiveThreshold: 0.15 },
+  {
+    scope: "personal",
+    halfLifeDays: 60,
+    reinforcementBoost: 0.2,
+    minDecayScore: 0.1,
+    archiveThreshold: 0.3,
+  },
+  {
+    scope: "work",
+    halfLifeDays: 30,
+    reinforcementBoost: 0.15,
+    minDecayScore: 0.05,
+    archiveThreshold: 0.2,
+  },
+  {
+    scope: "organization",
+    halfLifeDays: 90,
+    reinforcementBoost: 0.1,
+    minDecayScore: 0.1,
+    archiveThreshold: 0.25,
+  },
+  {
+    scope: "ai",
+    halfLifeDays: 14,
+    reinforcementBoost: 0.25,
+    minDecayScore: 0.05,
+    archiveThreshold: 0.15,
+  },
 ];
 ```
 
@@ -1262,7 +1394,7 @@ export interface ActionProposal {
   entityId?: string;
   proposedBy: ActorType;
   actorId: string;
-  capability: string;         // e.g., "salesforce.opportunity.update"
+  capability: string; // e.g., "salesforce.opportunity.update"
   payload: Record<string, unknown>;
   confidenceScore: number;
   status: ProposalStatus;
@@ -1276,21 +1408,25 @@ export interface ActionProposal {
   createdAt: number;
 }
 
-export type ProposalStatus = 
-  | 'pending' | 'approved' | 'rejected' 
-  | 'auto_approved' | 'discarded' | 'expired';
+export type ProposalStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "auto_approved"
+  | "discarded"
+  | "expired";
 
-export type ActorType = 'user' | 'agent' | 'twin' | 'system' | 'webhook' | 'mcp';
+export type ActorType = "user" | "agent" | "twin" | "system" | "webhook" | "mcp";
 
 /**
  * Governance triage result.
  */
 export interface TriageResult {
-  decision: 'approve' | 'review' | 'discard';
+  decision: "approve" | "review" | "discard";
   confidence: number;
   reason: string;
   policyId?: string;
-  estimatedRisk: 'low' | 'medium' | 'high' | 'critical';
+  estimatedRisk: "low" | "medium" | "high" | "critical";
 }
 
 /**
@@ -1301,11 +1437,11 @@ export interface HITLSession {
   tenantId: string;
   userId: string;
   proposalId?: string;
-  status: 'active' | 'idle' | 'closed';
+  status: "active" | "idle" | "closed";
   contextSnapshot?: Entity360;
   startedAt: number;
   resolvedAt?: number;
-  resolution?: 'approved' | 'rejected' | 'modified' | 'escalated';
+  resolution?: "approved" | "rejected" | "modified" | "escalated";
 }
 
 /**
@@ -1330,7 +1466,7 @@ export interface Entity360 {
 
 export interface TimelineEvent {
   timestamp: number;
-  type: 'created' | 'updated' | 'synced' | 'action' | 'milestone' | 'alert';
+  type: "created" | "updated" | "synced" | "action" | "milestone" | "alert";
   description: string;
   actor: ActorType;
   actorId: string;
@@ -1660,18 +1796,18 @@ export interface RBACRole {
 
 ### 10.2 Security Checklist for Data Model
 
-| # | Check | Enforcement | Verification |
-|---|-------|-------------|------------|
-| 1 | No cross-tenant queries | `withTenant()` on every query | Static analysis + runtime assertion |
-| 2 | No direct D1 writes outside Pipeline | Service binding permissions | Integration test |
-| 3 | Audit log append-only | No UPDATE/DELETE on audit tables | Schema-level trigger |
-| 4 | HITL DO not global | `idFromName(tenantId + userId)` | Unit test |
-| 5 | Memory scope enforced | Query filter by scope + user membership | Integration test |
-| 6 | Proposal expiry enforced | `expires_at` checked before execution | Unit test |
-| 7 | Soft delete only | `archived_at` / `deleted_at` — no hard DELETE | Schema review |
-| 8 | Payload hashed | SHA-256 on all audit entries | Unit test |
-| 9 | Correlation ID present | Required on all audit + proposal records | Schema NOT NULL |
-| 10 | Tenant_id in JWT, not payload | Gateway extraction only | Integration test |
+| #   | Check                                | Enforcement                                   | Verification                        |
+| --- | ------------------------------------ | --------------------------------------------- | ----------------------------------- |
+| 1   | No cross-tenant queries              | `withTenant()` on every query                 | Static analysis + runtime assertion |
+| 2   | No direct D1 writes outside Pipeline | Service binding permissions                   | Integration test                    |
+| 3   | Audit log append-only                | No UPDATE/DELETE on audit tables              | Schema-level trigger                |
+| 4   | HITL DO not global                   | `idFromName(tenantId + userId)`               | Unit test                           |
+| 5   | Memory scope enforced                | Query filter by scope + user membership       | Integration test                    |
+| 6   | Proposal expiry enforced             | `expires_at` checked before execution         | Unit test                           |
+| 7   | Soft delete only                     | `archived_at` / `deleted_at` — no hard DELETE | Schema review                       |
+| 8   | Payload hashed                       | SHA-256 on all audit entries                  | Unit test                           |
+| 9   | Correlation ID present               | Required on all audit + proposal records      | Schema NOT NULL                     |
+| 10  | Tenant_id in JWT, not payload        | Gateway extraction only                       | Integration test                    |
 
 ---
 
@@ -1723,23 +1859,28 @@ export interface RBACRole {
 
 ### 11.2 Integration Points Detail
 
-| Adjacent Layer | Direction | Integration Point | Data Model Interaction | Contract |
-|----------------|-----------|-------------------|----------------------|----------|
-| **Identity (Layer 1)** | Read | `tenants`, `users`, `rbac_roles` | Auth checks against RBAC; tenant resolution | JWT claims + service binding |
-| **Ingress (Layer 2)** | Read | `entities` (via `store`) | MCP tool catalog assembled from entity types + capabilities | Discovery response |
-| **Capability (Layer 3)** | Read | `memory`, `entities` | Context assembly for Twin reasoning | Entity360 interface |
-| **Continuity (Layer 4)** | Read/Write | `memory`, `memory_graph`, `decay_log` | Memory intake, triage, decay | MemoryRecord + TriageResult |
-| **Governance (Layer 5)** | Read/Write | `action_proposals`, `governance_audit_log`, `hitl_sessions` | Proposal lifecycle, approval gates | ActionProposal + TriageResult |
-| **Provider Fabric (Layer 6)** | Write | `entities` (via Pipeline writeback) | Execution results written to Spine | ExecutionResult → Pipeline enqueue |
-| **Normalizer** | Write | `entities`, `relationships`, `ssoc_index` | 8-stage pipeline output → Pipeline | PIPELINE_QUEUE message |
-| **Telemetry** | Read | `spine_audit_log`, `governance_audit_log` | Metrics, traces, anomaly detection | Audit stream |
+| Adjacent Layer                | Direction  | Integration Point                                           | Data Model Interaction                                      | Contract                           |
+| ----------------------------- | ---------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| **Identity (Layer 1)**        | Read       | `tenants`, `users`, `rbac_roles`                            | Auth checks against RBAC; tenant resolution                 | JWT claims + service binding       |
+| **Ingress (Layer 2)**         | Read       | `entities` (via `store`)                                    | MCP tool catalog assembled from entity types + capabilities | Discovery response                 |
+| **Capability (Layer 3)**      | Read       | `memory`, `entities`                                        | Context assembly for Twin reasoning                         | Entity360 interface                |
+| **Continuity (Layer 4)**      | Read/Write | `memory`, `memory_graph`, `decay_log`                       | Memory intake, triage, decay                                | MemoryRecord + TriageResult        |
+| **Governance (Layer 5)**      | Read/Write | `action_proposals`, `governance_audit_log`, `hitl_sessions` | Proposal lifecycle, approval gates                          | ActionProposal + TriageResult      |
+| **Provider Fabric (Layer 6)** | Write      | `entities` (via Pipeline writeback)                         | Execution results written to Spine                          | ExecutionResult → Pipeline enqueue |
+| **Normalizer**                | Write      | `entities`, `relationships`, `ssoc_index`                   | 8-stage pipeline output → Pipeline                          | PIPELINE_QUEUE message             |
+| **Telemetry**                 | Read       | `spine_audit_log`, `governance_audit_log`                   | Metrics, traces, anomaly detection                          | Audit stream                       |
 
 ### 11.3 Queue Contracts
 
 ```typescript
 // PIPELINE_QUEUE message schema
 interface PipelineMessage {
-  type: 'entity_create' | 'entity_update' | 'entity_delete' | 'relationship_create' | 'execution_result';
+  type:
+    | "entity_create"
+    | "entity_update"
+    | "entity_delete"
+    | "relationship_create"
+    | "execution_result";
   tenantId: string;
   correlationId: string;
   payload: {
@@ -1757,14 +1898,14 @@ interface PipelineMessage {
 
 // ACT_QUEUE message schema
 interface ActMessage {
-  type: 'capability_execute' | 'workflow_step' | 'proposal_approved';
+  type: "capability_execute" | "workflow_step" | "proposal_approved";
   tenantId: string;
   correlationId: string;
   proposalId?: string;
   capability: string;
   payload: Record<string, unknown>;
-  entity360?: Entity360;      // Injected context
-  approvedBy?: string;        // user_id if HITL-approved
+  entity360?: Entity360; // Injected context
+  approvedBy?: string; // user_id if HITL-approved
   timestamp: number;
 }
 
@@ -1776,7 +1917,7 @@ interface MemoryIntakeMessage {
   actorId: string;
   entityId?: string;
   content: string;
-  confidence?: number;        // Pre-scored (optional)
+  confidence?: number; // Pre-scored (optional)
   scope: MemoryScope;
   memoryType: MemoryType;
   timestamp: number;
@@ -1825,11 +1966,11 @@ OUTPUT: ssocUuid (existing or newly generated)
 
 ```typescript
 interface LineageRecord {
-  lineageId: string;          // CUID2
+  lineageId: string; // CUID2
   tenantId: string;
-  syncJobId?: string;         // Reference to connector-sync job
-  normalizerRunId?: string;   // Reference to normalizer batch
-  stage: string;              // 'na0', 'na1', 'na2', 'na3', 'na4', 'na5', 'pipeline', 'act'
+  syncJobId?: string; // Reference to connector-sync job
+  normalizerRunId?: string; // Reference to normalizer batch
+  stage: string; // 'na0', 'na1', 'na2', 'na3', 'na4', 'na5', 'pipeline', 'act'
   recordsProcessed: number;
   recordsCreated: number;
   recordsUpdated: number;
@@ -1837,7 +1978,7 @@ interface LineageRecord {
   errorLog?: string[];
   startedAt: number;
   completedAt?: number;
-  triggeredBy: string;        // Actor / service / cron
+  triggeredBy: string; // Actor / service / cron
 }
 ```
 
@@ -1853,4 +1994,4 @@ interface LineageRecord {
 
 **END OF SPECIFICATION**
 
-*IntegrateWise Continuity Bridge v2.0 — Data Model & Entity Relationships. This document is Stage 1/2 deep-dive output feeding the canonical architecture document. All schemas, interfaces, and flows are production-intended and must be validated against P0 security requirements before deployment.*
+_IntegrateWise Continuity Bridge v2.0 — Data Model & Entity Relationships. This document is Stage 1/2 deep-dive output feeding the canonical architecture document. All schemas, interfaces, and flows are production-intended and must be validated against P0 security requirements before deployment._

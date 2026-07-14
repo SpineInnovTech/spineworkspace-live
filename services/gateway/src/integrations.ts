@@ -14,11 +14,7 @@
  */
 
 import type { Env } from "./index";
-import {
-  createNangoClient,
-  nangoConnectionId,
-  NangoError,
-} from "./lib/nango-client";
+import { createNangoClient, nangoConnectionId, NangoError } from "./lib/nango-client";
 
 function hasPermission(userPermissions: string[], required: string): boolean {
   return userPermissions.some((perm) => {
@@ -52,7 +48,11 @@ async function readSecret(v: any): Promise<string> {
   if (!v) return "";
   if (typeof v === "string") return v;
   if (typeof v.get === "function") {
-    try { return (await v.get()) || ""; } catch { return ""; }
+    try {
+      return (await v.get()) || "";
+    } catch {
+      return "";
+    }
   }
   return "";
 }
@@ -93,7 +93,8 @@ export async function routeIntegrationRequest(
   const nango = createNangoClient(nangoSecret);
   const url = new URL(request.url);
   const path = url.pathname.replace("/api/v1/integrations", "");
-  const permissions = auth.permissions.length > 0 ? auth.permissions : resolvePermissions(auth.role);
+  const permissions =
+    auth.permissions.length > 0 ? auth.permissions : resolvePermissions(auth.role);
 
   // GET /api/v1/integrations — list all connected integrations for tenant
   if (path === "" || path === "/") {
@@ -173,7 +174,11 @@ async function handleAuthorize(
   const connectionId = nangoConnectionId(auth.tenantId, provider);
 
   let body: any = {};
-  try { body = await request.json(); } catch { /* empty body ok */ }
+  try {
+    body = await request.json();
+  } catch {
+    /* empty body ok */
+  }
 
   const authUrl = nango.getAuthorizationUrl(provider, connectionId, body.extra_params);
 
@@ -194,7 +199,14 @@ async function handleAuthorize(
       .bind(id, auth.tenantId, provider, connectionId, auth.userId, now, now)
       .run();
 
-    await auditLog(db, auth.tenantId, auth.userId, "integration.authorize", `integration:${provider}`, { provider });
+    await auditLog(
+      db,
+      auth.tenantId,
+      auth.userId,
+      "integration.authorize",
+      `integration:${provider}`,
+      { provider }
+    );
   }
 
   return json({ authorization_url: authUrl, connection_id: connectionId });
@@ -213,9 +225,7 @@ async function handleGetStatus(
   let localRecord: any = null;
   if (db) {
     localRecord = await db
-      .prepare(
-        `SELECT * FROM tenant_integrations WHERE tenant_id = ? AND provider_config_key = ?`
-      )
+      .prepare(`SELECT * FROM tenant_integrations WHERE tenant_id = ? AND provider_config_key = ?`)
       .bind(auth.tenantId, provider)
       .first();
   }
@@ -228,7 +238,9 @@ async function handleGetStatus(
     // Sync status back to D1 if different
     if (db && localRecord && localRecord.status !== status) {
       await db
-        .prepare(`UPDATE tenant_integrations SET status = ?, updated_at = datetime('now') WHERE tenant_id = ? AND provider_config_key = ?`)
+        .prepare(
+          `UPDATE tenant_integrations SET status = ?, updated_at = datetime('now') WHERE tenant_id = ? AND provider_config_key = ?`
+        )
         .bind(status, auth.tenantId, provider)
         .run();
     }
@@ -272,7 +284,14 @@ async function handleDisconnect(
       .bind(auth.tenantId, provider)
       .run();
 
-    await auditLog(db, auth.tenantId, auth.userId, "integration.disconnect", `integration:${provider}`, { provider });
+    await auditLog(
+      db,
+      auth.tenantId,
+      auth.userId,
+      "integration.disconnect",
+      `integration:${provider}`,
+      { provider }
+    );
   }
 
   return json({ success: true, provider, status: "revoked" });
@@ -280,19 +299,21 @@ async function handleDisconnect(
 
 // ── Nango OAuth Callback (public — no JWT required) ──
 
-export async function handleNangoCallback(
-  request: Request,
-  env: Env
-): Promise<Response> {
+export async function handleNangoCallback(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  const connectionId = url.searchParams.get("connectionId") || url.searchParams.get("connection_id") || "";
-  const providerConfigKey = url.searchParams.get("providerConfigKey") || url.searchParams.get("provider_config_key") || "";
+  const connectionId =
+    url.searchParams.get("connectionId") || url.searchParams.get("connection_id") || "";
+  const providerConfigKey =
+    url.searchParams.get("providerConfigKey") || url.searchParams.get("provider_config_key") || "";
   const errorType = url.searchParams.get("errorType") || url.searchParams.get("error");
 
   const appBase = env.APP_URL || "https://app.integratewise.ai";
 
   if (errorType) {
-    const errorDesc = url.searchParams.get("errorDesc") || url.searchParams.get("error_description") || "Authorization failed";
+    const errorDesc =
+      url.searchParams.get("errorDesc") ||
+      url.searchParams.get("error_description") ||
+      "Authorization failed";
     const redirectUrl = `${appBase}/integrations?error=${encodeURIComponent(errorType)}&provider=${encodeURIComponent(providerConfigKey)}&message=${encodeURIComponent(errorDesc)}`;
     return Response.redirect(redirectUrl, 302);
   }
@@ -348,7 +369,11 @@ export async function handleNangoCallback(
 
 function safeParseJson(str: any): any {
   if (!str || typeof str !== "string") return {};
-  try { return JSON.parse(str); } catch { return {}; }
+  try {
+    return JSON.parse(str);
+  } catch {
+    return {};
+  }
 }
 
 async function auditLog(

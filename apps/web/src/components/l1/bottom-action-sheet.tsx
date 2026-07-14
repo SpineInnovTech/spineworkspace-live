@@ -153,17 +153,13 @@ function UrgentItemCard({
   onRetry?: () => void;
   onDismiss: () => void;
 }) {
-  const statusConfig = item.executionStatus
-    ? STATUS_CONFIG[item.executionStatus]
-    : null;
+  const statusConfig = item.executionStatus ? STATUS_CONFIG[item.executionStatus] : null;
 
   return (
     <div
       className={cn(
         "flex items-start gap-3 p-3 rounded-lg border transition-colors",
-        item.isTwinPrepared
-          ? "border-violet-200 bg-violet-50/50"
-          : "border-border bg-card"
+        item.isTwinPrepared ? "border-violet-200 bg-violet-50/50" : "border-border bg-card"
       )}
     >
       {/* Content */}
@@ -171,10 +167,7 @@ function UrgentItemCard({
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-medium truncate">{item.title}</span>
           {item.isTwinPrepared && (
-            <Badge
-              variant="outline"
-              className="text-[10px] border-violet-300 text-violet-600"
-            >
+            <Badge variant="outline" className="text-[10px] border-violet-300 text-violet-600">
               Twin
             </Badge>
           )}
@@ -189,49 +182,30 @@ function UrgentItemCard({
             </span>
           )}
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2">
-          {item.description}
-        </p>
+        <p className="text-xs text-muted-foreground line-clamp-2">{item.description}</p>
         {statusConfig && (
           <div className={cn("flex items-center gap-1 mt-1 text-xs", statusConfig.color)}>
             {statusConfig.icon}
             <span>{statusConfig.label}</span>
           </div>
         )}
-        {item.failureReason && (
-          <p className="text-xs text-red-500 mt-1">{item.failureReason}</p>
-        )}
+        {item.failureReason && <p className="text-xs text-red-500 mt-1">{item.failureReason}</p>}
       </div>
 
       {/* Actions */}
       <div className="flex items-center gap-1 flex-shrink-0">
         {item.type === "proposal" || item.type === "approval" ? (
           <>
-            <Button
-              size="sm"
-              variant="default"
-              className="h-7 text-xs"
-              onClick={onApprove}
-            >
+            <Button size="sm" variant="default" className="h-7 text-xs" onClick={onApprove}>
               <Check className="w-3 h-3 mr-1" />
               Approve
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 text-xs"
-              onClick={onReject}
-            >
+            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onReject}>
               Reject
             </Button>
           </>
         ) : item.type === "failure" && item.canRetry ? (
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs"
-            onClick={onRetry}
-          >
+          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onRetry}>
             <RotateCcw className="w-3 h-3 mr-1" />
             Retry
           </Button>
@@ -241,12 +215,7 @@ function UrgentItemCard({
             View
           </Button>
         ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 w-7 p-0"
-          onClick={onDismiss}
-        >
+        <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onDismiss}>
           <X className="w-3 h-3" />
         </Button>
       </div>

@@ -13,19 +13,21 @@ The IntegrateWise platform operates as a continuous **OODA loop** (Observe, Orie
 **Layers involved:** Ingress Layer + Connector Sync
 
 **Pipeline responsibilities (mechanical):**
+
 - Webhook ingestion (`webhook-ingress`)
-- Delta polling (`connector-sync`) 
+- Delta polling (`connector-sync`)
 - Event streaming (SSE, MCP incoming)
 - Metric collection and logging
 - Spine change detection
 
 **Agent responsibilities (intelligent):**
+
 - Anomaly detection on incoming data streams
 - Pattern recognition across multiple connectors
 - Intent classification on natural language requests
 - Sentiment/urgency scoring before routing
 
-**Key insight:** Observation is mostly mechanical, but *what* you observe and *how* you prioritize it is intelligent.
+**Key insight:** Observation is mostly mechanical, but _what_ you observe and _how_ you prioritize it is intelligent.
 
 ---
 
@@ -34,12 +36,14 @@ The IntegrateWise platform operates as a continuous **OODA loop** (Observe, Orie
 **Layers involved:** Continuity Layer + Capability Layer
 
 **This phase is dominated by agents** because orientation requires:
+
 - Context assembly (memory, knowledge, workspace state, entity history)
 - Pattern matching (comparing current to historical)
 - Hypothesis generation (what does the user want?)
 - Spine synthesis (multi-connector coherence)
 
 **Key services:**
+
 - `intelligence` service (think/act paths) — core orientation engine
 - `twin-orchestrator` — per-user context model
 - `knowledge` (KB + vector search) — semantic retrieval
@@ -57,6 +61,7 @@ The IntegrateWise platform operates as a continuous **OODA loop** (Observe, Orie
 **This is a hybrid zone:**
 
 **Agents (complex decisions):**
+
 - Capability routing — which runtime? which provider? which path?
 - Dynamic policy evaluation — context-dependent governance
 - Approval routing — should this go to human review?
@@ -64,6 +69,7 @@ The IntegrateWise platform operates as a continuous **OODA loop** (Observe, Orie
 - Fallback chain selection — when primary fails, what's next?
 
 **Pipelines (rule-based decisions):**
+
 - Tier gate enforcement — subscription limits
 - Rate limiting — deterministic throttling
 - Static RBAC — role-based permissions
@@ -78,6 +84,7 @@ The IntegrateWise platform operates as a continuous **OODA loop** (Observe, Orie
 **Layers involved:** Provider Fabric + Capability Layer
 
 **Pipelines (deterministic execution):**
+
 - Spine writes (`pipeline` — sole writer to source of truth)
 - Connector API calls with known schemas
 - Workflow step execution (predetermined paths)
@@ -85,6 +92,7 @@ The IntegrateWise platform operates as a continuous **OODA loop** (Observe, Orie
 - Billing event emission
 
 **Agents (adaptive execution):**
+
 - Multi-step workflows with branching
 - MCP tool negotiation and fallback
 - Provider fallback (alternative connectors)
@@ -156,21 +164,21 @@ The `signals` service bridges these loops — an agent's action emits a signal t
 
 ## Service-to-OODA Mapping
 
-| Service | Primary Phase | Type | Role |
-|---------|---------------|------|------|
-| **gateway** | Observe | Pipeline | Ingress/routing only |
-| **connector-sync** | Observe | Pipeline | Mechanical delta polling |
-| **webhook-ingress** | Observe | Pipeline | Event ingestion |
-| **knowledge** | Orient | Hybrid | Embedding (pipeline); Retrieval (agent) |
-| **continuity** | Orient | Hybrid | Maintenance (pipeline); Assembly (agent) |
-| **intelligence** | Orient + Decide | **Agent** | Core orientation + decision engine |
-| **twin-orchestrator** | Orient | **Agent** | Per-user context model |
-| **govern** | Decide | Hybrid | Rules (pipeline); Routing (agent) |
-| **pipeline** | Act | Pipeline | Sole Spine writer |
-| **workflow** | Act | Hybrid | Durable execution; branching = agent-directed |
-| **mcp-connector** | Observe + Act | Hybrid | Ingestion (pipeline); Negotiation (agent) |
-| **signals** | All phases | Hybrid | Signal bridge between OODA cycles |
-| **Projection Engine** | Orient + Act | **Agent** | User-facing domain facades |
+| Service               | Primary Phase   | Type      | Role                                          |
+| --------------------- | --------------- | --------- | --------------------------------------------- |
+| **gateway**           | Observe         | Pipeline  | Ingress/routing only                          |
+| **connector-sync**    | Observe         | Pipeline  | Mechanical delta polling                      |
+| **webhook-ingress**   | Observe         | Pipeline  | Event ingestion                               |
+| **knowledge**         | Orient          | Hybrid    | Embedding (pipeline); Retrieval (agent)       |
+| **continuity**        | Orient          | Hybrid    | Maintenance (pipeline); Assembly (agent)      |
+| **intelligence**      | Orient + Decide | **Agent** | Core orientation + decision engine            |
+| **twin-orchestrator** | Orient          | **Agent** | Per-user context model                        |
+| **govern**            | Decide          | Hybrid    | Rules (pipeline); Routing (agent)             |
+| **pipeline**          | Act             | Pipeline  | Sole Spine writer                             |
+| **workflow**          | Act             | Hybrid    | Durable execution; branching = agent-directed |
+| **mcp-connector**     | Observe + Act   | Hybrid    | Ingestion (pipeline); Negotiation (agent)     |
+| **signals**           | All phases      | Hybrid    | Signal bridge between OODA cycles             |
+| **Projection Engine** | Orient + Act    | **Agent** | User-facing domain facades                    |
 
 ## The HOME Model: Platform Evolution
 
@@ -183,6 +191,7 @@ OODA loops enable continuous platform evolution through the **HOME** lifecycle:
 5. **Evolve** — Adaptation (capability discovery, agent learning, preference refinement)
 
 Each HITL cycle generates data that feeds back:
+
 - **Observe** data → Signals (anomaly patterns, priorities)
 - **Orient** data → Knowledge (semantic learning) + Memory (context models)
 - **Decide** data → Governance (approval decisions, risk calibration)
@@ -209,19 +218,22 @@ Is the outcome deterministic?
 ## Integration Patterns
 
 ### Pattern 1: Agent Orchestrates, Pipeline Executes
+
 Agent decides **what** to do → Pipeline does it deterministically.
 
-*Example:* Agent plans multi-step spine update → `pipeline` service executes write.
+_Example:_ Agent plans multi-step spine update → `pipeline` service executes write.
 
 ### Pattern 2: Pipeline Observes, Agent Decides
+
 Pipeline detects condition → Agent evaluates significance → Decides response.
 
-*Example:* `connector-sync` detects delta → `intelligence` evaluates anomaly → triggers investigation.
+_Example:_ `connector-sync` detects delta → `intelligence` evaluates anomaly → triggers investigation.
 
 ### Pattern 3: Agent Acts, Pipeline Reacts
+
 Agent executes external call → Pipeline handles webhook/event response.
 
-*Example:* Agent calls Salesforce API → Webhook response → Pipeline normalizes and writes to spine.
+_Example:_ Agent calls Salesforce API → Webhook response → Pipeline normalizes and writes to spine.
 
 ## Key Insight: The Irreducible Human
 

@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { cn } from "../lib/utils"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "../lib/utils";
 import {
   Home,
   BarChart3,
@@ -38,13 +38,13 @@ import {
   Github,
   FileText,
   Sparkles,
-} from "lucide-react"
-import { useState } from "react"
-import { IntegrateWiseLogo } from "./integratewise-logo"
+} from "lucide-react";
+import { useState } from "react";
+import { IntegrateWiseLogo } from "./integratewise-logo";
 
 interface SidebarProps {
-  onSearchClick: () => void
-  onAIClick: () => void
+  onSearchClick: () => void;
+  onAIClick: () => void;
 }
 
 const knowledgeBaseItems = [
@@ -68,37 +68,37 @@ const knowledgeBaseItems = [
   { name: "GitHub & Internal", href: "/knowledge/github-internal", icon: Github },
   { name: "Product Docs & Runbooks", href: "/knowledge/product-docs", icon: FileText },
   { name: "AI Exports", href: "/knowledge/ai-exports", icon: Bot },
-]
+];
 
 const crmItems = [
   { name: "Leads", href: "/leads" },
   { name: "Campaigns", href: "/campaigns" },
   { name: "Pipeline", href: "/pipeline" },
   { name: "Deals", href: "/deals" },
-]
+];
 
 const marketingItems = [
   { name: "Content Library", href: "/content" },
   { name: "Campaigns", href: "/campaigns" },
-]
+];
 
 const clientItems = [
   { name: "All Clients", href: "/clients" },
   { name: "Sessions", href: "/sessions" },
   { name: "Projects", href: "/projects" },
-]
+];
 
 export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
-  const pathname = usePathname()
-  const [knowledgeOpen, setKnowledgeOpen] = useState(false)
-  const [crmOpen, setCrmOpen] = useState(false)
-  const [marketingOpen, setMarketingOpen] = useState(false)
-  const [clientsOpen, setClientsOpen] = useState(false)
+  const pathname = usePathname();
+  const [knowledgeOpen, setKnowledgeOpen] = useState(false);
+  const [crmOpen, setCrmOpen] = useState(false);
+  const [marketingOpen, setMarketingOpen] = useState(false);
+  const [clientsOpen, setClientsOpen] = useState(false);
 
   const isActive = (href: string) => {
-    if (href === "/dashboard") return pathname === "/dashboard"
-    return pathname === href || pathname.startsWith(href + "/")
-  }
+    if (href === "/dashboard") return pathname === "/dashboard";
+    return pathname === href || pathname.startsWith(href + "/");
+  };
 
   const renderLink = (href: string, icon: React.ReactNode, label: string) => {
     return (
@@ -108,14 +108,14 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
           "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors",
           isActive(href)
             ? "bg-sidebar-accent text-sidebar-accent-foreground"
-            : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
+            : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
         )}
       >
         {icon}
         <span className="flex-1">{label}</span>
       </Link>
-    )
-  }
+    );
+  };
 
   return (
     <aside className="w-64 bg-sidebar flex flex-col h-full border-r border-sidebar-border">
@@ -144,7 +144,7 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
               "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
               pathname.startsWith("/leads") || pathname === "/pipeline" || pathname === "/deals"
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
+                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
             )}
           >
             <span className="flex items-center gap-3">
@@ -163,7 +163,7 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
                     "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
                     isActive(item.href)
                       ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
+                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
                   )}
                 >
                   {item.name}
@@ -180,14 +180,18 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
               "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
               pathname.startsWith("/content") || pathname === "/campaigns"
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
+                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
             )}
           >
             <span className="flex items-center gap-3">
               <Megaphone className="h-5 w-5" />
               Marketing
             </span>
-            {marketingOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            {marketingOpen ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
           </button>
           {marketingOpen && (
             <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
@@ -199,7 +203,7 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
                     "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
                     isActive(item.href)
                       ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
+                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
                   )}
                 >
                   {item.name}
@@ -218,16 +222,22 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
             onClick={() => setClientsOpen(!clientsOpen)}
             className={cn(
               "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
-              pathname.startsWith("/clients") || pathname === "/sessions" || pathname === "/projects"
+              pathname.startsWith("/clients") ||
+                pathname === "/sessions" ||
+                pathname === "/projects"
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
+                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
             )}
           >
             <span className="flex items-center gap-3">
               <Building2 className="h-5 w-5" />
               Clients
             </span>
-            {clientsOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            {clientsOpen ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
           </button>
           {clientsOpen && (
             <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
@@ -239,7 +249,7 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
                     "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
                     isActive(item.href)
                       ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
+                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
                   )}
                 >
                   {item.name}
@@ -258,19 +268,23 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
               "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
               pathname.startsWith("/knowledge")
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground",
+                : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
             )}
           >
             <span className="flex items-center gap-3">
               <BookOpen className="h-5 w-5" />
               Knowledge Hub
             </span>
-            {knowledgeOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            {knowledgeOpen ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
           </button>
           {knowledgeOpen && (
             <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4 max-h-80 overflow-y-auto">
               {knowledgeBaseItems.map((item) => {
-                const Icon = item.icon
+                const Icon = item.icon;
                 return (
                   <Link
                     key={item.href}
@@ -279,13 +293,13 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
                       "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
                       pathname === item.href
                         ? "text-sidebar-primary font-medium"
-                        : "text-sidebar-foreground/60 hover:text-sidebar-foreground",
+                        : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
                     )}
                   >
                     <Icon className="h-3.5 w-3.5 flex-shrink-0" />
                     <span className="truncate">{item.name}</span>
                   </Link>
-                )
+                );
               })}
             </div>
           )}
@@ -306,7 +320,10 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
       </nav>
 
       <div className="p-4 border-t border-sidebar-border">
-        <Link href="/settings" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <Link
+          href="/settings"
+          className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+        >
           <div className="h-10 w-10 rounded-full bg-sidebar-muted flex items-center justify-center">
             <span className="text-sm font-medium text-sidebar-foreground">DU</span>
           </div>
@@ -317,5 +334,5 @@ export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
         </Link>
       </div>
     </aside>
-  )
+  );
 }

@@ -14,6 +14,7 @@ Supersedes: all prior planning documents for execution sequencing
 **A complete intellectual framework.** The architecture is sound. The 15 domains make sense. The swappable provider model is correct. The three lifecycles are the right product story. The financial model is defensible. The investor pitch is clean. The technical architecture is detailed enough to build from.
 
 **Significant infrastructure code.** This is not a zero-code situation. The repo has:
+
 - 31 services with real implementations (gateway, think, govern, pipeline, connector, loader, intelligence, etc.)
 - 629 TypeScript files in apps/web (Vite + React Router rebuild)
 - Gateway monolith with 2,260 lines handling auth, routing, rate limiting, webhooks
@@ -56,6 +57,7 @@ They will not care about architecture, provider independence, or 15 domains. The
 **CRM (HubSpot) + Customer Success Manager.**
 
 Why HubSpot first (not Salesforce):
+
 - HubSpot handler already exists in `services/loader/src/handlers/hubspot.ts`
 - OAuth infrastructure already exists in `services/tenants/src/oauth-configs.ts`
 - HubSpot APIs are simpler and faster to integrate
@@ -139,41 +141,44 @@ MONTH 6:  First paying customer      → Proof: someone will pay money for this
 ## Codebase Gap Analysis
 
 ### What exists and works
-| Component | Status | Evidence |
-|-----------|--------|----------|
-| Gateway routing | ✅ Built | 2,260 lines, 15+ route handlers |
-| Auth infrastructure | ✅ Built | AuthProvider, Descope SDK installed |
-| OAuth flow | ✅ Built | `services/tenants/src/oauth-configs.ts`, mcp-connector OAuth |
-| HubSpot handler | ✅ Built | `services/loader/src/handlers/hubspot.ts` |
-| Spine pipeline | ✅ Built | entity360-assembler, vault, memory-promoter |
-| Governance engine | ✅ Built | policies, proposals, workflow, audit |
-| AI cognitive brain | ✅ Built | fusion, context-to-truth, narrative |
-| apps/web shell | ✅ Built | 629 files, Vite + React Router, routing |
-| Connector service | ✅ Built | sync-producer/consumer, token-refresh |
+
+| Component           | Status   | Evidence                                                     |
+| ------------------- | -------- | ------------------------------------------------------------ |
+| Gateway routing     | ✅ Built | 2,260 lines, 15+ route handlers                              |
+| Auth infrastructure | ✅ Built | AuthProvider, Descope SDK installed                          |
+| OAuth flow          | ✅ Built | `services/tenants/src/oauth-configs.ts`, mcp-connector OAuth |
+| HubSpot handler     | ✅ Built | `services/loader/src/handlers/hubspot.ts`                    |
+| Spine pipeline      | ✅ Built | entity360-assembler, vault, memory-promoter                  |
+| Governance engine   | ✅ Built | policies, proposals, workflow, audit                         |
+| AI cognitive brain  | ✅ Built | fusion, context-to-truth, narrative                          |
+| apps/web shell      | ✅ Built | 629 files, Vite + React Router, routing                      |
+| Connector service   | ✅ Built | sync-producer/consumer, token-refresh                        |
 
 ### What needs end-to-end wiring
-| Component | Gap | Priority |
-|-----------|-----|----------|
-| HubSpot OAuth → Spine flow | No verified E2E data flow | P0 |
-| Account list view | UI needs to display Spine entities | P0 |
-| Account detail view | Entity360 UI needs to render | P0 |
-| Auth → app shell | Descope integration needs verification | P0 |
-| "What changed" summary | Rule-based diff engine | P1 |
-| AI observation loop | Nightly scan + significance scoring | P1 (Month 2) |
-| Continuity ("since you were away") | State persistence + return summary | P2 (Month 3) |
-| AI drafting | Email/proposal generation | P2 (Month 3) |
-| Second connector (Zendesk/Intercom) | New OAuth + entity mapping | P3 (Month 4) |
+
+| Component                           | Gap                                    | Priority     |
+| ----------------------------------- | -------------------------------------- | ------------ |
+| HubSpot OAuth → Spine flow          | No verified E2E data flow              | P0           |
+| Account list view                   | UI needs to display Spine entities     | P0           |
+| Account detail view                 | Entity360 UI needs to render           | P0           |
+| Auth → app shell                    | Descope integration needs verification | P0           |
+| "What changed" summary              | Rule-based diff engine                 | P1           |
+| AI observation loop                 | Nightly scan + significance scoring    | P1 (Month 2) |
+| Continuity ("since you were away")  | State persistence + return summary     | P2 (Month 3) |
+| AI drafting                         | Email/proposal generation              | P2 (Month 3) |
+| Second connector (Zendesk/Intercom) | New OAuth + entity mapping             | P3 (Month 4) |
 
 ### What exists but is not needed yet
-| Component | When needed |
-|-----------|-------------|
-| Full 15-domain platform | Year 2 |
-| Connector marketplace | Month 9+ |
-| Role-adaptive workbench | Month 6+ |
-| Swappable provider adapters | Month 9+ |
-| MCP runtime | Month 6+ |
-| Full governance workflow | Month 5+ |
-| Memory/knowledge system | Month 4+ |
+
+| Component                   | When needed |
+| --------------------------- | ----------- |
+| Full 15-domain platform     | Year 2      |
+| Connector marketplace       | Month 9+    |
+| Role-adaptive workbench     | Month 6+    |
+| Swappable provider adapters | Month 9+    |
+| MCP runtime                 | Month 6+    |
+| Full governance workflow    | Month 5+    |
+| Memory/knowledge system     | Month 4+    |
 
 ---
 

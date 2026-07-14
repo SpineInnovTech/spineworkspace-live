@@ -47,21 +47,23 @@ export class SignalStore {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    await stmt.bind(
-      id,
-      signal.signal_type,
-      signal.tenant_id,
-      signal.source_service,
-      signal.source_id || null,
-      signal.event_name,
-      JSON.stringify(signal.event_data),
-      signal.user_id || null,
-      signal.request_id || null,
-      signal.correlation_id || null,
-      now,
-      "pending",
-      1
-    ).run();
+    await stmt
+      .bind(
+        id,
+        signal.signal_type,
+        signal.tenant_id,
+        signal.source_service,
+        signal.source_id || null,
+        signal.event_name,
+        JSON.stringify(signal.event_data),
+        signal.user_id || null,
+        signal.request_id || null,
+        signal.correlation_id || null,
+        now,
+        "pending",
+        1
+      )
+      .run();
 
     return {
       ...signal,
@@ -76,10 +78,7 @@ export class SignalStore {
    * Get signal by ID
    */
   async get(id: string): Promise<StoredSignal | null> {
-    const result = await this.db
-      .prepare("SELECT * FROM signals WHERE id = ?")
-      .bind(id)
-      .first();
+    const result = await this.db.prepare("SELECT * FROM signals WHERE id = ?").bind(id).first();
 
     if (!result) return null;
 
@@ -111,12 +110,14 @@ export class SignalStore {
       .first();
 
     const rows = await this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT * FROM signals 
         WHERE ${where}
         ORDER BY created_at DESC
         LIMIT ? OFFSET ?
-      `)
+      `
+      )
       .bind(...params, limit, offset)
       .all();
 
@@ -131,9 +132,7 @@ export class SignalStore {
    */
   async markProcessed(id: string): Promise<void> {
     await this.db
-      .prepare(
-        "UPDATE signals SET status = ?, processed_at = ? WHERE id = ?"
-      )
+      .prepare("UPDATE signals SET status = ?, processed_at = ? WHERE id = ?")
       .bind("processed", Date.now(), id)
       .run();
   }
@@ -152,12 +151,14 @@ export class SignalStore {
     const now = Date.now();
 
     await this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO signal_subscriptions (
           id, tenant_id, service, signal_type, handler_url,
           filter_json, active, created_at, updated_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
       .bind(
         id,
         params.tenant_id,
@@ -191,10 +192,12 @@ export class SignalStore {
    */
   async getSubscriptions(tenantId: string, signalType: string) {
     const results = await this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT * FROM signal_subscriptions
         WHERE tenant_id = ? AND signal_type = ? AND active = true
-      `)
+      `
+      )
       .bind(tenantId, signalType)
       .all();
 

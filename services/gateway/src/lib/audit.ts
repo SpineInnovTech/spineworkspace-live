@@ -9,16 +9,16 @@
  */
 
 export interface AuditEntry {
-  tenantId: string
-  userId?: string
-  action: string
-  resource?: string
-  detail?: Record<string, any>
-  ipAddress?: string
+  tenantId: string;
+  userId?: string;
+  action: string;
+  resource?: string;
+  detail?: Record<string, any>;
+  ipAddress?: string;
 }
 
 export async function auditLog(db: D1Database | null, entry: AuditEntry): Promise<void> {
-  if (!db) return
+  if (!db) return;
 
   try {
     await db
@@ -35,16 +35,16 @@ export async function auditLog(db: D1Database | null, entry: AuditEntry): Promis
         JSON.stringify(entry.detail || {}),
         entry.ipAddress || null
       )
-      .run()
+      .run();
   } catch (err) {
-    console.error('[audit] write failed (non-fatal):', err)
+    console.error("[audit] write failed (non-fatal):", err);
   }
 }
 
 export function extractClientIp(request: Request): string | undefined {
   return (
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     undefined
-  )
+  );
 }

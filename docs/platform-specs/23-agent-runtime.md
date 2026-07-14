@@ -23,7 +23,7 @@ Capability invocations (05), Memory intakes (07), Signals (10), Workflow handoff
 23.5 Events produced
 AgentRegistered, AgentScheduled, AgentStarted, AgentPaused, AgentResumed, AgentStopped, AgentFailed, AgentSupervisedAction, AgentCommunicationSent, AgentCommunicationReceived.
 23.6 Events consumed
-WorkflowStarted, WorkflowStepDue, CronTick, EventBus*, TwinRoutedRequest.
+WorkflowStarted, WorkflowStepDue, CronTick, EventBus\*, TwinRoutedRequest.
 23.7 APIs
 POST /agents, POST /agents/{ag_id}/schedule, POST /agents/{ag_id}/pause, POST /agents/{ag_id}/resume, POST /agents/{ag_id}/invoke, GET /agents/{ag_id}/runs.
 23.8 State transitions

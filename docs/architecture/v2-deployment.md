@@ -4,7 +4,7 @@
 **Stage:** 1/2 Deep-Dive → Canonical Architecture Document  
 **Version:** 2.0.0-DRAFT  
 **Date:** 2026-07-02  
-**Platform Layer:** Infrastructure Foundation (Layer 0 of the 6-Layer Stack: Identity → Ingress → Capability → Continuity → Governance → Provider Fabric)  
+**Platform Layer:** Infrastructure Foundation (Layer 0 of the 6-Layer Stack: Identity → Ingress → Capability → Continuity → Governance → Provider Fabric)
 
 ---
 
@@ -311,17 +311,14 @@ Every D1 query MUST use `withTenant()`. The helper injects `WHERE tenant_id = ?`
 export interface TenantQueryOptions {
   tenantId: string;
   tableName: string;
-  action: 'read' | 'write' | 'delete';
+  action: "read" | "write" | "delete";
 }
 
-export function withTenant<T>(
-  query: any,
-  tenantId: string
-): T {
+export function withTenant<T>(query: any, tenantId: string): T {
   // Enforce tenant_id filter on every query
   // Fail-loud: if tenantId is missing or mismatched, throw 403
   if (!tenantId || tenantId.length < 4) {
-    throw new Error('TENANT_ID_REQUIRED: Cross-tenant queries are forbidden');
+    throw new Error("TENANT_ID_REQUIRED: Cross-tenant queries are forbidden");
   }
   return query.where(eq(query.tenant_id, tenantId));
 }
@@ -337,12 +334,12 @@ export function withTenant<T>(
 
 D1 has built-in connection pooling. For complex analytics queries that exceed D1's 5-minute query limit, the platform falls back to **HyperDrive** (Cloudflare's PostgreSQL connection pooler) or the swappable relational store (currently Supabase, wrapped behind `db-gate`).
 
-| Workload Type | Default Store | Fallback | Adapter |
-|---|---|---|---|
-| CRUD operations | D1 | HyperDrive PostgreSQL | `db-adapter.ts` |
-| Analytics / aggregations | D1 (materialized views) | HyperDrive | `db-adapter.ts` |
-| Full-text search | D1 (FTS5) | AI Search / Vectorize | `search-adapter.ts` |
-| Large blob storage | R2 | S3-compatible | `blob-adapter.ts` |
+| Workload Type            | Default Store           | Fallback              | Adapter             |
+| ------------------------ | ----------------------- | --------------------- | ------------------- |
+| CRUD operations          | D1                      | HyperDrive PostgreSQL | `db-adapter.ts`     |
+| Analytics / aggregations | D1 (materialized views) | HyperDrive            | `db-adapter.ts`     |
+| Full-text search         | D1 (FTS5)               | AI Search / Vectorize | `search-adapter.ts` |
+| Large blob storage       | R2                      | S3-compatible         | `blob-adapter.ts`   |
 
 ---
 
@@ -401,30 +398,30 @@ D1 has built-in connection pooling. For complex analytics queries that exceed D1
 
 export interface DiscoveryCacheEntry {
   tenantId: string;
-  projections: string[];           // 8 lenses
+  projections: string[]; // 8 lenses
   capabilities: CapabilityEntry[];
   features: Record<string, boolean>;
   limits: { rateLimit: number; storageQuota: number; modelQuota: number };
   updatedAt: number;
-  ttl: number;                     // 300 seconds
+  ttl: number; // 300 seconds
 }
 
 export interface SessionCacheEntry {
   sessionId: string;
   tenantId: string;
   userId: string;
-  scopes: ('read' | 'write' | 'admin')[];
+  scopes: ("read" | "write" | "admin")[];
   createdAt: number;
   expiresAt: number;
-  via: 'mcp' | 'web' | 'api_key';
+  via: "mcp" | "web" | "api_key";
 }
 
 export interface EndpointRegistryEntry {
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
-  service: string;                 // Worker name
-  authType: 'jwt' | 'api_key' | 'none';
-  status: 'stable' | 'beta' | 'deprecated';
+  service: string; // Worker name
+  authType: "jwt" | "api_key" | "none";
+  status: "stable" | "beta" | "deprecated";
   changeSummary: string;
   lastUpdated: number;
 }
@@ -432,8 +429,8 @@ export interface EndpointRegistryEntry {
 export interface CredentialCacheEntry {
   provider: string;
   tenantId: string;
-  type: 'nango' | 'mcp' | 'native';
-  encryptedBlob: string;           // AES-256-GCM encrypted
+  type: "nango" | "mcp" | "native";
+  encryptedBlob: string; // AES-256-GCM encrypted
   expiresAt: number;
   rotationDueAt: number;
 }
@@ -443,20 +440,20 @@ export interface DecayTrackingEntry {
   tenantId: string;
   lastAccessed: number;
   accessCount: number;
-  decayScore: number;              // 0.0 – 1.0, computed by triage
-  currentTier: 'active' | 'staging' | 'archived';
+  decayScore: number; // 0.0 – 1.0, computed by triage
+  currentTier: "active" | "staging" | "archived";
 }
 ```
 
 ### 5.3 Cache Invalidation Strategy
 
-| Cache Type | Invalidation Trigger | Pattern |
-|---|---|---|
-| Discovery | Tenant config change, connector add/remove | Write-through + TTL 300s |
-| Sessions | JWT expiry, explicit logout, scope change | TTL matching JWT expiry |
-| Endpoints | Service deployment, API version change | Version-stamped keys; old keys TTL 3600s |
-| Credentials | Token rotation, Nango webhook, manual revoke | Immediate delete + re-fetch on next use |
-| Decay | Memory access, triage run (hourly cron) | Background update via `continuity` service |
+| Cache Type  | Invalidation Trigger                         | Pattern                                    |
+| ----------- | -------------------------------------------- | ------------------------------------------ |
+| Discovery   | Tenant config change, connector add/remove   | Write-through + TTL 300s                   |
+| Sessions    | JWT expiry, explicit logout, scope change    | TTL matching JWT expiry                    |
+| Endpoints   | Service deployment, API version change       | Version-stamped keys; old keys TTL 3600s   |
+| Credentials | Token rotation, Nango webhook, manual revoke | Immediate delete + re-fetch on next use    |
+| Decay       | Memory access, triage run (hourly cron)      | Background update via `continuity` service |
 
 ---
 
@@ -532,7 +529,7 @@ export class TwinOrchestrator implements DurableObject {
     this.state = state;
     // Restore from DO storage on activation
     state.blockConcurrencyWhile(async () => {
-      this.contextWindow = await state.storage.get<ContextWindow>('context');
+      this.contextWindow = await state.storage.get<ContextWindow>("context");
     });
   }
 
@@ -544,18 +541,18 @@ export class TwinOrchestrator implements DurableObject {
     const expectedId = this.state.id.toString();
     const derivedId = this.state.idFromName(`${tenantId}:${userId}`).toString();
     if (expectedId !== derivedId) {
-      return new Response('TENANT_MISMATCH', { status: 403 });
+      return new Response("TENANT_MISMATCH", { status: 403 });
     }
 
     switch (action) {
-      case 'reason':
+      case "reason":
         return this.handleReason(payload);
-      case 'propose':
+      case "propose":
         return this.handlePropose(payload);
-      case 'context_snapshot':
+      case "context_snapshot":
         return this.handleSnapshot();
       default:
-        return new Response('UNKNOWN_ACTION', { status: 400 });
+        return new Response("UNKNOWN_ACTION", { status: 400 });
     }
   }
 
@@ -563,8 +560,8 @@ export class TwinOrchestrator implements DurableObject {
     // Every 5 minutes: decay context, snapshot to D1
     if (this.contextWindow) {
       const decayed = await applyDecay(this.contextWindow);
-      await this.state.storage.put('context', decayed);
-      
+      await this.state.storage.put("context", decayed);
+
       // Backup to D1 for recovery
       await backupToD1(this.state.id.toString(), decayed);
     }
@@ -657,31 +654,31 @@ export class TwinOrchestrator implements DurableObject {
 ```typescript
 // packages/types/src/queues.ts
 
-export type QueueName = 
-  | 'PIPELINE_QUEUE' 
-  | 'ACT_QUEUE' 
-  | 'CONNECTOR_SYNC_QUEUE' 
-  | 'NORMALIZER_QUEUE' 
-  | 'TELEMETRY_QUEUE';
+export type QueueName =
+  | "PIPELINE_QUEUE"
+  | "ACT_QUEUE"
+  | "CONNECTOR_SYNC_QUEUE"
+  | "NORMALIZER_QUEUE"
+  | "TELEMETRY_QUEUE";
 
 export interface QueueMessage<T = unknown> {
-  id: string;                    // ULID
-  tenantId: string;              // Enforced on every message
-  correlationId: string;         // x-correlation-id from ingress
-  timestamp: number;             // Unix ms
-  type: string;                  // Message type discriminator
+  id: string; // ULID
+  tenantId: string; // Enforced on every message
+  correlationId: string; // x-correlation-id from ingress
+  timestamp: number; // Unix ms
+  type: string; // Message type discriminator
   payload: T;
-  retryCount: number;            // Managed by queue infrastructure
-  traceId: string;               // OpenTelemetry trace ID
+  retryCount: number; // Managed by queue infrastructure
+  traceId: string; // OpenTelemetry trace ID
 }
 
 // ── Pipeline Queue Messages ──
 
 export interface PipelineMessage extends QueueMessage {
-  type: 'spine_write' | 'audit_log' | 'projection_update';
+  type: "spine_write" | "audit_log" | "projection_update";
   payload: {
-    table: string;               // D1 table name
-    operation: 'insert' | 'update' | 'delete';
+    table: string; // D1 table name
+    operation: "insert" | "update" | "delete";
     record: Record<string, unknown>;
     previousRecord?: Record<string, unknown>; // For audit trail
   };
@@ -690,27 +687,27 @@ export interface PipelineMessage extends QueueMessage {
 // ── Act Queue Messages ──
 
 export interface ActMessage extends QueueMessage {
-  type: 'capability_execute' | 'writeback' | 'adapter_retry';
+  type: "capability_execute" | "writeback" | "adapter_retry";
   payload: {
-    capability: string;          // e.g., "salesforce.opportunity.update"
+    capability: string; // e.g., "salesforce.opportunity.update"
     provider: string;
     resource: string;
     operation: string;
     entityId?: string;
     parameters: Record<string, unknown>;
-    governanceToken?: string;    // For 0.70-0.85 approved actions
+    governanceToken?: string; // For 0.70-0.85 approved actions
   };
 }
 
 // ── Connector Sync Queue Messages ──
 
 export interface ConnectorSyncMessage extends QueueMessage {
-  type: 'creamy_sync' | 'incremental_sync' | 'webhook_triggered_sync';
+  type: "creamy_sync" | "incremental_sync" | "webhook_triggered_sync";
   payload: {
     connectorId: string;
     provider: string;
-    syncMode: 'full' | 'incremental' | 'webhook';
-    since?: number;              // Last sync timestamp
+    syncMode: "full" | "incremental" | "webhook";
+    since?: number; // Last sync timestamp
     webhookPayload?: Record<string, unknown>;
   };
 }
@@ -718,24 +715,24 @@ export interface ConnectorSyncMessage extends QueueMessage {
 // ── Normalizer Queue Messages ──
 
 export interface NormalizerMessage extends QueueMessage {
-  type: 'raw_records' | 'schema_detect' | 'retry_stage';
+  type: "raw_records" | "schema_detect" | "retry_stage";
   payload: {
     records: RawRecord[];
     provider: string;
     connectorId: string;
-    stage?: number;              // NA0–NA5 stage indicator
+    stage?: number; // NA0–NA5 stage indicator
   };
 }
 
 // ── Telemetry Queue Messages ──
 
 export interface TelemetryMessage extends QueueMessage {
-  type: 'metric' | 'trace' | 'log' | 'audit';
+  type: "metric" | "trace" | "log" | "audit";
   payload: {
     service: string;
     metric?: { name: string; value: number; unit: string };
     trace?: { spanId: string; parentSpanId?: string; durationMs: number };
-    log?: { level: 'debug' | 'info' | 'warn' | 'error'; message: string };
+    log?: { level: "debug" | "info" | "warn" | "error"; message: string };
   };
 }
 
@@ -761,55 +758,55 @@ export interface QueueConsumerConfig {
   maxBatchSize: number;
   maxBatchTimeout: number;
   maxRetries: number;
-  deadLetterQueue?: QueueName | 'R2';
-  backoffStrategy: 'fixed' | 'exponential';
+  deadLetterQueue?: QueueName | "R2";
+  backoffStrategy: "fixed" | "exponential";
   backoffMs: number;
 }
 
 export const queueConfigs: Record<QueueName, QueueConsumerConfig> = {
   PIPELINE_QUEUE: {
-    queueName: 'PIPELINE_QUEUE',
+    queueName: "PIPELINE_QUEUE",
     maxBatchSize: 10,
     maxBatchTimeout: 5,
     maxRetries: 3,
     deadLetterQueue: undefined, // HALT on failure — no DLQ
-    backoffStrategy: 'exponential',
+    backoffStrategy: "exponential",
     backoffMs: 1000,
   },
   ACT_QUEUE: {
-    queueName: 'ACT_QUEUE',
+    queueName: "ACT_QUEUE",
     maxBatchSize: 5,
     maxBatchTimeout: 10,
     maxRetries: 3,
-    deadLetterQueue: 'R2',      // DLQ to R2 for investigation
-    backoffStrategy: 'exponential',
+    deadLetterQueue: "R2", // DLQ to R2 for investigation
+    backoffStrategy: "exponential",
     backoffMs: 2000,
   },
   CONNECTOR_SYNC_QUEUE: {
-    queueName: 'CONNECTOR_SYNC_QUEUE',
+    queueName: "CONNECTOR_SYNC_QUEUE",
     maxBatchSize: 20,
     maxBatchTimeout: 30,
     maxRetries: 3,
-    deadLetterQueue: 'R2',
-    backoffStrategy: 'fixed',
+    deadLetterQueue: "R2",
+    backoffStrategy: "fixed",
     backoffMs: 5000,
   },
   NORMALIZER_QUEUE: {
-    queueName: 'NORMALIZER_QUEUE',
+    queueName: "NORMALIZER_QUEUE",
     maxBatchSize: 50,
     maxBatchTimeout: 10,
     maxRetries: 3,
-    deadLetterQueue: 'R2',
-    backoffStrategy: 'exponential',
+    deadLetterQueue: "R2",
+    backoffStrategy: "exponential",
     backoffMs: 1000,
   },
   TELEMETRY_QUEUE: {
-    queueName: 'TELEMETRY_QUEUE',
+    queueName: "TELEMETRY_QUEUE",
     maxBatchSize: 100,
     maxBatchTimeout: 5,
-    maxRetries: 1,              // Telemetry is best-effort
+    maxRetries: 1, // Telemetry is best-effort
     deadLetterQueue: undefined, // Drop on failure
-    backoffStrategy: 'fixed',
+    backoffStrategy: "fixed",
     backoffMs: 1000,
   },
 };
@@ -858,7 +855,11 @@ export const queueConfigs: Record<QueueName, QueueConsumerConfig> = {
 // packages/lib/src/blob-adapter.ts
 
 export interface R2Operations {
-  putTelemetryBlob(key: string, data: ReadableStream, metadata: Record<string, string>): Promise<void>;
+  putTelemetryBlob(
+    key: string,
+    data: ReadableStream,
+    metadata: Record<string, string>
+  ): Promise<void>;
   getExport(tenantId: string, exportId: string): Promise<ReadableStream | null>;
   putSyncBlob(tenantId: string, provider: string, syncId: string, data: Buffer): Promise<void>;
   listBackups(tenantId: string, prefix: string): Promise<string[]>;
@@ -891,16 +892,16 @@ export interface R2Operations {
 // packages/types/src/vectorize.ts
 
 export interface VectorizeDocument {
-  id: string;                    // ULID
-  tenantId: string;              // Filtered in every query
-  vector: number[];              // 768-dimensional embedding
+  id: string; // ULID
+  tenantId: string; // Filtered in every query
+  vector: number[]; // 768-dimensional embedding
   metadata: {
-    scope: 'personal' | 'work' | 'organization' | 'ai';
-    type: 'document' | 'memory' | 'insight' | 'proposal';
-    source: string;              // Service that created the vector
-    entityId?: string;           // Linked SSOC entity
+    scope: "personal" | "work" | "organization" | "ai";
+    type: "document" | "memory" | "insight" | "proposal";
+    source: string; // Service that created the vector
+    entityId?: string; // Linked SSOC entity
     createdAt: number;
-    accessCount: number;         // For recency scoring
+    accessCount: number; // For recency scoring
   };
 }
 
@@ -909,8 +910,8 @@ export interface VectorizeQuery {
   vector: number[];
   topK: number;
   filter?: {
-    scope?: VectorizeDocument['metadata']['scope'][];
-    type?: VectorizeDocument['metadata']['type'][];
+    scope?: VectorizeDocument["metadata"]["scope"][];
+    type?: VectorizeDocument["metadata"]["type"][];
     source?: string[];
     minCreatedAt?: number;
   };
@@ -931,20 +932,20 @@ export interface VectorizeQuery {
 
 The Gateway exposes all 26 services via service bindings. Internal services MAY call each other directly via bindings (bypassing Gateway for performance), but MUST still carry `tenant_id`.
 
-| Caller \ Callee | gateway | webhook-ingress | tenants | connector | connector-sync | normalizer | loader | pipeline | twin-orch | l2 | intelligence | knowledge | govern | store | act | spine-v2 | hermes | triage | workflow | iw-agent | mcp-conn | agent-reg | billing | admin | folder-w | continuity | telemetry | think |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| gateway | — | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R | R |
-| webhook-ingress | — | — | — | — | W | — | W | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | W | — |
-| connector | R | — | R | — | W | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| connector-sync | — | — | R | — | — | W | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| normalizer | — | — | — | — | — | — | — | W | — | — | — | — | — | — | — | R | — | — | — | — | — | — | — | — | — | — | — | — |
-| pipeline | — | — | — | — | — | — | — | — | — | — | W | W | — | W | — | W | W | W | — | — | — | — | — | — | — | W | W | — |
-| twin-orch | — | — | — | — | — | — | — | R | — | — | R | R | W | — | — | R | — | — | — | — | — | — | — | — | — | R | — | W |
-| govern | — | — | — | — | — | — | — | R | — | — | — | — | — | — | W | — | — | — | W | — | — | — | — | — | — | — | — | — |
-| act | — | — | — | — | — | — | — | W | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| hermes | — | — | — | — | — | — | — | — | — | — | — | — | — | — | W | — | — | W | — | — | — | — | — | — | — | — | — | — |
-| workflow | — | — | — | — | — | — | — | — | — | — | — | — | W | — | W | — | W | — | — | — | — | — | — | — | — | — | — | — |
-| mcp-conn | — | — | R | — | — | — | — | R | — | — | R | R | — | — | — | R | — | — | — | — | — | — | — | — | — | — | — | — |
+| Caller \ Callee | gateway | webhook-ingress | tenants | connector | connector-sync | normalizer | loader | pipeline | twin-orch | l2  | intelligence | knowledge | govern | store | act | spine-v2 | hermes | triage | workflow | iw-agent | mcp-conn | agent-reg | billing | admin | folder-w | continuity | telemetry | think |
+| --------------- | ------- | --------------- | ------- | --------- | -------------- | ---------- | ------ | -------- | --------- | --- | ------------ | --------- | ------ | ----- | --- | -------- | ------ | ------ | -------- | -------- | -------- | --------- | ------- | ----- | -------- | ---------- | --------- | ----- |
+| gateway         | —       | R               | R       | R         | R              | R          | R      | R        | R         | R   | R            | R         | R      | R     | R   | R        | R      | R      | R        | R        | R        | R         | R       | R     | R        | R          | R         | R     |
+| webhook-ingress | —       | —               | —       | —         | W              | —          | W      | —        | —         | —   | —            | —         | —      | —     | —   | —        | —      | —      | —        | —        | —        | —         | —       | —     | —        | —          | W         | —     |
+| connector       | R       | —               | R       | —         | W              | —          | —      | —        | —         | —   | —            | —         | —      | —     | —   | —        | —      | —      | —        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
+| connector-sync  | —       | —               | R       | —         | —              | W          | —      | —        | —         | —   | —            | —         | —      | —     | —   | —        | —      | —      | —        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
+| normalizer      | —       | —               | —       | —         | —              | —          | —      | W        | —         | —   | —            | —         | —      | —     | —   | R        | —      | —      | —        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
+| pipeline        | —       | —               | —       | —         | —              | —          | —      | —        | —         | —   | W            | W         | —      | W     | —   | W        | W      | W      | —        | —        | —        | —         | —       | —     | —        | W          | W         | —     |
+| twin-orch       | —       | —               | —       | —         | —              | —          | —      | R        | —         | —   | R            | R         | W      | —     | —   | R        | —      | —      | —        | —        | —        | —         | —       | —     | —        | R          | —         | W     |
+| govern          | —       | —               | —       | —         | —              | —          | —      | R        | —         | —   | —            | —         | —      | —     | W   | —        | —      | —      | W        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
+| act             | —       | —               | —       | —         | —              | —          | —      | W        | —         | —   | —            | —         | —      | —     | —   | —        | —      | —      | —        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
+| hermes          | —       | —               | —       | —         | —              | —          | —      | —        | —         | —   | —            | —         | —      | —     | W   | —        | —      | W      | —        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
+| workflow        | —       | —               | —       | —         | —              | —          | —      | —        | —         | —   | —            | —         | W      | —     | W   | —        | W      | —      | —        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
+| mcp-conn        | —       | —               | R       | —         | —              | —          | —      | R        | —         | —   | R            | R         | —      | —     | —   | R        | —      | —      | —        | —        | —        | —         | —       | —     | —        | —          | —         | —     |
 
 **Legend:** R = Read (calls service for data), W = Write (enqueues or triggers)
 
@@ -956,17 +957,17 @@ The Gateway exposes all 26 services via service bindings. Internal services MAY 
 export interface ServiceBindings {
   // Tier 0 — Ingress
   WEBHOOK_INGRESS: Fetcher;
-  
+
   // Tier 1 — Tenant & Sync
   TENANTS: Fetcher;
   CONNECTOR: Fetcher;
   CONNECTOR_SYNC: Fetcher;
   NORMALIZER: Fetcher;
   LOADER: Fetcher;
-  
+
   // Tier 2 — Projection & Rendering
   PIPELINE: Fetcher;
-  TWIN_ORCHESTRATOR: Fetcher;    // Durable Object binding
+  TWIN_ORCHESTRATOR: Fetcher; // Durable Object binding
   L2: Fetcher;
   INTELLIGENCE: Fetcher;
   KNOWLEDGE: Fetcher;
@@ -974,19 +975,19 @@ export interface ServiceBindings {
   STORE: Fetcher;
   ACT: Fetcher;
   SPINE_V2: Fetcher;
-  
+
   // Tier 3 — Capability Runtime
-  HERMES: Fetcher;               // Durable Object binding
+  HERMES: Fetcher; // Durable Object binding
   TRIAGE: Fetcher;
-  WORKFLOW: Fetcher;             // Durable Object binding
+  WORKFLOW: Fetcher; // Durable Object binding
   IW_AGENT_RUNTIME: Fetcher;
   MCP_CONNECTOR: Fetcher;
-  
+
   // Tier 4 — Supporting
   AGENT_REGISTRY: Fetcher;
   BILLING: Fetcher;
   ADMIN: Fetcher;
-  FOLDER_WATCHER: Fetcher;       // Durable Object binding
+  FOLDER_WATCHER: Fetcher; // Durable Object binding
   CONTINUITY: Fetcher;
   TELEMETRY: Fetcher;
   THINK: Fetcher;
@@ -994,10 +995,10 @@ export interface ServiceBindings {
 
 // Every internal RPC call MUST include tenant context
 export interface InternalRpcRequest {
-  tenantId: string;              // From JWT claim — NEVER from client
-  correlationId: string;         // Tracing
-  userId?: string;               // For user-scoped operations
-  scopes: string[];              // JWT scopes
+  tenantId: string; // From JWT claim — NEVER from client
+  correlationId: string; // Tracing
+  userId?: string; // For user-scoped operations
+  scopes: string[]; // JWT scopes
   payload: unknown;
 }
 
@@ -1008,19 +1009,19 @@ export async function callService<T>(
   path: string
 ): Promise<T> {
   const response = await binding.fetch(path, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
-      'X-Tenant-Id': request.tenantId,        // Fail-loud if missing
-      'X-Correlation-Id': request.correlationId,
+      "Content-Type": "application/json",
+      "X-Tenant-Id": request.tenantId, // Fail-loud if missing
+      "X-Correlation-Id": request.correlationId,
     },
     body: JSON.stringify(request),
   });
-  
+
   if (!response.ok) {
     throw new Error(`SERVICE_ERROR: ${response.status} from ${path}`);
   }
-  
+
   return response.json();
 }
 ```
@@ -1146,19 +1147,19 @@ jobs:
           - telemetry
           - think
       fail-fast: false
-    
+
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v3
       - uses: actions/setup-node@v4
         with: { node-version: ${{ env.NODE_VERSION }}, cache: 'pnpm' }
-      
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      
+
       - name: Build service
         run: pnpm --filter ${{ matrix.service }} build
-      
+
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
@@ -1166,7 +1167,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: services/${{ matrix.service }}
           command: deploy --env ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
-      
+
       - name: Verify health
         run: |
           curl -sf https://${{ matrix.service }}.integratewise.ai/health || \
@@ -1190,12 +1191,12 @@ jobs:
 
 ### 11.3 Semantic Versioning & Rollback
 
-| Artifact | Version Source | Rollback Mechanism |
-|---|---|---|
-| Workers | `package.json` version + git SHA | `wrangler deploy --rollback` or previous SHA redeploy |
-| D1 Schema | Migration files in `infra/d1-migrations/` | D1 backups (auto) + manual migration reversal |
-| KV Data | Not versioned; TTL-based | Manual restore from D1 source-of-truth |
-| R2 Blobs | Not versioned; date-prefixed keys | Lifecycle rules + manual restore |
+| Artifact  | Version Source                            | Rollback Mechanism                                    |
+| --------- | ----------------------------------------- | ----------------------------------------------------- |
+| Workers   | `package.json` version + git SHA          | `wrangler deploy --rollback` or previous SHA redeploy |
+| D1 Schema | Migration files in `infra/d1-migrations/` | D1 backups (auto) + manual migration reversal         |
+| KV Data   | Not versioned; TTL-based                  | Manual restore from D1 source-of-truth                |
+| R2 Blobs  | Not versioned; date-prefixed keys         | Lifecycle rules + manual restore                      |
 
 ---
 
@@ -1248,7 +1249,7 @@ jobs:
     "dev:gateway": "wrangler dev apps/gateway/src/index.ts --port 8787",
     "dev:web": "pnpm --filter web dev",
     "dev:mcp": "wrangler dev apps/mcp-server/src/index.ts --port 8788",
-    
+
     "dev:services": "concurrently \"pnpm:dev:service:*\"",
     "dev:service:act": "wrangler dev services/act/src/index.ts --port 8790",
     "dev:service:pipeline": "wrangler dev services/pipeline/src/index.ts --port 8791",
@@ -1256,22 +1257,22 @@ jobs:
     "dev:service:continuity": "wrangler dev services/continuity/src/index.ts --port 8793",
     "dev:service:workflow": "wrangler dev services/workflow/src/index.ts --port 8794",
     "dev:service:twin": "wrangler dev services/twin-orchestrator/src/index.ts --port 8795",
-    
+
     "db:migrate": "wrangler d1 migrations apply integratewise-spine --local",
     "db:migrate:prod": "wrangler d1 migrations apply integratewise-spine --remote",
     "db:seed": "tsx scripts/seed-local-db.ts",
-    
+
     "test": "vitest",
     "test:e2e": "playwright test",
     "test:smoke": "tsx scripts/smoke-test.ts",
-    
+
     "lint": "eslint . --ext .ts,.tsx",
     "typecheck": "tsc -b",
-    
+
     "deploy:all": "pnpm -r deploy",
     "deploy:gateway": "wrangler deploy apps/gateway/wrangler.toml",
     "deploy:frontend": "wrangler pages deploy apps/web/dist",
-    
+
     "mcp:local": "node scripts/integratewise-mcp-bridge.mjs",
     "mcp:test": "tsx scripts/test-mcp-connection.ts"
   }
@@ -1362,15 +1363,15 @@ Not all services need to deploy together. The dependency graph determines safe s
 
 ### 13.2 Safe Subset Deploys
 
-| Subset | Services | Trigger | Risk |
-|---|---|---|---|
-| **Hotfix** | Single service | Critical bug | Low — no schema changes |
-| **Frontend** | `apps/web` + `apps/mcp-server` | UI release | Low — no backend deps |
-| **Spine Update** | `pipeline` + `normalizer` + `spine-v2` | Schema change | Medium — D1 migration required |
-| **Capability** | `act` + `hermes` + `workflow` | New provider adapter | Medium — test outbound calls |
-| **AI Update** | `think` + `twin-orchestrator` + `iw-agent-runtime` | Model change | Low — swappable adapter |
-| **Full Release** | All 26 | Major version | High — full e2e required |
-| **Infra Only** | D1 migrations + KV config + Vectorize | Index change | High — backup first |
+| Subset           | Services                                           | Trigger              | Risk                           |
+| ---------------- | -------------------------------------------------- | -------------------- | ------------------------------ |
+| **Hotfix**       | Single service                                     | Critical bug         | Low — no schema changes        |
+| **Frontend**     | `apps/web` + `apps/mcp-server`                     | UI release           | Low — no backend deps          |
+| **Spine Update** | `pipeline` + `normalizer` + `spine-v2`             | Schema change        | Medium — D1 migration required |
+| **Capability**   | `act` + `hermes` + `workflow`                      | New provider adapter | Medium — test outbound calls   |
+| **AI Update**    | `think` + `twin-orchestrator` + `iw-agent-runtime` | Model change         | Low — swappable adapter        |
+| **Full Release** | All 26                                             | Major version        | High — full e2e required       |
+| **Infra Only**   | D1 migrations + KV config + Vectorize              | Index change         | High — backup first            |
 
 ### 13.3 Deployment Verification per Subset
 
@@ -1381,31 +1382,55 @@ export interface DeployVerification {
   subset: string;
   services: string[];
   checks: {
-    health: boolean;           // GET /health on each service
-    bindings: boolean;         // Service binding RPC ping
-    queueDepth: boolean;       // No unprocessed backlog
-    d1Schema: boolean;         // Schema version matches code
-    discovery: boolean;        // /api/v1/discovery returns valid schema
-    mcpSmoke: boolean;         // MCP connection + tool list
-    e2eHappyPath: boolean;     // Full sync → propose → approve
+    health: boolean; // GET /health on each service
+    bindings: boolean; // Service binding RPC ping
+    queueDepth: boolean; // No unprocessed backlog
+    d1Schema: boolean; // Schema version matches code
+    discovery: boolean; // /api/v1/discovery returns valid schema
+    mcpSmoke: boolean; // MCP connection + tool list
+    e2eHappyPath: boolean; // Full sync → propose → approve
   };
 }
 
 export const subsetVerifications: Record<string, DeployVerification> = {
   hotfix: {
-    subset: 'hotfix',
-    services: ['act'], // example
-    checks: { health: true, bindings: true, queueDepth: true, d1Schema: false, discovery: false, mcpSmoke: false, e2eHappyPath: false },
+    subset: "hotfix",
+    services: ["act"], // example
+    checks: {
+      health: true,
+      bindings: true,
+      queueDepth: true,
+      d1Schema: false,
+      discovery: false,
+      mcpSmoke: false,
+      e2eHappyPath: false,
+    },
   },
   spine: {
-    subset: 'spine',
-    services: ['pipeline', 'normalizer', 'spine-v2'],
-    checks: { health: true, bindings: true, queueDepth: true, d1Schema: true, discovery: true, mcpSmoke: false, e2eHappyPath: true },
+    subset: "spine",
+    services: ["pipeline", "normalizer", "spine-v2"],
+    checks: {
+      health: true,
+      bindings: true,
+      queueDepth: true,
+      d1Schema: true,
+      discovery: true,
+      mcpSmoke: false,
+      e2eHappyPath: true,
+    },
   },
   full: {
-    subset: 'full',
-    services: ['all'],
-    checks: { health: true, bindings: true, queueDepth: true, d1Schema: true, discovery: true, mcpSmoke: true, e2eHappyPath: true },
+    subset: "full",
+    services: ["all"],
+    checks: {
+      health: true,
+      bindings: true,
+      queueDepth: true,
+      d1Schema: true,
+      discovery: true,
+      mcpSmoke: true,
+      e2eHappyPath: true,
+    },
   },
 };
 ```
@@ -1437,21 +1462,21 @@ export const subsetVerifications: Record<string, DeployVerification> = {
 
 ### 14.2 Security Gates by Layer
 
-| Layer | Gate | Enforcement Point | Failure Mode |
-|---|---|---|---|
-| **Identity** | JWT validation | `gateway` | 401 Unauthorized |
-| **Identity** | `tenant_id` extraction from claim | `gateway` | 403 Forbidden |
-| **Identity** | RBAC scope check | `tenants` service | 403 Forbidden |
-| **Ingress** | Rate limiting | `gateway` (Cloudflare Rate Limiting) | 429 Too Many Requests |
-| **Ingress** | CORS whitelist | `gateway` | 403 Forbidden |
-| **Ingress** | Webhook signature verification | `webhook-ingress` | 401 Unauthorized |
-| **Capability** | `WHERE tenant_id = ?` | Every D1 query | 403 Forbidden (fail-loud) |
-| **Capability** | Parameterized queries (Drizzle) | `packages/spine-schema` | SQL injection blocked |
-| **Continuity** | Governance confidence gate | `govern` | Proposal queued or discarded |
-| **Continuity** | HITL DO scoping | `govern` | 403 if DO ID mismatch |
-| **Provider** | Credential wall | `act` adapters | 401 if credentials missing |
-| **Provider** | Tool whitelist | `act` adapters | 403 if tool not in catalog |
-| **All** | Audit log write | `pipeline` / `telemetry` | HALT if write fails |
+| Layer          | Gate                              | Enforcement Point                    | Failure Mode                 |
+| -------------- | --------------------------------- | ------------------------------------ | ---------------------------- |
+| **Identity**   | JWT validation                    | `gateway`                            | 401 Unauthorized             |
+| **Identity**   | `tenant_id` extraction from claim | `gateway`                            | 403 Forbidden                |
+| **Identity**   | RBAC scope check                  | `tenants` service                    | 403 Forbidden                |
+| **Ingress**    | Rate limiting                     | `gateway` (Cloudflare Rate Limiting) | 429 Too Many Requests        |
+| **Ingress**    | CORS whitelist                    | `gateway`                            | 403 Forbidden                |
+| **Ingress**    | Webhook signature verification    | `webhook-ingress`                    | 401 Unauthorized             |
+| **Capability** | `WHERE tenant_id = ?`             | Every D1 query                       | 403 Forbidden (fail-loud)    |
+| **Capability** | Parameterized queries (Drizzle)   | `packages/spine-schema`              | SQL injection blocked        |
+| **Continuity** | Governance confidence gate        | `govern`                             | Proposal queued or discarded |
+| **Continuity** | HITL DO scoping                   | `govern`                             | 403 if DO ID mismatch        |
+| **Provider**   | Credential wall                   | `act` adapters                       | 401 if credentials missing   |
+| **Provider**   | Tool whitelist                    | `act` adapters                       | 403 if tool not in catalog   |
+| **All**        | Audit log write                   | `pipeline` / `telemetry`             | HALT if write fails          |
 
 ---
 
@@ -1459,23 +1484,23 @@ export const subsetVerifications: Record<string, DeployVerification> = {
 
 ### 15.1 Upstream Dependencies (What This Domain Needs)
 
-| Adjacent Domain | Interface | Consumed By |
-|---|---|---|
-| **Identity & Auth** | JWT claims (`tenant_id`, `scopes`, `jti`) | Gateway, all service bindings |
-| **Spine Schema** | Drizzle ORM schema, `withTenant()` helper | All D1-accessing services |
-| **Provider Adapters** | Adapter registry map, credential types | `act`, `connector-sync` |
-| **Capability Contract** | Discovery schema, capability names | Gateway routing, MCP tool catalog |
+| Adjacent Domain         | Interface                                 | Consumed By                       |
+| ----------------------- | ----------------------------------------- | --------------------------------- |
+| **Identity & Auth**     | JWT claims (`tenant_id`, `scopes`, `jti`) | Gateway, all service bindings     |
+| **Spine Schema**        | Drizzle ORM schema, `withTenant()` helper | All D1-accessing services         |
+| **Provider Adapters**   | Adapter registry map, credential types    | `act`, `connector-sync`           |
+| **Capability Contract** | Discovery schema, capability names        | Gateway routing, MCP tool catalog |
 
 ### 15.2 Downstream Consumers (What This Domain Provides)
 
-| Adjacent Domain | Interface | Provided By |
-|---|---|---|
-| **OODA Engine** | Queue messages (PIPELINE_QUEUE, ACT_QUEUE) | `normalizer` → `pipeline` → `twin-orchestrator` → `govern` → `act` |
-| **Twin / ADK** | DO state persistence, context snapshots | `twin-orchestrator` DO |
-| **Governance** | HITL DO, audit log tables | `govern` service + D1 `governance_audit_log` |
-| **Knowledge / RAG** | Vectorize index, embedding storage | `knowledge` service + Vectorize |
-| **Observability** | Telemetry queue, R2 blobs, Workers Analytics | `telemetry` service |
-| **Ecosystem** | Service bindings map, MCP connector endpoint | `mcp-connector`, `agent-registry` |
+| Adjacent Domain     | Interface                                    | Provided By                                                        |
+| ------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| **OODA Engine**     | Queue messages (PIPELINE_QUEUE, ACT_QUEUE)   | `normalizer` → `pipeline` → `twin-orchestrator` → `govern` → `act` |
+| **Twin / ADK**      | DO state persistence, context snapshots      | `twin-orchestrator` DO                                             |
+| **Governance**      | HITL DO, audit log tables                    | `govern` service + D1 `governance_audit_log`                       |
+| **Knowledge / RAG** | Vectorize index, embedding storage           | `knowledge` service + Vectorize                                    |
+| **Observability**   | Telemetry queue, R2 blobs, Workers Analytics | `telemetry` service                                                |
+| **Ecosystem**       | Service bindings map, MCP connector endpoint | `mcp-connector`, `agent-registry`                                  |
 
 ### 15.3 Cross-Domain Flow: First Connection (Revisited)
 
@@ -1522,7 +1547,7 @@ Every service MUST expose:
 interface HealthResponse {
   service: string;
   version: string;
-  status: 'healthy' | 'degraded' | 'unhealthy';
+  status: "healthy" | "degraded" | "unhealthy";
   checks: {
     database?: { status: string; latencyMs: number };
     cache?: { status: string; latencyMs: number };
@@ -1535,33 +1560,33 @@ interface HealthResponse {
 
 ### 16.2 Alerting Thresholds
 
-| Metric | Warning | Critical | Action |
-|---|---|---|---|
-| Queue depth (PIPELINE) | > 100 | > 1000 | Scale consumer concurrency |
-| Queue depth (ACT) | > 50 | > 500 | Circuit break provider calls |
-| D1 query latency p99 | > 500ms | > 2000ms | Check index usage, query plan |
-| DO alarm lag | > 30s | > 5min | Inspect DO hibernation, restart |
-| KV cache miss rate | > 20% | > 50% | Warm cache, check TTL |
-| Error rate (5xx) | > 1% | > 5% | Rollback to previous version |
-| R2 egress cost | > $100/day | > $500/day | Audit blob access patterns |
+| Metric                 | Warning    | Critical   | Action                          |
+| ---------------------- | ---------- | ---------- | ------------------------------- |
+| Queue depth (PIPELINE) | > 100      | > 1000     | Scale consumer concurrency      |
+| Queue depth (ACT)      | > 50       | > 500      | Circuit break provider calls    |
+| D1 query latency p99   | > 500ms    | > 2000ms   | Check index usage, query plan   |
+| DO alarm lag           | > 30s      | > 5min     | Inspect DO hibernation, restart |
+| KV cache miss rate     | > 20%      | > 50%      | Warm cache, check TTL           |
+| Error rate (5xx)       | > 1%       | > 5%       | Rollback to previous version    |
+| R2 egress cost         | > $100/day | > $500/day | Audit blob access patterns      |
 
 ---
 
 ## 17. Glossary
 
-| Term | Definition |
-|---|---|
-| **Service Binding** | Cloudflare Workers RPC mechanism — one Worker calls another directly over the internal network |
-| **Durable Object (DO)** | Cloudflare's stateful compute primitive with transactional storage and alarms |
-| **Spine** | The Adaptive Spine — the single source of truth for entity context, written only by `pipeline` |
-| **OODA** | Observe-Orient-Decide-Act — the decision cycle spanning Capability and Continuity layers |
-| **Twin** | The ambient AI reasoning engine, implemented as a DO, not a separate layer |
-| **Credential Wall** | The security boundary where per-tenant provider credentials are fetched and never exposed |
-| **DLQ** | Dead Letter Queue — where failed messages go after max retries |
-| **SSOC** | Stable Single Object Context — the canonical entity identification system |
+| Term                    | Definition                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| **Service Binding**     | Cloudflare Workers RPC mechanism — one Worker calls another directly over the internal network |
+| **Durable Object (DO)** | Cloudflare's stateful compute primitive with transactional storage and alarms                  |
+| **Spine**               | The Adaptive Spine — the single source of truth for entity context, written only by `pipeline` |
+| **OODA**                | Observe-Orient-Decide-Act — the decision cycle spanning Capability and Continuity layers       |
+| **Twin**                | The ambient AI reasoning engine, implemented as a DO, not a separate layer                     |
+| **Credential Wall**     | The security boundary where per-tenant provider credentials are fetched and never exposed      |
+| **DLQ**                 | Dead Letter Queue — where failed messages go after max retries                                 |
+| **SSOC**                | Stable Single Object Context — the canonical entity identification system                      |
 
 ---
 
 **END OF DOCUMENT**
 
-*IntegrateWise Continuity Bridge v2.0 — Deployment Architecture and Service Topology. This document is the definitive reference for Cloudflare infrastructure primitives, service mesh topology, CI/CD, and local development. All 26 services, 5 queue types, 3 D1 databases, 6 KV namespaces, 3 R2 buckets, 1 Vectorize index, and 5 Durable Object classes are specified here.*
+_IntegrateWise Continuity Bridge v2.0 — Deployment Architecture and Service Topology. This document is the definitive reference for Cloudflare infrastructure primitives, service mesh topology, CI/CD, and local development. All 26 services, 5 queue types, 3 D1 databases, 6 KV namespaces, 3 R2 buckets, 1 Vectorize index, and 5 Durable Object classes are specified here._

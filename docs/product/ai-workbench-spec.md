@@ -55,14 +55,14 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 
 ## What the AI Workbench Is NOT
 
-| NOT This | Because |
-|----------|---------|
-| **AI Home / Chat** | The AI Home is for conversation. The AI Workbench is for management. |
-| **Audit Logs** | Audit Logs are passive historical records. The AI Workbench is active operational control. |
-| **AI Dashboard** | The AI does not own this. The human does. It is not "AI's dashboard" — it is "human's AI management surface." |
-| **Default View** | The human workbench is the default. The AI Workbench is a secondary, opt-in surface. |
-| **Auto-Executing** | Nothing in the AI Workbench auto-executes. Every action requires human approval. |
-| **AI-Proposed UI** | The AI does not redesign this interface. Humans configure it. |
+| NOT This           | Because                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| **AI Home / Chat** | The AI Home is for conversation. The AI Workbench is for management.                                          |
+| **Audit Logs**     | Audit Logs are passive historical records. The AI Workbench is active operational control.                    |
+| **AI Dashboard**   | The AI does not own this. The human does. It is not "AI's dashboard" — it is "human's AI management surface." |
+| **Default View**   | The human workbench is the default. The AI Workbench is a secondary, opt-in surface.                          |
+| **Auto-Executing** | Nothing in the AI Workbench auto-executes. Every action requires human approval.                              |
+| **AI-Proposed UI** | The AI does not redesign this interface. Humans configure it.                                                 |
 
 ---
 
@@ -73,6 +73,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 **Purpose:** All AI proposals, organized and actionable.
 
 **Layout:**
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  Proposals Queue                                  [Filter ▼] │
@@ -123,6 +124,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 ```
 
 **Key Features:**
+
 - **Filter tabs:** All / Pending / Approved / Rejected / Executed
 - **Batch actions:** Select multiple proposals → Approve All / Dismiss All / Modify All
 - **Context view:** Click "View Context" → see Entity360 + reasoning trace + evidence
@@ -131,6 +133,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 - **No auto-execute:** Every proposal requires human action. No "auto-approve after X hours."
 
 **States:**
+
 - Empty: "No pending proposals. The AI is watching."
 - Loading: Skeleton cards for proposals.
 - Error: "Could not load proposals. Retry."
@@ -143,6 +146,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 **Purpose:** What the AI did, when, why, and the outcome.
 
 **Layout:**
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  AI Actions History                               [Filter ▼] │
@@ -182,6 +186,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 ```
 
 **Key Features:**
+
 - **Timeline view:** Chronological, grouped by day.
 - **Action types:** Proposal (human-approved), Execution (AI performed), Enrichment (data added), Memory Update (pattern learned), Tool Call (external API), Read-only (analysis only).
 - **Context links:** Every action links to the entity, the proposal, the reasoning trace.
@@ -189,6 +194,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 - **Filter by type:** Human can see only "executions" or only "proposals" or only "enrichments."
 
 **Difference from Audit Logs:**
+
 - Audit Logs = passive compliance record (what happened for legal reasons)
 - AI Actions History = active operational record (what the AI did for operational understanding)
 
@@ -199,6 +205,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 **Purpose:** What the AI knows, how it learned it, and how confident it is.
 
 **Layout:**
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  AI Memory Explorer                               [Search...]  │
@@ -256,6 +263,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 ```
 
 **Key Features:**
+
 - **Memory Graph:** Visual network of entities, relationships, and knowledge nodes. Human can explore connections.
 - **Memory List:** Text list with confidence, source, tier, decay status.
 - **Human actions:** Reinforce (strengthen), Challenge (reduce confidence), Delete (remove).
@@ -264,6 +272,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 - **Decay visibility:** Human sees when memories will fade, can choose to reinforce.
 
 **The Human Controls the AI's Memory:**
+
 - The human can delete memories the AI got wrong.
 - The human can reinforce memories that are important.
 - The human can challenge memories that seem questionable.
@@ -276,6 +285,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 **Purpose:** What AI workflows are running, scheduled, or completed.
 
 **Layout:**
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  AI Workflow Monitor                              [Filter ▼] │
@@ -319,6 +329,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 ```
 
 **Key Features:**
+
 - **Running workflows:** Real-time progress, step-by-step, human can pause/stop.
 - **Scheduled workflows:** Cron or event-driven triggers, human can run now/edit/delete.
 - **Completed workflows:** History with outcomes, success/failure, logs.
@@ -332,6 +343,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 **Purpose:** How accurate is the AI? How often are its proposals accepted?
 
 **Layout:**
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  AI Performance Dashboard                         [Date ▼]   │
@@ -381,6 +393,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 ```
 
 **Key Features:**
+
 - **Summary cards:** Proposals, accepted, rejected, accuracy.
 - **Trends:** Acceptance rate over time, accuracy changes.
 - **Capability breakdown:** Which AI capabilities perform well, which need tuning.
@@ -394,6 +407,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 **Purpose:** Human controls AI thresholds, scope, and auto-approve rules.
 
 **Layout:**
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  AI Governance Settings                                      │
@@ -441,6 +455,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 ```
 
 **Key Features:**
+
 - **Confidence sliders:** Human adjusts thresholds. Real-time preview of what would happen.
 - **Scope toggles:** What the AI can and cannot do. Explicit opt-in for dangerous actions.
 - **Per-capability settings:** Different thresholds for different capabilities.
@@ -454,6 +469,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 **Purpose:** Which AI models are used, per-capability, cost tracking.
 
 **Layout:**
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  AI Model Management                                         │
@@ -494,6 +510,7 @@ The AI Workbench is **the human's window into the AI's operations**. It is not t
 ```
 
 **Key Features:**
+
 - **Default model:** Change the global model.
 - **Per-capability assignment:** Use cheap models for simple tasks, strong models for complex ones.
 - **Cost tracking:** See how much each capability costs.
@@ -679,8 +696,8 @@ Every action in the AI Workbench follows this model:
 ### Screen Reader Experience
 
 ```
-"AI Workbench. Proposals Queue. 3 pending proposals. First proposal: 
-Acme Corp health dropped to 62. Escalate to VP? Confidence 82 percent. 
+"AI Workbench. Proposals Queue. 3 pending proposals. First proposal:
+Acme Corp health dropped to 62. Escalate to VP? Confidence 82 percent.
 Actions: View Context, Approve, Modify, Dismiss."
 
 [User presses Tab]
@@ -695,17 +712,17 @@ Actions: View Context, Approve, Modify, Dismiss."
 
 ### Keyboard Navigation
 
-| Key | Action |
-|-----|--------|
-| `Tab` | Navigate between proposals and actions |
-| `Enter` | Activate button (Approve, Reject, View) |
-| `Shift + D` | Dismiss selected proposal |
-| `Shift + A` | Approve selected proposal |
-| `Shift + M` | Modify selected proposal |
-| `Shift + V` | View context of selected proposal |
-| `Esc` | Close detail panel / return to list |
-| `Cmd/Ctrl + Shift + A` | Open AI Workbench from human workbench |
-| `Cmd/Ctrl + Shift + W` | Return to human workbench |
+| Key                    | Action                                  |
+| ---------------------- | --------------------------------------- |
+| `Tab`                  | Navigate between proposals and actions  |
+| `Enter`                | Activate button (Approve, Reject, View) |
+| `Shift + D`            | Dismiss selected proposal               |
+| `Shift + A`            | Approve selected proposal               |
+| `Shift + M`            | Modify selected proposal                |
+| `Shift + V`            | View context of selected proposal       |
+| `Esc`                  | Close detail panel / return to list     |
+| `Cmd/Ctrl + Shift + A` | Open AI Workbench from human workbench  |
+| `Cmd/Ctrl + Shift + W` | Return to human workbench               |
 
 ### Focus Management
 
@@ -727,14 +744,14 @@ interface AIWorkbenchProps {
   onClose: () => void; // Returns to human workbench
 }
 
-type AIWorkbenchPanel = 
-  | 'proposals' 
-  | 'history' 
-  | 'memory' 
-  | 'workflows' 
-  | 'performance' 
-  | 'governance' 
-  | 'models';
+type AIWorkbenchPanel =
+  | "proposals"
+  | "history"
+  | "memory"
+  | "workflows"
+  | "performance"
+  | "governance"
+  | "models";
 
 // Proposal Queue
 interface ProposalQueueProps {
@@ -749,7 +766,7 @@ interface ProposalQueueProps {
   onBatchDismiss: (proposalIds: string[]) => void;
 }
 
-type ProposalFilter = 'all' | 'pending' | 'approved' | 'rejected' | 'executed';
+type ProposalFilter = "all" | "pending" | "approved" | "rejected" | "executed";
 
 interface AIProposal {
   id: string;
@@ -758,8 +775,8 @@ interface AIProposal {
   capability: string;
   description: string;
   confidence: number; // 0.0–1.0
-  source: 'twin' | 'workflow' | 'user';
-  status: 'pending' | 'approved' | 'rejected' | 'executed' | 'expired';
+  source: "twin" | "workflow" | "user";
+  status: "pending" | "approved" | "rejected" | "executed" | "expired";
   createdAt: Date;
   expiresAt: Date;
   context: Entity360; // Full context for human review
@@ -775,7 +792,14 @@ interface AIActionsHistoryProps {
   onViewEntity360: (entityId: string) => void;
 }
 
-type ActionFilter = 'all' | 'proposal' | 'execution' | 'enrichment' | 'memory' | 'tool_call' | 'read_only';
+type ActionFilter =
+  | "all"
+  | "proposal"
+  | "execution"
+  | "enrichment"
+  | "memory"
+  | "tool_call"
+  | "read_only";
 
 interface AIAction {
   id: string;
@@ -785,15 +809,21 @@ interface AIAction {
   capability: string;
   description: string;
   confidence: number;
-  source: 'twin' | 'workflow' | 'user';
-  status: 'success' | 'failure' | 'pending';
+  source: "twin" | "workflow" | "user";
+  status: "success" | "failure" | "pending";
   outcome?: string; // What happened
   createdAt: Date;
   humanApprover?: string; // Who approved it
   reasoningTrace?: ReasoningTrace;
 }
 
-type ActionType = 'proposal' | 'execution' | 'enrichment' | 'memory_update' | 'tool_call' | 'read_only';
+type ActionType =
+  | "proposal"
+  | "execution"
+  | "enrichment"
+  | "memory_update"
+  | "tool_call"
+  | "read_only";
 
 // AI Memory Explorer
 interface AIMemoryExplorerProps {
@@ -805,7 +835,7 @@ interface AIMemoryExplorerProps {
   onViewGraph: (entityId: string) => void;
 }
 
-type MemoryFilter = 'all' | 'personal' | 'work' | 'organization' | 'ai_pattern';
+type MemoryFilter = "all" | "personal" | "work" | "organization" | "ai_pattern";
 
 interface AIMemory {
   id: string;
@@ -813,8 +843,8 @@ interface AIMemory {
   entityName: string;
   content: string;
   confidence: number;
-  source: 'user_input' | 'ai_pattern' | 'external_data';
-  tier: 'active' | 'warm' | 'cold' | 'permanent';
+  source: "user_input" | "ai_pattern" | "external_data";
+  tier: "active" | "warm" | "cold" | "permanent";
   repetitions: number;
   decayDays: number; // Days until decay
   createdAt: Date;
@@ -834,32 +864,32 @@ interface AIWorkflowMonitorProps {
   onViewDetails: (workflowId: string) => void;
 }
 
-type WorkflowFilter = 'running' | 'scheduled' | 'completed' | 'failed';
+type WorkflowFilter = "running" | "scheduled" | "completed" | "failed";
 
 interface AIWorkflow {
   id: string;
   name: string;
   description: string;
   trigger: WorkflowTrigger;
-  status: 'running' | 'scheduled' | 'completed' | 'failed' | 'paused';
+  status: "running" | "scheduled" | "completed" | "failed" | "paused";
   progress?: { current: number; total: number }; // For running workflows
   nextRunAt?: Date; // For scheduled workflows
   lastRunAt?: Date;
-  lastRunOutcome?: 'success' | 'failure';
+  lastRunOutcome?: "success" | "failure";
   steps: WorkflowStep[];
   createdBy: string;
   createdAt: Date;
 }
 
 interface WorkflowTrigger {
-  type: 'cron' | 'event' | 'manual' | 'ai_proposed';
+  type: "cron" | "event" | "manual" | "ai_proposed";
   config: string; // Cron expression or event filter
 }
 
 interface WorkflowStep {
   id: string;
   name: string;
-  status: 'pending' | 'running' | 'completed' | 'failed';
+  status: "pending" | "running" | "completed" | "failed";
   output?: string;
   error?: string;
 }
@@ -880,7 +910,7 @@ interface AIPerformanceMetrics {
   rejectedProposals: number;
   accuracy: number; // 0.0–1.0
   acceptanceRate: number; // 0.0–1.0
-  trend: 'up' | 'down' | 'stable';
+  trend: "up" | "down" | "stable";
   capabilityBreakdown: CapabilityMetric[];
   recentFailures: AIFailure[];
 }
@@ -890,7 +920,7 @@ interface CapabilityMetric {
   totalProposals: number;
   acceptedProposals: number;
   accuracy: number;
-  trend: 'up' | 'down' | 'stable';
+  trend: "up" | "down" | "stable";
 }
 
 interface AIFailure {
@@ -961,19 +991,19 @@ interface AIModelUsage {
 
 ## Appendix: Difference from Audit Logs
 
-| Aspect | AI Workbench | Audit Logs |
-|--------|-------------|------------|
-| **Purpose** | Human manages AI operations | Compliance and legal record |
-| **Audience** | Human operators, AI managers | Auditors, compliance officers, legal |
-| **Content** | Proposals, memory, workflows, performance | All system events, data access, changes |
-| **Interaction** | Active — human takes action | Passive — human reviews |
-| **UI** | Rich interactive panels | Simple timeline/filter table |
-| **Actions** | Approve, reject, modify, delete, adjust | Read, export, search |
-| **Mutability** | Human can change AI behavior | Immutable, append-only |
-| **Scope** | AI operations only | All operations (human + AI) |
-| **Location** | Secondary tab in app | Admin section or external tool |
-| **Default view** | Proposals Queue | Full event timeline |
-| **Human control** | High — human adjusts AI settings | None — read-only compliance |
+| Aspect            | AI Workbench                              | Audit Logs                              |
+| ----------------- | ----------------------------------------- | --------------------------------------- |
+| **Purpose**       | Human manages AI operations               | Compliance and legal record             |
+| **Audience**      | Human operators, AI managers              | Auditors, compliance officers, legal    |
+| **Content**       | Proposals, memory, workflows, performance | All system events, data access, changes |
+| **Interaction**   | Active — human takes action               | Passive — human reviews                 |
+| **UI**            | Rich interactive panels                   | Simple timeline/filter table            |
+| **Actions**       | Approve, reject, modify, delete, adjust   | Read, export, search                    |
+| **Mutability**    | Human can change AI behavior              | Immutable, append-only                  |
+| **Scope**         | AI operations only                        | All operations (human + AI)             |
+| **Location**      | Secondary tab in app                      | Admin section or external tool          |
+| **Default view**  | Proposals Queue                           | Full event timeline                     |
+| **Human control** | High — human adjusts AI settings          | None — read-only compliance             |
 
 **The AI Workbench is the human's control panel for the AI.  
 The Audit Logs are the legal record of everything that happened.**
@@ -1021,4 +1051,4 @@ The Audit Logs are the legal record of everything that happened.**
 
 **END OF DOCUMENT**
 
-*IntegrateWise AI Workbench Specification v1.0.0. Human-first. AI-managed. Separated. Organized.*
+_IntegrateWise AI Workbench Specification v1.0.0. Human-first. AI-managed. Separated. Organized._

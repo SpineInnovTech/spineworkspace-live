@@ -1,35 +1,38 @@
-"use client"
+"use client";
 
-import type { ReactNode } from "react"
-import { useState } from "react"
-import { Sidebar } from "./sidebar"
-import { CommandSearch } from "./command-search"
-import { AIAssistant } from "./ai-assistant"
-import { Input } from "./ui/input"
-import { Search, PanelLeftClose, PanelLeft } from "lucide-react"
-import { cn } from "../lib/utils"
-import { Button } from "./ui/button"
-import { UserMenu } from "./user-menu"
-import { DemoBanner } from "./demo-banner"
+import type { ReactNode } from "react";
+import { useState } from "react";
+import { Sidebar } from "./sidebar";
+import { CommandSearch } from "./command-search";
+import { AIAssistant } from "./ai-assistant";
+import { Input } from "./ui/input";
+import { Search, PanelLeftClose, PanelLeft } from "lucide-react";
+import { cn } from "../lib/utils";
+import { Button } from "./ui/button";
+import { UserMenu } from "./user-menu";
+import { DemoBanner } from "./demo-banner";
 
 interface AppShellProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
 export function AppShell({ children }: AppShellProps) {
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [aiOpen, setAiOpen] = useState(false)
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
     <div className="flex h-screen bg-background">
       <aside
-        className={cn("h-full flex-shrink-0 transition-all duration-300 ease-in-out", sidebarOpen ? "w-64" : "w-0")}
+        className={cn(
+          "h-full flex-shrink-0 transition-all duration-300 ease-in-out",
+          sidebarOpen ? "w-64" : "w-0"
+        )}
       >
         <div
           className={cn(
             "h-full w-64 transition-transform duration-300 ease-in-out",
-            sidebarOpen ? "translate-x-0" : "-translate-x-full",
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
           <Sidebar onSearchClick={() => setSearchOpen(true)} onAIClick={() => setAiOpen(true)} />
@@ -47,7 +50,11 @@ export function AppShell({ children }: AppShellProps) {
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
           >
-            {sidebarOpen ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeft className="h-5 w-5" />}
+            {sidebarOpen ? (
+              <PanelLeftClose className="h-5 w-5" />
+            ) : (
+              <PanelLeft className="h-5 w-5" />
+            )}
           </Button>
 
           <div className="flex-1 max-w-xl">
@@ -75,5 +82,5 @@ export function AppShell({ children }: AppShellProps) {
       <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} />
       <AIAssistant open={aiOpen} onOpenChange={setAiOpen} />
     </div>
-  )
+  );
 }

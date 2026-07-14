@@ -4,8 +4,8 @@
  * Enables quick inline execution
  */
 
-import React from 'react';
-import type { ProactiveCapability } from '@integratewise/core/workspace-context/types';
+import React from "react";
+import type { ProactiveCapability } from "@integratewise/core/workspace-context/types";
 
 interface ProactiveCapabilitiesSidebarProps {
   capabilities: ProactiveCapability[];
@@ -60,8 +60,8 @@ const ProactiveCapabilityCard: React.FC<ProactiveCapabilityCardProps> = ({
       onClick={onClick}
       className={`w-full text-left p-3 rounded-lg border-2 transition-all hover:shadow-md ${
         isHighRelevance
-          ? 'border-blue-200 bg-blue-50 hover:border-blue-300'
-          : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+          ? "border-blue-200 bg-blue-50 hover:border-blue-300"
+          : "border-gray-200 bg-gray-50 hover:border-gray-300"
       }`}
     >
       {/* Header */}
@@ -93,17 +93,15 @@ const ProactiveCapabilityCard: React.FC<ProactiveCapabilityCardProps> = ({
             <div
               className={`h-1.5 rounded-full transition-all ${
                 capability.relevance_score >= 80
-                  ? 'bg-green-600'
+                  ? "bg-green-600"
                   : capability.relevance_score >= 60
-                    ? 'bg-blue-600'
-                    : 'bg-gray-600'
+                    ? "bg-blue-600"
+                    : "bg-gray-600"
               }`}
               style={{ width: `${capability.relevance_score}%` }}
             ></div>
           </div>
-          <p className="text-xs text-gray-600 mt-1">
-            {capability.relevance_score}% relevant
-          </p>
+          <p className="text-xs text-gray-600 mt-1">{capability.relevance_score}% relevant</p>
         </div>
       </div>
 

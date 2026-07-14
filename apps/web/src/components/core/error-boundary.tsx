@@ -81,7 +81,9 @@ export class ErrorBoundary extends React.Component<
                 Try Again
               </button>
               <button
-                onClick={() => { window.location.href = "/dev/unified/work/dashboard"; }}
+                onClick={() => {
+                  window.location.href = "/dev/unified/work/dashboard";
+                }}
                 style={{
                   padding: "10px 20px",
                   background: "rgba(255,255,255,0.08)",

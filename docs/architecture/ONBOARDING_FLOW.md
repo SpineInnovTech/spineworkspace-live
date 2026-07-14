@@ -7,6 +7,7 @@
 > **Map:** `docs/CANON.md`. When a doc contradicts this file or its referenced code, the code wins.
 
 **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+
 > This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
 
 ---

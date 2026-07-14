@@ -46,9 +46,7 @@ function contextLabel(resolution: WorkbenchCapabilityResolution): string {
 }
 
 function providerLabel(provider: string): string {
-  return provider
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return provider.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function formatPlanTime(value: string): string {
@@ -81,7 +79,8 @@ function formInput(
   values: Record<string, string>
 ): Record<string, unknown> {
   return fields.reduce<Record<string, unknown>>((input, field) => {
-    const rawValue = values[field.name] ?? (field.type === "select" ? field.options?.[0] || "" : "");
+    const rawValue =
+      values[field.name] ?? (field.type === "select" ? field.options?.[0] || "" : "");
     const value = inputForField(field, rawValue);
     if (value !== undefined) input[field.name] = value;
     return input;
@@ -135,7 +134,9 @@ function CapabilityField({
       ) : (
         <input
           {...common}
-          type={field.type === "datetime" ? "datetime-local" : field.type === "email" ? "email" : "text"}
+          type={
+            field.type === "datetime" ? "datetime-local" : field.type === "email" ? "email" : "text"
+          }
         />
       )}
     </label>
@@ -270,7 +271,9 @@ export function ContextualCapabilities({ className }: { className?: string }) {
           : `${providerLabel(result.result.provider)} confirmed the action.`
       );
     } catch (nextError) {
-      setError(errorMessage(nextError, "The provider did not confirm the action. It was not retried."));
+      setError(
+        errorMessage(nextError, "The provider did not confirm the action. It was not retried.")
+      );
       setPhase("ready");
     }
   };
@@ -278,7 +281,10 @@ export function ContextualCapabilities({ className }: { className?: string }) {
   return (
     <section
       aria-label="Connected actions for current work"
-      className={cn("rounded-2xl border border-border bg-card/75 p-3 shadow-[0_1px_0_rgba(12,12,12,0.04)] sm:p-4", className)}
+      className={cn(
+        "rounded-2xl border border-border bg-card/75 p-3 shadow-[0_1px_0_rgba(12,12,12,0.04)] sm:p-4",
+        className
+      )}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-2.5">
@@ -289,7 +295,9 @@ export function ContextualCapabilities({ className }: { className?: string }) {
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Connected actions
             </p>
-            <h3 className="mt-1 text-sm font-semibold text-foreground">Perform work for {contextLabel(resolution)}</h3>
+            <h3 className="mt-1 text-sm font-semibold text-foreground">
+              Perform work for {contextLabel(resolution)}
+            </h3>
           </div>
         </div>
         <p className="max-w-sm text-xs leading-5 text-muted-foreground sm:text-right">
@@ -316,19 +324,29 @@ export function ContextualCapabilities({ className }: { className?: string }) {
                 {providerLabel(capability.provider).slice(0, 1)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-semibold text-foreground">{capability.title}</span>
+                <span className="block truncate text-xs font-semibold text-foreground">
+                  {capability.title}
+                </span>
                 <span className="mt-0.5 block text-[11px] text-muted-foreground">
                   {providerLabel(capability.provider)} · {capability.risk} impact
                 </span>
               </span>
-              <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition-transform", active && "rotate-90 text-primary")} />
+              <ChevronRight
+                className={cn(
+                  "h-4 w-4 text-muted-foreground transition-transform",
+                  active && "rotate-90 text-primary"
+                )}
+              />
             </button>
           );
         })}
       </div>
 
       {selected && !plan && (
-        <form onSubmit={prepare} className="mt-3 rounded-xl border border-border bg-background/60 p-3 sm:p-4">
+        <form
+          onSubmit={prepare}
+          className="mt-3 rounded-xl border border-border bg-background/60 p-3 sm:p-4"
+        >
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-foreground">{selected.title}</p>
@@ -346,18 +364,28 @@ export function ContextualCapabilities({ className }: { className?: string }) {
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {selected.inputFields.map((field) => (
-              <div key={field.name} className={field.type === "textarea" ? "sm:col-span-2" : undefined}>
+              <div
+                key={field.name}
+                className={field.type === "textarea" ? "sm:col-span-2" : undefined}
+              >
                 <CapabilityField
                   field={field}
-                  value={values[field.name] ?? (field.type === "select" ? field.options?.[0] || "" : "")}
-                  onChange={(value) => setValues((current) => ({ ...current, [field.name]: value }))}
+                  value={
+                    values[field.name] ?? (field.type === "select" ? field.options?.[0] || "" : "")
+                  }
+                  onChange={(value) =>
+                    setValues((current) => ({ ...current, [field.name]: value }))
+                  }
                 />
               </div>
             ))}
           </div>
 
           {error && (
-            <p className="mt-3 flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs leading-5 text-destructive" role="alert">
+            <p
+              className="mt-3 flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs leading-5 text-destructive"
+              role="alert"
+            >
               <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {error}
             </p>
@@ -365,14 +393,19 @@ export function ContextualCapabilities({ className }: { className?: string }) {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-xl text-[11px] leading-4 text-muted-foreground">
-              This prepares an immutable plan only. Nothing is sent or changed until you explicitly approve it.
+              This prepares an immutable plan only. Nothing is sent or changed until you explicitly
+              approve it.
             </p>
             <button
               type="submit"
               disabled={phase === "preparing"}
               className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {phase === "preparing" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+              {phase === "preparing" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ShieldCheck className="h-3.5 w-3.5" />
+              )}
               Prepare for review
             </button>
           </div>
@@ -380,23 +413,36 @@ export function ContextualCapabilities({ className }: { className?: string }) {
       )}
 
       {plan && (
-        <section className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3 sm:p-4" aria-label="Review connected action plan">
+        <section
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3 sm:p-4"
+          aria-label="Review connected action plan"
+        >
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 rounded-lg bg-violet-100 p-1.5 text-violet-700" aria-hidden>
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-violet-700">Plan ready for review</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-violet-700">
+                Plan ready for review
+              </p>
               <h3 className="mt-1 text-sm font-semibold text-foreground">{plan.title}</h3>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                {providerLabel(plan.provider)} · {plan.risk} impact · expires at {formatPlanTime(plan.expiresAt)}
+                {providerLabel(plan.provider)} · {plan.risk} impact · expires at{" "}
+                {formatPlanTime(plan.expiresAt)}
               </p>
 
               <dl className="mt-3 divide-y divide-violet-200/70 rounded-lg border border-violet-200/70 bg-card/70 px-3">
                 {Object.entries(plan.review).map(([key, value]) => (
-                  <div key={key} className="grid gap-1 py-2 text-xs sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-3">
-                    <dt className="font-semibold capitalize text-foreground">{key.replace(/([A-Z])/g, " $1")}</dt>
-                    <dd className="min-w-0 whitespace-pre-wrap break-words text-muted-foreground">{reviewValue(value)}</dd>
+                  <div
+                    key={key}
+                    className="grid gap-1 py-2 text-xs sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-3"
+                  >
+                    <dt className="font-semibold capitalize text-foreground">
+                      {key.replace(/([A-Z])/g, " $1")}
+                    </dt>
+                    <dd className="min-w-0 whitespace-pre-wrap break-words text-muted-foreground">
+                      {reviewValue(value)}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -406,21 +452,28 @@ export function ContextualCapabilities({ className }: { className?: string }) {
               </p>
 
               {error && (
-                <p className="mt-3 flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs leading-5 text-destructive" role="alert">
+                <p
+                  className="mt-3 flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs leading-5 text-destructive"
+                  role="alert"
+                >
                   <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   {error}
                 </p>
               )}
 
               {phase === "executed" ? (
-                <p className="mt-3 flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary" role="status">
+                <p
+                  className="mt-3 flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary"
+                  role="status"
+                >
                   <CheckCircle2 className="h-4 w-4" />
                   {executionNotice || "The connected provider confirmed this action."}
                 </p>
               ) : confirmingPlan ? (
                 <div className="mt-3 rounded-lg border border-violet-200 bg-card/70 p-3">
                   <p className="text-xs leading-5 text-foreground">
-                    You are authorizing this immutable plan to run in {providerLabel(plan.provider)}. This cannot be undone here.
+                    You are authorizing this immutable plan to run in {providerLabel(plan.provider)}
+                    . This cannot be undone here.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -436,7 +489,11 @@ export function ContextualCapabilities({ className }: { className?: string }) {
                       disabled={phase === "approving"}
                       className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-violet-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {phase === "approving" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                      {phase === "approving" ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                      )}
                       Approve Twin&apos;s Action
                     </button>
                   </div>

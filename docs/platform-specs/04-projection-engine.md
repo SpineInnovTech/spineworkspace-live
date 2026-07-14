@@ -13,7 +13,7 @@ Own cursor strategy, pagination, widget layouts, and per-persona defaults.
 4.2 Pipeline
 CopySpine (02) ──▶ Projection Engine ──▶ Persona (06) ──▶ Workspace (03) ──▶ React Components (18)
 4.3 Inputs
-Spine reads (with as_of).
+Spine reads (with as*of).
 Persona fits from tenant_spine_config.
 Workspace layout ref.
 User viewport, locale, density.
@@ -21,7 +21,7 @@ User viewport, locale, density.
 Render-tree JSON (workbench), iframe-bundle (webview), push payload (mobile/Slack).
 4.5 Events
 Produced: ProjectionBuilt, ProjectionStale, ProjectionInvalidated.
-Consumed: every evt_… from Spine (02), PersonaChanged, WorkspaceSwitched.
+Consumed: every evt*… from Spine (02), PersonaChanged, WorkspaceSwitched.
 4.6 APIs
 POST /project/build, GET /project/{prj_id}?as_of=…, POST /project/{prj_id}/invalidate.
 4.7 State transitions

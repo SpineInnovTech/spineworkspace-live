@@ -1,6 +1,6 @@
 /**
  * ADK Middleware — Capability routing and context assembly
- * 
+ *
  * Intercepts requests at the Gateway and routes them through the ADK for:
  * - Capability discovery
  * - Context assembly (identity, tenant, workspace)
@@ -9,7 +9,11 @@
  */
 
 import { CapabilityResolver } from "@integratewise/adk";
-import type { PlatformContext, Capability, CapabilityExecution } from "@integratewise/sdk/contracts";
+import type {
+  PlatformContext,
+  Capability,
+  CapabilityExecution,
+} from "@integratewise/sdk/contracts";
 
 export interface ADKMiddlewareEnv {
   INTELLIGENCE: Fetcher;
@@ -22,10 +26,7 @@ export interface ADKMiddlewareEnv {
 /**
  * Context assembler — builds PlatformContext from JWT and headers
  */
-export function assembleContext(
-  request: Request,
-  jwtPayload: any
-): PlatformContext {
+export function assembleContext(request: Request, jwtPayload: any): PlatformContext {
   const url = new URL(request.url);
   const headers = request.headers;
 
@@ -60,16 +61,11 @@ export class CapabilityRouter {
   /**
    * Route request to appropriate service based on capability
    */
-  async routeRequest(
-    request: Request,
-    context: PlatformContext
-  ): Promise<Response | null> {
+  async routeRequest(request: Request, context: PlatformContext): Promise<Response | null> {
     const url = new URL(request.url);
 
     // Check if this is a capability request
-    const capabilityMatch = url.pathname.match(
-      /^\/api\/v1\/capabilities\/([^/]+)\/execute$/
-    );
+    const capabilityMatch = url.pathname.match(/^\/api\/v1\/capabilities\/([^/]+)\/execute$/);
     if (!capabilityMatch) {
       return null; // Not a capability request, fall through to other handlers
     }
@@ -119,10 +115,10 @@ export class CapabilityRouter {
         case "adx":
           return await this.executeADX(capability, body, context, request);
         default:
-          return new Response(
-            JSON.stringify({ error: `Unknown runtime: ${capability.runtime}` }),
-            { status: 400, headers: { "Content-Type": "application/json" } }
-          );
+          return new Response(JSON.stringify({ error: `Unknown runtime: ${capability.runtime}` }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
       }
     } catch (err) {
       console.error("[gateway] Capability routing error:", err);
@@ -230,10 +226,10 @@ export class CapabilityRouter {
     );
 
     if (!res) {
-      return new Response(
-        JSON.stringify({ error: `Service ${targetService} not available` }),
-        { status: 503, headers: { "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: `Service ${targetService} not available` }), {
+        status: 503,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     return res;
@@ -317,7 +313,7 @@ export class CapabilityRouter {
         headers: {
           "Content-Type": "text/event-stream",
           "Cache-Control": "no-cache",
-          "Connection": "keep-alive",
+          Connection: "keep-alive",
         },
       }
     );

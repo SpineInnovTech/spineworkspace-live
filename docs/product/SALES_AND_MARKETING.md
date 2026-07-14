@@ -20,13 +20,13 @@ Every business runs on 5–200 tools. Nobody has a single view. The human become
 
 **The cost of fragmentation:**
 
-| Who | Time Wasted/Day | What They Lose |
-|-----|----------------|----------------|
-| SaaS CSM | 3.2 hours | Churn surprises, missed expansion |
-| CA / Accountant | 2.5 hours | Missed deadlines, compliance risk |
-| Founder (10-person) | 2 hours | Blind spots, slow decisions |
-| Retail business owner | 2-3 hours | Missed orders, forgotten credits |
-| Freelancer | 1.5 hours | Overdue invoices, dropped clients |
+| Who                   | Time Wasted/Day | What They Lose                    |
+| --------------------- | --------------- | --------------------------------- |
+| SaaS CSM              | 3.2 hours       | Churn surprises, missed expansion |
+| CA / Accountant       | 2.5 hours       | Missed deadlines, compliance risk |
+| Founder (10-person)   | 2 hours         | Blind spots, slow decisions       |
+| Retail business owner | 2-3 hours       | Missed orders, forgotten credits  |
+| Freelancer            | 1.5 hours       | Overdue invoices, dropped clients |
 
 **AI made it worse.** ChatGPT, Copilot, and Gemini all auto-write their memory. They guess. They invent. 82% of consumers see AI data collection as a threat. 76% of enterprises require human oversight. Nobody trusts AI without verification.
 
@@ -37,12 +37,12 @@ Every business runs on 5–200 tools. Nobody has a single view. The human become
 
 **The four enemies:**
 
-| Enemy | How the user says it | What it is |
-|-------|---------------------|------------|
-| **Amnesia** | "I told it once. It forgot." | No persistent, governed memory |
-| **Babysitting** | "It stops halfway. I have to keep nudging." | No follow-through to completion |
-| **Hallucination** | "It says things confidently — and they're wrong." | No grounding in verified truth |
-| **Human API** | "I'm the one copy-pasting between tools." | The user is the integration |
+| Enemy             | How the user says it                              | What it is                      |
+| ----------------- | ------------------------------------------------- | ------------------------------- |
+| **Amnesia**       | "I told it once. It forgot."                      | No persistent, governed memory  |
+| **Babysitting**   | "It stops halfway. I have to keep nudging."       | No follow-through to completion |
+| **Hallucination** | "It says things confidently — and they're wrong." | No grounding in verified truth  |
+| **Human API**     | "I'm the one copy-pasting between tools."         | The user is the integration     |
 
 ---
 
@@ -66,11 +66,11 @@ IntegrateWise connects your tools, builds a single source of truth (the Spine), 
 
 ### What we fix — three things:
 
-| Problem | How We Fix It |
-|---------|---------------|
-| Your tools don't talk | Connect 70+ tools. See everything in one screen. Data cleaned and organized automatically. |
-| Your AI doesn't know context | Complete view of any account — facts, conversations, alerts, verified knowledge, goals, relationships. All assembled in one click. |
-| You are the Human API | AI watches your business and tells you what matters — with evidence. AI proposes actions. You approve. Nothing happens without your say. |
+| Problem                      | How We Fix It                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Your tools don't talk        | Connect 70+ tools. See everything in one screen. Data cleaned and organized automatically.                                               |
+| Your AI doesn't know context | Complete view of any account — facts, conversations, alerts, verified knowledge, goals, relationships. All assembled in one click.       |
+| You are the Human API        | AI watches your business and tells you what matters — with evidence. AI proposes actions. You approve. Nothing happens without your say. |
 
 ### How it works:
 
@@ -85,11 +85,11 @@ IntegrateWise connects your tools, builds a single source of truth (the Spine), 
 
 The AI reads three layers — not just your CRM data:
 
-| Layer | What It Contains | How It Flows In |
-|-------|-----------------|-----------------|
-| Truth (your data) | Accounts, contacts, deals, invoices, tasks from connected tools | Automatically from 70+ connectors |
-| Context (conversations) | Emails, Slack messages, meeting notes, documents, PDFs | Automatically from communication tools |
-| Knowledge Memory | AI session summaries, decisions, preferences, insights | Governed — AI proposes, you approve before it enters |
+| Layer                   | What It Contains                                                | How It Flows In                                      |
+| ----------------------- | --------------------------------------------------------------- | ---------------------------------------------------- |
+| Truth (your data)       | Accounts, contacts, deals, invoices, tasks from connected tools | Automatically from 70+ connectors                    |
+| Context (conversations) | Emails, Slack messages, meeting notes, documents, PDFs          | Automatically from communication tools               |
+| Knowledge Memory        | AI session summaries, decisions, preferences, insights          | Governed — AI proposes, you approve before it enters |
 
 All three layers meet in one complete view per entity. The AI reasons across all of them. That's why it catches things no single tool can see — it connects a usage drop (data) with a support escalation (data) with a budget freeze mentioned in an email (context) with a decision you approved last month (knowledge memory).
 
@@ -102,18 +102,21 @@ All three layers meet in one complete view per entity. The AI reasons across all
 **Who:** VP Customer Success, CRO, CEO/COO, Head of RevOps
 **Title patterns:** VP CS, Chief Customer Officer, COO, CEO at 10-200 person company
 **Pain points:**
+
 - Cannot see full account health without asking CSMs to manually compile
 - Churn happens without warning — by the time the score moves, it's too late
 - AI investments (ChatGPT, Copilot) haven't delivered operational ROI
 - "We spent $50K on AI and my team still uses it to write emails"
 
 **What they care about:**
+
 - Revenue impact (churn reduction, expansion capture)
 - ROI timeline ("pays for itself in the first month")
 - Risk reduction (no hallucinated data in board decks)
 - Competitive advantage (no competitor has governed AI memory)
 
 **How to reach them:**
+
 - Founder-led demos (M1-3)
 - Case studies showing churn reduction and time saved
 - ROI calculator: "CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM."
@@ -123,18 +126,21 @@ All three layers meet in one complete view per entity. The AI reasons across all
 **Who:** CSMs, Account Managers, RevOps analysts, Business Operations leads
 **Title patterns:** Account Manager, Customer Success Manager, Business Ops Manager, RevOps Analyst
 **Pain points:**
+
 - 8-tab morning routine to understand one account
 - QBR prep takes 4 hours of manual data assembly
 - AI tools start cold every session — have to re-inject context
 - Miss signals because they live in different tools
 
 **What they care about:**
+
 - Time saved (QBR prep: 4 hours → 12 minutes)
 - Replacing tab-switching with one surface
 - AI that remembers what they told it
 - "I just want to know what needs my attention today"
 
 **How to reach them:**
+
 - Product-led growth (free tier, Starter plan)
 - "Connect one tool and watch your data appear" onboarding
 - SuccessPilot as entry point — AI observes + suggests, you drive
@@ -145,12 +151,14 @@ All three layers meet in one complete view per entity. The AI reasons across all
 **Who:** Solution Architects, Platform Engineers, IT Admins, Security leads
 **Title patterns:** Solutions Architect, Platform Engineer, VP Engineering, CISO
 **Pain points:**
+
 - Data security concerns with AI accessing business data
 - Integration complexity — "we already have 15 tools, not adding another"
 - Vendor lock-in fears
 - "How does this fit in our existing stack?"
 
 **What they care about:**
+
 - Security architecture (RLS, tenant isolation, encryption)
 - Integration approach (OAuth, 2-minute setup, 70+ connectors)
 - Infrastructure (Cloudflare Workers, 0ms cold starts, global distribution)
@@ -158,6 +166,7 @@ All three layers meet in one complete view per entity. The AI reasons across all
 - SOC 2 readiness
 
 **How to reach them:**
+
 - Technical documentation (Slide 12 in pitch deck)
 - Architecture whitepaper
 - Security one-pager (RLS, encryption, audit trail)
@@ -169,73 +178,73 @@ All three layers meet in one complete view per entity. The AI reasons across all
 
 ### Versus AI Tools (ChatGPT, Copilot, Gemini, Mem0)
 
-| Dimension | They | IntegrateWise |
-|-----------|------|---------------|
-| Memory | Auto-writes (guesses and infers) | AI proposes → you review → you approve → only then it enters knowledge memory |
-| Context | Works on raw data only | Thinks in full context — data + conversations + accumulated knowledge |
-| Proactivity | Answers only when asked | Watches continuously, surfaces what matters before you ask |
-| Portability | Lose memory if you switch AI | Any AI reads from the same verified knowledge — switch anytime |
-| Trust | 82% see AI data collection as a threat | Every AI remembers. Only IntegrateWise remembers the truth. |
+| Dimension   | They                                   | IntegrateWise                                                                 |
+| ----------- | -------------------------------------- | ----------------------------------------------------------------------------- |
+| Memory      | Auto-writes (guesses and infers)       | AI proposes → you review → you approve → only then it enters knowledge memory |
+| Context     | Works on raw data only                 | Thinks in full context — data + conversations + accumulated knowledge         |
+| Proactivity | Answers only when asked                | Watches continuously, surfaces what matters before you ask                    |
+| Portability | Lose memory if you switch AI           | Any AI reads from the same verified knowledge — switch anytime                |
+| Trust       | 82% see AI data collection as a threat | Every AI remembers. Only IntegrateWise remembers the truth.                   |
 
 **One-liner:** ChatGPT remembers what it wants. IntegrateWise remembers what you approve.
 
 ### Versus Internal Builds / Dashboards
 
-| Dimension | Internal Builds | IntegrateWise |
-|-----------|----------------|---------------|
-| Data view | Shows data | Surfaces insights |
-| Intelligence | Static reports | Twin Trigger Engine correlates across all systems |
-| Maintenance | Your engineers maintain forever | We maintain, you use |
-| Time to value | 3-6 months engineering | Connect 1 tool, see data in minutes |
-| AI capability | None (just dashboards) | 10 evidence-backed triggers with reasoning |
+| Dimension     | Internal Builds                 | IntegrateWise                                     |
+| ------------- | ------------------------------- | ------------------------------------------------- |
+| Data view     | Shows data                      | Surfaces insights                                 |
+| Intelligence  | Static reports                  | Twin Trigger Engine correlates across all systems |
+| Maintenance   | Your engineers maintain forever | We maintain, you use                              |
+| Time to value | 3-6 months engineering          | Connect 1 tool, see data in minutes               |
+| AI capability | None (just dashboards)          | 10 evidence-backed triggers with reasoning        |
 
 **One-liner:** Internal dashboards show data. IntegrateWise tells you what to do about it.
 
 ### Versus CRM-Adjacent Tools (Gainsight, Totango)
 
-| Dimension | Gainsight/Totango | IntegrateWise |
-|-----------|-------------------|---------------|
-| Industry | CS-only | Any industry — accounts, clients, customers, patients, students |
-| Data approach | Manual data entry + rule configuration | Auto-ingests from 70+ sources, no rule-building |
-| AI | Rules-based alerts | Twin triggers that reason over assembled entities |
-| Intelligence | Per-tool view | Entity 360 — all sources, one view |
-| Price | $2,500/mo+ | ₹999 to $999/mo |
-| Memory | No governed memory | TruthLayer — approval-gated, any-AI-readable |
+| Dimension     | Gainsight/Totango                      | IntegrateWise                                                   |
+| ------------- | -------------------------------------- | --------------------------------------------------------------- |
+| Industry      | CS-only                                | Any industry — accounts, clients, customers, patients, students |
+| Data approach | Manual data entry + rule configuration | Auto-ingests from 70+ sources, no rule-building                 |
+| AI            | Rules-based alerts                     | Twin triggers that reason over assembled entities               |
+| Intelligence  | Per-tool view                          | Entity 360 — all sources, one view                              |
+| Price         | $2,500/mo+                             | ₹999 to $999/mo                                                 |
+| Memory        | No governed memory                     | TruthLayer — approval-gated, any-AI-readable                    |
 
 **One-liner:** Gainsight tells you what happened in the CRM. IntegrateWise tells you what's happening across everything.
 
 ### Versus CDPs (Segment, mParticle)
 
-| Dimension | CDPs | IntegrateWise |
-|-----------|------|---------------|
-| Focus | Marketing audiences | Operational intelligence — account health, CS workflows, BizOps |
-| DNA | Identity resolution for marketing | Identity resolution for operational context |
-| User | Marketing team | CSMs, Founders, Ops leads, everyone |
-| AI | Audience scoring | Evidence-backed insights with approval gates |
+| Dimension | CDPs                              | IntegrateWise                                                   |
+| --------- | --------------------------------- | --------------------------------------------------------------- |
+| Focus     | Marketing audiences               | Operational intelligence — account health, CS workflows, BizOps |
+| DNA       | Identity resolution for marketing | Identity resolution for operational context                     |
+| User      | Marketing team                    | CSMs, Founders, Ops leads, everyone                             |
+| AI        | Audience scoring                  | Evidence-backed insights with approval gates                    |
 
 **One-liner:** CDPs optimize your marketing. IntegrateWise optimizes your operations.
 
 ### Versus Chatbots / Copilots
 
-| Dimension | Chatbots/Copilots | IntegrateWise |
-|-----------|-------------------|---------------|
-| Memory | Session-based (resets) | Persistent (Spine-backed, survives sessions) |
-| Context | Single tool or conversation | 70+ tools, all conversations, all knowledge |
-| Action | Answers questions | Proposes and governs actions with approval |
-| Governance | None | Full audit trail, HITL on every consequential action |
-| Trust | Hallucination risk | TruthLayer ensures only verified knowledge enters memory |
+| Dimension  | Chatbots/Copilots           | IntegrateWise                                            |
+| ---------- | --------------------------- | -------------------------------------------------------- |
+| Memory     | Session-based (resets)      | Persistent (Spine-backed, survives sessions)             |
+| Context    | Single tool or conversation | 70+ tools, all conversations, all knowledge              |
+| Action     | Answers questions           | Proposes and governs actions with approval               |
+| Governance | None                        | Full audit trail, HITL on every consequential action     |
+| Trust      | Hallucination risk          | TruthLayer ensures only verified knowledge enters memory |
 
 **One-liner:** Chatbots answer questions. IntegrateWise runs your business.
 
 ### Versus Doing Nothing (Status Quo)
 
-| Dimension | Status Quo | IntegrateWise |
-|-----------|-----------|---------------|
-| Cost | 2-4 hours/day wasted per person | Time reclaimed from day 1 |
-| Risk | Missed signals, surprises, firefighting | Proactive intelligence catches issues early |
-| Knowledge | Leaves when people leave | Institutional memory that compounds |
-| AI | Every session starts cold | AI remembers everything, always |
-| Competitive | Falling behind peers who adopt AI | Governed AI advantage |
+| Dimension   | Status Quo                              | IntegrateWise                               |
+| ----------- | --------------------------------------- | ------------------------------------------- |
+| Cost        | 2-4 hours/day wasted per person         | Time reclaimed from day 1                   |
+| Risk        | Missed signals, surprises, firefighting | Proactive intelligence catches issues early |
+| Knowledge   | Leaves when people leave                | Institutional memory that compounds         |
+| AI          | Every session starts cold               | AI remembers everything, always             |
+| Competitive | Falling behind peers who adopt AI       | Governed AI advantage                       |
 
 **One-liner:** The status quo costs you $62K/year per CSM in wasted time. IntegrateWise pays for itself in the first month.
 
@@ -246,37 +255,47 @@ All three layers meet in one complete view per entity. The AI reasons across all
 ### 6.1 Homepage Headlines
 
 **Primary (Promise):**
+
 > "This is what you wanted. How you wanted it to work."
 
 **Secondary (Sharp):**
+
 > "AI that doesn't forget what you told it — and finishes what you started."
 
 **Architecture sub-line (category):**
+
 > "One Surface. One Spine. One Twin. One Protocol."
 
 **Founder frame:**
+
 > "You stopped being the integration between your own tools."
 
 **Descriptive:**
+
 > "A Knowledge Workspace over the Spine, powered by AI — the IW Continuity Bridge."
 
 ### 6.2 Value Propositions (by persona)
 
 **For CS Leaders:**
+
 > "Stop losing accounts to churn you didn't see coming. IntegrateWise watches every signal across every tool and tells you what needs attention — before the score moves."
 
 **For Founders/CEOs:**
+
 > "Your 12-tab morning routine is over. One workspace. One view. AI that watches your business and tells you what matters — with evidence."
 
 **For RevOps:**
+
 > "Your expansion signals are scattered across 6 tools. DealDesk catches them all in one place — seat utilization, feature adoption, usage patterns — and tells you which accounts are ready to expand."
 
 **For IT/Security:**
+
 > "SOC 2-ready architecture. Database-level tenant isolation. Approval-gated AI memory. Every action logged. Your data stays yours."
 
 ### 6.3 Short Copy
 
 **Taglines:**
+
 - "Every AI remembers. Only IntegrateWise remembers the truth."
 - "Stop being the Human API."
 - "Your tools don't talk. Your AI doesn't know. We fix both."
@@ -284,6 +303,7 @@ All three layers meet in one complete view per entity. The AI reasons across all
 - "IntegrateWise is the Mind. Your stack provides the Hands."
 
 **Social proof hooks:**
+
 - "Design partners reduced QBR prep time from 4 hours to 12 minutes."
 - "89% DAU in design partner teams within 2 weeks."
 - "70+ connectors. 150+ entity types. 10 AI triggers. 1 truth."
@@ -305,92 +325,98 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 ### 7.1 Discovery Questions
 
 **Opening (understand the pain):**
+
 1. "How many tools does your team use to manage a single account?"
 2. "How much time does your CSM/ops team spend each day just gathering data across tools?"
 3. "When was the last time you were surprised by a churned account or missed renewal?"
 4. "How does your team currently prepare for QBRs or executive reviews?"
 5. "What happens to account knowledge when a team member leaves?"
 
-**AI trust (understand the gap):**
-6. "Are you using AI tools today? What for? What's working? What isn't?"
-7. "Have you had experiences where AI gave you wrong information or forgot context?"
-8. "How do you currently ensure AI-generated insights are accurate before acting on them?"
-9. "Would your team trust AI recommendations if they couldn't see the evidence behind them?"
-10. "If AI could only write to your knowledge base with your approval, would that change how you use it?"
+**AI trust (understand the gap):** 6. "Are you using AI tools today? What for? What's working? What isn't?" 7. "Have you had experiences where AI gave you wrong information or forgot context?" 8. "How do you currently ensure AI-generated insights are accurate before acting on them?" 9. "Would your team trust AI recommendations if they couldn't see the evidence behind them?" 10. "If AI could only write to your knowledge base with your approval, would that change how you use it?"
 
-**Technical (understand the stack):**
-11. "What's in your current tech stack? CRM, support, billing, analytics?"
-12. "Do you have engineering resources to build integrations, or do you need plug-and-play?"
-13. "What are your security requirements? SOC 2? RLS? Audit trail?"
-14. "How do you currently handle duplicate records across tools?"
+**Technical (understand the stack):** 11. "What's in your current tech stack? CRM, support, billing, analytics?" 12. "Do you have engineering resources to build integrations, or do you need plug-and-play?" 13. "What are your security requirements? SOC 2? RLS? Audit trail?" 14. "How do you currently handle duplicate records across tools?"
 
 ### 7.2 Demo Flow (15-Minute Personalized Demo)
 
 **Minutes 1-3: The Problem**
+
 - Show their actual tools (from pre-demo research)
 - "You check Salesforce, then Zendesk, then Stripe, then Slack — to understand one account"
 - Quantify: "That's [X] hours/day across your team. At $[Y]/hr fully loaded, that's $[Z]/year"
 
 **Minutes 3-8: The Connect + Unify**
+
 - Live connect 2-3 of their tools via OAuth
 - Show data flowing in, being normalized in real-time
 - Entity 360 assembled: "Here's Acme Corp — CRM data, support tickets, billing, conversations — one view"
 
 **Minutes 8-12: The Intelligence**
+
 - Fire a Twin trigger: "Usage dropped 42%, renewal in 45 days"
 - Show evidence chain: which data, from which tool, how confident
 - Show TruthLayer: "AI proposed this insight. Here's the evidence. You approve before it becomes knowledge."
 
 **Minutes 12-15: The Ask**
+
 - "What would it mean for your team to have this for every account?"
 - ROI frame: "CSMs spend 3+ hours/day on data gathering. At $80/hr, that's $62K/year per CSM."
 - Next steps: "Let's get you connected to your actual tools and see real data."
 
 ### 7.3 Objection Handling
 
-| # | Objection | Response |
-|---|-----------|----------|
-| 1 | "We already use Gainsight/Totango." | "Those tools require manual data entry and rule configuration. IntegrateWise auto-ingests from 70+ sources and uses Twin triggers that reason over assembled entities — no rule-building required. We complement your CS platform by feeding it better data." |
-| 2 | "We built internal dashboards." | "Internal dashboards show data. IntegrateWise surfaces _insights_. The Twin Trigger Engine doesn't just display usage decline — it correlates it with support tickets, contract timing, and champion changes to tell you _why_ and _what to do_." |
-| 3 | "Our data is too messy." | "That's exactly why you need identity resolution. Our 8-stage pipeline normalizes, deduplicates, and resolves entities across systems. Messy data is our input — clean, unified profiles are our output." |
-| 4 | "We don't have 70 tools." | "Most customers start with 5-8 connectors. The platform scales with you. Starter tier includes 10 connectors at $499/mo. You only pay for what you connect." |
-| 5 | "How is this different from a CDP?" | "CDPs focus on marketing audiences. IntegrateWise focuses on operational intelligence — account health, CS workflows, BizOps dashboards. We share the identity resolution DNA but serve a completely different user." |
-| 6 | "What about data security?" | "Spine DB RLS enforces tenant isolation at the database level. Every data point carries source attribution and confidence scores. Govern module gates destructive actions behind approval workflows. SOC 2 Type II in progress." |
-| 7 | "We can't afford another tool." | "CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. A team of 10 CSMs wastes $620K/year. IntegrateWise pays for itself in the first month." |
-| 8 | "Our team won't adopt it." | "The CSM Hub replaces tab-switching, not adds to it. Morning briefings and one-click QBR prep mean CSMs _want_ to open it. We've seen 89% DAU in design partner teams within 2 weeks." |
-| 9 | "What if a connector breaks?" | "Each pipeline stage has independent retry logic and a dead-letter queue. Connector health is monitored in real-time. If Salesforce rate-limits us, the Loader backs off and retries — downstream stages are unaffected." |
-| 10 | "We need enterprise features (SSO, audit, SLA)." | "Enterprise tier includes SAML SSO, full audit trail, 99.9% SLA, dedicated support, and custom connector development. We're built for enterprise from day one — Cloudflare Workers, Spine DB RLS, schema-level security." |
+| #   | Objection                                        | Response                                                                                                                                                                                                                                                      |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | "We already use Gainsight/Totango."              | "Those tools require manual data entry and rule configuration. IntegrateWise auto-ingests from 70+ sources and uses Twin triggers that reason over assembled entities — no rule-building required. We complement your CS platform by feeding it better data." |
+| 2   | "We built internal dashboards."                  | "Internal dashboards show data. IntegrateWise surfaces _insights_. The Twin Trigger Engine doesn't just display usage decline — it correlates it with support tickets, contract timing, and champion changes to tell you _why_ and _what to do_."             |
+| 3   | "Our data is too messy."                         | "That's exactly why you need identity resolution. Our 8-stage pipeline normalizes, deduplicates, and resolves entities across systems. Messy data is our input — clean, unified profiles are our output."                                                     |
+| 4   | "We don't have 70 tools."                        | "Most customers start with 5-8 connectors. The platform scales with you. Starter tier includes 10 connectors at $499/mo. You only pay for what you connect."                                                                                                  |
+| 5   | "How is this different from a CDP?"              | "CDPs focus on marketing audiences. IntegrateWise focuses on operational intelligence — account health, CS workflows, BizOps dashboards. We share the identity resolution DNA but serve a completely different user."                                         |
+| 6   | "What about data security?"                      | "Spine DB RLS enforces tenant isolation at the database level. Every data point carries source attribution and confidence scores. Govern module gates destructive actions behind approval workflows. SOC 2 Type II in progress."                              |
+| 7   | "We can't afford another tool."                  | "CSMs spend 3+ hours/day on data gathering. At $80/hr fully loaded, that's $62K/year per CSM. A team of 10 CSMs wastes $620K/year. IntegrateWise pays for itself in the first month."                                                                         |
+| 8   | "Our team won't adopt it."                       | "The CSM Hub replaces tab-switching, not adds to it. Morning briefings and one-click QBR prep mean CSMs _want_ to open it. We've seen 89% DAU in design partner teams within 2 weeks."                                                                        |
+| 9   | "What if a connector breaks?"                    | "Each pipeline stage has independent retry logic and a dead-letter queue. Connector health is monitored in real-time. If Salesforce rate-limits us, the Loader backs off and retries — downstream stages are unaffected."                                     |
+| 10  | "We need enterprise features (SSO, audit, SLA)." | "Enterprise tier includes SAML SSO, full audit trail, 99.9% SLA, dedicated support, and custom connector development. We're built for enterprise from day one — Cloudflare Workers, Spine DB RLS, schema-level security."                                     |
 
 ---
 
 ## 8. CONTENT MARKETING THEMES
 
 ### Theme 1: The Human API Problem
+
 **Angle:** "You are the integration layer between your own tools."
+
 - Blog series: "The Hidden Cost of Context Switching"
 - LinkedIn posts: Personal stories from CSMs, founders, ops leads
 - Podcast angle: "Why AI Failed the 80% — and What Comes Next"
 
 ### Theme 2: AI Trust Crisis
+
 **Angle:** "Every AI remembers. Only IntegrateWise remembers the truth."
+
 - Research: "The State of AI Trust in Business" (survey + data)
 - Comparison: "ChatGPT vs. Governed AI: What Your Business Actually Needs"
 - Thought leadership: "Why AI Memory Without Approval is Dangerous"
 
 ### Theme 3: The Demotion Story
+
 **Angle:** "He adopted AI. Then he quietly demoted it."
+
 - Video series: Real people sharing their AI disappointment stories
 - Blog: "The 80% Who Tried AI and Went Back to Spreadsheets"
 - Social: User-generated content campaign (#MyAIDemotion)
 
 ### Theme 4: Industry-Specific Value
+
 **Angle:** "Same product. Different connectors. Same value."
+
 - Vertical content: SaaS CS, Indian SMB, UAE FZE, Hospitality, Freelancers
 - Case study templates with quantified outcomes
 - Partner content with CA networks, free zone authorities, coworking spaces
 
 ### Theme 5: Architecture Thought Leadership
+
 **Angle:** "Normalize Once, Render Anywhere."
+
 - Technical blog: "Why Cloudflare Workers Over Lambda for Data Pipelines"
 - MCP protocol education: "The Universal Connector Standard"
 - Spine architecture deep-dives for technical buyers
@@ -405,6 +431,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 **Our counter:** "Rules-based is last decade. We reason over assembled entities — no rule-building required. And we work for any industry, not just CS."
 
 **Key differentiators:**
+
 - 70+ connectors (vs ~30) — plug-and-play, no implementation team
 - AI with evidence + approval (vs rules only)
 - Verified AI memory — TruthLayer (they don't have this)
@@ -420,6 +447,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 **Our counter:** "Custom dashboards show data. We surface insights. And your engineers maintain it forever — we maintain, you use."
 
 **Key differentiators:**
+
 - AI intelligence (vs static reports)
 - Time to value: minutes (vs 3-6 months engineering)
 - Maintenance: zero (vs ongoing engineering cost)
@@ -434,6 +462,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 **Our counter:** "AI without context guesses. AI without governance hallucinates. AI without persistence forgets. We give AI the context, governance, and memory it needs to be trustworthy."
 
 **Key differentiators:**
+
 - Persistent memory (vs session-based)
 - Full context across 70+ tools (vs single-source)
 - Approval-gated knowledge (vs auto-written)
@@ -448,48 +477,48 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 ### Segment 1: India SMB (63M+ MSMEs)
 
-| Dimension | Detail |
-|-----------|--------|
-| TAM | 63 million MSMEs |
-| Starting price | ₹999/mo |
-| First connectors | WhatsApp + Tally + Razorpay |
-| Distribution | CA networks, WhatsApp groups, YouTube Hindi content |
-| Wedge | Account Success — client management for CAs and service businesses |
-| Key message | "Check WhatsApp + Tally + Razorpay + Sheets every morning? One workspace replaces all four." |
+| Dimension        | Detail                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| TAM              | 63 million MSMEs                                                                             |
+| Starting price   | ₹999/mo                                                                                      |
+| First connectors | WhatsApp + Tally + Razorpay                                                                  |
+| Distribution     | CA networks, WhatsApp groups, YouTube Hindi content                                          |
+| Wedge            | Account Success — client management for CAs and service businesses                           |
+| Key message      | "Check WhatsApp + Tally + Razorpay + Sheets every morning? One workspace replaces all four." |
 
 ### Segment 2: UAE Free Zone Enterprises (200K+ FZEs)
 
-| Dimension | Detail |
-|-----------|--------|
-| TAM | 200,000+ FZEs |
-| Starting price | $49/mo |
-| First connectors | WhatsApp + Zoho Books + Stripe |
-| Distribution | Free zone authorities, LinkedIn, coworking spaces |
-| Wedge | Business Ops — compliance, vendor management, financial visibility |
-| Key message | "Trade license expiring. VAT filing due. Vendor contract renewing. See it all in one place." |
+| Dimension        | Detail                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| TAM              | 200,000+ FZEs                                                                                |
+| Starting price   | $49/mo                                                                                       |
+| First connectors | WhatsApp + Zoho Books + Stripe                                                               |
+| Distribution     | Free zone authorities, LinkedIn, coworking spaces                                            |
+| Wedge            | Business Ops — compliance, vendor management, financial visibility                           |
+| Key message      | "Trade license expiring. VAT filing due. Vendor contract renewing. See it all in one place." |
 
 ### Segment 3: Enterprise SaaS / Global
 
-| Dimension | Detail |
-|-----------|--------|
-| TAM | Global SaaS companies with 100+ CS/RevOps teams |
-| Starting price | $299/mo |
-| First connectors | Salesforce + Zendesk + Stripe |
-| Distribution | Founder-led demos, content marketing, MuleSoft partner channel |
-| Wedge | Account Success — ChurnShield + SuccessCommand for enterprise CS |
-| Key message | "Your CSMs manage 40 accounts across 8 tools. IntegrateWise gives them one view — with AI that catches churn before the score moves." |
+| Dimension        | Detail                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| TAM              | Global SaaS companies with 100+ CS/RevOps teams                                                                                       |
+| Starting price   | $299/mo                                                                                                                               |
+| First connectors | Salesforce + Zendesk + Stripe                                                                                                         |
+| Distribution     | Founder-led demos, content marketing, MuleSoft partner channel                                                                        |
+| Wedge            | Account Success — ChurnShield + SuccessCommand for enterprise CS                                                                      |
+| Key message      | "Your CSMs manage 40 accounts across 8 tools. IntegrateWise gives them one view — with AI that catches churn before the score moves." |
 
 ### Segment 4: MuleSoft / iPaaS (Focus Vertical)
 
-| Dimension | Detail |
-|-----------|--------|
-| Why | Deep domain expertise — founder was MuleSoft Architect + CSM |
-| TAM | MuleSoft ecosystem (Salesforce-owned, global) |
-| Starting price | Enterprise tier ($299-$999/mo) |
-| First connectors | Salesforce + Anypoint + Zendesk |
-| Distribution | MuleSoft community, Dreamforce, partner channel |
-| Wedge | ArchitectIQ (integration landscape mapping) + ChurnShield |
-| Key message | "For MuleSoft accounts, integration health IS account health. ArchitectIQ speaks your language." |
+| Dimension        | Detail                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Why              | Deep domain expertise — founder was MuleSoft Architect + CSM                                     |
+| TAM              | MuleSoft ecosystem (Salesforce-owned, global)                                                    |
+| Starting price   | Enterprise tier ($299-$999/mo)                                                                   |
+| First connectors | Salesforce + Anypoint + Zendesk                                                                  |
+| Distribution     | MuleSoft community, Dreamforce, partner channel                                                  |
+| Wedge            | ArchitectIQ (integration landscape mapping) + ChurnShield                                        |
+| Key message      | "For MuleSoft accounts, integration health IS account health. ArchitectIQ speaks your language." |
 
 **Revenue target:** $13.5K MRR by week 16 (India + UAE combined)
 
@@ -499,16 +528,16 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 ### Three Tiers, Three AI Levels
 
-| | Starter | Growth | Command |
-|---|---------|--------|---------|
-| **India** | ₹999/mo | ₹2,999/mo | ₹7,999/mo |
-| **UAE** | $49/mo | $99/mo | $199/mo |
-| **Enterprise** | $299/mo | $999/mo | Custom |
-| **Entities** | 50-100 | 500 | 2,000+ |
-| **Connectors** | 3 | 5-10 | 10+ |
-| **Sync frequency** | 4h | 1h | 15min |
-| **AI tier** | No AI | AI observes + suggests | AI proposes + learns (TruthLayer) |
-| **Duplicate resolution** | Basic | Advanced | Advanced + human review |
+|                          | Starter | Growth                 | Command                           |
+| ------------------------ | ------- | ---------------------- | --------------------------------- |
+| **India**                | ₹999/mo | ₹2,999/mo              | ₹7,999/mo                         |
+| **UAE**                  | $49/mo  | $99/mo                 | $199/mo                           |
+| **Enterprise**           | $299/mo | $999/mo                | Custom                            |
+| **Entities**             | 50-100  | 500                    | 2,000+                            |
+| **Connectors**           | 3       | 5-10                   | 10+                               |
+| **Sync frequency**       | 4h      | 1h                     | 15min                             |
+| **AI tier**              | No AI   | AI observes + suggests | AI proposes + learns (TruthLayer) |
+| **Duplicate resolution** | Basic   | Advanced               | Advanced + human review           |
 
 **Annual:** 20% off (2 months free)
 
@@ -528,16 +557,16 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 
 ## 12. COMPETITIVE ONE-LINERS
 
-| Competitor | One-Liner |
-|------------|-----------|
-| **ChatGPT/Copilot** | "ChatGPT auto-writes its memory. IntegrateWise requires your approval." |
-| **Gainsight** | "Gainsight tells you what happened in the CRM. We tell you what's happening across everything." |
-| **Segment/mParticle** | "CDPs optimize your marketing. We optimize your operations." |
-| **Internal builds** | "Your dashboard shows data. Our AI tells you what to do about it." |
-| **Zapier/n8n** | "Zapier connects tools. We understand them." |
-| **Salesforce** | "Salesforce is one of the 8 tools we connect. We give you the view across all of them." |
-| **Notion/Confluence** | "Documentation stores what you write. We capture what happens across every tool." |
-| **Mem0** | "Mem0 lets AI write to memory. We let AI propose — you approve." |
+| Competitor            | One-Liner                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| **ChatGPT/Copilot**   | "ChatGPT auto-writes its memory. IntegrateWise requires your approval."                         |
+| **Gainsight**         | "Gainsight tells you what happened in the CRM. We tell you what's happening across everything." |
+| **Segment/mParticle** | "CDPs optimize your marketing. We optimize your operations."                                    |
+| **Internal builds**   | "Your dashboard shows data. Our AI tells you what to do about it."                              |
+| **Zapier/n8n**        | "Zapier connects tools. We understand them."                                                    |
+| **Salesforce**        | "Salesforce is one of the 8 tools we connect. We give you the view across all of them."         |
+| **Notion/Confluence** | "Documentation stores what you write. We capture what happens across every tool."               |
+| **Mem0**              | "Mem0 lets AI write to memory. We let AI propose — you approve."                                |
 
 ---
 
@@ -574,6 +603,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 ### Tone: Direct, Human, Evidence-Backed
 
 **Do:**
+
 - Lead with the problem the user actually feels
 - Use plain language — no jargon, no buzzwords
 - Back every claim with evidence or specific numbers
@@ -582,6 +612,7 @@ Not prompt engineers, agent builders, or workflow enthusiasts (the loud 20% who'
 - Use the four enemies vocabulary (Amnesia, Babysitting, Hallucination, Human API)
 
 **Don't:**
+
 - Call IntegrateWise an "Operating System" or "Platform" (DECISION 23)
 - Use "Capability Fabric" in customer-facing language
 - Promise AI autonomy — always emphasize human approval
@@ -631,13 +662,13 @@ OUTCOME     You tell it once. It remembers. It follows through. It finishes the 
 
 ### Frustration → What IntegrateWise Does
 
-| What he says | What IntegrateWise does |
-|--------------|------------------------|
-| "Remember what I told you." | Briefed once, it holds — governed memory on the Spine |
-| "Don't make me repeat myself." | Context persists across sessions, tools, and AIs |
-| "Don't make things up." | Answers are grounded in the Spine (verified truth), with evidence |
-| "Finish the work." | The Twin follows through to completion, asking approval before acting |
-| "Stop making me the glue." | Connect once; your tools talk through the Spine |
+| What he says                   | What IntegrateWise does                                               |
+| ------------------------------ | --------------------------------------------------------------------- |
+| "Remember what I told you."    | Briefed once, it holds — governed memory on the Spine                 |
+| "Don't make me repeat myself." | Context persists across sessions, tools, and AIs                      |
+| "Don't make things up."        | Answers are grounded in the Spine (verified truth), with evidence     |
+| "Finish the work."             | The Twin follows through to completion, asking approval before acting |
+| "Stop making me the glue."     | Connect once; your tools talk through the Spine                       |
 
 ---
 

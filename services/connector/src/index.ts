@@ -54,41 +54,29 @@ const CONNECTOR_INFO = {
   ],
 };
 
-function createForwardRequest(
-  url: string,
-  request: Request
-): Request {
+function createForwardRequest(url: string, request: Request): Request {
   return new Request(url, {
     method: request.method,
     headers: request.headers,
-    body:
-      request.method !== "GET" && request.method !== "HEAD"
-        ? request.body
-        : undefined,
+    body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
   });
 }
 
 export default {
-  async fetch(
-    request: Request,
-    env: Env,
-    ctx: ExecutionContext
-  ): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const pathname = url.pathname;
 
     if (pathname === "/" || pathname === "/health") {
-      return new Response(
-        JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }),
-        { headers: { "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }), {
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     if (pathname === "/api/v1/connector" && request.method === "GET") {
-      return new Response(
-        JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }),
-        { headers: { "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }), {
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     if (pathname.startsWith("/internal/")) {
@@ -107,16 +95,12 @@ export default {
 
     if (pathname === "/api/v1/loader" || pathname.startsWith("/api/v1/loader/")) {
       if (!env.LOADER) {
-        return new Response(
-          JSON.stringify({ error: "LOADER not bound" }),
-          {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
+        return new Response(JSON.stringify({ error: "LOADER not bound" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
       }
-      const loaderPath =
-        pathname.replace(/^\/api\/v1\/loader/, "/internal") || "/internal";
+      const loaderPath = pathname.replace(/^\/api\/v1\/loader/, "/internal") || "/internal";
       const loaderUrl = new URL(`http://loader${loaderPath}`);
       return env.LOADER.fetch(createForwardRequest(loaderUrl.toString(), request));
     }
@@ -140,13 +124,10 @@ export default {
 
     if (isMcpRoute) {
       if (!env.MCP) {
-        return new Response(
-          JSON.stringify({ error: "MCP not bound" }),
-          {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
+        return new Response(JSON.stringify({ error: "MCP not bound" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
       }
       const mcpUrl = new URL(mcpPath, "http://mcp-connector").toString();
       return env.MCP.fetch(createForwardRequest(mcpUrl, request));
@@ -159,13 +140,10 @@ export default {
       pathname.startsWith("/upload/")
     ) {
       if (!env.STORE) {
-        return new Response(
-          JSON.stringify({ error: "STORE not bound" }),
-          {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
+        return new Response(JSON.stringify({ error: "STORE not bound" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
       }
       return env.STORE.fetch(createForwardRequest(request.url, request));
     }
@@ -184,13 +162,10 @@ export default {
         const tenantId = request.headers.get("x-tenant-id") || body.tenant_id;
 
         if (!env.LOADER) {
-          return new Response(
-            JSON.stringify({ error: "LOADER not bound for execute" }),
-            {
-              status: 500,
-              headers: { "Content-Type": "application/json" },
-            }
-          );
+          return new Response(JSON.stringify({ error: "LOADER not bound for execute" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
         }
 
         const execUrl = new URL(
@@ -206,8 +181,7 @@ export default {
         const resultData = await result.json().catch(() => ({ status: "executed" }));
 
         if (env.PIPELINE_QUEUE) {
-          const traceId =
-            request.headers.get("x-correlation-id") || crypto.randomUUID();
+          const traceId = request.headers.get("x-correlation-id") || crypto.randomUUID();
           await env.PIPELINE_QUEUE.send({
             stage: "analyze",
             tenant_id: tenantId,
@@ -237,55 +211,41 @@ export default {
         );
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "Execution failed";
-        return new Response(
-          JSON.stringify({ error: "Execution failed", message }),
-          {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
+        return new Response(JSON.stringify({ error: "Execution failed", message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
       }
     }
 
     if (pathname === "/nango/webhook" && request.method === "POST") {
       if (!env.LOADER) {
-        return new Response(
-          JSON.stringify({ error: "LOADER not bound for webhook" }),
-          {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          }
-        );
+        return new Response(JSON.stringify({ error: "LOADER not bound for webhook" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
       }
       return env.LOADER.fetch(createForwardRequest(request.url, request));
     }
 
     // Default: loader handles webhooks, connectors, OAuth, manual uploads
     if (!env.LOADER) {
-      return new Response(
-        JSON.stringify({ error: "LOADER not bound", path: pathname }),
-        {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      return new Response(JSON.stringify({ error: "LOADER not bound", path: pathname }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     return env.LOADER.fetch(createForwardRequest(request.url, request));
   },
 
-  async scheduled(
-    event: ScheduledEvent,
-    env: Env,
-    _ctx: ExecutionContext
-  ): Promise<void> {
+  async scheduled(event: ScheduledEvent, env: Env, _ctx: ExecutionContext): Promise<void> {
     if (!env.LOADER) {
       console.warn("[Connector] Skipping scheduled job: LOADER binding missing");
       return;
     }
 
     const baseUrl = `http://loader${
-      new URL(event.cron || "").pathname.replace(/^\/api\/v1\/loader/, "/internal") ||
-      "/internal"
+      new URL(event.cron || "").pathname.replace(/^\/api\/v1\/loader/, "/internal") || "/internal"
     }`;
     await env.LOADER.fetch(createForwardRequest(baseUrl, new Request(baseUrl)));
   },

@@ -6,8 +6,23 @@
   "spine_entities": [
     {
       "entity_type": "spine_organizations",
-      "required_columns": ["id", "tenant_id", "name", "legal_name", "status", "created_at", "updated_at"],
-      "optional_columns": ["industry", "region", "size_band", "founded_date", "parent_organization_id", "strategic_priority"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "legal_name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "industry",
+        "region",
+        "size_band",
+        "founded_date",
+        "parent_organization_id",
+        "strategic_priority"
+      ],
       "default_filters": {
         "status": "active",
         "tenant_id": "$tenant_id"
@@ -15,8 +30,22 @@
     },
     {
       "entity_type": "spine_teams",
-      "required_columns": ["id", "tenant_id", "organization_id", "name", "team_type", "status", "created_at"],
-      "optional_columns": ["parent_team_id", "lead_person_id", "mission", "headcount", "budget_usd"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "organization_id",
+        "name",
+        "team_type",
+        "status",
+        "created_at"
+      ],
+      "optional_columns": [
+        "parent_team_id",
+        "lead_person_id",
+        "mission",
+        "headcount",
+        "budget_usd"
+      ],
       "default_filters": {
         "status": "active",
         "tenant_id": "$tenant_id"
@@ -24,8 +53,23 @@
     },
     {
       "entity_type": "spine_persons",
-      "required_columns": ["id", "tenant_id", "primary_organization_id", "display_name", "email", "role", "status"],
-      "optional_columns": ["title", "department", "reports_to_id", "start_date", "timezone", "location"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "primary_organization_id",
+        "display_name",
+        "email",
+        "role",
+        "status"
+      ],
+      "optional_columns": [
+        "title",
+        "department",
+        "reports_to_id",
+        "start_date",
+        "timezone",
+        "location"
+      ],
       "default_filters": {
         "status": "active",
         "tenant_id": "$tenant_id"
@@ -33,8 +77,24 @@
     },
     {
       "entity_type": "spine_objectives",
-      "required_columns": ["id", "tenant_id", "organization_id", "title", "objective_type", "status", "priority", "target_date"],
-      "optional_columns": ["parent_objective_id", "owner_team_id", "owner_person_id", "progress_pct", "key_results", "strategic_theme"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "organization_id",
+        "title",
+        "objective_type",
+        "status",
+        "priority",
+        "target_date"
+      ],
+      "optional_columns": [
+        "parent_objective_id",
+        "owner_team_id",
+        "owner_person_id",
+        "progress_pct",
+        "key_results",
+        "strategic_theme"
+      ],
       "default_filters": {
         "status": "in [active, at_risk, on_track, completed]",
         "tenant_id": "$tenant_id"
@@ -42,16 +102,47 @@
     },
     {
       "entity_type": "spine_outcomes",
-      "required_columns": ["id", "tenant_id", "objective_id", "title", "outcome_type", "status", "achieved_date", "value"],
-      "optional_columns": ["measurement_unit", "evidence_url", "contributing_team_id", "contributing_person_id", "impact_score"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "objective_id",
+        "title",
+        "outcome_type",
+        "status",
+        "achieved_date",
+        "value"
+      ],
+      "optional_columns": [
+        "measurement_unit",
+        "evidence_url",
+        "contributing_team_id",
+        "contributing_person_id",
+        "impact_score"
+      ],
       "default_filters": {
         "tenant_id": "$tenant_id"
       }
     },
     {
       "entity_type": "spine_projects",
-      "required_columns": ["id", "tenant_id", "organization_id", "title", "project_type", "status", "start_date", "target_end_date"],
-      "optional_columns": ["owner_team_id", "owner_person_id", "budget_usd", "progress_pct", "priority", "health_status"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "organization_id",
+        "title",
+        "project_type",
+        "status",
+        "start_date",
+        "target_end_date"
+      ],
+      "optional_columns": [
+        "owner_team_id",
+        "owner_person_id",
+        "budget_usd",
+        "progress_pct",
+        "priority",
+        "health_status"
+      ],
       "default_filters": {
         "status": "in [planning, active, at_risk, on_hold, completed]",
         "tenant_id": "$tenant_id"
@@ -59,8 +150,22 @@
     },
     {
       "entity_type": "spine_decisions",
-      "required_columns": ["id", "tenant_id", "title", "decision_type", "status", "decision_date", "decision_maker_id"],
-      "optional_columns": ["context", "alternatives_considered", "expected_outcome", "review_date", "stakeholder_ids"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "title",
+        "decision_type",
+        "status",
+        "decision_date",
+        "decision_maker_id"
+      ],
+      "optional_columns": [
+        "context",
+        "alternatives_considered",
+        "expected_outcome",
+        "review_date",
+        "stakeholder_ids"
+      ],
       "default_filters": {
         "status": "in [pending, approved, rejected, deferred, implemented]",
         "tenant_id": "$tenant_id"
@@ -68,8 +173,22 @@
     },
     {
       "entity_type": "spine_assets",
-      "required_columns": ["id", "tenant_id", "organization_id", "asset_type", "name", "status", "value_usd"],
-      "optional_columns": ["owner_team_id", "acquisition_date", "depreciation_schedule", "location", "criticality"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "organization_id",
+        "asset_type",
+        "name",
+        "status",
+        "value_usd"
+      ],
+      "optional_columns": [
+        "owner_team_id",
+        "acquisition_date",
+        "depreciation_schedule",
+        "location",
+        "criticality"
+      ],
       "default_filters": {
         "status": "active",
         "tenant_id": "$tenant_id"
@@ -77,8 +196,22 @@
     },
     {
       "entity_type": "spine_capabilities",
-      "required_columns": ["id", "tenant_id", "organization_id", "name", "capability_type", "status", "maturity_level"],
-      "optional_columns": ["owner_team_id", "dependencies", "related_objective_id", "investment_usd", "roi_score"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "organization_id",
+        "name",
+        "capability_type",
+        "status",
+        "maturity_level"
+      ],
+      "optional_columns": [
+        "owner_team_id",
+        "dependencies",
+        "related_objective_id",
+        "investment_usd",
+        "roi_score"
+      ],
       "default_filters": {
         "status": "active",
         "tenant_id": "$tenant_id"
@@ -88,8 +221,23 @@
   "memory_types": [
     {
       "memory_table": "memory_health",
-      "required_columns": ["id", "tenant_id", "entity_type", "entity_id", "score", "score_label", "recorded_at", "source"],
-      "optional_columns": ["reasoning", "contributing_factors", "trend_direction", "previous_score", "alert_threshold"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_type",
+        "entity_id",
+        "score",
+        "score_label",
+        "recorded_at",
+        "source"
+      ],
+      "optional_columns": [
+        "reasoning",
+        "contributing_factors",
+        "trend_direction",
+        "previous_score",
+        "alert_threshold"
+      ],
       "default_filters": {
         "entity_type": "in [organization, team, project, objective]",
         "tenant_id": "$tenant_id"
@@ -98,8 +246,25 @@
     },
     {
       "memory_table": "memory_risk",
-      "required_columns": ["id", "tenant_id", "entity_type", "entity_id", "risk_level", "risk_category", "probability", "impact", "recorded_at"],
-      "optional_columns": ["description", "mitigation_plan", "owner_id", "review_date", "status", "related_objective_id"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_type",
+        "entity_id",
+        "risk_level",
+        "risk_category",
+        "probability",
+        "impact",
+        "recorded_at"
+      ],
+      "optional_columns": [
+        "description",
+        "mitigation_plan",
+        "owner_id",
+        "review_date",
+        "status",
+        "related_objective_id"
+      ],
       "default_filters": {
         "entity_type": "in [organization, team, project, objective, decision]",
         "status": "in [open, monitoring, mitigated, escalated]",
@@ -109,8 +274,23 @@
     },
     {
       "memory_table": "memory_forecast",
-      "required_columns": ["id", "tenant_id", "entity_type", "entity_id", "metric_name", "forecasted_value", "forecast_date", "recorded_at"],
-      "optional_columns": [ "confidence_interval_lower", "confidence_interval_upper", "scenario", "methodology", "historical_actual" ],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_type",
+        "entity_id",
+        "metric_name",
+        "forecasted_value",
+        "forecast_date",
+        "recorded_at"
+      ],
+      "optional_columns": [
+        "confidence_interval_lower",
+        "confidence_interval_upper",
+        "scenario",
+        "methodology",
+        "historical_actual"
+      ],
       "default_filters": {
         "entity_type": "in [organization, team, project, objective]",
         "tenant_id": "$tenant_id"
@@ -119,8 +299,23 @@
     },
     {
       "memory_table": "memory_signals",
-      "required_columns": ["id", "tenant_id", "signal_type", "severity", "source_entity_type", "source_entity_id", "message", "recorded_at"],
-      "optional_columns": ["context", "recommended_action", "acknowledged_at", "acknowledged_by_id", "related_objective_id"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "signal_type",
+        "severity",
+        "source_entity_type",
+        "source_entity_id",
+        "message",
+        "recorded_at"
+      ],
+      "optional_columns": [
+        "context",
+        "recommended_action",
+        "acknowledged_at",
+        "acknowledged_by_id",
+        "related_objective_id"
+      ],
       "default_filters": {
         "severity": "in [high, critical]",
         "tenant_id": "$tenant_id"
@@ -129,8 +324,24 @@
     },
     {
       "memory_table": "memory_knowledge",
-      "required_columns": ["id", "tenant_id", "knowledge_type", "topic", "entity_type", "entity_id", "content", "recorded_at"],
-      "optional_columns": ["source", "confidence", "author_id", "tags", "related_decision_id", "access_level"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "knowledge_type",
+        "topic",
+        "entity_type",
+        "entity_id",
+        "content",
+        "recorded_at"
+      ],
+      "optional_columns": [
+        "source",
+        "confidence",
+        "author_id",
+        "tags",
+        "related_decision_id",
+        "access_level"
+      ],
       "default_filters": {
         "access_level": "in [executive, all]",
         "tenant_id": "$tenant_id"

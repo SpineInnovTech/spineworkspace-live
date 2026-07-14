@@ -225,13 +225,21 @@ async function resolveSchemaForTenant(
   try {
     let schema: Record<string, any> | null = null;
     if (_env.SCHEMA_CACHE) {
-      const raw = await accessor.getCachedSchema(_tenantId, _department || "BIZOPS", _industry ?? "default");
+      const raw = await accessor.getCachedSchema(
+        _tenantId,
+        _department || "BIZOPS",
+        _industry ?? "default"
+      );
       schema = raw ? { ...(raw as any), tenant_id: _tenantId } : null;
     }
 
     // If not in cache, resolve from config
     if (!schema) {
-      const raw = await accessor.resolveSchema(_tenantId, _department || "BIZOPS", _industry ?? "default");
+      const raw = await accessor.resolveSchema(
+        _tenantId,
+        _department || "BIZOPS",
+        _industry ?? "default"
+      );
       schema = raw ? { ...(raw as any), tenant_id: _tenantId } : null;
     }
 
@@ -1154,7 +1162,10 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     const analysisResult: any = {
       signal_id: signalId,
       recommended_action: { type: "notify_user" },
-      analysis: { confidence: 0.5, reasoning: "SignalAnalyzer not configured; using default fallback." },
+      analysis: {
+        confidence: 0.5,
+        reasoning: "SignalAnalyzer not configured; using default fallback.",
+      },
       requires_approval: false,
       auto_execute: false,
     };

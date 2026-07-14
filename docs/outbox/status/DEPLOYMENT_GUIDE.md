@@ -50,6 +50,7 @@ doppler secrets set N8N_WEBHOOK_SECRET "your-secret"
 ```
 
 **Get Supabase credentials:**
+
 1. Go to [supabase.com](https://supabase.com) dashboard
 2. Project Settings → API
 3. Copy Project URL and anon key
@@ -115,12 +116,14 @@ All should show `rls_enabled = true`.
 ### 3.1 Configure OAuth Providers
 
 **Google OAuth:**
+
 1. [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → Credentials
 2. Create OAuth client ID (Web application)
 3. Authorized redirect URI: `https://your-project.supabase.co/auth/v1/callback`
 4. Copy Client ID and Secret
 
 **GitHub OAuth:**
+
 1. GitHub Settings → Developer settings → OAuth Apps
 2. New OAuth App
 3. Authorization callback URL: `https://your-project.supabase.co/auth/v1/callback`
@@ -236,16 +239,18 @@ doppler run -- npm run build
 ### Verify Database
 
 Check Supabase Dashboard → Table Editor:
+
 - Records appear in `profiles` after signup
 - Records appear in `spine_entities` when created
 
 ### Check RLS
 
 Try accessing data without auth:
+
 ```javascript
-fetch('https://your-project.supabase.co/rest/v1/spine_entities', {
-  headers: { 'apikey': 'anon-key' }
-})
+fetch("https://your-project.supabase.co/rest/v1/spine_entities", {
+  headers: { apikey: "anon-key" },
+});
 // Should return empty array
 ```
 

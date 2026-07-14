@@ -1,6 +1,6 @@
 /**
  * @integratewise/sdk/accounts — Account & Organization Management
- * 
+ *
  * Provides account/organization access, user management, and role administration.
  */
 
@@ -20,12 +20,14 @@ export interface AccountsClient {
   updateAccount(accountId: string, data: Partial<Account>): Promise<Account>;
 
   /** List users in account */
-  listUsers(accountId: string): Promise<Array<{
-    userId: string;
-    email: string;
-    roles: string[];
-    status: "active" | "invited" | "disabled";
-  }>>;
+  listUsers(accountId: string): Promise<
+    Array<{
+      userId: string;
+      email: string;
+      roles: string[];
+      status: "active" | "invited" | "disabled";
+    }>
+  >;
 
   /** Add user to account */
   addUser(accountId: string, email: string, roles: string[]): Promise<void>;
@@ -37,14 +39,20 @@ export interface AccountsClient {
   updateUserRoles(accountId: string, userId: string, roles: string[]): Promise<void>;
 
   /** List roles available in account */
-  listRoles(accountId: string): Promise<Array<{
-    id: string;
-    name: string;
-    permissions: string[];
-  }>>;
+  listRoles(accountId: string): Promise<
+    Array<{
+      id: string;
+      name: string;
+      permissions: string[];
+    }>
+  >;
 
   /** Create custom role */
-  createRole(accountId: string, name: string, permissions: string[]): Promise<{
+  createRole(
+    accountId: string,
+    name: string,
+    permissions: string[]
+  ): Promise<{
     id: string;
     name: string;
   }>;
@@ -53,15 +61,20 @@ export interface AccountsClient {
   hasPermission(accountId: string, permission: string): Promise<boolean>;
 
   /** Get API keys for account */
-  listApiKeys(accountId: string): Promise<Array<{
-    id: string;
-    name: string;
-    lastUsedAt?: number;
-    createdAt: number;
-  }>>;
+  listApiKeys(accountId: string): Promise<
+    Array<{
+      id: string;
+      name: string;
+      lastUsedAt?: number;
+      createdAt: number;
+    }>
+  >;
 
   /** Create new API key */
-  createApiKey(accountId: string, name: string): Promise<{
+  createApiKey(
+    accountId: string,
+    name: string
+  ): Promise<{
     id: string;
     secret: string;
   }>;

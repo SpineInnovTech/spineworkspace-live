@@ -9,6 +9,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 ## Customer Success
 
 ### Daily pain
+
 - Open CRM, support, billing, and chat before the first standup
 - Manually assemble account health from scattered sources
 - Prepare QBRs over 4+ hours of copy-paste work
@@ -16,6 +17,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Loses context when an account transfers to another CSM
 
 ### What IntegrateWise delivers
+
 - One account view with relationship history, commitments, health signals, and next actions
 - Meeting brief prepared before the user opens it
 - Silent signal on account risk with supporting evidence
@@ -23,12 +25,14 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Handover context that travels with the account, not the person
 
 ### Measurable shifts
+
 - QBR prep:Hours → minutes
 - Time-to-risk visibility: multi-system ritual → one Workbench check
 - Handover time: manual file assembly → transfer-ready context
 - Expansion capture: signals across usage, tickets, billing, conversation → one decision
 
 ### Key proof points
+
 - Designed for multi-system account health
 - Twin prepares, user decides
 - Every prepared item is reviewable before it executes
@@ -38,6 +42,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 ## Sales
 
 ### Daily pain
+
 - Lost thread between discovery call, demo, proposal, and legal review
 - Champion goes quiet; no unified signal across email, CRM, and calendar
 - Renewal or upsell opportunity visible in finance but not in CRM
@@ -45,6 +50,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Forecast adjustments made without the operational evidence
 
 ### What IntegrateWise delivers
+
 - One pipeline view that respects revenue stageswhile keeping operational truth
 - Signal when a deal goes silent or budget language shifts
 - Renewal or expansion indicators surfaced across contracts, usage, and conversations
@@ -52,12 +58,14 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Approval trail if exec updates, outreach, or proposals should go out
 
 ### Measurable shifts
+
 - Forecast accuracy: disconnected signals → evidence-backed stage
 - Cycle time from signal to outreach: manual search → Twin-prepared draft
 - Win rate: missed expansion → surfaced before QBR
 - Rep capacity: prep time reclaimed for selling
 
 ### Key proof points
+
 - Context follows the deal, not the CRM record alone
 - AI proposes outreach and next steps; human approves
 - Compliance-visible governance on any customer-facing action
@@ -67,6 +75,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 ## RevOps / Operations
 
 ### Daily pain
+
 - Dashboards built by the last engineer; stale the moment someone leaves
 - Reporting pulls from multiple sources with manual reconciliation
 - Workflow logic lives in the engineer’s head, not in a reusable contract
@@ -74,6 +83,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Every “simple” integration becomes a project
 
 ### What IntegrateWise delivers
+
 - Unified, governed truth across connected tools
 - Entity360 that normalizes field meaningwithout changing source ownership
 - Twin reasoning over assembled context instead of manual spreadsheets
@@ -81,12 +91,14 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Swappable connectors and models without changing product logic
 
 ### Measurable shifts
+
 - Reporting latency: hours → minutes
 - Duplicate recovery time: manual cleanup → governed resolution with human review
 - Integration backlog: project queue → connector enable toggle
 - Data trust: “version 3 of the dashboard” → single source with provenance
 
 ### Key proof points
+
 - Your tools stay. Your data stays. IntegrateWise connects the truth.
 - No model owns your operational truth.
 - Every field carries source attribution and confidence.
@@ -96,6 +108,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 ## Engineering / Platform
 
 ### Daily pain
+
 - Point-to-point integrations multiply as the company grows
 - Each team rebuilds auth, normalization, error handling, and retry logic
 - Lock-in to a vendor’s model, credential model, or experience layer
@@ -103,6 +116,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Observability split across infrastructure and business outcomes
 
 ### What IntegrateWise delivers
+
 - Connector path: connect once, hydrate forever
 - Capability Contract layer keeps business logic out of infrastructure code
 - Governance gates before execution, not after
@@ -110,12 +124,14 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Audit trail by design: proposal, approval, execution, sync, promotion
 
 ### Measurable shifts
+
 - Integration effort: weeks per system → enable toggle per system
 - Incident response: hunting across logs → Timeline event ancestry
 - Compliance surface area: bolt-on → built-in via pre/post proposal gates
 - Cognitive load: build and maintain → use and govern
 
 ### Key proof points
+
 - No connector ever writes directly to the Spine.
 - Every byte has an owner. Every store has a purpose.
 - No product plane depends on a provider primitive.
@@ -125,6 +141,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 ## Founder / Executive
 
 ### Daily pain
+
 - Walking into a board or board review without a unified view
 - Churn or renewal risk discovered in a late Slack DM
 - Team context buried in tools, not available at the decision layer
@@ -132,6 +149,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Institutional knowledge that leaves with the people
 
 ### What IntegrateWise delivers
+
 - One surface for customers, revenue, product, finance, hiring, and commitments
 - Signal on what changed before it becomes a crisis
 - Memory that compounds and travels across every AI and tool
@@ -139,12 +157,14 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Continuity that survives org changes
 
 ### Measurable shifts
+
 - Decision latency: chased status → grounded signal with evidence
 - Risk exposure: surprise events → proactive intelligence
 - Retention of knowledge: people-dependent → platform-compounding
 - AI accountability: session-based guesswork → governed, audited execution
 
 ### Key proof points
+
 - Truth you own.
 - AI you rent.
 - Approval in between.

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { AlertCircle, Zap, ArrowRight } from 'lucide-react';
-import type { DataQityStatus } from '../foundation/metric-engine';
+import React from "react";
+import { AlertCircle, Zap, ArrowRight } from "lucide-react";
+import type { DataQityStatus } from "../foundation/metric-engine";
 
 interface DataGapPromptProps {
   status: DataQityStatus;
@@ -10,16 +10,12 @@ interface DataGapPromptProps {
   compact?: boolean;
 }
 
-export function DataGapPrompt({
-  status,
-  onConnectClick,
-  compact = false,
-}: DataGapPromptProps) {
+export function DataGapPrompt({ status, onConnectClick, compact = false }: DataGapPromptProps) {
   if (status.overall_score >= 80 && status.actionable_gaps.length === 0) {
     return null; // Data is good, no prompt needed
   }
 
-  const criticalGaps = status.actionable_gaps.filter(g => g.impact === 'high');
+  const criticalGaps = status.actionable_gaps.filter((g) => g.impact === "high");
 
   if (compact) {
     return (
@@ -29,10 +25,10 @@ export function DataGapPrompt({
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
               {status.missing_critical_fields.length} data source
-              {status.missing_critical_fields.length > 1 ? 's' : ''} needed
+              {status.missing_critical_fields.length > 1 ? "s" : ""} needed
             </p>
             <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
-              {status.actionable_gaps.map(g => g.connector_needed).join(', ')}
+              {status.actionable_gaps.map((g) => g.connector_needed).join(", ")}
             </p>
           </div>
         </div>
@@ -50,7 +46,7 @@ export function DataGapPrompt({
           </h3>
           <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
             {status.missing_critical_fields.length} data source
-            {status.missing_critical_fields.length > 1 ? 's' : ''} missing
+            {status.missing_critical_fields.length > 1 ? "s" : ""} missing
           </p>
         </div>
       </div>
@@ -69,8 +65,8 @@ export function DataGapPrompt({
                   {gap.field_name}
                 </p>
                 <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                  Add {gap.connector_needed} to unlock{' '}
-                  {gap.metric_unlocks.length} metric{gap.metric_unlocks.length > 1 ? 's' : ''}
+                  Add {gap.connector_needed} to unlock {gap.metric_unlocks.length} metric
+                  {gap.metric_unlocks.length > 1 ? "s" : ""}
                 </p>
               </div>
             </div>

@@ -27,10 +27,7 @@ import {
   ADAPTIVE_SCHEMA_PRESERVED_FIELDS,
   clearResolvedAdaptiveSchemaCache,
 } from "./adaptive-schema.js";
-import {
-  observeAdaptiveSchemaFields,
-  type SchemaUpdaterEnv,
-} from "./schema-updater.js";
+import { observeAdaptiveSchemaFields, type SchemaUpdaterEnv } from "./schema-updater.js";
 
 /**
  * Semantic role of a field. Signal/insight engines key off the ROLE, not the name,
@@ -249,9 +246,7 @@ export const MERGE_FIELD_REGISTRY: MergeFieldDefinition[] = [
 
 // ── Lookup helpers ───────────────────────────────────────────────────────────
 
-function buildIndex(
-  registry: MergeFieldDefinition[]
-): Map<string, MergeFieldDefinition[]> {
+function buildIndex(registry: MergeFieldDefinition[]): Map<string, MergeFieldDefinition[]> {
   const byEntity = new Map<string, MergeFieldDefinition[]>();
   for (const def of registry) {
     const list = byEntity.get(def.entityType) || [];

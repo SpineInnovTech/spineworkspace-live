@@ -5,6 +5,7 @@ Complete documentation for AI models, agents, and insights throughout the Integr
 ## Overview
 
 The application now has comprehensive AI integration providing:
+
 - Real-time metric insights and analysis
 - Predictive forecasting and trends
 - AI-powered recommendations
@@ -46,21 +47,21 @@ The application now has comprehensive AI integration providing:
 ### Using AI Insights in a Component
 
 ```tsx
-import { useWorkbenchAI } from '@/lib/hooks/useWorkbenchAI'
-import { AIMetricCard } from '@/components/workbench/ai-metric-card'
+import { useWorkbenchAI } from "@/lib/hooks/useWorkbenchAI";
+import { AIMetricCard } from "@/components/workbench/ai-metric-card";
 
 export function MyWorkbench() {
   const { insights, recommendations, analysis } = useWorkbenchAI({
-    workbench: 'customer-success',
+    workbench: "customer-success",
     metricContext: {
-      'nrr': { current: 108, trend: 2.5 },
-      'health-score': { current: 78, trend: -1.2 },
+      nrr: { current: 108, trend: 2.5 },
+      "health-score": { current: 78, trend: -1.2 },
     },
-  })
+  });
 
   return (
     <div>
-      {insights.map(insight => (
+      {insights.map((insight) => (
         <div key={insight.id}>
           <h3>{insight.title}</h3>
           <p>{insight.description}</p>
@@ -75,56 +76,60 @@ export function MyWorkbench() {
         showRecommendations={true}
       />
     </div>
-  )
+  );
 }
 ```
 
 ### Using AI Agent
 
 ```tsx
-import { useAIAgent } from '@/lib/hooks/useAIAgent'
+import { useAIAgent } from "@/lib/hooks/useAIAgent";
 
 export function AIAssistant() {
   const { messages, sendMessage, isLoading } = useAIAgent({
-    workbench: 'customer-success',
-  })
+    workbench: "customer-success",
+  });
 
   return (
     <div>
-      {messages.map(msg => (
+      {messages.map((msg) => (
         <div key={msg.id}>{msg.content}</div>
       ))}
       <input
-        onKeyDown={e => e.key === 'Enter' && sendMessage(e.currentTarget.value)}
+        onKeyDown={(e) => e.key === "Enter" && sendMessage(e.currentTarget.value)}
         placeholder="Ask the AI agent..."
       />
     </div>
-  )
+  );
 }
 ```
 
 ### Displaying Predictions
 
 ```tsx
-import { useWorkbenchAI } from '@/lib/hooks/useWorkbenchAI'
+import { useWorkbenchAI } from "@/lib/hooks/useWorkbenchAI";
 
 export function PredictionDisplay() {
   const { predictions, generatePredictions } = useWorkbenchAI({
-    workbench: 'sales-operations',
-    metricContext: { /* ... */ },
-  })
+    workbench: "sales-operations",
+    metricContext: {
+      /* ... */
+    },
+  });
 
   return (
     <div>
       <button onClick={generatePredictions}>Generate Forecast</button>
       {Object.entries(predictions).map(([key, pred]) => (
         <div key={key}>
-          <p>{pred.metric}: {pred.current} → {pred.predicted}</p>
+          <p>
+            {pred.metric}: {pred.current} → {pred.predicted}
+          </p>
           <p>Confidence: {(pred.confidence * 100).toFixed(0)}%</p>
         </div>
       ))}
     </div>
-  )
+  );
 }
 ```
 
@@ -136,25 +141,27 @@ Comprehensive AI integration for workbenches.
 
 ```ts
 const {
-  insights,           // AIInsight[]
-  recommendations,    // Record<string, string[]>
-  analysis,          // string
-  predictions,       // Record<string, any>
-  isLoading,         // boolean
-  error,             // string | null
-  generateAnalysis,  // (focusArea?: string) => Promise<string>
+  insights, // AIInsight[]
+  recommendations, // Record<string, string[]>
+  analysis, // string
+  predictions, // Record<string, any>
+  isLoading, // boolean
+  error, // string | null
+  generateAnalysis, // (focusArea?: string) => Promise<string>
   generatePredictions, // () => Promise<Record<string, any>>
-  hasInsights,       // boolean
-  hasAnalysis,       // boolean
-  hasPredictions,    // boolean
+  hasInsights, // boolean
+  hasAnalysis, // boolean
+  hasPredictions, // boolean
 } = useWorkbenchAI({
-  workbench: 'customer-success',
-  metricContext: { /* metrics data */ },
+  workbench: "customer-success",
+  metricContext: {
+    /* metrics data */
+  },
   enableAnalysis: true,
   enablePredictions: true,
   enableRecommendations: true,
   refreshInterval: 60000,
-})
+});
 ```
 
 ### useAIInsights
@@ -163,15 +170,17 @@ Generate insights from metric context.
 
 ```ts
 const {
-  insights,     // AIInsight[]
-  isLoading,    // boolean
-  error,        // Error | null
-  refetch,      // () => void
+  insights, // AIInsight[]
+  isLoading, // boolean
+  error, // Error | null
+  refetch, // () => void
 } = useAIInsights(
   {
-    workbench: 'customer-success',
-    context: { /* metrics */ },
-    metricType: 'health-score',
+    workbench: "customer-success",
+    context: {
+      /* metrics */
+    },
+    metricType: "health-score",
     includeRecommendations: true,
     includePredictions: true,
   },
@@ -180,7 +189,7 @@ const {
     refetchInterval: 60000,
     staleTime: 30000,
   }
-)
+);
 ```
 
 ### useAIAgent
@@ -189,17 +198,17 @@ Chat interface with AI agent.
 
 ```ts
 const {
-  messages,        // Message[]
-  isLoading,       // boolean
-  error,           // string | null
-  sendMessage,     // (msg: string) => Promise<Message>
-  clearMessages,   // () => void
+  messages, // Message[]
+  isLoading, // boolean
+  error, // string | null
+  sendMessage, // (msg: string) => Promise<Message>
+  clearMessages, // () => void
   retryLastMessage, // () => Promise<void>
 } = useAIAgent({
-  workbench: 'customer-success',
+  workbench: "customer-success",
   onMessageReceived: (msg) => console.log(msg),
   onError: (err) => console.error(err),
-})
+});
 ```
 
 ## API Reference
@@ -209,6 +218,7 @@ const {
 Generate AI insights from metrics.
 
 **Request:**
+
 ```json
 {
   "workbench": "customer-success",
@@ -220,6 +230,7 @@ Generate AI insights from metrics.
 ```
 
 **Response:**
+
 ```json
 [
   {
@@ -240,10 +251,13 @@ Generate AI insights from metrics.
 Stream AI analysis response.
 
 **Request:**
+
 ```json
 {
   "workbench": "customer-success",
-  "context": { /* metrics */ },
+  "context": {
+    /* metrics */
+  },
   "focusArea": "account health"
 }
 ```
@@ -255,16 +269,20 @@ Stream AI analysis response.
 Generate predictions and forecasts.
 
 **Request:**
+
 ```json
 {
   "workbench": "sales-operations",
-  "context": { /* historical data */ },
+  "context": {
+    /* historical data */
+  },
   "timeframe": "1month",
   "confidenceThreshold": 0.7
 }
 ```
 
 **Response:**
+
 ```json
 {
   "predictions": [
@@ -289,6 +307,7 @@ Generate predictions and forecasts.
 Get AI recommendations for a metric.
 
 **Response:**
+
 ```json
 {
   "recommendations": [
@@ -304,6 +323,7 @@ Get AI recommendations for a metric.
 Chat with AI agent.
 
 **Request:**
+
 ```json
 {
   "workbench": "customer-success",
@@ -316,6 +336,7 @@ Chat with AI agent.
 ```
 
 **Response:**
+
 ```json
 {
   "message": "Based on your data, I identified 3 expansion opportunities...",
@@ -340,13 +361,18 @@ Enhanced metric card with AI insights.
   trend={2.5}
   threshold={100}
   thresholdType="above"
-  context={{ /* optional */ }}
+  context={
+    {
+      /* optional */
+    }
+  }
   showRecommendations={true}
   showPrediction={false}
 />
 ```
 
 **Props:**
+
 - `workbench`: Workbench name
 - `metricId`: Unique metric identifier
 - `title`: Display title
@@ -364,6 +390,7 @@ Enhanced metric card with AI insights.
 Complete example workbench with AI integration.
 
 Shows:
+
 - AI-enhanced metric cards
 - Real-time analysis
 - Predictions
@@ -380,11 +407,11 @@ Deep analysis of a specific metric.
 
 ```ts
 await analyze_metric({
-  workbench: 'customer-success',
-  metricId: 'nrr',
-  timeframe: '1month',
-  focusArea: 'enterprise segment',
-})
+  workbench: "customer-success",
+  metricId: "nrr",
+  timeframe: "1month",
+  focusArea: "enterprise segment",
+});
 ```
 
 ### get_recommendations
@@ -393,10 +420,10 @@ AI-powered recommendations.
 
 ```ts
 await get_recommendations({
-  workbench: 'sales-operations',
-  metricId: 'pipeline_coverage',
-  priorityLevel: 'high',
-})
+  workbench: "sales-operations",
+  metricId: "pipeline_coverage",
+  priorityLevel: "high",
+});
 ```
 
 ### generate_forecast
@@ -405,11 +432,11 @@ Predictive forecasting.
 
 ```ts
 await generate_forecast({
-  workbench: 'finance',
-  metricId: 'arpu',
-  forecastPeriod: '3month',
+  workbench: "finance",
+  metricId: "arpu",
+  forecastPeriod: "3month",
   includeConfidenceInterval: true,
-})
+});
 ```
 
 ### create_action_plan
@@ -418,11 +445,11 @@ Automated action plan generation.
 
 ```ts
 await create_action_plan({
-  workbench: 'customer-success',
-  objective: 'Reduce churn from 5% to 2%',
-  timeframe: '1month',
-  resources: ['CS team', 'Product'],
-})
+  workbench: "customer-success",
+  objective: "Reduce churn from 5% to 2%",
+  timeframe: "1month",
+  resources: ["CS team", "Product"],
+});
 ```
 
 ## Configuration
@@ -444,18 +471,18 @@ NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai
 AI features are controlled via feature flags in `lib/ai-features.ts`:
 
 ```ts
-import { isFeatureEnabled, updateFeatureConfig } from '@/lib/ai-features'
+import { isFeatureEnabled, updateFeatureConfig } from "@/lib/ai-features";
 
 // Check if feature is enabled
-if (isFeatureEnabled('insight_generation', userId)) {
+if (isFeatureEnabled("insight_generation", userId)) {
   // Use insights feature
 }
 
 // Enable feature for rollout
-updateFeatureConfig('insight_generation', {
+updateFeatureConfig("insight_generation", {
   enabled: true,
   rolloutPercentage: 50,
-})
+});
 ```
 
 ## Performance Considerations
@@ -472,20 +499,21 @@ All hooks provide error states:
 ```tsx
 const { insights, error, isLoading } = useWorkbenchAI({
   /* ... */
-})
+});
 
 if (error) {
-  return <div>Error: {error}</div>
+  return <div>Error: {error}</div>;
 }
 
 if (isLoading) {
-  return <div>Loading...</div>
+  return <div>Loading...</div>;
 }
 ```
 
 ## Examples
 
 See `components/workbench/examples/customer-success-with-ai.tsx` for a complete working example showing:
+
 - Multi-tab interface
 - Metric cards with insights
 - Streaming analysis
@@ -506,21 +534,26 @@ See `components/workbench/examples/customer-success-with-ai.tsx` for a complete 
 ## Troubleshooting
 
 ### "AI_GATEWAY_API_KEY is not set"
+
 Set the environment variable in your `.env.local`:
+
 ```env
 AI_GATEWAY_API_KEY=your_api_key_here
 ```
 
 ### "Unauthorized" errors
+
 Ensure you're authenticated via Clerk before making requests to AI endpoints.
 
 ### Slow responses
+
 - Check network latency to AI Gateway
 - Consider caching results longer
 - Enable streaming for large responses
 - Check model availability
 
 ### No insights generated
+
 - Verify context data is being passed correctly
 - Check feature flags in `ai-features.ts`
 - Ensure workbench name is recognized

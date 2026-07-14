@@ -33,7 +33,9 @@ app.get("/api/goals/progress", async (c) => {
     // Use entities with type 'goal' or 'metric' for goal tracking
     const goals = await c.env.DB.prepare(
       `SELECT * FROM entities WHERE tenant_id = ? AND (type = 'goal' OR category = 'goal') ORDER BY updated_at DESC`
-    ).bind(tenantId).all();
+    )
+      .bind(tenantId)
+      .all();
 
     const results = (goals.results || []).map((g: any) => {
       const metadata = g.metadata ? JSON.parse(g.metadata) : {};
@@ -69,7 +71,8 @@ app.post("/api/goals/progress", async (c) => {
 
   try {
     const goal = await c.env.DB.prepare("SELECT * FROM entities WHERE id = ? AND tenant_id = ?")
-      .bind(goalId, tenantId).first();
+      .bind(goalId, tenantId)
+      .first();
 
     if (!goal) return c.json({ error: "Goal not found" }, 404);
 
@@ -80,7 +83,9 @@ app.post("/api/goals/progress", async (c) => {
 
     await c.env.DB.prepare(
       `UPDATE entities SET metadata = ?, updated_at = ? WHERE id = ? AND tenant_id = ?`
-    ).bind(JSON.stringify(metadata), new Date().toISOString(), goalId, tenantId).run();
+    )
+      .bind(JSON.stringify(metadata), new Date().toISOString(), goalId, tenantId)
+      .run();
 
     return c.json({ success: true, data: { goalId, current, metadata } });
   } catch (err: any) {

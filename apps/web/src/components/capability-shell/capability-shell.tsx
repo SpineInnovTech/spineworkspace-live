@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import type { Capability, ExecutionContext, ExecutionResult } from '@integratewise/core/web-compat';
+import React, { useState, useEffect } from "react";
+import type { Capability, ExecutionContext, ExecutionResult } from "@integratewise/core/web-compat";
 
 interface CapabilityShellProps {
   capability: Capability;
@@ -19,31 +19,31 @@ export function CapabilityShell({
   showMetrics = false,
 }: CapabilityShellProps) {
   const [state, setState] = useState<
-    'ready' | 'processing' | 'review' | 'executing' | 'complete' | 'error'
-  >('ready');
-  const [aiRecommendation, setAiRecommendation] = useState<string>('');
+    "ready" | "processing" | "review" | "executing" | "complete" | "error"
+  >("ready");
+  const [aiRecommendation, setAiRecommendation] = useState<string>("");
   const [result, setResult] = useState<ExecutionResult | null>(null);
-  const [error, setError] = useState<string>('');
+  const [error, setError] = useState<string>("");
   const [userInput, setUserInput] = useState<Record<string, unknown>>({});
 
   /**
    * Initiates capability execution
    */
   const handleExecute = async () => {
-    setState('processing');
-    setError('');
+    setState("processing");
+    setError("");
 
     try {
       // Simulate AI processing
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
 
       // Generate mock AI recommendation
       const recommendation = generateRecommendation(capability, context);
       setAiRecommendation(recommendation);
-      setState('review');
+      setState("review");
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Execution failed');
-      setState('error');
+      setError(err instanceof Error ? err.message : "Execution failed");
+      setState("error");
     }
   };
 
@@ -51,28 +51,28 @@ export function CapabilityShell({
    * User approves AI recommendation
    */
   const handleApprove = async () => {
-    setState('executing');
+    setState("executing");
 
     try {
       // Simulate capability execution
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       const executionResult: ExecutionResult = {
         success: true,
         capabilityId: capability.id,
         output: {
-          status: 'completed',
+          status: "completed",
           timestamp: new Date(),
           recommendation: aiRecommendation,
         },
       };
 
       setResult(executionResult);
-      setState('complete');
+      setState("complete");
       onExecute?.(executionResult);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Execution failed');
-      setState('error');
+      setError(err instanceof Error ? err.message : "Execution failed");
+      setState("error");
     }
   };
 
@@ -80,8 +80,8 @@ export function CapabilityShell({
    * User rejects AI recommendation
    */
   const handleReject = () => {
-    setState('ready');
-    setAiRecommendation('');
+    setState("ready");
+    setAiRecommendation("");
   };
 
   return (
@@ -94,12 +94,14 @@ export function CapabilityShell({
           <span className="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
             {capability.domain}
           </span>
-          <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-            capability.requiresApproval
-              ? 'bg-amber-100 text-amber-800'
-              : 'bg-green-100 text-green-800'
-          }`}>
-            {capability.requiresApproval ? 'Requires Approval' : 'Auto-Execute Available'}
+          <span
+            className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+              capability.requiresApproval
+                ? "bg-amber-100 text-amber-800"
+                : "bg-green-100 text-green-800"
+            }`}
+          >
+            {capability.requiresApproval ? "Requires Approval" : "Auto-Execute Available"}
           </span>
         </div>
       </div>
@@ -120,7 +122,7 @@ export function CapabilityShell({
       </div>
 
       {/* State: Ready */}
-      {state === 'ready' && (
+      {state === "ready" && (
         <div className="space-y-4">
           <button
             onClick={handleExecute}
@@ -140,7 +142,7 @@ export function CapabilityShell({
       )}
 
       {/* State: Processing */}
-      {state === 'processing' && (
+      {state === "processing" && (
         <div className="flex items-center justify-center py-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           <span className="ml-3 text-gray-600">Processing with AI...</span>
@@ -148,7 +150,7 @@ export function CapabilityShell({
       )}
 
       {/* State: Review */}
-      {state === 'review' && (
+      {state === "review" && (
         <div className="space-y-4">
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <h3 className="font-semibold text-gray-900 mb-2">AI Recommendation</h3>
@@ -173,7 +175,7 @@ export function CapabilityShell({
       )}
 
       {/* State: Executing */}
-      {state === 'executing' && (
+      {state === "executing" && (
         <div className="flex items-center justify-center py-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
           <span className="ml-3 text-gray-600">Executing capability...</span>
@@ -181,7 +183,7 @@ export function CapabilityShell({
       )}
 
       {/* State: Complete */}
-      {state === 'complete' && result && (
+      {state === "complete" && result && (
         <div className="space-y-4">
           <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
             <h3 className="font-semibold text-green-900">Execution Complete</h3>
@@ -218,7 +220,7 @@ export function CapabilityShell({
       )}
 
       {/* State: Error */}
-      {state === 'error' && (
+      {state === "error" && (
         <div className="space-y-4">
           <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
             <h3 className="font-semibold text-red-900">Execution Error</h3>
@@ -226,7 +228,7 @@ export function CapabilityShell({
           </div>
 
           <button
-            onClick={() => setState('ready')}
+            onClick={() => setState("ready")}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition"
           >
             Try Again
@@ -242,9 +244,9 @@ export function CapabilityShell({
  */
 function generateRecommendation(capability: Capability, context: ExecutionContext): string {
   const recommendations: Record<string, string> = {
-    'sell-deal': `Based on account history and current signals, I recommend moving forward with this deal. Timeline: 2-3 weeks. Next step: Schedule discovery call.`,
-    'monitor-health': `Account health score is trending upward. Engagement is strong. Risk indicators are green. Consider upsell opportunity.`,
-    'collect-payment': `Payment terms are standard. Customer creditworthiness is excellent. Recommend processing immediately.`,
+    "sell-deal": `Based on account history and current signals, I recommend moving forward with this deal. Timeline: 2-3 weeks. Next step: Schedule discovery call.`,
+    "monitor-health": `Account health score is trending upward. Engagement is strong. Risk indicators are green. Consider upsell opportunity.`,
+    "collect-payment": `Payment terms are standard. Customer creditworthiness is excellent. Recommend processing immediately.`,
   };
 
   return recommendations[capability.id] || `Capability ready for execution. Proceed with caution.`;

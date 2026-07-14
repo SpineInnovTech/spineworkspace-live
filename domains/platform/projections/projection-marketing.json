@@ -77,12 +77,7 @@
         "created_at",
         "updated_at"
       ],
-      "optional_columns": [
-        "description",
-        "team_lead_person_id",
-        "size",
-        "cost_center"
-      ],
+      "optional_columns": ["description", "team_lead_person_id", "size", "cost_center"],
       "default_filters": {
         "function_domain": "marketing",
         "is_active": true
@@ -132,12 +127,7 @@
         "recorded_at",
         "created_at"
       ],
-      "optional_columns": [
-        "description",
-        "confidence_level",
-        "source_system",
-        "dimension_tags"
-      ],
+      "optional_columns": ["description", "confidence_level", "source_system", "dimension_tags"],
       "default_filters": {
         "outcome_type": "conversion,engagement,reach,lead_generated,opportunity_created,revenue_attributed,mql_generated,sql_generated"
       }
@@ -255,13 +245,7 @@
         "created_at",
         "updated_at"
       ],
-      "optional_columns": [
-        "source",
-        "author_id",
-        "sentiment",
-        "impact_score",
-        "expiration_at"
-      ],
+      "optional_columns": ["source", "author_id", "sentiment", "impact_score", "expiration_at"],
       "default_filters": {
         "memory_type": "campaign_insight,audience_observation,message_resonance,channel_performance,competitive_note,creative_feedback"
       },

@@ -44,6 +44,7 @@
 ## Deployment Status
 
 ### Already Deployed (Canonical)
+
 - continuity → `integratewise-continuity` ✓
 - hermes → `integratewise-hermes` ✓
 - knowledge → `integratewise-knowledge` ✓
@@ -58,6 +59,7 @@
 - loader → `integratewise-loader` ✓
 
 ### Missing or Incorrectly Named (Must Deploy)
+
 - gateway → Deploy `integratewise-gateway` (canonical naming)
 - telemetry → Deploy production telemetry service (currently only staging exists)
 - spine-writer → **CRITICAL** - Not deployed; `integratewise-pipeline` exists but is legacy
@@ -70,7 +72,9 @@
 ## Migration Strategy
 
 ### Phase 1: Canonicalize Naming (No Traffic Change)
+
 Redirect legacy bare names to canonical `integratewise-*` variants using service bindings or routes:
+
 - `gateway` → `integratewise-gateway`
 - `pipeline` → (route to `integratewise-pipeline` if needed, or mark for decommission)
 - `workflow` → `integratewise-workflow`
@@ -78,6 +82,7 @@ Redirect legacy bare names to canonical `integratewise-*` variants using service
 - `continuity` → `integratewise-continuity`
 
 ### Phase 2: Deploy Missing Canonical Services
+
 1. Deploy `integratewise-gateway` if not already active
 2. Deploy `schema-synthesis` (new service)
 3. Deploy `governance` (replacing misnamed `govern`)
@@ -85,18 +90,21 @@ Redirect legacy bare names to canonical `integratewise-*` variants using service
 5. Deploy `huggingface-inference` endpoint
 
 ### Phase 3: Migrate Traffic (Observed)
+
 1. Inspect routes on legacy Workers to identify active endpoints
 2. Migrate routes from historical to canonical variants
 3. Update service bindings in canonical Workers to point to canonical targets
 4. Monitor logs for errors during migration
 
 ### Phase 4: Decommission Historical Workers
+
 1. Confirm no active bindings depend on historical Workers
 2. Delete staging-only variants (`*-staging`, `*-test`)
 3. Delete developer instances (`misty-brook-99b1d`, `orange-*`, etc.)
 4. Delete duplicate legacy names (`gateway`, `pipeline`, `workflow` bare names)
 
 ### Phase 5: Verify Canonical Topology
+
 1. List all remaining deployed Workers (should be ~18)
 2. Verify all canonical service bindings point to canonical targets
 3. Verify no active external traffic to historical Workers
@@ -109,4 +117,3 @@ Redirect legacy bare names to canonical `integratewise-*` variants using service
 **Current Status**: Awaiting execution  
 **Estimated Duration**: 2–4 hours (depending on route inspection effort)  
 **Risk**: LOW if historical Workers have no active bindings; HIGH if traffic is unknown
-

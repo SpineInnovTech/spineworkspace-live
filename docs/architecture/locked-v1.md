@@ -5,7 +5,7 @@
 **Status:** LOCKED — all conflicts resolved, all P0 blockers defined with closure criteria  
 **Date:** 2026-07-02  
 **Version:** 1.0.0-FINAL  
-**Supersedes:** All prior documents, decisions, diagrams, and conflicting specifications where they conflict with this version.  
+**Supersedes:** All prior documents, decisions, diagrams, and conflicting specifications where they conflict with this version.
 
 ---
 
@@ -17,7 +17,7 @@ The IntegrateWise Continuity Bridge is an OODA Engine for Business Continuity. I
 
 **Product Name:** IW Continuity Bridge  
 **Category:** The Operational Continuity Platform  
-**Anti-categories:** Not an OS, not a tool, not a platform-first product. "Knowledge workspace" is a descriptor, not the name.  
+**Anti-categories:** Not an OS, not a tool, not a platform-first product. "Knowledge workspace" is a descriptor, not the name.
 
 ### 1.1 The Core Promise
 
@@ -27,14 +27,14 @@ A consumer (human, AI assistant, app, tool) needs exactly one credential to reac
 
 ### 1.2 The Tagline Hierarchy
 
-| Level | Line |
-|---|---|
-| Category | The Operational Continuity Platform |
-| Product | IW Continuity Bridge |
-| Promise | Nothing important is forgotten |
-| Action | The last auth for endless continuity / One click to total continuity |
-| Proof | One workbench. Full continuity. Zero context loss. |
-| Philosophy | Human workbench. Assistive AI. Governed context. |
+| Level      | Line                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| Category   | The Operational Continuity Platform                                  |
+| Product    | IW Continuity Bridge                                                 |
+| Promise    | Nothing important is forgotten                                       |
+| Action     | The last auth for endless continuity / One click to total continuity |
+| Proof      | One workbench. Full continuity. Zero context loss.                   |
+| Philosophy | Human workbench. Assistive AI. Governed context.                     |
 
 ---
 
@@ -75,11 +75,11 @@ Transform raw signals into unified context. The 8-stage normalizer (NA0–NA5) r
 
 The Twin (per-user AI reasoning engine) evaluates context and proposes an action. The governance gate scores confidence. The decision is immutable and auditable.
 
-| Confidence | Action | Destination | Human Touch |
-|---|---|---|---|
-| ≥ 0.85 | Auto-approve | `ACT_QUEUE` | None |
-| 0.70 – 0.85 | Queue for review | My Desk | Approve / Modify / Dismiss |
-| < 0.70 | Discard | `spine_audit_log` (discard reason) | None |
+| Confidence  | Action           | Destination                        | Human Touch                |
+| ----------- | ---------------- | ---------------------------------- | -------------------------- |
+| ≥ 0.85      | Auto-approve     | `ACT_QUEUE`                        | None                       |
+| 0.70 – 0.85 | Queue for review | My Desk                            | Approve / Modify / Dismiss |
+| < 0.70      | Discard          | `spine_audit_log` (discard reason) | None                       |
 
 - **Services:** `twin-orchestrator` (OODA engine), `govern` (confidence gate), `think` (LLM reasoning orchestration)
 - **Model:** Default `gpt-5-mini` via OpenRouter (aggregator). Swappable to Claude, Grok, Gemini, Ollama by config change.
@@ -103,12 +103,12 @@ These layers describe trust boundaries, not deployment units. The physical imple
 Consumers  ↔  Continuity Bridge  ↔  Continuity Kernel  ↔  Provider Fabric
 ```
 
-| Layer | What It Is | What Consumers See |
-|---|---|---|
-| **Consumers** | Humans, AI assistants (ChatGPT, Claude, Perplexity, Cursor), apps, tools | One MCP connection, one JWT, one web workbench, or one SDK call |
-| **Continuity Bridge** | The public interface and moat: identity, auth, discovery, projections, capabilities, governance entry, events | Identity, Discovery, Projections, Capabilities, Events |
-| **Continuity Kernel** | The internal context substrate: Adaptive Spine, Memory, Knowledge, Context, Capability Engine, Governance, Workflow, Continuity Engine | Nothing. Consumers never import internal topology. |
-| **Provider Fabric** | Replaceable external execution: SaaS providers, databases, APIs, queues, agents, runtimes | Nothing. Entirely behind the Kernel. |
+| Layer                 | What It Is                                                                                                                             | What Consumers See                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Consumers**         | Humans, AI assistants (ChatGPT, Claude, Perplexity, Cursor), apps, tools                                                               | One MCP connection, one JWT, one web workbench, or one SDK call |
+| **Continuity Bridge** | The public interface and moat: identity, auth, discovery, projections, capabilities, governance entry, events                          | Identity, Discovery, Projections, Capabilities, Events          |
+| **Continuity Kernel** | The internal context substrate: Adaptive Spine, Memory, Knowledge, Context, Capability Engine, Governance, Workflow, Continuity Engine | Nothing. Consumers never import internal topology.              |
+| **Provider Fabric**   | Replaceable external execution: SaaS providers, databases, APIs, queues, agents, runtimes                                              | Nothing. Entirely behind the Kernel.                            |
 
 **Invariant:** Consumers never import internal service topology. They see only Identity, Discovery, Projections, Capabilities, and Events.
 
@@ -121,9 +121,9 @@ Consumers → [API Gateway] → Spine (context) → [Integration Router] → Pro
              (North / Ingress)                (South / Egress)
 ```
 
-| Plane | Direction | Role | Physical Service |
-|---|---|---|---|
-| **North** | Consumers → Platform | AuthN/Z, tenant routing, rate-limit, capability routing, Discovery, inbound MCP | `gateway` (single Worker) |
+| Plane     | Direction            | Role                                                                                         | Physical Service                                         |
+| --------- | -------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **North** | Consumers → Platform | AuthN/Z, tenant routing, rate-limit, capability routing, Discovery, inbound MCP              | `gateway` (single Worker)                                |
 | **South** | Platform → Providers | Adapter routing (Nango / MCP / Native), credential wall, health, Entity360 context injection | Integration Router (inside `act` + `connector` services) |
 
 **Rule:** Neither plane talks to the other except through the Spine. The Gateway and Integration Router are the only two doors — one in, one out.
@@ -141,6 +141,7 @@ MCP is a multiplexed, bidirectional, tenant-scoped pool. It is not a single conn
 **Primary ingress:** This is the primary front door. Traditional SaaS webhooks are secondary.
 
 **Security gates (P0 — must close before production):**
+
 1. JWT required on `/tools`, `/invoke`, `/mcp`, `/sessions` — 403 on bypass
 2. `tenant_id` extracted from JWT claim, never from client payload
 3. Cross-tenant session reuse → 403 (fail-loud, not 404)
@@ -149,6 +150,7 @@ MCP is a multiplexed, bidirectional, tenant-scoped pool. It is not a single conn
 6. Every invocation logged to `spine_audit_log` with `via: mcp`
 
 **Consumer config (the ONLY client-side entry):**
+
 ```json
 {
   "mcpServers": {
@@ -175,56 +177,56 @@ All services run on every deployment and serve all tenants. Customer-Zero is a t
 
 ### Tier 0 — Ingress & Routing
 
-| Service | Worker Name | Purpose | Binding |
-|---|---|---|---|
-| `gateway` | `integratewise-gateway` | Single entry point; JWT validation; tenant routing; rate-limit | N/A |
-| `webhook-ingress` | `iw-webhook-ingress` | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub) | `WEBHOOK_INGRESS` |
+| Service           | Worker Name             | Purpose                                                          | Binding           |
+| ----------------- | ----------------------- | ---------------------------------------------------------------- | ----------------- |
+| `gateway`         | `integratewise-gateway` | Single entry point; JWT validation; tenant routing; rate-limit   | N/A               |
+| `webhook-ingress` | `iw-webhook-ingress`    | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub) | `WEBHOOK_INGRESS` |
 
 ### Tier 1 — Tenant & Sync
 
-| Service | Worker Name | Purpose | Binding |
-|---|---|---|---|
-| `tenants` | `iw-tenants` | Multi-tenant context resolution, tenant CRUD, RBAC, plan limits | `TENANTS` |
-| `connector-sync` | `iw-connector-sync` | Orchestrates connector sync (fetch → Normalizer → Triage) | `CONNECTOR_SYNC` |
-| `normalizer` | `iw-normalizer` | 8-stage pipeline: parse → trait-detect → resolve-type → resolve-entity → link-rels → enrich-map → validate → emit-canonical | `NORMALIZER` |
-| `loader` | `iw-loader` | Cold-start pre-loader; Nango webhook handler; triggers immediate "creamy" sync | `LOADER` |
-| `connector` | `iw-connector` | OAuth callback handler (Nango) | `CONNECTOR` |
+| Service          | Worker Name         | Purpose                                                                                                                     | Binding          |
+| ---------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `tenants`        | `iw-tenants`        | Multi-tenant context resolution, tenant CRUD, RBAC, plan limits                                                             | `TENANTS`        |
+| `connector-sync` | `iw-connector-sync` | Orchestrates connector sync (fetch → Normalizer → Triage)                                                                   | `CONNECTOR_SYNC` |
+| `normalizer`     | `iw-normalizer`     | 8-stage pipeline: parse → trait-detect → resolve-type → resolve-entity → link-rels → enrich-map → validate → emit-canonical | `NORMALIZER`     |
+| `loader`         | `iw-loader`         | Cold-start pre-loader; Nango webhook handler; triggers immediate "creamy" sync                                              | `LOADER`         |
+| `connector`      | `iw-connector`      | OAuth callback handler (Nango)                                                                                              | `CONNECTOR`      |
 
 ### Tier 2 — Projection & Rendering
 
-| Service | Worker Name | Purpose | Binding |
-|---|---|---|---|
-| `pipeline` | `iw-pipeline` | **Only writer to the Spine**; commits to D1; writes audit log | `PIPELINE` |
-| `twin-orchestrator` | `iw-twin-orchestrator` | Persistent per-user OODA engine (Durable Object) | `TWIN_ORCHESTRATOR` |
-| `l2` | `iw-l2` | Department × industry overlay projections | `L2` |
-| `intelligence` | `iw-intelligence` | Analytics & insights renderer; signal generation | `INTELLIGENCE` |
-| `knowledge` | `iw-knowledge` | Knowledge base, docs, semantic search (RAG) | `KNOWLEDGE` |
-| `govern` | `iw-govern` | Governance rules engine; approval gates; HITL thresholds | `GOVERN` |
-| `store` | `iw-store` | Persistence for projections (accounts, deals, tasks) | `STORE` |
-| `act` | `iw-act` | Action execution; write-back to providers | `ACT` |
-| `spine-v2` | `iw-spine-v2` | Spine normalization & graph services | `SPINE_V2` |
+| Service             | Worker Name            | Purpose                                                       | Binding             |
+| ------------------- | ---------------------- | ------------------------------------------------------------- | ------------------- |
+| `pipeline`          | `iw-pipeline`          | **Only writer to the Spine**; commits to D1; writes audit log | `PIPELINE`          |
+| `twin-orchestrator` | `iw-twin-orchestrator` | Persistent per-user OODA engine (Durable Object)              | `TWIN_ORCHESTRATOR` |
+| `l2`                | `iw-l2`                | Department × industry overlay projections                     | `L2`                |
+| `intelligence`      | `iw-intelligence`      | Analytics & insights renderer; signal generation              | `INTELLIGENCE`      |
+| `knowledge`         | `iw-knowledge`         | Knowledge base, docs, semantic search (RAG)                   | `KNOWLEDGE`         |
+| `govern`            | `iw-govern`            | Governance rules engine; approval gates; HITL thresholds      | `GOVERN`            |
+| `store`             | `iw-store`             | Persistence for projections (accounts, deals, tasks)          | `STORE`             |
+| `act`               | `iw-act`               | Action execution; write-back to providers                     | `ACT`               |
+| `spine-v2`          | `iw-spine-v2`          | Spine normalization & graph services                          | `SPINE_V2`          |
 
 ### Tier 3 — Capability Runtime & Orchestration
 
-| Service | Worker Name | Purpose | Binding |
-|---|---|---|---|
-| `hermes` | `iw-hermes` | Message queue + execution engine (Durable Object) | `HERMES` |
-| `triage` | `iw-triage` | Confidence routing + active-memory decay (runs inside Hermes) | `TRIAGE` |
-| `workflow` | `iw-workflow` | Durable orchestration; pause; retry; saga | `WORKFLOW` |
-| `iw-agent-runtime` | `iw-agent-runtime` | MCP-compliant AI agent execution | `IW_AGENT_RUNTIME` |
-| `mcp-connector` | `iw-mcp-connector` | MCP bridge: external agents → scoped Spine/Memory access | `MCP_CONNECTOR` |
+| Service            | Worker Name        | Purpose                                                       | Binding            |
+| ------------------ | ------------------ | ------------------------------------------------------------- | ------------------ |
+| `hermes`           | `iw-hermes`        | Message queue + execution engine (Durable Object)             | `HERMES`           |
+| `triage`           | `iw-triage`        | Confidence routing + active-memory decay (runs inside Hermes) | `TRIAGE`           |
+| `workflow`         | `iw-workflow`      | Durable orchestration; pause; retry; saga                     | `WORKFLOW`         |
+| `iw-agent-runtime` | `iw-agent-runtime` | MCP-compliant AI agent execution                              | `IW_AGENT_RUNTIME` |
+| `mcp-connector`    | `iw-mcp-connector` | MCP bridge: external agents → scoped Spine/Memory access      | `MCP_CONNECTOR`    |
 
 ### Tier 4 — Supporting
 
-| Service | Worker Name | Purpose | Binding |
-|---|---|---|---|
-| `agent-registry` | `iw-agent-registry` | Catalog of available agents/integrations | `AGENT_REGISTRY` |
-| `billing` | `iw-billing` | Usage tracking + plan enforcement | `BILLING` |
-| `admin` | `iw-admin` | Platform admin; tenant management; overrides | `ADMIN` |
-| `folder-watcher` | `iw-folder-watcher` | Durable Object filesystem watcher (macOS chokidar → DO) | `FOLDER_WATCHER` |
-| `continuity` | `iw-continuity` | Memory consolidation + decay (the continuity substrate) | `CONTINUITY` |
-| `telemetry` | `iw-telemetry` | Traces, metrics, observability | `TELEMETRY` |
-| `think` | `iw-think` | LLM reasoning orchestration (separate from `iw-agent-runtime`) | `THINK` |
+| Service          | Worker Name         | Purpose                                                        | Binding          |
+| ---------------- | ------------------- | -------------------------------------------------------------- | ---------------- |
+| `agent-registry` | `iw-agent-registry` | Catalog of available agents/integrations                       | `AGENT_REGISTRY` |
+| `billing`        | `iw-billing`        | Usage tracking + plan enforcement                              | `BILLING`        |
+| `admin`          | `iw-admin`          | Platform admin; tenant management; overrides                   | `ADMIN`          |
+| `folder-watcher` | `iw-folder-watcher` | Durable Object filesystem watcher (macOS chokidar → DO)        | `FOLDER_WATCHER` |
+| `continuity`     | `iw-continuity`     | Memory consolidation + decay (the continuity substrate)        | `CONTINUITY`     |
+| `telemetry`      | `iw-telemetry`      | Traces, metrics, observability                                 | `TELEMETRY`      |
+| `think`          | `iw-think`          | LLM reasoning orchestration (separate from `iw-agent-runtime`) | `THINK`          |
 
 ---
 
@@ -232,25 +234,25 @@ All services run on every deployment and serve all tenants. Customer-Zero is a t
 
 The 4-layer law is conceptual (trust boundaries). The 0–16 stack is physical (implementation). Both hold simultaneously.
 
-| # | Layer | Physical Services | Data / Storage |
-|---|---|---|---|
-| 0 | **Tenant Lifecycle** | `tenants`, `loader`, `admin` | D1 `tenants`, `tenant_spine_config` |
-| 1 | **Customer Ecosystem** | `connector`, `connector-sync`, `agent-registry` | Nango vault, `connectors` table |
-| 2 | **Surface Layer** | `apps/web`, `apps/mcp-server` | Cloudflare Pages, R2 assets |
-| 3 | **Gateway Layer** | `gateway` | N/A — pure routing |
-| 4 | **Identity & Organization** | `tenants` (RBAC) | D1 `rbac_roles`, `rbac_permissions` |
-| 5 | **Continuity Bridge** | `connector-sync`, `normalizer`, `mcp-connector`, `webhook-ingress` | D1 `sync_jobs`, `normalizer_state`, KV Discovery cache |
-| 6 | **Adaptive Spine** | `pipeline` | D1 `entities`, `relationships`, `spine_audit_log` |
-| 7 | **Context Assembly** | `intelligence`, `knowledge` | Vectorize, AI Search, KV context cache |
-| 8 | **Shared Memory** | `continuity`, `triage` | D1 `memory` (active/staging/archived), KV decay |
-| 9 | **Capability Engine** | `iw-agent-runtime`, `think` | OpenRouter API, KV model config |
-| 10 | **Governance Layer** | `govern` | D1 `governance_audit_log`, `action_proposals` |
-| 11 | **Capability Runtime** | `hermes`, `workflow`, `act`, `mcp-connector` | Durable Objects, Queues (`ACT_QUEUE`, `PIPELINE_QUEUE`) |
-| 12 | **Projection Registry** | `l2`, `store` | D1 `projections`, `projection_registry` |
-| 13 | **Registry Layer** | `agent-registry`, `intelligence` | D1 `capability_registry`, `endpoint_registry`, KV cache |
-| 14 | **Continuity Engine** | `continuity`, `twin-orchestrator` | D1 `continuity_graph`, KV session handoffs |
-| 15 | **Data & Infrastructure** | `telemetry`, `folder-watcher` | D1 `audit_logs`, R2 telemetry, Workers Analytics |
-| 16 | **Endpoint Registry** | `gateway` (serves), `intelligence` (updates) | KV + D1 `endpoint_registry` (living API contract) |
+| #   | Layer                       | Physical Services                                                  | Data / Storage                                          |
+| --- | --------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
+| 0   | **Tenant Lifecycle**        | `tenants`, `loader`, `admin`                                       | D1 `tenants`, `tenant_spine_config`                     |
+| 1   | **Customer Ecosystem**      | `connector`, `connector-sync`, `agent-registry`                    | Nango vault, `connectors` table                         |
+| 2   | **Surface Layer**           | `apps/web`, `apps/mcp-server`                                      | Cloudflare Pages, R2 assets                             |
+| 3   | **Gateway Layer**           | `gateway`                                                          | N/A — pure routing                                      |
+| 4   | **Identity & Organization** | `tenants` (RBAC)                                                   | D1 `rbac_roles`, `rbac_permissions`                     |
+| 5   | **Continuity Bridge**       | `connector-sync`, `normalizer`, `mcp-connector`, `webhook-ingress` | D1 `sync_jobs`, `normalizer_state`, KV Discovery cache  |
+| 6   | **Adaptive Spine**          | `pipeline`                                                         | D1 `entities`, `relationships`, `spine_audit_log`       |
+| 7   | **Context Assembly**        | `intelligence`, `knowledge`                                        | Vectorize, AI Search, KV context cache                  |
+| 8   | **Shared Memory**           | `continuity`, `triage`                                             | D1 `memory` (active/staging/archived), KV decay         |
+| 9   | **Capability Engine**       | `iw-agent-runtime`, `think`                                        | OpenRouter API, KV model config                         |
+| 10  | **Governance Layer**        | `govern`                                                           | D1 `governance_audit_log`, `action_proposals`           |
+| 11  | **Capability Runtime**      | `hermes`, `workflow`, `act`, `mcp-connector`                       | Durable Objects, Queues (`ACT_QUEUE`, `PIPELINE_QUEUE`) |
+| 12  | **Projection Registry**     | `l2`, `store`                                                      | D1 `projections`, `projection_registry`                 |
+| 13  | **Registry Layer**          | `agent-registry`, `intelligence`                                   | D1 `capability_registry`, `endpoint_registry`, KV cache |
+| 14  | **Continuity Engine**       | `continuity`, `twin-orchestrator`                                  | D1 `continuity_graph`, KV session handoffs              |
+| 15  | **Data & Infrastructure**   | `telemetry`, `folder-watcher`                                      | D1 `audit_logs`, R2 telemetry, Workers Analytics        |
+| 16  | **Endpoint Registry**       | `gateway` (serves), `intelligence` (updates)                       | KV + D1 `endpoint_registry` (living API contract)       |
 
 **Cross-cutting:** Security (WAF, DDoS, TLS, CF Secrets, Zero Trust), Observability (logs/metrics/traces/alerts/audit), Reliability (idempotency, retries, DLQ, backpressure), Compliance (audit & lineage, retention, encryption, tenant isolation).
 
@@ -263,6 +265,7 @@ The 4-layer law is conceptual (trust boundaries). The 0–16 stack is physical (
 **Purpose:** How humans and AI agents learn "what exists / what can I do" without hardcoding topology.
 
 **Response includes:**
+
 - `identity` — user, tenant, org, role
 - `workspace` — tenant config, connected connectors, plan limits
 - `projections` — available lenses: Sales, CS, Finance, Executive, Architecture, Operations, Personal, Developer
@@ -282,11 +285,11 @@ Two triage gates run on the same confidence thresholds:
 
 ### 9.1 Governance Triage (Execution Gate)
 
-| Confidence | Action | Destination | Audit |
-|---|---|---|---|
-| ≥ 0.85 | Auto-approve | `ACT_QUEUE` | `governance_audit_log` (auto-approved) |
-| 0.70 – 0.85 | Queued for review | My Desk (owner review) | `governance_audit_log` (pending) |
-| < 0.70 | Discard | — | `governance_audit_log` (discarded) |
+| Confidence  | Action            | Destination            | Audit                                  |
+| ----------- | ----------------- | ---------------------- | -------------------------------------- |
+| ≥ 0.85      | Auto-approve      | `ACT_QUEUE`            | `governance_audit_log` (auto-approved) |
+| 0.70 – 0.85 | Queued for review | My Desk (owner review) | `governance_audit_log` (pending)       |
+| < 0.70      | Discard           | —                      | `governance_audit_log` (discarded)     |
 
 Even Customer-Zero cannot bypass hard approval-expiry gates.  
 **Customer-Zero posture:** Hermes native auto-execute for internal operations only.  
@@ -294,22 +297,22 @@ Even Customer-Zero cannot bypass hard approval-expiry gates.
 
 ### 9.2 Memory Triage (Knowledge Gate)
 
-| Confidence | Action | Destination | Where |
-|---|---|---|---|
-| ≥ 0.85 | Auto-promote | Active memory | `continuity` (TriageBot inside `hermes`) |
-| 0.70 – 0.85 | Staging | Staging memory | `continuity` |
-| < 0.70 | Discard | — | `continuity` |
+| Confidence  | Action       | Destination    | Where                                    |
+| ----------- | ------------ | -------------- | ---------------------------------------- |
+| ≥ 0.85      | Auto-promote | Active memory  | `continuity` (TriageBot inside `hermes`) |
+| 0.70 – 0.85 | Staging      | Staging memory | `continuity`                             |
+| < 0.70      | Discard      | —              | `continuity`                             |
 
 Active memory decays if not reinforced and archives after ~30 days of no access. Triage is continuous, not one-shot.
 
 ### 9.3 Memory Scopes (FINAL — 4 Scopes)
 
-| Scope | Who | Access |
-|---|---|---|
-| `Personal` (`human`) | Individual user | User sees their own data |
-| `Work` (`work`) | Task/project context | Team sees shared task data |
-| `Organization` (`org`) | Org-wide | Admin manages org Spine via capabilities |
-| `AI` (`twin`) | Twin/agent reasoning | Agent sees its own traces and compounding context |
+| Scope                  | Who                  | Access                                            |
+| ---------------------- | -------------------- | ------------------------------------------------- |
+| `Personal` (`human`)   | Individual user      | User sees their own data                          |
+| `Work` (`work`)        | Task/project context | Team sees shared task data                        |
+| `Organization` (`org`) | Org-wide             | Admin manages org Spine via capabilities          |
+| `AI` (`twin`)          | Twin/agent reasoning | Agent sees its own traces and compounding context |
 
 Audit is cross-cutting Compliance, not a memory scope.
 
@@ -348,13 +351,13 @@ Every agent turn starts with more context than the last. This is compounding mem
 
 ### 11.2 Agent Services
 
-| Service | Role |
-|---|---|
+| Service             | Role                                                                |
+| ------------------- | ------------------------------------------------------------------- |
 | `twin-orchestrator` | Persistent per-user OODA engine — reasoning engine (Durable Object) |
-| `iw-agent-runtime` | MCP-compliant AI agent execution |
-| `think` | LLM reasoning orchestration (SDK abstraction layer) |
-| `mcp-connector` | Inbound MCP bridge — external agents → scoped Spine/Memory |
-| `agent-registry` | Catalog of available agents / integrations |
+| `iw-agent-runtime`  | MCP-compliant AI agent execution                                    |
+| `think`             | LLM reasoning orchestration (SDK abstraction layer)                 |
+| `mcp-connector`     | Inbound MCP bridge — external agents → scoped Spine/Memory          |
+| `agent-registry`    | Catalog of available agents / integrations                          |
 
 ### 11.3 Agent Tools (Capabilities)
 
@@ -384,13 +387,13 @@ Every agent turn starts with more context than the last. This is compounding mem
 
 ## 13. Audit & Observability (Immutable, Fail-Loud)
 
-| Table | What It Logs | Failure Behavior |
-|---|---|---|
-| `audit_logs` | Generic events | Write failure → halt operation |
-| `governance_audit_log` | Approval decisions (approve/reject/discard) | Write failure → halt operation |
-| `spine_audit_log` | Entity changes, MCP access, reads, writes | Write failure → halt sync |
-| `twin_audit_events` | Reasoning trace, model calls, confidence scores | Write failure → halt proposal |
-| `outbound_mcp_calls` | Provider calls, latency, errors | Write failure → circuit break |
+| Table                  | What It Logs                                    | Failure Behavior               |
+| ---------------------- | ----------------------------------------------- | ------------------------------ |
+| `audit_logs`           | Generic events                                  | Write failure → halt operation |
+| `governance_audit_log` | Approval decisions (approve/reject/discard)     | Write failure → halt operation |
+| `spine_audit_log`      | Entity changes, MCP access, reads, writes       | Write failure → halt sync      |
+| `twin_audit_events`    | Reasoning trace, model calls, confidence scores | Write failure → halt proposal  |
+| `outbound_mcp_calls`   | Provider calls, latency, errors                 | Write failure → circuit break  |
 
 **Rule:** Audit write failure stops the sync. No silent drops. Telemetry service (`telemetry`) collects traces/metrics from all workers.
 
@@ -398,13 +401,13 @@ Every agent turn starts with more context than the last. This is compounding mem
 
 ## 14. Public Contract Surface (What Consumers Call)
 
-| Endpoint | Purpose | Auth |
-|---|---|---|
-| `GET /api/v1/discovery` | Capability handshake | Gateway JWT |
-| `POST /api/v1/handoff/outcome` | Async external execution results | `x-approval-token` |
-| `POST /api/v1/connector/nango/session` | Initiate OAuth connection | Gateway JWT + `x-tenant-id` |
-| `GET /api/v1/{workspace,connector,intelligence,knowledge,cognitive,pipeline,admin,mcp}/*` | Tiered capability routing | Gateway JWT |
-| `mcp.integratewise.ai/v1/mcp` | MCP SSE transport | Bearer JWT |
+| Endpoint                                                                                  | Purpose                          | Auth                        |
+| ----------------------------------------------------------------------------------------- | -------------------------------- | --------------------------- |
+| `GET /api/v1/discovery`                                                                   | Capability handshake             | Gateway JWT                 |
+| `POST /api/v1/handoff/outcome`                                                            | Async external execution results | `x-approval-token`          |
+| `POST /api/v1/connector/nango/session`                                                    | Initiate OAuth connection        | Gateway JWT + `x-tenant-id` |
+| `GET /api/v1/{workspace,connector,intelligence,knowledge,cognitive,pipeline,admin,mcp}/*` | Tiered capability routing        | Gateway JWT                 |
+| `mcp.integratewise.ai/v1/mcp`                                                             | MCP SSE transport                | Bearer JWT                  |
 
 **SDK:** `packages/api-client` (Gateway SDK, complete) + `packages/sdk` (consumer facade).
 
@@ -476,40 +479,40 @@ The RAG layer feeding the Twin:
 
 ### P0 — Tenant Safety (Must Close Before Production)
 
-| # | Vulnerability | Fix | Owner |
-|---|---|---|---|
-| 1 | Cross-tenant data leak | `WHERE tenant_id = ?` on every query; 403 fail-loud | ALL services |
-| 2 | Tenant-id spoofing | Extract from JWT claim only; reject client-provided | `gateway` |
-| 3 | Tenant middleware no-op | Enforce service bindings carry `tenant_id` implicitly | `gateway` |
-| 4 | HITL DO using `idFromName("global")` | Use `idFromName(tenant_id + user_id)` | `govern` |
-| 5 | Invitation cross-tenant scan | Add `WHERE tenant_id = ?` to invitation lookup | `tenants` |
-| 6 | Hardcoded secrets | Move to Cloudflare Secrets; rotate | `admin` |
-| 7 | `.env` committed | Remove from git; add `.gitignore`; scan history | `admin` |
-| 8 | SQL injection in shims | Use Drizzle ORM parameterized queries | `continuity`, `knowledge` |
-| 9 | MCP-JWT bypass | Require `Authorization: Bearer <jwt>` on all MCP endpoints | `mcp-connector` |
-| 10 | Auth root thrashing | Freeze on API Keys + JWT; remove Clerk/Stack/Descope imports | `gateway` |
+| #   | Vulnerability                        | Fix                                                          | Owner                     |
+| --- | ------------------------------------ | ------------------------------------------------------------ | ------------------------- |
+| 1   | Cross-tenant data leak               | `WHERE tenant_id = ?` on every query; 403 fail-loud          | ALL services              |
+| 2   | Tenant-id spoofing                   | Extract from JWT claim only; reject client-provided          | `gateway`                 |
+| 3   | Tenant middleware no-op              | Enforce service bindings carry `tenant_id` implicitly        | `gateway`                 |
+| 4   | HITL DO using `idFromName("global")` | Use `idFromName(tenant_id + user_id)`                        | `govern`                  |
+| 5   | Invitation cross-tenant scan         | Add `WHERE tenant_id = ?` to invitation lookup               | `tenants`                 |
+| 6   | Hardcoded secrets                    | Move to Cloudflare Secrets; rotate                           | `admin`                   |
+| 7   | `.env` committed                     | Remove from git; add `.gitignore`; scan history              | `admin`                   |
+| 8   | SQL injection in shims               | Use Drizzle ORM parameterized queries                        | `continuity`, `knowledge` |
+| 9   | MCP-JWT bypass                       | Require `Authorization: Bearer <jwt>` on all MCP endpoints   | `mcp-connector`           |
+| 10  | Auth root thrashing                  | Freeze on API Keys + JWT; remove Clerk/Stack/Descope imports | `gateway`                 |
 
 ### P1 — Hardening (Post-Production)
 
-| # | Vulnerability | Fix | Owner |
-|---|---|---|---|
-| 1 | Billing still on Supabase | Migrate to D1 + Workers billing | `billing` |
-| 2 | Gateway rate-limiter fails open | Add Cloudflare Rate Limiting; fail-closed | `gateway` |
-| 3 | CORS reflects arbitrary origins | Whitelist `app.integratewise.ai` + Pages domains | `gateway` |
-| 4 | MCP JWT bypass | Close P0 #9 first | `mcp-connector` |
-| 5 | Unsigned-webhook auto-approve | Verify Nango webhook signatures; reject unsigned | `loader` |
-| 6 | Webhook replay/timing leaks | Add idempotency keys; deduplicate | `webhook-ingress` |
-| 7 | Weak password hashing | Argon2id via Cloudflare Workers | `tenants` |
-| 8 | Remove `@supabase/supabase-js` | DECISION 22 completion | All services |
+| #   | Vulnerability                   | Fix                                              | Owner             |
+| --- | ------------------------------- | ------------------------------------------------ | ----------------- |
+| 1   | Billing still on Supabase       | Migrate to D1 + Workers billing                  | `billing`         |
+| 2   | Gateway rate-limiter fails open | Add Cloudflare Rate Limiting; fail-closed        | `gateway`         |
+| 3   | CORS reflects arbitrary origins | Whitelist `app.integratewise.ai` + Pages domains | `gateway`         |
+| 4   | MCP JWT bypass                  | Close P0 #9 first                                | `mcp-connector`   |
+| 5   | Unsigned-webhook auto-approve   | Verify Nango webhook signatures; reject unsigned | `loader`          |
+| 6   | Webhook replay/timing leaks     | Add idempotency keys; deduplicate                | `webhook-ingress` |
+| 7   | Weak password hashing           | Argon2id via Cloudflare Workers                  | `tenants`         |
+| 8   | Remove `@supabase/supabase-js`  | DECISION 22 completion                           | All services      |
 
 ---
 
 ## 20. The Ownership Split (Context vs. Mechanism)
 
-| What | Who Owns It | Access |
-|---|---|---|
-| **Context** — data/entities in the Spine | **Customer organization** (data sovereignty) | Admin views/manages org's Spine via capabilities |
-| **Mechanism** — Spine schema, Schema AI, Normalizer, Continuity Engine | **IntegrateWise (proprietary IP)** | Not shared, not exposed to tenant |
+| What                                                                   | Who Owns It                                  | Access                                           |
+| ---------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| **Context** — data/entities in the Spine                               | **Customer organization** (data sovereignty) | Admin views/manages org's Spine via capabilities |
+| **Mechanism** — Spine schema, Schema AI, Normalizer, Continuity Engine | **IntegrateWise (proprietary IP)**           | Not shared, not exposed to tenant                |
 
 This split is possible because consumers reach context through capabilities, never through the schema. One boundary delivers sovereignty, IP protection, and swappability simultaneously.
 
@@ -518,11 +521,13 @@ This split is possible because consumers reach context through capabilities, nev
 ## 21. Consumer Contract Summary (The "One Connection" Rule)
 
 What a consumer needs to connect:
+
 1. **One JWT** — issued by the Gateway, bound to a tenant
 2. **One SSE endpoint** — `mcp.integratewise.ai/v1/mcp` (for AI assistants) or `https://api.integratewise.ai` (for apps)
 3. **One Discovery call** — `GET /api/v1/discovery` to learn what exists and what they can do
 
 What they do NOT need:
+
 - Provider credentials (Salesforce, GitHub, AWS, …) — held by the Integration Router
 - Multiple MCP connections — the Bridge routes to 20+ providers internally
 - Knowledge of internal topology — 26 services, D1 schema, DO IDs are all hidden
@@ -532,27 +537,27 @@ What they do NOT need:
 
 ## 22. Resolution of All Conflicts (§14)
 
-| Conflict | v1.0 FINAL Decision | Status |
-|---|---|---|
-| §14.1 Storage/runtime (4 backends) | **100% Cloudflare** — D1, DO, KV, R2, Vectorize, AI Search, Queues. No Supabase/Vercel/AWS/Neon as canonical. Supabase is current adapter, wrapped behind `db-gate`. | **Locked** |
-| §14.2 Auth model (Clerk vs JWT) | **API Keys (external) + JWT (internal)**, service bindings internal, same code path. Clerk/Stack/Descope removed. | **Locked** |
-| §14.3 Frontend host | `apps/web` (Vite + React + shadcn/ui) on Cloudflare Pages. Not Next.js. Not Replit. | **Locked** |
-| §14.4 Product framing ("not a platform") | DECISION 23 superseded. Product = "IW Continuity Bridge"; Category = "The Operational Continuity Platform". | **Locked** |
-| §14.5 Layer model (4-layer vs 10-layer vs L0-L3) | **4-layer = conceptual law** (§3); **0-16 = physical topology** (§7); 10-layer and L0-L3 retired. | **Locked** |
-| §14.6 Capability-first APIs | Named endpoints: `entity/:type/:id`, `memory/query`, `twin/propose`, `signals`, `insights`, `predictions`, `handoff`, `stream` (WS), `mcp`, `health`. | **Locked** |
-| §14.7 Domains | `integratewise.ai` (canonical). `integrate-voice.ai` (GTM landing) is a redirect to main. | **Locked** |
-| §14.8 Twin model provider | **gpt-5-mini via OpenRouter** (default). Grok available as config option. DECISION 30 superseded. | **Locked** |
-| §18.2 "Platform" branding vs DECISION 23 | Platform = category; Bridge = product name. Both coexist. | **Locked** |
-| §18.3 Integration Manager vs existing services | Folded into §5 Continuity Bridge (Connector Pool + MCP Pool + Discovery Catalog + Normalization + Schema AI). Not a separate 4th service. | **Locked** |
-| §18.4 One-auth vs per-tool Nango | **Both, at different layers:** "Connect Once" at surface; Nango is the Credential Wall underneath. | **Locked** |
-| §18.5 Lens naming | **8 lenses (FINAL):** Sales, CS, Finance, Executive, Architecture, Operations, Personal, Developer. | **Locked** |
-| §18.6 ADK vs Twin naming | **ADK is canonical** — lives in §11 Capability Runtime alongside Twin. No clash. | **Locked** |
-| §20.3 "Platform" in title vs DECISION 23 | DECISION 23 retired. Title = "Platform Architecture". | **Locked** |
-| §20.3 Numbered (0-16) vs un-numbered (names) | **Names for doctrine, numbers for implementation topology** — both canonical, different purposes. | **Locked** |
-| §20.3 Lens taxonomy mismatch | **8 lenses above** adopted. | **Locked** |
-| §20.3 Memory scopes (3 sets) | **FINAL 4:** Personal, Work, Organization, AI. Audit = cross-cutting Compliance. | **Locked** |
-| §21.3 Twin reframed as Operational Participant | Adopted: "always working, never idle, accountable like an employee." | **Locked** |
-| §22.4 L1-L4 definitions | **Pinned:** L1 = projection/read, L2 = intelligence/insight, L3 = operation/execution, L4 = full continuity/autonomous participation. | **Locked** |
+| Conflict                                         | v1.0 FINAL Decision                                                                                                                                                  | Status     |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| §14.1 Storage/runtime (4 backends)               | **100% Cloudflare** — D1, DO, KV, R2, Vectorize, AI Search, Queues. No Supabase/Vercel/AWS/Neon as canonical. Supabase is current adapter, wrapped behind `db-gate`. | **Locked** |
+| §14.2 Auth model (Clerk vs JWT)                  | **API Keys (external) + JWT (internal)**, service bindings internal, same code path. Clerk/Stack/Descope removed.                                                    | **Locked** |
+| §14.3 Frontend host                              | `apps/web` (Vite + React + shadcn/ui) on Cloudflare Pages. Not Next.js. Not Replit.                                                                                  | **Locked** |
+| §14.4 Product framing ("not a platform")         | DECISION 23 superseded. Product = "IW Continuity Bridge"; Category = "The Operational Continuity Platform".                                                          | **Locked** |
+| §14.5 Layer model (4-layer vs 10-layer vs L0-L3) | **4-layer = conceptual law** (§3); **0-16 = physical topology** (§7); 10-layer and L0-L3 retired.                                                                    | **Locked** |
+| §14.6 Capability-first APIs                      | Named endpoints: `entity/:type/:id`, `memory/query`, `twin/propose`, `signals`, `insights`, `predictions`, `handoff`, `stream` (WS), `mcp`, `health`.                | **Locked** |
+| §14.7 Domains                                    | `integratewise.ai` (canonical). `integrate-voice.ai` (GTM landing) is a redirect to main.                                                                            | **Locked** |
+| §14.8 Twin model provider                        | **gpt-5-mini via OpenRouter** (default). Grok available as config option. DECISION 30 superseded.                                                                    | **Locked** |
+| §18.2 "Platform" branding vs DECISION 23         | Platform = category; Bridge = product name. Both coexist.                                                                                                            | **Locked** |
+| §18.3 Integration Manager vs existing services   | Folded into §5 Continuity Bridge (Connector Pool + MCP Pool + Discovery Catalog + Normalization + Schema AI). Not a separate 4th service.                            | **Locked** |
+| §18.4 One-auth vs per-tool Nango                 | **Both, at different layers:** "Connect Once" at surface; Nango is the Credential Wall underneath.                                                                   | **Locked** |
+| §18.5 Lens naming                                | **8 lenses (FINAL):** Sales, CS, Finance, Executive, Architecture, Operations, Personal, Developer.                                                                  | **Locked** |
+| §18.6 ADK vs Twin naming                         | **ADK is canonical** — lives in §11 Capability Runtime alongside Twin. No clash.                                                                                     | **Locked** |
+| §20.3 "Platform" in title vs DECISION 23         | DECISION 23 retired. Title = "Platform Architecture".                                                                                                                | **Locked** |
+| §20.3 Numbered (0-16) vs un-numbered (names)     | **Names for doctrine, numbers for implementation topology** — both canonical, different purposes.                                                                    | **Locked** |
+| §20.3 Lens taxonomy mismatch                     | **8 lenses above** adopted.                                                                                                                                          | **Locked** |
+| §20.3 Memory scopes (3 sets)                     | **FINAL 4:** Personal, Work, Organization, AI. Audit = cross-cutting Compliance.                                                                                     | **Locked** |
+| §21.3 Twin reframed as Operational Participant   | Adopted: "always working, never idle, accountable like an employee."                                                                                                 | **Locked** |
+| §22.4 L1-L4 definitions                          | **Pinned:** L1 = projection/read, L2 = intelligence/insight, L3 = operation/execution, L4 = full continuity/autonomous participation.                                | **Locked** |
 
 ---
 
@@ -603,4 +608,4 @@ What they do NOT need:
 
 **END OF DOCUMENT**
 
-*IntegrateWise Continuity Bridge — Canonical Architecture Specification v1.0.0-FINAL. All prior documents, diagrams, and decisions are superseded by this version where they conflict.*
+_IntegrateWise Continuity Bridge — Canonical Architecture Specification v1.0.0-FINAL. All prior documents, diagrams, and decisions are superseded by this version where they conflict._

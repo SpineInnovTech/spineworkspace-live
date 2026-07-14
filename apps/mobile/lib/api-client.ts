@@ -1,6 +1,6 @@
 /**
  * IntegrateWise Mobile API Client
- * 
+ *
  * Real gateway integration, replaces mock data
  * - Fetches stats from metrics service
  * - Streams signals from signals service
@@ -283,10 +283,7 @@ export class IntegrateWiseMobileClient {
   /**
    * Internal fetch with auth header
    */
-  private async fetch(
-    path: string,
-    options: RequestInit = {}
-  ): Promise<Response> {
+  private async fetch(path: string, options: RequestInit = {}): Promise<Response> {
     const headers = new Headers(options.headers || {});
 
     if (this.token) {
@@ -336,9 +333,7 @@ export class IntegrateWiseMobileClient {
   /**
    * Map severity from API to UI
    */
-  private mapSeverity(
-    severity: string
-  ): "critical" | "high" | "medium" | "low" {
+  private mapSeverity(severity: string): "critical" | "high" | "medium" | "low" {
     switch (severity?.toLowerCase()) {
       case "critical":
       case "p0":

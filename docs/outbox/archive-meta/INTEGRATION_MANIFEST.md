@@ -1,6 +1,5 @@
 # IntegrateWise - Complete Integration Manifest
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status:** ✅ FULLY BOUND AND INTEGRATED  
@@ -62,56 +61,57 @@
 
 ### L3 → L2 Binding (API Layer)
 
-| Backend Table | API Module | Status |
-|--------------|------------|--------|
-| `profiles` | `auth.ts` | ✅ Full CRUD + OAuth |
-| `spine_entities` | `entities.ts` | ✅ Full CRUD + 360 view |
-| `knowledge_insights` | `insights.ts` | ✅ Query + Filter |
-| `actions` | `actions.ts` | ✅ HITL Workflow |
-| `spine_tasks` | `tasks.ts` | ✅ Full CRUD |
-| `spine_events` | `calendar.ts` | ✅ Full CRUD |
-| `user_settings` | `settings.ts` | ✅ CRUD |
-| `workspace_settings` | `settings.ts` | ✅ CRUD |
-| `integrations` | `settings.ts` | ✅ Read + Disconnect |
-| `audit_logs` | `settings.ts` | ✅ Read-only |
+| Backend Table        | API Module    | Status                  |
+| -------------------- | ------------- | ----------------------- |
+| `profiles`           | `auth.ts`     | ✅ Full CRUD + OAuth    |
+| `spine_entities`     | `entities.ts` | ✅ Full CRUD + 360 view |
+| `knowledge_insights` | `insights.ts` | ✅ Query + Filter       |
+| `actions`            | `actions.ts`  | ✅ HITL Workflow        |
+| `spine_tasks`        | `tasks.ts`    | ✅ Full CRUD            |
+| `spine_events`       | `calendar.ts` | ✅ Full CRUD            |
+| `user_settings`      | `settings.ts` | ✅ CRUD                 |
+| `workspace_settings` | `settings.ts` | ✅ CRUD                 |
+| `integrations`       | `settings.ts` | ✅ Read + Disconnect    |
+| `audit_logs`         | `settings.ts` | ✅ Read-only            |
 
 ### L2 → L1 Binding (Hook Layer)
 
-| API Module | React Hook | UI Components Using It |
-|------------|-----------|------------------------|
-| `auth.ts` | `useAuth` | All protected pages, AppHeader, AppSidebar |
-| `entities.ts` | `useEntities`, `useEntityStats` | AccountsPage, DashboardPage |
-| `insights.ts` | `useInsights`, `useInsightStats` | IntelligencePage |
-| `actions.ts` | `useActions` | IntelligencePage, DashboardPage |
-| `tasks.ts` | `useTasks` | TasksPage |
-| `calendar.ts` | `useCalendar` | CalendarPage |
-| `dashboard.ts` | `useDashboardStats`, `useDomainEntities`, `useDomainSignals`, `useConnectors` | DashboardPage, AppHeader, AppSidebar |
-| `settings.ts` | `useSettings`, `useUserSettings`, `useWorkspaceSettings`, `useIntegrations`, `useAuditLog` | SettingsPage |
+| API Module     | React Hook                                                                                 | UI Components Using It                     |
+| -------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| `auth.ts`      | `useAuth`                                                                                  | All protected pages, AppHeader, AppSidebar |
+| `entities.ts`  | `useEntities`, `useEntityStats`                                                            | AccountsPage, DashboardPage                |
+| `insights.ts`  | `useInsights`, `useInsightStats`                                                           | IntelligencePage                           |
+| `actions.ts`   | `useActions`                                                                               | IntelligencePage, DashboardPage            |
+| `tasks.ts`     | `useTasks`                                                                                 | TasksPage                                  |
+| `calendar.ts`  | `useCalendar`                                                                              | CalendarPage                               |
+| `dashboard.ts` | `useDashboardStats`, `useDomainEntities`, `useDomainSignals`, `useConnectors`              | DashboardPage, AppHeader, AppSidebar       |
+| `settings.ts`  | `useSettings`, `useUserSettings`, `useWorkspaceSettings`, `useIntegrations`, `useAuditLog` | SettingsPage                               |
 
 ---
 
 ## Domain View Integration (12 Domains)
 
-| Domain | Entity Types | Hook | Table Columns |
-|--------|--------------|------|---------------|
-| **Customer Success** | account, contact, subscription | `useDomainEntities('customer-success')` | Account, Health, Stage, ARR, Risk |
-| **Sales** | opportunity, deal, lead, quote | `useDomainEntities('sales')` | Deal, Value, Stage, Close Date, Confidence |
-| **RevOps** | metric, forecast, territory | `useDomainEntities('revops')` | Metric, Current, Target, Variance, Trend |
-| **Marketing** | campaign, lead, content | `useDomainEntities('marketing')` | Campaign, Status, Leads, MQLs, ROI |
-| **Product & Eng** | feature, bug, story, epic | `useDomainEntities('product-eng')` | Item, Type, Priority, Status, Owner |
-| **Finance** | invoice, transaction, expense | `useDomainEntities('finance')` | Item, Amount, Status, Due Date, Category |
-| **Service** | ticket, case, article | `useDomainEntities('service')` | Ticket, Priority, Status, Assignee, SLA |
-| **Procurement** | vendor, purchase_order, contract | `useDomainEntities('procurement')` | PO, Vendor, Amount, Status, Delivery |
-| **IT Admin** | asset, user, license | `useDomainEntities('it-admin')` | Asset, Type, User, Status, Expiry |
-| **Education** | student, course, enrollment | `useDomainEntities('education')` | Student, Course, Progress, Attendance, Grade |
-| **Personal** | task, goal, habit | `useDomainEntities('personal')` | Item, Type, Due, Priority, Status |
-| **BizOps** | project, process, kpi | `useDomainEntities('bizops')` | Initiative, Owner, Status, Progress, Impact |
+| Domain               | Entity Types                     | Hook                                    | Table Columns                                |
+| -------------------- | -------------------------------- | --------------------------------------- | -------------------------------------------- |
+| **Customer Success** | account, contact, subscription   | `useDomainEntities('customer-success')` | Account, Health, Stage, ARR, Risk            |
+| **Sales**            | opportunity, deal, lead, quote   | `useDomainEntities('sales')`            | Deal, Value, Stage, Close Date, Confidence   |
+| **RevOps**           | metric, forecast, territory      | `useDomainEntities('revops')`           | Metric, Current, Target, Variance, Trend     |
+| **Marketing**        | campaign, lead, content          | `useDomainEntities('marketing')`        | Campaign, Status, Leads, MQLs, ROI           |
+| **Product & Eng**    | feature, bug, story, epic        | `useDomainEntities('product-eng')`      | Item, Type, Priority, Status, Owner          |
+| **Finance**          | invoice, transaction, expense    | `useDomainEntities('finance')`          | Item, Amount, Status, Due Date, Category     |
+| **Service**          | ticket, case, article            | `useDomainEntities('service')`          | Ticket, Priority, Status, Assignee, SLA      |
+| **Procurement**      | vendor, purchase_order, contract | `useDomainEntities('procurement')`      | PO, Vendor, Amount, Status, Delivery         |
+| **IT Admin**         | asset, user, license             | `useDomainEntities('it-admin')`         | Asset, Type, User, Status, Expiry            |
+| **Education**        | student, course, enrollment      | `useDomainEntities('education')`        | Student, Course, Progress, Attendance, Grade |
+| **Personal**         | task, goal, habit                | `useDomainEntities('personal')`         | Item, Type, Due, Priority, Status            |
+| **BizOps**           | project, process, kpi            | `useDomainEntities('bizops')`           | Initiative, Owner, Status, Progress, Impact  |
 
 ---
 
 ## Route Integration
 
 ### Marketing Routes (Public)
+
 ```
 /                    → HomePage
 /platform           → PlatformPage
@@ -125,6 +125,7 @@
 ```
 
 ### App Routes (Protected)
+
 ```
 /app                → DashboardPage (12 domain views)
 /app/dashboard      → DashboardPage
@@ -136,6 +137,7 @@
 ```
 
 All app routes wrapped in:
+
 - `ProtectedRoute` (auth check)
 - `AppLayout` (sidebar + header)
 - `AppHeader` (useAuth + useDomainSignals)
@@ -168,6 +170,7 @@ All child pages have access to auth
 ## Data Flow Examples
 
 ### Example 1: Loading Accounts
+
 ```
 AccountsPage mounts
     ↓
@@ -185,6 +188,7 @@ AccountsPage renders entity table
 ```
 
 ### Example 2: Creating a Task
+
 ```
 TasksPage → handleAddTask()
     ↓
@@ -202,6 +206,7 @@ TasksPage shows new task
 ```
 
 ### Example 3: Switching Domain View
+
 ```
 DashboardPage → setActiveDomain('sales')
     ↓
@@ -290,18 +295,20 @@ apps/web/src/
 ## Import Resolution
 
 ### Short Imports (via index.ts)
+
 ```typescript
 // All work:
-import { useAuth } from '../hooks';
-import { getEntities } from '../lib/api';
-import type { User, Entity360 } from '../lib/api';
+import { useAuth } from "../hooks";
+import { getEntities } from "../lib/api";
+import type { User, Entity360 } from "../lib/api";
 ```
 
 ### Direct Imports
+
 ```typescript
 // Also work:
-import { useAuth } from '../hooks/useAuth';
-import { getEntities } from '../lib/api/entities';
+import { useAuth } from "../hooks/useAuth";
+import { getEntities } from "../lib/api/entities";
 ```
 
 ---
@@ -339,22 +346,22 @@ npm test
 
 ## What's Bound
 
-| Layer | Component | Bound To | Status |
-|-------|-----------|----------|--------|
-| L1 | DashboardPage | useDashboardStats, useDomainEntities, useDomainSignals | ✅ |
-| L1 | AccountsPage | useEntities, useEntityStats | ✅ |
-| L1 | TasksPage | useTasks, useAuth | ✅ |
-| L1 | CalendarPage | useCalendar | ✅ |
-| L1 | IntelligencePage | useInsights, useActions | ✅ |
-| L1 | SettingsPage | useSettings (user, workspace, integrations) | ✅ |
-| L1 | LoginPage | useAuth | ✅ |
-| L1 | AppHeader | useAuth, useDomainSignals | ✅ |
-| L1 | AppSidebar | useAuth, useDashboardStats, useConnectors | ✅ |
-| L1 | ProtectedRoute | useAuth | ✅ |
-| L2 | All hooks | Corresponding API modules | ✅ |
-| L2 | All APIs | Supabase client | ✅ |
-| L3 | Supabase | PostgreSQL database | ✅ |
-| L3 | Database | 49 migrations + RLS policies | ✅ |
+| Layer | Component        | Bound To                                               | Status |
+| ----- | ---------------- | ------------------------------------------------------ | ------ |
+| L1    | DashboardPage    | useDashboardStats, useDomainEntities, useDomainSignals | ✅     |
+| L1    | AccountsPage     | useEntities, useEntityStats                            | ✅     |
+| L1    | TasksPage        | useTasks, useAuth                                      | ✅     |
+| L1    | CalendarPage     | useCalendar                                            | ✅     |
+| L1    | IntelligencePage | useInsights, useActions                                | ✅     |
+| L1    | SettingsPage     | useSettings (user, workspace, integrations)            | ✅     |
+| L1    | LoginPage        | useAuth                                                | ✅     |
+| L1    | AppHeader        | useAuth, useDomainSignals                              | ✅     |
+| L1    | AppSidebar       | useAuth, useDashboardStats, useConnectors              | ✅     |
+| L1    | ProtectedRoute   | useAuth                                                | ✅     |
+| L2    | All hooks        | Corresponding API modules                              | ✅     |
+| L2    | All APIs         | Supabase client                                        | ✅     |
+| L3    | Supabase         | PostgreSQL database                                    | ✅     |
+| L3    | Database         | 49 migrations + RLS policies                           | ✅     |
 
 ---
 

@@ -18,11 +18,7 @@ import {
   type ContinuityBridgeActor,
 } from "./continuity-bridge";
 import { handleMcpRequest } from "./mcp-transport";
-import {
-  ActiveContextEventSchema,
-  getActiveContext,
-  upsertActiveContext,
-} from "./active-context";
+import { ActiveContextEventSchema, getActiveContext, upsertActiveContext } from "./active-context";
 import {
   authorizationServerMetadata,
   protectedResourceMetadata,
@@ -218,10 +214,14 @@ app.get("/.well-known/jwks.json", (c) => {
 
 app.get("/oauth/authorize", (c) => {
   if (!externalOAuthEnabled(c.env)) {
-    return c.json({
-      error: "private_alpha_only",
-      message: "Public IW-Continuity-Bridge OAuth authorization is disabled pending verified tenant-membership consent.",
-    }, 403);
+    return c.json(
+      {
+        error: "private_alpha_only",
+        message:
+          "Public IW-Continuity-Bridge OAuth authorization is disabled pending verified tenant-membership consent.",
+      },
+      403
+    );
   }
   const url = new URL(c.req.url);
   const redirect_uri = url.searchParams.get("redirect_uri");
@@ -256,10 +256,14 @@ app.post("/oauth/token", (c) => {
 // Required by MCP spec for clients like Kiro, Claude Desktop, Cursor to auto-register
 app.post("/oauth/register", async (c) => {
   if (!externalOAuthEnabled(c.env)) {
-    return c.json({
-      error: "private_alpha_only",
-      message: "Dynamic client registration is disabled until client ownership and tenant membership are verified.",
-    }, 403);
+    return c.json(
+      {
+        error: "private_alpha_only",
+        message:
+          "Dynamic client registration is disabled until client ownership and tenant membership are verified.",
+      },
+      403
+    );
   }
   try {
     const body = (await c.req.json()) as {
@@ -424,7 +428,8 @@ app.get("/config/mcp-server", (c) => {
       oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
       providers: ["claude", "chatgpt", "perplexity", "cursor"],
       description: "A governed semantic continuity facade for authenticated work context.",
-      purpose: "Continuity retrieval, bounded context exchange, governed preparation, and Spine promotion.",
+      purpose:
+        "Continuity retrieval, bounded context exchange, governed preparation, and Spine promotion.",
       availability: "private_alpha",
     },
     timestamp: new Date().toISOString(),
@@ -437,18 +442,28 @@ app.get("/config/mcp-server", (c) => {
 
 // Legacy raw tool endpoints are deliberately retired from the public contract.
 // The MCP root exposes the smaller, semantic Continuity Bridge catalog instead.
-app.get("/tools", (c) => c.json({
-  error: "deprecated_surface",
-  message: "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw storage tools are not part of the public contract.",
-}, 410));
+app.get("/tools", (c) =>
+  c.json(
+    {
+      error: "deprecated_surface",
+      message:
+        "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw storage tools are not part of the public contract.",
+    },
+    410
+  )
+);
 app.post("/invoke", (c) => {
   // Existing internal normalizers still use this transport while they migrate
   // to the semantic facade. It is unavailable to public callers.
   if (isTrustedGatewayRequest(c)) return invokeHandler(c);
-  return c.json({
-    error: "deprecated_surface",
-    message: "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw invocation is not part of the public contract.",
-  }, 410);
+  return c.json(
+    {
+      error: "deprecated_surface",
+      message:
+        "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw invocation is not part of the public contract.",
+    },
+    410
+  );
 });
 
 // ============================================================================
@@ -463,17 +478,21 @@ app.post("/v1/continuity-bridge/active-context", async (c) => {
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "continuity_storage_unavailable" }, 503);
 
-  const body = await c.req.json().catch(() => null) as { event?: unknown } | null;
+  const body = (await c.req.json().catch(() => null)) as { event?: unknown } | null;
   const parsed = ActiveContextEventSchema.safeParse(body?.event);
   if (!parsed.success) {
     return c.json({ error: "invalid_active_context", details: parsed.error.flatten() }, 400);
   }
 
-  const activeContext = await upsertActiveContext(c.env.DB, {
-    tenantId: actor.tenant_id,
-    userId: actor.user_id,
-    role: actor.roles[0] || "Member",
-  }, parsed.data);
+  const activeContext = await upsertActiveContext(
+    c.env.DB,
+    {
+      tenantId: actor.tenant_id,
+      userId: actor.user_id,
+      role: actor.roles[0] || "Member",
+    },
+    parsed.data
+  );
 
   return c.json({ activeContext }, 202);
 });
@@ -494,7 +513,7 @@ app.post("/v1/continuity-bridge/resolve", async (c) => {
   const actor = await authenticateContinuityActor(c);
   if (!actor) return c.json({ error: "unauthorized" }, 401);
 
-  const body = await c.req.json().catch(() => null) as { event?: unknown } | null;
+  const body = (await c.req.json().catch(() => null)) as { event?: unknown } | null;
   const parsed = ActiveContextEventSchema.safeParse(body?.event);
   if (!parsed.success) {
     return c.json({ error: "invalid_active_context", details: parsed.error.flatten() }, 400);
@@ -559,8 +578,12 @@ function spineContentTypeForObservation(
   }
 }
 
-function workbenchObservationTitle(kind: string, active: Awaited<ReturnType<typeof getActiveContext>>): string {
-  const rawName = active?.metadata?.entityName || active?.entityType || active?.viewId || "workbench context";
+function workbenchObservationTitle(
+  kind: string,
+  active: Awaited<ReturnType<typeof getActiveContext>>
+): string {
+  const rawName =
+    active?.metadata?.entityName || active?.entityType || active?.viewId || "workbench context";
   const name = String(rawName).trim().slice(0, 180) || "workbench context";
   return `Workbench ${kind}: ${name}`;
 }
@@ -612,11 +635,14 @@ app.post("/v1/continuity-bridge/actions", async (c) => {
           actor,
           c.get("log")
         );
-        return c.json({
-          action: request.action,
-          status: "pending_promotion",
-          result,
-        }, 202);
+        return c.json(
+          {
+            action: request.action,
+            status: "pending_promotion",
+            result,
+          },
+          202
+        );
       case "ASK_YOUR_TWIN":
         result = await dispatchBridgeTool(
           "ask_twin",

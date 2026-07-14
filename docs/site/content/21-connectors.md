@@ -32,6 +32,7 @@ Do not bypass the interception boundary for convenience. Governance failure on a
 AI Connectors normalize model vendors into one internal interface. The platform does not bind product behavior to provider-specific message formats.
 
 Expect:
+
 - unified request and response typing.
 - token and cost constraints defined in CompiledTenantConfig.
 - deterministic failover to configured fallback providers.

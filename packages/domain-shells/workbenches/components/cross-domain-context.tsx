@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { ExternalLink, ChevronRight, AlertCircle, CheckCircle } from 'lucide-react';
+import React, { useState } from "react";
+import { ExternalLink, ChevronRight, AlertCircle, CheckCircle } from "lucide-react";
 import {
   OrganizationalContextEngine,
   DomainContext,
   DOMAIN_NEEDS,
-} from '../foundation/org-context';
+} from "../foundation/org-context";
 
 interface CrossDomainContextProps {
   /**
@@ -35,16 +35,16 @@ interface CrossDomainContextProps {
 
 /**
  * CROSS-DOMAIN CONTEXT WIDGET
- * 
+ *
  * Shows relevant context from other domains WITHOUT overwhelming the primary view.
  * Respects the organizational workflows - only shows data teams actually need.
- * 
+ *
  * Example in Sales deal view:
  * - CSM health score (is account healthy? churn risk?)
  * - Finance contract terms (payment status, mrr)
  * - Support ticket count (any critical issues?)
  * - Marketing source (which campaign generated lead?)
- * 
+ *
  * Each section is minimal but actionable - one click to dive deeper in that domain.
  */
 export function CrossDomainContext({
@@ -59,7 +59,7 @@ export function CrossDomainContext({
   if (!domain_needs) return null;
 
   const domains_with_context = Object.keys(secondary_context).filter(
-    d => secondary_context[d]?.length > 0
+    (d) => secondary_context[d]?.length > 0
   );
 
   if (domains_with_context.length === 0) {
@@ -67,15 +67,15 @@ export function CrossDomainContext({
   }
 
   const domain_labels: Record<string, { label: string; icon: string; color: string }> = {
-    csm: { label: 'Customer Success', icon: '💚', color: 'bg-green-50 border-green-200' },
-    sales: { label: 'Sales', icon: '🎯', color: 'bg-blue-50 border-blue-200' },
-    finance: { label: 'Finance', icon: '💰', color: 'bg-purple-50 border-purple-200' },
-    support: { label: 'Support', icon: '🎧', color: 'bg-orange-50 border-orange-200' },
-    marketing: { label: 'Marketing', icon: '📊', color: 'bg-pink-50 border-pink-200' },
-    engineering: { label: 'Engineering', icon: '⚙️', color: 'bg-slate-50 border-slate-200' },
-    hr: { label: 'HR', icon: '👥', color: 'bg-red-50 border-red-200' },
-    legal: { label: 'Legal', icon: '⚖️', color: 'bg-indigo-50 border-indigo-200' },
-    ops: { label: 'Operations', icon: '📈', color: 'bg-cyan-50 border-cyan-200' },
+    csm: { label: "Customer Success", icon: "💚", color: "bg-green-50 border-green-200" },
+    sales: { label: "Sales", icon: "🎯", color: "bg-blue-50 border-blue-200" },
+    finance: { label: "Finance", icon: "💰", color: "bg-purple-50 border-purple-200" },
+    support: { label: "Support", icon: "🎧", color: "bg-orange-50 border-orange-200" },
+    marketing: { label: "Marketing", icon: "📊", color: "bg-pink-50 border-pink-200" },
+    engineering: { label: "Engineering", icon: "⚙️", color: "bg-slate-50 border-slate-200" },
+    hr: { label: "HR", icon: "👥", color: "bg-red-50 border-red-200" },
+    legal: { label: "Legal", icon: "⚖️", color: "bg-indigo-50 border-indigo-200" },
+    ops: { label: "Operations", icon: "📈", color: "bg-cyan-50 border-cyan-200" },
   };
 
   return (
@@ -85,8 +85,8 @@ export function CrossDomainContext({
       </div>
 
       <div className="grid gap-2">
-        {domains_with_context.map(domain => {
-          const meta = domain_labels[domain] || { label: domain, icon: '•', color: 'bg-slate-50' };
+        {domains_with_context.map((domain) => {
+          const meta = domain_labels[domain] || { label: domain, icon: "•", color: "bg-slate-50" };
           const is_expanded = expanded_domain === domain;
           const context_rows = secondary_context[domain] || [];
 
@@ -94,7 +94,7 @@ export function CrossDomainContext({
             <div
               key={domain}
               className={`border rounded-lg p-3 cursor-pointer transition-all ${
-                is_expanded ? meta.color : 'bg-white border-slate-200 hover:border-slate-300'
+                is_expanded ? meta.color : "bg-white border-slate-200 hover:border-slate-300"
               }`}
               onClick={() => setExpandedDomain(is_expanded ? null : domain)}
             >
@@ -105,13 +105,13 @@ export function CrossDomainContext({
                   <div>
                     <div className="font-medium text-sm text-slate-900">{meta.label}</div>
                     <div className="text-xs text-slate-500">
-                      {context_rows.length} {context_rows.length === 1 ? 'item' : 'items'}
+                      {context_rows.length} {context_rows.length === 1 ? "item" : "items"}
                     </div>
                   </div>
                 </div>
                 <ChevronRight
                   className={`w-4 h-4 text-slate-400 transition-transform ${
-                    is_expanded ? 'rotate-90' : ''
+                    is_expanded ? "rotate-90" : ""
                   }`}
                 />
               </div>
@@ -167,9 +167,9 @@ export function CrossDomainContext({
       <div className="text-xs text-slate-500 bg-slate-50 rounded p-2 flex items-start gap-2">
         <AlertCircle className="w-3 h-3 mt-0.5 flex-shrink-0" />
         <span>
-          Showing relevant context from {domains_with_context.length}{' '}
-          {domains_with_context.length === 1 ? 'domain' : 'domains'}. Only data your team needs
-          to make decisions.
+          Showing relevant context from {domains_with_context.length}{" "}
+          {domains_with_context.length === 1 ? "domain" : "domains"}. Only data your team needs to
+          make decisions.
         </span>
       </div>
     </div>

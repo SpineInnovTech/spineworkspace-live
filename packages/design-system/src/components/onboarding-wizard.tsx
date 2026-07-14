@@ -1,33 +1,33 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Check } from "lucide-react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog"
-import { Button } from "./ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs"
-import { Checkbox } from "./ui/checkbox"
-import { Badge } from "./ui/badge"
-import { getSelectedTools, persistSelectedTools, TOOL_CATALOG } from "./lib-config-stub"
-import type { ToolSelection } from "./lib-config-stub"
-import { useToast } from "../hooks/use-toast"
+import { useState, useEffect } from "react";
+import { Check } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Button } from "./ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Checkbox } from "./ui/checkbox";
+import { Badge } from "./ui/badge";
+import { getSelectedTools, persistSelectedTools, TOOL_CATALOG } from "./lib-config-stub";
+import type { ToolSelection } from "./lib-config-stub";
+import { useToast } from "../hooks/use-toast";
 
 export function OnboardingWizard() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<ToolSelection>({
     ai: [],
     messaging: [],
     payments: [],
     data: [],
     platform: [],
-  })
-  const { toast } = useToast()
+  });
+  const { toast } = useToast();
 
   useEffect(() => {
-    const existing = getSelectedTools()
+    const existing = getSelectedTools();
     if (!existing) {
-      setOpen(true)
+      setOpen(true);
     }
-  }, [])
+  }, []);
 
   const handleToggle = (category: keyof ToolSelection, toolId: string) => {
     setSelected((prev) => ({
@@ -35,20 +35,22 @@ export function OnboardingWizard() {
       [category]: prev[category].includes(toolId)
         ? prev[category].filter((id) => id !== toolId)
         : [...prev[category], toolId],
-    }))
-  }
+    }));
+  };
 
   const handleApply = () => {
-    persistSelectedTools(selected)
-    setOpen(false)
+    persistSelectedTools(selected);
+    setOpen(false);
     toast({
       title: "Tools saved",
       description: "Configure secrets in Vercel (Doppler).",
-    })
-  }
+    });
+  };
 
-  const categories = Object.keys(TOOL_CATALOG) as (keyof ToolSelection)[] as Array<keyof typeof TOOL_CATALOG>
-  const totalSelected = Object.values(selected).flat().length
+  const categories = Object.keys(TOOL_CATALOG) as (keyof ToolSelection)[] as Array<
+    keyof typeof TOOL_CATALOG
+  >;
+  const totalSelected = Object.values(selected).flat().length;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -83,13 +85,15 @@ export function OnboardingWizard() {
             <TabsContent key={category} value={category} className="mt-6">
               <div className="grid md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto pr-2">
                 {TOOL_CATALOG[category].map((tool: any) => {
-                  const isSelected = (selected as any)[category]?.includes(tool.id) ?? false
+                  const isSelected = (selected as any)[category]?.includes(tool.id) ?? false;
 
                   return (
                     <div
                       key={tool.id}
                       className={`p-4 border-2 rounded-lg transition-all cursor-pointer ${
-                        isSelected ? "border-[#2563EB] bg-blue-50/50" : "border-slate-200 hover:border-slate-300"
+                        isSelected
+                          ? "border-[#2563EB] bg-blue-50/50"
+                          : "border-slate-200 hover:border-slate-300"
                       }`}
                       onClick={() => handleToggle(category as keyof ToolSelection, tool.id)}
                     >
@@ -110,10 +114,12 @@ export function OnboardingWizard() {
                       </div>
                       <p className="text-xs text-slate-600 mb-2">{tool.description}</p>
                       {tool.envKeys.length > 0 && (
-                        <p className="text-xs text-slate-500">Requires {tool.envKeys.length} env variable(s)</p>
+                        <p className="text-xs text-slate-500">
+                          Requires {tool.envKeys.length} env variable(s)
+                        </p>
                       )}
                     </div>
-                  )
+                  );
                 })}
               </div>
             </TabsContent>
@@ -134,7 +140,11 @@ export function OnboardingWizard() {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Skip
             </Button>
-            <Button onClick={handleApply} disabled={totalSelected === 0} className="bg-[#2563EB] hover:bg-[#1d4ed8]">
+            <Button
+              onClick={handleApply}
+              disabled={totalSelected === 0}
+              className="bg-[#2563EB] hover:bg-[#1d4ed8]"
+            >
               <Check className="w-4 h-4 mr-2" />
               Apply Selection
             </Button>
@@ -142,5 +152,5 @@ export function OnboardingWizard() {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

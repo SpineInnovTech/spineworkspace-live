@@ -25,7 +25,15 @@ export const OpportunityFields = {
 
   // CRM state
   stage: z
-    .enum(["prospecting", "qualification", "proposal", "negotiation", "commitment", "closed_won", "closed_lost"])
+    .enum([
+      "prospecting",
+      "qualification",
+      "proposal",
+      "negotiation",
+      "commitment",
+      "closed_won",
+      "closed_lost",
+    ])
     .describe("Pipeline stage"),
   probability: z.number().min(0).max(100).describe("Close probability (%)"),
 
@@ -48,7 +56,10 @@ export const OpportunityFields = {
   days_in_stage: z.number().optional().describe("How long in current stage (computed)"),
 
   // Engagement signals (from Gmail, Zoom, Cal, Freshsales activity)
-  last_activity_date: z.coerce.date().optional().describe("Last email / meeting / activity date (merge field)"),
+  last_activity_date: z.coerce
+    .date()
+    .optional()
+    .describe("Last email / meeting / activity date (merge field)"),
   email_thread_count: z.number().min(0).optional().describe("Email threads with this account"),
   email_open_count: z.number().min(0).optional().describe("Emails opened by recipients"),
   email_reply_count: z.number().min(0).optional().describe("Email replies received"),
@@ -86,7 +97,10 @@ export type Opportunity = z.infer<typeof OpportunitySchema>;
 export const AccountFields = {
   // Identity
   id: z.string().uuid().describe("Spine-assigned account ID"),
-  domain: z.string().optional().describe("Normalized company domain (primary account key for merge)"),
+  domain: z
+    .string()
+    .optional()
+    .describe("Normalized company domain (primary account key for merge)"),
   name: z.string().describe("Company / account name"),
 
   // Company info
@@ -103,7 +117,10 @@ export const AccountFields = {
   // Relationship health (CSM signals)
   health_score: z.number().min(0).max(100).optional().describe("Overall health (computed)"),
   churn_risk: z.number().min(0).max(100).optional().describe("Churn risk score"),
-  sentiment: z.enum(["positive", "neutral", "negative", "at_risk"]).optional().describe("Recent interaction sentiment"),
+  sentiment: z
+    .enum(["positive", "neutral", "negative", "at_risk"])
+    .optional()
+    .describe("Recent interaction sentiment"),
 
   // Timeline
   created_date: z.coerce.date().optional().describe("When account was created"),

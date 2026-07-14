@@ -1,15 +1,11 @@
 /**
  * ADK Middleware Integration Tests
- * 
+ *
  * Test capability routing, context assembly, and execution paths
  */
 
 import { describe, it, expect, beforeEach } from "vitest";
-import {
-  assembleContext,
-  CapabilityRouter,
-  adkMiddleware,
-} from "./adk-middleware";
+import { assembleContext, CapabilityRouter, adkMiddleware } from "./adk-middleware";
 import type { PlatformContext, Capability } from "@integratewise/sdk/contracts";
 
 describe("ADK Middleware", () => {
@@ -17,7 +13,7 @@ describe("ADK Middleware", () => {
     it("should extract identity from JWT", () => {
       const request = new Request("http://localhost/test", {
         headers: {
-          "Authorization": "Bearer token123",
+          Authorization: "Bearer token123",
         },
       });
 
@@ -114,8 +110,7 @@ describe("ADK Middleware", () => {
           fetch: async () => new Response(JSON.stringify({ success: true })),
         },
         MCP_CONNECTOR: {
-          fetch: async () =>
-            new Response(JSON.stringify({ success: true })),
+          fetch: async () => new Response(JSON.stringify({ success: true })),
         },
         ADK_CACHE: {
           get: async () => null,
@@ -132,10 +127,13 @@ describe("ADK Middleware", () => {
         request: { id: "req-123", timestamp: Date.now(), version: "1.0" },
       };
 
-      const request = new Request("http://localhost/api/v1/capabilities/salesforce:read-accounts/execute", {
-        method: "POST",
-        body: JSON.stringify({ limit: 10 }),
-      });
+      const request = new Request(
+        "http://localhost/api/v1/capabilities/salesforce:read-accounts/execute",
+        {
+          method: "POST",
+          body: JSON.stringify({ limit: 10 }),
+        }
+      );
 
       // Mock the fetch to capture the call
       let capturedRequest: any;
@@ -156,13 +154,15 @@ describe("ADK Middleware", () => {
         request: { id: "req-123", timestamp: Date.now(), version: "1.0" },
       };
 
-      const request = new Request("http://localhost/api/v1/capabilities/slack:send-message/execute", {
-        method: "POST",
-        body: JSON.stringify({ channel: "general", message: "Hello" }),
-      });
+      const request = new Request(
+        "http://localhost/api/v1/capabilities/slack:send-message/execute",
+        {
+          method: "POST",
+          body: JSON.stringify({ channel: "general", message: "Hello" }),
+        }
+      );
 
-      mockEnv.MCP_CONNECTOR.fetch = async () =>
-        new Response(JSON.stringify({ success: true }));
+      mockEnv.MCP_CONNECTOR.fetch = async () => new Response(JSON.stringify({ success: true }));
 
       const response = await router.routeRequest(request, context);
 
@@ -178,10 +178,13 @@ describe("ADK Middleware", () => {
 
       mockResolver.resolve = async () => null;
 
-      const request = new Request("http://localhost/api/v1/capabilities/unknown:capability/execute", {
-        method: "POST",
-        body: JSON.stringify({}),
-      });
+      const request = new Request(
+        "http://localhost/api/v1/capabilities/unknown:capability/execute",
+        {
+          method: "POST",
+          body: JSON.stringify({}),
+        }
+      );
 
       const response = await router.routeRequest(request, context);
 
@@ -220,12 +223,9 @@ describe("ADK Middleware", () => {
     });
 
     it("should maintain tenant context through routing", () => {
-      const request = new Request(
-        "http://localhost/api/v1/capabilities/crm:read/execute",
-        {
-          method: "POST",
-        }
-      );
+      const request = new Request("http://localhost/api/v1/capabilities/crm:read/execute", {
+        method: "POST",
+      });
 
       const jwtPayload = {
         sub: "user-123",

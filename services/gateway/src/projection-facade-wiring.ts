@@ -1,6 +1,6 @@
 /**
  * Projection Engine Facade Wiring
- * 
+ *
  * Wire the 12 facades from the Projection Engine through the Gateway.
  * These facades handle the data transformations between canonical (storage) and projected (UI) layers.
  */
@@ -222,7 +222,8 @@ export class ProjectionEngine {
     return {
       kpis: data.kpis || {},
       trends: data.trends || {},
-      alerts: role === "owner" ? data.alerts : data.alerts?.filter((a: any) => a.severity === "critical"),
+      alerts:
+        role === "owner" ? data.alerts : data.alerts?.filter((a: any) => a.severity === "critical"),
       recommendations: data.recommendations || [],
     };
   }
@@ -287,7 +288,10 @@ export class ProjectionEngine {
       score: data.score || 0,
       trend: data.trend || "stable",
       metrics: data.metrics || {},
-      risks: role === "viewer" ? data.risks?.filter((r: any) => r.severity === "critical") : data.risks || [],
+      risks:
+        role === "viewer"
+          ? data.risks?.filter((r: any) => r.severity === "critical")
+          : data.risks || [],
       recommendations: data.recommendations || [],
     };
   }
@@ -360,12 +364,7 @@ export async function projectionMiddleware(
     const industry = body.industry as string | undefined;
 
     // Project the data
-    const projected = await engine.project(
-      facadeId,
-      data,
-      context,
-      role
-    );
+    const projected = await engine.project(facadeId, data, context, role);
 
     return new Response(JSON.stringify(projected), {
       status: 200,

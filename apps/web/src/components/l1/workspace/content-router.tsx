@@ -584,9 +584,9 @@ export function getAvailableWorkspaceModuleIds(
   // A lazy component remains a possibility in the registry, not an active
   // product surface. Never materialize retired generic Twin/AI modules into a
   // composition manifest simply because their legacy loader still exists.
-  return [
-    ...new Set([...Object.keys(contentMap[domain] || {}), ...SHELL_RENDERED_MODULES]),
-  ].filter((moduleId) => !RETIRED_GENERIC_MODULES.has(moduleId) && !moduleId.endsWith("--ai-chat"));
+  return [...new Set([...Object.keys(contentMap[domain] || {}), ...SHELL_RENDERED_MODULES])].filter(
+    (moduleId) => !RETIRED_GENERIC_MODULES.has(moduleId) && !moduleId.endsWith("--ai-chat")
+  );
 }
 
 // ─── UI COMPONENTS ────────────────────────────────────────────────────────

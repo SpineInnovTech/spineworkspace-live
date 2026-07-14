@@ -1,7 +1,7 @@
 # L1 WORKBENCH
 
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
-> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+> _This document is downstream of the canonical architecture. Refer to the canonical source for current truth._
 
 Status: CURRENT
 Scope: Human product grammar, surface doctrine, Context Lenses
@@ -58,6 +58,7 @@ DIFFERENT OPERATIONAL EMPHASIS
 Context Lenses are roles, departments, industries, and capability clusters applied to the same underlying entity.
 
 Examples:
+
 - Account Success lens
 - Finance lens
 - BizOps lens

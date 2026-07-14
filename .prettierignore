@@ -22,3 +22,13 @@ v0-review/
 supabase/migrations/
 **/schemas/*.schema.json
 vitest-stubs/
+
+# Archive/reference folders with legacy/syntax-error code
+reference/
+integratewise-complete/
+iw-continuity-bridge/
+
+# Packages with merge conflict markers / syntax errors
+packages/api/
+packages/lib/
+packages/ui/

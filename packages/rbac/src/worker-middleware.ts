@@ -86,7 +86,10 @@ export function withAllPermissions<Env extends WorkerEnv>(
       const result = await requirePermission(request, env.DB, permission);
       if (!result.allowed) {
         return new Response(
-          JSON.stringify({ error: "Forbidden", message: result.reason || `Missing permission: ${permission}` }),
+          JSON.stringify({
+            error: "Forbidden",
+            message: result.reason || `Missing permission: ${permission}`,
+          }),
           { status: 403, headers: { "Content-Type": "application/json" } }
         );
       }
@@ -113,12 +116,18 @@ export function withAnyPermission<Env extends WorkerEnv>(
     let hasAny = false;
     for (const permission of permissions) {
       const result = await requirePermission(request, env.DB, permission);
-      if (result.allowed) { hasAny = true; break; }
+      if (result.allowed) {
+        hasAny = true;
+        break;
+      }
     }
 
     if (!hasAny) {
       return new Response(
-        JSON.stringify({ error: "Forbidden", message: `Missing any of required permissions: ${permissions.join(", ")}` }),
+        JSON.stringify({
+          error: "Forbidden",
+          message: `Missing any of required permissions: ${permissions.join(", ")}`,
+        }),
         { status: 403, headers: { "Content-Type": "application/json" } }
       );
     }

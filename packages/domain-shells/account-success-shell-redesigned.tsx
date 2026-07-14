@@ -1,6 +1,6 @@
 /**
  * Professional Account Success Shell - Redesigned
- * 
+ *
  * - Generous spacing & professional typography
  * - Well-organized layout with clear visual hierarchy
  * - Integrated hooks for backend & cross-app navigation
@@ -11,8 +11,16 @@
 import { useState } from "react";
 import Image from "next/image";
 import {
-  LayoutGrid, Users, TrendingUp, Brain, Bell,
-  Plus, Search, Settings, ChevronDown, Command,
+  LayoutGrid,
+  Users,
+  TrendingUp,
+  Brain,
+  Bell,
+  Plus,
+  Search,
+  Settings,
+  ChevronDown,
+  Command,
 } from "lucide-react";
 import { usePlatform } from "@integratewise/bootstrap";
 import {
@@ -66,9 +74,7 @@ export function AccountSuccessShellRedesigned() {
       icon: Brain,
       permission: "view_intelligence",
     },
-  ].filter(
-    view => !view.permission || permissions.includes(view.permission)
-  );
+  ].filter((view) => !view.permission || permissions.includes(view.permission));
 
   return (
     <div className="h-screen w-full flex bg-background text-foreground">
@@ -105,9 +111,7 @@ export function AccountSuccessShellRedesigned() {
                   <h3 className="text-sm font-semibold text-foreground truncate">
                     {user?.name || "User"}
                   </h3>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {user?.role || "Member"}
-                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">{user?.role || "Member"}</p>
                   {orgId && (
                     <p className="text-[11px] text-muted-foreground mt-0.5">
                       Org: {orgId.slice(0, 8)}...
@@ -125,7 +129,7 @@ export function AccountSuccessShellRedesigned() {
               <p className="text-xs font-semibold text-muted-foreground mb-3 px-3 uppercase tracking-wider">
                 Workbenches
               </p>
-              {accessibleDomains.map(domain => (
+              {accessibleDomains.map((domain) => (
                 <button
                   key={domain.id}
                   onClick={() => navigateToDomain(domain.id)}
@@ -149,7 +153,7 @@ export function AccountSuccessShellRedesigned() {
                 Views
               </p>
               <div className="space-y-1">
-                {views.map(view => (
+                {views.map((view) => (
                   <button
                     key={view.id}
                     onClick={() => setActiveView(view.id)}
@@ -173,7 +177,7 @@ export function AccountSuccessShellRedesigned() {
                   Connected Apps
                 </p>
                 <div className="space-y-2">
-                  {apps.map(app => (
+                  {apps.map((app) => (
                     <div
                       key={app.id}
                       className="px-3 py-2 rounded-lg bg-muted/30 text-xs flex items-center justify-between"
@@ -184,8 +188,8 @@ export function AccountSuccessShellRedesigned() {
                           app.status === "connected"
                             ? "bg-green-500"
                             : app.status === "syncing"
-                            ? "bg-yellow-500 animate-pulse"
-                            : "bg-red-500"
+                              ? "bg-yellow-500 animate-pulse"
+                              : "bg-red-500"
                         }`}
                       />
                     </div>
@@ -219,12 +223,7 @@ export function AccountSuccessShellRedesigned() {
                 onClick={() => setSidebarOpen(!sidebarOpen)}
                 className="p-2 hover:bg-muted rounded-lg transition-colors"
               >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -235,12 +234,8 @@ export function AccountSuccessShellRedesigned() {
               </button>
 
               <div>
-                <h1 className="text-lg font-semibold text-foreground">
-                  Account Success Workbench
-                </h1>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Powered by Spine SSOT
-                </p>
+                <h1 className="text-lg font-semibold text-foreground">Account Success Workbench</h1>
+                <p className="text-xs text-muted-foreground mt-1">Powered by Spine SSOT</p>
               </div>
             </div>
 
@@ -289,19 +284,11 @@ export function AccountSuccessShellRedesigned() {
           <div className="p-8">
             <div className="max-w-7xl mx-auto">
               {activeView === "dashboard" && (
-                <DashboardView
-                  user={user}
-                  accounts={accounts}
-                  signals={signals}
-                />
+                <DashboardView user={user} accounts={accounts} signals={signals} />
               )}
-              {activeView === "accounts" && (
-                <AccountsView accounts={accounts} />
-              )}
+              {activeView === "accounts" && <AccountsView accounts={accounts} />}
               {activeView === "health" && <HealthView accounts={accounts} />}
-              {activeView === "intelligence" && (
-                <IntelligenceView signals={signals} />
-              )}
+              {activeView === "intelligence" && <IntelligenceView signals={signals} />}
             </div>
           </div>
         </main>
@@ -309,10 +296,7 @@ export function AccountSuccessShellRedesigned() {
 
       {/* Intelligence Overlay */}
       {intelligenceOpen && (
-        <IntelligencePanel
-          onClose={() => setIntelligenceOpen(false)}
-          signals={criticalSignals}
-        />
+        <IntelligencePanel onClose={() => setIntelligenceOpen(false)} signals={criticalSignals} />
       )}
     </div>
   );
@@ -327,9 +311,7 @@ function DashboardView({ user, accounts, signals }: any) {
     <div className="space-y-8">
       {/* Welcome */}
       <div>
-        <h2 className="text-3xl font-bold text-foreground mb-2">
-          Welcome back, {user?.name}
-        </h2>
+        <h2 className="text-3xl font-bold text-foreground mb-2">Welcome back, {user?.name}</h2>
         <p className="text-base text-muted-foreground">
           Here's a summary of your account portfolio
         </p>
@@ -341,7 +323,11 @@ function DashboardView({ user, accounts, signals }: any) {
           { label: "Active Accounts", value: accounts?.length || 24, change: "+2" },
           { label: "Avg Health Score", value: "78%", change: "+3%" },
           { label: "At-Risk", value: "3", change: "-1" },
-          { label: "Critical Signals", value: signals?.filter((s: any) => s.severity === "critical").length || 0, change: "0" },
+          {
+            label: "Critical Signals",
+            value: signals?.filter((s: any) => s.severity === "critical").length || 0,
+            change: "0",
+          },
         ].map((stat, i) => (
           <div
             key={i}
@@ -349,12 +335,8 @@ function DashboardView({ user, accounts, signals }: any) {
           >
             <p className="text-sm text-muted-foreground mb-3">{stat.label}</p>
             <div className="flex items-baseline justify-between">
-              <span className="text-3xl font-bold text-foreground">
-                {stat.value}
-              </span>
-              <span className="text-xs font-semibold text-green-600">
-                {stat.change}
-              </span>
+              <span className="text-3xl font-bold text-foreground">{stat.value}</span>
+              <span className="text-xs font-semibold text-green-600">{stat.change}</span>
             </div>
           </div>
         ))}
@@ -362,9 +344,7 @@ function DashboardView({ user, accounts, signals }: any) {
 
       {/* Recent Activity */}
       <div className="rounded-xl border border-border bg-card p-8">
-        <h3 className="text-lg font-semibold text-foreground mb-6">
-          Recent Activity
-        </h3>
+        <h3 className="text-lg font-semibold text-foreground mb-6">Recent Activity</h3>
         <p className="text-sm text-muted-foreground">
           Real-time activity will populate here as it happens across your platform
         </p>
@@ -392,9 +372,7 @@ function AccountsView({ accounts }: any) {
                 <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">
                   Account
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">
-                  CSM
-                </th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">CSM</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">
                   Health
                 </th>
@@ -412,12 +390,8 @@ function AccountsView({ accounts }: any) {
                   <td className="px-6 py-4 text-sm text-foreground font-medium">
                     {acc.name || `Account ${i + 1}`}
                   </td>
-                  <td className="px-6 py-4 text-sm text-muted-foreground">
-                    {acc.csm || "—"}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-muted-foreground">
-                    {acc.health || "—"}
-                  </td>
+                  <td className="px-6 py-4 text-sm text-muted-foreground">{acc.csm || "—"}</td>
+                  <td className="px-6 py-4 text-sm text-muted-foreground">{acc.health || "—"}</td>
                   <td className="px-6 py-4 text-sm">
                     <span className="px-3 py-1 bg-green-500/15 text-green-600 rounded-full text-xs font-semibold">
                       Active
@@ -461,16 +435,12 @@ function IntelligenceView({ signals }: any) {
               className="p-6 rounded-xl border border-border bg-card hover:border-border/80 transition-colors"
             >
               <div className="flex items-start justify-between mb-2">
-                <h4 className="font-semibold text-foreground">
-                  {signal.title}
-                </h4>
+                <h4 className="font-semibold text-foreground">{signal.title}</h4>
                 <span className="text-xs font-semibold text-muted-foreground">
                   {signal.confidence}%
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground">
-                {signal.description}
-              </p>
+              <p className="text-sm text-muted-foreground">{signal.description}</p>
             </div>
           ))}
         </div>
@@ -495,10 +465,7 @@ function IntelligencePanel({ onClose, signals }: any) {
               <Brain className="w-5 h-5 text-primary" />
               <h3 className="font-semibold text-foreground">Intelligence</h3>
             </div>
-            <button
-              onClick={onClose}
-              className="p-1 hover:bg-muted rounded-lg transition-colors"
-            >
+            <button onClick={onClose} className="p-1 hover:bg-muted rounded-lg transition-colors">
               ✕
             </button>
           </div>
@@ -511,18 +478,12 @@ function IntelligencePanel({ onClose, signals }: any) {
                   key={i}
                   className="p-4 rounded-lg bg-muted/40 border border-border/50 space-y-2"
                 >
-                  <p className="text-sm font-semibold text-foreground">
-                    {signal.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {signal.description}
-                  </p>
+                  <p className="text-sm font-semibold text-foreground">{signal.title}</p>
+                  <p className="text-xs text-muted-foreground">{signal.description}</p>
                 </div>
               ))
             ) : (
-              <p className="text-center text-muted-foreground py-8">
-                No critical signals
-              </p>
+              <p className="text-center text-muted-foreground py-8">No critical signals</p>
             )}
           </div>
         </div>

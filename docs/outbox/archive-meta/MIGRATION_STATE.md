@@ -1,6 +1,5 @@
 # MIGRATION STATE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
@@ -20,6 +19,7 @@ Disclaimer: This document reports migration state based on documented and manife
 Current enterprise direction: Option B product reconciliation.
 
 Option B collapses or repositions historical runtime identities into canonical platform boundaries and Platform/Product boundaries. Target runtime topology is expected to converge around:
+
 - gateway
 - loader
 - normalizer
@@ -40,6 +40,7 @@ Option B collapses or repositions historical runtime identities into canonical p
 - billing
 
 Historical or deprecated runtime identities expected to migrate:
+
 - act
 - agent-registry
 - connector
@@ -54,6 +55,7 @@ Historical or deprecated runtime identities expected to migrate:
 - twin-orchestrator
 
 Migration completion criteria:
+
 - customer-zero activation end-to-end on canonical topology
 - one-auth enforcement on production runtime
 - Supabase removal complete in product runtime
@@ -69,12 +71,14 @@ Current state is not complete. Classification for each migration thread is below
 Target: Supabase removed from product plane.
 
 Evidence of current partial state:
+
 - Supposedly still ~71 code references to Supabase in repo
 - WRANGLER manifests for services/act, services/govern, services/tenants, services/billing, services/store reference SUPABASE_URL secrets
 - docs/migrations/DE_SUPABASE_MIGRATION.md treats removal as in progress
 - docs/architecture/l1-reality-check.md documents Supabase entanglement
 
 Classification:
+
 - Removed: UNKNOWN
 - In progress: CURRENT
 - Complete: NO
@@ -88,6 +92,7 @@ Do not document as complete.
 Target: one-auth enforcement on production runtime.
 
 Evidence:
+
 - docs/FINAL_E2E_SYSTEM.md and docs/CANON.md cite DECISION 22 combined with auth rationalization plans
 - docs/architecture/l1-reality-check.md documents Auth model still using Supabase Auth earlier than target JWT Gateway auth in some corpus
 - Option B does not conclude auth migration as complete
@@ -101,11 +106,13 @@ Classification: CURRENT in migration, UNKNOWN whether enabled in production runt
 Target: single L1 Workbench app substantially replacing historical Next.js Vercel multi-page corpus.
 
 Options documented under migration history include:
+
 - dual-repo strategy
 - Vite + Cloudflare Pages canonical surface
 - legacy Next.js surface retained temporarily as Customer Zero consumer
 
 Current evidence:
+
 - apps directories present: apps/web, apps/workspace, apps/desktop, apps/mobile, apps/docs
 - docs/architecture/l1-reality-check.md documents Next.js entanglement
 - canonical target remains apps/web unless evidence shifts
@@ -117,6 +124,7 @@ Classification: MIGRATING
 ## 5. PACKAGE TOPOLOGY STABILIZATION
 
 Target package publication surface:
+
 - contracts
 - canonical
 - auth-sdk
@@ -128,13 +136,15 @@ Target package publication surface:
 - integration-sdk
 
 Current evidence:
+
 - packages/types and other existing packages exist in manifest notation
 - many packages present but not necessarily matching canonical target
-- backup packages named config-backup-* and types-backup-* suggest recent consolidation without yet settled publication truth
+- backup packages named config-backup-_ and types-backup-_ suggest recent consolidation without yet settled publication truth
 
 Classification: MIGRATING
 
 All backup packages must be classified:
+
 - KEEP
 - MERGE
 - REPOSITION
@@ -150,6 +160,7 @@ Do not assume stabilization is complete until package filesystem and package met
 OPTION_B_BRANCH_DIVERGENCE_AUDIT.md evidences a clean cherry-pick feasibility for Wave 0 gateway/connector decoupling.
 
 Wave 0 artifacts include:
+
 - services/gateway/wrangler.toml bindings for ADMIN, BILLING, TENANTS
 - services/connector/wrangler.toml bindings for LOADER, MCP, STORE
 - services/loader/lib/nango.ts and token-refresh.ts
@@ -157,6 +168,7 @@ Wave 0 artifacts include:
 - connector and OAuth tests
 
 Classification:
+
 - Work merged onto local worktree: YES
 - Approved for canonical branch: NO, pending
 - Cherry-pickable with LOW risk: evidence supported
@@ -166,11 +178,13 @@ Classification:
 ## 7. WORKSPACE LAYER CONSOLIDATION
 
 Target platforms/experience separation rules:
+
 - Platform = services/packages/runtimes
 - Experience = apps/UIs
 - Workbench reserved for primary end user experience only
 
 Current state:
+
 - services/wrangler manifests show extensive runtime coverage
 - apps corpora show multiple app surface candidates
 - doc legacy shows Workbench Doctrine spanning multiple workbench types
@@ -182,6 +196,7 @@ Classification: MIGRATION IN PROGRESS, platform/experience boundary documents ne
 ## 8. MIGRATION COMPLETION CRITERIA
 
 Do not declare migration complete without evidence for each of:
+
 - Supabase removal verified
 - One-auth enforced
 - Package topology matches target publish boundary

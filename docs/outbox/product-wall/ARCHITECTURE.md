@@ -1,13 +1,12 @@
 # ARCHITECTURE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
 Scope: System composition and architectural laws
 Canonical Owner: Platform
 Last Verified: 2026-07-11
-Evidence Basis: docs/CANON.md, docs/FINAL_E2E_SYSTEM.md, docs/platform-specs/_MASTER_INDEX.md, docs/platform-specs/_doctrine-and-sales-narrative.md, Option B branch evidence, wrangler manifests
+Evidence Basis: docs/CANON.md, docs/FINAL_E2E_SYSTEM.md, docs/platform-specs/\_MASTER_INDEX.md, docs/platform-specs/\_doctrine-and-sales-narrative.md, Option B branch evidence, wrangler manifests
 Supersedes: none
 Superseded By: none
 
@@ -65,6 +64,7 @@ Every architectural statement in documentation must distinguish between CURRENT,
 These exact lifecycle labels are system-wide requirements.
 
 Definitions:
+
 - CURRENT = verified to exist in repository or runtime; current does not automatically mean operational
 - TARGET = approved canonical architecture, may not yet be implemented or deployed
 - MIGRATING = current implementation is actively moving toward the approved target
@@ -73,6 +73,7 @@ Definitions:
 - UNKNOWN = insufficient evidence to classify accurately
 
 Usage restrictions:
+
 - Never describe a TARGET service as CURRENT unless repository/runtime evidence proves it
 - Never describe a deployed Worker as canonical merely because it exists
 - Never describe a route named `/spine/*` as Spine-backed without tracing its downstream authority
@@ -86,6 +87,7 @@ Usage restrictions:
 The repository previously contained multi-layer, multi-product architectural narratives. Those remain useful for lineage, but they are classified HISTORICAL unless explicitly marked otherwise.
 
 Examples requiring historical classification:
+
 - Seven-layer user navigation/product architecture when used to describe product boundary structure
 - Multi-Workbench product doctrine when used to describe separate user-facing surfaces
 - Twin Workbench / Governance Workbench / Knowledge Workbench / Domain Workbenches as product surfaces
@@ -101,11 +103,13 @@ Historical architecture should be marked HISTORICAL with scope notes and replace
 Documentation must distinguish declared architecture from verified architecture.
 
 A document may declare:
+
 - a target topology
 - a desired feature
 - a canonical service role
 
 Verification requires one or more of:
+
 - repository manifest evidence
 - runtime behavior evidence
 - persisted state evidence

@@ -1,18 +1,18 @@
 # Deep Excavation Complete - Executive Brief
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **What We Found**: A complete, production-scale platform waiting to be connected  
 **Scale**: 335,469 lines of code | 1,288 TypeScript files | 27 services | 30+ packages  
 **Status**: 90% built, 10% wiring needed  
-**Timeline**: 1-2 weeks to full Customer Zero demo  
+**Timeline**: 1-2 weeks to full Customer Zero demo
 
 ---
 
 ## The Platform That Exists
 
 ### Frontend (Live on Vercel)
+
 - ✅ 24 fully designed pages
 - ✅ 13-stage onboarding pipeline
 - ✅ Role-based workspace dashboard
@@ -23,6 +23,7 @@
 - ✅ Responsive design, production-ready
 
 ### Backend (Built, Undeployed)
+
 - ✅ 27 microservices
 - ✅ Gateway service (JWT, routing, tenant resolution)
 - ✅ Intelligence service (AI pipeline)
@@ -33,6 +34,7 @@
 - ✅ Workflow pipeline (approval chains)
 
 ### Platform Packages
+
 - ✅ Capability Registry (200+ capabilities)
 - ✅ Capability Engine (state machine)
 - ✅ Workflow Router (AI/human routing)
@@ -43,6 +45,7 @@
 - ✅ 23 other packages
 
 ### What Actually Works Today
+
 1. User navigates to deployed site (beautiful)
 2. Sees onboarding flow (works)
 3. Completes to dashboard (works)
@@ -50,6 +53,7 @@
 5. **Then nothing** (no backend connection)
 
 ### What's Missing
+
 1. Frontend → Backend connection
 2. API routes calling services
 3. Database schema in use
@@ -62,6 +66,7 @@
 ## The Gap Explained (Visually)
 
 ### Current State (Disconnected)
+
 ```
 apps/live                services/gateway
     │                          │
@@ -78,6 +83,7 @@ apps/live                services/gateway
 ```
 
 ### What Should Exist (Connected)
+
 ```
 apps/live ──HTTP──> services/gateway ──routes──> [27 services]
    │                      │
@@ -103,10 +109,12 @@ apps/live ──HTTP──> services/gateway ──routes──> [27 services]
 ## What Each Component Does
 
 ### 1. Capability Registry
+
 **What**: Declarative database of 200+ capabilities
 **Where**: packages/core/capability-registry
 **Status**: Complete with 3 example domains (Revenue, CSM, Finance)
 **Example**:
+
 ```typescript
 {
   id: 'sell-deal',
@@ -120,49 +128,58 @@ apps/live ──HTTP──> services/gateway ──routes──> [27 services]
 ```
 
 ### 2. Capability Context
+
 **What**: Assembles all data needed for execution
 **Where**: packages/core/capability-context
 **Status**: Complete, knows how to fetch from Spine
 **Includes**:
+
 - Entity data (account, opportunity, contact)
 - Signals (engagement score, churn risk, growth opportunity)
 - Historical context (past deals with this account)
 - User context (role, permissions, manager chain)
 
 ### 3. Workflow Router
+
 **What**: Decides if AI, human, or hybrid
 **Where**: packages/core/workflow-router
 **Status**: Complete with confidence-based routing
 **Logic**:
+
 - AI: High confidence (>90%), no approvals needed
 - Hybrid: Medium confidence (60-90%), needs review
 - Human: Low confidence (<60%), full human review
 
 ### 4. Capability Engine
+
 **What**: Executes capabilities as a state machine
 **Where**: packages/core/capability-engine
 **Status**: Complete
 **States**: Pending → AI Processing → Human Review → Execution → Completed
 
 ### 5. Execution Orchestrator
+
 **What**: Chains multiple capabilities
 **Where**: packages/core/execution-orchestrator
 **Status**: Complete
 **Example**: Sell Deal → Create Account in Finance System → Update CRM
 
 ### 6. Connector Framework
+
 **What**: Integrates with 80+ external systems
 **Where**: services/connector
 **Status**: Complete
 **Supports**: Salesforce, HubSpot, SAP, NetSuite, GitHub, Jira, Slack, etc.
 
 ### 7. Memory System
+
 **What**: Records and learns from interactions
 **Where**: services/hermes + packages/hermes-spine-memory
 **Status**: Complete
 **Tracks**: Who did what, when, with what result, what was learned
 
 ### 8. Twin Orchestrator
+
 **What**: Maintains Digital Twin of each user
 **Where**: services/twin-orchestrator
 **Status**: Complete
@@ -173,21 +190,25 @@ apps/live ──HTTP──> services/gateway ──routes──> [27 services]
 ## The 4-Phase Wiring Plan
 
 ### Phase 1: Connect Frontend to Gateway (3-4 hours)
+
 - Update apps/live/app/api/capabilities/execute/route.ts
 - Make it call services/gateway instead of returning mock
 - Test the connection
 
 ### Phase 2: Execute Sell Deal End-to-End (2-3 hours)
+
 - Trace path through all services
 - Fix any missing connections
 - Test capability execution
 
 ### Phase 3: Wire Memory & Twin (1-2 hours)
+
 - After execution, record to memory
 - Update Twin context
 - Test learning
 
 ### Phase 4: Create /customer-zero Page (30m-1h)
+
 - Interactive walkthrough of full flow
 - Screenshot each step
 - Proof of concept complete
@@ -197,12 +218,14 @@ apps/live ──HTTP──> services/gateway ──routes──> [27 services]
 ## Why This Matters
 
 ### Before Wiring
+
 - Beautiful frontend ✓
 - Powerful backend ✓
 - **Disconnected** ✗
 - Can't prove architecture works ✗
 
 ### After Wiring
+
 - Beautiful frontend ✓
 - Powerful backend ✓
 - **Connected** ✓
@@ -210,7 +233,9 @@ apps/live ──HTTP──> services/gateway ──routes──> [27 services]
 - **Platform ready** ✓
 
 ### Competitive Advantage
+
 Once wired, you have:
+
 - 200+ instantly deployable capabilities
 - AI-driven decision engine
 - 80+ connector integrations
@@ -224,12 +249,14 @@ No competitor has this.
 ## What's Actually Hard?
 
 **What's Easy**:
+
 - UI is done ✓
 - Services are built ✓
 - Capabilities defined ✓
 - Connectors written ✓
 
 **What's Hard**:
+
 1. Understanding the existing architecture (DONE - this report)
 2. Finding the connection points (4 phases will find them)
 3. Fixing missing service-to-service wiring (1-2 days of debugging)
@@ -243,6 +270,7 @@ You don't need to build a platform.
 You need to **make visible** what's already built.
 
 Once Customer Zero works, you have:
+
 - Proof of concept
 - Sales collateral
 - Beta customer ready state
@@ -253,23 +281,27 @@ Once Customer Zero works, you have:
 ## Next Steps
 
 **Immediate** (Next 30 minutes):
+
 1. Read STRATEGIC_ACTION_PLAN.md
 2. Open services/gateway/src/routes.ts
 3. Find capability execution endpoint
 4. Understand what it returns
 
 **Today**:
+
 1. Update apps/live/app/api/capabilities/execute/route.ts
 2. Wire it to services/gateway
 3. Test connection
 
 **This Week**:
+
 1. Complete 4 phases
 2. Create /customer-zero page
 3. Record video
 4. Share with investors/partners
 
 **Next Week**:
+
 1. Deploy backend services
 2. Connect database
 3. Test at scale

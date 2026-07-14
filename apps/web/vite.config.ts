@@ -87,9 +87,7 @@ export default defineConfig({
     "import.meta.env.VITE_SPINE_PROVIDER": JSON.stringify(
       process.env.VITE_SPINE_PROVIDER ?? "local-mock"
     ),
-    "import.meta.env.VITE_API_BASE_URL": JSON.stringify(
-      process.env.VITE_API_BASE_URL ?? ""
-    ),
+    "import.meta.env.VITE_API_BASE_URL": JSON.stringify(process.env.VITE_API_BASE_URL ?? ""),
   },
   // Environment variables: VITE_* and NEXT_PUBLIC_* (public-only)
   // Sourced from Doppler at build time

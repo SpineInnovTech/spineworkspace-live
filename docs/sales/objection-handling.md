@@ -10,12 +10,12 @@ If an objection is not here, treat it as a signal to slow down, diagnose the rea
 
 Every objection traces back to one of the four daily frustrations the customer already feels.
 
-| Enemy | What they say | What it means |
-|---|---|---|
-| Amnesia | “I told it once. It forgot.” | No persistent, governed memory |
-| Babysitting | “It stops halfway. I have to keep nudging.” | No follow-through to completion |
-| Hallucination | “It says things confidently — and they’re wrong.” | No grounding in verified truth |
-| Human API | “I’m the one copy-pasting between tools.” | The user is the integration layer |
+| Enemy         | What they say                                     | What it means                     |
+| ------------- | ------------------------------------------------- | --------------------------------- |
+| Amnesia       | “I told it once. It forgot.”                      | No persistent, governed memory    |
+| Babysitting   | “It stops halfway. I have to keep nudging.”       | No follow-through to completion   |
+| Hallucination | “It says things confidently — and they’re wrong.” | No grounding in verified truth    |
+| Human API     | “I’m the one copy-pasting between tools.”         | The user is the integration layer |
 
 When in doubt, name the enemy back to them and show how IntegrateWise resolves it using the brand doctrine.
 
@@ -28,6 +28,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** That is your system of record. IntegrateWise is your layer across every system.
 
 **Response:**
+
 > “That tool captures what happens inside it. IntegrateWise captures what happens across all of them. It can feed better data into that platform — and surface signals the platform cannot see because they live in support, finance, and conversation.”
 
 **Proof anchor:** IntegrateWise does not replace tools. It preserves context across tools.
@@ -39,6 +40,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** Messy data is an integration problem, not a reason not to integrate.
 
 **Response:**
+
 > “Messy data is exactly why you need IntegrateWise. We normalize, deduplicate, and resolve entities across systems. Your data enters as it is. The Spine assembles it into one operational view.”
 
 **Proof anchor:** Identity resolution is a first-class workload. Incomplete normalization is a project killer, not a prospect killer.
@@ -50,6 +52,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** Fear usually means ungoverned autonomy, not AI itself.
 
 **Response:**
+
 > “IntegrateWise never gives the AI a direct execute button. The Twin proposes. The user approves. Nothing changes a record, sends a message, or executes without explicit approval. Even high-confidence actions carry an audit trail.”
 
 **Proof anchor:** Approval in between.
@@ -61,6 +64,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** Dashboards show what already happened. IntegrateWise prepares what happens next.
 
 **Response:**
+
 > “Internal dashboards show yesterday. IntegrateWise surfaces signals with evidence, prepares grounded drafts, and proposes next steps using the Twin. Dashboards are passive. IntegrateWise is operational.”
 
 **Proof anchor:** The Twin prepares before the user asks. Signals arrive before the score moves.
@@ -72,6 +76,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** The status quo has measurable cost.
 
 **Response:**
+
 > “The average knowledge worker spends 2–4 hours a day gathering context across tools. At team size X, that is $[calc]/year in wasted time. IntegrateWise replaces that ritual with one surface. Most customers see time reclaimed on day one.”
 
 **Proof anchor:** Measurable time saved is the first-month payback argument.
@@ -83,6 +88,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** The first value should arrive before the full sync finishes.
 
 **Response:**
+
 > “The Workbench opens after minutes-to-hours of initial hydration, not weeks. Users start with the most recent and relevant state. Full historical sync and entity resolution run in the background while the team works.”
 
 **Proof anchor:** Time-to-first-value is designed into activation, not after it.
@@ -94,6 +100,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** Those tools have no governed memory, no continuity, and no capability over your stack.
 
 **Response:**
+
 > “ChatGPT starts blank every conversation. Copilot lives inside one tool. IntegrateWise remembers what the user approved, reasons across connected systems, and proposes actions with evidence. The difference is continuity plus governance.”
 
 **Proof anchor:** Every AI remembers. Only IntegrateWise remembers the truth.
@@ -105,6 +112,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** Trust is table stakes.
 
 **Response:**
+
 > “Spine DB tenant isolation at the database level. Every data point carries source attribution and confidence. Every governed action has an approval token and audit trail. Governance never closes. Even internal operators cannot bypass it. SOC 2 readiness is built in.”
 
 **Proof anchor:** No model owns canonical truth. No agent writes directly to the Spine. Changes reach canonical state through governed promotion.
@@ -116,6 +124,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** Replacing tools creates migration risk. Connecting them preserves choice.
 
 **Response:**
+
 > “No. IntegrateWise preserves your tool choices. It connects them through the Spine so you do not have to be the integration layer. Your CRM stays, your chat stays, your finance tool stays. They share the same truth.”
 
 **Proof anchor:** IntegrateWise is not a replacement product. It is the governed middle layer beneath all of them.
@@ -127,6 +136,7 @@ When in doubt, name the enemy back to them and show how IntegrateWise resolves i
 **Reframe:** Those categories solve a slice. Continuity solves the operational loop.
 
 **Response:**
+
 > “A CDP optimizes marketing audiences. An automation engine moves data between apps. IntegrateWise preserves identity, context, memory, governance, and execution across every consumer in your organization. The category is operational continuity.”
 
 **Proof anchor:** Spine Networking is governed context topology, not an ESB. Capability contracts resolve at runtime, workflow definitions do not.

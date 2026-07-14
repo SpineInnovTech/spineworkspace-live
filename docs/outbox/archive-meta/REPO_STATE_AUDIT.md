@@ -11,6 +11,7 @@
 The IntegrateWise platform is **99% complete as a feature-rich product**. All major services, SDKs, and components are implemented. **Only wiring/integration between services remains** to be completed to move from "individual components" to "unified platform."
 
 ### Quick Facts
+
 - **27 Cloudflare Worker services** ✓ All implemented
 - **22+ npm packages** ✓ All implemented (SDK, utilities, types, connectors)
 - **11 user-facing apps** ✓ All scaffolded (mobile, web, admin, etc.)
@@ -26,6 +27,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 #### 1. **Services Layer (27 Services - All Implemented)**
 
 **Core Orchestration (5 services):**
+
 - ✓ **gateway** - Main API gateway (21 files, 78KB index)
   - JWT auth, routing, capability resolution, projection wiring
   - ADK middleware for capability routing
@@ -48,6 +50,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
   - Continuity bridge for connectors/MCPs
 
 **Data & Integration (6 services):**
+
 - ✓ **knowledge** - Knowledge base + RAG (22 files, 75KB index)
   - Semantic search, embeddings
   - Multi-tenant knowledge isolation
@@ -70,6 +73,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
   - Permission evaluation
 
 **Support Services (16 services):**
+
 - ✓ twin-orchestrator (7 files) - Per-user Twin Durable Objects
 - ✓ govern (5 files) - Approval gates, validation
 - ✓ think (4 files) - Reasoning engine
@@ -156,6 +160,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 ## Current State by Layer (6-Layer Architecture)
 
 ### Layer 1: Identity & Access (✓ Complete - Needs Wiring)
+
 - JWT verification implemented (auth.ts in gateway)
 - Tenant context propagation (security-hardening.ts)
 - MCP JWT validation (security-hardening.ts)
@@ -163,6 +168,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 - **Needs**: Gateway → Tenants service integration
 
 ### Layer 2: Ingress & Routing (✓ Complete - Needs Wiring)
+
 - Gateway request routing (gateway/index.ts)
 - Rate limiting in govern service
 - x-tenant-id injection (adk-middleware.ts)
@@ -170,6 +176,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 - **Needs**: Rate limiting → actual request enforcement
 
 ### Layer 3: Capability Execution (✓ Complete - Needs Wiring)
+
 - ADK resolver (adk-middleware.ts)
 - Capability registry (adk package)
 - Projection facades (12 domain facades implemented)
@@ -177,6 +184,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 - **Needs**: Facade → actual service calls
 
 ### Layer 4: Continuity & Context (✓ Complete - Needs Wiring)
+
 - Memory retrieval (continuity service)
 - Context assembly (twin-orchestrator)
 - Knowledge integration (knowledge service)
@@ -184,12 +192,14 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 - **Needs**: Request → context retrieval wiring
 
 ### Layer 5: Governance & Approval (✓ Complete - Needs Wiring)
+
 - Approval gates (govern service)
 - RBAC evaluation (tenants service)
 - Policy validation (govern service)
 - **Needs**: Request validation → approval routing
 
 ### Layer 6: Provider Execution (✓ Complete - Needs Wiring)
+
 - 80+ connectors implemented
 - Connector pool management (connector service)
 - OAuth flows (mcp-connector)
@@ -201,30 +211,35 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 ## OODA Loop Implementation (✓ Complete - Needs Integration)
 
 ### Observe Phase
+
 - Signal ingress (webhook-ingress service) ✓
 - Mechanical data collection (loader service) ✓
 - Agent-enhanced filtering (intelligence service) ✓
 - **Needs**: Unified signal entry point
 
 ### Orient Phase
+
 - Context assembly (continuity service) ✓
 - Memory retrieval (knowledge service) ✓
 - Pattern matching (hermes service) ✓
 - **Needs**: End-to-end context chain
 
 ### Decide Phase
+
 - HITL orchestrator (5-step flow) ✓
 - Agent reasoning (intelligence service) ✓
 - Policy evaluation (govern service) ✓
 - **Needs**: Request → orchestration flow
 
 ### Act Phase
+
 - Pipeline execution (pipeline service) ✓
 - Workflow orchestration (workflow service) ✓
 - Provider dispatch (connector service) ✓
 - **Needs**: Decision → execution routing
 
 ### Learn Phase
+
 - Signals capture (signals service) ✓
 - Memory updates (hermes service) ✓
 - Feedback integration (knowledge service) ✓
@@ -293,11 +308,13 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 ## Deployment Status
 
 ### Current State
+
 - All services have `wrangler.toml` configured ✓
 - Cloudflare D1 schema defined ✓
 - Services can be deployed individually ✓
 
 ### What's Needed for Live Deployment
+
 - Database migration scripts (schema.sql → D1)
 - Inter-service routing configuration
 - External service credentials setup
@@ -309,6 +326,7 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
 ## Recommended Next Steps (Wiring Phase)
 
 ### Phase 1: Critical Path (Enables all features)
+
 1. **Gateway ↔ Service Integration**
    - Wire ADK middleware to actual capability routing
    - Wire projection facades to service implementations
@@ -325,11 +343,13 @@ The IntegrateWise platform is **99% complete as a feature-rich product**. All ma
    - Fix timeout/error handling issues
 
 ### Phase 2: Integration (Completes feature parity)
+
 4. Wire Signals ingestion
 5. Implement Continuity context chains
 6. Setup inter-service authentication
 
 ### Phase 3: Operations (Makes it production-ready)
+
 7. Setup CI/CD pipeline
 8. Configure monitoring
 9. Load testing and performance tuning
