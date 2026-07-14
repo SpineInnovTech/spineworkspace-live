@@ -81,7 +81,13 @@ export function PersonalShell({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
-          <div className={isShellModule ? "h-full px-4 pb-5 sm:px-6 sm:pb-6" : "mx-auto min-h-full w-full max-w-[var(--wb-max-width)] px-3 pb-6 pt-3 sm:px-5 sm:pt-5 lg:px-7"}>
+          <div
+            className={
+              isShellModule
+                ? "h-full px-4 pb-5 sm:px-6 sm:pb-6"
+                : "mx-auto min-h-full w-full max-w-[var(--wb-max-width)] px-3 pb-6 pt-3 sm:px-5 sm:pt-5 lg:px-7"
+            }
+          >
             {activeTab === "workspace" && !moduleOwnsIntelligencePlacement(intelligenceContext) && (
               <WorkbenchIntelligenceSlot
                 context={intelligenceContext}

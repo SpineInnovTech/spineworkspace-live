@@ -386,11 +386,10 @@ export function WorkspaceShellNew({
   // Configuration Manager input: the gateway-resolved projection is the
   // effective work configuration. Product and bootstrap profiles are explicit
   // lower-precedence configuration sources, never router fallbacks.
-  const projectedWorkNavigation = buildNavFromProjection(
-    projection,
-    "WORK",
-    { includeCrossDept: true, maxCrossDepth: 3 }
-  );
+  const projectedWorkNavigation = buildNavFromProjection(projection, "WORK", {
+    includeCrossDept: true,
+    maxCrossDepth: 3,
+  });
   const projectedPersonalNavigation = buildNavFromProjection(projection, "PERSONAL", {
     includeCrossDept: false,
   });
@@ -1026,336 +1025,339 @@ export function WorkspaceShellNew({
         category={activeView === "PERSONAL" ? "personal" : "work"}
       />
       <L2DrawerProvider presentation="contextual">
-      <div
-        className="flex h-[100dvh] w-full overflow-hidden bg-background text-foreground font-iw-sans"
-        style={{ fontFamily: "var(--font-iw-sans)" }}
-        /* Single-authority observability: the one projection context every surface reads. */
-        data-iw-projection-department={projection.user.department}
-        data-iw-active-domain={activeDomain}
-        data-iw-composition-source={activeCompositionManifest.source}
-        data-iw-composition-version={activeCompositionManifest.configVersion}
-      >
-        {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
-        <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-[calc(100vw-3.5rem)] max-w-[18rem] flex-col border-r border-border bg-card shadow-2xl transition-transform duration-200 ease-out md:static md:z-20 md:w-[260px] md:max-w-none md:translate-x-0 md:shrink-0 md:shadow-none ${
-            isMobileNavOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-          aria-label="Workspace navigation"
+        <div
+          className="flex h-[100dvh] w-full overflow-hidden bg-background text-foreground font-iw-sans"
+          style={{ fontFamily: "var(--font-iw-sans)" }}
+          /* Single-authority observability: the one projection context every surface reads. */
+          data-iw-projection-department={projection.user.department}
+          data-iw-active-domain={activeDomain}
+          data-iw-composition-source={activeCompositionManifest.source}
+          data-iw-composition-version={activeCompositionManifest.configVersion}
         >
-          {/* Logo Area */}
-          <div className="h-16 flex items-center justify-between px-5 border-b border-border shrink-0 md:px-6">
-            <div className="flex items-center">
-              <LogoMark size={24} />
-              <span className="ml-2 font-bold text-foreground tracking-tight text-lg">
-                IntegrateWise
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsMobileNavOpen(false)}
-              className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
-              aria-label="Close workspace navigation"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Workspace / View Selector — 2 options only: Work (role domain) + Personal */}
-          {/* Domain is LOCKED to the user's role. No domain switching. */}
-          <div className="p-4 border-b border-border shrink-0 relative">
-            <button
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="w-full flex items-center justify-between group hover:bg-muted p-1.5 -m-1.5 rounded-lg transition-colors text-left"
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border border-white/20 shadow-md"
-                  style={{
-                    background:
-                      activeView === "PERSONAL"
-                        ? "linear-gradient(135deg, #b8943f, #c79f4a)"
-                        : domainConfig.theme.accentGradient,
-                  }}
-                >
-                  <span className="text-white text-base">
-                    {activeView === "PERSONAL" ? "🧑‍💻" : domainConfig.icon}
-                  </span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="truncate text-[13px] font-bold text-foreground">
-                    {activeView === "PERSONAL" ? "Personal" : domainConfig.label}
-                  </div>
-                  <div className="truncate text-[9px] text-muted-foreground uppercase tracking-wider font-bold mt-0.5">
-                    {activeView === "PERSONAL" ? "PRIVATE SPACE" : "WORKSPACE"}
-                  </div>
-                </div>
+          {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
+          <aside
+            className={`fixed inset-y-0 left-0 z-50 flex w-[calc(100vw-3.5rem)] max-w-[18rem] flex-col border-r border-border bg-card shadow-2xl transition-transform duration-200 ease-out md:static md:z-20 md:w-[260px] md:max-w-none md:translate-x-0 md:shrink-0 md:shadow-none ${
+              isMobileNavOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+            aria-label="Workspace navigation"
+          >
+            {/* Logo Area */}
+            <div className="h-16 flex items-center justify-between px-5 border-b border-border shrink-0 md:px-6">
+              <div className="flex items-center">
+                <LogoMark size={24} />
+                <span className="ml-2 font-bold text-foreground tracking-tight text-lg">
+                  IntegrateWise
+                </span>
               </div>
-              <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-            </button>
-
-            {/* Dropdown — exactly 2 options: Personal Space + Work (role domain) */}
-            {isDropdownOpen && (
-              <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-card border border-border shadow-lg rounded-xl overflow-hidden z-50 py-1">
-                {/* Work view — always the user's role domain, never switchable */}
-                <button
-                  onClick={() => {
-                    handleNavigate(DEFAULT_WORK_PATH);
-                    setIsDropdownOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
-                >
-                  <div
-                    className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
-                    style={{ background: domainConfig.theme.accentGradient }}
-                  >
-                    {domainConfig.icon}
-                  </div>
-                  <div>
-                    <div className="text-[12px] font-bold text-foreground">
-                      {workProduct?.display_name ?? domainConfig.label}
-                    </div>
-                    <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
-                      Work
-                    </div>
-                  </div>
-                </button>
-
-                {/* Personal view — private space, same for every user */}
-                <button
-                  onClick={() => {
-                    handleNavigate(DEFAULT_PERSONAL_PATH);
-                    setIsDropdownOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "PERSONAL" ? "bg-muted" : ""}`}
-                >
-                  <div className="w-6 h-6 rounded bg-linear-to-br from-iw-forest to-iw-gold flex items-center justify-center text-xs shadow-sm">
-                    🧑‍💻
-                  </div>
-                  <div>
-                    <div className="text-[12px] font-bold text-foreground">
-                      {personalProduct?.display_name ?? "Personal"}
-                    </div>
-                    <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
-                      Personal Space
-                    </div>
-                  </div>
-                </button>
-              </div>
-            )}
-            {/* Overlay to close dropdown */}
-            {isDropdownOpen && (
-              <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
-            )}
-          </div>
-
-          {/* Navigation */}
-          <div className="flex-1 overflow-y-auto py-4 flex flex-col">
-            {currentNav.map((section, idx) => (
-              <div key={section.label || idx} className="mb-6 last:mb-0">
-                <div className="px-6 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                  {section.label}
-                </div>
-                <div className="space-y-0.5 px-3">
-                  {section.items.map((item) => {
-                    const Icon = ICON_MAP[item.icon] || Home;
-                    const isActive = activePath === item.path;
-
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => handleNavigate(item.path)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
-                          isActive
-                            ? "font-bold text-primary-foreground bg-primary shadow-sm"
-                            : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                        }`}
-                      >
-                        <Icon
-                          className={`w-4 h-4 shrink-0 ${isActive ? "opacity-100" : "opacity-70"}`}
-                        />
-                        <span className="flex-1 text-left truncate">{item.label}</span>
-                        {item.badge && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-destructive text-destructive-foreground shadow-sm">
-                            {item.badge}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-
-          </div>
-
-          {/* Bottom Profile Block */}
-          <div className="p-4 border-t border-border shrink-0 bg-muted/40">
-            <div className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[13px] font-bold shadow-inner">
-                {userName.charAt(0).toUpperCase()}
-              </div>
-              <div className="flex-1">
-                <div className="text-[13px] font-bold text-foreground truncate">{userName}</div>
-                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider truncate mt-0.5">
-                  {department || "OPERATIONS LEAD"}
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={onLogout}
-              className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors pl-1 uppercase tracking-wider"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Back to Site
-            </button>
-          </div>
-        </aside>
-
-        {isMobileNavOpen && (
-          <button
-            type="button"
-            aria-label="Close workspace navigation"
-            onClick={() => setIsMobileNavOpen(false)}
-            className="fixed inset-0 z-40 bg-foreground/25 backdrop-blur-[1px] md:hidden"
-          />
-        )}
-
-        {/* ─── RIGHT MAIN AREA ────────────────────────────────────────────────── */}
-        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-          {/* Header */}
-          <header className="z-10 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-3 transition-all sm:px-4 md:px-8">
-            {/* Left: Breadcrumbs */}
-            <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setIsMobileNavOpen(true)}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
-                aria-label="Open workspace navigation"
-                aria-expanded={isMobileNavOpen}
+                onClick={() => setIsMobileNavOpen(false)}
+                className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+                aria-label="Close workspace navigation"
               >
-                <Menu className="h-4 w-4" />
+                <X className="h-4 w-4" />
               </button>
-              <span className="whitespace-nowrap text-[13px] font-semibold text-muted-foreground">Workspace</span>
-              <ChevronRight className="hidden h-3.5 w-3.5 text-border sm:block" />
-              <span className="hidden truncate text-[13px] font-bold text-foreground sm:block">
-                {moduleId === "dashboard"
-                  ? "Home"
-                  : moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace("-", " ")}
-              </span>
             </div>
 
-            {/* Right: Actions */}
-            <div className="flex items-center gap-1 sm:gap-3 md:gap-5">
-              {/* Search */}
+            {/* Workspace / View Selector — 2 options only: Work (role domain) + Personal */}
+            {/* Domain is LOCKED to the user's role. No domain switching. */}
+            <div className="p-4 border-b border-border shrink-0 relative">
               <button
-                onClick={() => setCommandPaletteOpen(true)}
-                className="group flex items-center gap-2.5 rounded-full border border-border bg-muted/40 px-2.5 py-2 text-muted-foreground transition-colors hover:border-border/80 sm:py-1.5 sm:pl-3 sm:pr-1.5"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className="w-full flex items-center justify-between group hover:bg-muted p-1.5 -m-1.5 rounded-lg transition-colors text-left"
               >
-                <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
-                <span className="mr-16 hidden text-[12.5px] font-medium sm:inline">Search everything...</span>
-                <span className="hidden rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm sm:inline">
-                  ⌘K
-                </span>
-              </button>
-
-              {/* Governance */}
-              <button
-                onClick={() => setGovernanceOverlayOpen(true)}
-                className="relative hidden p-1.5 text-muted-foreground transition-colors hover:text-foreground sm:block"
-                title="Governance"
-              >
-                <Shield className="w-4 h-4" />
-              </button>
-
-              {/* Notifications */}
-              <button
-                onClick={() => setNotificationOpen(true)}
-                className="relative p-1.5 text-muted-foreground hover:text-foreground transition-colors"
-                title="Notifications"
-              >
-                <Bell className="w-4 h-4" />
-                {signalCount > 0 && (
-                  <div className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-destructive border border-card flex items-center justify-center">
-                    <span className="text-[9px] font-bold text-white">
-                      {signalCount > 99 ? "99+" : signalCount}
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border border-white/20 shadow-md"
+                    style={{
+                      background:
+                        activeView === "PERSONAL"
+                          ? "linear-gradient(135deg, #b8943f, #c79f4a)"
+                          : domainConfig.theme.accentGradient,
+                    }}
+                  >
+                    <span className="text-white text-base">
+                      {activeView === "PERSONAL" ? "🧑‍💻" : domainConfig.icon}
                     </span>
                   </div>
-                )}
+                  <div className="flex-1 min-w-0">
+                    <div className="truncate text-[13px] font-bold text-foreground">
+                      {activeView === "PERSONAL" ? "Personal" : domainConfig.label}
+                    </div>
+                    <div className="truncate text-[9px] text-muted-foreground uppercase tracking-wider font-bold mt-0.5">
+                      {activeView === "PERSONAL" ? "PRIVATE SPACE" : "WORKSPACE"}
+                    </div>
+                  </div>
+                </div>
+                <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
               </button>
 
-              {/* Pill Profile */}
-              <div className="group hidden items-center gap-2.5 border-l border-border pl-5 cursor-pointer md:flex">
-                <div className="flex flex-col items-end">
-                  <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">
-                    {department || "OPERATIONS LEAD"}
-                  </span>
+              {/* Dropdown — exactly 2 options: Personal Space + Work (role domain) */}
+              {isDropdownOpen && (
+                <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-card border border-border shadow-lg rounded-xl overflow-hidden z-50 py-1">
+                  {/* Work view — always the user's role domain, never switchable */}
+                  <button
+                    onClick={() => {
+                      handleNavigate(DEFAULT_WORK_PATH);
+                      setIsDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "WORK" ? "bg-muted" : ""}`}
+                  >
+                    <div
+                      className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
+                      style={{ background: domainConfig.theme.accentGradient }}
+                    >
+                      {domainConfig.icon}
+                    </div>
+                    <div>
+                      <div className="text-[12px] font-bold text-foreground">
+                        {workProduct?.display_name ?? domainConfig.label}
+                      </div>
+                      <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
+                        Work
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Personal view — private space, same for every user */}
+                  <button
+                    onClick={() => {
+                      handleNavigate(DEFAULT_PERSONAL_PATH);
+                      setIsDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-muted min-h-[44px] ${activeView === "PERSONAL" ? "bg-muted" : ""}`}
+                  >
+                    <div className="w-6 h-6 rounded bg-linear-to-br from-iw-forest to-iw-gold flex items-center justify-center text-xs shadow-sm">
+                      🧑‍💻
+                    </div>
+                    <div>
+                      <div className="text-[12px] font-bold text-foreground">
+                        {personalProduct?.display_name ?? "Personal"}
+                      </div>
+                      <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
+                        Personal Space
+                      </div>
+                    </div>
+                  </button>
                 </div>
-                <div className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 border border-transparent group-hover:border-border transition-colors bg-muted/40">
-                  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold shadow-sm">
-                    {userName.charAt(0).toUpperCase()}
+              )}
+              {/* Overlay to close dropdown */}
+              {isDropdownOpen && (
+                <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
+              )}
+            </div>
+
+            {/* Navigation */}
+            <div className="flex-1 overflow-y-auto py-4 flex flex-col">
+              {currentNav.map((section, idx) => (
+                <div key={section.label || idx} className="mb-6 last:mb-0">
+                  <div className="px-6 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                    {section.label}
                   </div>
-                  <span className="text-[12.5px] font-bold text-foreground">{userName}</span>
+                  <div className="space-y-0.5 px-3">
+                    {section.items.map((item) => {
+                      const Icon = ICON_MAP[item.icon] || Home;
+                      const isActive = activePath === item.path;
+
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => handleNavigate(item.path)}
+                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
+                            isActive
+                              ? "font-bold text-primary-foreground bg-primary shadow-sm"
+                              : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                          }`}
+                        >
+                          <Icon
+                            className={`w-4 h-4 shrink-0 ${isActive ? "opacity-100" : "opacity-70"}`}
+                          />
+                          <span className="flex-1 text-left truncate">{item.label}</span>
+                          {item.badge && (
+                            <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-destructive text-destructive-foreground shadow-sm">
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom Profile Block */}
+            <div className="p-4 border-t border-border shrink-0 bg-muted/40">
+              <div className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity">
+                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[13px] font-bold shadow-inner">
+                  {userName.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1">
+                  <div className="text-[13px] font-bold text-foreground truncate">{userName}</div>
+                  <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider truncate mt-0.5">
+                    {department || "OPERATIONS LEAD"}
+                  </div>
                 </div>
               </div>
+              <button
+                onClick={onLogout}
+                className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors pl-1 uppercase tracking-wider"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Back to Site
+              </button>
             </div>
-          </header>
+          </aside>
 
-          {/* Demo Data Banner — shown when tenant has sample data */}
-          {hasDemoData && <DemoDataBanner onCleanup={cleanupDemoData} isCleaning={isCleaning} />}
+          {isMobileNavOpen && (
+            <button
+              type="button"
+              aria-label="Close workspace navigation"
+              onClick={() => setIsMobileNavOpen(false)}
+              className="fixed inset-0 z-40 bg-foreground/25 backdrop-blur-[1px] md:hidden"
+            />
+          )}
 
-          {/* Main Content Area */}
-          <div className="flex flex-1 min-w-0 overflow-hidden">
-            <main className="min-w-0 flex-1 overflow-hidden bg-background">
-              {activeView === "PERSONAL" ? (
-                <PersonalShell
-                  moduleId={moduleId}
-                  modulePath={activePath}
-                  domain={contentDomain}
-                  dataContext={moduleDataContext}
-                  userRole={userRole}
-                  activatedModules={personalCompositionManifest.bindings}
-                  fullLayers={false}
-                />
-              ) : (
-                <WorkShell
-                  {...workbenchConfig}
-                  moduleId={moduleId}
-                  modulePath={activePath}
-                  domain={contentDomain}
-                  dataContext={moduleDataContext}
-                  userRole={userRole}
-                  activatedModules={workCompositionManifest.bindings}
-                  fullLayers={false}
-                />
-              )}
-            </main>
+          {/* ─── RIGHT MAIN AREA ────────────────────────────────────────────────── */}
+          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+            {/* Header */}
+            <header className="z-10 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-3 transition-all sm:px-4 md:px-8">
+              {/* Left: Breadcrumbs */}
+              <div className="flex min-w-0 items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsMobileNavOpen(true)}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+                  aria-label="Open workspace navigation"
+                  aria-expanded={isMobileNavOpen}
+                >
+                  <Menu className="h-4 w-4" />
+                </button>
+                <span className="whitespace-nowrap text-[13px] font-semibold text-muted-foreground">
+                  Workspace
+                </span>
+                <ChevronRight className="hidden h-3.5 w-3.5 text-border sm:block" />
+                <span className="hidden truncate text-[13px] font-bold text-foreground sm:block">
+                  {moduleId === "dashboard"
+                    ? "Home"
+                    : moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace("-", " ")}
+                </span>
+              </div>
+
+              {/* Right: Actions */}
+              <div className="flex items-center gap-1 sm:gap-3 md:gap-5">
+                {/* Search */}
+                <button
+                onClick={() => setCommandPaletteOpen(true)}
+                className="group flex items-center gap-2.5 rounded-full border border-border bg-muted/40 px-2.5 py-2 text-muted-foreground transition-colors hover:border-border/80 lg:py-1.5 lg:pl-3 lg:pr-1.5"
+              >
+                <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
+                <span className="mr-16 hidden text-[12.5px] font-medium lg:inline">
+                  Search everything...
+                </span>
+                <span className="hidden rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm lg:inline">
+                  ⌘K
+                </span>
+                </button>
+
+                {/* Governance */}
+                <button
+                  onClick={() => setGovernanceOverlayOpen(true)}
+                  className="relative hidden p-1.5 text-muted-foreground transition-colors hover:text-foreground lg:block"
+                  title="Governance"
+                >
+                  <Shield className="w-4 h-4" />
+                </button>
+
+                {/* Notifications */}
+                <button
+                  onClick={() => setNotificationOpen(true)}
+                  className="relative p-1.5 text-muted-foreground hover:text-foreground transition-colors"
+                  title="Notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  {signalCount > 0 && (
+                    <div className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-destructive border border-card flex items-center justify-center">
+                      <span className="text-[9px] font-bold text-white">
+                        {signalCount > 99 ? "99+" : signalCount}
+                      </span>
+                    </div>
+                  )}
+                </button>
+
+                {/* Pill Profile */}
+                <div className="group hidden items-center gap-2.5 border-l border-border pl-5 cursor-pointer lg:flex">
+                  <div className="flex flex-col items-end">
+                    <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">
+                      {department || "OPERATIONS LEAD"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 border border-transparent group-hover:border-border transition-colors bg-muted/40">
+                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold shadow-sm">
+                      {userName.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="text-[12.5px] font-bold text-foreground">{userName}</span>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* Demo Data Banner — shown when tenant has sample data */}
+            {hasDemoData && <DemoDataBanner onCleanup={cleanupDemoData} isCleaning={isCleaning} />}
+
+            {/* Main Content Area */}
+            <div className="flex flex-1 min-w-0 overflow-hidden">
+              <main className="min-w-0 flex-1 overflow-hidden bg-background">
+                {activeView === "PERSONAL" ? (
+                  <PersonalShell
+                    moduleId={moduleId}
+                    modulePath={activePath}
+                    domain={contentDomain}
+                    dataContext={moduleDataContext}
+                    userRole={userRole}
+                    activatedModules={personalCompositionManifest.bindings}
+                    fullLayers={false}
+                  />
+                ) : (
+                  <WorkShell
+                    {...workbenchConfig}
+                    moduleId={moduleId}
+                    modulePath={activePath}
+                    domain={contentDomain}
+                    dataContext={moduleDataContext}
+                    userRole={userRole}
+                    activatedModules={workCompositionManifest.bindings}
+                    fullLayers={false}
+                  />
+                )}
+              </main>
+            </div>
           </div>
+
+          {/* Command Palette */}
+          <CommandPalette
+            isOpen={commandPaletteOpen}
+            onClose={() => setCommandPaletteOpen(false)}
+            onNavigate={handleNavigate}
+            onDeepDive={handleDeepDive}
+          />
+
+          {/* Notifications */}
+          <NotificationCenter
+            isOpen={notificationOpen}
+            onClose={() => setNotificationOpen(false)}
+            onNavigate={(module) => handleNavigate(module)}
+          />
+
+          {/* Governance Overlay — unified approvals & execution stream */}
+          <GovernanceOverlay
+            isOpen={governanceOverlayOpen}
+            onClose={() => setGovernanceOverlayOpen(false)}
+            scope={governanceScope}
+            onScopeChange={setGovernanceScope}
+          />
         </div>
-
-        {/* Command Palette */}
-        <CommandPalette
-          isOpen={commandPaletteOpen}
-          onClose={() => setCommandPaletteOpen(false)}
-          onNavigate={handleNavigate}
-          onDeepDive={handleDeepDive}
-        />
-
-        {/* Notifications */}
-        <NotificationCenter
-          isOpen={notificationOpen}
-          onClose={() => setNotificationOpen(false)}
-          onNavigate={(module) => handleNavigate(module)}
-        />
-
-        {/* Governance Overlay — unified approvals & execution stream */}
-        <GovernanceOverlay
-          isOpen={governanceOverlayOpen}
-          onClose={() => setGovernanceOverlayOpen(false)}
-          scope={governanceScope}
-          onScopeChange={setGovernanceScope}
-        />
-      </div>
-    </L2DrawerProvider>
-      </ActiveContextProvider>
+      </L2DrawerProvider>
+    </ActiveContextProvider>
   );
 }
