@@ -1,6 +1,5 @@
 # IntegrateWise — 4-Way Merge Summary (by App & Department)
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Date:** 2026-07-05  
@@ -14,13 +13,13 @@ All 4 source zips were extracted and merged into the live monorepo at `/Users/ni
 
 ### Merge Results
 
-| Source | Files | Action | Destination |
-|--------|-------|--------|-------------|
-| **app_real** | 271 | 102 merged, 149 preserved, 20 skipped | `apps/workspace/src/app/`, `components/` |
-| **v0-core** | 179 | 90 written (76 new + 14 overwrite) | `apps/workspace/`, `migrations/v0-core/` |
-| **web.old** | 690 | 353 copied + 1 overwrite | `apps/workspace/`, `public/`, `styles/` |
-| **pull-from-main** | 2,132 | 179 new + 17 overwrite | `packages/`, `services/`, `apps/workspace/` |
-| **Cleanup** | — | 3,376 archive files removed | `_archive/__MACOSX/` deleted |
+| Source             | Files | Action                                | Destination                                 |
+| ------------------ | ----- | ------------------------------------- | ------------------------------------------- |
+| **app_real**       | 271   | 102 merged, 149 preserved, 20 skipped | `apps/workspace/src/app/`, `components/`    |
+| **v0-core**        | 179   | 90 written (76 new + 14 overwrite)    | `apps/workspace/`, `migrations/v0-core/`    |
+| **web.old**        | 690   | 353 copied + 1 overwrite              | `apps/workspace/`, `public/`, `styles/`     |
+| **pull-from-main** | 2,132 | 179 new + 17 overwrite                | `packages/`, `services/`, `apps/workspace/` |
+| **Cleanup**        | —     | 3,376 archive files removed           | `_archive/__MACOSX/` deleted                |
 
 **Total files staged for commit: 4,643**
 
@@ -29,6 +28,7 @@ All 4 source zips were extracted and merged into the live monorepo at `/Users/ni
 ## Department Organization
 
 ### Route Groups (9)
+
 ```
 apps/workspace/src/app/
 ├── (app)/          → Dashboard, chat, command-center
@@ -43,6 +43,7 @@ apps/workspace/src/app/
 ```
 
 ### Component Folders (18)
+
 ```
 apps/workspace/src/components/
 ├── app/           → 122 files  (shells, navigation, command-palette)
@@ -66,6 +67,7 @@ apps/workspace/src/components/
 ```
 
 ### API Routes (80+ directories)
+
 ```
 apps/workspace/src/app/api/
 ├── ai/chat              → AI streaming
@@ -89,6 +91,7 @@ apps/workspace/src/app/api/
 ```
 
 ### New Packages (from pull-from-main)
+
 ```
 packages/
 ├── accelerators/        → Performance accelerators
@@ -130,6 +133,7 @@ packages/
 ```
 
 ### New Services (from pull-from-main)
+
 ```
 services/
 ├── act/                 → Action executor
@@ -166,13 +170,13 @@ services/
 
 ## What Was Preserved
 
-| Location | Status |
-|----------|--------|
-| `apps/web/` | ✅ Untouched — still the working deployment |
-| `packages/api/src/` (auth, entities, metrics) | ✅ Untouched — Hono backend preserved |
-| `services/gateway/` | ✅ Untouched — gateway routing preserved |
-| `apps/workspace/next.config.ts` | ✅ Untouched — build config preserved |
-| `apps/workspace/package.json` | ✅ Untouched — dependencies preserved |
+| Location                                      | Status                                      |
+| --------------------------------------------- | ------------------------------------------- |
+| `apps/web/`                                   | ✅ Untouched — still the working deployment |
+| `packages/api/src/` (auth, entities, metrics) | ✅ Untouched — Hono backend preserved       |
+| `services/gateway/`                           | ✅ Untouched — gateway routing preserved    |
+| `apps/workspace/next.config.ts`               | ✅ Untouched — build config preserved       |
+| `apps/workspace/package.json`                 | ✅ Untouched — dependencies preserved       |
 
 ---
 

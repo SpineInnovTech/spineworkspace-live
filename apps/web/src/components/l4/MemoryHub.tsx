@@ -45,8 +45,12 @@ export function MemoryHub({ tenantId, domain }: { tenantId: string; domain?: str
         {activeTab === "search" && <MemorySearch tenantId={tenantId} domain={domain} />}
         {activeTab === "propose" && <MemoryProposeForm tenantId={tenantId} domain={domain} />}
         {activeTab === "pending" && <MemoryGovernanceStatus tenantId={tenantId} filter="pending" />}
-        {activeTab === "promoted" && <MemoryGovernanceStatus tenantId={tenantId} filter="approved" />}
-        {activeTab === "visibility" && <MemoryVisibilityControls tenantId={tenantId} domain={domain} />}
+        {activeTab === "promoted" && (
+          <MemoryGovernanceStatus tenantId={tenantId} filter="approved" />
+        )}
+        {activeTab === "visibility" && (
+          <MemoryVisibilityControls tenantId={tenantId} domain={domain} />
+        )}
       </div>
     </div>
   );

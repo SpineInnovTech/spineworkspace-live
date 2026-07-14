@@ -1,10 +1,17 @@
 /**
  * @integratewise/sdk/capability — Capability Discovery & Execution
- * 
+ *
  * Discover available capabilities and execute them through the platform.
  */
 
-import type { Capability, CapabilityExecution, CapabilityResult, DiscoveryQuery, DiscoveryResult, PlatformContext } from "./contracts";
+import type {
+  Capability,
+  CapabilityExecution,
+  CapabilityResult,
+  DiscoveryQuery,
+  DiscoveryResult,
+  PlatformContext,
+} from "./contracts";
 
 export interface CapabilityClient {
   /** Discover available capabilities */

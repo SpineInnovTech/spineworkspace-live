@@ -5,11 +5,12 @@
 **Repository**: integratewise-live (NirmalPrinceJ/integratewise-live)  
 **Branch**: v0/integratewi-a2d6d137  
 **Vercel Project ID**: prj_3w0vtPSwFNncg3FLFKbHNePfj6e4  
-**Team ID**: team_pfVEFE73NjsjqL6PP69kAhO2  
+**Team ID**: team_pfVEFE73NjsjqL6PP69kAhO2
 
 ## Deployment Instructions
 
 ### Option 1: Automatic Deployment (Recommended)
+
 1. Go to [Vercel Dashboard](https://vercel.com/consolidated)
 2. Select project "integratewise-live" (prj_3w0vtPSwFNncg3FLFKbHNePfj6e4)
 3. Connect GitHub repo (if not connected): NirmalPrinceJ/integratewise-live
@@ -17,6 +18,7 @@
 5. Wait 5-10 minutes for deployment to complete
 
 ### Option 2: CLI Deployment
+
 ```bash
 cd /vercel/share/v0-project
 vercel --prod --scope team_pfVEFE73NjsjqL6PP69kAhO2
@@ -32,6 +34,7 @@ CLERK_SECRET_KEY=sk_live_[your-clerk-secret]
 ```
 
 Optional (for features):
+
 ```
 AI_GATEWAY_API_KEY=vck_[your-vercel-ai-gateway-key]
 ```
@@ -39,6 +42,7 @@ AI_GATEWAY_API_KEY=vck_[your-vercel-ai-gateway-key]
 ## What's Being Deployed
 
 ### Frontend (apps/live)
+
 - **Landing Page** - Marketing site with CTAs
 - **Authentication** - Clerk-powered login/signup
 - **13-Stage Onboarding** - User journey to workspace
@@ -48,6 +52,7 @@ AI_GATEWAY_API_KEY=vck_[your-vercel-ai-gateway-key]
 - **Schema Discovery** - Data field visualization
 
 ### Stack
+
 - Next.js 15.5.20 (App Router)
 - React 19.2.6
 - Tailwind CSS v4
@@ -84,6 +89,7 @@ AI_GATEWAY_API_KEY=vck_[your-vercel-ai-gateway-key]
 ## Monitoring
 
 Once deployed, monitor:
+
 - Vercel Analytics for page performance
 - Error tracking (configure Sentry if desired)
 - Build logs for any runtime issues

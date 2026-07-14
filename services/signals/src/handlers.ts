@@ -17,10 +17,7 @@ export class SignalHandler {
     const store = new SignalStore(env.SIGNALS_DB);
 
     // Get subscriptions for this signal type
-    const subscriptions = await store.getSubscriptions(
-      signal.tenant_id,
-      signal.signal_type
-    );
+    const subscriptions = await store.getSubscriptions(signal.tenant_id, signal.signal_type);
 
     if (!subscriptions.length) {
       console.log(
@@ -43,10 +40,7 @@ export class SignalHandler {
         // Update stats
         await store.updateSubscriptionStats(sub.id, true);
       } catch (err) {
-        console.error(
-          `[signals] Failed to dispatch to ${sub.handler_url}:`,
-          err
-        );
+        console.error(`[signals] Failed to dispatch to ${sub.handler_url}:`, err);
         await store.updateSubscriptionStats(sub.id, false, String(err));
       }
     }
@@ -58,10 +52,7 @@ export class SignalHandler {
   /**
    * Dispatch signal to handler endpoint
    */
-  private async dispatchToHandler(
-    signal: SignalMessage,
-    handlerUrl: string
-  ): Promise<void> {
+  private async dispatchToHandler(signal: SignalMessage, handlerUrl: string): Promise<void> {
     const response = await fetch(handlerUrl, {
       method: "POST",
       headers: {
@@ -75,9 +66,7 @@ export class SignalHandler {
     });
 
     if (!response.ok) {
-      throw new Error(
-        `Handler returned ${response.status}: ${response.statusText}`
-      );
+      throw new Error(`Handler returned ${response.status}: ${response.statusText}`);
     }
   }
 

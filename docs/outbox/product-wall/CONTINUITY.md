@@ -1,6 +1,5 @@
 # CONTINUITY
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
@@ -30,6 +29,7 @@ Continuity memory operates at three scopes:
 - ORGANIZATION — tenant-wide operational memory
 
 Continuity permits:
+
 - workspace continuation
 - entity continuation
 - previous action awareness
@@ -42,6 +42,7 @@ Continuity permits:
 ## 3. CONTINUITY PLATFORM CAPABILITY
 
 Continuity is the platform behavior of:
+
 - persisting operational state
 - recovering prior context
 - maintaining unresolved work visibility
@@ -49,6 +50,7 @@ Continuity is the platform behavior of:
 - supporting model/context continuation
 
 Runtime identities that may participate in continuity include:
+
 - services/continuity
 - services/workflow
 - services/knowledge
@@ -65,6 +67,7 @@ Each must be classified individually.
 Continuity Bridge is a platform concept, not a product page or activity feed.
 
 The platform concept is:
+
 ```text
 OPERATIONAL REALITY
       ↓
@@ -86,6 +89,7 @@ This is true regardless of whether a UI styling pattern uses the word "bridge".
 Continuity product expression should not imply that Continuity is a page or screen.
 
 Continuity expression in L1 may include:
+
 - activity history
 - previous action markers
 - unresolved state indicators
@@ -105,12 +109,14 @@ The product does not create continuity. The product reflects continuity.
 Documentation must not treat boot-level hydration or onboarding completion as continuity continuity confirmational proof.
 
 Current runtime evidence for continuity product optimization:
+
 - services/continuity wrangler manifest present
 - docs/internal/playbooks/tenant-onboarding-and-initial-hydration.md present as active operational reference
 - docs/internal/operations/CUSTOMER_ZERO_FLOW_TEST.md present but likely frontend state trace
 - Documentation style Continuity Bridge references may reflect UI naming, not platform state
 
 Classification:
+
 - Platform continuity lifecycle: CURRENT
 - Product expression lifecycle: CURRENT
 - Verified E2E continuity: UNKNOWN until tenant state hydration readback is traced

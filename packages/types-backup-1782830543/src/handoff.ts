@@ -49,14 +49,7 @@ export const HANDOFF_STATES = [
 
 export type HandoffState = (typeof HANDOFF_STATES)[number];
 
-export const ADAPTER_TARGETS = [
-  "json",
-  "mcp",
-  "openclaw",
-  "langgraph",
-  "zapier",
-  "n8n",
-] as const;
+export const ADAPTER_TARGETS = ["json", "mcp", "openclaw", "langgraph", "zapier", "n8n"] as const;
 
 export type AdapterTarget = (typeof ADAPTER_TARGETS)[number];
 

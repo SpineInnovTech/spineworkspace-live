@@ -3,7 +3,11 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { isValidTransition, HandoffPackageSchema, HANDOFF_STATES } from "../../packages/types/src/handoff";
+import {
+  isValidTransition,
+  HandoffPackageSchema,
+  HANDOFF_STATES,
+} from "../../packages/types/src/handoff";
 
 describe("Functional: Handoff Package Schema Validation", () => {
   const validPackage = {

@@ -57,15 +57,15 @@ The UI feels like a **human workbench with an AI layer that appears only when in
 
 ## Human-First Design Principles
 
-| # | Principle | Before | After |
-|---|-----------|--------|-------|
-| 1 | **Human is the protagonist.** | UI tells the story of what the AI did. | UI tells the story of what the human did. |
-| 2 | **AI is the supporting character.** | AI present always, dominates the view. | AI present only when relevant, never dominates. |
-| 3 | **Opt-in, not opt-out.** | AI features visible by default, user dismisses. | AI features hidden by default, user reveals. |
-| 4 | **No AI panels in default view.** | AI content lives in sidebars and persistent bars. | AI content lives in drawers, toasts, or dedicated pages. |
-| 5 | **Subtle indicators.** | Large score cards, intelligence panels, confidence badges. | Color dots, small badges, whisper-level hints. |
-| 6 | **Explicit human actions.** | AI action buttons (Qualify, Convert) prominent. | Human actions only. AI proposals are suggestions. |
-| 7 | **The workbench is sacred.** | Main workspace shared with AI outputs. | Main workspace is for human work only. |
+| #   | Principle                           | Before                                                     | After                                                    |
+| --- | ----------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------- |
+| 1   | **Human is the protagonist.**       | UI tells the story of what the AI did.                     | UI tells the story of what the human did.                |
+| 2   | **AI is the supporting character.** | AI present always, dominates the view.                     | AI present only when relevant, never dominates.          |
+| 3   | **Opt-in, not opt-out.**            | AI features visible by default, user dismisses.            | AI features hidden by default, user reveals.             |
+| 4   | **No AI panels in default view.**   | AI content lives in sidebars and persistent bars.          | AI content lives in drawers, toasts, or dedicated pages. |
+| 5   | **Subtle indicators.**              | Large score cards, intelligence panels, confidence badges. | Color dots, small badges, whisper-level hints.           |
+| 6   | **Explicit human actions.**         | AI action buttons (Qualify, Convert) prominent.            | Human actions only. AI proposals are suggestions.        |
+| 7   | **The workbench is sacred.**        | Main workspace shared with AI outputs.                     | Main workspace is for human work only.                   |
 
 ---
 
@@ -83,14 +83,14 @@ The UI feels like a **human workbench with an AI layer that appears only when in
 
 ### What the Human Experiences
 
-| Scenario | Before (AI-First) | After (Human-First) |
-|----------|-------------------|---------------------|
-| Open app | See AI dashboard with scores, proposals, enrichment | See clean entity list with my data. No AI clutter. |
-| View a lead | Lead Intelligence sidebar shows AI score, enrichment, reasoning | See my lead data. Small dot: green/yellow/red. Hover reveals "Ask AI." |
-| Need help | AI chat is always open in overlay | Click "Ask AI" button. AI panel slides in. Ask question. Dismiss when done. |
-| AI has a suggestion | Large proposal card slides in from right | Subtle toast at bottom: "AI suggests: [action] [Why?] [Dismiss] [Do it]" |
-| Review what happened | Audit log shows AI actions mixed with human actions | Audit log shows my actions. Toggle to see "What did the AI do?" |
-| Build a workflow | AI suggests workflow templates aggressively | I browse templates. ONE chip: "You might also like..." I click if I want. |
+| Scenario             | Before (AI-First)                                               | After (Human-First)                                                         |
+| -------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Open app             | See AI dashboard with scores, proposals, enrichment             | See clean entity list with my data. No AI clutter.                          |
+| View a lead          | Lead Intelligence sidebar shows AI score, enrichment, reasoning | See my lead data. Small dot: green/yellow/red. Hover reveals "Ask AI."      |
+| Need help            | AI chat is always open in overlay                               | Click "Ask AI" button. AI panel slides in. Ask question. Dismiss when done. |
+| AI has a suggestion  | Large proposal card slides in from right                        | Subtle toast at bottom: "AI suggests: [action] [Why?] [Dismiss] [Do it]"    |
+| Review what happened | Audit log shows AI actions mixed with human actions             | Audit log shows my actions. Toggle to see "What did the AI do?"             |
+| Build a workflow     | AI suggests workflow templates aggressively                     | I browse templates. ONE chip: "You might also like..." I click if I want.   |
 
 ---
 
@@ -103,24 +103,24 @@ The core design system (colors, typography, spacing, shadows, animations) remain
 ```css
 :root {
   /* AI Presence Indicators — SMALL, never large cards */
-  --iw-ai-whisper:   rgba(59, 130, 246, 0.08);  /* Subtle background tint */
-  --iw-ai-indicator: #3b82f6;                      /* 8px dot, not badge */
-  --iw-ai-hover:     #2563eb;                      /* Hover state only */
+  --iw-ai-whisper: rgba(59, 130, 246, 0.08); /* Subtle background tint */
+  --iw-ai-indicator: #3b82f6; /* 8px dot, not badge */
+  --iw-ai-hover: #2563eb; /* Hover state only */
 
   /* Confidence — DOTS, not scores. Never displayed as text by default. */
-  --iw-confidence-high:   #22c55e;  /* ≥0.85 — 8px green dot */
-  --iw-confidence-medium: #f59e0b;  /* 0.70–0.85 — 8px yellow dot */
-  --iw-confidence-low:    #ef4444;  /* <0.70 — 8px red dot */
-  --iw-confidence-none: #cbd5e1;  /* No AI data — no dot, or gray dot */
+  --iw-confidence-high: #22c55e; /* ≥0.85 — 8px green dot */
+  --iw-confidence-medium: #f59e0b; /* 0.70–0.85 — 8px yellow dot */
+  --iw-confidence-low: #ef4444; /* <0.70 — 8px red dot */
+  --iw-confidence-none: #cbd5e1; /* No AI data — no dot, or gray dot */
 
   /* Human Action Colors — unchanged, always prominent */
-  --iw-human-action: #2563eb;       /* Primary buttons, human actions */
-  --iw-human-success: #22c55e;      /* Human completed action */
+  --iw-human-action: #2563eb; /* Primary buttons, human actions */
+  --iw-human-success: #22c55e; /* Human completed action */
 
   /* AI Proposal Toast — bottom of screen, ephemeral */
-  --iw-proposal-bg:   #f8fafc;      /* Neutral surface, not AI blue */
-  --iw-proposal-border: #e2e8f0;    /* Subtle border */
-  --iw-proposal-text: #334155;      /* Neutral text, not primary blue */
+  --iw-proposal-bg: #f8fafc; /* Neutral surface, not AI blue */
+  --iw-proposal-border: #e2e8f0; /* Subtle border */
+  --iw-proposal-text: #334155; /* Neutral text, not primary blue */
 }
 ```
 
@@ -137,10 +137,19 @@ The core design system (colors, typography, spacing, shadows, animations) remain
   /* No text. No label. Just a dot. */
 }
 
-.ai-ambient-dot.high   { background: var(--iw-confidence-high); }
-.ai-ambient-dot.medium { background: var(--iw-confidence-medium); }
-.ai-ambient-dot.low    { background: var(--iw-confidence-low); }
-.ai-ambient-dot.none   { background: var(--iw-confidence-none); opacity: 0.5; }
+.ai-ambient-dot.high {
+  background: var(--iw-confidence-high);
+}
+.ai-ambient-dot.medium {
+  background: var(--iw-confidence-medium);
+}
+.ai-ambient-dot.low {
+  background: var(--iw-confidence-low);
+}
+.ai-ambient-dot.none {
+  background: var(--iw-confidence-none);
+  opacity: 0.5;
+}
 
 /* AI ON-DEMAND BUTTON — appears on hover, not by default */
 .ai-ask-button {
@@ -190,6 +199,7 @@ The User Workbench is the **human's primary working surface**. It is where users
 **User Journey Position:** Step 3 (WORK) of the 6-step flow: CONNECT → HYDRATE → **WORK** → AI → MEMORY → REPEAT.
 
 **Core Principles (Human-First):**
+
 - One workbench. All tools. One truth. No tab switching.
 - The default view is **human-only**: clean entity list, clear data, human actions.
 - AI is **ambient**: a subtle colored dot on entities, nothing more.
@@ -201,15 +211,15 @@ The User Workbench is the **human's primary working surface**. It is where users
 
 ### 1.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **Right Sidebar** | Lead Intelligence panel (320px) with AI scores, enrichment, reasoning | Action Panel (320px) with human Quick Actions only. No AI content. |
-| **Bottom Bar** | Twin Enrichment Bar (48px) always visible with AI suggestions | Removed. AI proposals appear as bottom toasts only when needed. |
-| **AI on Entities** | Large confidence badges ("0.92"), score cards, AI labels | 8px colored dot (green/yellow/red). No number. No label. |
-| **AI Invocation** | AI Overlay always available via floating bubble | "Ask AI" button on hover. AI panel slides in. Dismiss to close. |
-| **AI Proposals** | Proposal cards in sidebar with "Approve/Modify/Dismiss" | Toast at bottom: "AI suggests: [action] [Why?] [Dismiss] [Do it]" |
-| **Memory Panel** | Bottom drawer showing "What the system knows" | Bottom drawer showing "What I know about this entity" — human-curated notes + AI toggle. |
-| **Default Feel** | AI dashboard | Human workbench |
+| Aspect             | BEFORE (AI-First)                                                     | AFTER (Human-First)                                                                      |
+| ------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Right Sidebar**  | Lead Intelligence panel (320px) with AI scores, enrichment, reasoning | Action Panel (320px) with human Quick Actions only. No AI content.                       |
+| **Bottom Bar**     | Twin Enrichment Bar (48px) always visible with AI suggestions         | Removed. AI proposals appear as bottom toasts only when needed.                          |
+| **AI on Entities** | Large confidence badges ("0.92"), score cards, AI labels              | 8px colored dot (green/yellow/red). No number. No label.                                 |
+| **AI Invocation**  | AI Overlay always available via floating bubble                       | "Ask AI" button on hover. AI panel slides in. Dismiss to close.                          |
+| **AI Proposals**   | Proposal cards in sidebar with "Approve/Modify/Dismiss"               | Toast at bottom: "AI suggests: [action] [Why?] [Dismiss] [Do it]"                        |
+| **Memory Panel**   | Bottom drawer showing "What the system knows"                         | Bottom drawer showing "What I know about this entity" — human-curated notes + AI toggle. |
+| **Default Feel**   | AI dashboard                                                          | Human workbench                                                                          |
 
 ---
 
@@ -310,6 +320,7 @@ interface TopBarProps {
 ```
 
 **Visual Spec (Human-First):**
+
 - Height: `64px` (`h-16`)
 - Background: `--iw-surface` with `border-b border-neutral-200`
 - Left: IntegrateWise logo + tenant name (unchanged)
@@ -345,12 +356,13 @@ interface RecentEntity {
   id: string;
   name: string;
   type: string;
-  aiConfidence: 'high' | 'medium' | 'low' | 'none'; // NEW: ambient indicator
+  aiConfidence: "high" | "medium" | "low" | "none"; // NEW: ambient indicator
   lastModifiedAt: Date;
 }
 ```
 
 **Visual Spec (Human-First):**
+
 - Width: `240px` (`w-60`), collapsible to `64px`
 - Background: `--iw-elevated`
 - Entity list items (revised):
@@ -384,10 +396,11 @@ interface DetailPaneProps {
   onAskAI: () => void; // NEW: opens AI panel for this entity
 }
 
-type DetailTab = 'entity360' | 'relationships' | 'timeline' | 'memory' | 'audit' | 'knowledge';
+type DetailTab = "entity360" | "relationships" | "timeline" | "memory" | "audit" | "knowledge";
 ```
 
 **Visual Spec (Human-First):**
+
 - Fluid width: `flex-1`, min `480px`
 - Background: `--iw-surface`
 - Entity Header (`80px`):
@@ -400,6 +413,7 @@ type DetailTab = 'entity360' | 'relationships' | 'timeline' | 'memory' | 'audit'
 - Content area: `p-6`, human data only
 
 **Entity360 Tab Content (Human-First):**
+
 - Traits grid: unchanged
 - Relationship mini-map: unchanged
 - Timeline: unchanged
@@ -422,6 +436,7 @@ interface ActionPanelProps {
 ```
 
 **Visual Spec (Human-First):**
+
 - Width: `320px`, collapsible to `0`
 - Background: `--iw-elevated`, `border-l border-neutral-200`
 - **Section 1: Quick Actions (human actions only)**
@@ -459,7 +474,7 @@ interface AIOnDemandPanelProps {
 
 interface AIInsight {
   id: string;
-  type: 'confidence' | 'sentiment' | 'topics' | 'suggestion' | 'alert';
+  type: "confidence" | "sentiment" | "topics" | "suggestion" | "alert";
   content: string;
   confidence?: number; // shown as text only inside this panel
   reasoning?: string;
@@ -468,6 +483,7 @@ interface AIInsight {
 ```
 
 **Visual Spec:**
+
 - Width: `400px` (`w-[400px]`), max `90vw` on mobile
 - Position: `fixed right-0 top-0 h-full`, slides in from right
 - Background: `bg-white shadow-2xl border-l border-neutral-200`
@@ -511,6 +527,7 @@ interface AIProposalToastProps {
 ```
 
 **Visual Spec:**
+
 - Position: `fixed bottom-6 left-1/2 -translate-x-1/2`, `z-50`
 - Width: `max-w-[640px]`, `min-w-[400px]`
 - Container: `bg-white rounded-xl border border-neutral-200 shadow-xl px-4 py-3 flex items-center gap-4`
@@ -551,6 +568,7 @@ interface HumanNote {
 ```
 
 **Visual Spec (Human-First):**
+
 - Collapsible drawer, `200px` open, `0` closed
 - Handle: `w-12 h-1 bg-neutral-300 rounded-full mx-auto mt-2`
 - Content: `p-4`
@@ -586,13 +604,14 @@ interface Command {
   id: string;
   label: string;
   shortcut?: string;
-  category: 'navigation' | 'action' | 'projection' | 'ai' | 'system'; // 'twin' renamed to 'ai'
+  category: "navigation" | "action" | "projection" | "ai" | "system"; // 'twin' renamed to 'ai'
   icon: string;
   action: () => void;
 }
 ```
 
 **Change:** The "twin" category is renamed to "ai." Commands are:
+
 - "Ask AI about current entity" (not "Open Twin")
 - "Go to AI Home" (not "Open Twin chat")
 
@@ -636,18 +655,18 @@ interface Command {
 
 #### Flow: Sales Rep Reviews an Account (Human-First)
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | User opens app | Discovery returns available projections | Sales projection is active. Clean entity list. No AI clutter. |
-| 2 | User sees account list | Entity list loaded with AI confidence dots | "Acme Corp" has a green dot. "Widget Co" has a yellow dot. No scores. No labels. |
-| 3 | User clicks "Acme Corp" | Entity360 assembled. Human notes loaded. | Detail pane shows account data. No AI panel. No enrichment bar. |
-| 4 | User hovers "Acme Corp" in list | — | "Ask AI" button appears. User ignores it. |
-| 5 | User clicks "Ask AI" in Action Panel | Twin-orchestrator DO queried on-demand | AI panel slides in. Shows: confidence 0.92, sentiment positive, key topics: renewal, pricing. |
-| 6 | User reads AI insights, clicks "Send follow-up email" suggestion | Capability invocation routed through Hermes | AI panel closes. Toast appears: "AI suggests: Send follow-up email. [Why?] [Dismiss] [Do it]" |
-| 7 | User clicks "Do it" | Governance pre-check: 0.92 ≥ 0.85 → executes | Toast updates: "Done. Email sent." Fades after 3s. |
-| 8 | User switches to CS projection (`2` key) | Same account, CS lens applied | Detail pane shows: health score, support tickets, NPS. No AI clutter. |
-| 9 | User clicks Memory Panel handle | Drawer opens | "My Notes" section visible. "Show what the AI knows" toggle unchecked. |
-| 10 | User clicks AI toggle | AI memory fetched from continuity | AI memory snippets appear below human notes. |
+| Step | Action                                                           | System Response                              | UI Change                                                                                     |
+| ---- | ---------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1    | User opens app                                                   | Discovery returns available projections      | Sales projection is active. Clean entity list. No AI clutter.                                 |
+| 2    | User sees account list                                           | Entity list loaded with AI confidence dots   | "Acme Corp" has a green dot. "Widget Co" has a yellow dot. No scores. No labels.              |
+| 3    | User clicks "Acme Corp"                                          | Entity360 assembled. Human notes loaded.     | Detail pane shows account data. No AI panel. No enrichment bar.                               |
+| 4    | User hovers "Acme Corp" in list                                  | —                                            | "Ask AI" button appears. User ignores it.                                                     |
+| 5    | User clicks "Ask AI" in Action Panel                             | Twin-orchestrator DO queried on-demand       | AI panel slides in. Shows: confidence 0.92, sentiment positive, key topics: renewal, pricing. |
+| 6    | User reads AI insights, clicks "Send follow-up email" suggestion | Capability invocation routed through Hermes  | AI panel closes. Toast appears: "AI suggests: Send follow-up email. [Why?] [Dismiss] [Do it]" |
+| 7    | User clicks "Do it"                                              | Governance pre-check: 0.92 ≥ 0.85 → executes | Toast updates: "Done. Email sent." Fades after 3s.                                            |
+| 8    | User switches to CS projection (`2` key)                         | Same account, CS lens applied                | Detail pane shows: health score, support tickets, NPS. No AI clutter.                         |
+| 9    | User clicks Memory Panel handle                                  | Drawer opens                                 | "My Notes" section visible. "Show what the AI knows" toggle unchecked.                        |
+| 10   | User clicks AI toggle                                            | AI memory fetched from continuity            | AI memory snippets appear below human notes.                                                  |
 
 ---
 
@@ -655,57 +674,57 @@ interface Command {
 
 #### Empty States
 
-| State | Visual Treatment | Action |
-|-------|------------------|--------|
-| **No entity selected** | Detail pane: centered illustration + "Select an entity to begin" | Show recent + popular entities |
-| **No connected tools** | Entity Explorer: "Connect your first tool" CTA | Prompt to CONNECT step |
-| **No search results** | Search: "No results for 'X'" + "Did you mean?" | Offer fuzzy match + create |
-| **No AI insights** | AI panel: "No AI insights yet. Ask a question to get started." | Prompt to ask question |
-| **No human notes** | Memory panel: "No notes yet. Add a note to remember context." | Prompt to add note |
-| **No AI memory** | AI toggle in Memory Panel: "The AI hasn't accumulated memory for this entity yet." | Inform + reassure |
-| **AI proposal dismissed** | Toast disappears. No persistent record. | Silent — no UI for absence |
+| State                     | Visual Treatment                                                                   | Action                         |
+| ------------------------- | ---------------------------------------------------------------------------------- | ------------------------------ |
+| **No entity selected**    | Detail pane: centered illustration + "Select an entity to begin"                   | Show recent + popular entities |
+| **No connected tools**    | Entity Explorer: "Connect your first tool" CTA                                     | Prompt to CONNECT step         |
+| **No search results**     | Search: "No results for 'X'" + "Did you mean?"                                     | Offer fuzzy match + create     |
+| **No AI insights**        | AI panel: "No AI insights yet. Ask a question to get started."                     | Prompt to ask question         |
+| **No human notes**        | Memory panel: "No notes yet. Add a note to remember context."                      | Prompt to add note             |
+| **No AI memory**          | AI toggle in Memory Panel: "The AI hasn't accumulated memory for this entity yet." | Inform + reassure              |
+| **AI proposal dismissed** | Toast disappears. No persistent record.                                            | Silent — no UI for absence     |
 
 #### Loading States
 
-| Component | Loading Indicator | Duration Expectation |
-|-----------|-------------------|----------------------|
-| Entity list | Skeleton rows | <200ms (KV) |
-| Entity360 | Skeleton cards + shimmer on header | <2s |
-| AI panel | Skeleton + "Asking AI..." | <3s |
-| AI proposal toast | Inline spinner on "Do it" button | <2s |
+| Component         | Loading Indicator                  | Duration Expectation |
+| ----------------- | ---------------------------------- | -------------------- |
+| Entity list       | Skeleton rows                      | <200ms (KV)          |
+| Entity360         | Skeleton cards + shimmer on header | <2s                  |
+| AI panel          | Skeleton + "Asking AI..."          | <3s                  |
+| AI proposal toast | Inline spinner on "Do it" button   | <2s                  |
 
 #### Error States
 
-| Error | Visual Treatment | Recovery |
-|-------|------------------|----------|
-| **AI panel failed** | "Could not reach AI. Try again later." | Retry button |
-| **AI proposal rejected** | Toast: "Action declined." | User can retry manually |
-| **Network error** | Toast: "Connection lost. Retrying..." | Auto-retry |
+| Error                    | Visual Treatment                       | Recovery                |
+| ------------------------ | -------------------------------------- | ----------------------- |
+| **AI panel failed**      | "Could not reach AI. Try again later." | Retry button            |
+| **AI proposal rejected** | Toast: "Action declined."              | User can retry manually |
+| **Network error**        | Toast: "Connection lost. Retrying..."  | Auto-retry              |
 
 ---
 
 ### 1.8 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **AI Ambient Dot** | `aria-label="AI has high confidence data for this entity"` (or medium/low). Dot is `role="img"`. |
-| **"Ask AI" button (hover)** | `aria-label="Ask AI about [entity name]"`. Focusable via keyboard (Tab to entity row, then Tab to Ask AI). |
-| **AI On-Demand Panel** | `aria-label="AI Assistant panel"`. `aria-hidden="true"` when closed. Focus trap when open. |
-| **AI Proposal Toast** | `aria-live="polite"` so proposals are announced. `aria-label="AI suggestion: [summary]"`. |
-| **Memory Panel Toggle** | `aria-label="Show AI-generated memory"`. `aria-expanded` when checked. |
-| **Screen reader flow** | Entity list: "Acme Corporation, AI status high, button Ask AI." User can skip AI entirely. |
-| **Keyboard navigation** | Tab cycles: Entity list → Ask AI (if visible) → Detail pane → Action Panel → Ask AI section. No AI panel trap. |
-| **Reduced motion** | AI panel slide becomes instant appear. Toast fade becomes instant. |
+| Requirement                 | Implementation                                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **AI Ambient Dot**          | `aria-label="AI has high confidence data for this entity"` (or medium/low). Dot is `role="img"`.               |
+| **"Ask AI" button (hover)** | `aria-label="Ask AI about [entity name]"`. Focusable via keyboard (Tab to entity row, then Tab to Ask AI).     |
+| **AI On-Demand Panel**      | `aria-label="AI Assistant panel"`. `aria-hidden="true"` when closed. Focus trap when open.                     |
+| **AI Proposal Toast**       | `aria-live="polite"` so proposals are announced. `aria-label="AI suggestion: [summary]"`.                      |
+| **Memory Panel Toggle**     | `aria-label="Show AI-generated memory"`. `aria-expanded` when checked.                                         |
+| **Screen reader flow**      | Entity list: "Acme Corporation, AI status high, button Ask AI." User can skip AI entirely.                     |
+| **Keyboard navigation**     | Tab cycles: Entity list → Ask AI (if visible) → Detail pane → Action Panel → Ask AI section. No AI panel trap. |
+| **Reduced motion**          | AI panel slide becomes instant appear. Toast fade becomes instant.                                             |
 
 ---
 
 ### 1.9 Responsive Behavior (Human-First)
 
-| Breakpoint | Layout | AI Behavior |
-|------------|--------|-------------|
-| **Desktop (≥1280px)** | Full 3-column + AI panel as slide-in drawer | AI panel: 400px right drawer. Toast: centered bottom. |
-| **Tablet (768–1279px)** | 2-column. Action panel as overlay. | AI panel: full-screen overlay. Toast: bottom center. |
-| **Mobile (<768px)** | Single column. | AI panel: full-screen modal. Toast: bottom, full-width. "Ask AI" button in bottom nav. |
+| Breakpoint              | Layout                                      | AI Behavior                                                                            |
+| ----------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Desktop (≥1280px)**   | Full 3-column + AI panel as slide-in drawer | AI panel: 400px right drawer. Toast: centered bottom.                                  |
+| **Tablet (768–1279px)** | 2-column. Action panel as overlay.          | AI panel: full-screen overlay. Toast: bottom center.                                   |
+| **Mobile (<768px)**     | Single column.                              | AI panel: full-screen modal. Toast: bottom, full-width. "Ask AI" button in bottom nav. |
 
 ---
 
@@ -718,6 +737,7 @@ The Overlay is **not a persistent AI assistant.** It is a **notification and sug
 **User Journey Position:** Cross-cutting. Present only when the user has enabled notifications or when something requires attention.
 
 **Core Principles (Human-First):**
+
 - **Not an AI chat.** No persistent AI avatar. No message stream.
 - **Floating dot only when attention needed.** Not always visible.
 - **Expands to show prioritized human tasks.** "3 things need your attention today."
@@ -728,15 +748,15 @@ The Overlay is **not a persistent AI assistant.** It is a **notification and sug
 
 ### 2.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **Floating Bubble** | Robot avatar (`🤖`) always visible, bottom-right. Pulses with unread. | **Attention dot only.** Small colored dot (8px) appears only when something needs attention. No avatar. No robot. |
-| **Expanded Panel** | Full AI chat interface with message stream, input bar, capability buttons | **Task list.** "3 things need attention." Human clicks to see each. No chat. No AI avatar. |
-| **Message Stream** | Reverse chronological AI messages (proposals, notifications, twin chat) | **Prioritized task cards.** Each card: "Salesforce sync complete" or "Proposal needs review." No chat history. |
-| **Input Bar** | "Ask the Twin anything..." with voice input, capability buttons | **Removed.** No chat input. The Overlay is read-only notifications. To talk to AI, go to AI Home. |
-| **Context Chip** | "📁 Acme Corp → What would you like to do?" | **Removed.** The Overlay is not context-aware. It is a notification list. |
-| **Capability Buttons** | 📧 Email 📞 Call 📋 Task 🔗 Link in input bar | **Removed.** No capability invocation from Overlay. Go to Workbench for actions. |
-| **Morning Briefing** | Full briefing card inside Overlay | **Briefing notification.** "Your morning briefing is ready. [View]" — opens AI Home. |
+| Aspect                 | BEFORE (AI-First)                                                         | AFTER (Human-First)                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Floating Bubble**    | Robot avatar (`🤖`) always visible, bottom-right. Pulses with unread.     | **Attention dot only.** Small colored dot (8px) appears only when something needs attention. No avatar. No robot. |
+| **Expanded Panel**     | Full AI chat interface with message stream, input bar, capability buttons | **Task list.** "3 things need attention." Human clicks to see each. No chat. No AI avatar.                        |
+| **Message Stream**     | Reverse chronological AI messages (proposals, notifications, twin chat)   | **Prioritized task cards.** Each card: "Salesforce sync complete" or "Proposal needs review." No chat history.    |
+| **Input Bar**          | "Ask the Twin anything..." with voice input, capability buttons           | **Removed.** No chat input. The Overlay is read-only notifications. To talk to AI, go to AI Home.                 |
+| **Context Chip**       | "📁 Acme Corp → What would you like to do?"                               | **Removed.** The Overlay is not context-aware. It is a notification list.                                         |
+| **Capability Buttons** | 📧 Email 📞 Call 📋 Task 🔗 Link in input bar                             | **Removed.** No capability invocation from Overlay. Go to Workbench for actions.                                  |
+| **Morning Briefing**   | Full briefing card inside Overlay                                         | **Briefing notification.** "Your morning briefing is ready. [View]" — opens AI Home.                              |
 
 ---
 
@@ -780,13 +800,14 @@ The Overlay is **not a persistent AI assistant.** It is a **notification and sug
 ```typescript
 interface AttentionDotProps {
   hasAttention: boolean;
-  priority: 'none' | 'info' | 'warning' | 'proposal';
+  priority: "none" | "info" | "warning" | "proposal";
   unreadCount: number; // for accessibility, not visual badge
   onClick: () => void;
 }
 ```
 
 **Visual Spec:**
+
 - Size: `16px` circle (`w-4 h-4`) — **much smaller than 56px bubble**
 - Position: `fixed bottom-6 right-6`, `z-50`
 - Background: solid color, no icon, no avatar, no border
@@ -817,7 +838,7 @@ interface AttentionListProps {
 
 interface AttentionItem {
   id: string;
-  type: 'proposal' | 'notification' | 'briefing' | 'warning';
+  type: "proposal" | "notification" | "briefing" | "warning";
   title: string;
   description: string;
   action?: { label: string; action: string; url?: string };
@@ -827,6 +848,7 @@ interface AttentionItem {
 ```
 
 **Visual Spec:**
+
 - Position: `fixed bottom-0 left-0 right-0`, slides up from bottom (not side)
 - Max height: `480px` or `max-h-[60vh]`
 - Background: `bg-white shadow-2xl rounded-t-2xl border-t border-neutral-200`
@@ -856,6 +878,7 @@ Toast notifications remain unchanged from v1.0.0. They are ephemeral and human-f
 ### 2.5 Data Flow (Human-First)
 
 **Inbound (Real-time):**
+
 1. SSE Stream: gateway → client (filtered)
    - ONLY proposals (0.70–0.85) and notifications
    - NO ambient twin messages, chat history, or context enrichment
@@ -863,11 +886,13 @@ Toast notifications remain unchanged from v1.0.0. They are ephemeral and human-f
    - "Briefing ready" notification (not full content)
 
 **Outbound (User actions):**
+
 1. Approve/Reject proposal → gateway → govern service → HITL DO
 2. Dismiss → client-side (logged to telemetry)
 3. Open briefing → navigates to AI Home (not shown in Overlay)
 
 **Removed from Overlay:**
+
 - Twin chat interface (moved to AI Home)
 - Message stream, input bar, capability buttons
 - Context chip (Overlay is not context-aware)
@@ -877,14 +902,14 @@ Toast notifications remain unchanged from v1.0.0. They are ephemeral and human-f
 
 ### 2.6 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Attention Dot** | `aria-label="3 items need attention"` (with count). `role="button"`. Hidden when `hasAttention: false`. |
-| **Attention List** | `aria-label="Attention list"`. `aria-live="polite"` on list container. Each item: `role="listitem"`. |
-| **No Chat** | No `aria-live` for chat messages. No input bar focus management. |
-| **Keyboard** | `Esc` closes list. `Tab` navigates items. `Enter` activates primary action. |
-| **Screen reader** | "Attention: 3 items. Proposal: Update renewal date for Acme Corp. Button: Review in My Desk. Button: Dismiss." |
-| **Motion** | Sheet slides only if `prefers-reduced-motion: no-preference`. Otherwise instant. |
+| Requirement        | Implementation                                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| **Attention Dot**  | `aria-label="3 items need attention"` (with count). `role="button"`. Hidden when `hasAttention: false`.        |
+| **Attention List** | `aria-label="Attention list"`. `aria-live="polite"` on list container. Each item: `role="listitem"`.           |
+| **No Chat**        | No `aria-live` for chat messages. No input bar focus management.                                               |
+| **Keyboard**       | `Esc` closes list. `Tab` navigates items. `Enter` activates primary action.                                    |
+| **Screen reader**  | "Attention: 3 items. Proposal: Update renewal date for Acme Corp. Button: Review in My Desk. Button: Dismiss." |
+| **Motion**         | Sheet slides only if `prefers-reduced-motion: no-preference`. Otherwise instant.                               |
 
 ---
 
@@ -897,6 +922,7 @@ AI Home is **not the primary interface.** It is a **dedicated AI chat space** fo
 **User Journey Position:** Step 4 (AI) — but ONLY when the user chooses to engage.
 
 **Core Principles (Human-First):**
+
 - **The AI Home is where the AI lives.** The workbench is human-only. The AI Home is AI-only.
 - **Accessible on demand.** Via "Ask AI" button in workbench, not default view.
 - **Natural language is the primary input.** When the user is here, they want to talk.
@@ -907,14 +933,14 @@ AI Home is **not the primary interface.** It is a **dedicated AI chat space** fo
 
 ### 3.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **Position** | Primary destination. User expected to chat with AI as core workflow. | Dedicated space. User goes here intentionally. Not the default. |
-| **Navigation** | Always accessible via floating robot bubble. | Accessible via "Ask AI" button in Workbench. No persistent access point. |
-| **Context Panel** | Shows "Current Topic" with entities, memory, knowledge. | Shows "What we're talking about" — human-curated context, not AI-decided. |
-| **Capability Buttons** | Context-aware quick actions always visible. | Hidden by default. Expandable if user wants them. |
-| **Model Selector** | Prominent in top bar. | Collapsed. Default model is fine. User can change if they care. |
-| **Proposal Cards** | Inline in chat with "Approve/Modify/Dismiss". | Inline in chat with "Do it / Dismiss" — but proposals are rare. AI Home is for conversation, not governance. |
+| Aspect                 | BEFORE (AI-First)                                                    | AFTER (Human-First)                                                                                          |
+| ---------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Position**           | Primary destination. User expected to chat with AI as core workflow. | Dedicated space. User goes here intentionally. Not the default.                                              |
+| **Navigation**         | Always accessible via floating robot bubble.                         | Accessible via "Ask AI" button in Workbench. No persistent access point.                                     |
+| **Context Panel**      | Shows "Current Topic" with entities, memory, knowledge.              | Shows "What we're talking about" — human-curated context, not AI-decided.                                    |
+| **Capability Buttons** | Context-aware quick actions always visible.                          | Hidden by default. Expandable if user wants them.                                                            |
+| **Model Selector**     | Prominent in top bar.                                                | Collapsed. Default model is fine. User can change if they care.                                              |
+| **Proposal Cards**     | Inline in chat with "Approve/Modify/Dismiss".                        | Inline in chat with "Do it / Dismiss" — but proposals are rare. AI Home is for conversation, not governance. |
 
 ---
 
@@ -967,12 +993,13 @@ interface ChatCanvasProps {
   isGenerating: boolean;
   onRegenerate: (messageId: string) => void;
   onCopy: (text: string) => void;
-  onFeedback: (messageId: string, feedback: 'good' | 'bad') => void;
+  onFeedback: (messageId: string, feedback: "good" | "bad") => void;
   onCloseAIHome: () => void; // NEW: return to workbench
 }
 ```
 
 **Visual Spec (Human-First):**
+
 - Centered, `max-w-3xl`, `mx-auto`
 - Background: `bg-white`
 - User messages: `ml-auto max-w-[80%] bg-primary-600 text-white rounded-2xl rounded-tr-sm px-4 py-3`
@@ -989,6 +1016,7 @@ interface ChatCanvasProps {
 #### 3.4.3 Model Selector (Revised — Collapsed by Default)
 
 **Visual Spec (Human-First):**
+
 - Collapsed by default. Top bar shows: "AI" + subtle model name (`text-xs text-neutral-400`)
 - Click to expand dropdown. Most users never interact with this.
 - Rationale: The model is an implementation detail. The user wants to talk to "AI," not to "GPT-5."
@@ -1011,6 +1039,7 @@ interface AIContextPanelProps {
 ```
 
 **Visual Spec (Human-First):**
+
 - **Section 1: "What we're talking about"** (replaces "Current Topic")
   - Entities: human-selected or from user's question
   - Memory: cited in conversation, human-readable
@@ -1026,6 +1055,7 @@ interface AIContextPanelProps {
 #### 3.4.5 Capability Invocation Buttons (Revised — Hidden by Default)
 
 **Visual Spec (Human-First):**
+
 - Collapsed by default. "Show capabilities" toggle above input bar.
 - When expanded: same pill-style buttons as v1.0.0
 - Rationale: The AI should understand the user's intent from natural language. Capability buttons are a shortcut, not a primary interface.
@@ -1034,14 +1064,14 @@ interface AIContextPanelProps {
 
 ### 3.5 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Close button** | `aria-label="Close AI Home and return to Workbench"`. Focus visible. |
-| **AI messages** | `aria-label="AI response: [truncated content]"`. No "Twin said." |
-| **No AI avatar** | No `aria-label` for robot icon. Messages are text, not character dialogue. |
-| **Context panel** | `aria-label="Conversation context"`. Capabilities toggle: `aria-expanded`. |
-| **Keyboard** | `Esc` closes AI Home (returns to Workbench). `Enter` sends. `Shift+Enter` newline. |
-| **Screen reader** | "AI Home. Chat with 5 messages. Input: Ask anything." Not "Twin interface." |
+| Requirement       | Implementation                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| **Close button**  | `aria-label="Close AI Home and return to Workbench"`. Focus visible.               |
+| **AI messages**   | `aria-label="AI response: [truncated content]"`. No "Twin said."                   |
+| **No AI avatar**  | No `aria-label` for robot icon. Messages are text, not character dialogue.         |
+| **Context panel** | `aria-label="Conversation context"`. Capabilities toggle: `aria-expanded`.         |
+| **Keyboard**      | `Esc` closes AI Home (returns to Workbench). `Enter` sends. `Shift+Enter` newline. |
+| **Screen reader** | "AI Home. Chat with 5 messages. Input: Ask anything." Not "Twin interface."        |
 
 ---
 
@@ -1054,6 +1084,7 @@ The Capability Fabric is the **"what can I do?" layer**. In the human-first mode
 **User Journey Position:** Post-CONNECT (Step 1), pre-WORK (Step 3).
 
 **Core Principles (Human-First):**
+
 - **Human browses capabilities.** The catalog is organized for human discovery.
 - **AI suggestion is ONE subtle chip.** "You might also like..." — not a panel, not a banner.
 - **Human clicks to explore.** Not AI pushing.
@@ -1064,13 +1095,13 @@ The Capability Fabric is the **"what can I do?" layer**. In the human-first mode
 
 ### 4.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **Capability Cards** | Show `Conf: 0.92` badge prominently | No confidence badge. Show `Used: 42×` only. |
-| **AI Category** | "[AI]" filter chip prominently displayed | "[AI]" chip present but not prioritized. Same weight as Sales, Finance. |
-| **AI Capability Cards** | `twin.analyze`, `twin.propose` as first-class cards | Same cards, but no special styling. No "AI-powered" badges. |
-| **AI Recommendations** | "Recommended for you" section with AI-curated capabilities | **ONE chip** at top: "You might also like: [capability]" — dismissible. |
-| **Detail Drawer** | Shows confidence stats, audit trail | No confidence stats. Shows: description, parameters, permissions, human usage stats. |
+| Aspect                  | BEFORE (AI-First)                                          | AFTER (Human-First)                                                                  |
+| ----------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Capability Cards**    | Show `Conf: 0.92` badge prominently                        | No confidence badge. Show `Used: 42×` only.                                          |
+| **AI Category**         | "[AI]" filter chip prominently displayed                   | "[AI]" chip present but not prioritized. Same weight as Sales, Finance.              |
+| **AI Capability Cards** | `twin.analyze`, `twin.propose` as first-class cards        | Same cards, but no special styling. No "AI-powered" badges.                          |
+| **AI Recommendations**  | "Recommended for you" section with AI-curated capabilities | **ONE chip** at top: "You might also like: [capability]" — dismissible.              |
+| **Detail Drawer**       | Shows confidence stats, audit trail                        | No confidence stats. Shows: description, parameters, permissions, human usage stats. |
 
 ---
 
@@ -1129,6 +1160,7 @@ interface CapabilityCardProps {
 ```
 
 **Visual Spec (Human-First):**
+
 - Grid: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4`
 - Card: same base styling
 - Top row: icon + capability name + URI
@@ -1158,6 +1190,7 @@ interface AISuggestionChipProps {
 ```
 
 **Visual Spec:**
+
 - Single row: `flex items-center gap-3 bg-neutral-50 rounded-lg border border-neutral-200 px-4 py-2 mb-4`
 - Left: `sparkles` icon (`14px`, `text-neutral-400`) — subtle, not robot
 - Center: `text-sm text-neutral-600`
@@ -1175,12 +1208,12 @@ interface AISuggestionChipProps {
 
 ### 4.5 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
+| Requirement            | Implementation                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- |
 | **AI Suggestion Chip** | `aria-live="polite"` on appear. `aria-label="AI suggestion: You might also like Analyze Sentiment."` |
-| **Capability cards** | `aria-label="Capability: [name]. [description]. Used [N] times."` |
-| **No confidence** | No `aria-label` for confidence scores. Not present. |
-| **Keyboard** | `Tab` navigates cards. `Enter` opens details. `Esc` closes drawer. |
+| **Capability cards**   | `aria-label="Capability: [name]. [description]. Used [N] times."`                                    |
+| **No confidence**      | No `aria-label` for confidence scores. Not present.                                                  |
+| **Keyboard**           | `Tab` navigates cards. `Enter` opens details. `Esc` closes drawer.                                   |
 
 ---
 
@@ -1193,6 +1226,7 @@ Ingress is the front door. In the human-first model, the human connects tools. T
 **User Journey Position:** Step 1 (CONNECT).
 
 **Core Principles (Human-First):**
+
 - **Human connects tools.** One-click auth. Clean, simple. No AI involvement.
 - **AI only appears after connection.** "Your data is being synced. Ask AI to analyze it when ready." — opt-in.
 - **No AI setup assistant.** No "AI will configure this for you." The human configures.
@@ -1202,13 +1236,13 @@ Ingress is the front door. In the human-first model, the human connects tools. T
 
 ### 5.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **Onboarding** | "Connect Salesforce and the AI will analyze your pipeline." | "Connect Salesforce to see your data in one place." |
-| **Post-Connection** | "AI is analyzing your data..." with progress + AI insights preview | "Your data is syncing. You'll see it in your workbench shortly." |
-| **MCP Connection** | "Your AI assistant can discover and invoke all your tools." | "Connect your AI assistant to use tools via chat." (AI is the consumer, not the host.) |
-| **First Sync** | Toast: "AI analyzed 1,247 records. 3 insights found." | Toast: "Salesforce connected. 1,247 records synced." |
-| **AI Suggestion** | "Ask AI to analyze your data now" button prominently displayed | "Ask AI" button available but not emphasized. User can explore data first. |
+| Aspect              | BEFORE (AI-First)                                                  | AFTER (Human-First)                                                                    |
+| ------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **Onboarding**      | "Connect Salesforce and the AI will analyze your pipeline."        | "Connect Salesforce to see your data in one place."                                    |
+| **Post-Connection** | "AI is analyzing your data..." with progress + AI insights preview | "Your data is syncing. You'll see it in your workbench shortly."                       |
+| **MCP Connection**  | "Your AI assistant can discover and invoke all your tools."        | "Connect your AI assistant to use tools via chat." (AI is the consumer, not the host.) |
+| **First Sync**      | Toast: "AI analyzed 1,247 records. 3 insights found."              | Toast: "Salesforce connected. 1,247 records synced."                                   |
+| **AI Suggestion**   | "Ask AI to analyze your data now" button prominently displayed     | "Ask AI" button available but not emphasized. User can explore data first.             |
 
 ---
 
@@ -1242,11 +1276,11 @@ Ingress is the front door. In the human-first model, the human connects tools. T
 
 ### 5.4 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
+| Requirement         | Implementation                                                         |
+| ------------------- | ---------------------------------------------------------------------- |
 | **Post-connection** | `aria-live="polite"` on sync progress. "Sync complete. 1,247 records." |
-| **Ask AI button** | `aria-label="Ask AI to analyze your connected data. Optional."` |
-| **Onboarding** | No AI mentions in screen reader primary path. "Connect your tools." |
+| **Ask AI button**   | `aria-label="Ask AI to analyze your connected data. Optional."`        |
+| **Onboarding**      | No AI mentions in screen reader primary path. "Connect your tools."    |
 
 ---
 
@@ -1259,6 +1293,7 @@ The Audit Logs interface is the "what happened?" transparency layer. In the huma
 **User Journey Position:** Cross-cutting.
 
 **Core Principles (Human-First):**
+
 - **Human is the protagonist of their own audit log.** Default view: "What did I do today?"
 - **AI actions are separate.** Toggle: "What did the AI do today?" — not mixed.
 - **Transparent, but not intrusive.** AI actions are logged, but they don't dominate the view.
@@ -1268,13 +1303,13 @@ The Audit Logs interface is the "what happened?" transparency layer. In the huma
 
 ### 6.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **Default View** | Mixed timeline: human actions + AI proposals + system events | **Human actions only.** "What did I do today?" |
-| **Actor Filter** | "All" selected by default. User can filter to "twin" or "user." | "Human" selected by default. User can toggle to "AI" or "All." |
-| **Timeline Events** | AI proposals shown prominently with confidence badges | AI proposals shown only when AI filter is on. No confidence badges in main view. |
-| **Visual Hierarchy** | AI actions (blue, robot icon) given equal weight to human actions (gray, person icon) | Human actions (primary color, prominent). AI actions (muted, secondary). |
-| **Detail Drawer** | Shows full AI reasoning trace, governance decision | Shows human action details by default. AI reasoning trace under "AI Details" toggle. |
+| Aspect               | BEFORE (AI-First)                                                                     | AFTER (Human-First)                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Default View**     | Mixed timeline: human actions + AI proposals + system events                          | **Human actions only.** "What did I do today?"                                       |
+| **Actor Filter**     | "All" selected by default. User can filter to "twin" or "user."                       | "Human" selected by default. User can toggle to "AI" or "All."                       |
+| **Timeline Events**  | AI proposals shown prominently with confidence badges                                 | AI proposals shown only when AI filter is on. No confidence badges in main view.     |
+| **Visual Hierarchy** | AI actions (blue, robot icon) given equal weight to human actions (gray, person icon) | Human actions (primary color, prominent). AI actions (muted, secondary).             |
+| **Detail Drawer**    | Shows full AI reasoning trace, governance decision                                    | Shows human action details by default. AI reasoning trace under "AI Details" toggle. |
 
 ---
 
@@ -1318,17 +1353,18 @@ The Audit Logs interface is the "what happened?" transparency layer. In the huma
 ```typescript
 interface AuditFilterBarProps {
   filters: {
-    actor?: 'human' | 'ai' | 'system' | 'all'; // NEW: human-first enum
+    actor?: "human" | "ai" | "system" | "all"; // NEW: human-first enum
     action?: string[];
     via?: string[];
     entityId?: string;
     dateRange?: { start: Date; end: Date };
   };
-  onFilterChange: (filters: AuditFilterBarProps['filters']) => void;
+  onFilterChange: (filters: AuditFilterBarProps["filters"]) => void;
 }
 ```
 
 **Visual Spec (Human-First):**
+
 - Actor dropdown: default selection is "Human"
 - Options: Human, AI, System, All
 - When "Human" is selected: only `user:*` actors shown
@@ -1340,6 +1376,7 @@ interface AuditFilterBarProps {
 #### 6.4.2 Timeline View (Revised — Human Prominent)
 
 **Visual Spec (Human-First):**
+
 - Vertical timeline with left gutter
 - **Human actions:**
   - Dot: `10px circle`, `bg-primary-500` (blue, prominent)
@@ -1361,6 +1398,7 @@ interface AuditFilterBarProps {
 #### 6.4.3 Audit Detail Drawer (Revised — Human Default)
 
 **Visual Spec (Human-First):**
+
 - Drawer: `w-[520px]`, slides from right
 - **Default view:** Human action details (capability, input, output)
 - **Toggle: "Show AI reasoning trace"** (only if AI was involved in this event)
@@ -1372,12 +1410,12 @@ interface AuditFilterBarProps {
 
 ### 6.5 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Actor filter** | `aria-label="Filter by actor. Default: Human."` |
-| **Timeline** | Human events: `aria-label="Alice updated renewal date for Acme Corp."`. AI events: `aria-label="AI proposed update renewal date."` |
-| **AI reasoning toggle** | `aria-label="Show AI reasoning trace. Hidden by default."` `aria-expanded="false"`. |
-| **Screen reader** | Default announcement: "Showing 12 human actions. Toggle to see AI actions." |
+| Requirement             | Implementation                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Actor filter**        | `aria-label="Filter by actor. Default: Human."`                                                                                    |
+| **Timeline**            | Human events: `aria-label="Alice updated renewal date for Acme Corp."`. AI events: `aria-label="AI proposed update renewal date."` |
+| **AI reasoning toggle** | `aria-label="Show AI reasoning trace. Hidden by default."` `aria-expanded="false"`.                                                |
+| **Screen reader**       | Default announcement: "Showing 12 human actions. Toggle to see AI actions."                                                        |
 
 ---
 
@@ -1390,6 +1428,7 @@ Browser Automation is the workflow studio. In the human-first model, the human b
 **User Journey Position:** Operations (Ops) projection primarily.
 
 **Core Principles (Human-First):**
+
 - **Human builds workflows.** Visual builder. Human drags, drops, configures.
 - **AI suggests once.** "You do this sequence often. Want to save it?" — one-time, dismissible.
 - **Human approves, edits, owns.** The workflow is the human's creation.
@@ -1399,13 +1438,13 @@ Browser Automation is the workflow studio. In the human-first model, the human b
 
 ### 7.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **Recording Mode** | AI suggests next steps during recording | Human records. AI is silent. |
-| **Post-Recording** | AI suggests: "I noticed you do X → Y → Z. Want to save as workflow?" | Same suggestion, but ONE time. Not persistent. Dismissible. |
-| **Workflow Suggestion** | AI proposes full workflow with explanation | AI proposes: "Save this sequence?" with human naming. |
-| **Workflow Library** | AI-suggested workflows in separate "AI Proposed" folder | No special folder. Suggested workflows go to "My Workflows" if accepted. |
-| **Trigger Config** | "AI-proposed" trigger type with confidence slider | **Removed.** No AI trigger type. Human sets triggers. |
+| Aspect                  | BEFORE (AI-First)                                                    | AFTER (Human-First)                                                      |
+| ----------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Recording Mode**      | AI suggests next steps during recording                              | Human records. AI is silent.                                             |
+| **Post-Recording**      | AI suggests: "I noticed you do X → Y → Z. Want to save as workflow?" | Same suggestion, but ONE time. Not persistent. Dismissible.              |
+| **Workflow Suggestion** | AI proposes full workflow with explanation                           | AI proposes: "Save this sequence?" with human naming.                    |
+| **Workflow Library**    | AI-suggested workflows in separate "AI Proposed" folder              | No special folder. Suggested workflows go to "My Workflows" if accepted. |
+| **Trigger Config**      | "AI-proposed" trigger type with confidence slider                    | **Removed.** No AI trigger type. Human sets triggers.                    |
 
 ---
 
@@ -1455,6 +1494,7 @@ interface PostRecordingSuggestionProps {
 ```
 
 **Visual Spec:**
+
 - Banner: `bg-neutral-50 rounded-lg border border-neutral-200 px-4 py-3 mb-4 flex items-center gap-3`
 - Left: `lightbulb` icon (`16px`, `text-neutral-400`) — not robot, not sparkle
 - Center: `text-sm text-neutral-700`
@@ -1471,9 +1511,9 @@ interface PostRecordingSuggestionProps {
 
 ```typescript
 type Trigger =
-  | { type: 'scheduled'; cron: string; timezone: string }
-  | { type: 'event'; event: string; condition?: string }
-  | { type: 'manual' };
+  | { type: "scheduled"; cron: string; timezone: string }
+  | { type: "event"; event: string; condition?: string }
+  | { type: "manual" };
 // AI_PROPOSED trigger type REMOVED
 ```
 
@@ -1483,11 +1523,11 @@ type Trigger =
 
 ### 7.5 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
+| Requirement                   | Implementation                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | **Post-recording suggestion** | `aria-live="polite"` on appear. `aria-label="Workflow suggestion: Save recorded sequence as reusable workflow."` |
-| **No AI trigger** | No `aria-label` for AI trigger. Not present. |
-| **Recording** | `aria-live="assertive"` announces "Recording started" / "Recording stopped." |
+| **No AI trigger**             | No `aria-label` for AI trigger. Not present.                                                                     |
+| **Recording**                 | `aria-live="assertive"` announces "Recording started" / "Recording stopped."                                     |
 
 ---
 
@@ -1500,6 +1540,7 @@ Workflows are user-defined sequences of actions. In the human-first model, the h
 **User Journey Position:** Cross-cutting.
 
 **Core Principles (Human-First):**
+
 - **Human creates and runs workflows.** The workflow is the human's tool.
 - **AI is a template suggestion engine.** "I noticed you do X → Y → Z frequently. Save as workflow?" — dismissible.
 - **Human edits, names, owns.** The workflow is the human's creation.
@@ -1510,13 +1551,13 @@ Workflows are user-defined sequences of actions. In the human-first model, the h
 
 ### 8.2 Before / After Comparison
 
-| Aspect | BEFORE (AI-First) | AFTER (Human-First) |
-|--------|-------------------|---------------------|
-| **View Tabs** | [My Workflows] [Team] [Marketplace] [AI Proposed] | [My Workflows] [Team] [Marketplace] — no AI Proposed tab |
+| Aspect                 | BEFORE (AI-First)                                             | AFTER (Human-First)                                                              |
+| ---------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------ | ----------------------- |
+| **View Tabs**          | [My Workflows] [Team] [Marketplace] [AI Proposed]             | [My Workflows] [Team] [Marketplace] — no AI Proposed tab                         |
 | **AI Proposed Banner** | Full-width banner with robot icon, confidence, impact metrics | **Toast notification:** "You do X → Y often. Save as workflow? [Save] [Dismiss]" |
-| **Workflow Cards** | AI-proposed workflows marked with 🤖 icon and "AI" badge | No special AI marking. Workflows are human-created or template-installed. |
-| **Template Gallery** | AI-curated "Recommended for you" section at top | Human browses templates. No AI curation. Marketplace search is human-driven. |
-| **Workflow Execution** | "Triggered by: AI" badge on execution dashboard | "Triggered by: schedule | manual | event" — no AI trigger. |
+| **Workflow Cards**     | AI-proposed workflows marked with 🤖 icon and "AI" badge      | No special AI marking. Workflows are human-created or template-installed.        |
+| **Template Gallery**   | AI-curated "Recommended for you" section at top               | Human browses templates. No AI curation. Marketplace search is human-driven.     |
+| **Workflow Execution** | "Triggered by: AI" badge on execution dashboard               | "Triggered by: schedule                                                          | manual | event" — no AI trigger. |
 
 ---
 
@@ -1558,6 +1599,7 @@ Workflows are user-defined sequences of actions. In the human-first model, the h
 #### 8.4.1 Workflow Grid (Revised — No AI Badges)
 
 **Visual Spec (Human-First):**
+
 - Same grid layout as v1.0.0
 - **No AI badges on workflow cards.** No 🤖 icon. No "AI" label.
 - **Trigger badges:** `schedule`, `event`, `manual` — no `ai`
@@ -1580,6 +1622,7 @@ interface AIWorkflowSuggestionToastProps {
 ```
 
 **Visual Spec:**
+
 - Same toast styling as AI Proposal Toast (bottom center, dismissible)
 - Content: "You do [pattern] [frequency]. Save as a workflow?"
 - Actions: `[Save]` `[Dismiss]`
@@ -1592,6 +1635,7 @@ interface AIWorkflowSuggestionToastProps {
 #### 8.4.3 Workflow Execution Dashboard (Revised — No AI Trigger)
 
 **Visual Spec (Human-First):**
+
 - Triggered By column: `schedule`, `manual`, `event` — no `ai`
 - No AI badge on execution rows
 - Human actions are the story
@@ -1600,12 +1644,12 @@ interface AIWorkflowSuggestionToastProps {
 
 ### 8.5 Accessibility (Human-First)
 
-| Requirement | Implementation |
-|-------------|----------------|
+| Requirement             | Implementation                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **AI suggestion toast** | `aria-live="polite"` on appear. `aria-label="Workflow suggestion: You do Update Deal Stage often. Save as workflow?"` |
-| **Workflow cards** | `aria-label="Workflow: Deal Stage Sync. Trigger: Event. Status: Active."` — no AI mention. |
-| **No AI tab** | Tab list: "My Workflows, Team, Marketplace." No "AI Proposed." |
-| **Execution dashboard** | `aria-label="Triggered by schedule."` — no AI trigger. |
+| **Workflow cards**      | `aria-label="Workflow: Deal Stage Sync. Trigger: Event. Status: Active."` — no AI mention.                            |
+| **No AI tab**           | Tab list: "My Workflows, Team, Marketplace." No "AI Proposed."                                                        |
+| **Execution dashboard** | `aria-label="Triggered by schedule."` — no AI trigger.                                                                |
 
 ---
 
@@ -1615,51 +1659,51 @@ interface AIWorkflowSuggestionToastProps {
 
 The screen reader experience of a human-first AI interface is critical. The AI must be **discoverable but not intrusive.**
 
-| Scenario | Before (AI-First) | After (Human-First) |
-|----------|-------------------|---------------------|
-| **Open app** | "IntegrateWise. Twin is active. 3 proposals need attention. Lead Intelligence panel." | "IntegrateWise. Workbench. Entity list. 42 accounts. Acme Corporation, high confidence data available." |
-| **Navigate entity list** | "Acme Corporation. Confidence 0.92. AI suggests: send follow-up." | "Acme Corporation. AI status: high. Button: Ask AI." |
-| **View entity** | "Detail pane. Acme Corporation. Lead Intelligence: sentiment positive, key topics renewal pricing. AI suggests: escalate to CSM." | "Detail pane. Acme Corporation. Traits: Industry SaaS, Revenue 1.2M. Button: Ask AI." |
-| **AI panel open** | "Twin chat. Message: Based on account health... Proposal: escalate to CSM. Approve, Modify, Dismiss." | "AI Assistant panel. AI insights: confidence high, sentiment positive, key topics renewal pricing. Suggested actions: send follow-up, review tickets. Question input: Ask about this entity." |
-| **AI suggestion** | "Alert: AI proposal. Update renewal date. Approve or dismiss." | "AI suggestion: Update renewal date. Why, Dismiss, Do it." |
-| **Audit log** | "Audit log. 12 events. Twin proposed. Alice approved. System synced." | "Audit log. 12 human actions. Toggle to see AI actions." |
+| Scenario                 | Before (AI-First)                                                                                                                 | After (Human-First)                                                                                                                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Open app**             | "IntegrateWise. Twin is active. 3 proposals need attention. Lead Intelligence panel."                                             | "IntegrateWise. Workbench. Entity list. 42 accounts. Acme Corporation, high confidence data available."                                                                                       |
+| **Navigate entity list** | "Acme Corporation. Confidence 0.92. AI suggests: send follow-up."                                                                 | "Acme Corporation. AI status: high. Button: Ask AI."                                                                                                                                          |
+| **View entity**          | "Detail pane. Acme Corporation. Lead Intelligence: sentiment positive, key topics renewal pricing. AI suggests: escalate to CSM." | "Detail pane. Acme Corporation. Traits: Industry SaaS, Revenue 1.2M. Button: Ask AI."                                                                                                         |
+| **AI panel open**        | "Twin chat. Message: Based on account health... Proposal: escalate to CSM. Approve, Modify, Dismiss."                             | "AI Assistant panel. AI insights: confidence high, sentiment positive, key topics renewal pricing. Suggested actions: send follow-up, review tickets. Question input: Ask about this entity." |
+| **AI suggestion**        | "Alert: AI proposal. Update renewal date. Approve or dismiss."                                                                    | "AI suggestion: Update renewal date. Why, Dismiss, Do it."                                                                                                                                    |
+| **Audit log**            | "Audit log. 12 events. Twin proposed. Alice approved. System synced."                                                             | "Audit log. 12 human actions. Toggle to see AI actions."                                                                                                                                      |
 
 ### A.2 Keyboard Experience
 
-| Shortcut | Action | Context |
-|----------|--------|---------|
-| `⌘K` / `Ctrl+K` | Open Command Palette | Global |
-| `⌘/` / `Ctrl+/` | Toggle Attention List | Global (only if attention needed) |
-| `1`–`8` | Switch Projection | Workbench |
-| `⌘E` / `Ctrl+E` | Focus Entity Explorer | Workbench |
-| `⌘F` / `Ctrl+F` | Focus Universal Search | Workbench |
-| `Esc` | Close modal / drawer / AI panel | Global |
-| `?` | Show keyboard shortcuts help | Global |
-| `Shift+A` | Open AI On-Demand Panel for selected entity | Workbench |
-| `Shift+D` | Dismiss AI Proposal Toast | Global (when toast visible) |
-| `⌘Enter` / `Ctrl+Enter` | Send message | AI Home |
-| `Shift+Enter` | New line in message | AI Home |
-| `⌘S` / `Ctrl+S` | Save workflow | Workflow Editor |
-| `⌘R` / `Ctrl+R` | Run workflow | Workflow Editor |
+| Shortcut                | Action                                      | Context                           |
+| ----------------------- | ------------------------------------------- | --------------------------------- |
+| `⌘K` / `Ctrl+K`         | Open Command Palette                        | Global                            |
+| `⌘/` / `Ctrl+/`         | Toggle Attention List                       | Global (only if attention needed) |
+| `1`–`8`                 | Switch Projection                           | Workbench                         |
+| `⌘E` / `Ctrl+E`         | Focus Entity Explorer                       | Workbench                         |
+| `⌘F` / `Ctrl+F`         | Focus Universal Search                      | Workbench                         |
+| `Esc`                   | Close modal / drawer / AI panel             | Global                            |
+| `?`                     | Show keyboard shortcuts help                | Global                            |
+| `Shift+A`               | Open AI On-Demand Panel for selected entity | Workbench                         |
+| `Shift+D`               | Dismiss AI Proposal Toast                   | Global (when toast visible)       |
+| `⌘Enter` / `Ctrl+Enter` | Send message                                | AI Home                           |
+| `Shift+Enter`           | New line in message                         | AI Home                           |
+| `⌘S` / `Ctrl+S`         | Save workflow                               | Workflow Editor                   |
+| `⌘R` / `Ctrl+R`         | Run workflow                                | Workflow Editor                   |
 
 ### A.3 Focus Management
 
-| State | Focus Behavior |
-|-------|---------------|
-| **AI panel opens** | Focus moves to question input. `Tab` traps within panel. `Esc` closes and returns focus to "Ask AI" trigger. |
-| **AI proposal toast appears** | Focus does NOT move to toast. Toast is `aria-live` announced. User can `Shift+D` to dismiss. |
-| **Attention list opens** | Focus moves to first item. `Tab` navigates items. `Esc` closes and returns focus to Attention Dot. |
-| **Entity list with Ask AI** | `Tab` navigates entities. `→` or `Tab` moves to "Ask AI" button (if visible). `Enter` activates. |
+| State                         | Focus Behavior                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **AI panel opens**            | Focus moves to question input. `Tab` traps within panel. `Esc` closes and returns focus to "Ask AI" trigger. |
+| **AI proposal toast appears** | Focus does NOT move to toast. Toast is `aria-live` announced. User can `Shift+D` to dismiss.                 |
+| **Attention list opens**      | Focus moves to first item. `Tab` navigates items. `Esc` closes and returns focus to Attention Dot.           |
+| **Entity list with Ask AI**   | `Tab` navigates entities. `→` or `Tab` moves to "Ask AI" button (if visible). `Enter` activates.             |
 
 ### A.4 Reduced Motion
 
-| Animation | Reduced Motion Behavior |
-|-----------|------------------------|
-| AI panel slide | Instant appear/disappear |
-| Toast slide-up | Instant appear, fade only |
-| Attention list slide | Instant appear |
-| Confidence dot | No pulse. Static color. |
-| Sparkle icon | No animation. Static. |
+| Animation            | Reduced Motion Behavior   |
+| -------------------- | ------------------------- |
+| AI panel slide       | Instant appear/disappear  |
+| Toast slide-up       | Instant appear, fade only |
+| Attention list slide | Instant appear            |
+| Confidence dot       | No pulse. Static color.   |
+| Sparkle icon         | No animation. Static.     |
 
 ---
 
@@ -1668,20 +1712,19 @@ The screen reader experience of a human-first AI interface is critical. The AI m
 ### Appendix A: Revised TypeScript Interfaces
 
 ```typescript
-
 export type ProjectionType =
-  | 'sales'
-  | 'cs'
-  | 'finance'
-  | 'executive'
-  | 'architecture'
-  | 'operations'
-  | 'personal'
-  | 'developer';
+  | "sales"
+  | "cs"
+  | "finance"
+  | "executive"
+  | "architecture"
+  | "operations"
+  | "personal"
+  | "developer";
 
-export type Role = 'owner' | 'admin' | 'member' | 'viewer' | 'api' | 'tam' | 'account_success';
+export type Role = "owner" | "admin" | "member" | "viewer" | "api" | "tam" | "account_success";
 
-export type OodaPhase = 'observe' | 'orient' | 'decide' | 'act' | 'cross-phase';
+export type OodaPhase = "observe" | "orient" | "decide" | "act" | "cross-phase";
 
 export interface Entity360 {
   primaryEntity: {
@@ -1694,7 +1737,8 @@ export interface Entity360 {
   relatedEntities: RelatedEntity[];
   timeline: TimelineEvent[];
   humanNotes: HumanNote[]; // NEW: primary
-  aiMemory: {               // NEW: secondary, hidden by default
+  aiMemory: {
+    // NEW: secondary, hidden by default
     lastInteraction: number;
     sentiment: number;
     keyTopics: string[];
@@ -1742,7 +1786,7 @@ export interface CapabilityInfo {
   namespace: string;
   oodaPhase: OodaPhase;
   requiresApproval: boolean;
-  minConfidence: number;        // governance-internal, not user-facing
+  minConfidence: number; // governance-internal, not user-facing
   autoApproveThreshold: number; // governance-internal, not user-facing
   requiredRoles: string[];
   requiredScopes: string[];
@@ -1763,7 +1807,7 @@ export interface GovernanceStatus {
 
 export interface AIInsight {
   id: string;
-  type: 'confidence' | 'sentiment' | 'topics' | 'suggestion' | 'alert';
+  type: "confidence" | "sentiment" | "topics" | "suggestion" | "alert";
   content: string;
   confidence?: number; // shown as text only inside AI panel
   reasoning?: string;
@@ -1794,7 +1838,7 @@ export interface AIProposalToastProps {
 
 export interface AttentionItem {
   id: string;
-  type: 'proposal' | 'notification' | 'briefing' | 'warning';
+  type: "proposal" | "notification" | "briefing" | "warning";
   title: string;
   description: string;
   action?: { label: string; action: string; url?: string };
@@ -1828,9 +1872,9 @@ export interface AuditEvent {
 }
 
 type Trigger =
-  | { type: 'scheduled'; cron: string; timezone: string }
-  | { type: 'event'; event: string; condition?: string }
-  | { type: 'manual' };
+  | { type: "scheduled"; cron: string; timezone: string }
+  | { type: "event"; event: string; condition?: string }
+  | { type: "manual" };
 // AI_PROPOSED trigger type REMOVED
 
 export interface AIWorkflowSuggestionToastProps {
@@ -1844,7 +1888,7 @@ export interface AIWorkflowSuggestionToastProps {
 }
 
 export interface SearchResult {
-  type: 'entity' | 'capability' | 'memory' | 'knowledge' | 'command';
+  type: "entity" | "capability" | "memory" | "knowledge" | "command";
   id: string;
   title: string;
   subtitle: string;
@@ -1858,7 +1902,7 @@ export interface Command {
   id: string;
   label: string;
   shortcut?: string;
-  category: 'navigation' | 'action' | 'projection' | 'ai' | 'system';
+  category: "navigation" | "action" | "projection" | "ai" | "system";
   icon: string;
   action: () => void;
 }
@@ -1874,7 +1918,7 @@ export interface ChatSession {
 
 export interface ChatMessage {
   id: string;
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
   timestamp: Date;
   toolCalls?: ToolCallDisplay[];
@@ -1887,7 +1931,7 @@ export interface ChatMessage {
 export interface ToolCallDisplay {
   id: string;
   capability: string;
-  status: 'pending' | 'running' | 'success' | 'error';
+  status: "pending" | "running" | "success" | "error";
   input?: unknown;
   output?: unknown;
   latencyMs?: number;
@@ -2003,25 +2047,25 @@ module.exports = {
 
 ### Appendix C: Keyboard Shortcuts Reference (Human-First)
 
-| Shortcut | Action | Context | Human-First Rationale |
-|----------|--------|---------|----------------------|
-| `⌘K` / `Ctrl+K` | Open Command Palette | Global | Human tool for navigation. |
-| `⌘/` / `Ctrl+/` | Toggle Attention List | Global (if attention needed) | Attention, not AI chat. |
-| `1`–`8` | Switch Projection | Workbench | Human lens switch. |
-| `⌘E` / `Ctrl+E` | Focus Entity Explorer | Workbench | Human navigation. |
-| `⌘F` / `Ctrl+F` | Focus Universal Search | Workbench | Human search. |
-| `Esc` | Close modal / drawer / AI panel | Global | Escape from AI returns to human space. |
-| `?` | Show keyboard shortcuts help | Global | Human help. |
-| `Shift+A` | Open AI On-Demand Panel | Workbench | Explicit human action to invoke AI. |
-| `Shift+D` | Dismiss AI Proposal Toast | Global (when toast visible) | Human control over AI suggestions. |
-| `⌘Enter` / `Ctrl+Enter` | Send message | AI Home | Only in AI Home, not workbench. |
-| `Shift+Enter` | New line in message | AI Home | Only in AI Home. |
-| `↑` (in empty input) | Recall last message | AI Home | Only in AI Home. |
-| `⌘S` / `Ctrl+S` | Save workflow | Workflow Editor | Human action. |
-| `⌘R` / `Ctrl+R` | Run workflow | Workflow Editor | Human action. |
-| `Delete` / `Backspace` | Delete selected node | Canvas | Human action. |
-| `Ctrl+Z` / `⌘Z` | Undo | Canvas | Human action. |
-| `Ctrl+Shift+Z` / `⌘Shift+Z` | Redo | Canvas | Human action. |
+| Shortcut                    | Action                          | Context                      | Human-First Rationale                  |
+| --------------------------- | ------------------------------- | ---------------------------- | -------------------------------------- |
+| `⌘K` / `Ctrl+K`             | Open Command Palette            | Global                       | Human tool for navigation.             |
+| `⌘/` / `Ctrl+/`             | Toggle Attention List           | Global (if attention needed) | Attention, not AI chat.                |
+| `1`–`8`                     | Switch Projection               | Workbench                    | Human lens switch.                     |
+| `⌘E` / `Ctrl+E`             | Focus Entity Explorer           | Workbench                    | Human navigation.                      |
+| `⌘F` / `Ctrl+F`             | Focus Universal Search          | Workbench                    | Human search.                          |
+| `Esc`                       | Close modal / drawer / AI panel | Global                       | Escape from AI returns to human space. |
+| `?`                         | Show keyboard shortcuts help    | Global                       | Human help.                            |
+| `Shift+A`                   | Open AI On-Demand Panel         | Workbench                    | Explicit human action to invoke AI.    |
+| `Shift+D`                   | Dismiss AI Proposal Toast       | Global (when toast visible)  | Human control over AI suggestions.     |
+| `⌘Enter` / `Ctrl+Enter`     | Send message                    | AI Home                      | Only in AI Home, not workbench.        |
+| `Shift+Enter`               | New line in message             | AI Home                      | Only in AI Home.                       |
+| `↑` (in empty input)        | Recall last message             | AI Home                      | Only in AI Home.                       |
+| `⌘S` / `Ctrl+S`             | Save workflow                   | Workflow Editor              | Human action.                          |
+| `⌘R` / `Ctrl+R`             | Run workflow                    | Workflow Editor              | Human action.                          |
+| `Delete` / `Backspace`      | Delete selected node            | Canvas                       | Human action.                          |
+| `Ctrl+Z` / `⌘Z`             | Undo                            | Canvas                       | Human action.                          |
+| `Ctrl+Shift+Z` / `⌘Shift+Z` | Redo                            | Canvas                       | Human action.                          |
 
 ---
 
@@ -2030,6 +2074,7 @@ module.exports = {
 > This specification revises the IntegrateWise Product UI to reflect a **human-first, not AI-first** philosophy.
 >
 > **Key Changes Summary:**
+>
 > 1. **AI Enrichment Bar removed** from default Workbench view.
 > 2. **Lead Intelligence sidebar replaced** with human-only Action Panel + on-demand AI panel.
 > 3. **AI confidence scores** replaced with subtle 8px colored dots. No numbers. No labels.

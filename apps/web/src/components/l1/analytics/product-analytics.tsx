@@ -151,8 +151,7 @@ function TrendBadge({
     );
   }
 
-  const isPositive =
-    (trend === "up" && higherIsBetter) || (trend === "down" && !higherIsBetter);
+  const isPositive = (trend === "up" && higherIsBetter) || (trend === "down" && !higherIsBetter);
 
   return (
     <Badge
@@ -196,9 +195,7 @@ function MetricCard({ metric }: { metric: AnalyticsMetric }) {
         <div className="text-2xl font-semibold">
           {metric.value}
           {metric.unit && (
-            <span className="text-sm font-normal text-muted-foreground ml-1">
-              {metric.unit}
-            </span>
+            <span className="text-sm font-normal text-muted-foreground ml-1">{metric.unit}</span>
           )}
         </div>
         <p className="text-xs text-muted-foreground mt-1">{metric.description}</p>

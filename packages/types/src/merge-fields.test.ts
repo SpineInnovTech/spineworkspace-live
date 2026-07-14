@@ -40,7 +40,9 @@ describe("applyMergeFields — different connectors collapse into one canonical 
   });
 
   it("normalizes domain identity for cross-source account merge", () => {
-    const { data } = applyMergeFields("account", "hubspot", { domain: "https://www.Acme.com/pricing" });
+    const { data } = applyMergeFields("account", "hubspot", {
+      domain: "https://www.Acme.com/pricing",
+    });
     expect(data.domain).toBe("acme.com");
   });
 

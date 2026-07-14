@@ -397,10 +397,13 @@ describe("Gateway", () => {
         }),
       } as any;
       const env = createMockEnv({ DB: db, NANGO_SECRET_KEY: "nango-secret" });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/workbench/capabilities/resolve", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${validToken}` },
-      });
+      const req = new Request(
+        "https://gateway.integratewise.ai/api/v1/workbench/capabilities/resolve",
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${validToken}` },
+        }
+      );
 
       const res = await gateway.fetch(req, env, createMockCtx());
       const body = (await res.json()) as any;
@@ -415,7 +418,9 @@ describe("Gateway", () => {
     it("keeps Connected Ecosystem evidence behind verified Gateway authentication", async () => {
       const db = { prepare: vi.fn() } as any;
       const env = createMockEnv({ DB: db });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem");
+      const req = new Request(
+        "https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem"
+      );
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
@@ -461,16 +466,21 @@ describe("Gateway", () => {
         }),
       } as any;
       const env = createMockEnv({ DB: db });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem", {
-        headers: { Authorization: `Bearer ${validToken}` },
-      });
+      const req = new Request(
+        "https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem",
+        {
+          headers: { Authorization: `Bearer ${validToken}` },
+        }
+      );
 
       const res = await gateway.fetch(req, env, createMockCtx());
       const body = (await res.json()) as any;
 
       expect(res.status).toBe(200);
       expect(body.routes).toEqual(
-        expect.arrayContaining([expect.objectContaining({ capabilityId: "slack.message.send", provider: "slack" })])
+        expect.arrayContaining([
+          expect.objectContaining({ capabilityId: "slack.message.send", provider: "slack" }),
+        ])
       );
       expect(body.activeWorkContext).toMatchObject({ state: "active", contextId: "work:sales" });
       expect(JSON.stringify(body)).not.toContain("t1:slack-private-connection");

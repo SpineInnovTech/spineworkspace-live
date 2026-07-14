@@ -1,6 +1,5 @@
 # Twin 2.0 Pro Integration - Complete
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Status**: ✅ PRODUCTION READY  
@@ -23,6 +22,7 @@ The IntegrateWise platform now has a fully integrated **Twin 2.0 Pro** - an AI m
 ## Core Implementation (450+ lines)
 
 ### 1. Twin Ambient Panel Component
+
 **File**: `apps/web/app/components/twin/twin-ambient-panel.tsx` (280 lines)
 
 A floating UI widget positioned bottom-right on all dashboards:
@@ -36,6 +36,7 @@ A floating UI widget positioned bottom-right on all dashboards:
   - Auto-refresh every 5 minutes
 
 **Key Features**:
+
 - Non-intrusive floating design
 - Dismissible/collapsible
 - Markdown parsing for briefing structure
@@ -43,9 +44,11 @@ A floating UI widget positioned bottom-right on all dashboards:
 - Type-safe React component
 
 ### 2. Twin Briefing API Helper
+
 **File**: `apps/web/app/api/twin-briefing.ts` (105 lines)
 
 JavaScript/TypeScript function that:
+
 - Calls intelligence service Twin orchestrator
 - Falls back to realistic mock briefings if service unavailable
 - Parses structured briefing into UI-ready sections
@@ -58,6 +61,7 @@ const briefing = await getTwinBriefing();
 ```
 
 ### 3. App-Level Integration
+
 **File**: `apps/web/app/App.tsx` (updated)
 
 - Twin panel now mounted globally
@@ -127,16 +131,20 @@ The `getTwinBriefing()` helper returns realistic briefings like:
 ## Morning Briefing
 
 ### What the Day Looks Like
-The team is on track for their targets. You have 3 open deals closing this week 
+
+The team is on track for their targets. You have 3 open deals closing this week
 and a strong pipeline momentum.
 
 ### Critical Items
+
 The pricing proposal for Acme Corp is pending legal review (2 days overdue).
 
 ### Progress
+
 Successfully closed 3 deals last week. Win rate improved to 42%.
 
 ### Suggested Actions
+
 - hubspot.get_deals (Fetch deals closing this week)
 - salesforce.update_deal (Update Acme Corp deal status)
 ```
@@ -168,13 +176,16 @@ Capability Executor (next phase - playbook execution)
 ## Files Created/Modified
 
 ### New Files:
+
 - `apps/web/app/components/twin/twin-ambient-panel.tsx` (280 lines)
 - `apps/web/app/api/twin-briefing.ts` (105 lines)
 
 ### Modified Files:
+
 - `apps/web/app/App.tsx` - Added Twin panel mount + import
 
 ### Existing (Already Built):
+
 - `services/intelligence/src/agents/specialized/twin-orchestrator.ts` - Twin 2.0 Pro
 - `services/intelligence/src/memory/morning-context-builder.ts` - Context assembly
 - Persona matrix configuration (12 departments × 11 industries)
@@ -195,21 +206,25 @@ Capability Executor (next phase - playbook execution)
 ## What's Next
 
 ### Phase 3.2: Inline Execution
+
 - Wire playbook actions to capability executor
 - Real-time or deferred sync modes
 - Show execution status in briefing panel
 
 ### Phase 3.3: Governance Chains
+
 - Multi-level approval for high-stakes actions
 - Audit logging and compliance
 - Role-based decision gating
 
 ### Phase 3.4: Live Data Binding
+
 - Replace mock briefings with real intelligence service calls
 - Connect to actual Spine D1 data
 - Feed real tenant metrics to Twin
 
 ### Deployment
+
 - Wire intelligence service endpoint
 - Deploy to staging with real data
 - Monitor Twin accuracy and user acceptance
@@ -221,13 +236,13 @@ Capability Executor (next phase - playbook execution)
 
 The Twin adapts briefings based on user persona:
 
-| Department | Morning Focus | Critical Items | Suggested Actions |
-|---|---|---|---|
-| Sales | Pipeline, ARR, closing deals | Staling deals, lost opportunities | Update CRM, send proposal |
-| CSM | Health scores, renewals | At-risk accounts, churn signals | Schedule check-in, escalate |
-| RevOps | Metrics, funnel efficiency | Data quality issues, anomalies | Run audit, reconcile |
-| Finance | Cash flow, ARR accuracy | Budget overruns, audit findings | Review P&L, approve request |
-| Engineering | Product velocity, bug backlog | Prod incidents, release blockers | Triage bug, deploy fix |
+| Department  | Morning Focus                 | Critical Items                    | Suggested Actions           |
+| ----------- | ----------------------------- | --------------------------------- | --------------------------- |
+| Sales       | Pipeline, ARR, closing deals  | Staling deals, lost opportunities | Update CRM, send proposal   |
+| CSM         | Health scores, renewals       | At-risk accounts, churn signals   | Schedule check-in, escalate |
+| RevOps      | Metrics, funnel efficiency    | Data quality issues, anomalies    | Run audit, reconcile        |
+| Finance     | Cash flow, ARR accuracy       | Budget overruns, audit findings   | Review P&L, approve request |
+| Engineering | Product velocity, bug backlog | Prod incidents, release blockers  | Triage bug, deploy fix      |
 
 ---
 
@@ -271,16 +286,16 @@ The Twin synthesizes intelligence from Spine (truth you own), suggests actions, 
 
 ## Status Summary
 
-| Component | Status | Notes |
-|---|---|---|
-| Twin Ambient Panel | ✅ Complete | 280 lines, production-ready |
-| Briefing API Helper | ✅ Complete | Fallback to mock working |
-| App Integration | ✅ Complete | Global mount in App.tsx |
-| Backend Twin Orchestrator | ✅ Exists | Already built, ready to call |
-| Mock Data | ✅ Working | Realistic briefings for testing |
-| Intelligence Service Endpoint | 🔄 Ready | Needs wiring to live service |
-| Playbook Execution | ⏳ Next Phase | Via capability executor |
-| Live Spine Data | ⏳ Next Phase | MorningContextBuilder ready |
+| Component                     | Status        | Notes                           |
+| ----------------------------- | ------------- | ------------------------------- |
+| Twin Ambient Panel            | ✅ Complete   | 280 lines, production-ready     |
+| Briefing API Helper           | ✅ Complete   | Fallback to mock working        |
+| App Integration               | ✅ Complete   | Global mount in App.tsx         |
+| Backend Twin Orchestrator     | ✅ Exists     | Already built, ready to call    |
+| Mock Data                     | ✅ Working    | Realistic briefings for testing |
+| Intelligence Service Endpoint | 🔄 Ready      | Needs wiring to live service    |
+| Playbook Execution            | ⏳ Next Phase | Via capability executor         |
+| Live Spine Data               | ⏳ Next Phase | MorningContextBuilder ready     |
 
 ---
 

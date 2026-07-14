@@ -8,7 +8,7 @@
 
 09 — Governance Engine
 9.1 Responsibilities
-Issue governance tokens (gov_…) before any high-risk write.
+Issue governance tokens (gov*…) before any high-risk write.
 Enforce approval chains and confidence thresholds.
 Drive multi-level approvals and delegations.
 Operate emergency overrides.
@@ -19,14 +19,14 @@ Confidence ≥ 0.85 → auto-approve (subject to posture).
 governancePolicy=judicial → N-of-M approvers; cannot be auto-approved.
 9.3 Token minting
 Copygov_token:
-id:              gov_abc
-capability_id:   cap_update_field
-ent_id:          ent_lead_123
-delta:           {…}
-posture:         propose|judicial|auto
-approver_chain:  [usr_mgr, usr_director]
-expires_at:      ISO8601
-audit_ref:       obs_audit_…
+id: gov_abc
+capability_id: cap_update_field
+ent_id: ent_lead_123
+delta: {…}
+posture: propose|judicial|auto
+approver_chain: [usr_mgr, usr_director]
+expires_at: ISO8601
+audit_ref: obs_audit*…
 9.4 Policy engine
 Policies declared in tenant_spine_config.governance_posture (per existing spec).
 Policies can be capability-scoped, entity-typed, or field-pinned.

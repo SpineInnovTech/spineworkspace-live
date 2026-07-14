@@ -64,9 +64,11 @@ export async function serviceCall(
     headers.set("Content-Type", "application/json");
   }
 
-  return binding.fetch(new Request(`https://internal${path}`, {
-    method: opts.method || "GET",
-    headers,
-    body: opts.body,
-  }));
+  return binding.fetch(
+    new Request(`https://internal${path}`, {
+      method: opts.method || "GET",
+      headers,
+      body: opts.body,
+    })
+  );
 }

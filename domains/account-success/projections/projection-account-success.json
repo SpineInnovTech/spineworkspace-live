@@ -4,33 +4,11 @@
   "version": "1.0.0",
   "target_roles": ["csm", "account_manager", "cs_lead"],
   "spine_entities": {
-    "include": [
-      "account",
-      "person",
-      "organization",
-      "contract",
-      "subscription",
-      "meeting",
-      "task"
-    ],
-    "exclude": [
-      "deployment",
-      "integration",
-      "environment",
-      "product",
-      "initiative",
-      "objective"
-    ]
+    "include": ["account", "person", "organization", "contract", "subscription", "meeting", "task"],
+    "exclude": ["deployment", "integration", "environment", "product", "initiative", "objective"]
   },
   "memory_types": {
-    "include": [
-      "health",
-      "risk",
-      "engagement",
-      "timeline",
-      "insights",
-      "recommendations"
-    ],
+    "include": ["health", "risk", "engagement", "timeline", "insights", "recommendations"],
     "exclude": [
       "architecture_assessment",
       "technical_debt",

@@ -14,9 +14,9 @@ Observability (16) covers infrastructure health. Operational Metrics covers busi
 Define, compute, and surface the canonical operational metrics.
 Make every metric queryable per tenant, per workspace, per persona, per agent.
 30.3 Canonical metrics (preserves user’s list)
-Workspace Activation Rate — % of tenants with at least one wsp_ transitioned past bootstrapping.
+Workspace Activation Rate — % of tenants with at least one wsp* transitioned past bootstrapping.
 Time to First Value (TTFV) — wall clock from OAuth complete → first non-empty projection render.
-Connector Adoption — average number of active conn_ per wsp_ by industry × department.
+Connector Adoption — average number of active conn* per wsp\_ by industry × department.
 Capability Usage — daily invocations per cap_id, bucketed by persona.
 Twin Acceptance Rate — % of Twin proposals accepted vs surfaced.
 Memory Promotion Rate — L5 → L6 promotions per 24h per tenant.

@@ -72,7 +72,9 @@ export async function evaluatePreProposalGate(
   if (entityRefs.length > 0 && actor?.permittedEntityTypes) {
     const unauthorized = entityRefs
       .map((ref) => ref.entityType)
-      .filter((type, idx, arr) => arr.indexOf(type) === idx && !actor.permittedEntityTypes!.includes(type));
+      .filter(
+        (type, idx, arr) => arr.indexOf(type) === idx && !actor.permittedEntityTypes!.includes(type)
+      );
 
     if (unauthorized.length > 0) {
       return {

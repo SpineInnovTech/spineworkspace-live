@@ -4,7 +4,7 @@
  * Fetches from Spine, enriches with signals, includes historical context
  */
 
-import type { CapabilityDefinition } from '../capability-registry/types';
+import type { CapabilityDefinition } from "../capability-registry/types";
 
 export interface ContextQuery {
   entity_type: string;
@@ -16,8 +16,8 @@ export interface ContextQuery {
 export interface SignalContext {
   signal_type: string;
   score: number; // 0-100
-  recent_events: Array<{ event: string; timestamp: Date; severity: 'low' | 'medium' | 'high' }>;
-  trend: 'improving' | 'stable' | 'declining';
+  recent_events: Array<{ event: string; timestamp: Date; severity: "low" | "medium" | "high" }>;
+  trend: "improving" | "stable" | "declining";
   time_window_days: number;
 }
 
@@ -80,23 +80,23 @@ class MockSpineExecutor {
     const mockData: Record<string, Record<string, any>> = {
       Opportunity: {
         opp_123: {
-          id: 'opp_123',
-          name: 'Acme Corp Expansion',
+          id: "opp_123",
+          name: "Acme Corp Expansion",
           arr: 500000,
-          stage: 'proposal',
-          customer_id: 'acc_456',
-          created_at: new Date('2026-06-01'),
-          last_activity: new Date('2026-07-04'),
+          stage: "proposal",
+          customer_id: "acc_456",
+          created_at: new Date("2026-06-01"),
+          last_activity: new Date("2026-07-04"),
         },
       },
       Account: {
         acc_456: {
-          id: 'acc_456',
-          name: 'Acme Corporation',
-          industry: 'Technology',
+          id: "acc_456",
+          name: "Acme Corporation",
+          industry: "Technology",
           employee_count: 5000,
           arr: 250000,
-          customer_since: new Date('2023-01-01'),
+          customer_since: new Date("2023-01-01"),
         },
       },
     };
@@ -118,40 +118,40 @@ class MockSignalEngine {
     // Simulated signal responses
     const signals: Record<string, SignalContext> = {
       engagement: {
-        signal_type: 'engagement',
+        signal_type: "engagement",
         score: 72,
         recent_events: [
-          { event: 'email_opened', timestamp: new Date('2026-07-04'), severity: 'low' },
-          { event: 'call_scheduled', timestamp: new Date('2026-07-03'), severity: 'medium' },
-          { event: 'contract_signed', timestamp: new Date('2026-07-02'), severity: 'high' },
+          { event: "email_opened", timestamp: new Date("2026-07-04"), severity: "low" },
+          { event: "call_scheduled", timestamp: new Date("2026-07-03"), severity: "medium" },
+          { event: "contract_signed", timestamp: new Date("2026-07-02"), severity: "high" },
         ],
-        trend: 'improving',
+        trend: "improving",
         time_window_days,
       },
       risk: {
-        signal_type: 'risk',
+        signal_type: "risk",
         score: 25,
         recent_events: [
-          { event: 'no_usage_3days', timestamp: new Date('2026-07-04'), severity: 'low' },
-          { event: 'support_ticket_open', timestamp: new Date('2026-07-01'), severity: 'medium' },
+          { event: "no_usage_3days", timestamp: new Date("2026-07-04"), severity: "low" },
+          { event: "support_ticket_open", timestamp: new Date("2026-07-01"), severity: "medium" },
         ],
-        trend: 'stable',
+        trend: "stable",
         time_window_days,
       },
       opportunity: {
-        signal_type: 'opportunity',
+        signal_type: "opportunity",
         score: 85,
         recent_events: [
-          { event: 'team_expansion_hiring', timestamp: new Date('2026-07-04'), severity: 'high' },
-          { event: 'product_adoption_high', timestamp: new Date('2026-07-03'), severity: 'high' },
-          { event: 'positive_nps_feedback', timestamp: new Date('2026-07-02'), severity: 'medium' },
+          { event: "team_expansion_hiring", timestamp: new Date("2026-07-04"), severity: "high" },
+          { event: "product_adoption_high", timestamp: new Date("2026-07-03"), severity: "high" },
+          { event: "positive_nps_feedback", timestamp: new Date("2026-07-02"), severity: "medium" },
         ],
-        trend: 'improving',
+        trend: "improving",
         time_window_days,
       },
     };
 
-    return Promise.resolve(signals[signal_type] || signals['engagement']);
+    return Promise.resolve(signals[signal_type] || signals["engagement"]);
   }
 }
 
@@ -204,20 +204,20 @@ export class ContextBuilder {
       capability_id: capabilityId,
       past_executions: [
         {
-          execution_id: 'exec_001',
-          executed_at: new Date('2026-06-15'),
-          state: 'completed',
+          execution_id: "exec_001",
+          executed_at: new Date("2026-06-15"),
+          state: "completed",
           success: true,
           duration_ms: 3600000,
-          outcome: { order_id: 'ord_001', amount: 250000 },
+          outcome: { order_id: "ord_001", amount: 250000 },
         },
         {
-          execution_id: 'exec_002',
-          executed_at: new Date('2026-06-22'),
-          state: 'completed',
+          execution_id: "exec_002",
+          executed_at: new Date("2026-06-22"),
+          state: "completed",
           success: true,
           duration_ms: 3200000,
-          outcome: { order_id: 'ord_002', amount: 150000 },
+          outcome: { order_id: "ord_002", amount: 150000 },
         },
       ],
       success_rate: 0.95,
@@ -226,14 +226,16 @@ export class ContextBuilder {
 
     // 4. Build AI context
     const ai_context = {
-      summary: `Executing ${capability.name} for ${primaryEntity?.name || 'customer'}. Context: ${Object.entries(entities)
+      summary: `Executing ${capability.name} for ${primaryEntity?.name || "customer"}. Context: ${Object.entries(
+        entities
+      )
         .map(([type, data]) => `${type}: ${data.name || data.id}`)
-        .join(', ')}`,
-      recent_interactions: ['email_sent_3_days_ago', 'call_scheduled_tomorrow', 'demo_completed'],
+        .join(", ")}`,
+      recent_interactions: ["email_sent_3_days_ago", "call_scheduled_tomorrow", "demo_completed"],
       relevant_outcomes: [
-        'High engagement score (72/100)',
-        'Expansion opportunity detected',
-        'Strong product adoption signals',
+        "High engagement score (72/100)",
+        "Expansion opportunity detected",
+        "Strong product adoption signals",
       ],
     };
 
@@ -252,10 +254,7 @@ export class ContextBuilder {
         role: userRole,
         permissions: capability.permissions
           .filter((p) => p.role === userRole && p.can_invoke)
-          .flatMap((p) => [
-            p.can_approve ? 'approve' : null,
-            p.can_execute ? 'execute' : null,
-          ])
+          .flatMap((p) => [p.can_approve ? "approve" : null, p.can_execute ? "execute" : null])
           .filter(Boolean) as string[],
       },
       formatted_for_llm: function () {
@@ -265,30 +264,30 @@ export class ContextBuilder {
 ## Capability: ${capability.name}
 ${capability.description}
 
-## Primary Entity: ${primaryEntity?.name || 'N/A'}
+## Primary Entity: ${primaryEntity?.name || "N/A"}
 ${JSON.stringify(primaryEntity, null, 2)}
 
 ## Signals
 ${Object.entries(signalsContext)
   .map(
     ([type, signal]) =>
-      `- ${type}: ${signal.score}/100 (${signal.trend}) - ${signal.recent_events.map((e) => e.event).join(', ')}`
+      `- ${type}: ${signal.score}/100 (${signal.trend}) - ${signal.recent_events.map((e) => e.event).join(", ")}`
   )
-  .join('\n')}
+  .join("\n")}
 
 ## Historical Performance
 Success Rate: ${history.success_rate * 100}%
 Average Duration: ${history.avg_duration_ms}ms
-Recent Outcomes: ${history.past_executions.map((e) => e.outcome).join('; ')}
+Recent Outcomes: ${history.past_executions.map((e) => e.outcome).join("; ")}
 
 ## User Context
 Role: ${userRole}
-Permissions: ${this.user_context.permissions.join(', ')}
+Permissions: ${this.user_context.permissions.join(", ")}
 
 ## AI Guidance
 ${ai_context.summary}
-Recent Interactions: ${ai_context.recent_interactions.join(', ')}
-Key Signals: ${ai_context.relevant_outcomes.join(', ')}
+Recent Interactions: ${ai_context.recent_interactions.join(", ")}
+Key Signals: ${ai_context.relevant_outcomes.join(", ")}
 `;
       },
     };

@@ -1,6 +1,6 @@
 /**
  * Account Success Shell — V0 Dashboard Style
- * 
+ *
  * Matches V0 aesthetic:
  * - Clean, minimal design with soft green tints
  * - Card-based grid layout
@@ -76,12 +76,7 @@ export function AccountSuccessShellV0() {
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -90,13 +85,7 @@ export function AccountSuccessShellV0() {
               />
             </svg>
           </button>
-          <Image
-            src={brandConfig.logo}
-            alt="Brand"
-            width={32}
-            height={32}
-            className="w-8 h-8"
-          />
+          <Image src={brandConfig.logo} alt="Brand" width={32} height={32} className="w-8 h-8" />
         </div>
 
         {/* Center: Search */}
@@ -146,9 +135,7 @@ export function AccountSuccessShellV0() {
           <div className="h-full flex flex-col">
             {/* Org Info */}
             <div className="px-4 py-6 border-b border-slate-200 dark:border-slate-800">
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">
-                Organization
-              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Organization</p>
               <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
                 {orgId ? `Org ${orgId.slice(0, 8)}` : "Default Org"}
               </p>
@@ -160,7 +147,7 @@ export function AccountSuccessShellV0() {
                 Views
               </p>
               <div className="space-y-1">
-                {navItems.map(item => (
+                {navItems.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => setActiveView(item.id)}
@@ -183,7 +170,7 @@ export function AccountSuccessShellV0() {
                     Workbenches
                   </p>
                   <div className="space-y-1">
-                    {accessibleDomains.slice(0, 3).map(domain => (
+                    {accessibleDomains.slice(0, 3).map((domain) => (
                       <button
                         key={domain.id}
                         className="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors flex items-center justify-between group"
@@ -249,12 +236,8 @@ export function AccountSuccessShellV0() {
 
               {/* Content View */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
-                {activeView === "dashboard" && (
-                  <DashboardContent accounts={accounts} />
-                )}
-                {activeView === "accounts" && (
-                  <AccountsContent accounts={accounts} />
-                )}
+                {activeView === "dashboard" && <DashboardContent accounts={accounts} />}
+                {activeView === "accounts" && <AccountsContent accounts={accounts} />}
                 {activeView === "people" && <PeopleContent />}
                 {activeView === "objectives" && <ObjectivesContent />}
                 {activeView === "health" && <HealthContent />}
@@ -315,9 +298,7 @@ function AccountsContent({ accounts }: any) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-          All Accounts
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">All Accounts</h2>
         <button className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
           + Add
         </button>
@@ -362,9 +343,7 @@ function AccountsContent({ accounts }: any) {
           </table>
         </div>
       ) : (
-        <p className="text-center py-12 text-slate-500 dark:text-slate-400">
-          No accounts found
-        </p>
+        <p className="text-center py-12 text-slate-500 dark:text-slate-400">No accounts found</p>
       )}
     </div>
   );
@@ -383,9 +362,7 @@ function ObjectivesContent() {
   return (
     <div className="text-center py-12">
       <Target className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
-      <p className="text-slate-500 dark:text-slate-400">
-        Objectives view coming soon
-      </p>
+      <p className="text-slate-500 dark:text-slate-400">Objectives view coming soon</p>
     </div>
   );
 }
@@ -403,9 +380,7 @@ function InitiativesContent() {
   return (
     <div className="text-center py-12">
       <Zap className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
-      <p className="text-slate-500 dark:text-slate-400">
-        Initiatives view coming soon
-      </p>
+      <p className="text-slate-500 dark:text-slate-400">Initiatives view coming soon</p>
     </div>
   );
 }

@@ -5,6 +5,7 @@
 IntegrateWise does not sell a platform. It sells a simpler working day with a trusted Twin.
 
 Every stage of the pipeline trains on the same narrative:
+
 - The daily cycle that does not need to exist
 - The AI gap that already betrayed the customer
 - One connected work surface that remembers the work
@@ -20,11 +21,13 @@ Every stage of the pipeline trains on the same narrative:
 **Goal:** Surface a real, recent pain. Do not pitch features.
 
 **Openers:**
+
 - “Tell me about the last time you had to answer a question about an account or project and had to open more than one system.”
 - “Walk me through your morning to prepare for one customer meeting.”
 - “When did you last get surprised by something that changed overnight?”
 
 **Listen for:**
+
 - Tab-switching ritual to reconstruct context
 - AI conversations that were abandoned because the AI forgot or invented information
 - Manual copying between CRM, support, finance, and communication tools
@@ -34,6 +37,7 @@ Every stage of the pipeline trains on the same narrative:
 “You are the integration between your own tools.”
 
 **Anchor the brand doctrine early:**
+
 - Your data stays yours.
 - Your AI does not act without your say.
 - Approval happens between the AI and anything real.
@@ -46,13 +50,13 @@ Every stage of the pipeline trains on the same narrative:
 
 **Use the daily-cycle framing:**
 
-| Step | Where it hurts | What it costs |
-|---|---|---|
-| Gather context | CRM + support + finance + meeting notes + slack | 2–4 hours/day per knowledge worker |
-| Re-brief AI | Copy-paste the same background every session | Wasted AI seats, lost trust |
-| Compare systems | Spot the change, exception, or opportunity | Missed renewal, missed risk, late escalation |
-| Follow through | Draft, send, log, update across tools | Slow decisions, forgotten commitments |
-| Rebuild context | After fires, interruptions, or PTO | Zero continuity |
+| Step            | Where it hurts                                  | What it costs                                |
+| --------------- | ----------------------------------------------- | -------------------------------------------- |
+| Gather context  | CRM + support + finance + meeting notes + slack | 2–4 hours/day per knowledge worker           |
+| Re-brief AI     | Copy-paste the same background every session    | Wasted AI seats, lost trust                  |
+| Compare systems | Spot the change, exception, or opportunity      | Missed renewal, missed risk, late escalation |
+| Follow through  | Draft, send, log, update across tools           | Slow decisions, forgotten commitments        |
+| Rebuild context | After fires, interruptions, or PTO              | Zero continuity                              |
 
 **Key reframing:**
 “AI was supposed to remove this work. Instead, most AI added another tab that starts blank.”
@@ -68,17 +72,18 @@ Use their actual tools, roles, and vocabulary from discovery.
 
 Map every pain to a product outcome:
 
-| Pain | IntegrateWise outcome |
-|---|---|
-| Opening five tools to understand one account | One work item, one view, one Twin |
-| Re-briefing AI every morning | Twin already knows the work |
-| Missed changes or surprises | Silent signal in Workbench with evidence |
-| Manual QBR prep | Meeting brief waiting in the Workbench |
-| Forgotten commitments | Timeline + follow-up drafts + approval flow |
-| Lost context after PTO | Resume Work restores exact state |
-| AI acting without visibility | Approval gate on every consequential action |
+| Pain                                         | IntegrateWise outcome                       |
+| -------------------------------------------- | ------------------------------------------- |
+| Opening five tools to understand one account | One work item, one view, one Twin           |
+| Re-briefing AI every morning                 | Twin already knows the work                 |
+| Missed changes or surprises                  | Silent signal in Workbench with evidence    |
+| Manual QBR prep                              | Meeting brief waiting in the Workbench      |
+| Forgotten commitments                        | Timeline + follow-up drafts + approval flow |
+| Lost context after PTO                       | Resume Work restores exact state            |
+| AI acting without visibility                 | Approval gate on every consequential action |
 
 **Use the Canonical Four Actions as product language:**
+
 1. **Store in Spine** — capture the truth you own
 2. **Ask Your Twin** — understand without re-explaining
 3. **Assign Your Twin** — let AI do the hard preparation
@@ -101,6 +106,7 @@ Map every pain to a product outcome:
 5. “Every next decision is faster, grounded, and governed.”
 
 **Continuity math:**
+
 - Month 1: One week of memory replaces three status meetings.
 - Month 3: The Twin knows patterns before the team does.
 - Month 6: Tools read from the same truth; fewer duplicate records, fewer surprises.
@@ -116,20 +122,24 @@ Map every pain to a product outcome:
 Start with outcome. Avoid feature tours.
 
 ### Minute 0–3: The Problem
+
 - “You check [CRM], [Support], [Finance], [Chat] to understand [entity].”
 - Quantify wasted time using discovery data.
 
 ### Minute 3–8: One Connected Surface
+
 - Show Resumed Work / Context360 for a real job-to-be-done.
 - Show changed signals with evidence.
 - Show one prepared Twin output.
 
 ### Minute 8–12: The AI Contract
+
 - Show Ask vs Assign vs Approve.
 - Ask something grounded in the real context.
 - Show a prepared draft and the approval preview.
 
 ### Minute 12–15: The Ask
+
 - “What would it mean for your team to have this every morning?”
 - ROI frame: time saved × hourly cost = first-month payback.
 - Next step with ownership and date.

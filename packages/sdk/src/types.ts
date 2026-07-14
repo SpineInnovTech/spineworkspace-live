@@ -1,6 +1,6 @@
 /**
  * @integratewise/sdk/types — Type exports
- * 
+ *
  * Re-export contracts and common types for SDK consumers.
  */
 
@@ -21,18 +21,10 @@ export type {
   Account,
 } from "./contracts";
 
-export type {
-  AccountsClient,
-} from "./accounts";
+export type { AccountsClient } from "./accounts";
 
-export type {
-  CapabilityClient,
-} from "./capability";
+export type { CapabilityClient } from "./capability";
 
-export type {
-  MemoryClient,
-} from "./memory";
+export type { MemoryClient } from "./memory";
 
-export type {
-  ProposalsClient,
-} from "./proposals";
+export type { ProposalsClient } from "./proposals";

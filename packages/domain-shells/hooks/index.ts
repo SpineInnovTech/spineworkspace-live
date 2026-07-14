@@ -10,7 +10,7 @@ export {
   useMemoryIntegration,
   useGovernanceIntegration,
   useConnectedAppsSync,
-} from './use-workbench-integration';
+} from "./use-workbench-integration";
 
 export type {
   DomainApp,
@@ -22,6 +22,6 @@ export type {
   ConversationMessage,
   ApprovalWorkflow,
   ConnectedApp,
-} from './use-workbench-integration';
+} from "./use-workbench-integration";
 
 export default {};

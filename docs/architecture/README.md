@@ -19,12 +19,12 @@ AI reads, connects, remembers, notices, organizes, drafts, and tracks. It does n
 
 ## Audience guide
 
-| Audience | Lead with | Avoid leading with |
-| --- | --- | --- |
-| Daily users | Less hunting, less context rebuilding, better preparation | Architecture, memory systems, governance, AI models |
-| Buyers | Reclaim productive time and reduce follow-up risk | Platform domains and provider choices |
-| Technical evaluators | Connected sources, grounded context, user approval, safe execution | Marketing claims without product proof |
-| Engineering | Platform contracts and architecture laws | Buyer-facing positioning |
+| Audience             | Lead with                                                          | Avoid leading with                                  |
+| -------------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
+| Daily users          | Less hunting, less context rebuilding, better preparation          | Architecture, memory systems, governance, AI models |
+| Buyers               | Reclaim productive time and reduce follow-up risk                  | Platform domains and provider choices               |
+| Technical evaluators | Connected sources, grounded context, user approval, safe execution | Marketing claims without product proof              |
+| Engineering          | Platform contracts and architecture laws                           | Buyer-facing positioning                            |
 
 ## Source basis
 

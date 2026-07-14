@@ -31,7 +31,7 @@ P-3 Notification Center
 Triage of Signal surfaced, GovernanceRequested, MemoryApproved events.
 Per-user mute & digest cadence.
 P-4 Activity Center
-Unified feed of tl_ events scoped to the workspace.
+Unified feed of tl\_ events scoped to the workspace.
 Filter by entity kind, actor, connector.
 P-5 Timeline UI
 Read view of Timeline; reverse-chronological with as-of toggle.
@@ -87,29 +87,29 @@ Distribution is ingress — every AI assistant marketplace is a tenant-acquisiti
 Truth you own — the Spine is canonical; AI tools are projections.
 AI you rent — the LLM provider is plumbable via Cloudflare AI Gateway; no vendor lock.
 Approval in between — every write that crosses a system boundary passes through the Governance Engine.
-One capability, every surface — the same cap_id resolves identically in Workbench, Twin, Chat, CLI, Slack, Mobile.
+One capability, every surface — the same cap*id resolves identically in Workbench, Twin, Chat, CLI, Slack, Mobile.
 Continuity over asking — the Spine is the source of context; the Twin never re-asks.
 Persona barrier — tenant_spine_config.industry × department defines the visible universe; users cannot pivot roles by widening scope.
 Hard gates are non-negotiable — Soft-sync defaulting, 5-minute first-data-load, Promotion-Queue human approval.
 Canonical ID Prefixes (used in every section below)
 Prefix Domain
-tnt_ Tenant
-wsp_ Workspace
-usr_ User
-ent_ Entity (any domain object)
-rel_ Relationship
-tl_ Timeline entry
-act_ Activity
-evd_ Evidence
-sig_ Signal
-cap_ Capability
-mem_ Memory
-knw_ Knowledge
-tw_ Twin
-prj_ Projection
-evt_ Bus event
-wf_ Workflow
-gov_ Governance token
-obs_ Observability record
-mkt_ Marketplace listing
-conn_ Connector
+tnt* Tenant
+wsp* Workspace
+usr* User
+ent* Entity (any domain object)
+rel* Relationship
+tl* Timeline entry
+act* Activity
+evd* Evidence
+sig* Signal
+cap* Capability
+mem* Memory
+knw* Knowledge
+tw* Twin
+prj* Projection
+evt* Bus event
+wf* Workflow
+gov* Governance token
+obs* Observability record
+mkt* Marketplace listing
+conn\_ Connector

@@ -53,6 +53,7 @@ These are not conflicting — they are orthogonal dimensions of the same governa
 **Question:** Is this user authorized to perform this action under this policy?
 
 **Inputs:**
+
 - User identity (JWT claims)
 - User role (RBAC)
 - Tenant policy (configuration)
@@ -61,26 +62,28 @@ These are not conflicting — they are orthogonal dimensions of the same governa
 - Delegation chain (is this user acting on behalf of someone?)
 
 **Evaluation:**
+
 ```typescript
 interface AuthorityCheck {
   userId: string;
   tenantId: string;
-  action: string;           // e.g., "capability:invoke", "spine:write", "proposal:approve"
-  entity?: string;          // which entity this action targets
-  scope?: string;           // field-level or system-level scope
+  action: string; // e.g., "capability:invoke", "spine:write", "proposal:approve"
+  entity?: string; // which entity this action targets
+  scope?: string; // field-level or system-level scope
   delegationChain?: string[]; // who delegated this action
 }
 
 interface AuthorityResult {
   allowed: boolean;
-  reason: string;           // why allowed or denied
-  policyRef: string;        // which policy was applied
+  reason: string; // why allowed or denied
+  policyRef: string; // which policy was applied
   requiresApproval: boolean; // even if allowed, does it need approval?
-  approver?: string;        // who must approve
+  approver?: string; // who must approve
 }
 ```
 
 **Rules:**
+
 1. Authority is checked BEFORE confidence. If authority denies, the action stops.
 2. Authority can REQUIRE APPROVAL even when confidence is high.
 3. Authority can ALLOW auto-execution when confidence is high.
@@ -91,38 +94,42 @@ interface AuthorityResult {
 **Question:** How confident is the AI system in this proposal?
 
 **Inputs:**
+
 - Model confidence score (0.0–1.0)
 - Proposal complexity (single action vs. multi-step workflow)
 - Historical accuracy (how often has this model been right for this action type?)
 - Context quality (how complete is the input data?)
 
 **Evaluation:**
+
 ```typescript
 interface ConfidenceCheck {
   proposalId: string;
-  confidence: number;        // 0.0–1.0
-  modelId: string;           // which model generated this
-  actionType: string;        // simple vs. complex
+  confidence: number; // 0.0–1.0
+  modelId: string; // which model generated this
+  actionType: string; // simple vs. complex
   contextCompleteness: number; // 0.0–1.0
 }
 
 interface ConfidenceResult {
-  disposition: 'auto_approve' | 'hitl_review' | 'discard';
+  disposition: "auto_approve" | "hitl_review" | "discard";
   reason: string;
-  threshold: number;         // which threshold was applied
+  threshold: number; // which threshold was applied
 }
 ```
 
 **Thresholds (Configurable per Tenant):**
+
 ```typescript
 interface ConfidenceThresholds {
-  autoApprove: number;   // default: 0.85
-  hitlReview: number;    // default: 0.70
+  autoApprove: number; // default: 0.85
+  hitlReview: number; // default: 0.70
   // below hitlReview → discard
 }
 ```
 
 **Rules:**
+
 1. Confidence is checked AFTER authority. Authority must allow first.
 2. High confidence + authority allowed = auto-approve (if policy permits).
 3. Medium confidence + authority allowed = HITL review required.
@@ -133,6 +140,7 @@ interface ConfidenceThresholds {
 **Question:** What evidence exists to support this action and its outcome?
 
 **Inputs:**
+
 - Intent (what was the user trying to do?)
 - Action (what did the system do?)
 - Evidence (what proof exists that the action was performed correctly?)
@@ -140,6 +148,7 @@ interface ConfidenceThresholds {
 - Audit trail (who approved, when, under what policy?)
 
 **Evaluation:**
+
 ```typescript
 interface EvidenceCheck {
   intentId: string;
@@ -150,12 +159,13 @@ interface EvidenceCheck {
 
 interface EvidenceResult {
   valid: boolean;
-  auditRef: string;          // reference to audit log
+  auditRef: string; // reference to audit log
   promotionEligible: boolean; // can this outcome be promoted to Spine?
 }
 ```
 
 **Rules:**
+
 1. Evidence is collected AFTER execution. It does not gate the action.
 2. Evidence is required for Spine promotion. No evidence = no promotion.
 3. Evidence is required for audit. All actions must have evidence.
@@ -233,37 +243,45 @@ USER / TWIN INTENT
 interface GovernanceState {
   id: string;
   proposalId: string;
-  
+
   // Authority layer
   authority: {
-    status: 'pending' | 'allowed' | 'denied' | 'requires_approval';
+    status: "pending" | "allowed" | "denied" | "requires_approval";
     userId: string;
     policyRef: string;
     reason?: string;
     approver?: string;
   };
-  
+
   // Confidence layer
   confidence: {
-    status: 'pending' | 'auto_approve' | 'hitl_review' | 'discard';
+    status: "pending" | "auto_approve" | "hitl_review" | "discard";
     score: number;
     modelId: string;
     threshold: number;
     reason?: string;
   };
-  
+
   // Evidence layer
   evidence: {
-    status: 'pending' | 'captured' | 'validated' | 'promoted';
+    status: "pending" | "captured" | "validated" | "promoted";
     intentId: string;
     actionId: string;
     records: EvidenceRecord[];
     auditRef?: string;
   };
-  
+
   // Overall disposition
-  disposition: 'pending' | 'auto_approved' | 'hitl_pending' | 'approved' | 'rejected' | 'discarded' | 'executed' | 'promoted';
-  
+  disposition:
+    | "pending"
+    | "auto_approved"
+    | "hitl_pending"
+    | "approved"
+    | "rejected"
+    | "discarded"
+    | "executed"
+    | "promoted";
+
   // Timeline
   createdAt: string;
   updatedAt: string;
@@ -296,26 +314,26 @@ The unified governance model extends this:
 interface GovernancePolicy {
   // Authority layer
   authority: {
-    requiredRoles: string[];        // who can invoke
-    requiredScopes: string[];       // what scope is needed
-    delegationAllowed: boolean;     // can this be delegated?
-    timeWindow?: TimeWindow;        // when can this be invoked
-    approverRole?: string;          // who must approve (if requiresApproval)
+    requiredRoles: string[]; // who can invoke
+    requiredScopes: string[]; // what scope is needed
+    delegationAllowed: boolean; // can this be delegated?
+    timeWindow?: TimeWindow; // when can this be invoked
+    approverRole?: string; // who must approve (if requiresApproval)
   };
-  
+
   // Confidence layer
   confidence: {
-    autoApproveThreshold: number;   // default: 0.85
-    hitlThreshold: number;          // default: 0.70
-    minConfidence: number;          // below this = discard
+    autoApproveThreshold: number; // default: 0.85
+    hitlThreshold: number; // default: 0.70
+    minConfidence: number; // below this = discard
     contextCompletenessRequired: number; // minimum context quality
   };
-  
+
   // Evidence layer
   evidence: {
-    required: boolean;              // must evidence be captured?
-    promotionEligible: boolean;     // can this outcome be promoted to Spine?
-    auditRetention: number;         // days to retain audit records
+    required: boolean; // must evidence be captured?
+    promotionEligible: boolean; // can this outcome be promoted to Spine?
+    auditRetention: number; // days to retain audit records
   };
 }
 ```
@@ -332,7 +350,7 @@ The approval UX needs a technical contract. Here is the proposal:
 interface HITLProposal {
   id: string;
   proposalId: string;
-  
+
   // What the user/Twin wants to do
   intent: {
     description: string;
@@ -340,43 +358,43 @@ interface HITLProposal {
     targetSystem?: string;
     capabilityId: string;
   };
-  
+
   // What the system will do
   execution: {
     plan: ExecutionStep[];
     estimatedImpact: ImpactSummary;
     rollbackPlan?: ExecutionStep[];
   };
-  
+
   // AI confidence
   confidence: {
     score: number;
     modelId: string;
-    reasoning: string;        // why the AI proposed this
-    alternatives: string[];   // what else could have been done
+    reasoning: string; // why the AI proposed this
+    alternatives: string[]; // what else could have been done
   };
-  
+
   // Evidence
   evidence: {
-    contextUsed: string[];    // what data informed this proposal
+    contextUsed: string[]; // what data informed this proposal
     sourceEntities: string[]; // which entities are involved
     precedentActions: string[]; // similar past actions
   };
-  
+
   // Governance
   governance: {
     authorityStatus: string;
     confidenceDisposition: string;
     requiredApprover: string;
-    expiresAt: string;        // proposal expiration
+    expiresAt: string; // proposal expiration
   };
-  
+
   // UI contract
   ui: {
-    summary: string;          // one-line summary
-    detail: string;           // full explanation
-    preview: string;          // execution preview (diff, preview, etc.)
-    riskLevel: 'low' | 'medium' | 'high' | 'critical';
+    summary: string; // one-line summary
+    detail: string; // full explanation
+    preview: string; // execution preview (diff, preview, etc.)
+    riskLevel: "low" | "medium" | "high" | "critical";
     canPartialApprove: boolean;
     canModify: boolean;
   };
@@ -386,7 +404,7 @@ interface HITLProposal {
 ### Proposal Lifecycle
 
 ```
-PROPOSED → PENDING_AUTHORITY → PENDING_CONFIDENCE → PENDING_REVIEW → 
+PROPOSED → PENDING_AUTHORITY → PENDING_CONFIDENCE → PENDING_REVIEW →
   → APPROVED → EXECUTING → COMPLETED → PROMOTED
   → REJECTED → ARCHIVED
   → EXPIRED → ARCHIVED
@@ -396,22 +414,22 @@ PROPOSED → PENDING_AUTHORITY → PENDING_CONFIDENCE → PENDING_REVIEW →
 ### Expiration Rules
 
 | Risk Level | Default Expiration | Configurable |
-|------------|-------------------|--------------|
-| Low | 7 days | Yes |
-| Medium | 3 days | Yes |
-| High | 24 hours | Yes |
-| Critical | 4 hours | Yes |
+| ---------- | ------------------ | ------------ |
+| Low        | 7 days             | Yes          |
+| Medium     | 3 days             | Yes          |
+| High       | 24 hours           | Yes          |
+| Critical   | 4 hours            | Yes          |
 
 ---
 
 ## Four-Button OODA → Governance Mapping
 
-| OODA Button | Governance Layer | Auto-Executes? |
-|-------------|-----------------|----------------|
-| **Store in Spine** | Authority: user can write to Spine | Yes (user action, no AI) |
-| **Ask Your Twin** | Authority: user can query Twin; Confidence: N/A (read-only) | Yes (read-only, no governance gate) |
-| **Assign Your Twin** | Authority: user can delegate to Twin; Confidence: Twin's proposal scored | No (produces proposal for approval) |
-| **Approve Twin's Action** | Authority: user can approve; Confidence: HITL review; Evidence: capture | Yes (after approval, executes and captures evidence) |
+| OODA Button               | Governance Layer                                                         | Auto-Executes?                                       |
+| ------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| **Store in Spine**        | Authority: user can write to Spine                                       | Yes (user action, no AI)                             |
+| **Ask Your Twin**         | Authority: user can query Twin; Confidence: N/A (read-only)              | Yes (read-only, no governance gate)                  |
+| **Assign Your Twin**      | Authority: user can delegate to Twin; Confidence: Twin's proposal scored | No (produces proposal for approval)                  |
+| **Approve Twin's Action** | Authority: user can approve; Confidence: HITL review; Evidence: capture  | Yes (after approval, executes and captures evidence) |
 
 The four buttons are the user-facing entry points. All capability invocations flow through one of these four paths. The governance engine applies the appropriate layer(s) based on which button was pressed.
 

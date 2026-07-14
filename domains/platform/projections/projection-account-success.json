@@ -2,23 +2,11 @@
   "projection_name": "projection-account-success",
   "description": "A unified view of customer account health, stakeholder relationships, active initiatives, and historical outcomes for the Customer Success team. Assembles organization profiles, contact persons, assigned teams, active projects, success objectives, achieved outcomes, key decisions, engagement signals, and enriched memory (health scores, risk flags, engagement levels, and account notes) to enable proactive account management, renewal forecasting, and outcome tracking. Targets Account Managers, Success Managers, and CS leadership who need real-time situational awareness across their book of business.",
   "target_team": "Customer Success",
-  "target_roles": [
-    "Account Manager",
-    "Success Manager",
-    "CS Manager",
-    "CS Director"
-  ],
+  "target_roles": ["Account Manager", "Success Manager", "CS Manager", "CS Director"],
   "spine_entities": [
     {
       "entity_type": "spine_organizations",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "status",
-        "created_at",
-        "updated_at"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "status", "created_at", "updated_at"],
       "optional_columns": [
         "industry",
         "size",
@@ -63,20 +51,8 @@
     },
     {
       "entity_type": "spine_teams",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "team_type",
-        "created_at",
-        "updated_at"
-      ],
-      "optional_columns": [
-        "description",
-        "lead_id",
-        "scope",
-        "is_internal"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "team_type", "created_at", "updated_at"],
+      "optional_columns": ["description", "lead_id", "scope", "is_internal"],
       "default_filters": {
         "tenant_id": "{{tenant_id}}"
       }

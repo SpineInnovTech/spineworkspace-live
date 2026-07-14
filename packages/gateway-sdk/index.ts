@@ -6,7 +6,7 @@ export {
   hydrateEntity360,
   searchMemory,
   addMemory,
-} from './client'
+} from "./client";
 
 export type {
   GatewayUser,
@@ -15,4 +15,4 @@ export type {
   GatewayConnectedApp,
   GatewayEntity360,
   GatewayMemoryEntry,
-} from './types'
+} from "./types";

@@ -146,10 +146,7 @@ export function MeetingPrep({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="border-violet-300 text-violet-600 text-[10px]"
-            >
+            <Badge variant="outline" className="border-violet-300 text-violet-600 text-[10px]">
               <Sparkles className="w-3 h-3 mr-1" />
               AI-Prepared
             </Badge>
@@ -204,14 +201,15 @@ export function MeetingPrep({
         ) : (
           <div className="space-y-1">
             {/* Purpose */}
-            <BriefSection title="Purpose" icon={<FileText className="w-3.5 h-3.5 text-violet-500" />}>
+            <BriefSection
+              title="Purpose"
+              icon={<FileText className="w-3.5 h-3.5 text-violet-500" />}
+            >
               {editing ? (
                 <Textarea
                   value={activeBrief.purpose}
                   onChange={(e) =>
-                    setEditedBrief((prev) =>
-                      prev ? { ...prev, purpose: e.target.value } : prev
-                    )
+                    setEditedBrief((prev) => (prev ? { ...prev, purpose: e.target.value } : prev))
                   }
                   rows={3}
                 />
@@ -236,9 +234,7 @@ export function MeetingPrep({
                   rows={3}
                 />
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  {activeBrief.relationshipSummary}
-                </p>
+                <p className="text-sm text-muted-foreground">{activeBrief.relationshipSummary}</p>
               )}
             </BriefSection>
 

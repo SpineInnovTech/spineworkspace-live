@@ -11,28 +11,28 @@
 CopyCloudflare
 │
 ▼
-Gateway (Worker)              ── auth, routing, rate limit
+Gateway (Worker) ── auth, routing, rate limit
 │
 ▼
-Workers (stateless compute)   ── Twin, Memory, Signals, Workflows, Marketplace
+Workers (stateless compute) ── Twin, Memory, Signals, Workflows, Marketplace
 │
 ▼
-Queues                       ── retries, dead-letter
+Queues ── retries, dead-letter
 │
 ▼
-D1 + DO                      ── Spine, RBAC, projections
+D1 + DO ── Spine, RBAC, projections
 │
 ▼
-KV                           ── capability registry, persona greetings cache
+KV ── capability registry, persona greetings cache
 │
 ▼
-R2                           ── snapshots, audit archive, listing bundles
+R2 ── snapshots, audit archive, listing bundles
 │
 ▼
-Durable Objects              ── per-tenant SpineDO, TwinAgent DO, TenantBrainDO
+Durable Objects ── per-tenant SpineDO, TwinAgent DO, TenantBrainDO
 │
 ▼
-External Connectors          ── via Nango + MCP
+External Connectors ── via Nango + MCP
 15.2 Environments
 Env Purpose
 dev personal compute

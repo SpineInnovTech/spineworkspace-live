@@ -162,7 +162,11 @@ const SlackMessageInput = z
   .object({
     channel: z.string().trim().min(1).max(100),
     text: z.string().trim().min(1).max(4_000),
-    threadTs: z.string().trim().regex(/^\d+\.\d+$/).optional(),
+    threadTs: z
+      .string()
+      .trim()
+      .regex(/^\d+\.\d+$/)
+      .optional(),
   })
   .strict();
 
@@ -191,7 +195,10 @@ const CalendarEventInput = z
 
 const JiraIssueInput = z
   .object({
-    projectKey: z.string().trim().regex(/^[A-Z][A-Z0-9_]{1,19}$/),
+    projectKey: z
+      .string()
+      .trim()
+      .regex(/^[A-Z][A-Z0-9_]{1,19}$/),
     summary: z.string().trim().min(1).max(255),
     description: z.string().trim().min(1).max(12_000).optional(),
     issueType: z.enum(["Task", "Bug", "Story"]).default("Task"),
@@ -260,7 +267,8 @@ const WORKBENCH_CAPABILITIES: readonly WorkbenchCapabilityDefinition[] = [
       { name: "description", label: "Description", type: "textarea", required: false },
     ],
     inputSchema: SalesforceAccountUpdateInput as z.ZodType<Record<string, unknown>>,
-    isContextCompatible: async (db, actor, context) => Boolean(await salesforceRecordForActiveContext(db, actor, context)),
+    isContextCompatible: async (db, actor, context) =>
+      Boolean(await salesforceRecordForActiveContext(db, actor, context)),
     buildRequest: async (db, actor, context, input) => {
       const recordId = await salesforceRecordForActiveContext(db, actor, context);
       if (!recordId) {
@@ -375,7 +383,13 @@ const WORKBENCH_CAPABILITIES: readonly WorkbenchCapabilityDefinition[] = [
       { name: "projectKey", label: "Project key", type: "text", required: true },
       { name: "summary", label: "Summary", type: "text", required: true },
       { name: "description", label: "Description", type: "textarea", required: false },
-      { name: "issueType", label: "Issue type", type: "select", required: true, options: ["Task", "Bug", "Story"] },
+      {
+        name: "issueType",
+        label: "Issue type",
+        type: "select",
+        required: true,
+        options: ["Task", "Bug", "Story"],
+      },
     ],
     inputSchema: JiraIssueInput as z.ZodType<Record<string, unknown>>,
     buildRequest: async (_db, _actor, _context, input) => {
@@ -600,7 +614,11 @@ async function getCompiledRuntimeWiring(
   db: D1Database,
   tenantId: string
 ): Promise<CompiledRuntimeWiring> {
-  let row: { connected_connectors?: string | null; schema_version?: string | null; updated_at?: string | null } | null;
+  let row: {
+    connected_connectors?: string | null;
+    schema_version?: string | null;
+    updated_at?: string | null;
+  } | null;
   try {
     row = await db
       .prepare(
@@ -610,7 +628,11 @@ async function getCompiledRuntimeWiring(
           LIMIT 1`
       )
       .bind(tenantId)
-      .first<{ connected_connectors?: string | null; schema_version?: string | null; updated_at?: string | null }>();
+      .first<{
+        connected_connectors?: string | null;
+        schema_version?: string | null;
+        updated_at?: string | null;
+      }>();
   } catch (error) {
     // Older unified D1 deployments may not yet carry tenant_spine_config. In
     // that narrowly identified deployment state, use the explicit bootstrap
@@ -629,8 +651,11 @@ async function getCompiledRuntimeWiring(
     return compileRuntimeWiring(BOOTSTRAP_WORKBENCH_RUNTIME_WIRING);
   }
 
-  const configVersion = ["tenant-spine-runtime-wiring", row.schema_version || "unversioned", row.updated_at || "unknown"]
-    .join(":");
+  const configVersion = [
+    "tenant-spine-runtime-wiring",
+    row.schema_version || "unversioned",
+    row.updated_at || "unknown",
+  ].join(":");
   return compileRuntimeWiring(
     restrictBootstrapRuntimeWiring(
       parseConfiguredProviderKeys(row.connected_connectors),
@@ -696,7 +721,11 @@ async function requireReadyCapability(
 }> {
   const definition = getCapability(capabilityId);
   if (!definition) {
-    throw new CapabilityError(404, "capability_not_found", "That Workbench capability is not available.");
+    throw new CapabilityError(
+      404,
+      "capability_not_found",
+      "That Workbench capability is not available."
+    );
   }
 
   const [activeContext, manifest] = await Promise.all([
@@ -711,7 +740,10 @@ async function requireReadyCapability(
       "This capability is not configured and active for the tenant."
     );
   }
-  if (definition.isContextCompatible && !(await definition.isContextCompatible(db, actor, activeContext))) {
+  if (
+    definition.isContextCompatible &&
+    !(await definition.isContextCompatible(db, actor, activeContext))
+  ) {
     throw new CapabilityError(
       409,
       "capability_not_available_in_context",
@@ -793,7 +825,14 @@ async function insertActionRun(
            (id, tenant_id, action_proposal_id, status, started_at, idempotency_key, created_at)
          VALUES (?, ?, ?, 'running', ?, ?, ?)`
       )
-      .bind(runId, actor.tenantId, planId, new Date().toISOString(), `workbench-plan:${planId}`, new Date().toISOString())
+      .bind(
+        runId,
+        actor.tenantId,
+        planId,
+        new Date().toISOString(),
+        `workbench-plan:${planId}`,
+        new Date().toISOString()
+      )
       .run();
     return runId;
   } catch {
@@ -833,9 +872,10 @@ function mayApproveAnotherUsersPlan(role: string): boolean {
 }
 
 function resultReference(capabilityId: string, providerResult: unknown): Record<string, unknown> {
-  const record = providerResult && typeof providerResult === "object"
-    ? (providerResult as Record<string, unknown>)
-    : {};
+  const record =
+    providerResult && typeof providerResult === "object"
+      ? (providerResult as Record<string, unknown>)
+      : {};
   switch (capabilityId) {
     case "slack.message.send":
       return { channel: record.channel, timestamp: record.ts };
@@ -872,7 +912,10 @@ async function resolveCapabilities(
     const capabilities = [] as ReturnType<typeof publicCapability>[];
     for (const definition of WORKBENCH_CAPABILITIES) {
       if (!routeForDefinition(manifest, definition)) continue;
-      if (definition.isContextCompatible && !(await definition.isContextCompatible(env.DB, actor, activeContext))) {
+      if (
+        definition.isContextCompatible &&
+        !(await definition.isContextCompatible(env.DB, actor, activeContext))
+      ) {
         continue;
       }
       capabilities.push(publicCapability(definition));
@@ -901,10 +944,17 @@ async function preparePlan(
     // its ability to complete the work.
     const secret = await readSecret(env.NANGO_SECRET_KEY);
     if (!secret) {
-      throw new CapabilityError(503, "provider_runtime_unavailable", "The connected capability runtime is not configured.");
+      throw new CapabilityError(
+        503,
+        "provider_runtime_unavailable",
+        "The connected capability runtime is not configured."
+      );
     }
     const body = await request.json().catch(() => null);
-    const inputEnvelope = z.object({ input: z.record(z.unknown()) }).strict().safeParse(body);
+    const inputEnvelope = z
+      .object({ input: z.record(z.unknown()) })
+      .strict()
+      .safeParse(body);
     if (!inputEnvelope.success) {
       throw new CapabilityError(400, "invalid_request", "Provide a capability input object.");
     }
@@ -923,7 +973,12 @@ async function preparePlan(
       );
     }
 
-    const providerRequest = await definition.buildRequest(env.DB, actor, activeContext, parsedInput.data);
+    const providerRequest = await definition.buildRequest(
+      env.DB,
+      actor,
+      activeContext,
+      parsedInput.data
+    );
     const preparedAt = new Date().toISOString();
     const execution: CapabilityPlanExecution = {
       version: "workbench-capability-plan.v1",
@@ -953,12 +1008,11 @@ async function preparePlan(
     };
     const planId = `wcp_${crypto.randomUUID()}`;
 
-    await env.DB
-      .prepare(
-        `INSERT INTO action_proposals
+    await env.DB.prepare(
+      `INSERT INTO action_proposals
            (id, tenant_id, action_type, autonomy_level, confidence_score, parameters, priority, status, created_at)
          VALUES (?, ?, ?, 0, 1, ?, ?, 'pending', ?)`
-      )
+    )
       .bind(
         planId,
         actor.tenantId,
@@ -1018,9 +1072,10 @@ async function approvePlan(
   }
 
   try {
-    const confirmation = z.object({ confirmation: z.literal("approve") }).strict().safeParse(
-      await request.json().catch(() => null)
-    );
+    const confirmation = z
+      .object({ confirmation: z.literal("approve") })
+      .strict()
+      .safeParse(await request.json().catch(() => null));
     if (!confirmation.success) {
       throw new CapabilityError(
         400,
@@ -1028,13 +1083,12 @@ async function approvePlan(
         "Confirm this reviewed plan before it can be approved."
       );
     }
-    const row = await env.DB
-      .prepare(
-        `SELECT id, action_type, status, parameters
+    const row = await env.DB.prepare(
+      `SELECT id, action_type, status, parameters
            FROM action_proposals
           WHERE id = ? AND tenant_id = ?
           LIMIT 1`
-      )
+    )
       .bind(planId, actor.tenantId)
       .first<{
         id?: string;
@@ -1046,7 +1100,11 @@ async function approvePlan(
       throw new CapabilityError(404, "plan_not_found", "That capability plan was not found.");
     }
     if (row.status !== "pending") {
-      throw new CapabilityError(409, "plan_not_pending", "That capability plan is no longer awaiting approval.");
+      throw new CapabilityError(
+        409,
+        "plan_not_pending",
+        "That capability plan is no longer awaiting approval."
+      );
     }
 
     const storedPlan = parseStoredPlan(row.parameters);
@@ -1056,7 +1114,11 @@ async function approvePlan(
     const execution = storedPlan.execution;
     const definition = getCapability(execution.capabilityId);
     if (!definition || row.action_type !== `workbench.capability.${execution.capabilityId}`) {
-      throw new CapabilityError(409, "unrecognized_plan", "That capability plan is not executable.");
+      throw new CapabilityError(
+        409,
+        "unrecognized_plan",
+        "That capability plan is not executable."
+      );
     }
     if (execution.preparedBy !== actor.userId && !mayApproveAnotherUsersPlan(actor.role)) {
       throw new CapabilityError(
@@ -1067,13 +1129,25 @@ async function approvePlan(
     }
     const secret = await readSecret(env.NANGO_SECRET_KEY);
     if (!secret) {
-      throw new CapabilityError(503, "provider_runtime_unavailable", "The connected capability runtime is not configured.");
+      throw new CapabilityError(
+        503,
+        "provider_runtime_unavailable",
+        "The connected capability runtime is not configured."
+      );
     }
     if (!timingSafeEqual(storedPlan.signature, await planSignature(secret, execution))) {
-      throw new CapabilityError(409, "plan_integrity_failed", "The capability plan integrity check failed.");
+      throw new CapabilityError(
+        409,
+        "plan_integrity_failed",
+        "The capability plan integrity check failed."
+      );
     }
     if (Date.parse(execution.expiresAt) <= Date.now()) {
-      throw new CapabilityError(409, "plan_expired", "That capability plan has expired. Prepare it again in context.");
+      throw new CapabilityError(
+        409,
+        "plan_expired",
+        "That capability plan has expired. Prepare it again in context."
+      );
     }
     const manifest = await getActivatedRuntimeManifest(env.DB, actor.tenantId);
     const route = routeForDefinition(manifest, definition);
@@ -1109,16 +1183,19 @@ async function approvePlan(
 
     // Conditional state transition is the idempotency gate. Only the request
     // which changes pending → approved may call Nango.
-    const approval = await env.DB
-      .prepare(
-        `UPDATE action_proposals
+    const approval = await env.DB.prepare(
+      `UPDATE action_proposals
             SET status = 'approved'
           WHERE id = ? AND tenant_id = ? AND status = 'pending'`
-      )
+    )
       .bind(planId, actor.tenantId)
       .run();
     if ((approval.meta?.changes || 0) !== 1) {
-      throw new CapabilityError(409, "plan_already_decided", "That capability plan was already decided.");
+      throw new CapabilityError(
+        409,
+        "plan_already_decided",
+        "That capability plan was already decided."
+      );
     }
 
     await appendAudit(env.DB, actor, "workbench_capability.plan_approved", planId, {
@@ -1132,12 +1209,11 @@ async function approvePlan(
       const nango = createNangoClient(secret);
       const providerResult = await executeProviderRequest(nango, execution, route);
       const reference = resultReference(execution.capabilityId, providerResult);
-      const completed = await env.DB
-        .prepare(
-          `UPDATE action_proposals
+      const completed = await env.DB.prepare(
+        `UPDATE action_proposals
               SET status = 'executed'
             WHERE id = ? AND tenant_id = ? AND status = 'approved'`
-        )
+      )
         .bind(planId, actor.tenantId)
         .run();
       if ((completed.meta?.changes || 0) !== 1) {
@@ -1149,7 +1225,11 @@ async function approvePlan(
         provider: execution.provider,
         contextId: execution.activeContext.contextId,
       });
-      return json({ status: "executed", planId, result: { provider: execution.provider, ...reference } });
+      return json({
+        status: "executed",
+        planId,
+        result: { provider: execution.provider, ...reference },
+      });
     } catch (error) {
       await completeActionRun(env.DB, runId, "failed", undefined, "Provider execution failed");
       await appendAudit(env.DB, actor, "workbench_capability.execution_failed", planId, {
@@ -1189,7 +1269,9 @@ async function executeProviderRequest(
   // The caller has already verified that this exact route matches the signed
   // immutable plan.
   if (route.adapter !== "nango") {
-    throw new Error("Activated route adapter is not executable by the Workbench capability runtime");
+    throw new Error(
+      "Activated route adapter is not executable by the Workbench capability runtime"
+    );
   }
   return nango.proxy(
     execution.request.method,
@@ -1208,7 +1290,13 @@ function capabilityErrorResponse(error: unknown): Response {
     return json({ error: "invalid_input", message: "The capability input is invalid." }, 400);
   }
   console.error("Workbench capability request failed", error);
-  return json({ error: "capability_request_failed", message: "The capability request could not be completed." }, 500);
+  return json(
+    {
+      error: "capability_request_failed",
+      message: "The capability request could not be completed.",
+    },
+    500
+  );
 }
 
 /**

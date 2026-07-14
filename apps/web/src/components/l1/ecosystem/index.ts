@@ -1,7 +1,4 @@
-export {
-  ConnectedEcosystem,
-  type ConnectedEcosystemProps,
-} from "./connected-ecosystem";
+export { ConnectedEcosystem, type ConnectedEcosystemProps } from "./connected-ecosystem";
 export { ConnectedEcosystemPage } from "./connected-ecosystem-page";
 export type {
   ConnectedEcosystemActiveWorkContext,

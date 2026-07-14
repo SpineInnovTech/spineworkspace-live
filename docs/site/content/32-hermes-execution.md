@@ -7,6 +7,7 @@ For the canonical execution model, see `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v
 ## Hermes scope
 
 Hermes receives authorized ExecutionPlans and:
+
 1. Resolves runtime binding.
 2. Validates schema and permissions.
 3. Routes to a runtime adapter.
@@ -19,6 +20,7 @@ Everything outside that list is out of scope.
 ## Execution modes
 
 Execution is not monolithic. Supported modes include:
+
 - local execution
 - API Connector action
 - MCP invocation
@@ -42,6 +44,7 @@ This split must be preserved in integration design. Do not assume external tenan
 The handoff layer packages approved proposals into adapter-neutral canonical contracts. Adapters then translate to JSON, MCP, Hermes, OpenClaw, n8n, or other execution targets.
 
 Handoff packages contain:
+
 - actions and mutations
 - context references
 - governance token and approval metadata
@@ -62,6 +65,7 @@ Outcome ingestion is a customer responsibility in the handoff model. If outcomes
 ## Retry and recovery
 
 Execution may reach:
+
 - Denied
 - Cancelled
 - Partially Completed

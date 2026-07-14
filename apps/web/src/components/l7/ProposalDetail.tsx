@@ -122,7 +122,9 @@ export function ProposalDetail({ packageId, tenantId, onBack, onAction }: Propos
     <div className="proposal-detail">
       <button onClick={onBack}>← Back</button>
 
-      <h2>{pkg.action.kind} → {pkg.action.target}</h2>
+      <h2>
+        {pkg.action.kind} → {pkg.action.target}
+      </h2>
       <div className="state-badge">{pkg.state}</div>
 
       {/* Evidence */}
@@ -130,7 +132,9 @@ export function ProposalDetail({ packageId, tenantId, onBack, onAction }: Propos
         <h3>Evidence</h3>
         <ul>
           {pkg.evidence.map((e, i) => (
-            <li key={i}>Fact: {e.fact_id} {e.confidence ? `(${(e.confidence * 100).toFixed(0)}%)` : ""}</li>
+            <li key={i}>
+              Fact: {e.fact_id} {e.confidence ? `(${(e.confidence * 100).toFixed(0)}%)` : ""}
+            </li>
           ))}
         </ul>
       </section>
@@ -151,8 +155,12 @@ export function ProposalDetail({ packageId, tenantId, onBack, onAction }: Propos
       {/* Action Buttons */}
       {step === "detail" && pkg.state === "PROPOSED" && (
         <div className="actions">
-          <button className="approve-btn" onClick={handleApprove}>Approve</button>
-          <button className="reject-btn" onClick={() => setShowReject(true)}>Reject</button>
+          <button className="approve-btn" onClick={handleApprove}>
+            Approve
+          </button>
+          <button className="reject-btn" onClick={() => setShowReject(true)}>
+            Reject
+          </button>
         </div>
       )}
 
@@ -161,15 +169,28 @@ export function ProposalDetail({ packageId, tenantId, onBack, onAction }: Propos
         <div className="adapter-selection">
           <h3>Select Dispatch Method</h3>
           <label>
-            <input type="radio" checked={adapterMode === "download"} onChange={() => setAdapterMode("download")} />
+            <input
+              type="radio"
+              checked={adapterMode === "download"}
+              onChange={() => setAdapterMode("download")}
+            />
             Download JSON file
           </label>
           <label>
-            <input type="radio" checked={adapterMode === "endpoint"} onChange={() => setAdapterMode("endpoint")} />
+            <input
+              type="radio"
+              checked={adapterMode === "endpoint"}
+              onChange={() => setAdapterMode("endpoint")}
+            />
             POST to endpoint
           </label>
           {adapterMode === "endpoint" && (
-            <input type="url" placeholder="https://..." value={endpointUrl} onChange={(e) => setEndpointUrl(e.target.value)} />
+            <input
+              type="url"
+              placeholder="https://..."
+              value={endpointUrl}
+              onChange={(e) => setEndpointUrl(e.target.value)}
+            />
           )}
           <button onClick={handleDispatch} disabled={dispatching}>
             {dispatching ? "Dispatching..." : "Dispatch"}
@@ -183,8 +204,14 @@ export function ProposalDetail({ packageId, tenantId, onBack, onAction }: Propos
       {showReject && (
         <div className="reject-modal">
           <h3>Rejection Reason (required)</h3>
-          <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} placeholder="Why are you rejecting this proposal?" />
-          <button onClick={handleReject} disabled={!rejectReason.trim()}>Confirm Reject</button>
+          <textarea
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="Why are you rejecting this proposal?"
+          />
+          <button onClick={handleReject} disabled={!rejectReason.trim()}>
+            Confirm Reject
+          </button>
           <button onClick={() => setShowReject(false)}>Cancel</button>
         </div>
       )}

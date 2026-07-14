@@ -1,14 +1,14 @@
 # IntegrateWise Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern
 
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
-> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+> _This document is downstream of the canonical architecture. Refer to the canonical source for current truth._
 
 **Status:** STAGE 1/2 DEEP-DIVE — DRAFT FOR CANONICAL v2.0  
 **Domain:** Provider Fabric and Adapter Pattern — Outbound adapters (Nango/MCP/Native), Inbound sync adapters, Credential wall, Tool-to-tool communication protocol, Entity360 injection, Provider health, Circuit breaker  
 **Date:** 2026-07-03  
 **Version:** 2.0.0-DRAFT  
 **Supersedes:** v1.0.1-FINAL §5 (Adapter Pattern), §8.2 (Outbound MCP Pool)  
-**Author:** Architecture Specialist — Provider Fabric Domain  
+**Author:** Architecture Specialist — Provider Fabric Domain
 
 ---
 
@@ -39,7 +39,7 @@ The Provider Fabric is Layer 6 of the IntegrateWise Continuity Bridge — the **
 
 **Core responsibility:** The Provider Fabric makes the platform **provider-agnostic** at the Continuity Layer. Swapping Salesforce for HubSpot, or Nango for direct OAuth, or MCP for REST, is a configuration change — never a consumer-facing change.
 
-**Doctrine:** *Truth you own. AI you rent. Providers you adapt. The Continuity Layer is the moat.*
+**Doctrine:** _Truth you own. AI you rent. Providers you adapt. The Continuity Layer is the moat._
 
 **Key invariant:** No service outside the Provider Fabric ever holds a provider credential, constructs a provider API call, or parses a provider-specific response schema. The Continuity Layer (Spine, Memory, Knowledge) is entirely provider-agnostic.
 
@@ -177,14 +177,14 @@ The Integration Manager is **not a separate service** in v2.0. It is a **pattern
 
 ### 3.2 Adapter Philosophy
 
-| Principle | Implementation |
-|---|---|
-| **Co-location** | Adapters live inside the service that uses them (`act`, `connector`, `connector-sync`) |
-| **Zero extra hop** | `act` → adapter → provider. No intermediate orchestrator. |
-| **Interface contract** | `OutboundAdapter` and `InboundSyncAdapter` interfaces are the only contracts. |
-| **Swappability** | Change adapter registration in a map. No consumer code changes. |
-| **Tenant isolation** | Every adapter instance is scoped to one tenant. No shared credential state. |
-| **Observability** | Every adapter call emits a `provider_call` telemetry event with latency, status, tenant_id. |
+| Principle              | Implementation                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| **Co-location**        | Adapters live inside the service that uses them (`act`, `connector`, `connector-sync`)      |
+| **Zero extra hop**     | `act` → adapter → provider. No intermediate orchestrator.                                   |
+| **Interface contract** | `OutboundAdapter` and `InboundSyncAdapter` interfaces are the only contracts.               |
+| **Swappability**       | Change adapter registration in a map. No consumer code changes.                             |
+| **Tenant isolation**   | Every adapter instance is scoped to one tenant. No shared credential state.                 |
+| **Observability**      | Every adapter call emits a `provider_call` telemetry event with latency, status, tenant_id. |
 
 ---
 
@@ -202,65 +202,61 @@ The Integration Manager is **not a separate service** in v2.0. It is a **pattern
 
 export interface OutboundAdapter {
   /** Execute a capability against a provider */
-  execute(
-    request: OutboundExecutionRequest
-  ): Promise<OutboundExecutionResult>;
+  execute(request: OutboundExecutionRequest): Promise<OutboundExecutionResult>;
 
   /** Health check — used by provider health monitor */
   healthCheck(credentials: Credentials): Promise<ProviderHealthStatus>;
 
   /** Optional: batch execution for bulk operations */
-  executeBatch?(
-    requests: OutboundExecutionRequest[]
-  ): Promise<OutboundExecutionResult[]>;
+  executeBatch?(requests: OutboundExecutionRequest[]): Promise<OutboundExecutionResult[]>;
 }
 
 export interface OutboundExecutionRequest {
   /** Capability path: "salesforce.opportunity.update" */
   capability: string;
-  
+
   /** Tenant identifier — every call is tenant-scoped */
   tenantId: string;
-  
+
   /** Operation payload */
   payload: Record<string, unknown>;
-  
+
   /** Entity360 context injected by the Continuity Layer */
   entityContext?: Entity360Context;
-  
+
   /** Correlation ID for distributed tracing */
   correlationId: string;
-  
+
   /** Governance approval token (for writes) */
   approvalToken?: string;
-  
+
   /** Timeout override (ms). Default: 30000 */
   timeoutMs?: number;
-  
+
   /** Idempotency key for safe retries */
   idempotencyKey: string;
 }
 
 export interface OutboundExecutionResult {
   /** Success / error / partial */
-  status: 'success' | 'error' | 'partial';
-  
+  status: "success" | "error" | "partial";
+
   /** Provider-native response (normalized later by pipeline) */
   rawResponse: Record<string, unknown>;
-  
+
   /** Canonical entity IDs created/updated (for Spine writeback) */
   affectedEntities?: AffectedEntity[];
-  
+
   /** Metadata for audit and telemetry */
   metadata: {
     provider: string;
-    adapter: 'nango' | 'mcp' | 'native';
+    adapter: "nango" | "mcp" | "native";
     latencyMs: number;
     retryCount: number;
     circuitBreakerState: CircuitBreakerState;
     timestamp: number;
   };
-  
+
   /** Error details if status !== 'success' */
   error?: AdapterError;
 }
@@ -271,15 +267,11 @@ export interface OutboundExecutionResult {
 
 export interface InboundSyncAdapter {
   /** Fetch raw records since last sync timestamp */
-  fetch(
-    request: InboundSyncRequest
-  ): Promise<InboundSyncResult>;
-  
+  fetch(request: InboundSyncRequest): Promise<InboundSyncResult>;
+
   /** Webhook handler — parse provider-specific webhook to canonical event */
-  handleWebhook?(
-    request: WebhookRequest
-  ): Promise<WebhookResult>;
-  
+  handleWebhook?(request: WebhookRequest): Promise<WebhookResult>;
+
   /** Resolve provider-specific cursor for incremental sync */
   getCursor?(credentials: Credentials): Promise<string | null>;
 }
@@ -289,16 +281,16 @@ export interface InboundSyncRequest {
   connectorId: string;
   provider: string;
   credentials: Credentials;
-  
+
   /** Last successful sync timestamp */
   since: Date;
-  
+
   /** Provider-specific cursor (for cursor-based pagination) */
   cursor?: string | null;
-  
+
   /** Max records per page. Default: 500 */
   pageSize?: number;
-  
+
   /** Correlation ID */
   correlationId: string;
 }
@@ -306,16 +298,16 @@ export interface InboundSyncRequest {
 export interface InboundSyncResult {
   /** Raw provider records — NOT normalized */
   rawRecords: RawRecord[];
-  
+
   /** Next cursor, or null if complete */
   nextCursor: string | null;
-  
+
   /** Whether more pages exist */
   hasMore: boolean;
-  
+
   /** Provider-specific sync state to persist */
   syncState?: Record<string, unknown>;
-  
+
   /** Metadata */
   metadata: {
     provider: string;
@@ -332,38 +324,38 @@ export interface InboundSyncResult {
 
 export interface Credentials {
   /** Adapter type determines which adapter factory is used */
-  type: 'nango' | 'mcp' | 'native';
-  
+  type: "nango" | "mcp" | "native";
+
   tenantId: string;
   provider: string;
-  
+
   /** Nango: connectionId = tenant_id in practice */
   connectionId?: string;
-  
+
   /** Nango: cached access token (short-lived, rotated) */
   accessToken?: string;
-  
+
   /** Nango: refresh token (stored in CF Secrets, never logged) */
   refreshToken?: string;
-  
+
   /** Native: API key (stored in CF Secrets) */
   apiKey?: string;
-  
+
   /** Native / MCP: endpoint URL */
   endpointUrl?: string;
-  
+
   /** MCP: server URL for outbound MCP pool */
   mcpServerUrl?: string;
-  
+
   /** MCP: tool whitelist for this tenant */
   allowedTools?: string[];
-  
+
   /** OAuth: token expiry timestamp */
   tokenExpiresAt?: number;
-  
+
   /** OAuth: scopes granted */
   scopes?: string[];
-  
+
   /** Custom provider-specific config */
   config?: Record<string, unknown>;
 }
@@ -375,26 +367,26 @@ export interface Credentials {
 export interface Entity360Context {
   /** The primary entity this action targets */
   primaryEntity: {
-    id: string;           // SSOC stable UUID
-    type: string;         // e.g., "account", "contact", "deal"
-    providerId: string;   // Provider-native ID
+    id: string; // SSOC stable UUID
+    type: string; // e.g., "account", "contact", "deal"
+    providerId: string; // Provider-native ID
     displayName: string;
   };
-  
+
   /** Related entities (up to 5, ranked by relevance) */
   relatedEntities: RelatedEntity[];
-  
+
   /** Recent timeline events for this entity */
   timeline: TimelineEvent[];
-  
+
   /** Memory context — what the system "knows" about this entity */
   memory: {
-    lastInteraction: number;  // timestamp
-    sentiment: number;        // -1.0 to 1.0
+    lastInteraction: number; // timestamp
+    sentiment: number; // -1.0 to 1.0
     keyTopics: string[];
     openTasks: number;
   };
-  
+
   /** Tenant-specific projection context (e.g., CS lens, Sales lens) */
   projectionContext?: Record<string, unknown>;
 }
@@ -402,15 +394,15 @@ export interface Entity360Context {
 export interface RelatedEntity {
   id: string;
   type: string;
-  relationship: string;   // e.g., "primary_contact", "parent_account"
+  relationship: string; // e.g., "primary_contact", "parent_account"
   displayName: string;
 }
 
 export interface TimelineEvent {
   timestamp: number;
-  type: 'email' | 'call' | 'meeting' | 'note' | 'task' | 'sync';
+  type: "email" | "call" | "meeting" | "note" | "task" | "sync";
   summary: string;
-  actor: string;          // user ID or "system"
+  actor: string; // user ID or "system"
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -418,16 +410,16 @@ export interface TimelineEvent {
 // ─────────────────────────────────────────────────────────────
 
 export interface AdapterError {
-  code: 
-    | 'PROVIDER_UNAVAILABLE'      // 5xx from provider
-    | 'AUTH_EXPIRED'              // 401/403
-    | 'RATE_LIMITED'              // 429
-    | 'INVALID_PAYLOAD'           // 400 from provider
-    | 'TIMEOUT'                   // Adapter timeout
-    | 'CIRCUIT_OPEN'              // Circuit breaker blocked call
-    | 'NOT_FOUND'                 // 404
-    | 'PERMISSION_DENIED'         // Scope insufficient
-    | 'UNKNOWN';                  // Catch-all
+  code:
+    | "PROVIDER_UNAVAILABLE" // 5xx from provider
+    | "AUTH_EXPIRED" // 401/403
+    | "RATE_LIMITED" // 429
+    | "INVALID_PAYLOAD" // 400 from provider
+    | "TIMEOUT" // Adapter timeout
+    | "CIRCUIT_OPEN" // Circuit breaker blocked call
+    | "NOT_FOUND" // 404
+    | "PERMISSION_DENIED" // Scope insufficient
+    | "UNKNOWN"; // Catch-all
   message: string;
   providerErrorCode?: string;
   providerErrorMessage?: string;
@@ -435,7 +427,7 @@ export interface AdapterError {
   suggestedRetryAfterMs?: number;
 }
 
-export type CircuitBreakerState = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
+export type CircuitBreakerState = "CLOSED" | "OPEN" | "HALF_OPEN";
 
 export interface ProviderHealthStatus {
   provider: string;
@@ -445,8 +437,8 @@ export interface ProviderHealthStatus {
   consecutiveFailures: number;
   latencyP50: number;
   latencyP99: number;
-  errorRate: number;        // 0.0 - 1.0 over last 5 min
-  nextRetryAt?: number;     // Only when OPEN
+  errorRate: number; // 0.0 - 1.0 over last 5 min
+  nextRetryAt?: number; // Only when OPEN
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -456,16 +448,16 @@ export interface ProviderHealthStatus {
 export interface AffectedEntity {
   /** Canonical SSOC ID (assigned by normalizer) */
   canonicalId: string;
-  
+
   /** Provider-native ID */
   providerId: string;
-  
+
   /** Entity type in canonical schema */
   type: string;
-  
+
   /** Operation performed */
-  operation: 'created' | 'updated' | 'deleted' | 'noop';
-  
+  operation: "created" | "updated" | "deleted" | "noop";
+
   /** Provider name */
   provider: string;
 }
@@ -478,100 +470,103 @@ export interface AffectedEntity {
 // Adapter registration — the ONLY place provider → adapter mapping is defined.
 // Changing a provider from Nango to MCP is a one-line change here.
 
-import { NangoAdapter } from './adapters/nango';
-import { MCPOutboundAdapter } from './adapters/mcp-outbound';
-import { NativeAdapter } from './adapters/native';
-import { SalesforceSyncAdapter } from './adapters/sync/salesforce-sync';
-import { HubSpotSyncAdapter } from './adapters/sync/hubspot-sync';
-import { SlackSyncAdapter } from './adapters/sync/slack-sync';
-import { StripeSyncAdapter } from './adapters/sync/stripe-sync';
+import { NangoAdapter } from "./adapters/nango";
+import { MCPOutboundAdapter } from "./adapters/mcp-outbound";
+import { NativeAdapter } from "./adapters/native";
+import { SalesforceSyncAdapter } from "./adapters/sync/salesforce-sync";
+import { HubSpotSyncAdapter } from "./adapters/sync/hubspot-sync";
+import { SlackSyncAdapter } from "./adapters/sync/slack-sync";
+import { StripeSyncAdapter } from "./adapters/sync/stripe-sync";
 
 // ─────────────────────────────────────────────────────────────
 // OUTBOUND ADAPTER REGISTRY
 // ─────────────────────────────────────────────────────────────
 
-export const outboundAdapterRegistry: Record<string, {
-  adapter: new () => OutboundAdapter;
-  credentialType: 'nango' | 'mcp' | 'native';
-  defaultTimeoutMs: number;
-  supportsBatch: boolean;
-  circuitBreaker: {
-    failureThreshold: number;
-    recoveryTimeoutMs: number;
-    halfOpenMaxCalls: number;
-  };
-}> = {
+export const outboundAdapterRegistry: Record<
+  string,
+  {
+    adapter: new () => OutboundAdapter;
+    credentialType: "nango" | "mcp" | "native";
+    defaultTimeoutMs: number;
+    supportsBatch: boolean;
+    circuitBreaker: {
+      failureThreshold: number;
+      recoveryTimeoutMs: number;
+      halfOpenMaxCalls: number;
+    };
+  }
+> = {
   // Nango-powered OAuth providers (mature SaaS)
-  'salesforce': {
+  salesforce: {
     adapter: NangoAdapter,
-    credentialType: 'nango',
+    credentialType: "nango",
     defaultTimeoutMs: 30000,
     supportsBatch: true,
     circuitBreaker: { failureThreshold: 5, recoveryTimeoutMs: 30000, halfOpenMaxCalls: 3 },
   },
-  'hubspot': {
+  hubspot: {
     adapter: NangoAdapter,
-    credentialType: 'nango',
+    credentialType: "nango",
     defaultTimeoutMs: 30000,
     supportsBatch: true,
     circuitBreaker: { failureThreshold: 5, recoveryTimeoutMs: 30000, halfOpenMaxCalls: 3 },
   },
-  'slack': {
+  slack: {
     adapter: NangoAdapter,
-    credentialType: 'nango',
+    credentialType: "nango",
     defaultTimeoutMs: 15000,
-    supportsBatch: false,  // Slack API is chat-oriented
+    supportsBatch: false, // Slack API is chat-oriented
     circuitBreaker: { failureThreshold: 5, recoveryTimeoutMs: 20000, halfOpenMaxCalls: 2 },
   },
-  'notion': {
+  notion: {
     adapter: NangoAdapter,
-    credentialType: 'nango',
+    credentialType: "nango",
     defaultTimeoutMs: 20000,
     supportsBatch: true,
     circuitBreaker: { failureThreshold: 5, recoveryTimeoutMs: 30000, halfOpenMaxCalls: 3 },
   },
 
   // MCP-native providers (AI-first tool APIs)
-  'github': {
+  github: {
     adapter: MCPOutboundAdapter,
-    credentialType: 'mcp',
+    credentialType: "mcp",
     defaultTimeoutMs: 30000,
     supportsBatch: false,
     circuitBreaker: { failureThreshold: 3, recoveryTimeoutMs: 60000, halfOpenMaxCalls: 1 },
   },
-  'linear': {
+  linear: {
     adapter: MCPOutboundAdapter,
-    credentialType: 'mcp',
+    credentialType: "mcp",
     defaultTimeoutMs: 20000,
     supportsBatch: true,
     circuitBreaker: { failureThreshold: 3, recoveryTimeoutMs: 60000, halfOpenMaxCalls: 1 },
   },
-  'figma': {
+  figma: {
     adapter: MCPOutboundAdapter,
-    credentialType: 'mcp',
+    credentialType: "mcp",
     defaultTimeoutMs: 20000,
     supportsBatch: false,
     circuitBreaker: { failureThreshold: 3, recoveryTimeoutMs: 60000, halfOpenMaxCalls: 1 },
   },
 
   // Native REST providers (direct HTTP, no abstraction)
-  'stripe': {
+  stripe: {
     adapter: NativeAdapter,
-    credentialType: 'native',
+    credentialType: "native",
     defaultTimeoutMs: 30000,
     supportsBatch: true,
     circuitBreaker: { failureThreshold: 5, recoveryTimeoutMs: 30000, halfOpenMaxCalls: 3 },
   },
-  'aws': {
+  aws: {
     adapter: NativeAdapter,
-    credentialType: 'native',
+    credentialType: "native",
     defaultTimeoutMs: 60000,
     supportsBatch: true,
     circuitBreaker: { failureThreshold: 5, recoveryTimeoutMs: 60000, halfOpenMaxCalls: 3 },
   },
-  'custom': {
+  custom: {
     adapter: NativeAdapter,
-    credentialType: 'native',
+    credentialType: "native",
     defaultTimeoutMs: 30000,
     supportsBatch: false,
     circuitBreaker: { failureThreshold: 5, recoveryTimeoutMs: 30000, halfOpenMaxCalls: 3 },
@@ -582,33 +577,36 @@ export const outboundAdapterRegistry: Record<string, {
 // INBOUND SYNC ADAPTER REGISTRY
 // ─────────────────────────────────────────────────────────────
 
-export const inboundSyncAdapterRegistry: Record<string, {
-  adapter: new () => InboundSyncAdapter;
-  syncMode: 'poll' | 'webhook' | 'hybrid';
-  defaultIntervalMinutes: number;
-  supportsIncremental: boolean;
-}> = {
-  'salesforce': {
+export const inboundSyncAdapterRegistry: Record<
+  string,
+  {
+    adapter: new () => InboundSyncAdapter;
+    syncMode: "poll" | "webhook" | "hybrid";
+    defaultIntervalMinutes: number;
+    supportsIncremental: boolean;
+  }
+> = {
+  salesforce: {
     adapter: SalesforceSyncAdapter,
-    syncMode: 'hybrid',           // Webhook for realtime + poll for backup
-    defaultIntervalMinutes: 360,  // 6 hours creamy sync
+    syncMode: "hybrid", // Webhook for realtime + poll for backup
+    defaultIntervalMinutes: 360, // 6 hours creamy sync
     supportsIncremental: true,
   },
-  'hubspot': {
+  hubspot: {
     adapter: HubSpotSyncAdapter,
-    syncMode: 'hybrid',
+    syncMode: "hybrid",
     defaultIntervalMinutes: 360,
     supportsIncremental: true,
   },
-  'slack': {
+  slack: {
     adapter: SlackSyncAdapter,
-    syncMode: 'webhook',          // Slack is event-driven
-    defaultIntervalMinutes: 0,    // No polling
+    syncMode: "webhook", // Slack is event-driven
+    defaultIntervalMinutes: 0, // No polling
     supportsIncremental: false,
   },
-  'stripe': {
+  stripe: {
     adapter: StripeSyncAdapter,
-    syncMode: 'webhook',
+    syncMode: "webhook",
     defaultIntervalMinutes: 0,
     supportsIncremental: false,
   },
@@ -727,13 +725,13 @@ ACT_QUEUE (Cloudflare Queues)
 ```typescript
 // services/act/src/execute.ts
 
-import { getCredentials } from './adapters/credentials';
-import { selectAdapter } from './adapters';
-import { assembleEntity360 } from './adapters/context-inject';
-import { checkCircuitBreaker, recordResult } from './circuit-breaker/breaker';
-import { emitProviderCall } from './telemetry';
-import { enqueueToPipelineQueue } from './queue';
-import { kv } from './kv';
+import { getCredentials } from "./adapters/credentials";
+import { selectAdapter } from "./adapters";
+import { assembleEntity360 } from "./adapters/context-inject";
+import { checkCircuitBreaker, recordResult } from "./circuit-breaker/breaker";
+import { emitProviderCall } from "./telemetry";
+import { enqueueToPipelineQueue } from "./queue";
+import { kv } from "./kv";
 
 const IDEMPOTENCY_TTL = 86400; // 24 hours
 
@@ -742,25 +740,28 @@ export async function executeCapability(
 ): Promise<OutboundExecutionResult> {
   const startTime = Date.now();
   const { capability, tenantId, payload, correlationId, idempotencyKey } = message;
-  const [provider, resource, operation] = capability.split('.');
+  const [provider, resource, operation] = capability.split(".");
 
   // ── 1. IDEMPOTENCY ──────────────────────────────────────────
   const cached = await kv.get<OutboundExecutionResult>(`idemp:${idempotencyKey}`);
   if (cached) {
-    return { ...cached, metadata: { ...cached.metadata, fromCache: true } } as OutboundExecutionResult;
+    return {
+      ...cached,
+      metadata: { ...cached.metadata, fromCache: true },
+    } as OutboundExecutionResult;
   }
 
   try {
     // ── 2. CREDENTIAL WALL ────────────────────────────────────
     const credentials = await getCredentials(provider, tenantId);
     if (!credentials) {
-      throw adapterError('AUTH_EXPIRED', `No credentials for ${provider}/${tenantId}`, false);
+      throw adapterError("AUTH_EXPIRED", `No credentials for ${provider}/${tenantId}`, false);
     }
 
     // ── 3. CIRCUIT BREAKER ────────────────────────────────────
     const breakerState = await checkCircuitBreaker(provider, tenantId);
-    if (breakerState === 'OPEN') {
-      throw adapterError('CIRCUIT_OPEN', `Circuit breaker OPEN for ${provider}/${tenantId}`, false);
+    if (breakerState === "OPEN") {
+      throw adapterError("CIRCUIT_OPEN", `Circuit breaker OPEN for ${provider}/${tenantId}`, false);
     }
 
     // ── 4. ENTITY360 INJECTION ────────────────────────────────
@@ -793,11 +794,11 @@ export async function executeCapability(
     });
 
     // ── 7. CIRCUIT BREAKER UPDATE ─────────────────────────────
-    await recordResult(provider, tenantId, result.status === 'success');
+    await recordResult(provider, tenantId, result.status === "success");
 
     // ── 8. SPINE WRITEBACK ────────────────────────────────────
     await enqueueToPipelineQueue({
-      type: 'execution_result',
+      type: "execution_result",
       tenantId,
       capability,
       result,
@@ -811,26 +812,25 @@ export async function executeCapability(
     });
 
     return result;
-
   } catch (err) {
     // ── ERROR PATH ────────────────────────────────────────────
     const adapterErr = normalizeError(err);
-    
+
     await recordResult(provider, tenantId, false);
-    
+
     await emitProviderCall({
       tenantId,
       provider,
       capability,
       latencyMs: Date.now() - startTime,
-      status: 'error',
+      status: "error",
       errorCode: adapterErr.code,
       correlationId,
     });
 
     // Even errors write to pipeline for audit completeness
     await enqueueToPipelineQueue({
-      type: 'execution_error',
+      type: "execution_error",
       tenantId,
       capability,
       error: adapterErr,
@@ -964,21 +964,21 @@ When a provider webhook arrives at `webhook-ingress`, it is **not** directly pro
 export async function handleWebhook(request: Request): Promise<Response> {
   // 1. Verify provider signature (Salesforce HMAC, Stripe sig, etc.)
   const provider = extractProvider(request);
-  const signature = request.headers.get('X-Webhook-Signature');
+  const signature = request.headers.get("X-Webhook-Signature");
   if (!verifyWebhookSignature(provider, signature, await request.text())) {
-    return new Response('Invalid signature', { status: 401 });
+    return new Response("Invalid signature", { status: 401 });
   }
 
   // 2. Extract tenant from webhook metadata (never from URL param)
   const tenantId = await resolveTenantFromWebhook(provider, request);
   if (!tenantId) {
-    return new Response('Unknown tenant', { status: 404 });
+    return new Response("Unknown tenant", { status: 404 });
   }
 
   // 3. Enqueue to connector-sync — do NOT process inline
   //    (webhook ingress must be fast; sync processing is async)
   await enqueueToConnectorSyncQueue({
-    type: 'webhook',
+    type: "webhook",
     tenantId,
     provider,
     payload: await request.json(),
@@ -986,7 +986,7 @@ export async function handleWebhook(request: Request): Promise<Response> {
     correlationId: crypto.randomUUID(),
   });
 
-  return new Response('Accepted', { status: 202 });
+  return new Response("Accepted", { status: 202 });
 }
 ```
 
@@ -1077,7 +1077,7 @@ The Credential Wall is the **single point of secret retrieval** for the entire P
 // services/connector-sync/src/adapters/credentials.ts
 // (shared via packages/connectors, but implemented per-service)
 
-import { Credentials } from '@integratewise/connectors';
+import { Credentials } from "@integratewise/connectors";
 
 const KV_CACHE_TTL = 300; // 5 minutes
 
@@ -1099,13 +1099,13 @@ export async function getCredentials(
   let credentials: Credentials;
 
   switch (config.credentialType) {
-    case 'nango': {
+    case "nango": {
       const nangoCreds = await fetchNangoCredentials(provider, tenantId);
       credentials = {
-        type: 'nango',
+        type: "nango",
         tenantId,
         provider,
-        connectionId: tenantId,  // Convention: connectionId = tenantId
+        connectionId: tenantId, // Convention: connectionId = tenantId
         accessToken: nangoCreds.access_token,
         refreshToken: undefined, // Nango manages refresh; we never see it
         tokenExpiresAt: nangoCreds.expires_at,
@@ -1114,11 +1114,11 @@ export async function getCredentials(
       break;
     }
 
-    case 'native': {
+    case "native": {
       const apiKey = await env.getSecret(`PROVIDER_${provider.toUpperCase()}_${tenantId}_API_KEY`);
       const endpointUrl = config.endpointUrl;
       credentials = {
-        type: 'native',
+        type: "native",
         tenantId,
         provider,
         apiKey,
@@ -1127,12 +1127,14 @@ export async function getCredentials(
       break;
     }
 
-    case 'mcp': {
-      const mcpToken = await env.getSecret(`PROVIDER_${provider.toUpperCase()}_${tenantId}_MCP_TOKEN`);
+    case "mcp": {
+      const mcpToken = await env.getSecret(
+        `PROVIDER_${provider.toUpperCase()}_${tenantId}_MCP_TOKEN`
+      );
       const mcpServerUrl = config.mcpServerUrl;
       const allowedTools = config.allowedTools;
       credentials = {
-        type: 'mcp',
+        type: "mcp",
         tenantId,
         provider,
         mcpServerUrl,
@@ -1236,7 +1238,7 @@ Every outbound call carries **context** from the Continuity Layer. This is not j
 ```typescript
 // services/act/src/adapters/context-inject.ts
 
-import { Entity360Context, RelatedEntity, TimelineEvent } from '@integratewise/connectors';
+import { Entity360Context, RelatedEntity, TimelineEvent } from "@integratewise/connectors";
 
 const MAX_RELATED_ENTITIES = 5;
 const MAX_TIMELINE_EVENTS = 10;
@@ -1263,19 +1265,19 @@ export async function assembleEntity360(
       id: entity.ssoc_id,
       type: entity.type,
       providerId: entity.provider_ids?.[0] ?? entity.id,
-      displayName: entity.traits?.display_name ?? entity.traits?.name ?? 'Unknown',
+      displayName: entity.traits?.display_name ?? entity.traits?.name ?? "Unknown",
     },
     relatedEntities: relations.map((r: any) => ({
       id: r.target_id === entityId ? r.source_id : r.target_id,
       type: r.target_type,
       relationship: r.relationship_type,
-      displayName: r.target_name ?? 'Unknown',
+      displayName: r.target_name ?? "Unknown",
     })),
     timeline: timeline.map((t: any) => ({
       timestamp: t.timestamp,
       type: t.event_type,
       summary: t.summary,
-      actor: t.actor_id ?? 'system',
+      actor: t.actor_id ?? "system",
     })),
     memory: memory ?? {
       lastInteraction: 0,
@@ -1305,7 +1307,7 @@ function truncateContext(ctx: Entity360Context, budget: number): Entity360Contex
   }
   // Last resort: truncate summaries
   if (JSON.stringify(ctx).length > budget) {
-    ctx.timeline = ctx.timeline.map(t => ({
+    ctx.timeline = ctx.timeline.map((t) => ({
       ...t,
       summary: t.summary.substring(0, 100),
     }));
@@ -1330,13 +1332,18 @@ async function execute(request: OutboundExecutionRequest): Promise<OutboundExecu
     arguments: {
       ...payload,
       // Entity360 injected as structured context
-      _iw_context: entityContext ? {
-        entity: entityContext.primaryEntity,
-        related: entityContext.relatedEntities,
-        memory: entityContext.memory,
-        // Timeline omitted for MCP (too large); summary only
-        summary: entityContext.timeline.slice(0, 3).map(t => t.summary).join('; '),
-      } : undefined,
+      _iw_context: entityContext
+        ? {
+            entity: entityContext.primaryEntity,
+            related: entityContext.relatedEntities,
+            memory: entityContext.memory,
+            // Timeline omitted for MCP (too large); summary only
+            summary: entityContext.timeline
+              .slice(0, 3)
+              .map((t) => t.summary)
+              .join("; "),
+          }
+        : undefined,
     },
   };
 
@@ -1361,13 +1368,13 @@ The Tool-to-Tool (T2T) protocol enables **providers to communicate with each oth
 
 ### 9.2 Why Not Peer-to-Peer?
 
-| Peer-to-Peer | T2T via Bridge |
-|---|---|
-| No governance | Governed by confidence gate |
-| No audit trail | Full `spine_audit_log` + `outbound_mcp_calls` |
-| No context sharing | Entity360 injected automatically |
-| Credential sprawl | Single credential wall |
-| No tenant isolation | `WHERE tenant_id = ?` on every hop |
+| Peer-to-Peer        | T2T via Bridge                                |
+| ------------------- | --------------------------------------------- |
+| No governance       | Governed by confidence gate                   |
+| No audit trail      | Full `spine_audit_log` + `outbound_mcp_calls` |
+| No context sharing  | Entity360 injected automatically              |
+| Credential sprawl   | Single credential wall                        |
+| No tenant isolation | `WHERE tenant_id = ?` on every hop            |
 
 ### 9.3 T2T Flow
 
@@ -1437,48 +1444,48 @@ The Tool-to-Tool (T2T) protocol enables **providers to communicate with each oth
 export interface T2TRequest {
   /** The source provider that triggered this chain */
   sourceProvider: string;
-  
+
   /** The target capability to invoke */
   targetCapability: string;
-  
+
   /** Tenant scope */
   tenantId: string;
-  
+
   /** Canonical entity ID that triggered the chain */
   triggerEntityId: string;
-  
+
   /** The full Entity360 context from the source */
   sourceContext: Entity360Context;
-  
+
   /** Proposed payload for the target capability */
   proposedPayload: Record<string, unknown>;
-  
+
   /** Why this T2T was proposed (Twin reasoning trace) */
   reasoningTrace: string;
-  
+
   /** Governance approval token (pre-approved by govern) */
   approvalToken: string;
-  
+
   /** Max chain depth to prevent infinite loops */
   maxChainDepth: number;
-  
+
   /** Current depth in the chain */
   currentDepth: number;
 }
 
 export interface T2TResult {
   /** Whether the target call succeeded */
-  status: 'success' | 'error' | 'rejected';
-  
+  status: "success" | "error" | "rejected";
+
   /** Target call result */
   targetResult?: OutboundExecutionResult;
-  
+
   /** Next T2T requests (if chain continues) */
   nextSteps?: T2TRequest[];
-  
+
   /** Chain depth consumed */
   chainDepthConsumed: number;
-  
+
   /** Full audit record */
   auditRecord: {
     tenantId: string;
@@ -1500,7 +1507,7 @@ export interface T2TChainRegistry {
     correlationId: string,
     step: { from: string; to: string; timestamp: number }
   ): Promise<boolean>; // returns false if cycle detected
-  
+
   /** Close a chain */
   closeChain(correlationId: string): Promise<void>;
 }
@@ -1572,17 +1579,17 @@ export interface T2TChainRegistry {
 ```typescript
 // services/act/src/circuit-breaker/monitor.ts
 
-import { ProviderHealthStatus, Credentials } from '@integratewise/connectors';
-import { outboundAdapterRegistry } from '@integratewise/connectors/registry';
+import { ProviderHealthStatus, Credentials } from "@integratewise/connectors";
+import { outboundAdapterRegistry } from "@integratewise/connectors/registry";
 
 const HEALTH_CHECK_INTERVAL_MS = 60000;
 
 export async function runHealthChecks(): Promise<void> {
   // Load all active provider/tenant pairs from D1
   const connections = await db
-    .selectFrom('connector_connections')
-    .select(['provider', 'tenant_id'])
-    .where('status', '=', 'active')
+    .selectFrom("connector_connections")
+    .select(["provider", "tenant_id"])
+    .where("status", "=", "active")
     .execute();
 
   for (const conn of connections) {
@@ -1595,34 +1602,33 @@ async function checkProviderHealth(
   tenantId: string
 ): Promise<ProviderHealthStatus> {
   const start = Date.now();
-  
+
   try {
     // Fetch credentials via credential wall
     const credentials = await getCredentials(provider, tenantId);
     if (!credentials) {
-      return buildHealthStatus(provider, tenantId, 'OPEN', 0, 1);
+      return buildHealthStatus(provider, tenantId, "OPEN", 0, 1);
     }
 
     // Run adapter-specific health check
     const adapterConfig = outboundAdapterRegistry[provider];
     const AdapterClass = adapterConfig?.adapter;
     if (!AdapterClass) {
-      return buildHealthStatus(provider, tenantId, 'OPEN', 0, 1);
+      return buildHealthStatus(provider, tenantId, "OPEN", 0, 1);
     }
 
     const adapter = new AdapterClass();
     const health = await adapter.healthCheck(credentials);
 
     const latencyMs = Date.now() - start;
-    
+
     // Update rolling metrics in KV
     await updateHealthMetrics(provider, tenantId, {
       latencyMs,
-      success: health.state !== 'OPEN',
+      success: health.state !== "OPEN",
     });
 
     return health;
-
   } catch (err) {
     const latencyMs = Date.now() - start;
     await updateHealthMetrics(provider, tenantId, {
@@ -1631,7 +1637,7 @@ async function checkProviderHealth(
       error: (err as Error).message,
     });
 
-    return buildHealthStatus(provider, tenantId, 'OPEN', latencyMs, 1);
+    return buildHealthStatus(provider, tenantId, "OPEN", latencyMs, 1);
   }
 }
 
@@ -1650,7 +1656,7 @@ function buildHealthStatus(
     consecutiveFailures,
     latencyP50: latencyMs,
     latencyP99: latencyMs,
-    errorRate: state === 'OPEN' ? 1.0 : 0.0,
+    errorRate: state === "OPEN" ? 1.0 : 0.0,
   };
 }
 ```
@@ -1706,7 +1712,7 @@ interface CircuitBreakerStateData {
   halfOpenSuccesses: number;
 }
 
-const CB_KEY_PREFIX = 'cb:';
+const CB_KEY_PREFIX = "cb:";
 
 export async function getBreakerState(
   provider: string,
@@ -1714,10 +1720,10 @@ export async function getBreakerState(
 ): Promise<CircuitBreakerStateData> {
   const key = `${CB_KEY_PREFIX}${provider}:${tenantId}`;
   const stored = await kv.get<CircuitBreakerStateData>(key);
-  
+
   if (!stored) {
     return {
-      state: 'CLOSED',
+      state: "CLOSED",
       failures: 0,
       lastFailureAt: 0,
       lastSuccessAt: 0,
@@ -1725,7 +1731,7 @@ export async function getBreakerState(
       halfOpenSuccesses: 0,
     };
   }
-  
+
   return stored;
 }
 
@@ -1747,42 +1753,42 @@ export async function setBreakerState(
 ```typescript
 // services/act/src/circuit-breaker/breaker.ts
 
-import { getBreakerState, setBreakerState } from './store';
-import { outboundAdapterRegistry } from '@integratewise/connectors/registry';
+import { getBreakerState, setBreakerState } from "./store";
+import { outboundAdapterRegistry } from "@integratewise/connectors/registry";
 
 export async function checkCircuitBreaker(
   provider: string,
   tenantId: string
 ): Promise<CircuitBreakerState> {
   const config = outboundAdapterRegistry[provider]?.circuitBreaker;
-  if (!config) return 'CLOSED'; // No config = no breaker
+  if (!config) return "CLOSED"; // No config = no breaker
 
   const state = await getBreakerState(provider, tenantId);
 
   switch (state.state) {
-    case 'CLOSED':
-      return 'CLOSED';
+    case "CLOSED":
+      return "CLOSED";
 
-    case 'OPEN':
+    case "OPEN":
       // Check if recovery timeout has elapsed
       if (state.openedAt && Date.now() - state.openedAt >= config.recoveryTimeoutMs) {
         // Transition to HALF_OPEN
         await setBreakerState(provider, tenantId, {
           ...state,
-          state: 'HALF_OPEN',
+          state: "HALF_OPEN",
           halfOpenCalls: 0,
           halfOpenSuccesses: 0,
         });
-        return 'HALF_OPEN';
+        return "HALF_OPEN";
       }
-      return 'OPEN';
+      return "OPEN";
 
-    case 'HALF_OPEN':
+    case "HALF_OPEN":
       // Allow limited calls through
       if (state.halfOpenCalls >= config.halfOpenMaxCalls) {
-        return 'OPEN'; // Too many probes, back to OPEN
+        return "OPEN"; // Too many probes, back to OPEN
       }
-      return 'HALF_OPEN';
+      return "HALF_OPEN";
   }
 }
 
@@ -1798,12 +1804,12 @@ export async function recordResult(
 
   if (success) {
     // Success path
-    if (state.state === 'HALF_OPEN') {
+    if (state.state === "HALF_OPEN") {
       const newSuccesses = state.halfOpenSuccesses + 1;
       if (newSuccesses >= config.halfOpenMaxCalls) {
         // Fully recovered
         await setBreakerState(provider, tenantId, {
-          state: 'CLOSED',
+          state: "CLOSED",
           failures: 0,
           lastFailureAt: 0,
           lastSuccessAt: Date.now(),
@@ -1827,12 +1833,12 @@ export async function recordResult(
   } else {
     // Failure path
     const newFailures = state.failures + 1;
-    
-    if (state.state === 'HALF_OPEN') {
+
+    if (state.state === "HALF_OPEN") {
       // Any failure in HALF_OPEN → immediately OPEN
       await setBreakerState(provider, tenantId, {
         ...state,
-        state: 'OPEN',
+        state: "OPEN",
         failures: newFailures,
         lastFailureAt: Date.now(),
         openedAt: Date.now(),
@@ -1841,7 +1847,7 @@ export async function recordResult(
       // Threshold crossed → OPEN
       await setBreakerState(provider, tenantId, {
         ...state,
-        state: 'OPEN',
+        state: "OPEN",
         failures: newFailures,
         lastFailureAt: Date.now(),
         openedAt: Date.now(),
@@ -1909,18 +1915,18 @@ export async function recordResult(
 
 ### 12.2 Security Rules (P0)
 
-| # | Rule | Enforcement | Violation |
-|---|---|---|---|
-| 1 | No credential outside Zone 3 | CF Secrets bindings only on `act`, `connector`, `connector-sync` | Security incident |
-| 2 | Tenant isolation at adapter layer | Every adapter call includes `tenantId`; adapter resolves credentials per-tenant only | 403 |
-| 3 | No credential logging | Tokens, API keys, refresh tokens NEVER logged or returned | Security incident |
-| 4 | Read-only default for MCP | Inbound MCP pool default `scope: read`. Write requires `scope: write` + governance | 403 |
-| 5 | Tool whitelist per tenant | MCP outbound only calls tools in `allowedTools` config | 403 |
-| 6 | Circuit breaker blocks abuse | Failed auth repeated 5x → circuit OPEN → no more credential exposure | Automatic |
-| 7 | Idempotency prevents replay | Every outbound call carries `idempotencyKey` | Duplicate ignored |
-| 8 | Webhook signature verification | Every inbound webhook verified against provider secret | 401 if invalid |
-| 9 | Approval token for writes | Every write capability requires governance `approvalToken` | 403 |
-| 10 | Audit completeness | Every provider call logged to `spine_audit_log` + `outbound_mcp_calls` | Halt operation |
+| #   | Rule                              | Enforcement                                                                          | Violation         |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------ | ----------------- |
+| 1   | No credential outside Zone 3      | CF Secrets bindings only on `act`, `connector`, `connector-sync`                     | Security incident |
+| 2   | Tenant isolation at adapter layer | Every adapter call includes `tenantId`; adapter resolves credentials per-tenant only | 403               |
+| 3   | No credential logging             | Tokens, API keys, refresh tokens NEVER logged or returned                            | Security incident |
+| 4   | Read-only default for MCP         | Inbound MCP pool default `scope: read`. Write requires `scope: write` + governance   | 403               |
+| 5   | Tool whitelist per tenant         | MCP outbound only calls tools in `allowedTools` config                               | 403               |
+| 6   | Circuit breaker blocks abuse      | Failed auth repeated 5x → circuit OPEN → no more credential exposure                 | Automatic         |
+| 7   | Idempotency prevents replay       | Every outbound call carries `idempotencyKey`                                         | Duplicate ignored |
+| 8   | Webhook signature verification    | Every inbound webhook verified against provider secret                               | 401 if invalid    |
+| 9   | Approval token for writes         | Every write capability requires governance `approvalToken`                           | 403               |
+| 10  | Audit completeness                | Every provider call logged to `spine_audit_log` + `outbound_mcp_calls`               | Halt operation    |
 
 ---
 
@@ -1928,35 +1934,35 @@ export async function recordResult(
 
 ### 13.1 Northbound: Continuity Layer (Spine, Memory, Twin)
 
-| Direction | Integration | Contract |
-|---|---|---|
-| **Inbound** | `connector-sync` → `normalizer` | `NORMALIZER_QUEUE` — raw records + tenantId + provider |
-| **Inbound** | `normalizer` → `pipeline` | `PIPELINE_QUEUE` — canonical entities + relationships |
-| **Outbound** | `govern` → `act` | `ACT_QUEUE` — approved action + payload + Entity360 |
-| **Bidirectional** | `act` ↔ `spine-v2` | Service binding — Entity360 assembly reads Spine |
-| **Bidirectional** | `act` ↔ `continuity` | Service binding — memory retrieval for context injection |
+| Direction         | Integration                     | Contract                                                 |
+| ----------------- | ------------------------------- | -------------------------------------------------------- |
+| **Inbound**       | `connector-sync` → `normalizer` | `NORMALIZER_QUEUE` — raw records + tenantId + provider   |
+| **Inbound**       | `normalizer` → `pipeline`       | `PIPELINE_QUEUE` — canonical entities + relationships    |
+| **Outbound**      | `govern` → `act`                | `ACT_QUEUE` — approved action + payload + Entity360      |
+| **Bidirectional** | `act` ↔ `spine-v2`              | Service binding — Entity360 assembly reads Spine         |
+| **Bidirectional** | `act` ↔ `continuity`            | Service binding — memory retrieval for context injection |
 
 ### 13.2 East/West: Governance Layer
 
-| Direction | Integration | Contract |
-|---|---|---|
-| **Inbound** | `govern` → `act` | `ACT_QUEUE` messages include `approvalToken` |
-| **Outbound** | `act` → `govern` | On failure, `governance_audit_log` updated with error |
-| **Inbound** | `govern` policy → adapter | `allowedTools` per tenant restricts MCP outbound |
+| Direction    | Integration               | Contract                                              |
+| ------------ | ------------------------- | ----------------------------------------------------- |
+| **Inbound**  | `govern` → `act`          | `ACT_QUEUE` messages include `approvalToken`          |
+| **Outbound** | `act` → `govern`          | On failure, `governance_audit_log` updated with error |
+| **Inbound**  | `govern` policy → adapter | `allowedTools` per tenant restricts MCP outbound      |
 
 ### 13.3 Southbound: External Providers
 
-| Provider | Adapter | Protocol | Credential Type |
-|---|---|---|---|
-| Salesforce | `NangoAdapter` | REST / Bulk API | Nango OAuth |
-| HubSpot | `NangoAdapter` | REST API v3 | Nango OAuth |
-| Slack | `NangoAdapter` | Web API | Nango OAuth |
-| GitHub | `MCPOutboundAdapter` | MCP (SSE) | MCP token |
-| Linear | `MCPOutboundAdapter` | MCP (SSE) | MCP token |
-| Figma | `MCPOutboundAdapter` | MCP (SSE) | MCP token |
-| Stripe | `NativeAdapter` | REST API | API key (CF Secrets) |
-| AWS | `NativeAdapter` | SDK / REST | Access key (CF Secrets) |
-| Notion | `NangoAdapter` | REST API | Nango OAuth |
+| Provider   | Adapter              | Protocol        | Credential Type         |
+| ---------- | -------------------- | --------------- | ----------------------- |
+| Salesforce | `NangoAdapter`       | REST / Bulk API | Nango OAuth             |
+| HubSpot    | `NangoAdapter`       | REST API v3     | Nango OAuth             |
+| Slack      | `NangoAdapter`       | Web API         | Nango OAuth             |
+| GitHub     | `MCPOutboundAdapter` | MCP (SSE)       | MCP token               |
+| Linear     | `MCPOutboundAdapter` | MCP (SSE)       | MCP token               |
+| Figma      | `MCPOutboundAdapter` | MCP (SSE)       | MCP token               |
+| Stripe     | `NativeAdapter`      | REST API        | API key (CF Secrets)    |
+| AWS        | `NativeAdapter`      | SDK / REST      | Access key (CF Secrets) |
+| Notion     | `NangoAdapter`       | REST API        | Nango OAuth             |
 
 ### 13.4 Registry Integration
 
@@ -1967,14 +1973,14 @@ The Provider Fabric reads from and writes to the **Registry Layer** (Layer 13):
 interface ProviderRegistration {
   provider: string;
   tenantId: string;
-  credentialType: 'nango' | 'mcp' | 'native';
-  status: 'pending' | 'active' | 'error' | 'disconnected';
+  credentialType: "nango" | "mcp" | "native";
+  status: "pending" | "active" | "error" | "disconnected";
   connectedAt: number;
   lastSyncAt?: number;
-  capabilities: string[];        // e.g., ["salesforce.opportunity.read", ...]
-  allowedTools?: string[];       // For MCP providers
+  capabilities: string[]; // e.g., ["salesforce.opportunity.read", ...]
+  allowedTools?: string[]; // For MCP providers
   syncConfig?: {
-    mode: 'poll' | 'webhook' | 'hybrid';
+    mode: "poll" | "webhook" | "hybrid";
     intervalMinutes: number;
     supportsIncremental: boolean;
   };
@@ -1991,16 +1997,16 @@ interface ProviderRegistration {
 
 ### 14.1 Retry Matrix
 
-| Error Code | Retryable | Retry Strategy | Max Retries | Backoff |
-|---|---|---|---|---|
-| `PROVIDER_UNAVAILABLE` | Yes | Exponential | 3 | 1s → 2s → 4s |
-| `RATE_LIMITED` | Yes | Fixed delay | 5 | `Retry-After` header or 60s |
-| `TIMEOUT` | Yes | Exponential | 3 | 2s → 4s → 8s |
-| `AUTH_EXPIRED` | Yes (once) | Refresh token → retry | 1 | Immediate |
-| `CIRCUIT_OPEN` | No | Reject immediately | 0 | N/A |
-| `INVALID_PAYLOAD` | No | Log + discard | 0 | N/A |
-| `PERMISSION_DENIED` | No | Log + alert admin | 0 | N/A |
-| `NOT_FOUND` | No | Log + discard | 0 | N/A |
+| Error Code             | Retryable  | Retry Strategy        | Max Retries | Backoff                     |
+| ---------------------- | ---------- | --------------------- | ----------- | --------------------------- |
+| `PROVIDER_UNAVAILABLE` | Yes        | Exponential           | 3           | 1s → 2s → 4s                |
+| `RATE_LIMITED`         | Yes        | Fixed delay           | 5           | `Retry-After` header or 60s |
+| `TIMEOUT`              | Yes        | Exponential           | 3           | 2s → 4s → 8s                |
+| `AUTH_EXPIRED`         | Yes (once) | Refresh token → retry | 1           | Immediate                   |
+| `CIRCUIT_OPEN`         | No         | Reject immediately    | 0           | N/A                         |
+| `INVALID_PAYLOAD`      | No         | Log + discard         | 0           | N/A                         |
+| `PERMISSION_DENIED`    | No         | Log + alert admin     | 0           | N/A                         |
+| `NOT_FOUND`            | No         | Log + discard         | 0           | N/A                         |
 
 ### 14.2 Dead-Letter Queue (DLQ)
 
@@ -2022,12 +2028,14 @@ ACT_QUEUE_DLQ
 ```typescript
 // services/act/src/dlq.ts
 
-export async function processDLQ(message: ActQueueMessage & { errorHistory: AdapterError[] }): Promise<void> {
+export async function processDLQ(
+  message: ActQueueMessage & { errorHistory: AdapterError[] }
+): Promise<void> {
   const lastError = message.errorHistory[message.errorHistory.length - 1];
 
   // Always audit
   await enqueueToPipelineQueue({
-    type: 'execution_error_dlq',
+    type: "execution_error_dlq",
     tenantId: message.tenantId,
     capability: message.capability,
     error: lastError,
@@ -2036,29 +2044,29 @@ export async function processDLQ(message: ActQueueMessage & { errorHistory: Adap
   });
 
   switch (lastError.code) {
-    case 'AUTH_EXPIRED':
+    case "AUTH_EXPIRED":
       // Alert: credential needs refresh
       await alertAdmin({
-        type: 'credential_expired',
+        type: "credential_expired",
         tenantId: message.tenantId,
-        provider: message.capability.split('.')[0],
-        severity: 'high',
+        provider: message.capability.split(".")[0],
+        severity: "high",
       });
       break;
 
-    case 'PERMISSION_DENIED':
+    case "PERMISSION_DENIED":
       // Auto-disable connector
-      await disableConnector(message.tenantId, message.capability.split('.')[0]);
+      await disableConnector(message.tenantId, message.capability.split(".")[0]);
       await notifyTenantOwner(message.tenantId, {
-        type: 'connector_disabled',
-        reason: 'permission_denied',
-        provider: message.capability.split('.')[0],
+        type: "connector_disabled",
+        reason: "permission_denied",
+        provider: message.capability.split(".")[0],
       });
       break;
 
-    case 'RATE_LIMITED':
+    case "RATE_LIMITED":
       // Auto-backoff: increase circuit breaker recovery time
-      await increaseBreakerRecoveryTimeout(message.capability.split('.')[0], message.tenantId);
+      await increaseBreakerRecoveryTimeout(message.capability.split(".")[0], message.tenantId);
       break;
 
     default:
@@ -2074,12 +2082,12 @@ export async function processDLQ(message: ActQueueMessage & { errorHistory: Adap
 
 ### 15.1 Cloudflare Workers Topology
 
-| Service | Worker Name | Bindings | Queues | D1 | KV |
-|---|---|---|---|---|---|
-| `act` | `iw-act` | `SPINE_V2`, `CONTINUITY`, `GOVERN` | `ACT_QUEUE` | — | `cred_cache`, `idempotency`, `cb_state` |
-| `connector` | `iw-connector` | `TENANTS` | — | `connectors` | `oauth_state` |
-| `connector-sync` | `iw-connector-sync` | `SPINE_V2`, `NORMALIZER` | `CONNECTOR_SYNC_QUEUE`, `NORMALIZER_QUEUE` | `sync_jobs` | `sync_state` |
-| `webhook-ingress` | `iw-webhook-ingress` | `CONNECTOR_SYNC` | `CONNECTOR_SYNC_QUEUE` | — | — |
+| Service           | Worker Name          | Bindings                           | Queues                                     | D1           | KV                                      |
+| ----------------- | -------------------- | ---------------------------------- | ------------------------------------------ | ------------ | --------------------------------------- |
+| `act`             | `iw-act`             | `SPINE_V2`, `CONTINUITY`, `GOVERN` | `ACT_QUEUE`                                | —            | `cred_cache`, `idempotency`, `cb_state` |
+| `connector`       | `iw-connector`       | `TENANTS`                          | —                                          | `connectors` | `oauth_state`                           |
+| `connector-sync`  | `iw-connector-sync`  | `SPINE_V2`, `NORMALIZER`           | `CONNECTOR_SYNC_QUEUE`, `NORMALIZER_QUEUE` | `sync_jobs`  | `sync_state`                            |
+| `webhook-ingress` | `iw-webhook-ingress` | `CONNECTOR_SYNC`                   | `CONNECTOR_SYNC_QUEUE`                     | —            | —                                       |
 
 ### 15.2 Secret Bindings
 
@@ -2185,7 +2193,7 @@ POST /api/v1/admin/circuit-breaker
 
 ```sql
 -- Run in D1 console or via intelligence service
-SELECT 
+SELECT
   provider,
   tenant_id,
   state,
@@ -2206,15 +2214,15 @@ ORDER BY open_count DESC;
 
 ```typescript
 interface ActQueueMessage {
-  type: 'execute_capability' | 'execute_batch' | 't2t_request';
+  type: "execute_capability" | "execute_batch" | "t2t_request";
   capability: string;
   tenantId: string;
   payload: Record<string, unknown>;
   correlationId: string;
   idempotencyKey: string;
   approvalToken?: string;
-  entityId?: string;  // For Entity360 injection
-  t2tContext?: T2TRequest;  // For tool-to-tool chains
+  entityId?: string; // For Entity360 injection
+  t2tContext?: T2TRequest; // For tool-to-tool chains
 }
 ```
 
@@ -2222,7 +2230,7 @@ interface ActQueueMessage {
 
 ```typescript
 interface PipelineQueueMessage {
-  type: 'execution_result' | 'execution_error' | 'execution_error_dlq';
+  type: "execution_result" | "execution_error" | "execution_error_dlq";
   tenantId: string;
   capability: string;
   result?: OutboundExecutionResult;
@@ -2237,12 +2245,12 @@ interface PipelineQueueMessage {
 
 ```typescript
 interface ConnectorSyncQueueMessage {
-  type: 'scheduled_sync' | 'webhook' | 'creamy_sync';
+  type: "scheduled_sync" | "webhook" | "creamy_sync";
   tenantId: string;
   connectorId: string;
   provider: string;
-  trigger: 'cron' | 'webhook' | 'manual';
-  payload?: Record<string, unknown>;  // For webhooks
+  trigger: "cron" | "webhook" | "manual";
+  payload?: Record<string, unknown>; // For webhooks
   correlationId: string;
 }
 ```
@@ -2264,21 +2272,21 @@ interface NormalizerQueueMessage {
 
 ## Appendix B: Change Log from v1.0.1
 
-| Change | v1.0.1 | v2.0.0 (this doc) |
-|---|---|---|
-| Integration Manager | Separate service (incorrectly) | Pattern inside `act` + `connector-sync` |
-| Adapter location | `integration-manager/src/adapters/` | `services/act/src/adapters/`, `services/connector-sync/src/adapters/` |
-| Entity360 | Mentioned but not specified | Full assembly pipeline, budget enforcement, MCP injection |
-| T2T Protocol | Not defined | Formal protocol with chain limits, cycle detection, governance |
-| Circuit breaker | Mentioned | Full state machine, KV storage, per-provider/tenant configuration |
-| Credential wall | `getCredentials()` sketch | Full tiered storage (Secrets → Nango → KV), audit logging |
-| Health monitoring | Not defined | Per-provider/tenant health checks, metrics, dashboard API |
-| DLQ | Not defined | Retry matrix, DLQ handler, auto-alerts |
-| Security boundaries | P0 list | Full trust zone model with 4 zones |
-| TypeScript interfaces | Basic `OutboundAdapter` | Complete type system: 15+ interfaces, registry maps, error taxonomy |
+| Change                | v1.0.1                              | v2.0.0 (this doc)                                                     |
+| --------------------- | ----------------------------------- | --------------------------------------------------------------------- |
+| Integration Manager   | Separate service (incorrectly)      | Pattern inside `act` + `connector-sync`                               |
+| Adapter location      | `integration-manager/src/adapters/` | `services/act/src/adapters/`, `services/connector-sync/src/adapters/` |
+| Entity360             | Mentioned but not specified         | Full assembly pipeline, budget enforcement, MCP injection             |
+| T2T Protocol          | Not defined                         | Formal protocol with chain limits, cycle detection, governance        |
+| Circuit breaker       | Mentioned                           | Full state machine, KV storage, per-provider/tenant configuration     |
+| Credential wall       | `getCredentials()` sketch           | Full tiered storage (Secrets → Nango → KV), audit logging             |
+| Health monitoring     | Not defined                         | Per-provider/tenant health checks, metrics, dashboard API             |
+| DLQ                   | Not defined                         | Retry matrix, DLQ handler, auto-alerts                                |
+| Security boundaries   | P0 list                             | Full trust zone model with 4 zones                                    |
+| TypeScript interfaces | Basic `OutboundAdapter`             | Complete type system: 15+ interfaces, registry maps, error taxonomy   |
 
 ---
 
 **END OF SPECIFICATION**
 
-*IntegrateWise Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern. This document is a Stage 1/2 deep-dive feeding into the canonical v2.0 architecture document. All interfaces, flows, and schemas are production-intended and must be validated against the live repo before implementation.*
+_IntegrateWise Continuity Bridge v2.0 — Provider Fabric and Adapter Pattern. This document is a Stage 1/2 deep-dive feeding into the canonical v2.0 architecture document. All interfaces, flows, and schemas are production-intended and must be validated against the live repo before implementation._

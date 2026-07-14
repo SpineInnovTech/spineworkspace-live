@@ -9,10 +9,10 @@ import React, { lazy, Suspense } from "react";
 
 // Lazy-load L4 and L7 surfaces for code splitting
 const ApprovalCenter = lazy(() =>
-  import("../components/l7/ApprovalCenter").then(m => ({ default: m.ApprovalCenter }))
+  import("../components/l7/ApprovalCenter").then((m) => ({ default: m.ApprovalCenter }))
 );
 const MemoryHub = lazy(() =>
-  import("../components/l4/MemoryHub").then(m => ({ default: m.MemoryHub }))
+  import("../components/l4/MemoryHub").then((m) => ({ default: m.MemoryHub }))
 );
 
 // Loading fallback

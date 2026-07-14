@@ -45,9 +45,7 @@ export function ApprovalCenter({ tenantId }: { tenantId: string }) {
     setLoading(true);
     try {
       const stateFilter = activeTab === "FAILED" ? "FAILED,CANCELLED" : activeTab;
-      const res = await fetch(
-        `/api/v1/handoff/list?state=${stateFilter}&tenant_id=${tenantId}`
-      );
+      const res = await fetch(`/api/v1/handoff/list?state=${stateFilter}&tenant_id=${tenantId}`);
       if (res.ok) {
         const data = await res.json();
         setPackages(data.packages || []);
@@ -67,7 +65,10 @@ export function ApprovalCenter({ tenantId }: { tenantId: string }) {
           <button
             key={tab.key}
             className={`tab ${activeTab === tab.key ? "active" : ""}`}
-            onClick={() => { setActiveTab(tab.key); setSelectedPackageId(null); }}
+            onClick={() => {
+              setActiveTab(tab.key);
+              setSelectedPackageId(null);
+            }}
           >
             {tab.label}
           </button>

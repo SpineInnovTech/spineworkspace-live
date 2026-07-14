@@ -1,6 +1,6 @@
 /**
  * Theme Switcher Component
- * 
+ *
  * Allows users to switch between brand themes:
  * - Brand Blue (default)
  * - Forest
@@ -8,17 +8,12 @@
  * - Mono White
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Image from 'next/image';
-import { Check } from 'lucide-react';
-import {
-  BrandTheme,
-  brandConfigs,
-  applyTheme,
-  getStoredTheme,
-} from '../utils/branding';
+import { useState } from "react";
+import Image from "next/image";
+import { Check } from "lucide-react";
+import { BrandTheme, brandConfigs, applyTheme, getStoredTheme } from "../utils/branding";
 
 export function ThemeSwitcher() {
   const { theme: currentTheme } = getStoredTheme();
@@ -26,9 +21,9 @@ export function ThemeSwitcher() {
 
   const handleThemeChange = (theme: BrandTheme) => {
     setSelectedTheme(theme);
-    applyTheme(theme, 'light');
+    applyTheme(theme, "light");
     // Trigger re-render of parent components
-    window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme } }));
+    window.dispatchEvent(new CustomEvent("theme-changed", { detail: { theme } }));
   };
 
   return (
@@ -42,8 +37,8 @@ export function ThemeSwitcher() {
             onClick={() => handleThemeChange(themeKey as BrandTheme)}
             className={`relative p-3 rounded-lg border-2 transition-all ${
               selectedTheme === themeKey
-                ? 'border-primary bg-primary/10'
-                : 'border-border hover:border-primary/50'
+                ? "border-primary bg-primary/10"
+                : "border-border hover:border-primary/50"
             }`}
           >
             {/* Logo Preview */}
@@ -58,9 +53,7 @@ export function ThemeSwitcher() {
             </div>
 
             {/* Label */}
-            <p className="text-xs font-medium text-center text-foreground">
-              {config.name}
-            </p>
+            <p className="text-xs font-medium text-center text-foreground">{config.name}</p>
 
             {/* Check Mark */}
             {selectedTheme === themeKey && (

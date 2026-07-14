@@ -47,13 +47,13 @@ A proposed integration or extension is canonical only if it preserves:
 
 ## 5. Use the right surfaces
 
-| Task | Surface |
-| --- | --- |
-| Connect a provider | Integration Manager |
-| Inspect available capabilities | Capability Fabric |
-| Trigger Twin reasoning | Ask Your Twin / Assign Your Twin |
-| Execute approved action | Approve Twin's Action |
-| Receive execution outcomes | Outcome Ingestion API |
+| Task                           | Surface                          |
+| ------------------------------ | -------------------------------- |
+| Connect a provider             | Integration Manager              |
+| Inspect available capabilities | Capability Fabric                |
+| Trigger Twin reasoning         | Ask Your Twin / Assign Your Twin |
+| Execute approved action        | Approve Twin's Action            |
+| Receive execution outcomes     | Outcome Ingestion API            |
 
 ## 6. Operational guardrails
 

@@ -8,12 +8,12 @@
 
 ## The Gap
 
-| Layer | Spec | Reality | Match |
-|-------|------|---------|-------|
-| **L0** | 4-stage onboarding | Login page only | ❌ 25% |
-| **L1** | 15 modules | 6 modules | ❌ 40% |
-| **L2** | 14 cognitive components | 5 components | ❌ 36% |
-| **L3** | 8-stage pipeline | 8 API modules | ✅ 100% |
+| Layer  | Spec                    | Reality         | Match   |
+| ------ | ----------------------- | --------------- | ------- |
+| **L0** | 4-stage onboarding      | Login page only | ❌ 25%  |
+| **L1** | 15 modules              | 6 modules       | ❌ 40%  |
+| **L2** | 14 cognitive components | 5 components    | ❌ 36%  |
+| **L3** | 8-stage pipeline        | 8 API modules   | ✅ 100% |
 
 **Overall: 65% aligned with architecture**
 
@@ -22,22 +22,26 @@
 ## What's Missing
 
 ### 🔴 L0: Missing 75%
+
 **Spec:** Entry → AI Insights → Demo → Context → Connect
 
 **Current:** Just a login form
 
 **Need to Build:**
+
 1. `/onboarding/welcome` - AI personality analyzer
 2. `/onboarding/demo` - Live AI demo
 3. `/onboarding/context` - Path selector (Productivity Hub vs CS)
 4. `/onboarding/connect` - Tool connection wizard
 
 ### 🟠 L1: Missing 9 of 15 Modules
+
 **Spec:** Home, Projects, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Notes, Knowledge, Team, Pipeline, Risks, Expansion, Analytics
 
 **Current:** Dashboard, Accounts, Tasks, Calendar, Intelligence, Settings
 
 **Need to Build:**
+
 1. **Home** (enhance current Dashboard)
 2. **Projects** - Cross-tool project tracking
 3. **Contacts** - Contact directory with relationships
@@ -52,11 +56,13 @@
 12. **Expansion** - Upsell opportunities
 
 ### 🟡 L2: Missing 9 of 14 Components
+
 **Spec:** SpineUI, ContextUI, KnowledgeUI, Evidence, Signals, Think, Act, HITL, Govern, Adjust, Repeat, AuditUI, AgentConfig, DigitalTwin
 
 **Current:** Signals (in Dashboard), Act (Actions), HITL (ProtectedRoute), partial Think (Intelligence), partial AuditUI (Settings)
 
 **Need to Build:**
+
 1. **SpineUI** - Canonical data browser
 2. **ContextUI** - Unstructured content viewer
 3. **KnowledgeUI** - Knowledge graph explorer
@@ -74,6 +80,7 @@
 ### For UI/UX Designer:
 
 **Q1: L0 Onboarding - 4 screens or skip?**
+
 - ✅ **Build all 4** - This is the "wow moment" per AGENTS.md
 - Screen 1: AI personality insights
 - Screen 2: Live demo (natural language → 4 tools)
@@ -81,7 +88,9 @@
 - Screen 4: Tool connection
 
 **Q2: L1 Navigation - Flat or grouped?**
+
 - ✅ **Grouped** per AGENTS.md section 5
+
 ```
 HOME
 ├── Dashboard
@@ -113,6 +122,7 @@ INTELLIGENCE
 ```
 
 **Q3: L2 Components - Where do they live?**
+
 - ✅ **Overlay/panel pattern** (not separate pages)
 - L2SignalBar: Bottom bar (existing)
 - EvidencePanel: Side drawer (new)
@@ -121,6 +131,7 @@ INTELLIGENCE
 - DigitalTwin: Full-screen simulation (new)
 
 **Q4: Domain Views - How to show 12 domains?**
+
 - ✅ **Toggle buttons in Home dashboard**
 - Not separate pages
 - Same page, different data view
@@ -131,21 +142,27 @@ INTELLIGENCE
 ## Critical Decisions Needed NOW
 
 ### Decision 1: Build L0 or Skip?
+
 **Options:**
+
 - A) Skip L0, use simple login (current) → Faster launch, less "wow"
 - B) Build full L0 onboarding → 1-2 weeks, full AGENTS.md alignment
 
 **Recommendation:** B for differentiation
 
 ### Decision 2: All 15 L1 modules or MVP subset?
+
 **Options:**
+
 - A) Build all 15 now → 4-6 weeks, complete architecture
 - B) Build core 6 (existing), add rest later → Launch faster, patch later
 
 **Recommendation:** B for speed, with clear roadmap to 15
 
 ### Decision 3: L2 as overlays or pages?
+
 **Options:**
+
 - A) Separate pages (/spine, /knowledge, etc.) → Simpler, less integrated
 - B) Overlay panels (drawers, modals) → Complex, but AGENTS.md aligned
 
@@ -156,25 +173,30 @@ INTELLIGENCE
 ## Immediate Action Plan
 
 ### Week 1: L0 Onboarding
+
 - Design 4 onboarding screens
 - Build AI insights mock
 - Create tool connection UI
 
 ### Week 2: L1 Core Enhancement
+
 - Redesign sidebar navigation (grouped)
 - Build Home dashboard (12 domain toggles)
 - Create 3 new pages (Contacts, Projects, Pipeline)
 
 ### Week 3: L1 Expansion
+
 - Build 3 more pages (Docs, Notes, Knowledge)
 - Build 3 more pages (Team, Analytics, Meetings)
 
 ### Week 4: L2 Components
+
 - Build EvidencePanel
 - Build SpineUI overlay
 - Build KnowledgeUI graph
 
 ### Week 5: Polish
+
 - Wire all L2 to L3 APIs
 - Add DigitalTwin simulation
 - Full integration testing

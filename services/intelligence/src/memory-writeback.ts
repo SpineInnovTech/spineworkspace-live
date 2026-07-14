@@ -72,13 +72,7 @@ export async function writeMemoryWithRetry(
         `INSERT INTO conversational_memory (id, tenant_id, content, category, metadata, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
       )
-        .bind(
-          memory_id,
-          tenant_id,
-          content,
-          category,
-          metadata ? JSON.stringify(metadata) : "{}"
-        )
+        .bind(memory_id, tenant_id, content, category, metadata ? JSON.stringify(metadata) : "{}")
         .run();
 
       // Structured log: success

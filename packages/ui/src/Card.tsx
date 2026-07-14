@@ -1,15 +1,15 @@
-import React from 'react';
+import React from "react";
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'bordered';
+  variant?: "default" | "bordered";
 }
 
-export function Card({ children, variant = 'default', className = '', ...props }: CardProps) {
-  const baseStyles = 'rounded-lg p-6';
+export function Card({ children, variant = "default", className = "", ...props }: CardProps) {
+  const baseStyles = "rounded-lg p-6";
 
   const variants = {
-    default: 'bg-white shadow-md',
-    bordered: 'bg-white border border-gray-200',
+    default: "bg-white shadow-md",
+    bordered: "bg-white border border-gray-200",
   };
 
   return (
@@ -21,7 +21,7 @@ export function Card({ children, variant = 'default', className = '', ...props }
 
 export function CardHeader({
   children,
-  className = '',
+  className = "",
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
@@ -33,7 +33,7 @@ export function CardHeader({
 
 export function CardTitle({
   children,
-  className = '',
+  className = "",
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
@@ -45,7 +45,7 @@ export function CardTitle({
 
 export function CardContent({
   children,
-  className = '',
+  className = "",
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (

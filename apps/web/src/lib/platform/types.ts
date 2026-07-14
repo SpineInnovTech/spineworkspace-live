@@ -13,17 +13,17 @@
 // ─── Capability state ───────────────────────────────────────────────────────
 
 export type CapabilityState =
-  | "context-assembling"   // Spine is hydrating the entity
-  | "awaiting-data"        // Waiting for connected system data
-  | "unavailable"          // Intelligence not available for this entity
-  | "ready"                // Fully hydrated, all context present
-  | "missing-evidence"     // Intelligence present but gaps in evidence
-  | "high-confidence"      // Strong signal, clear recommendation
-  | "risk-detected"        // Anomaly or risk pattern identified
-  | "proposed"             // Twin has generated a proposal
-  | "approval-required"    // Governance gate active — human must act
-  | "executing"            // Action in flight
-  | "complete";            // Action executed and confirmed
+  | "context-assembling" // Spine is hydrating the entity
+  | "awaiting-data" // Waiting for connected system data
+  | "unavailable" // Intelligence not available for this entity
+  | "ready" // Fully hydrated, all context present
+  | "missing-evidence" // Intelligence present but gaps in evidence
+  | "high-confidence" // Strong signal, clear recommendation
+  | "risk-detected" // Anomaly or risk pattern identified
+  | "proposed" // Twin has generated a proposal
+  | "approval-required" // Governance gate active — human must act
+  | "executing" // Action in flight
+  | "complete"; // Action executed and confirmed
 
 // ─── Entity types ───────────────────────────────────────────────────────────
 
@@ -44,7 +44,7 @@ export interface EntityRef {
   id: string;
   type: EntityType;
   name: string;
-  subtext?: string;        // company, org, project, etc.
+  subtext?: string; // company, org, project, etc.
 }
 
 // ─── Activity ───────────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@ export interface Activity {
   detail?: string;
   user: string;
   timestamp: string;
-  source?: string;         // "salesforce" | "hubspot" | "you" | "twin"
+  source?: string; // "salesforce" | "hubspot" | "you" | "twin"
 }
 
 // ─── Intelligence ────────────────────────────────────────────────────────────
@@ -78,18 +78,18 @@ export interface EvidenceItem {
   label: string;
   value: string;
   source: string;
-  confidence: number;      // 0–1
-  gap?: boolean;           // true = evidence is missing
+  confidence: number; // 0–1
+  gap?: boolean; // true = evidence is missing
 }
 
 export interface Intelligence {
   state: CapabilityState;
-  qualification?: string;  // e.g. "Qualified — strong ICP match"
-  fit?: string;            // e.g. "First-fit: revenue ops, 50-500 seat"
-  problem?: string;        // e.g. "Manual revenue reconciliation across 4 tools"
+  qualification?: string; // e.g. "Qualified — strong ICP match"
+  fit?: string; // e.g. "First-fit: revenue ops, 50-500 seat"
+  problem?: string; // e.g. "Manual revenue reconciliation across 4 tools"
   currentSolution?: string;
   nextBestAction?: string;
-  confidence: number;      // 0–1
+  confidence: number; // 0–1
   evidence: EvidenceItem[];
   gaps: string[];
   generatedAt?: string;
@@ -110,10 +110,10 @@ export interface Proposal {
   entityId: string;
   title: string;
   description: string;
-  action: string;          // e.g. "send-email" | "update-stage" | "enrich"
+  action: string; // e.g. "send-email" | "update-stage" | "enrich"
   confidence: number;
   requiresApproval: boolean;
-  policyLabel?: string;    // e.g. "Deal > $50k requires manager approval"
+  policyLabel?: string; // e.g. "Deal > $50k requires manager approval"
   status: ProposalStatus;
   evidence: EvidenceItem[];
   createdAt: string;
@@ -123,8 +123,8 @@ export interface Proposal {
 // ─── Entity 360 ─────────────────────────────────────────────────────────────
 
 export interface Score {
-  value: number;           // 0–100
-  label?: string;          // e.g. "Lead score" | "Health score" | "Risk score"
+  value: number; // 0–100
+  label?: string; // e.g. "Lead score" | "Health score" | "Risk score"
   trend?: "up" | "down" | "flat";
 }
 
@@ -152,11 +152,11 @@ export interface Entity {
 
 export interface ContextLens {
   id: string;
-  label: string;           // "Revenue" | "Customer Success" | "Marketing"
-  icon: string;            // lucide icon name
+  label: string; // "Revenue" | "Customer Success" | "Marketing"
+  icon: string; // lucide icon name
   entityTypes: EntityType[];
   stages?: string[];
-  color?: string;          // CSS var or hex
+  color?: string; // CSS var or hex
 }
 
 // ─── Collection filter ───────────────────────────────────────────────────────
@@ -195,7 +195,7 @@ export interface PlatformEntity360Result {
 export interface PlatformMutationResult {
   ok: boolean;
   entity?: Entity;
-  queued?: boolean;        // true = written locally, pending sync
+  queued?: boolean; // true = written locally, pending sync
 }
 
 // ─── The platform facade interface ──────────────────────────────────────────
@@ -208,7 +208,11 @@ export interface Platform {
   getEntity360(id: string, type: EntityType): Promise<PlatformEntity360Result>;
 
   // Mutations (local-first: instant UI, async sync)
-  updateEntityStage(id: string, type: EntityType, stage: LifecycleStage): Promise<PlatformMutationResult>;
+  updateEntityStage(
+    id: string,
+    type: EntityType,
+    stage: LifecycleStage
+  ): Promise<PlatformMutationResult>;
   logActivity(id: string, type: EntityType, summary: string): Promise<PlatformMutationResult>;
 
   // Governance

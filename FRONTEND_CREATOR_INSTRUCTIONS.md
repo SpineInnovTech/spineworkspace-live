@@ -6,6 +6,7 @@ Canonical Owner: IntegrateWise Product Engineering
 Last Verified: 2026-07-12
 
 **Canonical Reference:** [docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md](docs/architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+
 > This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
 
 These instructions override any earlier frontend guidance in this repo that describes Twin as a chat interface, a bottom drawer, a standalone surface, or a generic AI overlay.
@@ -182,7 +183,7 @@ Use the canonical Platform response. Do not flatten Platform responses merely to
 Example:
 
 ```ts
-const accountView = selectAccountWorkbenchView(accountEntity)
+const accountView = selectAccountWorkbenchView(accountEntity);
 ```
 
 The canonical entity remains unchanged.
@@ -348,9 +349,9 @@ Frontend components should not scatter raw `fetch()` calls across the applicatio
 Example:
 
 ```ts
-const account = await platform.spine.getEntity(accountId)
-const context = await platform.continuity.getBridge({ workspaceId, entityId: accountId })
-const result = await platform.ai.execute({ intent: "account-risk-analysis", entityId: accountId })
+const account = await platform.spine.getEntity(accountId);
+const context = await platform.continuity.getBridge({ workspaceId, entityId: accountId });
+const result = await platform.ai.execute({ intent: "account-risk-analysis", entityId: accountId });
 ```
 
 Preferred dependency flow:
@@ -419,7 +420,7 @@ Wrong:
 
 ```ts
 if (isMock) {
-  return fakeAccounts
+  return fakeAccounts;
 }
 ```
 
@@ -575,12 +576,12 @@ Button labels must be concrete workspace verbs.
 
 Mapping examples:
 
-| Internal class | Lead UI           | Account UI           | Task UI               |
-| -------------- | ---------------- | -------------------- | --------------------- |
-| Understand     | Explain Fit      | Explain Risk         | Explain Change        |
-| Explore        | Research Account | Review History       | Inspect Dependencies  |
-| Act            | Prepare Outreach | Draft Communication  | Start Workflow        |
-| Govern         | Qualify Lead     | Approve Conversion   | Review Exception      |
+| Internal class | Lead UI          | Account UI          | Task UI              |
+| -------------- | ---------------- | ------------------- | -------------------- |
+| Understand     | Explain Fit      | Explain Risk        | Explain Change       |
+| Explore        | Research Account | Review History      | Inspect Dependencies |
+| Act            | Prepare Outreach | Draft Communication | Start Workflow       |
+| Govern         | Qualify Lead     | Approve Conversion  | Review Exception     |
 
 The same internal action class must appear as a different concrete verb on each surface.
 

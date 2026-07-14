@@ -1,6 +1,5 @@
 # L3 → L2 → L1 Binding Complete
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Date: February 27, 2026
@@ -33,6 +32,7 @@ Functions Created:
 ### 2. API Layer (L2)
 
 **Files Created:**
+
 ```
 src/lib/api/
 ├── supabase.ts            # DB client
@@ -43,6 +43,7 @@ src/lib/api/
 ```
 
 **API Methods:**
+
 ```typescript
 // Entities
 getEntities()              → List with filters
@@ -62,6 +63,7 @@ rejectAction(id)           → HITL reject
 ### 3. Frontend Hooks (L1)
 
 **Files Created:**
+
 ```
 src/hooks/
 ├── useEntities.ts         # Entity data + loading states
@@ -70,6 +72,7 @@ src/hooks/
 ```
 
 **Usage:**
+
 ```typescript
 const { entities, loading } = useEntities({ type: "account" });
 const { insights, dismiss } = useInsights();
@@ -78,14 +81,14 @@ const { actions, approve, reject } = usePendingActions();
 
 ### 4. UI Components Updated
 
-| Page | Status | Data Source |
-|------|--------|-------------|
-| AccountsPage | ✅ Bound | Real API + hooks |
-| IntelligencePage | ✅ Bound | Real API + hooks |
-| DashboardPage | ⚠️ Mock | WorkspaceScreen (demo) |
-| TasksPage | ✅ Mock | Static (needs tasks API) |
-| CalendarPage | ✅ Mock | Static (needs calendar API) |
-| SettingsPage | ✅ Mock | Static (needs settings API) |
+| Page             | Status   | Data Source                 |
+| ---------------- | -------- | --------------------------- |
+| AccountsPage     | ✅ Bound | Real API + hooks            |
+| IntelligencePage | ✅ Bound | Real API + hooks            |
+| DashboardPage    | ⚠️ Mock  | WorkspaceScreen (demo)      |
+| TasksPage        | ✅ Mock  | Static (needs tasks API)    |
+| CalendarPage     | ✅ Mock  | Static (needs calendar API) |
+| SettingsPage     | ✅ Mock  | Static (needs settings API) |
 
 ---
 
@@ -152,28 +155,31 @@ const { actions, approve, reject } = usePendingActions();
 ## 🎯 Binding Status by Component
 
 ### Fully Bound (Real Data)
-| Component | Binding | Status |
-|-----------|---------|--------|
-| entity_360 view | SQL → API → Hook | ✅ Complete |
-| Accounts list | Hook → UI | ✅ Complete |
-| Health badges | entity.health_score | ✅ Complete |
+
+| Component           | Binding                   | Status      |
+| ------------------- | ------------------------- | ----------- |
+| entity_360 view     | SQL → API → Hook          | ✅ Complete |
+| Accounts list       | Hook → UI                 | ✅ Complete |
+| Health badges       | entity.health_score       | ✅ Complete |
 | Completeness badges | entity.completeness_score | ✅ Complete |
-| Insights list | Hook → UI | ✅ Complete |
-| Insight stats | API → Badge counts | ✅ Complete |
+| Insights list       | Hook → UI                 | ✅ Complete |
+| Insight stats       | API → Badge counts        | ✅ Complete |
 
 ### Partially Bound (Mock Data)
-| Component | Binding | Status |
-|-----------|---------|--------|
-| WorkspaceScreen | Static demo data | ⚠️ Needs wiring |
-| Tasks | No tasks table yet | ⚠️ Needs API |
-| Calendar | No events table yet | ⚠️ Needs API |
-| Settings | Static config | ⚠️ Needs API |
+
+| Component       | Binding             | Status          |
+| --------------- | ------------------- | --------------- |
+| WorkspaceScreen | Static demo data    | ⚠️ Needs wiring |
+| Tasks           | No tasks table yet  | ⚠️ Needs API    |
+| Calendar        | No events table yet | ⚠️ Needs API    |
+| Settings        | Static config       | ⚠️ Needs API    |
 
 ---
 
 ## 🚀 To Complete Full Binding
 
 ### Option 1: Deploy What We Have
+
 ```bash
 # 1. Run SQL migration in Supabase
 cat sql-migrations/028_entity_360_view.sql | psql $DATABASE_URL
@@ -187,6 +193,7 @@ wrangler pages deploy dist
 ```
 
 ### Option 2: Add Remaining APIs
+
 ```typescript
 // Add to src/lib/api/
 - tasks.ts      # Task management
@@ -196,7 +203,9 @@ wrangler pages deploy dist
 ```
 
 ### Option 3: Wire WorkspaceScreen
+
 The WorkspaceScreen shows mock domain views. To wire it:
+
 1. Create `useDomainView()` hook
 2. Query entity_360 by role
 3. Transform data for each domain

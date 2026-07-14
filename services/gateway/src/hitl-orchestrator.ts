@@ -1,15 +1,15 @@
 /**
  * HITL Orchestrator — Human-In-The-Loop coordination
- * 
+ *
  * Maps to OODA Loop phases:
  * - Observe (Step 1): Capture human intent + context
  * - Orient (Step 2): AI generates proposal with reasoning
  * - Decide (Step 3-4): Human approves/rejects + learns
  * - Act (Step 5): Execute approved action
  * - Learn (Step 6): Capture results + feedback for evolution
- * 
+ *
  * Flow: Human Request → AI Proposes → Human Approves → Execution → Learning
- * 
+ *
  * This service orchestrates the complete HITL lifecycle:
  * 1. OBSERVE: Capture human intent from UI/API
  * 2. ORIENT: Send to Intelligence for AI proposal generation
@@ -19,8 +19,8 @@
  * 6. LEARN: Capture results + feedback for platform evolution
  */
 
-import { nanoid } from 'nanoid';
-import type { Context } from 'hono';
+import { nanoid } from "nanoid";
+import type { Context } from "hono";
 
 export interface HITLRequest {
   id: string;
@@ -29,7 +29,7 @@ export interface HITLRequest {
   intent: string;
   context: Record<string, any>;
   metadata: {
-    source: 'ui' | 'api' | 'webhook' | 'signal';
+    source: "ui" | "api" | "webhook" | "signal";
     timestamp: number;
     requestId: string;
   };
@@ -43,7 +43,7 @@ export interface AIProposal {
     type: string;
     parameters: Record<string, any>;
     expectedOutcome: string;
-    riskLevel: 'low' | 'medium' | 'high' | 'critical';
+    riskLevel: "low" | "medium" | "high" | "critical";
   };
   alternatives?: Array<{
     action: string;
@@ -59,14 +59,14 @@ export interface HumanApproval {
   userId: string;
   approved: boolean;
   feedback?: string;
-  modifications?: Partial<AIProposal['proposedAction']>;
+  modifications?: Partial<AIProposal["proposedAction"]>;
   approvedAt: number;
 }
 
 export interface ExecutionResult {
   id: string;
   approvalId: string;
-  status: 'pending' | 'running' | 'success' | 'failed';
+  status: "pending" | "running" | "success" | "failed";
   output?: Record<string, any>;
   error?: string;
   executedAt?: number;
@@ -83,15 +83,15 @@ export class HITLOrchestrator {
 
   /**
    * Step 1 (OBSERVE): Capture human intent + context
-   * 
+   *
    * This is the Observe phase of the OODA loop.
    * We capture what the human is asking and the context in which they're asking it.
    * The signal is now observed; next phase is orientation.
    */
   async captureIntent(c: Context, intent: string): Promise<HITLRequest> {
-    const tenantId = c.get('x-tenant-id');
-    const userId = c.get('user-id');
-    const requestId = c.get('x-request-id');
+    const tenantId = c.get("x-tenant-id");
+    const userId = c.get("user-id");
+    const requestId = c.get("x-request-id");
 
     const request: HITLRequest = {
       id: nanoid(),
@@ -99,12 +99,12 @@ export class HITLOrchestrator {
       userId,
       intent,
       context: {
-        workspace: c.get('workspace'),
-        department: c.get('department'),
-        entity: c.get('entity'),
+        workspace: c.get("workspace"),
+        department: c.get("department"),
+        entity: c.get("entity"),
       },
       metadata: {
-        source: c.req.header('x-intent-source') as any || 'api',
+        source: (c.req.header("x-intent-source") as any) || "api",
         timestamp: Date.now(),
         requestId,
       },
@@ -118,7 +118,7 @@ export class HITLOrchestrator {
 
   /**
    * Step 2 (ORIENT): Send to Intelligence for AI proposal generation
-   * 
+   *
    * This is the Orient phase of the OODA loop.
    * We assemble context (memory, knowledge, workspace state) and send to Intelligence.
    * Intelligence generates reasoning + proposal with alternatives and confidence scores.
@@ -129,12 +129,12 @@ export class HITLOrchestrator {
 
     // Call Intelligence service via queue/RPC
     const response = await intelligence.fetch(
-      new Request('https://intelligence.internal/propose', {
-        method: 'POST',
+      new Request("https://intelligence.internal/propose", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'x-tenant-id': request.tenantId,
-          'x-request-id': request.metadata.requestId,
+          "Content-Type": "application/json",
+          "x-tenant-id": request.tenantId,
+          "x-request-id": request.metadata.requestId,
         },
         body: JSON.stringify({
           hitlRequestId: request.id,
@@ -155,7 +155,7 @@ export class HITLOrchestrator {
 
   /**
    * Step 3-4 (DECIDE): Wait for human approval/rejection
-   * 
+   *
    * This is the Decide phase of the OODA loop.
    * We wait for the human to approve, reject, or modify the proposal.
    * The human's decision determines whether execution happens (and how).
@@ -184,7 +184,7 @@ export class HITLOrchestrator {
 
   /**
    * Handle human approval submission (DECIDE phase continues)
-   * 
+   *
    * Captures the human's decision: approved/rejected/modified.
    * Also captures their reasoning (feedback) — this is critical for learning.
    */
@@ -212,7 +212,7 @@ export class HITLOrchestrator {
 
   /**
    * Step 5 (ACT): Execute approved action
-   * 
+   *
    * This is the Act phase of the OODA loop.
    * We execute the action the human approved (or modified).
    * Execution is deterministic once the decision is made.
@@ -229,15 +229,15 @@ export class HITLOrchestrator {
       return {
         id: nanoid(),
         approvalId: approval.id,
-        status: 'failed',
-        error: 'Proposal was rejected',
+        status: "failed",
+        error: "Proposal was rejected",
       };
     }
 
     const executionResult: ExecutionResult = {
       id: nanoid(),
       approvalId: approval.id,
-      status: 'pending',
+      status: "pending",
     };
 
     // Store execution record
@@ -245,22 +245,21 @@ export class HITLOrchestrator {
 
     try {
       // Update status to running
-      executionResult.status = 'running';
-      await this.db.updateExecution(executionResult.id, { status: 'running' });
+      executionResult.status = "running";
+      await this.db.updateExecution(executionResult.id, { status: "running" });
 
       // Execute the proposed action
       const action = approval.modifications || proposal.proposedAction;
       const output = await this.executeAction(action);
 
       // Update execution with results
-      executionResult.status = 'success';
+      executionResult.status = "success";
       executionResult.output = output;
       executionResult.executedAt = Date.now();
       await this.db.updateExecution(executionResult.id, executionResult);
-
     } catch (error) {
       // Handle execution error
-      executionResult.status = 'failed';
+      executionResult.status = "failed";
       executionResult.error = String(error);
       executionResult.executedAt = Date.now();
       await this.db.updateExecution(executionResult.id, executionResult);
@@ -277,13 +276,13 @@ export class HITLOrchestrator {
 
     // Route to appropriate service based on action type
     switch (type) {
-      case 'send_email':
+      case "send_email":
         return this.executeEmailAction(parameters);
-      case 'create_task':
+      case "create_task":
         return this.executeTaskAction(parameters);
-      case 'update_record':
+      case "update_record":
         return this.executeUpdateAction(parameters);
-      case 'trigger_workflow':
+      case "trigger_workflow":
         return this.executeTriggerAction(parameters);
       default:
         throw new Error(`Unknown action type: ${type}`);
@@ -312,24 +311,24 @@ export class HITLOrchestrator {
 
   /**
    * Step 6 (LEARN): Capture results + feedback for platform evolution
-   * 
+   *
    * This is the Learning/Evolve phase (HOME model).
    * Each HITL cycle produces data:
    * - Human's intent + context (what we observed)
    * - AI's proposal + reasoning (how we oriented)
    * - Human's decision + feedback (what we decided)
    * - Execution results (what we acted on)
-   * 
+   *
    * This data feeds back into:
    * - Knowledge base (semantic learning)
    * - Memory systems (context modeling)
    * - Signals (pattern detection)
    * - Agent decision models (outcome-based learning)
-   * 
+   *
    * The loop is complete. The next request benefits from this learning.
    * The platform evolves as the user's needs change.
    */
-  
+
   /**
    * Get complete HITL flow state
    */
@@ -349,14 +348,14 @@ export class HITLOrchestrator {
   }
 
   private getStage(request: any, proposal: any, approval: any, execution: any): string {
-    if (!request) return 'invalid';
-    if (!proposal) return 'generating-proposal';
-    if (!approval) return 'waiting-approval';
-    if (!approval.approved) return 'rejected';
-    if (!execution) return 'pending-execution';
-    if (execution.status === 'running') return 'executing';
-    if (execution.status === 'success') return 'completed';
-    return 'failed';
+    if (!request) return "invalid";
+    if (!proposal) return "generating-proposal";
+    if (!approval) return "waiting-approval";
+    if (!approval.approved) return "rejected";
+    if (!execution) return "pending-execution";
+    if (execution.status === "running") return "executing";
+    if (execution.status === "success") return "completed";
+    return "failed";
   }
 }
 
@@ -369,19 +368,19 @@ export function createHITLRoutes() {
      * POST /hitl/request
      * Capture human intent
      */
-    'POST /hitl/request': async (c: Context, orchestrator: HITLOrchestrator) => {
+    "POST /hitl/request": async (c: Context, orchestrator: HITLOrchestrator) => {
       const { intent } = await c.req.json();
       const request = await orchestrator.captureIntent(c, intent);
 
       // Generate proposal asynchronously
       orchestrator.generateProposal(request).catch((err) => {
-        console.error('[HITL] Proposal generation failed:', err);
+        console.error("[HITL] Proposal generation failed:", err);
       });
 
       return c.json({
         requestId: request.id,
-        status: 'intent-captured',
-        message: 'AI is generating proposal...',
+        status: "intent-captured",
+        message: "AI is generating proposal...",
       });
     },
 
@@ -389,8 +388,10 @@ export function createHITLRoutes() {
      * GET /hitl/request/:id/state
      * Get current flow state
      */
-    'GET /hitl/request/:id/state': async (c: Context, orchestrator: HITLOrchestrator) => {
-      const state = await orchestrator.getFlowState((String(String(c.req.param('id') || '') || '') || ''));
+    "GET /hitl/request/:id/state": async (c: Context, orchestrator: HITLOrchestrator) => {
+      const state = await orchestrator.getFlowState(
+        String(String(c.req.param("id") || "") || "") || ""
+      );
       return c.json(state);
     },
 
@@ -398,12 +399,12 @@ export function createHITLRoutes() {
      * POST /hitl/approval/:proposalId
      * Submit human approval/rejection
      */
-    'POST /hitl/approval/:proposalId': async (c: Context, orchestrator: HITLOrchestrator) => {
+    "POST /hitl/approval/:proposalId": async (c: Context, orchestrator: HITLOrchestrator) => {
       const { approved, feedback, modifications } = await c.req.json();
-      const userId = c.get('user-id');
+      const userId = c.get("user-id");
 
       const approval = await orchestrator.submitApproval(
-        (String(String(c.req.param('proposalId') || '') || '') || ''),
+        String(String(c.req.param("proposalId") || "") || "") || "",
         userId,
         approved,
         feedback,
@@ -413,14 +414,14 @@ export function createHITLRoutes() {
       if (approved) {
         // Execute asynchronously
         orchestrator.executeApprovedAction(approval).catch((err) => {
-          console.error('[HITL] Execution failed:', err);
+          console.error("[HITL] Execution failed:", err);
         });
       }
 
       return c.json({
         approvalId: approval.id,
-        status: approved ? 'approved-executing' : 'rejected',
-        message: approved ? 'Action is executing...' : 'Action was rejected',
+        status: approved ? "approved-executing" : "rejected",
+        message: approved ? "Action is executing..." : "Action was rejected",
       });
     },
   };

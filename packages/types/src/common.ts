@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // API Response wrapper
 export const ApiResponseSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>

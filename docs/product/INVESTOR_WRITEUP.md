@@ -11,19 +11,19 @@ Last Verified: 2026-07-12
 
 Every business runs on 5–200 tools. Nobody has a single view. The human becomes the integration layer.
 
-| Metric | Value |
-|--------|-------|
-| Time wasted per person per day on data gathering | 2–4 hours |
-| Annual cost per CSM ($80/hr fully loaded) | $62,000 |
-| Team of 10 CSMs annual waste | $620,000 |
-| Consumers who see AI data collection as a threat | 82% |
-| Enterprises requiring human oversight of AI | 76% |
-| CSMs who check 8+ tools to understand one account | ~70% |
-| Founders who use AI only for low-risk work (the "quiet demotion") | ~80% |
-| Global CS software market (2026) | $16.5B |
-| Global operational intelligence market | $47B |
-| Addressable MSMEs in India alone | 63M+ |
-| Free zone enterprises in UAE alone | 200K+ |
+| Metric                                                            | Value     |
+| ----------------------------------------------------------------- | --------- |
+| Time wasted per person per day on data gathering                  | 2–4 hours |
+| Annual cost per CSM ($80/hr fully loaded)                         | $62,000   |
+| Team of 10 CSMs annual waste                                      | $620,000  |
+| Consumers who see AI data collection as a threat                  | 82%       |
+| Enterprises requiring human oversight of AI                       | 76%       |
+| CSMs who check 8+ tools to understand one account                 | ~70%      |
+| Founders who use AI only for low-risk work (the "quiet demotion") | ~80%      |
+| Global CS software market (2026)                                  | $16.5B    |
+| Global operational intelligence market                            | $47B      |
+| Addressable MSMEs in India alone                                  | 63M+      |
+| Free zone enterprises in UAE alone                                | 200K+     |
 
 **The structural problem is not a productivity issue. It is an operating model issue.** Every existing tool solves one piece. None connects the pieces. The human shuttles context between tools. The human re-explains context to AI every session. The human holds the full picture — and if the human leaves, the picture leaves with them.
 
@@ -116,30 +116,30 @@ IntegrateWise connects every tool a business uses into one intelligent system. I
 
 ### Total Addressable Market
 
-| Segment | TAM | Penetration Target (Year 3) |
-|---------|-----|---------------------------|
-| India SMB (MSMEs) | 63M+ | 0.01% = 6,300 accounts |
-| UAE Free Zone Enterprises | 200K+ | 5% = 10,000 accounts |
-| Enterprise SaaS (Global) | 50,000+ companies | 2% = 1,000 accounts |
-| **Total addressable** | **$47B+** | |
+| Segment                   | TAM               | Penetration Target (Year 3) |
+| ------------------------- | ----------------- | --------------------------- |
+| India SMB (MSMEs)         | 63M+              | 0.01% = 6,300 accounts      |
+| UAE Free Zone Enterprises | 200K+             | 5% = 10,000 accounts        |
+| Enterprise SaaS (Global)  | 50,000+ companies | 2% = 1,000 accounts         |
+| **Total addressable**     | **$47B+**         |                             |
 
 ### Serviceable Addressable Market (Year 1-2)
 
-| Segment | Starting Price | First Connectors | Revenue Target (Month 4) |
-|---------|---------------|------------------|--------------------------|
-| India SMB | ₹999/mo | WhatsApp + Tally + Razorpay | $5K MRR |
-| UAE FZE | $49/mo | WhatsApp + Zoho Books + Stripe | $5K MRR |
-| Enterprise | $299/mo | Salesforce + Zendesk + Stripe | $3.5K MRR |
-| **Combined** | | | **$13.5K MRR** |
+| Segment      | Starting Price | First Connectors               | Revenue Target (Month 4) |
+| ------------ | -------------- | ------------------------------ | ------------------------ |
+| India SMB    | ₹999/mo        | WhatsApp + Tally + Razorpay    | $5K MRR                  |
+| UAE FZE      | $49/mo         | WhatsApp + Zoho Books + Stripe | $5K MRR                  |
+| Enterprise   | $299/mo        | Salesforce + Zendesk + Stripe  | $3.5K MRR                |
+| **Combined** |                |                                | **$13.5K MRR**           |
 
 ### Distribution Channels
 
-| Market | Channel |
-|--------|---------|
-| India SMB | CA networks, WhatsApp groups, YouTube Hindi content |
-| UAE FZE | Free zone authorities, LinkedIn, coworking spaces |
-| Enterprise | Founder-led demos, content marketing, MuleSoft partner channel |
-| MuleSoft/iPaaS | MuleSoft community, Dreamforce, partner network |
+| Market         | Channel                                                        |
+| -------------- | -------------------------------------------------------------- |
+| India SMB      | CA networks, WhatsApp groups, YouTube Hindi content            |
+| UAE FZE        | Free zone authorities, LinkedIn, coworking spaces              |
+| Enterprise     | Founder-led demos, content marketing, MuleSoft partner channel |
+| MuleSoft/iPaaS | MuleSoft community, Dreamforce, partner network                |
 
 ### Why This Market, Why Now
 
@@ -154,15 +154,15 @@ IntegrateWise connects every tool a business uses into one intelligent system. I
 
 ### Revenue Model: Per-Seat SaaS with Three AI Tiers
 
-| | Starter | Growth | Command |
-|---|---------|--------|---------|
-| **India** | ₹999/mo | ₹2,999/mo | ₹7,999/mo |
-| **UAE** | $49/mo | $99/mo | $199/mo |
-| **Enterprise** | $299/mo | $999/mo | Custom |
-| **AI Tier** | No AI (data + dashboards) | AI observes + suggests | AI proposes + learns (TruthLayer) |
-| **Entities** | 50-100 | 500 | 2,000+ |
-| **Connectors** | 3 | 5-10 | 10+ |
-| **Sync Frequency** | 4h | 1h | 15min |
+|                    | Starter                   | Growth                 | Command                           |
+| ------------------ | ------------------------- | ---------------------- | --------------------------------- |
+| **India**          | ₹999/mo                   | ₹2,999/mo              | ₹7,999/mo                         |
+| **UAE**            | $49/mo                    | $99/mo                 | $199/mo                           |
+| **Enterprise**     | $299/mo                   | $999/mo                | Custom                            |
+| **AI Tier**        | No AI (data + dashboards) | AI observes + suggests | AI proposes + learns (TruthLayer) |
+| **Entities**       | 50-100                    | 500                    | 2,000+                            |
+| **Connectors**     | 3                         | 5-10                   | 10+                               |
+| **Sync Frequency** | 4h                        | 1h                     | 15min                             |
 
 **Annual:** 20% discount (2 months free)
 
@@ -189,6 +189,7 @@ IntegrateWise connects every tool a business uses into one intelligent system. I
 **No competitor has approval-gated AI memory.**
 
 ChatGPT, Gemini, Copilot, Mem0 — all let AI write to memory automatically. IntegrateWise is the only system where:
+
 - AI proposes → Triage Bot processes → Human approves → Only then enters knowledge memory
 - Any AI reads from verified knowledge. Nothing writes without approval.
 - Full audit trail. Source attribution. Confidence scoring.
@@ -200,6 +201,7 @@ This is the architectural moat. Once an organization accumulates verified knowle
 **150+ entity types. 12 department schemas. 11 industry overlays. Adaptive schema.**
 
 The Spine is not a database — it is a living, permanent record that:
+
 - Survives model switches, provider changes, and session boundaries
 - Carries source attribution on every data point
 - Resolves entities across 70+ tools into one canonical representation
@@ -212,6 +214,7 @@ The longer IntegrateWise runs, the more valuable the Spine becomes. This is a co
 **One protocol. All tools. All directions. Normalize Once, Render Anywhere.**
 
 Model Context Protocol is emerging as the universal connector standard. IntegrateWise is built on MCP from day one:
+
 - Inbound: All tools feed the Spine through MCP
 - Outbound: Governed writebacks through MCP
 - No proprietary adapter layer. No translation overhead.
@@ -223,6 +226,7 @@ As MCP adoption grows, IntegrateWise's architectural advantage compounds.
 **IntegrateWise owns the memory. The customer owns the execution.**
 
 By not hosting execution infrastructure (agents, workflow runners), IntegrateWise:
+
 - Avoids the cost structure customers won't pay for (they already own n8n, Zapier, Agent Zero)
 - Sits upstream of execution — feeding intelligence to the customer's existing stack
 - Can serve any industry, any tool stack, any execution environment
@@ -233,6 +237,7 @@ By not hosting execution infrastructure (agents, workflow runners), IntegrateWis
 **Same product. Any industry. Any role. Any tool stack.**
 
 Unlike Gainsight (CS-only), Segment (marketing-only), or internal builds (custom per team), IntegrateWise works for:
+
 - SaaS CSMs managing accounts
 - Indian CAs managing clients
 - Dubai FZE founders running businesses
@@ -269,15 +274,15 @@ The universal architecture means one product serves multiple massive markets —
 
 ### Versus Each Competitor
 
-| Dimension | IntegrateWise | Gainsight/Totango | CDPs | Internal Builds | ChatGPT/Copilot |
-|-----------|---------------|-------------------|------|-----------------|-----------------|
-| Industry | Any | CS-only | Marketing-only | Custom | Any (but no context) |
-| AI memory | Approval-gated (TruthLayer) | Rules only | No | No | Auto-written (guesses) |
-| Connectors | 70+ | ~30 | Varies | 0 | 0 (manual upload) |
-| Context | Data + conversations + knowledge | CRM data only | Marketing data | Whatever is built | Session-based |
-| Evidence | Every insight has evidence chain | Rule triggers | No | No | Confident but unverifiable |
-| Price | ₹999–$999/mo | $2,500+/mo | $1,000+/mo | Engineering cost | $20–$200/mo |
-| Governance | Full audit trail, HITL | Basic | None | Varies | None |
+| Dimension  | IntegrateWise                    | Gainsight/Totango | CDPs           | Internal Builds   | ChatGPT/Copilot            |
+| ---------- | -------------------------------- | ----------------- | -------------- | ----------------- | -------------------------- |
+| Industry   | Any                              | CS-only           | Marketing-only | Custom            | Any (but no context)       |
+| AI memory  | Approval-gated (TruthLayer)      | Rules only        | No             | No                | Auto-written (guesses)     |
+| Connectors | 70+                              | ~30               | Varies         | 0                 | 0 (manual upload)          |
+| Context    | Data + conversations + knowledge | CRM data only     | Marketing data | Whatever is built | Session-based              |
+| Evidence   | Every insight has evidence chain | Rule triggers     | No             | No                | Confident but unverifiable |
+| Price      | ₹999–$999/mo                     | $2,500+/mo        | $1,000+/mo     | Engineering cost  | $20–$200/mo                |
+| Governance | Full audit trail, HITL           | Basic             | None           | Varies            | None                       |
 
 ### Why Incumbents Won't Build This
 
@@ -298,33 +303,33 @@ The universal architecture means one product serves multiple massive markets —
 
 ### What's Built and Live (as of July 2026)
 
-| Capability | Status |
-|------------|--------|
-| 70+ connectors across 13 categories | ✅ Live |
-| 8-stage data processing pipeline | ✅ Live |
-| Entity resolution with HITL merge | ✅ Live |
-| Entity 360 (6 layers, < 200ms) | ✅ Live |
-| 10 AI triggers with evidence | ✅ Live |
-| TruthLayer (approval-gated memory) | ✅ Live |
-| Governed Proposal lifecycle | ✅ Live |
-| Canonical Handoff Contract | ✅ Live |
-| 20 products across 3 surfaces | ✅ Live |
-| 12 department views | ✅ Live |
-| 6 services deployed globally (Cloudflare) | ✅ Live |
+| Capability                                    | Status  |
+| --------------------------------------------- | ------- |
+| 70+ connectors across 13 categories           | ✅ Live |
+| 8-stage data processing pipeline              | ✅ Live |
+| Entity resolution with HITL merge             | ✅ Live |
+| Entity 360 (6 layers, < 200ms)                | ✅ Live |
+| 10 AI triggers with evidence                  | ✅ Live |
+| TruthLayer (approval-gated memory)            | ✅ Live |
+| Governed Proposal lifecycle                   | ✅ Live |
+| Canonical Handoff Contract                    | ✅ Live |
+| 20 products across 3 surfaces                 | ✅ Live |
+| 12 department views                           | ✅ Live |
+| 6 services deployed globally (Cloudflare)     | ✅ Live |
 | Multi-market pricing (India, UAE, Enterprise) | ✅ Live |
 
 ### Traction Metrics (Template — fill with actuals)
 
-| Metric | Target | Actual |
-|--------|--------|--------|
-| MRR | $13.5K by week 16 | ___ |
-| Paying customers | 50 by month 6 | ___ |
-| Connector activations | 200 by month 6 | ___ |
-| DAU/MAU ratio | 60%+ | ___ |
-| NPS | 50+ | ___ |
-| QBR prep time reduction | 80%+ | ___ |
-| Churn prediction accuracy | 2x improvement | ___ |
-| Design partner DAU | 89% within 2 weeks | ___ |
+| Metric                    | Target             | Actual |
+| ------------------------- | ------------------ | ------ |
+| MRR                       | $13.5K by week 16  | \_\_\_ |
+| Paying customers          | 50 by month 6      | \_\_\_ |
+| Connector activations     | 200 by month 6     | \_\_\_ |
+| DAU/MAU ratio             | 60%+               | \_\_\_ |
+| NPS                       | 50+                | \_\_\_ |
+| QBR prep time reduction   | 80%+               | \_\_\_ |
+| Churn prediction accuracy | 2x improvement     | \_\_\_ |
+| Design partner DAU        | 89% within 2 weeks | \_\_\_ |
 
 ### Key Proof Points
 
@@ -346,6 +351,7 @@ The universal architecture means one product serves multiple massive markets —
 - **The moment:** An $8M account went red. Everyone else gave up. Nirmal built the Adaptive Spine to save it. Connected dots across 14 tools. Saved $8M. Realized: "This is not my problem. This is everyone's problem."
 
 **Why this founder for this problem:**
+
 - The CSM knew what needed to exist
 - The architect knew how to build it
 - Every architectural principle, best practice, and security policy from enterprise integration is embedded in IntegrateWise by default — not bolted on
@@ -358,30 +364,30 @@ The universal architecture means one product serves multiple massive markets —
 
 ### Seed Round Allocation (Illustrative)
 
-| Category | Allocation | Purpose |
-|----------|------------|---------|
-| **Engineering** | 45% | Core platform, connectors, AI/ML, TruthLayer, security |
-| **Go-to-Market** | 25% | Founder-led sales, content marketing, design partner program, community building |
-| **Infrastructure** | 15% | Cloudflare costs, AI inference, monitoring, compliance (SOC 2) |
-| **Operations** | 10% | Legal, accounting, office, tools |
-| **Reserve** | 5% | Contingency |
+| Category           | Allocation | Purpose                                                                          |
+| ------------------ | ---------- | -------------------------------------------------------------------------------- |
+| **Engineering**    | 45%        | Core platform, connectors, AI/ML, TruthLayer, security                           |
+| **Go-to-Market**   | 25%        | Founder-led sales, content marketing, design partner program, community building |
+| **Infrastructure** | 15%        | Cloudflare costs, AI inference, monitoring, compliance (SOC 2)                   |
+| **Operations**     | 10%        | Legal, accounting, office, tools                                                 |
+| **Reserve**        | 5%         | Contingency                                                                      |
 
 ### Engineering Breakdown
 
-| Area | Focus |
-|------|-------|
-| Core Platform | Spine, Normalizer, Entity 360, Memory layers |
-| AI/ML | Twin Trigger Engine, TruthLayer triage bot, confidence scoring |
-| Connectors | Expand from 70 to 150+ connectors, deeper field mapping |
-| Security | SOC 2 Type II certification, SSO, audit trail enhancements |
+| Area          | Focus                                                           |
+| ------------- | --------------------------------------------------------------- |
+| Core Platform | Spine, Normalizer, Entity 360, Memory layers                    |
+| AI/ML         | Twin Trigger Engine, TruthLayer triage bot, confidence scoring  |
+| Connectors    | Expand from 70 to 150+ connectors, deeper field mapping         |
+| Security      | SOC 2 Type II certification, SSO, audit trail enhancements      |
 | Handoff Layer | Adapter expansion (LangGraph, n8n, Zapier), async state machine |
 
 ### Go-to-Market Breakdown
 
-| Phase | Focus |
-|-------|-------|
-| M1-3 | Founder-led sales, personal onboarding, design partner program |
-| M4-6 | Content marketing launch, community building, first case studies |
+| Phase | Focus                                                                             |
+| ----- | --------------------------------------------------------------------------------- |
+| M1-3  | Founder-led sales, personal onboarding, design partner program                    |
+| M4-6  | Content marketing launch, community building, first case studies                  |
 | M7-12 | Scale through CA networks (India), free zone partnerships (UAE), MuleSoft channel |
 
 ---
@@ -482,28 +488,29 @@ The universal architecture means one product serves multiple massive markets —
 
 ## 15. KEY RISKS AND MITIGATIONS
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|-----------|--------|------------|
-| Slow enterprise sales cycle | High | Medium | Multi-market approach — India/UAE provide faster revenue |
-| Cloudflare dependency | Low | High | Cloudflare is well-funded, growing, and strategic. Migration path exists if needed. |
-| AI inference costs | Medium | Medium | Tiered AI (No AI → Basic → Full) controls cost. TruthLayer caches verified knowledge. |
-| Connector maintenance | Medium | Low | Nango partnership handles OAuth lifecycle. Community connectors reduce maintenance burden. |
-| Competitive response from Gainsight/Salesforce | Medium | Medium | Speed advantage — they can't rebuild their architecture. TruthLayer is 12+ months ahead. |
-| Security breach | Low | Critical | SOC 2 Type II in progress. RLS at database level. Every action audit-logged. |
+| Risk                                           | Likelihood | Impact   | Mitigation                                                                                 |
+| ---------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------ |
+| Slow enterprise sales cycle                    | High       | Medium   | Multi-market approach — India/UAE provide faster revenue                                   |
+| Cloudflare dependency                          | Low        | High     | Cloudflare is well-funded, growing, and strategic. Migration path exists if needed.        |
+| AI inference costs                             | Medium     | Medium   | Tiered AI (No AI → Basic → Full) controls cost. TruthLayer caches verified knowledge.      |
+| Connector maintenance                          | Medium     | Low      | Nango partnership handles OAuth lifecycle. Community connectors reduce maintenance burden. |
+| Competitive response from Gainsight/Salesforce | Medium     | Medium   | Speed advantage — they can't rebuild their architecture. TruthLayer is 12+ months ahead.   |
+| Security breach                                | Low        | Critical | SOC 2 Type II in progress. RLS at database level. Every action audit-logged.               |
 
 ---
 
 ## 16. COMPARABLES
 
-| Company | Category | ARR at Seed | ARR at Series A | Multiple |
-|---------|----------|-------------|-----------------|----------|
-| Gainsight | CS Platform | $2M | $20M | 10x |
-| Segment | CDP | $1M | $15M | 15x |
-| Retool | Internal tools | $1M | $10M | 10x |
-| Notion | Knowledge workspace | $3M | $30M | 10x |
-| Linear | Dev tooling | $1M | $10M | 10x |
+| Company   | Category            | ARR at Seed | ARR at Series A | Multiple |
+| --------- | ------------------- | ----------- | --------------- | -------- |
+| Gainsight | CS Platform         | $2M         | $20M            | 10x      |
+| Segment   | CDP                 | $1M         | $15M            | 15x      |
+| Retool    | Internal tools      | $1M         | $10M            | 10x      |
+| Notion    | Knowledge workspace | $3M         | $30M            | 10x      |
+| Linear    | Dev tooling         | $1M         | $10M            | 10x      |
 
 **IntegrateWise positioning:**
+
 - Revenue model: Per-seat SaaS (like Gainsight, Notion)
 - Market: Operational intelligence (like Gainsight + Segment combined)
 - Defensibility: TruthLayer moat (unique, no comparable)

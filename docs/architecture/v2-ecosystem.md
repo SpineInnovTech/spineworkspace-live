@@ -1,10 +1,11 @@
 # §E — Ecosystem Architecture & SDK Specification
+
 ## IntegrateWise Continuity Bridge v2.0 — Capability Fabric, Knowledge Protocol, A2A, SDK Variants, Composition Patterns
 
 **Status:** DRAFT v2.0 — Stage 1/2 Deep-Dive  
 **Domain Owner:** Ecosystem Architecture & SDK  
 **Supersedes:** v1.0.1 §5 (MCP Pool), §9 (Discovery), §12.4 (A2A), §18 (Registry), §26 (Template) where conflicting.  
-**Date:** 2026-07-02  
+**Date:** 2026-07-02
 
 ---
 
@@ -69,10 +70,10 @@ Every capability in the ecosystem is a **named, versioned, discoverable action**
  */
 export interface Capability {
   /** Canonical capability ID: `{domain}.{resource}.{action}` */
-  id: string;                 // e.g., "salesforce.opportunity.create"
+  id: string; // e.g., "salesforce.opportunity.create"
 
   /** Semantic version of the capability contract */
-  version: string;            // e.g., "2.1.0"
+  version: string; // e.g., "2.1.0"
 
   /** Human-readable name */
   name: string;
@@ -81,13 +82,13 @@ export interface Capability {
   description: string;
 
   /** The provider that owns this capability */
-  provider: string;           // e.g., "salesforce", "slack", "iw-native"
+  provider: string; // e.g., "salesforce", "slack", "iw-native"
 
   /** Capability tier: L1=read, L2=insight, L3=execute, L4=autonomous */
   level: 1 | 2 | 3 | 4;
 
   /** Required scopes to invoke */
-  scopes: string[];           // e.g., ["read:opportunities", "write:opportunities"]
+  scopes: string[]; // e.g., ["read:opportunities", "write:opportunities"]
 
   /** Input JSON Schema (for validation + UI generation) */
   inputSchema: JSONSchema7;
@@ -96,7 +97,7 @@ export interface Capability {
   outputSchema: JSONSchema7;
 
   /** Governance gate required? */
-  governanceGate: boolean;    // true for L3/L4, false for L1/L2
+  governanceGate: boolean; // true for L3/L4, false for L1/L2
 
   /** Minimum confidence threshold for auto-execution */
   autoExecuteThreshold: number; // 0.85 default for L3, 1.0 (never auto) for L4
@@ -109,9 +110,9 @@ export interface Capability {
 
   /** Deprecation status */
   deprecation?: {
-    deprecatedAt: string;     // ISO date
-    sunsetAt: string;         // ISO date
-    replacement?: string;     // capability ID of replacement
+    deprecatedAt: string; // ISO date
+    sunsetAt: string; // ISO date
+    replacement?: string; // capability ID of replacement
   };
 }
 
@@ -162,11 +163,11 @@ export interface CapabilityInvokeRequest {
 /** Capability invocation response */
 export interface CapabilityInvokeResponse {
   correlationId: string;
-  status: 'success' | 'pending' | 'rejected' | 'error' | 'async';
+  status: "success" | "pending" | "rejected" | "error" | "async";
   result?: unknown;
-  proposalId?: string;        // Present if governance-gated
-  confidence?: number;        // Governance confidence score
-  auditLogId: string;         // Reference to spine_audit_log entry
+  proposalId?: string; // Present if governance-gated
+  confidence?: number; // Governance confidence score
+  auditLogId: string; // Reference to spine_audit_log entry
   executionTimeMs: number;
 }
 ```
@@ -225,7 +226,7 @@ export interface DiscoveryResponse {
   /** Workspace configuration */
   workspace: {
     name: string;
-    plan: 'free' | 'pro' | 'enterprise';
+    plan: "free" | "pro" | "enterprise";
     connectedProviders: string[];
     limits: WorkspaceLimits;
   };
@@ -277,13 +278,13 @@ export interface AgentSummary {
   name: string;
   description: string;
   capabilities: string[];
-  status: 'active' | 'idle' | 'maintenance';
+  status: "active" | "idle" | "maintenance";
 }
 
 export interface KnowledgeSource {
   id: string;
   name: string;
-  type: 'spine' | 'memory' | 'document' | 'connector';
+  type: "spine" | "memory" | "document" | "connector";
   entityTypes: string[];
 }
 ```
@@ -303,21 +304,21 @@ Consumer → Gateway → hermes (queue) → twin-orchestrator (OODA) → govern 
 
 **Detailed Execution Flow:**
 
-| Step | Service | Queue/Binding | Action | Security Boundary |
-|---|---|---|---|---|
-| 1 | `gateway` | N/A | Validate JWT, extract `tenant_id`, assemble `correlationId` | Identity Layer |
-| 2 | `gateway` | `HERMES` (service binding) | Enqueue `CapabilityInvokeRequest` to Hermes | Ingress → Capability |
-| 3 | `hermes` | `ACT_QUEUE` | DO acquires message, checks idempotency key | Capability Layer |
-| 4 | `hermes` | `TWIN_ORCHESTRATOR` (binding) | If L2/L3/L4, route to Twin for OODA | Capability → Continuity |
-| 5 | `twin-orchestrator` | D1 + KV + Vectorize | Orient: assemble Entity360 + Memory + Knowledge | Continuity Layer |
-| 6 | `twin-orchestrator` | `THINK` (binding) | Decide: LLM reasoning, proposal generation | Continuity Layer |
-| 7 | `twin-orchestrator` | `GOVERN` (binding) | Confidence scoring, proposal emission | Governance Layer |
-| 8 | `govern` | D1 `action_proposals` | Gate: ≥0.85 auto, 0.70-0.85 HITL, <0.70 discard | Governance Layer |
-| 9 | `govern` | `ACT_QUEUE` | Approved → enqueue to act | Governance → Provider |
-| 10 | `act` | D1 + outbound adapters | Execute: adapter selection, credential wall, Entity360 injection | Provider Fabric |
-| 11 | `act` | `PIPELINE_QUEUE` | Writeback: result → Pipeline → Spine | Provider → Spine |
-| 12 | `pipeline` | D1 `entities` + `spine_audit_log` | Commit: ONLY writer to Spine | Spine Integrity |
-| 13 | `continuity` | D1 `memory` + KV | Remember: compound into memory tiers | Memory Layer |
+| Step | Service             | Queue/Binding                     | Action                                                           | Security Boundary       |
+| ---- | ------------------- | --------------------------------- | ---------------------------------------------------------------- | ----------------------- |
+| 1    | `gateway`           | N/A                               | Validate JWT, extract `tenant_id`, assemble `correlationId`      | Identity Layer          |
+| 2    | `gateway`           | `HERMES` (service binding)        | Enqueue `CapabilityInvokeRequest` to Hermes                      | Ingress → Capability    |
+| 3    | `hermes`            | `ACT_QUEUE`                       | DO acquires message, checks idempotency key                      | Capability Layer        |
+| 4    | `hermes`            | `TWIN_ORCHESTRATOR` (binding)     | If L2/L3/L4, route to Twin for OODA                              | Capability → Continuity |
+| 5    | `twin-orchestrator` | D1 + KV + Vectorize               | Orient: assemble Entity360 + Memory + Knowledge                  | Continuity Layer        |
+| 6    | `twin-orchestrator` | `THINK` (binding)                 | Decide: LLM reasoning, proposal generation                       | Continuity Layer        |
+| 7    | `twin-orchestrator` | `GOVERN` (binding)                | Confidence scoring, proposal emission                            | Governance Layer        |
+| 8    | `govern`            | D1 `action_proposals`             | Gate: ≥0.85 auto, 0.70-0.85 HITL, <0.70 discard                  | Governance Layer        |
+| 9    | `govern`            | `ACT_QUEUE`                       | Approved → enqueue to act                                        | Governance → Provider   |
+| 10   | `act`               | D1 + outbound adapters            | Execute: adapter selection, credential wall, Entity360 injection | Provider Fabric         |
+| 11   | `act`               | `PIPELINE_QUEUE`                  | Writeback: result → Pipeline → Spine                             | Provider → Spine        |
+| 12   | `pipeline`          | D1 `entities` + `spine_audit_log` | Commit: ONLY writer to Spine                                     | Spine Integrity         |
+| 13   | `continuity`        | D1 `memory` + KV                  | Remember: compound into memory tiers                             | Memory Layer            |
 
 ---
 
@@ -365,7 +366,7 @@ export interface KSPPacket {
   id: string;
 
   /** Protocol version */
-  version: 'ksp/2.0';
+  version: "ksp/2.0";
 
   /** Tenant isolation boundary — HARD GATE */
   tenantId: string;
@@ -394,7 +395,7 @@ export interface KSPPacket {
 
 export interface KSPSource {
   /** Source type */
-  type: 'agent' | 'tool' | 'human' | 'twin' | 'system' | 'connector';
+  type: "agent" | "tool" | "human" | "twin" | "system" | "connector";
 
   /** Source ID (agent ID, user ID, tool ID) */
   id: string;
@@ -411,18 +412,26 @@ export interface KSPSource {
 
 export interface KSPDestination {
   /** Target type */
-  type: 'broadcast' | 'agent' | 'tool' | 'human' | 'twin' | 'memory' | 'spine';
+  type: "broadcast" | "agent" | "tool" | "human" | "twin" | "memory" | "spine";
 
   /** Target ID (for directed packets) */
   id?: string;
 
   /** Scope filter — who can see this packet */
-  visibility: 'personal' | 'work' | 'organization' | 'ai';
+  visibility: "personal" | "work" | "organization" | "ai";
 }
 
 export interface KSPPayload {
   /** Payload type discriminator */
-  type: 'observation' | 'orientation' | 'decision' | 'action_result' | 'memory_fragment' | 'signal' | 'proposal' | 'evidence';
+  type:
+    | "observation"
+    | "orientation"
+    | "decision"
+    | "action_result"
+    | "memory_fragment"
+    | "signal"
+    | "proposal"
+    | "evidence";
 
   /** The actual content — shape depends on type */
   content: unknown;
@@ -434,7 +443,7 @@ export interface KSPPayload {
   confidence: number;
 
   /** References to related Spine entities */
-  entityRefs?: string[];      // SSOC UUIDs
+  entityRefs?: string[]; // SSOC UUIDs
 
   /** References to related packets (lineage) */
   parentPacketIds?: string[];
@@ -442,7 +451,7 @@ export interface KSPPayload {
 
 export interface KSPTiming {
   /** Packet creation time */
-  createdAt: string;          // ISO 8601
+  createdAt: string; // ISO 8601
 
   /** Valid until (for time-bounded knowledge) */
   expiresAt?: string;
@@ -462,10 +471,10 @@ export interface KSPGovernance {
   approvalRequired: boolean;
 
   /** Classification level */
-  classification: 'public' | 'internal' | 'confidential' | 'restricted';
+  classification: "public" | "internal" | "confidential" | "restricted";
 
   /** Data residency requirements */
-  residency?: string;         // e.g., "us-east", "eu-west"
+  residency?: string; // e.g., "us-east", "eu-west"
 }
 ```
 
@@ -521,15 +530,15 @@ export interface KSPGovernance {
 
 ### E.3.4 KSP Security Boundaries
 
-| Boundary | Enforcement | Failure Mode |
-|---|---|---|
-| **Tenant Isolation** | `WHERE tenant_id = ?` on every KSP query | 403 fail-loud |
-| **Visibility Scope** | `personal` < `work` < `organization` < `ai` | Filter silently |
-| **Role Gate** | `minRole` checked against RBAC in `tenants` | 403 if insufficient |
-| **Scope Gate** | `requiredScopes` checked against JWT `scope` claim | 403 if missing |
-| **Classification** | `restricted` → requires `admin` role + approval | Quarantine to staging |
-| **Residency** | Packet rejected if target region mismatch | 422 with reason |
-| **Approval Required** | `approvalRequired: true` → routed to `govern` | HITL queue |
+| Boundary              | Enforcement                                        | Failure Mode          |
+| --------------------- | -------------------------------------------------- | --------------------- |
+| **Tenant Isolation**  | `WHERE tenant_id = ?` on every KSP query           | 403 fail-loud         |
+| **Visibility Scope**  | `personal` < `work` < `organization` < `ai`        | Filter silently       |
+| **Role Gate**         | `minRole` checked against RBAC in `tenants`        | 403 if insufficient   |
+| **Scope Gate**        | `requiredScopes` checked against JWT `scope` claim | 403 if missing        |
+| **Classification**    | `restricted` → requires `admin` role + approval    | Quarantine to staging |
+| **Residency**         | Packet rejected if target region mismatch          | 422 with reason       |
+| **Approval Required** | `approvalRequired: true` → routed to `govern`      | HITL queue            |
 
 ---
 
@@ -604,7 +613,7 @@ export interface A2AIntent {
   agentId: string;
 
   /** Agent type */
-  agentType: 'twin' | 'autonomous' | 'workflow' | 'human';
+  agentType: "twin" | "autonomous" | "workflow" | "human";
 
   /** Tenant isolation */
   tenantId: string;
@@ -614,13 +623,13 @@ export interface A2AIntent {
 
   /** The target capability or entity */
   target: {
-    type: 'capability' | 'entity' | 'memory' | 'projection';
+    type: "capability" | "entity" | "memory" | "projection";
     id: string;
   };
 
   /** What the agent wants to do */
   action: {
-    verb: 'propose' | 'request' | 'inform' | 'query' | 'warn' | 'block';
+    verb: "propose" | "request" | "inform" | "query" | "warn" | "block";
     description: string;
     payload: unknown;
   };
@@ -629,24 +638,24 @@ export interface A2AIntent {
   confidence: number;
 
   /** Priority relative to other intents */
-  priority: 'critical' | 'high' | 'normal' | 'low';
+  priority: "critical" | "high" | "normal" | "low";
 
   /** Time bounds */
   timing: {
     publishedAt: string;
     validUntil?: string;
-    executeAfter?: string;    // Defer execution until this time
+    executeAfter?: string; // Defer execution until this time
   };
 
   /** Dependencies — other intents that must resolve first */
-  dependencies?: string[];    // Intent IDs
+  dependencies?: string[]; // Intent IDs
 
   /** Response to another intent (for threading) */
   inReplyTo?: string;
 
   /** Governance status */
   governance: {
-    status: 'pending' | 'approved' | 'rejected' | 'escalated';
+    status: "pending" | "approved" | "rejected" | "escalated";
     proposalId?: string;
     approvedBy?: string;
     approvedAt?: string;
@@ -654,14 +663,14 @@ export interface A2AIntent {
 }
 
 export type A2AIntentType =
-  | 'cross-sell'           // Sales agent → CS agent: opportunity signal
-  | 'churn-risk'           // CS agent → Sales/Finance: retention alert
-  | 'data-request'         // Any agent → Spine: needs context
-  | 'action-proposal'      // Any agent → Govern: proposes action
-  | 'memory-share'         // Any agent → Memory: shares insight
-  | 'conflict'             // Agent → Agent: detects conflicting intent
-  | 'handoff'              // Agent → Human: needs human intervention
-  | 'sync-request';        // Agent → Connector: trigger sync
+  | "cross-sell" // Sales agent → CS agent: opportunity signal
+  | "churn-risk" // CS agent → Sales/Finance: retention alert
+  | "data-request" // Any agent → Spine: needs context
+  | "action-proposal" // Any agent → Govern: proposes action
+  | "memory-share" // Any agent → Memory: shares insight
+  | "conflict" // Agent → Agent: detects conflicting intent
+  | "handoff" // Agent → Human: needs human intervention
+  | "sync-request"; // Agent → Connector: trigger sync
 
 /**
  * A2A Arbitration Result — produced by the Twin layer when conflicting intents detected.
@@ -669,13 +678,13 @@ export type A2AIntentType =
 export interface A2AArbitration {
   id: string;
   tenantId: string;
-  conflictType: 'resource' | 'priority' | 'dependency' | 'policy';
+  conflictType: "resource" | "priority" | "dependency" | "policy";
   conflictingIntents: string[];
-  resolution: 'merge' | 'sequence' | 'reject' | 'escalate';
+  resolution: "merge" | "sequence" | "reject" | "escalate";
   mergedIntent?: A2AIntent;
-  sequence?: string[];      // Ordered intent IDs
+  sequence?: string[]; // Ordered intent IDs
   reason: string;
-  arbitratedBy: string;     // Twin instance ID
+  arbitratedBy: string; // Twin instance ID
   arbitratedAt: string;
 }
 ```
@@ -739,14 +748,14 @@ export interface A2AArbitration {
 
 ### E.4.4 A2A Security Model
 
-| Threat | Mitigation | Enforcement Point |
-|---|---|---|
-| Agent impersonation | JWT signing + `agent_id` registry | `gateway` + `agent-registry` |
-| Cross-tenant intent leakage | `WHERE tenant_id = ?` on ALL intent queries | All services |
-| Intent flooding | Rate-limit per agent: 100 intents/min | `gateway` + `hermes` |
-| Circular dependencies | Dependency graph validation (DAG check) | `twin-orchestrator` |
-| Priority inversion | `critical` intents bypass normal queue | `hermes` (queue priority) |
-| Unauthorized arbitration | Only `twin-orchestrator` instances may arbitrate | `govern` + RBAC |
+| Threat                      | Mitigation                                       | Enforcement Point            |
+| --------------------------- | ------------------------------------------------ | ---------------------------- |
+| Agent impersonation         | JWT signing + `agent_id` registry                | `gateway` + `agent-registry` |
+| Cross-tenant intent leakage | `WHERE tenant_id = ?` on ALL intent queries      | All services                 |
+| Intent flooding             | Rate-limit per agent: 100 intents/min            | `gateway` + `hermes`         |
+| Circular dependencies       | Dependency graph validation (DAG check)          | `twin-orchestrator`          |
+| Priority inversion          | `critical` intents bypass normal queue           | `hermes` (queue priority)    |
+| Unauthorized arbitration    | Only `twin-orchestrator` instances may arbitrate | `govern` + RBAC              |
 
 ---
 
@@ -790,11 +799,11 @@ The Bridge exposes **five SDK variants** — same underlying contract, different
 // @iw/sdk-full — The complete SDK (workbench + headless)
 // ============================================================
 
-import { IWBridge, WorkbenchUI, TwinPanel } from '@iw/sdk-full';
+import { IWBridge, WorkbenchUI, TwinPanel } from "@iw/sdk-full";
 
 export interface SDKFullConfig {
   /** Bridge endpoint */
-  baseUrl: string;            // default: "https://api.integratewise.ai"
+  baseUrl: string; // default: "https://api.integratewise.ai"
 
   /** Authentication */
   jwt: string;
@@ -803,7 +812,7 @@ export interface SDKFullConfig {
   tenantId?: string;
 
   /** MCP endpoint for AI assistant integration */
-  mcpEndpoint?: string;       // default: "https://mcp.integratewise.ai/v1/mcp"
+  mcpEndpoint?: string; // default: "https://mcp.integratewise.ai/v1/mcp"
 
   /** Enable React UI components */
   enableUI: boolean;
@@ -812,7 +821,7 @@ export interface SDKFullConfig {
   theme?: UIThemeConfig;
 
   /** Real-time transport: 'sse' | 'ws' | 'polling' */
-  realtimeTransport: 'sse' | 'ws' | 'polling';
+  realtimeTransport: "sse" | "ws" | "polling";
 
   /** Maximum reconnect attempts */
   maxReconnects: number;
@@ -862,13 +871,13 @@ export class IWBridgeFull {
 // @iw/sdk-lite — Browser/Node SDK (no UI, with streaming)
 // ============================================================
 
-import { IWBridgeLite } from '@iw/sdk-lite';
+import { IWBridgeLite } from "@iw/sdk-lite";
 
 export interface SDKLiteConfig {
   baseUrl: string;
   jwt: string;
   tenantId?: string;
-  realtimeTransport: 'sse' | 'polling';
+  realtimeTransport: "sse" | "polling";
   cacheEnabled: boolean;
   cacheTtlSeconds: number;
 }
@@ -889,7 +898,7 @@ export class IWBridgeLite {
 // @iw/sdk-content — Content/readonly SDK (smallest interactive)
 // ============================================================
 
-import { IWContentSDK } from '@iw/sdk-content';
+import { IWContentSDK } from "@iw/sdk-content";
 
 export interface SDKContentConfig {
   baseUrl: string;
@@ -912,7 +921,7 @@ export class IWContentSDK {
 // @iw/sdk-minimal — Telemetry + Events only
 // ============================================================
 
-import { IWMinimalSDK } from '@iw/sdk-minimal';
+import { IWMinimalSDK } from "@iw/sdk-minimal";
 
 export interface SDKMinimalConfig {
   baseUrl: string;
@@ -933,14 +942,14 @@ export class IWMinimalSDK {
 // @iw/sdk-headless — Server-side / edge functions
 // ============================================================
 
-import { IWHeadlessSDK } from '@iw/sdk-headless';
+import { IWHeadlessSDK } from "@iw/sdk-headless";
 
 export interface SDKHeadlessConfig {
   baseUrl: string;
   /** API Key (server-side only) OR JWT */
   apiKey?: string;
   jwt?: string;
-  tenantId: string;           // Required for headless
+  tenantId: string; // Required for headless
 }
 
 export class IWHeadlessSDK {
@@ -1127,18 +1136,18 @@ export interface SDKAuth {
 
 ```typescript
 // Third-party app embeds a Bridge-powered widget
-import { IWContentSDK } from '@iw/sdk-content';
+import { IWContentSDK } from "@iw/sdk-content";
 
 const sdk = new IWContentSDK({
-  baseUrl: 'https://api.integratewise.ai',
-  jwt: getTenantJWT(),      // From host app auth
+  baseUrl: "https://api.integratewise.ai",
+  jwt: getTenantJWT(), // From host app auth
 });
 
 // Fetch discovery to learn what's available
 const discovery = await sdk.discover();
 
 // Render a read-only account health widget
-const projection = await sdk.getProjection('cs-health', {
+const projection = await sdk.getProjection("cs-health", {
   accountId: props.accountId,
 });
 
@@ -1152,24 +1161,24 @@ const projection = await sdk.getProjection('cs-health', {
 
 ```typescript
 // Browser extension content script
-import { IWBridgeLite } from '@iw/sdk-lite';
+import { IWBridgeLite } from "@iw/sdk-lite";
 
 const bridge = new IWBridgeLite({
-  baseUrl: 'https://api.integratewise.ai',
-  jwt: await chrome.storage.local.get('iw_jwt'),
-  realtimeTransport: 'sse',
+  baseUrl: "https://api.integratewise.ai",
+  jwt: await chrome.storage.local.get("iw_jwt"),
+  realtimeTransport: "sse",
   cacheEnabled: true,
 });
 
 // Listen for Twin proposals while user browses Salesforce
-bridge.onEvent('twin.proposal', (proposal) => {
+bridge.onEvent("twin.proposal", (proposal) => {
   showInPageNotification(proposal);
 });
 
 // Invoke capability from any page
-bridge.invoke('salesforce.opportunity.update', {
+bridge.invoke("salesforce.opportunity.update", {
   opportunityId: extractIdFromPage(),
-  stage: 'Closed Won',
+  stage: "Closed Won",
 });
 ```
 
@@ -1208,30 +1217,30 @@ function App() {
 
 ```typescript
 // Third-party server receives Bridge webhooks
-import { IWHeadlessSDK } from '@iw/sdk-headless';
+import { IWHeadlessSDK } from "@iw/sdk-headless";
 
 const bridge = new IWHeadlessSDK({
-  baseUrl: 'https://api.integratewise.ai',
+  baseUrl: "https://api.integratewise.ai",
   apiKey: process.env.IW_API_KEY,
   tenantId: process.env.IW_TENANT_ID,
 });
 
 // Webhook handler
-app.post('/webhooks/iw', async (req, res) => {
+app.post("/webhooks/iw", async (req, res) => {
   const event = req.body;
 
   // Verify webhook signature
   verifyWebhookSignature(req);
 
   switch (event.type) {
-    case 'proposal.approved':
-      await bridge.invoke('slack.notify', {
-        channel: '#ops',
+    case "proposal.approved":
+      await bridge.invoke("slack.notify", {
+        channel: "#ops",
         message: `Proposal approved: ${event.proposalId}`,
       });
       break;
 
-    case 'memory.promoted':
+    case "memory.promoted":
       await syncToExternalKB(event.memory);
       break;
   }
@@ -1271,7 +1280,7 @@ app.post('/webhooks/iw', async (req, res) => {
  */
 export interface EcosystemAppManifest {
   /** Unique app ID (reverse DNS) */
-  id: string;                 // e.g., "com.acme.cswidget"
+  id: string; // e.g., "com.acme.cswidget"
 
   /** Human name */
   name: string;
@@ -1280,10 +1289,10 @@ export interface EcosystemAppManifest {
   description: string;
 
   /** App type */
-  type: 'embed' | 'plugin' | 'workbench' | 'webhook' | 'mcp-client';
+  type: "embed" | "plugin" | "workbench" | "webhook" | "mcp-client";
 
   /** Required SDK variant */
-  sdkVariant: 'content' | 'lite' | 'full' | 'headless';
+  sdkVariant: "content" | "lite" | "full" | "headless";
 
   /** Minimum SDK version */
   minSdkVersion: string;
@@ -1314,9 +1323,9 @@ export interface EcosystemAppManifest {
   };
 
   /** Registration */
-  registeredBy: string;       // User ID
+  registeredBy: string; // User ID
   registeredAt: string;
-  status: 'pending' | 'approved' | 'rejected' | 'revoked';
+  status: "pending" | "approved" | "rejected" | "revoked";
 }
 ```
 
@@ -1407,7 +1416,7 @@ npm run register     # Register app manifest with Bridge
 ```typescript
 // templates/embed-widget/src/bridge.ts
 
-import { IWContentSDK } from '@iw/sdk-content';
+import { IWContentSDK } from "@iw/sdk-content";
 
 /**
  * Bridge client initialization for embed widget pattern.
@@ -1415,7 +1424,7 @@ import { IWContentSDK } from '@iw/sdk-content';
  */
 export function createBridge() {
   return new IWContentSDK({
-    baseUrl: import.meta.env.VITE_BRIDGE_URL || 'https://api.integratewise.ai',
+    baseUrl: import.meta.env.VITE_BRIDGE_URL || "https://api.integratewise.ai",
     jwt: extractJWTFromParent(),
   });
 }
@@ -1423,9 +1432,9 @@ export function createBridge() {
 function extractJWTFromParent(): string {
   // Host app sends JWT via postMessage
   return new Promise((resolve) => {
-    window.addEventListener('message', (e) => {
-      if (e.origin !== 'https://app.integratewise.ai') return;
-      if (e.data.type === 'IW_JWT') resolve(e.data.jwt);
+    window.addEventListener("message", (e) => {
+      if (e.origin !== "https://app.integratewise.ai") return;
+      if (e.data.type === "IW_JWT") resolve(e.data.jwt);
     });
   });
 }
@@ -1434,24 +1443,24 @@ function extractJWTFromParent(): string {
 // templates/workbench-app/src/bridge.ts
 // ───────────────────────────────────────────────────────────────────────────
 
-import { IWBridgeFull } from '@iw/sdk-full';
+import { IWBridgeFull } from "@iw/sdk-full";
 
 export const bridge = new IWBridgeFull({
   baseUrl: import.meta.env.VITE_BRIDGE_URL,
-  jwt: localStorage.getItem('iw_jwt')!,
+  jwt: localStorage.getItem("iw_jwt")!,
   enableUI: true,
   theme: {
-    primary: '#0F172A',
-    accent: '#3B82F6',
-    surface: '#F8FAFC',
+    primary: "#0F172A",
+    accent: "#3B82F6",
+    surface: "#F8FAFC",
   },
-  realtimeTransport: 'ws',
+  realtimeTransport: "ws",
   maxReconnects: 5,
   debug: import.meta.env.DEV,
 });
 
 // Auto-refresh JWT before expiry
-bridge.onEvent('auth.token_expiring', async () => {
+bridge.onEvent("auth.token_expiring", async () => {
   const newToken = await refreshToken();
   bridge.setJWT(newToken);
 });
@@ -1460,7 +1469,7 @@ bridge.onEvent('auth.token_expiring', async () => {
 // templates/webhook-server/src/bridge.ts
 // ───────────────────────────────────────────────────────────────────────────
 
-import { IWHeadlessSDK } from '@iw/sdk-headless';
+import { IWHeadlessSDK } from "@iw/sdk-headless";
 
 export const bridge = new IWHeadlessSDK({
   baseUrl: process.env.BRIDGE_URL!,
@@ -1470,8 +1479,8 @@ export const bridge = new IWHeadlessSDK({
 
 // Health check on startup
 bridge.health().then((status) => {
-  if (status.status !== 'healthy') {
-    console.error('Bridge unhealthy:', status);
+  if (status.status !== "healthy") {
+    console.error("Bridge unhealthy:", status);
     process.exit(1);
   }
 });
@@ -1483,14 +1492,14 @@ bridge.health().then((status) => {
 
 ### E.8.1 North-South Integration Matrix
 
-| Ecosystem Component | North Bound (Ingress) | South Bound (Egress) | Adjacent Layer |
-|---|---|---|---|
-| **Capability Registry** | Discovery API (`GET /api/v1/discovery`) | `agent-registry` service binding | Identity + Capability |
-| **Capability Router** | `HERMES` queue consumer | `ACT_QUEUE` producer | Capability + Governance |
-| **KSP Packet Bus** | `mcp-connector` inbound | `knowledge` + `continuity` service bindings | Continuity + Knowledge |
-| **A2A Intent Bus** | `twin-orchestrator` read | `pipeline` write + `spine_audit_log` | Continuity + Governance |
-| **SDK Client** | `gateway` HTTP/SSE | Consumer app runtime | Identity (JWT) |
-| **Template Starter** | `gateway` registration API | `agent-registry` manifest storage | Registry |
+| Ecosystem Component     | North Bound (Ingress)                   | South Bound (Egress)                        | Adjacent Layer          |
+| ----------------------- | --------------------------------------- | ------------------------------------------- | ----------------------- |
+| **Capability Registry** | Discovery API (`GET /api/v1/discovery`) | `agent-registry` service binding            | Identity + Capability   |
+| **Capability Router**   | `HERMES` queue consumer                 | `ACT_QUEUE` producer                        | Capability + Governance |
+| **KSP Packet Bus**      | `mcp-connector` inbound                 | `knowledge` + `continuity` service bindings | Continuity + Knowledge  |
+| **A2A Intent Bus**      | `twin-orchestrator` read                | `pipeline` write + `spine_audit_log`        | Continuity + Governance |
+| **SDK Client**          | `gateway` HTTP/SSE                      | Consumer app runtime                        | Identity (JWT)          |
+| **Template Starter**    | `gateway` registration API              | `agent-registry` manifest storage           | Registry                |
 
 ### E.8.2 Service Binding Map (Ecosystem-Relevant)
 
@@ -1499,7 +1508,7 @@ bridge.health().then((status) => {
 
 export interface ServiceBindings {
   // Tier 0 — Ingress
-  GATEWAY: Fetcher;           // Self
+  GATEWAY: Fetcher; // Self
   WEBHOOK_INGRESS: Fetcher;
 
   // Tier 1 — Tenant & Sync
@@ -1510,45 +1519,45 @@ export interface ServiceBindings {
   LOADER: Fetcher;
 
   // Tier 2 — Projection (Ecosystem reads these)
-  PIPELINE: Fetcher;          // Spine writer — ecosystem NEVER calls directly
+  PIPELINE: Fetcher; // Spine writer — ecosystem NEVER calls directly
   TWIN_ORCHESTRATOR: Fetcher; // OODA engine — ecosystem routes through Gateway
   L2: Fetcher;
-  INTELLIGENCE: Fetcher;      // Context assembly
-  KNOWLEDGE: Fetcher;         // KSP semantic layer
-  GOVERN: Fetcher;            // Governance gate
+  INTELLIGENCE: Fetcher; // Context assembly
+  KNOWLEDGE: Fetcher; // KSP semantic layer
+  GOVERN: Fetcher; // Governance gate
   STORE: Fetcher;
-  ACT: Fetcher;               // Outbound execution — ecosystem NEVER calls directly
+  ACT: Fetcher; // Outbound execution — ecosystem NEVER calls directly
   SPINE_V2: Fetcher;
 
   // Tier 3 — Runtime (Ecosystem orchestrates through these)
-  HERMES: Fetcher;            // Message queue — primary ecosystem router
-  TRIAGE: Fetcher;            // Confidence routing (runs inside Hermes)
+  HERMES: Fetcher; // Message queue — primary ecosystem router
+  TRIAGE: Fetcher; // Confidence routing (runs inside Hermes)
   WORKFLOW: Fetcher;
-  IW_AGENT_RUNTIME: Fetcher;  // Agent sandbox
-  MCP_CONNECTOR: Fetcher;     // Inbound MCP pool
+  IW_AGENT_RUNTIME: Fetcher; // Agent sandbox
+  MCP_CONNECTOR: Fetcher; // Inbound MCP pool
 
   // Tier 4 — Supporting (Ecosystem metadata)
-  AGENT_REGISTRY: Fetcher;    // Capability catalog
+  AGENT_REGISTRY: Fetcher; // Capability catalog
   BILLING: Fetcher;
   ADMIN: Fetcher;
   FOLDER_WATCHER: Fetcher;
-  CONTINUITY: Fetcher;        // Memory substrate
+  CONTINUITY: Fetcher; // Memory substrate
   TELEMETRY: Fetcher;
-  THINK: Fetcher;             // LLM orchestration
+  THINK: Fetcher; // LLM orchestration
 }
 ```
 
 ### E.8.3 Queue Topology (Ecosystem-Relevant)
 
-| Queue | Publisher | Consumer | Purpose | Ecosystem Role |
-|---|---|---|---|---|
-| `DISCOVERY_CACHE_INVALIDATE` | `agent-registry`, `connector` | `gateway` | Cache bust on capability changes | Keeps Discovery fresh |
-| `ACT_QUEUE` | `hermes`, `govern` | `act` | Approved action execution | Ecosystem actions execute here |
-| `PIPELINE_QUEUE` | `act`, `normalizer` | `pipeline` | Spine write requests | Ecosystem results written here |
-| `KSP_BROADCAST` | `knowledge`, `continuity` | `hermes` | Knowledge packet distribution | KSP fan-out |
-| `A2A_INTENT` | `twin-orchestrator` | `twin-orchestrator` | Intent publication (self-consuming DO) | A2A blackboard |
-| `NOTIFICATION_SSE` | `hermes` | `gateway` | SSE push to connected clients | Real-time ecosystem updates |
-| `CONNECTOR_SYNC_QUEUE` | `loader`, `connector-sync` | `connector-sync` | Provider sync jobs | Ecosystem data freshness |
+| Queue                        | Publisher                     | Consumer            | Purpose                                | Ecosystem Role                 |
+| ---------------------------- | ----------------------------- | ------------------- | -------------------------------------- | ------------------------------ |
+| `DISCOVERY_CACHE_INVALIDATE` | `agent-registry`, `connector` | `gateway`           | Cache bust on capability changes       | Keeps Discovery fresh          |
+| `ACT_QUEUE`                  | `hermes`, `govern`            | `act`               | Approved action execution              | Ecosystem actions execute here |
+| `PIPELINE_QUEUE`             | `act`, `normalizer`           | `pipeline`          | Spine write requests                   | Ecosystem results written here |
+| `KSP_BROADCAST`              | `knowledge`, `continuity`     | `hermes`            | Knowledge packet distribution          | KSP fan-out                    |
+| `A2A_INTENT`                 | `twin-orchestrator`           | `twin-orchestrator` | Intent publication (self-consuming DO) | A2A blackboard                 |
+| `NOTIFICATION_SSE`           | `hermes`                      | `gateway`           | SSE push to connected clients          | Real-time ecosystem updates    |
+| `CONNECTOR_SYNC_QUEUE`       | `loader`, `connector-sync`    | `connector-sync`    | Provider sync jobs                     | Ecosystem data freshness       |
 
 ---
 
@@ -1605,14 +1614,14 @@ export interface ServiceBindings {
 
 ### E.9.2 SDK Security Invariants
 
-| Invariant | Enforcement | Violation |
-|---|---|---|
-| **JWT never stored in localStorage for SDK-headless** | Server-side API keys only | SDK-headless throws if jwt provided |
-| **SDK-content never invokes write capabilities** | Runtime schema check | 403 from Gateway |
-| **SDK-lite streaming requires `scope: stream`** | JWT scope validation | SSE connection rejected |
-| **Cross-origin SDK calls require app manifest registration** | Gateway CORS + manifest check | 403 with `X-IW-App-Not-Registered` |
-| **SDK version compatibility checked on every call** | `x-sdk-version` header validation | 426 Upgrade Required |
-| **KSP packets without tenant_id are quarantined** | `continuity` validation | Packet logged to `ksp_quarantine` table |
+| Invariant                                                    | Enforcement                       | Violation                               |
+| ------------------------------------------------------------ | --------------------------------- | --------------------------------------- |
+| **JWT never stored in localStorage for SDK-headless**        | Server-side API keys only         | SDK-headless throws if jwt provided     |
+| **SDK-content never invokes write capabilities**             | Runtime schema check              | 403 from Gateway                        |
+| **SDK-lite streaming requires `scope: stream`**              | JWT scope validation              | SSE connection rejected                 |
+| **Cross-origin SDK calls require app manifest registration** | Gateway CORS + manifest check     | 403 with `X-IW-App-Not-Registered`      |
+| **SDK version compatibility checked on every call**          | `x-sdk-version` header validation | 426 Upgrade Required                    |
+| **KSP packets without tenant_id are quarantined**            | `continuity` validation           | Packet logged to `ksp_quarantine` table |
 
 ---
 
@@ -1625,35 +1634,35 @@ export interface ServiceBindings {
 
 export interface EcosystemMetrics {
   // Capability Fabric
-  'capability.invocations.total': Counter;
-  'capability.invocations.success': Counter;
-  'capability.invocations.error': Counter;
-  'capability.invocations.latency': Histogram;    // ms
-  'capability.discovery.cache_hit_rate': Gauge;   // 0–1
+  "capability.invocations.total": Counter;
+  "capability.invocations.success": Counter;
+  "capability.invocations.error": Counter;
+  "capability.invocations.latency": Histogram; // ms
+  "capability.discovery.cache_hit_rate": Gauge; // 0–1
 
   // KSP
-  'ksp.packets.sent': Counter;
-  'ksp.packets.received': Counter;
-  'ksp.packets.quarantined': Counter;
-  'ksp.memory.promoted': Counter;
-  'ksp.memory.staged': Counter;
-  'ksp.memory.discarded': Counter;
+  "ksp.packets.sent": Counter;
+  "ksp.packets.received": Counter;
+  "ksp.packets.quarantined": Counter;
+  "ksp.memory.promoted": Counter;
+  "ksp.memory.staged": Counter;
+  "ksp.memory.discarded": Counter;
 
   // A2A
-  'a2a.intents.published': Counter;
-  'a2a.intents.resolved': Counter;
-  'a2a.conflicts.detected': Counter;
-  'a2a.arbitrations.completed': Counter;
+  "a2a.intents.published": Counter;
+  "a2a.intents.resolved": Counter;
+  "a2a.conflicts.detected": Counter;
+  "a2a.arbitrations.completed": Counter;
 
   // SDK
-  'sdk.connections.active': Gauge;                // Per variant
-  'sdk.streaming.bytes': Counter;
-  'sdk.errors.timeout': Counter;
-  'sdk.errors.auth': Counter;
+  "sdk.connections.active": Gauge; // Per variant
+  "sdk.streaming.bytes": Counter;
+  "sdk.errors.timeout": Counter;
+  "sdk.errors.auth": Counter;
 
   // Ecosystem Apps
-  'ecosystem.apps.registered': Gauge;
-  'ecosystem.apps.invocations': Counter;          // Per app ID
+  "ecosystem.apps.registered": Gauge;
+  "ecosystem.apps.invocations": Counter; // Per app ID
 }
 ```
 
@@ -1661,29 +1670,29 @@ export interface EcosystemMetrics {
 
 ## E.11 Glossary
 
-| Term | Definition |
-|---|---|
-| **Capability** | A named, versioned, discoverable business action with a strict input/output schema. |
-| **Capability Fabric** | The mesh of registries, routers, and execution engines that makes capabilities composable. |
-| **KSP** | Knowledge Sharing Protocol — the schema and governance contract for moving knowledge between ecosystem participants. |
-| **A2A** | Agent-to-Agent communication — Spine-based coordination (not peer-to-peer). |
-| **Discovery** | The canonical API (`GET /api/v1/discovery`) that tells consumers what exists and what they can do. |
-| **Twin** | The ambient reasoning layer — not a separate entity, but the emergent property of OODA across the Capability and Continuity layers. |
-| **Spine** | The single source of truth for context — entities, relationships, memory, audit. |
-| **OODA** | Observe → Orient → Decide → Act — the decision cycle running across Capability and Continuity. |
-| **Governance Gate** | The 0.70/0.85 confidence threshold system that governs execution and memory promotion. |
+| Term                  | Definition                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Capability**        | A named, versioned, discoverable business action with a strict input/output schema.                                                 |
+| **Capability Fabric** | The mesh of registries, routers, and execution engines that makes capabilities composable.                                          |
+| **KSP**               | Knowledge Sharing Protocol — the schema and governance contract for moving knowledge between ecosystem participants.                |
+| **A2A**               | Agent-to-Agent communication — Spine-based coordination (not peer-to-peer).                                                         |
+| **Discovery**         | The canonical API (`GET /api/v1/discovery`) that tells consumers what exists and what they can do.                                  |
+| **Twin**              | The ambient reasoning layer — not a separate entity, but the emergent property of OODA across the Capability and Continuity layers. |
+| **Spine**             | The single source of truth for context — entities, relationships, memory, audit.                                                    |
+| **OODA**              | Observe → Orient → Decide → Act — the decision cycle running across Capability and Continuity.                                      |
+| **Governance Gate**   | The 0.70/0.85 confidence threshold system that governs execution and memory promotion.                                              |
 
 ---
 
 ## E.12 Version History
 
-| Version | Date | Changes |
-|---|---|---|
-| v1.0.0 | 2026-06-15 | Initial ecosystem specification (part of FINAL_E2E_SYSTEM) |
-| v2.0.0 | 2026-07-02 | **This document.** Separate Capability Fabric, KSP, A2A, SDK variants, composition patterns, template starter. SDK split into 5 variants. A2A formalized as Spine-based (not P2P). KSP packet schema defined. |
+| Version | Date       | Changes                                                                                                                                                                                                       |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v1.0.0  | 2026-06-15 | Initial ecosystem specification (part of FINAL_E2E_SYSTEM)                                                                                                                                                    |
+| v2.0.0  | 2026-07-02 | **This document.** Separate Capability Fabric, KSP, A2A, SDK variants, composition patterns, template starter. SDK split into 5 variants. A2A formalized as Spine-based (not P2P). KSP packet schema defined. |
 
 ---
 
 **END OF DOCUMENT**
 
-*IntegrateWise Continuity Bridge v2.0 — Ecosystem Architecture & SDK Specification. This is the definitive reference for the Capability Fabric Model, Knowledge Sharing Protocol, Agent-to-Agent Communication, SDK Variants, Ecosystem App Composition Patterns, and Template Starter domains.*
+_IntegrateWise Continuity Bridge v2.0 — Ecosystem Architecture & SDK Specification. This is the definitive reference for the Capability Fabric Model, Knowledge Sharing Protocol, Agent-to-Agent Communication, SDK Variants, Ecosystem App Composition Patterns, and Template Starter domains._

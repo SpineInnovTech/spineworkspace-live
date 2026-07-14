@@ -1,4 +1,5 @@
 # IntegrateWise Continuity Bridge v2.0 — Security Model & Zero-Trust
+
 # Domain Specification — Stage 1/2 Deep-Dive
 
 **Status:** DRAFT-for-Review | **Version:** 2.0.0-SECURITY | **Date:** 2026-07-02
@@ -29,11 +30,11 @@
 
 > **"Every hop carries tenant_id. Every gate fails closed. Every audit write halts on failure."**
 
-| Principle | Meaning | Enforcement |
-|---|---|---|
-| **Fail-Closed** | Absence of proof is denial | 403 on any auth anomaly |
-| **Fail-Loud** | Violations logged, not swallowed | `SECURITY_VIOLATION` audit event |
-| **Immutable Audit** | Synchronous, blocking audit writes | Failure halts operation |
+| Principle           | Meaning                            | Enforcement                      |
+| ------------------- | ---------------------------------- | -------------------------------- |
+| **Fail-Closed**     | Absence of proof is denial         | 403 on any auth anomaly          |
+| **Fail-Loud**       | Violations logged, not swallowed   | `SECURITY_VIOLATION` audit event |
+| **Immutable Audit** | Synchronous, blocking audit writes | Failure halts operation          |
 
 Security is a **cross-cutting fabric** through all six layers: Identity → Ingress → Capability → Continuity → Governance → Provider Fabric. The Continuity Layer is the **moat**.
 
@@ -53,14 +54,14 @@ Consumers ──▶ [G1 Identity] ──▶ [G2 Ingress] ──▶ [G3 Capabilit
               tenant fence       confidence gate    credential wall
 ```
 
-| Gate | Layer | Service | Validates |
-|---|---|---|---|
-| **G1** | Identity | `gateway` | JWT signature, expiry, `tenant_id` claim |
-| **G2** | Ingress | `gateway` | Rate limits, CORS, API key, plan quotas |
-| **G3** | Capability | `mcp-connector`, `iw-agent-runtime` | Tool scope, read/write posture |
-| **G4** | Continuity | `pipeline`, `continuity` | Tenant fence on all Spine ops |
-| **G5** | Governance | `govern` | Confidence threshold, HITL, audit precondition |
-| **G6** | Provider Fabric | `act`, `connector` | Credential wall, outbound scope, health |
+| Gate   | Layer           | Service                             | Validates                                      |
+| ------ | --------------- | ----------------------------------- | ---------------------------------------------- |
+| **G1** | Identity        | `gateway`                           | JWT signature, expiry, `tenant_id` claim       |
+| **G2** | Ingress         | `gateway`                           | Rate limits, CORS, API key, plan quotas        |
+| **G3** | Capability      | `mcp-connector`, `iw-agent-runtime` | Tool scope, read/write posture                 |
+| **G4** | Continuity      | `pipeline`, `continuity`            | Tenant fence on all Spine ops                  |
+| **G5** | Governance      | `govern`                            | Confidence threshold, HITL, audit precondition |
+| **G6** | Provider Fabric | `act`, `connector`                  | Credential wall, outbound scope, health        |
 
 **Invariant:** No gate may be bypassed. G1 before G2, G2 before G3, and so on.
 
@@ -70,18 +71,18 @@ Consumers ──▶ [G1 Identity] ──▶ [G2 Ingress] ──▶ [G3 Capabilit
 
 P0 vulnerabilities **must close before production** tenant data enters the platform.
 
-| # | Vulnerability | Fix | Owner | Closure Criteria |
-|---|---|---|---|---|
-| P0-1 | Cross-tenant data leak | `withTenant()` on every D1 query. JOINs with tenant predicate on both sides. | ALL | Pen-test: mismatched tenant_id → 403 |
-| P0-2 | Tenant-id spoofing | Gateway extracts `tenant_id` **exclusively** from JWT `sub`. Client `x-tenant-id` stripped at G1. | `gateway` | Fuzz: 1000 forged requests → all rewritten to JWT tenant |
-| P0-3 | Tenant middleware no-op | All service bindings include `x-iw-tenant-context`. Receiving Workers validate presence. | `gateway` | Code audit: zero bindings without tenant header |
-| P0-4 | HITL DO global namespace | All DO IDs from `hash(tenant_id + ":" + user_id + ":" + purpose)`. Never `idFromName("global")`. | `govern`, `twin-orchestrator` | DO list: no DO without tenant prefix |
-| P0-5 | Invitation cross-tenant scan | `SELECT * FROM invitations WHERE tenant_id = ? AND code = ?` — two-param minimum. | `tenants` | SQL audit: all invitation queries have tenant predicate |
-| P0-6 | Hardcoded secrets | All secrets in Cloudflare Secrets. `admin` manages rotation. | `admin` | `grep -r "sk-" services/` returns zero |
-| P0-7 | `.env` in repository | `.env` gitignored. `doppler.yaml` for injection. Git history scanned. | `admin` | `git log --all --full-history -- .env` shows removal |
-| P0-8 | SQL injection | Drizzle ORM exclusively. `db-gate.ts` enforces parameterization. | `continuity`, `knowledge` | Static analysis: zero `db.raw()` outside `db-gate.ts` |
-| P0-9 | MCP-JWT bypass | `Authorization: Bearer <jwt>` required on `/tools`, `/invoke`, `/mcp`, `/sessions`. 403 otherwise. | `mcp-connector` | Integration test: all MCP endpoints reject unauthenticated |
-| P0-10 | Auth root thrashing | **Freeze:** Gateway JWT + API Keys only. Remove Clerk/Stack/Descope imports. | `gateway` | Zero `@clerk/`, `@stack/`, `@descope/` imports |
+| #     | Vulnerability                | Fix                                                                                                | Owner                         | Closure Criteria                                           |
+| ----- | ---------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| P0-1  | Cross-tenant data leak       | `withTenant()` on every D1 query. JOINs with tenant predicate on both sides.                       | ALL                           | Pen-test: mismatched tenant_id → 403                       |
+| P0-2  | Tenant-id spoofing           | Gateway extracts `tenant_id` **exclusively** from JWT `sub`. Client `x-tenant-id` stripped at G1.  | `gateway`                     | Fuzz: 1000 forged requests → all rewritten to JWT tenant   |
+| P0-3  | Tenant middleware no-op      | All service bindings include `x-iw-tenant-context`. Receiving Workers validate presence.           | `gateway`                     | Code audit: zero bindings without tenant header            |
+| P0-4  | HITL DO global namespace     | All DO IDs from `hash(tenant_id + ":" + user_id + ":" + purpose)`. Never `idFromName("global")`.   | `govern`, `twin-orchestrator` | DO list: no DO without tenant prefix                       |
+| P0-5  | Invitation cross-tenant scan | `SELECT * FROM invitations WHERE tenant_id = ? AND code = ?` — two-param minimum.                  | `tenants`                     | SQL audit: all invitation queries have tenant predicate    |
+| P0-6  | Hardcoded secrets            | All secrets in Cloudflare Secrets. `admin` manages rotation.                                       | `admin`                       | `grep -r "sk-" services/` returns zero                     |
+| P0-7  | `.env` in repository         | `.env` gitignored. `doppler.yaml` for injection. Git history scanned.                              | `admin`                       | `git log --all --full-history -- .env` shows removal       |
+| P0-8  | SQL injection                | Drizzle ORM exclusively. `db-gate.ts` enforces parameterization.                                   | `continuity`, `knowledge`     | Static analysis: zero `db.raw()` outside `db-gate.ts`      |
+| P0-9  | MCP-JWT bypass               | `Authorization: Bearer <jwt>` required on `/tools`, `/invoke`, `/mcp`, `/sessions`. 403 otherwise. | `mcp-connector`               | Integration test: all MCP endpoints reject unauthenticated |
+| P0-10 | Auth root thrashing          | **Freeze:** Gateway JWT + API Keys only. Remove Clerk/Stack/Descope imports.                       | `gateway`                     | Zero `@clerk/`, `@stack/`, `@descope/` imports             |
 
 ---
 
@@ -89,16 +90,16 @@ P0 vulnerabilities **must close before production** tenant data enters the platf
 
 Close within **30 days** of first production tenant onboarding.
 
-| # | Vulnerability | Fix | Owner | SLA |
-|---|---|---|---|---|
-| P1-1 | Billing on Supabase | Migrate billing to D1. Usage aggregation in `billing` service. | `billing` | 30d |
-| P1-2 | Rate-limiter fails open | CF Rate Limiting: 100/min per JWT, 1000/min per tenant. Fail-closed → 429. | `gateway` | 14d |
-| P1-3 | CORS reflects arbitrary origins | Whitelist: `app.integratewise.ai`, `*.integratewise.pages.dev`, `localhost:5173` (dev). | `gateway` | 14d |
-| P1-4 | MCP JWT bypass (residual) | Close P0-9 + scope verification on every invocation (`scope: read` vs `write`). | `mcp-connector` | 7d |
-| P1-5 | Unsigned webhook auto-approve | `loader` verifies Nango `X-Nango-Signature`. Unsigned → 401. | `loader` | 14d |
-| P1-6 | Webhook replay/timing | `webhook-ingress` idempotency keys. KV dedup: 24h window. | `webhook-ingress` | 14d |
-| P1-7 | Weak password hashing | Argon2id or PBKDF2 600k+ iterations. | `tenants` | 30d |
-| P1-8 | Supabase client dependency | Remove `@supabase/supabase-js`. All DB via `packages/lib/db-gate.ts`. | All | 60d |
+| #    | Vulnerability                   | Fix                                                                                     | Owner             | SLA |
+| ---- | ------------------------------- | --------------------------------------------------------------------------------------- | ----------------- | --- |
+| P1-1 | Billing on Supabase             | Migrate billing to D1. Usage aggregation in `billing` service.                          | `billing`         | 30d |
+| P1-2 | Rate-limiter fails open         | CF Rate Limiting: 100/min per JWT, 1000/min per tenant. Fail-closed → 429.              | `gateway`         | 14d |
+| P1-3 | CORS reflects arbitrary origins | Whitelist: `app.integratewise.ai`, `*.integratewise.pages.dev`, `localhost:5173` (dev). | `gateway`         | 14d |
+| P1-4 | MCP JWT bypass (residual)       | Close P0-9 + scope verification on every invocation (`scope: read` vs `write`).         | `mcp-connector`   | 7d  |
+| P1-5 | Unsigned webhook auto-approve   | `loader` verifies Nango `X-Nango-Signature`. Unsigned → 401.                            | `loader`          | 14d |
+| P1-6 | Webhook replay/timing           | `webhook-ingress` idempotency keys. KV dedup: 24h window.                               | `webhook-ingress` | 14d |
+| P1-7 | Weak password hashing           | Argon2id or PBKDF2 600k+ iterations.                                                    | `tenants`         | 30d |
+| P1-8 | Supabase client dependency      | Remove `@supabase/supabase-js`. All DB via `packages/lib/db-gate.ts`.                   | All               | 60d |
 
 ---
 
@@ -132,13 +133,13 @@ Tenant A (acme)     Tenant B (stark)      Tenant C (cz)
 
 ### 5.2 Isolation Rules
 
-| Rule | Implementation | Violation |
-|---|---|---|
-| **R1** Query Isolation | `WHERE tenant_id = ?` as first predicate | 403 + `SECURITY_VIOLATION` |
-| **R2** Schema Isolation | Per-tenant `tenant_spine_config` on first auth | No shared schema |
-| **R3** Memory Isolation | Memory scopes sub-scoped by tenant | Cross-tenant read → 403 |
-| **R4** Credential Isolation | Nango `connectionId = tenant_id + ":" + provider` | Credential wall rejects cross-tenant |
-| **R5** Audit Isolation | Tenant-scoped; admin cross-tenant requires `super_admin` | Logged in `admin_audit_log` |
+| Rule                        | Implementation                                           | Violation                            |
+| --------------------------- | -------------------------------------------------------- | ------------------------------------ |
+| **R1** Query Isolation      | `WHERE tenant_id = ?` as first predicate                 | 403 + `SECURITY_VIOLATION`           |
+| **R2** Schema Isolation     | Per-tenant `tenant_spine_config` on first auth           | No shared schema                     |
+| **R3** Memory Isolation     | Memory scopes sub-scoped by tenant                       | Cross-tenant read → 403              |
+| **R4** Credential Isolation | Nango `connectionId = tenant_id + ":" + provider`        | Credential wall rejects cross-tenant |
+| **R5** Audit Isolation      | Tenant-scoped; admin cross-tenant requires `super_admin` | Logged in `admin_audit_log`          |
 
 ### 5.3 The `withTenant()` Helper
 
@@ -155,7 +156,9 @@ export function withTenant<T extends SQLiteTable>(
 }
 
 export function assertTenantScope<T extends { tenantId: string }>(
-  rows: T[], expectedTenantId: string, operation: string
+  rows: T[],
+  expectedTenantId: string,
+  operation: string
 ): void {
   for (const row of rows) {
     if (row.tenantId !== expectedTenantId) {
@@ -177,26 +180,32 @@ export function assertTenantScope<T extends { tenantId: string }>(
 // packages/mcp-types/src/guards.ts
 
 export interface GatewayJwtClaims {
-  jti: string;                    // Unique token ID (revocation, idempotency)
-  sub: string;                    // "user_id:tenant_id"
-  tenant_id: string;              // Extracted from sub, NEVER from client input
+  jti: string; // Unique token ID (revocation, idempotency)
+  sub: string; // "user_id:tenant_id"
+  tenant_id: string; // Extracted from sub, NEVER from client input
   user_id: string;
-  iss: 'https://gateway.integratewise.ai';
-  aud: string;                    // Target service binding name
+  iss: "https://gateway.integratewise.ai";
+  aud: string; // Target service binding name
   iat: number;
-  exp: number;                    // Max 24h session, 1y API key
-  scope: string;                  // "read write admin"
-  role: 'owner' | 'admin' | 'member' | 'viewer' | 'service_account';
-  plan: 'free' | 'pro' | 'enterprise' | 'customer_zero';
-  sid: string;                    // Session correlation ID
-  type: 'session' | 'api_key';
+  exp: number; // Max 24h session, 1y API key
+  scope: string; // "read write admin"
+  role: "owner" | "admin" | "member" | "viewer" | "service_account";
+  plan: "free" | "pro" | "enterprise" | "customer_zero";
+  sid: string; // Session correlation ID
+  type: "session" | "api_key";
 }
 
 export interface ValidatedIdentity {
-  jti: string; tenantId: string; userId: string;
-  role: GatewayJwtClaims['role']; scope: string[]; plan: GatewayJwtClaims['plan'];
-  sessionId: string; tokenType: 'session' | 'api_key';
-  issuedAt: number; expiresAt: number;
+  jti: string;
+  tenantId: string;
+  userId: string;
+  role: GatewayJwtClaims["role"];
+  scope: string[];
+  plan: GatewayJwtClaims["plan"];
+  sessionId: string;
+  tokenType: "session" | "api_key";
+  issuedAt: number;
+  expiresAt: number;
 }
 ```
 
@@ -230,57 +239,64 @@ Request ──▶ G1.1 Extract Auth header ──▶ Missing → 401
 ```typescript
 // services/gateway/src/auth.ts
 
-const GATEWAY_ISSUER = 'https://gateway.integratewise.ai';
+const GATEWAY_ISSUER = "https://gateway.integratewise.ai";
 const CLOCK_SKEW_MS = 60000;
 
 export async function validateJwt(
-  authHeader: string | null, targetAudience: string, env: Env
+  authHeader: string | null,
+  targetAudience: string,
+  env: Env
 ): Promise<ValidatedIdentity> {
-  if (!authHeader?.startsWith('Bearer ')) {
-    throw new AuthError('MISSING_AUTH_HEADER', 401, 'Authorization required');
+  if (!authHeader?.startsWith("Bearer ")) {
+    throw new AuthError("MISSING_AUTH_HEADER", 401, "Authorization required");
   }
 
-  const publicKey = await importSPKI(env.JWT_PUBLIC_KEY, 'RS256');
+  const publicKey = await importSPKI(env.JWT_PUBLIC_KEY, "RS256");
   const { payload } = await jwtVerify(authHeader.slice(7), publicKey, {
-    issuer: GATEWAY_ISSUER, audience: targetAudience,
+    issuer: GATEWAY_ISSUER,
+    audience: targetAudience,
     clockTolerance: CLOCK_SKEW_MS / 1000,
   });
 
-  const [userId, tenantId] = (payload.sub as string).split(':');
+  const [userId, tenantId] = (payload.sub as string).split(":");
   if (!userId || !tenantId) {
-    throw new AuthError('MALFORMED_SUBJECT', 403, 'sub must be user_id:tenant_id');
+    throw new AuthError("MALFORMED_SUBJECT", 403, "sub must be user_id:tenant_id");
   }
 
   return {
-    jti: payload.jti as string, tenantId, userId,
-    role: payload.role as GatewayJwtClaims['role'],
-    scope: (payload.scope as string).split(' '),
-    plan: payload.plan as GatewayJwtClaims['plan'],
+    jti: payload.jti as string,
+    tenantId,
+    userId,
+    role: payload.role as GatewayJwtClaims["role"],
+    scope: (payload.scope as string).split(" "),
+    plan: payload.plan as GatewayJwtClaims["plan"],
     sessionId: payload.sid as string,
-    tokenType: payload.type as 'session' | 'api_key',
-    issuedAt: payload.iat as number, expiresAt: payload.exp as number,
+    tokenType: payload.type as "session" | "api_key",
+    issuedAt: payload.iat as number,
+    expiresAt: payload.exp as number,
   };
 }
 
 export const authMiddleware = (targetAudience: string) => async (c: Context, next: Next) => {
   try {
-    const identity = await validateJwt(c.req.header('Authorization'), targetAudience, c.env);
-    c.set('identity', identity);
+    const identity = await validateJwt(c.req.header("Authorization"), targetAudience, c.env);
+    c.set("identity", identity);
 
     const headers = new Headers(c.req.raw.headers);
-    headers.delete('x-tenant-id'); headers.delete('x-iw-tenant-id'); // Strip spoofing
+    headers.delete("x-tenant-id");
+    headers.delete("x-iw-tenant-id"); // Strip spoofing
 
-    headers.set('x-iw-tenant-id', identity.tenantId);
-    headers.set('x-iw-user-id', identity.userId);
-    headers.set('x-iw-jti', identity.jti);
-    headers.set('x-iw-scope', identity.scope.join(' '));
-    headers.set('x-iw-role', identity.role);
+    headers.set("x-iw-tenant-id", identity.tenantId);
+    headers.set("x-iw-user-id", identity.userId);
+    headers.set("x-iw-jti", identity.jti);
+    headers.set("x-iw-scope", identity.scope.join(" "));
+    headers.set("x-iw-role", identity.role);
 
     await next();
   } catch (err) {
     // FAIL-CLOSED: any auth error = 403
     return c.json(
-      { error: err instanceof AuthError ? err.code : 'AUTH_FAILURE' },
+      { error: err instanceof AuthError ? err.code : "AUTH_FAILURE" },
       err instanceof AuthError ? err.status : 403
     );
   }
@@ -317,46 +333,56 @@ Callee validates:
 // packages/mcp-types/src/guards.ts
 
 export interface ServiceBindingHeaders {
-  'x-iw-tenant-id': string; 'x-iw-user-id': string; 'x-iw-jti': string;
-  'x-iw-scope': string; 'x-iw-role': string; 'x-iw-caller': string;
-  'x-iw-correlation-id': string;
+  "x-iw-tenant-id": string;
+  "x-iw-user-id": string;
+  "x-iw-jti": string;
+  "x-iw-scope": string;
+  "x-iw-role": string;
+  "x-iw-caller": string;
+  "x-iw-correlation-id": string;
 }
 
 export const SERVICE_CALLER_ALLOWLISTS: Record<string, string[]> = {
-  tenants: ['gateway', 'admin', 'billing'],
-  pipeline: ['normalizer', 'act', 'workflow', 'gateway'],
-  govern: ['twin-orchestrator', 'workflow', 'gateway'],
-  act: ['gateway', 'workflow', 'hermes', 'iw-agent-runtime'],
-  continuity: ['pipeline', 'triage', 'twin-orchestrator'],
-  'mcp-connector': ['gateway'],
-  'agent-registry': ['gateway', 'mcp-connector', 'iw-agent-runtime'],
+  tenants: ["gateway", "admin", "billing"],
+  pipeline: ["normalizer", "act", "workflow", "gateway"],
+  govern: ["twin-orchestrator", "workflow", "gateway"],
+  act: ["gateway", "workflow", "hermes", "iw-agent-runtime"],
+  continuity: ["pipeline", "triage", "twin-orchestrator"],
+  "mcp-connector": ["gateway"],
+  "agent-registry": ["gateway", "mcp-connector", "iw-agent-runtime"],
 };
 
 export function validateServiceBinding(
-  headers: Headers, serviceName: string
+  headers: Headers,
+  serviceName: string
 ): { tenantId: string; userId: string; scope: string[]; role: string; caller: string } {
-  const tenantId = headers.get('x-iw-tenant-id');
-  const userId = headers.get('x-iw-user-id');
-  const jti = headers.get('x-iw-jti');
-  const scope = headers.get('x-iw-scope');
-  const role = headers.get('x-iw-role');
-  const caller = headers.get('x-iw-caller');
+  const tenantId = headers.get("x-iw-tenant-id");
+  const userId = headers.get("x-iw-user-id");
+  const jti = headers.get("x-iw-jti");
+  const scope = headers.get("x-iw-scope");
+  const role = headers.get("x-iw-role");
+  const caller = headers.get("x-iw-caller");
 
   if (!tenantId || !userId || !jti || !scope || !role || !caller) {
-    throw new ServiceBindingError('MISSING_BINDING_CONTEXT',
-      'Required: x-iw-tenant-id, x-iw-user-id, x-iw-jti, x-iw-scope, x-iw-role, x-iw-caller');
+    throw new ServiceBindingError(
+      "MISSING_BINDING_CONTEXT",
+      "Required: x-iw-tenant-id, x-iw-user-id, x-iw-jti, x-iw-scope, x-iw-role, x-iw-caller"
+    );
   }
 
   const allowlist = SERVICE_CALLER_ALLOWLISTS[serviceName] || [];
   if (!allowlist.includes(caller)) {
-    throw new ServiceBindingError('UNAUTHORIZED_CALLER', `Service '${caller}' cannot call '${serviceName}'`);
+    throw new ServiceBindingError(
+      "UNAUTHORIZED_CALLER",
+      `Service '${caller}' cannot call '${serviceName}'`
+    );
   }
 
   if (!/^[a-z0-9_-]{3,64}$/.test(tenantId)) {
-    throw new ServiceBindingError('INVALID_TENANT_ID', `Malformed tenant_id: ${tenantId}`);
+    throw new ServiceBindingError("INVALID_TENANT_ID", `Malformed tenant_id: ${tenantId}`);
   }
 
-  return { tenantId, userId, scope: scope.split(' '), role, caller };
+  return { tenantId, userId, scope: scope.split(" "), role, caller };
 }
 ```
 
@@ -366,13 +392,13 @@ export function validateServiceBinding(
 
 ### 8.1 Defense-in-Depth Layers
 
-| Layer | Mechanism | Failure Mode |
-|---|---|---|
-| **L1** Gateway | `tenant_id` from JWT only; client headers stripped | Spoofed headers ignored |
-| **L2** Binding | `x-iw-tenant-id` on every internal call | Missing header → 403 |
-| **L3** Query | `withTenant()` on every DB query | Missing predicate → linter rejection |
-| **L4** Result | `assertTenantScope()` on every result set | Cross-tenant row → exception |
-| **L5** Telemetry | Continuous query pattern analysis | Anomaly → alert |
+| Layer            | Mechanism                                          | Failure Mode                         |
+| ---------------- | -------------------------------------------------- | ------------------------------------ |
+| **L1** Gateway   | `tenant_id` from JWT only; client headers stripped | Spoofed headers ignored              |
+| **L2** Binding   | `x-iw-tenant-id` on every internal call            | Missing header → 403                 |
+| **L3** Query     | `withTenant()` on every DB query                   | Missing predicate → linter rejection |
+| **L4** Result    | `assertTenantScope()` on every result set          | Cross-tenant row → exception         |
+| **L5** Telemetry | Continuous query pattern analysis                  | Anomaly → alert                      |
 
 ### 8.2 Detection & Response Flow
 
@@ -400,11 +426,13 @@ RESPONSE:
 // services/act/src/adapters/credentials.ts
 
 export async function getCredentials(
-  provider: string, tenantId: string, env: Env
+  provider: string,
+  tenantId: string,
+  env: Env
 ): Promise<Credentials> {
   // L1: Validate format (injection defense)
   if (!/^[a-z0-9_-]{3,64}$/.test(tenantId)) {
-    throw new SecurityViolationError('INVALID_TENANT_ID_FORMAT');
+    throw new SecurityViolationError("INVALID_TENANT_ID_FORMAT");
   }
 
   // L2: Fetch from CF Secrets using tenant-scoped key
@@ -412,15 +440,20 @@ export async function getCredentials(
   const encryptedCreds = await env.CREDENTIALS_SECRETS.get(secretName);
 
   if (!encryptedCreds) {
-    throw new AuthError('CREDENTIALS_NOT_FOUND', 403,
-      `No credentials for ${provider} / ${tenantId}`);
+    throw new AuthError(
+      "CREDENTIALS_NOT_FOUND",
+      403,
+      `No credentials for ${provider} / ${tenantId}`
+    );
   }
 
   // L3: Validate stored tenant matches request
   const creds: Credentials = JSON.parse(await decrypt(encryptedCreds, env.ENCRYPTION_KEY));
   if (creds.tenantId !== tenantId) {
-    throw new SecurityViolationError('CREDENTIAL_TENANT_MISMATCH',
-      `Requested ${tenantId}, stored ${creds.tenantId}`);
+    throw new SecurityViolationError(
+      "CREDENTIAL_TENANT_MISMATCH",
+      `Requested ${tenantId}, stored ${creds.tenantId}`
+    );
   }
 
   return creds;
@@ -433,13 +466,13 @@ export async function getCredentials(
 
 ### 9.1 Secret Tiers
 
-| Tier | What | Storage | Rotation | Access |
-|---|---|---|---|---|
-| **T0** | Gateway RSA keys, DB encryption | Cloudflare Secrets | 90d | `env.SECRET_NAME` |
-| **T1** | OAuth tokens, API keys | CF Secrets (namespaced) | 180d / refresh | Credential wall in `act` |
-| **T2** | JWT tokens, SSE session state | KV (encrypted) | JWT: 24h, SSE: 1h | `sessions` namespace |
-| **T3** | Feature flags, rate limits | KV | Real-time | `config` namespace |
-| **T4** | Raw audit, telemetry | R2 (encrypted at rest) | 7y | `telemetry` bucket |
+| Tier   | What                            | Storage                 | Rotation          | Access                   |
+| ------ | ------------------------------- | ----------------------- | ----------------- | ------------------------ |
+| **T0** | Gateway RSA keys, DB encryption | Cloudflare Secrets      | 90d               | `env.SECRET_NAME`        |
+| **T1** | OAuth tokens, API keys          | CF Secrets (namespaced) | 180d / refresh    | Credential wall in `act` |
+| **T2** | JWT tokens, SSE session state   | KV (encrypted)          | JWT: 24h, SSE: 1h | `sessions` namespace     |
+| **T3** | Feature flags, rate limits      | KV                      | Real-time         | `config` namespace       |
+| **T4** | Raw audit, telemetry            | R2 (encrypted at rest)  | 7y                | `telemetry` bucket       |
 
 ### 9.2 Naming Conventions
 
@@ -466,13 +499,20 @@ export async function encryptField(plaintext: string, key: CryptoKey): Promise<s
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encoder = new TextEncoder();
   const ciphertext = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv }, key, encoder.encode(plaintext)
+    { name: "AES-GCM", iv },
+    key,
+    encoder.encode(plaintext)
   );
   return `${btoa(String.fromCharCode(...iv))}:${btoa(String.fromCharCode(...new Uint8Array(ciphertext)))}`;
 }
 
 export const SENSITIVE_FIELDS = [
-  'access_token', 'refresh_token', 'api_key', 'password_hash', 'email_raw', 'phone_raw',
+  "access_token",
+  "refresh_token",
+  "api_key",
+  "password_hash",
+  "email_raw",
+  "phone_raw",
 ] as const;
 ```
 
@@ -506,47 +546,65 @@ Trigger (90d cron or admin) ──▶ Generate new key (RSA-4096 / AES-256)
 ```typescript
 // packages/spine-schema/src/schema/audit.ts
 
-export const auditLogs = sqliteTable('audit_logs', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  timestamp: integer('timestamp', { mode: 'timestamp' }).notNull(),
-  tenantId: text('tenant_id').notNull(),
-  userId: text('user_id').notNull(),
-  jti: text('jti').notNull(),
-  sessionId: text('session_id'),
-  type: text('type', { enum: [
-    'ENTITY_CREATE','ENTITY_UPDATE','ENTITY_DELETE','ENTITY_READ',
-    'GOVERNANCE_APPROVE','GOVERNANCE_REJECT','GOVERNANCE_DISCARD',
-    'MCP_INVOKE','MCP_TOOL_LIST','MCP_SESSION',
-    'WORKFLOW_START','WORKFLOW_STEP','WORKFLOW_COMPLETE',
-    'SECURITY_VIOLATION','AUTH_FAILURE','RATE_LIMIT_HIT',
-    'OUTBOUND_CALL','SYNC_START','SYNC_COMPLETE',
-    'TWIN_PROPOSE','TWIN_REASONING',
-    'ADMIN_OVERRIDE','SECRET_ROTATION',
-  ]}).notNull(),
-  severity: text('severity', { enum: ['INFO','WARN','ERROR','CRITICAL'] })
-    .notNull().default('INFO'),
-  service: text('service').notNull(),
-  action: text('action').notNull(),
-  resourceType: text('resource_type'),
-  resourceId: text('resource_id'),
-  correlationId: text('correlation_id').notNull(),
-  clientIp: text('client_ip'),
-  userAgent: text('user_agent'),
-  requestHash: text('request_hash'),      // SHA-256
-  responseHash: text('response_hash'),    // SHA-256
-  confidenceScore: real('confidence_score'),
-  approvalState: text('approval_state', {
-    enum: ['auto_approved','pending','approved','rejected','discarded']
+export const auditLogs = sqliteTable("audit_logs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  timestamp: integer("timestamp", { mode: "timestamp" }).notNull(),
+  tenantId: text("tenant_id").notNull(),
+  userId: text("user_id").notNull(),
+  jti: text("jti").notNull(),
+  sessionId: text("session_id"),
+  type: text("type", {
+    enum: [
+      "ENTITY_CREATE",
+      "ENTITY_UPDATE",
+      "ENTITY_DELETE",
+      "ENTITY_READ",
+      "GOVERNANCE_APPROVE",
+      "GOVERNANCE_REJECT",
+      "GOVERNANCE_DISCARD",
+      "MCP_INVOKE",
+      "MCP_TOOL_LIST",
+      "MCP_SESSION",
+      "WORKFLOW_START",
+      "WORKFLOW_STEP",
+      "WORKFLOW_COMPLETE",
+      "SECURITY_VIOLATION",
+      "AUTH_FAILURE",
+      "RATE_LIMIT_HIT",
+      "OUTBOUND_CALL",
+      "SYNC_START",
+      "SYNC_COMPLETE",
+      "TWIN_PROPOSE",
+      "TWIN_REASONING",
+      "ADMIN_OVERRIDE",
+      "SECRET_ROTATION",
+    ],
+  }).notNull(),
+  severity: text("severity", { enum: ["INFO", "WARN", "ERROR", "CRITICAL"] })
+    .notNull()
+    .default("INFO"),
+  service: text("service").notNull(),
+  action: text("action").notNull(),
+  resourceType: text("resource_type"),
+  resourceId: text("resource_id"),
+  correlationId: text("correlation_id").notNull(),
+  clientIp: text("client_ip"),
+  userAgent: text("user_agent"),
+  requestHash: text("request_hash"), // SHA-256
+  responseHash: text("response_hash"), // SHA-256
+  confidenceScore: real("confidence_score"),
+  approvalState: text("approval_state", {
+    enum: ["auto_approved", "pending", "approved", "rejected", "discarded"],
   }),
-  statusCode: integer('status_code'),
-  errorCode: text('error_code'),
-  errorMessage: text('error_message'),
-  dataClassification: text('data_classification', {
-    enum: ['public','internal','confidential','restricted']
+  statusCode: integer("status_code"),
+  errorCode: text("error_code"),
+  errorMessage: text("error_message"),
+  dataClassification: text("data_classification", {
+    enum: ["public", "internal", "confidential", "restricted"],
   }),
-  retentionPolicy: text('retention_policy').notNull().default('7_years'),
-  parentAuditId: integer('parent_audit_id'),
-  chainHash: text('chain_hash').notNull(), // Tamper detection
+  retentionPolicy: text("retention_policy").notNull().default("7_years"),
+  parentAuditId: integer("parent_audit_id"),
+  chainHash: text("chain_hash").notNull(), // Tamper detection
 });
 ```
 
@@ -573,18 +631,18 @@ Call writeAuditLog() ──synchronous, blocking──▶ pipeline service write
 
 ### 10.3 Audit Events by Service
 
-| Service | Events | Frequency |
-|---|---|---|
-| `gateway` | `AUTH_FAILURE`, `RATE_LIMIT_HIT`, `MCP_SESSION` | Per request |
-| `mcp-connector` | `MCP_INVOKE`, `MCP_TOOL_LIST` | Per MCP op |
-| `pipeline` | `ENTITY_CREATE/UPDATE/DELETE` | Per Spine write |
-| `govern` | `GOVERNANCE_APPROVE/REJECT/DISCARD` | Per proposal |
-| `twin-orchestrator` | `TWIN_PROPOSE`, `TWIN_REASONING` | Per cycle |
-| `act` | `OUTBOUND_CALL` | Per provider exec |
-| `workflow` | `WORKFLOW_START/STEP/COMPLETE` | Per workflow |
-| `connector-sync` | `SYNC_START`, `SYNC_COMPLETE` | Per sync |
-| `admin` | `ADMIN_OVERRIDE`, `SECRET_ROTATION` | Per admin action |
-| ALL | `SECURITY_VIOLATION` | On detection |
+| Service             | Events                                          | Frequency         |
+| ------------------- | ----------------------------------------------- | ----------------- |
+| `gateway`           | `AUTH_FAILURE`, `RATE_LIMIT_HIT`, `MCP_SESSION` | Per request       |
+| `mcp-connector`     | `MCP_INVOKE`, `MCP_TOOL_LIST`                   | Per MCP op        |
+| `pipeline`          | `ENTITY_CREATE/UPDATE/DELETE`                   | Per Spine write   |
+| `govern`            | `GOVERNANCE_APPROVE/REJECT/DISCARD`             | Per proposal      |
+| `twin-orchestrator` | `TWIN_PROPOSE`, `TWIN_REASONING`                | Per cycle         |
+| `act`               | `OUTBOUND_CALL`                                 | Per provider exec |
+| `workflow`          | `WORKFLOW_START/STEP/COMPLETE`                  | Per workflow      |
+| `connector-sync`    | `SYNC_START`, `SYNC_COMPLETE`                   | Per sync          |
+| `admin`             | `ADMIN_OVERRIDE`, `SECRET_ROTATION`             | Per admin action  |
+| ALL                 | `SECURITY_VIOLATION`                            | On detection      |
 
 ---
 
@@ -592,22 +650,22 @@ Call writeAuditLog() ──synchronous, blocking──▶ pipeline service write
 
 ### 11.1 Compliance Posture
 
-| Framework | Status | Scope | Evidence |
-|---|---|---|---|
-| **SOC 2 Type II** | Target: Month 12 | Security, Availability, Confidentiality | `audit_logs`, rotation records |
-| **GDPR** | Required: Launch | Subject rights, erasure, portability | Tenant isolation, retention, export API |
-| **CCPA/CPRA** | Required: Launch (US) | Consumer privacy rights | Unified privacy API |
-| **HIPAA** | Future (BAA required) | PHI handling | Field-level encryption, access logs |
-| **ISO 27001** | Target: Month 18 | ISMS | Risk register, documentation |
+| Framework         | Status                | Scope                                   | Evidence                                |
+| ----------------- | --------------------- | --------------------------------------- | --------------------------------------- |
+| **SOC 2 Type II** | Target: Month 12      | Security, Availability, Confidentiality | `audit_logs`, rotation records          |
+| **GDPR**          | Required: Launch      | Subject rights, erasure, portability    | Tenant isolation, retention, export API |
+| **CCPA/CPRA**     | Required: Launch (US) | Consumer privacy rights                 | Unified privacy API                     |
+| **HIPAA**         | Future (BAA required) | PHI handling                            | Field-level encryption, access logs     |
+| **ISO 27001**     | Target: Month 18      | ISMS                                    | Risk register, documentation            |
 
 ### 11.2 Data Classification
 
-| Classification | Examples | Storage | Encryption | Retention |
-|---|---|---|---|---|
-| **Public** | Marketing, docs | R2, Pages | TLS in transit | 2y |
-| **Internal** | Tenant config, metadata | D1, KV | TLS + field-level | 7y |
-| **Confidential** | Entity data, memory | D1 | TLS + field-level | 7y |
-| **Restricted** | OAuth tokens, API keys, PII | CF Secrets + D1 | AES-256-GCM + TLS | Token life + 30d |
+| Classification   | Examples                    | Storage         | Encryption        | Retention        |
+| ---------------- | --------------------------- | --------------- | ----------------- | ---------------- |
+| **Public**       | Marketing, docs             | R2, Pages       | TLS in transit    | 2y               |
+| **Internal**     | Tenant config, metadata     | D1, KV          | TLS + field-level | 7y               |
+| **Confidential** | Entity data, memory         | D1              | TLS + field-level | 7y               |
+| **Restricted**   | OAuth tokens, API keys, PII | CF Secrets + D1 | AES-256-GCM + TLS | Token life + 30d |
 
 ### 11.3 GDPR Privacy API
 
@@ -616,47 +674,73 @@ Call writeAuditLog() ──synchronous, blocking──▶ pipeline service write
 
 /** Article 17 — Right to Erasure */
 export async function handleErasureRequest(
-  tenantId: string, userId: string | null, initiatedBy: string, env: Env
+  tenantId: string,
+  userId: string | null,
+  initiatedBy: string,
+  env: Env
 ): Promise<ErasureTicket> {
   const ticket: ErasureTicket = {
-    id: crypto.randomUUID(), tenantId, userId,
-    status: 'queued',
+    id: crypto.randomUUID(),
+    tenantId,
+    userId,
+    status: "queued",
     requestedAt: Date.now(),
     deadlineAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
   };
 
   await env.WORKFLOW_QUEUE.send({
-    type: 'gdpr_erasure', ticket,
+    type: "gdpr_erasure",
+    ticket,
     stages: [
-      'audit_backup', 'spine_entities_delete', 'spine_relationships_delete',
-      'memory_delete', 'connector_cleanup', 'nango_disconnect',
-      'kv_invalidate', 'final_audit',
-    ]
+      "audit_backup",
+      "spine_entities_delete",
+      "spine_relationships_delete",
+      "memory_delete",
+      "connector_cleanup",
+      "nango_disconnect",
+      "kv_invalidate",
+      "final_audit",
+    ],
   });
 
   return ticket;
 }
 
 /** Article 20 — Data Portability */
-export async function handlePortabilityRequest(tenantId: string, env: Env): Promise<PortabilityExport> {
+export async function handlePortabilityRequest(
+  tenantId: string,
+  env: Env
+): Promise<PortabilityExport> {
   const entities = await withTenant(db.select().from(schema.entities), tenantId, schema.entities);
-  const relationships = await withTenant(db.select().from(schema.relationships), tenantId, schema.relationships);
-  return { tenantId, exportedAt: Date.now(), format: 'json', entities, relationships, memory: [], auditTrail: [] };
+  const relationships = await withTenant(
+    db.select().from(schema.relationships),
+    tenantId,
+    schema.relationships
+  );
+  return {
+    tenantId,
+    exportedAt: Date.now(),
+    format: "json",
+    entities,
+    relationships,
+    memory: [],
+    auditTrail: [],
+  };
 }
 ```
 
 ### 11.4 Retention Policies
 
-| Data Type | Default | Configurable | Destruction |
-|---|---|---|---|
-| Audit logs | 7 years | No | Archive to R2 cold after 2y |
-| Active memory | 30 days (reinforcement resets) | Yes (plan) | Soft → archive → purge |
-| Staging memory | 7 days | No | Hard delete |
-| Spine entities | Indefinite | No | Erasure request only |
-| Telemetry traces | 30 days | Yes | Auto purge |
-| Error logs | 90 days | No | Auto purge |
-| Session tokens | 24h | No | JWT expiry |
-| API keys | 1 year max | No | Rotation or revocation |
+| Data Type        | Default                        | Configurable | Destruction                 |
+| ---------------- | ------------------------------ | ------------ | --------------------------- |
+| Audit logs       | 7 years                        | No           | Archive to R2 cold after 2y |
+| Active memory    | 30 days (reinforcement resets) | Yes (plan)   | Soft → archive → purge      |
+| Staging memory   | 7 days                         | No           | Hard delete                 |
+| Spine entities   | Indefinite                     | No           | Erasure request only        |
+| Telemetry traces | 30 days                        | Yes          | Auto purge                  |
+| Error logs       | 90 days                        | No           | Auto purge                  |
+| Session tokens   | 24h                            | No           | JWT expiry                  |
+| API keys         | 1 year max                     | No           | Rotation or revocation      |
 
 ---
 
@@ -734,18 +818,18 @@ Contract: No shared tokens. Provider errors never leak credentials.
 
 ## 13. Threat Model & Mitigation Matrix
 
-| Threat | STRIDE | Likelihood | Impact | Mitigation | Layer |
-|---|---|---|---|---|---|
-| Cross-tenant data leak | Elevation | Medium | Critical | `withTenant()`, `assertTenantScope()`, binding headers | L4 |
-| JWT theft/replay | Spoofing | Medium | High | Short expiry, JTI tracking, RS256 | L1 |
-| Credential exposure | Info Disclosure | Low | Critical | CF Secrets, field-level encryption, no `.env` | L6 |
-| DDoS / Abuse | DoS | High | Medium | Rate limiting (fail-closed), CF WAF | L2 |
-| SQL injection | Tampering | Low | High | Drizzle ORM, no raw queries | L4 |
-| Webhook spoofing | Spoofing | Medium | High | Signature verification, idempotency keys | L2 |
-| AI prompt injection | Tampering | Medium | Medium | Input validation, governance gate | L3 |
-| Insider threat (admin) | Elevation | Low | Critical | Admin audit, 2-eyes, role separation | L5 |
-| Supply chain | Tampering | Medium | High | pnpm lockfile, Snyk, pinned versions | L0 |
-| Session fixation | Spoofing | Low | Medium | Regenerate on auth, short JWTs | L1 |
+| Threat                 | STRIDE          | Likelihood | Impact   | Mitigation                                             | Layer |
+| ---------------------- | --------------- | ---------- | -------- | ------------------------------------------------------ | ----- |
+| Cross-tenant data leak | Elevation       | Medium     | Critical | `withTenant()`, `assertTenantScope()`, binding headers | L4    |
+| JWT theft/replay       | Spoofing        | Medium     | High     | Short expiry, JTI tracking, RS256                      | L1    |
+| Credential exposure    | Info Disclosure | Low        | Critical | CF Secrets, field-level encryption, no `.env`          | L6    |
+| DDoS / Abuse           | DoS             | High       | Medium   | Rate limiting (fail-closed), CF WAF                    | L2    |
+| SQL injection          | Tampering       | Low        | High     | Drizzle ORM, no raw queries                            | L4    |
+| Webhook spoofing       | Spoofing        | Medium     | High     | Signature verification, idempotency keys               | L2    |
+| AI prompt injection    | Tampering       | Medium     | Medium   | Input validation, governance gate                      | L3    |
+| Insider threat (admin) | Elevation       | Low        | Critical | Admin audit, 2-eyes, role separation                   | L5    |
+| Supply chain           | Tampering       | Medium     | High     | pnpm lockfile, Snyk, pinned versions                   | L0    |
+| Session fixation       | Spoofing        | Low        | Medium   | Regenerate on auth, short JWTs                         | L1    |
 
 ---
 
@@ -761,23 +845,40 @@ export class SecurityViolationError extends Error {
     public code: string,
     message?: string,
     public metadata?: Record<string, unknown>
-  ) { super(message || `Security violation: ${code}`); this.name = 'SecurityViolationError'; }
+  ) {
+    super(message || `Security violation: ${code}`);
+    this.name = "SecurityViolationError";
+  }
 }
 
 export class AuthError extends Error {
-  constructor(public code: string, public status: number, message: string) {
-    super(message); this.name = 'AuthError';
+  constructor(
+    public code: string,
+    public status: number,
+    message: string
+  ) {
+    super(message);
+    this.name = "AuthError";
   }
 }
 
 export class ServiceBindingError extends Error {
-  constructor(public code: string, message: string) { super(message); this.name = 'ServiceBindingError'; }
+  constructor(
+    public code: string,
+    message: string
+  ) {
+    super(message);
+    this.name = "ServiceBindingError";
+  }
 }
 
 export class AuditWriteFailure extends Error {
-  constructor(public originalOperation: string, public cause: Error) {
+  constructor(
+    public originalOperation: string,
+    public cause: Error
+  ) {
     super(`Audit write failed for '${originalOperation}'. Halted. Cause: ${cause.message}`);
-    this.name = 'AuditWriteFailure';
+    this.name = "AuditWriteFailure";
   }
 }
 
@@ -787,13 +888,16 @@ export interface DurableObjectIdPolicy {
 }
 
 export const defaultDoIdPolicy: DurableObjectIdPolicy = {
-  generate(t, u, p) { const raw = `${t}:${u}:${p}`; return raw.length <= 128 ? raw : hashString(raw); },
+  generate(t, u, p) {
+    const raw = `${t}:${u}:${p}`;
+    return raw.length <= 128 ? raw : hashString(raw);
+  },
   parse(id) {
-    const parts = id.split(':');
+    const parts = id.split(":");
     return parts.length < 3
-      ? { tenantId: 'HASHED', userId: 'HASHED', purpose: 'HASHED' }
-      : { tenantId: parts[0], userId: parts[1], purpose: parts.slice(2).join(':') };
-  }
+      ? { tenantId: "HASHED", userId: "HASHED", purpose: "HASHED" }
+      : { tenantId: parts[0], userId: parts[1], purpose: parts.slice(2).join(":") };
+  },
 };
 
 function hashString(input: string): string {
@@ -809,15 +913,47 @@ function hashString(input: string): string {
 // packages/lib/src/rate-limit.ts
 
 export interface RateLimitConfig {
-  userLimit: number; tenantLimit: number; ipLimit: number;
-  burstSize: number; windowSeconds: number; exposeHeaders: boolean;
+  userLimit: number;
+  tenantLimit: number;
+  ipLimit: number;
+  burstSize: number;
+  windowSeconds: number;
+  exposeHeaders: boolean;
 }
 
 export const DEFAULT_RATE_LIMITS: Record<string, RateLimitConfig> = {
-  free:       { userLimit: 30,  tenantLimit: 300,  ipLimit: 10, burstSize: 5,  windowSeconds: 60, exposeHeaders: true },
-  pro:        { userLimit: 100, tenantLimit: 1000, ipLimit: 20, burstSize: 10, windowSeconds: 60, exposeHeaders: true },
-  enterprise: { userLimit: 500, tenantLimit: 5000, ipLimit: 50, burstSize: 50, windowSeconds: 60, exposeHeaders: true },
-  customer_zero: { userLimit: 1000, tenantLimit: 10000, ipLimit: 100, burstSize: 100, windowSeconds: 60, exposeHeaders: true },
+  free: {
+    userLimit: 30,
+    tenantLimit: 300,
+    ipLimit: 10,
+    burstSize: 5,
+    windowSeconds: 60,
+    exposeHeaders: true,
+  },
+  pro: {
+    userLimit: 100,
+    tenantLimit: 1000,
+    ipLimit: 20,
+    burstSize: 10,
+    windowSeconds: 60,
+    exposeHeaders: true,
+  },
+  enterprise: {
+    userLimit: 500,
+    tenantLimit: 5000,
+    ipLimit: 50,
+    burstSize: 50,
+    windowSeconds: 60,
+    exposeHeaders: true,
+  },
+  customer_zero: {
+    userLimit: 1000,
+    tenantLimit: 10000,
+    ipLimit: 100,
+    burstSize: 100,
+    windowSeconds: 60,
+    exposeHeaders: true,
+  },
 };
 ```
 
@@ -827,15 +963,23 @@ export const DEFAULT_RATE_LIMITS: Record<string, RateLimitConfig> = {
 // packages/spine-schema/src/schema/audit.ts
 
 export interface ErasureTicket {
-  id: string; tenantId: string; userId: string | null;
-  status: 'queued' | 'in_progress' | 'completed' | 'failed';
-  requestedAt: number; deadlineAt: number; completedAt?: number;
+  id: string;
+  tenantId: string;
+  userId: string | null;
+  status: "queued" | "in_progress" | "completed" | "failed";
+  requestedAt: number;
+  deadlineAt: number;
+  completedAt?: number;
 }
 
 export interface PortabilityExport {
-  tenantId: string; exportedAt: number; format: 'json';
-  entities: unknown[]; relationships: unknown[];
-  memory: unknown[]; auditTrail: unknown[];
+  tenantId: string;
+  exportedAt: number;
+  format: "json";
+  entities: unknown[];
+  relationships: unknown[];
+  memory: unknown[];
+  auditTrail: unknown[];
 }
 ```
 
@@ -864,12 +1008,12 @@ export interface PortabilityExport {
 
 ### 15.3 Incident Severity
 
-| Severity | Criteria | Response | Example |
-|---|---|---|---|
-| **CRITICAL** | Cross-tenant access, credential exposure | 15 min | P0-1 detection |
-| **HIGH** | Auth bypass, privilege escalation | 1 hour | P0-9 bypass |
-| **MEDIUM** | Rate limit evasion, CORS misconfig | 4 hours | P1-3 finding |
-| **LOW** | Info disclosure in logs | 24 hours | Verbose error message |
+| Severity     | Criteria                                 | Response | Example               |
+| ------------ | ---------------------------------------- | -------- | --------------------- |
+| **CRITICAL** | Cross-tenant access, credential exposure | 15 min   | P0-1 detection        |
+| **HIGH**     | Auth bypass, privilege escalation        | 1 hour   | P0-9 bypass           |
+| **MEDIUM**   | Rate limit evasion, CORS misconfig       | 4 hours  | P1-3 finding          |
+| **LOW**      | Info disclosure in logs                  | 24 hours | Verbose error message |
 
 ---
 
@@ -890,4 +1034,4 @@ export interface PortabilityExport {
 
 **END OF SECURITY DOMAIN SPECIFICATION**
 
-*IntegrateWise Continuity Bridge v2.0 — Security Model and Zero-Trust Architecture. Stage 1/2 deep-dive. P0 must close before production. P1 within 30 days of launch.*
+_IntegrateWise Continuity Bridge v2.0 — Security Model and Zero-Trust Architecture. Stage 1/2 deep-dive. P0 must close before production. P1 within 30 days of launch._

@@ -18,11 +18,7 @@ import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import { getValidAccessToken, TokenExpiredError } from "./lib/token-refresh";
-import {
-  getConnectionToken,
-  verifyNangoWebhook,
-  toNangoIntegrationId,
-} from "./lib/nango";
+import { getConnectionToken, verifyNangoWebhook, toNangoIntegrationId } from "./lib/nango";
 import { universalSync, createGitHubConnector, type SyncOptions } from "@integratewise/connectors";
 
 // ───────────────────────────────────────────────────────────────────────

@@ -68,7 +68,9 @@ export function EntityHeader({
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-2xl font-bold text-foreground text-balance">{entity.name}</h1>
-              <span className={`rounded-md px-2 py-1 text-xs font-medium ${stageBadge(entity.stage)}`}>
+              <span
+                className={`rounded-md px-2 py-1 text-xs font-medium ${stageBadge(entity.stage)}`}
+              >
                 {entity.stageLabel}
               </span>
             </div>
@@ -343,7 +345,10 @@ function EvidencePanel({ evidence, gaps }: { evidence: EvidenceItem[]; gaps: str
             </div>
           ))}
           {gaps.map((g, i) => (
-            <div key={i} className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400">
+            <div
+              key={i}
+              className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400"
+            >
               <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               {g}
             </div>

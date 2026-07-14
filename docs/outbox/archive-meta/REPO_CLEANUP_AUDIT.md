@@ -9,23 +9,23 @@
 
 ## Summary
 
-| Category | Count | Severity |
-|---|---|---|
-| Root markdown clutter | 59 orphan `.md` files | Medium |
-| Supabase remnants in source | 316 files (`.ts`/`.tsx`/`.js`) | High |
-| Legacy pre-consolidation services | 6 workers | Medium |
-| Dead/mystery root dirs | 5 dirs | High |
-| `apps/web` framework mismatch | Next.js ≠ CLAUDE.md says Vite | High |
-| `apps/web.old` (stale backup) | 24 MB | Medium |
-| Editor/AI tool caches in repo | ~65 MB | Low |
-| `packages/supabase` (entire package) | Should not exist | High |
-| `packages/db/src/supabase.ts` | Legacy DB client | High |
-| `packages/lib/src/neon.ts` | Legacy Neon/DB client | High |
-| Dist folders committed to git | 12 packages | Low–Med |
-| Neon/legacy DB references in source | ~10 files | High |
-| `supabase/` dir at repo root | Full Supabase config | High |
-| `migrations/supabase-export/` | Should be archived | Medium |
-| `twilight-limit-8567/` mystery dir | CF template, not IW code | High |
+| Category                             | Count                          | Severity |
+| ------------------------------------ | ------------------------------ | -------- |
+| Root markdown clutter                | 59 orphan `.md` files          | Medium   |
+| Supabase remnants in source          | 316 files (`.ts`/`.tsx`/`.js`) | High     |
+| Legacy pre-consolidation services    | 6 workers                      | Medium   |
+| Dead/mystery root dirs               | 5 dirs                         | High     |
+| `apps/web` framework mismatch        | Next.js ≠ CLAUDE.md says Vite  | High     |
+| `apps/web.old` (stale backup)        | 24 MB                          | Medium   |
+| Editor/AI tool caches in repo        | ~65 MB                         | Low      |
+| `packages/supabase` (entire package) | Should not exist               | High     |
+| `packages/db/src/supabase.ts`        | Legacy DB client               | High     |
+| `packages/lib/src/neon.ts`           | Legacy Neon/DB client          | High     |
+| Dist folders committed to git        | 12 packages                    | Low–Med  |
+| Neon/legacy DB references in source  | ~10 files                      | High     |
+| `supabase/` dir at repo root         | Full Supabase config           | High     |
+| `migrations/supabase-export/`        | Should be archived             | Medium   |
+| `twilight-limit-8567/` mystery dir   | CF template, not IW code       | High     |
 
 ---
 
@@ -40,6 +40,7 @@
 **Delete:** All `*_COMPLETE.md`, `*_SUMMARY.md`, `PHASE_*.md`, `DELIVERY_*.md`, `DEPLOYMENT_*.md`, `MERGE_SUMMARY_*.md`, `SESSION_SUMMARY_*.md`, `VERCEL_DEPLOYMENT_STATUS.md` and similar ephemeral artifacts.
 
 Files to delete (54 files — all except the 5 above):
+
 ```
 AI_AGENT_PROVIDER_ARCHITECTURE.md  AI_HOME_SPEC.md  ARCHITECTURE.md
 ARCHITECTURE_DIAGRAMS.md  ARCHITECTURE_INDEX.md  ARCHITECTURE_REFERENCE.md
@@ -76,6 +77,7 @@ UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md  VERCEL_DEPLOYMENT_STATUS.md
 **The actual Vite SPA** is `apps/web.old` — which still has `index.html`, `vite.config`, and the original Vite structure.
 
 **Actions needed:**
+
 - Decide which is the canonical frontend and update CLAUDE.md to match reality
 - `apps/web` uses Clerk auth (not CF Gateway credential auth as documented) — reconcile
 - `apps/web` uses `@supabase/ssr` and `@supabase/supabase-js` directly — violates DECISION 22
@@ -90,19 +92,19 @@ UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md  VERCEL_DEPLOYMENT_STATUS.md
 
 **Highest-priority removals:**
 
-| File | Issue |
-|---|---|
-| `packages/supabase/` | Entire package — should be deleted |
-| `packages/db/src/supabase.ts` | Supabase DB client — replace with D1 |
-| `packages/db/src/index.ts` | Exports Supabase client |
-| `packages/rbac/src/engine.ts` | RBAC uses Supabase |
-| `packages/types/src/schema-accessor.ts` | Supabase schema access |
-| `packages/types/src/schema-updater.ts` | Supabase schema writes |
-| `packages/lib/src/audit.ts` | Audit writes to Supabase |
-| `packages/lib/src/circuit-breaker.ts` | Circuit breaker references Supabase |
-| `packages/connector-utils/src/index.ts` | Connector utils use Supabase |
-| `apps/web/app/auth/callback/route.ts` | Supabase auth callback |
-| `apps/web/supabase/` | Supabase migrations inside web app |
+| File                                    | Issue                                |
+| --------------------------------------- | ------------------------------------ |
+| `packages/supabase/`                    | Entire package — should be deleted   |
+| `packages/db/src/supabase.ts`           | Supabase DB client — replace with D1 |
+| `packages/db/src/index.ts`              | Exports Supabase client              |
+| `packages/rbac/src/engine.ts`           | RBAC uses Supabase                   |
+| `packages/types/src/schema-accessor.ts` | Supabase schema access               |
+| `packages/types/src/schema-updater.ts`  | Supabase schema writes               |
+| `packages/lib/src/audit.ts`             | Audit writes to Supabase             |
+| `packages/lib/src/circuit-breaker.ts`   | Circuit breaker references Supabase  |
+| `packages/connector-utils/src/index.ts` | Connector utils use Supabase         |
+| `apps/web/app/auth/callback/route.ts`   | Supabase auth callback               |
+| `apps/web/supabase/`                    | Supabase migrations inside web app   |
 
 **Also flag:** `migrations/supabase-export/` — keep for historical reference but add a clear README that these are retired migrations, not active schema.
 
@@ -112,18 +114,19 @@ UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md  VERCEL_DEPLOYMENT_STATUS.md
 
 Per DECISION 16, these are "reference only" but are still active Workers with `wrangler.toml`:
 
-| Service | Files | Status |
-|---|---|---|
-| `services/loader` | 33 `.ts` files | Pre-consolidation — absorbed into `pipeline` |
-| `services/normalizer` | 11 `.ts` files | Pre-consolidation — absorbed into `pipeline` |
-| `services/think` | 22 `.ts` files | Pre-consolidation — absorbed into `intelligence` |
-| `services/act` | 2 `.ts` files | Pre-consolidation — absorbed into `intelligence` |
-| `services/govern` | 10 `.ts` files | Pre-consolidation — absorbed into `intelligence` |
-| `services/store` | 3 `.ts` files | Pre-consolidation — absorbed into `pipeline` |
+| Service               | Files          | Status                                           |
+| --------------------- | -------------- | ------------------------------------------------ |
+| `services/loader`     | 33 `.ts` files | Pre-consolidation — absorbed into `pipeline`     |
+| `services/normalizer` | 11 `.ts` files | Pre-consolidation — absorbed into `pipeline`     |
+| `services/think`      | 22 `.ts` files | Pre-consolidation — absorbed into `intelligence` |
+| `services/act`        | 2 `.ts` files  | Pre-consolidation — absorbed into `intelligence` |
+| `services/govern`     | 10 `.ts` files | Pre-consolidation — absorbed into `intelligence` |
+| `services/store`      | 3 `.ts` files  | Pre-consolidation — absorbed into `pipeline`     |
 
 **Recommendation:** Move these into `infra/retirement/` or a `services/_legacy/` subdirectory to make clear they are not deployed. Remove from Cloudflare if deployed there. Do NOT delete yet — they are reference material for the consolidation migration.
 
 **Also flag (ambiguous status):**
+
 - `services/hermes` — not in CLAUDE.md service list; purpose unclear
 - `services/huggingface-inference` — 1 file; likely an experiment
 - `services/core-engine` — not in CLAUDE.md active list; 5 files
@@ -138,26 +141,26 @@ Per DECISION 16, these are "reference only" but are still active Workers with `w
 
 ## 5. Dead / Mystery Root Directories
 
-| Dir | Size | What it is | Action |
-|---|---|---|---|
-| `twilight-limit-8567/` | Large (has `node_modules`) | A **Cloudflare Workflows template demo** — not IW code at all. Has its own `package.json`, `wrangler.jsonc`, React Vite frontend. Appears to be a CF starter template that was checked in by mistake. | **Delete** |
-| `file-mis/` | Tiny | Contains one `mockup.html`. Already in `.gitignore`. | **Delete** |
-| `vitest-stubs/` | Tiny | One `cloudflare-workers.ts` stub. | Move to `packages/` or `tests/` or delete |
-| `mcp/figma/` | Small | Figma MCP integration — unclear if active. Not in CLAUDE.md service list. | Clarify ownership; move to `packages/` if active |
-| `infra/retirement/` | Small | Retirement scripts for old buckets. Keep, but ensure `.gitignore` excludes generated outputs. |
+| Dir                    | Size                       | What it is                                                                                                                                                                                            | Action                                           |
+| ---------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `twilight-limit-8567/` | Large (has `node_modules`) | A **Cloudflare Workflows template demo** — not IW code at all. Has its own `package.json`, `wrangler.jsonc`, React Vite frontend. Appears to be a CF starter template that was checked in by mistake. | **Delete**                                       |
+| `file-mis/`            | Tiny                       | Contains one `mockup.html`. Already in `.gitignore`.                                                                                                                                                  | **Delete**                                       |
+| `vitest-stubs/`        | Tiny                       | One `cloudflare-workers.ts` stub.                                                                                                                                                                     | Move to `packages/` or `tests/` or delete        |
+| `mcp/figma/`           | Small                      | Figma MCP integration — unclear if active. Not in CLAUDE.md service list.                                                                                                                             | Clarify ownership; move to `packages/` if active |
+| `infra/retirement/`    | Small                      | Retirement scripts for old buckets. Keep, but ensure `.gitignore` excludes generated outputs.                                                                                                         |
 
 ---
 
 ## 6. Packages to Remove or Relocate
 
-| Package | Issue |
-|---|---|
-| `packages/supabase` | Entire package exists solely for Supabase — delete after migration |
-| `packages/hermes-spine-memory` | Purpose unclear; not in CLAUDE.md; may be legacy |
-| `packages/coda-pack` | Coda integration — not in architecture; likely prototype |
-| `packages/knowledge-bank-ui` | Standalone UI component for KB — unclear if active or if it belongs in `apps/` |
-| `packages/website` | Empty (12K); marketing site is in separate `integratewise-marketing` repo |
-| `packages/lib/src/neon.ts` | Neon (legacy Postgres) client — delete when D1 migration is complete |
+| Package                        | Issue                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `packages/supabase`            | Entire package exists solely for Supabase — delete after migration             |
+| `packages/hermes-spine-memory` | Purpose unclear; not in CLAUDE.md; may be legacy                               |
+| `packages/coda-pack`           | Coda integration — not in architecture; likely prototype                       |
+| `packages/knowledge-bank-ui`   | Standalone UI component for KB — unclear if active or if it belongs in `apps/` |
+| `packages/website`             | Empty (12K); marketing site is in separate `integratewise-marketing` repo      |
+| `packages/lib/src/neon.ts`     | Neon (legacy Postgres) client — delete when D1 migration is complete           |
 
 ---
 
@@ -165,15 +168,15 @@ Per DECISION 16, these are "reference only" but are still active Workers with `w
 
 These are in `.gitignore` but accumulate size locally. Safe to delete from disk at any time:
 
-| Dir | Size | Notes |
-|---|---|---|
-| `.opencode/` | 57 MB | Huge; node_modules inside |
-| `.aider.tags.cache.v4/` | 3.3 MB | Aider AI cache |
-| `.v0-ref/` | 3.2 MB | v0.dev reference |
-| `.playwright-mcp/` | 1.1 MB | Playwright MCP |
-| `.kiro/` | 700 KB | Kiro IDE (steering kept per gitignore) |
-| `.kimi/` | 64 KB | Kimi AI |
-| `.iw-memory/` | 40 KB | IW memory specs |
+| Dir                     | Size   | Notes                                  |
+| ----------------------- | ------ | -------------------------------------- |
+| `.opencode/`            | 57 MB  | Huge; node_modules inside              |
+| `.aider.tags.cache.v4/` | 3.3 MB | Aider AI cache                         |
+| `.v0-ref/`              | 3.2 MB | v0.dev reference                       |
+| `.playwright-mcp/`      | 1.1 MB | Playwright MCP                         |
+| `.kiro/`                | 700 KB | Kiro IDE (steering kept per gitignore) |
+| `.kimi/`                | 64 KB  | Kimi AI                                |
+| `.iw-memory/`           | 40 KB  | IW memory specs                        |
 
 Run: `rm -rf .opencode .aider.tags.cache.v4 .v0-ref .playwright-mcp .kimi`
 (Keep `.kiro/steering/` per `.gitignore` rule)
@@ -200,6 +203,7 @@ packages/lib/dist               packages/analytics/dist
 ## 9. Neon / Legacy DB References
 
 `packages/lib/src/neon.ts` is a Neon (Postgres) client. Referenced by:
+
 - `packages/lib/src/circuit-breaker.ts`
 - `packages/lib/src/index.ts`
 - `packages/connector-utils/src/index.ts`
@@ -216,19 +220,20 @@ All should be migrated to D1 per DECISION 22.
 
 CLAUDE.md is the agent guide, so it must reflect reality. Current gaps:
 
-| Claim in CLAUDE.md | Reality |
-|---|---|
-| `apps/web` is "Vite + React 18 SPA" | It's Next.js 16 App Router with Clerk |
-| `src/AppShell.tsx` key file | Does not exist |
-| `src/lib/auth-manager.ts` key file | Does not exist |
-| Auth is "CF Gateway credential auth, not Supabase" | `apps/web` still has `@supabase/ssr` and `@clerk/nextjs` |
-| "no bff" in active services | `services/l2` has a wrangler.toml and is named `integratewise-l2` |
+| Claim in CLAUDE.md                                 | Reality                                                           |
+| -------------------------------------------------- | ----------------------------------------------------------------- |
+| `apps/web` is "Vite + React 18 SPA"                | It's Next.js 16 App Router with Clerk                             |
+| `src/AppShell.tsx` key file                        | Does not exist                                                    |
+| `src/lib/auth-manager.ts` key file                 | Does not exist                                                    |
+| Auth is "CF Gateway credential auth, not Supabase" | `apps/web` still has `@supabase/ssr` and `@clerk/nextjs`          |
+| "no bff" in active services                        | `services/l2` has a wrangler.toml and is named `integratewise-l2` |
 
 ---
 
 ## Priority Order for Cleanup
 
 **Do immediately (no code risk):**
+
 1. Delete `twilight-limit-8567/` (unrelated CF demo template)
 2. Delete 54 root-level orphan `.md` files, `.txt`, `.patch` files
 3. Delete `file-mis/`
@@ -236,18 +241,10 @@ CLAUDE.md is the agent guide, so it must reflect reality. Current gaps:
 5. Delete `apps/web.old/` (after confirming canonical app)
 6. Add `dist/` per-package `.gitignore` entries and remove committed dists
 
-**Do with code review:**
-7. Delete `packages/supabase/` entirely
-8. Delete `packages/lib/src/neon.ts` and remove all callsites
-9. Migrate `packages/db/src/supabase.ts` to D1
-10. Remove Supabase from `apps/web` (`@supabase/ssr`, `@supabase/supabase-js`, `supabase/` dir)
-11. Remove Clerk from `apps/web` if CF Gateway credential auth is the intended path
-12. Move legacy services to `services/_legacy/` or `infra/retirement/`
+**Do with code review:** 7. Delete `packages/supabase/` entirely 8. Delete `packages/lib/src/neon.ts` and remove all callsites 9. Migrate `packages/db/src/supabase.ts` to D1 10. Remove Supabase from `apps/web` (`@supabase/ssr`, `@supabase/supabase-js`, `supabase/` dir) 11. Remove Clerk from `apps/web` if CF Gateway credential auth is the intended path 12. Move legacy services to `services/_legacy/` or `infra/retirement/`
 
-**Do after careful audit:**
-13. Clarify and either promote or delete: `services/hermes`, `services/schema-ai`, `services/core-engine`, `packages/hermes-spine-memory`, `packages/coda-pack`, `packages/knowledge-bank-ui`
-14. Update CLAUDE.md to match actual `apps/web` framework and auth
+**Do after careful audit:** 13. Clarify and either promote or delete: `services/hermes`, `services/schema-ai`, `services/core-engine`, `packages/hermes-spine-memory`, `packages/coda-pack`, `packages/knowledge-bank-ui` 14. Update CLAUDE.md to match actual `apps/web` framework and auth
 
 ---
 
-*Total estimated size recoverable from easy deletes: ~90+ MB (editor caches + web.old + twilight node_modules)*
+_Total estimated size recoverable from easy deletes: ~90+ MB (editor caches + web.old + twilight node_modules)_

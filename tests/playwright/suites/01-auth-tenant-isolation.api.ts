@@ -39,10 +39,9 @@ test.describe("Authentication & Tenant Isolation", () => {
 
   test("cross-tenant access returns 404 (not 403)", async ({ request }) => {
     // Tenant A tries to access Tenant B's package
-    const response = await request.get(
-      `/api/v1/handoff/${process.env.TENANT_B_PACKAGE_ID}/state`,
-      { headers: { Authorization: `Bearer ${process.env.TENANT_A_JWT}` } }
-    );
+    const response = await request.get(`/api/v1/handoff/${process.env.TENANT_B_PACKAGE_ID}/state`, {
+      headers: { Authorization: `Bearer ${process.env.TENANT_A_JWT}` },
+    });
     // Returns 404 to prevent enumeration — NOT 403
     expect(response.status()).toBe(404);
   });

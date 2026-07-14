@@ -1,6 +1,6 @@
 /**
  * Comprehensive Workbench Integration Hooks
- * 
+ *
  * Connects:
  * - Multi-app portfolio (RevOps, SalesOps, etc.)
  * - Backend services (Spine, Memory, Governance)
@@ -8,9 +8,9 @@
  * - Cross-domain navigation
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { usePlatform } from '@integratewise/bootstrap';
-import { useGateway } from '@integratewise/gateway-sdk';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePlatform } from "@integratewise/bootstrap";
+import { useGateway } from "@integratewise/gateway-sdk";
 
 // ============================================================================
 // 1. useDomainNavigation - Cross-app navigation bridge
@@ -28,19 +28,19 @@ export function useDomainNavigation() {
   const { permissions } = usePlatform();
 
   const allDomains: DomainApp[] = [
-    { id: 'account-success', name: 'Account Success', path: '/workspace', icon: '👥' },
-    { id: 'revops', name: 'RevOps', path: '/revops', icon: '📈' },
-    { id: 'salesops', name: 'SalesOps', path: '/salesops', icon: '🤝' },
-    { id: 'personal', name: 'Personal', path: '/personal', icon: '👤' },
-    { id: 'admin', name: 'Admin', path: '/admin', icon: '⚙️', requiresPermission: 'admin' },
+    { id: "account-success", name: "Account Success", path: "/workspace", icon: "👥" },
+    { id: "revops", name: "RevOps", path: "/revops", icon: "📈" },
+    { id: "salesops", name: "SalesOps", path: "/salesops", icon: "🤝" },
+    { id: "personal", name: "Personal", path: "/personal", icon: "👤" },
+    { id: "admin", name: "Admin", path: "/admin", icon: "⚙️", requiresPermission: "admin" },
   ];
 
   const accessibleDomains = allDomains.filter(
-    domain => !domain.requiresPermission || permissions.includes(domain.requiresPermission)
+    (domain) => !domain.requiresPermission || permissions.includes(domain.requiresPermission)
   );
 
   const navigateToDomain = useCallback((domainId: string) => {
-    const domain = allDomains.find(d => d.id === domainId);
+    const domain = allDomains.find((d) => d.id === domainId);
     if (domain) {
       window.location.href = domain.path;
     }
@@ -71,20 +71,20 @@ export function useBackendSync(config: SyncConfig = {}) {
 
   const performSync = useCallback(async () => {
     if (!orgId) return;
-    
+
     try {
       setSyncing(true);
       const [entityData, signals] = await Promise.all([
-        getEntityData('all', orgId),
+        getEntityData("all", orgId),
         getSignals(orgId),
       ]);
-      
+
       onSync?.({ entityData, signals });
       setLastSync(new Date());
       retryCountRef.current = 0;
     } catch (error) {
       const err = error instanceof Error ? error : new Error(String(error));
-      
+
       if (retryCountRef.current < retryAttempts) {
         retryCountRef.current++;
         console.warn(`[v0] Sync failed, retrying (${retryCountRef.current}/${retryAttempts})`);
@@ -164,8 +164,8 @@ export function useSpineData(entityType: string) {
 // 4. useSignalDetection - Intelligence signal detection and classification
 // ============================================================================
 
-export type SignalType = 'risk' | 'opportunity' | 'insight' | 'action';
-export type SignalSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info';
+export type SignalType = "risk" | "opportunity" | "insight" | "action";
+export type SignalSeverity = "critical" | "high" | "medium" | "low" | "info";
 
 export interface Signal {
   id: string;
@@ -191,32 +191,38 @@ export function useSignalDetection() {
 
     setLoading(true);
     getSignals(orgId, user.id)
-      .then(data => {
+      .then((data) => {
         setSignals(data || []);
         setLoading(false);
       })
-      .catch(err => {
-        console.error('[v0] Signal detection failed:', err);
+      .catch((err) => {
+        console.error("[v0] Signal detection failed:", err);
         setLoading(false);
       });
   }, [orgId, user?.id, getSignals]);
 
-  const filterSignals = useCallback((filters: Partial<Signal>) => {
-    const filtered = signals.filter(signal => {
-      if (filters.type && signal.type !== filters.type) return false;
-      if (filters.severity && signal.severity !== filters.severity) return false;
-      return true;
-    });
-    setFilteredSignals(filtered);
-    return filtered;
-  }, [signals]);
+  const filterSignals = useCallback(
+    (filters: Partial<Signal>) => {
+      const filtered = signals.filter((signal) => {
+        if (filters.type && signal.type !== filters.type) return false;
+        if (filters.severity && signal.severity !== filters.severity) return false;
+        return true;
+      });
+      setFilteredSignals(filtered);
+      return filtered;
+    },
+    [signals]
+  );
 
-  const getSignalsByType = useCallback((type: SignalType) => {
-    return signals.filter(s => s.type === type);
-  }, [signals]);
+  const getSignalsByType = useCallback(
+    (type: SignalType) => {
+      return signals.filter((s) => s.type === type);
+    },
+    [signals]
+  );
 
   const getHighSeveritySignals = useCallback(() => {
-    return signals.filter(s => ['critical', 'high'].includes(s.severity));
+    return signals.filter((s) => ["critical", "high"].includes(s.severity));
   }, [signals]);
 
   return {
@@ -235,7 +241,7 @@ export function useSignalDetection() {
 
 export interface ConversationMessage {
   id: string;
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
   timestamp: Date;
   metadata?: Record<string, any>;
@@ -252,22 +258,22 @@ export function useMemoryIntegration() {
 
     setLoading(true);
     try {
-      const memories = await getEntityData('conversation_memory', orgId);
+      const memories = await getEntityData("conversation_memory", orgId);
       setMessages(memories || []);
     } catch (err) {
-      console.error('[v0] Failed to load conversation memory:', err);
+      console.error("[v0] Failed to load conversation memory:", err);
     } finally {
       setLoading(false);
     }
   }, [orgId, user?.id, getEntityData]);
 
-  const addMessage = useCallback((message: Omit<ConversationMessage, 'id' | 'timestamp'>) => {
+  const addMessage = useCallback((message: Omit<ConversationMessage, "id" | "timestamp">) => {
     const newMessage: ConversationMessage = {
       ...message,
       id: Date.now().toString(),
       timestamp: new Date(),
     };
-    setMessages(prev => [...prev, newMessage]);
+    setMessages((prev) => [...prev, newMessage]);
     return newMessage;
   }, []);
 
@@ -285,7 +291,7 @@ export function useMemoryIntegration() {
 export interface ApprovalWorkflow {
   id: string;
   type: string;
-  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  status: "pending" | "approved" | "rejected" | "cancelled";
   requester: string;
   approvers: string[];
   createdAt: Date;
@@ -303,17 +309,17 @@ export function useGovernanceIntegration() {
 
     setLoading(true);
     try {
-      const data = await getEntityData('approval_workflows', orgId);
+      const data = await getEntityData("approval_workflows", orgId);
       setWorkflows(data || []);
     } catch (err) {
-      console.error('[v0] Failed to load governance workflows:', err);
+      console.error("[v0] Failed to load governance workflows:", err);
     } finally {
       setLoading(false);
     }
   }, [orgId, getEntityData]);
 
   const getPendingApprovals = useCallback(() => {
-    return workflows.filter(w => w.status === 'pending');
+    return workflows.filter((w) => w.status === "pending");
   }, [workflows]);
 
   useEffect(() => {
@@ -330,7 +336,7 @@ export function useGovernanceIntegration() {
 export interface ConnectedApp {
   id: string;
   name: string;
-  status: 'connected' | 'disconnected' | 'syncing' | 'error';
+  status: "connected" | "disconnected" | "syncing" | "error";
   lastSync?: Date;
   nextSync?: Date;
 }
@@ -348,32 +354,33 @@ export function useConnectedAppsSync() {
       const data = await getConnectedApps(orgId);
       setApps(data || []);
     } catch (err) {
-      console.error('[v0] Failed to load connected apps:', err);
+      console.error("[v0] Failed to load connected apps:", err);
     }
   }, [orgId, getConnectedApps]);
 
-  const triggerSync = useCallback(async (appId?: string) => {
-    setSyncing(true);
-    try {
-      // Sync specific app or all apps
-      if (appId) {
-        setApps(prev =>
-          prev.map(app =>
-            app.id === appId ? { ...app, status: 'syncing' as const } : app
-          )
-        );
-      } else {
-        setApps(prev => prev.map(app => ({ ...app, status: 'syncing' as const })));
+  const triggerSync = useCallback(
+    async (appId?: string) => {
+      setSyncing(true);
+      try {
+        // Sync specific app or all apps
+        if (appId) {
+          setApps((prev) =>
+            prev.map((app) => (app.id === appId ? { ...app, status: "syncing" as const } : app))
+          );
+        } else {
+          setApps((prev) => prev.map((app) => ({ ...app, status: "syncing" as const })));
+        }
+        // In production, call backend sync endpoint
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await loadApps();
+      } catch (err) {
+        console.error("[v0] Sync failed:", err);
+      } finally {
+        setSyncing(false);
       }
-      // In production, call backend sync endpoint
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      await loadApps();
-    } catch (err) {
-      console.error('[v0] Sync failed:', err);
-    } finally {
-      setSyncing(false);
-    }
-  }, [loadApps]);
+    },
+    [loadApps]
+  );
 
   useEffect(() => {
     loadApps();

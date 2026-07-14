@@ -1,6 +1,6 @@
 /**
  * Domain Shells Package
- * 
+ *
  * Reusable domain-specific workbench shells that integrate with:
  * - Platform Provider (user/org/permissions context)
  * - Gateway SDK (real data from backend)
@@ -9,10 +9,10 @@
  */
 
 // Shells
-export { AccountSuccessShell } from './account-success-shell';
-export { AccountSuccessShellRedesigned } from './account-success-shell-redesigned';
-export { AccountSuccessShellV0 } from './account-success-shell-v0';
-export { EnhancedIntelligenceOverlay } from './intelligence-overlay-enhanced';
+export { AccountSuccessShell } from "./account-success-shell";
+export { AccountSuccessShellRedesigned } from "./account-success-shell-redesigned";
+export { AccountSuccessShellV0 } from "./account-success-shell-v0";
+export { EnhancedIntelligenceOverlay } from "./intelligence-overlay-enhanced";
 
 // Hooks - Multi-app & Backend Integration
 export {
@@ -23,7 +23,7 @@ export {
   useMemoryIntegration,
   useGovernanceIntegration,
   useConnectedAppsSync,
-} from './hooks';
+} from "./hooks";
 
 // Branding & Theme System
 export {
@@ -32,12 +32,12 @@ export {
   applyTheme,
   getStoredTheme,
   generateCSSVariables,
-} from './utils/branding';
+} from "./utils/branding";
 
-export { ThemeSwitcher } from './components/theme-switcher';
+export { ThemeSwitcher } from "./components/theme-switcher";
 
 // Workbenches - Spine-Aligned Domain Dashboards
-export * from './workbenches';
+export * from "./workbenches";
 
 // Types
 export type {
@@ -49,13 +49,8 @@ export type {
   ApprovalWorkflow,
   ConnectedApp,
   SpineEntity,
-} from './hooks';
+} from "./hooks";
 
-export type {
-  BrandTheme,
-  ThemeMode,
-  BrandConfig,
-  ThemeColors,
-} from './utils/branding';
+export type { BrandTheme, ThemeMode, BrandConfig, ThemeColors } from "./utils/branding";
 
 export default {};

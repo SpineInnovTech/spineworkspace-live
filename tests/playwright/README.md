@@ -13,6 +13,7 @@ npx playwright test
 ```
 
 Must pass:
+
 - Suite 1: Authentication & Tenant Isolation (6 tests)
 - Suite 2: Memory Hub (5 tests)
 - Suite 3: Approval Center (6 tests)
@@ -55,6 +56,7 @@ npx playwright test
 ```
 
 Or specific suite:
+
 ```bash
 npx playwright test suites/07-continuity-loop.api.ts
 ```

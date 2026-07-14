@@ -3,8 +3,8 @@
  * Manages parallel/sequential execution, dependencies, and rollback
  */
 
-import { Capability, ExecutionContext, ExecutionResult } from '../capability-registry/types';
-import { CapabilityEngine } from '../capability-engine/engine';
+import { Capability, ExecutionContext, ExecutionResult } from "../capability-registry/types";
+import { CapabilityEngine } from "../capability-engine/engine";
 
 export interface CapabilityStep {
   id: string;
@@ -63,9 +63,9 @@ export class ExecutionOrchestrator {
       await this.executeParallelGroup(group, context);
 
       // Check for failures
-      const failures = Array.from(this.stepResults.values()).filter(r => !r.success);
+      const failures = Array.from(this.stepResults.values()).filter((r) => !r.success);
       if (failures.length > 0 && !this.canContinue(failures, group)) {
-        throw new Error(`Orchestration failed at group: ${group.join(', ')}`);
+        throw new Error(`Orchestration failed at group: ${group.join(", ")}`);
       }
     }
 
@@ -97,9 +97,7 @@ export class ExecutionOrchestrator {
       if (visited.has(stepId)) continue;
 
       // Check if all dependencies are satisfied
-      const allDependenciesSatisfied = dependencies.every(dep =>
-        this.stepResults.has(dep)
-      );
+      const allDependenciesSatisfied = dependencies.every((dep) => this.stepResults.has(dep));
 
       if (allDependenciesSatisfied) {
         // Find other steps with same unsatisfied dependencies
@@ -113,7 +111,7 @@ export class ExecutionOrchestrator {
 
         if (sameLevel.length > 0) {
           groups.push(sameLevel);
-          sameLevel.forEach(id => visited.add(id));
+          sameLevel.forEach((id) => visited.add(id));
         }
       }
     }
@@ -124,12 +122,9 @@ export class ExecutionOrchestrator {
   /**
    * Executes a group of steps in parallel
    */
-  private async executeParallelGroup(
-    stepIds: string[],
-    context: ExecutionContext
-  ): Promise<void> {
-    const promises = stepIds.map(stepId =>
-      this.executeStep(stepId, context).catch(err => ({
+  private async executeParallelGroup(stepIds: string[], context: ExecutionContext): Promise<void> {
+    const promises = stepIds.map((stepId) =>
+      this.executeStep(stepId, context).catch((err) => ({
         stepId,
         error: err,
       }))
@@ -138,8 +133,8 @@ export class ExecutionOrchestrator {
     const results = await Promise.allSettled(promises);
 
     for (const result of results) {
-      if (result.status === 'rejected') {
-        console.error('[Orchestrator] Step execution rejected:', result.reason);
+      if (result.status === "rejected") {
+        console.error("[Orchestrator] Step execution rejected:", result.reason);
       }
     }
   }
@@ -147,10 +142,7 @@ export class ExecutionOrchestrator {
   /**
    * Executes a single step
    */
-  private async executeStep(
-    stepId: string,
-    context: ExecutionContext
-  ): Promise<StepResult> {
+  private async executeStep(stepId: string, context: ExecutionContext): Promise<StepResult> {
     const startTime = Date.now();
 
     try {
@@ -189,8 +181,8 @@ export class ExecutionOrchestrator {
    */
   private canContinue(failures: StepResult[], currentGroup: string[]): boolean {
     // If failures are not in current group, continue
-    const failedIds = failures.map(f => f.stepId);
-    return !currentGroup.some(id => failedIds.includes(id));
+    const failedIds = failures.map((f) => f.stepId);
+    return !currentGroup.some((id) => failedIds.includes(id));
   }
 
   /**
@@ -275,7 +267,7 @@ export class ExecutionOrchestrator {
     capabilities: Capability[],
     context: ExecutionContext
   ): Promise<ExecutionResult[]> {
-    const promises = capabilities.map(capability => this.engine.execute(capability, context));
+    const promises = capabilities.map((capability) => this.engine.execute(capability, context));
 
     const results = await Promise.all(promises);
     return results;
@@ -295,8 +287,8 @@ export class ExecutionOrchestrator {
 
     return {
       totalSteps: this.stepResults.size,
-      completedSteps: results.filter(r => r.success).length,
-      failedSteps: results.filter(r => !r.success).length,
+      completedSteps: results.filter((r) => r.success).length,
+      failedSteps: results.filter((r) => !r.success).length,
       totalDuration,
     };
   }

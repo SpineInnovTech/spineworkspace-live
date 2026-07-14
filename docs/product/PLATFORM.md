@@ -4,7 +4,7 @@ Status: CURRENT
 Scope: Platform capability model and boundaries
 Canonical Owner: Platform
 Last Verified: 2026-07-11
-Evidence Basis: docs/platform-specs/00-vision-doctrine.md through 34-system-lifecycle.md, docs/CANON.md, docs/platform-specs/_MASTER_INDEX.md, docs/platform-specs/_core-features.md, docs/platform-specs/_doctrine-and-sales-narrative.md, Option B evidence, wrangler manifests
+Evidence Basis: docs/platform-specs/00-vision-doctrine.md through 34-system-lifecycle.md, docs/CANON.md, docs/platform-specs/\_MASTER_INDEX.md, docs/platform-specs/\_core-features.md, docs/platform-specs/\_doctrine-and-sales-narrative.md, Option B evidence, wrangler manifests
 Supersedes: none
 Superseded By: none
 
@@ -94,6 +94,7 @@ Services are independently deployed runtime identities.
 ```
 
 Service runtime boundaries follow:
+
 - authority domains
 - scaling domains
 - security domains
@@ -105,12 +106,14 @@ Service runtime boundaries follow:
 The repository currently contains service folders that map to runtime identities. The presence of a folder or worker name does not prove that identity is canonical for that semantic stage.
 
 Current repository evidence must be verified against:
+
 - wrangler.toml manifests
 - current deployments
 - actual write authority traces
 - product routing evidence
 
 Retired or historical runtime identities include:
+
 - act
 - agent-registry
 - connector
@@ -125,6 +128,7 @@ Retired or historical runtime identities include:
 - twin-orchestrator
 
 Each must be classified:
+
 - CURRENT runtime
 - HISTORICAL runtime
 - PROPOSED collapse target
@@ -164,6 +168,7 @@ Capability shell components
 ```
 
 For each component record:
+
 - Lifecycle: CURRENT | TARGET | MIGRATING | HISTORICAL | PROPOSED | UNKNOWN
 - Implemented: YES | NO
 - Wired: FULL | PARTIAL | UNKNOWN

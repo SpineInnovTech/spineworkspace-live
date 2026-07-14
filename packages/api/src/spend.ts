@@ -39,7 +39,9 @@ app.get("/api/spend/summary", async (c) => {
        FROM payment_transactions
        WHERE tenant_id = ?
        GROUP BY gateway`
-    ).bind(tenantId).all();
+    )
+      .bind(tenantId)
+      .all();
 
     return c.json({
       success: true,
@@ -69,7 +71,9 @@ app.get("/api/spend/trend", async (c) => {
        WHERE tenant_id = ? AND created_at > datetime('now', '-${days} days')
        GROUP BY date(created_at)
        ORDER BY date ASC`
-    ).bind(tenantId).all();
+    )
+      .bind(tenantId)
+      .all();
 
     return c.json({
       success: true,

@@ -1,44 +1,61 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Plus, Calendar, User, Flag, MoreHorizontal } from "lucide-react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { useTasks } from "@/lib/hooks/use-data"
-import { createClient } from "@/lib/supabase/client"
-import { cn } from "@/lib/utils"
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Plus, Calendar, User, Flag, MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useTasks } from "@/lib/hooks/use-data";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
 const priorityColors = {
   low: "bg-slate-500/10 text-slate-500",
   medium: "bg-amber-500/10 text-amber-500",
   high: "bg-rose-500/10 text-rose-500",
-}
+};
 
 function formatDate(dateStr: string | null) {
-  if (!dateStr) return ""
-  const date = new Date(dateStr)
-  const today = new Date()
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  if (!dateStr) return "";
+  const date = new Date(dateStr);
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
 
-  if (date.toDateString() === today.toDateString()) return "Today"
-  if (date.toDateString() === tomorrow.toDateString()) return "Tomorrow"
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+  if (date.toDateString() === today.toDateString()) return "Today";
+  if (date.toDateString() === tomorrow.toDateString()) return "Tomorrow";
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 export function TasksView() {
-  const { data: tasks, mutate } = useTasks()
-  const [newTaskOpen, setNewTaskOpen] = useState(false)
+  const { data: tasks, mutate } = useTasks();
+  const [newTaskOpen, setNewTaskOpen] = useState(false);
   const [newTask, setNewTask] = useState({
     title: "",
     description: "",
@@ -46,24 +63,24 @@ export function TasksView() {
     status: "todo",
     assignee: "",
     due_date: "",
-  })
+  });
 
   const toggleTask = async (id: string, currentStatus: string) => {
-    const supabase = createClient()
-    const newStatus = currentStatus === "done" ? "todo" : "done"
-    await supabase.from("tasks").update({ status: newStatus }).eq("id", id)
-    mutate()
-  }
+    const supabase = createClient();
+    const newStatus = currentStatus === "done" ? "todo" : "done";
+    await supabase.from("tasks").update({ status: newStatus }).eq("id", id);
+    mutate();
+  };
 
   const deleteTask = async (id: string) => {
-    const supabase = createClient()
-    await supabase.from("tasks").delete().eq("id", id)
-    mutate()
-  }
+    const supabase = createClient();
+    await supabase.from("tasks").delete().eq("id", id);
+    mutate();
+  };
 
   const createTask = async () => {
-    if (!newTask.title.trim()) return
-    const supabase = createClient()
+    if (!newTask.title.trim()) return;
+    const supabase = createClient();
     await supabase.from("tasks").insert({
       title: newTask.title,
       description: newTask.description,
@@ -71,15 +88,23 @@ export function TasksView() {
       status: newTask.status,
       assignee: newTask.assignee || null,
       due_date: newTask.due_date || null,
-    })
-    setNewTask({ title: "", description: "", priority: "medium", status: "todo", assignee: "", due_date: "" })
-    setNewTaskOpen(false)
-    mutate()
-  }
+    });
+    setNewTask({
+      title: "",
+      description: "",
+      priority: "medium",
+      status: "todo",
+      assignee: "",
+      due_date: "",
+    });
+    setNewTaskOpen(false);
+    mutate();
+  };
 
-  const todoTasks = tasks?.filter((t: any) => t.status === "todo") || []
-  const inProgressTasks = tasks?.filter((t: any) => t.status === "in_progress" || t.status === "in-progress") || []
-  const doneTasks = tasks?.filter((t: any) => t.status === "done") || []
+  const todoTasks = tasks?.filter((t: any) => t.status === "todo") || [];
+  const inProgressTasks =
+    tasks?.filter((t: any) => t.status === "in_progress" || t.status === "in-progress") || [];
+  const doneTasks = tasks?.filter((t: any) => t.status === "done") || [];
 
   const TaskCard = ({ task }: { task: any }) => (
     <Card className="bg-card hover:bg-muted/50 transition-colors">
@@ -95,7 +120,9 @@ export function TasksView() {
               <p
                 className={cn(
                   "font-medium",
-                  task.status === "done" ? "line-through text-muted-foreground" : "text-card-foreground",
+                  task.status === "done"
+                    ? "line-through text-muted-foreground"
+                    : "text-card-foreground"
                 )}
               >
                 {task.title}
@@ -109,17 +136,25 @@ export function TasksView() {
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem>Edit</DropdownMenuItem>
                   <DropdownMenuItem>Move to...</DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive" onClick={() => deleteTask(task.id)}>
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => deleteTask(task.id)}
+                  >
                     Delete
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            {task.description && <p className="text-sm text-muted-foreground mt-1">{task.description}</p>}
+            {task.description && (
+              <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
+            )}
             <div className="flex flex-wrap items-center gap-2 mt-3">
               <Badge
                 variant="secondary"
-                className={cn("text-xs", priorityColors[task.priority as keyof typeof priorityColors])}
+                className={cn(
+                  "text-xs",
+                  priorityColors[task.priority as keyof typeof priorityColors]
+                )}
               >
                 <Flag className="h-3 w-3 mr-1" />
                 {task.priority}
@@ -141,7 +176,7 @@ export function TasksView() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 
   const LoadingSkeleton = () => (
     <div className="space-y-3">
@@ -149,7 +184,7 @@ export function TasksView() {
         <Skeleton key={i} className="h-24 w-full" />
       ))}
     </div>
-  )
+  );
 
   return (
     <div className="p-6 space-y-6">
@@ -191,7 +226,10 @@ export function TasksView() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Priority</Label>
-                  <Select value={newTask.priority} onValueChange={(v) => setNewTask({ ...newTask, priority: v })}>
+                  <Select
+                    value={newTask.priority}
+                    onValueChange={(v) => setNewTask({ ...newTask, priority: v })}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -315,5 +353,5 @@ export function TasksView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

@@ -4,7 +4,11 @@
  */
 
 import { describe, it, expect, vi } from "vitest";
-import { writeMemoryWithRetry, type MemoryWritebackParams, type MemoryWritebackEnv } from "./memory-writeback";
+import {
+  writeMemoryWithRetry,
+  type MemoryWritebackParams,
+  type MemoryWritebackEnv,
+} from "./memory-writeback";
 
 const baseParams: MemoryWritebackParams = {
   handoff_id: "hoff-001",

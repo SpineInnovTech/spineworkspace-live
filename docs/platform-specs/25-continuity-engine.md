@@ -20,14 +20,14 @@ Surface What must be continuous
 Session current Twin conversation state (L1)
 Cross-device active session survives device switch
 Cross-model switch vendor/model mid-session without losing intent
-Cross-workspace switching wsp_ → wsp_ keeps task context
+Cross-workspace switching wsp* → wsp* keeps task context
 Cross-temporal as-of queries are intrinsic to Spine reads
 25.4 Pipeline
 CopyContext Triggers (07 event, 06 screen state, 22 cache hit, 04 projection, 02 timeline)
 ↓
-Context Assembler            (assembles ordered fragments, applies priority)
+Context Assembler (assembles ordered fragments, applies priority)
 ↓
-Memory Hydrator              (pulls relevant L1+L7 hits per fragment)
+Memory Hydrator (pulls relevant L1+L7 hits per fragment)
 ↓
 Compactor (only when budget exceeded)
 ↓

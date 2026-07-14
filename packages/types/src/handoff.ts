@@ -49,14 +49,7 @@ export const HANDOFF_STATES = [
 
 export type HandoffState = (typeof HANDOFF_STATES)[number];
 
-export const ADAPTER_TARGETS = [
-  "json",
-  "mcp",
-  "openclaw",
-  "langgraph",
-  "zapier",
-  "n8n",
-] as const;
+export const ADAPTER_TARGETS = ["json", "mcp", "openclaw", "langgraph", "zapier", "n8n"] as const;
 
 export type AdapterTarget = (typeof ADAPTER_TARGETS)[number];
 
@@ -106,7 +99,6 @@ export function isValidTransition(from: HandoffState, to: HandoffState): boolean
 // ============================================================================
 // Outcome Event Schema (Zod) — for handoff/outcome.ts validation
 // ============================================================================
-
 
 export const OutcomeEventSchema = z.object({
   handoff_id: z.string(),

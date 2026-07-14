@@ -28,18 +28,30 @@ interface ToolDef {
 const TOOLS: ToolDef[] = [
   {
     name: "get_account_intelligence",
-    description: "Retrieve comprehensive intelligence for a specific account including health, strategy, and products.",
-    inputSchema: { type: "object", properties: { account_name: { type: "string" } }, required: ["account_name"] },
+    description:
+      "Retrieve comprehensive intelligence for a specific account including health, strategy, and products.",
+    inputSchema: {
+      type: "object",
+      properties: { account_name: { type: "string" } },
+      required: ["account_name"],
+    },
   },
   {
     name: "get_account_strategy",
     description: "Retrieve strategic objectives linked to an account.",
-    inputSchema: { type: "object", properties: { account_name: { type: "string" } }, required: ["account_name"] },
+    inputSchema: {
+      type: "object",
+      properties: { account_name: { type: "string" } },
+      required: ["account_name"],
+    },
   },
   {
     name: "list_active_situations",
     description: "List currently detected situations that require intervention or review.",
-    inputSchema: { type: "object", properties: { min_confidence: { type: "number", minimum: 0, maximum: 100 } } },
+    inputSchema: {
+      type: "object",
+      properties: { min_confidence: { type: "number", minimum: 0, maximum: 100 } },
+    },
   },
   {
     name: "end_ai_session",
@@ -72,12 +84,19 @@ const TOOLS: ToolDef[] = [
   {
     name: "search_knowledge",
     description: "Search the knowledge base using text matching.",
-    inputSchema: { type: "object", properties: { query: { type: "string" }, limit: { type: "number", default: 5 } }, required: ["query"] },
+    inputSchema: {
+      type: "object",
+      properties: { query: { type: "string" }, limit: { type: "number", default: 5 } },
+      required: ["query"],
+    },
   },
   {
     name: "get_session_context",
     description: "Retrieve the most recent session history for context.",
-    inputSchema: { type: "object", properties: { account_id: { type: "string" }, pillar: { type: "string" } } },
+    inputSchema: {
+      type: "object",
+      properties: { account_id: { type: "string" }, pillar: { type: "string" } },
+    },
   },
 ];
 
@@ -98,29 +117,45 @@ app.post("/api/mcp/tools/:name", async (c) => {
     switch (name) {
       case "get_account_intelligence": {
         const accountName = String(args.account_name || "");
-        const { results } = await db.prepare("SELECT * FROM accounts_core WHERE name LIKE ? LIMIT 1").bind(`%${accountName}%`).all();
+        const { results } = await db
+          .prepare("SELECT * FROM accounts_core WHERE name LIKE ? LIMIT 1")
+          .bind(`%${accountName}%`)
+          .all();
         const account = results[0];
-        if (!account) return c.json({ content: [{ type: "text", text: `Account '${accountName}' not found.` }], isError: true }, 404);
+        if (!account)
+          return c.json(
+            {
+              content: [{ type: "text", text: `Account '${accountName}' not found.` }],
+              isError: true,
+            },
+            404
+          );
         return c.json({ content: [{ type: "text", text: JSON.stringify(account, null, 2) }] });
       }
 
       case "get_account_strategy": {
         const accountName = String(args.account_name || "");
-        const { results } = await db.prepare(`
+        const { results } = await db
+          .prepare(
+            `
           SELECT a.id AS account_id, a.name AS account_name, a.industry,
                  s.id AS objective_id, s.objective_name, s.status, s.target_date
           FROM accounts_core a
           LEFT JOIN strategic_objectives s ON a.id = s.account_id
           WHERE a.name LIKE ?
-        `).bind(`%${accountName}%`).all();
+        `
+          )
+          .bind(`%${accountName}%`)
+          .all();
         return c.json({ content: [{ type: "text", text: JSON.stringify(results, null, 2) }] });
       }
 
       case "list_active_situations": {
         const minConfidence = Number(args.min_confidence || 50);
-        const { results: situations } = await db.prepare(
-          "SELECT * FROM situation_log WHERE confidence >= ? AND status = 'active'"
-        ).bind(minConfidence).all();
+        const { results: situations } = await db
+          .prepare("SELECT * FROM situation_log WHERE confidence >= ? AND status = 'active'")
+          .bind(minConfidence)
+          .all();
         return c.json({ content: [{ type: "text", text: JSON.stringify(situations, null, 2) }] });
       }
 
@@ -128,11 +163,25 @@ app.post("/api/mcp/tools/:name", async (c) => {
         const summary = String(args.summary || "");
         const intent = String(args.intent || "");
         if (!summary || !intent) return c.json({ error: "summary and intent are required" }, 400);
-        await db.prepare(`
+        await db
+          .prepare(
+            `
           INSERT INTO ai_sessions_core (provider, summary, intent, sentiment, topics, metadata)
           VALUES (?, ?, ?, ?, ?, ?)
-        `).bind("external_agent", summary, intent, Number(args.sentiment || 0), JSON.stringify(args.topics || []), JSON.stringify({ suggested_actions: args.suggested_actions || [] })).run();
-        const { results } = await db.prepare("SELECT * FROM ai_sessions_core WHERE id = last_insert_rowid()").all();
+        `
+          )
+          .bind(
+            "external_agent",
+            summary,
+            intent,
+            Number(args.sentiment || 0),
+            JSON.stringify(args.topics || []),
+            JSON.stringify({ suggested_actions: args.suggested_actions || [] })
+          )
+          .run();
+        const { results } = await db
+          .prepare("SELECT * FROM ai_sessions_core WHERE id = last_insert_rowid()")
+          .all();
         const session = results[0];
         return c.json({ content: [{ type: "text", text: `Session saved. ID: ${session.id}` }] });
       }
@@ -140,29 +189,40 @@ app.post("/api/mcp/tools/:name", async (c) => {
       case "record_knowledge": {
         const content = String(args.content || "");
         const contentType = String(args.content_type || "");
-        if (!content || !contentType) return c.json({ error: "content and content_type are required" }, 400);
-        await db.prepare(`
+        if (!content || !contentType)
+          return c.json({ error: "content and content_type are required" }, 400);
+        await db
+          .prepare(
+            `
           INSERT INTO knowledge_records (source_system, content_type, raw_content, metadata)
           VALUES (?, ?, ?, ?)
-        `).bind("mcp_connector", contentType, content, JSON.stringify(args.metadata || {})).run();
-        const { results } = await db.prepare("SELECT * FROM knowledge_records WHERE id = last_insert_rowid()").all();
+        `
+          )
+          .bind("mcp_connector", contentType, content, JSON.stringify(args.metadata || {}))
+          .run();
+        const { results } = await db
+          .prepare("SELECT * FROM knowledge_records WHERE id = last_insert_rowid()")
+          .all();
         const record = results[0];
-        return c.json({ content: [{ type: "text", text: `Knowledge recorded. ID: ${record.id}` }] });
+        return c.json({
+          content: [{ type: "text", text: `Knowledge recorded. ID: ${record.id}` }],
+        });
       }
 
       case "search_knowledge": {
         const query = String(args.query || "");
         const limit = Number(args.limit || 5);
-        const { results } = await db.prepare(
-          "SELECT * FROM knowledge_records WHERE raw_content LIKE ? LIMIT ?"
-        ).bind(`%${query}%`, limit).all();
+        const { results } = await db
+          .prepare("SELECT * FROM knowledge_records WHERE raw_content LIKE ? LIMIT ?")
+          .bind(`%${query}%`, limit)
+          .all();
         return c.json({ content: [{ type: "text", text: JSON.stringify(results, null, 2) }] });
       }
 
       case "get_session_context": {
-        const { results: sessions } = await db.prepare(
-          "SELECT * FROM ai_sessions_core ORDER BY created_at DESC LIMIT 3"
-        ).all();
+        const { results: sessions } = await db
+          .prepare("SELECT * FROM ai_sessions_core ORDER BY created_at DESC LIMIT 3")
+          .all();
         return c.json({ content: [{ type: "text", text: JSON.stringify(sessions, null, 2) }] });
       }
 

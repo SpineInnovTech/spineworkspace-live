@@ -49,7 +49,16 @@ export interface AuthorityContext {
 
 export interface SystemRef {
   systemId: string;
-  systemType: "CRM" | "SUPPORT" | "BILLING" | "COMMUNICATION" | "PRODUCT" | "PROJECT" | "AI" | "MCP" | "INTERNAL";
+  systemType:
+    | "CRM"
+    | "SUPPORT"
+    | "BILLING"
+    | "COMMUNICATION"
+    | "PRODUCT"
+    | "PROJECT"
+    | "AI"
+    | "MCP"
+    | "INTERNAL";
   providerId?: string;
 }
 
@@ -202,9 +211,7 @@ export class PlanBuilder {
       status: "PENDING_APPROVAL",
       createdAt: now,
       createdBy: input.actorId,
-      expiresAt: input.ttlMs
-        ? new Date(Date.now() + input.ttlMs).toISOString()
-        : undefined,
+      expiresAt: input.ttlMs ? new Date(Date.now() + input.ttlMs).toISOString() : undefined,
     };
 
     // Validation warnings

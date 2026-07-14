@@ -11,7 +11,7 @@ function mockEnvWithClass(tenantClass: string | null) {
     D1: {
       prepare: () => ({
         bind: () => ({
-          first: async () => tenantClass !== null ? { tenant_class: tenantClass } : null,
+          first: async () => (tenantClass !== null ? { tenant_class: tenantClass } : null),
         }),
       }),
     } as unknown as D1Database,
@@ -47,7 +47,15 @@ describe("Functional: getTenantClass", () => {
 
   it("returns external when D1 throws", async () => {
     const env = {
-      D1: { prepare: () => ({ bind: () => ({ first: async () => { throw new Error("D1 down"); } }) }) } as any,
+      D1: {
+        prepare: () => ({
+          bind: () => ({
+            first: async () => {
+              throw new Error("D1 down");
+            },
+          }),
+        }),
+      } as any,
       CACHE: undefined,
     };
     const result = await getTenantClass("t1", env);
@@ -56,7 +64,15 @@ describe("Functional: getTenantClass", () => {
 
   it("uses KV cache when available", async () => {
     const env = {
-      D1: { prepare: () => ({ bind: () => ({ first: async () => { throw new Error("should not reach"); } }) }) } as any,
+      D1: {
+        prepare: () => ({
+          bind: () => ({
+            first: async () => {
+              throw new Error("should not reach");
+            },
+          }),
+        }),
+      } as any,
       CACHE: { get: async () => "customer_zero", put: async () => {} } as any,
     };
     const result = await getTenantClass("t1", env);

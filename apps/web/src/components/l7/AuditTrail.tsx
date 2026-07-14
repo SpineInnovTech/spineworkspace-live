@@ -47,13 +47,21 @@ export function AuditTrail({ packageId, tenantId, onBack }: AuditTrailProps) {
       <h2>Audit Trail — {packageId.slice(0, 8)}...</h2>
       <table>
         <thead>
-          <tr><th>From</th><th>To</th><th>Actor</th><th>Reason</th><th>Time</th></tr>
+          <tr>
+            <th>From</th>
+            <th>To</th>
+            <th>Actor</th>
+            <th>Reason</th>
+            <th>Time</th>
+          </tr>
         </thead>
         <tbody>
           {history.map((entry, i) => (
             <tr key={i}>
               <td>{entry.from_state || "—"}</td>
-              <td><strong>{entry.to_state}</strong></td>
+              <td>
+                <strong>{entry.to_state}</strong>
+              </td>
               <td>{entry.actor}</td>
               <td>{entry.reason || "—"}</td>
               <td>{new Date(entry.occurred_at).toLocaleString()}</td>

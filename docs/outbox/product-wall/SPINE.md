@@ -1,6 +1,5 @@
 # SPINE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
@@ -36,11 +35,13 @@ Spine exists as an architectural concept with an operational realization. Platfo
 Storage implementations may participate in Spine. They are not individually the Spine architecture.
 
 Current repo recognizes cloudy storage boundaries:
+
 - D1 as operational edge surface
 - KV, R2, Vectorize, Durable Objects as supporting substrates
 - Postgres/Supabase references in historical docs as retired product evidence until migration is complete
 
 Spine storage classification must follow:
+
 - is this substrate operational
 - is it canonical
 - is it temporary edge cache
@@ -65,6 +66,7 @@ No agent writes to Spine directly.
 Target doctrine is governed sole-writer path to canonical state. This is a target architecture, not an assumed operational condition.
 
 Documentation of write authority must be classified as:
+
 - VERIFIED_SPINE_WRITER
 - HISTORICAL_PIPELINE
 - DIRECT_DATABASE_PATHS
@@ -76,12 +78,14 @@ Documentation of write authority must be classified as:
 ## 4. TARGET RUNTIME IDENTITIES
 
 Target topology includes runtime identity responsibilities:
+
 - spine-writer
 - schema-synthesis
 - continuity
 - governance
 
 Current repository evidence reportedly shows:
+
 - services/pipeline exists
 - services/spine-writer does not exist as a service identity yet
 - schema-synthesis may not be deployed as a partitioned service
@@ -110,13 +114,14 @@ Human users may govern, not unilaterally redefine canonical state.
 ## 6. SPINE DOCUMENTATION BAN
 
 Never document Spine as equivalent to:
+
 - Supabase product database
 - Postgres
 - CouchDB
 - Redis
 - KV
 - R2
-- a route named /spine/*
+- a route named /spine/\*
 - a client named spineClient
 - a Next.js API route
 
@@ -127,6 +132,7 @@ These may participate in or reach toward Spine. They are not Spine.
 ## 7. SPINE INQUIRY REQUIREMENTS
 
 Before classifying any path as Spine-backed:
+
 - identify the calling flow
 - trace to downstream implementation
 - confirm governed writer step
@@ -140,6 +146,7 @@ If tracing requires additional evidence than currently documented, classify that
 ## 8. D1 / SUPABASE / HISTORICAL CLAIMS
 
 Documentation historically mixes:
+
 - D1 Spine tables
 - Supabase Fortress doctrine
 - Postgres SSOT prose
@@ -154,7 +161,7 @@ INSTEAD OF
 Spine queries are wired.
 
 WRITE
-The Customer Zero frontend calls Next.js routes under /api/spine/*. The downstream canonical authority must be verified before classifying the flow as Spine-backed.
+The Customer Zero frontend calls Next.js routes under /api/spine/\*. The downstream canonical authority must be verified before classifying the flow as Spine-backed.
 
 INSTEAD OF
 Pipeline owns canonical state.

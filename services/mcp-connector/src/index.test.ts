@@ -348,11 +348,13 @@ describe("MCP Connector - Session Memory Capture", () => {
         DB: {
           prepare: vi.fn(() => ({
             bind: vi.fn(() => ({
-              first: vi.fn(() => Promise.resolve({
-                depth_matrix_snapshot: JSON.stringify({
-                  limit_flow_c_to_approved_memory: true
+              first: vi.fn(() =>
+                Promise.resolve({
+                  depth_matrix_snapshot: JSON.stringify({
+                    limit_flow_c_to_approved_memory: true,
+                  }),
                 })
-              })),
+              ),
             })),
           })),
         },
@@ -440,11 +442,13 @@ describe("MCP Connector - Session Memory Capture", () => {
         DB: {
           prepare: vi.fn(() => ({
             bind: vi.fn(() => ({
-              first: vi.fn(() => Promise.resolve({
-                depth_matrix_snapshot: JSON.stringify({
-                  limit_flow_c_to_approved_memory: true
+              first: vi.fn(() =>
+                Promise.resolve({
+                  depth_matrix_snapshot: JSON.stringify({
+                    limit_flow_c_to_approved_memory: true,
+                  }),
                 })
-              })),
+              ),
             })),
           })),
         },

@@ -5,28 +5,28 @@
  */
 
 export enum CapabilityDomain {
-  REVENUE = 'revenue',
-  CSM = 'csm',
-  FINANCE = 'finance',
-  PEOPLE = 'people',
-  OPERATIONS = 'operations',
-  MARKETING = 'marketing',
+  REVENUE = "revenue",
+  CSM = "csm",
+  FINANCE = "finance",
+  PEOPLE = "people",
+  OPERATIONS = "operations",
+  MARKETING = "marketing",
 }
 
 export enum CapabilityState {
-  PENDING = 'pending',
-  AI_PROCESSING = 'ai_processing',
-  HUMAN_REVIEW = 'human_review',
-  EXECUTION = 'execution',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
+  PENDING = "pending",
+  AI_PROCESSING = "ai_processing",
+  HUMAN_REVIEW = "human_review",
+  EXECUTION = "execution",
+  COMPLETED = "completed",
+  FAILED = "failed",
 }
 
 export enum HandlerType {
-  AI = 'ai',
-  HUMAN = 'human',
-  SYSTEM = 'system',
-  HYBRID = 'hybrid', // AI recommendation → human approval → system execution
+  AI = "ai",
+  HUMAN = "human",
+  SYSTEM = "system",
+  HYBRID = "hybrid", // AI recommendation → human approval → system execution
 }
 
 export interface CapabilityStep {
@@ -45,7 +45,7 @@ export interface CapabilityPermission {
   can_invoke: boolean;
   can_approve?: boolean;
   can_execute?: boolean;
-  data_access_level?: 'own' | 'team' | 'org'; // What data can they see/modify
+  data_access_level?: "own" | "team" | "org"; // What data can they see/modify
 }
 
 export interface CapabilityDataRequirement {
@@ -72,33 +72,33 @@ export interface CapabilityDefinition {
   name: string;
   description: string;
   domain: CapabilityDomain;
-  
+
   // Workflow
   steps: CapabilityStep[];
   parallel_allowed?: boolean; // can steps run in parallel?
   requires_handoff?: string[]; // ['onboard-customer', 'create-project']
-  
+
   // Data & Context
   requires_data: CapabilityDataRequirement[];
   requires_signals?: CapabilitySignalRequirement[];
   context_enrichment?: string[]; // 'recent-interactions', 'competitor-intel', 'ai-sentiment'
-  
+
   // Permissions & Access
   permissions: CapabilityPermission[];
   requires_audit: boolean;
-  
+
   // Output
   produces: CapabilityOutput;
-  
+
   // Metrics
   typical_duration_ms?: number;
   success_rate_target?: number;
   human_approval_rate_target?: number;
-  
+
   // AI Configuration
   ai_confidence_threshold?: number; // 0-1, if below this require human review
   ai_override_allowed?: boolean;
-  
+
   // Versioning
   version: string;
   created_at: Date;
@@ -107,13 +107,13 @@ export interface CapabilityDefinition {
 
 export interface CapabilityRegistry {
   capabilities: Map<string, CapabilityDefinition>;
-  
+
   // Query methods
   getCapability(id: string): CapabilityDefinition | undefined;
   listByDomain(domain: CapabilityDomain): CapabilityDefinition[];
   listAvailableFor(role: string): CapabilityDefinition[];
   search(query: string): CapabilityDefinition[];
-  
+
   // Validation
   canInvoke(capabilityId: string, userId: string, role: string): boolean;
   validateInput(capabilityId: string, data: Record<string, any>): string[] | null; // returns errors
@@ -124,19 +124,19 @@ export interface CapabilityInvocation {
   capability_id: string;
   invoked_by: string; // user ID
   invoked_at: Date;
-  
+
   state: CapabilityState;
   context: Record<string, any>; // all context assembled for this execution
-  
+
   current_step?: string;
   step_results: Record<string, any>; // results from each step
-  
+
   error?: string;
   error_trace?: string;
-  
+
   completed_at?: Date;
   duration_ms?: number;
-  
+
   // Handoff tracking
   assigned_to?: string; // if routed to human
   approved_at?: Date;

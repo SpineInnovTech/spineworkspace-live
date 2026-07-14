@@ -65,6 +65,7 @@ When building against IntegrateWise:
 Partners should plan around async, governed, observable integration behavior.
 
 Expect:
+
 - webhook ingress under strict signature verification.
 - capability availability changes surfaced through registry health.
 - pay-as-you-go rate and token limits enforced at adapter or registry layer.

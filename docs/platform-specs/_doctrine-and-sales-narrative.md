@@ -109,35 +109,35 @@ Part V — The Architecture
 ⁠
 The final hierarchy
 VISION
-  Operational Continuity
-        │
-        ▼
+Operational Continuity
+│
+▼
 PRODUCT
-  IntegrateWise
-        │
-        ▼
+IntegrateWise
+│
+▼
 SOLUTIONS
-  Sales · CS · Ops · Executive · Knowledge
-        │
-        ▼
+Sales · CS · Ops · Executive · Knowledge
+│
+▼
 EXPERIENCES
-  Web · Desktop · Mobile · CLI · Slack · Teams · Partner · Embedded
-        │
-        ▼
+Web · Desktop · Mobile · CLI · Slack · Teams · Partner · Embedded
+│
+▼
 BUSINESS PLATFORMS
-  Identity · Connectivity · Integration Manager · Continuity · Capability Fabric · Governance
-        │
-        ▼
+Identity · Connectivity · Integration Manager · Continuity · Capability Fabric · Governance
+│
+▼
 EXECUTION PLATFORMS
-  Intelligence · Runtime · Storage · Search · Messaging · Deployment · Observability
-        │
-        ▼
+Intelligence · Runtime · Storage · Search · Messaging · Deployment · Observability
+│
+▼
 DEPLOYMENT PROFILES
-  Cloudflare Native · Vercel Native · Replit Native · Docker Native · Kubernetes Native · AWS Native · Azure Native
-        │
-        ▼
+Cloudflare Native · Vercel Native · Replit Native · Docker Native · Kubernetes Native · AWS Native · Azure Native
+│
+▼
 TECHNOLOGY
-  Workers · D1 · Postgres · Redis · S3 · Queues · Vector DBs · etc.
+Workers · D1 · Postgres · Redis · S3 · Queues · Vector DBs · etc.
 Seven layers. Each independent. Each replaceable below the Business Platforms. The layers above change slowly (vision, product, solutions). The layers below change freely (execution, deployment, technology). The Business Platforms are the stable contract in the middle — versioned, backward-compatible, and never bypassed.
 ⁠
 Three kinds of platforms
@@ -155,19 +155,19 @@ Each experience consumes only the capabilities it needs. A Slack app needs appro
 ⁠
 Capability Fabric — the center of everything
 Everything orbits capabilities.
-                     Experiences
-                          │
-                          ▼
-                 Capability Fabric
-        ┌──────────┼──────────┐
-        ▼          ▼          ▼
-   Continuity  Intelligence  Governance
-        │          │          │
-        └─── Integration Manager ───┘
-                     │
-              Connectivity
-                     │
-                 Identity
+Experiences
+│
+▼
+Capability Fabric
+┌──────────┼──────────┐
+▼ ▼ ▼
+Continuity Intelligence Governance
+│ │ │
+└─── Integration Manager ───┘
+│
+Connectivity
+│
+Identity
 Capabilities are the language of the platform.
 Frontends consume capabilities.
 AI reasons over capabilities.
@@ -196,12 +196,12 @@ On-Prem Native — Customer Infrastructure · PostgreSQL · Redis · MinIO · NA
 Each is a first-class deployment profile, not a port or secondary target. They all implement the same platform contracts, so the customer chooses the deployment environment without changing the product.
 IntegrateWise is not built on Cloudflare, Vercel, or Replit. It runs natively on any of them.
 Deployment Profile → Infrastructure Provider → Technology
-Deployment Profile      Infrastructure Provider      Technology
-─────────────────       ───────────────────────      ──────────
-Replit Native           Replit Platform               Postgres · Object Storage · Secrets
-Cloudflare Native       Cloudflare Platform           Workers · D1 · KV · R2 · DOs · Queues
-Vercel Native           Vercel Platform               Functions · Postgres · Blob · AI SDK
-Docker Native           Container Runtime              PostgreSQL · Redis · MinIO · NATS
+Deployment Profile Infrastructure Provider Technology
+───────────────── ─────────────────────── ──────────
+Replit Native Replit Platform Postgres · Object Storage · Secrets
+Cloudflare Native Cloudflare Platform Workers · D1 · KV · R2 · DOs · Queues
+Vercel Native Vercel Platform Functions · Postgres · Blob · AI SDK
+Docker Native Container Runtime PostgreSQL · Redis · MinIO · NATS
 ⁠
 Two doors, one Spine
 The architecture has exactly two external boundaries, with the Spine between them.
@@ -213,32 +213,32 @@ Part VI — The Three Planes
 ⁠
 The principle
 IntegrateWise is not one experience. It is three planes that a user moves through at different speeds, with different levels of visibility into the platform’s internals.
-EXPERIENCE PLANE          CONTINUITY PLANE          EXECUTION PLANE
-(What users see)          (What we build)           (How work happens)
+EXPERIENCE PLANE CONTINUITY PLANE EXECUTION PLANE
+(What users see) (What we build) (How work happens)
 
-Marketplace               Capability Discovery      Human Worksurface
-Discovery                 Identity Binding          Digital Twin
-Install                   Initial Hydration         Governance
-Connect Once              Memory Formation          OODA Loop
-Human Worksurface         Relationship Binding      Continuous Learning
-                          Context Assembly
-                          Spine
+Marketplace Capability Discovery Human Worksurface
+Discovery Identity Binding Digital Twin
+Install Initial Hydration Governance
+Connect Once Memory Formation OODA Loop
+Human Worksurface Relationship Binding Continuous Learning
+Context Assembly
+Spine
 
-GTM surface.              The moat.                 Daily work.
-Users enter here.         Nobody sees this.         Users live here.
+GTM surface. The moat. Daily work.
+Users enter here. Nobody sees this. Users live here.
 ⁠
 Experience Plane — what users see
 The user is not yet a customer. They are browsing, evaluating, clicking. This is the GTM surface.
 The journey:
 AI Marketplace (ChatGPT, Claude, Perplexity, Gemini)
-        ↓
-    Install
-        ↓
-    Authenticate Workspace
-        ↓
-    Connect Once
-        ↓
-    Human Worksurface Opens
+↓
+Install
+↓
+Authenticate Workspace
+↓
+Connect Once
+↓
+Human Worksurface Opens
 The user’s psychology: “What is this? Does it do what I need? Is it worth trying?”
 The success metric: Install and authenticate. That is the only conversion that matters at this plane.
 What the user sees: One listing. One promise. One click. The listing explains the value in outcomes, not architecture.
@@ -248,37 +248,37 @@ Continuity Plane — what IntegrateWise builds
 This is the moat. Nobody sees it. But this is what differentiates IntegrateWise from every other product in the market.
 The journey — “Continuity Activation”:
 Connect Once
-    ↓
+↓
 Capability Discovery
-    (What can Salesforce do? What can Slack do?
-     Not data selection. Capability surfacing.)
-    ↓
+(What can Salesforce do? What can Slack do?
+Not data selection. Capability surfacing.)
+↓
 Identity Binding
-    (Who is this user? What tenant? What role?
-     What department? What industry?)
-    ↓
+(Who is this user? What tenant? What role?
+What department? What industry?)
+↓
 Bootstrap Hydration
-    (Latest 30 days. Selected entities.
-     Enough to prove value. Minutes, not hours.)
-    ↓
+(Latest 30 days. Selected entities.
+Enough to prove value. Minutes, not hours.)
+↓
 Continuity Ready
-    (Spine has enough context to be useful.
-     Workbench opens.)
-    ↓
+(Spine has enough context to be useful.
+Workbench opens.)
+↓
 Background Enrichment
-    (Full historical sync.
-     Entity resolution across tools.
-     Memory extraction.
-     Knowledge graph building.
-     Relationship mapping.
-     Signal generation.
-     Runs quietly while the user works.)
-    ↓
+(Full historical sync.
+Entity resolution across tools.
+Memory extraction.
+Knowledge graph building.
+Relationship mapping.
+Signal generation.
+Runs quietly while the user works.)
+↓
 Continuous OODA
-    (Never stops.
-     Every observation enriches the Spine.
-     Every action writes back.
-     Every cycle makes the next richer.)
+(Never stops.
+Every observation enriches the Spine.
+Every action writes back.
+Every cycle makes the next richer.)
 The three hydration phases:
 ⁠
 Key principle: The workbench opens before everything is synchronized. The user gets value from partial hydration. Background enrichment runs while they work. The user never waits.
@@ -288,24 +288,24 @@ Execution Plane — how work happens
 This is daily work. This is OODA. This is where the user lives 95% of the time.
 The user’s daily loop:
 Open workbench
-    ↓
+↓
 See what matters
-    (Signals, insights, risks, opportunities — surfaced by the Twin)
-    ↓
+(Signals, insights, risks, opportunities — surfaced by the Twin)
+↓
 Review Twin proposals
-    (On My Desk. Confidence-scored. With evidence.)
-    ↓
+(On My Desk. Confidence-scored. With evidence.)
+↓
 Approve or modify
-    (One click. The governance gate.)
-    ↓
+(One click. The governance gate.)
+↓
 Continue working
-    (The approved action executes through the Integration Router.)
-    ↓
+(The approved action executes through the Integration Router.)
+↓
 Context updates
-    (Writeback to Spine. Next observation is richer.)
-    ↓
+(Writeback to Spine. Next observation is richer.)
+↓
 Close workbench
-    (Twin continues working in the background.)
+(Twin continues working in the background.)
 The user’s psychology: “I have work to do. Show me what matters. Let me act on it.”
 The success metric: The user completes their core workflow without switching to another tool. Time-to-answer for key questions decreases over time as memory compounds.
 What the user does NOT experience: Capability selection. Connector management. MCP protocol. Normalization pipeline. Entity resolution. Memory classification. Any architectural concept.
@@ -315,28 +315,28 @@ Part VII — The Two Products
 ⁠
 Two products, one Continuity Platform
 ┌─────────────────────────────────────────────────────────┐
-│                                                         │
-│              ONE CONTINUITY PLATFORM                     │
-│                                                         │
-│    Spine · Memory · Entity Resolution · Governance      │
-│                                                         │
+│ │
+│ ONE CONTINUITY PLATFORM │
+│ │
+│ Spine · Memory · Entity Resolution · Governance │
+│ │
 ├────────────────────────┬────────────────────────────────┤
-│                        │                                │
-│   ACTIVATION PRODUCT   │   OPERATIONAL PRODUCT          │
-│                        │                                │
-│   KPI:                 │   KPI:                         │
-│   Time-to-first-value  │   Daily active value           │
-│                        │                                │
-│   Marketplace          │   Human Worksurface            │
-│   Discovery            │   Digital Twin                 │
-│   Connect Once         │   Governance                   │
-│   Capability Disc.     │   OODA Loop                    │
-│   Bootstrap Hydration  │   Continuous Learning          │
-│                        │                                │
-│   Minutes              │   Forever                      │
-│   Disposable           │   Permanent                    │
-│   Fast, simple, clear  │   Deep, compounding, growing   │
-│                        │                                │
+│ │ │
+│ ACTIVATION PRODUCT │ OPERATIONAL PRODUCT │
+│ │ │
+│ KPI: │ KPI: │
+│ Time-to-first-value │ Daily active value │
+│ │ │
+│ Marketplace │ Human Worksurface │
+│ Discovery │ Digital Twin │
+│ Connect Once │ Governance │
+│ Capability Disc. │ OODA Loop │
+│ Bootstrap Hydration │ Continuous Learning │
+│ │ │
+│ Minutes │ Forever │
+│ Disposable │ Permanent │
+│ Fast, simple, clear │ Deep, compounding, growing │
+│ │ │
 └────────────────────────┴────────────────────────────────┘
 The Activation Product is designed to be consumed and discarded. Its job is to get the user from “what is this?” to “my workspace is ready” as fast as possible. Once the Continuity Platform is activated, the Activation Product’s job is done. The user transitions to the Operational Product and never sees the Activation flow again — unless they add a new connector.
 The Operational Product is designed to be the permanent surface. Its job is to deliver daily value through the OODA loop while the Continuity Platform compounds in the background. The longer the user works, the richer the platform becomes. It gets better every day, not because the code changes, but because the context deepens.
@@ -347,8 +347,8 @@ Part VIII — OODA as Architectural Law
 The original OODA loop
 Colonel John Boyd developed the OODA loop to explain why some pilots consistently won dogfights. It was not about faster aircraft. It was about faster decisions.
 OBSERVE → ORIENT → DECIDE → ACT
-   ↑                   │
-   └───────────────────┘
+↑ │
+└───────────────────┘
 Observe — Gather data from the environment.
 Orient — Analyze and synthesize against prior knowledge. Boyd called this the schwerpunkt — the center of gravity of the entire loop. Everything flows through Orientation.
 Decide — Select a course of action.
@@ -362,33 +362,33 @@ The Spine IS the Orientation engine. Without the Spine, every observation is raw
 ⁠
 IntegrateWise as the extended OODA loop
 ┌─────────────────────────────────────────────────────────────────┐
-│                                                                 │
-│                        INTEGRATEWISE                            │
-│                   Extended OODA Loop                             │
-│                                                                 │
-│  ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐  │
-│  │ OBSERVE  │───▶│ ORIENT   │───▶│ PROPOSE  │───▶│ GOVERN   │  │
-│  │          │    │          │    │          │    │          │  │
-│  │Connectors│    │  Spine   │    │  Twin    │    │  L7 Gate │  │
-│  │MCP Inbound│   │Entity360 │    │Confidence│    │ Approval │  │
-│  │Webhooks  │    │ Memory   │    │ Evidence │    │  Token   │  │
-│  │Signals   │    │ Context  │    │ Action   │    │  Audit   │  │
-│  └──────────┘    │Assembly  │    └──────────┘    └────┬─────┘  │
-│       ▲          └──────────┘                         │        │
-│       │                                               ▼        │
-│       │          ┌──────────┐    ┌──────────┐    ┌──────────┐  │
-│       │          │  LEARN   │◀───│ ORGANIZE │◀───│ EXECUTE  │  │
-│       │          │          │    │          │    │          │  │
-│       │          │ Continuity│   │ Scoping  │    │Integration│  │
-│       │          │ Engine   │    │ Classify │    │ Router   │  │
-│       │          │ Decay    │    │ Relate   │    │ Outbound │  │
-│       └──────────│ Compound │    └──────────┘    │ Writeback│  │
-│                  └──────────┘                     └──────────┘  │
-│                                                                 │
-│  Orientation is the center. The Spine makes it rich.            │
-│  Governance is the gate. No action without approval.            │
-│  Memory compounds. Each cycle makes the next faster.            │
-│                                                                 │
+│ │
+│ INTEGRATEWISE │
+│ Extended OODA Loop │
+│ │
+│ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ │
+│ │ OBSERVE │───▶│ ORIENT │───▶│ PROPOSE │───▶│ GOVERN │ │
+│ │ │ │ │ │ │ │ │ │
+│ │Connectors│ │ Spine │ │ Twin │ │ L7 Gate │ │
+│ │MCP Inbound│ │Entity360 │ │Confidence│ │ Approval │ │
+│ │Webhooks │ │ Memory │ │ Evidence │ │ Token │ │
+│ │Signals │ │ Context │ │ Action │ │ Audit │ │
+│ └──────────┘ │Assembly │ └──────────┘ └────┬─────┘ │
+│ ▲ └──────────┘ │ │
+│ │ ▼ │
+│ │ ┌──────────┐ ┌──────────┐ ┌──────────┐ │
+│ │ │ LEARN │◀───│ ORGANIZE │◀───│ EXECUTE │ │
+│ │ │ │ │ │ │ │ │
+│ │ │ Continuity│ │ Scoping │ │Integration│ │
+│ │ │ Engine │ │ Classify │ │ Router │ │
+│ │ │ Decay │ │ Relate │ │ Outbound │ │
+│ └──────────│ Compound │ └──────────┘ │ Writeback│ │
+│ └──────────┘ └──────────┘ │
+│ │
+│ Orientation is the center. The Spine makes it rich. │
+│ Governance is the gate. No action without approval. │
+│ Memory compounds. Each cycle makes the next faster. │
+│ │
 └─────────────────────────────────────────────────────────────────┘
 Observe — Connectors and Signals
 ⁠
@@ -411,19 +411,19 @@ These steps do not exist in Boyd’s original OODA. They are IntegrateWise’s c
 Every outcome writes back to the Spine. The Continuity Engine extracts knowledge with confidence scores. Memory is classified into scopes (Personal, Work, Organization, AI). Relationships are updated. The next Orientation is richer. The loop tightens. The platform gets smarter the longer you use it — not because the model changes, but because the orientation improves.
 ⁠
 OODA depth over time
-ACTIVATION                              OPERATIONAL
-(first session)                         (every session)
+ACTIVATION OPERATIONAL
+(first session) (every session)
 
-Observe:  First connector data          Observe:  Continuous stream from all connectors
-Orient:   Bootstrap context             Orient:   Full Spine + Memory + Relationships
-Decide:   First Twin insight            Decide:   Deep proposals with evidence chains
-Govern:   User reviews first proposal   Govern:   Confidence-gated approval at scale
-Act:      First action executes         Act:      Thousands of actions over time
-Learn:    First writeback               Learn:    Memory compounds indefinitely
+Observe: First connector data Observe: Continuous stream from all connectors
+Orient: Bootstrap context Orient: Full Spine + Memory + Relationships
+Decide: First Twin insight Decide: Deep proposals with evidence chains
+Govern: User reviews first proposal Govern: Confidence-gated approval at scale
+Act: First action executes Act: Thousands of actions over time
+Learn: First writeback Learn: Memory compounds indefinitely
 
 CONTEXT DEPTH:
 █░░░░░░░░░░░░░░░░░░░░ → ████████████████████████
-(30 days, one tool)        (years, every tool, every user)
+(30 days, one tool) (years, every tool, every user)
 ⁠
 Competitive frame through OODA
 ⁠
@@ -556,21 +556,21 @@ This fills a gap that has been implicit since the first version of the architect
 The Integration Hub
 What it is
 The Integration Hub is the Business Platform that owns all routing decisions, configuration state, and provider selection across IntegrateWise. It is the single place where the platform’s behaviour is defined — not through code, but through configuration.
-                     Experiences
-                          │
-                          ▼
-                 Capability Fabric
-        ┌──────────┼──────────┐
-        ▼          ▼          ▼
-   Continuity  Intelligence  Governance
-        │          │          │
-        └─── Integration Manager ───┘
-                     │
-              Connectivity
-                     │
-                 Identity
-                     │
-              Integration Hub ← THE ROUTING & CONFIG BRAIN
+Experiences
+│
+▼
+Capability Fabric
+┌──────────┼──────────┐
+▼ ▼ ▼
+Continuity Intelligence Governance
+│ │ │
+└─── Integration Manager ───┘
+│
+Connectivity
+│
+Identity
+│
+Integration Hub ← THE ROUTING & CONFIG BRAIN
 The Integration Hub sits beneath all other Business Platforms. It does not own data (that is the Continuity Platform). It does not own identity (that is the Identity Platform). It does not own capabilities (that is the Capability Fabric). It owns how the platform routes, which providers it uses, and what configuration governs each decision.
 ⁠
 Why it is needed
@@ -580,76 +580,77 @@ Every one of these decisions should be made once, in one place, and observed by 
 ⁠
 What it governs
 The Integration Hub owns five categories of configuration:
-1. Provider Routing
-⁠
-Example: A low-cost tenant routes triage through Workers AI (cheap, fast) and proposals through GPT-5-mini via OpenRouter (accurate, moderate cost). A premium tenant routes everything through Claude (highest quality). The Hub defines these rules. The services execute them.
-2. Connector Configuration
-⁠
-3. Feature Flags and Tiers
-⁠
-4. Credential Vault Interface
-⁠
-5. Routing Rules and Policies
-⁠
-⁠
-Where it sits in the architecture
-The Integration Hub is a Business Platform — stable, versioned, contract-driven. It does not change freely. Its routing rules and configuration schemas are part of the platform contract.
-But it also touches the Execution Platforms — because it selects which execution platform handles which task. That is its purpose: it is the bridge between the stable business layer and the replaceable execution layer.
-BUSINESS PLATFORMS          INTEGRATION HUB          EXECUTION PLATFORMS
-───────────────────         ────────────────         ────────────────────
 
-Identity                    Routes identity          Intelligence (which model?)
-Connectivity                Routes connectors        Runtime (which compute?)
-Integration Manager         Routes integrations      Storage (which store?)
-Continuity                  Routes memory            Search (which engine?)
-Capability Fabric           Routes capabilities      Messaging (which queue?)
-Governance                  Routes approvals         Deployment (which profile?)
-                                                        Observability (which tool?)
+1. Provider Routing
+   ⁠
+   Example: A low-cost tenant routes triage through Workers AI (cheap, fast) and proposals through GPT-5-mini via OpenRouter (accurate, moderate cost). A premium tenant routes everything through Claude (highest quality). The Hub defines these rules. The services execute them.
+2. Connector Configuration
+   ⁠
+3. Feature Flags and Tiers
+   ⁠
+4. Credential Vault Interface
+   ⁠
+5. Routing Rules and Policies
+   ⁠
+   ⁠
+   Where it sits in the architecture
+   The Integration Hub is a Business Platform — stable, versioned, contract-driven. It does not change freely. Its routing rules and configuration schemas are part of the platform contract.
+   But it also touches the Execution Platforms — because it selects which execution platform handles which task. That is its purpose: it is the bridge between the stable business layer and the replaceable execution layer.
+   BUSINESS PLATFORMS INTEGRATION HUB EXECUTION PLATFORMS
+   ─────────────────── ──────────────── ────────────────────
+
+Identity Routes identity Intelligence (which model?)
+Connectivity Routes connectors Runtime (which compute?)
+Integration Manager Routes integrations Storage (which store?)
+Continuity Routes memory Search (which engine?)
+Capability Fabric Routes capabilities Messaging (which queue?)
+Governance Routes approvals Deployment (which profile?)
+Observability (which tool?)
 The Integration Hub is the routing brain that connects the stable business layer to the replaceable execution layer. Every Business Platform reads its routing decisions from the Hub. Every Execution Platform is selected by the Hub.
 ⁠
 The Hub as a dashboard
 The Integration Hub is also the operator’s configuration surface — the place where platform administrators manage the platform’s behaviour without changing code.
 ┌─────────────────────────────────────────────────────────────┐
-│                                                             │
-│                    INTEGRATION HUB                          │
-│                    Configuration Dashboard                   │
-│                                                             │
+│ │
+│ INTEGRATION HUB │
+│ Configuration Dashboard │
+│ │
 ├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  PROVIDER ROUTING                                           │
-│  ├─ AI Models        gpt-5-mini (default) · Claude · Grok  │
-│  ├─ Storage          D1 (primary) · Postgres (enterprise)   │
-│  ├─ Search           Vectorize (default) · Pinecone         │
-│  └─ Queues           CF Queues (default) · Redis Streams    │
-│                                                             │
-│  CONNECTOR CONFIGURATION                                    │
-│  ├─ Salesforce       Active · Full Sync · 30min frequency   │
-│  ├─ Slack            Active · Real-time · Webhook           │
-│  ├─ HubSpot          Inactive · Not connected               │
-│  └─ GitHub           Active · Incremental · 15min           │
-│                                                             │
-│  FEATURE FLAGS                                              │
-│  ├─ Schema AI        Enabled (beta)                         │
-│  ├─ A2A Orchestration Disabled (Month 6)                    │
-│  ├─ Twin Voice       Enabled                                │
-│  └─ Auto-approve     ≥ 0.85 confidence                      │
-│                                                             │
-│  CREDENTIALS                                                │
-│  ├─ Nango Wall       4 active connections                   │
-│  ├─ MCP Keys         2 active keys                          │
-│  └─ API Keys         3 active (1 expiring soon)             │
-│                                                             │
-│  ROUTING RULES                                              │
-│  ├─ Fallback chain   OpenRouter → Workers AI → local        │
-│  ├─ Cost limit       $50/tenant/month (default)             │
-│  ├─ Priority         Governance > Twin > Triage > Bulk      │
-│  └─ Surface access   Web: Full · Slack: Approve+Notify      │
-│                                                             │
-│  DEPLOYMENT PROFILE                                         │
-│  ├─ Current          Cloudflare Native                      │
-│  ├─ Available        Vercel · Replit · Docker                │
-│  └─ Override         None                                   │
-│                                                             │
+│ │
+│ PROVIDER ROUTING │
+│ ├─ AI Models gpt-5-mini (default) · Claude · Grok │
+│ ├─ Storage D1 (primary) · Postgres (enterprise) │
+│ ├─ Search Vectorize (default) · Pinecone │
+│ └─ Queues CF Queues (default) · Redis Streams │
+│ │
+│ CONNECTOR CONFIGURATION │
+│ ├─ Salesforce Active · Full Sync · 30min frequency │
+│ ├─ Slack Active · Real-time · Webhook │
+│ ├─ HubSpot Inactive · Not connected │
+│ └─ GitHub Active · Incremental · 15min │
+│ │
+│ FEATURE FLAGS │
+│ ├─ Schema AI Enabled (beta) │
+│ ├─ A2A Orchestration Disabled (Month 6) │
+│ ├─ Twin Voice Enabled │
+│ └─ Auto-approve ≥ 0.85 confidence │
+│ │
+│ CREDENTIALS │
+│ ├─ Nango Wall 4 active connections │
+│ ├─ MCP Keys 2 active keys │
+│ └─ API Keys 3 active (1 expiring soon) │
+│ │
+│ ROUTING RULES │
+│ ├─ Fallback chain OpenRouter → Workers AI → local │
+│ ├─ Cost limit $50/tenant/month (default) │
+│ ├─ Priority Governance > Twin > Triage > Bulk │
+│ └─ Surface access Web: Full · Slack: Approve+Notify │
+│ │
+│ DEPLOYMENT PROFILE │
+│ ├─ Current Cloudflare Native │
+│ ├─ Available Vercel · Replit · Docker │
+│ └─ Override None │
+│ │
 └─────────────────────────────────────────────────────────────┘
 This dashboard is the operator’s view. It is not the user’s view. The user sees the Human Worksurface and the Governance Gate. The operator sees the Integration Hub — the control plane for the platform itself.
 ⁠
@@ -666,37 +667,37 @@ Seven Business Platforms. The Integration Hub is the seventh. It does not replac
 ⁠
 The updated hierarchy
 VISION
-  Operational Continuity
-        │
-        ▼
+Operational Continuity
+│
+▼
 PRODUCT
-  IntegrateWise
-        │
-        ▼
+IntegrateWise
+│
+▼
 SOLUTIONS
-  Sales · CS · Ops · Executive · Knowledge
-        │
-        ▼
+Sales · CS · Ops · Executive · Knowledge
+│
+▼
 EXPERIENCES
-  Web · Desktop · Mobile · CLI · Slack · Teams · Partner · Embedded
-        │
-        ▼
+Web · Desktop · Mobile · CLI · Slack · Teams · Partner · Embedded
+│
+▼
 BUSINESS PLATFORMS (7)
-  Identity · Connectivity · Integration Manager · Integration Hub
-  Continuity · Capability Fabric · Governance
-        │
-        ▼
+Identity · Connectivity · Integration Manager · Integration Hub
+Continuity · Capability Fabric · Governance
+│
+▼
 EXECUTION PLATFORMS
-  Intelligence · Runtime · Storage · Search · Messaging · Deployment · Observability
-        │
-        ▼
+Intelligence · Runtime · Storage · Search · Messaging · Deployment · Observability
+│
+▼
 DEPLOYMENT PROFILES
-  Cloudflare Native · Vercel Native · Replit Native · Docker Native
-  Kubernetes Native · AWS Native · Azure Native
-        │
-        ▼
+Cloudflare Native · Vercel Native · Replit Native · Docker Native
+Kubernetes Native · AWS Native · Azure Native
+│
+▼
 TECHNOLOGY
-  Workers · D1 · Postgres · Redis · S3 · Queues · Vector DBs · etc.
+Workers · D1 · Postgres · Redis · S3 · Queues · Vector DBs · etc.
 ⁠
 How the Hub enables the agnostic doctrine
 The Integration Hub is the mechanism that makes every agnosticism claim real.
@@ -712,7 +713,6 @@ This completes the Business Platform layer. Seven platforms, each with a distinc
 ⁠
 Seven words. Seven platforms. The full Business Platform layer.
 
-
 The Complete System Definition
 ⁠
 The Product in One Line
@@ -721,111 +721,111 @@ That is it. Everything behind that click is architecture. The user never sees th
 ⁠
 The Flow — In Plain Language
 STEP 1: CONNECT
-  → User gives one Auth
-  → Tools connect (API, Connector, MCP, LLM Call)
-  → Integration Manager handles everything
+→ User gives one Auth
+→ Tools connect (API, Connector, MCP, LLM Call)
+→ Integration Manager handles everything
 
 STEP 2: HYDRATE
-  → Data flows into the Spine
-  → Entities resolved
-  → SSOT built
-  → Workbench ready
+→ Data flows into the Spine
+→ Entities resolved
+→ SSOT built
+→ Workbench ready
 
 STEP 3: WORK
-  → User works on unified data
-  → One workbench. All tools. One truth.
-  → No tab switching. No context loss.
+→ User works on unified data
+→ One workbench. All tools. One truth.
+→ No tab switching. No context loss.
 
 STEP 4: AI BECOMES PROACTIVE
-  → Twin watches the same SSOT
-  → Knows context always
-  → Proposes actions before the user asks
-  → Helps with daily tasks
+→ Twin watches the same SSOT
+→ Knows context always
+→ Proposes actions before the user asks
+→ Helps with daily tasks
 
 STEP 5: MEMORY
-  → Human needs knowledge to work
-  → AI needs knowledge to operate
-  → Both live on the Spine
-  → Memory compounds every day
+→ Human needs knowledge to work
+→ AI needs knowledge to operate
+→ Both live on the Spine
+→ Memory compounds every day
 
 STEP 6: REPEAT
-  → Every day the system is smarter
-  → Every day the AI knows more
-  → Every day the user works faster
+→ Every day the system is smarter
+→ Every day the AI knows more
+→ Every day the user works faster
 ⁠
 The Spine — What It Actually Contains
 The Spine is not just a database. It is the living memory of the organization. It holds three fundamentally different types of data.
 THE SPINE
 
 ┌─────────────────────────────────────────────────────┐
-│                                                      │
-│  LAYER 1: SIMPLE DATA (Structured)                  │
-│  ─────────────────────────────────                   │
-│  Fields. Numbers. Dates. Statuses.                   │
-│                                                      │
-│  Account name: "Acme Corp"                           │
-│  ARR: $1.2M                                          │
-│  Health Score: 62                                    │
-│  Deal Stage: Negotiation                             │
-│  Task Status: In Progress                            │
-│  Contact Email: sarah@acme.com                       │
-│  Sprint Velocity: 23 points                          │
-│                                                      │
-│  This is the data that tools already produce.        │
-│  It flows in through Integration Manager.            │
-│  It lives in structured schemas.                     │
-│  Postgres. KV. Standard storage.                     │
-│                                                      │
+│ │
+│ LAYER 1: SIMPLE DATA (Structured) │
+│ ───────────────────────────────── │
+│ Fields. Numbers. Dates. Statuses. │
+│ │
+│ Account name: "Acme Corp" │
+│ ARR: $1.2M │
+│ Health Score: 62 │
+│ Deal Stage: Negotiation │
+│ Task Status: In Progress │
+│ Contact Email: sarah@acme.com │
+│ Sprint Velocity: 23 points │
+│ │
+│ This is the data that tools already produce. │
+│ It flows in through Integration Manager. │
+│ It lives in structured schemas. │
+│ Postgres. KV. Standard storage. │
+│ │
 ├─────────────────────────────────────────────────────┤
-│                                                      │
-│  LAYER 2: RICH DATA (Unstructured)                   │
-│  ─────────────────────────────────                   │
-│  Files. Images. Documents. Attachments.              │
-│  Conversations. Emails. Meeting recordings.          │
-│                                                      │
-│  Contract PDF for Acme Corp                          │
-│  Slack thread with 47 messages                       │
-│  Design file for product launch                      │
-│  Meeting recording from QBR                          │
-│  Email chain with legal team                         │
-│  Invoice document                                    │
-│  Screenshot from customer                            │
-│                                                      │
-│  This is large. This is unstructured.                │
-│  It lives in R2 (object storage).                    │
-│  It is indexed for search.                           │
-│  It is referenced by entities.                       │
-│                                                      │
+│ │
+│ LAYER 2: RICH DATA (Unstructured) │
+│ ───────────────────────────────── │
+│ Files. Images. Documents. Attachments. │
+│ Conversations. Emails. Meeting recordings. │
+│ │
+│ Contract PDF for Acme Corp │
+│ Slack thread with 47 messages │
+│ Design file for product launch │
+│ Meeting recording from QBR │
+│ Email chain with legal team │
+│ Invoice document │
+│ Screenshot from customer │
+│ │
+│ This is large. This is unstructured. │
+│ It lives in R2 (object storage). │
+│ It is indexed for search. │
+│ It is referenced by entities. │
+│ │
 ├─────────────────────────────────────────────────────┤
-│                                                      │
-│  LAYER 3: KNOWLEDGE (Human + AI)                     │
-│  ─────────────────────────────────                   │
-│  This is where it gets critical.                     │
-│                                                      │
-│  HUMAN KNOWLEDGE:                                    │
-│    → Notes the user writes                           │
-│    → Decisions they document                         │
-│    → Playbooks they follow                           │
-│    → Runbooks for incidents                          │
-│    → Meeting notes                                   │
-│    → Strategic documents                             │
-│    → Tribal knowledge ("Acme's CEO hates emails,     │
-│       always call")                                  │
-│                                                      │
-│  AI KNOWLEDGE:                                       │
-│    → Patterns the AI has learned                     │
-│    → Behavioral models of users                      │
-│    → Organizational patterns                         │
-│    → Predictions and their outcomes                  │
-│    → What worked and what didn't                     │
-│    → Confidence scores for its own models            │
-│    → "David approves escalations 90% of the time"    │
-│                                                      │
-│  MEMORY TRIAGE:                                      │
-│    → Not all knowledge is permanent                  │
-│    → The Spine must decide what lives, what ages,    │
-│       and what is discarded                          │
-│                                                      │
+│ │
+│ LAYER 3: KNOWLEDGE (Human + AI) │
+│ ───────────────────────────────── │
+│ This is where it gets critical. │
+│ │
+│ HUMAN KNOWLEDGE: │
+│ → Notes the user writes │
+│ → Decisions they document │
+│ → Playbooks they follow │
+│ → Runbooks for incidents │
+│ → Meeting notes │
+│ → Strategic documents │
+│ → Tribal knowledge ("Acme's CEO hates emails, │
+│ always call") │
+│ │
+│ AI KNOWLEDGE: │
+│ → Patterns the AI has learned │
+│ → Behavioral models of users │
+│ → Organizational patterns │
+│ → Predictions and their outcomes │
+│ → What worked and what didn't │
+│ → Confidence scores for its own models │
+│ → "David approves escalations 90% of the time" │
+│ │
+│ MEMORY TRIAGE: │
+│ → Not all knowledge is permanent │
+│ → The Spine must decide what lives, what ages, │
+│ and what is discarded │
+│ │
 └─────────────────────────────────────────────────────┘
 ⁠
 Memory Triage — The Critical Intelligence
@@ -835,437 +835,433 @@ MEMORY TRIAGE
 Every piece of knowledge enters the Spine with a LIFECYCLE.
 
 STAGE 1: HOT MEMORY (0-7 days)
-  → Recent events, active context
-  → Lives in fast storage (Postgres / KV)
-  → Available instantly to every workbench and Twin
-  → Example: "Sarah reviewed Acme Corp today at 9:14 AM"
-  → Example: "Bug #8821 resolved 2 hours ago"
+→ Recent events, active context
+→ Lives in fast storage (Postgres / KV)
+→ Available instantly to every workbench and Twin
+→ Example: "Sarah reviewed Acme Corp today at 9:14 AM"
+→ Example: "Bug #8821 resolved 2 hours ago"
 
 STAGE 2: WARM MEMORY (7-30 days)
-  → Still relevant, accessed occasionally
-  → Migrated to indexed storage
-  → Available on query, not pre-loaded
-  → Example: "Acme Corp health has dropped 3 times this month"
-  → Example: "David approved 14 of 16 proposals in the last 2 weeks"
+→ Still relevant, accessed occasionally
+→ Migrated to indexed storage
+→ Available on query, not pre-loaded
+→ Example: "Acme Corp health has dropped 3 times this month"
+→ Example: "David approved 14 of 16 proposals in the last 2 weeks"
 
 STAGE 3: COLD MEMORY (30-90 days)
-  → Historical reference
-  → Lives in R2 (object storage)
-  → Indexed for search and pattern analysis
-  → Example: "Q1 churn pattern: accounts with health < 60 
-     at renewal had 73% churn rate"
-  → Example: "Sarah's Q1 close rate was 34%"
+→ Historical reference
+→ Lives in R2 (object storage)
+→ Indexed for search and pattern analysis
+→ Example: "Q1 churn pattern: accounts with health < 60
+at renewal had 73% churn rate"
+→ Example: "Sarah's Q1 close rate was 34%"
 
 STAGE 4: PERMANENT MEMORY (90+ days → forever)
-  → Crystallized organizational knowledge
-  → Patterns that have proven true over time
-  → Behavioral models that are stable
-  → Decisions that define how the org operates
-  → Example: "Enterprise accounts always get auto-escalation"
-  → Example: "Customer health correlates with bug resolution time"
-  → Example: "Executive QBRs happen quarterly, always with 
-     health and pipeline data"
+→ Crystallized organizational knowledge
+→ Patterns that have proven true over time
+→ Behavioral models that are stable
+→ Decisions that define how the org operates
+→ Example: "Enterprise accounts always get auto-escalation"
+→ Example: "Customer health correlates with bug resolution time"
+→ Example: "Executive QBRs happen quarterly, always with
+health and pipeline data"
 
 STAGE 5: DISCARDED
-  → Temporary noise
-  → One-off events that don't repeat
-  → Outdated information superseded by new data
-  → Example: "Slack message 'lunch at noon?' — no business value"
-  → Example: "Draft email never sent — superseded by final version"
+→ Temporary noise
+→ One-off events that don't repeat
+→ Outdated information superseded by new data
+→ Example: "Slack message 'lunch at noon?' — no business value"
+→ Example: "Draft email never sent — superseded by final version"
 
 THE TRIAGE RULES:
-  → Repeated patterns STRENGTHEN (move toward permanent)
-  → One-off events DECAY (move toward discarded)
-  → User-confirmed knowledge ELEVATES (instantly becomes trusted)
-  → AI-observed patterns must PROVE themselves over time
-  → Organizational decisions are PERMANENT by default
-  → Personal preferences decay when the person changes roles
+→ Repeated patterns STRENGTHEN (move toward permanent)
+→ One-off events DECAY (move toward discarded)
+→ User-confirmed knowledge ELEVATES (instantly becomes trusted)
+→ AI-observed patterns must PROVE themselves over time
+→ Organizational decisions are PERMANENT by default
+→ Personal preferences decay when the person changes roles
 
 THE TRIAGE PIPELINE:
-  New knowledge enters
-       │
-       ▼
-  Is this a user-created decision or document?
-       │
-       ├── Yes → Permanent Memory (organizational record)
-       │
-       ▼
-  Is this an AI-observed pattern?
-       │
-       ├── Yes → Hot Memory (needs to prove itself)
-       │         After 7 repetitions → Warm
-       │         After 30 repetitions → Cold/Indexed
-       │         After 90 repetitions with accuracy → Permanent
-       │
-       ▼
-  Is this a one-off event?
-       │
-       ├── Yes → Hot Memory (7 days)
-       │         No repetition → Decay → Discard
-       │         Repeated → Escalate to Warm
-       │
-       ▼
-  Is this external data (from tools)?
-       │
-       ├── Yes → Follow retention policy
-       │         90 days Slack → Archive to R2
-       │         Indefinite CRM → Keep in Spine
-       │         Per governance settings
-       │
-       ▼
-  Memory Triage Worker runs every night
-  Decides what stays. What moves. What dies.
+New knowledge enters
+│
+▼
+Is this a user-created decision or document?
+│
+├── Yes → Permanent Memory (organizational record)
+│
+▼
+Is this an AI-observed pattern?
+│
+├── Yes → Hot Memory (needs to prove itself)
+│ After 7 repetitions → Warm
+│ After 30 repetitions → Cold/Indexed
+│ After 90 repetitions with accuracy → Permanent
+│
+▼
+Is this a one-off event?
+│
+├── Yes → Hot Memory (7 days)
+│ No repetition → Decay → Discard
+│ Repeated → Escalate to Warm
+│
+▼
+Is this external data (from tools)?
+│
+├── Yes → Follow retention policy
+│ 90 days Slack → Archive to R2
+│ Indefinite CRM → Keep in Spine
+│ Per governance settings
+│
+▼
+Memory Triage Worker runs every night
+Decides what stays. What moves. What dies.
 ⁠
 The Agnostic Layers
 The system must be agnostic at every level. No dependency on any specific tool, model, frontend, or deployment.
 AGNOSTIC LAYERS
 
 ┌─────────────────────────────────────────────────────┐
-│  INTEGRATION AGNOSTIC                               │
-│  ─────────────────────                               │
-│  The system does not care what tools connect.        │
-│                                                      │
-│  Salesforce? → Nango Adapter                         │
-│  HubSpot? → Nango Adapter                            │
-│  Jira? → Native Adapter                              │
-│  Custom API? → MCP Adapter                           │
-│  Database? → Direct Connector                        │
-│  LLM API? → LLM Call Adapter                        │
-│                                                      │
-│  The Spine doesn't know the source.                  │
-│  It only knows canonical data.                       │
-│                                                      │
+│ INTEGRATION AGNOSTIC │
+│ ───────────────────── │
+│ The system does not care what tools connect. │
+│ │
+│ Salesforce? → Nango Adapter │
+│ HubSpot? → Nango Adapter │
+│ Jira? → Native Adapter │
+│ Custom API? → MCP Adapter │
+│ Database? → Direct Connector │
+│ LLM API? → LLM Call Adapter │
+│ │
+│ The Spine doesn't know the source. │
+│ It only knows canonical data. │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  AI MODEL AGNOSTIC                                  │
-│  ─────────────────────                               │
-│  The system does not care which AI model runs.       │
-│                                                      │
-│  Claude? → Works                                      │
-│  GPT? → Works                                         │
-│  Gemini? → Works                                      │
-│  Kimi? → Works                                        │
-│  DeepSeek? → Works                                    │
-│  Local model? → Works                                 │
-│  Future model? → Works                                │
-│                                                      │
-│  Context stays in the Spine.                         │
-│  Model swaps underneath.                             │
-│  The Twin's intelligence is model-independent.       │
-│                                                      │
+│ AI MODEL AGNOSTIC │
+│ ───────────────────── │
+│ The system does not care which AI model runs. │
+│ │
+│ Claude? → Works │
+│ GPT? → Works │
+│ Gemini? → Works │
+│ Kimi? → Works │
+│ DeepSeek? → Works │
+│ Local model? → Works │
+│ Future model? → Works │
+│ │
+│ Context stays in the Spine. │
+│ Model swaps underneath. │
+│ The Twin's intelligence is model-independent. │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  FRONTEND AGNOSTIC                                  │
-│  ─────────────────────                               │
-│  The system does not care what renders it.           │
-│                                                      │
-│  Web browser? → Works                                │
-│  Mobile app? → Works                                 │
-│  CLI? → Works                                         │
-│  Slack? → Works                                       │
-│  Teams? → Works                                       │
-│  VS Code? → Works                                     │
-│  ChatGPT? → Works                                     │
-│  Embedded widget? → Works                             │
-│  Partner portal? → Works                              │
-│                                                      │
-│  All are projections of the same Spine.              │
-│                                                      │
+│ FRONTEND AGNOSTIC │
+│ ───────────────────── │
+│ The system does not care what renders it. │
+│ │
+│ Web browser? → Works │
+│ Mobile app? → Works │
+│ CLI? → Works │
+│ Slack? → Works │
+│ Teams? → Works │
+│ VS Code? → Works │
+│ ChatGPT? → Works │
+│ Embedded widget? → Works │
+│ Partner portal? → Works │
+│ │
+│ All are projections of the same Spine. │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  DEPLOYMENT AGNOSTIC                                │
-│  ─────────────────────                               │
-│  The system does not care where it runs.             │
-│                                                      │
-│  Vercel? → Works                                      │
-│  Cloudflare Workers? → Works                         │
-│  Docker? → Works                                      │
-│  Kubernetes? → Works                                  │
-│  On-premise? → Works                                  │
-│  Replit? → Works                                      │
-│                                                      │
-│  The application doesn't know where it runs.         │
-│  The platform doesn't know where it runs.            │
-│  Only the deployment adapter knows.                  │
-│                                                      │
+│ DEPLOYMENT AGNOSTIC │
+│ ───────────────────── │
+│ The system does not care where it runs. │
+│ │
+│ Vercel? → Works │
+│ Cloudflare Workers? → Works │
+│ Docker? → Works │
+│ Kubernetes? → Works │
+│ On-premise? → Works │
+│ Replit? → Works │
+│ │
+│ The application doesn't know where it runs. │
+│ The platform doesn't know where it runs. │
+│ Only the deployment adapter knows. │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  STORAGE AGNOSTIC                                   │
-│  ─────────────────────                               │
-│  The system does not depend on one storage type.     │
-│                                                      │
-│  Postgres? → Structured data                         │
-│  KV (Redis/Workers KV)? → Hot cache, sessions       │
-│  R2? → Files, documents, cold memory                │
-│  Vector DB? → Semantic search, embeddings           │
-│  Queues? → Event processing, pipeline stages        │
-│  Logs? → Audit, observability                       │
-│                                                      │
-│  The Spine orchestrates across all of them.          │
-│                                                      │
+│ STORAGE AGNOSTIC │
+│ ───────────────────── │
+│ The system does not depend on one storage type. │
+│ │
+│ Postgres? → Structured data │
+│ KV (Redis/Workers KV)? → Hot cache, sessions │
+│ R2? → Files, documents, cold memory │
+│ Vector DB? → Semantic search, embeddings │
+│ Queues? → Event processing, pipeline stages │
+│ Logs? → Audit, observability │
+│ │
+│ The Spine orchestrates across all of them. │
+│ │
 └─────────────────────────────────────────────────────┘
 ⁠
 Integration Manager — Full Detail
 INTEGRATION MANAGER
 
 What it IS:
-  → The stateless plumbing between external tools and the Spine
-  → It does not store business logic
-  → It does not make decisions
-  → It connects apps to truth
+→ The stateless plumbing between external tools and the Spine
+→ It does not store business logic
+→ It does not make decisions
+→ It connects apps to truth
 
 What it OWNS:
-  → Discovery: What tools exist in the marketplace
-  → Connection: OAuth, API keys, tokens
-  → Consent: What data the user allows access to
-  → Capability Discovery: What can this tool do?
-  → Provider Registry: What adapters are available?
-  → Sync: Pulling and pushing data
-  → Webhooks: Real-time event streams
-  → MCP: Model Context Protocol for AI-native tools
-  → Health: Is the connection alive?
-  → Lifecycle: Connect, sync, pause, disconnect
+→ Discovery: What tools exist in the marketplace
+→ Connection: OAuth, API keys, tokens
+→ Consent: What data the user allows access to
+→ Capability Discovery: What can this tool do?
+→ Provider Registry: What adapters are available?
+→ Sync: Pulling and pushing data
+→ Webhooks: Real-time event streams
+→ MCP: Model Context Protocol for AI-native tools
+→ Health: Is the connection alive?
+→ Lifecycle: Connect, sync, pause, disconnect
 
 ADAPTER TYPES:
-  ┌─────────────────────────────────────────────┐
-  │  Nango Adapter                               │
-  │  → For tools with OAuth (Salesforce, HubSpot,│
-  │    Slack, Google, Microsoft)                  │
-  │  → Managed OAuth flows                       │
-  │  → Token refresh                             │
-  │  → Standard API polling                      │
-  ├─────────────────────────────────────────────┤
-  │  Native Adapter                              │
-  │  → For tools we built custom integrations for│
-  │  → Jira, GitHub, Linear, Notion              │
-  │  → Deep schema mapping                       │
-  │  → Webhook-native                            │
-  ├─────────────────────────────────────────────┤
-  │  MCP Adapter                                 │
-  │  → For AI-native tool connections            │
-  │  → Model Context Protocol                    │
-  │  → Tool exposes capabilities to AI directly  │
-  │  → Used when AI needs to call tool functions │
-  ├─────────────────────────────────────────────┤
-  │  Direct API Connector                        │
-  │  → For custom / internal APIs                │
-  │  → User provides endpoint + auth             │
-  │  → Schema mapping configured manually        │
-  ├─────────────────────────────────────────────┤
-  │  LLM Call Adapter                            │
-  │  → For AI-to-AI communication                │
-  │  → One AI system calling another             │
-  │  → Example: IntegrateWise Twin calling        │
-  │    a specialized coding agent                │
-  │  → Structured prompt + response pipeline     │
-  └─────────────────────────────────────────────┘
+┌─────────────────────────────────────────────┐
+│ Nango Adapter │
+│ → For tools with OAuth (Salesforce, HubSpot,│
+│ Slack, Google, Microsoft) │
+│ → Managed OAuth flows │
+│ → Token refresh │
+│ → Standard API polling │
+├─────────────────────────────────────────────┤
+│ Native Adapter │
+│ → For tools we built custom integrations for│
+│ → Jira, GitHub, Linear, Notion │
+│ → Deep schema mapping │
+│ → Webhook-native │
+├─────────────────────────────────────────────┤
+│ MCP Adapter │
+│ → For AI-native tool connections │
+│ → Model Context Protocol │
+│ → Tool exposes capabilities to AI directly │
+│ → Used when AI needs to call tool functions │
+├─────────────────────────────────────────────┤
+│ Direct API Connector │
+│ → For custom / internal APIs │
+│ → User provides endpoint + auth │
+│ → Schema mapping configured manually │
+├─────────────────────────────────────────────┤
+│ LLM Call Adapter │
+│ → For AI-to-AI communication │
+│ → One AI system calling another │
+│ → Example: IntegrateWise Twin calling │
+│ a specialized coding agent │
+│ → Structured prompt + response pipeline │
+└─────────────────────────────────────────────┘
 
 THE CONNECTION FLOW:
-  User clicks "Connect Salesforce"
-       │
-       ▼
-  Integration Manager receives request
-       │
-       ▼
-  Selects adapter: Nango Adapter for Salesforce
-       │
-       ▼
-  Initiates OAuth flow
-       │
-       ▼
-  User authorizes in Salesforce
-       │
-       ▼
-  Token received and stored securely
-       │
-       ▼
-  Capability Discovery runs:
-    → "Salesforce exposes: Accounts, Contacts, 
-       Cases, Opportunities, Tasks, Custom Objects"
-    → Schema introspection
-    → Field mapping to canonical models
-       │
-       ▼
-  Capability Registry updated:
-    → "This workspace now has Salesforce capabilities"
-    → Available to Spine, Workbench, and Twin
-       │
-       ▼
-  Initial sync begins:
-    → Bulk pull of historical data
-    → Pushed to Spine ingestion queue
-       │
-       ▼
-  Webhook subscription:
-    → Real-time events now stream
-    → Salesforce → Integration Manager → Spine
-       │
-       ▼
-  Connection live.
-  Health monitoring begins.
+User clicks "Connect Salesforce"
+│
+▼
+Integration Manager receives request
+│
+▼
+Selects adapter: Nango Adapter for Salesforce
+│
+▼
+Initiates OAuth flow
+│
+▼
+User authorizes in Salesforce
+│
+▼
+Token received and stored securely
+│
+▼
+Capability Discovery runs:
+→ "Salesforce exposes: Accounts, Contacts,
+Cases, Opportunities, Tasks, Custom Objects"
+→ Schema introspection
+→ Field mapping to canonical models
+│
+▼
+Capability Registry updated:
+→ "This workspace now has Salesforce capabilities"
+→ Available to Spine, Workbench, and Twin
+│
+▼
+Initial sync begins:
+→ Bulk pull of historical data
+→ Pushed to Spine ingestion queue
+│
+▼
+Webhook subscription:
+→ Real-time events now stream
+→ Salesforce → Integration Manager → Spine
+│
+▼
+Connection live.
+Health monitoring begins.
 ⁠
 Capability Fabric
 This is the layer that sits between connected tools and the rest of the system. It answers the question: “What can this workspace do right now?”
 CAPABILITY FABRIC
 
-The Capability Fabric is a living registry of everything 
-the workspace can do, based on what tools are connected, 
+The Capability Fabric is a living registry of everything
+the workspace can do, based on what tools are connected,
 what domain packs are active, and what permissions exist.
 
 ┌─────────────────────────────────────────────────────┐
-│  CAPABILITY SOURCES                                  │
-│                                                      │
-│  From Connected Tools:                               │
-│    Salesforce → Account CRUD, Contact CRUD,           │
-│                 Case Management, Pipeline Tracking    │
-│    Slack → Channel Read, Message Read, Send Message,  │
-│            Thread Read                                │
-│    Jira → Issue CRUD, Sprint Management, Board View   │
-│    HubSpot → Deal CRUD, Contact Sync, Workflow Trigger│
-│    Calendar → Event Read, Create Event, Attendee Mgmt │
-│                                                      │
-│  From Domain Packs:                                  │
-│    Customer Success → Health Scoring, Renewal Tracking,│
-│                       Escalation Routing              │
-│    Sales → Pipeline Management, Forecast, Lead Scoring│
-│    Engineering → Sprint Board, PR Tracking, Standup    │
-│    Finance → Invoice Tracking, Revenue Recognition    │
-│    Executive → KPI Dashboard, Portfolio View, Risk Map │
-│                                                      │
-│  From Shared Features:                               │
-│    Timeline, Search, Entity360, Notifications,        │
-│    Approvals, Knowledge, Activity Feed                │
-│                                                      │
-│  From Platform:                                      │
-│    Identity, Governance, Memory, Twin Intelligence    │
-│                                                      │
+│ CAPABILITY SOURCES │
+│ │
+│ From Connected Tools: │
+│ Salesforce → Account CRUD, Contact CRUD, │
+│ Case Management, Pipeline Tracking │
+│ Slack → Channel Read, Message Read, Send Message, │
+│ Thread Read │
+│ Jira → Issue CRUD, Sprint Management, Board View │
+│ HubSpot → Deal CRUD, Contact Sync, Workflow Trigger│
+│ Calendar → Event Read, Create Event, Attendee Mgmt │
+│ │
+│ From Domain Packs: │
+│ Customer Success → Health Scoring, Renewal Tracking,│
+│ Escalation Routing │
+│ Sales → Pipeline Management, Forecast, Lead Scoring│
+│ Engineering → Sprint Board, PR Tracking, Standup │
+│ Finance → Invoice Tracking, Revenue Recognition │
+│ Executive → KPI Dashboard, Portfolio View, Risk Map │
+│ │
+│ From Shared Features: │
+│ Timeline, Search, Entity360, Notifications, │
+│ Approvals, Knowledge, Activity Feed │
+│ │
+│ From Platform: │
+│ Identity, Governance, Memory, Twin Intelligence │
+│ │
 └─────────────────────────────────────────────────────┘
 
 HOW IT WORKS:
 
-  1. Admin connects Salesforce
-     → Capability Discovery runs
-     → "Salesforce Account CRUD" registered
-     
-  2. Admin enables Customer Success domain pack
-     → "Health Scoring" capability registered
-     → "Renewal Tracking" capability registered
-     
-  3. The Fabric now knows:
-     → This workspace CAN create/update accounts (from Salesforce)
-     → This workspace CAN score account health (from CS pack)
-     → This workspace CAN track renewals (from CS pack + Salesforce)
-     
-  4. Any workbench or Twin can query the Fabric:
-     → "What capabilities do I have for Acme Corp?"
-     → Fabric returns: Account CRUD, Health Scoring, 
-        Case Management, Slack Messaging, Calendar Scheduling
-     
-  5. The Twin uses the Fabric to know what actions it CAN propose:
-     → "I can escalate a case (Jira + Governance)"
-     → "I can send a Slack message (Slack adapter)"
-     → "I can create a calendar event (Calendar adapter)"
-     → "I CANNOT update the billing system (not connected)"
-⁠
-GTM Motion — The Full Journey
-THE USER'S GTM JOURNEY
+1. Admin connects Salesforce
+   → Capability Discovery runs
+   → "Salesforce Account CRUD" registered
+2. Admin enables Customer Success domain pack
+   → "Health Scoring" capability registered
+   → "Renewal Tracking" capability registered
+3. The Fabric now knows:
+   → This workspace CAN create/update accounts (from Salesforce)
+   → This workspace CAN score account health (from CS pack)
+   → This workspace CAN track renewals (from CS pack + Salesforce)
+4. Any workbench or Twin can query the Fabric:
+   → "What capabilities do I have for Acme Corp?"
+   → Fabric returns: Account CRUD, Health Scoring,
+   Case Management, Slack Messaging, Calendar Scheduling
+5. The Twin uses the Fabric to know what actions it CAN propose:
+   → "I can escalate a case (Jira + Governance)"
+   → "I can send a Slack message (Slack adapter)"
+   → "I can create a calendar event (Calendar adapter)"
+   → "I CANNOT update the billing system (not connected)"
+   ⁠
+   GTM Motion — The Full Journey
+   THE USER'S GTM JOURNEY
 
 STAGE 1: DISCOVERY
-  │
-  │  User finds IntegrateWise through:
-  │    → Connector Marketplace (searching for a Slack integration)
-  │    → Google search ("unified workspace for sales teams")
-  │    → AI Marketplace (browsing AI-powered tools)
-  │    → Referral from another user
-  │    → Content / blog / social
-  │
-  ▼
+│
+│ User finds IntegrateWise through:
+│ → Connector Marketplace (searching for a Slack integration)
+│ → Google search ("unified workspace for sales teams")
+│ → AI Marketplace (browsing AI-powered tools)
+│ → Referral from another user
+│ → Content / blog / social
+│
+▼
 STAGE 2: SIGNUP
-  │
-  │  User signs up:
-  │    → From Marketplace: "Install" → Redirected to signup
-  │    → From website: "Start Free" → Email + password
-  │    → From AI app: "Connect to IntegrateWise" → OAuth
-  │
-  │  Identity created.
-  │  Workspace provisioned.
-  │
-  ▼
+│
+│ User signs up:
+│ → From Marketplace: "Install" → Redirected to signup
+│ → From website: "Start Free" → Email + password
+│ → From AI app: "Connect to IntegrateWise" → OAuth
+│
+│ Identity created.
+│ Workspace provisioned.
+│
+▼
 STAGE 3: IDENTITY + AUTH
-  │
-  │  Single EcosystemConnection established (L0)
-  │  One trust boundary for the entire workspace
-  │  
-  │  Auth methods:
-  │    → Direct OAuth (user authorizes tools)
-  │    → API Key (for developer connections)
-  │    → MCP (for AI-native tool connections)
-  │    → LLM Call (for AI-to-AI communication)
-  │    → Direct connector (for custom integrations)
-  │
-  ▼
+│
+│ Single EcosystemConnection established (L0)
+│ One trust boundary for the entire workspace
+│  
+ │ Auth methods:
+│ → Direct OAuth (user authorizes tools)
+│ → API Key (for developer connections)
+│ → MCP (for AI-native tool connections)
+│ → LLM Call (for AI-to-AI communication)
+│ → Direct connector (for custom integrations)
+│
+▼
 STAGE 4: CONNECT
-  │
-  │  Connector Marketplace opens
-  │  User selects tools:
-  │    → "Connect Salesforce" → OAuth flow → Connected
-  │    → "Connect Slack" → OAuth flow → Connected
-  │    → "Connect Jira" → OAuth flow → Connected
-  │  
-  │  Or via MCP:
-  │    → "Connect to this AI coding assistant" → MCP handshake
-  │  
-  │  Or via LLM Call:
-  │    → "Use GPT-4 for document analysis" → API key → Active
-  │
-  ▼
+│
+│ Connector Marketplace opens
+│ User selects tools:
+│ → "Connect Salesforce" → OAuth flow → Connected
+│ → "Connect Slack" → OAuth flow → Connected
+│ → "Connect Jira" → OAuth flow → Connected
+│  
+ │ Or via MCP:
+│ → "Connect to this AI coding assistant" → MCP handshake
+│  
+ │ Or via LLM Call:
+│ → "Use GPT-4 for document analysis" → API key → Active
+│
+▼
 STAGE 5: SPINE HYDRATION
-  │
-  │  Instant Hydration (60 seconds):
-  │    → Basic entity count
-  │    → "847 accounts, 12,000 contacts found"
-  │    → Enough to show value immediately
-  │
-  │  Operational Hydration (5-15 minutes):
-  │    → Full entity resolution
-  │    → Relationship mapping
-  │    → Timeline population
-  │    → Search indexing
-  │    → Workbench ready for daily use
-  │
-  │  Continuous Hydration (ongoing):
-  │    → Real-time sync
-  │    → Memory building
-  │    → Pattern detection
-  │    → AI learning begins
-  │
-  ▼
+│
+│ Instant Hydration (60 seconds):
+│ → Basic entity count
+│ → "847 accounts, 12,000 contacts found"
+│ → Enough to show value immediately
+│
+│ Operational Hydration (5-15 minutes):
+│ → Full entity resolution
+│ → Relationship mapping
+│ → Timeline population
+│ → Search indexing
+│ → Workbench ready for daily use
+│
+│ Continuous Hydration (ongoing):
+│ → Real-time sync
+│ → Memory building
+│ → Pattern detection
+│ → AI learning begins
+│
+▼
 STAGE 6: TWIN ACTIVATION
-  │
-  │  The Twin wakes up for the first time:
-  │    → Reviews the hydrated Spine
-  │    → Identifies: "Here are the key items for today"
-  │    → Surfaces in the workbench:
-  │
-  │    "Welcome to your workspace. Here's what I found:
-  │     → 3 accounts need attention (health declining)
-  │     → 2 deals at risk (stalled for 20+ days)
-  │     → 5 tasks overdue across your team
-  │     → 1 renewal this week
-  │     
-  │     [View Details] [Configure Notifications]"
-  │
-  ▼
+│
+│ The Twin wakes up for the first time:
+│ → Reviews the hydrated Spine
+│ → Identifies: "Here are the key items for today"
+│ → Surfaces in the workbench:
+│
+│ "Welcome to your workspace. Here's what I found:
+│ → 3 accounts need attention (health declining)
+│ → 2 deals at risk (stalled for 20+ days)
+│ → 5 tasks overdue across your team
+│ → 1 renewal this week
+│  
+ │ [View Details] [Configure Notifications]"
+│
+▼
 STAGE 7: DAILY USE
-  │
-  │  User works. System works. AI learns.
-  │  Every day the same lifecycle.
-  │  Every day the system is smarter.
-  │
-  ▼
+│
+│ User works. System works. AI learns.
+│ Every day the same lifecycle.
+│ Every day the system is smarter.
+│
+▼
 STAGE 8: EXPANSION
-  │
-  │  User adds more tools
-  │  User invites more team members
-  │  User enables more domain packs
-  │  User upgrades tier
-  │  The platform grows with them
+│
+│ User adds more tools
+│ User invites more team members
+│ User enables more domain packs
+│ User upgrades tier
+│ The platform grows with them
 ⁠
 OODA for Connected Tools
 The AI does not just learn from user behavior and organizational data. It also learns from the tools themselves.
@@ -1275,45 +1271,45 @@ The system doesn't just connect tools and forget.
 The AI must understand each tool deeply.
 
 OBSERVE:
-  → What tools are connected?
-  → What data does each tool produce?
-  → What actions does each tool support?
-  → How frequently does data change?
-  → What is the tool's data quality?
-  → What patterns exist in the tool's data?
+→ What tools are connected?
+→ What data does each tool produce?
+→ What actions does each tool support?
+→ How frequently does data change?
+→ What is the tool's data quality?
+→ What patterns exist in the tool's data?
 
 ORIENT:
-  → "Salesforce updates accounts 47 times/day on average"
-  → "Slack produces 340 messages/day across 12 channels"
-  → "Jira has 23 active issues, 4 blocked"
-  → "HubSpot deal stages change every 3.2 days on average"
-  → "Calendar has 14 meetings/week for this team"
-  → "The tool has a memory: Salesforce knows 3 years 
-     of customer history"
+→ "Salesforce updates accounts 47 times/day on average"
+→ "Slack produces 340 messages/day across 12 channels"
+→ "Jira has 23 active issues, 4 blocked"
+→ "HubSpot deal stages change every 3.2 days on average"
+→ "Calendar has 14 meetings/week for this team"
+→ "The tool has a memory: Salesforce knows 3 years
+of customer history"
 
 DECIDE:
-  → "This tool's data is high-signal for health scoring"
-  → "This tool's data is noise for executive reporting"
-  → "This tool needs real-time sync (Slack) vs 
-     daily batch (Calendar)"
-  → "This tool's historical data should be fully 
-     extracted for memory building"
+→ "This tool's data is high-signal for health scoring"
+→ "This tool's data is noise for executive reporting"
+→ "This tool needs real-time sync (Slack) vs
+daily batch (Calendar)"
+→ "This tool's historical data should be fully
+extracted for memory building"
 
 ACT:
-  → Adjust sync frequency per tool
-  → Prioritize extraction of high-value data
-  → Build tool-specific knowledge models
-  → Recommend tool-specific workbench views
+→ Adjust sync frequency per tool
+→ Prioritize extraction of high-value data
+→ Build tool-specific knowledge models
+→ Recommend tool-specific workbench views
 
 LEARN:
-  → "Over 30 days, Salesforce data predicts churn 
-     better than HubSpot data for this workspace"
-  → "Slack escalation messages have 89% correlation 
-     with health drops"
-  → "Jira bug resolution time directly predicts 
-     customer satisfaction"
-  → "The memory of each tool is different. 
-     Respect each tool's history."
+→ "Over 30 days, Salesforce data predicts churn
+better than HubSpot data for this workspace"
+→ "Slack escalation messages have 89% correlation
+with health drops"
+→ "Jira bug resolution time directly predicts
+customer satisfaction"
+→ "The memory of each tool is different.
+Respect each tool's history."
 ⁠
 Continuity Pipelines and Workers
 This is the processing engine that runs underneath everything. These are the actual compute units that do the work.
@@ -1327,231 +1323,231 @@ Workers execute each stage.
 THE MAIN PIPELINES:
 
 ┌─────────────────────────────────────────────────────┐
-│  PIPELINE 1: INGESTION PIPELINE                      │
-│  ──────────────────────────────                      │
-│                                                      │
-│  Worker: Ingestion Worker                            │
-│  Trigger: Webhook received / Poll timer fired        │
-│                                                      │
-│  Stage 1: RECEIVE                                    │
-│    → Worker receives raw payload from Integration Mgr │
-│    → Validates payload format                        │
-│    → Assigns event ID                                │
-│                                                      │
-│  Stage 2: QUEUE                                      │
-│    → Pushes to processing queue                      │
-│    → Ensures ordering per entity                     │
-│    → Handles backpressure                            │
-│                                                      │
-│  Worker runs on Cloudflare Queues or equivalent      │
-│  Scales automatically based on event volume          │
-│                                                      │
+│ PIPELINE 1: INGESTION PIPELINE │
+│ ────────────────────────────── │
+│ │
+│ Worker: Ingestion Worker │
+│ Trigger: Webhook received / Poll timer fired │
+│ │
+│ Stage 1: RECEIVE │
+│ → Worker receives raw payload from Integration Mgr │
+│ → Validates payload format │
+│ → Assigns event ID │
+│ │
+│ Stage 2: QUEUE │
+│ → Pushes to processing queue │
+│ → Ensures ordering per entity │
+│ → Handles backpressure │
+│ │
+│ Worker runs on Cloudflare Queues or equivalent │
+│ Scales automatically based on event volume │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  PIPELINE 2: NORMALIZATION PIPELINE                  │
-│  ──────────────────────────────────                  │
-│                                                      │
-│  Worker: Normalization Worker                        │
-│  Trigger: Event in processing queue                  │
-│                                                      │
-│  Stage 1: PARSE                                      │
-│    → Read raw payload                                │
-│    → Identify source system (Salesforce, Slack, etc) │
-│    → Map to canonical schema                         │
-│                                                      │
-│  Stage 2: TRANSFORM                                  │
-│    → Salesforce Account → Canonical Organization     │
-│    → Slack Message → Canonical Conversation          │
-│    → Jira Issue → Canonical Task                     │
-│    → Field mapping, type conversion, validation      │
-│                                                      │
-│  Stage 3: VALIDATE                                   │
-│    → Schema validation                               │
-│    → Data quality check                              │
-│    → Reject malformed events                         │
-│                                                      │
-│  Output: Canonical event ready for resolution        │
-│                                                      │
+│ PIPELINE 2: NORMALIZATION PIPELINE │
+│ ────────────────────────────────── │
+│ │
+│ Worker: Normalization Worker │
+│ Trigger: Event in processing queue │
+│ │
+│ Stage 1: PARSE │
+│ → Read raw payload │
+│ → Identify source system (Salesforce, Slack, etc) │
+│ → Map to canonical schema │
+│ │
+│ Stage 2: TRANSFORM │
+│ → Salesforce Account → Canonical Organization │
+│ → Slack Message → Canonical Conversation │
+│ → Jira Issue → Canonical Task │
+│ → Field mapping, type conversion, validation │
+│ │
+│ Stage 3: VALIDATE │
+│ → Schema validation │
+│ → Data quality check │
+│ → Reject malformed events │
+│ │
+│ Output: Canonical event ready for resolution │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  PIPELINE 3: RESOLUTION PIPELINE                     │
-│  ──────────────────────────────                      │
-│                                                      │
-│  Worker: Resolution Worker                           │
-│  Trigger: Canonical event from normalization         │
-│                                                      │
-│  Stage 1: ENTITY RESOLUTION                          │
-│    → "Acme Corp" (Salesforce) = "Acme Corporation"   │
-│      (HubSpot) = "#acme-cs" (Slack)                  │
-│    → Match, merge, or create entities                │
-│    → Confidence scoring on matches                   │
-│                                                      │
-│  Stage 2: RELATIONSHIP RESOLUTION                    │
-│    → Entity → has → contacts                         │
-│    → Entity → has → deals                            │
-│    → Entity → has → cases                            │
-│    → Entity → related_to → other entities            │
-│    → Bidirectional relationship graph maintained     │
-│                                                      │
-│  Stage 3: SPINE WRITE                                │
-│    → Write resolved entity to Spine                  │
-│    → Update Entity360                                │
-│    → Update relationship graph                       │
-│    → Update search index                             │
-│                                                      │
-│  Output: Updated Spine with resolved entities        │
-│                                                      │
+│ PIPELINE 3: RESOLUTION PIPELINE │
+│ ────────────────────────────── │
+│ │
+│ Worker: Resolution Worker │
+│ Trigger: Canonical event from normalization │
+│ │
+│ Stage 1: ENTITY RESOLUTION │
+│ → "Acme Corp" (Salesforce) = "Acme Corporation" │
+│ (HubSpot) = "#acme-cs" (Slack) │
+│ → Match, merge, or create entities │
+│ → Confidence scoring on matches │
+│ │
+│ Stage 2: RELATIONSHIP RESOLUTION │
+│ → Entity → has → contacts │
+│ → Entity → has → deals │
+│ → Entity → has → cases │
+│ → Entity → related_to → other entities │
+│ → Bidirectional relationship graph maintained │
+│ │
+│ Stage 3: SPINE WRITE │
+│ → Write resolved entity to Spine │
+│ → Update Entity360 │
+│ → Update relationship graph │
+│ → Update search index │
+│ │
+│ Output: Updated Spine with resolved entities │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  PIPELINE 4: TIMELINE PIPELINE                       │
-│  ──────────────────────────────                      │
-│                                                      │
-│  Worker: Timeline Worker                             │
-│  Trigger: Entity update in Spine                     │
-│                                                      │
-│  Stage 1: EVENT RECORD                               │
-│    → Create timeline entry                           │
-│    → Timestamp, entity, action, source               │
-│    → Link to source event                            │
-│                                                      │
-│  Stage 2: SEQUENCE                                   │
-│    → Place in chronological order                    │
-│    → Link related events (same entity, same session) │
-│    → Detect event clusters                           │
-│                                                      │
-│  Stage 3: INDEX                                      │
-│    → Add to search index                             │
-│    → Add to entity timeline                          │
-│    → Add to user activity feed                       │
-│                                                      │
-│  Output: Searchable, chronological event history     │
-│                                                      │
+│ PIPELINE 4: TIMELINE PIPELINE │
+│ ────────────────────────────── │
+│ │
+│ Worker: Timeline Worker │
+│ Trigger: Entity update in Spine │
+│ │
+│ Stage 1: EVENT RECORD │
+│ → Create timeline entry │
+│ → Timestamp, entity, action, source │
+│ → Link to source event │
+│ │
+│ Stage 2: SEQUENCE │
+│ → Place in chronological order │
+│ → Link related events (same entity, same session) │
+│ → Detect event clusters │
+│ │
+│ Stage 3: INDEX │
+│ → Add to search index │
+│ → Add to entity timeline │
+│ → Add to user activity feed │
+│ │
+│ Output: Searchable, chronological event history │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  PIPELINE 5: KNOWLEDGE PIPELINE                      │
-│  ──────────────────────────────                      │
-│                                                      │
-│  Worker: Knowledge Worker                            │
-│  Trigger: Unstructured data ingested                 │
-│                                                      │
-│  Stage 1: CLASSIFY                                   │
-│    → Is this a document? Conversation? Email?        │
-│    → What entities does it reference?                │
-│    → What domain does it belong to?                  │
-│                                                      │
-│  Stage 2: EXTRACT                                    │
-│    → Pull key information                            │
-│    → Named entities, dates, amounts, decisions       │
-│    → Attachments, links, references                  │
-│                                                      │
-│  Stage 3: EMBED                                      │
-│    → Generate vector embeddings                      │
-│    → Store in vector DB for semantic search          │
-│    → Link to source entity                           │
-│                                                      │
-│  Stage 4: CLASSIFY FOR TRIAGE                        │
-│    → Hot memory? (recent, frequently accessed)       │
-│    → Warm memory? (older, occasionally accessed)     │
-│    → Cold memory? (historical, rarely accessed)      │
-│    → Permanent? (organizational decision / playbook) │
-│    → Discard? (noise, no business value)             │
-│                                                      │
-│  Output: Classified, searchable, triaged knowledge   │
-│                                                      │
+│ PIPELINE 5: KNOWLEDGE PIPELINE │
+│ ────────────────────────────── │
+│ │
+│ Worker: Knowledge Worker │
+│ Trigger: Unstructured data ingested │
+│ │
+│ Stage 1: CLASSIFY │
+│ → Is this a document? Conversation? Email? │
+│ → What entities does it reference? │
+│ → What domain does it belong to? │
+│ │
+│ Stage 2: EXTRACT │
+│ → Pull key information │
+│ → Named entities, dates, amounts, decisions │
+│ → Attachments, links, references │
+│ │
+│ Stage 3: EMBED │
+│ → Generate vector embeddings │
+│ → Store in vector DB for semantic search │
+│ → Link to source entity │
+│ │
+│ Stage 4: CLASSIFY FOR TRIAGE │
+│ → Hot memory? (recent, frequently accessed) │
+│ → Warm memory? (older, occasionally accessed) │
+│ → Cold memory? (historical, rarely accessed) │
+│ → Permanent? (organizational decision / playbook) │
+│ → Discard? (noise, no business value) │
+│ │
+│ Output: Classified, searchable, triaged knowledge │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  PIPELINE 6: R2 TRIAGE PIPELINE                      │
-│  ──────────────────────────────                      │
-│                                                      │
-│  Worker: Triage Worker                               │
-│  Trigger: Nightly batch / Memory age threshold       │
-│                                                      │
-│  Stage 1: SCAN                                       │
-│    → Review all Hot memory items                     │
-│    → Check age, access frequency, relevance score    │
-│                                                      │
-│  Stage 2: DECIDE                                     │
-│    → Age > 7 days, accessed < 3 times → Move to Warm │
-│    → Age > 30 days, accessed < 1 time → Move to Cold │
-│    → Age > 90 days, no access → Archive or Discard   │
-│    → User-marked "important" → Permanent             │
-│    → AI pattern with > 90% accuracy → Permanent      │
-│                                                      │
-│  Stage 3: MOVE                                       │
-│    → Hot → Warm: Move from Postgres to indexed KV    │
-│    → Warm → Cold: Move from KV to R2 object storage  │
-│    → Cold → Archive: Compress and store in R2        │
-│    → Discard: Remove from active storage             │
-│    → Permanent: Copy to permanent memory store       │
-│                                                      │
-│  Stage 4: UPDATE INDEX                               │
-│    → Search index updated                            │
-│    → Entity references updated                       │
-│    → Memory graph updated                            │
-│                                                      │
-│  Output: Optimized storage with clear memory tiers   │
-│                                                      │
+│ PIPELINE 6: R2 TRIAGE PIPELINE │
+│ ────────────────────────────── │
+│ │
+│ Worker: Triage Worker │
+│ Trigger: Nightly batch / Memory age threshold │
+│ │
+│ Stage 1: SCAN │
+│ → Review all Hot memory items │
+│ → Check age, access frequency, relevance score │
+│ │
+│ Stage 2: DECIDE │
+│ → Age > 7 days, accessed < 3 times → Move to Warm │
+│ → Age > 30 days, accessed < 1 time → Move to Cold │
+│ → Age > 90 days, no access → Archive or Discard │
+│ → User-marked "important" → Permanent │
+│ → AI pattern with > 90% accuracy → Permanent │
+│ │
+│ Stage 3: MOVE │
+│ → Hot → Warm: Move from Postgres to indexed KV │
+│ → Warm → Cold: Move from KV to R2 object storage │
+│ → Cold → Archive: Compress and store in R2 │
+│ → Discard: Remove from active storage │
+│ → Permanent: Copy to permanent memory store │
+│ │
+│ Stage 4: UPDATE INDEX │
+│ → Search index updated │
+│ → Entity references updated │
+│ → Memory graph updated │
+│ │
+│ Output: Optimized storage with clear memory tiers │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  PIPELINE 7: PROJECTION PIPELINE                     │
-│  ──────────────────────────────                      │
-│                                                      │
-│  Worker: Projection Worker                           │
-│  Trigger: User opens workbench / Spine update        │
-│                                                      │
-│  Stage 1: IDENTIFY                                   │
-│    → Who is the user?                                │
-│    → What workbench are they opening?                │
-│    → What projection rules apply?                    │
-│                                                      │
-│  Stage 2: QUERY                                      │
-│    → Pull relevant entities from Spine               │
-│    → Pull relevant timeline events                   │
-│    → Pull relevant knowledge                         │
-│    → Apply access control (Governance)               │
-│                                                      │
-│  Stage 3: ASSEMBLE                                   │
-│    → Apply projection rules                          │
-│    → Arrange data into workbench format              │
-│    → Include shared features                         │
-│    → Include domain-specific features                │
-│    → Include private features                        │
-│                                                      │
-│  Stage 4: DELIVER                                    │
-│    → Send to frontend                                │
-│    → Cache for performance                           │
-│    → Subscribe for real-time updates                 │
-│                                                      │
-│  Output: Ready-to-render workbench                   │
-│                                                      │
+│ PIPELINE 7: PROJECTION PIPELINE │
+│ ────────────────────────────── │
+│ │
+│ Worker: Projection Worker │
+│ Trigger: User opens workbench / Spine update │
+│ │
+│ Stage 1: IDENTIFY │
+│ → Who is the user? │
+│ → What workbench are they opening? │
+│ → What projection rules apply? │
+│ │
+│ Stage 2: QUERY │
+│ → Pull relevant entities from Spine │
+│ → Pull relevant timeline events │
+│ → Pull relevant knowledge │
+│ → Apply access control (Governance) │
+│ │
+│ Stage 3: ASSEMBLE │
+│ → Apply projection rules │
+│ → Arrange data into workbench format │
+│ → Include shared features │
+│ → Include domain-specific features │
+│ → Include private features │
+│ │
+│ Stage 4: DELIVER │
+│ → Send to frontend │
+│ → Cache for performance │
+│ → Subscribe for real-time updates │
+│ │
+│ Output: Ready-to-render workbench │
+│ │
 ├─────────────────────────────────────────────────────┤
-│  PIPELINE 8: CONTINUITY PIPELINE                     │
-│  ──────────────────────────────                      │
-│                                                      │
-│  Worker: Continuity Worker                           │
-│  Trigger: Always running (streaming)                 │
-│                                                      │
-│  This is the master orchestrator.                    │
-│  It does not process data itself.                    │
-│  It ensures all other pipelines are connected.       │
-│                                                      │
-│  Stage 1: MONITOR                                    │
-│    → Is Ingestion healthy?                           │
-│    → Is Normalization keeping up?                    │
-│    → Is Resolution running?                          │
-│    → Is Timeline current?                            │
-│    → Is Knowledge indexed?                           │
-│    → Is Triage scheduled?                            │
-│    → Is Projection responsive?                       │
-│                                                      │
-│  Stage 2: ORCHESTRATE                                │
-│    → Route events to the right pipeline              │
-│    → Handle pipeline failures                        │
-│    → Retry on errors                                 │
-│    → Scale workers based on load                     │
-│                                                      │
-│  Stage 3: GUARANTEE                                  │
-│    → No event is lost                                │
-│    → No entity is unresolved                         │
-│    → No timeline gap exists                          │
-│    → Continuity is maintained                        │
-│                                                      │
-│  Output: All pipelines running. Continuity intact.   │
-│                                                      │
+│ PIPELINE 8: CONTINUITY PIPELINE │
+│ ────────────────────────────── │
+│ │
+│ Worker: Continuity Worker │
+│ Trigger: Always running (streaming) │
+│ │
+│ This is the master orchestrator. │
+│ It does not process data itself. │
+│ It ensures all other pipelines are connected. │
+│ │
+│ Stage 1: MONITOR │
+│ → Is Ingestion healthy? │
+│ → Is Normalization keeping up? │
+│ → Is Resolution running? │
+│ → Is Timeline current? │
+│ → Is Knowledge indexed? │
+│ → Is Triage scheduled? │
+│ → Is Projection responsive? │
+│ │
+│ Stage 2: ORCHESTRATE │
+│ → Route events to the right pipeline │
+│ → Handle pipeline failures │
+│ → Retry on errors │
+│ → Scale workers based on load │
+│ │
+│ Stage 3: GUARANTEE │
+│ → No event is lost │
+│ → No entity is unresolved │
+│ → No timeline gap exists │
+│ → Continuity is maintained │
+│ │
+│ Output: All pipelines running. Continuity intact. │
+│ │
 └─────────────────────────────────────────────────────┘
 ⁠
 How Workers Carry User Work Every Day
@@ -1559,56 +1555,56 @@ Workers are not abstract. They are the daily labor force of the system. Every pi
 WHAT WORKERS DO EVERY DAY
 
 MORNING (Before user arrives):
-  Sync Worker
-    → Pulled 12,000 events overnight from all tools
-    → Normalization Worker processed all 12,000
-    → Resolution Worker resolved 847 entity updates
-    → Timeline Worker recorded 4,200 timeline events
-    → Knowledge Worker indexed 340 new documents/threads
-    → Triage Worker archived 1,200 old memory items
-    → Projection Worker pre-loaded all workbench contexts
+Sync Worker
+→ Pulled 12,000 events overnight from all tools
+→ Normalization Worker processed all 12,000
+→ Resolution Worker resolved 847 entity updates
+→ Timeline Worker recorded 4,200 timeline events
+→ Knowledge Worker indexed 340 new documents/threads
+→ Triage Worker archived 1,200 old memory items
+→ Projection Worker pre-loaded all workbench contexts
 
 DURING WORK (While user works):
-  Real-time Sync Worker
-    → Processing 47 webhooks per minute
-    → Every Slack message → Spine within 2 seconds
-    → Every Salesforce update → Spine within 5 seconds
-    → Every Jira transition → Spine within 3 seconds
+Real-time Sync Worker
+→ Processing 47 webhooks per minute
+→ Every Slack message → Spine within 2 seconds
+→ Every Salesforce update → Spine within 5 seconds
+→ Every Jira transition → Spine within 3 seconds
 
-  Projection Worker
-    → User clicks on "Acme Corp"
-    → Worker queries Spine, assembles Entity360
-    → Returns unified view in < 200ms
-    → Subscribes user to real-time updates for Acme
+Projection Worker
+→ User clicks on "Acme Corp"
+→ Worker queries Spine, assembles Entity360
+→ Returns unified view in < 200ms
+→ Subscribes user to real-time updates for Acme
 
-  Notification Worker
-    → "Acme health dropped below 65" → notification fired
-    → "Meeting in 15 minutes" → notification fired
-    → "PR #431 approved" → notification fired
-    → All deterministic. All pipeline-driven.
+Notification Worker
+→ "Acme health dropped below 65" → notification fired
+→ "Meeting in 15 minutes" → notification fired
+→ "PR #431 approved" → notification fired
+→ All deterministic. All pipeline-driven.
 
-  Search Worker
-    → Every new event indexed immediately
-    → User searches "Acme escalation" → instant results
-    → Semantic search powered by vector embeddings
+Search Worker
+→ Every new event indexed immediately
+→ User searches "Acme escalation" → instant results
+→ Semantic search powered by vector embeddings
 
 EVENING (After user leaves):
-  Consolidation Worker
-    → Compressed today's 847 events into memory
-    → Updated organizational knowledge base
-    → Refreshed prediction models
+Consolidation Worker
+→ Compressed today's 847 events into memory
+→ Updated organizational knowledge base
+→ Refreshed prediction models
 
-  Triage Worker
-    → Aged out 340 hot memory items to warm
-    → Archived 89 warm items to cold storage
-    → Discarded 23 items with no business value
-    → Elevated 3 AI patterns to permanent status
+Triage Worker
+→ Aged out 340 hot memory items to warm
+→ Archived 89 warm items to cold storage
+→ Discarded 23 items with no business value
+→ Elevated 3 AI patterns to permanent status
 
-  Preparation Worker
-    → Pre-loaded tomorrow's workbench contexts
-    → Queued tomorrow's notifications
-    → Pre-generated standup summaries
-    → Drafted tomorrow's Twin proposals
+Preparation Worker
+→ Pre-loaded tomorrow's workbench contexts
+→ Queued tomorrow's notifications
+→ Pre-generated standup summaries
+→ Drafted tomorrow's Twin proposals
 
 WORKERS ARE THE SYSTEM'S DAILY WORKFORCE.
 They do the labor. The user sees the results.
@@ -1625,28 +1621,28 @@ The Twin writes proposals to the Spine.
 The Integration Manager handles all tool communication.
 
 FLOW:
-  Twin needs to know Acme's Salesforce data
-    → Twin reads Entity360 from Spine
-    → Spine already has the data (via Integration Manager)
-    → Twin never touches Salesforce
+Twin needs to know Acme's Salesforce data
+→ Twin reads Entity360 from Spine
+→ Spine already has the data (via Integration Manager)
+→ Twin never touches Salesforce
 
-  Twin wants to send a Slack message
-    → Twin writes proposal to Spine: "Send message to #acme-cs"
-    → Governance checks the proposal
-    → If approved: Spine → Integration Manager → Slack
-    → Twin never touches Slack
+Twin wants to send a Slack message
+→ Twin writes proposal to Spine: "Send message to #acme-cs"
+→ Governance checks the proposal
+→ If approved: Spine → Integration Manager → Slack
+→ Twin never touches Slack
 
-  Twin wants to create a Jira ticket
-    → Twin writes proposal to Spine: "Create P1 for Dataway"
-    → Governance checks the proposal
-    → If approved: Spine → Integration Manager → Jira
-    → Twin never touches Jira
+Twin wants to create a Jira ticket
+→ Twin writes proposal to Spine: "Create P1 for Dataway"
+→ Governance checks the proposal
+→ If approved: Spine → Integration Manager → Jira
+→ Twin never touches Jira
 
 THE RULE:
-  → Twin reads truth from Spine
-  → Twin proposes actions to Spine
-  → Integration Manager executes approved actions
-  → Spine records everything
+→ Twin reads truth from Spine
+→ Twin proposes actions to Spine
+→ Integration Manager executes approved actions
+→ Spine records everything
 How the Twin Gets Work Done via Agents
 TWIN → AGENT COMMUNICATION
 
@@ -1655,39 +1651,39 @@ It calls other agents.
 
 AGENT-TO-AGENT COMMUNICATION (via Capability Fabric):
 
-  Twin needs to analyze a contract PDF
-    → Twin calls: Document Analysis Agent (LLM Call)
-    → Agent reads the PDF from R2
-    → Agent returns structured analysis
-    → Twin incorporates into its reasoning
+Twin needs to analyze a contract PDF
+→ Twin calls: Document Analysis Agent (LLM Call)
+→ Agent reads the PDF from R2
+→ Agent returns structured analysis
+→ Twin incorporates into its reasoning
 
-  Twin needs to draft a customer email
-    → Twin calls: Writing Agent (LLM Call)
-    → Agent receives context from Spine
-    → Agent drafts email
-    → Twin reviews and proposes to user
+Twin needs to draft a customer email
+→ Twin calls: Writing Agent (LLM Call)
+→ Agent receives context from Spine
+→ Agent drafts email
+→ Twin reviews and proposes to user
 
-  Twin needs to analyze code for a bug
-    → Twin calls: Code Analysis Agent (MCP)
-    → Agent reads the codebase
-    → Agent returns findings
-    → Twin proposes fix to engineer
+Twin needs to analyze code for a bug
+→ Twin calls: Code Analysis Agent (MCP)
+→ Agent reads the codebase
+→ Agent returns findings
+→ Twin proposes fix to engineer
 
-  Twin needs to generate a forecast
-    → Twin calls: Forecasting Agent (LLM Call)
-    → Agent receives pipeline data from Spine
-    → Agent generates forecast
-    → Twin presents in Executive workbench
+Twin needs to generate a forecast
+→ Twin calls: Forecasting Agent (LLM Call)
+→ Agent receives pipeline data from Spine
+→ Agent generates forecast
+→ Twin presents in Executive workbench
 
 CAPABILITY FABRIC DECIDES:
-  → What agents are available?
-  → What tools can be called?
-  → What permissions exist?
-  → What governance applies?
+→ What agents are available?
+→ What tools can be called?
+→ What permissions exist?
+→ What governance applies?
 
 The Twin doesn't hardcode agent connections.
 It queries the Capability Fabric:
-  "What can I do with the data I have?"
+"What can I do with the data I have?"
 The Fabric returns available capabilities.
 The Twin selects the best one.
 How Updates Are Posted to the User
@@ -1698,11 +1694,11 @@ The Twin communicates through FIVE channels:
 1. PROPOSALS (In Approvals Workbench)
    ─────────────────────────────────────
    The Twin's primary communication method.
-   
+
    "Acme Corp health dropped to 62.
-    Recovery plan drafted.
-    [Approve] [Modify] [Dismiss]"
-   
+   Recovery plan drafted.
+   [Approve] [Modify] [Dismiss]"
+
    Context: Full Entity360 available on expand
    Confidence: Shown as percentage
    Priority: Ordered by impact and urgency
@@ -1710,75 +1706,75 @@ The Twin communicates through FIVE channels:
 2. NOTIFICATIONS (Push to User)
    ─────────────────────────────────────
    Real-time alerts when something needs attention.
-   
+
    "Acme Corp health alert: dropped below 65"
    "Deal velocity warning: Meridian stalled 22 days"
    "Meeting prep ready: Northwind renewal at 2 PM"
-   
+
    Delivered via:
-     → Workbench notification badge
-     → Email (if configured)
-     → Slack (if connected)
-     → Mobile push (if installed)
-     → Browser notification (if permitted)
+   → Workbench notification badge
+   → Email (if configured)
+   → Slack (if connected)
+   → Mobile push (if installed)
+   → Browser notification (if permitted)
 
 3. MORNING BRIEFING (Daily Summary)
    ─────────────────────────────────────
    The Twin's daily briefing to each user.
-   
+
    "Good morning, Sarah. Here's your day:
-    → 3 meetings today
-    → 2 deals need attention (Acme, Meridian)
-    → 1 proposal pending your review
-    → Northwind renewal is Thursday
-    → Top priority: Acme health recovery"
+   → 3 meetings today
+   → 2 deals need attention (Acme, Meridian)
+   → 1 proposal pending your review
+   → Northwind renewal is Thursday
+   → Top priority: Acme health recovery"
 
 4. WORKBENCH ENRICHMENT (Inline Intelligence)
    ─────────────────────────────────────
    The Twin enriches workbench views with insights.
-   
+
    User opens Acme Corp Entity360.
    At the top, a Twin insight bar:
-   
+
    "Acme's health trajectory suggests risk.
-    Correlated with unresolved bug #8821.
-    Similar pattern seen in Q1 for Northwind.
-    [View Pattern] [Take Action]"
-   
+   Correlated with unresolved bug #8821.
+   Similar pattern seen in Q1 for Northwind.
+   [View Pattern] [Take Action]"
+
    The user didn't ask for this.
    The Twin saw the pattern and surfaced it.
 
 5. DIRECT MESSAGING (When Enabled)
    ─────────────────────────────────────
-   The Twin can message the user directly 
+   The Twin can message the user directly
    through connected channels.
-   
+
    Via Slack DM:
-     "Hi Sarah, I noticed Acme Corp's health dropped 
-      to 62. I've drafted a recovery plan. 
-      Review it here: [link]"
-   
+   "Hi Sarah, I noticed Acme Corp's health dropped
+   to 62. I've drafted a recovery plan.
+   Review it here: [link]"
+
    Via Email:
-     Subject: "Action needed: Acme Corp health alert"
-     Body: Brief summary + link to workbench
-   
+   Subject: "Action needed: Acme Corp health alert"
+   Body: Brief summary + link to workbench
+
    Via In-App Chat:
-     Conversational interface
-     User can ask: "What's going on with Acme?"
-     Twin responds with context from Spine
+   Conversational interface
+   User can ask: "What's going on with Acme?"
+   Twin responds with context from Spine
 
 MESSAGING BETWEEN TWIN AND USER:
 
-  Twin → User:
-    Proposals. Notifications. Briefings. Insights. Direct messages.
-  
-  User → Twin:
-    Approve / Modify / Dismiss proposals
-    Ask questions: "Why did Acme health drop?"
-    Give commands: "Schedule a meeting with Acme VP"
-    Provide feedback: "Don't propose emails for Acme. 
-                       They prefer calls."
-    The Twin LEARNS from every user response.
+Twin → User:
+Proposals. Notifications. Briefings. Insights. Direct messages.
+
+User → Twin:
+Approve / Modify / Dismiss proposals
+Ask questions: "Why did Acme health drop?"
+Give commands: "Schedule a meeting with Acme VP"
+Provide feedback: "Don't propose emails for Acme.
+They prefer calls."
+The Twin LEARNS from every user response.
 ⁠
 Essential User Work in the Workbench
 The workbench is not just a display. The user does real work here. This is L1 — the core product.
@@ -1788,44 +1784,44 @@ This is NOT agentic. This is NOT AI.
 This is the user doing their job. On the platform.
 
 SALES REP:
-  → Reviews pipeline
-  → Updates deal stages
-  → Logs call notes
-  → Sends emails
-  → Creates tasks
-  → Schedules meetings
-  → Views customer history
-  → Prepares for meetings
-  → Updates forecasts
+→ Reviews pipeline
+→ Updates deal stages
+→ Logs call notes
+→ Sends emails
+→ Creates tasks
+→ Schedules meetings
+→ Views customer history
+→ Prepares for meetings
+→ Updates forecasts
 
-  All of this writes to the Spine.
-  All of this syncs back to connected tools.
-  All of this is deterministic. Pipeline-driven.
+All of this writes to the Spine.
+All of this syncs back to connected tools.
+All of this is deterministic. Pipeline-driven.
 
 CS MANAGER:
-  → Reviews health dashboard
-  → Checks open cases
-  → Responds to escalations
-  → Prepares renewal presentations
-  → Logs customer interactions
-  → Updates account notes
-  → Creates QBR documents
+→ Reviews health dashboard
+→ Checks open cases
+→ Responds to escalations
+→ Prepares renewal presentations
+→ Logs customer interactions
+→ Updates account notes
+→ Creates QBR documents
 
 ENGINEER:
-  → Reviews sprint board
-  → Updates issue status
-  → Submits PRs
-  → Writes code review comments
-  → Updates blockers
-  → Logs time
-  → Documents decisions
+→ Reviews sprint board
+→ Updates issue status
+→ Submits PRs
+→ Writes code review comments
+→ Updates blockers
+→ Logs time
+→ Documents decisions
 
 EXECUTIVE:
-  → Reviews KPIs
-  → Approves budgets
-  → Reviews portfolio
-  → Checks forecasts
-  → Reads risk reports
+→ Reviews KPIs
+→ Approves budgets
+→ Reviews portfolio
+→ Checks forecasts
+→ Reads risk reports
 
 ALL OF THIS IS USER WORK.
 ALL OF THIS IS L1.
@@ -1844,77 +1840,77 @@ Data Access Levels — Spine via LLM
 What can the LLM see? This is a critical boundary.
 SPINE → LLM DATA ACCESS
 
-The LLM (Twin's reasoning engine) accesses the Spine 
+The LLM (Twin's reasoning engine) accesses the Spine
 through a structured ACCESS CONTRACT.
 
 LEVEL 1: ENTITY SUMMARY
-  → The LLM receives a structured summary of an entity
-  → Not raw data. Not full database records.
-  → A canonical, pre-processed summary.
-  
-  Example: Entity360 for Acme Corp
-  {
-    "entity": "acme-corp",
-    "type": "customer",
-    "arr": 1200000,
-    "health_score": 62,
-    "health_trend": "declining",
-    "open_cases": 3,
-    "active_deals": 2,
-    "last_touchpoint": "2026-07-02",
-    "renewal_date": "2026-08-15",
-    "risk_level": "moderate",
-    "champion": "John Smith",
-    "recent_events_count": 12
-  }
+→ The LLM receives a structured summary of an entity
+→ Not raw data. Not full database records.
+→ A canonical, pre-processed summary.
+
+Example: Entity360 for Acme Corp
+{
+"entity": "acme-corp",
+"type": "customer",
+"arr": 1200000,
+"health_score": 62,
+"health_trend": "declining",
+"open_cases": 3,
+"active_deals": 2,
+"last_touchpoint": "2026-07-02",
+"renewal_date": "2026-08-15",
+"risk_level": "moderate",
+"champion": "John Smith",
+"recent_events_count": 12
+}
 
 LEVEL 2: CONTEXT WINDOW
-  → The LLM receives relevant timeline events
-  → Limited to a configurable window (last 30 days default)
-  → Filtered by relevance score
-  → Summarized if too long
-  
-  Example: Last 30 days for Acme Corp
-  [
-    { "date": "2026-07-02", "event": "Health dropped to 62", "source": "Spine" },
-    { "date": "2026-07-01", "event": "Slack escalation in #acme-cs", "source": "Slack" },
-    { "date": "2026-06-28", "event": "Bug #8821 reported", "source": "Jira" },
-    ...
-  ]
+→ The LLM receives relevant timeline events
+→ Limited to a configurable window (last 30 days default)
+→ Filtered by relevance score
+→ Summarized if too long
+
+Example: Last 30 days for Acme Corp
+[
+{ "date": "2026-07-02", "event": "Health dropped to 62", "source": "Spine" },
+{ "date": "2026-07-01", "event": "Slack escalation in #acme-cs", "source": "Slack" },
+{ "date": "2026-06-28", "event": "Bug #8821 reported", "source": "Jira" },
+...
+]
 
 LEVEL 3: KNOWLEDGE CONTEXT
-  → The LLM receives relevant knowledge items
-  → Organizational patterns
-  → Historical decisions
-  → User preferences
-  
-  Example:
-  [
-    { "knowledge": "Acme prefers phone calls over email", "confidence": 0.95, "source": "user_input" },
-    { "knowledge": "Health drops for Acme correlate with bugs", "confidence": 0.89, "source": "ai_pattern" },
-    ...
-  ]
+→ The LLM receives relevant knowledge items
+→ Organizational patterns
+→ Historical decisions
+→ User preferences
+
+Example:
+[
+{ "knowledge": "Acme prefers phone calls over email", "confidence": 0.95, "source": "user_input" },
+{ "knowledge": "Health drops for Acme correlate with bugs", "confidence": 0.89, "source": "ai_pattern" },
+...
+]
 
 LEVEL 4: CAPABILITY CONTEXT
-  → The LLM receives available capabilities
-  → What actions it CAN propose
-  
-  Example:
-  [
-    { "capability": "create_jira_issue", "source": "Jira" },
-    { "capability": "send_slack_message", "source": "Slack" },
-    { "capability": "schedule_meeting", "source": "Calendar" },
-    { "capability": "draft_email", "source": "Email" },
-  ]
+→ The LLM receives available capabilities
+→ What actions it CAN propose
+
+Example:
+[
+{ "capability": "create_jira_issue", "source": "Jira" },
+{ "capability": "send_slack_message", "source": "Slack" },
+{ "capability": "schedule_meeting", "source": "Calendar" },
+{ "capability": "draft_email", "source": "Email" },
+]
 
 WHAT THE LLM CANNOT ACCESS:
-  ❌ Raw database queries
-  ❌ Other users' private data (without governance approval)
-  ❌ Unredacted PII (governed by policy)
-  ❌ System credentials or tokens
-  ❌ Data from entities outside its access scope
-  ❌ Full historical dumps (limited to context window)
-  ❌ Direct write access to any system
+❌ Raw database queries
+❌ Other users' private data (without governance approval)
+❌ Unredacted PII (governed by policy)
+❌ System credentials or tokens
+❌ Data from entities outside its access scope
+❌ Full historical dumps (limited to context window)
+❌ Direct write access to any system
 
 THE LLM RECEIVES CONTEXT.
 THE LLM DOES NOT RECEIVE RAW DATA.
@@ -1925,140 +1921,137 @@ This is the critical classification.
 CLASSIFYING AGENTIC WORK VS PROMPTS
 
 PROMPT (Not Agentic):
-  → User asks a question
-  → LLM answers
-  → No action taken
-  → No tool called
-  → No write to Spine
-  → No governance needed
-  → No approval needed
-  
-  Examples:
-    "What is Acme Corp's health score?"
-    → LLM reads Spine context, returns answer
-    
+→ User asks a question
+→ LLM answers
+→ No action taken
+→ No tool called
+→ No write to Spine
+→ No governance needed
+→ No approval needed
+
+Examples:
+"What is Acme Corp's health score?"
+→ LLM reads Spine context, returns answer
+
     "Summarize last week's Slack activity"
     → LLM reads timeline, returns summary
-    
+
     "What are my tasks for today?"
     → LLM reads Spine, returns task list
-  
-  This is a PROMPT. Not an agent.
-  The LLM is a reader. Not a doer.
-  No side effects. No writes. No governance.
 
+This is a PROMPT. Not an agent.
+The LLM is a reader. Not a doer.
+No side effects. No writes. No governance.
 
 AGENTIC WORK (Truly Agentic):
-  → The LLM takes an ACTION
-  → A tool is called
-  → A write occurs
-  → Data changes
-  → Governance applies
-  → Approval may be required
-  
-  Examples:
-    "Escalate Acme's bug to P1"
-    → LLM proposes → Governance checks → 
-       User approves → Jira updated via Integration Manager
-    
+→ The LLM takes an ACTION
+→ A tool is called
+→ A write occurs
+→ Data changes
+→ Governance applies
+→ Approval may be required
+
+Examples:
+"Escalate Acme's bug to P1"
+→ LLM proposes → Governance checks →
+User approves → Jira updated via Integration Manager
+
     "Draft and send a recovery email to Acme"
-    → LLM drafts → Governance checks → 
+    → LLM drafts → Governance checks →
        User approves → Email sent via Integration Manager
-    
+
     "Schedule a QBR with Acme's VP for next Tuesday"
-    → LLM creates event → Governance checks → 
+    → LLM creates event → Governance checks →
        User approves → Calendar updated via Integration Manager
-    
+
     "Create a new task for the engineering team"
-    → LLM proposes → Governance checks → 
+    → LLM proposes → Governance checks →
        User approves → Jira issue created via Integration Manager
 
-  This is AGENTIC. The LLM is an actor. Not just a reader.
-  Side effects exist. Writes occur. Governance applies.
-
+This is AGENTIC. The LLM is an actor. Not just a reader.
+Side effects exist. Writes occur. Governance applies.
 
 THE CLASSIFICATION:
 
-  ┌─────────────────────────────────────────────────┐
-  │                                                  │
-  │  PROMPT                    AGENTIC               │
-  │  ─────                     ───────               │
-  │  Reads from Spine          Writes to Spine       │
-  │  No tool calls             Tool calls required   │
-  │  No side effects           Side effects exist    │
-  │  No governance             Governance applies    │
-  │  No approval               Approval may be needed│
-  │  No agent-to-agent         Agent calls agent     │
-  │  User gets an answer       User gets a proposal  │
-  │  LLM is a READER           LLM is an ACTOR       │
-  │                                                  │
-  │  Example:                  Example:              │
-  │  "What's Acme's health?"   "Escalate Acme's bug" │
-  │                                                  │
-  └─────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────┐
+│ │
+│ PROMPT AGENTIC │
+│ ───── ─────── │
+│ Reads from Spine Writes to Spine │
+│ No tool calls Tool calls required │
+│ No side effects Side effects exist │
+│ No governance Governance applies │
+│ No approval Approval may be needed│
+│ No agent-to-agent Agent calls agent │
+│ User gets an answer User gets a proposal │
+│ LLM is a READER LLM is an ACTOR │
+│ │
+│ Example: Example: │
+│ "What's Acme's health?" "Escalate Acme's bug" │
+│ │
+└─────────────────────────────────────────────────┘
 
 THE GRAY AREA — ENRICHMENT:
-  → LLM reads Spine + external source → Enriches Spine
-  → Example: LLM reads a contract PDF → Extracts key dates 
-    → Writes structured data to Spine
-  → This is agentic (write occurs) but low-risk
-  → Governance: auto-approved (enrichment, not action)
-  → Still classified as agentic because Spine changes
+→ LLM reads Spine + external source → Enriches Spine
+→ Example: LLM reads a contract PDF → Extracts key dates
+→ Writes structured data to Spine
+→ This is agentic (write occurs) but low-risk
+→ Governance: auto-approved (enrichment, not action)
+→ Still classified as agentic because Spine changes
 
 THE ARCHITECTURE RULE:
-  → If the LLM only READS → It is a prompt
-  → If the LLM WRITES or CALLS → It is agentic
-  → All agentic work passes through Governance
-  → All agentic work is recorded in the Spine
-  → The user always knows what the AI did
+→ If the LLM only READS → It is a prompt
+→ If the LLM WRITES or CALLS → It is agentic
+→ All agentic work passes through Governance
+→ All agentic work is recorded in the Spine
+→ The user always knows what the AI did
 ⁠
 The Complete System — Final Definition
 THE INTEGRATEWISE SYSTEM
 
 PRODUCT (L1 — Pipeline)
-  → One click to connect tools
-  → Integration Manager handles all tool communication
-  → Spine is the Single Source of Truth
-  → User works on unified data in their workbench
-  → Workers process data continuously
-  → Pipelines flow: Ingest → Normalize → Resolve → 
-    Timeline → Knowledge → Triage → Projection → Experience
-  → Everything deterministic. Everything reliable.
+→ One click to connect tools
+→ Integration Manager handles all tool communication
+→ Spine is the Single Source of Truth
+→ User works on unified data in their workbench
+→ Workers process data continuously
+→ Pipelines flow: Ingest → Normalize → Resolve →
+Timeline → Knowledge → Triage → Projection → Experience
+→ Everything deterministic. Everything reliable.
 
 AI (L2 — OODA)
-  → Watches the product (L1 events)
-  → Lives in its Home (user models, org memory, predictions)
-  → Reasons only when action is needed
-  → Proposes actions through Governance
-  → Learns from every outcome
-  → Gets smarter every day
-  → Communicates via proposals, notifications, 
-    briefings, insights, and direct messages
+→ Watches the product (L1 events)
+→ Lives in its Home (user models, org memory, predictions)
+→ Reasons only when action is needed
+→ Proposes actions through Governance
+→ Learns from every outcome
+→ Gets smarter every day
+→ Communicates via proposals, notifications,
+briefings, insights, and direct messages
 
 CAPABILITY FABRIC
-  → Registry of everything the workspace can do
-  → Sources: Connected tools, domain packs, 
-    shared features, platform services
-  → Queried by Workbench and Twin alike
+→ Registry of everything the workspace can do
+→ Sources: Connected tools, domain packs,
+shared features, platform services
+→ Queried by Workbench and Twin alike
 
 AGNOSTIC LAYERS
-  → Integration agnostic (Nango, Native, MCP, LLM Call, Direct)
-  → AI model agnostic (Claude, GPT, Gemini, Local, Future)
-  → Frontend agnostic (Web, Mobile, CLI, Slack, Embedded)
-  → Deployment agnostic (Vercel, Cloudflare, Docker, On-prem)
-  → Storage agnostic (Postgres, KV, R2, Vector, Queues)
+→ Integration agnostic (Nango, Native, MCP, LLM Call, Direct)
+→ AI model agnostic (Claude, GPT, Gemini, Local, Future)
+→ Frontend agnostic (Web, Mobile, CLI, Slack, Embedded)
+→ Deployment agnostic (Vercel, Cloudflare, Docker, On-prem)
+→ Storage agnostic (Postgres, KV, R2, Vector, Queues)
 
 MEMORY
-  → Simple data (structured fields)
-  → Rich data (files, images, documents)
-  → Knowledge (human + AI)
-  → Memory triage: Hot → Warm → Cold → Permanent → Discard
-  → Organizational continuity preserved
+→ Simple data (structured fields)
+→ Rich data (files, images, documents)
+→ Knowledge (human + AI)
+→ Memory triage: Hot → Warm → Cold → Permanent → Discard
+→ Organizational continuity preserved
 
 THE ONE-LINE DEFINITION:
 
-  The system connects tools with one auth, unifies data into a 
-  single source of truth, lets users work on that truth in their 
-  own workbench, and gives the AI a home where it watches, learns, 
-  reasons, proposes, and grows — every day, forever.
-
+The system connects tools with one auth, unifies data into a
+single source of truth, lets users work on that truth in their
+own workbench, and gives the AI a home where it watches, learns,
+reasons, proposes, and grows — every day, forever.

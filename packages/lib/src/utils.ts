@@ -2,17 +2,17 @@
 
 // Sleep/delay helper
 export function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // Retry with exponential backoff
 export async function retry<T>(
   fn: () => Promise<T>,
-  options: { maxAttempts?: number; baseDelayMs?: number; maxDelayMs?: number } = {},
+  options: { maxAttempts?: number; baseDelayMs?: number; maxDelayMs?: number } = {}
 ): Promise<T> {
   const { maxAttempts = 3, baseDelayMs = 1000, maxDelayMs = 30000 } = options;
 
-  let lastError: Error = new Error('retry failed');
+  let lastError: Error = new Error("retry failed");
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
@@ -43,8 +43,8 @@ export function safeJsonParse<T>(json: string, fallback: T): T {
 
 // Generate a short ID
 export function shortId(length = 8): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let result = "";
   for (let i = 0; i < length; i++) {
     result += chars.charAt(Math.floor(Math.random() * chars.length));
   }

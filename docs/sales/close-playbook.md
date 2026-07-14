@@ -3,6 +3,7 @@
 Use this doc when the conversation is ready to move from consensus to commitment.
 
 The core close framework is:
+
 - Pain restated
 - ROI named
 - Risk removed
@@ -27,6 +28,7 @@ The core close framework is:
 “IntegrateWise removes that cycle. The workbench opens with what changed, what needs attention, and where the team left off. The Twin knows the context because the team already gave it permission to remember. Nothing executes without an approval.”
 
 **Rule:** Every promise should trace to one of the four canonical product promises:
+
 - Your work is already in context.
 - Your Twin remembers the work.
 - AI does the hard lifting.
@@ -46,10 +48,12 @@ Time reclaimed per user per day
 ```
 
 **Example:**
+
 - 3 hours/day × 20 CSMs × $65/hr × 22 days = $85,800/month reclaimed.
 - IntegrateWise at $299–$999/seat pays for itself in the first week at that scale.
 
 **Vertical variants:**
+
 - Finance / accounting: missed payment cycles, late interest, audit friction
 - Engineering: integration backlog cost, context rebuild after incident
 - Founder: blind spots turning into preventable crises
@@ -69,11 +73,13 @@ Time reclaimed per user per day
 The close ends with exactly one next step, not three.
 
 **Good next steps:**
+
 - “We run the pilot on [one real tool and one real entity type] by [date].”
 - “I send the scoped proposal to you and [security approver] by EOD tomorrow.”
 - “We schedule a 30-minute follow-up with [stakeholder] in the calendar invite right now.”
 
 **Bad next steps:**
+
 - “Let me know if you have questions.”
 - “I will follow up next month.”
 - “We will circle back after your conference.”
@@ -126,10 +132,10 @@ Use these sentences to anchor commitment:
 
 ## Common Pitfalls
 
-| Pitfall | Fix |
-|---|---|
-| Closing too early on features | Close on outcomes, time saved, and risk removed |
-| Giving the prospect homework | Schedule the next step before the call ends |
-| Avoiding the pricing conversation | Frame price against the cost of doing nothing |
-| Letting the champion ghost | Connect to a business outcome with a date |
-| Overselling AI autonomy | Restate: AI proposes, user approves |
+| Pitfall                           | Fix                                             |
+| --------------------------------- | ----------------------------------------------- |
+| Closing too early on features     | Close on outcomes, time saved, and risk removed |
+| Giving the prospect homework      | Schedule the next step before the call ends     |
+| Avoiding the pricing conversation | Frame price against the cost of doing nothing   |
+| Letting the champion ghost        | Connect to a business outcome with a date       |
+| Overselling AI autonomy           | Restate: AI proposes, user approves             |

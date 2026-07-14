@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { HITLOrchestrator } from './hitl-orchestrator';
-import type { HITLRequest, AIProposal, HumanApproval } from './hitl-orchestrator';
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { HITLOrchestrator } from "./hitl-orchestrator";
+import type { HITLRequest, AIProposal, HumanApproval } from "./hitl-orchestrator";
 
-describe('HITL Orchestrator', () => {
+describe("HITL Orchestrator", () => {
   let orchestrator: HITLOrchestrator;
   let mockEnv: any;
   let mockDb: any;
@@ -30,63 +30,68 @@ describe('HITL Orchestrator', () => {
     orchestrator = new HITLOrchestrator(mockEnv, mockDb);
   });
 
-  describe('Step 1: Capture Intent', () => {
-    it('should capture human intent and store in DB', async () => {
+  describe("Step 1: Capture Intent", () => {
+    it("should capture human intent and store in DB", async () => {
       const mockContext = {
         get: vi.fn((key) => {
           const map: any = {
-            'x-tenant-id': 'tenant-123',
-            'user-id': 'user-456',
-            'x-request-id': 'req-789',
-            'workspace': 'workspace-001',
-            'department': 'sales',
-            'entity': 'account-xyz',
+            "x-tenant-id": "tenant-123",
+            "user-id": "user-456",
+            "x-request-id": "req-789",
+            workspace: "workspace-001",
+            department: "sales",
+            entity: "account-xyz",
           };
           return map[key];
         }),
         req: {
-          header: vi.fn(() => 'ui'),
+          header: vi.fn(() => "ui"),
         },
       };
 
-      const request = await orchestrator.captureIntent(mockContext as any, 'Create follow-up task for Acme Corp');
+      const request = await orchestrator.captureIntent(
+        mockContext as any,
+        "Create follow-up task for Acme Corp"
+      );
 
-      expect(request.intent).toBe('Create follow-up task for Acme Corp');
-      expect(request.tenantId).toBe('tenant-123');
-      expect(request.userId).toBe('user-456');
-      expect(mockDb.insertHITLRequest).toHaveBeenCalledWith(expect.objectContaining({
-        intent: 'Create follow-up task for Acme Corp',
-      }));
+      expect(request.intent).toBe("Create follow-up task for Acme Corp");
+      expect(request.tenantId).toBe("tenant-123");
+      expect(request.userId).toBe("user-456");
+      expect(mockDb.insertHITLRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          intent: "Create follow-up task for Acme Corp",
+        })
+      );
     });
   });
 
-  describe('Step 2: Generate Proposal', () => {
-    it('should call Intelligence service and store proposal', async () => {
+  describe("Step 2: Generate Proposal", () => {
+    it("should call Intelligence service and store proposal", async () => {
       const mockRequest: HITLRequest = {
-        id: 'req-1',
-        tenantId: 'tenant-123',
-        userId: 'user-456',
-        intent: 'Send renewal email',
+        id: "req-1",
+        tenantId: "tenant-123",
+        userId: "user-456",
+        intent: "Send renewal email",
         context: {},
         metadata: {
-          source: 'ui',
+          source: "ui",
           timestamp: Date.now(),
-          requestId: 'req-789',
+          requestId: "req-789",
         },
       };
 
       const mockProposal: AIProposal = {
-        id: 'prop-1',
-        hitlRequestId: 'req-1',
-        reasoning: 'User wants to send renewal reminder',
+        id: "prop-1",
+        hitlRequestId: "req-1",
+        reasoning: "User wants to send renewal reminder",
         proposedAction: {
-          type: 'send_email',
+          type: "send_email",
           parameters: {
-            to: 'customer@example.com',
-            template: 'renewal-reminder',
+            to: "customer@example.com",
+            template: "renewal-reminder",
           },
-          expectedOutcome: 'Email sent successfully',
-          riskLevel: 'low',
+          expectedOutcome: "Email sent successfully",
+          riskLevel: "low",
         },
         confidenceScore: 0.95,
         generatedAt: Date.now(),
@@ -98,91 +103,90 @@ describe('HITL Orchestrator', () => {
 
       const proposal = await orchestrator.generateProposal(mockRequest);
 
-      expect(proposal.proposedAction.type).toBe('send_email');
+      expect(proposal.proposedAction.type).toBe("send_email");
       expect(proposal.confidenceScore).toBe(0.95);
-      expect(mockDb.insertProposal).toHaveBeenCalledWith(expect.objectContaining({
-        hitlRequestId: 'req-1',
-      }));
+      expect(mockDb.insertProposal).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hitlRequestId: "req-1",
+        })
+      );
     });
   });
 
-  describe('Step 3: Wait for Approval', () => {
-    it('should wait for human approval', async () => {
+  describe("Step 3: Wait for Approval", () => {
+    it("should wait for human approval", async () => {
       const mockApproval: HumanApproval = {
-        id: 'app-1',
-        proposalId: 'prop-1',
-        userId: 'user-456',
+        id: "app-1",
+        proposalId: "prop-1",
+        userId: "user-456",
         approved: true,
-        feedback: 'Looks good, approved',
+        feedback: "Looks good, approved",
         approvedAt: Date.now(),
       };
 
       mockDb.getApprovalForProposal.mockResolvedValue(mockApproval);
 
-      const approval = await orchestrator.waitForApproval('prop-1', 5000);
+      const approval = await orchestrator.waitForApproval("prop-1", 5000);
 
       expect(approval).toBeDefined();
       expect(approval?.approved).toBe(true);
     });
 
-    it('should timeout if no approval received', async () => {
+    it("should timeout if no approval received", async () => {
       mockDb.getApprovalForProposal.mockResolvedValue(null);
 
-      const approval = await orchestrator.waitForApproval('prop-1', 100);
+      const approval = await orchestrator.waitForApproval("prop-1", 100);
 
       expect(approval).toBeNull();
     });
   });
 
-  describe('Step 4: Submit Approval', () => {
-    it('should submit human approval', async () => {
-      const approval = await orchestrator.submitApproval(
-        'prop-1',
-        'user-456',
-        true,
-        'Approved'
-      );
+  describe("Step 4: Submit Approval", () => {
+    it("should submit human approval", async () => {
+      const approval = await orchestrator.submitApproval("prop-1", "user-456", true, "Approved");
 
       expect(approval.approved).toBe(true);
-      expect(approval.feedback).toBe('Approved');
-      expect(mockDb.insertApproval).toHaveBeenCalledWith(expect.objectContaining({
-        approved: true,
-      }));
+      expect(approval.feedback).toBe("Approved");
+      expect(mockDb.insertApproval).toHaveBeenCalledWith(
+        expect.objectContaining({
+          approved: true,
+        })
+      );
     });
 
-    it('should submit rejection', async () => {
+    it("should submit rejection", async () => {
       const approval = await orchestrator.submitApproval(
-        'prop-1',
-        'user-456',
+        "prop-1",
+        "user-456",
         false,
-        'Does not look right'
+        "Does not look right"
       );
 
       expect(approval.approved).toBe(false);
-      expect(approval.feedback).toBe('Does not look right');
+      expect(approval.feedback).toBe("Does not look right");
     });
   });
 
-  describe('Step 5: Execute Action', () => {
-    it('should execute approved action and return success', async () => {
+  describe("Step 5: Execute Action", () => {
+    it("should execute approved action and return success", async () => {
       const mockProposal: AIProposal = {
-        id: 'prop-1',
-        hitlRequestId: 'req-1',
-        reasoning: 'Send email',
+        id: "prop-1",
+        hitlRequestId: "req-1",
+        reasoning: "Send email",
         proposedAction: {
-          type: 'send_email',
-          parameters: { to: 'user@example.com' },
-          expectedOutcome: 'Email sent',
-          riskLevel: 'low',
+          type: "send_email",
+          parameters: { to: "user@example.com" },
+          expectedOutcome: "Email sent",
+          riskLevel: "low",
         },
         confidenceScore: 0.9,
         generatedAt: Date.now(),
       };
 
       const mockApproval: HumanApproval = {
-        id: 'app-1',
-        proposalId: 'prop-1',
-        userId: 'user-456',
+        id: "app-1",
+        proposalId: "prop-1",
+        userId: "user-456",
         approved: true,
         approvedAt: Date.now(),
       };
@@ -192,59 +196,59 @@ describe('HITL Orchestrator', () => {
 
       const result = await orchestrator.executeApprovedAction(mockApproval);
 
-      expect(result.status).toBe('success');
+      expect(result.status).toBe("success");
       expect(mockDb.insertExecution).toHaveBeenCalled();
     });
 
-    it('should handle rejection', async () => {
+    it("should handle rejection", async () => {
       const mockApproval: HumanApproval = {
-        id: 'app-1',
-        proposalId: 'prop-1',
-        userId: 'user-456',
+        id: "app-1",
+        proposalId: "prop-1",
+        userId: "user-456",
         approved: false,
         approvedAt: Date.now(),
       };
 
       const result = await orchestrator.executeApprovedAction(mockApproval);
 
-      expect(result.status).toBe('failed');
-      expect(result.error).toContain('rejected');
+      expect(result.status).toBe("failed");
+      expect(result.error).toContain("rejected");
     });
   });
 
-  describe('Flow State', () => {
-    it('should return complete flow state', async () => {
+  describe("Flow State", () => {
+    it("should return complete flow state", async () => {
       const mockRequest: HITLRequest = {
-        id: 'req-1',
-        tenantId: 'tenant-123',
-        userId: 'user-456',
-        intent: 'Test intent',
+        id: "req-1",
+        tenantId: "tenant-123",
+        userId: "user-456",
+        intent: "Test intent",
         context: {},
         metadata: {
-          source: 'ui',
+          source: "ui",
           timestamp: Date.now(),
-          requestId: 'req-789',
+          requestId: "req-789",
         },
       };
 
       const mockProposal: AIProposal = {
-        id: 'prop-1',
-        hitlRequestId: 'req-1',
-        reasoning: 'Test proposal',
+        id: "prop-1",
+        hitlRequestId: "req-1",
+        reasoning: "Test proposal",
         proposedAction: {
-          type: 'send_email',
+          type: "send_email",
           parameters: {},
-          expectedOutcome: 'Success',
-          riskLevel: 'low',
+          expectedOutcome: "Success",
+          riskLevel: "low",
         },
         confidenceScore: 0.9,
         generatedAt: Date.now(),
       };
 
       const mockApproval: HumanApproval = {
-        id: 'app-1',
-        proposalId: 'prop-1',
-        userId: 'user-456',
+        id: "app-1",
+        proposalId: "prop-1",
+        userId: "user-456",
         approved: true,
         approvedAt: Date.now(),
       };
@@ -253,83 +257,83 @@ describe('HITL Orchestrator', () => {
       mockDb.getProposalForRequest.mockResolvedValue(mockProposal);
       mockDb.getApprovalForProposal.mockResolvedValue(mockApproval);
       mockDb.getExecutionForApproval.mockResolvedValue({
-        status: 'success',
-        output: { emailId: 'email-123' },
+        status: "success",
+        output: { emailId: "email-123" },
       });
 
-      const state = await orchestrator.getFlowState('req-1');
+      const state = await orchestrator.getFlowState("req-1");
 
       expect(state.request).toBeDefined();
       expect(state.proposal).toBeDefined();
       expect(state.approval).toBeDefined();
       expect(state.execution).toBeDefined();
-      expect(state.stage).toBe('completed');
+      expect(state.stage).toBe("completed");
     });
 
-    it('should determine stage from state', async () => {
-      mockDb.getHITLRequest.mockResolvedValue({ id: 'req-1' });
+    it("should determine stage from state", async () => {
+      mockDb.getHITLRequest.mockResolvedValue({ id: "req-1" });
       mockDb.getProposalForRequest.mockResolvedValue(null);
 
-      const state = await orchestrator.getFlowState('req-1');
+      const state = await orchestrator.getFlowState("req-1");
 
-      expect(state.stage).toBe('generating-proposal');
+      expect(state.stage).toBe("generating-proposal");
     });
   });
 
-  describe('Error Handling', () => {
-    it('should handle proposal generation failure gracefully', async () => {
+  describe("Error Handling", () => {
+    it("should handle proposal generation failure gracefully", async () => {
       const mockRequest: HITLRequest = {
-        id: 'req-1',
-        tenantId: 'tenant-123',
-        userId: 'user-456',
-        intent: 'Test',
+        id: "req-1",
+        tenantId: "tenant-123",
+        userId: "user-456",
+        intent: "Test",
         context: {},
         metadata: {
-          source: 'ui',
+          source: "ui",
           timestamp: Date.now(),
-          requestId: 'req-789',
+          requestId: "req-789",
         },
       };
 
-      mockEnv.INTELLIGENCE.fetch.mockRejectedValue(new Error('Intelligence service error'));
+      mockEnv.INTELLIGENCE.fetch.mockRejectedValue(new Error("Intelligence service error"));
 
       try {
         await orchestrator.generateProposal(mockRequest);
-        expect.fail('Should have thrown');
+        expect.fail("Should have thrown");
       } catch (error) {
-        expect(String(error)).toContain('Intelligence service error');
+        expect(String(error)).toContain("Intelligence service error");
       }
     });
 
-    it('should handle execution failure gracefully', async () => {
+    it("should handle execution failure gracefully", async () => {
       const mockProposal: AIProposal = {
-        id: 'prop-1',
-        hitlRequestId: 'req-1',
-        reasoning: 'Test',
+        id: "prop-1",
+        hitlRequestId: "req-1",
+        reasoning: "Test",
         proposedAction: {
-          type: 'send_email',
+          type: "send_email",
           parameters: {},
-          expectedOutcome: 'Success',
-          riskLevel: 'low',
+          expectedOutcome: "Success",
+          riskLevel: "low",
         },
         confidenceScore: 0.9,
         generatedAt: Date.now(),
       };
 
       const mockApproval: HumanApproval = {
-        id: 'app-1',
-        proposalId: 'prop-1',
-        userId: 'user-456',
+        id: "app-1",
+        proposalId: "prop-1",
+        userId: "user-456",
         approved: true,
         approvedAt: Date.now(),
       };
 
       mockDb.getProposal.mockResolvedValue(mockProposal);
-      mockDb.updateExecution.mockRejectedValue(new Error('Execution failed'));
+      mockDb.updateExecution.mockRejectedValue(new Error("Execution failed"));
 
       const result = await orchestrator.executeApprovedAction(mockApproval);
 
-      expect(result.status).toBe('failed');
+      expect(result.status).toBe("failed");
       expect(result.error).toBeDefined();
     });
   });

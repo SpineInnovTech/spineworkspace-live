@@ -42,7 +42,10 @@ export function MemoryProposeForm({ tenantId, domain }: MemoryProposeFormProps) 
           content: body.trim(),
           category: type,
           domain: domain || "cross_data",
-          evidence_refs: evidenceRefs.split(",").map((r) => r.trim()).filter(Boolean),
+          evidence_refs: evidenceRefs
+            .split(",")
+            .map((r) => r.trim())
+            .filter(Boolean),
         }),
       });
 
@@ -80,13 +83,22 @@ export function MemoryProposeForm({ tenantId, domain }: MemoryProposeFormProps) 
       <label>
         Type
         <select value={type} onChange={(e) => setType(e.target.value)}>
-          {MEMORY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+          {MEMORY_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
         </select>
       </label>
 
       <label>
         Evidence References (comma-separated fact IDs)
-        <input type="text" value={evidenceRefs} onChange={(e) => setEvidenceRefs(e.target.value)} placeholder="fact-001, fact-002" />
+        <input
+          type="text"
+          value={evidenceRefs}
+          onChange={(e) => setEvidenceRefs(e.target.value)}
+          placeholder="fact-001, fact-002"
+        />
       </label>
 
       <button type="submit" disabled={submitting || !title.trim() || !body.trim()}>
@@ -94,9 +106,7 @@ export function MemoryProposeForm({ tenantId, domain }: MemoryProposeFormProps) 
       </button>
 
       {result && (
-        <div className={`result ${result.success ? "success" : "error"}`}>
-          {result.message}
-        </div>
+        <div className={`result ${result.success ? "success" : "error"}`}>{result.message}</div>
       )}
     </form>
   );

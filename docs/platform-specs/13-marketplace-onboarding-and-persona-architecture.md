@@ -8,20 +8,20 @@ Does ChatGPT pass the user's role, department, or industry when they install an 
 
 What `ChatGPT's` app-install OAuth (and Claude's connector OAuth, and Perplexity's app OAuth) actually return to IntegrateWise:
 
-| OAuth claim | Source | What we get | What it does |
-|---|---|---|---|
-| `email` | User's ChatGPT account | ✅ Yes | Anchor for tenant user record |
-| `name` | User's ChatGPT account | ✅ Yes | Display label |
-| `sub` (assistant-internal user-id) | ChatGPT's app framework | ✅ Yes | Stable user-id across re-installs |
-| `picture` | ChatGPT profile | ✅ Yes | Avatar |
-| Tenant-domain claim (org claim) | Sometimes — only if user is on ChatGPT Enterprise with org directories enabled | ⚠️ Maybe | Most marketplace installs do not pass this |
-| Business role (Sales/CS/RevOps…) | — | ❌ No | ChatGPT has no concept of business role |
-| Department | — | ❌ No | ChatGPT does not know org structure |
-| Industry | — | ❌ No | Not in any OAuth scope ChatGPT provides |
-| Company name / size | — | ❌ No | Not in any OAuth scope |
-| Tools the user wants to connect | — | ❌ No (user selects after onboarding) | Connector auth is a separate OAuth round-trip per tool |
+| OAuth claim                        | Source                                                                         | What we get                           | What it does                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------ |
+| `email`                            | User's ChatGPT account                                                         | ✅ Yes                                | Anchor for tenant user record                          |
+| `name`                             | User's ChatGPT account                                                         | ✅ Yes                                | Display label                                          |
+| `sub` (assistant-internal user-id) | ChatGPT's app framework                                                        | ✅ Yes                                | Stable user-id across re-installs                      |
+| `picture`                          | ChatGPT profile                                                                | ✅ Yes                                | Avatar                                                 |
+| Tenant-domain claim (org claim)    | Sometimes — only if user is on ChatGPT Enterprise with org directories enabled | ⚠️ Maybe                              | Most marketplace installs do not pass this             |
+| Business role (Sales/CS/RevOps…)   | —                                                                              | ❌ No                                 | ChatGPT has no concept of business role                |
+| Department                         | —                                                                              | ❌ No                                 | ChatGPT does not know org structure                    |
+| Industry                           | —                                                                              | ❌ No                                 | Not in any OAuth scope ChatGPT provides                |
+| Company name / size                | —                                                                              | ❌ No                                 | Not in any OAuth scope                                 |
+| Tools the user wants to connect    | —                                                                              | ❌ No (user selects after onboarding) | Connector auth is a separate OAuth round-trip per tool |
 
-ChatGPT — and every other marketplace in the model — is an **AI assistant**, not an **identity provider**. It authenticates *who you are on that assistant*. It does not authenticate *who you are at your company*.
+ChatGPT — and every other marketplace in the model — is an **AI assistant**, not an **identity provider**. It authenticates _who you are on that assistant_. It does not authenticate _who you are at your company_.
 
 This means the marketplace entry path cannot resolve Spine Context, cannot hydrate RBAC, cannot hydrate `tenant_spine_config`, and cannot derive the persona-shaped workbench without an **onboarding phase**. The onboarding is not optional. It is the architectural bridge between OAuth and Spine.
 
@@ -105,20 +105,20 @@ The five-minute gating holds: OAuth (5s) → Onboarding interstitial (60s) → F
 
 ### What the v2 doctrine specifies (S1–S9 phases behind the wizard)
 
-| Phase | System event | Persona artifact |
-|---|---|---|
-| S1 — Identity | Gateway RS256 JWT issued | User record + tenant_id |
-| S1 — Org Discovery | Use Case + Industry + Department → canonical domain | `tenant_spine_config` row |
-| S1 — Reality Connections | Nango OAuth + MCP + API tagged Flow A/B/C | Connector records with sync-mode defaults |
-| S2–S5 — Spine Hydration | Creamy layer (60s) → 8-stage Pipeline → D1 Spine | Persona-shape workbench (not empty) |
-| S7 — Memory Activation | Continuity pipeline begins | Conversation/Org/Personal memory live |
-| Gateway — Projection Generation | Spine Context → nav, modules, entity views, metrics | L1 Workbench renders |
-| S8 — Governance Activation | HARD GATE live | AI may think/propose, never act without approval |
-| S9 — Continuity Activation | Context shared across every AI, tool, session | Twin greets first |
+| Phase                           | System event                                        | Persona artifact                                 |
+| ------------------------------- | --------------------------------------------------- | ------------------------------------------------ |
+| S1 — Identity                   | Gateway RS256 JWT issued                            | User record + tenant_id                          |
+| S1 — Org Discovery              | Use Case + Industry + Department → canonical domain | `tenant_spine_config` row                        |
+| S1 — Reality Connections        | Nango OAuth + MCP + API tagged Flow A/B/C           | Connector records with sync-mode defaults        |
+| S2–S5 — Spine Hydration         | Creamy layer (60s) → 8-stage Pipeline → D1 Spine    | Persona-shape workbench (not empty)              |
+| S7 — Memory Activation          | Continuity pipeline begins                          | Conversation/Org/Personal memory live            |
+| Gateway — Projection Generation | Spine Context → nav, modules, entity views, metrics | L1 Workbench renders                             |
+| S8 — Governance Activation      | HARD GATE live                                      | AI may think/propose, never act without approval |
+| S9 — Continuity Activation      | Context shared across every AI, tool, session       | Twin greets first                                |
 
 ### What the target 7-step shape refines to
 
-The spine-architecture-departments doc specifies the *target* 7-step flow (backend already accepts all 7 fields even if UI is shorter today):
+The spine-architecture-departments doc specifies the _target_ 7-step flow (backend already accepts all 7 fields even if UI is shorter today):
 
 ```
 Step 0  Usage Type      personal/work/business       → workspace model
@@ -183,6 +183,7 @@ Department = functional trait     (KPI set, department connectors, module set, T
 ```
 
 So a Sales record in Healthcare ≠ a Sales record in SaaS:
+
 - SaaS Sales: deal with `arr, mrr, churn_risk, technical_blocker`
 - Healthcare Sales: contract with `contract_value, procurement_stage, hipaa_status, baa_id`
 
@@ -190,7 +191,7 @@ Same `deal` entity type, different canonical fields, different compliance postur
 
 ### Careful consolidation of workbenches (the design doctrine)
 
-The workbench *component* is one set of React components (L1 surface, Entity card, KPI tile, Twin panel, Capability chip). The workbench *data projection* is persona-shaped. **One codebase, six T0 personas, twelve departments, eleven industries, 132 schema variants derived at runtime — not 132 code paths.**
+The workbench _component_ is one set of React components (L1 surface, Entity card, KPI tile, Twin panel, Capability chip). The workbench _data projection_ is persona-shaped. **One codebase, six T0 personas, twelve departments, eleven industries, 132 schema variants derived at runtime — not 132 code paths.**
 
 Consolidation rules:
 
@@ -221,21 +222,21 @@ apps/web/src/config/domains/domain-types.ts:
 
 The L0.5 layer runs continuously in the background. The user does not invoke it. It produces the morning brief.
 
-| Component | Cadence | What it produces |
-|---|---|---|
-| `TwinAgent` Durable Object | Daily 05:00 cron per tenant | Yesterday's signal review, morning brief draft, action proposals batched |
-| `TenantBrainDO` | Continuous | Pending approvals, active signals, HITL 15-min timeout, pause/resume state |
-| Connector-sync (delta cron) | 5 min free / 15 min enterprise | Delta pull of changed records from connected tools |
-| Connector Nango webhooks | Real-time for SaaS support | `auth.created` triggers creamy immediate sync |
-| Pipeline (consolidated normalizer+spine) | Per queue message | Records normalized + Spine written |
-| Memory Triage Bot | Continuous | New observations classified (fact/playbook/decision/relationship/noise) |
-| Memory Evolution | Hourly | Pattern detection on accumulated observations |
-| Twin hydration | Per Twin chat open | Cascade: screens + Spine + memory + conversation → prompt |
-| Promotion Queue scan | Hourly | High-confidence candidates surfaced for user approval |
+| Component                                | Cadence                        | What it produces                                                           |
+| ---------------------------------------- | ------------------------------ | -------------------------------------------------------------------------- |
+| `TwinAgent` Durable Object               | Daily 05:00 cron per tenant    | Yesterday's signal review, morning brief draft, action proposals batched   |
+| `TenantBrainDO`                          | Continuous                     | Pending approvals, active signals, HITL 15-min timeout, pause/resume state |
+| Connector-sync (delta cron)              | 5 min free / 15 min enterprise | Delta pull of changed records from connected tools                         |
+| Connector Nango webhooks                 | Real-time for SaaS support     | `auth.created` triggers creamy immediate sync                              |
+| Pipeline (consolidated normalizer+spine) | Per queue message              | Records normalized + Spine written                                         |
+| Memory Triage Bot                        | Continuous                     | New observations classified (fact/playbook/decision/relationship/noise)    |
+| Memory Evolution                         | Hourly                         | Pattern detection on accumulated observations                              |
+| Twin hydration                           | Per Twin chat open             | Cascade: screens + Spine + memory + conversation → prompt                  |
+| Promotion Queue scan                     | Hourly                         | High-confidence candidates surfaced for user approval                      |
 
 ### What the user sees when they open the workbench in the morning
 
-Twelve `GREETING_LINES` entries (one per CTX_*) shape the morning voice. Each greeting contains four ingredients: `overnight` (what Twin found), `critical` (one thing that can't wait), `invite` (an engagement question), `chips` (3–4 one-click actions).
+Twelve `GREETING_LINES` entries (one per CTX\_\*) shape the morning voice. Each greeting contains four ingredients: `overnight` (what Twin found), `critical` (one thing that can't wait), `invite` (an engagement question), `chips` (3–4 one-click actions).
 
 **Sales (Maya, AE, SaaS):** 06:00 pipeline scout. "Coverage at 3.1× against 4× — 5 deals slipped, 3 cold >14d. CFO reply waiting on Skyline."
 **Customer Success (Sana, CSM, Healthcare):** "Renewal Watchdog scanned 47 accounts. Mercy Health BAA stalled 18 days at stage 4. Lisa Wong pattern matches 3 prior cases."
@@ -279,7 +280,7 @@ User sees Maya's Skyline deal, Sana's Mercy Health, Tomás's Helix incident — 
 
 No AI reasoning, no OODA loop, no agent. **The Pipeline handled it because its content was certain.**
 
-The moment the user is *looking* at an entity, AI runs OODA on the data the *user can already see*:
+The moment the user is _looking_ at an entity, AI runs OODA on the data the _user can already see_:
 
 ```
 Observe   — Twin reads the entity currently displayed in L1
@@ -330,13 +331,13 @@ Each capability is a real registered action on the Capability Fabric. Each has c
 
 The L2 layer is the read-side OODA. It surfaces pre-emptive intelligence without any LLM call required. It is fast, cached, deterministic where possible.
 
-| L2 element | OODA phase | Source |
-|---|---|---|
-| Signals (anomalies, risks, missing-activity) | Observe | Connector-sync delta feeds + S6 intelligence service scans Spine |
-| Insights (synthesized observations) | Orient | Pattern-matching against historical data + Twin-promoted playbooks |
-| Think traces (hypothesis candidates) | Orient | L4 memory recall against current entity context |
-| Context (assembled entity view) | Orient | S9 Continuity Bridge assembly |
-| Evidence ribbons | Orient | Source citations: "via Salesforce", "via Zendesk", "via Memory 3 weeks ago" |
+| L2 element                                   | OODA phase | Source                                                                      |
+| -------------------------------------------- | ---------- | --------------------------------------------------------------------------- |
+| Signals (anomalies, risks, missing-activity) | Observe    | Connector-sync delta feeds + S6 intelligence service scans Spine            |
+| Insights (synthesized observations)          | Orient     | Pattern-matching against historical data + Twin-promoted playbooks          |
+| Think traces (hypothesis candidates)         | Orient     | L4 memory recall against current entity context                             |
+| Context (assembled entity view)              | Orient     | S9 Continuity Bridge assembly                                               |
+| Evidence ribbons                             | Orient     | Source citations: "via Salesforce", "via Zendesk", "via Memory 3 weeks ago" |
 
 **L2 is read-heavy. No mutations. No proposals fired.** A user can promote an L2 insight to a L3 Twin proposal, which transitions the conversation into the full Decide → Act OODA loop.
 
@@ -382,12 +383,12 @@ N --> O[Propose with confidence + evidence + alternatives]
 
 The hydration pipeline is identical across personas. **Inputs are persona-shaped:**
 
-| Persona | aiSearch sources | conversationalSearch scope | mcpSearch scope | Engineering query? | DO warm turns | Learned profile |
-|---|---|---|---|---|---|---|
-| Maya (Sales/AE) | CRM field schema, deal-stage playbooks | Last 14d of her chat sessions | Salesforce, HubSpot, Slack, Gmail, Calendar | No | Her last 10 turns | "Terse. Action-oriented. Inline next step. No preamble." |
-| Sana (CS/Health) | BAA playbooks, healthcare compliance notes | Last 21d of her chat + customer threads | Gainsight, Zendesk, Notion, Slack, CertifyMD | No | Her last 10 turns | "Case-law-style reasoning. Cited evidence. One decision at a time. High caution near PHI." |
-| Tomás (Eng/Mfg) | incident-pattern notes, post-mortems | Last 14d of his chats + Slack on-call | Jira, PagerDuty, GitHub, Datadog | **Yes** — spined engineering reads | His last 10 turns | "Tactical. Time-stamped. Action + rollback candidate + verification step." |
-| Nadia (HR/ProServ) | flight-risk playbooks, comp edge patterns | Last 30d (governance-scoped) | Workday, Lattice, survey vendor | No | Her last 10 turns | "High-censorship. Personal-data confidential. Never surfaces without 0.94+ confidence. One name at a time." |
+| Persona            | aiSearch sources                           | conversationalSearch scope              | mcpSearch scope                              | Engineering query?                 | DO warm turns     | Learned profile                                                                                             |
+| ------------------ | ------------------------------------------ | --------------------------------------- | -------------------------------------------- | ---------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| Maya (Sales/AE)    | CRM field schema, deal-stage playbooks     | Last 14d of her chat sessions           | Salesforce, HubSpot, Slack, Gmail, Calendar  | No                                 | Her last 10 turns | "Terse. Action-oriented. Inline next step. No preamble."                                                    |
+| Sana (CS/Health)   | BAA playbooks, healthcare compliance notes | Last 21d of her chat + customer threads | Gainsight, Zendesk, Notion, Slack, CertifyMD | No                                 | Her last 10 turns | "Case-law-style reasoning. Cited evidence. One decision at a time. High caution near PHI."                  |
+| Tomás (Eng/Mfg)    | incident-pattern notes, post-mortems       | Last 14d of his chats + Slack on-call   | Jira, PagerDuty, GitHub, Datadog             | **Yes** — spined engineering reads | His last 10 turns | "Tactical. Time-stamped. Action + rollback candidate + verification step."                                  |
+| Nadia (HR/ProServ) | flight-risk playbooks, comp edge patterns  | Last 30d (governance-scoped)            | Workday, Lattice, survey vendor              | No                                 | Her last 10 turns | "High-censorship. Personal-data confidential. Never surfaces without 0.94+ confidence. One name at a time." |
 
 **Same Twin, persona-shaped hydration, persona-shaped grammar, persona-shaped governance.** This is the consolidation.
 
@@ -484,7 +485,7 @@ The Knowledge Layer is the same component with persona-shaped data:
 - **Tomás's L4**: incident post-mortems, deploy-window playbooks, on-call rotation SOPs.
 - **Nadia's L4**: flight-risk playbooks, comp-band edge cases, engagement-survey interpretation guides.
 
-The Twin surface pulls *from* the Knowledge Layer when constructing proposals. The Memory layer feeds the Twin. The Twin writes *into* the Intake layer. The Promotion Queue catches what rises. The Knowledge layer stores what stays.
+The Twin surface pulls _from_ the Knowledge Layer when constructing proposals. The Memory layer feeds the Twin. The Twin writes _into_ the Intake layer. The Promotion Queue catches what rises. The Knowledge layer stores what stays.
 
 ---
 
@@ -492,14 +493,14 @@ The Twin surface pulls *from* the Knowledge Layer when constructing proposals. T
 
 ### What it is
 
-The Brainstorming Layer is the **Twin Memory** layer — cognitive working memory holding conversational AI chat data. It is the *raw material* the Organizational Memory is built from.
+The Brainstorming Layer is the **Twin Memory** layer — cognitive working memory holding conversational AI chat data. It is the _raw material_ the Organizational Memory is built from.
 
 What sits in the Brainstorming Layer per persona:
 
 - **Maya**: ChatGPT conversations about her deals, her Airtable notes, her Slack thread participation. These are the conversational artifacts she's already producing.
 - **Sana**: Her Claude conversations about customer escalations, her Notion QBR outlines, her Zendesk ticket analysis chats. Plus memo-style writing she did with Twin.
 - **Lila**: Perplexity research queries about industry trends, her Notion drafts annotated through Twin, her Slack brand channel conversations.
-- **Nadia**: People-confidential conversations she had with Twin or via email — *all governed*: Triage is hit first, only non-PHI pattern fragments survive, and only with approval do they shape Persona memory.
+- **Nadia**: People-confidential conversations she had with Twin or via email — _all governed_: Triage is hit first, only non-PHI pattern fragments survive, and only with approval do they shape Persona memory.
 
 ### The flow per Twin chat session
 
@@ -540,7 +541,7 @@ User message  →  Twin Reasoning (L3)  →  Response (proposal + grounded evide
 
 ### Why it is essential and persona-distinct
 
-The Brainstorming Layer is **the layer where AI's value compounds**. Without it, every Twin chat is ephemeral. With it, every chat session is an observation candidate that *may* become a knowledge artifact that *will* serve the whole tenant. **Without the Brainstorming Layer, IntegrateWise is a great AI assistant. With it, IntegrateWise is an AI assistant that builds the company's own institutional intelligence from its actual work.**
+The Brainstorming Layer is **the layer where AI's value compounds**. Without it, every Twin chat is ephemeral. With it, every chat session is an observation candidate that _may_ become a knowledge artifact that _will_ serve the whole tenant. **Without the Brainstorming Layer, IntegrateWise is a great AI assistant. With it, IntegrateWise is an AI assistant that builds the company's own institutional intelligence from its actual work.**
 
 Persona distinction: the Triage Bot's classification logic is department-tagged. Maya's chat messages get triaged as [sales: observation|decision|fact|relationship|playbook candidate]. Sana's get [cs: observation|decision|fact|playbook candidate, healthcare: phi_flag]. Tomás's get [eng: incident|deploy-pattern|post-mortem candidate]. Nadia's get [hr: people-observation|playbook candidate, governance: scope-restricted].
 
@@ -578,7 +579,7 @@ table        — inline structured data (headers + rows)
 
 **Maya opens Twin chat, Skyline in panel:**
 
-> *"Should I move Skyline to Stage 4?"*
+> _"Should I move Skyline to Stage 4?"_
 >
 > **Twin:** "I am not sure. Here is what I have.
 > **CRM**: stage = Negotiation, last activity 8 days ago.
@@ -587,6 +588,7 @@ table        — inline structured data (headers + rows)
 > **Memory (my playbooks)**: You have moved 4 deals to Stage 4 in Q3. In 3/4, buyer's CFO signed off first. In the 4th, the deal slipped.
 >
 > **Recommended action (confidence 0.74)**:
+>
 > 1. Today's reply handles the CFO's deployment timeline question.
 > 2. After CFO replies, move to Stage 4 with a soft SOC 2 follow-up.
 >
@@ -594,7 +596,7 @@ table        — inline structured data (headers + rows)
 
 **Sana opens Twin chat, Mercy Health in panel:**
 
-> *"Should I escalate Mercy's BAA?"*
+> _"Should I escalate Mercy's BAA?"_
 >
 > **Twin:** "Here is what I have.
 > **Compliance**: BAA stage 4 for 18 days. Counterparty counsel = Lisa Wong.
@@ -610,17 +612,17 @@ table        — inline structured data (headers + rows)
 
 ### What was erased in later builds — and how to restore it
 
-| Original vision | Erosion | Restoration |
-|---|---|---|
-| Twin greets proactively with overnight brief per department | ✅ Greeting scaffolding intact (12 entries) but content is mock | Wire live reads from Spine + Connector Hub last-sync state |
-| Every answer has sources cited | ✅ `EvidenceSource[]` type + render | Connect `evidence` to live connector fetch timestamps + journal entries |
-| Proposals embedded in chat | ✅ `actions` array on messages | Wire to proposal-service + Capability Fabric invocation |
-| Entity snapshots inline | ✅ `EntitySnapshot` render | Connect to D1 entity reads through the canonical entity-type-to-table map |
-| Memory refs visible | ✅ `memoryRefs` + `memoryCommit` | Connect to Memory layer L7 (Organizational Memory) + Triage per-message |
-| Source-grounded "via GitHub / via Salesforce" | ✅ panel component renders | Connect to real connector sync status indicators |
-| Confidence shown, not hidden | ✅ `confidence: 0.86%` rendering | Connect to live AI inference calibration |
-| One-action-at-a-time, actionable | ✅ recommendation + chips | Connect to Capability Fabric persona-aware chips |
-| User approves before any execution | ✅ Approve button → Bench | Wire to L7 governance token minting + audit |
+| Original vision                                             | Erosion                                                         | Restoration                                                               |
+| ----------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Twin greets proactively with overnight brief per department | ✅ Greeting scaffolding intact (12 entries) but content is mock | Wire live reads from Spine + Connector Hub last-sync state                |
+| Every answer has sources cited                              | ✅ `EvidenceSource[]` type + render                             | Connect `evidence` to live connector fetch timestamps + journal entries   |
+| Proposals embedded in chat                                  | ✅ `actions` array on messages                                  | Wire to proposal-service + Capability Fabric invocation                   |
+| Entity snapshots inline                                     | ✅ `EntitySnapshot` render                                      | Connect to D1 entity reads through the canonical entity-type-to-table map |
+| Memory refs visible                                         | ✅ `memoryRefs` + `memoryCommit`                                | Connect to Memory layer L7 (Organizational Memory) + Triage per-message   |
+| Source-grounded "via GitHub / via Salesforce"               | ✅ panel component renders                                      | Connect to real connector sync status indicators                          |
+| Confidence shown, not hidden                                | ✅ `confidence: 0.86%` rendering                                | Connect to live AI inference calibration                                  |
+| One-action-at-a-time, actionable                            | ✅ recommendation + chips                                       | Connect to Capability Fabric persona-aware chips                          |
+| User approves before any execution                          | ✅ Approve button → Bench                                       | Wire to L7 governance token minting + audit                               |
 
 The architecture, components, types, and render code are all in place. The live data binding is the work — and that work is the difference between IntegrateWise as a product and IntegrateWise as a demo.
 
@@ -657,11 +659,11 @@ Mobile (L1)           — touch-target capability button
 
 The Integration Hub writes every mutation through one of three governance-aware paths:
 
-| Mode | Behaviour | When used |
-|---|---|---|
-| **Soft sync (write staging)** | User acts in workbench → Spine written atomically → Connector Hub enqueues downstream write → background worker reconciles against the source tool. The user sees the result inside seconds. The tool sees the change when its adapter ticks. | Default for sensitive entities (healthcare compliance, finance audit-trail entities, HR people records). Manages latency-insensitive mutability. |
-| **Real sync (write-through)** | User acts in workbench → Spine written atomically AND source tool called via `connector-{provider}` adapter → both succeed → commit logged. Failure in either triggers rollback + audit. | Default for daily-use mutations (Sales activities, support tickets, message sends). Manages user expectation of "stuff I just did is now in Salesforce / Slack / Zendesk right now." |
-| **Propose → Approve → Execute (Twin governance)** | Twin proposes a high-risk mutation → user approves → governance token minted → both Spine AND source tool written in same transaction → audit-trail entry written. | Default for high-stakes mutations (mark renewal risk, mark at-risk-leaning, change account ownership, fire rollback, change comp band). |
+| Mode                                              | Behaviour                                                                                                                                                                                                                                     | When used                                                                                                                                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Soft sync (write staging)**                     | User acts in workbench → Spine written atomically → Connector Hub enqueues downstream write → background worker reconciles against the source tool. The user sees the result inside seconds. The tool sees the change when its adapter ticks. | Default for sensitive entities (healthcare compliance, finance audit-trail entities, HR people records). Manages latency-insensitive mutability.                                     |
+| **Real sync (write-through)**                     | User acts in workbench → Spine written atomically AND source tool called via `connector-{provider}` adapter → both succeed → commit logged. Failure in either triggers rollback + audit.                                                      | Default for daily-use mutations (Sales activities, support tickets, message sends). Manages user expectation of "stuff I just did is now in Salesforce / Slack / Zendesk right now." |
+| **Propose → Approve → Execute (Twin governance)** | Twin proposes a high-risk mutation → user approves → governance token minted → both Spine AND source tool written in same transaction → audit-trail entry written.                                                                            | Default for high-stakes mutations (mark renewal risk, mark at-risk-leaning, change account ownership, fire rollback, change comp band).                                              |
 
 The user's tenant IT sets the **per-capability default sync mode** during onboarding, not per-action in the moment. Persona defaults are pre-configured:
 
@@ -674,26 +676,26 @@ The user's tenant IT sets the **per-capability default sync mode** during onboar
 
 The Website Manager is **the canonical demonstration of cross-tool field fusion inside the workbench**. From the screenshot-grounded doctrine:
 
-> *"Website manager should be a point where it shows the number of user visits, the blog content, linking the content, images, and so multiple"*
+> _"Website manager should be a point where it shows the number of user visits, the blog content, linking the content, images, and so multiple"_
 
 This is **one workbench surface, fusing five tools' canonical state, governed by the same Twin, capable of one-click inline actions**.
 
-| Surface tile | Composed from | What it does |
-|---|---|---|
-| **Total Pages** | Sanity / Contentful + WordPress schema | Live count |
-| **Monthly Visitors** | Cloudflare Analytics + Plausible | Aggregate, hovered-trend visualised |
-| **SEO Health** | Ahrefs / Semrush + Search Console | Score |
-| **Uptime** | StatusCake + Cloudflare health checks | Pass/fail banner |
-| **Traffic Chart** | GA4 + Plausible + UTM tools | Visitors over time, total + unique |
-| **Core Web Vitals** | PageSpeed + Search Console | LCP / FID / CLS with thresholds |
-| **Device Breakdown** | GA4 + Plausible | Desktop / Mobile / Tablet % |
-| **Traffic Sources** | Analytics + UTM | Organic / Direct / Social / Referral / Paid |
-| **SEO Issues** | Search Console + Semrush crawl | Type, message, severity, fix-it link |
-| **Top Pages** | Sanity CMS + GA4 | Title, path, traffic, status, "Edit" chip |
-| **Recent Edits** | Sanity + Ghost + Webflow | Page, action, author, time |
-| **Posts list** | Notion drafts + Sanity published + Ghost scheduled | Title, status, view count, comments, SEO score |
-| **Asset Library** | ImageKit / DAM / Cloudinary | Image, video, document counts, dimensions, "Used in N pages" |
-| **Campaigns** | Marketo / HubSpot + GA4 + Plausible | Active campaigns, attribution, conversion |
+| Surface tile         | Composed from                                      | What it does                                                 |
+| -------------------- | -------------------------------------------------- | ------------------------------------------------------------ |
+| **Total Pages**      | Sanity / Contentful + WordPress schema             | Live count                                                   |
+| **Monthly Visitors** | Cloudflare Analytics + Plausible                   | Aggregate, hovered-trend visualised                          |
+| **SEO Health**       | Ahrefs / Semrush + Search Console                  | Score                                                        |
+| **Uptime**           | StatusCake + Cloudflare health checks              | Pass/fail banner                                             |
+| **Traffic Chart**    | GA4 + Plausible + UTM tools                        | Visitors over time, total + unique                           |
+| **Core Web Vitals**  | PageSpeed + Search Console                         | LCP / FID / CLS with thresholds                              |
+| **Device Breakdown** | GA4 + Plausible                                    | Desktop / Mobile / Tablet %                                  |
+| **Traffic Sources**  | Analytics + UTM                                    | Organic / Direct / Social / Referral / Paid                  |
+| **SEO Issues**       | Search Console + Semrush crawl                     | Type, message, severity, fix-it link                         |
+| **Top Pages**        | Sanity CMS + GA4                                   | Title, path, traffic, status, "Edit" chip                    |
+| **Recent Edits**     | Sanity + Ghost + Webflow                           | Page, action, author, time                                   |
+| **Posts list**       | Notion drafts + Sanity published + Ghost scheduled | Title, status, view count, comments, SEO score               |
+| **Asset Library**    | ImageKit / DAM / Cloudinary                        | Image, video, document counts, dimensions, "Used in N pages" |
+| **Campaigns**        | Marketo / HubSpot + GA4 + Plausible                | Active campaigns, attribution, conversion                    |
 
 ### The Schedule Blog Post capability — composed invocation
 
@@ -724,31 +726,31 @@ Capabilities compose across tools. Workbench is capable. Persona-aware. Governed
 
 ### Recap table — Where every capability lives
 
-| Capability family | Surfaces it lives on | Sync mode by default | Persona |
-|---|---|---|---|
-| `mark_lead_active` | Sale entity card | Soft sync to CRM | Sales |
-| `view_contact` | Contact card | Read; no mutation | All |
-| `update_field` | Field-level edit on any entity | Soft sync default | Persona-shaped |
-| `log_activity` | Activity timeline chip | Real sync (audit expectation) | Sales, CS, HR |
-| `draft_outreach` | Outreach chip | Twin proposes; soft-send to email | Sales, CS |
-| `schedule_call` | Calendar chip | Real sync to Calendar | Sales, CS, HR |
-| `mark_renewal_risk` | Renewal card chip | Propose-gate (≥ 0.85) | CS, RevOps |
-| `update_health_score` | Health tile | Soft sync external CRM | CS |
-| `schedule_blog_post` | Website Manager chip | Composed capability; brand gate; atomic | Marketing |
-| `swap_image` | Asset Library chip → page reference | Real sync to CMS + DAM | Marketing |
-| `mark_campaign_active` | Campaign chip | Real sync UTM + CRM | Marketing |
-| `acknowledge_incident` | Incident timeline chip | Real sync (on-call latency-sensitive) | Engineering |
-| `pre_draft_rollback` | Incident chip | Propose-gate | Engineering |
-| `schedule_post_mortem` | Incident chip | Real sync Calendar + Notion | Engineering |
-| `mark_person_flight_risk` | Person card chip | Propose-gate + governance | HR |
-| `update_comp_band_edge` | Person card chip | Propose-gate + multi-approval | HR |
-| `schedule_skip_level` | Person card chip | Real sync Calendar | HR |
-| `update_pipeline_coverage` | Pipeline chip | Twin computes, soft-sync forecast | RevOps |
-| `flag_reconciliation_delta` | Pipeline chip | Propose-gate (cross-team) | RevOps |
-| `close_invoice` | Invoice chip | Real sync NetSuite/Stripe | Finance |
-| `sign_contract` | Contract chip | Propose-gate + e-signature flow | Legal |
-| `update_vendor_status` | Vendor chip | Soft sync | Supply Chain |
-| `dispatch_field_service` | Service chip | Real sync | Service Ops |
+| Capability family           | Surfaces it lives on                | Sync mode by default                    | Persona        |
+| --------------------------- | ----------------------------------- | --------------------------------------- | -------------- |
+| `mark_lead_active`          | Sale entity card                    | Soft sync to CRM                        | Sales          |
+| `view_contact`              | Contact card                        | Read; no mutation                       | All            |
+| `update_field`              | Field-level edit on any entity      | Soft sync default                       | Persona-shaped |
+| `log_activity`              | Activity timeline chip              | Real sync (audit expectation)           | Sales, CS, HR  |
+| `draft_outreach`            | Outreach chip                       | Twin proposes; soft-send to email       | Sales, CS      |
+| `schedule_call`             | Calendar chip                       | Real sync to Calendar                   | Sales, CS, HR  |
+| `mark_renewal_risk`         | Renewal card chip                   | Propose-gate (≥ 0.85)                   | CS, RevOps     |
+| `update_health_score`       | Health tile                         | Soft sync external CRM                  | CS             |
+| `schedule_blog_post`        | Website Manager chip                | Composed capability; brand gate; atomic | Marketing      |
+| `swap_image`                | Asset Library chip → page reference | Real sync to CMS + DAM                  | Marketing      |
+| `mark_campaign_active`      | Campaign chip                       | Real sync UTM + CRM                     | Marketing      |
+| `acknowledge_incident`      | Incident timeline chip              | Real sync (on-call latency-sensitive)   | Engineering    |
+| `pre_draft_rollback`        | Incident chip                       | Propose-gate                            | Engineering    |
+| `schedule_post_mortem`      | Incident chip                       | Real sync Calendar + Notion             | Engineering    |
+| `mark_person_flight_risk`   | Person card chip                    | Propose-gate + governance               | HR             |
+| `update_comp_band_edge`     | Person card chip                    | Propose-gate + multi-approval           | HR             |
+| `schedule_skip_level`       | Person card chip                    | Real sync Calendar                      | HR             |
+| `update_pipeline_coverage`  | Pipeline chip                       | Twin computes, soft-sync forecast       | RevOps         |
+| `flag_reconciliation_delta` | Pipeline chip                       | Propose-gate (cross-team)               | RevOps         |
+| `close_invoice`             | Invoice chip                        | Real sync NetSuite/Stripe               | Finance        |
+| `sign_contract`             | Contract chip                       | Propose-gate + e-signature flow         | Legal          |
+| `update_vendor_status`      | Vendor chip                         | Soft sync                               | Supply Chain   |
+| `dispatch_field_service`    | Service chip                        | Real sync                               | Service Ops    |
 
 Every capability has a persona-aware home, a default sync mode, a default confidence threshold, and a default governance posture. The Hub routes them; the Twin proposes them; the user approves them; the Audit logs them.
 
@@ -772,20 +774,20 @@ That is the entire marketplace onboarding × persona design, grounded in the sou
 
 **ChatGPT does not pass role, department, industry, or company size.** OAuth from ChatGPT/Claude/Perplexity to IntegrateWise passes only:
 
-| Field | Source | Verdict |
-|---|---|---|
-| `email` | Assistant account | ✅ Yes |
-| `name` | Assistant profile | ✅ Yes |
-| `sub` | Assistant-internal user-id | ✅ Yes |
-| `picture` | Assistant profile | ✅ Yes |
-| Org/company claim | Sometimes (Enterprise only) | ⚠️ Maybe |
-| Business **role** | — | ❌ **No** |
-| **Department** | — | ❌ **No** |
-| **Industry** | — | ❌ **No** |
-| Company **size** | — | ❌ **No** |
-| Tool connections the user wants | — | ❌ **No (chosen AFTER onboarding)** |
+| Field                           | Source                      | Verdict                             |
+| ------------------------------- | --------------------------- | ----------------------------------- |
+| `email`                         | Assistant account           | ✅ Yes                              |
+| `name`                          | Assistant profile           | ✅ Yes                              |
+| `sub`                           | Assistant-internal user-id  | ✅ Yes                              |
+| `picture`                       | Assistant profile           | ✅ Yes                              |
+| Org/company claim               | Sometimes (Enterprise only) | ⚠️ Maybe                            |
+| Business **role**               | —                           | ❌ **No**                           |
+| **Department**                  | —                           | ❌ **No**                           |
+| **Industry**                    | —                           | ❌ **No**                           |
+| Company **size**                | —                           | ❌ **No**                           |
+| Tool connections the user wants | —                           | ❌ **No (chosen AFTER onboarding)** |
 
-ChatGPT — and Claude, and Perplexity — are AI assistants, not identity providers. They authenticate *who you are on the assistant*, not *who you are at your company*. **Therefore the onboarding phase must run inline inside the marketplace trial** — between OAuth callback and first data load — to:
+ChatGPT — and Claude, and Perplexity — are AI assistants, not identity providers. They authenticate _who you are on the assistant_, not _who you are at your company_. **Therefore the onboarding phase must run inline inside the marketplace trial** — between OAuth callback and first data load — to:
 
 1. Capture the persona context the marketplace OAuth cannot provide.
 2. Hydrate RBAC (role → capabilities → governance posture).
@@ -801,14 +803,14 @@ Without this, the workbench renders **empty and undifferentiated**, which kills 
 
 Six fields captured in order (each one commits progressively — no big form):
 
-| Step | Field | What it decides |
-|---|---|---|
-| 0 | Use Case — Personal / Work / Business | Workspace model (single-user vs. tenant) |
-| 1 | Industry — 11 + Other | Base resource layer: entity vocabulary, compliance flags, vertical connectors |
-| 2 | Department — 12 (Sales / Marketing / RevOps / CS / Support / Eng / Product / Finance / Legal / HR / Supply Chain / Service Ops) + sub-role | Functional trait: KPIs, dashboard modules, Twin greeting lineage |
-| 3 | Sub-role — e.g., Sales→AE/SDR/Manager ; CS→CSM/Lead/VP ; HR→HRBP/HR-Ops/CHRO ; Eng→IC/Manager/Director/VP | Twin greeting template, default capability set, default governance posture |
-| 4 | Company Size — 1–10 / 11–50 / 51–200 / 201–500 / 501–1k / 1k–5k / 5k+ | Connector quotas, sync cadence (5-min free / 15-min enterprise), Twin proposal volume cap |
-| 5 | Connectors — Continuity Bridge (required) + 5 storage (Drive/OneDrive/Notion/Confluence/Slack History) + MCP servers + AI providers + Native (CRM/Support/etc.) | Per-tenant connector matrix |
+| Step | Field                                                                                                                                                           | What it decides                                                                           |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 0    | Use Case — Personal / Work / Business                                                                                                                           | Workspace model (single-user vs. tenant)                                                  |
+| 1    | Industry — 11 + Other                                                                                                                                           | Base resource layer: entity vocabulary, compliance flags, vertical connectors             |
+| 2    | Department — 12 (Sales / Marketing / RevOps / CS / Support / Eng / Product / Finance / Legal / HR / Supply Chain / Service Ops) + sub-role                      | Functional trait: KPIs, dashboard modules, Twin greeting lineage                          |
+| 3    | Sub-role — e.g., Sales→AE/SDR/Manager ; CS→CSM/Lead/VP ; HR→HRBP/HR-Ops/CHRO ; Eng→IC/Manager/Director/VP                                                       | Twin greeting template, default capability set, default governance posture                |
+| 4    | Company Size — 1–10 / 11–50 / 51–200 / 201–500 / 501–1k / 1k–5k / 5k+                                                                                           | Connector quotas, sync cadence (5-min free / 15-min enterprise), Twin proposal volume cap |
+| 5    | Connectors — Continuity Bridge (required) + 5 storage (Drive/OneDrive/Notion/Confluence/Slack History) + MCP servers + AI providers + Native (CRM/Support/etc.) | Per-tenant connector matrix                                                               |
 
 ### Duty 2: Hydrate RBAC
 
@@ -845,10 +847,10 @@ This row drives: L1 workbench surface, L2 Intelligence Overlay signals, L3 Twin 
 
 ### Where the Onboarding Runs (UX)
 
-| Option | UX | Trade-off |
-|---|---|---|
-| **(A) MCP tool-based onboarding** | `iw.onboard` tool with structured input schema → ChatGPT renders the form itself | Stays fully inside ChatGPT but constrained by ChatGPT's form schema |
-| **(B) Webview interstitial** | Short redirect to `app.integratewise.ai/onboard?jwt=…` → reuses the existing 4-step wizard → posts completion back → MCP reconnects | Full UI depth, reusable, single component (`apps/web/src/components/activation/onboarding/`) |
+| Option                            | UX                                                                                                                                  | Trade-off                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **(A) MCP tool-based onboarding** | `iw.onboard` tool with structured input schema → ChatGPT renders the form itself                                                    | Stays fully inside ChatGPT but constrained by ChatGPT's form schema                          |
+| **(B) Webview interstitial**      | Short redirect to `app.integratewise.ai/onboard?jwt=…` → reuses the existing 4-step wizard → posts completion back → MCP reconnects | Full UI depth, reusable, single component (`apps/web/src/components/activation/onboarding/`) |
 
 **Recommended: B.** One component, full UI depth, no ChatGPT-form dependency.
 
@@ -862,36 +864,36 @@ OAuth (5s) → Onboarding Interstitial (60s) → First connector Nango OAuth (45
 
 ### 12 Departments (Functional Trait Layer)
 
-| # | Department | CTX Enum | Workbench essence |
-|---|---|---|---|
-| 1 | Sales | CTX_SALES | Pipeline, deals, accounts, contacts, stakeholders, activity log |
-| 2 | Marketing | CTX_MARKETING | Content, campaigns, channels, audiences, attribution, assets |
-| 3 | RevOps | CTX_BIZOPS | Cross-team reconciliation, forecast, quota, coverage, process bottlenecks |
-| 4 | Customer Success | CTX_CS | Health, renewal, expansion, adoption, NPS, QBR |
-| 5 | Support | CTX_SUPPORT | Tickets, SLAs, escalations, deflection, agent load |
-| 6 | Engineering | CTX_TECH | Incidents, deploys, sprints, PRs, on-call, post-mortem |
-| 7 | Product | CTX_PM | Roadmap, features, adoption, A/B, feedback |
-| 8 | Finance | CTX_FINANCE | Invoices, recurring rev, comp, budget, audit, tax |
-| 9 | Legal | CTX_LEGAL | Contracts, NDAs, compliance, disputes, IP |
-| 10 | HR | CTX_HR | Hiring, comp, flight risk, engagement, performance |
-| 11 | Supply Chain | CTX_SUPPLY_CHAIN | Inventory, logistics, vendors, lead time, ETA |
-| 12 | Service Operations | CTX_SERVICE_OPS | Field service, dispatch, uptime, technicians |
+| #   | Department         | CTX Enum         | Workbench essence                                                         |
+| --- | ------------------ | ---------------- | ------------------------------------------------------------------------- |
+| 1   | Sales              | CTX_SALES        | Pipeline, deals, accounts, contacts, stakeholders, activity log           |
+| 2   | Marketing          | CTX_MARKETING    | Content, campaigns, channels, audiences, attribution, assets              |
+| 3   | RevOps             | CTX_BIZOPS       | Cross-team reconciliation, forecast, quota, coverage, process bottlenecks |
+| 4   | Customer Success   | CTX_CS           | Health, renewal, expansion, adoption, NPS, QBR                            |
+| 5   | Support            | CTX_SUPPORT      | Tickets, SLAs, escalations, deflection, agent load                        |
+| 6   | Engineering        | CTX_TECH         | Incidents, deploys, sprints, PRs, on-call, post-mortem                    |
+| 7   | Product            | CTX_PM           | Roadmap, features, adoption, A/B, feedback                                |
+| 8   | Finance            | CTX_FINANCE      | Invoices, recurring rev, comp, budget, audit, tax                         |
+| 9   | Legal              | CTX_LEGAL        | Contracts, NDAs, compliance, disputes, IP                                 |
+| 10  | HR                 | CTX_HR           | Hiring, comp, flight risk, engagement, performance                        |
+| 11  | Supply Chain       | CTX_SUPPLY_CHAIN | Inventory, logistics, vendors, lead time, ETA                             |
+| 12  | Service Operations | CTX_SERVICE_OPS  | Field service, dispatch, uptime, technicians                              |
 
 ### 11 Industries (Base Resource Layer)
 
-| # | Industry | Industry-specific fields |
-|---|---|---|
-| 1 | SaaS / Technology | `arr`, `mrr`, `churn_rate`, `nrr`, `ltv`, `cac` |
-| 2 | Professional Services | `billable_hours`, `utilization`, `client_engagement`, `partner_track` |
-| 3 | Healthcare | `hipaa_status`, `baa_id`, `procurement_stage`, `ehr_id` |
-| 4 | Education | `enrollment`, `graduation_rate`, `cohort`, `course_id` |
-| 5 | Manufacturing | `production_line`, `down_minutes`, `machine_data`, `factory_sla` |
-| 6 | Automotive | `vin`, `recall`, `service_history`, `dealer_id` |
-| 7 | Retail / Commerce | `sku`, `order`, `fulfillment`, `return_rate`, `channel_perf` |
-| 8 | Financial Services | `kyc`, `regulatory_breach_window`, `audit_trail`, `pii_grade` |
-| 9 | Logistics | `shipment`, `route`, `carrier`, `eta`, `exception_code` |
-| 10 | Media | `content_id`, `watch_time`, `audience_segment`, `ad_pacing` |
-| 11 | Public Sector | `case_id`, `clearance_level`, `constituent`, `jurisdiction` |
+| #   | Industry              | Industry-specific fields                                              |
+| --- | --------------------- | --------------------------------------------------------------------- |
+| 1   | SaaS / Technology     | `arr`, `mrr`, `churn_rate`, `nrr`, `ltv`, `cac`                       |
+| 2   | Professional Services | `billable_hours`, `utilization`, `client_engagement`, `partner_track` |
+| 3   | Healthcare            | `hipaa_status`, `baa_id`, `procurement_stage`, `ehr_id`               |
+| 4   | Education             | `enrollment`, `graduation_rate`, `cohort`, `course_id`                |
+| 5   | Manufacturing         | `production_line`, `down_minutes`, `machine_data`, `factory_sla`      |
+| 6   | Automotive            | `vin`, `recall`, `service_history`, `dealer_id`                       |
+| 7   | Retail / Commerce     | `sku`, `order`, `fulfillment`, `return_rate`, `channel_perf`          |
+| 8   | Financial Services    | `kyc`, `regulatory_breach_window`, `audit_trail`, `pii_grade`         |
+| 9   | Logistics             | `shipment`, `route`, `carrier`, `eta`, `exception_code`               |
+| 10  | Media                 | `content_id`, `watch_time`, `audience_segment`, `ad_pacing`           |
+| 11  | Public Sector         | `case_id`, `clearance_level`, `constituent`, `jurisdiction`           |
 
 ### The Derivation Principle
 
@@ -903,6 +905,7 @@ Department = functional trait      (KPI set, module set, Twin greeting lineage)
 ```
 
 Sales in Healthcare ≠ Sales in SaaS:
+
 - **SaaS Sales:** deal with `arr`, `mrr`, `churn_risk`, `technical_blocker`
 - **Healthcare Sales:** contract with `contract_value`, `procurement_stage`, `hipaa_status`, `baa_id`
 
@@ -926,17 +929,17 @@ All 12 × 11 share **the same Spine**, **the same Pipeline**, **the same Twin en
 
 ### L0.5 Always-On Operating Layer (runs without the user)
 
-| Component | Cadence | Output |
-|---|---|---|
-| `TwinAgent` Durable Object | Daily 05:00 cron per tenant | Yesterday's signal review, morning brief draft, action proposals batched |
-| `TenantBrainDO` | Continuous | Pending approvals, active signals, HITL 15-min timeout, pause/resume state |
-| Connector-sync (delta cron) | 5 min free / 15 min enterprise | Delta pull of changed records from connected tools |
-| Connector Nango webhooks | Real-time for SaaS support | `auth.created` triggers immediate creamy sync |
-| Pipeline (consolidated normalizer + spine) | Per queue message | Records normalized → Spine written |
-| Memory Triage Bot | Continuous | New observations classified (fact/playbook/decision/relationship/noise) |
-| Memory Evolution | Hourly | Pattern detection on accumulated observations |
-| Twin hydration | Per Twin chat open | Cascade: screens + Spine + memory + conversation → prompt |
-| Promotion Queue scan | Hourly | High-confidence candidates surfaced for user approval |
+| Component                                  | Cadence                        | Output                                                                     |
+| ------------------------------------------ | ------------------------------ | -------------------------------------------------------------------------- |
+| `TwinAgent` Durable Object                 | Daily 05:00 cron per tenant    | Yesterday's signal review, morning brief draft, action proposals batched   |
+| `TenantBrainDO`                            | Continuous                     | Pending approvals, active signals, HITL 15-min timeout, pause/resume state |
+| Connector-sync (delta cron)                | 5 min free / 15 min enterprise | Delta pull of changed records from connected tools                         |
+| Connector Nango webhooks                   | Real-time for SaaS support     | `auth.created` triggers immediate creamy sync                              |
+| Pipeline (consolidated normalizer + spine) | Per queue message              | Records normalized → Spine written                                         |
+| Memory Triage Bot                          | Continuous                     | New observations classified (fact/playbook/decision/relationship/noise)    |
+| Memory Evolution                           | Hourly                         | Pattern detection on accumulated observations                              |
+| Twin hydration                             | Per Twin chat open             | Cascade: screens + Spine + memory + conversation → prompt                  |
+| Promotion Queue scan                       | Hourly                         | High-confidence candidates surfaced for user approval                      |
 
 ### What the user sees when they open the workbench in the morning
 
@@ -947,22 +950,22 @@ Each persona-shaped greeting contains four parts:
 - **`invite`** — an engagement question
 - **`chips`** — 3–4 one-click capability actions
 
-**Example greetings (per CTX_*)** — these are the canonical morning voices:
+**Example greetings (per CTX\_\*)** — these are the canonical morning voices:
 
-| Persona | Morning Greeting (abridged) |
-|---|---|
-| Sales (Maya, AE, SaaS) | "Pipeline Scout ran at 6 AM. Coverage at 3.1× against 4× — 5 deals slipped, 3 going cold. CFO reply waiting on Skyline. Want me to draft the CFO reply?" |
-| CS (Sana, CSM, Healthcare) | "Renewal Watchdog scanned 47 accounts. Mercy Health BAA stalled 18 days at stage 4. Lisa Wong pattern matches 3 prior cases." |
-| RevOps (Arjun, Lead, Financial Services) | "6 reconciliation issues pending. 4 deals slipping Q3→Q4 where Accounting has them in Q3. Forecast variance 2.3% from yesterday." |
-| Marketing (Lila, Content Marketer, Retail) | "Winter launch post staged in Sanity. Hero image unsigned in DAM. Last teaser pulled 1,400 organic visits — compose launch from Notion draft?" |
-| Engineering (Tomás, EM, Manufacturing) | "P1 incident on Helix — bulk export timing out 02:14 UTC, deploy correlation 0.83. Rollback candidate ready. Sprint burndown 4 days behind." |
-| Finance (FP&A) | "ARR rollup $1.42M committed, 0.7% variance. 3 renewal forecasts missing rev-rec mapping. NetSuite delta: 4 invoices unsettled." |
-| HR (Nadia, HRBP, Professional Services) | "Engagement declining 4 weeks in consulting practice. 11 flight-risk people I can defend with evidence — show me the defense?" |
-| Product (PM) | "Adoption funnel drops at step 3 (post-trial activation). 6 feature requests correlate. Beta cohort engagement +12% over cohort 1." |
-| Support (Manager) | "P0 queue clear. P1 backlog 12. SLA breach risk on 3 enterprise tickets. Deflection pattern: 'export to CSV' returning empty rows." |
-| Legal (Counsel) | "3 NDAs awaiting counter-signature >48h. 1 contract redline vs. playbook. SOC2 evidence pack 12 days from due date." |
-| Supply Chain (Manager) | "Carrier exception rate +14% on Route-7. Lead time slipped on 2 critical SKUs. Sourcing alternative flagged for Vendor-204." |
-| Service Ops (Field Manager) | "4 dispatch slots unassigned in NE region. 1 SLA at risk. Uptime anomaly on tower 14 resolved." |
+| Persona                                    | Morning Greeting (abridged)                                                                                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sales (Maya, AE, SaaS)                     | "Pipeline Scout ran at 6 AM. Coverage at 3.1× against 4× — 5 deals slipped, 3 going cold. CFO reply waiting on Skyline. Want me to draft the CFO reply?" |
+| CS (Sana, CSM, Healthcare)                 | "Renewal Watchdog scanned 47 accounts. Mercy Health BAA stalled 18 days at stage 4. Lisa Wong pattern matches 3 prior cases."                            |
+| RevOps (Arjun, Lead, Financial Services)   | "6 reconciliation issues pending. 4 deals slipping Q3→Q4 where Accounting has them in Q3. Forecast variance 2.3% from yesterday."                        |
+| Marketing (Lila, Content Marketer, Retail) | "Winter launch post staged in Sanity. Hero image unsigned in DAM. Last teaser pulled 1,400 organic visits — compose launch from Notion draft?"           |
+| Engineering (Tomás, EM, Manufacturing)     | "P1 incident on Helix — bulk export timing out 02:14 UTC, deploy correlation 0.83. Rollback candidate ready. Sprint burndown 4 days behind."             |
+| Finance (FP&A)                             | "ARR rollup $1.42M committed, 0.7% variance. 3 renewal forecasts missing rev-rec mapping. NetSuite delta: 4 invoices unsettled."                         |
+| HR (Nadia, HRBP, Professional Services)    | "Engagement declining 4 weeks in consulting practice. 11 flight-risk people I can defend with evidence — show me the defense?"                           |
+| Product (PM)                               | "Adoption funnel drops at step 3 (post-trial activation). 6 feature requests correlate. Beta cohort engagement +12% over cohort 1."                      |
+| Support (Manager)                          | "P0 queue clear. P1 backlog 12. SLA breach risk on 3 enterprise tickets. Deflection pattern: 'export to CSV' returning empty rows."                      |
+| Legal (Counsel)                            | "3 NDAs awaiting counter-signature >48h. 1 contract redline vs. playbook. SOC2 evidence pack 12 days from due date."                                     |
+| Supply Chain (Manager)                     | "Carrier exception rate +14% on Route-7. Lead time slipped on 2 critical SKUs. Sourcing alternative flagged for Vendor-204."                             |
+| Service Ops (Field Manager)                | "4 dispatch slots unassigned in NE region. 1 SLA at risk. Uptime anomaly on tower 14 resolved."                                                          |
 
 **Invariant:** Every greeting is grounded in the Spine, sourced from canonical state, and acted on through the Capability Fabric. **No fabrication.** If Twin cannot defend a greeting (insufficient Spine data, no connector activity in 24h), it says so honestly.
 
@@ -972,10 +975,10 @@ Each persona-shaped greeting contains four parts:
 
 ### Two Distinct Behaviours
 
-| Behaviour | OODA? | Why |
-|---|---|---|
-| **L1 data load — Spine → workbench** | ❌ **No OODA** — mechanical pipeline certainty | Data is canonically known; the Pipeline handles it deterministically |
-| **L1 AI on loaded data — observing the entity the user is looking at** | ✅ **OODA** — proactive agent | Decisions under uncertainty require agent reasoning |
+| Behaviour                                                              | OODA?                                          | Why                                                                  |
+| ---------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
+| **L1 data load — Spine → workbench**                                   | ❌ **No OODA** — mechanical pipeline certainty | Data is canonically known; the Pipeline handles it deterministically |
+| **L1 AI on loaded data — observing the entity the user is looking at** | ✅ **OODA** — proactive agent                  | Decisions under uncertainty require agent reasoning                  |
 
 ### L1 Data Load Path (No OODA)
 
@@ -1020,13 +1023,13 @@ Act       — engine proposes. The user (or governance gate) decides.
 
 ### L2 — Intelligence Overlay (Observe + Orient, no LLM required, cached)
 
-| L2 Element | OODA Phase | Source |
-|---|---|---|
-| Signals (anomalies, risks, missing-activity) | Observe | Connector-sync delta + S6 intelligence scans Spine |
-| Insights (synthesized observations) | Orient | Pattern matching against historical data + Twin-promoted playbooks |
-| Think traces (hypothesis candidates) | Orient | L4 memory recall against current entity context |
-| Context (assembled entity view) | Orient | S9 Continuity Bridge assembly |
-| Evidence ribbons | Orient | Source citations: "via Salesforce", "via Zendesk", "via Memory 3 weeks ago" |
+| L2 Element                                   | OODA Phase | Source                                                                      |
+| -------------------------------------------- | ---------- | --------------------------------------------------------------------------- |
+| Signals (anomalies, risks, missing-activity) | Observe    | Connector-sync delta + S6 intelligence scans Spine                          |
+| Insights (synthesized observations)          | Orient     | Pattern matching against historical data + Twin-promoted playbooks          |
+| Think traces (hypothesis candidates)         | Orient     | L4 memory recall against current entity context                             |
+| Context (assembled entity view)              | Orient     | S9 Continuity Bridge assembly                                               |
+| Evidence ribbons                             | Orient     | Source citations: "via Salesforce", "via Zendesk", "via Memory 3 weeks ago" |
 
 **L2 is read-heavy. No mutations. No proposals fired.** A user can promote an L2 insight to L3 Twin proposal — that transitions into the full Decide → Act OODA loop.
 
@@ -1066,12 +1069,12 @@ N --> O[Propose with confidence + evidence + alternatives]
 
 ### Per-Persona Twin Grammar (Same Pipeline, Persona Inputs)
 
-| Persona | aiSearch sources | conversationalSearch | mcpSearch | Eng intent? | DO warm | Learned Profile |
-|---|---|---|---|---|---|---|
-| Maya (Sales/AE) | CRM field schema, deal-stage playbooks | Last 14d of her chat sessions | SFDC, HubSpot, Slack, Gmail, Calendar | No | Her last 10 | "Terse. Action-oriented. Inline next step. No preamble." |
-| Sana (CS/Health) | BAA playbooks, healthcare compliance notes | Last 21d of her chat + customer threads | Gainsight, Zendesk, Notion, Slack, CertifyMD | No | Her last 10 | "Case-law-style. Cited evidence. One decision. High caution near PHI." |
-| Tomás (Eng/Mfg) | incident-pattern notes, post-mortems | Last 14d of his chats + Slack on-call | Jira, PagerDuty, GitHub, Datadog | **Yes** | His last 10 | "Tactical. Time-stamped. Action + rollback + verification." |
-| Nadia (HR/ProServ) | flight-risk playbooks, comp edge patterns | Last 30d (governance-scoped) | Workday, Lattice, survey vendor | No | Her last 10 | "High-censorship. Compact. 0.94+ confidence only." |
+| Persona            | aiSearch sources                           | conversationalSearch                    | mcpSearch                                    | Eng intent? | DO warm     | Learned Profile                                                        |
+| ------------------ | ------------------------------------------ | --------------------------------------- | -------------------------------------------- | ----------- | ----------- | ---------------------------------------------------------------------- |
+| Maya (Sales/AE)    | CRM field schema, deal-stage playbooks     | Last 14d of her chat sessions           | SFDC, HubSpot, Slack, Gmail, Calendar        | No          | Her last 10 | "Terse. Action-oriented. Inline next step. No preamble."               |
+| Sana (CS/Health)   | BAA playbooks, healthcare compliance notes | Last 21d of her chat + customer threads | Gainsight, Zendesk, Notion, Slack, CertifyMD | No          | Her last 10 | "Case-law-style. Cited evidence. One decision. High caution near PHI." |
+| Tomás (Eng/Mfg)    | incident-pattern notes, post-mortems       | Last 14d of his chats + Slack on-call   | Jira, PagerDuty, GitHub, Datadog             | **Yes**     | His last 10 | "Tactical. Time-stamped. Action + rollback + verification."            |
+| Nadia (HR/ProServ) | flight-risk playbooks, comp edge patterns  | Last 30d (governance-scoped)            | Workday, Lattice, survey vendor              | No          | Her last 10 | "High-censorship. Compact. 0.94+ confidence only."                     |
 
 **Same Twin engine, persona-shaped hydration, persona-shaped grammar, persona-shaped governance.** That is the careful consolidation.
 
@@ -1079,11 +1082,11 @@ N --> O[Propose with confidence + evidence + alternatives]
 
 Even at high confidence, Twin does **not** execute:
 
-| Confidence | Posture |
-|---|---|
-| ≥ 0.85 | Auto-approve (low-risk entities) or surface with one-click approve (medium-risk) |
-| 0.70–0.85 | Surface on My Desk — human reviews |
-| < 0.70 | Discarded |
+| Confidence | Posture                                                                          |
+| ---------- | -------------------------------------------------------------------------------- |
+| ≥ 0.85     | Auto-approve (low-risk entities) or surface with one-click approve (medium-risk) |
+| 0.70–0.85  | Surface on My Desk — human reviews                                               |
+| < 0.70     | Discarded                                                                        |
 
 The Twin is a reasoning layer that **proposes**. **The human is the decider.** Approval is midprocess, before execution. Tokens mint-bound to tenant + action + scope + confidence + sync mode. Audit-trail mandatory.
 
@@ -1164,12 +1167,12 @@ Continuity (Meaning Layer)             ← MEMORY LIVES HERE
 
 Same component, persona-shaped data:
 
-| Persona | L4 Surface Content |
-|---|---|
+| Persona      | L4 Surface Content                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | Maya (Sales) | Sales playbooks (negotiation tactics, security-questionnaire patterns, technical-blocker recovery), sales SOPs, CRM links |
-| Sana (CS) | Renewal motion playbooks, BAA patterns, QBR templates, healthcare compliance guardrails |
-| Tomás (Eng) | Incident post-mortems, deploy-window playbooks, on-call rotation SOPs |
-| Nadia (HR) | Flight-risk playbooks, comp-band edge cases, engagement-survey interpretation |
+| Sana (CS)    | Renewal motion playbooks, BAA patterns, QBR templates, healthcare compliance guardrails                                   |
+| Tomás (Eng)  | Incident post-mortems, deploy-window playbooks, on-call rotation SOPs                                                     |
+| Nadia (HR)   | Flight-risk playbooks, comp-band edge cases, engagement-survey interpretation                                             |
 
 **Twins surface ON the Knowledge Layer. Memory writes INTO the Intake layer. Promotion Queue catches what rises. Knowledge layer stores what stays.**
 
@@ -1179,16 +1182,16 @@ Same component, persona-shaped data:
 
 ### What the Brainstorming Layer Is
 
-The Brainstorming Layer is the **Twin Memory** layer — cognitive working memory holding **conversational AI chat data**. It is the *raw material* from which Organizational Memory is built.
+The Brainstorming Layer is the **Twin Memory** layer — cognitive working memory holding **conversational AI chat data**. It is the _raw material_ from which Organizational Memory is built.
 
 ### What Sits Per Persona
 
-| Persona | Brainstorming Contents |
-|---|---|
-| Maya | ChatGPT/Claude conversations about her deals, Airtable notes, Slack thread participation |
-| Sana | Claude conversations about customer escalations, Notion QBR outlines, Zendesk ticket analysis chats |
-| Lila | Perplexity research queries, Notion drafts annotated through Twin, Slack brand channel conversations |
-| Nadia | People-confidential conversations with Twin or via email — *all governed*: Triage is hit first, only non-PHI pattern fragments survive, only with approval do they shape persona memory |
+| Persona | Brainstorming Contents                                                                                                                                                                  |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Maya    | ChatGPT/Claude conversations about her deals, Airtable notes, Slack thread participation                                                                                                |
+| Sana    | Claude conversations about customer escalations, Notion QBR outlines, Zendesk ticket analysis chats                                                                                     |
+| Lila    | Perplexity research queries, Notion drafts annotated through Twin, Slack brand channel conversations                                                                                    |
+| Nadia   | People-confidential conversations with Twin or via email — _all governed_: Triage is hit first, only non-PHI pattern fragments survive, only with approval do they shape persona memory |
 
 ### Flow Per Twin Chat Session
 
@@ -1228,7 +1231,7 @@ warm-turns DO SQLite                  emitTriageInput(intent + message + propose
 ### Why It Is Essential, Persona-Distinct
 
 - **Without the Brainstorming Layer**, every Twin chat is ephemeral.
-- **With it**, every chat is an observation candidate that *may* become a knowledge artifact that *will* serve the whole tenant.
+- **With it**, every chat is an observation candidate that _may_ become a knowledge artifact that _will_ serve the whole tenant.
 - **Without the Brainstorming Layer**, IntegrateWise is a great AI assistant.
 - **With it**, IntegrateWise is an AI assistant that **builds the company's own institutional intelligence from its actual work**.
 
@@ -1266,7 +1269,7 @@ Message {
 
 **Maya opens Twin chat, Skyline in panel:**
 
-> *"Should I move Skyline to Stage 4?"*
+> _"Should I move Skyline to Stage 4?"_
 >
 > **Twin:** "I am not sure. Here is what I have.
 > **CRM**: stage = Negotiation, last activity 8 days ago.
@@ -1275,6 +1278,7 @@ Message {
 > **Memory (my playbooks)**: You have moved 4 deals to Stage 4 in Q3. In 3/4, buyer's CFO signed off first. In the 4th, the deal slipped.
 >
 > **Recommended action (confidence 0.74)**:
+>
 > 1. Today's reply handles the CFO's deployment timeline question.
 > 2. After CFO replies, move to Stage 4 with a soft SOC 2 follow-up.
 >
@@ -1282,7 +1286,7 @@ Message {
 
 **Sana opens Twin chat, Mercy Health in panel:**
 
-> *"Should I escalate Mercy's BAA?"*
+> _"Should I escalate Mercy's BAA?"_
 >
 > **Twin:** "Here is what I have.
 > **Compliance**: BAA stage 4 for 18 days. Counterparty counsel = Lisa Wong.
@@ -1298,17 +1302,17 @@ Message {
 
 ### What Was Eroded in Later Builds, and How to Restore It
 
-| Original Vision | Erosion | Restoration |
-|---|---|---|
-| Twin greets proactively with overnight brief per department | ✅ Greeting scaffolding intact (12 entries) but content is mock | Wire live reads from Spine + Connector Hub last-sync state |
-| Every answer has sources cited | ✅ `EvidenceSource[]` type + render | Connect `evidence` to live connector fetch timestamps + journal entries |
-| Proposals embedded in chat | ✅ `actions[]` array on messages | Wire to `proposal-service` + Capability Fabric invocation |
-| Entity snapshots inline | ✅ `EntitySnapshot` render | Connect to D1 entity reads through canonical entity-type-to-table map |
-| Memory refs visible | ✅ `memoryRefs` + `memoryCommit` | Connect to Memory layer L7 + Triage per-message |
-| Source-grounded "via GitHub / via Salesforce" | ✅ Panel component renders | Connect to real connector sync status indicators |
-| Confidence shown, not hidden | ✅ `confidence: 0.86%` rendering | Connect to live AI inference calibration |
-| One-action-at-a-time, actionable | ✅ Recommendation + chips | Connect to Capability Fabric persona-aware chips |
-| User approves before any execution | ✅ Approve button → Bench | Wire to L7 governance token minting + audit |
+| Original Vision                                             | Erosion                                                         | Restoration                                                             |
+| ----------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Twin greets proactively with overnight brief per department | ✅ Greeting scaffolding intact (12 entries) but content is mock | Wire live reads from Spine + Connector Hub last-sync state              |
+| Every answer has sources cited                              | ✅ `EvidenceSource[]` type + render                             | Connect `evidence` to live connector fetch timestamps + journal entries |
+| Proposals embedded in chat                                  | ✅ `actions[]` array on messages                                | Wire to `proposal-service` + Capability Fabric invocation               |
+| Entity snapshots inline                                     | ✅ `EntitySnapshot` render                                      | Connect to D1 entity reads through canonical entity-type-to-table map   |
+| Memory refs visible                                         | ✅ `memoryRefs` + `memoryCommit`                                | Connect to Memory layer L7 + Triage per-message                         |
+| Source-grounded "via GitHub / via Salesforce"               | ✅ Panel component renders                                      | Connect to real connector sync status indicators                        |
+| Confidence shown, not hidden                                | ✅ `confidence: 0.86%` rendering                                | Connect to live AI inference calibration                                |
+| One-action-at-a-time, actionable                            | ✅ Recommendation + chips                                       | Connect to Capability Fabric persona-aware chips                        |
+| User approves before any execution                          | ✅ Approve button → Bench                                       | Wire to L7 governance token minting + audit                             |
 
 **The architecture, components, types, render code — all intact. The live data binding is the work.** That binding is the difference between IntegrateWise as a product and IntegrateWise as a demo.
 
@@ -1343,71 +1347,71 @@ Mobile (L1)           — touch-target capability button
 
 ### Three Sync Modes Per Capability
 
-| Mode | Behaviour | Default for |
-|---|---|---|
-| **Soft sync (write staging)** | User acts in workbench → Spine written atomically → Connector Hub enqueues downstream → background worker reconciles to source tool. User sees result in seconds. Tool sees change when its adapter ticks. | Healthcare compliance entities, finance audit-trail entities, HR people records — latency-insensitive, mutability-sensitive |
-| **Real sync (write-through)** | User acts → Spine written atomically AND source tool called via connector adapter → both succeed → commit logged. Failure triggers rollback + audit. | Daily-use mutations (Sales activities, support tickets, message sends) where "I acted, it should be live now" is the user expectation |
-| **Propose → Approve → Execute (Twin governance)** | Twin proposes → user approves → governance token minted → Spine AND source tool written in same transaction → audit-trail logged | High-stakes mutations (mark at-risk, change ownership, fire rollback, change comp band) |
+| Mode                                              | Behaviour                                                                                                                                                                                                  | Default for                                                                                                                           |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Soft sync (write staging)**                     | User acts in workbench → Spine written atomically → Connector Hub enqueues downstream → background worker reconciles to source tool. User sees result in seconds. Tool sees change when its adapter ticks. | Healthcare compliance entities, finance audit-trail entities, HR people records — latency-insensitive, mutability-sensitive           |
+| **Real sync (write-through)**                     | User acts → Spine written atomically AND source tool called via connector adapter → both succeed → commit logged. Failure triggers rollback + audit.                                                       | Daily-use mutations (Sales activities, support tickets, message sends) where "I acted, it should be live now" is the user expectation |
+| **Propose → Approve → Execute (Twin governance)** | Twin proposes → user approves → governance token minted → Spine AND source tool written in same transaction → audit-trail logged                                                                           | High-stakes mutations (mark at-risk, change ownership, fire rollback, change comp band)                                               |
 
 **The user's IT sets the per-capability default sync mode during onboarding, not per-action in the moment.** Persona defaults pre-configured:
 
-| Persona | Soft | Real | Propose |
-|---|---|---|---|
-| Sales | SFDC writes | Activity logs | "mark at-risk", "remove from forecast" |
-| CS (Healthcare) | HIPAA-adjacent entities (BAA, PHI) | Routine CS updates | "mark renewal risk" |
-| HR | Comp band updates | Skip-level calendar updates | Any "mark flight risk" |
-| Eng | Sprint status writes | Incident acknowledgment | Rollbacks, post-window deploys |
+| Persona         | Soft                               | Real                        | Propose                                |
+| --------------- | ---------------------------------- | --------------------------- | -------------------------------------- |
+| Sales           | SFDC writes                        | Activity logs               | "mark at-risk", "remove from forecast" |
+| CS (Healthcare) | HIPAA-adjacent entities (BAA, PHI) | Routine CS updates          | "mark renewal risk"                    |
+| HR              | Comp band updates                  | Skip-level calendar updates | Any "mark flight risk"                 |
+| Eng             | Sprint status writes               | Incident acknowledgment     | Rollbacks, post-window deploys         |
 
 ### Example Capabilities and Their Workbench Surfaces
 
-| Capability | Surface | Sync Mode | Persona |
-|---|---|---|---|
-| `mark_lead_active` | Sale entity card | Soft sync to CRM | Sales |
-| `view_contact` | Contact card | Read; no mutation | All |
-| `update_field` | Field-level edit on any entity | Soft sync default | Persona-shaped |
-| `log_activity` | Activity timeline chip | Real sync | Sales, CS, HR |
-| `draft_outreach` | Outreach chip | Twin proposes; soft-send to email | Sales, CS |
-| `schedule_call` | Calendar chip | Real sync to Calendar | Sales, CS, HR |
-| `mark_renewal_risk` | Renewal card chip | Propose-gate (≥ 0.85) | CS, RevOps |
-| `update_health_score` | Health tile | Soft sync external CRM | CS |
-| `schedule_blog_post` | Website Manager chip | Composed; brand gate; atomic | Marketing |
-| `swap_image` | Asset Library → page ref | Real sync to CMS + DAM | Marketing |
-| `mark_campaign_active` | Campaign chip | Real sync UTM + CRM | Marketing |
-| `acknowledge_incident` | Incident timeline | Real sync (latency-sensitive) | Eng |
-| `pre_draft_rollback` | Incident chip | Propose-gate | Eng |
-| `schedule_post_mortem` | Incident chip | Real sync Calendar + Notion | Eng |
-| `mark_person_flight_risk` | Person card chip | Propose-gate + governance | HR |
-| `update_comp_band_edge` | Person card chip | Propose-gate + multi-approval | HR |
-| `schedule_skip_level` | Person card chip | Real sync Calendar | HR |
-| `update_pipeline_coverage` | Pipeline chip | Twin computes; soft-sync forecast | RevOps |
-| `flag_reconciliation_delta` | Pipeline chip | Propose-gate (cross-team) | RevOps |
-| `close_invoice` | Invoice chip | Real sync NetSuite/Stripe | Finance |
-| `sign_contract` | Contract chip | Propose-gate + e-signature | Legal |
+| Capability                  | Surface                        | Sync Mode                         | Persona        |
+| --------------------------- | ------------------------------ | --------------------------------- | -------------- |
+| `mark_lead_active`          | Sale entity card               | Soft sync to CRM                  | Sales          |
+| `view_contact`              | Contact card                   | Read; no mutation                 | All            |
+| `update_field`              | Field-level edit on any entity | Soft sync default                 | Persona-shaped |
+| `log_activity`              | Activity timeline chip         | Real sync                         | Sales, CS, HR  |
+| `draft_outreach`            | Outreach chip                  | Twin proposes; soft-send to email | Sales, CS      |
+| `schedule_call`             | Calendar chip                  | Real sync to Calendar             | Sales, CS, HR  |
+| `mark_renewal_risk`         | Renewal card chip              | Propose-gate (≥ 0.85)             | CS, RevOps     |
+| `update_health_score`       | Health tile                    | Soft sync external CRM            | CS             |
+| `schedule_blog_post`        | Website Manager chip           | Composed; brand gate; atomic      | Marketing      |
+| `swap_image`                | Asset Library → page ref       | Real sync to CMS + DAM            | Marketing      |
+| `mark_campaign_active`      | Campaign chip                  | Real sync UTM + CRM               | Marketing      |
+| `acknowledge_incident`      | Incident timeline              | Real sync (latency-sensitive)     | Eng            |
+| `pre_draft_rollback`        | Incident chip                  | Propose-gate                      | Eng            |
+| `schedule_post_mortem`      | Incident chip                  | Real sync Calendar + Notion       | Eng            |
+| `mark_person_flight_risk`   | Person card chip               | Propose-gate + governance         | HR             |
+| `update_comp_band_edge`     | Person card chip               | Propose-gate + multi-approval     | HR             |
+| `schedule_skip_level`       | Person card chip               | Real sync Calendar                | HR             |
+| `update_pipeline_coverage`  | Pipeline chip                  | Twin computes; soft-sync forecast | RevOps         |
+| `flag_reconciliation_delta` | Pipeline chip                  | Propose-gate (cross-team)         | RevOps         |
+| `close_invoice`             | Invoice chip                   | Real sync NetSuite/Stripe         | Finance        |
+| `sign_contract`             | Contract chip                  | Propose-gate + e-signature        | Legal          |
 
 ### Cross-Tool Field Composition — The Website Manager (Canonical Example)
 
 The Website Manager is **the canonical demonstration of cross-tool field fusion inside one workbench surface**. From the doctrine:
 
-> *"Website manager should be a point where it shows the number of user visits, the blog content, linking the content, images, and so multiple."*
+> _"Website manager should be a point where it shows the number of user visits, the blog content, linking the content, images, and so multiple."_
 
 One Persona (Lila / Marketing × Retail / Commerce). One workbench surface. **Five tools' canonical state fused**, governed by the same Twin, capable of one-click inline actions.
 
-| Surface Tile | Composed From |
-|---|---|
-| **Total Pages** | Sanity / Contentful + WordPress schema |
-| **Monthly Visitors** | Cloudflare Analytics + Plausible |
-| **SEO Health** | Ahrefs / Semrush + Search Console |
-| **Uptime** | StatusCake + Cloudflare health checks |
-| **Traffic Chart** | GA4 + Plausible + UTM tools |
-| **Core Web Vitals** | PageSpeed + Search Console (LCP/FID/CLS with thresholds) |
-| **Device Breakdown** | GA4 + Plausible (Desktop/Mobile/Tablet %) |
-| **Traffic Sources** | Analytics + UTM (Organic/Direct/Social/Referral/Paid) |
-| **SEO Issues** | Search Console + Semrush crawl (type/message/severity/fix-it link) |
-| **Top Pages** | Sanity CMS + GA4 (title, path, traffic, status, "Edit" chip) |
-| **Recent Edits** | Sanity + Ghost + Webflow (page, action, author, time) |
-| **Posts List** | Notion drafts + Sanity published + Ghost scheduled (title, status, view count, comments, SEO score) |
-| **Asset Library** | ImageKit / DAM / Cloudinary (image/video/document, dimensions, "Used in N pages") |
-| **Campaigns** | Marketo / HubSpot + GA4 + Plausible (active, attribution, conversion) |
+| Surface Tile         | Composed From                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| **Total Pages**      | Sanity / Contentful + WordPress schema                                                              |
+| **Monthly Visitors** | Cloudflare Analytics + Plausible                                                                    |
+| **SEO Health**       | Ahrefs / Semrush + Search Console                                                                   |
+| **Uptime**           | StatusCake + Cloudflare health checks                                                               |
+| **Traffic Chart**    | GA4 + Plausible + UTM tools                                                                         |
+| **Core Web Vitals**  | PageSpeed + Search Console (LCP/FID/CLS with thresholds)                                            |
+| **Device Breakdown** | GA4 + Plausible (Desktop/Mobile/Tablet %)                                                           |
+| **Traffic Sources**  | Analytics + UTM (Organic/Direct/Social/Referral/Paid)                                               |
+| **SEO Issues**       | Search Console + Semrush crawl (type/message/severity/fix-it link)                                  |
+| **Top Pages**        | Sanity CMS + GA4 (title, path, traffic, status, "Edit" chip)                                        |
+| **Recent Edits**     | Sanity + Ghost + Webflow (page, action, author, time)                                               |
+| **Posts List**       | Notion drafts + Sanity published + Ghost scheduled (title, status, view count, comments, SEO score) |
+| **Asset Library**    | ImageKit / DAM / Cloudinary (image/video/document, dimensions, "Used in N pages")                   |
+| **Campaigns**        | Marketo / HubSpot + GA4 + Plausible (active, attribution, conversion)                               |
 
 ### The `schedule_blog_post` Capability — Composed Invocation
 

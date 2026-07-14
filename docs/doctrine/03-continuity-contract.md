@@ -12,27 +12,27 @@ The Workbench publishes typed references to work. The platform resolves authorit
 
 Every cross-boundary exchange carries a `ContextBoundary` with these fields:
 
-| Field | Requirement |
-| --- | --- |
-| `subject` | The accountable human or service principal whose work is being represented. |
-| `source` | The verified system or participant supplying a projection. |
-| `target` | The verified human, tool, application, or agent receiving it. |
-| `scope` | Explicit work, entity, record class, and field/evidence limits. |
-| `purpose` | A declared use such as orient, prepare, decide, relay, or delegate. |
-| `permissions` | Read, write, propose, execute, and/or share rights; no implied escalation. |
-| `policyRefs` | The policy and authority decisions applied to the exchange. |
-| `expiry` | A bounded validity time and revocation point. |
+| Field         | Requirement                                                                 |
+| ------------- | --------------------------------------------------------------------------- |
+| `subject`     | The accountable human or service principal whose work is being represented. |
+| `source`      | The verified system or participant supplying a projection.                  |
+| `target`      | The verified human, tool, application, or agent receiving it.               |
+| `scope`       | Explicit work, entity, record class, and field/evidence limits.             |
+| `purpose`     | A declared use such as orient, prepare, decide, relay, or delegate.         |
+| `permissions` | Read, write, propose, execute, and/or share rights; no implied escalation.  |
+| `policyRefs`  | The policy and authority decisions applied to the exchange.                 |
+| `expiry`      | A bounded validity time and revocation point.                               |
 
 The sender may request a boundary. The platform establishes it from verified identity and policy. Client-provided tenant, user, role, and authority claims are never authoritative.
 
 ## Exchange modes
 
-| Mode | Typical participants | Allowed result |
-| --- | --- | --- |
-| `CONTEXT_SHARE` | Human ↔ AI, Tool ↔ Tool, Agent ↔ Agent | A minimum-necessary read projection for a stated purpose. |
-| `STATE_RELAY` | Tool ↔ Tool or Human ↔ Tool | Canonical state changes, identifiers, version/provenance, and evidence references. |
-| `AGENT_HANDOFF` | Agent ↔ Agent | Bounded outcome, evidence references, open questions, and next-state; never private reasoning. |
-| `ACTION_DELEGATION` | Human ↔ AI/Agent or Tool ↔ Agent | A constrained, policy-approved action intent or plan with explicit approval/execution rights. |
+| Mode                | Typical participants                   | Allowed result                                                                                 |
+| ------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `CONTEXT_SHARE`     | Human ↔ AI, Tool ↔ Tool, Agent ↔ Agent | A minimum-necessary read projection for a stated purpose.                                      |
+| `STATE_RELAY`       | Tool ↔ Tool or Human ↔ Tool            | Canonical state changes, identifiers, version/provenance, and evidence references.             |
+| `AGENT_HANDOFF`     | Agent ↔ Agent                          | Bounded outcome, evidence references, open questions, and next-state; never private reasoning. |
+| `ACTION_DELEGATION` | Human ↔ AI/Agent or Tool ↔ Agent       | A constrained, policy-approved action intent or plan with explicit approval/execution rights.  |
 
 ### Participant rules
 

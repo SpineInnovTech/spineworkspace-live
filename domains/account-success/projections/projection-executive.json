@@ -5,11 +5,38 @@
   "target_roles": ["executive", "admin", "cs_lead"],
   "spine_entities": {
     "include": ["account", "organization", "contract", "subscription"],
-    "exclude": ["person", "deployment", "integration", "environment", "product", "meeting", "task", "objective", "initiative"]
+    "exclude": [
+      "person",
+      "deployment",
+      "integration",
+      "environment",
+      "product",
+      "meeting",
+      "task",
+      "objective",
+      "initiative"
+    ]
   },
   "memory_types": {
     "include": ["health", "risk", "forecast", "revenue", "business_context"],
-    "exclude": ["engagement", "timeline", "insights", "recommendations", "sentiment", "signals", "usage", "architecture_assessment", "technical_debt", "stakeholder_intelligence", "evidence", "cases", "errors", "incidents", "sla", "milestones"]
+    "exclude": [
+      "engagement",
+      "timeline",
+      "insights",
+      "recommendations",
+      "sentiment",
+      "signals",
+      "usage",
+      "architecture_assessment",
+      "technical_debt",
+      "stakeholder_intelligence",
+      "evidence",
+      "cases",
+      "errors",
+      "incidents",
+      "sla",
+      "milestones"
+    ]
   },
   "relationship_depth": {
     "direct": 1,
@@ -37,8 +64,23 @@
   },
   "entity_360": {
     "account": {
-      "tabs": ["overview", "health", "contracts", "subscriptions", "forecast", "risks", "business_context"],
-      "metrics": ["health_score", "arr_usd", "total_contract_value", "days_to_renewal", "risk_score", "forecasted_arr"]
+      "tabs": [
+        "overview",
+        "health",
+        "contracts",
+        "subscriptions",
+        "forecast",
+        "risks",
+        "business_context"
+      ],
+      "metrics": [
+        "health_score",
+        "arr_usd",
+        "total_contract_value",
+        "days_to_renewal",
+        "risk_score",
+        "forecasted_arr"
+      ]
     }
   }
 }

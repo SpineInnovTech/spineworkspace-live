@@ -3,6 +3,7 @@
 This page summarizes deployment-relevant facts for operators and partners integrating with IntegrateWise.
 
 For canonical detail, see:
+
 - `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`
 - `docs/ops/RUNTIME_TOPOLOGY.md`
@@ -18,6 +19,7 @@ For canonical detail, see:
 ## Environment separation
 
 Treat these environments as independent:
+
 - local development
 - preview
 - production
@@ -27,6 +29,7 @@ Configuration, secrets, feature flags, tenant policy, and runtime bindings diffe
 ## Service ownership
 
 Operators should keep clear ownership across:
+
 - gateway: entry, auth, API surface
 - pipeline: ingestion, normalization, Spine hydration
 - connector: connection lifecycle and transport adapters
@@ -47,6 +50,7 @@ Do not redeploy services in isolation when schema, contract, or governance chang
 ## Rollback and recovery
 
 Deployment rollback is environment-specific. Operators should:
+
 - validate affected migrations or schema changes before promotion
 - confirm provider adapter compatibility after deployment changes
 - review feature policy and tenant policy after runtime configuration updates
@@ -57,6 +61,7 @@ For step-by-step rollback behavior, use the internal deployment runbook rather t
 ## Observability after deployment
 
 After deployment, verify:
+
 - gateway health and auth behavior
 - connector registration and provider health
 - ingestion pipeline latency and backpressure behavior

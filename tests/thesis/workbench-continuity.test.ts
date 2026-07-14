@@ -57,10 +57,13 @@ describe("Thesis 4: Workbench Continuity", () => {
         adapter_target: "json",
         action: { kind: "update_status", target: "hubspot.deal", params: { stage: "closed_won" } },
         evidence: [{ fact_id: "fact-001", confidence: 0.95 }],
-        success_criteria: [{ id: "sc-1", description: "Deal stage = closed_won in HubSpot", verifiable: true }],
+        success_criteria: [
+          { id: "sc-1", description: "Deal stage = closed_won in HubSpot", verifiable: true },
+        ],
         governance_stamp: {
           decision_id: "770e8400-e29b-41d4-a716-446655440002",
-          policy_id: "standard", approver: "user-admin",
+          policy_id: "standard",
+          approver: "user-admin",
           decided_at: "2026-06-19T12:00:00.000Z",
           audit_id: "880e8400-e29b-41d4-a716-446655440003",
         },
@@ -93,10 +96,13 @@ describe("Thesis 4: Workbench Continuity", () => {
           params: { title: "Follow up with Acme Corp", assignee: "user-1", due: "2026-06-22" },
         },
         evidence: [{ fact_id: "fact-deal-won", confidence: 1.0 }],
-        success_criteria: [{ id: "sc-1", description: "Jira issue created with correct fields", verifiable: true }],
+        success_criteria: [
+          { id: "sc-1", description: "Jira issue created with correct fields", verifiable: true },
+        ],
         governance_stamp: {
           decision_id: "770e8400-e29b-41d4-a716-446655440012",
-          policy_id: "standard", approver: "user-admin",
+          policy_id: "standard",
+          approver: "user-admin",
           decided_at: "2026-06-19T12:05:00.000Z",
           audit_id: "880e8400-e29b-41d4-a716-446655440013",
         },
@@ -121,10 +127,13 @@ describe("Thesis 4: Workbench Continuity", () => {
           params: { ticket_id: "ZD-456", priority: "urgent", reason: "Revenue impact" },
         },
         evidence: [{ fact_id: "fact-renewal-risk" }],
-        success_criteria: [{ id: "sc-1", description: "Ticket priority = urgent in Zendesk", verifiable: true }],
+        success_criteria: [
+          { id: "sc-1", description: "Ticket priority = urgent in Zendesk", verifiable: true },
+        ],
         governance_stamp: {
           decision_id: "770e8400-e29b-41d4-a716-446655440022",
-          policy_id: "standard", approver: "user-admin",
+          policy_id: "standard",
+          approver: "user-admin",
           decided_at: "2026-06-19T12:10:00.000Z",
           audit_id: "880e8400-e29b-41d4-a716-446655440023",
         },
@@ -176,10 +185,13 @@ describe("Thesis 4: Workbench Continuity", () => {
           params: { channel: "sales-team", message: "Acme deal closed! Follow-up task created." },
         },
         evidence: [{ fact_id: "fact-deal-won" }],
-        success_criteria: [{ id: "sc-1", description: "Message posted to sales-team channel", verifiable: true }],
+        success_criteria: [
+          { id: "sc-1", description: "Message posted to sales-team channel", verifiable: true },
+        ],
         governance_stamp: {
           decision_id: "770e8400-e29b-41d4-a716-446655440032",
-          policy_id: "auto-approve-notifications", approver: "system",
+          policy_id: "auto-approve-notifications",
+          approver: "system",
           decided_at: "2026-06-19T12:15:00.000Z",
           audit_id: "880e8400-e29b-41d4-a716-446655440033",
         },

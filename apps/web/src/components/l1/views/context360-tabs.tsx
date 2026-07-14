@@ -107,9 +107,7 @@ function TabLoadingIndicator({ tab }: { tab: Context360Tab }) {
   return (
     <div className="flex items-center justify-center py-12">
       <Loader2 className="w-5 h-5 animate-spin text-violet-500 mr-2" />
-      <span className="text-sm text-muted-foreground">
-        Loading {tab}...
-      </span>
+      <span className="text-sm text-muted-foreground">Loading {tab}...</span>
     </div>
   );
 }
@@ -135,7 +133,11 @@ export function Context360Tabs({
   }, [contextType, activeTab, availableTabs, onTabChange]);
 
   return (
-    <Tabs value={activeTab} onValueChange={(v) => onTabChange(v as Context360Tab)} className={className}>
+    <Tabs
+      value={activeTab}
+      onValueChange={(v) => onTabChange(v as Context360Tab)}
+      className={className}
+    >
       <TabsList className="h-auto flex-wrap gap-1 bg-transparent p-0 justify-start">
         {availableTabs.map((tab) => {
           const count = tabCounts[tab.id];
@@ -155,9 +157,7 @@ export function Context360Tabs({
               {count !== undefined && count > 0 && (
                 <span className="ml-1 text-[10px] opacity-60">{count}</span>
               )}
-              {isLoading && (
-                <Loader2 className="w-3 h-3 animate-spin ml-1 opacity-50" />
-              )}
+              {isLoading && <Loader2 className="w-3 h-3 animate-spin ml-1 opacity-50" />}
             </TabsTrigger>
           );
         })}
@@ -165,11 +165,7 @@ export function Context360Tabs({
 
       {availableTabs.map((tab) => (
         <TabsContent key={tab.id} value={tab.id}>
-          {loadingTabs.includes(tab.id) ? (
-            <TabLoadingIndicator tab={tab.id} />
-          ) : (
-            children
-          )}
+          {loadingTabs.includes(tab.id) ? <TabLoadingIndicator tab={tab.id} /> : children}
         </TabsContent>
       ))}
     </Tabs>

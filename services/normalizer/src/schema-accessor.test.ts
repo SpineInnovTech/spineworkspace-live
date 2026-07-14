@@ -6,8 +6,12 @@ function createTestAccessor() {
     extractFields: () => [],
     filterEntityType: () => true,
     validateField: () => null,
-    async resolveSchema() { return {} as ResolvedSchema; },
-    async getCachedSchema() { return null; },
+    async resolveSchema() {
+      return {} as ResolvedSchema;
+    },
+    async getCachedSchema() {
+      return null;
+    },
   } as unknown as SchemaAccessor;
 }
 

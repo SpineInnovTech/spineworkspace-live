@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import useSWR from "swr"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import { useState } from "react";
+import useSWR from "swr";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Briefcase,
   TrendingUp,
@@ -18,9 +18,9 @@ import {
   Filter,
   ArrowRight,
   ShoppingCart,
-} from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import Link from "next/link"
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 
 const tierConfig = [
   {
@@ -65,31 +65,32 @@ const tierConfig = [
     color: "bg-teal-500",
     lightColor: "bg-teal-50 text-teal-700 border-teal-200",
   },
-]
+];
 
 const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("services").select("*").order("tier").order("name")
-  if (error) throw error
-  return data
-}
+  const supabase = createClient();
+  const { data, error } = await supabase.from("services").select("*").order("tier").order("name");
+  if (error) throw error;
+  return data;
+};
 
 export function ServicesView() {
-  const { data: services, isLoading } = useSWR("services", fetcher)
-  const [selectedTier, setSelectedTier] = useState<number | null>(null)
-  const [search, setSearch] = useState("")
+  const { data: services, isLoading } = useSWR("services", fetcher);
+  const [selectedTier, setSelectedTier] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
 
   const filteredServices = services?.filter((s: any) => {
     const matchesSearch =
-      s.name.toLowerCase().includes(search.toLowerCase()) || s.description?.toLowerCase().includes(search.toLowerCase())
-    const matchesTier = !selectedTier || s.tier === selectedTier
-    return matchesSearch && matchesTier
-  })
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      s.description?.toLowerCase().includes(search.toLowerCase());
+    const matchesTier = !selectedTier || s.tier === selectedTier;
+    return matchesSearch && matchesTier;
+  });
 
   const tierCounts = tierConfig.map((t) => ({
     ...t,
     count: services?.filter((s: any) => s.tier === t.id).length || 0,
-  }))
+  }));
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -130,7 +131,7 @@ export function ServicesView() {
           All ({services?.length || 0})
         </Button>
         {tierCounts.map((tier) => {
-          const Icon = tier.icon
+          const Icon = tier.icon;
           return (
             <Button
               key={tier.id}
@@ -142,7 +143,7 @@ export function ServicesView() {
               <Icon className="h-3.5 w-3.5 mr-1.5" />
               {tier.name} ({tier.count})
             </Button>
-          )
+          );
         })}
       </div>
 
@@ -156,11 +157,14 @@ export function ServicesView() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredServices?.map((service: any) => {
-            const tier = tierConfig.find((t) => t.id === service.tier)
-            const Icon = tier?.icon || Package
+            const tier = tierConfig.find((t) => t.id === service.tier);
+            const Icon = tier?.icon || Package;
 
             return (
-              <Card key={service.id} className="group hover:shadow-md transition-all border-border/50">
+              <Card
+                key={service.id}
+                className="group hover:shadow-md transition-all border-border/50"
+              >
                 <CardContent className="p-5">
                   {/* Header */}
                   <div className="flex items-start gap-3 mb-3">
@@ -178,7 +182,9 @@ export function ServicesView() {
                   </div>
 
                   {/* Description */}
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{service.description}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                    {service.description}
+                  </p>
 
                   <div className="flex items-center justify-between pt-3 border-t border-border/50">
                     <Badge variant="secondary" className="text-xs">
@@ -190,7 +196,7 @@ export function ServicesView() {
                   </div>
                 </CardContent>
               </Card>
-            )
+            );
           })}
         </div>
       )}
@@ -204,5 +210,5 @@ export function ServicesView() {
         </div>
       )}
     </div>
-  )
+  );
 }

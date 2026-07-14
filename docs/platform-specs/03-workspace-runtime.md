@@ -13,11 +13,11 @@ Hold per-workspace context, projections, module set, layout, and persistence.
 Handle workspace switching without losing Twin continuity (Continuity Bridge).
 3.2 Workspace definition
 Copyworkspace_id: wsp_abc
-tenant_id:   tnt_xyz
-type:        personal | work | business
-persona:     { department: CTX_SALES, industry: saas_tech, sub_role: AE }
-modules:     [leads, accounts, deals, signals]
-layout:      ref→ prj_layout_01
+tenant_id: tnt_xyz
+type: personal | work | business
+persona: { department: CTX_SALES, industry: saas_tech, sub_role: AE }
+modules: [leads, accounts, deals, signals]
+layout: ref→ prj_layout_01
 created_at, updated_at, archived_at
 3.3 Lifecycle
 Copyinit ──▶ bootstrapping ──▶ active ──▶ suspended ──▶ archived

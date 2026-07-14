@@ -1,6 +1,5 @@
 # GOVERNANCE
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
@@ -53,6 +52,7 @@ RUNTIME SERVICE IDENTITY
 ## 2. CURRENT RUNTIME EVIDENCE
 
 Current wrangler manifests show:
+
 - services/govern/wrangler.toml name = integratewise-govern
 
 Target runtime identity is `governance`.
@@ -66,6 +66,7 @@ Document current runtime ownership separately from target ownership. Do not decl
 Governance must not be documented as a domain user experience unless covered by the CUSTOMER_ZERO and product verification path.
 
 Governance is:
+
 - approval gating
 - request/response policy
 - evidence retention
@@ -75,11 +76,13 @@ Governance is:
 - HITL behavior
 
 Product expression of governance must be emitted through L1 Workbench grammar:
+
 - contextual intelligence surface
 - action governance gate
 - execution state update
 
 Governance is not:
+
 - backend chat
 - backend report panel
 - standalone admin product unless explicitly frozen

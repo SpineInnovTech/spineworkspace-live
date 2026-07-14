@@ -1,6 +1,5 @@
 # MCP
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
@@ -40,6 +39,7 @@ MCP is an externally authenticated protocol surface connecting AI assistants and
 ## 2. CURRENT RUNTIME BOUNDARIES
 
 Current wrangler manifests show:
+
 - services/mcp-connector exposes route `mcp.integratewise.ai`
 
 Current repo must not assume other MCP pools or secondary MCP home names unless explicitly documented in tenant/runtime evidence.
@@ -49,6 +49,7 @@ Current repo must not assume other MCP pools or secondary MCP home names unless 
 ## 3. CURRENT AUTHORIZATION STATE
 
 Reported unresolved MCP client authorization issue:
+
 - tenant: integratewise
 - client: kiro-iw
 - result: 403
@@ -76,6 +77,7 @@ MCP is not automatically the default Customer Zero backend.
 MCP is not a fallback connection for the L1 product when Gateway/projection paths are uncertain.
 
 MCP is:
+
 - an AI and tool access boundary
 - a governed discovery, capability query, and action invocation surface
 - a protocol path for authorized tenants/clients

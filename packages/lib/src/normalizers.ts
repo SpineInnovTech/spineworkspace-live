@@ -1,17 +1,17 @@
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 import type {
   SpineEvent,
   StripeWebhook,
   SlackWebhook,
   DiscordInteraction,
   NotionWebhook,
-} from '@integratewise/types';
+} from "@integratewise/types";
 
 // Normalize Stripe webhook to SpineEvent
 export function normalizeStripeEvent(event: StripeWebhook): SpineEvent {
   return {
     id: uuidv4(),
-    source: 'stripe',
+    source: "stripe",
     type: event.type,
     timestamp: new Date(event.created * 1000).toISOString(),
     payload: event.data.object,
@@ -25,7 +25,7 @@ export function normalizeStripeEvent(event: StripeWebhook): SpineEvent {
 export function normalizeSlackEvent(event: SlackWebhook): SpineEvent {
   return {
     id: uuidv4(),
-    source: 'slack',
+    source: "slack",
     type: event.type,
     timestamp: new Date().toISOString(),
     payload: event.event || {},
@@ -39,7 +39,7 @@ export function normalizeSlackEvent(event: SlackWebhook): SpineEvent {
 export function normalizeDiscordEvent(event: DiscordInteraction): SpineEvent {
   return {
     id: uuidv4(),
-    source: 'discord',
+    source: "discord",
     type: `interaction.${event.type}`,
     timestamp: new Date().toISOString(),
     payload: event.data || {},
@@ -53,7 +53,7 @@ export function normalizeDiscordEvent(event: DiscordInteraction): SpineEvent {
 export function normalizeNotionEvent(event: NotionWebhook): SpineEvent {
   return {
     id: uuidv4(),
-    source: 'notion',
+    source: "notion",
     type: event.type,
     timestamp: new Date().toISOString(),
     payload: event.data,

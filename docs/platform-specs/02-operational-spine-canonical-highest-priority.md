@@ -13,30 +13,30 @@ This is the source of truth for every other doc. Every entity, ID, lifecycle, an
 Own the canonical entity graph.
 Own the canonical timeline (event-sourced append-only).
 Own entity versioning and provenance.
-Mint canonical IDs (ent_… prefix).
+Mint canonical IDs (ent*… prefix).
 Resolve merge / conflict between Connector Deltas and proposed writes.
 Enforce soft-delete vs. hard-delete semantics.
 Serve temporal queries (“as-of” reads).
 2.2 Canonical entity graph
-CopyTenant (tnt_)
-├── Workspace (wsp_)
-│     ├── User (usr_)
-│     ├── Persona (derived from tenant_spine_config)
-│     └── Module bindings
-├── Entity (ent_)              ── typed by Entity Framework (12)
-│     ├── Attribute (typed)
-│     ├── Reference (typed)
-│     └── Lifecycle (draft|active|archived|deleted)
-├── Relationship (rel_)        ── directed, typed, attributed
-├── Timeline (tl_)             ── event-sourced
-│     └── Activity (act_)
-├── Evidence (evd_)            ── citations for any claim
-├── Signal (sig_)              ── derived from delta diffs (10)
-├── Capability (cap_)          ── declared actions (05)
-└── Memory (mem_) ── three-axis:
-├── Spine-truth     (L1)
-├── Twin-meaning    (L7 of pipeline → see 07)
-└── Knowledge-doc   (SOPs, runbooks)
+CopyTenant (tnt*)
+├── Workspace (wsp*)
+│ ├── User (usr*)
+│ ├── Persona (derived from tenant*spine_config)
+│ └── Module bindings
+├── Entity (ent*) ── typed by Entity Framework (12)
+│ ├── Attribute (typed)
+│ ├── Reference (typed)
+│ └── Lifecycle (draft|active|archived|deleted)
+├── Relationship (rel*) ── directed, typed, attributed
+├── Timeline (tl*) ── event-sourced
+│ └── Activity (act*)
+├── Evidence (evd*) ── citations for any claim
+├── Signal (sig*) ── derived from delta diffs (10)
+├── Capability (cap*) ── declared actions (05)
+└── Memory (mem*) ── three-axis:
+├── Spine-truth (L1)
+├── Twin-meaning (L7 of pipeline → see 07)
+└── Knowledge-doc (SOPs, runbooks)
 2.3 Canonical IDs
 Type-prefixed nanoid (collision-resistant, URL-safe).
 Tenants carry tnt_id; workspaces scoped under tenant with wsp_id.
@@ -44,12 +44,12 @@ Cross-tenant references forbidden except via rel_external and explicit Marketpla
 Every ID has a 32-byte SHA-256 content-hash sidecar so duplicates can be detected without a lookup.
 2.4 Entity lifecycle states
 Copydraft ──▶ active ──▶ archived ──▶ (soft-deleted)
-▲          │            │
-│          ▼            ▼
+▲ │ │
+│ ▼ ▼
 └────── proposed ◀── restore
 │
 ▼
-hard-deleted  (judicial only; tenant_id + actor + signed reason required)
+hard-deleted (judicial only; tenant_id + actor + signed reason required)
 Soft delete: lifecycle.status = “deleted”, retained 90 days, hidden from projections.
 Hard delete: requires Governance Token (09) with gov.posture=judicial and an immutable audit record (16).
 2.5 Timeline model
@@ -57,18 +57,18 @@ Append-only timeline table keyed by tl_id.
 Every state change creates one Timeline entry; the row in the entity table is a projection of the latest Timeline entry.
 Form: { tl_id, tnt_id, ent_id, kind, payload, actor, occurred_at, source_connector, evidence_refs[] }.
 2.6 Relationship graph
-Directed, typed, attributed edges in relationship (rel_).
+Directed, typed, attributed edges in relationship (rel*).
 Allowed: belongs_to, depends_on, references, derived_from, supersedes, contested_by.
 Graph traversal API: POST /spine/graph/traverse { from, edge[], to?, depth, as_of? } returns a DAG slice as-of as_of.
 2.7 Event model
 Spine-internal events (consumed by Projection Engine, Twin, Signals, Workflows, Governance):
 
 Event Producer Notes
-EntityCreated 02 new ent_
+EntityCreated 02 new ent*
 EntityUpdated 02 attribute mutation
 EntityMerged 02 conflict resolution applied
 EntityArchived 02 lifecycle change
-RelationshipAsserted 02 new rel_
+RelationshipAsserted 02 new rel*
 RelationshipRetracted 02 withdrawn edge
 TimelineAppended 02 always emitted, fan-out
 ProvenanceRecorded 02 evidence link added
@@ -96,7 +96,7 @@ Soft delete is the default; surfaces omit the row.
 Hard delete requires gov.judicial token (09) and is recorded in audit_log (16) forever.
 Cross-tenant hard delete is impossible.
 2.12 Temporal queries
-CopyGET /spine/entities/ent_abc123            # latest
+CopyGET /spine/entities/ent_abc123 # latest
 GET /spine/entities/ent_abc123?as_of=2025-03-01T00:00:00Z
 GET /spine/relationships?from=ent_a&to=ent_b&as_of=…
 All temporal reads go through spineRead MCP tool; no Workbench code may bypass it.

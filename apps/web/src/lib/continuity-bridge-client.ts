@@ -7,10 +7,7 @@
  * degrades into a local AI simulation.
  */
 
-import type {
-  WorkbenchContextEvent,
-  WorkbenchContinuityResponse,
-} from "@integratewise/types";
+import type { WorkbenchContextEvent, WorkbenchContinuityResponse } from "@integratewise/types";
 import { apiFetch } from "@/lib/api-client";
 
 const BRIDGE_BASE = "/api/v1/continuity-bridge";
@@ -40,11 +37,15 @@ export function publishActiveContext(event: WorkbenchContextEvent): void {
     publishTimer = undefined;
     if (!latest) return;
 
-    void apiFetch(`${BRIDGE_BASE}/active-context`, {
-      method: "POST",
-      body: { event: latest },
-      timeout: 5_000,
-    }, "Continuity Bridge").catch(() => {
+    void apiFetch(
+      `${BRIDGE_BASE}/active-context`,
+      {
+        method: "POST",
+        body: { event: latest },
+        timeout: 5_000,
+      },
+      "Continuity Bridge"
+    ).catch(() => {
       // Context persistence improves continuity across surfaces, but it must
       // never interrupt the person's work or synthesize a client-side fallback.
     });

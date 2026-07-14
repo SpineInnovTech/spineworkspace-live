@@ -22,6 +22,7 @@ Runtime configuration is compiled from these layers:
 6. Runtime Feature Policy
 
 Not every layer can override every field. Platform-only fields include:
+
 - mandatory audit
 - governance bypass prevention
 - tenant isolation
@@ -110,6 +111,7 @@ Partners doing custom deployment profiles must preserve platform-only immutabili
 ## Operational considerations
 
 Changes to effective configuration can:
+
 - alter capability availability
 - change provider fallback behavior
 - modify memory or retention rules

@@ -1,9 +1,16 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Shield,
   MessageSquare,
@@ -16,8 +23,8 @@ import {
   Eye,
   Activity,
   Settings,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // Mock governance data
 const mockAuditLog = [
@@ -51,7 +58,7 @@ const mockAuditLog = [
     gateway: "Governor Slack",
     details: "New task request from #cs-team",
   },
-]
+];
 
 const mockPolicyGates = [
   {
@@ -78,7 +85,7 @@ const mockPolicyGates = [
     rules: 5,
     lastAudit: "1 day ago",
   },
-]
+];
 
 export function GovernanceView() {
   const formatDate = (dateString: string) => {
@@ -87,8 +94,8 @@ export function GovernanceView() {
       day: "numeric",
       hour: "numeric",
       minute: "2-digit",
-    })
-  }
+    });
+  };
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-6 py-8">
@@ -96,9 +103,7 @@ export function GovernanceView() {
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <Shield className="h-8 w-8 text-primary flex-shrink-0" />
-          <h1 className="text-3xl font-bold text-foreground tracking-tight">
-            Governance
-          </h1>
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">Governance</h1>
         </div>
         <p className="text-base text-muted-foreground max-w-3xl">
           Trust layer: Governor Slack, AI-Relay Gateway, Audit Trail, and Policy Gates
@@ -118,7 +123,9 @@ export function GovernanceView() {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Status</span>
-                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Active</Badge>
+                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">
+                  Active
+                </Badge>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Pending</span>
@@ -143,7 +150,9 @@ export function GovernanceView() {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Status</span>
-                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Online</Badge>
+                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">
+                  Online
+                </Badge>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Today</span>
@@ -201,7 +210,9 @@ export function GovernanceView() {
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Enforced</span>
-                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">100%</Badge>
+                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">
+                  100%
+                </Badge>
               </div>
             </div>
           </CardContent>
@@ -236,7 +247,9 @@ export function GovernanceView() {
               <TableBody>
                 {mockAuditLog.map((entry) => (
                   <TableRow key={entry.id}>
-                    <TableCell className="text-sm text-muted-foreground">{formatDate(entry.timestamp)}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {formatDate(entry.timestamp)}
+                    </TableCell>
                     <TableCell className="font-medium">{entry.actor}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="text-xs">
@@ -252,8 +265,8 @@ export function GovernanceView() {
                           entry.status === "approved" || entry.status === "completed"
                             ? "bg-green-100 text-green-800 border-green-500"
                             : entry.status === "pending"
-                            ? "bg-amber-100 text-amber-800 border-amber-500"
-                            : "bg-red-100 text-red-800 border-red-500",
+                              ? "bg-amber-100 text-amber-800 border-amber-500"
+                              : "bg-red-100 text-red-800 border-red-500"
                         )}
                       >
                         {entry.status}
@@ -282,7 +295,10 @@ export function GovernanceView() {
           <CardContent>
             <div className="space-y-3">
               {mockPolicyGates.map((policy) => (
-                <div key={policy.name} className="flex items-center justify-between p-3 border rounded-lg">
+                <div
+                  key={policy.name}
+                  className="flex items-center justify-between p-3 border rounded-lg"
+                >
                   <div>
                     <div className="font-medium text-sm">{policy.name}</div>
                     <div className="text-xs text-muted-foreground mt-0.5">
@@ -295,7 +311,7 @@ export function GovernanceView() {
                       "border-2",
                       policy.status === "enforced"
                         ? "bg-green-100 text-green-800 border-green-500"
-                        : "bg-amber-100 text-amber-800 border-amber-500",
+                        : "bg-amber-100 text-amber-800 border-amber-500"
                     )}
                   >
                     {policy.status}
@@ -311,7 +327,9 @@ export function GovernanceView() {
       <Card>
         <CardHeader>
           <CardTitle>Governance Principles (v11.0)</CardTitle>
-          <CardDescription>Security, auditability, and policy enforcement built into every stage</CardDescription>
+          <CardDescription>
+            Security, auditability, and policy enforcement built into every stage
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-2 gap-4">
@@ -321,7 +339,8 @@ export function GovernanceView() {
                 <h3 className="font-semibold">Governor Slack</h3>
               </div>
               <p className="text-sm text-muted-foreground">
-                Slack Triage Center for real-time oversight, intake, and approvals. Human-in-the-loop control plane.
+                Slack Triage Center for real-time oversight, intake, and approvals.
+                Human-in-the-loop control plane.
               </p>
             </div>
             <div className="p-4 border rounded-lg">
@@ -330,7 +349,8 @@ export function GovernanceView() {
                 <h3 className="font-semibold">AI-Relay Gateway</h3>
               </div>
               <p className="text-sm text-muted-foreground">
-                Single audited gateway for all AI calls and integrations. Ensures traceability and policy compliance.
+                Single audited gateway for all AI calls and integrations. Ensures traceability and
+                policy compliance.
               </p>
             </div>
             <div className="p-4 border rounded-lg">
@@ -339,7 +359,8 @@ export function GovernanceView() {
                 <h3 className="font-semibold">Audit Trail (AuditLog)</h3>
               </div>
               <p className="text-sm text-muted-foreground">
-                Immutable history of every action: actor, entity, diffs, timestamps, metadata. 7-year retention.
+                Immutable history of every action: actor, entity, diffs, timestamps, metadata.
+                7-year retention.
               </p>
             </div>
             <div className="p-4 border rounded-lg">
@@ -348,12 +369,13 @@ export function GovernanceView() {
                 <h3 className="font-semibold">Policy Gates</h3>
               </div>
               <p className="text-sm text-muted-foreground">
-                RBAC, PII controls, write-back restrictions. All outbound writes go through approval gates.
+                RBAC, PII controls, write-back restrictions. All outbound writes go through approval
+                gates.
               </p>
             </div>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

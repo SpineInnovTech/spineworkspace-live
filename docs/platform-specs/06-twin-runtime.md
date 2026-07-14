@@ -14,23 +14,23 @@ Calibrate confidence and produce proposals.
 6.2 Flow
 CopyUser input / screen-state
 ↓
-Context Builder        (Continuity Bridge, persona, screen)
+Context Builder (Continuity Bridge, persona, screen)
 ↓
-Memory Retrieval       (07; meant to L1–L7)
+Memory Retrieval (07; meant to L1–L7)
 ↓
-Evidence Ranking       (02; evd_ refs sorted by recency + relevance)
+Evidence Ranking (02; evd\_ refs sorted by recency + relevance)
 ↓
-Prompt Builder         (Persona Grammar)
+Prompt Builder (Persona Grammar)
 ↓
-LLM call               (Cloudflare AI Gateway, plumbed provider)
+LLM call (Cloudflare AI Gateway, plumbed provider)
 ↓
-Tool selection         (resolve capability or read-only spineRead)
+Tool selection (resolve capability or read-only spineRead)
 ↓
 Confidence calibration (cap.confidenceThreshold)
 ↓
-Proposal generation    (cap.governancePolicy == propose)
+Proposal generation (cap.governancePolicy == propose)
 ↓
-Twin response          (Message Object: blocks, evidence, snapshots, actions)
+Twin response (Message Object: blocks, evidence, snapshots, actions)
 6.3 Persona Grammar (canonical names already in existing spec)
 Maya (Sales) — terse, action-oriented.
 Sana (CS) — cautious, evidence-heavy.

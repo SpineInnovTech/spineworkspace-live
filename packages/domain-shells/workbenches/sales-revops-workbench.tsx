@@ -1,16 +1,24 @@
-'use client';
+"use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from "react";
 import {
-  TrendingUp, Search, Download, Filter, AlertCircle, RefreshCw,
-  ChevronRight, Clock, Target, Zap,
-} from 'lucide-react';
-import { SpineCard } from './components/spine-card';
-import { DataGapPrompt } from './components/data-gap-prompt';
-import { CrossDomainContext } from './components/cross-domain-context';
-import { OrganizationalContextEngine } from './foundation/org-context';
-import type { ComputedMetric, DataQityStatus } from './foundation/metric-engine';
-import type { SpineRow } from './foundation/spine-types';
+  TrendingUp,
+  Search,
+  Download,
+  Filter,
+  AlertCircle,
+  RefreshCw,
+  ChevronRight,
+  Clock,
+  Target,
+  Zap,
+} from "lucide-react";
+import { SpineCard } from "./components/spine-card";
+import { DataGapPrompt } from "./components/data-gap-prompt";
+import { CrossDomainContext } from "./components/cross-domain-context";
+import { OrganizationalContextEngine } from "./foundation/org-context";
+import type { ComputedMetric, DataQityStatus } from "./foundation/metric-engine";
+import type { SpineRow } from "./foundation/spine-types";
 
 interface SalesRevOpsWorkbenchProps {
   metrics: ComputedMetric[];
@@ -18,7 +26,7 @@ interface SalesRevOpsWorkbenchProps {
   onRefresh?: () => void;
   onConnectTools?: () => void;
   isLoading?: boolean;
-  
+
   // Cross-domain context for real-world workflows
   crossDomainContext?: {
     secondary_context?: Record<string, SpineRow[]>;
@@ -36,8 +44,10 @@ export function SalesRevOpsWorkbench({
   crossDomainContext,
   onCrossDomainNavigate,
 }: SalesRevOpsWorkbenchProps) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'deals' | 'pipeline' | 'forecast'>('all');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<
+    "all" | "deals" | "pipeline" | "forecast"
+  >("all");
 
   // Group metrics by category
   const groupedMetrics = useMemo(() => {
@@ -48,10 +58,10 @@ export function SalesRevOpsWorkbench({
       health: [],
     };
 
-    metrics.forEach(m => {
-      if (m.metric_id.includes('deal')) groups.deals.push(m);
-      else if (m.metric_id.includes('pipeline')) groups.pipeline.push(m);
-      else if (m.metric_id.includes('forecast')) groups.forecast.push(m);
+    metrics.forEach((m) => {
+      if (m.metric_id.includes("deal")) groups.deals.push(m);
+      else if (m.metric_id.includes("pipeline")) groups.pipeline.push(m);
+      else if (m.metric_id.includes("forecast")) groups.forecast.push(m);
       else groups.health.push(m);
     });
 
@@ -61,13 +71,13 @@ export function SalesRevOpsWorkbench({
   const filteredMetrics = useMemo(() => {
     let filtered = metrics;
 
-    if (selectedCategory !== 'all') {
+    if (selectedCategory !== "all") {
       filtered = groupedMetrics[selectedCategory] || [];
     }
 
     if (searchTerm) {
       filtered = filtered.filter(
-        m =>
+        (m) =>
           m.metric_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
           m.metric_id.toLowerCase().includes(searchTerm.toLowerCase())
       );
@@ -79,8 +89,8 @@ export function SalesRevOpsWorkbench({
   // Calculate summary metrics
   const summary = useMemo(() => {
     const deals = groupedMetrics.deals || [];
-    const critical = deals.filter(m => m.status === 'critical').length;
-    const warning = deals.filter(m => m.status === 'warning').length;
+    const critical = deals.filter((m) => m.status === "critical").length;
+    const warning = deals.filter((m) => m.status === "warning").length;
 
     return {
       totalMetrics: metrics.length,
@@ -96,15 +106,15 @@ export function SalesRevOpsWorkbench({
     badge,
   }: {
     label: string;
-    value: 'all' | 'deals' | 'pipeline' | 'forecast';
+    value: "all" | "deals" | "pipeline" | "forecast";
     badge?: number;
   }) => (
     <button
       onClick={() => setSelectedCategory(value)}
       className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
         selectedCategory === value
-          ? 'bg-blue-600 text-white'
-          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          ? "bg-blue-600 text-white"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
       } flex items-center gap-2`}
     >
       <span>{label}</span>
@@ -138,7 +148,9 @@ export function SalesRevOpsWorkbench({
                 className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                 title="Refresh metrics"
               >
-                <RefreshCw className={`w-5 h-5 text-slate-600 dark:text-slate-400 ${isLoading ? 'animate-spin' : ''}`} />
+                <RefreshCw
+                  className={`w-5 h-5 text-slate-600 dark:text-slate-400 ${isLoading ? "animate-spin" : ""}`}
+                />
               </button>
             </div>
           </div>
@@ -151,7 +163,7 @@ export function SalesRevOpsWorkbench({
                 type="text"
                 placeholder="Search metrics..."
                 value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -171,11 +183,7 @@ export function SalesRevOpsWorkbench({
       {/* Data Quality Alert */}
       {dataQuality.overall_score < 80 && (
         <div className="max-w-7xl mx-auto px-6 py-4">
-          <DataGapPrompt
-            status={dataQuality}
-            onConnectClick={onConnectTools}
-            compact={false}
-          />
+          <DataGapPrompt status={dataQuality} onConnectClick={onConnectTools} compact={false} />
         </div>
       )}
 
@@ -245,8 +253,16 @@ export function SalesRevOpsWorkbench({
         <div className="flex gap-2 overflow-x-auto pb-2">
           <CategoryButton label="All" value="all" badge={metrics.length} />
           <CategoryButton label="Deals" value="deals" badge={groupedMetrics.deals?.length} />
-          <CategoryButton label="Pipeline" value="pipeline" badge={groupedMetrics.pipeline?.length} />
-          <CategoryButton label="Forecast" value="forecast" badge={groupedMetrics.forecast?.length} />
+          <CategoryButton
+            label="Pipeline"
+            value="pipeline"
+            badge={groupedMetrics.pipeline?.length}
+          />
+          <CategoryButton
+            label="Forecast"
+            value="forecast"
+            badge={groupedMetrics.forecast?.length}
+          />
         </div>
       </div>
 
@@ -262,7 +278,7 @@ export function SalesRevOpsWorkbench({
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredMetrics.map(metric => (
+                {filteredMetrics.map((metric) => (
                   <SpineCard
                     key={metric.metric_id}
                     metric={metric}

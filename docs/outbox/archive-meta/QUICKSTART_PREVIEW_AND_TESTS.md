@@ -1,6 +1,5 @@
 # IntegrateWise: Quick Start - Preview & E2E Tests
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Goal: Working Proof Surface
@@ -37,11 +36,13 @@ pnpm dev
 ```
 
 **What this does:**
+
 - Starts Next.js web app on `http://localhost:3000`
 - Auto-starts supporting services (gateway, intelligence, knowledge, etc.)
 - Watches for file changes (hot reload)
 
 **Expected output:**
+
 ```
 > next dev
 - ready started server on 0.0.0.0:3000, url: http://localhost:3000
@@ -52,6 +53,7 @@ pnpm dev
 Open browser: http://localhost:3000
 
 You should see the web app with:
+
 - Top navigation bar
 - Sidebar with menu
 - Main content area
@@ -99,6 +101,7 @@ Pin #12: Pipeline        → ✓ Workflows execute
 ```
 
 Plus UI component tests:
+
 - Sidebar navigation
 - Top bar and user menu
 - Command palette search
@@ -106,6 +109,7 @@ Plus UI component tests:
 - Multi-tenant isolation
 
 **Expected output:**
+
 ```
 Running 12 tests using 1 worker
 
@@ -136,6 +140,7 @@ pnpm test:e2e:report
 ```
 
 This opens an interactive report showing:
+
 - ✓ Passed tests (green)
 - ✗ Failed tests (red)
 - Screenshots at each step
@@ -330,4 +335,3 @@ Right now: Just the **working proof** that all pins are wired.
 6. Share test results to confirm platform is operational
 
 Then: Move to ecosystem apps (separate repos) that consume this proved platform.
-

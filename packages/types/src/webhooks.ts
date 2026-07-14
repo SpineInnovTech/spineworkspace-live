@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // Stripe webhook event
 export const StripeWebhookSchema = z.object({

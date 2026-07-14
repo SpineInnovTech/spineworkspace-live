@@ -3,7 +3,7 @@
  * Based on context, confidence levels, role, and governance requirements
  */
 
-import { Capability, ExecutionContext, ExecutionHandler } from '../capability-registry/types';
+import { Capability, ExecutionContext, ExecutionHandler } from "../capability-registry/types";
 
 export interface RoutingDecision {
   handler: ExecutionHandler;
@@ -22,7 +22,7 @@ export interface RoutingPolicy {
 
 export const DEFAULT_ROUTING_POLICY: RoutingPolicy = {
   aiConfidenceThreshold: 0.75,
-  requiresHumanApprovalForRoles: ['viewer', 'analyst'],
+  requiresHumanApprovalForRoles: ["viewer", "analyst"],
   escalationThreshold: 0.5,
   maxRetries: 3,
 };
@@ -44,15 +44,12 @@ export class WorkflowRouter {
     aiConfidence: number
   ): Promise<RoutingDecision> {
     // Check governance requirements
-    const governanceRequirement = this.getGovernanceRequirement(
-      capability,
-      context.userRole
-    );
+    const governanceRequirement = this.getGovernanceRequirement(capability, context.userRole);
 
     // Check AI confidence vs threshold
     if (aiConfidence >= this.policy.aiConfidenceThreshold && !governanceRequirement) {
       return {
-        handler: 'ai',
+        handler: "ai",
         confidence: aiConfidence,
         reasoning: `AI confidence (${aiConfidence.toFixed(2)}) meets threshold. Auto-executing capability.`,
         requiresApproval: false,
@@ -62,7 +59,7 @@ export class WorkflowRouter {
     // Medium confidence - route to human for review
     if (aiConfidence >= this.policy.escalationThreshold) {
       return {
-        handler: 'hybrid',
+        handler: "hybrid",
         confidence: aiConfidence,
         reasoning: `AI confidence (${aiConfidence.toFixed(2)}) requires human review. Showing recommendation.`,
         requiresApproval: true,
@@ -72,7 +69,7 @@ export class WorkflowRouter {
 
     // Low confidence - escalate to human
     return {
-      handler: 'human',
+      handler: "human",
       confidence: aiConfidence,
       reasoning: `AI confidence (${aiConfidence.toFixed(2)}) below escalation threshold. Routing to human.`,
       requiresApproval: true,
@@ -85,7 +82,7 @@ export class WorkflowRouter {
    */
   private getGovernanceRequirement(capability: Capability, userRole: string): boolean {
     // High-risk domains always require approval
-    if (['finance', 'security', 'legal'].includes(capability.domain)) {
+    if (["finance", "security", "legal"].includes(capability.domain)) {
       return true;
     }
 
@@ -108,28 +105,28 @@ export class WorkflowRouter {
   private getEscalationPath(userRole: string, domain: string): string {
     const escalationMap: Record<string, Record<string, string>> = {
       viewer: {
-        revenue: 'sales_manager',
-        csm: 'csm_manager',
-        finance: 'finance_manager',
+        revenue: "sales_manager",
+        csm: "csm_manager",
+        finance: "finance_manager",
       },
       analyst: {
-        revenue: 'sales_director',
-        csm: 'csm_director',
-        finance: 'controller',
+        revenue: "sales_director",
+        csm: "csm_director",
+        finance: "controller",
       },
       manager: {
-        revenue: 'vp_sales',
-        csm: 'vp_csm',
-        finance: 'cfo',
+        revenue: "vp_sales",
+        csm: "vp_csm",
+        finance: "cfo",
       },
       director: {
-        revenue: 'ceo',
-        csm: 'ceo',
-        finance: 'ceo',
+        revenue: "ceo",
+        csm: "ceo",
+        finance: "ceo",
       },
     };
 
-    return escalationMap[userRole]?.[domain] || 'admin';
+    return escalationMap[userRole]?.[domain] || "admin";
   }
 
   /**
@@ -144,17 +141,17 @@ export class WorkflowRouter {
     const baseDecision = await this.route(capability, context, aiConfidence);
 
     // For managers, push decisions to human review more often
-    if (context.userRole === 'manager') {
-      if (baseDecision.handler === 'ai') {
-        baseDecision.handler = 'hybrid';
+    if (context.userRole === "manager") {
+      if (baseDecision.handler === "ai") {
+        baseDecision.handler = "hybrid";
         baseDecision.requiresApproval = true;
         baseDecision.reasoning = `Manager role: routing to hybrid handler for oversight.`;
       }
     }
 
     // For analysts, only trust high-confidence AI
-    if (context.userRole === 'analyst' && aiConfidence < 0.85) {
-      baseDecision.handler = 'human';
+    if (context.userRole === "analyst" && aiConfidence < 0.85) {
+      baseDecision.handler = "human";
       baseDecision.requiresApproval = true;
       baseDecision.reasoning = `Analyst role: requires high confidence. Current: ${aiConfidence.toFixed(
         2
@@ -189,7 +186,7 @@ export class WorkflowRouter {
     context: ExecutionContext
   ): Promise<RoutingDecision> {
     return {
-      handler: 'human',
+      handler: "human",
       confidence: 0.0,
       reasoning: `AI execution failed: ${error.message}. Escalating to human.`,
       requiresApproval: true,

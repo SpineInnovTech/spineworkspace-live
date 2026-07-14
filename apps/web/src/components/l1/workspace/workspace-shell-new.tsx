@@ -1248,16 +1248,16 @@ export function WorkspaceShellNew({
               <div className="flex items-center gap-1 sm:gap-3 md:gap-5">
                 {/* Search */}
                 <button
-                onClick={() => setCommandPaletteOpen(true)}
-                className="group flex items-center gap-2.5 rounded-full border border-border bg-muted/40 px-2.5 py-2 text-muted-foreground transition-colors hover:border-border/80 lg:py-1.5 lg:pl-3 lg:pr-1.5"
-              >
-                <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
-                <span className="mr-16 hidden text-[12.5px] font-medium lg:inline">
-                  Search everything...
-                </span>
-                <span className="hidden rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm lg:inline">
-                  ⌘K
-                </span>
+                  onClick={() => setCommandPaletteOpen(true)}
+                  className="group flex items-center gap-2.5 rounded-full border border-border bg-muted/40 px-2.5 py-2 text-muted-foreground transition-colors hover:border-border/80 lg:py-1.5 lg:pl-3 lg:pr-1.5"
+                >
+                  <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
+                  <span className="mr-16 hidden text-[12.5px] font-medium lg:inline">
+                    Search everything...
+                  </span>
+                  <span className="hidden rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm lg:inline">
+                    ⌘K
+                  </span>
                 </button>
 
                 {/* Governance */}

@@ -251,7 +251,11 @@ export async function handleTokenExchange(
     // confidential client. Tenant and granted scopes are server-owned; a
     // caller can never nominate a tenant in this grant.
     if (!env.DB || !clientId || !clientSecret) {
-      return jsonError(401, "invalid_client", "Registered confidential client authentication is required");
+      return jsonError(
+        401,
+        "invalid_client",
+        "Registered confidential client authentication is required"
+      );
     }
     const client = await getClient(env.DB, clientId);
     if (!client || !(await verifyClientSecret(client, clientSecret))) {

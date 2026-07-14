@@ -10,13 +10,13 @@ import type {
   CapabilityState,
   CapabilityStep,
   HandlerType,
-} from '../capability-registry/types';
-import { CapabilityState, HandlerType } from '../capability-registry/types';
-import type { AssembledContext } from '../capability-context/context-builder';
+} from "../capability-registry/types";
+import { CapabilityState, HandlerType } from "../capability-registry/types";
+import type { AssembledContext } from "../capability-context/context-builder";
 
 export interface StepExecutionResult {
   step_id: string;
-  status: 'completed' | 'failed' | 'pending_review';
+  status: "completed" | "failed" | "pending_review";
   result?: Record<string, any>;
   error?: string;
   duration_ms: number;
@@ -47,9 +47,9 @@ async function executeAIStep(
   // Simulate AI processing
   const result: StepExecutionResult = {
     step_id: step.id,
-    status: 'completed',
+    status: "completed",
     result: {
-      ai_model: step.ai_model || 'gpt-4',
+      ai_model: step.ai_model || "gpt-4",
       recommendation: `AI recommendation for: ${step.name}`,
       confidence: 0.87,
       reasoning: `Based on context: ${context.ai_context.summary}`,
@@ -94,23 +94,23 @@ export class CapabilityEngine {
 
         // Check if step requires approval and if we should wait
         if (result.requires_approval && this.config.enable_human_review) {
-          invocation.state = 'human_review' as CapabilityState;
+          invocation.state = "human_review" as CapabilityState;
           // In production, this would route to human and wait for approval
           // For demo, auto-approve
           result.approved_at = new Date();
-          result.approved_by = 'system_auto_approved';
+          result.approved_by = "system_auto_approved";
         }
 
-        if (result.status === 'failed') {
-          invocation.state = 'failed' as CapabilityState;
+        if (result.status === "failed") {
+          invocation.state = "failed" as CapabilityState;
           invocation.error = result.error;
           break;
         }
       }
 
       // Mark as completed if not failed
-      if (invocation.state !== 'failed') {
-        invocation.state = 'completed' as CapabilityState;
+      if (invocation.state !== "failed") {
+        invocation.state = "completed" as CapabilityState;
       }
 
       invocation.completed_at = new Date();
@@ -119,8 +119,8 @@ export class CapabilityEngine {
       this.invocations.set(invocation.id, invocation);
       return invocation;
     } catch (error) {
-      invocation.state = 'failed' as CapabilityState;
-      invocation.error = error instanceof Error ? error.message : 'Unknown error';
+      invocation.state = "failed" as CapabilityState;
+      invocation.error = error instanceof Error ? error.message : "Unknown error";
       invocation.completed_at = new Date();
       this.invocations.set(invocation.id, invocation);
       return invocation;
@@ -148,7 +148,7 @@ export class CapabilityEngine {
         case HandlerType.HUMAN:
           result = {
             step_id: step.id,
-            status: 'pending_review',
+            status: "pending_review",
             duration_ms: Date.now() - startTime,
             executed_at: new Date(),
             requires_approval: true,
@@ -158,7 +158,7 @@ export class CapabilityEngine {
         case HandlerType.SYSTEM:
           result = {
             step_id: step.id,
-            status: 'completed',
+            status: "completed",
             result: {
               action: `Executed system step: ${step.name}`,
               timestamp: new Date().toISOString(),
@@ -174,14 +174,14 @@ export class CapabilityEngine {
           result = {
             ...aiResult,
             requires_approval: true,
-            status: 'pending_review',
+            status: "pending_review",
           };
           break;
 
         default:
           result = {
             step_id: step.id,
-            status: 'failed',
+            status: "failed",
             error: `Unknown handler type: ${step.handler}`,
             duration_ms: Date.now() - startTime,
             executed_at: new Date(),
@@ -192,8 +192,8 @@ export class CapabilityEngine {
     } catch (error) {
       return {
         step_id: step.id,
-        status: 'failed',
-        error: error instanceof Error ? error.message : 'Step execution failed',
+        status: "failed",
+        error: error instanceof Error ? error.message : "Step execution failed",
         duration_ms: Date.now() - startTime,
         executed_at: new Date(),
       };
@@ -206,14 +206,14 @@ export class CapabilityEngine {
   private getStateForHandler(handler: HandlerType): CapabilityState {
     switch (handler) {
       case HandlerType.AI:
-        return 'ai_processing' as CapabilityState;
+        return "ai_processing" as CapabilityState;
       case HandlerType.HUMAN:
       case HandlerType.HYBRID:
-        return 'human_review' as CapabilityState;
+        return "human_review" as CapabilityState;
       case HandlerType.SYSTEM:
-        return 'execution' as CapabilityState;
+        return "execution" as CapabilityState;
       default:
-        return 'pending' as CapabilityState;
+        return "pending" as CapabilityState;
     }
   }
 
@@ -235,28 +235,22 @@ export class CapabilityEngine {
    * Get invocations for a user
    */
   getInvocationsFor(userId: string): CapabilityInvocation[] {
-    return Array.from(this.invocations.values()).filter(
-      (inv) => inv.invoked_by === userId
-    );
+    return Array.from(this.invocations.values()).filter((inv) => inv.invoked_by === userId);
   }
 
   /**
    * Approve a pending human review step
    */
-  approvePendingStep(
-    invocationId: string,
-    stepId: string,
-    approvedBy: string
-  ): boolean {
+  approvePendingStep(invocationId: string, stepId: string, approvedBy: string): boolean {
     const invocation = this.invocations.get(invocationId);
     if (!invocation) return false;
 
     const result = invocation.step_results[stepId];
-    if (!result || result.status !== 'pending_review') return false;
+    if (!result || result.status !== "pending_review") return false;
 
     result.approved_at = new Date();
     result.approved_by = approvedBy;
-    result.status = 'completed';
+    result.status = "completed";
 
     return true;
   }
@@ -269,8 +263,8 @@ export class CapabilityEngine {
       (inv) => inv.capability_id === capabilityId
     );
 
-    const completed = invocations.filter((inv) => inv.state === 'completed');
-    const failed = invocations.filter((inv) => inv.state === 'failed');
+    const completed = invocations.filter((inv) => inv.state === "completed");
+    const failed = invocations.filter((inv) => inv.state === "failed");
 
     return {
       total: invocations.length,
@@ -279,8 +273,7 @@ export class CapabilityEngine {
       success_rate: completed.length / invocations.length || 0,
       avg_duration_ms:
         completed.length > 0
-          ? completed.reduce((sum, inv) => sum + (inv.duration_ms || 0), 0) /
-            completed.length
+          ? completed.reduce((sum, inv) => sum + (inv.duration_ms || 0), 0) / completed.length
           : 0,
     };
   }

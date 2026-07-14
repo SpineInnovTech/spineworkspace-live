@@ -3,9 +3,9 @@
  * Manages pending approvals and notifies approvers
  */
 
-import { ApprovalRequest, ApprovalStatus } from './types';
+import { ApprovalRequest, ApprovalStatus } from "./types";
 
-export type NotificationChannel = 'email' | 'slack' | 'in_app';
+export type NotificationChannel = "email" | "slack" | "in_app";
 
 export interface Notification {
   id: string;
@@ -14,7 +14,7 @@ export interface Notification {
   subject: string;
   body: string;
   actionUrl?: string;
-  status: 'pending' | 'sent' | 'failed';
+  status: "pending" | "sent" | "failed";
   createdAt: number;
   sentAt?: number;
 }
@@ -37,10 +37,10 @@ export class ApprovalQueue {
   getPendingForUser(userId: string): ApprovalRequest[] {
     return this.queue.filter(
       (r) =>
-        r.status === 'pending' &&
+        r.status === "pending" &&
         r.steps.some((step) =>
-          step.assignedApprovers.some((a) => a.approverId === userId && a.status === 'pending'),
-        ),
+          step.assignedApprovers.some((a) => a.approverId === userId && a.status === "pending")
+        )
     );
   }
 
@@ -54,11 +54,11 @@ export class ApprovalQueue {
   /**
    * Complete an approval (approve or reject)
    */
-  completeApproval(requestId: string, status: 'approved' | 'rejected'): boolean {
+  completeApproval(requestId: string, status: "approved" | "rejected"): boolean {
     const req = this.queue.find((r) => r.id === requestId);
     if (!req) return false;
 
-    req.status = status === 'approved' ? 'approved' : 'rejected';
+    req.status = status === "approved" ? "approved" : "rejected";
     req.updatedAt = Date.now();
     req.completedAt = Date.now();
 
@@ -75,7 +75,7 @@ export class ApprovalQueue {
     const approvers = new Set<string>();
     request.steps.forEach((step) => {
       step.assignedApprovers.forEach((a) => {
-        if (a.status === 'pending') {
+        if (a.status === "pending") {
           approvers.add(a.approverId);
         }
       });
@@ -85,11 +85,11 @@ export class ApprovalQueue {
       this.sendNotification({
         id: `notif_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
         recipientId: approverId,
-        channel: 'in_app',
+        channel: "in_app",
         subject: `Approval Needed: ${request.capabilityName}`,
         body: `${request.requesterRole} is requesting approval for: ${request.capabilityName}`,
         actionUrl: `/approvals/${request.id}`,
-        status: 'pending',
+        status: "pending",
         createdAt: Date.now(),
       });
     });
@@ -99,19 +99,19 @@ export class ApprovalQueue {
    * Notify requester of approval outcome
    */
   private notifyRequester(request: ApprovalRequest): void {
-    const outcomeText = request.status === 'approved' ? 'approved' : 'rejected';
-    const outcomeIcon = request.status === 'approved' ? '✓' : '✗';
+    const outcomeText = request.status === "approved" ? "approved" : "rejected";
+    const outcomeIcon = request.status === "approved" ? "✓" : "✗";
 
     this.sendNotification({
       id: `notif_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
       recipientId: request.requesterId,
-      channel: 'in_app',
+      channel: "in_app",
       subject: `Your request ${outcomeIcon} ${request.capabilityName} has been ${outcomeText}`,
       body: request.rejectReason
         ? `Your request was ${outcomeText} with reason: ${request.rejectReason}`
         : `Your request was ${outcomeText}. It will now proceed to execution.`,
       actionUrl: `/approvals/${request.id}`,
-      status: 'pending',
+      status: "pending",
       createdAt: Date.now(),
     });
   }
@@ -137,7 +137,7 @@ export class ApprovalQueue {
    */
   getNotifications(userId: string, unreadOnly: boolean = false): Notification[] {
     const notifs = this.notifications.get(userId) || [];
-    return unreadOnly ? notifs.filter((n) => n.status === 'pending') : notifs;
+    return unreadOnly ? notifs.filter((n) => n.status === "pending") : notifs;
   }
 
   /**
@@ -147,7 +147,7 @@ export class ApprovalQueue {
     for (const notifs of this.notifications.values()) {
       const notif = notifs.find((n) => n.id === notificationId);
       if (notif) {
-        notif.status = 'sent';
+        notif.status = "sent";
         return true;
       }
     }
@@ -159,11 +159,11 @@ export class ApprovalQueue {
    */
   getStats() {
     return {
-      totalPending: this.queue.filter((r) => r.status === 'pending').length,
-      totalApproved: this.queue.filter((r) => r.status === 'approved').length,
-      totalRejected: this.queue.filter((r) => r.status === 'rejected').length,
+      totalPending: this.queue.filter((r) => r.status === "pending").length,
+      totalApproved: this.queue.filter((r) => r.status === "approved").length,
+      totalRejected: this.queue.filter((r) => r.status === "rejected").length,
       avgApprovalTimeMs: this.calculateAvgApprovalTime(),
-      overdueCount: this.queue.filter((r) => r.status === 'pending' && r.expiresAt < Date.now())
+      overdueCount: this.queue.filter((r) => r.status === "pending" && r.expiresAt < Date.now())
         .length,
     };
   }
@@ -183,12 +183,12 @@ export class ApprovalQueue {
    * Escalate overdue approvals
    */
   escalateOverdue(): ApprovalRequest[] {
-    const overdue = this.queue.filter((r) => r.status === 'pending' && r.expiresAt < Date.now());
+    const overdue = this.queue.filter((r) => r.status === "pending" && r.expiresAt < Date.now());
 
     overdue.forEach((req) => {
       // Mark as escalated
-      req.status = 'in_review';
-      req.notes = req.notes ? `${req.notes}\nEscalated after timeout` : 'Escalated after timeout';
+      req.status = "in_review";
+      req.notes = req.notes ? `${req.notes}\nEscalated after timeout` : "Escalated after timeout";
 
       // Notify next level approvers
       this.notifyApprovers(req);
@@ -204,7 +204,9 @@ export class ApprovalQueue {
     const cutoffTime = Date.now() - olderThanDays * 24 * 60 * 60 * 1000;
     const initialLength = this.queue.length;
 
-    this.queue = this.queue.filter((r) => r.completedAt === undefined || r.completedAt > cutoffTime);
+    this.queue = this.queue.filter(
+      (r) => r.completedAt === undefined || r.completedAt > cutoffTime
+    );
 
     return initialLength - this.queue.length;
   }

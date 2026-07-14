@@ -16,14 +16,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import {
-  Archive,
-  Brain,
-  CheckCircle2,
-  MessageSquare,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { Archive, Brain, CheckCircle2, MessageSquare, ShieldCheck, X } from "lucide-react";
 import type { TwinIntervention, TwinInterventionAction } from "@integratewise/types";
 import { useActiveContext, type WorkbenchContextInput } from "./active-context-provider";
 import { submitCanonicalTwinControl } from "@/lib/canonical-twin-controls-client";
@@ -97,7 +90,8 @@ const CONTROL_COPY = {
     eventType: "evidence.attached" as const,
     label: "Store in Spine",
     title: "Preserve a fact, decision, commitment, evidence, or outcome for this work.",
-    description: "Preserve a fact, decision, commitment, evidence, or outcome in the governed Spine.",
+    description:
+      "Preserve a fact, decision, commitment, evidence, or outcome in the governed Spine.",
     prompt: "What changed in this work?",
     submit: "Store in Spine",
     source: "spine-store-request",
@@ -117,7 +111,8 @@ const CONTROL_COPY = {
     eventType: "capability.considered" as const,
     label: "Assign Your Twin",
     title: "Delegate cognitive preparation; connected actions still require a reviewable plan.",
-    description: "Delegate the preparation, not the consequences. Your Twin returns reviewable work.",
+    description:
+      "Delegate the preparation, not the consequences. Your Twin returns reviewable work.",
     prompt: "For example: Prepare what I need to resolve this before Thursday.",
     submit: "Assign Your Twin",
     source: "contextual-twin-assignment",
@@ -145,7 +140,8 @@ export function hasReviewableExecutionPlan(interventions: TwinIntervention[]): b
 
 function actionButtonClass(tone: "store" | "ask" | "assign" | "approve", active = false): string {
   const tones = {
-    store: "border-[var(--iw-forest)]/20 bg-[var(--iw-forest)]/8 text-[var(--iw-forest)] hover:bg-[var(--iw-forest)]/14",
+    store:
+      "border-[var(--iw-forest)]/20 bg-[var(--iw-forest)]/8 text-[var(--iw-forest)] hover:bg-[var(--iw-forest)]/14",
     ask: "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100",
     assign: "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100",
     approve: "border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100",
@@ -215,7 +211,9 @@ export function CanonicalTwinControls({
 
   const planCandidate = useMemo(() => planCandidateFor(interventions), [interventions]);
   const planReference =
-    planCandidate?.executionPlanRef || planCandidate?.proposalRef || planCandidate?.intervention.interventionId;
+    planCandidate?.executionPlanRef ||
+    planCandidate?.proposalRef ||
+    planCandidate?.intervention.interventionId;
   const planAlreadyApproved = Boolean(planReference && approvedPlanReference === planReference);
   const workLabel = currentWorkLabel(context.entity, context.work);
   const isBusy = isSubmitting || isApproving || isTwinStreaming;
@@ -480,7 +478,10 @@ export function CanonicalTwinControls({
       </div>
 
       {copy && (
-        <form onSubmit={submitComposer} className="mt-3 rounded-xl border border-border bg-background/65 p-3">
+        <form
+          onSubmit={submitComposer}
+          className="mt-3 rounded-xl border border-border bg-background/65 p-3"
+        >
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-foreground">{copy.label}</p>
@@ -499,7 +500,9 @@ export function CanonicalTwinControls({
 
           {composer === "store" && (
             <label className="mt-3 block">
-              <span className="text-xs font-semibold text-foreground">What are you preserving?</span>
+              <span className="text-xs font-semibold text-foreground">
+                What are you preserving?
+              </span>
               <select
                 value={observationKind}
                 onChange={(event) => setObservationKind(event.target.value as SpineObservationKind)}
@@ -548,15 +551,21 @@ export function CanonicalTwinControls({
       )}
 
       {confirmingApproval && planCandidate && !planAlreadyApproved && (
-        <section className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3" aria-label="Confirm plan approval">
+        <section
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3"
+          aria-label="Confirm plan approval"
+        >
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 rounded-lg bg-violet-100 p-1.5 text-violet-700" aria-hidden>
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground">{planCandidate.intervention.title}</p>
+              <p className="text-sm font-semibold text-foreground">
+                {planCandidate.intervention.title}
+              </p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                You are authorizing this reviewable plan, not a free-form Twin response. Governance validates scope and policy before any connected capability runs.
+                You are authorizing this reviewable plan, not a free-form Twin response. Governance
+                validates scope and policy before any connected capability runs.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -585,7 +594,11 @@ export function CanonicalTwinControls({
       {pendingTwinRequest && (
         <section
           aria-live="polite"
-          aria-label={pendingTwinRequest.mode === "ask" ? "Twin grounding your question" : "Twin preparing work"}
+          aria-label={
+            pendingTwinRequest.mode === "ask"
+              ? "Twin grounding your question"
+              : "Twin preparing work"
+          }
           className="mt-3 flex items-start gap-2.5 rounded-xl border border-blue-200 bg-blue-50/70 p-3"
         >
           <span className="mt-0.5 rounded-lg bg-blue-100 p-1.5 text-blue-700" aria-hidden>
@@ -593,7 +606,9 @@ export function CanonicalTwinControls({
           </span>
           <div>
             <p className="text-sm font-semibold text-foreground">
-              {pendingTwinRequest.mode === "ask" ? "Grounding your question" : "Preparing reviewable work"}
+              {pendingTwinRequest.mode === "ask"
+                ? "Grounding your question"
+                : "Preparing reviewable work"}
             </p>
             <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
               {twinStatus || "Reading the current continuity before responding."}
@@ -635,12 +650,14 @@ export function CanonicalTwinControls({
                 </p>
                 {inlineTwinResult.response.contextChip && (
                   <span className="rounded-full border border-border/70 bg-background/70 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                    {inlineTwinResult.response.contextChip.name} · {inlineTwinResult.response.contextChip.type}
+                    {inlineTwinResult.response.contextChip.name} ·{" "}
+                    {inlineTwinResult.response.contextChip.type}
                   </span>
                 )}
               </div>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                {inlineTwinResult.mode === "ask" ? "Question" : "Objective"}: {inlineTwinResult.request}
+                {inlineTwinResult.mode === "ask" ? "Question" : "Objective"}:{" "}
+                {inlineTwinResult.request}
               </p>
               <div className="mt-2 whitespace-pre-wrap text-sm leading-6 text-foreground">
                 {inlineTwinResult.response.content}
@@ -656,7 +673,10 @@ export function CanonicalTwinControls({
       )}
 
       {notice && (
-        <p className="mt-3 rounded-lg bg-muted/60 px-3 py-2 text-xs leading-5 text-muted-foreground" role="status">
+        <p
+          className="mt-3 rounded-lg bg-muted/60 px-3 py-2 text-xs leading-5 text-muted-foreground"
+          role="status"
+        >
           {notice}
         </p>
       )}

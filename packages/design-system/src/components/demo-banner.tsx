@@ -1,26 +1,26 @@
-"use client"
+"use client";
 
-import { Suspense } from "react"
-import { useSearchParams, useRouter } from "next/navigation"
-import { Sparkles, X, Eye, Ban } from "lucide-react"
-import { useEffect, useState } from "react"
+import { Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Sparkles, X, Eye, Ban } from "lucide-react";
+import { useEffect, useState } from "react";
 
 function DemoBannerContent() {
-  const [showRestricted, setShowRestricted] = useState(false)
-  const [dismissed, setDismissed] = useState(false)
-  const searchParams = useSearchParams()
-  const router = useRouter()
+  const [showRestricted, setShowRestricted] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   useEffect(() => {
     if (searchParams.get("demo_restricted") === "true") {
-      setShowRestricted(true)
-      const url = new URL(window.location.href)
-      url.searchParams.delete("demo_restricted")
-      router.replace(url.pathname)
+      setShowRestricted(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("demo_restricted");
+      router.replace(url.pathname);
     }
-  }, [searchParams, router])
+  }, [searchParams, router]);
 
-  if (dismissed) return null
+  if (dismissed) return null;
 
   return (
     <>
@@ -45,8 +45,9 @@ function DemoBannerContent() {
             <span className="text-sm text-foreground">
               <strong className="text-primary">Demo Mode:</strong>{" "}
               <span className="text-muted-foreground">
-                Some features are view-only <Eye className="h-3.5 w-3.5 inline text-primary" /> 
-                and others are restricted <Ban className="h-3.5 w-3.5 inline text-muted-foreground" />.
+                Some features are view-only <Eye className="h-3.5 w-3.5 inline text-primary" />
+                and others are restricted{" "}
+                <Ban className="h-3.5 w-3.5 inline text-muted-foreground" />.
               </span>
             </span>
           </div>
@@ -59,7 +60,7 @@ function DemoBannerContent() {
         </div>
       </div>
     </>
-  )
+  );
 }
 
 export function DemoBanner() {
@@ -67,5 +68,5 @@ export function DemoBanner() {
     <Suspense fallback={null}>
       <DemoBannerContent />
     </Suspense>
-  )
+  );
 }

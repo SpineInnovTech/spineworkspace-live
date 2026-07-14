@@ -14,6 +14,7 @@
 Two Entity360 models exist:
 
 1. **Document 1 (Flat Struct):**
+
 ```typescript
 interface Entity360 {
   id: string;
@@ -28,7 +29,7 @@ interface Entity360 {
 ```
 
 2. **Document 3 (Rich Cross-Tool):**
-> "CRM account fields + Support ticket history + Product usage deltas + Billing status + Recent communication + Project milestones + Renewal memory + Relevant decisions + Authorized capabilities."
+   > "CRM account fields + Support ticket history + Product usage deltas + Billing status + Recent communication + Project milestones + Renewal memory + Relevant decisions + Authorized capabilities."
 
 The flat struct cannot support the richness described in Document 3. The rich model needs a structured composition that preserves type safety while supporting lazy loading.
 
@@ -48,22 +49,22 @@ interface Entity360 {
   tenantId: string;
   createdAt: string;
   updatedAt: string;
-  
+
   // ─── Flat Properties (fast lookup, always loaded) ─────────
   properties: Record<string, unknown>;
-  
+
   // ─── Traits (behavioral characteristics) ──────────────────
   traits: Trait[];
-  
+
   // ─── Timeline (temporal events) ───────────────────────────
   timeline: TimelineEvent[];
-  
+
   // ─── Provenance (source tracking) ─────────────────────────
   provenance: ProvenanceRecord[];
-  
+
   // ─── Cross-Tool Composition (lazy-loaded per Workbench) ───
   composition?: EntityComposition;
-  
+
   // ─── Governance (authority and sync) ──────────────────────
   governance: EntityGovernance;
 }
@@ -85,14 +86,14 @@ interface EntityComposition {
   hiring?: HiringEntityView;
   legal?: LegalEntityView;
   operations?: OperationsEntityView;
-  
+
   // Cross-tool relationships
   relationships?: EntityRelationship[];
-  
+
   // Memory and decisions
   memory?: MemoryEntityView;
   decisions?: DecisionEntityView;
-  
+
   // Available capabilities
   capabilities?: CapabilityView[];
 }
@@ -102,7 +103,7 @@ interface EntityComposition {
 // ═══════════════════════════════════════════════════════════════
 
 interface CrmEntityView {
-  provider: 'salesforce' | 'hubspot' | 'pipedrive' | 'zoho';
+  provider: "salesforce" | "hubspot" | "pipedrive" | "zoho";
   accountId?: string;
   contacts?: ContactSummary[];
   opportunities?: OpportunitySummary[];
@@ -113,7 +114,7 @@ interface CrmEntityView {
 }
 
 interface SupportEntityView {
-  provider: 'zendesk' | 'intercom' | 'freshdesk' | 'servicenow';
+  provider: "zendesk" | "intercom" | "freshdesk" | "servicenow";
   tickets?: TicketSummary[];
   openTickets?: number;
   avgResolutionTime?: number;
@@ -123,7 +124,7 @@ interface SupportEntityView {
 }
 
 interface BillingEntityView {
-  provider: 'stripe' | 'chargebee' | 'zuora' | 'quickbooks';
+  provider: "stripe" | "chargebee" | "zuora" | "quickbooks";
   mrr?: number;
   arr?: number;
   subscriptionStatus?: string;
@@ -134,7 +135,7 @@ interface BillingEntityView {
 }
 
 interface ProductEntityView {
-  provider: 'amplitude' | 'mixpanel' | 'segment' | 'posthog';
+  provider: "amplitude" | "mixpanel" | "segment" | "posthog";
   activeUsers?: number;
   featureUsage?: FeatureUsageSummary[];
   adoptionRate?: number;
@@ -144,7 +145,7 @@ interface ProductEntityView {
 }
 
 interface CommunicationEntityView {
-  provider: 'slack' | 'email' | 'teams' | 'discord';
+  provider: "slack" | "email" | "teams" | "discord";
   recentConversations?: ConversationSummary[];
   sentiment?: SentimentSummary;
   responseTime?: number;
@@ -153,7 +154,7 @@ interface CommunicationEntityView {
 }
 
 interface ProjectEntityView {
-  provider: 'jira' | 'asana' | 'linear' | 'github';
+  provider: "jira" | "asana" | "linear" | "github";
   activeIssues?: IssueSummary[];
   milestones?: MilestoneSummary[];
   velocity?: number;
@@ -171,21 +172,21 @@ interface EntityRelationship {
   sourceEntityId: string;
   targetEntityId: string;
   type: RelationshipType;
-  source: string;           // which tool created this relationship
-  confidence: number;       // how certain is this link
+  source: string; // which tool created this relationship
+  confidence: number; // how certain is this link
   properties?: Record<string, unknown>;
 }
 
 type RelationshipType =
-  | 'owns'           // Account owns Contact
-  | 'has_ticket'     // Account has Support Ticket
-  | 'has_invoice'    // Account has Invoice
-  | 'uses_product'   // Account uses Product
-  | 'communicates'   // Account communicates via Channel
-  | 'works_on'       // Account works on Project
-  | 'decided'        // Account made Decision
-  | 'related_to'     // Generic relationship
-  | string;          // Extensible
+  | "owns" // Account owns Contact
+  | "has_ticket" // Account has Support Ticket
+  | "has_invoice" // Account has Invoice
+  | "uses_product" // Account uses Product
+  | "communicates" // Account communicates via Channel
+  | "works_on" // Account works on Project
+  | "decided" // Account made Decision
+  | "related_to" // Generic relationship
+  | string; // Extensible
 
 // ═══════════════════════════════════════════════════════════════
 // MEMORY AND DECISIONS — Organizational continuity
@@ -213,7 +214,7 @@ interface CapabilityView {
   capabilityId: string;
   name: string;
   description: string;
-  available: boolean;       // is this capability available for this entity?
+  available: boolean; // is this capability available for this entity?
   requiresApproval: boolean;
   estimatedImpact: string;
 }
@@ -223,15 +224,15 @@ interface CapabilityView {
 // ═══════════════════════════════════════════════════════════════
 
 interface EntityGovernance {
-  sourceOwnership: string;    // which tool owns the canonical source
-  writeAuthority: string;     // who can write to this entity
+  sourceOwnership: string; // which tool owns the canonical source
+  writeAuthority: string; // who can write to this entity
   syncPolicy: SyncPolicy;
-  consumerScope: string[];    // which Workbenches can consume this
+  consumerScope: string[]; // which Workbenches can consume this
 }
 
 interface SyncPolicy {
-  mode: 'immediate' | 'deferred' | 'batch' | 'scheduled' | 'event-driven';
-  interval?: string;          // for scheduled mode
+  mode: "immediate" | "deferred" | "batch" | "scheduled" | "event-driven";
+  interval?: string; // for scheduled mode
   lastSync?: string;
   nextSync?: string;
   pendingMutations?: number;
@@ -254,7 +255,7 @@ User opens Account Success Workbench
 
 ```typescript
 // Always loaded — flat properties + traits + timeline
-const entity = await spine.getEntity360('acct_123');
+const entity = await spine.getEntity360("acct_123");
 // entity.properties = { name: "Acme Corp", industry: "SaaS", ... }
 // entity.traits = [...]
 // entity.timeline = [...]
@@ -264,10 +265,10 @@ const entity = await spine.getEntity360('acct_123');
 
 ```typescript
 // Role: CSM → loads CRM, Support, Billing, Communication views
-const composition = await spine.loadComposition('acct_123', {
-  role: 'csm',
-  department: 'customer_success',
-  activeContext: 'renewal_review',
+const composition = await spine.loadComposition("acct_123", {
+  role: "csm",
+  department: "customer_success",
+  activeContext: "renewal_review",
 });
 
 // composition.crm = { provider: 'salesforce', healthScore: 82, ... }
@@ -279,7 +280,7 @@ const composition = await spine.loadComposition('acct_123', {
 
 ```typescript
 // If user clicks into Product Usage tab
-const productView = await spine.loadCompositionView('acct_123', 'product');
+const productView = await spine.loadCompositionView("acct_123", "product");
 // composition.product = { activeUsers: 45, adoptionRate: 0.72, ... }
 ```
 
@@ -287,7 +288,7 @@ const productView = await spine.loadCompositionView('acct_123', 'product');
 
 ```typescript
 // Relationships are resolved during Creamy Load / Delta Load
-const relationships = await spine.getRelationships('acct_123');
+const relationships = await spine.getRelationships("acct_123");
 // [
 //   { type: 'has_ticket', target: 'tkt_456', source: 'zendesk' },
 //   { type: 'has_invoice', target: 'inv_789', source: 'stripe' },
@@ -313,7 +314,7 @@ const workbench = await composeWorkbench({
 {
   // Core entity
   entity: { id: 'acct_123', type: 'ACCOUNT', properties: { name: 'Acme Corp', ... } },
-  
+
   // Composed views (loaded based on role)
   composition: {
     crm: { healthScore: 82, lastActivity: '2026-07-10', contacts: [...] },
@@ -328,13 +329,13 @@ const workbench = await composeWorkbench({
       { capabilityId: 'cs.email send', name: 'Send Follow-up Email', available: true, requiresApproval: true },
     ],
   },
-  
+
   // Relationships
   relationships: [
     { type: 'has_ticket', target: 'tkt_456', source: 'zendesk' },
     { type: 'has_invoice', target: 'inv_789', source: 'stripe' },
   ],
-  
+
   // Governance
   governance: {
     sourceOwnership: 'salesforce',
@@ -350,21 +351,25 @@ const workbench = await composeWorkbench({
 ## Migration Path
 
 ### Phase 1: Backward Compatibility (Current)
+
 - Document 1's flat Entity360 continues to work
 - `composition` field is optional (undefined = not loaded)
 - Existing services consume `properties` as before
 
 ### Phase 2: Composition Loading
+
 - Implement `loadComposition()` in spine service
 - Add composition views per tool provider
 - Workbench components consume composition
 
 ### Phase 3: Rich Cross-Tool
+
 - Implement relationship resolution during Creamy/Delta Load
 - Add memory and decision views
 - Add capability views per entity
 
 ### Phase 4: Full Network Effect
+
 - Implement cross-tool entity resolution
 - Add conflict detection for cross-tool writes
 - Implement Spine Network Effect (N × M → T)

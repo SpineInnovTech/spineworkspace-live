@@ -1,11 +1,10 @@
 # IntegrateWise: Pin Discovery & Wiring Map
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## The Situation: 1000+ Commits, All Pins Exist
 
-Every pin already exists in the codebase. The 12 frameworks are implemented across 1000+ commits across services, packages, and apps. 
+Every pin already exists in the codebase. The 12 frameworks are implemented across 1000+ commits across services, packages, and apps.
 
 **What's Missing**: A visible, working **Customer Zero** that proves everything is wired and discoverable.
 
@@ -16,6 +15,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 1: Entry Points (Ingress Frameworks)
 
 **Gateway Service** (`services/gateway/src/`)
+
 - ✅ JWT validation (`lib/jwt.ts`)
 - ✅ Tenant resolution
 - ✅ Customer Zero provisioning (`customer-zero.ts`)
@@ -25,6 +25,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 - **Already wired to**: 7 downstream services (Connector, Pipeline, Intelligence, Knowledge, BFF, L2, Agent Runtime)
 
 **Auth Framework** (`services/gateway/src/auth.ts`)
+
 - ✅ OAuth flow
 - ✅ JWT signing/verification
 - ✅ Session management via KV
@@ -35,24 +36,28 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 2: Capabilities Frameworks
 
 **Capability Framework (ADK)** (`packages/adk/`)
+
 - ✅ Tool registry
-- ✅ Skill registry  
+- ✅ Skill registry
 - ✅ Capability execution runtime
 - **Pin**: ADK.execute(capabilityId, context) → executes capability
 
 **Connector Service** (`services/connector/src/`)
+
 - ✅ 80+ integrations (Salesforce, HubSpot, GitHub, etc.)
 - ✅ OAuth handling
 - ✅ MCP connector bridge
 - **Pin**: Connector.invoke(integration, method, params) → executes on external system
 
 **MCP Connector** (`services/mcp-connector/`)
+
 - ✅ Model Context Protocol server
 - ✅ Tool discovery
 - ✅ MCP transport (SSE)
 - **Pin**: MCP.listTools() → returns available tools
 
 **Pipeline Service** (`services/pipeline/src/`)
+
 - ✅ Workflow execution
 - ✅ Approval chains
 - ✅ State management
@@ -63,6 +68,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 3: Continuity & Context Frameworks (The Moat)
 
 **Continuity Service** (`services/continuity/src/`)
+
 - ✅ Continuity assembler (normalizes data from sources)
 - ✅ Supabase integration (data sync)
 - ✅ Event store
@@ -70,19 +76,22 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 - **Feeds**: Memory, Context, Entity Graph
 
 **Memory Framework** (`packages/hermes-spine-memory/`)
+
 - ✅ Personal memory
-- ✅ Org memory  
+- ✅ Org memory
 - ✅ AI memory lifecycle
 - **Pin**: Memory.record(interaction) → records to continuity
 - **Pin**: Memory.retrieve(query) → retrieves user/org context
 
 **Context Framework**
+
 - ✅ Entity360 (full entity context)
 - ✅ Timeline (interaction history)
 - ✅ Awareness profiles
 - **Pin**: Context.assemble(entity) → returns rich context for decision-making
 
 **Knowledge Service** (`services/knowledge/src/`)
+
 - ✅ Doc ingestion + search
 - ✅ Embedding generation
 - ✅ Schema AI (proposes entity mappings)
@@ -94,6 +103,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 4: Intelligence Frameworks
 
 **Intelligence Service** (`services/intelligence/src/`)
+
 - ✅ LLM orchestration (multiple models)
 - ✅ Agent orchestration
 - ✅ Reasoning loops
@@ -101,6 +111,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 - **Pin**: Intelligence.executeAgent(agent, task) → runs agent with tools
 
 **Twin Service** (`services/twin-orchestrator/`)
+
 - ✅ User twins (digital representation)
 - ✅ Org twins
 - ✅ Agent twins
@@ -109,6 +120,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 - **Pin**: Twin.sync(userData) → keeps twin in sync
 
 **Action Loop** (`services/intelligence/src/action-loop.ts`)
+
 - ✅ OODA implementation
 - ✅ Tool calling
 - ✅ Feedback integration
@@ -116,12 +128,14 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 - **Pin**: ActionLoop.act(decision) → executes action + records outcome
 
 **Think Service** (`services/think/`)
+
 - ✅ Planning
 - ✅ Reasoning chains
 - ✅ Multi-step orchestration
 - **Pin**: Think.plan(goal) → creates multi-step plan
 
 **Govern Service** (`services/govern/`)
+
 - ✅ Policy evaluation
 - ✅ RBAC enforcement
 - ✅ Approval workflows
@@ -133,6 +147,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 5: Networking & Collaboration Framework
 
 **Signals Service** (`services/signals/`)
+
 - ✅ Event sourcing
 - ✅ Signal broadcasting
 - ✅ Learning feedback loops
@@ -140,12 +155,14 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 - **Pin**: Signals.broadcast(event) → publishes to subscribers
 
 **Webhook Ingress** (`services/webhook-ingress/`)
+
 - ✅ Webhook verification
 - ✅ Real-time routing
 - ✅ Event broadcasting
 - **Pin**: WebhookIngress.handleWebhook(source, payload) → publishes event
 
 **Store Service** (`services/store/`)
+
 - ✅ Workspace state management
 - ✅ Shared storage for all services
 - **Pin**: Store.get(key) → retrieves workspace state
@@ -156,18 +173,21 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 6: Data Access & Governance
 
 **RBAC Package** (`packages/rbac/`)
+
 - ✅ Role-based access control
 - ✅ Resource-level permissions
 - ✅ Team-level authorization
 - **Pin**: RBAC.hasPermission(user, action, resource) → returns bool
 
 **Tenancy Package** (`packages/tenancy/`)
+
 - ✅ Multi-tenant data isolation
 - ✅ Tenant context resolution
 - ✅ Database schema per tenant
 - **Pin**: Tenancy.resolveContext(request) → returns tenant context
 
 **Tenants Service** (`services/tenants/`)
+
 - ✅ Tenant provisioning
 - ✅ Workspace creation
 - ✅ Billing integration
@@ -178,12 +198,13 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 7: SDK (API Contracts)
 
 **@integratewise/sdk** (`packages/sdk/`)
+
 - ✅ Accounts client
 - ✅ Capability client
 - ✅ Contracts
 - ✅ Memory client
 - ✅ Proposals client
-- **Exports**: 
+- **Exports**:
   - `SDK.authenticate()`
   - `SDK.executeCapability()`
   - `SDK.recordMemory()`
@@ -191,11 +212,13 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
   - `SDK.propose()`
 
 **@integratewise/types** (`packages/types/`)
+
 - ✅ TypeScript contracts
 - ✅ Domain models
 - ✅ API schemas
 
 **@integratewise/adk** (`packages/adk/`)
+
 - ✅ Accelerator Development Kit
 - ✅ Tool building framework
 
@@ -204,6 +227,7 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 ### Layer 8: Apps (Consumption)
 
 **Web App** (`apps/web/`)
+
 - ✅ Main UI
 - ✅ Routes connected to gateway
 - ✅ Component library
@@ -211,14 +235,17 @@ Every pin already exists in the codebase. The 12 frameworks are implemented acro
 - **Uses**: SDK for all platform capabilities
 
 **Mobile App** (`apps/mobile/`)
+
 - ✅ React Native
 - ✅ Same SDK as web
 
 **Desktop App** (`apps/desktop/`)
+
 - ✅ Electron
 - ✅ Same SDK as web
 
 **Local Monitor** (`apps/local-monitor/`)
+
 - ✅ Development monitoring
 - ✅ Service health checks
 
@@ -235,7 +262,7 @@ Web App calls SDK.authenticate(credentials)
   ↓
 SDK.authenticate() calls Gateway.handleAuth()
   ↓
-Gateway.handleAuth() 
+Gateway.handleAuth()
   ├─ Validates credentials
   ├─ Checks Customer Zero email
   ├─ Calls ensureCustomerZeroMembership()
@@ -305,7 +332,7 @@ Gateway.injectTenantHeader()
   └─ All downstream services see tenant context
   ↓
 Database queries automatically filtered by tenant:
-  SELECT * FROM proposals 
+  SELECT * FROM proposals
   WHERE tenant_id = x-tenant-id
   ↓
 Continuity service respects tenant boundary:
@@ -322,11 +349,13 @@ Result: Complete isolation between tenants
 Customer Zero = The **visible, working proof** that all pins are wired.
 
 Currently exists in code:
+
 - ✅ `services/gateway/src/customer-zero.ts` - Provisioning logic
 - ✅ `services/gateway/src/index.ts` - Wiring to gateway
 - ✅ Types in `packages/types/` - Contracts
 
-**What's Missing**: 
+**What's Missing**:
+
 - A **public endpoint** that demonstrates the end-to-end flow
 - A **test suite** that proves continuity works
 - A **documented journey** through all pins
@@ -417,56 +446,68 @@ Dashboard shows:
 ## The 27 Services Mapping to 12 Frameworks
 
 ### Identity Framework
+
 - `gateway` - Auth + JWT
 - `tenants` - Workspace provisioning
 - `auth` - OAuth flows
 
 ### Ingress Framework
+
 - `gateway` - HTTP routing
 - `webhook-ingress` - Real-time webhooks
 
 ### Capability Framework
+
 - `connector` - External capabilities (80+ integrations)
 - `mcp-connector` - MCP tool framework
 - `pipeline` - Workflow capabilities
 - `think` - Planning capabilities
 
 ### Continuity Framework
+
 - `continuity` - Data normalization + assembly
 - `signals` - Event sourcing
 - `store` - Workspace state
 
 ### Memory Framework
+
 - `hermes` - Memory service
 - `hermes-spine-memory` - Memory lifecycle
 
 ### Context Framework
+
 - `knowledge` - Doc/entity retrieval
 - `normalizer` - Data normalization
 
 ### Intelligence Framework
+
 - `intelligence` - LLM orchestration
 - `iw-agent-runtime` - Agent runtime
 - `think` - Planning + reasoning
 - `l2` - Layer 2 API
 
 ### Governance Framework
+
 - `govern` - Policies + RBAC
 - `admin` - Admin controls
 - `tenants` - Tenant governance
 
 ### Networking Framework
+
 - `signals` - Event broadcasting
 - `webhook-ingress` - Real-time ingress
 
 ### Twin Framework
+
 - `twin-orchestrator` - User/org/agent twins
 - `iw-agent-runtime` - Twin agents
 
 ### Billing Framework
+
 - `billing` - Billing + usage
 
 ### Monitoring Framework
+
 - `telemetry` - Metrics + tracing
 - `analytics` - Usage analytics
 
@@ -477,18 +518,21 @@ Dashboard shows:
 Let's surface the Memory Framework pin:
 
 **Step 1: Find the implementation**
+
 ```
 Location: packages/hermes-spine-memory/src/
 Implements: Memory.record(), Memory.retrieve()
 ```
 
 **Step 2: Wire to SDK**
+
 ```
 Location: packages/sdk/src/memory.ts
 Exports: SDK.recordMemory(interaction), SDK.getContext()
 ```
 
 **Step 3: Wire to App**
+
 ```
 Location: apps/web/src/hooks/useMemory.ts
 Calls: SDK.getContext() on page load
@@ -496,6 +540,7 @@ Displays: "3 related decisions", "2 relevant docs"
 ```
 
 **Step 4: Add to Customer Zero**
+
 ```
 Location: services/gateway/src/customer-zero.ts
 On auth: Record "customer_zero_authenticated" event
@@ -504,6 +549,7 @@ Verify: Memory retrieves these events
 ```
 
 **Step 5: Test**
+
 ```
 Location: services/gateway/src/customer-zero.test.ts
 Assert: Memory events recorded
@@ -555,4 +601,3 @@ When all pass: **Platform is visible, discoverable, and fully operational**.
 6. **Verify** all 27 pins firing
 
 After: All ecosystem apps (chat, docs, blog) can consume proven pins via SDK.
-
