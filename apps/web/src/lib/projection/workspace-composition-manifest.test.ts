@@ -104,3 +104,25 @@ test("the explicit ecosystem composition policy serves work and personal shells"
   assert.equal(work[0]?.items[0]?.path, "/work/ecosystem");
   assert.equal(personal[0]?.items[0]?.path, "/personal/ecosystem");
 });
+
+test("the ecosystem policy replaces a stale semantic route with the canonical product route", () => {
+  const navigation = withConnectedEcosystemNavigation(
+    [
+      {
+        label: "Legacy",
+        items: [
+          {
+            id: "ecosystem",
+            label: "Integrations",
+            icon: "Plug",
+            path: "/work/integrations",
+          },
+        ],
+      },
+    ],
+    "WORK"
+  );
+
+  assert.equal(navigation[0]?.items[0]?.label, "Connected ecosystem");
+  assert.equal(navigation[0]?.items[0]?.path, "/work/ecosystem");
+});

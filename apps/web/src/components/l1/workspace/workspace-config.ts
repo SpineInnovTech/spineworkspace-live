@@ -1035,12 +1035,26 @@ export function withConnectedEcosystemNavigation(
   sections: NavSection[],
   view: WorkspaceView = "WORK"
 ): NavSection[] {
+  const canonicalItem =
+    view === "PERSONAL"
+      ? PERSONAL_CONNECTED_ECOSYSTEM_NAV_SECTION.items[0]
+      : CONNECTED_ECOSYSTEM_NAV_SECTION.items[0];
+
+  // A tenant may retain an older item with the same semantic id but a retired
+  // destination. Normalize it to the activated product surface instead of
+  // allowing a stale id to suppress the canonical workbench route.
   if (sections.some((section) => section.items.some((item) => item.id === "ecosystem"))) {
-    return sections;
+    return sections.map((section) => ({
+      ...section,
+      items: section.items.map((item) =>
+        item.id === "ecosystem" ? { ...item, ...canonicalItem } : item
+      ),
+    }));
   }
 
   const insertBefore = sections.findIndex(
-    (section) => section.label === "Review" || section.label === "System" || section.label === "Tools"
+    (section) =>
+      section.label === "Review" || section.label === "System" || section.label === "Tools"
   );
   if (insertBefore >= 0) {
     return [
@@ -1053,7 +1067,9 @@ export function withConnectedEcosystemNavigation(
   }
   return [
     ...sections,
-    view === "PERSONAL" ? PERSONAL_CONNECTED_ECOSYSTEM_NAV_SECTION : CONNECTED_ECOSYSTEM_NAV_SECTION,
+    view === "PERSONAL"
+      ? PERSONAL_CONNECTED_ECOSYSTEM_NAV_SECTION
+      : CONNECTED_ECOSYSTEM_NAV_SECTION,
   ];
 }
 

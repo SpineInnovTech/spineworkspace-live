@@ -8,9 +8,10 @@
  */
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import {
   Activity,
+  ArrowDown,
   ArrowRight,
   CircleAlert,
   Database,
@@ -70,9 +71,7 @@ const PROVIDER_TONES: ProviderTone[] = [
 ];
 
 function label(value: string): string {
-  return value
-    .replace(/[._-]+/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+  return value.replace(/[._-]+/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 function capabilityLabel(capabilityId: string): string {
@@ -113,20 +112,32 @@ function HealthBadge({ health }: { health: "active" | "connected" }) {
           : "bg-amber-500/10 text-amber-800 dark:text-amber-200"
       )}
     >
-      <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-emerald-500" : "bg-amber-500")} />
+      <span
+        className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-emerald-500" : "bg-amber-500")}
+      />
       {active ? "Active" : "Connected"}
     </span>
   );
 }
 
-function MiniMetric({ label: metricLabel, value, detail }: { label: string; value: string; detail: string }) {
+function MiniMetric({
+  label: metricLabel,
+  value,
+  detail,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+}) {
   return (
     <div className="min-w-0 rounded-xl border border-white/55 bg-white/65 px-3 py-2.5 shadow-xs backdrop-blur dark:border-white/10 dark:bg-black/10">
       <div className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">
         {metricLabel}
       </div>
       <div className="mt-1 text-lg font-semibold tracking-tight text-foreground">{value}</div>
-      <div className="truncate text-[11px] text-muted-foreground">{detail}</div>
+      <div className="truncate text-[11px] text-muted-foreground" title={detail}>
+        {detail}
+      </div>
     </div>
   );
 }
@@ -139,6 +150,17 @@ function ConnectionLine({ count }: { count: number }) {
         {count}
       </span>
       <ArrowRight className="h-4 w-4 text-primary/70" />
+    </div>
+  );
+}
+
+/** Keeps the product sequence legible once the three nodes stack below xl. */
+function CompactConnectionHint({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 px-1 text-[11px] font-medium text-muted-foreground xl:hidden">
+      <span className="h-px w-5 bg-border" />
+      <ArrowDown className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      <span>{children}</span>
     </div>
   );
 }
@@ -169,7 +191,12 @@ function ProviderMark({ provider, className }: { provider: string; className?: s
 
 function EvidenceSkeleton() {
   return (
-    <div className="space-y-4" aria-label="Loading connected ecosystem evidence">
+    <div
+      className="space-y-4"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading connected ecosystem evidence"
+    >
       <div className="grid gap-4 xl:grid-cols-[1fr_auto_1.08fr_auto_0.8fr]">
         {["h-44", "h-44", "h-44"].map((height, index) => (
           <div
@@ -184,7 +211,10 @@ function EvidenceSkeleton() {
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {[0, 1, 2].map((index) => (
-          <div key={index} className="h-28 animate-pulse rounded-2xl border border-border bg-muted/45" />
+          <div
+            key={index}
+            className="h-28 animate-pulse rounded-2xl border border-border bg-muted/45"
+          />
         ))}
       </div>
     </div>
@@ -202,12 +232,18 @@ function NoEvidenceState({
 }) {
   const hasError = Boolean(error);
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card/70 p-7 sm:p-10">
+    <div
+      className="rounded-2xl border border-dashed border-border bg-card/70 p-7 sm:p-10"
+      role={hasError ? "alert" : "status"}
+      aria-live={hasError ? "assertive" : "polite"}
+    >
       <div className="mx-auto max-w-xl text-center">
         <div
           className={cn(
             "mx-auto grid h-12 w-12 place-items-center rounded-2xl",
-            hasError ? "bg-amber-500/10 text-amber-700 dark:text-amber-200" : "bg-primary/10 text-primary"
+            hasError
+              ? "bg-amber-500/10 text-amber-700 dark:text-amber-200"
+              : "bg-primary/10 text-primary"
           )}
         >
           {hasError ? <CircleAlert className="h-6 w-6" /> : <Unplug className="h-6 w-6" />}
@@ -278,9 +314,12 @@ function ProviderStack({
             >
               <ProviderMark provider={integration.provider} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-foreground">{label(integration.provider)}</span>
+                <span className="block truncate text-sm font-semibold text-foreground">
+                  {label(integration.provider)}
+                </span>
                 <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                  {integration.activatedCapabilityIds.length} governed {integration.activatedCapabilityIds.length === 1 ? "route" : "routes"}
+                  {integration.activatedCapabilityIds.length} governed{" "}
+                  {integration.activatedCapabilityIds.length === 1 ? "route" : "routes"}
                 </span>
               </span>
               <HealthBadge health={integration.health} />
@@ -302,7 +341,9 @@ function WorkbenchNode({ routeCount }: { routeCount: number }) {
             <Sparkles className="h-3.5 w-3.5" />
             Product workbench
           </div>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight text-foreground">One place to work</h2>
+          <h2 className="mt-3 text-lg font-semibold tracking-tight text-foreground">
+            One place to work
+          </h2>
           <p className="mt-1.5 text-sm leading-5 text-muted-foreground">
             Tools become composable capabilities only after their routes are activated.
           </p>
@@ -330,7 +371,9 @@ function SpineNode({ evidence }: { evidence: ConnectedEcosystemEvidence }) {
             <Database className="h-3.5 w-3.5" />
             Canonical Spine
           </div>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight text-foreground">Continuity that stays</h2>
+          <h2 className="mt-3 text-lg font-semibold tracking-tight text-foreground">
+            Continuity that stays
+          </h2>
           <p className="mt-1.5 text-sm leading-5 text-muted-foreground">
             {focusedEntity
               ? `${label(focusedEntity.type)} relationships are verified for the focused work.`
@@ -343,7 +386,9 @@ function SpineNode({ evidence }: { evidence: ConnectedEcosystemEvidence }) {
       </div>
       <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
         <span className="h-2 w-2 rounded-full bg-emerald-500" />
-        {relationCount > 0 ? `${relationCount} verified relationships` : "No unverified relationships inferred"}
+        {relationCount > 0
+          ? `${relationCount} verified relationships`
+          : "No verified relationships for this focus"}
       </div>
     </section>
   );
@@ -367,8 +412,13 @@ function EcosystemOverview({
           onSelect={onSelectProvider}
         />
         <ConnectionLine count={evidence.activation.routeCount} />
+        <CompactConnectionHint>
+          {evidence.activation.routeCount} activated{" "}
+          {evidence.activation.routeCount === 1 ? "route enters" : "routes enter"} the Workbench
+        </CompactConnectionHint>
         <WorkbenchNode routeCount={evidence.activation.routeCount} />
         <ConnectionLine count={evidence.verifiedRelationshipSummary?.relationshipCount || 0} />
+        <CompactConnectionHint>Verified outcomes carry forward to the Spine</CompactConnectionHint>
         <SpineNode evidence={evidence} />
       </div>
 
@@ -420,7 +470,9 @@ function ToolDetail({
         <ProviderMark provider={integration.provider} className="h-11 w-11 rounded-2xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold tracking-tight text-foreground">{label(integration.provider)}</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
+              {label(integration.provider)}
+            </h2>
             <HealthBadge health={integration.health} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -429,17 +481,27 @@ function ToolDetail({
         </div>
       </div>
       <div className="mt-5 space-y-3">
-        {routes.map((route) => (
-          <div key={route.capabilityId} className="rounded-xl bg-muted/50 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-foreground">{capabilityLabel(route.capabilityId)}</span>
-              <span className="rounded-full bg-background px-2 py-1 text-[10px] font-semibold text-muted-foreground">
-                {route.capabilities.length} capability {route.capabilities.length === 1 ? "contract" : "contracts"}
-              </span>
+        {routes.length > 0 ? (
+          routes.map((route) => (
+            <div key={route.capabilityId} className="rounded-xl bg-muted/50 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-foreground">
+                  {capabilityLabel(route.capabilityId)}
+                </span>
+                <span className="rounded-full bg-background px-2 py-1 text-[10px] font-semibold text-muted-foreground">
+                  {route.capabilities.length} capability{" "}
+                  {route.capabilities.length === 1 ? "contract" : "contracts"}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">{route.contribution}</p>
             </div>
-            <p className="mt-2 text-xs leading-5 text-muted-foreground">{route.contribution}</p>
+          ))
+        ) : (
+          <div className="rounded-xl border border-dashed border-border bg-muted/25 p-4 text-sm leading-6 text-muted-foreground">
+            This source is connected, but it has no activated work routes yet. It cannot be selected
+            for governed work until activation completes.
           </div>
-        ))}
+        )}
       </div>
     </aside>
   );
@@ -454,7 +516,10 @@ function ToolsTab({
   selectedProvider: string | null;
   onSelectProvider: (provider: string) => void;
 }) {
-  const selected = evidence.integrations.find((integration) => integration.provider === selectedProvider) || evidence.integrations[0] || null;
+  const selected =
+    evidence.integrations.find((integration) => integration.provider === selectedProvider) ||
+    evidence.integrations[0] ||
+    null;
   const selectedRoutes = evidence.routes.filter((route) => route.provider === selected?.provider);
 
   return (
@@ -462,15 +527,21 @@ function ToolsTab({
       <section className="rounded-2xl border border-border bg-card p-4 shadow-xs">
         <div className="flex items-start justify-between gap-4 px-1 pb-3">
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Activated tools</div>
-            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">Tools that can actually participate</h2>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Activated tools
+            </div>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
+              Tools that can actually participate
+            </h2>
           </div>
           <Link2 className="mt-1 h-5 w-5 text-primary" />
         </div>
         <div className="divide-y divide-border">
           {evidence.integrations.map((integration) => {
             const selectedItem = integration.provider === selected?.provider;
-            const toolRoutes = evidence.routes.filter((route) => route.provider === integration.provider);
+            const toolRoutes = evidence.routes.filter(
+              (route) => route.provider === integration.provider
+            );
             return (
               <button
                 type="button"
@@ -485,14 +556,21 @@ function ToolsTab({
                 <ProviderMark provider={integration.provider} />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-foreground">{label(integration.provider)}</span>
+                    <span className="font-semibold text-foreground">
+                      {label(integration.provider)}
+                    </span>
                     <HealthBadge health={integration.health} />
                   </span>
                   <span className="mt-1 block truncate text-xs text-muted-foreground">
                     {toolRoutes.map((route) => capabilityLabel(route.capabilityId)).join(" · ")}
                   </span>
                 </span>
-                <ArrowRight className={cn("h-4 w-4 shrink-0 transition-transform", selectedItem ? "translate-x-0.5 text-primary" : "text-muted-foreground")} />
+                <ArrowRight
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-transform",
+                    selectedItem ? "translate-x-0.5 text-primary" : "text-muted-foreground"
+                  )}
+                />
               </button>
             );
           })}
@@ -514,7 +592,12 @@ function FlowRoute({ route }: { route: ConnectedEcosystemRoute }) {
             <div className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">
               {label(route.provider)} route
             </div>
-            <h2 className="truncate text-base font-semibold text-foreground">{capabilityLabel(route.capabilityId)}</h2>
+            <h2
+              className="truncate text-base font-semibold text-foreground"
+              title={capabilityLabel(route.capabilityId)}
+            >
+              {capabilityLabel(route.capabilityId)}
+            </h2>
           </div>
         </div>
         <HealthBadge health={route.health.state} />
@@ -527,19 +610,26 @@ function FlowRoute({ route }: { route: ConnectedEcosystemRoute }) {
               <span
                 className={cn(
                   "rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold",
-                  index === route.path.length - 1 ? cn(tone.soft, tone.border) : "border-border bg-muted/55 text-muted-foreground"
+                  index === route.path.length - 1
+                    ? cn(tone.soft, tone.border)
+                    : "border-border bg-muted/55 text-muted-foreground"
                 )}
               >
                 {step}
               </span>
-              {index < route.path.length - 1 && <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/70" />}
+              {index < route.path.length - 1 && (
+                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/70" />
+              )}
             </div>
           ))}
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {route.capabilities.map((capability) => (
-          <span key={capability} className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+          <span
+            key={capability}
+            className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
+          >
             {capability}
           </span>
         ))}
@@ -553,19 +643,30 @@ function FlowsTab({ evidence }: { evidence: ConnectedEcosystemEvidence }) {
     <div className="space-y-4">
       <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4 sm:flex-row sm:items-center">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Governed paths</div>
-          <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">How work moves without tool juggling</h2>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Governed paths
+          </div>
+          <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
+            How work moves without tool juggling
+          </h2>
         </div>
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
           <ShieldCheck className="h-4 w-4 text-primary" />
           Every path starts from an activated route
         </div>
       </div>
-      <div className="grid gap-4 2xl:grid-cols-2">
-        {evidence.routes.map((route) => (
-          <FlowRoute key={route.capabilityId} route={route} />
-        ))}
-      </div>
+      {evidence.routes.length > 0 ? (
+        <div className="grid gap-4 2xl:grid-cols-2">
+          {evidence.routes.map((route) => (
+            <FlowRoute key={route.capabilityId} route={route} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-border bg-card/70 p-6 text-sm leading-6 text-muted-foreground">
+          Connected sources are visible above, but no source has completed activation for governed
+          work yet. This Workbench will not invent a route.
+        </div>
+      )}
     </div>
   );
 }
@@ -578,8 +679,12 @@ function SpineTab({ evidence }: { evidence: ConnectedEcosystemEvidence }) {
       <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Current continuity</div>
-            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">Active work context</h2>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Current continuity
+            </div>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
+              Active work context
+            </h2>
           </div>
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
             <Activity className="h-5 w-5" />
@@ -588,16 +693,27 @@ function SpineTab({ evidence }: { evidence: ConnectedEcosystemEvidence }) {
         {context.state === "active" ? (
           <div className="mt-5 space-y-3">
             <div className="rounded-xl bg-muted/55 p-3.5">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Where you are working</div>
-              <div className="mt-1 break-all text-sm font-semibold text-foreground">{context.route}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Where you are working
+              </div>
+              <div className="mt-1 break-all text-sm font-semibold text-foreground">
+                {context.route}
+              </div>
               <div className="mt-1 text-xs text-muted-foreground">{label(context.viewId)}</div>
             </div>
             {context.entity ? (
               <div className="flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5">
                 <Database className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-200" />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-foreground">Focused {label(context.entity.type)}</div>
-                  <div className="truncate text-[11px] text-muted-foreground">{context.entity.id}</div>
+                  <div className="text-xs font-semibold text-foreground">
+                    Focused {label(context.entity.type)}
+                  </div>
+                  <div
+                    className="truncate text-[11px] text-muted-foreground"
+                    title={context.entity.id}
+                  >
+                    {context.entity.id}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -618,8 +734,12 @@ function SpineTab({ evidence }: { evidence: ConnectedEcosystemEvidence }) {
       <section className="rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-card to-card p-5 shadow-xs">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-800 dark:text-emerald-200">Verified relationship evidence</div>
-            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">The work that carries forward</h2>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-800 dark:text-emerald-200">
+              Verified relationship evidence
+            </div>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
+              The work that carries forward
+            </h2>
           </div>
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-600 text-white">
             <GitBranch className="h-5 w-5" />
@@ -629,23 +749,36 @@ function SpineTab({ evidence }: { evidence: ConnectedEcosystemEvidence }) {
           <div className="mt-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="text-3xl font-semibold tracking-tight text-foreground">{relationshipSummary.relationshipCount}</div>
-                <div className="text-xs text-muted-foreground">verified relationships around this {label(relationshipSummary.entity.type)}</div>
+                <div className="text-3xl font-semibold tracking-tight text-foreground">
+                  {relationshipSummary.relationshipCount}
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  verified relationships around this {label(relationshipSummary.entity.type)}
+                </div>
               </div>
-              <span className="rounded-full bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">Verified</span>
+              <span className="rounded-full bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
+                Verified
+              </span>
             </div>
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               {relationshipSummary.byType.map((relationship) => (
-                <div key={relationship.type} className="rounded-xl border border-emerald-500/15 bg-background/65 px-3 py-2.5">
+                <div
+                  key={relationship.type}
+                  className="rounded-xl border border-emerald-500/15 bg-background/65 px-3 py-2.5"
+                >
                   <div className="text-sm font-semibold text-foreground">{relationship.count}</div>
-                  <div className="mt-0.5 text-[11px] text-muted-foreground">{label(relationship.type)}</div>
+                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    {label(relationship.type)}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         ) : (
           <div className="mt-5 rounded-xl border border-dashed border-emerald-500/25 bg-background/45 p-4 text-sm leading-6 text-muted-foreground">
-            No verified relationship summary is available for the current focus. The Spine shows evidence when it is verified; it does not manufacture a relationship graph from connector records.
+            No verified relationship summary is available for the current focus. The Spine shows
+            evidence when it is verified; it does not manufacture a relationship graph from
+            connector records.
           </div>
         )}
       </section>
@@ -690,13 +823,33 @@ export function ConnectedEcosystem({
       setSelectedProvider(null);
       return;
     }
-    if (!selectedProvider || !evidence.integrations.some((tool) => tool.provider === selectedProvider)) {
+    if (
+      !selectedProvider ||
+      !evidence.integrations.some((tool) => tool.provider === selectedProvider)
+    ) {
       setSelectedProvider(evidence.integrations[0].provider);
     }
   }, [evidence?.integrations, selectedProvider]);
 
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % TABS.length;
+    if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + TABS.length) % TABS.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = TABS.length - 1;
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    const nextTab = TABS[nextIndex];
+    setActiveTab(nextTab.id);
+    window.setTimeout(
+      () => document.getElementById(`connected-ecosystem-tab-${nextTab.id}`)?.focus(),
+      0
+    );
+  };
+
   const tabContent = () => {
-    if (!evidence || evidence.integrations.length === 0 || evidence.routes.length === 0) {
+    if (!evidence || evidence.integrations.length === 0) {
       return <NoEvidenceState configured={configured} error={error} onRefresh={onRefresh} />;
     }
     switch (activeTab) {
@@ -739,7 +892,8 @@ export function ConnectedEcosystem({
               Keep your tools. Connect the work.
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
-              See what is actually connected, what each tool contributes, and how verified work carries forward—without leaving the Workbench.
+              See what is actually connected, what each tool contributes, and how verified work
+              carries forward—without leaving the Workbench.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -780,20 +934,31 @@ export function ConnectedEcosystem({
         </div>
       </section>
 
-      <nav className="flex w-full gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1.5 shadow-xs" aria-label="Connected ecosystem views">
-        {TABS.map((tab) => {
+      <nav
+        className="flex w-full gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1.5 shadow-xs"
+        aria-label="Connected ecosystem views"
+        role="tablist"
+      >
+        {TABS.map((tab, index) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              id={`connected-ecosystem-tab-${tab.id}`}
               type="button"
               onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              role="tab"
               className={cn(
                 "inline-flex min-w-max flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
-                active ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                active
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
-              aria-current={active ? "page" : undefined}
+              aria-selected={active}
+              aria-controls={`connected-ecosystem-panel-${tab.id}`}
+              tabIndex={active ? 0 : -1}
             >
               <Icon className="h-4 w-4" />
               {tab.label}
@@ -802,13 +967,25 @@ export function ConnectedEcosystem({
         })}
       </nav>
 
-      {loading && !evidence ? <EvidenceSkeleton /> : tabContent()}
+      <div
+        id={`connected-ecosystem-panel-${activeTab}`}
+        role="tabpanel"
+        tabIndex={0}
+        aria-labelledby={`connected-ecosystem-tab-${activeTab}`}
+      >
+        {loading && !evidence ? <EvidenceSkeleton /> : tabContent()}
+      </div>
 
-      {evidence && routeCount > 0 && selectedProviderRoutes.length > 0 && activeTab === "ecosystem" && (
-        <p className="px-1 text-xs leading-5 text-muted-foreground">
-          Selected {label(selectedProvider || "tool")} contributes {selectedProviderRoutes.length} activated {selectedProviderRoutes.length === 1 ? "route" : "routes"}. Select it in the network to inspect its capabilities under Tools.
-        </p>
-      )}
+      {evidence &&
+        routeCount > 0 &&
+        selectedProviderRoutes.length > 0 &&
+        activeTab === "ecosystem" && (
+          <p className="px-1 text-xs leading-5 text-muted-foreground">
+            Selected {label(selectedProvider || "tool")} contributes {selectedProviderRoutes.length}{" "}
+            activated {selectedProviderRoutes.length === 1 ? "route" : "routes"}. Select it in the
+            network to inspect its capabilities under Tools.
+          </p>
+        )}
     </main>
   );
 }

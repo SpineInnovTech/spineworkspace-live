@@ -43,6 +43,7 @@ export type L1Module =
   | "Expansion"
   | "Analytics"
   | "Integrations"
+  | "Connected Ecosystem"
   | "AI Chat"
   | "Settings"
   | "Subscriptions"

@@ -526,6 +526,14 @@ export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: Comm
 
     // System
     {
+      id: "connected-ecosystem",
+      label: "Connected Ecosystem",
+      description: "Activated tools, governed routes, and verified continuity",
+      icon: Globe,
+      category: "System",
+      action: () => nav("Connected Ecosystem"),
+    },
+    {
       id: "integrations",
       label: "Integration Hub",
       description: "Connected tools",
