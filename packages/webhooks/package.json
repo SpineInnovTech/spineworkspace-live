@@ -23,7 +23,7 @@
     "@integratewise/tenancy": "workspace:*",
     "@supabase/supabase-js": "^2.47.0",
     "itty-router": "^5.0.22",
-    "wrangler": "^4.76.0"
+    "wrangler": "4.76.0"
   },
   "devDependencies": {
     "typescript": "^5.0.0"
