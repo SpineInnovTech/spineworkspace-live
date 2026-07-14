@@ -232,11 +232,11 @@ inspector_port = 9252
 port = 8792
 
 
-[observability]
+[dev.observability]
 enabled = true
 head_sampling_rate = 1
 
-[observability.logs]
+[dev.observability.logs]
 enabled = true
 invocation_logs = true
 head_sampling_rate = 1
