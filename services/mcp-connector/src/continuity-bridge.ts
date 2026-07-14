@@ -70,12 +70,19 @@ type MemoryAssembly = {
   generatedAt?: string;
 };
 
-function tool(
-  name: string,
-  description: string,
-  properties: Record<string, object> = {},
-  required: string[] = []
-): Tool {
+type ToolShape = Tool & {
+  outputSchema?: NonNullable<Tool["outputSchema"]>;
+};
+
+function defineTool(options: {
+  name: string;
+  description: string;
+  properties?: Record<string, object>;
+  required?: string[];
+  annotations?: Tool["annotations"];
+  outputSchema?: NonNullable<Tool["outputSchema"]>;
+}): ToolShape {
+  const { name, description, properties = {}, required = [], annotations, outputSchema } = options;
   return {
     name,
     description,
@@ -85,94 +92,263 @@ function tool(
       required,
       additionalProperties: false,
     },
-  };
+    annotations,
+    outputSchema,
+  } as ToolShape;
 }
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
+const READ_WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
+const GOVERNED_WRITE = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  openWorldHint: false,
+} as const;
 
 /** Small, semantic surface: one governed entry into continuity, never raw D1. */
 export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
-  tool(
-    "get_my_continuity",
-    "Get the governed continuity relevant to the authenticated actor's work."
-  ),
-  tool("get_active_context", "Get the authenticated actor's latest active work context."),
-  tool(
-    "get_my_focus",
-    "Get the current work, entity, or view in focus for the authenticated actor."
-  ),
-  tool(
-    "get_context",
-    "Get an authorized canonical context by entity reference.",
-    { context_type: { type: "string" }, context_id: { type: "string" } },
-    ["context_type", "context_id"]
-  ),
-  tool("get_changes", "Get material changes related to the active or referenced work context.", {
-    context_id: { type: "string" },
-    limit: { type: "integer", minimum: 1, maximum: 50 },
+  defineTool({
+    name: "get_my_continuity",
+    description: "Get the governed continuity relevant to the authenticated actor's work.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        active_context: { type: "object" },
+        continuity: { type: "object" },
+        authority: { type: "object" },
+      },
+      additionalProperties: false,
+    },
   }),
-  tool(
-    "get_related",
-    "Get authorized relationships for a referenced canonical context.",
-    { context_type: { type: "string" }, context_id: { type: "string" } },
-    ["context_type", "context_id"]
-  ),
-  tool("get_history", "Get governed continuity history for the active work context."),
-  tool(
-    "get_commitments",
-    "Get open commitments in the authenticated actor's permitted continuity."
-  ),
-  tool(
-    "get_decisions",
-    "Get relevant prior decisions in the authenticated actor's permitted continuity."
-  ),
-  tool(
-    "get_memory",
-    "Get permitted memory only; staging and private reasoning never cross this boundary."
-  ),
-  tool(
-    "get_relevant_knowledge",
-    "Retrieve relevant governed knowledge for a question or active work context.",
-    { query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 20 } },
-    ["query"]
-  ),
-  tool(
-    "ask_twin",
-    "Open an explicit, context-inheriting Twin inquiry. This does not grant execution authority.",
-    { question: { type: "string" } },
-    ["question"]
-  ),
-  tool(
-    "assign_twin",
-    "Request a reviewable preparation artifact; Twin never executes the assignment directly.",
-    { objective: { type: "string" } },
-    ["objective"]
-  ),
-  tool("get_prepared_work", "List reviewable prepared work available to the authenticated actor."),
-  tool(
-    "get_available_actions",
-    "List currently addressable, governed actions for the active context."
-  ),
-  tool(
-    "prepare_action",
-    "Prepare a proposed action for governance; it does not perform the action.",
-    { capability_id: { type: "string" }, intent: { type: "string" } },
-    ["capability_id", "intent"]
-  ),
-  tool(
-    "get_action_plan",
-    "Get an immutable, reviewable plan or proposal by reference.",
-    { execution_plan_ref: { type: "string" } },
-    ["execution_plan_ref"]
-  ),
-  tool(
-    "approve_action",
-    "Approve a governed action plan when the authenticated actor has approval authority.",
-    { execution_plan_ref: { type: "string" }, review_notes: { type: "string" } },
-    ["execution_plan_ref"]
-  ),
-  tool(
-    "store_in_spine",
-    "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
-    {
+  defineTool({
+    name: "get_active_context",
+    description: "Get the authenticated actor's latest active work context.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { active_context: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_my_focus",
+    description: "Get the current work, entity, or view in focus for the authenticated actor.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { active_context: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_context",
+    description: "Get an authorized canonical context by entity reference.",
+    properties: { context_type: { type: "string" }, context_id: { type: "string" } },
+    required: ["context_type", "context_id"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        context: { type: "object" },
+        facts: { type: "array", items: { type: "object" } },
+        policy: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_changes",
+    description: "Get material changes related to the active or referenced work context.",
+    properties: {
+      context_id: { type: "string" },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        changes: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_related",
+    description: "Get authorized relationships for a referenced canonical context.",
+    properties: { context_type: { type: "string" }, context_id: { type: "string" } },
+    required: ["context_type", "context_id"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        context: { type: "object" },
+        related: { type: "array" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_history",
+    description: "Get governed continuity history for the active work context.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { active_context: { type: "object" }, continuity: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_commitments",
+    description: "Get open commitments in the authenticated actor's permitted continuity.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { commitments: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_decisions",
+    description: "Get relevant prior decisions in the authenticated actor's permitted continuity.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { decisions: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_memory",
+    description:
+      "Get permitted memory only; staging and private reasoning never cross this boundary.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { memory: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_relevant_knowledge",
+    description: "Retrieve relevant governed knowledge for a question or active work context.",
+    properties: { query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 20 } },
+    required: ["query"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { results: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "ask_twin",
+    description:
+      "Open an explicit, context-inheriting Twin inquiry. This does not grant execution authority.",
+    properties: { question: { type: "string" } },
+    required: ["question"],
+    annotations: READ_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        question: { type: "string" },
+        active_context: { type: "object" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "assign_twin",
+    description:
+      "Request a reviewable preparation artifact; Twin never executes the assignment directly.",
+    properties: { objective: { type: "string" } },
+    required: ["objective"],
+    annotations: READ_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        objective: { type: "string" },
+        active_context: { type: "object" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_prepared_work",
+    description: "List reviewable prepared work available to the authenticated actor.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        prepared_work: { type: "array", items: { type: "object" } },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_available_actions",
+    description: "List currently addressable, governed actions for the active context.",
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { available_actions: { type: "array", items: { type: "object" } } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "prepare_action",
+    description: "Prepare a proposed action for governance; it does not perform the action.",
+    properties: { capability_id: { type: "string" }, intent: { type: "string" } },
+    required: ["capability_id", "intent"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        capability_id: { type: "string" },
+        intent: { type: "string" },
+        message: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_action_plan",
+    description: "Get an immutable, reviewable plan or proposal by reference.",
+    properties: { execution_plan_ref: { type: "string" } },
+    required: ["execution_plan_ref"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: { found: { type: "boolean" }, plan: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "approve_action",
+    description:
+      "Approve a governed action plan when the authenticated actor has approval authority.",
+    properties: { execution_plan_ref: { type: "string" }, review_notes: { type: "string" } },
+    required: ["execution_plan_ref"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: { status: { type: "string" }, result: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "store_in_spine",
+    description:
+      "Submit an observation, decision, commitment, or learning to governed Spine promotion.",
+    properties: {
       content_type: {
         type: "string",
         enum: [
@@ -197,36 +373,67 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       target_entity_id: { type: "string" },
       evidence_refs: { type: "array", items: { type: "string" } },
     },
-    ["content_type", "title", "body"]
-  ),
-  tool(
-    "project_context",
-    "Create a minimum-necessary context projection for an authorized human, tool, or agent boundary.",
-    {
+    required: ["content_type", "title", "body"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: { status: { type: "string" }, result: { type: "object" } },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "project_context",
+    description:
+      "Create a minimum-necessary context projection for an authorized human, tool, or agent boundary.",
+    properties: {
       target: { type: "object" },
       purpose: { type: "string" },
       scope: { type: "object" },
       permissions: { type: "object" },
       policyRefs: { type: "array", items: { type: "string" } },
     },
-    ["target", "purpose"]
-  ),
-  tool(
-    "relay_state",
-    "Prepare a bounded tool-to-tool state relay. Delivery is delegated to the authorized connector runtime.",
-    {
+    required: ["target", "purpose"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "relay_state",
+    description:
+      "Prepare a bounded tool-to-tool state relay. Delivery is delegated to the authorized connector runtime.",
+    properties: {
       target: { type: "object" },
       purpose: { type: "string" },
       scope: { type: "object" },
       permissions: { type: "object" },
       policyRefs: { type: "array", items: { type: "string" } },
     },
-    ["target", "purpose"]
-  ),
-  tool(
-    "handoff_agent",
-    "Prepare a bounded agent-to-agent handoff containing outcomes, evidence, and open questions only.",
-    {
+    required: ["target", "purpose"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "handoff_agent",
+    description:
+      "Prepare a bounded agent-to-agent handoff containing outcomes, evidence, and open questions only.",
+    properties: {
       target: { type: "object" },
       purpose: { type: "string" },
       scope: { type: "object" },
@@ -236,12 +443,24 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       evidence_refs: { type: "array", items: { type: "string" } },
       open_questions: { type: "array", items: { type: "string" } },
     },
-    ["target", "purpose", "outcome"]
-  ),
-  tool(
-    "delegate_action",
-    "Prepare a bounded action delegation for an authorized tool, application, or agent. It never executes directly.",
-    {
+    required: ["target", "purpose", "outcome"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "delegate_action",
+    description:
+      "Prepare a bounded action delegation for an authorized tool, application, or agent. It never executes directly.",
+    properties: {
       target: { type: "object" },
       purpose: { type: "string" },
       scope: { type: "object" },
@@ -249,8 +468,19 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       policyRefs: { type: "array", items: { type: "string" } },
       capability_id: { type: "string" },
     },
-    ["target", "purpose", "capability_id"]
-  ),
+    required: ["target", "purpose", "capability_id"],
+    annotations: GOVERNED_WRITE,
+    outputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string" },
+        boundary: { type: "object" },
+        projection: { type: "object" },
+        delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
 ];
 
 const ContextSchema = z

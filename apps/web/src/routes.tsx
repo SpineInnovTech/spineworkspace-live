@@ -1,22 +1,22 @@
 /**
  * IntegrateWise App Router
  *
- * Clean separation: App only (no marketing landing).
- * Marketing lives at integratewise.ai (separate codebase).
- * This app lives at app.integratewise.ai
+ * Canonical entry flow:
+ *   /            → Marketing landing
+ *   /app/*       → Authenticated workbench
+ *   /auth/*      → Identity provider callbacks
+ *   /dev/*       → Dev/preview surfaces
  */
 
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter } from "react-router";
 import React from "react";
 
-// Standalone boundary — does NOT eagerly pull the entire AppShell module chain
 import { ErrorBoundary } from "@/components/core/error-boundary";
 
 const AppShell = React.lazy(() => import("@/AppShell"));
 const MockWorkspacePage = React.lazy(() =>
   import("@/AppShell").then((m) => ({ default: m.MockWorkspaceApp }))
 );
-// L1 Operational Workbench — no auth required in /dev/workbench/*
 const WorkbenchAppPage = React.lazy(() =>
   import("@/components/workbench/WorkbenchApp").then((m) => ({ default: m.WorkbenchApp }))
 );
@@ -24,8 +24,8 @@ const OAuthCallbackPage = React.lazy(
   () => import("@/components/connectivity/connectors/oauth-callback")
 );
 const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
+const LandingPage = React.lazy(() => import("@/pages/LandingPage"));
 
-// Simple 404 for app domain
 const NotFound = () => (
   <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
     <div className="text-center space-y-4">
@@ -39,13 +39,26 @@ const NotFound = () => (
 );
 
 export const router = createBrowserRouter([
-  // Root redirects to /app (app entry point)
   {
     path: "/",
-    element: <Navigate to="/app" replace />,
+    element: (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
+            <div className="text-center space-y-4">
+              <div
+                className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
+                style={{ borderColor: "var(--iw-forest)" }}
+              />
+              <p className="text-muted-foreground text-sm font-iw-mono">Loading IntegrateWise...</p>
+            </div>
+          </div>
+        }
+      >
+        <LandingPage />
+      </React.Suspense>
+    ),
   },
-
-  // Main app shell - handles its own auth gating (login/signup/onboarding/workspace stages)
   {
     path: "/app/*",
     element: (
@@ -70,8 +83,6 @@ export const router = createBrowserRouter([
       </ErrorBoundary>
     ),
   },
-
-  // Auth callback (CF Gateway OAuth 2.0)
   {
     path: "/auth/callback",
     element: (
@@ -89,8 +100,6 @@ export const router = createBrowserRouter([
       </React.Suspense>
     ),
   },
-
-  // OAuth callbacks (connector-level)
   {
     path: "/oauth/callback/:provider",
     element: (
@@ -108,10 +117,6 @@ export const router = createBrowserRouter([
       </React.Suspense>
     ),
   },
-
-  // Dev-only: Cognitive Canvas / role-composed Workbench preview — no auth.
-  // This previews the production WorkspaceShellNew rather than the legacy
-  // UnifiedShell so every work category can be checked in local development.
   {
     path: "/dev/workspace/*",
     element: (
@@ -126,10 +131,6 @@ export const router = createBrowserRouter([
       </React.Suspense>
     ),
   },
-
-  // L1 Operational Workbench preview — NO AUTH REQUIRED
-  // Navigate to /dev/workbench to preview the full workbench.
-  // Remove before production.
   {
     path: "/dev/workbench",
     element: (
@@ -150,7 +151,5 @@ export const router = createBrowserRouter([
       </React.Suspense>
     ),
   },
-
-  // 404 - app only
   { path: "*", Component: NotFound },
 ]);
