@@ -1,9 +1,9 @@
 /**
  * IntegrateWise App Router
  *
- * Clean separation: App only (no marketing landing).
- * Marketing lives at integratewise.ai (separate codebase).
- * This app lives at app.integratewise.ai
+ * Routes:
+ * - / → LandingPage (public marketing)
+ * - /app/* → AppShell (authenticated workspace)
  */
 
 import { createBrowserRouter, Navigate } from "react-router";
@@ -12,6 +12,7 @@ import React from "react";
 // Standalone boundary — does NOT eagerly pull the entire AppShell module chain
 import { ErrorBoundary } from "@/components/core/error-boundary";
 
+const LandingPage = React.lazy(() => import("@/pages/LandingPage"));
 const AppShell = React.lazy(() => import("@/AppShell"));
 const MockWorkspacePage = React.lazy(() =>
   import("@/AppShell").then((m) => ({ default: m.MockWorkspaceApp }))
@@ -39,10 +40,30 @@ const NotFound = () => (
 );
 
 export const router = createBrowserRouter([
-  // Root redirects to /app (app entry point)
+  // Landing page (public)
   {
     path: "/",
-    element: <Navigate to="/app" replace />,
+    element: (
+      <ErrorBoundary>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
+              <div className="text-center space-y-4">
+                <div
+                  className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
+                  style={{ borderColor: "var(--iw-forest)" }}
+                />
+                <p className="text-muted-foreground text-sm font-iw-mono">
+                  Loading IntegrateWise...
+                </p>
+              </div>
+            </div>
+          }
+        >
+          <LandingPage />
+        </React.Suspense>
+      </ErrorBoundary>
+    ),
   },
 
   // Main app shell - handles its own auth gating (login/signup/onboarding/workspace stages)
