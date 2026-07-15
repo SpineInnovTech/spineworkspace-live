@@ -63,6 +63,10 @@ scripts/neon-schema-export.sql
 
 # Legacy/backup
 .aider*
+docs/archive/
+*-backup-*
+*.backup
+reference/
 
 # Cursor MCP config
 .cursor/mcp.json
