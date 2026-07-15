@@ -1,17 +1,12 @@
 /**
  * IntegrateWise App Router
  *
-<<<<<<< HEAD
- * Routes:
- * - / → LandingPage (public marketing)
- * - /app/* → AppShell (authenticated workspace)
-=======
  * Canonical entry flow:
- *   /            → Marketing landing
- *   /app/*       → Authenticated workbench
- *   /auth/*      → Identity provider callbacks
- *   /dev/*       → Dev/preview surfaces
->>>>>>> 7bbccc1921955c41f051c25da49bd875a2f70624
+ *   /                     → Marketing landing (public)
+ *   /app/*                → Authenticated workbench
+ *   /auth/*               → Identity provider callbacks
+ *   /dev/*                → Dev/preview surfaces
+ *   /oauth/callback/:provider → OAuth connector callbacks
  */
 
 import { createBrowserRouter } from "react-router";
@@ -31,7 +26,27 @@ const OAuthCallbackPage = React.lazy(
   () => import("@/components/connectivity/connectors/oauth-callback")
 );
 const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
-const LandingPage = React.lazy(() => import("@/pages/LandingPage"));
+
+const Spinner = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
+    <div className="text-center space-y-4">
+      <div
+        className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
+        style={{ borderColor: "var(--iw-forest)" }}
+      />
+      <p className="text-muted-foreground text-sm font-iw-mono">Loading IntegrateWise...</p>
+    </div>
+  </div>
+);
+
+const SmallSpinner = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <div
+      className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+      style={{ borderColor: "var(--iw-forest)" }}
+    />
+  </div>
+);
 
 const NotFound = () => (
   <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
@@ -46,110 +61,51 @@ const NotFound = () => (
 );
 
 export const router = createBrowserRouter([
-<<<<<<< HEAD
   // Landing page (public)
   {
     path: "/",
     element: (
       <ErrorBoundary>
-        <React.Suspense
-          fallback={
-            <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
-              <div className="text-center space-y-4">
-                <div
-                  className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-                  style={{ borderColor: "var(--iw-forest)" }}
-                />
-                <p className="text-muted-foreground text-sm font-iw-mono">
-                  Loading IntegrateWise...
-                </p>
-              </div>
-            </div>
-          }
-        >
+        <React.Suspense fallback={<Spinner />}>
           <LandingPage />
         </React.Suspense>
       </ErrorBoundary>
-=======
-  {
-    path: "/",
-    element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
-            <div className="text-center space-y-4">
-              <div
-                className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-                style={{ borderColor: "var(--iw-forest)" }}
-              />
-              <p className="text-muted-foreground text-sm font-iw-mono">Loading IntegrateWise...</p>
-            </div>
-          </div>
-        }
-      >
-        <LandingPage />
-      </React.Suspense>
->>>>>>> 7bbccc1921955c41f051c25da49bd875a2f70624
     ),
   },
+
+  // Authenticated workbench
   {
     path: "/app/*",
     element: (
       <ErrorBoundary>
-        <React.Suspense
-          fallback={
-            <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
-              <div className="text-center space-y-4">
-                <div
-                  className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-                  style={{ borderColor: "var(--iw-forest)" }}
-                />
-                <p className="text-muted-foreground text-sm font-iw-mono">
-                  Loading IntegrateWise...
-                </p>
-              </div>
-            </div>
-          }
-        >
+        <React.Suspense fallback={<Spinner />}>
           <AppShell />
         </React.Suspense>
       </ErrorBoundary>
     ),
   },
+
+  // Identity provider callback
   {
     path: "/auth/callback",
     element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-background flex items-center justify-center">
-            <div
-              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
-              style={{ borderColor: "var(--iw-forest)" }}
-            />
-          </div>
-        }
-      >
+      <React.Suspense fallback={<SmallSpinner />}>
         <AuthCallbackPage />
       </React.Suspense>
     ),
   },
+
+  // OAuth connector callback
   {
     path: "/oauth/callback/:provider",
     element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-background flex items-center justify-center">
-            <div
-              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
-              style={{ borderColor: "var(--iw-forest)" }}
-            />
-          </div>
-        }
-      >
+      <React.Suspense fallback={<SmallSpinner />}>
         <OAuthCallbackPage />
       </React.Suspense>
     ),
   },
+
+  // Dev surfaces
   {
     path: "/dev/workspace/*",
     element: (
@@ -184,5 +140,6 @@ export const router = createBrowserRouter([
       </React.Suspense>
     ),
   },
+
   { path: "*", Component: NotFound },
 ]);
