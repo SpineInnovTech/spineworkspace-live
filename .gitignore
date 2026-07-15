@@ -63,9 +63,11 @@ scripts/neon-schema-export.sql
 
 # Legacy/backup
 .aider*
+
+# Archives & backups (removed from tracking)
 docs/archive/
 *-backup-*
-*.backup
+*.backup*
 reference/
 
 # Cursor MCP config
