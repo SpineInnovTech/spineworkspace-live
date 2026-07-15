@@ -10,15 +10,21 @@
 24.1 Why this doc exists
 Connector Framework (08) describes Nango/MCP/Native/Custom API as separate concepts. The Integration Manager is the single abstraction layer that lets a Capability invocation pick the right underlying transport, abstracting over all four.
 
+Authorization authority: **Descope** is the canonical external authorization authority for supported outbound connections. Nango is one transport among the compatibility adapters (legacy/dormant) and is not the default architecture.
+
 24.2 Pipeline (preserves user’s ASCII)
-CopyCapability (05)
+Capability (05)
 ↓
 Integration Manager
 ↓
-Nango ── managed OAuth & vendor APIs
+Descope ── canonical outbound authorization authority (where supported)
 MCP ── tool servers, structured contexts
+Nango ── legacy/dormant compatibility adapter (OAuth-mature SaaS)
 Native ── first-party adapters (Salesforce, HubSpot)
 Custom API ── raw HTTP/GraphQL/protobuf
+24.2b Execution surface boundary
+IW-Continuity-Bridge is the **public semantic MCP surface** (fixed IntegrateWise semantic contract). External AI clients (ChatGPT, Claude, Perplexity, Hermes) connect through the Bridge.
+The **Descope MCP Adapter** (established at commit `5c15413e`, internal execution adapter) resolves Descope-managed outbound authorization and executes an already selected, governed, activated provider route. External AI clients must not connect directly to the Descope MCP execution surface.
 24.3 Responsibilities
 Resolve Capability transport*hints[] to one of {nango, mcp, native, custom}.
 Mint & cache short-lived conn* tokens through 08 / 14.

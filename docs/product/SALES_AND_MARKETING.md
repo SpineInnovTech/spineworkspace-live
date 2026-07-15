@@ -274,6 +274,21 @@ All three layers meet in one complete view per entity. The AI reasons across all
 
 > "A Knowledge Workspace over the Spine, powered by AI — the IW Continuity Bridge."
 
+### 6.1b Frozen launch narrative (canonical)
+
+Campaign thesis: **Your Last Auth. Total Continuity.**
+Product mechanism: **One Click to Total Ecosystem.**
+Category: **Operational Continuity Infrastructure** (explicitly not "Operating System for Enterprise Context").
+Core enemy: **Starting from zero** — AUTH AGAIN · CONNECT AGAIN · EXPLAIN AGAIN · SEARCH AGAIN · RECONSTRUCT AGAIN · START AGAIN. Not Salesforce, not Slack, not integrations, not stateless AI.
+Core problem: **The Empty Context Tax.**
+Product promise: **The next piece of work starts where the last one ended.**
+AI difference: **Your AI starts in context.**
+Governance law: **Twin prepares. Human approves.**
+Ownership doctrine: **Truth you own. AI you rent. Approval in between.**
+Primary CTA: **Connect Your Ecosystem.**
+IntegrateWise is the continuity layer between your tools, your people, and the AI working with them.
+Launch film spine: "The Last Auth" → AUTHORIZE → CONNECT → RETAIN → CONTINUE → ACT → REMEMBER ↺.
+
 ### 6.2 Value Propositions (by persona)
 
 **For CS Leaders:**

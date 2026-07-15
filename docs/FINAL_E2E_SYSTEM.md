@@ -573,7 +573,7 @@ This split is possible because consumers reach context **through capabilities**,
 - Provider credentials (Salesforce, GitHub, AWS, …) — held by the Integration Router.
 - Multiple MCP connections — the Bridge routes to 20+ providers internally.
 - Knowledge of internal topology — 26 services, D1 schema, DO IDs are all hidden.
-- Auth provider accounts — no Clerk, no Stack Auth, no Descope. API Keys + JWT only.
+- Auth provider accounts — Descope is the canonical external identity and connection authorization authority; gateway-issued JWTs and service API keys remain the internal auth mechanism. Clerk and Stack Auth are not used.
 
 ---
 
@@ -582,7 +582,7 @@ This split is possible because consumers reach context **through capabilities**,
 | Conflict                                          | v1.0 FINAL Decision                                                                                                                                   | Status     |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | §14.1 Storage/runtime (4 backends)                | **100% Cloudflare** — D1, DO, KV, R2, Vectorize, AI Search, Queues. No Supabase/Vercel/AWS/Neon.                                                      | **Locked** |
-| §14.2 Auth model (Clerk vs JWT)                   | **API Keys (external) + JWT (internal)**, service bindings internal, same code path. Clerk/Stack/Descope **removed**.                                 | **Locked** |
+| §14.2 Auth model (Clerk vs JWT)                   | Internal: **API Keys (external) + JWT (internal)**, service bindings internal, same code path. External identity + outbound connection authorization: **Descope is the canonical authority** (Clerk/Stack Auth removed; Nango retained as dormant compatibility). | **Locked** |
 | §14.3 Frontend host                               | `apps/web` (Vite + React + shadcn/ui) on Cloudflare Pages. Not Next.js. Not Replit.                                                                   | **Locked** |
 | §14.4 Product framing ("not a platform")          | DECISION 23 **superseded**. Product = "IW Continuity Bridge"; Category = "The Operational Continuity Platform".                                       | **Locked** |
 | §14.5 Layer model (4-layer vs 10-layer vs L0-L3)  | **4-layer = conceptual law** (§2); **0-16 = physical topology** (§7); 10-layer and L0-L3 **retired**.                                                 | **Locked** |
@@ -591,7 +591,7 @@ This split is possible because consumers reach context **through capabilities**,
 | §14.8 Twin model provider                         | **gpt-5-mini via OpenRouter** (default). Grok available as config option. DECISION 30 superseded.                                                     | **Locked** |
 | §18.2 "Platform" branding vs DECISION 23          | Platform = category; Bridge = product name. Both coexist.                                                                                             | **Locked** |
 | §18.3 Integration Manager vs existing services    | Folded into §5 Continuity Bridge (Connector Pool + MCP Pool + Discovery Catalog + Normalization + Schema AI). Not a separate 4th service.             | **Locked** |
-| §18.4 One-auth vs per-tool Nango                  | **Both, at different layers:** "Connect Once" at surface; Nango is the Credential Wall underneath.                                                    | **Locked** |
+| §18.4 One-auth vs per-tool Nango                  | **Both, at different layers:** "Connect Once" at surface; **Descope is the canonical outbound authorization authority** underneath (Nango retained as dormant compatibility for providers Descope outbound does not yet support). | **Locked** |
 | §18.5 Lens naming                                 | **8 lenses (FINAL):** Sales, CS, Finance, Executive, Architecture, Operations, Personal, Developer.                                                   | **Locked** |
 | §18.6 ADK vs Twin naming                          | **ADK is canonical** — lives in §11 Capability Runtime alongside Twin. No clash.                                                                      | **Locked** |
 | §20.3 "Platform" in title vs DECISION 23          | DECISION 23 retired. Title = "Platform Architecture".                                                                                                 | **Locked** |

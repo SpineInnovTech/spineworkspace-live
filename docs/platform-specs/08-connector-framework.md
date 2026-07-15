@@ -39,10 +39,7 @@ revert(intent, reason): Promise;
 classify(err): ErrorClass; // transient|permission|schema|rate|fatal
 }
 8.4 Authentication lifecycle
-OAuth via Nango (vendor: Nango).
-Tokens stored vault-side (14).
-Refresh on expires_in \* 0.75 margin.
-Per-tenant secret rotation cadence.
+Outbound connection authorization via **Descope** (canonical authorization authority where supported). IntegrateWise owns the connection binding and references Descope-managed authorization state; Descope owns the credential/token lifecycle and external authorization resource identity. Nango remains classified as legacy/dormant compatibility for providers Descope outbound does not yet support; it is not the default architecture.
 8.5 Sync policies
 Soft sync (default for sensitive industries), Real sync (default for high-volume mutations), Propose→Approve (default for high risk).
 Conflict resolution deferred to Spine (02) by emitting a Connector Delta.

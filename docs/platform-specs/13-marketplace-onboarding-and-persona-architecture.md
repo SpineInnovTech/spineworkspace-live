@@ -86,7 +86,7 @@ Recommended: **Option B** — reusable, full UI depth, single component (`apps/w
 
 ### The connector onboarding exception
 
-OAuth against an external tool (Salesforce, HubSpot, Slack, Zendesk) **cannot run inside ChatGPT** because that requires a SaaS-provider consent screen, not an AI-assistant one. The onboarding step that says "Connect your world" runs the **Nango credential wall** which redirects out of the marketplace (specifically by OAuth design) to Salesforce/HubSpot/Slack's own consent pages. This is per-tool, per-tenant, with `connectionId = tenant_id` for isolation.
+OAuth against an external tool (Salesforce, HubSpot, Slack, Zendesk) **cannot run inside ChatGPT** because that requires a SaaS-provider consent screen, not an AI-assistant one. The onboarding step that says "Connect your world" runs the **Descope outbound connection authorization** (canonical authorization authority where supported; Nango retained as dormant compatibility for providers Descope outbound does not yet support), which redirects out of the marketplace (specifically by OAuth design) to Salesforce/HubSpot/Slack's own consent pages. This is per-tool, per-tenant, with `connectionId = tenant_id` for isolation.
 
 The five-minute gating holds: OAuth (5s) → Onboarding interstitial (60s) → First connector Nango OAuth (45s) → Creamy layer pull + Pipeline 8 stages + Spine writes (60s under p99 2-second normalizer) → Dashboard renders. **Under 5 minutes from "Add IntegrateWise" to first data on the workbench.**
 
