@@ -12,7 +12,7 @@
  */
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router";
-import { authManager } from "@/lib/auth-manager";
+import { activeAuthManager as authManager } from "@/lib/active-auth-manager";
 
 const RETURN_URL_KEY = "iw_auth_return_url";
 

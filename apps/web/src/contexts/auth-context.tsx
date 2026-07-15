@@ -7,7 +7,8 @@
  * Requirements: R2 (Authentication via CF Gateway), R10 (Migration — onAuthStateChange contract)
  */
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-import { authManager, type AuthUser, type AuthSession, type AuthEvent } from "@/lib/auth-manager";
+import type { AuthUser, AuthSession, AuthEvent } from "@/lib/auth-manager";
+import { activeAuthManager as authManager } from "@/lib/active-auth-manager";
 
 // ─── Context Types ──────────────────────────────────────────────────────────
 

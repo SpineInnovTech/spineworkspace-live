@@ -14,7 +14,8 @@
  */
 import React, { useCallback } from "react";
 import { useAuthContext } from "@/contexts/auth-context";
-import { authManager } from "@/lib/auth-manager";
+import { activeAuthManager as authManager } from "@/lib/active-auth-manager";
+import { descopeAuthManager, isDescopeEnabled } from "@/lib/descope-auth-manager";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -187,10 +188,13 @@ export function useAuth() {
     }
   }, []);
 
-  // Social login — redirect to the CF Gateway OAuth start endpoint.
-  // Gateway exchanges the code, issues our RS256 JWT, and redirects back to
-  // /auth/callback#token=... (handled by AuthCallback).
+  // Social login — Descope hosted OAuth when enabled, else legacy CF Gateway.
+  // Both land back on /auth/callback; AuthCallback completes the session.
   const startSocialLogin = useCallback(async (provider: "google" | "github"): Promise<void> => {
+    if (isDescopeEnabled()) {
+      await descopeAuthManager.startOAuth(provider);
+      return;
+    }
     const base = API_BASE || "https://gateway.integratewise.ai";
     const redirectUri = `${window.location.origin}/auth/callback`;
     window.location.href = `${base}/api/v1/auth/oauth/${provider}/start?redirect_uri=${encodeURIComponent(
