@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router";
 import { activeAuthManager as authManager } from "@/lib/active-auth-manager";
+import { isDescopeEnabled } from "@/lib/descope-auth-manager";
 
 const RETURN_URL_KEY = "iw_auth_return_url";
 
@@ -56,14 +57,19 @@ export default function AuthCallback() {
       const code = searchParams.get("code");
       const state = searchParams.get("state");
 
-      if (!code || !state) {
+      // Descope returns only ?code= (state is managed server-side via its own
+      // session cookie, not as a URL param). Legacy CF Gateway requires both.
+      const missingCode = !code;
+      const missingLegacyState = !isDescopeEnabled() && !state;
+
+      if (missingCode || missingLegacyState) {
         setError("Missing authorization code or state parameter. Please try signing in again.");
         setProcessing(false);
         return;
       }
 
       try {
-        await authManager.handleCallback(code, state);
+        await authManager.handleCallback(code ?? "", state ?? "");
 
         if (cancelled) return;
 
