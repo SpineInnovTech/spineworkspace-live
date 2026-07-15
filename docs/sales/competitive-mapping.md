@@ -8,14 +8,14 @@ This doc is for sales conversations only. Do not use competitor names in adverti
 
 ## Continuity vs. Point Solutions
 
-| Dimension | What they sell | What IntegrateWise delivers |
-|---|---|---|
-| Timeframe | Today’s workflow | Today’s workflow plus tomorrow’s memory |
-| Memory | Last session, within one tool | Governed memory across tools, users, and AI sessions |
-| Trust | Confidence scores or session summaries | Evidence-backed proposals with approval gates |
-| Control | Ask-to-act | Ask-to-assign-to-approve |
-| Portability | Context trapped in their product | Truth that travels with your organization |
-| Governance | Afterthought or absent | Pre-proposal and post-proposal gates by design |
+| Dimension   | What they sell                         | What IntegrateWise delivers                          |
+| ----------- | -------------------------------------- | ---------------------------------------------------- |
+| Timeframe   | Today’s workflow                       | Today’s workflow plus tomorrow’s memory              |
+| Memory      | Last session, within one tool          | Governed memory across tools, users, and AI sessions |
+| Trust       | Confidence scores or session summaries | Evidence-backed proposals with approval gates        |
+| Control     | Ask-to-act                             | Ask-to-assign-to-approve                             |
+| Portability | Context trapped in their product       | Truth that travels with your organization            |
+| Governance  | Afterthought or absent                 | Pre-proposal and post-proposal gates by design       |
 
 ---
 

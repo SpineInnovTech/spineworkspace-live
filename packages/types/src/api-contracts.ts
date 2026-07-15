@@ -1,6 +1,6 @@
 /**
  * Frontend-Backend API Contracts
- * 
+ *
  * STRICT SEPARATION: Schema is Backend IP
  * Frontend NEVER sees: entity_type, field names, schema structure
  * Frontend ONLY sees: Organic views, natural language, UX-optimized data
@@ -13,19 +13,19 @@
 /** Generic view filter - schema-agnostic */
 export interface ViewFilter {
   /** Filter category (not field name) */
-  type: 'priority' | 'status' | 'owner' | 'time' | 'health' | 'revenue';
+  type: "priority" | "status" | "owner" | "time" | "health" | "revenue";
   /** Filter value */
   value: string;
   /** Comparison operator */
-  operator?: 'eq' | 'ne' | 'gt' | 'lt' | 'in';
+  operator?: "eq" | "ne" | "gt" | "lt" | "in";
 }
 
 /** Sort specification */
 export interface ViewSort {
   /** Sort field (display concept, not schema field) */
-  by: 'name' | 'health' | 'revenue' | 'activity' | 'risk' | 'date';
+  by: "name" | "health" | "revenue" | "activity" | "risk" | "date";
   /** Sort direction */
-  direction: 'asc' | 'desc';
+  direction: "asc" | "desc";
 }
 
 /** Pagination */
@@ -43,7 +43,7 @@ export interface GetTodayRequest {
   /** Optional date override (ISO) */
   date?: string;
   /** Predefined view filters */
-  view?: 'morning' | 'afternoon' | 'evening' | 'custom';
+  view?: "morning" | "afternoon" | "evening" | "custom";
 }
 
 /** Accounts list request */
@@ -75,11 +75,11 @@ export interface GetTasksRequest {
 /** Twin prediction request */
 export interface TwinPredictionRequest {
   /** Prediction context */
-  context: 'renewal' | 'expansion' | 'risk' | 'forecast' | 'health';
+  context: "renewal" | "expansion" | "risk" | "forecast" | "health";
   /** Subject reference (opaque) */
   subject: string;
   /** Time horizon */
-  horizon?: '30d' | '90d' | '1y';
+  horizon?: "30d" | "90d" | "1y";
   /** Additional context */
   details?: string;
 }
@@ -142,9 +142,9 @@ export interface HealthSummary {
   /** Display score ("85%") */
   score: string;
   /** Status label */
-  label: 'Healthy' | 'At Risk' | 'Critical' | 'Needs Attention';
+  label: "Healthy" | "At Risk" | "Critical" | "Needs Attention";
   /** Trend direction */
-  trend: 'up' | 'down' | 'stable';
+  trend: "up" | "down" | "stable";
   /** Change description */
   change: string;
   /** Additional context */
@@ -166,7 +166,7 @@ export interface PipelineSummary {
   /** Expansion opportunities */
   expansionOpps: string;
   /** Trend */
-  trend: 'improving' | 'stable' | 'declining';
+  trend: "improving" | "stable" | "declining";
 }
 
 /** Task summary */
@@ -198,14 +198,14 @@ export interface ActionItem {
   /** Action title */
   title: string;
   /** Priority level */
-  priority: 'urgent' | 'high' | 'normal' | 'low';
+  priority: "urgent" | "high" | "normal" | "low";
   /** Due description */
   due: string;
   /** Context for the action */
   context: string;
   /** Suggested action */
   suggestedAction: {
-    type: 'call' | 'email' | 'meet' | 'review' | 'prepare';
+    type: "call" | "email" | "meet" | "review" | "prepare";
     label: string;
     /** Deep link */
     href?: string;
@@ -219,7 +219,7 @@ export interface Alert {
   /** Opaque ID */
   id: string;
   /** Severity */
-  severity: 'critical' | 'warning' | 'info' | 'success';
+  severity: "critical" | "warning" | "info" | "success";
   /** Alert message (natural language) */
   message: string;
   /** Suggested action */
@@ -276,12 +276,12 @@ export interface AccountListItem {
   health: {
     score: string;
     label: string;
-    trend: 'up' | 'down' | 'stable';
+    trend: "up" | "down" | "stable";
   };
   /** Revenue display */
   revenue: {
     amount: string;
-    trend: 'up' | 'down' | 'stable';
+    trend: "up" | "down" | "stable";
   };
   /** Stage/phase */
   stage: string;
@@ -298,7 +298,7 @@ export interface AccountListItem {
   risks?: string[];
   /** Quick actions */
   actions: Array<{
-    type: 'call' | 'email' | 'view';
+    type: "call" | "email" | "view";
     href: string;
   }>;
 }
@@ -366,7 +366,7 @@ export interface AccountDetailResponse {
   risks: Array<{
     id: string;
     type: string;
-    severity: 'critical' | 'high' | 'medium' | 'low';
+    severity: "critical" | "high" | "medium" | "low";
     description: string;
   }>;
   /** Tasks for this account */
@@ -376,7 +376,7 @@ export interface AccountDetailResponse {
 /** Activity item */
 export interface ActivityItem {
   id: string;
-  type: 'email' | 'call' | 'meeting' | 'note' | 'task';
+  type: "email" | "call" | "meeting" | "note" | "task";
   description: string;
   timestamp: string;
   by: string;
@@ -400,15 +400,15 @@ export interface TasksResponse {
 export interface TaskItem {
   id: string;
   title: string;
-  status: 'todo' | 'in_progress' | 'done';
-  priority: 'urgent' | 'high' | 'normal' | 'low';
+  status: "todo" | "in_progress" | "done";
+  priority: "urgent" | "high" | "normal" | "low";
   due: string;
   relatedTo?: {
     type: string;
     name: string;
   };
   actions: Array<{
-    type: 'complete' | 'snooze' | 'delegate';
+    type: "complete" | "snooze" | "delegate";
     label: string;
   }>;
 }
@@ -445,7 +445,7 @@ export interface TwinPredictionResponse {
   metrics?: Array<{
     name: string;
     value: string;
-    trend: 'up' | 'down' | 'stable';
+    trend: "up" | "down" | "stable";
   }>;
   /** Recommended actions */
   recommendations: string[];
@@ -507,22 +507,22 @@ export interface ApiErrorResponse {
   /** Human-readable message */
   message: string;
   /** Suggested action */
-  action?: 'retry' | 'upgrade' | 'refresh' | 'contact_support';
+  action?: "retry" | "upgrade" | "refresh" | "contact_support";
   /** Retry after (seconds) */
   retryAfter?: number;
 }
 
 /** Error codes */
-export type ApiErrorCode = 
-  | 'UNAUTHORIZED'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'QUOTA_EXCEEDED'
-  | 'SYNC_IN_PROGRESS'
-  | 'RATE_LIMITED'
-  | 'VALIDATION_ERROR'
-  | 'INTERNAL_ERROR'
-  | 'SERVICE_UNAVAILABLE';
+export type ApiErrorCode =
+  | "UNAUTHORIZED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "QUOTA_EXCEEDED"
+  | "SYNC_IN_PROGRESS"
+  | "RATE_LIMITED"
+  | "VALIDATION_ERROR"
+  | "INTERNAL_ERROR"
+  | "SERVICE_UNAVAILABLE";
 
 // ============================================================================
 // REAL-TIME MESSAGES (WebSocket)
@@ -530,7 +530,7 @@ export type ApiErrorCode =
 
 /** WebSocket message from backend */
 export interface WebSocketMessage {
-  type: 'signal' | 'alert' | 'refresh' | 'ping';
+  type: "signal" | "alert" | "refresh" | "ping";
   payload: WebSocketPayload;
   timestamp: string;
 }
@@ -547,7 +547,7 @@ export interface SignalWebSocketPayload {
   id: string;
   title: string;
   message: string;
-  severity: 'critical' | 'warning' | 'info';
+  severity: "critical" | "warning" | "info";
   action?: {
     label: string;
     href: string;
@@ -558,13 +558,13 @@ export interface SignalWebSocketPayload {
 export interface AlertWebSocketPayload {
   alertId: string;
   message: string;
-  severity: 'critical' | 'warning' | 'info';
+  severity: "critical" | "warning" | "info";
   dismissable: boolean;
 }
 
 /** Refresh payload */
 export interface RefreshWebSocketPayload {
-  reason: 'data_updated' | 'sync_completed' | 'new_signal';
+  reason: "data_updated" | "sync_completed" | "new_signal";
   affectedViews: string[];
 }
 
@@ -581,16 +581,16 @@ export interface PingWebSocketPayload {
 export function validateNoSchemaExposure(response: unknown): void {
   const json = JSON.stringify(response);
   const forbidden = [
-    'entity_type',
-    'health_score',
-    'arr',
-    'mrr',
-    'external_id',
-    'spine_',
-    'schema_',
-    'field_mapping',
+    "entity_type",
+    "health_score",
+    "arr",
+    "mrr",
+    "external_id",
+    "spine_",
+    "schema_",
+    "field_mapping",
   ];
-  
+
   for (const term of forbidden) {
     if (json.includes(term)) {
       throw new Error(`Schema exposure detected: ${term}`);

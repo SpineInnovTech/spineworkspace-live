@@ -186,10 +186,6 @@ binding = "KNOWLEDGE_QUEUE"
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
-[[env.prod.secrets_store_secrets]]
-
-[[env.prod.secrets_store_secrets]]
-
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
@@ -223,20 +219,16 @@ OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
 MCP_EXTERNAL_OAUTH_ENABLED = "false"
 
-[[env.prod.secrets_store_secrets]]
-
-[[env.prod.secrets_store_secrets]]
-
 [dev]
 inspector_port = 9252
 port = 8792
 
 
-[observability]
+[dev.observability]
 enabled = true
 head_sampling_rate = 1
 
-[observability.logs]
+[dev.observability.logs]
 enabled = true
 invocation_logs = true
 head_sampling_rate = 1

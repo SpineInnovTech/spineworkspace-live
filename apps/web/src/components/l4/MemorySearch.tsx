@@ -94,9 +94,7 @@ export function MemorySearch({ tenantId, domain }: Props) {
               <div className="result-meta">
                 <span>Category: {r.category}</span>
                 <span>Source: {r.source}</span>
-                {r.evidence_refs.length > 0 && (
-                  <span>Evidence: {r.evidence_refs.join(", ")}</span>
-                )}
+                {r.evidence_refs.length > 0 && <span>Evidence: {r.evidence_refs.join(", ")}</span>}
                 <span>{new Date(r.created_at).toLocaleDateString()}</span>
               </div>
             </li>

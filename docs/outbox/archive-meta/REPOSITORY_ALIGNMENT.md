@@ -1,6 +1,5 @@
 # Repository Alignment Report
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Date:** June 30, 2026  
@@ -12,7 +11,9 @@
 ## 1. Cleanup Summary
 
 ### Archived (52 planning artifacts → `_archive/`)
+
 Moved all phase completion docs, architecture variants, deployment guides, and status files to `_archive/` for historical reference:
+
 - `FINAL_DELIVERY_SUMMARY.md`, `PHASE_*_COMPLETE.md`, `DEPLOYMENT_*.md`, `RECOVERY_PLAN.md`, etc.
 - Reference images (`.v0-*.png`), old capture scripts (`.v0-capture.js`)
 - Backup web app (`apps/web.old/`)
@@ -20,6 +21,7 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 **Result:** Root now contains only essential docs: `README.md`, `CANONICAL_STATE.md`, `ARCHITECTURE_INDEX.md`, `PLATFORM_THESIS.md`.
 
 ### Documented Hidden Folders (`.HIDDEN_FOLDERS.md`)
+
 - **Essential:** `.git/`, `.github/`, `.vscode/`, `.vercel/`, `.env*`, `.npmrc`, `.prettier*`
 - **Cache:** `.pnpm-store/`, `.pnpm-home/`, `.turbo/`, `.logs/` (all gitignored, not tracked)
 - **Persistent Memory:** `.iw-memory/`, `.v0-ref/` (preserved for chat continuity)
@@ -28,6 +30,7 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 **Result:** Hidden folder strategy documented; deprecated AI contexts no longer committed.
 
 ### Commits
+
 - `1573862` — Archived 52 planning artifacts
 - `7a73137` — Documented hidden folders
 
@@ -36,6 +39,7 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 ## 2. Frontend App Alignment
 
 ### Web App (`apps/web` — `@integratewise/os`)
+
 - **Type:** Next.js 16 (primary OS)
 - **Surface Area:** 98 pages, 67 API routes, 38 view components
 - **Backend Contract:** `lib/bridge/gateway.ts` + `lib/gateway-sdk.ts`
@@ -43,12 +47,14 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 - **Status:** ✅ 100% wired to projection-engine via Gateway
 
 ### Desktop App (`apps/desktop` — `@integratewise/desktop`)
+
 - **Type:** Electron shell wrapping web app
 - **Renderer:** Loads web app from `http://localhost:3000` (dev) or `https://app.integratewise.ai` (prod)
 - **Backend Contract:** Inherits web app's Gateway calls automatically
 - **Status:** ✅ Thin shell, automatically receives all web app functionality
 
 ### Mobile App (`apps/mobile` — `@integratewise/mobile`)
+
 - **Type:** Expo / React Native
 - **Surface Area:** 5+ screens (`signals.tsx`, `index.tsx`, etc.)
 - **Backend Contract:** Currently hardcoded mock data + Supabase auth (separate from Gateway)
@@ -56,6 +62,7 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 - **Blocker:** Needs isomorphic client package (`packages/gateway-client`) or BFF layer (`/api/mobile/*`)
 
 ### Local Monitor (`apps/local-monitor`)
+
 - **Type:** Node.js file watcher (`chokidar` + `node-fetch`)
 - **Purpose:** Sync IntegrateWise memory folder with backend live
 - **Backend Contract:** Direct HTTP calls (not using SDK)
@@ -66,11 +73,13 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 ## 3. Backend Service Alignment
 
 ### Gateway (CF Workers)
+
 - **Route Table:** `/v1/*` → projection-engine, `/api/v1/*` → services, `/api/v1/mobile/*` → (future BFF)
 - **Service Bindings:** 10+ services (govern, intelligence, connector, workflow, spine, etc.)
 - **Status:** ✅ Wired and operational
 
 ### Projection Engine (CF Workers)
+
 - **Facades:** 14 total (12 wired to real services + 2 in progress)
 - **Wired (12):**
   1. `ExecutiveDashboardFacade` → spine + intelligence
@@ -107,7 +116,9 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 ## 5. Next Steps (Decision Gates)
 
 ### Phase A — Wire 5 Mock Surfaces (ready to start)
+
 Surfaces currently using mock data that have facades ready:
+
 1. `(cs)/accounts` → `account-health`
 2. `(cs)/risks` → `account-health`
 3. `(cs)/war-room` → `inbox`
@@ -117,7 +128,9 @@ Surfaces currently using mock data that have facades ready:
 **Status:** Ready to implement. Requires view component updates to use gateway SDK.
 
 ### Phase B — SQL Schema Gaps
+
 Schema tables missing for certain projections:
+
 - `mem_continuity_findings` (severity: C1–C4)
 - `mem_continuity_map` (artifact table)
 - `spine_leads` enum (11 stages)
@@ -125,7 +138,9 @@ Schema tables missing for certain projections:
 **Status:** Blocked pending Neon/Supabase schema review.
 
 ### Phase C — New Facades
+
 5 new facades for currently unserved surfaces:
+
 - `pipeline` — `/business/pipeline` + `/deals`
 - `tam` — `/cs/tam`
 - `knowledge` — `/personal/knowledge`
@@ -135,7 +150,9 @@ Schema tables missing for certain projections:
 **Status:** Ready to design after Phase B schema confirmed.
 
 ### Phase D — Mobile Alignment
+
 Expo app needs backend wiring. Two options:
+
 - **Option A:** Isomorphic client package (`packages/gateway-client`) — reuse SDK in React Native
 - **Option B:** BFF layer (`/api/mobile/*` in web app) — proxy Gateway calls with mobile-shaped responses
 
@@ -145,16 +162,16 @@ Expo app needs backend wiring. Two options:
 
 ## 6. Repository State Summary
 
-| Aspect | Status | Notes |
-|---|---|---|
-| Root directory | ✅ Clean | 52 artifacts archived, 6 essential docs remain |
-| Hidden folders | ✅ Documented | `.HIDDEN_FOLDERS.md` explains all 28 folders |
-| Git history | ✅ Preserved | All phase work remains in `_archive/` |
-| Web app | ✅ Aligned | 100% wired to Gateway |
-| Desktop app | ✅ Aligned | Inherits web functionality automatically |
-| Mobile app | ⚠️ Pending | Needs Phase D decision + implementation |
-| Backend services | ✅ Aligned | 12/14 facades wired to services |
-| Projection engine | ✅ Operational | Service clients extended, facades stable |
+| Aspect            | Status         | Notes                                          |
+| ----------------- | -------------- | ---------------------------------------------- |
+| Root directory    | ✅ Clean       | 52 artifacts archived, 6 essential docs remain |
+| Hidden folders    | ✅ Documented  | `.HIDDEN_FOLDERS.md` explains all 28 folders   |
+| Git history       | ✅ Preserved   | All phase work remains in `_archive/`          |
+| Web app           | ✅ Aligned     | 100% wired to Gateway                          |
+| Desktop app       | ✅ Aligned     | Inherits web functionality automatically       |
+| Mobile app        | ⚠️ Pending     | Needs Phase D decision + implementation        |
+| Backend services  | ✅ Aligned     | 12/14 facades wired to services                |
+| Projection engine | ✅ Operational | Service clients extended, facades stable       |
 
 ---
 

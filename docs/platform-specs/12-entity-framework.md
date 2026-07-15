@@ -13,12 +13,12 @@ Provide inheritance, dynamic fields, industry extensions, validation.
 12.2 Inheritance
 CopyEntity (base: id, version, lifecycle, provenance)
 ├── AggregateEntity (typed by purpose)
-│     ├── CRMAccount     (inherits references[]→ contacts)
-│     ├── CRMLead
-│     ├── CRMOpportunity
-│     ├── Ticket
-│     ├── Invoice
-│     └── …
+│ ├── CRMAccount (inherits references[]→ contacts)
+│ ├── CRMLead
+│ ├── CRMOpportunity
+│ ├── Ticket
+│ ├── Invoice
+│ └── …
 └── ReferenceEntity
 ├── User
 ├── Product

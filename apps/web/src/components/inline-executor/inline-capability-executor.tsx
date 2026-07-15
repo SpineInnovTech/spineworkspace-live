@@ -4,8 +4,12 @@
  * Handles real-time vs. deferred sync modes
  */
 
-import React, { useState } from 'react';
-import type { ProactiveCapability, InlineCapabilityRequest, InlineCapabilityResult } from '@integratewise/core/workspace-context/types';
+import React, { useState } from "react";
+import type {
+  ProactiveCapability,
+  InlineCapabilityRequest,
+  InlineCapabilityResult,
+} from "@integratewise/core/workspace-context/types";
 
 interface InlineCapabilityExecutorProps {
   capability: ProactiveCapability;
@@ -22,7 +26,7 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
   onExecuted,
   onClose,
 }) => {
-  const [syncMode, setSyncMode] = useState<'real-time' | 'deferred'>('real-time');
+  const [syncMode, setSyncMode] = useState<"real-time" | "deferred">("real-time");
   const [isExecuting, setIsExecuting] = useState(false);
   const [result, setResult] = useState<InlineCapabilityResult | null>(null);
   const [formInputs, setFormInputs] = useState<Record<string, any>>(
@@ -51,11 +55,14 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
           message: `Successfully executed ${capability.name}`,
           timestamp: new Date().toISOString(),
         },
-        sync_status: syncMode === 'real-time' ? 'synced' : 'pending_approval',
+        sync_status: syncMode === "real-time" ? "synced" : "pending_approval",
         sync_details: {
-          tool: 'salesforce',
-          synced_at: syncMode === 'real-time' ? new Date().toISOString() : undefined,
-          approval_required_by: syncMode === 'deferred' ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : undefined,
+          tool: "salesforce",
+          synced_at: syncMode === "real-time" ? new Date().toISOString() : undefined,
+          approval_required_by:
+            syncMode === "deferred"
+              ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+              : undefined,
         },
       };
 
@@ -71,10 +78,10 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
     } catch (error) {
       setResult({
         success: false,
-        error: error instanceof Error ? error.message : 'Execution failed',
-        sync_status: 'synced',
+        error: error instanceof Error ? error.message : "Execution failed",
+        sync_status: "synced",
       });
-      console.error('[v0] Capability execution error:', error);
+      console.error("[v0] Capability execution error:", error);
     } finally {
       setIsExecuting(false);
     }
@@ -93,12 +100,14 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">{capability.name}</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -107,12 +116,22 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
         <div className="px-6 py-4">
           {result ? (
             // Result State
-            <div className={`rounded-lg p-4 ${result.success ? 'bg-green-50' : 'bg-red-50'}`}>
+            <div className={`rounded-lg p-4 ${result.success ? "bg-green-50" : "bg-red-50"}`}>
               {result.success ? (
                 <>
                   <div className="flex items-center gap-3 mb-3">
-                    <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="w-6 h-6 text-green-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                     <p className="font-semibold text-green-900">Success!</p>
                   </div>
@@ -124,11 +143,15 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
                   <div className="bg-white rounded p-3 text-sm">
                     <p className="font-medium text-gray-900 mb-2">Sync Status</p>
                     <div className="flex items-center gap-2">
-                      <div className={`w-2 h-2 rounded-full ${
-                        result.sync_status === 'synced' ? 'bg-green-600' : 'bg-yellow-600'
-                      }`}></div>
+                      <div
+                        className={`w-2 h-2 rounded-full ${
+                          result.sync_status === "synced" ? "bg-green-600" : "bg-yellow-600"
+                        }`}
+                      ></div>
                       <span className="text-gray-700 capitalize">
-                        {result.sync_status === 'synced' ? 'Real-time synced to Salesforce' : 'Pending approval'}
+                        {result.sync_status === "synced"
+                          ? "Real-time synced to Salesforce"
+                          : "Pending approval"}
                       </span>
                     </div>
                     {result.sync_details?.synced_at && (
@@ -141,8 +164,18 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
               ) : (
                 <>
                   <div className="flex items-center gap-3 mb-3">
-                    <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      className="w-6 h-6 text-red-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     <p className="font-semibold text-red-900">Error</p>
                   </div>
@@ -162,11 +195,11 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
                   {Object.entries(capability.suggested_inputs || {}).map(([key, value]) => (
                     <div key={key}>
                       <label className="block text-xs font-medium text-gray-700 mb-1 capitalize">
-                        {key.replace(/_/g, ' ')}
+                        {key.replace(/_/g, " ")}
                       </label>
                       <input
                         type="text"
-                        value={formInputs[key] || ''}
+                        value={formInputs[key] || ""}
                         onChange={(e) => handleInputChange(key, e.target.value)}
                         placeholder={String(value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -185,8 +218,8 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
                       type="radio"
                       name="syncMode"
                       value="real-time"
-                      checked={syncMode === 'real-time'}
-                      onChange={(e) => setSyncMode(e.target.value as 'real-time' | 'deferred')}
+                      checked={syncMode === "real-time"}
+                      onChange={(e) => setSyncMode(e.target.value as "real-time" | "deferred")}
                       className="w-4 h-4 text-blue-600"
                     />
                     <div className="ml-3">
@@ -199,8 +232,8 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
                       type="radio"
                       name="syncMode"
                       value="deferred"
-                      checked={syncMode === 'deferred'}
-                      onChange={(e) => setSyncMode(e.target.value as 'real-time' | 'deferred')}
+                      checked={syncMode === "deferred"}
+                      onChange={(e) => setSyncMode(e.target.value as "real-time" | "deferred")}
                       className="w-4 h-4 text-blue-600"
                     />
                     <div className="ml-3">
@@ -215,7 +248,8 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
               {capability.execution_time_estimate && (
                 <div className="mb-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-xs text-blue-800">
-                    <span className="font-medium">Estimated execution time:</span> ~{Math.round(capability.execution_time_estimate / 1000)}s
+                    <span className="font-medium">Estimated execution time:</span> ~
+                    {Math.round(capability.execution_time_estimate / 1000)}s
                   </p>
                 </div>
               )}
@@ -239,8 +273,18 @@ export const InlineCapabilityExecutor: React.FC<InlineCapabilityExecutorProps> =
             >
               {isExecuting ? (
                 <>
-                  <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v4m6.36 1.64l-2.83-2.83m3.54 9.19l2.83-2.83M7.64 6.36L4.81 3.53m9.19 3.54l-2.83-2.83M4 12v4m1.64 6.36l2.83-2.83m-3.54-9.19L3.53 4.81" />
+                  <svg
+                    className="w-4 h-4 animate-spin"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v4m6.36 1.64l-2.83-2.83m3.54 9.19l2.83-2.83M7.64 6.36L4.81 3.53m9.19 3.54l-2.83-2.83M4 12v4m1.64 6.36l2.83-2.83m-3.54-9.19L3.53 4.81"
+                    />
                   </svg>
                   Executing...
                 </>

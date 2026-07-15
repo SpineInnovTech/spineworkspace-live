@@ -28,12 +28,12 @@ IntegrateWise is an AI work partner for teams that are tired of jumping between 
 
 ## Message pillars
 
-| Pillar | Say this | Do not say this |
-| --- | --- | --- |
-| Ready work | “Open the app and start with the work already prepared.” | “Operational continuity workspace.” |
-| Connected context | “Answer one question without opening five tools.” | “Canonical entity graph.” |
-| Useful AI | “AI finds, remembers, notices, organizes, drafts, and tracks.” | “Agentic autonomy.” |
-| User control | “Nothing runs without you.” | “Governance framework.” |
+| Pillar            | Say this                                                       | Do not say this                     |
+| ----------------- | -------------------------------------------------------------- | ----------------------------------- |
+| Ready work        | “Open the app and start with the work already prepared.”       | “Operational continuity workspace.” |
+| Connected context | “Answer one question without opening five tools.”              | “Canonical entity graph.”           |
+| Useful AI         | “AI finds, remembers, notices, organizes, drafts, and tracks.” | “Agentic autonomy.”                 |
+| User control      | “Nothing runs without you.”                                    | “Governance framework.”             |
 
 ## The daily-job story
 

@@ -29,7 +29,13 @@ interface PendingQueueProps {
   onRefresh: () => void;
 }
 
-export function PendingQueue({ packages, activeTab, tenantId, onSelect, onRefresh }: PendingQueueProps) {
+export function PendingQueue({
+  packages,
+  activeTab,
+  tenantId,
+  onSelect,
+  onRefresh,
+}: PendingQueueProps) {
   const [detailPkg, setDetailPkg] = useState<string | null>(null);
 
   if (detailPkg) {
@@ -64,7 +70,9 @@ export function PendingQueue({ packages, activeTab, tenantId, onSelect, onRefres
             <tr key={pkg.package_id}>
               <td>{pkg.action.kind}</td>
               <td>{pkg.action.target}</td>
-              <td><span className={`state-badge state-${pkg.state.toLowerCase()}`}>{pkg.state}</span></td>
+              <td>
+                <span className={`state-badge state-${pkg.state.toLowerCase()}`}>{pkg.state}</span>
+              </td>
               <td>{new Date(pkg.created_at).toLocaleString()}</td>
               <td>
                 <button onClick={() => setDetailPkg(pkg.package_id)}>View</button>

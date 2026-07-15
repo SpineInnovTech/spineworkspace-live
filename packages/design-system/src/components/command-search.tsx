@@ -1,59 +1,70 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { Dialog, DialogContent, DialogDescription } from "./ui/dialog"
-import { Input } from "./ui/input"
-import { Skeleton } from "./ui/skeleton"
-import { Search, TrendingUp, FileText, MessageSquare, Settings, User, Link2, CreditCard } from "lucide-react"
-import { cn } from "../lib/utils"
-import { useSearch } from "./use-data-stub"
-import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogDescription } from "./ui/dialog";
+import { Input } from "./ui/input";
+import { Skeleton } from "./ui/skeleton";
+import {
+  Search,
+  TrendingUp,
+  FileText,
+  MessageSquare,
+  Settings,
+  User,
+  Link2,
+  CreditCard,
+} from "lucide-react";
+import { cn } from "../lib/utils";
+import { useSearch } from "./use-data-stub";
+import { useRouter } from "next/navigation";
 
 interface CommandSearchProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
-  const [query, setQuery] = useState("")
-  const [selectedIndex, setSelectedIndex] = useState(0)
-  const router = useRouter()
+  const [query, setQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const router = useRouter();
 
-  const { data: searchResults, isLoading } = useSearch(query)
+  const { data: searchResults, isLoading } = useSearch(query);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        onOpenChange(!open)
+        e.preventDefault();
+        onOpenChange(!open);
       }
-    }
+    };
 
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
-  }, [open, onOpenChange])
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, [open, onOpenChange]);
 
   // Reset selection when results change
   useEffect(() => {
-    setSelectedIndex(0)
-  }, [searchResults])
+    setSelectedIndex(0);
+  }, [searchResults]);
 
   const navigateTo = (path: string) => {
-    router.push(path)
-    onOpenChange(false)
-    setQuery("")
-  }
+    router.push(path);
+    onOpenChange(false);
+    setQuery("");
+  };
 
   // Static settings items (always shown)
   const staticSettings = [
     { icon: User, title: "Profile", path: "/settings", type: "setting" },
     { icon: Link2, title: "Integrations", path: "/integrations", type: "setting" },
     { icon: CreditCard, title: "Billing", path: "/settings", type: "setting" },
-  ]
+  ];
 
   const hasResults =
     searchResults &&
-    ((searchResults.documents?.length ?? 0) > 0 || (searchResults.tasks?.length ?? 0) > 0 || (searchResults.metrics?.length ?? 0) > 0)
+    ((searchResults.documents?.length ?? 0) > 0 ||
+      (searchResults.tasks?.length ?? 0) > 0 ||
+      (searchResults.metrics?.length ?? 0) > 0);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -101,7 +112,9 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
               {/* Metrics Results */}
               {(searchResults?.metrics?.length ?? 0) > 0 && (
                 <div className="px-2 py-2">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Metrics</p>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                    Metrics
+                  </p>
                   {(searchResults.metrics ?? []).map((item: any, idx: number) => (
                     <button
                       key={item.id || idx}
@@ -125,24 +138,29 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
               {/* Documents Results */}
               {(searchResults?.documents?.length ?? 0) > 0 && (
                 <div className="px-2 py-2">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Documents</p>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                    Documents
+                  </p>
                   {(searchResults.documents ?? []).map((item: any, idx: number) => (
                     <button
                       key={item.id || idx}
                       className={cn(
                         "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-left",
-                        idx === 0 && query ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                        idx === 0 && query ? "bg-primary text-primary-foreground" : "hover:bg-muted"
                       )}
                       onClick={() => navigateTo(`/knowledge/${item.category}`)}
                     >
                       <FileText
-                        className={cn("h-4 w-4", idx === 0 && query ? "text-primary-foreground" : "text-primary")}
+                        className={cn(
+                          "h-4 w-4",
+                          idx === 0 && query ? "text-primary-foreground" : "text-primary"
+                        )}
                       />
                       <div className="flex-1">
                         <p
                           className={cn(
                             "text-sm font-medium",
-                            idx === 0 && query ? "text-primary-foreground" : "text-foreground",
+                            idx === 0 && query ? "text-primary-foreground" : "text-foreground"
                           )}
                         >
                           {item.title}
@@ -150,7 +168,9 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
                         <p
                           className={cn(
                             "text-xs",
-                            idx === 0 && query ? "text-primary-foreground/70" : "text-muted-foreground",
+                            idx === 0 && query
+                              ? "text-primary-foreground/70"
+                              : "text-muted-foreground"
                           )}
                         >
                           {item.category} • {item.description?.slice(0, 50)}...
@@ -164,7 +184,9 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
               {/* Tasks Results */}
               {(searchResults?.tasks?.length ?? 0) > 0 && (
                 <div className="px-2 py-2">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Tasks</p>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                    Tasks
+                  </p>
                   {(searchResults.tasks ?? []).map((item: any, idx: number) => (
                     <button
                       key={item.id || idx}
@@ -192,7 +214,9 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
 
               {/* Settings - Always shown */}
               <div className="px-2 py-2">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Settings</p>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                  Settings
+                </p>
                 {staticSettings.map((item, idx) => (
                   <button
                     key={idx}
@@ -212,5 +236,5 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

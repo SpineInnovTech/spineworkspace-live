@@ -10,18 +10,18 @@
 29.1 Responsibilities
 Plans, Seats, Usage, Credits, Trials, Metering, Invoices, Limits, Quotas.
 29.2 Plan model
-Copysub_plan:
-id:            sub_plan_…
-code:          free | starter | growth | enterprise
-prices:        [{ currency, amount, interval: monthly|annual }]
-seats:         included
-usage_credits: included       # optional
+Copysub*plan:
+id: sub_plan*…
+code: free | starter | growth | enterprise
+prices: [{ currency, amount, interval: monthly|annual }]
+seats: included
+usage*credits: included # optional
 overage_policy: [block | bill | throttle]
-features:      [cap_id, signal_priority, marketplace_discount]
+features: [cap_id, signal_priority, marketplace_discount]
 29.3 Inputs
 WorkspaceCreated, UserAdded (seat consumption), CapabilityInvoked (metered), SignalCreated (signal metering), API call (/ai/run LLM tokens).
 29.4 Outputs
-sub_ records, bill_ invoices, Stripe receipts (13.5).
+sub* records, bill\_ invoices, Stripe receipts (13.5).
 Enforcement events (LimitExceeded, QuotaWarning).
 29.5 Events produced
 PlanAssigned, SeatConsumed, SeatReleased, UsageMetered, CreditConsumed, CreditGranted, TrialStarted, TrialConverted, TrialExpired, InvoiceIssued, InvoicePaid, InvoiceFailed, LimitExceeded, QuotaWarning.

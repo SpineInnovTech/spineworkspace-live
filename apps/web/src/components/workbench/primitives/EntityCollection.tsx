@@ -25,8 +25,8 @@ function MetricCard({ metric }: { metric: SummaryMetric }) {
     metric.trend === "up"
       ? "text-emerald-600 dark:text-emerald-400"
       : metric.trend === "down"
-      ? "text-red-600 dark:text-red-400"
-      : "text-muted-foreground";
+        ? "text-red-600 dark:text-red-400"
+        : "text-muted-foreground";
 
   return (
     <div className="rounded-xl border border-border bg-card p-4 min-w-[140px]">
@@ -130,13 +130,7 @@ export function stageBadge(stage: string): string {
   return map[stage] ?? "bg-muted text-muted-foreground";
 }
 
-function EntityRow({
-  entity,
-  onClick,
-}: {
-  entity: Entity;
-  onClick: () => void;
-}) {
+function EntityRow({ entity, onClick }: { entity: Entity; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -172,9 +166,7 @@ function EntityRow({
               {entity.tags[0]}
             </span>
           )}
-          <span
-            className={`rounded-md px-2 py-1 text-xs font-medium ${stageBadge(entity.stage)}`}
-          >
+          <span className={`rounded-md px-2 py-1 text-xs font-medium ${stageBadge(entity.stage)}`}>
             {entity.stageLabel}
           </span>
         </div>
@@ -245,10 +237,7 @@ export function EntityCollection({
   // Compute stage counts for filter badges
   const filtersWithCounts: StageFilter[] = stageFilters.map((f) => ({
     ...f,
-    count:
-      f.id === "all"
-        ? entities.length
-        : entities.filter((e) => e.stage === f.id).length,
+    count: f.id === "all" ? entities.length : entities.filter((e) => e.stage === f.id).length,
   }));
 
   return (
@@ -257,9 +246,7 @@ export function EntityCollection({
       <header className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground text-balance">{title}</h1>
-          {description && (
-            <p className="text-sm text-muted-foreground mt-1">{description}</p>
-          )}
+          {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
         </div>
         <div className="flex items-center gap-4 shrink-0">
           <PendingSyncBar count={pendingSync} />
@@ -270,7 +257,8 @@ export function EntityCollection({
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
             >
               <Plus className="w-4 h-4" />
-              Add {entityType === "lead" ? "Lead" : entityType === "account" ? "Account" : entityType}
+              Add{" "}
+              {entityType === "lead" ? "Lead" : entityType === "account" ? "Account" : entityType}
             </button>
           )}
         </div>
@@ -300,11 +288,7 @@ export function EntityCollection({
       )}
 
       {/* Filters */}
-      <FilterBar
-        filters={filtersWithCounts}
-        active={activeFilter}
-        onSelect={setActiveFilter}
-      />
+      <FilterBar filters={filtersWithCounts} active={activeFilter} onSelect={setActiveFilter} />
 
       {/* Rows */}
       <div className="space-y-3">

@@ -55,18 +55,22 @@ app.get("/api/insights/patterns", async (c) => {
     query += " GROUP BY type, source, status ORDER BY count DESC LIMIT ?";
     values.push(limit);
 
-    const result = await c.env.DB.prepare(query).bind(...values).all();
+    const result = await c.env.DB.prepare(query)
+      .bind(...values)
+      .all();
 
     // Find hot entities (most active in period)
     const hotEntities = await c.env.DB.prepare(
       `SELECT e.*, COUNT(a.id) as activity_count
        FROM entities e
        LEFT JOIN activities a ON e.id = a.entity_id
-       WHERE e.tenant_id = ? AND a.created_at > datetime('now', '-${period === '7d' ? '7' : period === '90d' ? '90' : '30'} days')
+       WHERE e.tenant_id = ? AND a.created_at > datetime('now', '-${period === "7d" ? "7" : period === "90d" ? "90" : "30"} days')
        GROUP BY e.id
        ORDER BY activity_count DESC
        LIMIT 10`
-    ).bind(tenantId).all();
+    )
+      .bind(tenantId)
+      .all();
 
     return c.json({
       success: true,

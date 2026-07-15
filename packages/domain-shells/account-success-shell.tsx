@@ -1,6 +1,6 @@
 /**
  * Enhanced Account Success Shell — Integrated with Platform Provider
- * 
+ *
  * Features:
  * - usePlatform() for user/org context
  * - useGateway() for real data
@@ -10,8 +10,16 @@
 
 import { useState, useEffect } from "react";
 import {
-  LayoutDashboard, Brain, Command, RefreshCw, Settings,
-  Sparkles, Bell, Plus, MoreHorizontal, Search
+  LayoutDashboard,
+  Brain,
+  Command,
+  RefreshCw,
+  Settings,
+  Sparkles,
+  Bell,
+  Plus,
+  MoreHorizontal,
+  Search,
 } from "lucide-react";
 import { usePlatform } from "@integratewise/bootstrap";
 import { useGateway } from "@integratewise/gateway-sdk";
@@ -24,19 +32,17 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
   const [activeView, setActiveView] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [intelligenceOpen, setIntelligenceOpen] = useState(false);
-  
+
   // Platform Context: User, org, permissions
   const { user, permissions, orgId, roles } = usePlatform();
-  
+
   // Gateway SDK: Real data from Platform
   const { getSignals, getEntityData, getConnectedApps } = useGateway();
 
   // Load signals on mount
   useEffect(() => {
     if (user?.id && orgId) {
-      getSignals(orgId, user.id).catch(err => 
-        console.error("[v0] Failed to load signals:", err)
-      );
+      getSignals(orgId, user.id).catch((err) => console.error("[v0] Failed to load signals:", err));
     }
   }, [user?.id, orgId, getSignals]);
 
@@ -45,7 +51,7 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "i") {
         e.preventDefault();
-        setIntelligenceOpen(prev => !prev);
+        setIntelligenceOpen((prev) => !prev);
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
@@ -61,13 +67,20 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
     { id: "dashboard", label: "Home", icon: LayoutDashboard },
     { id: "accounts", label: "Accounts", icon: "📊" },
     { id: "health", label: "Health Scores", icon: "❤️" },
-    { id: "intelligence", label: "Intelligence", icon: Brain, requiresPermission: "view_intelligence" },
-  ].filter(v => !v.requiresPermission || permissions.includes(v.requiresPermission));
+    {
+      id: "intelligence",
+      label: "Intelligence",
+      icon: Brain,
+      requiresPermission: "view_intelligence",
+    },
+  ].filter((v) => !v.requiresPermission || permissions.includes(v.requiresPermission));
 
   return (
     <div className="h-screen w-screen flex overflow-hidden font-sans bg-background">
       {/* Sidebar */}
-      <div className={`flex-shrink-0 border-r border-border bg-card transition-all ${collapsed ? 'w-16' : 'w-64'}`}>
+      <div
+        className={`flex-shrink-0 border-r border-border bg-card transition-all ${collapsed ? "w-16" : "w-64"}`}
+      >
         {/* User Info */}
         <div className="px-4 py-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -78,7 +91,9 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground truncate">{user?.name || "User"}</p>
+                <p className="text-sm font-semibold text-foreground truncate">
+                  {user?.name || "User"}
+                </p>
                 <p className="text-xs text-muted-foreground truncate">{user?.role || "Member"}</p>
               </div>
             )}
@@ -87,18 +102,18 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
 
         {/* Navigation */}
         <nav className="px-2 py-4 space-y-1">
-          {accessibleViews.map(view => (
+          {accessibleViews.map((view) => (
             <button
               key={view.id}
               onClick={() => setActiveView(view.id)}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
                 activeView === view.id
-                  ? 'bg-primary/20 text-primary'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  ? "bg-primary/20 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
               title={view.label}
             >
-              {typeof view.icon === 'string' ? (
+              {typeof view.icon === "string" ? (
                 <span className="text-base">{view.icon}</span>
               ) : (
                 <view.icon className="w-4 h-4" />
@@ -125,9 +140,7 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
         {/* Top Bar */}
         <div className="flex-shrink-0 h-14 border-b border-border bg-card px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h1 className="text-lg font-semibold text-foreground">
-              Account Success Workbench
-            </h1>
+            <h1 className="text-lg font-semibold text-foreground">Account Success Workbench</h1>
             <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
               Organization: {orgId}
             </div>
@@ -168,15 +181,9 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
         {/* Content Area */}
         <main className="flex-1 overflow-auto p-6">
           <div className="max-w-7xl mx-auto">
-            {activeView === "dashboard" && (
-              <DashboardView user={user} orgId={orgId} />
-            )}
-            {activeView === "accounts" && (
-              <AccountsView orgId={orgId} />
-            )}
-            {activeView === "health" && (
-              <HealthScoresView orgId={orgId} />
-            )}
+            {activeView === "dashboard" && <DashboardView user={user} orgId={orgId} />}
+            {activeView === "accounts" && <AccountsView orgId={orgId} />}
+            {activeView === "health" && <HealthScoresView orgId={orgId} />}
             {activeView === "intelligence" && (
               <div className="text-center text-muted-foreground">
                 Intelligence view — Open overlay with the Intelligence button
@@ -228,7 +235,9 @@ function DashboardView({ user, orgId }: { user: any; orgId?: string }) {
             <p className="text-sm text-muted-foreground mb-1">{stat.label}</p>
             <div className="flex items-end justify-between">
               <span className="text-2xl font-bold text-foreground">{stat.value}</span>
-              <span className={`text-xs font-semibold ${stat.trend.startsWith('+') ? 'text-green-600' : 'text-red-600'}`}>
+              <span
+                className={`text-xs font-semibold ${stat.trend.startsWith("+") ? "text-green-600" : "text-red-600"}`}
+              >
                 {stat.trend}
               </span>
             </div>
@@ -252,9 +261,9 @@ function AccountsView({ orgId }: { orgId?: string }) {
 
   useEffect(() => {
     if (orgId) {
-      getEntityData("account", orgId).then(setAccounts).catch(err =>
-        console.error("[v0] Failed to load accounts:", err)
-      );
+      getEntityData("account", orgId)
+        .then(setAccounts)
+        .catch((err) => console.error("[v0] Failed to load accounts:", err));
     }
   }, [orgId, getEntityData]);
 
@@ -266,10 +275,16 @@ function AccountsView({ orgId }: { orgId?: string }) {
           <table className="w-full">
             <thead className="bg-muted border-b border-border">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Account Name</th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">
+                  Account Name
+                </th>
                 <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">CSM</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Health</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Status</th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">
+                  Health
+                </th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -278,7 +293,11 @@ function AccountsView({ orgId }: { orgId?: string }) {
                   <td className="px-4 py-3 text-sm text-foreground">{acc.name}</td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">{acc.csm || "—"}</td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">{acc.health || "—"}</td>
-                  <td className="px-4 py-3 text-sm"><span className="px-2 py-1 bg-green-600/20 text-green-600 rounded text-xs font-semibold">Active</span></td>
+                  <td className="px-4 py-3 text-sm">
+                    <span className="px-2 py-1 bg-green-600/20 text-green-600 rounded text-xs font-semibold">
+                      Active
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -312,9 +331,9 @@ function IntelligencePanel({ onClose, orgId }: { onClose: () => void; orgId?: st
 
   useEffect(() => {
     if (orgId) {
-      getSignals(orgId).then(setSignals).catch(err =>
-        console.error("[v0] Failed to load signals:", err)
-      );
+      getSignals(orgId)
+        .then(setSignals)
+        .catch((err) => console.error("[v0] Failed to load signals:", err));
     }
   }, [orgId, getSignals]);
 
@@ -325,10 +344,7 @@ function IntelligencePanel({ onClose, orgId }: { onClose: () => void; orgId?: st
         {/* Header */}
         <div className="flex-shrink-0 px-6 py-4 border-b border-border flex items-center justify-between">
           <h3 className="font-semibold text-foreground">Intelligence</h3>
-          <button
-            onClick={onClose}
-            className="p-1 hover:bg-muted rounded transition-colors"
-          >
+          <button onClick={onClose} className="p-1 hover:bg-muted rounded transition-colors">
             ✕
           </button>
         </div>

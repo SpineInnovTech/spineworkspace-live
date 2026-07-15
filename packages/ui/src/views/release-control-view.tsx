@@ -1,10 +1,17 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   GitBranch,
   Rocket,
@@ -20,8 +27,8 @@ import {
   Tag,
   Calendar,
   User,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const mockReleases = [
   {
@@ -72,7 +79,7 @@ const mockReleases = [
     changes: 23,
     rollback: true,
   },
-]
+];
 
 const mockDeployments = [
   {
@@ -108,10 +115,12 @@ const mockDeployments = [
     buildTime: "2m 34s",
     deployTime: null,
   },
-]
+];
 
 export function ReleaseControlView() {
-  const [activeTab, setActiveTab] = useState<"releases" | "deployments" | "environments">("releases")
+  const [activeTab, setActiveTab] = useState<"releases" | "deployments" | "environments">(
+    "releases"
+  );
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { color: string; icon: any }> = {
@@ -120,28 +129,28 @@ export function ReleaseControlView() {
       failed: { color: "bg-red-100 text-red-800 border-red-500", icon: XCircle },
       "in-progress": { color: "bg-blue-100 text-blue-800 border-blue-500", icon: Clock },
       success: { color: "bg-green-100 text-green-800 border-green-500", icon: CheckCircle },
-    }
-    const variant = variants[status] || variants.pending
-    const Icon = variant.icon
+    };
+    const variant = variants[status] || variants.pending;
+    const Icon = variant.icon;
     return (
       <Badge variant="outline" className={cn("border-2 flex items-center gap-1", variant.color)}>
         <Icon className="h-3 w-3" />
         {status}
       </Badge>
-    )
-  }
+    );
+  };
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return "—"
-    const date = new Date(dateString)
+    if (!dateString) return "—";
+    const date = new Date(dateString);
     return date.toLocaleString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
       hour: "numeric",
       minute: "2-digit",
-    })
-  }
+    });
+  };
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-6 py-8">
@@ -155,7 +164,9 @@ export function ReleaseControlView() {
                 Release Control Panel
               </h1>
             </div>
-            <p className="text-base text-muted-foreground max-w-3xl">Version management, deployments, and environment control</p>
+            <p className="text-base text-muted-foreground max-w-3xl">
+              Version management, deployments, and environment control
+            </p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline">
@@ -181,7 +192,9 @@ export function ReleaseControlView() {
               onClick={() => setActiveTab(tab.id as any)}
               className={cn(
                 "px-4 py-2 text-sm font-medium rounded-lg transition-colors flex items-center gap-2",
-                activeTab === tab.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                activeTab === tab.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               <tab.icon className="h-4 w-4" />
@@ -254,7 +267,10 @@ export function ReleaseControlView() {
                             <Tag className="h-4 w-4 text-muted-foreground" />
                             <span className="font-mono font-medium">{release.version}</span>
                             {release.rollback && (
-                              <Badge variant="outline" className="text-xs bg-red-50 text-red-800 border-red-500">
+                              <Badge
+                                variant="outline"
+                                className="text-xs bg-red-50 text-red-800 border-red-500"
+                              >
                                 Rollback
                               </Badge>
                             )}
@@ -282,7 +298,9 @@ export function ReleaseControlView() {
                           <div className="flex items-center gap-1">
                             <GitCommit className="h-3 w-3 text-muted-foreground" />
                             <span className="text-sm font-mono">{release.commit}</span>
-                            <span className="text-xs text-muted-foreground">({release.changes})</span>
+                            <span className="text-xs text-muted-foreground">
+                              ({release.changes})
+                            </span>
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
@@ -293,7 +311,11 @@ export function ReleaseControlView() {
                               </Button>
                             )}
                             {release.status === "deployed" && (
-                              <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-red-600 hover:text-red-700"
+                              >
                                 Rollback
                               </Button>
                             )}
@@ -331,7 +353,9 @@ export function ReleaseControlView() {
                   <TableBody>
                     {mockDeployments.map((deployment) => (
                       <TableRow key={deployment.id}>
-                        <TableCell className="font-mono font-medium">{deployment.version}</TableCell>
+                        <TableCell className="font-mono font-medium">
+                          {deployment.version}
+                        </TableCell>
                         <TableCell>
                           <Badge variant="outline" className="text-xs">
                             {deployment.environment}
@@ -342,7 +366,9 @@ export function ReleaseControlView() {
                           {formatDate(deployment.startedAt)}
                         </TableCell>
                         <TableCell className="text-sm font-medium">{deployment.duration}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{deployment.buildTime}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {deployment.buildTime}
+                        </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           {deployment.deployTime || "—"}
                         </TableCell>
@@ -409,7 +435,7 @@ export function ReleaseControlView() {
                           "border-2",
                           env.health === "healthy"
                             ? "bg-green-100 text-green-800 border-green-500"
-                            : "bg-red-100 text-red-800 border-red-500",
+                            : "bg-red-100 text-red-800 border-red-500"
                         )}
                       >
                         {env.health}
@@ -440,5 +466,5 @@ export function ReleaseControlView() {
         )}
       </div>
     </div>
-  )
+  );
 }

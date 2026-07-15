@@ -68,8 +68,7 @@ export const BUILTIN_CAPABILITIES: Capability[] = [
   // ─── TWIN (silent partner) ───────────────────────────────────────────
   {
     name: "cap_twin_query",
-    description:
-      "Ask the Silent Twin a single-turn question inline. No chat window, no greeting.",
+    description: "Ask the Silent Twin a single-turn question inline. No chat window, no greeting.",
     min_tier: "starter",
     scopes: ["read:twin"],
     requires_connector: false,

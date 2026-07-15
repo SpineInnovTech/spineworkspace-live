@@ -6,11 +6,20 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { isValidTransition, HandoffPackageSchema, type HandoffState, HANDOFF_STATES } from "../../packages/types/src/handoff";
+import {
+  isValidTransition,
+  HandoffPackageSchema,
+  type HandoffState,
+  HANDOFF_STATES,
+} from "../../packages/types/src/handoff";
 import { OutcomeEventSchema } from "../../services/intelligence/src/handoff/outcome-ingestion";
 import { dispatch, type DispatchablePackage } from "../../services/intelligence/src/dispatch";
 import { getTenantClass } from "../../services/intelligence/src/tenant";
-import { writeMemoryWithRetry, type MemoryWritebackParams, type MemoryWritebackEnv } from "../../services/intelligence/src/memory-writeback";
+import {
+  writeMemoryWithRetry,
+  type MemoryWritebackParams,
+  type MemoryWritebackEnv,
+} from "../../services/intelligence/src/memory-writeback";
 
 // ============================================================================
 // EDGE: State Machine Boundaries
@@ -68,29 +77,42 @@ describe("Edge: State Machine — Adversarial Transitions", () => {
 describe("Edge: Tenant-Class — Adversarial Inputs", () => {
   function mockEnv(value: any) {
     return {
-      D1: { prepare: () => ({ bind: () => ({ first: async () => value !== "THROW" ? (value !== null ? { tenant_class: value } : null) : (() => { throw new Error("boom"); })() }) }) } as any,
+      D1: {
+        prepare: () => ({
+          bind: () => ({
+            first: async () =>
+              value !== "THROW"
+                ? value !== null
+                  ? { tenant_class: value }
+                  : null
+                : (() => {
+                    throw new Error("boom");
+                  })(),
+          }),
+        }),
+      } as any,
       CACHE: { get: async () => null, put: async () => {} } as any,
     };
   }
 
   const adversarialValues = [
-    "CUSTOMER_ZERO",    // wrong case
-    "Customer_Zero",    // mixed case
-    " customer_zero",   // leading space
-    "customer_zero ",   // trailing space
-    "customer_zero\n",  // newline
-    "internal",         // similar but wrong
-    "admin",            // privilege escalation attempt
-    "root",             // unix root
-    "true",             // boolean-like
-    "1",               // numeric-like
-    "null",            // string "null"
-    "undefined",       // string "undefined"
-    "",                // empty string
+    "CUSTOMER_ZERO", // wrong case
+    "Customer_Zero", // mixed case
+    " customer_zero", // leading space
+    "customer_zero ", // trailing space
+    "customer_zero\n", // newline
+    "internal", // similar but wrong
+    "admin", // privilege escalation attempt
+    "root", // unix root
+    "true", // boolean-like
+    "1", // numeric-like
+    "null", // string "null"
+    "undefined", // string "undefined"
+    "", // empty string
   ];
 
   for (const value of adversarialValues) {
-    it(`rejects adversarial value: "${value.replace(/\n/g, '\\n')}" → external`, async () => {
+    it(`rejects adversarial value: "${value.replace(/\n/g, "\\n")}" → external`, async () => {
       const result = await getTenantClass("t1", mockEnv(value));
       expect(result).toBe("external");
     });
@@ -156,13 +178,29 @@ describe("Edge: Outcome Ingestion — Malformed Inputs", () => {
 
 describe("Edge: Memory Writeback — Failure Modes", () => {
   const params: MemoryWritebackParams = {
-    handoff_id: "h1", memory_id: "m1", tenant_id: "t1", content: "test", category: "test",
+    handoff_id: "h1",
+    memory_id: "m1",
+    tenant_id: "t1",
+    content: "test",
+    category: "test",
   };
 
   it("handles DLQ send failure gracefully (no throw)", async () => {
     const env: MemoryWritebackEnv = {
-      D1: { prepare: () => ({ bind: () => ({ run: async () => { throw new Error("D1 fail"); } }) }) } as any,
-      OPS_DLQ_QUEUE: { send: async () => { throw new Error("Queue full"); } },
+      D1: {
+        prepare: () => ({
+          bind: () => ({
+            run: async () => {
+              throw new Error("D1 fail");
+            },
+          }),
+        }),
+      } as any,
+      OPS_DLQ_QUEUE: {
+        send: async () => {
+          throw new Error("Queue full");
+        },
+      },
     };
     // Should not throw even if DLQ send fails
     const result = await writeMemoryWithRetry(params, env, { maxRetries: 1, backoffBaseMs: 1 });
@@ -172,7 +210,15 @@ describe("Edge: Memory Writeback — Failure Modes", () => {
 
   it("handles zero maxRetries (immediate failure)", async () => {
     const env: MemoryWritebackEnv = {
-      D1: { prepare: () => ({ bind: () => ({ run: async () => { throw new Error("fail"); } }) }) } as any,
+      D1: {
+        prepare: () => ({
+          bind: () => ({
+            run: async () => {
+              throw new Error("fail");
+            },
+          }),
+        }),
+      } as any,
     };
     // maxRetries=0 means no attempts
     const result = await writeMemoryWithRetry(params, env, { maxRetries: 0, backoffBaseMs: 1 });
@@ -185,7 +231,10 @@ describe("Edge: Memory Writeback — Failure Modes", () => {
     const env: MemoryWritebackEnv = {
       D1: { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) } as any,
     };
-    const result = await writeMemoryWithRetry(largeParams, env, { maxRetries: 1, backoffBaseMs: 1 });
+    const result = await writeMemoryWithRetry(largeParams, env, {
+      maxRetries: 1,
+      backoffBaseMs: 1,
+    });
     expect(result.success).toBe(true);
   });
 });
@@ -206,7 +255,8 @@ describe("Edge: HandoffPackage Schema — Boundary Values", () => {
     success_criteria: [],
     governance_stamp: {
       decision_id: "770e8400-e29b-41d4-a716-446655440002",
-      policy_id: "p1", approver: "user1",
+      policy_id: "p1",
+      approver: "user1",
       decided_at: "2026-06-19T12:00:00.000Z",
       audit_id: "880e8400-e29b-41d4-a716-446655440003",
     },
@@ -245,7 +295,9 @@ describe("Edge: HandoffPackage Schema — Boundary Values", () => {
   });
 
   it("rejects non-datetime created_at", () => {
-    expect(HandoffPackageSchema.safeParse({ ...base, created_at: "yesterday" }).success).toBe(false);
+    expect(HandoffPackageSchema.safeParse({ ...base, created_at: "yesterday" }).success).toBe(
+      false
+    );
   });
 });
 
@@ -256,15 +308,15 @@ describe("Edge: HandoffPackage Schema — Boundary Values", () => {
 describe("Edge: Dispatch — Concurrent Scenarios", () => {
   it("multiple simultaneous dispatches for same tenant get consistent result", async () => {
     const env = {
-      D1: { prepare: () => ({ bind: () => ({ first: async () => ({ tenant_class: "external" }) }) }) } as any,
+      D1: {
+        prepare: () => ({ bind: () => ({ first: async () => ({ tenant_class: "external" }) }) }),
+      } as any,
       CACHE: { get: async () => null, put: async () => {} } as any,
     };
     const pkg: DispatchablePackage = { package_id: "p1", tenant_id: "t1" };
 
     // Simulate 10 concurrent dispatches
-    const results = await Promise.all(
-      Array.from({ length: 10 }, () => dispatch(pkg, env))
-    );
+    const results = await Promise.all(Array.from({ length: 10 }, () => dispatch(pkg, env)));
 
     // All should return same result
     for (const r of results) {

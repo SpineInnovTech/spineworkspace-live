@@ -14,10 +14,7 @@ interface TenantEnv {
 
 const TENANT_CLASS_TTL = 60; // seconds
 
-export async function getTenantClass(
-  tenantId: string,
-  env: TenantEnv
-): Promise<TenantClass> {
+export async function getTenantClass(tenantId: string, env: TenantEnv): Promise<TenantClass> {
   if (!tenantId) return "external";
 
   // 1. Try KV cache
@@ -56,7 +53,10 @@ export async function getTenantClass(
 
     return tenantClass;
   } catch (err) {
-    console.error(`[getTenantClass] D1 lookup failed for ${tenantId}, defaulting to 'external':`, err);
+    console.error(
+      `[getTenantClass] D1 lookup failed for ${tenantId}, defaulting to 'external':`,
+      err
+    );
     return "external"; // Fail-safe: deny native execution
   }
 }

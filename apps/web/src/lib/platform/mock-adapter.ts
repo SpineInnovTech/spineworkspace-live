@@ -51,7 +51,12 @@ const MOCK_LEADS: Entity[] = [
     connectedSystems: ["salesforce", "hubspot"],
     createdAt: "2026-06-15T09:00:00Z",
     updatedAt: "2026-07-08T14:22:00Z",
-    fields: { company: "Meridian Analytics", role: "VP Revenue Operations", employees: 320, arr: 2400000 },
+    fields: {
+      company: "Meridian Analytics",
+      role: "VP Revenue Operations",
+      employees: 320,
+      arr: 2400000,
+    },
   },
   {
     id: "lead_002",
@@ -255,25 +260,47 @@ function seedActivities(entityId: string): Activity[] {
 
 function seedIntelligence(entityId: string, state: CapabilityState): Intelligence {
   const states: Record<string, Intelligence> = {
-    "lead_001": {
+    lead_001: {
       state: "high-confidence",
-      qualification: "Qualified — strong ICP match. VP-level buyer, 300+ seat org, active evaluation.",
+      qualification:
+        "Qualified — strong ICP match. VP-level buyer, 300+ seat org, active evaluation.",
       fit: "First-fit: revenue operations, 50–500 seat SaaS. Matches 9 of 10 ICP criteria.",
-      problem: "Manual revenue reconciliation across 4 disconnected tools (Salesforce, HubSpot, Stripe, NetSuite). Finance team spending 3 days/month on close.",
-      currentSolution: "Spreadsheet-based reconciliation with custom Zapier automations. Known fragility — one broken zap caused $40K reporting error in Q1.",
-      nextBestAction: "Send case study: Meridian is identical to the ProfitPillar win (Q2 2025). Schedule technical demo with their RevOps manager.",
+      problem:
+        "Manual revenue reconciliation across 4 disconnected tools (Salesforce, HubSpot, Stripe, NetSuite). Finance team spending 3 days/month on close.",
+      currentSolution:
+        "Spreadsheet-based reconciliation with custom Zapier automations. Known fragility — one broken zap caused $40K reporting error in Q1.",
+      nextBestAction:
+        "Send case study: Meridian is identical to the ProfitPillar win (Q2 2025). Schedule technical demo with their RevOps manager.",
       confidence: 0.87,
       evidence: [
         { id: "e1", label: "ICP match", value: "9/10 criteria", source: "Spine", confidence: 0.95 },
-        { id: "e2", label: "Budget authority", value: "VP-level confirmed", source: "LinkedIn", confidence: 0.88 },
-        { id: "e3", label: "Active evaluation", value: "RFP issued Q2", source: "Salesforce", confidence: 0.82 },
-        { id: "e4", label: "Pain confirmed", value: "Discovery call 5 Jul", source: "You", confidence: 1.0 },
-        { id: "e5", label: "Timeline", value: "Q3 decision", source: "You", confidence: 0.90 },
+        {
+          id: "e2",
+          label: "Budget authority",
+          value: "VP-level confirmed",
+          source: "LinkedIn",
+          confidence: 0.88,
+        },
+        {
+          id: "e3",
+          label: "Active evaluation",
+          value: "RFP issued Q2",
+          source: "Salesforce",
+          confidence: 0.82,
+        },
+        {
+          id: "e4",
+          label: "Pain confirmed",
+          value: "Discovery call 5 Jul",
+          source: "You",
+          confidence: 1.0,
+        },
+        { id: "e5", label: "Timeline", value: "Q3 decision", source: "You", confidence: 0.9 },
       ],
       gaps: [],
       generatedAt: "2026-07-08T14:05:00Z",
     },
-    "lead_002": {
+    lead_002: {
       state: "missing-evidence",
       qualification: "Partially qualified. Pain confirmed but budget authority unclear.",
       fit: "Likely fit — mid-market, ops-heavy. Missing: headcount validation, decision process.",
@@ -282,8 +309,20 @@ function seedIntelligence(entityId: string, state: CapabilityState): Intelligenc
       nextBestAction: "Clarify budget authority and decision process on next call.",
       confidence: 0.51,
       evidence: [
-        { id: "e1", label: "Pain confirmed", value: "Intro call 1 Jul", source: "You", confidence: 0.8 },
-        { id: "e2", label: "Company size", value: "85 employees", source: "LinkedIn", confidence: 0.9 },
+        {
+          id: "e1",
+          label: "Pain confirmed",
+          value: "Intro call 1 Jul",
+          source: "You",
+          confidence: 0.8,
+        },
+        {
+          id: "e2",
+          label: "Company size",
+          value: "85 employees",
+          source: "LinkedIn",
+          confidence: 0.9,
+        },
       ],
       gaps: [
         "Budget authority not confirmed",
@@ -293,7 +332,7 @@ function seedIntelligence(entityId: string, state: CapabilityState): Intelligenc
       ],
       generatedAt: "2026-07-06T10:00:00Z",
     },
-    "lead_003": {
+    lead_003: {
       state: "context-assembling",
       qualification: undefined,
       fit: undefined,
@@ -305,36 +344,58 @@ function seedIntelligence(entityId: string, state: CapabilityState): Intelligenc
       gaps: ["Initial context assembly in progress. Connected system data pending."],
       generatedAt: undefined,
     },
-    "acc_002": {
+    acc_002: {
       state: "risk-detected",
       qualification: "Existing customer. Health score declining — churn risk elevated.",
       fit: "Confirmed fit. Problem: adoption stalled post-onboarding.",
-      problem: "Usage dropped 62% in last 30 days. Champion (Jane Morton) left the company. No internal advocate identified.",
+      problem:
+        "Usage dropped 62% in last 30 days. Champion (Jane Morton) left the company. No internal advocate identified.",
       currentSolution: "Active IntegrateWise customer — onboarded Q3 2025.",
-      nextBestAction: "Executive business review within 7 days. Identify new champion. Offer complimentary onboarding refresh.",
+      nextBestAction:
+        "Executive business review within 7 days. Identify new champion. Offer complimentary onboarding refresh.",
       confidence: 0.83,
       evidence: [
-        { id: "e1", label: "Usage drop", value: "62% in 30 days", source: "Product", confidence: 1.0 },
-        { id: "e2", label: "Champion departed", value: "Jane Morton — confirmed", source: "LinkedIn", confidence: 0.95 },
-        { id: "e3", label: "Support tickets", value: "3 unresolved (14+ days)", source: "Jira", confidence: 1.0 },
+        {
+          id: "e1",
+          label: "Usage drop",
+          value: "62% in 30 days",
+          source: "Product",
+          confidence: 1.0,
+        },
+        {
+          id: "e2",
+          label: "Champion departed",
+          value: "Jane Morton — confirmed",
+          source: "LinkedIn",
+          confidence: 0.95,
+        },
+        {
+          id: "e3",
+          label: "Support tickets",
+          value: "3 unresolved (14+ days)",
+          source: "Jira",
+          confidence: 1.0,
+        },
       ],
       gaps: ["New internal champion not yet identified"],
       generatedAt: "2026-07-10T09:05:00Z",
     },
   };
 
-  return states[entityId] ?? {
-    state,
-    qualification: undefined,
-    fit: undefined,
-    problem: undefined,
-    currentSolution: undefined,
-    nextBestAction: undefined,
-    confidence: 0.5,
-    evidence: [],
-    gaps: [],
-    generatedAt: new Date().toISOString(),
-  };
+  return (
+    states[entityId] ?? {
+      state,
+      qualification: undefined,
+      fit: undefined,
+      problem: undefined,
+      currentSolution: undefined,
+      nextBestAction: undefined,
+      confidence: 0.5,
+      evidence: [],
+      gaps: [],
+      generatedAt: new Date().toISOString(),
+    }
+  );
 }
 
 // ─── Seeded proposals ────────────────────────────────────────────────────────
@@ -346,14 +407,27 @@ function seedProposals(entityId: string): Proposal[] {
         id: "prop_001",
         entityId,
         title: "Send matched case study",
-        description: "ProfitPillar case study matches this prospect's exact pain (cross-tool reconciliation). Sending now increases conversion probability by 23% based on similar qualified leads.",
+        description:
+          "ProfitPillar case study matches this prospect's exact pain (cross-tool reconciliation). Sending now increases conversion probability by 23% based on similar qualified leads.",
         action: "send-email",
         confidence: 0.87,
         requiresApproval: false,
         status: "pending",
         evidence: [
-          { id: "e1", label: "Pattern match", value: "ProfitPillar win (Q2 2025)", source: "Memory", confidence: 0.87 },
-          { id: "e2", label: "Pain similarity", value: "Identical reconciliation problem", source: "Discovery call", confidence: 0.95 },
+          {
+            id: "e1",
+            label: "Pattern match",
+            value: "ProfitPillar win (Q2 2025)",
+            source: "Memory",
+            confidence: 0.87,
+          },
+          {
+            id: "e2",
+            label: "Pain similarity",
+            value: "Identical reconciliation problem",
+            source: "Discovery call",
+            confidence: 0.95,
+          },
         ],
         createdAt: "2026-07-08T14:10:00Z",
         expiresAt: "2026-07-15T14:10:00Z",
@@ -366,15 +440,28 @@ function seedProposals(entityId: string): Proposal[] {
         id: "prop_002",
         entityId,
         title: "Schedule executive business review",
-        description: "EBR with VP-level contact within 7 days. Bring success team and product roadmap. Risk of churn is high — this is the decisive intervention window.",
+        description:
+          "EBR with VP-level contact within 7 days. Bring success team and product roadmap. Risk of churn is high — this is the decisive intervention window.",
         action: "schedule-ebr",
         confidence: 0.83,
         requiresApproval: true,
         policyLabel: "Account intervention for ARR > $200K requires CS Manager approval",
         status: "pending",
         evidence: [
-          { id: "e1", label: "Churn risk", value: "High — 62% usage drop", source: "Product", confidence: 1.0 },
-          { id: "e2", label: "EBR success rate", value: "71% retention in similar cases", source: "Memory", confidence: 0.78 },
+          {
+            id: "e1",
+            label: "Churn risk",
+            value: "High — 62% usage drop",
+            source: "Product",
+            confidence: 1.0,
+          },
+          {
+            id: "e2",
+            label: "EBR success rate",
+            value: "71% retention in similar cases",
+            source: "Memory",
+            confidence: 0.78,
+          },
         ],
         createdAt: "2026-07-10T09:10:00Z",
       },
@@ -423,7 +510,15 @@ export const mockPlatform: Platform = {
     const base = all.find((e) => e.id === id);
     if (!base) {
       return {
-        entity: { id, type, name: "Unknown", stage: "unknown", stageLabel: "Unknown", createdAt: "", updatedAt: "" },
+        entity: {
+          id,
+          type,
+          name: "Unknown",
+          stage: "unknown",
+          stageLabel: "Unknown",
+          createdAt: "",
+          updatedAt: "",
+        },
         activities: [],
         intelligence: { state: "unavailable", confidence: 0, evidence: [], gaps: [] },
         proposals: [],
@@ -447,12 +542,22 @@ export const mockPlatform: Platform = {
     };
   },
 
-  async updateEntityStage(id: string, _type: EntityType, stage: LifecycleStage): Promise<PlatformMutationResult> {
+  async updateEntityStage(
+    id: string,
+    _type: EntityType,
+    stage: LifecycleStage
+  ): Promise<PlatformMutationResult> {
     await delay(100);
     const stageLabels: Record<string, string> = {
-      new: "New", contacted: "Contacted", qualified: "Qualified",
-      converted: "Converted", lost: "Unqualified", active: "Active",
-      "at-risk": "At Risk", won: "Won", lost_deal: "Lost",
+      new: "New",
+      contacted: "Contacted",
+      qualified: "Qualified",
+      converted: "Converted",
+      lost: "Unqualified",
+      active: "Active",
+      "at-risk": "At Risk",
+      won: "Won",
+      lost_deal: "Lost",
     };
     localOverrides[id] = {
       ...localOverrides[id],
@@ -463,7 +568,11 @@ export const mockPlatform: Platform = {
     return { ok: true, queued: true };
   },
 
-  async logActivity(id: string, _type: EntityType, summary: string): Promise<PlatformMutationResult> {
+  async logActivity(
+    id: string,
+    _type: EntityType,
+    summary: string
+  ): Promise<PlatformMutationResult> {
     await delay(100);
     const activity: Activity = {
       id: `act_local_${Date.now()}`,
@@ -481,7 +590,9 @@ export const mockPlatform: Platform = {
   async approveProposal(proposalId: string): Promise<PlatformMutationResult> {
     await delay(200);
     localProposalStatuses[proposalId] = "executing";
-    setTimeout(() => { localProposalStatuses[proposalId] = "complete"; }, 3000);
+    setTimeout(() => {
+      localProposalStatuses[proposalId] = "complete";
+    }, 3000);
     return { ok: true };
   },
 

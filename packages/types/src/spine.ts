@@ -1,9 +1,9 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // Spine Event - Normalized webhook event schema
 export const SpineEventSchema = z.object({
   id: z.string().uuid(),
-  source: z.enum(['stripe', 'slack', 'discord', 'notion', 'attio', 'github', 'custom']),
+  source: z.enum(["stripe", "slack", "discord", "notion", "attio", "github", "custom"]),
   type: z.string(),
   timestamp: z.string(),
   payload: z.record(z.unknown()),
@@ -22,7 +22,7 @@ export type SpineEvent = z.infer<typeof SpineEventSchema>;
 export const ActionRequestSchema = z.object({
   id: z.string().uuid(),
   type: z.string(),
-  priority: z.enum(['low', 'medium', 'high', 'critical']).default('medium'),
+  priority: z.enum(["low", "medium", "high", "critical"]).default("medium"),
   payload: z.record(z.unknown()),
   source_event_id: z.string().uuid().optional(),
   created_at: z.string(),

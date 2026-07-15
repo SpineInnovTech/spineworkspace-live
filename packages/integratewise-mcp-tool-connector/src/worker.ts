@@ -172,12 +172,11 @@ function createServer(env: Env): Server {
       });
       const data = schema.parse(args);
 
-      await env.DB
-        .prepare(
-          `INSERT INTO ai_sessions_core
+      await env.DB.prepare(
+        `INSERT INTO ai_sessions_core
            (provider, summary, intent, sentiment, topics, metadata)
            VALUES (?, ?, ?, ?, ?, ?)`
-        )
+      )
         .bind(
           "external_agent",
           data.summary,
@@ -188,13 +187,15 @@ function createServer(env: Env): Server {
         )
         .run();
 
-      const { results } = await env.DB
-        .prepare("SELECT * FROM ai_sessions_core WHERE id = last_insert_rowid()")
-        .all();
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM ai_sessions_core WHERE id = last_insert_rowid()"
+      ).all();
       const session = results[0];
 
       return {
-        content: [{ type: "text" as const, text: `Session saved successfully with ID: ${session.id}` }],
+        content: [
+          { type: "text" as const, text: `Session saved successfully with ID: ${session.id}` },
+        ],
       };
     }
 
@@ -206,23 +207,17 @@ function createServer(env: Env): Server {
       });
       const data = schema.parse(args);
 
-      await env.DB
-        .prepare(
-          `INSERT INTO knowledge_records
+      await env.DB.prepare(
+        `INSERT INTO knowledge_records
            (source_system, content_type, raw_content, metadata)
            VALUES (?, ?, ?, ?)`
-        )
-        .bind(
-          "mcp_gateway",
-          data.content_type,
-          data.content,
-          JSON.stringify(data.metadata ?? {})
-        )
+      )
+        .bind("mcp_gateway", data.content_type, data.content, JSON.stringify(data.metadata ?? {}))
         .run();
 
-      const { results } = await env.DB
-        .prepare("SELECT * FROM knowledge_records WHERE id = last_insert_rowid()")
-        .all();
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM knowledge_records WHERE id = last_insert_rowid()"
+      ).all();
       const record = results[0];
 
       return {
@@ -286,7 +281,7 @@ export default {
       );
     }
 
-    const transport = new WebStandardStreamableHTTPServerTransport({ endpoint: url.pathname });
+    const transport = new WebStandardStreamableHTTPServerTransport();
     const server = createServer(env);
 
     await server.connect(transport);

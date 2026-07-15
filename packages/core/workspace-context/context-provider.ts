@@ -3,17 +3,14 @@
  * Manages the current viewing context and enables proactive capability surfacing
  */
 
-import { WorkspaceContext, ProactiveCapability, CompositeField } from './types';
-import { CapabilityRegistry } from '../capability-registry/registry';
+import { WorkspaceContext, ProactiveCapability, CompositeField } from "./types";
+import { CapabilityRegistry } from "../capability-registry/registry";
 
 export class WorkspaceContextManager {
   private context: WorkspaceContext;
   private registry: CapabilityRegistry;
 
-  constructor(
-    initialContext: Omit<WorkspaceContext, 'last_action'>,
-    registry: CapabilityRegistry
-  ) {
+  constructor(initialContext: Omit<WorkspaceContext, "last_action">, registry: CapabilityRegistry) {
     this.context = {
       ...initialContext,
       last_action: undefined,
@@ -30,7 +27,7 @@ export class WorkspaceContextManager {
     this.context.current_entity_type = entityType;
     this.context.last_action = {
       timestamp: new Date().toISOString(),
-      action_name: 'view_entity',
+      action_name: "view_entity",
       entity_id: entityId,
     };
     console.log(`[v0] Workspace context updated: viewing ${entityType}#${entityId}`);
@@ -42,7 +39,7 @@ export class WorkspaceContextManager {
   recordCapabilityExecution(capabilityId: string, entityId: string): void {
     this.context.last_action = {
       timestamp: new Date().toISOString(),
-      action_name: 'execute_capability',
+      action_name: "execute_capability",
       entity_id: entityId,
       capability_id: capabilityId,
     };
@@ -59,9 +56,7 @@ export class WorkspaceContextManager {
    * Surface proactive capabilities for current entity
    * Uses user role, entity type, and historical behavior
    */
-  async getProactiveCapabilities(
-    limit: number = 5
-  ): Promise<ProactiveCapability[]> {
+  async getProactiveCapabilities(limit: number = 5): Promise<ProactiveCapability[]> {
     if (!this.context.current_entity_type) {
       return [];
     }
@@ -87,7 +82,7 @@ export class WorkspaceContextManager {
     context: WorkspaceContext
   ): ProactiveCapability {
     let score = 0;
-    let reason = '';
+    let reason = "";
 
     // Entity type matching (highest weight)
     if (capability.applicable_entities?.includes(context.current_entity_type)) {
@@ -102,12 +97,7 @@ export class WorkspaceContextManager {
     }
 
     // Frequency heuristic (mock data; would come from metrics in production)
-    const commonCapabilities = [
-      'send_email',
-      'create_task',
-      'update_status',
-      'mark_as_active',
-    ];
+    const commonCapabilities = ["send_email", "create_task", "update_status", "mark_as_active"];
     if (commonCapabilities.includes(capability.id)) {
       score += 20;
       reason = `You execute this frequently`;
@@ -129,10 +119,7 @@ export class WorkspaceContextManager {
   /**
    * Pre-fill capability form with suggested values
    */
-  private generateSuggestedInputs(
-    capability: any,
-    context: WorkspaceContext
-  ): Record<string, any> {
+  private generateSuggestedInputs(capability: any, context: WorkspaceContext): Record<string, any> {
     const inputs: Record<string, any> = {};
 
     // Auto-populate entity reference
@@ -156,7 +143,7 @@ export class WorkspaceContextManager {
   async composeFieldFromSources(
     entityId: string,
     fieldName: string,
-    sources: string[]  // e.g., ["salesforce", "analytics", "contentful"]
+    sources: string[] // e.g., ["salesforce", "analytics", "contentful"]
   ): Promise<CompositeField> {
     // In production, this would fetch from actual connectors
     // For now, return mock composite data
@@ -166,13 +153,13 @@ export class WorkspaceContextManager {
       display_label: this.humanizeFieldName(fieldName),
       values: sources.map((source) => ({
         source,
-        source_type: 'connector',
+        source_type: "connector",
         value: this.getMockFieldValue(source, fieldName),
         confidence: 95,
         last_updated: new Date().toISOString(),
         data_type: this.inferDataType(source, fieldName),
       })),
-      composition_rule: 'merge',
+      composition_rule: "merge",
     };
 
     return compositeField;
@@ -180,18 +167,18 @@ export class WorkspaceContextManager {
 
   private humanizeFieldName(fieldName: string): string {
     return fieldName
-      .replace(/_/g, ' ')
-      .split(' ')
+      .replace(/_/g, " ")
+      .split(" ")
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+      .join(" ");
   }
 
   private getMockFieldValue(source: string, fieldName: string): any {
     const mockData: Record<string, Record<string, any>> = {
       salesforce: {
-        email: 'acme@example.com',
-        phone: '+1-555-0100',
-        website: 'acme.com',
+        email: "acme@example.com",
+        phone: "+1-555-0100",
+        website: "acme.com",
       },
       google_analytics: {
         website_visitors: 4221,
@@ -200,23 +187,19 @@ export class WorkspaceContextManager {
       },
       contentful: {
         blog_posts: 12,
-        featured_articles: ['Scaling React', 'Enterprise SaaS'],
-        last_published: '2025-02-28',
+        featured_articles: ["Scaling React", "Enterprise SaaS"],
+        last_published: "2025-02-28",
       },
     };
 
     return mockData[source]?.[fieldName] || `Data from ${source}`;
   }
 
-  private inferDataType(
-    source: string,
-    fieldName: string
-  ): 'string' | 'number' | 'date' | 'array' {
-    if (source === 'google_analytics') return 'number';
-    if (fieldName.includes('date')) return 'date';
-    if (fieldName.includes('posts') || fieldName.includes('articles'))
-      return 'array';
-    return 'string';
+  private inferDataType(source: string, fieldName: string): "string" | "number" | "date" | "array" {
+    if (source === "google_analytics") return "number";
+    if (fieldName.includes("date")) return "date";
+    if (fieldName.includes("posts") || fieldName.includes("articles")) return "array";
+    return "string";
   }
 }
 

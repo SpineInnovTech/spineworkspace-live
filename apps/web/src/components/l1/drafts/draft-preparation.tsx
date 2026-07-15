@@ -65,10 +65,7 @@ const PROVIDER_ICONS: Record<DraftType, React.ReactNode> = {
   document: <FileText className="w-3.5 h-3.5" />,
 };
 
-const STATUS_CONFIG: Record<
-  DraftStatus,
-  { label: string; color: string; bg: string }
-> = {
+const STATUS_CONFIG: Record<DraftStatus, { label: string; color: string; bg: string }> = {
   draft: { label: "Draft", color: "text-gray-600", bg: "bg-gray-100" },
   approved: { label: "Approved", color: "text-green-600", bg: "bg-green-100" },
   sending: { label: "Sending...", color: "text-blue-600", bg: "bg-blue-100" },
@@ -78,12 +75,7 @@ const STATUS_CONFIG: Record<
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-export function DraftPreparation({
-  draft,
-  onApprove,
-  onReject,
-  onEdit,
-}: DraftPreparationProps) {
+export function DraftPreparation({ draft, onApprove, onReject, onEdit }: DraftPreparationProps) {
   const [editing, setEditing] = useState(false);
   const [editedBody, setEditedBody] = useState(draft.body);
   const [expanded, setExpanded] = useState(false);
@@ -101,13 +93,8 @@ export function DraftPreparation({
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
             {PROVIDER_ICONS[draft.type]}
-            <CardTitle className="text-sm">
-              {draft.subject || `Draft ${draft.type}`}
-            </CardTitle>
-            <Badge
-              variant="outline"
-              className="text-[10px] border-violet-300 text-violet-600"
-            >
+            <CardTitle className="text-sm">{draft.subject || `Draft ${draft.type}`}</CardTitle>
+            <Badge variant="outline" className="text-[10px] border-violet-300 text-violet-600">
               Twin Prepared
             </Badge>
           </div>
@@ -123,9 +110,7 @@ export function DraftPreparation({
             {draft.recipients.map((r, i) => (
               <div key={i} className="flex items-center gap-1">
                 <Avatar className="w-5 h-5">
-                  <AvatarFallback className="text-[8px]">
-                    {r.name.charAt(0)}
-                  </AvatarFallback>
+                  <AvatarFallback className="text-[8px]">{r.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <span className="text-xs">{r.name}</span>
                 {i < draft.recipients.length - 1 && (
@@ -145,9 +130,7 @@ export function DraftPreparation({
           {draft.relatedEntity && (
             <>
               <span className="text-xs text-muted-foreground">•</span>
-              <span className="text-xs text-muted-foreground">
-                Re: {draft.relatedEntity.name}
-              </span>
+              <span className="text-xs text-muted-foreground">Re: {draft.relatedEntity.name}</span>
             </>
           )}
         </div>
@@ -206,20 +189,11 @@ export function DraftPreparation({
         {/* Actions */}
         {draft.status === "draft" && (
           <div className="flex items-center gap-2 pt-1">
-            <Button
-              size="sm"
-              className="h-8"
-              onClick={() => onApprove(draft.id)}
-            >
+            <Button size="sm" className="h-8" onClick={() => onApprove(draft.id)}>
               <Send className="w-3 h-3 mr-1" />
               Approve & Send
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8"
-              onClick={() => setEditing(true)}
-            >
+            <Button size="sm" variant="outline" className="h-8" onClick={() => setEditing(true)}>
               <Edit3 className="w-3 h-3 mr-1" />
               Edit
             </Button>

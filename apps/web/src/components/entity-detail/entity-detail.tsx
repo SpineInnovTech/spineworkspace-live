@@ -4,11 +4,15 @@
  * Enables inline capability execution
  */
 
-import React, { useState, useEffect } from 'react';
-import type { CompositeField, ProactiveCapability, EntityDetail as EntityDetailData } from '@integratewise/core/workspace-context/types';
-import { CompositeFieldView } from './composite-field-view';
-import { ProactiveCapabilitiesSidebar } from '../proactive-capabilities/proactive-capabilities-sidebar';
-import { InlineCapabilityExecutor } from '../inline-executor/inline-capability-executor';
+import React, { useState, useEffect } from "react";
+import type {
+  CompositeField,
+  ProactiveCapability,
+  EntityDetail as EntityDetailData,
+} from "@integratewise/core/workspace-context/types";
+import { CompositeFieldView } from "./composite-field-view";
+import { ProactiveCapabilitiesSidebar } from "../proactive-capabilities/proactive-capabilities-sidebar";
+import { InlineCapabilityExecutor } from "../inline-executor/inline-capability-executor";
 
 interface EntityDetailProps {
   entityId: string;
@@ -47,71 +51,71 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
           display_name: `${entityType.charAt(0).toUpperCase() + entityType.slice(1)} #${entityId.slice(0, 8)}`,
           composite_fields: [
             {
-              field_id: 'email',
-              field_name: 'email',
-              display_label: 'Email Address',
+              field_id: "email",
+              field_name: "email",
+              display_label: "Email Address",
               values: [
                 {
-                  source: 'salesforce',
-                  source_type: 'connector',
-                  value: 'acme@example.com',
+                  source: "salesforce",
+                  source_type: "connector",
+                  value: "acme@example.com",
                   confidence: 98,
                   last_updated: new Date().toISOString(),
-                  data_type: 'string',
+                  data_type: "string",
                 },
               ],
-              primary_source: 'salesforce',
+              primary_source: "salesforce",
             },
             {
-              field_id: 'website_visitors',
-              field_name: 'website_visitors',
-              display_label: 'Monthly Visitors',
+              field_id: "website_visitors",
+              field_name: "website_visitors",
+              display_label: "Monthly Visitors",
               values: [
                 {
-                  source: 'google_analytics',
-                  source_type: 'connector',
+                  source: "google_analytics",
+                  source_type: "connector",
                   value: 4221,
                   confidence: 95,
                   last_updated: new Date().toISOString(),
-                  data_type: 'number',
+                  data_type: "number",
                 },
               ],
             },
             {
-              field_id: 'blog_posts',
-              field_name: 'blog_posts',
-              display_label: 'Blog Posts',
+              field_id: "blog_posts",
+              field_name: "blog_posts",
+              display_label: "Blog Posts",
               values: [
                 {
-                  source: 'contentful',
-                  source_type: 'connector',
-                  value: ['Scaling React', 'Enterprise SaaS', 'AI Integration'],
+                  source: "contentful",
+                  source_type: "connector",
+                  value: ["Scaling React", "Enterprise SaaS", "AI Integration"],
                   confidence: 92,
                   last_updated: new Date().toISOString(),
-                  data_type: 'array',
+                  data_type: "array",
                 },
               ],
             },
           ],
           relationships: [
             {
-              relationship_type: 'has_primary_contact',
-              related_entity_id: 'contact_123',
-              related_display_name: 'John Doe',
+              relationship_type: "has_primary_contact",
+              related_entity_id: "contact_123",
+              related_display_name: "John Doe",
             },
           ],
           timeline_preview: [
             {
-              event_id: 'evt_001',
-              event_type: 'EntityCreated',
+              event_id: "evt_001",
+              event_type: "EntityCreated",
               timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-              description: 'Account created',
+              description: "Account created",
             },
             {
-              event_id: 'evt_002',
-              event_type: 'EntityUpdated',
+              event_id: "evt_002",
+              event_type: "EntityUpdated",
               timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-              description: 'Email updated',
+              description: "Email updated",
             },
           ],
         };
@@ -121,31 +125,31 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
         // In production, fetch from capability context manager
         const mockCapabilities: ProactiveCapability[] = [
           {
-            capability_id: 'send_email',
-            name: 'Send Email',
-            description: 'Send an email to this contact',
+            capability_id: "send_email",
+            name: "Send Email",
+            description: "Send an email to this contact",
             relevance_score: 92,
-            relevance_reason: 'Most common action for leads',
+            relevance_reason: "Most common action for leads",
             quick_actions: true,
             execution_time_estimate: 1500,
             requires_approval: false,
           },
           {
-            capability_id: 'mark_as_active',
-            name: 'Mark as Active',
-            description: 'Change status from prospect to active',
+            capability_id: "mark_as_active",
+            name: "Mark as Active",
+            description: "Change status from prospect to active",
             relevance_score: 85,
-            relevance_reason: 'Matches your workflow',
+            relevance_reason: "Matches your workflow",
             quick_actions: true,
             execution_time_estimate: 800,
             requires_approval: false,
           },
           {
-            capability_id: 'create_task',
-            name: 'Create Follow-up Task',
-            description: 'Schedule a follow-up with this contact',
+            capability_id: "create_task",
+            name: "Create Follow-up Task",
+            description: "Schedule a follow-up with this contact",
             relevance_score: 78,
-            relevance_reason: 'You create tasks 3x/week',
+            relevance_reason: "You create tasks 3x/week",
             quick_actions: true,
             execution_time_estimate: 2000,
             requires_approval: false,
@@ -154,8 +158,8 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
 
         setProactiveCapabilities(mockCapabilities);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load entity');
-        console.error('[v0] Entity load error:', err);
+        setError(err instanceof Error ? err.message : "Failed to load entity");
+        console.error("[v0] Entity load error:", err);
       } finally {
         setIsLoading(false);
       }
@@ -178,7 +182,7 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
   if (error || !entity) {
     return (
       <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-        <p className="text-sm text-red-800">{error || 'Entity not found'}</p>
+        <p className="text-sm text-red-800">{error || "Entity not found"}</p>
       </div>
     );
   }
@@ -190,7 +194,9 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
         {/* Entity Header */}
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900">{entity.display_name}</h1>
-          <p className="text-sm text-gray-600 mt-1">{entity.entity_type} • {entity.entity_id}</p>
+          <p className="text-sm text-gray-600 mt-1">
+            {entity.entity_type} • {entity.entity_id}
+          </p>
         </div>
 
         {/* Composite Fields Section */}
@@ -209,7 +215,10 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Relationships</h2>
             <div className="space-y-2">
               {entity.relationships.map((rel) => (
-                <div key={rel.related_entity_id} className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                <div
+                  key={rel.related_entity_id}
+                  className="flex items-center justify-between p-3 bg-gray-50 rounded"
+                >
                   <div>
                     <p className="text-sm font-medium text-gray-900">{rel.related_display_name}</p>
                     <p className="text-xs text-gray-600">{rel.relationship_type}</p>
@@ -227,8 +236,13 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Activity</h2>
             <div className="space-y-3">
               {entity.timeline_preview.map((event) => (
-                <div key={event.event_id} className="flex gap-3 pb-3 border-b border-gray-200 last:border-b-0">
-                  <div className="text-xs text-gray-600 min-w-fit pt-1">{new Date(event.timestamp).toLocaleDateString()}</div>
+                <div
+                  key={event.event_id}
+                  className="flex gap-3 pb-3 border-b border-gray-200 last:border-b-0"
+                >
+                  <div className="text-xs text-gray-600 min-w-fit pt-1">
+                    {new Date(event.timestamp).toLocaleDateString()}
+                  </div>
                   <div>
                     <p className="text-sm text-gray-900">{event.description}</p>
                     <p className="text-xs text-gray-500">{event.event_type}</p>

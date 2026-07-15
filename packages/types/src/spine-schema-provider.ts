@@ -1,29 +1,29 @@
 /**
  * Spine Schema Provider
- * 
+ *
  * Formula: Functional Category + Connector ⇒ Capabilities ⇒ Business Objects ⇒ Merge Fields
- * 
+ *
  * Takes a (category, connector) pair and derives the complete schema:
  * - What capabilities are unlocked
  * - What business objects are needed
  * - What merge fields compose those objects
- * 
+ *
  * Result: an adaptive schema tailored to this exact operational context.
  */
 
-import type { FieldRole } from "./merge-fields"
+import type { FieldRole } from "./merge-fields";
 
-export type FunctionalCategory = "sales" | "cs" | "finance" | "support" | "hr" | "ops"
-export type ConnectorName = string
+export type FunctionalCategory = "sales" | "cs" | "finance" | "support" | "hr" | "ops";
+export type ConnectorName = string;
 
 /**
  * Connector-level merge field definition
  * Maps connector source fields to canonical fields (before entity-specific binding)
  */
 export interface ConnectorMergeField {
-  canonical: string
-  sources: string[]
-  role: FieldRole
+  canonical: string;
+  sources: string[];
+  role: FieldRole;
 }
 
 /**
@@ -31,13 +31,13 @@ export interface ConnectorMergeField {
  * What a capability needs to operate
  */
 export interface CapabilityRequirement {
-  id: string
-  name: string
-  description: string
-  required_business_objects: string[]
-  required_merge_fields: string[]
-  inputs: Record<string, string>
-  outputs: Record<string, string>
+  id: string;
+  name: string;
+  description: string;
+  required_business_objects: string[];
+  required_merge_fields: string[];
+  inputs: Record<string, string>;
+  outputs: Record<string, string>;
 }
 
 /**
@@ -45,10 +45,10 @@ export interface CapabilityRequirement {
  * What business objects need to exist for a capability
  */
 export interface BusinessObjectRequirement {
-  id: string
-  entity_type: string
-  required_merge_fields: string[]
-  description: string
+  id: string;
+  entity_type: string;
+  required_merge_fields: string[];
+  description: string;
 }
 
 /**
@@ -56,24 +56,24 @@ export interface BusinessObjectRequirement {
  * Declares: capabilities → business objects → merge fields
  */
 export interface CategoryConnectorSchemaMap {
-  category: FunctionalCategory
-  connector: ConnectorName
-  capabilities: CapabilityRequirement[]
-  business_objects: BusinessObjectRequirement[]
-  merge_fields: ConnectorMergeField[]
+  category: FunctionalCategory;
+  connector: ConnectorName;
+  capabilities: CapabilityRequirement[];
+  business_objects: BusinessObjectRequirement[];
+  merge_fields: ConnectorMergeField[];
 }
 
 /**
  * Complete resolved schema for a (category, connector) pair
  */
 export interface ResolvedSpineSchema {
-  category: FunctionalCategory
-  connector: ConnectorName
-  capabilities: CapabilityRequirement[]
-  business_objects: BusinessObjectRequirement[]
-  merge_fields: ConnectorMergeField[]
-  entity_types: string[]
-  entity_type_fields: Record<string, string[]>
+  category: FunctionalCategory;
+  connector: ConnectorName;
+  capabilities: CapabilityRequirement[];
+  business_objects: BusinessObjectRequirement[];
+  merge_fields: ConnectorMergeField[];
+  entity_types: string[];
+  entity_type_fields: Record<string, string[]>;
 }
 
 /**
@@ -170,26 +170,80 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
         {
           id: "contact",
           entity_type: "contact",
-          required_merge_fields: ["email", "title", "seniority", "decision_maker", "engagement_score"],
+          required_merge_fields: [
+            "email",
+            "title",
+            "seniority",
+            "decision_maker",
+            "engagement_score",
+          ],
           description: "Contact person",
         },
       ],
       merge_fields: [
-        { canonical: "fit_score", sources: ["freshsales.custom_fit_score", "apollo.fit_score"], role: "score" },
-        { canonical: "engagement_score", sources: ["gmail.engagement_score", "apollo.email_engagement"], role: "score" },
-        { canonical: "lead_score", sources: ["freshsales.lead_score", "apollo.lead_score"], role: "score" },
+        {
+          canonical: "fit_score",
+          sources: ["freshsales.custom_fit_score", "apollo.fit_score"],
+          role: "score",
+        },
+        {
+          canonical: "engagement_score",
+          sources: ["gmail.engagement_score", "apollo.email_engagement"],
+          role: "score",
+        },
+        {
+          canonical: "lead_score",
+          sources: ["freshsales.lead_score", "apollo.lead_score"],
+          role: "score",
+        },
         { canonical: "stage", sources: ["freshsales.deal_stage", "deal_status"], role: "stage" },
         { canonical: "value", sources: ["freshsales.amount", "deal_value"], role: "monetary" },
-        { canonical: "probability", sources: ["freshsales.probability", "deal_probability"], role: "score" },
-        { canonical: "close_date", sources: ["freshsales.close_date", "expected_close"], role: "temporal" },
+        {
+          canonical: "probability",
+          sources: ["freshsales.probability", "deal_probability"],
+          role: "score",
+        },
+        {
+          canonical: "close_date",
+          sources: ["freshsales.close_date", "expected_close"],
+          role: "temporal",
+        },
         { canonical: "owner", sources: ["freshsales.owner_id", "assigned_to"], role: "identity" },
-        { canonical: "seniority", sources: ["apollo.seniority", "contact_level"], role: "category" },
-        { canonical: "company_size", sources: ["apollo.company_size", "employee_count"], role: "count" },
-        { canonical: "industry", sources: ["apollo.industry", "company_industry"], role: "category" },
-        { canonical: "days_in_stage", sources: ["freshsales.days_in_stage", "stage_duration"], role: "recency" },
-        { canonical: "last_activity_date", sources: ["freshsales.last_activity", "last_touched"], role: "recency" },
-        { canonical: "champion_engaged", sources: ["freshsales.primary_contact_engaged", "key_contact_active"], role: "status" },
-        { canonical: "budget_confirmed", sources: ["freshsales.budget_status", "has_budget"], role: "status" },
+        {
+          canonical: "seniority",
+          sources: ["apollo.seniority", "contact_level"],
+          role: "category",
+        },
+        {
+          canonical: "company_size",
+          sources: ["apollo.company_size", "employee_count"],
+          role: "count",
+        },
+        {
+          canonical: "industry",
+          sources: ["apollo.industry", "company_industry"],
+          role: "category",
+        },
+        {
+          canonical: "days_in_stage",
+          sources: ["freshsales.days_in_stage", "stage_duration"],
+          role: "recency",
+        },
+        {
+          canonical: "last_activity_date",
+          sources: ["freshsales.last_activity", "last_touched"],
+          role: "recency",
+        },
+        {
+          canonical: "champion_engaged",
+          sources: ["freshsales.primary_contact_engaged", "key_contact_active"],
+          role: "status",
+        },
+        {
+          canonical: "budget_confirmed",
+          sources: ["freshsales.budget_status", "has_budget"],
+          role: "status",
+        },
         { canonical: "stalled_flag", sources: ["derived_stalled"], role: "status" },
       ],
     },
@@ -202,7 +256,13 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
           name: "Find Prospects",
           description: "Identify ICP-matching prospects via intent and firmographic signals",
           required_business_objects: ["lead", "account"],
-          required_merge_fields: ["fit_score", "intent_signals", "company_size", "industry", "growth_signals"],
+          required_merge_fields: [
+            "fit_score",
+            "intent_signals",
+            "company_size",
+            "industry",
+            "growth_signals",
+          ],
           inputs: {
             filters: "ICP criteria",
           },
@@ -247,13 +307,33 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
         { canonical: "email", sources: ["apollo.email", "verified_email"], role: "identity" },
         { canonical: "linkedin_url", sources: ["apollo.linkedin_url"], role: "identity" },
         { canonical: "seniority", sources: ["apollo.seniority", "job_level"], role: "category" },
-        { canonical: "company_size", sources: ["apollo.company_size", "employee_count"], role: "category" },
+        {
+          canonical: "company_size",
+          sources: ["apollo.company_size", "employee_count"],
+          role: "category",
+        },
         { canonical: "industry", sources: ["apollo.industry"], role: "category" },
-        { canonical: "intent_signals", sources: ["apollo.intent_topics", "buying_signals"], role: "score" },
-        { canonical: "domain", sources: ["apollo.company_domain", "company_website_domain"], role: "identity" },
-        { canonical: "revenue_range", sources: ["apollo.company_annual_revenue"], role: "monetary" },
+        {
+          canonical: "intent_signals",
+          sources: ["apollo.intent_topics", "buying_signals"],
+          role: "score",
+        },
+        {
+          canonical: "domain",
+          sources: ["apollo.company_domain", "company_website_domain"],
+          role: "identity",
+        },
+        {
+          canonical: "revenue_range",
+          sources: ["apollo.company_annual_revenue"],
+          role: "monetary",
+        },
         { canonical: "funding_stage", sources: ["apollo.funding_stage"], role: "category" },
-        { canonical: "growth_signals", sources: ["apollo.hiring_growth", "funding_alerts"], role: "score" },
+        {
+          canonical: "growth_signals",
+          sources: ["apollo.hiring_growth", "funding_alerts"],
+          role: "score",
+        },
         { canonical: "technologies", sources: ["apollo.technologies_used"], role: "category" },
       ],
     },
@@ -293,11 +373,31 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
         },
       ],
       merge_fields: [
-        { canonical: "mrr", sources: ["razorpay.recurring_amount", "subscription_monthly"], role: "monetary" },
-        { canonical: "payment_status", sources: ["razorpay.payment_status", "invoice_status"], role: "status" },
-        { canonical: "renewal_date", sources: ["razorpay.renewal_date", "next_billing"], role: "temporal" },
-        { canonical: "subscription_status", sources: ["razorpay.subscription_status"], role: "status" },
-        { canonical: "days_overdue", sources: ["razorpay.days_overdue", "payment_delay"], role: "recency" },
+        {
+          canonical: "mrr",
+          sources: ["razorpay.recurring_amount", "subscription_monthly"],
+          role: "monetary",
+        },
+        {
+          canonical: "payment_status",
+          sources: ["razorpay.payment_status", "invoice_status"],
+          role: "status",
+        },
+        {
+          canonical: "renewal_date",
+          sources: ["razorpay.renewal_date", "next_billing"],
+          role: "temporal",
+        },
+        {
+          canonical: "subscription_status",
+          sources: ["razorpay.subscription_status"],
+          role: "status",
+        },
+        {
+          canonical: "days_overdue",
+          sources: ["razorpay.days_overdue", "payment_delay"],
+          role: "recency",
+        },
         { canonical: "health_score", sources: ["derived_health"], role: "score" },
       ],
     },
@@ -312,7 +412,12 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
           name: "Prioritize Collections",
           description: "Rank overdue invoices by collection likelihood and risk",
           required_business_objects: ["invoice", "payment"],
-          required_merge_fields: ["payment_status", "days_overdue", "payment_history", "account_health"],
+          required_merge_fields: [
+            "payment_status",
+            "days_overdue",
+            "payment_history",
+            "account_health",
+          ],
           inputs: {
             invoices: "Array of invoices",
           },
@@ -340,7 +445,13 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
         {
           id: "invoice",
           entity_type: "invoice",
-          required_merge_fields: ["invoice_id", "amount", "payment_status", "days_overdue", "customer"],
+          required_merge_fields: [
+            "invoice_id",
+            "amount",
+            "payment_status",
+            "days_overdue",
+            "customer",
+          ],
           description: "Invoice",
         },
         {
@@ -358,20 +469,32 @@ const SCHEMA_MAPPINGS: Record<string, Record<string, CategoryConnectorSchemaMap>
       ],
       merge_fields: [
         { canonical: "amount", sources: ["razorpay.amount", "invoice_amount"], role: "monetary" },
-        { canonical: "payment_status", sources: ["razorpay.status", "invoice_status"], role: "status" },
-        { canonical: "days_overdue", sources: ["razorpay.days_since_due", "payment_delay"], role: "recency" },
-        { canonical: "payment_history", sources: ["razorpay.payment_history", "on_time_rate"], role: "score" },
+        {
+          canonical: "payment_status",
+          sources: ["razorpay.status", "invoice_status"],
+          role: "status",
+        },
+        {
+          canonical: "days_overdue",
+          sources: ["razorpay.days_since_due", "payment_delay"],
+          role: "recency",
+        },
+        {
+          canonical: "payment_history",
+          sources: ["razorpay.payment_history", "on_time_rate"],
+          role: "score",
+        },
         { canonical: "mrr", sources: ["razorpay.recurring_amount"], role: "monetary" },
         { canonical: "churn_risk", sources: ["derived_churn"], role: "score" },
         { canonical: "runway_days", sources: ["derived_runway"], role: "count" },
       ],
     },
   },
-}
+};
 
 /**
  * Get the complete resolved schema for a (category, connector) pair
- * 
+ *
  * Follows the formula:
  * Category + Connector → Capabilities → Business Objects → Merge Fields
  */
@@ -379,18 +502,18 @@ export function getSpineSchema(
   category: FunctionalCategory,
   connector: ConnectorName
 ): ResolvedSpineSchema {
-  const mapping = SCHEMA_MAPPINGS[category]?.[connector]
+  const mapping = SCHEMA_MAPPINGS[category]?.[connector];
   if (!mapping) {
-    throw new Error(`No schema mapping for category="${category}", connector="${connector}"`)
+    throw new Error(`No schema mapping for category="${category}", connector="${connector}"`);
   }
 
   // Extract unique entity types from business objects
-  const entity_types = mapping.business_objects.map((bo) => bo.entity_type)
+  const entity_types = mapping.business_objects.map((bo) => bo.entity_type);
 
   // Build entity_type → fields map
-  const entity_type_fields: Record<string, string[]> = {}
+  const entity_type_fields: Record<string, string[]> = {};
   for (const bo of mapping.business_objects) {
-    entity_type_fields[bo.entity_type] = bo.required_merge_fields
+    entity_type_fields[bo.entity_type] = bo.required_merge_fields;
   }
 
   return {
@@ -401,15 +524,18 @@ export function getSpineSchema(
     merge_fields: mapping.merge_fields,
     entity_types,
     entity_type_fields,
-  }
+  };
 }
 
 /**
  * Get all capabilities for a (category, connector) pair
  */
-export function getCapabilities(category: FunctionalCategory, connector: ConnectorName): CapabilityRequirement[] {
-  const schema = getSpineSchema(category, connector)
-  return schema.capabilities
+export function getCapabilities(
+  category: FunctionalCategory,
+  connector: ConnectorName
+): CapabilityRequirement[] {
+  const schema = getSpineSchema(category, connector);
+  return schema.capabilities;
 }
 
 /**
@@ -419,8 +545,8 @@ export function getBusinessObjects(
   category: FunctionalCategory,
   connector: ConnectorName
 ): BusinessObjectRequirement[] {
-  const schema = getSpineSchema(category, connector)
-  return schema.business_objects
+  const schema = getSpineSchema(category, connector);
+  return schema.business_objects;
 }
 
 /**
@@ -431,16 +557,16 @@ export function getMergeFields(
   connector: ConnectorName,
   entity_type?: string
 ): ConnectorMergeField[] {
-  const schema = getSpineSchema(category, connector)
+  const schema = getSpineSchema(category, connector);
   if (!entity_type) {
-    return schema.merge_fields
+    return schema.merge_fields;
   }
 
-  const bo = schema.business_objects.find((b) => b.entity_type === entity_type)
-  if (!bo) return []
+  const bo = schema.business_objects.find((b) => b.entity_type === entity_type);
+  if (!bo) return [];
 
   // Return only merge fields needed for this entity type
-  return schema.merge_fields.filter((mf) => bo.required_merge_fields.includes(mf.canonical))
+  return schema.merge_fields.filter((mf) => bo.required_merge_fields.includes(mf.canonical));
 }
 
 /**
@@ -453,23 +579,23 @@ export function validateRecordAgainstSchema(
   entity_type: string
 ): { valid: boolean; missing_fields: string[] } {
   try {
-    const schema = getSpineSchema(category, connector)
-    const bo = schema.business_objects.find((b) => b.entity_type === entity_type)
+    const schema = getSpineSchema(category, connector);
+    const bo = schema.business_objects.find((b) => b.entity_type === entity_type);
 
     if (!bo) {
-      return { valid: false, missing_fields: [`Unknown entity type: ${entity_type}`] }
+      return { valid: false, missing_fields: [`Unknown entity type: ${entity_type}`] };
     }
 
-    const missing = bo.required_merge_fields.filter((field) => record[field] === undefined)
+    const missing = bo.required_merge_fields.filter((field) => record[field] === undefined);
 
     return {
       valid: missing.length === 0,
       missing_fields: missing,
-    }
+    };
   } catch (error) {
     return {
       valid: false,
       missing_fields: [error instanceof Error ? error.message : "Unknown error"],
-    }
+    };
   }
 }

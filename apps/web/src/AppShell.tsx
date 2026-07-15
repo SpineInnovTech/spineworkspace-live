@@ -505,14 +505,15 @@ function WorkspaceApp() {
       // substrate. Preserve its deep-link compatibility, but compose it into
       // the canonical contextual Workbench rather than exposing a second AI
       // product surface.
-      const workspacePath = p.startsWith("/app/unified/")
-        ? p.replace("/app/unified", "/app")
-        : p;
+      const workspacePath = p.startsWith("/app/unified/") ? p.replace("/app/unified", "/app") : p;
 
       let initialPath: string | undefined;
       if (workspacePath === "/app/settings") {
         initialPath = "/work/settings";
-      } else if (workspacePath.startsWith("/app/work/") || workspacePath.startsWith("/app/personal/")) {
+      } else if (
+        workspacePath.startsWith("/app/work/") ||
+        workspacePath.startsWith("/app/personal/")
+      ) {
         initialPath = workspacePath.slice(4);
       } else {
         initialPath = undefined;

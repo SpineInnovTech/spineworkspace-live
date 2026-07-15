@@ -30,23 +30,23 @@ flowchart TB
 
 ## The 15 Platform Domains
 
-| # | Domain | Platform responsibility |
-| --- | --- | --- |
-| 01 | Identity | Authentication contract, sessions, users, organizations, RBAC, and service identity. |
-| 02 | Tenancy | Tenant lifecycle, isolation, memberships, environments, and tenant context. |
-| 03 | Configuration | Runtime, provider, tenant, feature-policy, and secrets-reference configuration. |
-| 04 | Spine | Canonical entities, identifiers, state ownership, entity graph, and canonical writes. |
-| 05 | Memory | User, work, and organization memory; retrieval; promotion; compaction; lifecycle. |
-| 06 | Continuity | Context bundles, hydration, workspace transitions, and operational history. |
-| 07 | Integration | Connector catalog, connection lifecycle, OAuth abstraction, sync, and ingestion. |
-| 08 | Capability | Capability registry, tools, actions, permissions, and provider-backed capabilities. |
-| 09 | AI | AI runtime, models, providers, gateway, routing, embeddings, and reranking. |
-| 10 | Governance | Policy, evidence, approvals, HITL, audit, and AI/action permission boundaries. |
-| 11 | Execution | Jobs, workflows, queues, orchestration, retries, schedules, and event execution. |
-| 12 | Communication | Email, notifications, webhooks, delivery channels, and templates. |
-| 13 | Commercial | Plans, entitlements, metering, usage, and billing abstraction. |
-| 14 | Operations | Observability, audit logs, health, analytics, telemetry, and admin operations. |
-| 15 | Developer | SDKs, API contracts, MCP exposure, webhooks, CLI, schemas, and extensions. |
+| #   | Domain        | Platform responsibility                                                               |
+| --- | ------------- | ------------------------------------------------------------------------------------- |
+| 01  | Identity      | Authentication contract, sessions, users, organizations, RBAC, and service identity.  |
+| 02  | Tenancy       | Tenant lifecycle, isolation, memberships, environments, and tenant context.           |
+| 03  | Configuration | Runtime, provider, tenant, feature-policy, and secrets-reference configuration.       |
+| 04  | Spine         | Canonical entities, identifiers, state ownership, entity graph, and canonical writes. |
+| 05  | Memory        | User, work, and organization memory; retrieval; promotion; compaction; lifecycle.     |
+| 06  | Continuity    | Context bundles, hydration, workspace transitions, and operational history.           |
+| 07  | Integration   | Connector catalog, connection lifecycle, OAuth abstraction, sync, and ingestion.      |
+| 08  | Capability    | Capability registry, tools, actions, permissions, and provider-backed capabilities.   |
+| 09  | AI            | AI runtime, models, providers, gateway, routing, embeddings, and reranking.           |
+| 10  | Governance    | Policy, evidence, approvals, HITL, audit, and AI/action permission boundaries.        |
+| 11  | Execution     | Jobs, workflows, queues, orchestration, retries, schedules, and event execution.      |
+| 12  | Communication | Email, notifications, webhooks, delivery channels, and templates.                     |
+| 13  | Commercial    | Plans, entitlements, metering, usage, and billing abstraction.                        |
+| 14  | Operations    | Observability, audit logs, health, analytics, telemetry, and admin operations.        |
+| 15  | Developer     | SDKs, API contracts, MCP exposure, webhooks, CLI, schemas, and extensions.            |
 
 Domains are stable even when underlying providers change.
 
@@ -54,14 +54,14 @@ Domains are stable even when underlying providers change.
 
 Every infrastructure concern is expressed through a Platform contract and implemented by one or more adapters. A product surface asks for capability, not a vendor.
 
-| Concern | Platform contract | Example interchangeable adapters |
-| --- | --- | --- |
-| Canonical state | `SpineStore` | Supabase, Postgres, D1 |
-| Authentication | `AuthProvider` | Descope, Clerk, Supabase Auth, custom OIDC |
-| Cache | `CacheProvider` | Cloudflare KV, Upstash, Redis, memory |
-| AI inference | `AIProvider` | OpenAI, Anthropic, Google, OpenRouter, Azure, Bedrock, local inference |
-| AI transport | `AIGateway` | Direct, Cloudflare AI Gateway, OpenRouter, LiteLLM, internal Hermes |
-| Operational integrations | Connector / OAuth contracts | Nango, MCP, direct OAuth, custom connectors |
+| Concern                  | Platform contract           | Example interchangeable adapters                                       |
+| ------------------------ | --------------------------- | ---------------------------------------------------------------------- |
+| Canonical state          | `SpineStore`                | Supabase, Postgres, D1                                                 |
+| Authentication           | `AuthProvider`              | Descope, Clerk, Supabase Auth, custom OIDC                             |
+| Cache                    | `CacheProvider`             | Cloudflare KV, Upstash, Redis, memory                                  |
+| AI inference             | `AIProvider`                | OpenAI, Anthropic, Google, OpenRouter, Azure, Bedrock, local inference |
+| AI transport             | `AIGateway`                 | Direct, Cloudflare AI Gateway, OpenRouter, LiteLLM, internal Hermes    |
+| Operational integrations | Connector / OAuth contracts | Nango, MCP, direct OAuth, custom connectors                            |
 
 ### AI decision chain
 
@@ -94,12 +94,12 @@ This turns governance into a legible product experience rather than a hidden con
 
 ## Integration and Configuration Are Different Authorities
 
-| Question | Integration Manager | Configuration Manager |
-| --- | --- | --- |
-| Primary authority | What external systems are connected? | How should the platform behave? |
-| Owns | Connector registry, connections, OAuth lifecycle, sync, health, capabilities | Runtime, tenant, provider, feature-policy, and secrets-reference configuration |
-| Output | Connected capability | Effective configuration |
-| Credentials | Manages references and connection binding | Never owns credentials |
+| Question          | Integration Manager                                                          | Configuration Manager                                                          |
+| ----------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Primary authority | What external systems are connected?                                         | How should the platform behave?                                                |
+| Owns              | Connector registry, connections, OAuth lifecycle, sync, health, capabilities | Runtime, tenant, provider, feature-policy, and secrets-reference configuration |
+| Output            | Connected capability                                                         | Effective configuration                                                        |
+| Credentials       | Manages references and connection binding                                    | Never owns credentials                                                         |
 
 The Integration Manager reaches external systems. The Configuration Manager resolves active adapters and runtime behavior. Neither authority replaces the Platform contract.
 

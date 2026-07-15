@@ -5,7 +5,7 @@
 > **Domain:** `account_success`  
 > **Version:** 1.0.0  
 > **Architecture:** Three-Layer Spine Domain (Canonical Spine · Dynamic Memory · Projections)  
-> **Source docs:** `SPINE_DOMAIN.md`, `SPINE_INTELLIGENCE_AGENT.md`  
+> **Source docs:** `SPINE_DOMAIN.md`, `SPINE_INTELLIGENCE_AGENT.md`
 
 ---
 
@@ -72,13 +72,13 @@ domains/account-success/
 
 ## Artifact Count
 
-| Layer | Count | Type | What they are |
-|-------|-------|------|---------------|
-| Canonical Spine | 14 | SQL DDL | Immutable entity tables + 1 typed edge graph |
-| Dynamic Memory | 15 | SQL DDL | Ephemeral, opinionated memory tables |
-| Projections | 5 | JSON | Team-specific view declarations |
-| Cross-cutting | 6 | JSON | Routes, nav, RBAC, search, Entity360, knowledge schema |
-| **Total** | **40** | — | — |
+| Layer           | Count  | Type    | What they are                                          |
+| --------------- | ------ | ------- | ------------------------------------------------------ |
+| Canonical Spine | 14     | SQL DDL | Immutable entity tables + 1 typed edge graph           |
+| Dynamic Memory  | 15     | SQL DDL | Ephemeral, opinionated memory tables                   |
+| Projections     | 5      | JSON    | Team-specific view declarations                        |
+| Cross-cutting   | 6      | JSON    | Routes, nav, RBAC, search, Entity360, knowledge schema |
+| **Total**       | **40** | —       | —                                                      |
 
 ---
 
@@ -86,24 +86,25 @@ domains/account-success/
 
 These are the **real-world things** the business operates on. They are append-only, versioned, tenant-scoped, and typed.
 
-| File | Entity | What it represents | Key attributes |
-|------|--------|-------------------|----------------|
-| `spine_accounts.sql` | Account | Paying customer relationship | name, industry, region, tier, arr_usd, contract_start, contract_end |
-| `spine_persons.sql` | Person | Human being (not a CRM contact) | name, email, role, department, seniority |
-| `spine_organizations.sql` | Organization | Legal entity | name, industry, size, type, parent_organization_id |
-| `spine_contracts.sql` | Contract | Legally binding agreement | contract_number, type, value_usd, start_date, end_date, renewal_date, status |
-| `spine_subscriptions.sql` | Subscription | Recurring billing commitment | plan, status, mrr_usd, arr_usd, start_date, end_date, billing_frequency |
-| `spine_products.sql` | Product | Thing the company sells | name, sku, category, unit_price, billing_frequency |
-| `spine_deployments.sql` | Deployment | Installed product instance | name, status, environment_type, region, product_version, last_seen_at |
-| `spine_integrations.sql` | Integration | System-to-system connection | name, type, status, endpoint, protocol, version |
-| `spine_environments.sql` | Environment | Runtime boundary | name, type, cloud_provider, region, status |
-| `spine_meetings.sql` | Meeting | Synchronous interaction | title, type, scheduled_at, duration_minutes, status, attendees, outcomes |
-| `spine_tasks.sql` | Task | Unit of work | title, description, status, priority, due_date, assigned_to |
-| `spine_objectives.sql` | Objective | Stated goal (OKR, MBO) | title, type, status, priority, start_date, target_date, progress |
-| `spine_initiatives.sql` | Initiative | Program of work | name, type, status, priority, start_date, target_date, progress |
-| `spine_relationships.sql` | Edge | Typed relationship between entities | from_canonical_id, from_type, relation_type, to_canonical_id, to_type, metadata |
+| File                      | Entity       | What it represents                  | Key attributes                                                                  |
+| ------------------------- | ------------ | ----------------------------------- | ------------------------------------------------------------------------------- |
+| `spine_accounts.sql`      | Account      | Paying customer relationship        | name, industry, region, tier, arr_usd, contract_start, contract_end             |
+| `spine_persons.sql`       | Person       | Human being (not a CRM contact)     | name, email, role, department, seniority                                        |
+| `spine_organizations.sql` | Organization | Legal entity                        | name, industry, size, type, parent_organization_id                              |
+| `spine_contracts.sql`     | Contract     | Legally binding agreement           | contract_number, type, value_usd, start_date, end_date, renewal_date, status    |
+| `spine_subscriptions.sql` | Subscription | Recurring billing commitment        | plan, status, mrr_usd, arr_usd, start_date, end_date, billing_frequency         |
+| `spine_products.sql`      | Product      | Thing the company sells             | name, sku, category, unit_price, billing_frequency                              |
+| `spine_deployments.sql`   | Deployment   | Installed product instance          | name, status, environment_type, region, product_version, last_seen_at           |
+| `spine_integrations.sql`  | Integration  | System-to-system connection         | name, type, status, endpoint, protocol, version                                 |
+| `spine_environments.sql`  | Environment  | Runtime boundary                    | name, type, cloud_provider, region, status                                      |
+| `spine_meetings.sql`      | Meeting      | Synchronous interaction             | title, type, scheduled_at, duration_minutes, status, attendees, outcomes        |
+| `spine_tasks.sql`         | Task         | Unit of work                        | title, description, status, priority, due_date, assigned_to                     |
+| `spine_objectives.sql`    | Objective    | Stated goal (OKR, MBO)              | title, type, status, priority, start_date, target_date, progress                |
+| `spine_initiatives.sql`   | Initiative   | Program of work                     | name, type, status, priority, start_date, target_date, progress                 |
+| `spine_relationships.sql` | Edge         | Typed relationship between entities | from_canonical_id, from_type, relation_type, to_canonical_id, to_type, metadata |
 
 ### Spine rules enforced in every file:
+
 - `id TEXT PRIMARY KEY` — assigned by pipeline, not auto-generated
 - `tenant_id TEXT NOT NULL` — every record is tenant-scoped
 - `canonical_id TEXT NOT NULL` — stable identity across versions
@@ -119,25 +120,26 @@ These are the **real-world things** the business operates on. They are append-on
 
 These are the platform's **opinions** about the world. They are derived, computed, and continuously evolving. They link to the Spine via `entity_type` + `canonical_id`.
 
-| File | Memory type | What it is | TTL | Key attributes |
-|------|------------|-----------|-----|----------------|
-| `memory_health.sql` | Health | Account health score + reasoning | 7 days | score, score_label, reasoning, contributing_factors, confidence |
-| `memory_risk.sql` | Risk | Risk score + reasoning | 14 days | score, score_label, reasoning, risk_category, mitigation_suggestions, confidence |
-| `memory_sentiment.sql` | Sentiment | Emotional tone of relationship | 7 days | score, score_label, reasoning, sentiment_dimension, direction, confidence |
-| `memory_signals.sql` | Signals | Detected anomalies/changes | 1 day | signal_type, severity, delta, source_payload, status, confidence |
-| `memory_usage.sql` | Usage | Aggregated consumption patterns | 30 days | metrics JSON, targets, health_status, business_impact_status, confidence |
-| `memory_architecture_assessment.sql` | Architecture Assessment | Evaluated architecture posture | 90 days | assessment_type, score, maturity_level, findings, recommendations, confidence |
-| `memory_technical_debt.sql` | Technical Debt | Known technical liabilities | 30 days | severity, category, impact_areas, recommended_actions, confidence |
-| `memory_business_context.sql` | Business Context | Synthesized customer understanding | 30 days | summary, key_insights, sources, market_position, competitive_landscape, confidence |
-| `memory_engagement.sql` | Engagement | Relationship interaction history | 30 days | score, interaction_history, last_interaction_date, interaction_count, confidence |
-| `memory_stakeholder_intelligence.sql` | Stakeholder Intelligence | Who matters and why | 14 days | influence_score, decision_maker, champion, engagement_frequency, relationship_map, confidence |
-| `memory_recommendations.sql` | Recommendations | Suggested actions | 7 days | action_type, description, priority, expected_impact, due_date, confidence |
-| `memory_insights.sql` | Insights | Generated findings | 7 days | insight_type, title, summary, supporting_evidence, confidence |
-| `memory_evidence.sql` | Evidence | Supporting data for claims | Persistent | links, metrics, quotes, snapshots, claim_type, claim_id, confidence |
-| `memory_timeline.sql` | Timeline | Projected events and milestones | 90 days | events, milestones, projected_date, reasoning, confidence |
-| `memory_forecast.sql` | Forecast | Predicted revenue/churn/expansion | 30 days | forecast_type, value, confidence_interval, period_start, period_end, confidence |
+| File                                  | Memory type              | What it is                         | TTL        | Key attributes                                                                                |
+| ------------------------------------- | ------------------------ | ---------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| `memory_health.sql`                   | Health                   | Account health score + reasoning   | 7 days     | score, score_label, reasoning, contributing_factors, confidence                               |
+| `memory_risk.sql`                     | Risk                     | Risk score + reasoning             | 14 days    | score, score_label, reasoning, risk_category, mitigation_suggestions, confidence              |
+| `memory_sentiment.sql`                | Sentiment                | Emotional tone of relationship     | 7 days     | score, score_label, reasoning, sentiment_dimension, direction, confidence                     |
+| `memory_signals.sql`                  | Signals                  | Detected anomalies/changes         | 1 day      | signal_type, severity, delta, source_payload, status, confidence                              |
+| `memory_usage.sql`                    | Usage                    | Aggregated consumption patterns    | 30 days    | metrics JSON, targets, health_status, business_impact_status, confidence                      |
+| `memory_architecture_assessment.sql`  | Architecture Assessment  | Evaluated architecture posture     | 90 days    | assessment_type, score, maturity_level, findings, recommendations, confidence                 |
+| `memory_technical_debt.sql`           | Technical Debt           | Known technical liabilities        | 30 days    | severity, category, impact_areas, recommended_actions, confidence                             |
+| `memory_business_context.sql`         | Business Context         | Synthesized customer understanding | 30 days    | summary, key_insights, sources, market_position, competitive_landscape, confidence            |
+| `memory_engagement.sql`               | Engagement               | Relationship interaction history   | 30 days    | score, interaction_history, last_interaction_date, interaction_count, confidence              |
+| `memory_stakeholder_intelligence.sql` | Stakeholder Intelligence | Who matters and why                | 14 days    | influence_score, decision_maker, champion, engagement_frequency, relationship_map, confidence |
+| `memory_recommendations.sql`          | Recommendations          | Suggested actions                  | 7 days     | action_type, description, priority, expected_impact, due_date, confidence                     |
+| `memory_insights.sql`                 | Insights                 | Generated findings                 | 7 days     | insight_type, title, summary, supporting_evidence, confidence                                 |
+| `memory_evidence.sql`                 | Evidence                 | Supporting data for claims         | Persistent | links, metrics, quotes, snapshots, claim_type, claim_id, confidence                           |
+| `memory_timeline.sql`                 | Timeline                 | Projected events and milestones    | 90 days    | events, milestones, projected_date, reasoning, confidence                                     |
+| `memory_forecast.sql`                 | Forecast                 | Predicted revenue/churn/expansion  | 30 days    | forecast_type, value, confidence_interval, period_start, period_end, confidence               |
 
 ### Memory rules enforced in every file:
+
 - `entity_type TEXT NOT NULL` + `canonical_id TEXT NOT NULL` — always links to Spine
 - `confidence REAL NOT NULL DEFAULT 0.5` — every memory is opinion, not truth
 - `generated_by TEXT NOT NULL` — agent/model/heuristic name + version
@@ -154,26 +156,26 @@ These are the platform's **opinions** about the world. They are derived, compute
 
 These are **declarations**, not tables. The Projection Engine assembles views at query time from the Spine + Memory + `spine_relationships`.
 
-| File | Projection | Consumer | Spine entities | Memory types | Key relationships |
-|------|-----------|----------|---------------|-------------|-------------------|
-| `projection-account-success.json` | account-success | CSM, Account Manager | Account, Person, Organization, Contract, Subscription, Meeting, Task | Health, Risk, Engagement, Timeline, Insights, Recommendations | Account→Person, Account→Contract, Account→Meeting, Task→Person |
-| `projection-technical-account-success.json` | technical-account-success | TAM, Solution Engineer | Account, Deployment, Integration, Environment, Product | Architecture Assessment, Usage, Technical Debt, Signals | Account→Deployment, Deployment→Integration, Integration→Environment |
-| `projection-executive.json` | executive | VP CS, CRO, CFO | Account, Organization, Contract, Subscription | Health, Risk, Forecast, Revenue, Business Context | Organization→Account→Contract→Subscription |
-| `projection-implementation.json` | implementation | Onboarding Manager, Project Lead | Account, Person, Task, Objective | Milestones, Timeline, Signals, Business Context | Account→Task→Objective, Task→Person |
-| `projection-support.json` | support | Support Engineer, Support Manager | Account, Person, Product, Deployment | Cases, Errors, Incidents, SLA, Usage | Account→Deployment→Product, Person→Account |
+| File                                        | Projection                | Consumer                          | Spine entities                                                       | Memory types                                                  | Key relationships                                                   |
+| ------------------------------------------- | ------------------------- | --------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `projection-account-success.json`           | account-success           | CSM, Account Manager              | Account, Person, Organization, Contract, Subscription, Meeting, Task | Health, Risk, Engagement, Timeline, Insights, Recommendations | Account→Person, Account→Contract, Account→Meeting, Task→Person      |
+| `projection-technical-account-success.json` | technical-account-success | TAM, Solution Engineer            | Account, Deployment, Integration, Environment, Product               | Architecture Assessment, Usage, Technical Debt, Signals       | Account→Deployment, Deployment→Integration, Integration→Environment |
+| `projection-executive.json`                 | executive                 | VP CS, CRO, CFO                   | Account, Organization, Contract, Subscription                        | Health, Risk, Forecast, Revenue, Business Context             | Organization→Account→Contract→Subscription                          |
+| `projection-implementation.json`            | implementation            | Onboarding Manager, Project Lead  | Account, Person, Task, Objective                                     | Milestones, Timeline, Signals, Business Context               | Account→Task→Objective, Task→Person                                 |
+| `projection-support.json`                   | support                   | Support Engineer, Support Manager | Account, Person, Product, Deployment                                 | Cases, Errors, Incidents, SLA, Usage                          | Account→Deployment→Product, Person→Account                          |
 
 ---
 
 ## Cross-Cutting Configurations
 
-| File | Purpose | What it defines |
-|------|---------|-----------------|
-| `routes.json` | REST API routing | 111 routes mapping capabilities to endpoints, with role requirements and governance gates |
-| `navigation.json` | UI navigation | 35 nav entries across 5 projections (7 primary + 3 secondary per projection) |
-| `rbac.json` | Role-based access | 11 roles with projection-scoped permissions, read/write/generate for Spine and Memory, 4 governance gates |
-| `search.json` | Search indexes | 28 entity/memory types with searchable fields, boost weights, filters, and vector index flags |
-| `entity360.json` | Entity 360 view | 10 tabs for Account detail view with Spine entities, Memory types, relationships, and metrics |
-| `knowledge-schema.json` | Knowledge graph | 28 nodes (13 Spine + 15 Memory) + 64 typed edges with attributes, embedding fields, and summary templates |
+| File                    | Purpose           | What it defines                                                                                           |
+| ----------------------- | ----------------- | --------------------------------------------------------------------------------------------------------- |
+| `routes.json`           | REST API routing  | 111 routes mapping capabilities to endpoints, with role requirements and governance gates                 |
+| `navigation.json`       | UI navigation     | 35 nav entries across 5 projections (7 primary + 3 secondary per projection)                              |
+| `rbac.json`             | Role-based access | 11 roles with projection-scoped permissions, read/write/generate for Spine and Memory, 4 governance gates |
+| `search.json`           | Search indexes    | 28 entity/memory types with searchable fields, boost weights, filters, and vector index flags             |
+| `entity360.json`        | Entity 360 view   | 10 tabs for Account detail view with Spine entities, Memory types, relationships, and metrics             |
+| `knowledge-schema.json` | Knowledge graph   | 28 nodes (13 Spine + 15 Memory) + 64 typed edges with attributes, embedding fields, and summary templates |
 
 ---
 
@@ -181,21 +183,21 @@ These are **declarations**, not tables. The Projection Engine assembles views at
 
 For reference, here is how the previous CRM-centric schema (`033_spine_accounts_intelligence.sql`) maps to the new three-layer model:
 
-| Old table | New home | Why |
-|-----------|---------|-----|
-| `spine_people` | `spine_persons` (Canonical Spine) | Immutable person record |
-| `spine_business_context` | `memory_business_context` (Dynamic Memory) | Synthesized, opinionated, ephemeral |
-| `spine_strategic_objectives` | `spine_objectives` (Canonical Spine) | Real-world goal entity |
-| `spine_capabilities` | `memory_architecture_assessment` (Dynamic Memory) | Assessed, not inherent |
-| `spine_value_streams` | `memory_usage` + `spine_integrations` (hybrid) | Usage is derived; integrations are real |
-| `spine_api_portfolio` | `spine_integrations` (Canonical Spine) | Real API/integration entity |
-| `spine_platform_metrics` | `memory_usage` + `memory_signals` (Dynamic Memory) | Derived metrics, not raw facts |
-| `spine_initiatives` | `spine_initiatives` (Canonical Spine) | Real program of work |
-| `spine_technical_debt` | `memory_technical_debt` (Dynamic Memory) | Opinionated assessment |
-| `spine_stakeholder_outcomes` | `memory_stakeholder_intelligence` (Dynamic Memory) | Derived intelligence |
-| `spine_engagements` | `memory_engagement` (Dynamic Memory) + `spine_meetings` (Canonical Spine) | Meeting is real; sentiment/depth is derived |
-| `spine_success_plans` | Projection + `spine_objectives` + `spine_initiatives` | A plan is a projection of objectives + initiatives + timeline |
-| `spine_insights` | `memory_insights` (Dynamic Memory) | AI-generated, ephemeral |
+| Old table                    | New home                                                                  | Why                                                           |
+| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `spine_people`               | `spine_persons` (Canonical Spine)                                         | Immutable person record                                       |
+| `spine_business_context`     | `memory_business_context` (Dynamic Memory)                                | Synthesized, opinionated, ephemeral                           |
+| `spine_strategic_objectives` | `spine_objectives` (Canonical Spine)                                      | Real-world goal entity                                        |
+| `spine_capabilities`         | `memory_architecture_assessment` (Dynamic Memory)                         | Assessed, not inherent                                        |
+| `spine_value_streams`        | `memory_usage` + `spine_integrations` (hybrid)                            | Usage is derived; integrations are real                       |
+| `spine_api_portfolio`        | `spine_integrations` (Canonical Spine)                                    | Real API/integration entity                                   |
+| `spine_platform_metrics`     | `memory_usage` + `memory_signals` (Dynamic Memory)                        | Derived metrics, not raw facts                                |
+| `spine_initiatives`          | `spine_initiatives` (Canonical Spine)                                     | Real program of work                                          |
+| `spine_technical_debt`       | `memory_technical_debt` (Dynamic Memory)                                  | Opinionated assessment                                        |
+| `spine_stakeholder_outcomes` | `memory_stakeholder_intelligence` (Dynamic Memory)                        | Derived intelligence                                          |
+| `spine_engagements`          | `memory_engagement` (Dynamic Memory) + `spine_meetings` (Canonical Spine) | Meeting is real; sentiment/depth is derived                   |
+| `spine_success_plans`        | Projection + `spine_objectives` + `spine_initiatives`                     | A plan is a projection of objectives + initiatives + timeline |
+| `spine_insights`             | `memory_insights` (Dynamic Memory)                                        | AI-generated, ephemeral                                       |
 
 ---
 

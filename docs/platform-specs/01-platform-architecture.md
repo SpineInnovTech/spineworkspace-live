@@ -9,33 +9,33 @@
 01 — Platform Architecture
 1.1 Reference layers
 Copy┌────────────────────────────────────────────────────────────────────┐
-│  Distribution surfaces: ChatGPT · Claude · Perplexity · Web · Slack │
+│ Distribution surfaces: ChatGPT · Claude · Perplexity · Web · Slack │
 └────────────────────────────────────────────────────────────────────┘
 ↓
 ┌────────────────────────────────────────────────────────────────────┐
-│  Gateway   (Cloudflare Worker)   RS256 JWT · rate limit · routing   │
+│ Gateway (Cloudflare Worker) RS256 JWT · rate limit · routing │
 └────────────────────────────────────────────────────────────────────┘
 ↓
 ┌────────────────────────────────────────────────────────────────────┐
-│  Operational Spine (D1 + DO SQL)   canonical entities + timeline    │
+│ Operational Spine (D1 + DO SQL) canonical entities + timeline │
 └────────────────────────────────────────────────────────────────────┘
-↓                       ↑              ↑
-┌──────────────────────┐  ┌───────────────────────┐  ┌──────────────┐
-│ Projection Engine    │  │ Twin Runtime          │  │ Workflows    │
-│ (Workbench, Persona, │  │ (OODA, Memory,        │  │ (triggers,   │
-│  Workspace surfaces) │  │  Persona Grammar)     │  │  retries)    │
-└──────────────────────┘  └───────────────────────┘  └──────────────┘
+↓ ↑ ↑
+┌──────────────────────┐ ┌───────────────────────┐ ┌──────────────┐
+│ Projection Engine │ │ Twin Runtime │ │ Workflows │
+│ (Workbench, Persona, │ │ (OODA, Memory, │ │ (triggers, │
+│ Workspace surfaces) │ │ Persona Grammar) │ │ retries) │
+└──────────────────────┘ └───────────────────────┘ └──────────────┘
 ↓
 ┌────────────────────────────────────────────────────────────────────┐
-│  Capability Fabric (registry + SDK)  sync_mode = soft|real|propose  │
-└────────────────────────────────────────────────────────────────────┘
-↓
-┌────────────────────────────────────────────────────────────────────┐
-│  Connectors (Nango · MCP · Native · AI Provider)  outbound writes   │
+│ Capability Fabric (registry + SDK) sync_mode = soft|real|propose │
 └────────────────────────────────────────────────────────────────────┘
 ↓
 ┌────────────────────────────────────────────────────────────────────┐
-│  Systems of Record (Salesforce, HubSpot, Jira, NetSuite, …)      │
+│ Connectors (Nango · MCP · Native · AI Provider) outbound writes │
+└────────────────────────────────────────────────────────────────────┘
+↓
+┌────────────────────────────────────────────────────────────────────┐
+│ Systems of Record (Salesforce, HubSpot, Jira, NetSuite, …) │
 └────────────────────────────────────────────────────────────────────┘
 1.2 Subsystem responsibility matrix (canonical references)
 Subsystem Defined in Runtime contract template

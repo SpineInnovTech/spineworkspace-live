@@ -26,11 +26,7 @@ export function HydrationFabric({
   initialContext: HydrationContext;
   children: ReactNode;
 }) {
-  return (
-    <HydrationCtx.Provider value={initialContext}>
-      {children}
-    </HydrationCtx.Provider>
-  );
+  return <HydrationCtx.Provider value={initialContext}>{children}</HydrationCtx.Provider>;
 }
 
 export function useHydrationContext(): HydrationContext {

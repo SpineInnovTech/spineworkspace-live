@@ -5,9 +5,10 @@
 **Date:** 2026-07-12  
 **Version:** 1.0.0-CANONICAL  
 **Supersedes:** `docs/architecture/v2-provider-fabric.md` §AI surface; prior provider/routing drafts  
-**Authority:** Founder / Platform Doctrine  
+**Authority:** Founder / Platform Doctrine
 
 **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./CANONICAL_PLATFORM_ARCHITECTURE.md)
+
 > This document is downstream of the Canonical Platform Architecture. When this document contradicts the canonical architecture, the canonical architecture wins.
 
 ---
@@ -107,13 +108,13 @@ Represents the external AI vendor/API substrate.
 
 ```ts
 interface AIProvider {
-  id: string
+  id: string;
 
-  generate(request: GenerationRequest): Promise<GenerationResult>
+  generate(request: GenerationRequest): Promise<GenerationResult>;
 
-  stream(request: GenerationRequest): AsyncIterable<GenerationChunk>
+  stream(request: GenerationRequest): AsyncIterable<GenerationChunk>;
 
-  capabilities(): Promise<ProviderCapabilities>
+  capabilities(): Promise<ProviderCapabilities>;
 }
 ```
 
@@ -140,29 +141,29 @@ Model identity/capability metadata is separate from API execution.
 
 ```ts
 interface ModelDescriptor {
-  id: string
-  provider: string
+  id: string;
+  provider: string;
 
   capabilities: {
-    reasoning: boolean
-    vision: boolean
-    tools: boolean
-    structuredOutput: boolean
-    embeddings: boolean
-  }
+    reasoning: boolean;
+    vision: boolean;
+    tools: boolean;
+    structuredOutput: boolean;
+    embeddings: boolean;
+  };
 
-  contextWindow: number
+  contextWindow: number;
 
   economics: {
-    inputCost: number
-    outputCost: number
-  }
+    inputCost: number;
+    outputCost: number;
+  };
 
   governance: {
-    dataResidency?: string[]
-    allowedScopes?: MemoryScope[]
-    sensitivityLevel?: number
-  }
+    dataResidency?: string[];
+    allowedScopes?: MemoryScope[];
+    sensitivityLevel?: number;
+  };
 }
 ```
 
@@ -184,9 +185,9 @@ model    = provider/model
 Bad:
 
 ```ts
-callClaude()
-callGPT()
-callGemini()
+callClaude();
+callGPT();
+callGemini();
 ```
 
 Correct:
@@ -194,8 +195,8 @@ Correct:
 ```ts
 ai.execute({
   capability: "reasoning",
-  task: "account-risk-analysis"
-})
+  task: "account-risk-analysis",
+});
 ```
 
 ---
@@ -206,9 +207,9 @@ The AI Gateway is an execution transport boundary, not a product boundary.
 
 ```ts
 interface AIGateway {
-  execute(request: AIExecutionRequest): Promise<AIExecutionResult>
+  execute(request: AIExecutionRequest): Promise<AIExecutionResult>;
 
-  stream(request: AIExecutionRequest): AsyncIterable<AIExecutionChunk>
+  stream(request: AIExecutionRequest): AsyncIterable<AIExecutionChunk>;
 }
 ```
 
@@ -254,10 +255,7 @@ Hermes requests a capability, not a model.
 
 ```ts
 interface ModelRouter {
-  resolve(
-    intent: AIIntent,
-    context: ExecutionContext
-  ): Promise<ModelRoute>
+  resolve(intent: AIIntent, context: ExecutionContext): Promise<ModelRoute>;
 }
 ```
 
@@ -301,9 +299,9 @@ Result:
 
 ```ts
 {
-  provider: "anthropic"
-  model: "claude-sonnet-x"
-  gateway: "cloudflare-ai-gateway"
+  provider: "anthropic";
+  model: "claude-sonnet-x";
+  gateway: "cloudflare-ai-gateway";
 }
 ```
 
@@ -311,9 +309,9 @@ Tomorrow it may return:
 
 ```ts
 {
-  provider: "openai"
-  model: "gpt-x"
-  gateway: "internal-hermes"
+  provider: "openai";
+  model: "gpt-x";
+  gateway: "internal-hermes";
 }
 ```
 
@@ -325,35 +323,35 @@ No product code changes.
 
 ```ts
 interface PlatformRuntime {
-  auth: AuthProvider
-  spine: SpineStore
-  cache: CacheProvider
-  objectStore: ObjectStore
-  queue: QueueProvider
-  vector: VectorStore
+  auth: AuthProvider;
+  spine: SpineStore;
+  cache: CacheProvider;
+  objectStore: ObjectStore;
+  queue: QueueProvider;
+  vector: VectorStore;
 
   ai: {
-    runtime: AIRuntime
-    provider: AIProviderRegistry
-    models: ModelRegistry
-    gateway: AIGateway
-    router: ModelRouter
+    runtime: AIRuntime;
+    provider: AIProviderRegistry;
+    models: ModelRegistry;
+    gateway: AIGateway;
+    router: ModelRouter;
 
-    embeddings: EmbeddingProvider
-    reranker: RerankProvider
-    inference: InferenceProvider
+    embeddings: EmbeddingProvider;
+    reranker: RerankProvider;
+    inference: InferenceProvider;
 
-    agents: AgentRuntime
-    tools: ToolRuntime
+    agents: AgentRuntime;
+    tools: ToolRuntime;
 
-    context: ContextProvider
-    memory: MemoryProvider
+    context: ContextProvider;
+    memory: MemoryProvider;
 
-    prompts: PromptRegistry
-    guardrails: GuardrailProvider
-    evaluation: EvaluationProvider
-    observability: AIObservabilityProvider
-  }
+    prompts: PromptRegistry;
+    guardrails: GuardrailProvider;
+    evaluation: EvaluationProvider;
+    observability: AIObservabilityProvider;
+  };
 }
 ```
 
@@ -409,40 +407,40 @@ The Platform resolves these contracts:
 
 ```ts
 interface ProviderFabric {
-  auth: AuthProvider
-  database: DatabaseProvider
-  spineStore: SpineStoreProvider
+  auth: AuthProvider;
+  database: DatabaseProvider;
+  spineStore: SpineStoreProvider;
 
-  cache: CacheProvider
-  queue: QueueProvider
-  objectStore: ObjectStoreProvider
-  vectorStore: VectorStoreProvider
-  search: SearchProvider
+  cache: CacheProvider;
+  queue: QueueProvider;
+  objectStore: ObjectStoreProvider;
+  vectorStore: VectorStoreProvider;
+  search: SearchProvider;
 
-  aiProvider: AIProviderRegistry
-  modelProvider: ModelRegistry
-  aiGateway: AIGateway
-  modelRouter: ModelRouter
-  embedding: EmbeddingProvider
-  reranker: RerankProvider
-  inference: InferenceProvider
+  aiProvider: AIProviderRegistry;
+  modelProvider: ModelRegistry;
+  aiGateway: AIGateway;
+  modelRouter: ModelRouter;
+  embedding: EmbeddingProvider;
+  reranker: RerankProvider;
+  inference: InferenceProvider;
 
-  agentRuntime: AgentRuntimeProvider
-  toolRuntime: ToolRuntimeProvider
-  mcpRuntime: MCPRuntimeProvider
+  agentRuntime: AgentRuntimeProvider;
+  toolRuntime: ToolRuntimeProvider;
+  mcpRuntime: MCPRuntimeProvider;
 
-  connector: ConnectorProvider
-  oauth: OAuthProvider
+  connector: ConnectorProvider;
+  oauth: OAuthProvider;
 
-  email: EmailProvider
-  notification: NotificationProvider
+  email: EmailProvider;
+  notification: NotificationProvider;
 
-  billing: BillingProvider
-  analytics: AnalyticsProvider
-  observability: ObservabilityProvider
+  billing: BillingProvider;
+  analytics: AnalyticsProvider;
+  observability: ObservabilityProvider;
 
-  secrets: SecretsProvider
-  featureFlags: FeatureFlagProvider
+  secrets: SecretsProvider;
+  featureFlags: FeatureFlagProvider;
 }
 ```
 
@@ -492,23 +490,23 @@ Deployment configuration selects infrastructure. Application architecture does n
 
 ### 10.1 Final 15 Platform Domains
 
-| #  | Platform domain   | Platform owns                                                       |
-| -- | ----------------- | ------------------------------------------------------------------- |
-| 01 | **Identity**      | Auth contract, sessions, users, organizations, RBAC, service identity |
-| 02 | **Tenancy**       | Tenant lifecycle, isolation, memberships, environments, tenant context |
-| 03 | **Configuration** | Runtime config, provider config, tenant config, secrets refs, feature policy |
-| 04 | **Spine**         | Canonical entity contracts, IDs, state ownership, entity graph, canonical writes |
-| 05 | **Memory**        | User/Work/Org memory, promotion, compaction, retrieval, memory lifecycle |
-| 06 | **Continuity**    | Continuity Bridge, context bundles, hydration, workspace transition, operational history |
-| 07 | **Integration**   | Connector catalog, connection lifecycle, OAuth abstraction, sync, ingestion |
-| 08 | **Capability**    | Capability registry, tools, actions, permissions, provider-backed capabilities |
-| 09 | **AI**            | AI runtime, model registry, provider registry, gateway, router, embeddings, reranking |
-| 10 | **Governance**    | Policy, evidence, approval, HITL, audit, AI/action permission boundaries |
-| 11 | **Execution**     | Jobs, workflows, queues, orchestration, retries, schedules, event execution |
-| 12 | **Communication** | Email, notifications, webhooks, delivery channels, templates |
-| 13 | **Commercial**    | Plans, entitlements, metering, usage, billing abstraction |
-| 14 | **Operations**    | Observability, audit logs, health, analytics, telemetry, admin operations |
-| 15 | **Developer**     | SDKs, API contracts, MCP exposure, webhooks, CLI, schemas, extension contracts |
+| #   | Platform domain   | Platform owns                                                                            |
+| --- | ----------------- | ---------------------------------------------------------------------------------------- |
+| 01  | **Identity**      | Auth contract, sessions, users, organizations, RBAC, service identity                    |
+| 02  | **Tenancy**       | Tenant lifecycle, isolation, memberships, environments, tenant context                   |
+| 03  | **Configuration** | Runtime config, provider config, tenant config, secrets refs, feature policy             |
+| 04  | **Spine**         | Canonical entity contracts, IDs, state ownership, entity graph, canonical writes         |
+| 05  | **Memory**        | User/Work/Org memory, promotion, compaction, retrieval, memory lifecycle                 |
+| 06  | **Continuity**    | Continuity Bridge, context bundles, hydration, workspace transition, operational history |
+| 07  | **Integration**   | Connector catalog, connection lifecycle, OAuth abstraction, sync, ingestion              |
+| 08  | **Capability**    | Capability registry, tools, actions, permissions, provider-backed capabilities           |
+| 09  | **AI**            | AI runtime, model registry, provider registry, gateway, router, embeddings, reranking    |
+| 10  | **Governance**    | Policy, evidence, approval, HITL, audit, AI/action permission boundaries                 |
+| 11  | **Execution**     | Jobs, workflows, queues, orchestration, retries, schedules, event execution              |
+| 12  | **Communication** | Email, notifications, webhooks, delivery channels, templates                             |
+| 13  | **Commercial**    | Plans, entitlements, metering, usage, billing abstraction                                |
+| 14  | **Operations**    | Observability, audit logs, health, analytics, telemetry, admin operations                |
+| 15  | **Developer**     | SDKs, API contracts, MCP exposure, webhooks, CLI, schemas, extension contracts           |
 
 ---
 
@@ -633,8 +631,8 @@ AccountEntitySchema.parse({
   attributes: { name: "Acme" },
   intelligence: { healthScore: 92 },
   provenance: [],
-  version: 1
-})
+  version: 1,
+});
 ```
 
 then a mock returning only `{ name: "Acme", health: 92 }` is invalid. The mock must return the real contract shape.
@@ -712,11 +710,11 @@ integratewise-platform/
 
 ## Canonical Source Status
 
-| Doc | Status |
-| -- | -- |
-| `docs/CANON.md` | Canonical index |
-| `docs/architecture/PRODUCT_ARCHITECTURE.md` | Canonical |
-| `docs/architecture/WORKBENCH_DOCTRINE.md` | Canonical |
+| Doc                                            | Status                                        |
+| ---------------------------------------------- | --------------------------------------------- |
+| `docs/CANON.md`                                | Canonical index                               |
+| `docs/architecture/PRODUCT_ARCHITECTURE.md`    | Canonical                                     |
+| `docs/architecture/WORKBENCH_DOCTRINE.md`      | Canonical                                     |
 | `docs/architecture/v2-ai-capability-fabric.md` | **Final AI / Provider Independence boundary** |
 
 When conflict arises between this document and prior docs, this document is canonical.

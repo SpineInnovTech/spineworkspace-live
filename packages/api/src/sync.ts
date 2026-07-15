@@ -32,7 +32,9 @@ app.get("/api/sync/schedule", async (c) => {
   try {
     const result = await c.env.DB.prepare(
       `SELECT * FROM integrations WHERE tenant_id = ? ORDER BY name`
-    ).bind(tenantId).all();
+    )
+      .bind(tenantId)
+      .all();
 
     return c.json({ success: true, data: result.results || [] });
   } catch (err: any) {
@@ -55,7 +57,9 @@ app.post("/api/sync/schedule", async (c) => {
     await c.env.DB.prepare(
       `INSERT INTO integrations (id, tenant_id, name, type, config, status, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 'active', ?, ?)`
-    ).bind(id, tenantId, name, type, JSON.stringify({ ...config, schedule }), now, now).run();
+    )
+      .bind(id, tenantId, name, type, JSON.stringify({ ...config, schedule }), now, now)
+      .run();
 
     return c.json({ success: true, data: { id, name, type, status: "active" } }, 201);
   } catch (err: any) {
@@ -72,7 +76,9 @@ app.get("/api/data-sync", async (c) => {
   try {
     const result = await c.env.DB.prepare(
       `SELECT * FROM integrations WHERE tenant_id = ? ORDER BY updated_at DESC`
-    ).bind(tenantId).all();
+    )
+      .bind(tenantId)
+      .all();
 
     return c.json({ success: true, data: result.results || [] });
   } catch (err: any) {
@@ -93,16 +99,16 @@ app.post("/api/data-sync", async (c) => {
     const now = new Date().toISOString();
     await c.env.DB.prepare(
       `UPDATE integrations SET status = 'syncing', last_sync = ?, updated_at = ? WHERE id = ? AND tenant_id = ?`
-    ).bind(now, now, integrationId || source, tenantId).run();
+    )
+      .bind(now, now, integrationId || source, tenantId)
+      .run();
 
     // Log sync activity
     await c.env.DB.prepare(
       `INSERT INTO activities (id, action, details, created_at) VALUES (?, 'sync_triggered', ?, ?)`
-    ).bind(
-      crypto.randomUUID(),
-      JSON.stringify({ integrationId, source, tenantId }),
-      now
-    ).run();
+    )
+      .bind(crypto.randomUUID(), JSON.stringify({ integrationId, source, tenantId }), now)
+      .run();
 
     return c.json({ success: true, message: "Sync triggered" });
   } catch (err: any) {

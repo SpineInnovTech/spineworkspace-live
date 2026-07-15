@@ -196,7 +196,12 @@ export async function getUserWithRoles(
   tenant_id?: string
 ): Promise<UserWithRoles | null> {
   if (!user_id || !tenant_id) {
-    return { user_id: user_id || "unknown", tenant_id: tenant_id || "unknown", roles: [], permissions: [] };
+    return {
+      user_id: user_id || "unknown",
+      tenant_id: tenant_id || "unknown",
+      roles: [],
+      permissions: [],
+    };
   }
 
   if (!db) {
@@ -223,20 +228,21 @@ export async function getUserWithRoles(
       .first<{ role: string }>();
 
     if (userRow?.role) {
-      const defaultPerms =
-        DEFAULT_PERMISSIONS[userRow.role as keyof typeof DEFAULT_PERMISSIONS];
+      const defaultPerms = DEFAULT_PERMISSIONS[userRow.role as keyof typeof DEFAULT_PERMISSIONS];
       if (defaultPerms) {
         return {
           user_id,
           tenant_id,
-          roles: [{
-            id: `sys-role-${userRow.role.toLowerCase()}`,
-            tenant_id: null,
-            name: userRow.role,
-            description: null,
-            permissions: [...defaultPerms],
-            is_system_role: true,
-          }],
+          roles: [
+            {
+              id: `sys-role-${userRow.role.toLowerCase()}`,
+              tenant_id: null,
+              name: userRow.role,
+              description: null,
+              permissions: [...defaultPerms],
+              is_system_role: true,
+            },
+          ],
           permissions: [...defaultPerms],
         };
       }
@@ -254,14 +260,25 @@ export async function getUserWithRoles(
   return { user_id, tenant_id, roles, permissions: Array.from(permissionSet) };
 }
 
-export async function assignRole(db: D1Database, assignment: AssignRole, tenant_id: string): Promise<void> {
+export async function assignRole(
+  db: D1Database,
+  assignment: AssignRole,
+  tenant_id: string
+): Promise<void> {
   const id = crypto.randomUUID();
   await db
     .prepare(
       `INSERT OR IGNORE INTO user_role_assignments (id, user_id, tenant_id, role_id, assigned_by, assigned_at)
        VALUES (?, ?, ?, ?, ?, ?)`
     )
-    .bind(id, assignment.user_id, tenant_id, assignment.role_id, assignment.assigned_by || null, new Date().toISOString())
+    .bind(
+      id,
+      assignment.user_id,
+      tenant_id,
+      assignment.role_id,
+      assignment.assigned_by || null,
+      new Date().toISOString()
+    )
     .run();
 }
 
@@ -344,7 +361,10 @@ export async function checkAnyPermission(
 
   const allowed = hasAnyPermission(userWithRoles.permissions, permissions);
   if (!allowed) {
-    return { allowed: false, reason: `Missing any of required permissions: ${permissions.join(", ")}` };
+    return {
+      allowed: false,
+      reason: `Missing any of required permissions: ${permissions.join(", ")}`,
+    };
   }
 
   return { allowed: true };
@@ -376,7 +396,8 @@ export async function seedDefaultRoles(db: D1Database): Promise<void> {
 function rowToRole(row: any): Role {
   let permissions: string[] = [];
   try {
-    permissions = typeof row.permissions === "string" ? JSON.parse(row.permissions) : row.permissions || [];
+    permissions =
+      typeof row.permissions === "string" ? JSON.parse(row.permissions) : row.permissions || [];
   } catch {
     permissions = [];
   }

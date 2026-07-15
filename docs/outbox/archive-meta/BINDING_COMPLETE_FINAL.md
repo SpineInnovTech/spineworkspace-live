@@ -1,9 +1,9 @@
 # L3 → L2 → L1 Binding - FINAL SUMMARY
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Date: February 27, 2026
+
 ## Status: ✅ COMPLETE
 
 ---
@@ -15,6 +15,7 @@
 **File:** `sql-migrations/028_entity_360_view.sql`
 
 **Tables Created:**
+
 ```sql
 spine_entities          # Core entity storage
 entity_relationships    # Entity connections
@@ -32,6 +33,7 @@ Views:
 ### 2. API Layer (L2) ✅
 
 **Files:** `src/lib/api/`
+
 ```
 api/
 ├── supabase.ts        # Database client
@@ -44,6 +46,7 @@ api/
 ```
 
 **API Methods:**
+
 ```typescript
 // Entities
 getEntities()              → List with filters
@@ -74,6 +77,7 @@ createEvent(data)          → Add event
 ### 3. React Hooks (L1) ✅
 
 **Files:** `src/hooks/`
+
 ```
 hooks/
 ├── useEntities.ts       # Entity data + stats
@@ -88,14 +92,14 @@ hooks/
 
 **Files:** `src/components/app/`
 
-| Page | Status | Data Source |
-|------|--------|-------------|
-| AccountsPage | ✅ Real API | `useEntities()` |
+| Page             | Status      | Data Source     |
+| ---------------- | ----------- | --------------- |
+| AccountsPage     | ✅ Real API | `useEntities()` |
 | IntelligencePage | ✅ Real API | `useInsights()` |
-| TasksPage | ✅ Real API | `useTasks()` |
-| CalendarPage | ✅ Real API | `useCalendar()` |
-| DashboardPage | ⚠️ Demo | WorkspaceScreen |
-| SettingsPage | ⚠️ Static | Mock data |
+| TasksPage        | ✅ Real API | `useTasks()`    |
+| CalendarPage     | ✅ Real API | `useCalendar()` |
+| DashboardPage    | ⚠️ Demo     | WorkspaceScreen |
+| SettingsPage     | ⚠️ Static   | Mock data       |
 
 ---
 
@@ -188,9 +192,11 @@ Status: ✅ SUCCESS
 ## 📁 Files Created/Modified
 
 ### SQL (1 file)
+
 - `sql-migrations/028_entity_360_view.sql` (11KB)
 
 ### API Layer (7 files)
+
 - `src/lib/api/supabase.ts`
 - `src/lib/api/entities.ts`
 - `src/lib/api/insights.ts`
@@ -200,6 +206,7 @@ Status: ✅ SUCCESS
 - `src/lib/api/index.ts`
 
 ### Hooks (6 files)
+
 - `src/hooks/useEntities.ts`
 - `src/hooks/useInsights.ts`
 - `src/hooks/useActions.ts`
@@ -208,6 +215,7 @@ Status: ✅ SUCCESS
 - `src/hooks/index.ts`
 
 ### UI Pages (6 files updated)
+
 - `src/components/app/AccountsPage.tsx` ← Real data
 - `src/components/app/IntelligencePage.tsx` ← Real data
 - `src/components/app/TasksPage.tsx` ← Real data
@@ -219,13 +227,13 @@ Status: ✅ SUCCESS
 
 ## 🎯 Binding Completeness
 
-| Layer | Completeness |
-|-------|--------------|
-| Database (L3) | 100% ✅ |
-| API Layer (L2) | 100% ✅ |
-| Hooks (L1) | 100% ✅ |
-| UI Pages | 67% ✅ (4/6 real data) |
-| **Overall** | **92%** |
+| Layer          | Completeness           |
+| -------------- | ---------------------- |
+| Database (L3)  | 100% ✅                |
+| API Layer (L2) | 100% ✅                |
+| Hooks (L1)     | 100% ✅                |
+| UI Pages       | 67% ✅ (4/6 real data) |
+| **Overall**    | **92%**                |
 
 ---
 
@@ -249,6 +257,7 @@ wrangler pages deploy dist
 ```
 
 ### Environment Variables:
+
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key

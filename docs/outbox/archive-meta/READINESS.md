@@ -1,13 +1,12 @@
 # READINESS
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 Status: CURRENT
 Scope: Evidence-based operational readiness for platform, product, Customer Zero, and documentation readiness
 Canonical Owner: Hermes / Documentation reconciliation
 Last Verified: 2026-07-11
-Evidence Basis: docs/CANON.md, docs/FINAL_E2E_SYSTEM.md, docs/CANONICAL_STATE.md, docs/architecture/l1-reality-check.md, docs/architecture/WORKBENCH_DOCTRINE.md, docs/operations/CF_WIRE_STATUS.md, docs/operations/ENDPOINT_MAP.md, docs/internal/operations/CUSTOMER_ZERO_FLOW_TEST.md, docs/internal/operations/OPERATIONAL_STATE.md, docs/internal/status/TWIN_DEPLOYMENT_STATUS.md, docs/internal/status/TWIN_ORCHESTRATOR_DEPLOYMENT.md, docs/internal/status/TWIN_AGENT_DEPLOYMENT_PLAN.md, docs/archive/DEPLOYMENT_ANALYSIS_FULL.md, docs/archive/DEPLOYMENT_STATUS.md, docs/archive/CUSTOMER_ZERO_LAUNCH.md, docs/archive/IMPLEMENTATION_COMPLETE.md, docs/platform-specs/_MASTER_INDEX.md, Option B branch divergence audit, wrangler manifests, README.md
+Evidence Basis: docs/CANON.md, docs/FINAL_E2E_SYSTEM.md, docs/CANONICAL_STATE.md, docs/architecture/l1-reality-check.md, docs/architecture/WORKBENCH_DOCTRINE.md, docs/operations/CF_WIRE_STATUS.md, docs/operations/ENDPOINT_MAP.md, docs/internal/operations/CUSTOMER_ZERO_FLOW_TEST.md, docs/internal/operations/OPERATIONAL_STATE.md, docs/internal/status/TWIN_DEPLOYMENT_STATUS.md, docs/internal/status/TWIN_ORCHESTRATOR_DEPLOYMENT.md, docs/internal/status/TWIN_AGENT_DEPLOYMENT_PLAN.md, docs/archive/DEPLOYMENT_ANALYSIS_FULL.md, docs/archive/DEPLOYMENT_STATUS.md, docs/archive/CUSTOMER_ZERO_LAUNCH.md, docs/archive/IMPLEMENTATION_COMPLETE.md, docs/platform-specs/\_MASTER_INDEX.md, Option B branch divergence audit, wrangler manifests, README.md
 Supersedes: none
 Superseded By: none
 
@@ -38,6 +37,7 @@ DOCUMENTED_WITH_KNOWN_GAPS
 ```
 
 Evidence supporting:
+
 - wrangler manifests show extensive deployable service coverage
 - Option B Wave 0 evidence supports plausible deployment pathway
 - Platform specs exist and are strong
@@ -45,6 +45,7 @@ Evidence supporting:
 - Workflows, queues, durable objects, and routes are described/manifested
 
 Known gaps:
+
 - Supabase removal incomplete
 - One-auth enforcement unverified
 - Package topology not settled
@@ -64,6 +65,7 @@ UNKNOWN_DOCUMENTED_STATE
 ```
 
 Known evidence:
+
 - L1 Workbench doctrine frozen
 - canonical L1 target is apps/web
 - apps/web may currently be next/vercel entangled
@@ -71,6 +73,7 @@ Known evidence:
 - department surfaces are documented as Context Lenses
 
 Unknowns:
+
 - production deployment of canonical app surface
 - verified auth route (Gateway JWT vs Supabase vs other)
 - verified L1 Workbench runtime against production spine/runtime
@@ -87,11 +90,13 @@ DOCUMENTED_WITH_KNOWN_GAPS
 ```
 
 Evidence:
+
 - worker manifests for at least 30 service and package workers present
 - documented routes on gateway, pipeline, intelligence, twin, mcp-connector, webhooks
 - documented service bindings on gateway, connector, continuity, webhook-ingress, agent-registry, iw-agent-runtime, loader, tenants, store
 
 Gaps:
+
 - runtime traffic not verified
 - queue consumers and producers operational state not verified
 - Durable Object active provenance not verified
@@ -107,11 +112,13 @@ DOCUMENTED_WITH_KNOWN_GAPS
 ```
 
 Evidence:
+
 - onboarding documents and playbooks exist
 - flow test documents exist
 - auth, tenant resolution, and hydration ideal flow are documented
 
 Gaps:
+
 - frontend flow type unknown: UI navigation, frontend state, API contract, integration, or true end-to-end
 - canonical writer path not traced
 - continuity state recovery not traced
@@ -126,6 +133,7 @@ DOCUMENTED_WITH_KNOWN_GAPS
 ```
 
 This means:
+
 - high-signal canonical doctrine now exists for platform, product, L1, SPINE, CONTINUITY, HERMES, GOVERNANCE, CAPABILITY-FABRIC, INTEGRATION-MANAGER, MCP, MIGRATION-STATE, RUNTIME-TOPOLOGY, DEPLOYMENT-STATE, and CUSTOMER-ZERO
 - product/runtime evidence gaps remain closed
 - documentation completeness is advancing but not finished

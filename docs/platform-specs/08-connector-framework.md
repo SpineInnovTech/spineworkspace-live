@@ -12,12 +12,12 @@ Own connector lifecycle (declared → registered → healthy → degraded → re
 Manage authentication, refresh, sync policy, retry, conflict, health.
 8.2 Lifecycle
 Copydeclared ──▶ sandboxed ──▶ certified ──▶ active ──▶ degraded ──▶ retired
-│           │            │
-▼           ▼            ▼
-revoked     recovering    archived
+│ │ │
+▼ ▼ ▼
+revoked recovering archived
 8.3 Adapter interface (canonical contract)
 Copyinterface ConnectorAdapter {
-id: string;                          // e.g., “salesforce”
+id: string; // e.g., “salesforce”
 version: string;
 scopes: string[];
 
@@ -36,12 +36,12 @@ push(intent): Promise;
 revert(intent, reason): Promise;
 
 // error model
-classify(err): ErrorClass;          // transient|permission|schema|rate|fatal
+classify(err): ErrorClass; // transient|permission|schema|rate|fatal
 }
 8.4 Authentication lifecycle
 OAuth via Nango (vendor: Nango).
 Tokens stored vault-side (14).
-Refresh on expires_in * 0.75 margin.
+Refresh on expires_in \* 0.75 margin.
 Per-tenant secret rotation cadence.
 8.5 Sync policies
 Soft sync (default for sensitive industries), Real sync (default for high-volume mutations), Propose→Approve (default for high risk).

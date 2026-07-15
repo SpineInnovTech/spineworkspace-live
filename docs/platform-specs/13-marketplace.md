@@ -11,22 +11,22 @@
 Listings for Connectors, Capabilities, Workflows, Design Packs, Persona Kits.
 Installation, upgrade, uninstall, reinstallation, tenant migration.
 13.2 Listing model
-Copymkt_listing:
-id:           mkt_listing_…
-vendor:       org_…
-kind:         connector|capability|workflow|design_pack|persona_kit
-version:      semver
-visibility:   public | tenant_only | beta
-permissions:  [scopes…]
-pricing:      free | trial | metered | seat
-trial_days:   14
-artifacts:    [signed bundle URLs]
-audits:       last_review_at, reviewer
+Copymkt*listing:
+id: mkt_listing*…
+vendor: org\_…
+kind: connector|capability|workflow|design_pack|persona_kit
+version: semver
+visibility: public | tenant_only | beta
+permissions: [scopes…]
+pricing: free | trial | metered | seat
+trial_days: 14
+artifacts: [signed bundle URLs]
+audits: last_review_at, reviewer
 13.3 Installation lifecycle
 Copydiscover ──▶ trial ──▶ purchase ──▶ installed ──▶ upgraded ──▶ (uninstalled | reinstalled)
-│         │           │
-▼         ▼           ▼
-refunded   downgraded   archived
+│ │ │
+▼ ▼ ▼
+refunded downgraded archived
 13.4 Tenant migration
 Migrating a listing installation is a re-bind; IDs preserved via installation_id.
 Revoked listing → all hanging tenants receive ListingRevoked event.

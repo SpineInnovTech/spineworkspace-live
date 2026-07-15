@@ -49,6 +49,7 @@ import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
+import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 
@@ -101,6 +102,10 @@ export interface Env {
   ENVIRONMENT?: string;
   APP_URL?: string;
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
+  /** Descope project id for server-side session validation. */
+  DESCOPE_PROJECT_ID?: string;
+  /** Descope management key for server-side session validation. */
+  DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -167,7 +172,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/sse", "BFF"],
   ["/stream", "BFF"],
   ["/admin", "INTERNAL_ADMIN"],
-  ["/oauth", "INTERNAL_TENANTS"],
+  ["/oauth", "INTERNAL_AUTH"],
   ["/webhooks/slack-workflow", "WEBHOOK_INGRESS"],
   ["/webhooks/slack/interactivity", "WEBHOOK_INGRESS"],
   ["/webhooks/billing", "INTERNAL_BILLING"],
@@ -262,7 +267,10 @@ function routeAdminRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rest;
   const rewritten = createForwardRequest(rewrittenUrl.toString(), request);
-  if (!env.ADMIN) { return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 })); } return env.ADMIN.fetch(rewritten);
+  if (!env.ADMIN) {
+    return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 }));
+  }
+  return env.ADMIN.fetch(rewritten);
 
   return Promise.resolve(env.ADMIN.fetch(rewritten));
 }
@@ -291,7 +299,10 @@ function routeSupportRequest(request: Request, env: Env): Promise<Response> {
   rewrittenUrl.pathname = rewrittenPath;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
 
-  if (!env.ADMIN) { return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 })); } return env.ADMIN.fetch(rewrittenRequest);
+  if (!env.ADMIN) {
+    return Promise.resolve(new Response("ADMIN service unavailable", { status: 503 }));
+  }
+  return env.ADMIN.fetch(rewrittenRequest);
 
   return Promise.resolve(env.ADMIN.fetch(rewrittenRequest));
 }
@@ -370,7 +381,10 @@ function routeTenantsRequest(request: Request, env: Env): Promise<Response> {
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = path;
   const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
-  if (!env.TENANTS) { return Promise.resolve(new Response("TENANTS service unavailable", { status: 503 })); } return env.TENANTS.fetch(rewrittenRequest);
+  if (!env.TENANTS) {
+    return Promise.resolve(new Response("TENANTS service unavailable", { status: 503 }));
+  }
+  return env.TENANTS.fetch(rewrittenRequest);
 
   return Promise.resolve(env.TENANTS.fetch(rewrittenRequest));
 }
@@ -416,10 +430,12 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
   const userId = request.headers.get("x-user-id");
   const tenantId = request.headers.get("x-tenant-id");
   if (!userId || !tenantId) {
-    return Promise.resolve(new Response(
-      JSON.stringify({ error: "Missing auth context for agent runtime", code: "AUTH_REQUIRED" }),
-      { status: 401, headers: { "Content-Type": "application/json" } }
-    ));
+    return Promise.resolve(
+      new Response(
+        JSON.stringify({ error: "Missing auth context for agent runtime", code: "AUTH_REQUIRED" }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      )
+    );
   }
 
   // /api/v1/cognitive/twin/* -> /v1/twin/:userId/*
@@ -617,10 +633,16 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    if (!env.BILLING) { return Promise.resolve(new Response("BILLING service unavailable", { status: 503 })); } return env.BILLING.fetch(rewrittenRequest);
+    if (!env.BILLING) {
+      return Promise.resolve(new Response("BILLING service unavailable", { status: 503 }));
+    }
+    return env.BILLING.fetch(rewrittenRequest);
   }
 
-  if (!env.BILLING) { return Promise.resolve(new Response("BILLING service unavailable", { status: 503 })); } return env.BILLING.fetch(request);
+  if (!env.BILLING) {
+    return Promise.resolve(new Response("BILLING service unavailable", { status: 503 }));
+  }
+  return env.BILLING.fetch(request);
 }
 
 async function fallbackConnectorSyncStatus(
@@ -788,7 +810,8 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     // Route to tenants service which queries Supabase connectors table
     return Promise.resolve(
       env.TENANTS.fetch(
-        new Request(new URL("/v1/connectors/list", request.url).toString(), request))
+        new Request(new URL("/v1/connectors/list", request.url).toString(), request)
+      )
     );
   } else {
     // OAuth authorize/callback → route to tenants service (full OAuth implementation)
@@ -841,7 +864,6 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
         )
       );
     }
-
   }
 
   // OAuth authorize/callback → route to tenants service (full OAuth implementation)
@@ -1688,7 +1710,6 @@ const handler = {
       path === "/api/v1/auth/login/" ||
       path === "/api/v1/auth/me" ||
       path === "/api/v1/auth/update" ||
-
       path === "/api/auth/register" ||
       path === "/api/auth/login" ||
       path === "/api/auth/register/" ||
@@ -1728,7 +1749,6 @@ const handler = {
         }
       }
     }
-
 
     // Skip gateway auth for hub-controller-api routes (non-v1 /api/* paths).
     // The hub-controller-api handles its own JWT verification (HS256) with its own secret.
@@ -1779,45 +1799,92 @@ const handler = {
         profile = await fetchProfileByEmail(email, env);
       }
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
-      // 2. Standard JWT Bearer token fallback (Initial Users / Local Dev)
-      const token = authHeader.replace("Bearer ", "");
-      const result = await verifyJWT(
-        token,
-        "https://auth.integratewise.ai",
-        "https://app.integratewise.ai"
-      );
+      const bearerToken = authHeader.replace("Bearer ", "");
 
-      if (!result.valid || !result.payload) {
-        return new Response(
-          JSON.stringify({ error: `Invalid Authorization Token: ${result.error || "unknown"}` }),
-          {
-            status: 401,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": corsOrigin,
-            },
-          }
-        );
-      }
+      // 2. Descope session validation (primary session path after migration)
+      const descopePrincipal = await resolveDescopePrincipal(bearerToken, env);
+      if (descopePrincipal) {
+        user = { id: descopePrincipal.userId, email: descopePrincipal.email || "" };
 
-      const payload = result.payload;
-      user = { id: payload.sub || "", email: (payload as any).email || "" };
-
-      const tenantsDb = env.DB || null;
-      if (tenantsDb) {
-        try {
-          const dbProfile = await tenantsDb
-            .prepare(`SELECT role, tenant_id FROM tenant_users WHERE id = ?`)
-            .bind(user.id)
-            .first<{ role: string; tenant_id: string }>();
-
+        // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
+        const domain = (user.email || "").split("@")[1];
+        if (domain === "integratewise.ai") {
+          await ensureCustomerZeroMembership(env, user.email, user.id);
+          const cz = resolveCustomerZeroProfile(user.email);
           profile = {
-            tenant_id: (dbProfile?.tenant_id || payload.tenant_id || null) as any,
-            org_id: null,
-            team_id: null,
-            role: dbProfile?.role || payload.role || "member",
+            tenant_id: cz.tenant_id as any,
+            org_id: cz.org_id as any,
+            team_id: cz.team_id as any,
+            role: cz.role,
           };
-        } catch {
+        } else {
+          profile = await fetchProfileByEmail(user.email, env);
+          if (!profile || !profile.tenant_id) {
+            // Map Descope principal to profile when D1 doesn't have the user yet
+            profile = {
+              tenant_id: (descopePrincipal.tenantId || null) as any,
+              org_id: (descopePrincipal.organizationId || null) as any,
+              team_id: null,
+              role: descopePrincipal.roles?.[0] || "member",
+            };
+          }
+        }
+      } else if (env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY) {
+        // 2b. Descope is configured but session validation failed → reject
+        return new Response(JSON.stringify({ error: "Invalid Descope session token" }), {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      } else {
+        // 3. Legacy gateway JWT fallback (existing users / local dev)
+        const result = await verifyJWT(
+          bearerToken,
+          "https://auth.integratewise.ai",
+          "https://app.integratewise.ai"
+        );
+
+        if (!result.valid || !result.payload) {
+          return new Response(
+            JSON.stringify({ error: `Invalid Authorization Token: ${result.error || "unknown"}` }),
+            {
+              status: 401,
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": corsOrigin,
+              },
+            }
+          );
+        }
+
+        const payload = result.payload;
+        user = { id: payload.sub || "", email: (payload as any).email || "" };
+
+        const tenantsDb = env.DB || null;
+        if (tenantsDb) {
+          try {
+            const dbProfile = await tenantsDb
+              .prepare(`SELECT role, tenant_id FROM tenant_users WHERE id = ?`)
+              .bind(user.id)
+              .first<{ role: string; tenant_id: string }>();
+
+            profile = {
+              tenant_id: (dbProfile?.tenant_id || payload.tenant_id || null) as any,
+              org_id: null,
+              team_id: null,
+              role: dbProfile?.role || payload.role || "member",
+            };
+          } catch {
+            profile = {
+              tenant_id: (payload.tenant_id || null) as any,
+              org_id: null,
+              team_id: null,
+              role: payload.role || "member",
+            };
+          }
+        } else {
           profile = {
             tenant_id: (payload.tenant_id || null) as any,
             org_id: null,
@@ -1825,13 +1892,6 @@ const handler = {
             role: payload.role || "member",
           };
         }
-      } else {
-        profile = {
-          tenant_id: (payload.tenant_id || null) as any,
-          org_id: null,
-          team_id: null,
-          role: payload.role || "member",
-        };
       }
     } else {
       // 3. No token present
@@ -1945,7 +2005,10 @@ const handler = {
     // Product actions are resolved from a server-owned manifest using the
     // verified tenant/user above. The browser never supplies a provider,
     // connection id, remote endpoint, or execution action.
-    if (url.pathname.startsWith("/api/v1/workbench/capabilities") || url.pathname.startsWith("/api/v1/workbench/capability-plans")) {
+    if (
+      url.pathname.startsWith("/api/v1/workbench/capabilities") ||
+      url.pathname.startsWith("/api/v1/workbench/capability-plans")
+    ) {
       const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
         tenantId,
         userId: user.id,
@@ -2378,6 +2441,55 @@ async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
     return { tenant_id: row.tenant_id, id: row.id, org_id: null, team_id: null, role: row.role };
   } catch (err) {
     console.error("[Gateway] Failed to retrieve profile by email from D1:", err);
+    return null;
+  }
+}
+
+// ─── DESCOPE SESSION VALIDATION ────────────────────────────────────────────────
+
+/**
+ * Resolve a Descope-validated principal from a bearer session token.
+ * Returns null if Descope is not configured or validation fails.
+ *
+ * Order of precedence in the auth boundary:
+ *  1. Cloudflare Zero Trust (Cf-Access-Jwt-Assertion)
+ *  2. Descope session (Bearer token validated via Descope SDK)
+ *  3. Legacy gateway JWT (fallback for existing users / local dev)
+ */
+async function resolveDescopePrincipal(
+  bearerToken: string,
+  env: Env
+): Promise<VerifiedPrincipal | null> {
+  const projectId = env.DESCOPE_PROJECT_ID;
+  if (!projectId) return null;
+  const managementKey =
+    typeof env.DESCOPE_MANAGEMENT_KEY === "object" && env.DESCOPE_MANAGEMENT_KEY?.get
+      ? await env.DESCOPE_MANAGEMENT_KEY.get()
+      : typeof env.DESCOPE_MANAGEMENT_KEY === "string"
+        ? env.DESCOPE_MANAGEMENT_KEY
+        : undefined;
+  if (!managementKey) return null;
+
+  try {
+    // Dynamic import to avoid hard dependency in environments where node-sdk is unavailable.
+    const { default: createDescopeClient } = await import("@descope/node-sdk");
+    const client = createDescopeClient({ projectId, managementKey });
+
+    const result = await client.validateSession(bearerToken);
+    if (!result || !result.token) return null;
+
+    const token = result.token;
+
+    const principal: DescopePrincipal = {
+      userId: token.sub || "",
+      email: (token as any).email || "",
+      name: (token as any).name || (token as any).nickname || "",
+      roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
+    };
+
+    return mapDescopePrincipal(principal, { surface: "integratewise-web" });
+  } catch (err) {
+    console.error("[Gateway] Descope session validation failed:", err);
     return null;
   }
 }

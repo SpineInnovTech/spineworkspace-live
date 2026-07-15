@@ -68,7 +68,9 @@ function ScoreBar({ score, compact = false }: { score: number; compact?: boolean
 
   return (
     <div className="flex items-center gap-2" aria-label={`Lead score ${safeScore} out of 100`}>
-      <div className={`${compact ? "w-16" : "w-32 sm:w-40"} h-1.5 overflow-hidden rounded-full bg-muted`}>
+      <div
+        className={`${compact ? "w-16" : "w-32 sm:w-40"} h-1.5 overflow-hidden rounded-full bg-muted`}
+      >
         <div className="h-full rounded-full bg-primary" style={{ width: `${safeScore}%` }} />
       </div>
       <span className="font-iw-mono text-xs font-semibold tabular-nums text-foreground">
@@ -93,7 +95,10 @@ function StageProgress({ stage }: { stage: LeadStage }) {
   const currentIndex = STAGE_FLOW.indexOf(stage);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5" aria-label={`Lead is ${STAGE_LABELS[stage]}`}>
+    <div
+      className="flex flex-wrap items-center gap-1.5"
+      aria-label={`Lead is ${STAGE_LABELS[stage]}`}
+    >
       {STAGE_FLOW.map((item, index) => {
         const completed = currentIndex >= index && stage !== "lost";
         const active = item === stage;
@@ -250,7 +255,9 @@ function LeadsList({
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">Pipeline</p>
-          <h1 className="mt-1 font-iw-serif text-3xl leading-none text-foreground sm:text-4xl">Leads</h1>
+          <h1 className="mt-1 font-iw-serif text-3xl leading-none text-foreground sm:text-4xl">
+            Leads
+          </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
             Keep the next conversation, qualification, and conversion decision in one clear flow.
           </p>
@@ -310,7 +317,9 @@ function LeadsList({
                 <Activity className="h-5 w-5 animate-pulse" />
               </span>
               <p className="text-sm font-semibold text-foreground">Loading your pipeline</p>
-              <p className="mt-1 text-sm text-muted-foreground">Bringing in the latest lead context from Spine.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Bringing in the latest lead context from Spine.
+              </p>
             </div>
           )}
 
@@ -320,7 +329,9 @@ function LeadsList({
                 <Users className="h-5 w-5" />
               </span>
               <p className="text-sm font-semibold text-foreground">No leads match this view</p>
-              <p className="mt-1 text-sm text-muted-foreground">Try a different stage or clear your search.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Try a different stage or clear your search.
+              </p>
             </div>
           )}
 
@@ -345,18 +356,26 @@ function LeadsList({
               </div>
 
               <div className="flex items-center justify-between gap-2 xl:block">
-                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground xl:hidden">Source</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground xl:hidden">
+                  Source
+                </span>
                 <span className="text-xs text-muted-foreground">{displaySource(lead.source)}</span>
               </div>
 
               <div className="flex items-center justify-between gap-2 xl:block">
-                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground xl:hidden">Fit score</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground xl:hidden">
+                  Fit score
+                </span>
                 <ScoreBar score={lead.score ?? 0} compact />
               </div>
 
               <div className="flex items-center justify-between gap-2 xl:block">
-                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground xl:hidden">Stage</span>
-                <span className={`inline-flex rounded-md px-2 py-1 text-xs font-semibold ${stageBadgeClass(lead.stage)}`}>
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground xl:hidden">
+                  Stage
+                </span>
+                <span
+                  className={`inline-flex rounded-md px-2 py-1 text-xs font-semibold ${stageBadgeClass(lead.stage)}`}
+                >
                   {STAGE_LABELS[lead.stage] ?? lead.stage}
                 </span>
               </div>
@@ -406,15 +425,7 @@ function LeadDetail({
         fitScore: lead.score,
       },
     });
-  }, [
-    lead.id,
-    lead.name,
-    lead.stage,
-    lead.score,
-    lead.source,
-    lead.lastActivity,
-    publishContext,
-  ]);
+  }, [lead.id, lead.name, lead.stage, lead.score, lead.source, lead.lastActivity, publishContext]);
 
   const submitNote = () => {
     const trimmed = note.trim();
@@ -451,8 +462,12 @@ function LeadDetail({
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-iw-serif text-3xl leading-none text-foreground sm:text-4xl">{lead.name}</h1>
-              <span className={`rounded-md px-2 py-1 text-xs font-semibold ${stageBadgeClass(lead.stage)}`}>
+              <h1 className="font-iw-serif text-3xl leading-none text-foreground sm:text-4xl">
+                {lead.name}
+              </h1>
+              <span
+                className={`rounded-md px-2 py-1 text-xs font-semibold ${stageBadgeClass(lead.stage)}`}
+              >
                 {STAGE_LABELS[lead.stage] ?? lead.stage}
               </span>
             </div>
@@ -482,14 +497,20 @@ function LeadDetail({
           <section className="rounded-2xl border border-border bg-card/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Pipeline position</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  Pipeline position
+                </p>
                 <div className="mt-2">
                   <StageProgress stage={lead.stage} />
                 </div>
               </div>
               <div className="rounded-xl border border-border bg-background/60 px-3 py-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Fit score</p>
-                <div className="mt-2"><ScoreBar score={lead.score ?? 0} /></div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  Fit score
+                </p>
+                <div className="mt-2">
+                  <ScoreBar score={lead.score ?? 0} />
+                </div>
               </div>
             </div>
 
@@ -563,7 +584,9 @@ function LeadDetail({
             {(lead.activities ?? []).length === 0 ? (
               <div className="mt-6 rounded-xl border border-dashed border-border px-4 py-6 text-center">
                 <Clock className="mx-auto h-4 w-4 text-muted-foreground" />
-                <p className="mt-2 text-sm text-muted-foreground">No activity yet. Log the first touch above.</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  No activity yet. Log the first touch above.
+                </p>
               </div>
             ) : (
               <ol className="mt-5 space-y-4">
@@ -586,23 +609,41 @@ function LeadDetail({
         </div>
 
         <aside className="rounded-2xl border border-border bg-card/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Lead context</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+            Lead context
+          </p>
           <dl className="mt-4 divide-y divide-border">
             <div className="py-3 first:pt-0">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Source</dt>
-              <dd className="mt-1 text-sm font-medium text-foreground">{displaySource(lead.source)}</dd>
+              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                Source
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-foreground">
+                {displaySource(lead.source)}
+              </dd>
             </div>
             <div className="py-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Owner</dt>
-              <dd className="mt-1 text-sm font-medium text-foreground">{lead.assignedTo || "Unassigned"}</dd>
+              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                Owner
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-foreground">
+                {lead.assignedTo || "Unassigned"}
+              </dd>
             </div>
             <div className="py-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Last activity</dt>
-              <dd className="mt-1 text-sm font-medium leading-5 text-foreground">{formatTimestamp(lead.lastActivity)}</dd>
+              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                Last activity
+              </dt>
+              <dd className="mt-1 text-sm font-medium leading-5 text-foreground">
+                {formatTimestamp(lead.lastActivity)}
+              </dd>
             </div>
             <div className="py-3 last:pb-0">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Contact</dt>
-              <dd className="mt-1 break-all text-sm font-medium text-foreground">{lead.email || "No email recorded"}</dd>
+              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                Contact
+              </dt>
+              <dd className="mt-1 break-all text-sm font-medium text-foreground">
+                {lead.email || "No email recorded"}
+              </dd>
             </div>
           </dl>
         </aside>
@@ -618,7 +659,7 @@ export function LeadsWorkbench() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const selected = useMemo(
-    () => (selectedId ? leads.find((lead) => lead.id === selectedId) ?? null : null),
+    () => (selectedId ? (leads.find((lead) => lead.id === selectedId) ?? null) : null),
     [leads, selectedId]
   );
 

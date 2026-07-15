@@ -1,13 +1,14 @@
 # IntegrateWise Enterprise Architecture
+
 ## The Business Operating System Map
 
 > **Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
-> *This document is downstream of the canonical architecture. Refer to the canonical source for current truth.*
+> _This document is downstream of the canonical architecture. Refer to the canonical source for current truth._
 
 **Version:** 1.0.0  
 **Date:** 2026-07-06  
 **Status:** FINAL — The unified map that explains how every specification fits together as one business operating system.  
-**Authority:** Nirmal Prince J (Founder/CEO) + Engineering Team  
+**Authority:** Nirmal Prince J (Founder/CEO) + Engineering Team
 
 ---
 
@@ -26,12 +27,15 @@ If you are a new engineer joining IntegrateWise, read this first. If you are a f
 ### The Three Breakthroughs
 
 #### 1. Human Workbench Is Primary
-> *"Stop Being Human APIs"* — January 2025 insight
+
+> _"Stop Being Human APIs"_ — January 2025 insight
 
 The workbench is not a feature. It is THE product. The AI Twin has its own home (separate, not interrupting). The Continuity Engine owns memory (invisible backbone). Humans do work in the workbench; AI assists without interrupting.
 
 #### 2. Platform Activation Through Frozen Contracts
+
 Eight frozen contracts make IntegrateWise replaceable:
+
 1. PlatformRequest/Response (envelopes)
 2. Capability (atomic work unit)
 3. Entity (what Capability operates on)
@@ -44,27 +48,31 @@ Eight frozen contracts make IntegrateWise replaceable:
 `@integratewise/sdk` makes any frontend functional: a Vite app, a Next.js app, a Replit prototype, an Electron desktop app, a mobile React Native app. Same spine, same capabilities, same governance.
 
 #### 3. The Synthesis: Adaptive Platform
+
 When you combine both:
+
 - **Recovery:** Workbench is human-centric, eight lenses (Sales, CS, Finance, Ops, HR, Exec, Personal, Developer)
 - **Activation:** Those eight lenses become Projections via `iw.workbench.lens()`
 - **Result:** Any frontend using `@integratewise/sdk` becomes an IntegrateWise workbench
 
 ### The One-Liner
+
 > **One JWT. One SSE connection. One Bridge. The Bridge connects to everything else.**
 
 The IntegrateWise Continuity Bridge is a multi-tenant continuity ecosystem that preserves identity, context, memory, governance, and execution across all consumers (humans, AI assistants, apps, tools) through one stable continuity contract. Consumers never hold provider credentials, never import internal topology, and never bypass the governance gate.
 
-**Doctrine:** *Truth you own. AI you rent. Approval in between.*
+**Doctrine:** _Truth you own. AI you rent. Approval in between._
 
 ### The Real Product
 
 Not: "Multi-Model AI Orchestration"  
 Not: "Capability Engine"  
-Not: "Adaptive Spine"  
+Not: "Adaptive Spine"
 
 **Yes:** "Nothing is lost in context."
 
 When Sarah (Sales) works in the web app, then switches to mobile, then hands off to Marcus (CS):
+
 - Marcus sees everything Sarah saw
 - Marcus sees what the Twin observed
 - Marcus knows Sarah's proposals are waiting
@@ -120,26 +128,29 @@ The Enterprise Architecture is organized into **nine execution layers**. Each la
 ---
 
 ### LAYER 1 — BUSINESS
-*The "why" layer. Why does IntegrateWise exist? What does it believe?*
+
+_The "why" layer. Why does IntegrateWise exist? What does it believe?_
 
 #### 1.1 Mission
+
 IntegrateWise is **The Operational Continuity Platform** — the infrastructure layer that preserves context, memory, and governance across every tool, every person, and every AI.
 
 #### 1.2 Vision
+
 > **Nothing important is forgotten.**
 
 When a team uses IntegrateWise, context flows continuously. Decisions are preserved. Institutional knowledge compounds. AI assistants know what the team knows. No one starts from zero.
 
 #### 1.3 Doctrine
 
-| Doctrine | Meaning |
-|---|---|
-| **Truth you own. AI you rent. Approval in between.** | The Spine is the organization's truth. AI proposes. Humans approve. No AI executes without consent. |
-| **Continuity over asking.** | The system never re-asks for context already established. If it's on screen, in the Spine, or inferred from conversation, the Twin knows it. |
-| **One Spine. Many Projections.** | All UI surfaces are views of the same Spine. No duplication. No drift. |
-| **Never reason at intake.** | Data enters raw. Reasoning happens once, in the normalizer, not at every ingestion point. |
-| **No execution without approval.** | Every action is governance-gated. Every approval is audit-logged. |
-| **Tenant isolation is absolute.** | Every query includes `WHERE tenant_id = ?`. Cross-tenant access is a security violation. |
+| Doctrine                                             | Meaning                                                                                                                                      |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Truth you own. AI you rent. Approval in between.** | The Spine is the organization's truth. AI proposes. Humans approve. No AI executes without consent.                                          |
+| **Continuity over asking.**                          | The system never re-asks for context already established. If it's on screen, in the Spine, or inferred from conversation, the Twin knows it. |
+| **One Spine. Many Projections.**                     | All UI surfaces are views of the same Spine. No duplication. No drift.                                                                       |
+| **Never reason at intake.**                          | Data enters raw. Reasoning happens once, in the normalizer, not at every ingestion point.                                                    |
+| **No execution without approval.**                   | Every action is governance-gated. Every approval is audit-logged.                                                                            |
+| **Tenant isolation is absolute.**                    | Every query includes `WHERE tenant_id = ?`. Cross-tenant access is a security violation.                                                     |
 
 #### 1.4 Product Strategy
 
@@ -148,12 +159,13 @@ When a team uses IntegrateWise, context flows continuously. Decisions are preser
 **Promise:** Nothing important is forgotten  
 **Action:** One click to total continuity / The last auth for endless continuity  
 **Proof:** One workbench. Full continuity. Zero context loss.  
-**Philosophy:** Human workbench. Assistive AI. Governed context.  
+**Philosophy:** Human workbench. Assistive AI. Governed context.
 
 **Competitive Frame:** high structure × high intelligence × human-first workbench.  
-*"They connect apps; we connect context."*
+_"They connect apps; we connect context."_
 
 **Anti-Positioning:**
+
 - Not "AI-powered platform" (AI is infrastructure, not the product)
 - Not "no-code automation" (humans do work, AI assists)
 - Not "replace your tools" (we connect them, not replace them)
@@ -224,6 +236,7 @@ Per-Persona Configuration:
 ```
 
 **Example — Maya (Sales × SaaS):**
+
 - Entity vocabulary: Leads, Contacts, Accounts, Opportunities, Deals, Activities, Forecasts
 - KPIs: Pipeline coverage, Win rate, Average deal size, Sales cycle length, Quota attainment
 - Connectors: Salesforce, HubSpot, Slack, Gmail, Calendar, LinkedIn Sales Navigator
@@ -231,6 +244,7 @@ Per-Persona Configuration:
 - Twin grammar: "Terse. Action-oriented. Inline next step. No preamble."
 
 **Example — Sana (CS × Healthcare):**
+
 - Entity vocabulary: Accounts, Contacts, Health Scores, Tickets, Renewals, BAAs, Compliance Flags
 - KPIs: Health score, Renewal rate, Time-to-resolution, NPS, BAA completion rate
 - Connectors: Salesforce, Zendesk, Gainsight, Notion, Slack, CertifyMD
@@ -239,19 +253,20 @@ Per-Persona Configuration:
 
 #### 1.7 Document References (Layer 1)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `INTEGRATED_VISION.md` | Recovery + Activation synthesis | The founding thesis: "Nothing is lost in context." |
-| `CANON.md` | Canonical document index | The map to all other documents. |
-| `PLATFORM_ACTIVATION_FRAMEWORK.md` | How the platform activates per tenant | Onboarding → Spine hydration → first value. |
-| `docs/CANON.md` | Locked decisions (DECISION 18-27) | The constitutional law of the platform. |
-| `packages/config/persona-matrix.json` | 132-variant persona matrix | Determines every tenant's experience. |
-| `ONBOARDING_API_CONTRACT.md` | 7-step onboarding API | The front door to the platform. |
+| Document                              | What It Covers                        | Why It Matters                                     |
+| ------------------------------------- | ------------------------------------- | -------------------------------------------------- |
+| `INTEGRATED_VISION.md`                | Recovery + Activation synthesis       | The founding thesis: "Nothing is lost in context." |
+| `CANON.md`                            | Canonical document index              | The map to all other documents.                    |
+| `PLATFORM_ACTIVATION_FRAMEWORK.md`    | How the platform activates per tenant | Onboarding → Spine hydration → first value.        |
+| `docs/CANON.md`                       | Locked decisions (DECISION 18-27)     | The constitutional law of the platform.            |
+| `packages/config/persona-matrix.json` | 132-variant persona matrix            | Determines every tenant's experience.              |
+| `ONBOARDING_API_CONTRACT.md`          | 7-step onboarding API                 | The front door to the platform.                    |
 
 ---
 
 ### LAYER 2 — EXPERIENCE
-*The "what users see" layer. The Workspace OS, projections, and design system.*
+
+_The "what users see" layer. The Workspace OS, projections, and design system._
 
 #### 2.1 The Workspace OS
 
@@ -313,13 +328,14 @@ Projection Engine:
 
 #### 2.3 The Three Pillars (Frontend Pattern)
 
-| Pillar | File | Purpose | Lines |
-|---|---|---|---|
-| **Projection Manifest** | `lib/projection-manifest.ts` | What can I do? | 435 |
-| **Gateway SDK** | `lib/gateway-sdk.ts` | How do I talk to backend? | 266 |
-| **Design System** | `lib/design-system.ts` | How do I look? | 375 |
+| Pillar                  | File                         | Purpose                   | Lines |
+| ----------------------- | ---------------------------- | ------------------------- | ----- |
+| **Projection Manifest** | `lib/projection-manifest.ts` | What can I do?            | 435   |
+| **Gateway SDK**         | `lib/gateway-sdk.ts`         | How do I talk to backend? | 266   |
+| **Design System**       | `lib/design-system.ts`       | How do I look?            | 375   |
 
 **Example:** Adding a new product (e.g., TAM Analysis) takes one day:
+
 1. Add Projection Manifest → defines navigation, widgets, commands, capabilities
 2. Build UI components using Design System → consistent look and feel
 3. Wire to Gateway SDK → type-safe backend calls
@@ -360,18 +376,19 @@ L4 — Full Continuity / Autonomous Participation
 
 #### 2.5 Document References (Layer 2)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `THREE_PILLARS_ARCHITECTURE.md` | Frontend consolidation pattern | Every frontend gets exactly three things. |
-| `PROJECTION_OS_ARCHITECTURE.md` | Projection Engine design | How capabilities compose into user-facing projections. |
-| `CANONICAL_ARCHITECTURE.md` | How thesis maps to code | PlatformRequest → Capability → Entity → Memory → Proposal → Projection → ToolAction → ProviderAction. |
-| `FEATURE_MAP.md` | Feature inventory | What exists, what's planned, what's retired. |
-| `REPOSITION_MAP.md` | UI repositioning guide | How components map to the new layer model. |
+| Document                        | What It Covers                 | Why It Matters                                                                                        |
+| ------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `THREE_PILLARS_ARCHITECTURE.md` | Frontend consolidation pattern | Every frontend gets exactly three things.                                                             |
+| `PROJECTION_OS_ARCHITECTURE.md` | Projection Engine design       | How capabilities compose into user-facing projections.                                                |
+| `CANONICAL_ARCHITECTURE.md`     | How thesis maps to code        | PlatformRequest → Capability → Entity → Memory → Proposal → Projection → ToolAction → ProviderAction. |
+| `FEATURE_MAP.md`                | Feature inventory              | What exists, what's planned, what's retired.                                                          |
+| `REPOSITION_MAP.md`             | UI repositioning guide         | How components map to the new layer model.                                                            |
 
 ---
 
 ### LAYER 3 — INTELLIGENCE
-*The "how the system thinks" layer. The Continuity Engine, Twin, AI, Memory, Signals, and Knowledge.*
+
+_The "how the system thinks" layer. The Continuity Engine, Twin, AI, Memory, Signals, and Knowledge._
 
 #### 3.1 The Continuity Engine
 
@@ -425,12 +442,12 @@ Context Assembly Pipeline (parallel):
 
 **Per-Persona Twin Grammar:**
 
-| Persona | aiSearch Sources | Conversational History | MCP Search | Engineering Intent? | DO Warm | Learned Profile |
-|---|---|---|---|---|---|---|
-| Maya (Sales) | CRM field schema, deal-stage playbooks | Last 14d chat sessions | SFDC, HubSpot, Slack, Gmail, Calendar | No | Last 10 | "Terse. Action-oriented. Inline next step." |
-| Sana (CS/Health) | BAA playbooks, healthcare compliance notes | Last 21d chat + customer threads | Gainsight, Zendesk, Notion, Slack, CertifyMD | No | Last 10 | "Case-law-style. Cited evidence. High caution near PHI." |
-| Tomás (Eng/Mfg) | Incident-pattern notes, post-mortems | Last 14d chats + Slack on-call | Jira, PagerDuty, GitHub, Datadog | **Yes** | Last 10 | "Tactical. Time-stamped. Action + rollback + verification." |
-| Nadia (HR/ProServ) | Flight-risk playbooks, comp edge patterns | Last 30d (governance-scoped) | Workday, Lattice, survey vendor | No | Last 10 | "High-censorship. Compact. 0.94+ confidence only." |
+| Persona            | aiSearch Sources                           | Conversational History           | MCP Search                                   | Engineering Intent? | DO Warm | Learned Profile                                             |
+| ------------------ | ------------------------------------------ | -------------------------------- | -------------------------------------------- | ------------------- | ------- | ----------------------------------------------------------- |
+| Maya (Sales)       | CRM field schema, deal-stage playbooks     | Last 14d chat sessions           | SFDC, HubSpot, Slack, Gmail, Calendar        | No                  | Last 10 | "Terse. Action-oriented. Inline next step."                 |
+| Sana (CS/Health)   | BAA playbooks, healthcare compliance notes | Last 21d chat + customer threads | Gainsight, Zendesk, Notion, Slack, CertifyMD | No                  | Last 10 | "Case-law-style. Cited evidence. High caution near PHI."    |
+| Tomás (Eng/Mfg)    | Incident-pattern notes, post-mortems       | Last 14d chats + Slack on-call   | Jira, PagerDuty, GitHub, Datadog             | **Yes**             | Last 10 | "Tactical. Time-stamped. Action + rollback + verification." |
+| Nadia (HR/ProServ) | Flight-risk playbooks, comp edge patterns  | Last 30d (governance-scoped)     | Workday, Lattice, survey vendor              | No                  | Last 10 | "High-censorship. Compact. 0.94+ confidence only."          |
 
 **Same Twin engine, persona-shaped hydration, persona-shaped grammar, persona-shaped governance.**
 
@@ -515,20 +532,21 @@ A2A (Agent-to-Agent):
 
 #### 3.6 Document References (Layer 3)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `OODA-ARCHITECTURE.md` | OODA loop operational rhythm | Agents handle uncertainty. Pipelines handle certainty. |
-| `CONTINUITY_BRIDGE_COMPLETE.md` | Memory consolidation + lifecycle | The substrate that makes continuity possible. |
-| `MCP_ADK_SPINE_CACHE_ARCHITECTURE.md` | MCP, ADK, Spine, Cache design | How external AI assistants connect to the Spine. |
-| `CORE_ENGINE_EXCAVATION.md` | Core engine architecture | The reasoning engine beneath the Twin. |
-| `AGENTS.md` | Agent architecture (v3.8.0) | Locked decisions 18–27. The constitutional law. |
-| `AI_AGENT_PROVIDER_ARCHITECTURE.md` | AI/Agent provider abstraction | Swappable AI providers without code changes. |
-| `docs/AI_INTEGRATION.md` | AI integration patterns | How AI services integrate into the platform. |
+| Document                              | What It Covers                   | Why It Matters                                         |
+| ------------------------------------- | -------------------------------- | ------------------------------------------------------ |
+| `OODA-ARCHITECTURE.md`                | OODA loop operational rhythm     | Agents handle uncertainty. Pipelines handle certainty. |
+| `CONTINUITY_BRIDGE_COMPLETE.md`       | Memory consolidation + lifecycle | The substrate that makes continuity possible.          |
+| `MCP_ADK_SPINE_CACHE_ARCHITECTURE.md` | MCP, ADK, Spine, Cache design    | How external AI assistants connect to the Spine.       |
+| `CORE_ENGINE_EXCAVATION.md`           | Core engine architecture         | The reasoning engine beneath the Twin.                 |
+| `AGENTS.md`                           | Agent architecture (v3.8.0)      | Locked decisions 18–27. The constitutional law.        |
+| `AI_AGENT_PROVIDER_ARCHITECTURE.md`   | AI/Agent provider abstraction    | Swappable AI providers without code changes.           |
+| `docs/AI_INTEGRATION.md`              | AI integration patterns          | How AI services integrate into the platform.           |
 
 ---
 
 ### LAYER 4 — EXECUTION
-*The "how work gets done" layer. Capabilities, Workflow, Governance, Integrations, Marketplace, and Plugin Runtime.*
+
+_The "how work gets done" layer. Capabilities, Workflow, Governance, Integrations, Marketplace, and Plugin Runtime._
 
 #### 4.1 The Capability Fabric
 
@@ -548,6 +566,7 @@ Capability Contract:
 ```
 
 **Capability Invocation Surfaces:**
+
 - Workbench (L1) — entity card buttons, list row actions
 - Entity Twin Panel — Accept & act chip → capability invocation
 - Twin chat (L3) — message.actions → capability invocation
@@ -559,20 +578,20 @@ Capability Contract:
 
 #### 4.2 Three Sync Modes
 
-| Mode | Behaviour | Default For |
-|---|---|---|
-| **Soft sync** (write staging) | User acts → Spine written atomically → Connector Hub enqueues downstream → background worker reconciles. User sees result in seconds. Tool sees change when its adapter ticks. | Healthcare compliance, finance audit-trail, HR people records |
-| **Real sync** (write-through) | User acts → Spine written AND source tool called via connector adapter → both succeed → commit logged. Failure triggers rollback + audit. | Daily-use mutations (Sales activities, support tickets, message sends) |
-| **Propose → Approve → Execute** (Twin governance) | Twin proposes → user approves → governance token minted → Spine AND source tool written in same transaction → audit-trail logged. | High-stakes mutations (mark at-risk, change ownership, fire rollback, change comp band) |
+| Mode                                              | Behaviour                                                                                                                                                                      | Default For                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| **Soft sync** (write staging)                     | User acts → Spine written atomically → Connector Hub enqueues downstream → background worker reconciles. User sees result in seconds. Tool sees change when its adapter ticks. | Healthcare compliance, finance audit-trail, HR people records                           |
+| **Real sync** (write-through)                     | User acts → Spine written AND source tool called via connector adapter → both succeed → commit logged. Failure triggers rollback + audit.                                      | Daily-use mutations (Sales activities, support tickets, message sends)                  |
+| **Propose → Approve → Execute** (Twin governance) | Twin proposes → user approves → governance token minted → Spine AND source tool written in same transaction → audit-trail logged.                                              | High-stakes mutations (mark at-risk, change ownership, fire rollback, change comp band) |
 
 **Per-Persona Sync Defaults:**
 
-| Persona | Soft | Real | Propose |
-|---|---|---|---|
-| Sales | SFDC writes | Activity logs | "mark at-risk", "remove from forecast" |
-| CS (Healthcare) | HIPAA-adjacent entities | Routine CS updates | "mark renewal risk" |
-| HR | Comp band updates | Skip-level calendar updates | Any "mark flight risk" |
-| Eng | Sprint status writes | Incident acknowledgment | Rollbacks, post-window deploys |
+| Persona         | Soft                    | Real                        | Propose                                |
+| --------------- | ----------------------- | --------------------------- | -------------------------------------- |
+| Sales           | SFDC writes             | Activity logs               | "mark at-risk", "remove from forecast" |
+| CS (Healthcare) | HIPAA-adjacent entities | Routine CS updates          | "mark renewal risk"                    |
+| HR              | Comp band updates       | Skip-level calendar updates | Any "mark flight risk"                 |
+| Eng             | Sprint status writes    | Incident acknowledgment     | Rollbacks, post-window deploys         |
 
 #### 4.3 The Workflow Engine
 
@@ -603,11 +622,11 @@ External tenant posture: Async Handoff contract only (/api/v1/handoff/outcome, v
 
 **Irreducible Human Agency:**
 
-| Confidence | Posture |
-|---|---|
-| ≥ 0.85 | Auto-approve (low-risk) or surface with one-click approve (medium-risk) |
-| 0.70–0.85 | Surface on My Desk — human reviews |
-| < 0.70 | Discarded |
+| Confidence | Posture                                                                 |
+| ---------- | ----------------------------------------------------------------------- |
+| ≥ 0.85     | Auto-approve (low-risk) or surface with one-click approve (medium-risk) |
+| 0.70–0.85  | Surface on My Desk — human reviews                                      |
+| < 0.70     | Discarded                                                               |
 
 The Twin is a reasoning layer that **proposes**. The human is the **decider**. Approval is mid-process, before execution. Tokens are mint-bound to tenant + action + scope + confidence + sync mode. Audit-trail is mandatory.
 
@@ -655,21 +674,22 @@ Plugin Runtime:
 
 The Website Manager is **the canonical demonstration of cross-tool field fusion** inside one workbench surface. One persona (Lila / Marketing × Retail). One workbench surface. **Five tools' canonical state fused**, governed by the same Twin, capable of one-click inline actions.
 
-| Surface Tile | Composed From |
-|---|---|
-| Total Pages | Sanity / Contentful + WordPress schema |
-| Monthly Visitors | Cloudflare Analytics + Plausible |
-| SEO Health | Ahrefs / Semrush + Search Console |
-| Uptime | StatusCake + Cloudflare health checks |
-| Traffic Chart | GA4 + Plausible + UTM tools |
-| Core Web Vitals | PageSpeed + Search Console |
-| Top Pages | Sanity CMS + GA4 |
-| Recent Edits | Sanity + Ghost + Webflow |
-| Posts List | Notion drafts + Sanity published + Ghost scheduled |
-| Asset Library | ImageKit / DAM / Cloudinary |
-| Campaigns | Marketo / HubSpot + GA4 + Plausible |
+| Surface Tile     | Composed From                                      |
+| ---------------- | -------------------------------------------------- |
+| Total Pages      | Sanity / Contentful + WordPress schema             |
+| Monthly Visitors | Cloudflare Analytics + Plausible                   |
+| SEO Health       | Ahrefs / Semrush + Search Console                  |
+| Uptime           | StatusCake + Cloudflare health checks              |
+| Traffic Chart    | GA4 + Plausible + UTM tools                        |
+| Core Web Vitals  | PageSpeed + Search Console                         |
+| Top Pages        | Sanity CMS + GA4                                   |
+| Recent Edits     | Sanity + Ghost + Webflow                           |
+| Posts List       | Notion drafts + Sanity published + Ghost scheduled |
+| Asset Library    | ImageKit / DAM / Cloudinary                        |
+| Campaigns        | Marketo / HubSpot + GA4 + Plausible                |
 
 **The `schedule_blog_post` Capability — Composed Invocation:**
+
 1. Read inputs across Notion, ImageKit, Buffer, HubSpot, Plausible
 2. Brand compliance check — Twin compares draft to brand voice playbook
 3. Brand gate failure? → Twin flags diff. User approves or bypasses.
@@ -682,19 +702,20 @@ The Website Manager is **the canonical demonstration of cross-tool field fusion*
 
 #### 4.8 Document References (Layer 4)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `CAPABILITY_RESOLVER_PATTERN.md` | Capability resolution pattern | How capabilities are discovered, validated, and executed. |
-| `ONE_CONNECTOR_ARCHITECTURE.md` | One Single Connector design | The central nervous system of the platform. |
-| `AUTH_CONNECTOR_INTEGRATION.md` | Auth ↔ Connector integration | Identity → Approval → Connection → Full Access. |
-| `PLATFORM_DELIVERY.md` | Platform delivery framework | How capabilities are packaged and delivered. |
-| `FINAL_E2E_SYSTEM.md` | End-to-end system specification | The complete physical topology (§1–27). |
-| `WIRING_ROADMAP.md` | Service wiring roadmap | How the 26 services connect to each other. |
+| Document                         | What It Covers                  | Why It Matters                                            |
+| -------------------------------- | ------------------------------- | --------------------------------------------------------- |
+| `CAPABILITY_RESOLVER_PATTERN.md` | Capability resolution pattern   | How capabilities are discovered, validated, and executed. |
+| `ONE_CONNECTOR_ARCHITECTURE.md`  | One Single Connector design     | The central nervous system of the platform.               |
+| `AUTH_CONNECTOR_INTEGRATION.md`  | Auth ↔ Connector integration    | Identity → Approval → Connection → Full Access.           |
+| `PLATFORM_DELIVERY.md`           | Platform delivery framework     | How capabilities are packaged and delivered.              |
+| `FINAL_E2E_SYSTEM.md`            | End-to-end system specification | The complete physical topology (§1–27).                   |
+| `WIRING_ROADMAP.md`              | Service wiring roadmap          | How the 26 services connect to each other.                |
 
 ---
 
 ### LAYER 5 — DATA
-*The "what the system knows" layer. The Pipeline, Operational Spine, Ontology, Timeline, Evidence, and Audit.*
+
+_The "what the system knows" layer. The Pipeline, Operational Spine, Ontology, Timeline, Evidence, and Audit._
 
 #### 5.1 The Data Pipeline (8-Stage Normalizer)
 
@@ -805,18 +826,19 @@ Rule: Audit write failure stops the sync. No silent drops.
 
 #### 5.5 Document References (Layer 5)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `SPINE_CONNECTION_POOL_ARCHITECTURE.md` | Spine connection pool design | How the Spine handles concurrent access. |
-| `UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md` | Universal connection pool | Connection management across all services. |
-| `MCP_ADK_SPINE_CACHE_ARCHITECTURE.md` | MCP, ADK, Spine, Cache | The four pillars of the data layer. |
-| `CANONICAL_STATE.md` | Canonical state implementation | How the Spine maintains canonical truth. |
-| `BACKEND_CONSOLIDATION_v1.0.md` | Backend consolidation | How the 28 workers consolidate into the Spine. |
+| Document                                    | What It Covers                 | Why It Matters                                 |
+| ------------------------------------------- | ------------------------------ | ---------------------------------------------- |
+| `SPINE_CONNECTION_POOL_ARCHITECTURE.md`     | Spine connection pool design   | How the Spine handles concurrent access.       |
+| `UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md` | Universal connection pool      | Connection management across all services.     |
+| `MCP_ADK_SPINE_CACHE_ARCHITECTURE.md`       | MCP, ADK, Spine, Cache         | The four pillars of the data layer.            |
+| `CANONICAL_STATE.md`                        | Canonical state implementation | How the Spine maintains canonical truth.       |
+| `BACKEND_CONSOLIDATION_v1.0.md`             | Backend consolidation          | How the 28 workers consolidate into the Spine. |
 
 ---
 
 ### LAYER 6 — PLATFORM
-*The "how the system runs" layer. Identity, Billing, Deployment, Security, Observability, SDKs, APIs, Testing, and Lifecycle.*
+
+_The "how the system runs" layer. Identity, Billing, Deployment, Security, Observability, SDKs, APIs, Testing, and Lifecycle._
 
 #### 6.1 Identity & Access
 
@@ -962,43 +984,44 @@ Lifecycle Management:
 
 #### 6.8 Document References (Layer 6)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `GO_LIVE_DEPLOYMENT_GUIDE.md` | Production deployment guide | The checklist before going live. |
-| `DEPLOYMENT_ANALYSIS_FULL.md` | Full deployment analysis | Infrastructure requirements and costs. |
-| `DEPLOYMENT_FIX.md` | Deployment fixes | Known issues and their fixes. |
-| `DEPLOYMENT_SUMMARY.md` | Deployment summary | High-level deployment overview. |
-| `PROJECT_STATUS_AND_DEPLOYMENT.md` | Status + deployment tracking | Current status of all deployments. |
-| `VERCEL_DEPLOYMENT_STATUS.md` | Vercel-specific status | (Historical — Vercel retired by DECISION 22) |
-| `REPO_CLEANUP_AUDIT.md` | Repository cleanup audit | What was cleaned, what remains. |
-| `REPO_STATE_AUDIT.md` | Repository state audit | Current state of the monorepo. |
+| Document                           | What It Covers               | Why It Matters                               |
+| ---------------------------------- | ---------------------------- | -------------------------------------------- |
+| `GO_LIVE_DEPLOYMENT_GUIDE.md`      | Production deployment guide  | The checklist before going live.             |
+| `DEPLOYMENT_ANALYSIS_FULL.md`      | Full deployment analysis     | Infrastructure requirements and costs.       |
+| `DEPLOYMENT_FIX.md`                | Deployment fixes             | Known issues and their fixes.                |
+| `DEPLOYMENT_SUMMARY.md`            | Deployment summary           | High-level deployment overview.              |
+| `PROJECT_STATUS_AND_DEPLOYMENT.md` | Status + deployment tracking | Current status of all deployments.           |
+| `VERCEL_DEPLOYMENT_STATUS.md`      | Vercel-specific status       | (Historical — Vercel retired by DECISION 22) |
+| `REPO_CLEANUP_AUDIT.md`            | Repository cleanup audit     | What was cleaned, what remains.              |
+| `REPO_STATE_AUDIT.md`              | Repository state audit       | Current state of the monorepo.               |
 
 ---
 
 ### LAYER 7 — INFRASTRUCTURE
-*The "where it runs" layer. Cloudflare-native services.*
+
+_The "where it runs" layer. Cloudflare-native services._
 
 #### 7.1 The 0–16 Stack (Physical Implementation)
 
-| # | Layer | Physical Services | Data / Storage |
-|---|---|---|---|
-| 0 | **Tenant Lifecycle** | tenants, loader, admin | D1 tenants table, tenant_spine_config |
-| 1 | **Customer Ecosystem** | connector, connector-sync, agent-registry | Nango tokens (vault), connectors table |
-| 2 | **Surface Layer** | apps/web (Vite), apps/mcp-server | Cloudflare Pages, R2 assets |
-| 3 | **Gateway Layer** | gateway | N/A — pure routing |
-| 4 | **Identity & Organization** | tenants (SSO, RBAC) | D1 rbac_roles, rbac_permissions |
-| 5 | **Continuity Bridge** | connector-sync, normalizer, mcp-connector, webhook-ingress | D1 sync_jobs, normalizer_state, KV Discovery cache |
-| 6 | **Adaptive Spine** | pipeline | D1 (entities, relationships, SSOC), spine_audit_log |
-| 7 | **Context Assembly** | intelligence, knowledge | Vectorize (embeddings), AI Search (semantic), KV context cache |
-| 8 | **Shared Memory** | continuity, hermes | D1 memory (active/staging/archived), KV memory decay |
-| 9 | **Capability Engine** | iw-agent-runtime, think | OpenRouter API (gpt-5-mini default), KV model config |
-| 10 | **Governance Layer** | govern | D1 governance_audit_log, action_proposals |
-| 11 | **Capability Runtime** | hermes, workflow, act, mcp-connector | Durable Objects (stateful), Queues (ACT_QUEUE, PIPELINE_QUEUE) |
-| 12 | **Projection Registry** | l2, store | D1 projections, projection_registry |
-| 13 | **Registry Layer** | agent-registry, intelligence (catalog) | D1 capability_registry, endpoint_registry, KV registry cache |
-| 14 | **Continuity Engine** | continuity, twin-orchestrator | D1 continuity_graph, KV session handoffs |
-| 15 | **Data & Infrastructure** | telemetry, folder-watcher | D1 audit_logs, R2 (telemetry blobs), Workers Analytics |
-| 16 | **Endpoint Registry** | gateway (serves), intelligence (updates) | KV + D1 endpoint_registry (living API contract) |
+| #   | Layer                       | Physical Services                                          | Data / Storage                                                 |
+| --- | --------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
+| 0   | **Tenant Lifecycle**        | tenants, loader, admin                                     | D1 tenants table, tenant_spine_config                          |
+| 1   | **Customer Ecosystem**      | connector, connector-sync, agent-registry                  | Nango tokens (vault), connectors table                         |
+| 2   | **Surface Layer**           | apps/web (Vite), apps/mcp-server                           | Cloudflare Pages, R2 assets                                    |
+| 3   | **Gateway Layer**           | gateway                                                    | N/A — pure routing                                             |
+| 4   | **Identity & Organization** | tenants (SSO, RBAC)                                        | D1 rbac_roles, rbac_permissions                                |
+| 5   | **Continuity Bridge**       | connector-sync, normalizer, mcp-connector, webhook-ingress | D1 sync_jobs, normalizer_state, KV Discovery cache             |
+| 6   | **Adaptive Spine**          | pipeline                                                   | D1 (entities, relationships, SSOC), spine_audit_log            |
+| 7   | **Context Assembly**        | intelligence, knowledge                                    | Vectorize (embeddings), AI Search (semantic), KV context cache |
+| 8   | **Shared Memory**           | continuity, hermes                                         | D1 memory (active/staging/archived), KV memory decay           |
+| 9   | **Capability Engine**       | iw-agent-runtime, think                                    | OpenRouter API (gpt-5-mini default), KV model config           |
+| 10  | **Governance Layer**        | govern                                                     | D1 governance_audit_log, action_proposals                      |
+| 11  | **Capability Runtime**      | hermes, workflow, act, mcp-connector                       | Durable Objects (stateful), Queues (ACT_QUEUE, PIPELINE_QUEUE) |
+| 12  | **Projection Registry**     | l2, store                                                  | D1 projections, projection_registry                            |
+| 13  | **Registry Layer**          | agent-registry, intelligence (catalog)                     | D1 capability_registry, endpoint_registry, KV registry cache   |
+| 14  | **Continuity Engine**       | continuity, twin-orchestrator                              | D1 continuity_graph, KV session handoffs                       |
+| 15  | **Data & Infrastructure**   | telemetry, folder-watcher                                  | D1 audit_logs, R2 (telemetry blobs), Workers Analytics         |
+| 16  | **Endpoint Registry**       | gateway (serves), intelligence (updates)                   | KV + D1 endpoint_registry (living API contract)                |
 
 #### 7.2 Service Topology (26 Workers)
 
@@ -1051,21 +1074,22 @@ Compliance: Audit & lineage, retention, field-level security, encryption, tenant
 
 #### 7.4 Document References (Layer 7)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `SYSTEM_ARCHITECTURE.md` | System architecture (v3.8.0) | The complete 28-worker architecture (historical snapshot). |
-| `ARCHITECTURE_DIAGRAMS.md` | Architecture diagrams | Visual diagrams of the system topology. |
-| `ARCHITECTURE_VISUALIZATION_COMPLETE.md` | Visualization complete | The visual architecture is locked. |
-| `DIAGRAM_VERIFICATION.md` | Diagram verification | Verified diagrams against code. |
-| `ARCHITECTURE_REFERENCE.md` | Architecture reference | Quick reference for all architecture decisions. |
-| `FINAL_E2E_SYSTEM.md` | End-to-end system (§1–27) | The most comprehensive technical specification. |
-| `PIN_DISCOVERY_AND_WIRING_MAP.md` | PIN discovery + wiring map | How service bindings connect. |
-| `REPOSITORY_ALIGNMENT.md` | Repository alignment | How code maps to architecture. |
+| Document                                 | What It Covers               | Why It Matters                                             |
+| ---------------------------------------- | ---------------------------- | ---------------------------------------------------------- |
+| `SYSTEM_ARCHITECTURE.md`                 | System architecture (v3.8.0) | The complete 28-worker architecture (historical snapshot). |
+| `ARCHITECTURE_DIAGRAMS.md`               | Architecture diagrams        | Visual diagrams of the system topology.                    |
+| `ARCHITECTURE_VISUALIZATION_COMPLETE.md` | Visualization complete       | The visual architecture is locked.                         |
+| `DIAGRAM_VERIFICATION.md`                | Diagram verification         | Verified diagrams against code.                            |
+| `ARCHITECTURE_REFERENCE.md`              | Architecture reference       | Quick reference for all architecture decisions.            |
+| `FINAL_E2E_SYSTEM.md`                    | End-to-end system (§1–27)    | The most comprehensive technical specification.            |
+| `PIN_DISCOVERY_AND_WIRING_MAP.md`        | PIN discovery + wiring map   | How service bindings connect.                              |
+| `REPOSITORY_ALIGNMENT.md`                | Repository alignment         | How code maps to architecture.                             |
 
 ---
 
 ### LAYER 8 — OPERATIONS
-*The "how we keep it running" layer. CI/CD, monitoring, security, compliance, and incident response.*
+
+_The "how we keep it running" layer. CI/CD, monitoring, security, compliance, and incident response._
 
 #### 8.1 CI/CD
 
@@ -1131,20 +1155,21 @@ Disaster Recovery:
 
 #### 8.5 Document References (Layer 8)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `docs/operations/` | Operations documentation | Deployment, monitoring, incident response runbooks. |
-| `FOLDER_MONITOR_SETUP.md` | Folder monitor setup | Local filesystem monitoring bridge. |
-| `QUICKSTART_PREVIEW_AND_TESTS.md` | Quickstart + tests | How to get started and run tests. |
-| `HANDOFF_ACCEPTANCE.md` | Handoff acceptance criteria | What "done" means for each phase. |
-| `CUSTOMER_ZERO_LAUNCH.md` | Customer Zero launch plan | The first real tenant's journey. |
-| `RECOVERY_PLAN_EXECUTIVE_SUMMARY.md` | Recovery plan | How to recover from critical failures. |
-| `INTEGRATEWISE_RECOVERY_PLAN.md` | Full recovery plan | Detailed recovery procedures. |
+| Document                             | What It Covers              | Why It Matters                                      |
+| ------------------------------------ | --------------------------- | --------------------------------------------------- |
+| `docs/operations/`                   | Operations documentation    | Deployment, monitoring, incident response runbooks. |
+| `FOLDER_MONITOR_SETUP.md`            | Folder monitor setup        | Local filesystem monitoring bridge.                 |
+| `QUICKSTART_PREVIEW_AND_TESTS.md`    | Quickstart + tests          | How to get started and run tests.                   |
+| `HANDOFF_ACCEPTANCE.md`              | Handoff acceptance criteria | What "done" means for each phase.                   |
+| `CUSTOMER_ZERO_LAUNCH.md`            | Customer Zero launch plan   | The first real tenant's journey.                    |
+| `RECOVERY_PLAN_EXECUTIVE_SUMMARY.md` | Recovery plan               | How to recover from critical failures.              |
+| `INTEGRATEWISE_RECOVERY_PLAN.md`     | Full recovery plan          | Detailed recovery procedures.                       |
 
 ---
 
 ### LAYER 9 — EVOLUTION
-*The "how we change" layer. Testing, lifecycle management, versioning, and controlled evolution.*
+
+_The "how we change" layer. Testing, lifecycle management, versioning, and controlled evolution._
 
 #### 9.1 Testing Architecture
 
@@ -1229,18 +1254,18 @@ The next HITL cycle benefits from this learning. The platform adapts to the user
 
 #### 9.5 Document References (Layer 9)
 
-| Document | What It Covers | Why It Matters |
-|---|---|---|
-| `PHASE_1_COMPLETE.md` | Phase 1 completion | What was delivered in phase 1. |
-| `PHASE_1_EXECUTION.md` | Phase 1 execution | How phase 1 was executed. |
-| `PHASE_2A_COMPLETE.md` | Phase 2A completion | Projection Engine + Gateway SDK. |
-| `PHASE_2C_COMPLETE.md` | Phase 2C completion | Continuity Bridge + Memory. |
-| `PLATFORM_ACTIVATION_FRAMEWORK.md` | Platform activation | How the platform evolves per tenant. |
-| `CLEANUP_SUMMARY.md` | Cleanup summary | What was cleaned up and why. |
-| `MERGE_SUMMARY_FROM_MAIN.md` | Merge summary | How the main branch was consolidated. |
-| `INTEGRATION_REMOVAL_PLAN.md` | Integration removal | What integrations were removed and why. |
-| `PRODUCT_MAPPING_RECOVERY.md` | Product mapping recovery | How product features map to capabilities. |
-| `REPOSITORY_SUMMARY.md` | Repository summary | High-level repository overview. |
+| Document                           | What It Covers           | Why It Matters                            |
+| ---------------------------------- | ------------------------ | ----------------------------------------- |
+| `PHASE_1_COMPLETE.md`              | Phase 1 completion       | What was delivered in phase 1.            |
+| `PHASE_1_EXECUTION.md`             | Phase 1 execution        | How phase 1 was executed.                 |
+| `PHASE_2A_COMPLETE.md`             | Phase 2A completion      | Projection Engine + Gateway SDK.          |
+| `PHASE_2C_COMPLETE.md`             | Phase 2C completion      | Continuity Bridge + Memory.               |
+| `PLATFORM_ACTIVATION_FRAMEWORK.md` | Platform activation      | How the platform evolves per tenant.      |
+| `CLEANUP_SUMMARY.md`               | Cleanup summary          | What was cleaned up and why.              |
+| `MERGE_SUMMARY_FROM_MAIN.md`       | Merge summary            | How the main branch was consolidated.     |
+| `INTEGRATION_REMOVAL_PLAN.md`      | Integration removal      | What integrations were removed and why.   |
+| `PRODUCT_MAPPING_RECOVERY.md`      | Product mapping recovery | How product features map to capabilities. |
+| `REPOSITORY_SUMMARY.md`            | Repository summary       | High-level repository overview.           |
 
 ---
 
@@ -1394,6 +1419,7 @@ This is the complete user journey, traced through all 9 layers. Follow Maya (Sal
 ```
 
 **Result:** Maya closed a deal faster because the system:
+
 1. **Observed** her data without her asking
 2. **Oriented** the signal into a meaningful insight
 3. **Decided** to propose a specific action with evidence
@@ -1511,91 +1537,91 @@ This section maps every architecture document to the layer it serves and the que
 
 ### Business Layer (Layer 1) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 1 | `INTEGRATED_VISION.md` | Why does IntegrateWise exist? | "Nothing is lost in context." |
-| 2 | `CANON.md` | What is the canonical truth? | Document index, locked decisions |
-| 3 | `PLATFORM_ACTIVATION_FRAMEWORK.md` | How does the platform activate? | Onboarding → hydration → value |
-| 4 | `ONBOARDING_API_CONTRACT.md` | How do users onboard? | 7-step wizard, persona matrix |
-| 5 | `packages/config/persona-matrix.json` | Who are the users? | 12 × 11 = 132 persona variants |
+| #   | Document                              | Question It Answers             | Key Decisions                    |
+| --- | ------------------------------------- | ------------------------------- | -------------------------------- |
+| 1   | `INTEGRATED_VISION.md`                | Why does IntegrateWise exist?   | "Nothing is lost in context."    |
+| 2   | `CANON.md`                            | What is the canonical truth?    | Document index, locked decisions |
+| 3   | `PLATFORM_ACTIVATION_FRAMEWORK.md`    | How does the platform activate? | Onboarding → hydration → value   |
+| 4   | `ONBOARDING_API_CONTRACT.md`          | How do users onboard?           | 7-step wizard, persona matrix    |
+| 5   | `packages/config/persona-matrix.json` | Who are the users?              | 12 × 11 = 132 persona variants   |
 
 ### Experience Layer (Layer 2) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 6 | `THREE_PILLARS_ARCHITECTURE.md` | How do frontends work? | Manifest + SDK + Design System |
-| 7 | `PROJECTION_OS_ARCHITECTURE.md` | How are projections built? | FacadeRegistry, 8 lens types |
-| 8 | `CANONICAL_ARCHITECTURE.md` | How does thesis map to code? | Frozen contracts, capability-first |
-| 9 | `FEATURE_MAP.md` | What features exist? | Feature inventory, roadmap |
-| 10 | `REPOSITION_MAP.md` | How do components map to layers? | UI layer model |
+| #   | Document                        | Question It Answers              | Key Decisions                      |
+| --- | ------------------------------- | -------------------------------- | ---------------------------------- |
+| 6   | `THREE_PILLARS_ARCHITECTURE.md` | How do frontends work?           | Manifest + SDK + Design System     |
+| 7   | `PROJECTION_OS_ARCHITECTURE.md` | How are projections built?       | FacadeRegistry, 8 lens types       |
+| 8   | `CANONICAL_ARCHITECTURE.md`     | How does thesis map to code?     | Frozen contracts, capability-first |
+| 9   | `FEATURE_MAP.md`                | What features exist?             | Feature inventory, roadmap         |
+| 10  | `REPOSITION_MAP.md`             | How do components map to layers? | UI layer model                     |
 
 ### Intelligence Layer (Layer 3) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 11 | `OODA-ARCHITECTURE.md` | How does the system think? | OODA loop, agents vs pipelines |
-| 12 | `CONTINUITY_BRIDGE_COMPLETE.md` | How does memory work? | 7-stage lifecycle, continuity substrate |
-| 13 | `MCP_ADK_SPINE_CACHE_ARCHITECTURE.md` | How do AI assistants connect? | MCP pools, ADK runtime, Spine cache |
-| 14 | `CORE_ENGINE_EXCAVATION.md` | What is the core engine? | Reasoning engine, signal generation |
-| 15 | `AGENTS.md` | What are the agents? | v3.8.0, locked decisions 18–27 |
-| 16 | `AI_AGENT_PROVIDER_ARCHITECTURE.md` | How is AI swappable? | 24 provider combinations |
-| 17 | `docs/AI_INTEGRATION.md` | How does AI integrate? | AI integration patterns |
+| #   | Document                              | Question It Answers           | Key Decisions                           |
+| --- | ------------------------------------- | ----------------------------- | --------------------------------------- |
+| 11  | `OODA-ARCHITECTURE.md`                | How does the system think?    | OODA loop, agents vs pipelines          |
+| 12  | `CONTINUITY_BRIDGE_COMPLETE.md`       | How does memory work?         | 7-stage lifecycle, continuity substrate |
+| 13  | `MCP_ADK_SPINE_CACHE_ARCHITECTURE.md` | How do AI assistants connect? | MCP pools, ADK runtime, Spine cache     |
+| 14  | `CORE_ENGINE_EXCAVATION.md`           | What is the core engine?      | Reasoning engine, signal generation     |
+| 15  | `AGENTS.md`                           | What are the agents?          | v3.8.0, locked decisions 18–27          |
+| 16  | `AI_AGENT_PROVIDER_ARCHITECTURE.md`   | How is AI swappable?          | 24 provider combinations                |
+| 17  | `docs/AI_INTEGRATION.md`              | How does AI integrate?        | AI integration patterns                 |
 
 ### Execution Layer (Layer 4) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 18 | `CAPABILITY_RESOLVER_PATTERN.md` | How are capabilities resolved? | Discovery, validation, execution |
-| 19 | `ONE_CONNECTOR_ARCHITECTURE.md` | What is the central connector? | One Single Connector, Spine API |
-| 20 | `AUTH_CONNECTOR_INTEGRATION.md` | How does auth connect? | Identity → Approval → Connection |
-| 21 | `PLATFORM_DELIVERY.md` | How is the platform delivered? | Capability packaging, deployment |
-| 22 | `FINAL_E2E_SYSTEM.md` | How does the full system work? | 26 services, 0-16 stack, §1-27 |
-| 23 | `WIRING_ROADMAP.md` | How do services connect? | Service binding map, wiring plan |
+| #   | Document                         | Question It Answers            | Key Decisions                    |
+| --- | -------------------------------- | ------------------------------ | -------------------------------- |
+| 18  | `CAPABILITY_RESOLVER_PATTERN.md` | How are capabilities resolved? | Discovery, validation, execution |
+| 19  | `ONE_CONNECTOR_ARCHITECTURE.md`  | What is the central connector? | One Single Connector, Spine API  |
+| 20  | `AUTH_CONNECTOR_INTEGRATION.md`  | How does auth connect?         | Identity → Approval → Connection |
+| 21  | `PLATFORM_DELIVERY.md`           | How is the platform delivered? | Capability packaging, deployment |
+| 22  | `FINAL_E2E_SYSTEM.md`            | How does the full system work? | 26 services, 0-16 stack, §1-27   |
+| 23  | `WIRING_ROADMAP.md`              | How do services connect?       | Service binding map, wiring plan |
 
 ### Data Layer (Layer 5) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 24 | `SPINE_CONNECTION_POOL_ARCHITECTURE.md` | How does the Spine handle load? | Connection pool, partitioning |
-| 25 | `UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md` | How do all connections work? | Universal pool, failover |
-| 26 | `CANONICAL_STATE.md` | What is the canonical state? | Implementation status vs thesis |
-| 27 | `BACKEND_CONSOLIDATION_v1.0.md` | How was the backend consolidated? | 28 workers → unified mesh |
+| #   | Document                                    | Question It Answers               | Key Decisions                   |
+| --- | ------------------------------------------- | --------------------------------- | ------------------------------- |
+| 24  | `SPINE_CONNECTION_POOL_ARCHITECTURE.md`     | How does the Spine handle load?   | Connection pool, partitioning   |
+| 25  | `UNIVERSAL_CONNECTION_POOL_ARCHITECTURE.md` | How do all connections work?      | Universal pool, failover        |
+| 26  | `CANONICAL_STATE.md`                        | What is the canonical state?      | Implementation status vs thesis |
+| 27  | `BACKEND_CONSOLIDATION_v1.0.md`             | How was the backend consolidated? | 28 workers → unified mesh       |
 
 ### Platform Layer (Layer 6) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 28 | `GO_LIVE_DEPLOYMENT_GUIDE.md` | How do we go live? | Production checklist |
-| 29 | `DEPLOYMENT_ANALYSIS_FULL.md` | What infrastructure is needed? | Requirements, costs |
-| 30 | `PROJECT_STATUS_AND_DEPLOYMENT.md` | What is the current status? | Status tracking |
-| 31 | `REPO_CLEANUP_AUDIT.md` | What was cleaned up? | Cleanup decisions |
-| 32 | `REPO_STATE_AUDIT.md` | What is the repo state? | Current monorepo state |
+| #   | Document                           | Question It Answers            | Key Decisions          |
+| --- | ---------------------------------- | ------------------------------ | ---------------------- |
+| 28  | `GO_LIVE_DEPLOYMENT_GUIDE.md`      | How do we go live?             | Production checklist   |
+| 29  | `DEPLOYMENT_ANALYSIS_FULL.md`      | What infrastructure is needed? | Requirements, costs    |
+| 30  | `PROJECT_STATUS_AND_DEPLOYMENT.md` | What is the current status?    | Status tracking        |
+| 31  | `REPO_CLEANUP_AUDIT.md`            | What was cleaned up?           | Cleanup decisions      |
+| 32  | `REPO_STATE_AUDIT.md`              | What is the repo state?        | Current monorepo state |
 
 ### Infrastructure Layer (Layer 7) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 33 | `SYSTEM_ARCHITECTURE.md` | What is the system architecture? | 28 workers, 3-spine lifecycle |
-| 34 | `ARCHITECTURE_DIAGRAMS.md` | What does the system look like? | Visual diagrams |
-| 35 | `FINAL_E2E_SYSTEM.md` | What is the complete spec? | §1-27, most comprehensive doc |
+| #   | Document                   | Question It Answers              | Key Decisions                 |
+| --- | -------------------------- | -------------------------------- | ----------------------------- |
+| 33  | `SYSTEM_ARCHITECTURE.md`   | What is the system architecture? | 28 workers, 3-spine lifecycle |
+| 34  | `ARCHITECTURE_DIAGRAMS.md` | What does the system look like?  | Visual diagrams               |
+| 35  | `FINAL_E2E_SYSTEM.md`      | What is the complete spec?       | §1-27, most comprehensive doc |
 
 ### Operations Layer (Layer 8) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 36 | `CUSTOMER_ZERO_LAUNCH.md` | How do we launch to first customer? | Customer Zero plan |
-| 37 | `RECOVERY_PLAN_EXECUTIVE_SUMMARY.md` | How do we recover from failures? | Recovery procedures |
-| 38 | `HANDOFF_ACCEPTANCE.md` | What is "done"? | Acceptance criteria |
+| #   | Document                             | Question It Answers                 | Key Decisions       |
+| --- | ------------------------------------ | ----------------------------------- | ------------------- |
+| 36  | `CUSTOMER_ZERO_LAUNCH.md`            | How do we launch to first customer? | Customer Zero plan  |
+| 37  | `RECOVERY_PLAN_EXECUTIVE_SUMMARY.md` | How do we recover from failures?    | Recovery procedures |
+| 38  | `HANDOFF_ACCEPTANCE.md`              | What is "done"?                     | Acceptance criteria |
 
 ### Evolution Layer (Layer 9) Documents
 
-| # | Document | Question It Answers | Key Decisions |
-|---|----------|---------------------|---------------|
-| 39 | `PHASE_1_COMPLETE.md` | What was phase 1? | Phase 1 deliverables |
-| 40 | `PHASE_2A_COMPLETE.md` | What was phase 2A? | Projection Engine + Gateway SDK |
-| 41 | `PHASE_2C_COMPLETE.md` | What was phase 2C? | Continuity Bridge + Memory |
-| 42 | `PLATFORM_ACTIVATION_FRAMEWORK.md` | How does the platform evolve? | Activation per tenant |
-| 43 | `PRODUCT_MAPPING_RECOVERY.md` | How do features map? | Feature → capability mapping |
+| #   | Document                           | Question It Answers           | Key Decisions                   |
+| --- | ---------------------------------- | ----------------------------- | ------------------------------- |
+| 39  | `PHASE_1_COMPLETE.md`              | What was phase 1?             | Phase 1 deliverables            |
+| 40  | `PHASE_2A_COMPLETE.md`             | What was phase 2A?            | Projection Engine + Gateway SDK |
+| 41  | `PHASE_2C_COMPLETE.md`             | What was phase 2C?            | Continuity Bridge + Memory      |
+| 42  | `PLATFORM_ACTIVATION_FRAMEWORK.md` | How does the platform evolve? | Activation per tenant           |
+| 43  | `PRODUCT_MAPPING_RECOVERY.md`      | How do features map?          | Feature → capability mapping    |
 
 ---
 
@@ -1616,20 +1642,20 @@ This section maps every architecture document to the layer it serves and the que
 
 ## Appendix: Document Authority & Versioning
 
-| Field | Value |
-|---|---|
-| **Document** | IntegrateWise Enterprise Architecture |
-| **Version** | 1.0.0 |
-| **Date** | 2026-07-06 |
-| **Status** | FINAL |
-| **Authority** | Nirmal Prince J (Founder/CEO) + Engineering Team |
-| **Scope** | 9-layer enterprise architecture, 5 core engines, 3 foundational assets, 43 referenced documents |
-| **Supersedes** | All previous "Platform Architecture" documents (those are the territory; this is the map) |
-| **Next Review** | Quarterly or after major architectural decisions (DECISION 28+) |
-| **Repository** | https://github.com/NirmalPrinceJ/integratewise-live |
-| **Product** | IW Continuity Bridge |
-| **Category** | The Operational Continuity Platform |
+| Field           | Value                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| **Document**    | IntegrateWise Enterprise Architecture                                                           |
+| **Version**     | 1.0.0                                                                                           |
+| **Date**        | 2026-07-06                                                                                      |
+| **Status**      | FINAL                                                                                           |
+| **Authority**   | Nirmal Prince J (Founder/CEO) + Engineering Team                                                |
+| **Scope**       | 9-layer enterprise architecture, 5 core engines, 3 foundational assets, 43 referenced documents |
+| **Supersedes**  | All previous "Platform Architecture" documents (those are the territory; this is the map)       |
+| **Next Review** | Quarterly or after major architectural decisions (DECISION 28+)                                 |
+| **Repository**  | https://github.com/NirmalPrinceJ/integratewise-live                                             |
+| **Product**     | IW Continuity Bridge                                                                            |
+| **Category**    | The Operational Continuity Platform                                                             |
 
 ---
 
-*This document is the map. The 43 architecture documents are the territory. The code is the ground truth. When they disagree, the code wins — and this document is updated.*
+_This document is the map. The 43 architecture documents are the territory. The code is the ground truth. When they disagree, the code wins — and this document is updated._

@@ -75,7 +75,12 @@ export function MemoryVisibilityControls({ tenantId, domain }: Props) {
       ) : (
         <table>
           <thead>
-            <tr><th>Title</th><th>Domain</th><th>Visibility</th><th>Actions</th></tr>
+            <tr>
+              <th>Title</th>
+              <th>Domain</th>
+              <th>Visibility</th>
+              <th>Actions</th>
+            </tr>
           </thead>
           <tbody>
             {items.map((item) => (

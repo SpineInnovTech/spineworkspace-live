@@ -12,7 +12,7 @@ import {
   Department,
   AuditEntry,
   AuditEventType,
-} from './types';
+} from "./types";
 
 export class GovernanceEngine {
   private policies: Map<string, ApprovalPolicy> = new Map();
@@ -38,7 +38,7 @@ export class GovernanceEngine {
         canProceed: false,
         requiresApproval: false,
         riskScore: 0,
-        riskFactors: ['Insufficient role permissions'],
+        riskFactors: ["Insufficient role permissions"],
         confidenceScore: 0,
         reasoning: `User role ${context.requesterRole} cannot execute this capability`,
       };
@@ -54,7 +54,7 @@ export class GovernanceEngine {
         riskScore: 0,
         riskFactors: [],
         confidenceScore: context.approvalRequest?.riskAssessment.aiConfidence || 0.8,
-        reasoning: 'No approval policies apply. RBAC check passed.',
+        reasoning: "No approval policies apply. RBAC check passed.",
       };
     }
 
@@ -64,8 +64,8 @@ export class GovernanceEngine {
         // Check if auto-approval criteria met
         const autoApprove = this.checkAutoApproveCriteria(context, policy);
         if (autoApprove) {
-          this.auditLog('approval_granted', context, {
-            type: 'auto',
+          this.auditLog("approval_granted", context, {
+            type: "auto",
             policyId: policy.id,
           });
           return {
@@ -100,9 +100,9 @@ export class GovernanceEngine {
       canProceed: false,
       requiresApproval: true,
       riskScore: context.approvalRequest?.riskAssessment.score || 50,
-      riskFactors: context.approvalRequest?.riskAssessment.factors || ['Policy match'],
+      riskFactors: context.approvalRequest?.riskAssessment.factors || ["Policy match"],
       confidenceScore: context.approvalRequest?.riskAssessment.aiConfidence || 0.7,
-      reasoning: 'Matching policies require approval',
+      reasoning: "Matching policies require approval",
     };
   }
 
@@ -111,9 +111,9 @@ export class GovernanceEngine {
    */
   private checkRBAC(context: ExecutionContext): { canProceed: boolean; reason?: string } {
     const allowedRoles: Record<string, Role[]> = {
-      'capability.write': ['admin', 'exec', 'manager', 'specialist', 'contributor'],
-      'capability.delete': ['admin', 'exec'],
-      'capability.admin': ['admin'],
+      "capability.write": ["admin", "exec", "manager", "specialist", "contributor"],
+      "capability.delete": ["admin", "exec"],
+      "capability.admin": ["admin"],
     };
 
     // For now, allow all authenticated users to propose capabilities
@@ -162,12 +162,12 @@ export class GovernanceEngine {
    */
   private async createApprovalRequest(
     context: ExecutionContext,
-    policy: ApprovalPolicy,
+    policy: ApprovalPolicy
   ): Promise<ApprovalRequest> {
     const approvalRequest: ApprovalRequest = {
       id: `apr_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
       capabilityId: context.capabilityId,
-      capabilityName: '', // Would be filled from registry
+      capabilityName: "", // Would be filled from registry
       workspaceId: context.workspaceId,
       tenantId: context.tenantId,
       requesterId: context.requesterId,
@@ -180,15 +180,15 @@ export class GovernanceEngine {
         aiConfidence: 0.7,
       },
       policyId: policy.id,
-      currentStepId: policy.approvalChain[0]?.id || '',
+      currentStepId: policy.approvalChain[0]?.id || "",
       steps: policy.approvalChain.map((step, idx) => ({
         id: step.id,
         stepNumber: idx,
-        status: 'pending' as const,
+        status: "pending" as const,
         assignedApprovers: [],
         expiresAt: Date.now() + step.timeoutMs,
       })),
-      status: 'pending',
+      status: "pending",
       createdAt: Date.now(),
       updatedAt: Date.now(),
       expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
@@ -197,7 +197,7 @@ export class GovernanceEngine {
 
     this.approvalRequests.set(approvalRequest.id, approvalRequest);
 
-    this.auditLog('approval_requested', context, {
+    this.auditLog("approval_requested", context, {
       approvalRequestId: approvalRequest.id,
       policyId: policy.id,
     });
@@ -215,26 +215,30 @@ export class GovernanceEngine {
     // Mark current step as approved
     const currentStep = request.steps.find((s) => s.stepNumber === request.steps.length - 1);
     if (currentStep) {
-      currentStep.status = 'approved';
+      currentStep.status = "approved";
       currentStep.approvedAt = Date.now();
     }
 
-    request.status = 'approved';
+    request.status = "approved";
     request.updatedAt = Date.now();
     request.completedAt = Date.now();
 
-    this.auditLog('approval_granted', {
-      tenantId: request.tenantId,
-      workspaceId: request.workspaceId,
-      requesterRole: request.requesterRole,
-      requesterDepartment: request.requesterDepartment,
-      capabilityId: request.capabilityId,
-      requesterId: request.requesterId,
-    } as ExecutionContext, {
-      approvalRequestId: requestId,
-      approverId,
-      comment,
-    });
+    this.auditLog(
+      "approval_granted",
+      {
+        tenantId: request.tenantId,
+        workspaceId: request.workspaceId,
+        requesterRole: request.requesterRole,
+        requesterDepartment: request.requesterDepartment,
+        capabilityId: request.capabilityId,
+        requesterId: request.requesterId,
+      } as ExecutionContext,
+      {
+        approvalRequestId: requestId,
+        approverId,
+        comment,
+      }
+    );
 
     return true;
   }
@@ -246,23 +250,27 @@ export class GovernanceEngine {
     const request = this.approvalRequests.get(requestId);
     if (!request) return false;
 
-    request.status = 'rejected';
+    request.status = "rejected";
     request.rejectReason = reason;
     request.updatedAt = Date.now();
     request.completedAt = Date.now();
 
-    this.auditLog('approval_denied', {
-      tenantId: request.tenantId,
-      workspaceId: request.workspaceId,
-      requesterRole: request.requesterRole,
-      requesterDepartment: request.requesterDepartment,
-      capabilityId: request.capabilityId,
-      requesterId: request.requesterId,
-    } as ExecutionContext, {
-      approvalRequestId: requestId,
-      approverId,
-      reason,
-    });
+    this.auditLog(
+      "approval_denied",
+      {
+        tenantId: request.tenantId,
+        workspaceId: request.workspaceId,
+        requesterRole: request.requesterRole,
+        requesterDepartment: request.requesterDepartment,
+        capabilityId: request.capabilityId,
+        requesterId: request.requesterId,
+      } as ExecutionContext,
+      {
+        approvalRequestId: requestId,
+        approverId,
+        reason,
+      }
+    );
 
     return true;
   }
@@ -284,7 +292,7 @@ export class GovernanceEngine {
   private auditLog(
     eventType: AuditEventType,
     context: ExecutionContext,
-    details: Record<string, any>,
+    details: Record<string, any>
   ): void {
     const entry: AuditEntry = {
       id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
@@ -293,21 +301,21 @@ export class GovernanceEngine {
         userId: context.requesterId,
         role: context.requesterRole,
         department: context.requesterDepartment,
-        email: 'user@company.com', // Would be fetched from user service
+        email: "user@company.com", // Would be fetched from user service
       },
       resource: {
-        type: 'capability',
+        type: "capability",
         id: context.capabilityId,
-        name: 'Capability', // Would be filled from registry
+        name: "Capability", // Would be filled from registry
       },
       action: eventType,
       details,
-      result: 'success',
+      result: "success",
       timestamp: Date.now(),
       tenantId: context.tenantId,
       workspaceId: context.workspaceId,
       complianceRelevant: true,
-      sensitivityLevel: 'internal',
+      sensitivityLevel: "internal",
     };
 
     this.auditEntries.push(entry);
@@ -341,7 +349,8 @@ export class GovernanceEngine {
   getPendingApprovalsForUser(userId: string, department: Department): ApprovalRequest[] {
     return Array.from(this.approvalRequests.values()).filter(
       (req) =>
-        req.status === 'pending' || (req.status === 'in_review' && req.requesterDepartment === department),
+        req.status === "pending" ||
+        (req.status === "in_review" && req.requesterDepartment === department)
     );
   }
 }

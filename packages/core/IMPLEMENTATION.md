@@ -23,20 +23,23 @@ The Capability Fabric is a runtime layer that transforms organizational capabili
 **Purpose**: Declarative registry of all organizational capabilities
 
 **Key Classes**:
+
 - `CapabilityRegistry` - Manages capability lookups and discovery
 - `CapabilityRegistryImpl` - Implementation with 3 example domains
 
 **Example Domains**:
+
 - **Revenue**: Sell Deal (close a sales deal)
 - **CSM**: Monitor Health (check account health score)
 - **Finance**: Collect Payment (process payment)
 
 **Usage**:
+
 ```typescript
 const registry = createDefaultRegistry();
-const sellDeal = registry.get('sell-deal');
-const revenueCapabilities = registry.listByDomain('revenue');
-const isAllowed = registry.canInvoke('sell-deal', 'sales_manager');
+const sellDeal = registry.get("sell-deal");
+const revenueCapabilities = registry.listByDomain("revenue");
+const isAllowed = registry.canInvoke("sell-deal", "sales_manager");
 ```
 
 ### 2. Capability Context Builder (`capability-context/`)
@@ -44,20 +47,23 @@ const isAllowed = registry.canInvoke('sell-deal', 'sales_manager');
 **Purpose**: Assembles all data needed for capability execution
 
 **Key Classes**:
+
 - `ContextBuilder` - Fetches Spine data, enriches with signals, adds history
 
 **What it Does**:
+
 - Fetches entity data from Operational Spine
 - Enriches with signals (engagement, risk, opportunity)
 - Includes historical execution context
 - Formats for LLM consumption
 
 **Usage**:
+
 ```typescript
 const builder = new ContextBuilder();
-const context = await builder.buildContext('sell-deal', {
-  entityId: 'account-123',
-  userRole: 'sales_manager',
+const context = await builder.buildContext("sell-deal", {
+  entityId: "account-123",
+  userRole: "sales_manager",
 });
 // Returns: { spineData, signals, history, executionContext }
 ```
@@ -67,14 +73,17 @@ const context = await builder.buildContext('sell-deal', {
 **Purpose**: Routes capabilities to AI, Human, or Hybrid handlers
 
 **Key Classes**:
+
 - `WorkflowRouter` - Context-aware routing decisions
 
 **Routing Logic**:
+
 - AI: High confidence, no governance requirement
 - Hybrid: Medium confidence or role requires oversight
 - Human: Low confidence or high-risk domain
 
 **Usage**:
+
 ```typescript
 const router = new WorkflowRouter();
 const decision = await router.route(capability, context, aiConfidence);
@@ -86,14 +95,17 @@ const decision = await router.route(capability, context, aiConfidence);
 **Purpose**: State machine execution of capabilities
 
 **State Machine**:
+
 ```
 pending → ai_processing → human_review → execution → completed
 ```
 
 **Key Classes**:
+
 - `CapabilityEngine` - Executes workflows with full state management
 
 **Usage**:
+
 ```typescript
 const engine = new CapabilityEngine();
 const result = await engine.execute(capability, context);
@@ -105,21 +117,23 @@ const result = await engine.execute(capability, context);
 **Purpose**: Chains capabilities across domains
 
 **Key Methods**:
+
 - `orchestrate()` - Execute multi-step plans with dependencies
 - `chain()` - Connect two capabilities
 - `sequence()` - Execute in order
 - `parallel()` - Execute simultaneously
 
 **Usage**:
+
 ```typescript
 const orchestrator = new ExecutionOrchestrator(engine);
 
 const plan: OrchestrationPlan = {
-  name: 'Complete Deal Flow',
+  name: "Complete Deal Flow",
   steps: [
-    { id: 'sell', capability: sellDeal, dependsOn: [] },
-    { id: 'onboard', capability: onboardCustomer, dependsOn: ['sell'] },
-    { id: 'notify', capability: notifyFinance, dependsOn: ['onboard'] },
+    { id: "sell", capability: sellDeal, dependsOn: [] },
+    { id: "onboard", capability: onboardCustomer, dependsOn: ["sell"] },
+    { id: "notify", capability: notifyFinance, dependsOn: ["onboard"] },
   ],
 };
 
@@ -131,6 +145,7 @@ const results = await orchestrator.orchestrate(plan, context);
 **Purpose**: Track execution, identify patterns, feed learning loop
 
 **Key Methods**:
+
 - `recordExecution()` - Log execution metrics
 - `getStats()` - Get capability statistics
 - `getPatterns()` - Extract insight patterns
@@ -138,19 +153,20 @@ const results = await orchestrator.orchestrate(plan, context);
 - `feedTwinLearning()` - Update digital twins
 
 **Usage**:
+
 ```typescript
 const metrics = new CapabilityMetrics();
 
 metrics.recordExecution({
-  capabilityId: 'sell-deal',
-  handler: 'ai',
+  capabilityId: "sell-deal",
+  handler: "ai",
   success: true,
   duration: 1200,
   aiConfidence: 0.92,
   feedback: 5,
 });
 
-const stats = metrics.getStats('sell-deal');
+const stats = metrics.getStats("sell-deal");
 const patterns = metrics.getPatterns();
 const dashboard = metrics.getDashboardMetrics();
 ```
@@ -158,12 +174,14 @@ const dashboard = metrics.getDashboardMetrics();
 ### 7. UI Shell Components (`apps/web/components/capability-shell/`)
 
 **CapabilityShell**:
+
 - Generic component adapts to any capability
 - Shows context, AI recommendations, execution status
 - Handles approval flow
 - Displays metrics
 
 **CapabilityDashboard**:
+
 - Shows available capabilities (filtered by role)
 - Execution history
 - Quick stats
@@ -192,21 +210,25 @@ const dashboard = metrics.getDashboardMetrics();
 ## Integration Points
 
 ### With Operational Spine
+
 - ContextBuilder fetches entity data
 - ExecutionOrchestrator updates entities with capability outputs
 - Metrics feed insights back to Spine
 
 ### With Digital Twin
+
 - Twin provides persona-specific routing decisions
 - Twin learns from capability execution patterns
 - Twin confidence levels inform routing
 
 ### With AI Models
+
 - CapabilityEngine invokes AI for processing
 - AI recommendations flow through WorkflowRouter
 - Human feedback on recommendations improves AI accuracy
 
 ### With UI
+
 - CapabilityShell renders any capability
 - CapabilityDashboard shows all available capabilities
 - Execution history tracks all invocations
@@ -214,48 +236,57 @@ const dashboard = metrics.getDashboardMetrics();
 ## Key Design Patterns
 
 ### 1. Doctrine-Free Design
+
 No inherited constraints—just pure capability definitions. Each capability declares what it needs, and the system assembles it.
 
 ### 2. Generic Shell Pattern
+
 One UI component adapts to all 200+ capabilities dynamically. Styling and layout are completely data-driven.
 
 ### 3. State Machine Pattern
+
 Clear progression through execution states enables monitoring, rollback, and learning.
 
 ### 4. Hybrid Handler Pattern
+
 Most valuable for operational continuity: AI proposes, human decides, system executes.
 
 ### 5. Metrics-First Learning
+
 Every execution recorded with full context enables continuous improvement through pattern extraction.
 
 ## Testing the Implementation
 
 ### 1. Test Registry
+
 ```typescript
 const registry = createDefaultRegistry();
-expect(registry.get('sell-deal')).toBeDefined();
-expect(registry.listByDomain('revenue')).toHaveLength(1);
-expect(registry.canInvoke('sell-deal', 'viewer')).toBe(false);
+expect(registry.get("sell-deal")).toBeDefined();
+expect(registry.listByDomain("revenue")).toHaveLength(1);
+expect(registry.canInvoke("sell-deal", "viewer")).toBe(false);
 ```
 
 ### 2. Test Context Builder
+
 ```typescript
-const context = await builder.buildContext('sell-deal', {
-  entityId: 'account-123',
-  userRole: 'sales_manager',
+const context = await builder.buildContext("sell-deal", {
+  entityId: "account-123",
+  userRole: "sales_manager",
 });
 expect(context.spineData).toBeDefined();
 expect(context.signals).toBeDefined();
 ```
 
 ### 3. Test Workflow Router
+
 ```typescript
 const decision = await router.route(capability, context, 0.92);
-expect(decision.handler).toBe('ai');
+expect(decision.handler).toBe("ai");
 expect(decision.requiresApproval).toBe(false);
 ```
 
 ### 4. Test Capability Engine
+
 ```typescript
 const result = await engine.execute(capability, context);
 expect(result.success).toBe(true);
@@ -263,10 +294,11 @@ expect(result.output).toBeDefined();
 ```
 
 ### 5. Test Execution Orchestrator
+
 ```typescript
 const results = await orchestrator.orchestrate(plan, context);
 expect(results.size).toBe(3); // All steps executed
-expect(Array.from(results.values()).every(r => r.success)).toBe(true);
+expect(Array.from(results.values()).every((r) => r.success)).toBe(true);
 ```
 
 ## Next Steps

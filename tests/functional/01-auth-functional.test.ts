@@ -1,6 +1,6 @@
 /**
  * Functional Tests — Authentication & Tenant Isolation
- * 
+ *
  * Tests every functional path through the auth layer.
  */
 
@@ -10,27 +10,72 @@ import { verifyJWT, signJWT, PUBLIC_JWK } from "../../services/gateway/src/lib/j
 describe("Functional: JWT Signing", () => {
   it("signJWT throws when OAUTH_PRIVATE_KEY is not provided", async () => {
     await expect(
-      signJWT({ iss: "test", aud: "test", sub: "user1", tenant_id: "t1", role: "admin", scope: "all", exp: 999999999 })
+      signJWT({
+        iss: "test",
+        aud: "test",
+        sub: "user1",
+        tenant_id: "t1",
+        role: "admin",
+        scope: "all",
+        exp: 999999999,
+      })
     ).rejects.toThrow("CRITICAL: OAUTH_PRIVATE_KEY is not configured");
   });
 
   it("signJWT throws when OAUTH_PRIVATE_KEY is empty string", async () => {
     await expect(
-      signJWT({ iss: "test", aud: "test", sub: "user1", tenant_id: "t1", role: "admin", scope: "all", exp: 999999999 }, "")
+      signJWT(
+        {
+          iss: "test",
+          aud: "test",
+          sub: "user1",
+          tenant_id: "t1",
+          role: "admin",
+          scope: "all",
+          exp: 999999999,
+        },
+        ""
+      )
     ).rejects.toThrow("CRITICAL: OAUTH_PRIVATE_KEY is not configured");
   });
 
   it("signJWT throws when Secrets Store binding returns empty", async () => {
     const mockBinding = { get: async () => "" };
     await expect(
-      signJWT({ iss: "test", aud: "test", sub: "user1", tenant_id: "t1", role: "admin", scope: "all", exp: 999999999 }, mockBinding)
+      signJWT(
+        {
+          iss: "test",
+          aud: "test",
+          sub: "user1",
+          tenant_id: "t1",
+          role: "admin",
+          scope: "all",
+          exp: 999999999,
+        },
+        mockBinding
+      )
     ).rejects.toThrow("CRITICAL: OAUTH_PRIVATE_KEY is not configured");
   });
 
   it("signJWT throws when Secrets Store binding throws", async () => {
-    const mockBinding = { get: async () => { throw new Error("store unavailable"); } };
+    const mockBinding = {
+      get: async () => {
+        throw new Error("store unavailable");
+      },
+    };
     await expect(
-      signJWT({ iss: "test", aud: "test", sub: "user1", tenant_id: "t1", role: "admin", scope: "all", exp: 999999999 }, mockBinding)
+      signJWT(
+        {
+          iss: "test",
+          aud: "test",
+          sub: "user1",
+          tenant_id: "t1",
+          role: "admin",
+          scope: "all",
+          exp: 999999999,
+        },
+        mockBinding
+      )
     ).rejects.toThrow("CRITICAL: OAUTH_PRIVATE_KEY is not configured");
   });
 });
@@ -44,32 +89,65 @@ describe("Functional: JWT Verification", () => {
 
   it("rejects token with wrong key ID", async () => {
     // Construct a fake token with wrong kid
-    const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "wrong-kid" })).replace(/=/g, "");
-    const payload = btoa(JSON.stringify({ iss: "https://auth.integratewise.ai", aud: "https://mcp.integratewise.ai", exp: 9999999999 })).replace(/=/g, "");
+    const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "wrong-kid" })).replace(
+      /=/g,
+      ""
+    );
+    const payload = btoa(
+      JSON.stringify({
+        iss: "https://auth.integratewise.ai",
+        aud: "https://mcp.integratewise.ai",
+        exp: 9999999999,
+      })
+    ).replace(/=/g, "");
     const result = await verifyJWT(`${header}.${payload}.fakesig`);
     expect(result.valid).toBe(false);
     expect(result.error).toContain("Invalid key ID");
   });
 
   it("rejects expired token", async () => {
-    const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "iw-oauth-key-1" })).replace(/=/g, "");
-    const payload = btoa(JSON.stringify({ iss: "https://auth.integratewise.ai", aud: "https://mcp.integratewise.ai", exp: 1000000 })).replace(/=/g, "");
+    const header = btoa(
+      JSON.stringify({ alg: "RS256", typ: "JWT", kid: "iw-oauth-key-1" })
+    ).replace(/=/g, "");
+    const payload = btoa(
+      JSON.stringify({
+        iss: "https://auth.integratewise.ai",
+        aud: "https://mcp.integratewise.ai",
+        exp: 1000000,
+      })
+    ).replace(/=/g, "");
     const result = await verifyJWT(`${header}.${payload}.fakesig`);
     expect(result.valid).toBe(false);
     expect(result.error).toBe("Token expired");
   });
 
   it("rejects token with wrong issuer", async () => {
-    const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "iw-oauth-key-1" })).replace(/=/g, "");
-    const payload = btoa(JSON.stringify({ iss: "https://evil.com", aud: "https://mcp.integratewise.ai", exp: 9999999999 })).replace(/=/g, "");
+    const header = btoa(
+      JSON.stringify({ alg: "RS256", typ: "JWT", kid: "iw-oauth-key-1" })
+    ).replace(/=/g, "");
+    const payload = btoa(
+      JSON.stringify({
+        iss: "https://evil.com",
+        aud: "https://mcp.integratewise.ai",
+        exp: 9999999999,
+      })
+    ).replace(/=/g, "");
     const result = await verifyJWT(`${header}.${payload}.fakesig`);
     expect(result.valid).toBe(false);
     expect(result.error).toContain("Invalid issuer");
   });
 
   it("rejects token with wrong audience", async () => {
-    const header = btoa(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "iw-oauth-key-1" })).replace(/=/g, "");
-    const payload = btoa(JSON.stringify({ iss: "https://auth.integratewise.ai", aud: "https://wrong.audience.com", exp: 9999999999 })).replace(/=/g, "");
+    const header = btoa(
+      JSON.stringify({ alg: "RS256", typ: "JWT", kid: "iw-oauth-key-1" })
+    ).replace(/=/g, "");
+    const payload = btoa(
+      JSON.stringify({
+        iss: "https://auth.integratewise.ai",
+        aud: "https://wrong.audience.com",
+        exp: 9999999999,
+      })
+    ).replace(/=/g, "");
     const result = await verifyJWT(`${header}.${payload}.fakesig`);
     expect(result.valid).toBe(false);
     expect(result.error).toContain("Invalid audience");

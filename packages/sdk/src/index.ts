@@ -1,22 +1,22 @@
 declare const process: { env: Record<string, string | undefined> };
 /**
  * @integratewise/sdk — IntegrateWise Platform SDK
- * 
+ *
  * The unified client for consuming IntegrateWise platform capabilities.
- * 
+ *
  * Usage:
  * ```typescript
  * const client = new IntegrateWise({
  *   baseUrl: "https://api.integratewise.com",
  *   token: "your-jwt-token",
  * });
- * 
+ *
  * // Discover capabilities
  * const results = await client.capability.discover({
  *   query: "salesforce",
  *   limit: 10,
  * });
- * 
+ *
  * // Execute a capability
  * const result = await client.capability.execute({
  *   capabilityId: "salesforce:read-accounts",
@@ -24,14 +24,14 @@ declare const process: { env: Record<string, string | undefined> };
  *   context: client.context,
  *   mode: "immediate",
  * });
- * 
+ *
  * // Store memory
  * await client.memory.store({
  *   type: "semantic",
  *   content: { insight: "..." },
  *   tags: ["sales", "important"],
  * });
- * 
+ *
  * // Create proposal
  * const proposal = await client.proposals.create({
  *   action: "update-contact",
@@ -39,7 +39,7 @@ declare const process: { env: Record<string, string | undefined> };
  *   data: { contactId: "123", company: "Acme" },
  *   context: client.context,
  * });
- * 
+ *
  * await client.proposals.approve(proposal.id);
  * ```
  */
@@ -91,7 +91,7 @@ export class IntegrateWise {
 
   /**
    * Create a client instance from environment variables
-   * 
+   *
    * Required env vars:
    * - INTEGRATEWISE_BASE_URL
    * - INTEGRATEWISE_TOKEN
@@ -109,8 +109,8 @@ export class IntegrateWise {
     if (!baseUrl || !token || !userId || !tenantId || !orgId) {
       throw new Error(
         "Missing required environment variables: " +
-        "INTEGRATEWISE_BASE_URL, INTEGRATEWISE_TOKEN, INTEGRATEWISE_USER_ID, " +
-        "INTEGRATEWISE_TENANT_ID, INTEGRATEWISE_ORG_ID"
+          "INTEGRATEWISE_BASE_URL, INTEGRATEWISE_TOKEN, INTEGRATEWISE_USER_ID, " +
+          "INTEGRATEWISE_TENANT_ID, INTEGRATEWISE_ORG_ID"
       );
     }
 

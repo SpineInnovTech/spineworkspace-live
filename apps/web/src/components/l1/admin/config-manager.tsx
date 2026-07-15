@@ -155,16 +155,11 @@ function ConfigRow({
             onCheckedChange={(checked) => onChange(item.key, checked)}
           />
         ) : item.type === "select" ? (
-          <Select
-            value={item.value as string}
-            onValueChange={(val) => onChange(item.key, val)}
-          >
+          <Select value={item.value as string} onValueChange={(val) => onChange(item.key, val)}>
             <SelectTrigger className="w-[160px] h-8 text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              {/* Options passed via item */}
-            </SelectContent>
+            <SelectContent>{/* Options passed via item */}</SelectContent>
           </Select>
         ) : item.type === "json" ? (
           <div className="w-[200px]">
@@ -186,10 +181,7 @@ function ConfigRow({
             type={item.type === "number" ? "number" : "text"}
             value={item.value as string | number}
             onChange={(e) =>
-              onChange(
-                item.key,
-                item.type === "number" ? Number(e.target.value) : e.target.value
-              )
+              onChange(item.key, item.type === "number" ? Number(e.target.value) : e.target.value)
             }
             className="w-[160px] h-8 px-2 text-xs border border-border rounded-md bg-background"
           />
@@ -207,9 +199,7 @@ export function ConfigurationManager({
   onReset,
   className,
 }: ConfigurationManagerProps) {
-  const [activeSection, setActiveSection] = useState<ConfigSection>(
-    sections[0] || "tenant"
-  );
+  const [activeSection, setActiveSection] = useState<ConfigSection>(sections[0] || "tenant");
   const [modifiedItems, setModifiedItems] = useState<Record<string, unknown>>({});
 
   const handleItemChange = (key: string, value: unknown) => {
@@ -256,10 +246,7 @@ export function ConfigurationManager({
       </div>
 
       {/* Content */}
-      <Tabs
-        value={activeSection}
-        onValueChange={(v) => setActiveSection(v as ConfigSection)}
-      >
+      <Tabs value={activeSection} onValueChange={(v) => setActiveSection(v as ConfigSection)}>
         <TabsList className="h-auto flex-wrap gap-1 bg-transparent p-0 justify-start">
           {sections.map((section) => {
             const config = SECTION_CONFIG[section];
@@ -290,8 +277,8 @@ export function ConfigurationManager({
                 </CardHeader>
                 <CardContent>
                   <div className="text-xs text-muted-foreground py-8 text-center">
-                    Configuration items for {config.label} will be rendered here
-                    based on the CompiledTenantConfig schema.
+                    Configuration items for {config.label} will be rendered here based on the
+                    CompiledTenantConfig schema.
                   </div>
                 </CardContent>
               </Card>

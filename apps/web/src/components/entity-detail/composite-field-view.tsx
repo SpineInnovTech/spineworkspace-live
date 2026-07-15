@@ -4,8 +4,8 @@
  * Shows source, confidence, and last updated information
  */
 
-import React, { useState } from 'react';
-import type { CompositeField } from '@integratewise/core/workspace-context/types';
+import React, { useState } from "react";
+import type { CompositeField } from "@integratewise/core/workspace-context/types";
 
 interface CompositeFieldViewProps {
   field: CompositeField;
@@ -19,33 +19,33 @@ export const CompositeFieldView: React.FC<CompositeFieldViewProps> = ({
   onEdit,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [editValue, setEditValue] = useState<string>('');
+  const [editValue, setEditValue] = useState<string>("");
 
   /**
    * Format display value based on data type
    */
   const formatValue = (value: any, dataType?: string): string => {
     if (Array.isArray(value)) {
-      return value.join(', ');
+      return value.join(", ");
     }
-    if (typeof value === 'number') {
-      return new Intl.NumberFormat('en-US').format(value);
+    if (typeof value === "number") {
+      return new Intl.NumberFormat("en-US").format(value);
     }
-    if (typeof value === 'boolean') {
-      return value ? 'Yes' : 'No';
+    if (typeof value === "boolean") {
+      return value ? "Yes" : "No";
     }
-    return String(value || '—');
+    return String(value || "—");
   };
 
   /**
    * Get confidence color
    */
   const getConfidenceColor = (confidence?: number): string => {
-    if (!confidence) return 'text-gray-600';
-    if (confidence >= 95) return 'text-green-600';
-    if (confidence >= 80) return 'text-blue-600';
-    if (confidence >= 60) return 'text-yellow-600';
-    return 'text-red-600';
+    if (!confidence) return "text-gray-600";
+    if (confidence >= 95) return "text-green-600";
+    if (confidence >= 80) return "text-blue-600";
+    if (confidence >= 60) return "text-yellow-600";
+    return "text-red-600";
   };
 
   /**
@@ -59,7 +59,7 @@ export const CompositeFieldView: React.FC<CompositeFieldViewProps> = ({
       <div
         key={`${value.source}-${index}`}
         className={`flex items-center justify-between p-3 rounded border ${
-          isPrimary ? 'border-blue-200 bg-blue-50' : 'border-gray-200 bg-gray-50'
+          isPrimary ? "border-blue-200 bg-blue-50" : "border-gray-200 bg-gray-50"
         }`}
       >
         <div className="flex-1">
@@ -116,7 +116,7 @@ export const CompositeFieldView: React.FC<CompositeFieldViewProps> = ({
             </span>
             <svg
               className={`w-4 h-4 text-gray-400 transition-transform ${
-                isExpanded ? 'rotate-180' : ''
+                isExpanded ? "rotate-180" : ""
               }`}
               fill="none"
               stroke="currentColor"
@@ -153,7 +153,7 @@ export const CompositeFieldView: React.FC<CompositeFieldViewProps> = ({
           <button
             onClick={() => {
               onEdit?.(field.field_id, editValue);
-              setEditValue('');
+              setEditValue("");
             }}
             className="px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
           >

@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState, useEffect, useMemo, useCallback } from "react"
-import { createBrowserClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { createBrowserClient } from "@/lib/supabase/client";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -17,10 +17,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   FileText,
   FormInput,
@@ -36,114 +42,118 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertCircle,
-} from "lucide-react"
+} from "lucide-react";
 
 interface Page {
-  id: string
-  title: string
-  slug: string
-  page_type: string
-  status: string
-  views: number
-  unique_visitors: number
-  avg_time_on_page: number
-  bounce_rate: number
-  conversions: number
-  seo_score: number
-  published_at: string | null
+  id: string;
+  title: string;
+  slug: string;
+  page_type: string;
+  status: string;
+  views: number;
+  unique_visitors: number;
+  avg_time_on_page: number;
+  bounce_rate: number;
+  conversions: number;
+  seo_score: number;
+  published_at: string | null;
 }
 
 interface Form {
-  id: string
-  name: string
-  form_type: string
-  status: string
-  submissions_count: number
-  conversion_rate: number
-  connected_to: string
+  id: string;
+  name: string;
+  form_type: string;
+  status: string;
+  submissions_count: number;
+  conversion_rate: number;
+  connected_to: string;
 }
 
 interface Visitor {
-  id: string
-  visitor_id: string
-  total_visits: number
-  total_pageviews: number
-  email: string | null
-  name: string | null
-  company: string | null
-  lifecycle_stage: string
-  country: string
+  id: string;
+  visitor_id: string;
+  total_visits: number;
+  total_pageviews: number;
+  email: string | null;
+  name: string | null;
+  company: string | null;
+  lifecycle_stage: string;
+  country: string;
 }
 
 interface SyncLog {
-  id: string
-  sync_type: string
-  direction: string
-  status: string
-  records_processed: number
-  records_created: number
-  records_updated: number
-  completed_at: string | null
+  id: string;
+  sync_type: string;
+  direction: string;
+  status: string;
+  records_processed: number;
+  records_created: number;
+  records_updated: number;
+  completed_at: string | null;
 }
 
 export function WebsiteManagerView() {
-  const [pages, setPages] = useState<Page[]>([])
-  const [forms, setForms] = useState<Form[]>([])
-  const [visitors, setVisitors] = useState<Visitor[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [activeTab, setActiveTab] = useState("pages")
-  const [isAddPageOpen, setIsAddPageOpen] = useState(false)
-  const [syncing, setSyncing] = useState(false)
+  const [pages, setPages] = useState<Page[]>([]);
+  const [forms, setForms] = useState<Form[]>([]);
+  const [visitors, setVisitors] = useState<Visitor[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState("pages");
+  const [isAddPageOpen, setIsAddPageOpen] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
-  const supabase = useMemo(() => createBrowserClient(), [])
+  const supabase = useMemo(() => createBrowserClient(), []);
 
   const filteredPages = useMemo(() => {
-    if (!searchQuery) return pages
+    if (!searchQuery) return pages;
     return pages.filter(
       (p) =>
         p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.slug.toLowerCase().includes(searchQuery.toLowerCase()),
-    )
-  }, [pages, searchQuery])
+        p.slug.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [pages, searchQuery]);
 
   const fetchData = useCallback(async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       const [pagesRes, formsRes, visitorsRes] = await Promise.all([
         supabase.from("website_pages").select("*").order("created_at", { ascending: false }),
         supabase.from("website_forms").select("*").order("name"),
-        supabase.from("website_visitors").select("*").order("last_visit", { ascending: false }).limit(50),
-      ])
+        supabase
+          .from("website_visitors")
+          .select("*")
+          .order("last_visit", { ascending: false })
+          .limit(50),
+      ]);
 
-      if (pagesRes.data) setPages(pagesRes.data)
-      if (formsRes.data) setForms(formsRes.data)
-      if (visitorsRes.data) setVisitors(visitorsRes.data)
+      if (pagesRes.data) setPages(pagesRes.data);
+      if (formsRes.data) setForms(formsRes.data);
+      if (visitorsRes.data) setVisitors(visitorsRes.data);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [supabase])
+  }, [supabase]);
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    fetchData();
+  }, [fetchData]);
 
   async function triggerHubSpotSync() {
-    setSyncing(true)
+    setSyncing(true);
     try {
-      const response = await fetch("/api/hubspot/sync", { method: "POST" })
+      const response = await fetch("/api/hubspot/sync", { method: "POST" });
       if (response.ok) {
-        await fetchData()
+        await fetchData();
       }
     } catch (error) {
-      console.error("Sync failed:", error)
+      console.error("Sync failed:", error);
     }
-    setSyncing(false)
+    setSyncing(false);
   }
 
   async function handleAddPage(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const formData = new FormData(e.currentTarget)
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
 
     const { error } = await supabase.from("website_pages").insert({
       title: formData.get("title"),
@@ -152,26 +162,27 @@ export function WebsiteManagerView() {
       status: formData.get("status"),
       meta_description: formData.get("meta_description"),
       content: formData.get("content"),
-    })
+    });
 
     if (!error) {
-      setIsAddPageOpen(false)
-      fetchData()
+      setIsAddPageOpen(false);
+      fetchData();
     }
   }
 
   // Calculate stats
-  const totalViews = pages.reduce((sum, p) => sum + (p.views || 0), 0)
-  const totalVisitors = pages.reduce((sum, p) => sum + (p.unique_visitors || 0), 0)
-  const totalConversions = pages.reduce((sum, p) => sum + (p.conversions || 0), 0)
-  const avgBounceRate = pages.length > 0 ? pages.reduce((sum, p) => sum + (p.bounce_rate || 0), 0) / pages.length : 0
+  const totalViews = pages.reduce((sum, p) => sum + (p.views || 0), 0);
+  const totalVisitors = pages.reduce((sum, p) => sum + (p.unique_visitors || 0), 0);
+  const totalConversions = pages.reduce((sum, p) => sum + (p.conversions || 0), 0);
+  const avgBounceRate =
+    pages.length > 0 ? pages.reduce((sum, p) => sum + (p.bounce_rate || 0), 0) / pages.length : 0;
 
   const filteredVisitors = visitors.filter(
     (v) =>
       v.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       v.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      v.company?.toLowerCase().includes(searchQuery.toLowerCase()),
-  )
+      v.company?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
@@ -239,7 +250,11 @@ export function WebsiteManagerView() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="meta_description">Meta Description</Label>
-                    <Input id="meta_description" name="meta_description" placeholder="SEO description..." />
+                    <Input
+                      id="meta_description"
+                      name="meta_description"
+                      placeholder="SEO description..."
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="content">Content</Label>
@@ -397,13 +412,17 @@ export function WebsiteManagerView() {
                         <td className="p-4">
                           <Badge
                             variant={page.status === "published" ? "default" : "secondary"}
-                            className={page.status === "published" ? "bg-green-100 text-green-800" : ""}
+                            className={
+                              page.status === "published" ? "bg-green-100 text-green-800" : ""
+                            }
                           >
                             {page.status}
                           </Badge>
                         </td>
                         <td className="p-4 text-right">{page.views?.toLocaleString() || 0}</td>
-                        <td className="p-4 text-right">{page.unique_visitors?.toLocaleString() || 0}</td>
+                        <td className="p-4 text-right">
+                          {page.unique_visitors?.toLocaleString() || 0}
+                        </td>
                         <td className="p-4 text-right">{page.conversions || 0}</td>
                         <td className="p-4 text-right">
                           <div className="flex items-center justify-end gap-2">
@@ -438,7 +457,9 @@ export function WebsiteManagerView() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg">{form.name}</CardTitle>
-                    <Badge variant={form.status === "active" ? "default" : "secondary"}>{form.status}</Badge>
+                    <Badge variant={form.status === "active" ? "default" : "secondary"}>
+                      {form.status}
+                    </Badge>
                   </div>
                   <CardDescription className="capitalize">{form.form_type} Form</CardDescription>
                 </CardHeader>
@@ -485,7 +506,9 @@ export function WebsiteManagerView() {
                         <td className="p-4">
                           <div>
                             <p className="font-medium">{visitor.name || "Anonymous"}</p>
-                            <p className="text-sm text-muted-foreground">{visitor.email || visitor.visitor_id}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {visitor.email || visitor.visitor_id}
+                            </p>
                           </div>
                         </td>
                         <td className="p-4">{visitor.company || "-"}</td>
@@ -523,12 +546,14 @@ export function WebsiteManagerView() {
             <Card>
               <CardHeader>
                 <CardTitle>HubSpot Integration Status</CardTitle>
-                <CardDescription>Real-time sync status between Website and HubSpot CRM</CardDescription>
+                <CardDescription>
+                  Real-time sync status between Website and HubSpot CRM
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   {["Contacts", "Deals", "Companies", "Forms"].map((type) => {
-                    const lastSync = pages.find((s) => s.page_type === type.toLowerCase())
+                    const lastSync = pages.find((s) => s.page_type === type.toLowerCase());
                     return (
                       <div key={type} className="p-4 border rounded-lg">
                         <div className="flex items-center justify-between mb-2">
@@ -543,7 +568,7 @@ export function WebsiteManagerView() {
                           {lastSync ? `${lastSync.views} records` : "Not synced"}
                         </p>
                       </div>
-                    )
+                    );
                   })}
                 </div>
               </CardContent>
@@ -552,5 +577,5 @@ export function WebsiteManagerView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

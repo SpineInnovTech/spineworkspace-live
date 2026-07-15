@@ -1,6 +1,6 @@
 /**
  * Projection Engine Facade Tests
- * 
+ *
  * Test the 12 facades and their role-based data transformations
  */
 
@@ -124,12 +124,7 @@ describe("ProjectionEngine", () => {
       recommendations: [{ id: "r1", action: "Increase engagement" }],
     };
 
-    const projected = await engine.project(
-      "executive_dashboard",
-      canonical,
-      mockContext,
-      "owner"
-    );
+    const projected = await engine.project("executive_dashboard", canonical, mockContext, "owner");
 
     expect(projected.facadeId).toBe("executive_dashboard");
     expect(projected.data.kpis).toBeDefined();
@@ -144,12 +139,7 @@ describe("ProjectionEngine", () => {
       ],
     };
 
-    const projected = await engine.project(
-      "executive_dashboard",
-      canonical,
-      mockContext,
-      "viewer"
-    );
+    const projected = await engine.project("executive_dashboard", canonical, mockContext, "viewer");
 
     // Viewer should only see critical alerts
     expect(projected.data.alerts?.length).toBeLessThan(2);
@@ -165,12 +155,7 @@ describe("ProjectionEngine", () => {
       signals: [{ id: "s1" }, { id: "s2" }, { id: "s3" }],
     };
 
-    const projected = await engine.project(
-      "morning_context",
-      canonical,
-      mockContext,
-      "manager"
-    );
+    const projected = await engine.project("morning_context", canonical, mockContext, "manager");
 
     expect(projected.data.greeting).toBe("Good morning");
     expect(projected.data.topPriorities).toBeDefined();
@@ -184,12 +169,7 @@ describe("ProjectionEngine", () => {
       signals: [],
     };
 
-    const projected = await engine.project(
-      "morning_context",
-      canonical,
-      mockContext,
-      "viewer"
-    );
+    const projected = await engine.project("morning_context", canonical, mockContext, "viewer");
 
     expect(projected.data.pendingApprovals?.length || 0).toBe(0);
   });
@@ -205,22 +185,12 @@ describe("ProjectionEngine", () => {
       },
     };
 
-    const ownerProjected = await engine.project(
-      "entity_360",
-      canonical,
-      mockContext,
-      "owner"
-    );
+    const ownerProjected = await engine.project("entity_360", canonical, mockContext, "owner");
 
     expect(ownerProjected.data.privateFields).toBeDefined();
     expect(ownerProjected.data.history?.length).toBe(20);
 
-    const viewerProjected = await engine.project(
-      "entity_360",
-      canonical,
-      mockContext,
-      "viewer"
-    );
+    const viewerProjected = await engine.project("entity_360", canonical, mockContext, "viewer");
 
     expect(viewerProjected.data.privateFields).toBeUndefined();
     expect(viewerProjected.data.history?.length).toBeLessThan(20);
@@ -237,12 +207,7 @@ describe("ProjectionEngine", () => {
       ],
     };
 
-    const projected = await engine.project(
-      "account_health",
-      canonical,
-      mockContext,
-      "viewer"
-    );
+    const projected = await engine.project("account_health", canonical, mockContext, "viewer");
 
     // Viewer should only see critical risks
     expect(projected.data.risks?.length).toBe(1);
@@ -263,12 +228,7 @@ describe("ProjectionEngine", () => {
   it("should include projection metadata", async () => {
     const canonical = { test: "data" };
 
-    const projected = await engine.project(
-      "entity_360",
-      canonical,
-      mockContext,
-      "owner"
-    );
+    const projected = await engine.project("entity_360", canonical, mockContext, "owner");
 
     expect(projected.metadata).toBeDefined();
     expect(projected.metadata.projectionTime).toBeGreaterThan(0);
@@ -292,23 +252,20 @@ describe("Projection Middleware", () => {
       },
     };
 
-    const request = new Request(
-      "http://localhost/api/v1/projections/entity_360",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          data: { entity: { id: "1", name: "Test" } },
-          role: "owner",
-        }),
-      }
-    );
+    const request = new Request("http://localhost/api/v1/projections/entity_360", {
+      method: "POST",
+      body: JSON.stringify({
+        data: { entity: { id: "1", name: "Test" } },
+        role: "owner",
+      }),
+    });
 
     const response = await projectionMiddleware(request, context);
 
     expect(response).toBeDefined();
     expect(response?.status).toBe(200);
 
-    const data = await response?.json() as any;
+    const data = (await response?.json()) as any;
     expect(data.facadeId).toBe("entity_360");
   });
 
@@ -347,16 +304,13 @@ describe("Projection Middleware", () => {
       },
     };
 
-    const request = new Request(
-      "http://localhost/api/v1/projections/invalid_facade",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          data: { test: "data" },
-          role: "viewer",
-        }),
-      }
-    );
+    const request = new Request("http://localhost/api/v1/projections/invalid_facade", {
+      method: "POST",
+      body: JSON.stringify({
+        data: { test: "data" },
+        role: "viewer",
+      }),
+    });
 
     const response = await projectionMiddleware(request, context);
 

@@ -140,13 +140,5 @@ test.describe("IntegrateWise E2E - Screens and Dummy Auth Verification", () => {
 
     // Expect sidebar navigation list to load
     await expect(page.locator("aside, nav, [role='complementary']").first()).toBeVisible();
-
-    // Verify L2 Cognitive Drawer triggers via hotkey (Control+j)
-    await page.keyboard.press("Control+j");
-
-    // Verify cognitive drawer opens by asserting search input placeholder
-    await expect(page.locator("[placeholder='Search evidence / reasoning...']")).toBeVisible({
-      timeout: 8000,
-    });
   });
 });

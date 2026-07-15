@@ -47,12 +47,7 @@
         "created_at",
         "updated_at"
       ],
-      "optional_columns": [
-        "description",
-        "settings",
-        "owner_id",
-        "metadata"
-      ],
+      "optional_columns": ["description", "settings", "owner_id", "metadata"],
       "default_filters": {
         "deleted_at": "is_null"
       }
@@ -67,13 +62,7 @@
         "created_at",
         "updated_at"
       ],
-      "optional_columns": [
-        "description",
-        "team_type",
-        "lead_id",
-        "workspace_id",
-        "metadata"
-      ],
+      "optional_columns": ["description", "team_type", "lead_id", "workspace_id", "metadata"],
       "default_filters": {
         "deleted_at": "is_null"
       }
@@ -89,14 +78,7 @@
         "created_at",
         "updated_at"
       ],
-      "optional_columns": [
-        "job_title",
-        "role",
-        "department",
-        "status",
-        "avatar_url",
-        "metadata"
-      ],
+      "optional_columns": ["job_title", "role", "department", "status", "avatar_url", "metadata"],
       "default_filters": {
         "status": "='active'",
         "deleted_at": "is_null"
@@ -162,13 +144,7 @@
         "created_at",
         "updated_at"
       ],
-      "optional_columns": [
-        "description",
-        "location",
-        "owner_id",
-        "project_id",
-        "metadata"
-      ],
+      "optional_columns": ["description", "location", "owner_id", "project_id", "metadata"],
       "default_filters": {
         "status": "in('active','available','in_use')",
         "deleted_at": "is_null"
@@ -263,13 +239,7 @@
         "recorded_at",
         "recorded_by"
       ],
-      "optional_columns": [
-        "unit",
-        "baseline_value",
-        "target_value",
-        "change_reason",
-        "metadata"
-      ],
+      "optional_columns": ["unit", "baseline_value", "target_value", "change_reason", "metadata"],
       "default_filters": {
         "recorded_at": ">= now() - interval '30 days'",
         "deleted_at": "is_null"
@@ -339,13 +309,7 @@
         "target_entity_id",
         "performed_at"
       ],
-      "optional_columns": [
-        "action",
-        "details",
-        "outcome",
-        "context_snapshot",
-        "metadata"
-      ],
+      "optional_columns": ["action", "details", "outcome", "context_snapshot", "metadata"],
       "default_filters": {
         "performed_at": ">= now() - interval '14 days'",
         "deleted_at": "is_null"

@@ -10,7 +10,7 @@
 17.1 Server SDK (@integratewise/server)
 Capability registration, connector adapters, policy packs, projection transforms.
 17.2 Capability SDK contributor guide
-Author cap_.yaml per 05.
+Author cap\_.yaml per 05.
 Validation rules + code-signing step.
 17.3 Connector SDK (@integratewise/connector-sdk)
 Implements ConnectorAdapter (08.3).

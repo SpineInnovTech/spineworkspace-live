@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import useSWR, { mutate } from "swr"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Progress } from "@/components/ui/progress"
+import { useState } from "react";
+import useSWR, { mutate } from "swr";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 import {
   Users,
   Plus,
@@ -20,9 +20,14 @@ import {
   MoreHorizontal,
   ArrowUpRight,
   TrendingUp,
-} from "lucide-react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { createClient } from "@/lib/supabase/client"
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { createClient } from "@/lib/supabase/client";
 
 const statusConfig: Record<string, { label: string; color: string }> = {
   new: { label: "New", color: "bg-blue-500" },
@@ -31,7 +36,7 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   unqualified: { label: "Unqualified", color: "bg-muted" },
   converted: { label: "Converted", color: "bg-primary" },
   lost: { label: "Lost", color: "bg-red-500" },
-}
+};
 
 const sourceConfig: Record<string, { label: string; icon: string }> = {
   linkedin: { label: "LinkedIn", icon: "linkedin" },
@@ -40,19 +45,22 @@ const sourceConfig: Record<string, { label: string; icon: string }> = {
   hubspot: { label: "HubSpot", icon: "database" },
   event: { label: "Event", icon: "calendar" },
   cold_outreach: { label: "Outreach", icon: "mail" },
-}
+};
 
 const fetcher = async () => {
-  const supabase = createClient()
-  const { data, error } = await supabase.from("leads").select("*").order("score", { ascending: false })
-  if (error) throw error
-  return data
-}
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("leads")
+    .select("*")
+    .order("score", { ascending: false });
+  if (error) throw error;
+  return data;
+};
 
 export function LeadsView() {
-  const { data: leads, isLoading } = useSWR("leads", fetcher)
-  const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const { data: leads, isLoading } = useSWR("leads", fetcher);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
   const filteredLeads = leads?.filter((lead: any) => {
     const matchesSearch =
@@ -60,10 +68,10 @@ export function LeadsView() {
       lead.first_name?.toLowerCase().includes(search.toLowerCase()) ||
       lead.last_name?.toLowerCase().includes(search.toLowerCase()) ||
       lead.company?.toLowerCase().includes(search.toLowerCase()) ||
-      lead.email?.toLowerCase().includes(search.toLowerCase())
-    const matchesStatus = !statusFilter || lead.status === statusFilter
-    return matchesSearch && matchesStatus
-  })
+      lead.email?.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = !statusFilter || lead.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   // Stats
   const stats = {
@@ -71,13 +79,16 @@ export function LeadsView() {
     new: leads?.filter((l: any) => l.status === "new").length || 0,
     qualified: leads?.filter((l: any) => l.status === "qualified").length || 0,
     converted: leads?.filter((l: any) => l.status === "converted").length || 0,
-  }
+  };
 
   const updateLeadStatus = async (leadId: string, newStatus: string) => {
-    const supabase = createClient()
-    await supabase.from("leads").update({ status: newStatus, updated_at: new Date().toISOString() }).eq("id", leadId)
-    mutate("leads")
-  }
+    const supabase = createClient();
+    await supabase
+      .from("leads")
+      .update({ status: newStatus, updated_at: new Date().toISOString() })
+      .eq("id", leadId);
+    mutate("leads");
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -193,8 +204,8 @@ export function LeadsView() {
       ) : (
         <div className="space-y-3">
           {filteredLeads?.map((lead: any) => {
-            const status = statusConfig[lead.status] || statusConfig.new
-            const source = sourceConfig[lead.source] || { label: lead.source, icon: "globe" }
+            const status = statusConfig[lead.status] || statusConfig.new;
+            const source = sourceConfig[lead.source] || { label: lead.source, icon: "globe" };
             return (
               <Card key={lead.id} className="bg-card hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
@@ -222,7 +233,9 @@ export function LeadsView() {
                             <Building2 className="h-3.5 w-3.5" />
                             {lead.company}
                           </span>
-                          {lead.job_title && <span className="text-muted-foreground/60">• {lead.job_title}</span>}
+                          {lead.job_title && (
+                            <span className="text-muted-foreground/60">• {lead.job_title}</span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -279,7 +292,10 @@ export function LeadsView() {
                           <DropdownMenuItem onClick={() => updateLeadStatus(lead.id, "converted")}>
                             Convert to Client
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-500" onClick={() => updateLeadStatus(lead.id, "lost")}>
+                          <DropdownMenuItem
+                            className="text-red-500"
+                            onClick={() => updateLeadStatus(lead.id, "lost")}
+                          >
                             Mark as Lost
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -299,10 +315,10 @@ export function LeadsView() {
                   )}
                 </CardContent>
               </Card>
-            )
+            );
           })}
         </div>
       )}
     </div>
-  )
+  );
 }

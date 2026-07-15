@@ -1,10 +1,16 @@
 # IntegrateWise Continuity Bridge v2.0
+
 # Domain Specification: Identity & Ingress Layers
+
 # Status: Stage 1/2 Deep-Dive — Production Reference
+
 # Date: 2026-07-02
+
 # Scope: Authentication, Organizations, Users, API Keys, JWT, RBAC, Tenant Context,
-#        Sessions, Gateway, Rate Limiting, Request Validation, Routing,
-#        Transport (HTTP/WebSocket/SSE/MCP/Webhooks), Discovery
+
+# Sessions, Gateway, Rate Limiting, Request Validation, Routing,
+
+# Transport (HTTP/WebSocket/SSE/MCP/Webhooks), Discovery
 
 ---
 
@@ -13,6 +19,7 @@
 This document defines the **Identity & Ingress Layers** (Layers 0–1 of the 6-layer architecture). These layers are the **only** surfaces that external consumers ever touch. Every request — from a human clicking in the workbench, an AI assistant streaming via MCP, a webhook payload from Salesforce, or a backend SDK call — must pass through the Gateway, be authenticated, scoped to a tenant, validated, rate-limited, and routed before any internal service ever sees it.
 
 **The Invariant:**
+
 > No internal service accepts direct external traffic. The Gateway (`integratewise-gateway`) is the sole north-plane entry point. Every hop carries `tenant_id`. Cross-tenant access is a 403 (fail-loud, not 404).
 
 ---
@@ -60,6 +67,7 @@ This document defines the **Identity & Ingress Layers** (Layers 0–1 of the 6-l
 ```
 
 **Integration Points with Adjacent Layers:**
+
 - **Downstream → Capability Layer:** Service bindings to all 26 services. Gateway never calls internal services over HTTP; it uses Cloudflare Service Bindings for zero-latency RPC.
 - **Upstream → Consumers:** HTTP(S) for REST, SSE for MCP streams, WebSocket for real-time workbench, standard HTTP POST for webhooks.
 - **Sideways → Governance Layer:** Every authenticated request is logged to `spine_audit_log` via the `pipeline` service binding (fire-and-forget audit enqueue).
@@ -72,12 +80,13 @@ This document defines the **Identity & Ingress Layers** (Layers 0–1 of the 6-l
 
 The Gateway accepts **exactly two** credential types. All others (Clerk, Stack Auth, Descope, Supabase Auth direct) are rejected at the edge.
 
-| Credential Type | Header Format | Use Case | Issuer |
-|---|---|---|---|
-| **Gateway JWT** | `Authorization: Bearer <jwt>` | Human users, AI assistants, frontend sessions | `tenants` service (login/oauth exchange) |
-| **API Key** | `Authorization: Bearer iwak_<key>` | Backend SDKs, automation scripts, external agents | `admin` service (provisioned per tenant) |
+| Credential Type | Header Format                      | Use Case                                          | Issuer                                   |
+| --------------- | ---------------------------------- | ------------------------------------------------- | ---------------------------------------- |
+| **Gateway JWT** | `Authorization: Bearer <jwt>`      | Human users, AI assistants, frontend sessions     | `tenants` service (login/oauth exchange) |
+| **API Key**     | `Authorization: Bearer iwak_<key>` | Backend SDKs, automation scripts, external agents | `admin` service (provisioned per tenant) |
 
 **Rejected patterns (403):**
+
 - Missing `Authorization` header on protected routes
 - `Basic` auth
 - Provider-issued tokens (Salesforce session, GitHub token) — these belong in the South Plane
@@ -100,7 +109,7 @@ export interface GatewayJwtPayload {
   jti: string;
 
   /** Issuer — always "gateway" */
-  iss: 'gateway';
+  iss: "gateway";
 
   /** Subject — user UUID */
   sub: string;
@@ -121,10 +130,10 @@ export interface GatewayJwtPayload {
   org_id: string;
 
   /** User role — resolved from RBAC at issue time */
-  role: 'owner' | 'admin' | 'member' | 'viewer' | 'api';
+  role: "owner" | "admin" | "member" | "viewer" | "api";
 
   /** Capability scope — what this token can do */
-  scope: ('read' | 'write' | 'admin' | 'webhook' | 'mcp')[];
+  scope: ("read" | "write" | "admin" | "webhook" | "mcp")[];
 
   /** Session ID — links to KV session store */
   sid: string;
@@ -133,7 +142,7 @@ export interface GatewayJwtPayload {
   cid: string;
 
   /** Plan tier — used for rate-limit bucket selection */
-  tier: 'free' | 'pro' | 'enterprise' | 'customer_zero';
+  tier: "free" | "pro" | "enterprise" | "customer_zero";
 }
 
 /**
@@ -144,14 +153,14 @@ export interface JwtVerificationResult {
   valid: boolean;
   payload?: GatewayJwtPayload;
   error?:
-    | 'missing'
-    | 'malformed'
-    | 'expired'
-    | 'invalid_signature'
-    | 'invalid_issuer'
-    | 'invalid_audience'
-    | 'revoked'
-    | 'tenant_suspended';
+    | "missing"
+    | "malformed"
+    | "expired"
+    | "invalid_signature"
+    | "invalid_issuer"
+    | "invalid_audience"
+    | "revoked"
+    | "tenant_suspended";
 }
 
 /**
@@ -161,15 +170,15 @@ export interface ApiKeyRecord {
   id: string;
   tenant_id: string;
   org_id: string;
-  name: string;           // human-readable label
-  key_hash: string;       // Argon2id hash of the key
+  name: string; // human-readable label
+  key_hash: string; // Argon2id hash of the key
   scope: string[];
   created_at: string;
   expires_at: string | null;
   last_used_at: string | null;
   revoked_at: string | null;
-  created_by: string;     // user UUID
-  rate_limit_bucket: 'default' | 'elevated' | 'unlimited';
+  created_by: string; // user UUID
+  rate_limit_bucket: "default" | "elevated" | "unlimited";
 }
 ```
 
@@ -246,20 +255,17 @@ Tenant (tenant_id = "startup_xyz")
  * If credential type is JWT and `aud` !== `tenant_id`, return 403.
  * If API key tenant is suspended, return 403 with `error: "tenant_suspended"`.
  */
-export async function resolveTenant(
-  request: Request,
-  env: Env
-): Promise<TenantContext> {
-  const authHeader = request.headers.get('Authorization');
+export async function resolveTenant(request: Request, env: Env): Promise<TenantContext> {
+  const authHeader = request.headers.get("Authorization");
 
-  if (!authHeader?.startsWith('Bearer ')) {
-    throw new AuthError('missing', 401);
+  if (!authHeader?.startsWith("Bearer ")) {
+    throw new AuthError("missing", 401);
   }
 
   const token = authHeader.slice(7);
 
   // Branch 1: API Key (starts with "iwak_")
-  if (token.startsWith('iwak_')) {
+  if (token.startsWith("iwak_")) {
     return await resolveApiKey(token, env);
   }
 
@@ -270,13 +276,13 @@ export async function resolveTenant(
 export interface TenantContext {
   tenant_id: string;
   org_id: string;
-  user_id: string | null;      // null for API keys
+  user_id: string | null; // null for API keys
   role: string;
   scope: string[];
   tier: string;
   session_id: string | null;
-  correlation_id: string;      // x-correlation-id or generated
-  credential_type: 'jwt' | 'api_key';
+  correlation_id: string; // x-correlation-id or generated
+  credential_type: "jwt" | "api_key";
 }
 
 /**
@@ -289,13 +295,13 @@ export interface TenantContext {
 
 ### 4.3 Cross-Tenant Safety Gates (P0)
 
-| # | Vulnerability | Gate | Failure Mode |
-|---|---|---|---|
-| 1 | `x-tenant-id` header spoofing | Strip `x-tenant-id` from all inbound requests before auth | Header removed, ignored if present |
-| 2 | JWT `tenant_id` ≠ `aud` claim | Verify `payload.tenant_id === payload.aud` | 403 `invalid_tenant_claim` |
-| 3 | API key from suspended tenant | Check `tenants.status = 'active'` at resolution time | 403 `tenant_suspended` |
-| 4 | Session cross-tenant reuse | `KV:sessions:<sid>` stores `tenant_id`; verify match | 403 `session_tenant_mismatch` |
-| 5 | Service binding without tenant context | Enforce `TenantContext` present in all internal RPCs | 500 `missing_tenant_context` |
+| #   | Vulnerability                          | Gate                                                      | Failure Mode                       |
+| --- | -------------------------------------- | --------------------------------------------------------- | ---------------------------------- |
+| 1   | `x-tenant-id` header spoofing          | Strip `x-tenant-id` from all inbound requests before auth | Header removed, ignored if present |
+| 2   | JWT `tenant_id` ≠ `aud` claim          | Verify `payload.tenant_id === payload.aud`                | 403 `invalid_tenant_claim`         |
+| 3   | API key from suspended tenant          | Check `tenants.status = 'active'` at resolution time      | 403 `tenant_suspended`             |
+| 4   | Session cross-tenant reuse             | `KV:sessions:<sid>` stores `tenant_id`; verify match      | 403 `session_tenant_mismatch`      |
+| 5   | Service binding without tenant context | Enforce `TenantContext` present in all internal RPCs      | 500 `missing_tenant_context`       |
 
 ---
 
@@ -347,9 +353,9 @@ export type Permission = `${string}:${string}`;
 export interface RoleDefinition {
   id: string;
   tenant_id: string;
-  name: string;           // "owner", "admin", "member", "viewer", "api"
+  name: string; // "owner", "admin", "member", "viewer", "api"
   permissions: Permission[];
-  inherits_from: string | null;  // role inheritance chain
+  inherits_from: string | null; // role inheritance chain
   created_at: string;
 }
 
@@ -361,17 +367,14 @@ export interface RoleDefinition {
  * Gateway never does row-level checks — it only validates the token
  * and passes TenantContext. Services do fine-grained authorization.
  */
-export function hasPermission(
-  role: RoleDefinition,
-  required: Permission
-): boolean {
+export function hasPermission(role: RoleDefinition, required: Permission): boolean {
   // Direct match
   if (role.permissions.includes(required)) return true;
   // Wildcard match ("admin:*" matches "admin:users")
-  const [resource] = required.split(':');
+  const [resource] = required.split(":");
   if (role.permissions.includes(`${resource}:*`)) return true;
   // Global wildcard
-  if (role.permissions.includes('*:*')) return true;
+  if (role.permissions.includes("*:*")) return true;
   // Recursive inheritance check
   if (role.inherits_from) {
     // Resolved via D1 lookup (cached in KV)
@@ -420,11 +423,11 @@ export interface SessionRecord {
   tenant_id: string;
   org_id: string;
   user_id: string;
-  jti: string;              // links to JWT
+  jti: string; // links to JWT
   issued_at: number;
   expires_at: number;
-  ip_hash: string;          // SHA-256 of IP (privacy-preserving)
-  user_agent_hash: string;  // SHA-256 of UA string
+  ip_hash: string; // SHA-256 of IP (privacy-preserving)
+  user_agent_hash: string; // SHA-256 of UA string
   device_fingerprint: string;
   last_active_at: number;
   revoked_at: number | null;
@@ -457,8 +460,8 @@ export async function createSession(
     jti: payload.jti,
     issued_at: now,
     expires_at: payload.exp,
-    ip_hash: await hashIp(request.headers.get('CF-Connecting-IP') || ''),
-    user_agent_hash: await hashString(request.headers.get('User-Agent') || ''),
+    ip_hash: await hashIp(request.headers.get("CF-Connecting-IP") || ""),
+    user_agent_hash: await hashString(request.headers.get("User-Agent") || ""),
     device_fingerprint: await computeFingerprint(request),
     last_active_at: now,
     revoked_at: null,
@@ -499,11 +502,7 @@ export async function createSession(
  * Blacklist: KV `jwt_blacklist:<jti>` = "revoked" (TTL = remaining JWT lifetime)
  * Gateway checks blacklist on EVERY JWT verification.
  */
-export async function revokeSession(
-  env: Env,
-  sid: string,
-  reason: string
-): Promise<void> {
+export async function revokeSession(env: Env, sid: string, reason: string): Promise<void> {
   const sessionData = await env.KV.get(`sessions:${sid}`);
   if (!sessionData) return;
 
@@ -516,7 +515,7 @@ export async function revokeSession(
   // Blacklist the JWT
   const remainingTtl = session.expires_at - session.revoked_at;
   if (remainingTtl > 0) {
-    await env.KV.put(`jwt_blacklist:${session.jti}`, 'revoked', {
+    await env.KV.put(`jwt_blacklist:${session.jti}`, "revoked", {
       expirationTtl: remainingTtl,
     });
   }
@@ -570,92 +569,218 @@ export async function revokeSession(
  */
 export const ROUTE_MAP: RouteDefinition[] = [
   // ─── Auth & Identity ───
-  { method: 'GET',  path: '/auth/:provider/start',    binding: null,       handler: 'oauthRedirect' },
-  { method: 'POST', path: '/auth/:provider/callback',  binding: 'TENANTS',  action: 'oauthCallback' },
-  { method: 'POST', path: '/auth/refresh',             binding: null,       handler: 'refreshJwt' },
-  { method: 'POST', path: '/auth/logout',              binding: null,       handler: 'revokeSession' },
-  { method: 'GET',  path: '/auth/me',                  binding: 'TENANTS',  action: 'getCurrentUser' },
+  { method: "GET", path: "/auth/:provider/start", binding: null, handler: "oauthRedirect" },
+  { method: "POST", path: "/auth/:provider/callback", binding: "TENANTS", action: "oauthCallback" },
+  { method: "POST", path: "/auth/refresh", binding: null, handler: "refreshJwt" },
+  { method: "POST", path: "/auth/logout", binding: null, handler: "revokeSession" },
+  { method: "GET", path: "/auth/me", binding: "TENANTS", action: "getCurrentUser" },
 
   // ─── Discovery (served by Gateway itself) ───
-  { method: 'GET',  path: '/discovery',                binding: null,       handler: 'discovery' },
+  { method: "GET", path: "/discovery", binding: null, handler: "discovery" },
 
   // ─── Tenant & Organization ───
-  { method: 'GET',  path: '/tenant',                   binding: 'TENANTS',  action: 'getTenant' },
-  { method: 'PATCH',path: '/tenant',                   binding: 'TENANTS',  action: 'updateTenant', permission: 'admin:tenant' },
-  { method: 'GET',  path: '/tenant/orgs',              binding: 'TENANTS',  action: 'listOrgs' },
-  { method: 'POST', path: '/tenant/orgs',              binding: 'TENANTS',  action: 'createOrg', permission: 'admin:org' },
-  { method: 'GET',  path: '/tenant/users',             binding: 'TENANTS',  action: 'listUsers' },
-  { method: 'POST', path: '/tenant/invite',            binding: 'TENANTS',  action: 'inviteUser', permission: 'admin:users' },
+  { method: "GET", path: "/tenant", binding: "TENANTS", action: "getTenant" },
+  {
+    method: "PATCH",
+    path: "/tenant",
+    binding: "TENANTS",
+    action: "updateTenant",
+    permission: "admin:tenant",
+  },
+  { method: "GET", path: "/tenant/orgs", binding: "TENANTS", action: "listOrgs" },
+  {
+    method: "POST",
+    path: "/tenant/orgs",
+    binding: "TENANTS",
+    action: "createOrg",
+    permission: "admin:org",
+  },
+  { method: "GET", path: "/tenant/users", binding: "TENANTS", action: "listUsers" },
+  {
+    method: "POST",
+    path: "/tenant/invite",
+    binding: "TENANTS",
+    action: "inviteUser",
+    permission: "admin:users",
+  },
 
   // ─── RBAC ───
-  { method: 'GET',  path: '/rbac/roles',               binding: 'TENANTS',  action: 'listRoles' },
-  { method: 'POST', path: '/rbac/roles',               binding: 'TENANTS',  action: 'createRole', permission: 'admin:rbac' },
-  { method: 'GET',  path: '/rbac/permissions',         binding: 'TENANTS',  action: 'listPermissions' },
+  { method: "GET", path: "/rbac/roles", binding: "TENANTS", action: "listRoles" },
+  {
+    method: "POST",
+    path: "/rbac/roles",
+    binding: "TENANTS",
+    action: "createRole",
+    permission: "admin:rbac",
+  },
+  { method: "GET", path: "/rbac/permissions", binding: "TENANTS", action: "listPermissions" },
 
   // ─── API Keys ───
-  { method: 'GET',  path: '/keys',                     binding: 'TENANTS',  action: 'listApiKeys' },
-  { method: 'POST', path: '/keys',                     binding: 'TENANTS',  action: 'createApiKey', permission: 'admin:keys' },
-  { method: 'DELETE',path: '/keys/:id',                binding: 'TENANTS',  action: 'revokeApiKey', permission: 'admin:keys' },
+  { method: "GET", path: "/keys", binding: "TENANTS", action: "listApiKeys" },
+  {
+    method: "POST",
+    path: "/keys",
+    binding: "TENANTS",
+    action: "createApiKey",
+    permission: "admin:keys",
+  },
+  {
+    method: "DELETE",
+    path: "/keys/:id",
+    binding: "TENANTS",
+    action: "revokeApiKey",
+    permission: "admin:keys",
+  },
 
   // ─── Spine / Entities ───
-  { method: 'GET',  path: '/spine/:type',              binding: 'SPINE_V2', action: 'queryEntities', permission: 'spine:read' },
-  { method: 'GET',  path: '/spine/:type/:id',          binding: 'SPINE_V2', action: 'getEntity', permission: 'spine:read' },
-  { method: 'POST', path: '/spine/:type',              binding: 'PIPELINE', action: 'createEntity', permission: 'spine:write' },
-  { method: 'PATCH',path: '/spine/:type/:id',          binding: 'PIPELINE', action: 'updateEntity', permission: 'spine:write' },
+  {
+    method: "GET",
+    path: "/spine/:type",
+    binding: "SPINE_V2",
+    action: "queryEntities",
+    permission: "spine:read",
+  },
+  {
+    method: "GET",
+    path: "/spine/:type/:id",
+    binding: "SPINE_V2",
+    action: "getEntity",
+    permission: "spine:read",
+  },
+  {
+    method: "POST",
+    path: "/spine/:type",
+    binding: "PIPELINE",
+    action: "createEntity",
+    permission: "spine:write",
+  },
+  {
+    method: "PATCH",
+    path: "/spine/:type/:id",
+    binding: "PIPELINE",
+    action: "updateEntity",
+    permission: "spine:write",
+  },
 
   // ─── Capabilities ───
-  { method: 'POST', path: '/capabilities/:name',       binding: 'ACT',      action: 'executeCapability', permission: 'mcp:invoke' },
-  { method: 'GET',  path: '/capabilities',             binding: 'AGENT_REGISTRY', action: 'listCapabilities' },
+  {
+    method: "POST",
+    path: "/capabilities/:name",
+    binding: "ACT",
+    action: "executeCapability",
+    permission: "mcp:invoke",
+  },
+  { method: "GET", path: "/capabilities", binding: "AGENT_REGISTRY", action: "listCapabilities" },
 
   // ─── Twin / AI ───
-  { method: 'POST', path: '/twin/propose',             binding: 'TWIN_ORCHESTRATOR', action: 'propose', permission: 'twin:propose' },
-  { method: 'GET',  path: '/twin/status',              binding: 'TWIN_ORCHESTRATOR', action: 'getStatus' },
+  {
+    method: "POST",
+    path: "/twin/propose",
+    binding: "TWIN_ORCHESTRATOR",
+    action: "propose",
+    permission: "twin:propose",
+  },
+  { method: "GET", path: "/twin/status", binding: "TWIN_ORCHESTRATOR", action: "getStatus" },
 
   // ─── Governance ───
-  { method: 'GET',  path: '/govern/proposals',         binding: 'GOVERN',   action: 'listProposals' },
-  { method: 'POST', path: '/govern/proposals/:id/approve', binding: 'GOVERN', action: 'approveProposal', permission: 'govern:approve' },
-  { method: 'POST', path: '/govern/proposals/:id/reject',  binding: 'GOVERN', action: 'rejectProposal', permission: 'govern:approve' },
+  { method: "GET", path: "/govern/proposals", binding: "GOVERN", action: "listProposals" },
+  {
+    method: "POST",
+    path: "/govern/proposals/:id/approve",
+    binding: "GOVERN",
+    action: "approveProposal",
+    permission: "govern:approve",
+  },
+  {
+    method: "POST",
+    path: "/govern/proposals/:id/reject",
+    binding: "GOVERN",
+    action: "rejectProposal",
+    permission: "govern:approve",
+  },
 
   // ─── Knowledge ───
-  { method: 'GET',  path: '/knowledge/search',         binding: 'KNOWLEDGE', action: 'search' },
-  { method: 'POST', path: '/knowledge/documents',      binding: 'KNOWLEDGE', action: 'ingestDocument', permission: 'knowledge:write' },
+  { method: "GET", path: "/knowledge/search", binding: "KNOWLEDGE", action: "search" },
+  {
+    method: "POST",
+    path: "/knowledge/documents",
+    binding: "KNOWLEDGE",
+    action: "ingestDocument",
+    permission: "knowledge:write",
+  },
 
   // ─── Intelligence ───
-  { method: 'GET',  path: '/intelligence/signals',     binding: 'INTELLIGENCE', action: 'getSignals' },
-  { method: 'GET',  path: '/intelligence/insights',    binding: 'INTELLIGENCE', action: 'getInsights' },
+  { method: "GET", path: "/intelligence/signals", binding: "INTELLIGENCE", action: "getSignals" },
+  { method: "GET", path: "/intelligence/insights", binding: "INTELLIGENCE", action: "getInsights" },
 
   // ─── Connectors ───
-  { method: 'POST', path: '/connectors',               binding: 'CONNECTOR', action: 'createConnector', permission: 'connector:create' },
-  { method: 'GET',  path: '/connectors',               binding: 'CONNECTOR', action: 'listConnectors' },
-  { method: 'POST', path: '/connectors/:id/sync',      binding: 'CONNECTOR_SYNC', action: 'triggerSync', permission: 'connector:sync' },
+  {
+    method: "POST",
+    path: "/connectors",
+    binding: "CONNECTOR",
+    action: "createConnector",
+    permission: "connector:create",
+  },
+  { method: "GET", path: "/connectors", binding: "CONNECTOR", action: "listConnectors" },
+  {
+    method: "POST",
+    path: "/connectors/:id/sync",
+    binding: "CONNECTOR_SYNC",
+    action: "triggerSync",
+    permission: "connector:sync",
+  },
 
   // ─── Admin ───
-  { method: 'GET',  path: '/admin/tenants',            binding: 'ADMIN',    action: 'listTenants', permission: 'admin:*' },
-  { method: 'GET',  path: '/admin/audit',              binding: 'ADMIN',    action: 'getAuditLog', permission: 'admin:audit' },
+  {
+    method: "GET",
+    path: "/admin/tenants",
+    binding: "ADMIN",
+    action: "listTenants",
+    permission: "admin:*",
+  },
+  {
+    method: "GET",
+    path: "/admin/audit",
+    binding: "ADMIN",
+    action: "getAuditLog",
+    permission: "admin:audit",
+  },
 
   // ─── MCP (SSE transport) ───
-  { method: 'POST', path: '/mcp/sessions',             binding: null,       handler: 'mcpCreateSession' },
-  { method: 'POST', path: '/mcp/tools',                binding: 'MCP_CONNECTOR', action: 'listTools' },
-  { method: 'POST', path: '/mcp/invoke',               binding: 'MCP_CONNECTOR', action: 'invokeTool', permission: 'mcp:invoke' },
-  { method: 'GET',  path: '/mcp/health',               binding: 'MCP_CONNECTOR', action: 'health' },
-  { method: 'DELETE',path: '/mcp/sessions/:id',        binding: null,       handler: 'mcpDeleteSession' },
+  { method: "POST", path: "/mcp/sessions", binding: null, handler: "mcpCreateSession" },
+  { method: "POST", path: "/mcp/tools", binding: "MCP_CONNECTOR", action: "listTools" },
+  {
+    method: "POST",
+    path: "/mcp/invoke",
+    binding: "MCP_CONNECTOR",
+    action: "invokeTool",
+    permission: "mcp:invoke",
+  },
+  { method: "GET", path: "/mcp/health", binding: "MCP_CONNECTOR", action: "health" },
+  { method: "DELETE", path: "/mcp/sessions/:id", binding: null, handler: "mcpDeleteSession" },
 
   // ─── Webhooks (inbound from providers) ───
-  { method: 'POST', path: '/webhooks/:provider',       binding: 'WEBHOOK_INGRESS', action: 'receiveWebhook', auth: 'webhook_signature' },
+  {
+    method: "POST",
+    path: "/webhooks/:provider",
+    binding: "WEBHOOK_INGRESS",
+    action: "receiveWebhook",
+    auth: "webhook_signature",
+  },
 
   // ─── Health ───
-  { method: 'GET',  path: '/health',                   binding: null,       handler: 'healthCheck' },
-  { method: 'GET',  path: '/health/deep',              binding: null,       handler: 'deepHealthCheck' },
+  { method: "GET", path: "/health", binding: null, handler: "healthCheck" },
+  { method: "GET", path: "/health/deep", binding: null, handler: "deepHealthCheck" },
 ];
 
 export interface RouteDefinition {
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
-  binding: string | null;     // null = handled by Gateway itself
-  action?: string;            // method name on the binding target
-  handler?: string;           // local Gateway handler function name
-  permission?: string;        // required permission (coarse check)
-  auth?: 'jwt' | 'api_key' | 'webhook_signature' | 'none';
+  binding: string | null; // null = handled by Gateway itself
+  action?: string; // method name on the binding target
+  handler?: string; // local Gateway handler function name
+  permission?: string; // required permission (coarse check)
+  auth?: "jwt" | "api_key" | "webhook_signature" | "none";
 }
 ```
 
@@ -693,16 +818,16 @@ export interface RouteDefinition {
  * Bucket types: "api", "mcp", "webhook", "sync"
  */
 export interface RateLimitBucket {
-  tokens: number;        // current available tokens
-  last_refill: number;   // epoch ms of last refill
-  window_start: number;  // epoch ms of current window start
+  tokens: number; // current available tokens
+  last_refill: number; // epoch ms of last refill
+  window_start: number; // epoch ms of current window start
 }
 
 export async function checkRateLimit(
   env: Env,
   tenantId: string,
   tier: string,
-  bucketType: 'api' | 'mcp' | 'webhook' | 'sync'
+  bucketType: "api" | "mcp" | "webhook" | "sync"
 ): Promise<RateLimitResult> {
   const config = RATE_LIMIT_CONFIG[tier][bucketType];
   const key = `ratelimit:${tenantId}:${bucketType}`;
@@ -808,7 +933,7 @@ export interface RateLimitResult {
 
 ```typescript
 // packages/validation/src/schemas.ts
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Base tenant-scoped request. All request bodies extend this.
@@ -821,13 +946,17 @@ export const BaseTenantRequest = z.object({
 export const CreateEntityRequest = z.object({
   type: z.string().min(1).max(64),
   data: z.record(z.unknown()),
-  org_id: z.string().optional(),  // optional — defaults to user's org
-  relationships: z.array(z.object({
-    target_type: z.string(),
-    target_id: z.string(),
-    relation_type: z.string(),
-  })).optional(),
-  source: z.enum(['api', 'webhook', 'mcp', 'ui', 'twin']).default('api'),
+  org_id: z.string().optional(), // optional — defaults to user's org
+  relationships: z
+    .array(
+      z.object({
+        target_type: z.string(),
+        target_id: z.string(),
+        relation_type: z.string(),
+      })
+    )
+    .optional(),
+  source: z.enum(["api", "webhook", "mcp", "ui", "twin"]).default("api"),
 });
 
 export const ExecuteCapabilityRequest = z.object({
@@ -840,7 +969,18 @@ export const ExecuteCapabilityRequest = z.object({
 export const TwinProposeRequest = z.object({
   context: z.string().max(10000),
   entity_ids: z.array(z.string().uuid()).optional(),
-  projection: z.enum(['sales', 'cs', 'finance', 'executive', 'architecture', 'operations', 'personal', 'developer']).optional(),
+  projection: z
+    .enum([
+      "sales",
+      "cs",
+      "finance",
+      "executive",
+      "architecture",
+      "operations",
+      "personal",
+      "developer",
+    ])
+    .optional(),
   max_proposals: z.number().int().min(1).max(10).default(3),
 });
 
@@ -861,13 +1001,13 @@ export const WebhookPayload = z.object({
 
 ### 10.1 Supported Transports
 
-| Transport | Protocol | Use Case | Endpoint | Auth |
-|---|---|---|---|---|
-| **HTTP/REST** | HTTP/1.1, HTTP/2 | Primary API for SDKs, webhooks | `api.integratewise.ai/api/v1/*` | JWT or API Key |
-| **SSE** | Server-Sent Events | MCP streams, real-time signals | `mcp.integratewise.ai/v1/mcp` | JWT |
-| **WebSocket** | WS over TLS | Real-time workbench (future) | `ws.integratewise.ai/v1/stream` | JWT |
-| **MCP** | stdio / SSE | AI assistant integration | `mcp.integratewise.ai/v1/mcp` | JWT |
-| **Webhooks** | HTTP POST | Provider callbacks | `api.integratewise.ai/api/v1/webhooks/:provider` | Signature verification |
+| Transport     | Protocol           | Use Case                       | Endpoint                                         | Auth                   |
+| ------------- | ------------------ | ------------------------------ | ------------------------------------------------ | ---------------------- |
+| **HTTP/REST** | HTTP/1.1, HTTP/2   | Primary API for SDKs, webhooks | `api.integratewise.ai/api/v1/*`                  | JWT or API Key         |
+| **SSE**       | Server-Sent Events | MCP streams, real-time signals | `mcp.integratewise.ai/v1/mcp`                    | JWT                    |
+| **WebSocket** | WS over TLS        | Real-time workbench (future)   | `ws.integratewise.ai/v1/stream`                  | JWT                    |
+| **MCP**       | stdio / SSE        | AI assistant integration       | `mcp.integratewise.ai/v1/mcp`                    | JWT                    |
+| **Webhooks**  | HTTP POST          | Provider callbacks             | `api.integratewise.ai/api/v1/webhooks/:provider` | Signature verification |
 
 ### 10.2 SSE / MCP Transport Specification
 
@@ -884,20 +1024,20 @@ export interface McpSseSession {
   user_id: string;
   created_at: number;
   last_event_at: number;
-  event_stream: ReadableStream;  // Cloudflare Workers stream
-  tools_version: string;         // Discovery cache version
+  event_stream: ReadableStream; // Cloudflare Workers stream
+  tools_version: string; // Discovery cache version
 }
 
 /**
  * SSE Event Types
  */
 export type McpSseEvent =
-  | { type: 'connected'; session_id: string; tenant_id: string }
-  | { type: 'tool_catalog'; tools: McpToolDefinition[] }
-  | { type: 'invocation_result'; invocation_id: string; result: unknown }
-  | { type: 'signal'; signal_type: string; payload: unknown }
-  | { type: 'error'; code: string; message: string }
-  | { type: 'ping' };  // keep-alive every 30s
+  | { type: "connected"; session_id: string; tenant_id: string }
+  | { type: "tool_catalog"; tools: McpToolDefinition[] }
+  | { type: "invocation_result"; invocation_id: string; result: unknown }
+  | { type: "signal"; signal_type: string; payload: unknown }
+  | { type: "error"; code: string; message: string }
+  | { type: "ping" }; // keep-alive every 30s
 
 /**
  * MCP Tool Definition (assembled from Discovery)
@@ -906,8 +1046,8 @@ export interface McpToolDefinition {
   name: string;
   description: string;
   inputSchema: JSONSchema7;
-  capability: string;         // e.g., "salesforce.opportunity.update"
-  permission: string;         // required RBAC permission
+  capability: string; // e.g., "salesforce.opportunity.update"
+  permission: string; // required RBAC permission
   provider: string;
   read_only: boolean;
 }
@@ -941,9 +1081,9 @@ export interface McpToolDefinition {
  */
 
 export interface WebhookIngressConfig {
-  provider: string;           // "salesforce", "hubspot", "stripe", "github", ...
-  secret_header: string;      // "X-HubSpot-Signature", "Stripe-Signature", ...
-  secret_env_key: string;     // env var name for verification secret
+  provider: string; // "salesforce", "hubspot", "stripe", "github", ...
+  secret_header: string; // "X-HubSpot-Signature", "Stripe-Signature", ...
+  secret_env_key: string; // env var name for verification secret
   idempotency_header: string; // "X-Idempotency-Key", "X-Delivery-ID", ...
 }
 
@@ -958,7 +1098,7 @@ export interface WebhookIngressConfig {
  *   7. Return 200 (provider retries if not 200)
  */
 export interface WebhookEnvelope {
-  webhook_id: string;         // idempotency key
+  webhook_id: string; // idempotency key
   tenant_id: string;
   provider: string;
   event_type: string;
@@ -1023,7 +1163,7 @@ export interface DiscoveryResponse {
     recent_entities: string[];
     preferred_projection: string;
     pinned_capabilities: string[];
-    theme: 'light' | 'dark' | 'system';
+    theme: "light" | "dark" | "system";
   };
 
   /** Current limits and usage */
@@ -1039,7 +1179,7 @@ export interface DiscoveryResponse {
   mcp: {
     endpoint: string;
     version: string;
-    transport: 'sse';
+    transport: "sse";
     authenticated: boolean;
   };
 
@@ -1055,15 +1195,15 @@ export interface ConnectorInfo {
   id: string;
   provider: string;
   name: string;
-  status: 'connected' | 'syncing' | 'error' | 'disconnected';
+  status: "connected" | "syncing" | "error" | "disconnected";
   last_sync_at: string | null;
   entity_count: number;
-  capabilities: string[];     // capabilities this connector enables
+  capabilities: string[]; // capabilities this connector enables
 }
 
 export interface ProjectionInfo {
   id: string;
-  name: string;               // "Sales", "CS", "Finance", ...
+  name: string; // "Sales", "CS", "Finance", ...
   description: string;
   icon: string;
   enabled: boolean;
@@ -1072,14 +1212,14 @@ export interface ProjectionInfo {
 }
 
 export interface CapabilityInfo {
-  name: string;               // e.g., "analyze_account"
+  name: string; // e.g., "analyze_account"
   description: string;
   category: string;
   input_schema: JSONSchema7;
   output_schema: JSONSchema7;
   permission: string;
   read_only: boolean;
-  providers: string[];        // which connectors support this
+  providers: string[]; // which connectors support this
   deprecated: boolean;
   deprecation_note?: string;
 }
@@ -1162,20 +1302,20 @@ export interface PlanLimits {
 
 ### 12.2 Security Checklist (P0)
 
-| # | Control | Implementation | Verification |
-|---|---|---|---|
-| 1 | TLS 1.3 only | Cloudflare edge certificate | `curl -I -v https://api.integratewise.ai` |
-| 2 | HSTS header | `Strict-Transport-Security: max-age=31536000; includeSubDomains` | Response headers |
-| 3 | CORS whitelist | `app.integratewise.ai`, `*.pages.dev` | Preflight response |
-| 4 | Content Security Policy | `default-src 'self'` on web assets | Response headers |
-| 5 | JWT signature verification | RS256 with Cloudflare Secrets | Unit test: tampered JWT → 403 |
-| 6 | API key hashing | Argon2id, never store plaintext | DB inspection |
-| 7 | Session revocation | KV blacklist + TTL | Test: revoked JWT → 403 |
-| 8 | Rate limiting | Token bucket per tenant | Load test: 600 req/min → 429 |
-| 9 | Input validation | Zod schemas on all routes | Fuzz test: invalid payloads → 400 |
-| 10 | Audit logging | Every request → spine_audit_log | D1 query: count audit rows |
-| 11 | Secret rotation | Cloudflare Secrets API, 90-day max age | Admin dashboard check |
-| 12 | No .env in repo | `.gitignore` + secret scanning | `git log --all -- .env` |
+| #   | Control                    | Implementation                                                   | Verification                              |
+| --- | -------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
+| 1   | TLS 1.3 only               | Cloudflare edge certificate                                      | `curl -I -v https://api.integratewise.ai` |
+| 2   | HSTS header                | `Strict-Transport-Security: max-age=31536000; includeSubDomains` | Response headers                          |
+| 3   | CORS whitelist             | `app.integratewise.ai`, `*.pages.dev`                            | Preflight response                        |
+| 4   | Content Security Policy    | `default-src 'self'` on web assets                               | Response headers                          |
+| 5   | JWT signature verification | RS256 with Cloudflare Secrets                                    | Unit test: tampered JWT → 403             |
+| 6   | API key hashing            | Argon2id, never store plaintext                                  | DB inspection                             |
+| 7   | Session revocation         | KV blacklist + TTL                                               | Test: revoked JWT → 403                   |
+| 8   | Rate limiting              | Token bucket per tenant                                          | Load test: 600 req/min → 429              |
+| 9   | Input validation           | Zod schemas on all routes                                        | Fuzz test: invalid payloads → 400         |
+| 10  | Audit logging              | Every request → spine_audit_log                                  | D1 query: count audit rows                |
+| 11  | Secret rotation            | Cloudflare Secrets API, 90-day max age                           | Admin dashboard check                     |
+| 12  | No .env in repo            | `.gitignore` + secret scanning                                   | `git log --all -- .env`                   |
 
 ---
 
@@ -1183,32 +1323,33 @@ export interface PlanLimits {
 
 ### 13.1 Identity → Capability Layer
 
-| Integration | Direction | Data | Mechanism |
-|---|---|---|---|
-| Gateway → `tenants` | Request | Auth callbacks, user CRUD | Service binding `TENANTS` |
-| Gateway → `act` | Request | Capability execution | Service binding `ACT` |
-| Gateway → `mcp-connector` | Bidirectional | MCP tool catalog, invocations | Service binding `MCP_CONNECTOR` |
-| Gateway → `govern` | Request | Proposal approval/rejection | Service binding `GOVERN` |
-| Gateway → `pipeline` | Fire-and-forget | Audit log entries | Service binding `PIPELINE` |
+| Integration               | Direction       | Data                          | Mechanism                       |
+| ------------------------- | --------------- | ----------------------------- | ------------------------------- |
+| Gateway → `tenants`       | Request         | Auth callbacks, user CRUD     | Service binding `TENANTS`       |
+| Gateway → `act`           | Request         | Capability execution          | Service binding `ACT`           |
+| Gateway → `mcp-connector` | Bidirectional   | MCP tool catalog, invocations | Service binding `MCP_CONNECTOR` |
+| Gateway → `govern`        | Request         | Proposal approval/rejection   | Service binding `GOVERN`        |
+| Gateway → `pipeline`      | Fire-and-forget | Audit log entries             | Service binding `PIPELINE`      |
 
 ### 13.2 Identity → Continuity Layer
 
-| Integration | Direction | Data | Mechanism |
-|---|---|---|---|
-| Gateway → `continuity` | Fire-and-forget | Session events (login, logout) | Queue `SESSION_EVENTS_QUEUE` |
-| `continuity` → Gateway | Background | Memory decay notifications | Not applicable (no callback to Gateway) |
+| Integration            | Direction       | Data                           | Mechanism                               |
+| ---------------------- | --------------- | ------------------------------ | --------------------------------------- |
+| Gateway → `continuity` | Fire-and-forget | Session events (login, logout) | Queue `SESSION_EVENTS_QUEUE`            |
+| `continuity` → Gateway | Background      | Memory decay notifications     | Not applicable (no callback to Gateway) |
 
 ### 13.3 Identity → Governance Layer
 
-| Integration | Direction | Data | Mechanism |
-|---|---|---|---|
-| Gateway → `govern` | Request | Approval actions | Service binding `GOVERN` |
-| `govern` → Gateway | Response | Approval status | Service binding response |
-| Gateway audit | Fire-and-forget | All auth decisions | Service binding `PIPELINE` → `spine_audit_log` |
+| Integration        | Direction       | Data               | Mechanism                                      |
+| ------------------ | --------------- | ------------------ | ---------------------------------------------- |
+| Gateway → `govern` | Request         | Approval actions   | Service binding `GOVERN`                       |
+| `govern` → Gateway | Response        | Approval status    | Service binding response                       |
+| Gateway audit      | Fire-and-forget | All auth decisions | Service binding `PIPELINE` → `spine_audit_log` |
 
 ### 13.4 Discovery ↔ All Layers
 
 Discovery is the **cross-layer contract**. It reads from:
+
 - **Identity Layer:** User role, tenant, org
 - **Capability Layer:** Available capabilities from `agent-registry`
 - **Continuity Layer:** Connected connectors, entity counts
@@ -1348,11 +1489,11 @@ All Gateway responses follow a uniform error envelope:
 
 export interface GatewayError {
   error: {
-    code: string;           // machine-readable: "invalid_token", "rate_limited", ...
-    message: string;        // human-readable
-    details?: unknown;      // context-specific (Zod errors, etc.)
-    request_id: string;     // correlation_id for tracing
-    timestamp: string;      // ISO 8601
+    code: string; // machine-readable: "invalid_token", "rate_limited", ...
+    message: string; // human-readable
+    details?: unknown; // context-specific (Zod errors, etc.)
+    request_id: string; // correlation_id for tracing
+    timestamp: string; // ISO 8601
   };
 }
 
@@ -1361,32 +1502,32 @@ export interface GatewayError {
  */
 export const ERROR_CODES = {
   400: {
-    'invalid_json': 'Request body is not valid JSON',
-    'validation_failed': 'Request failed schema validation',
-    'missing_field': 'Required field is missing',
+    invalid_json: "Request body is not valid JSON",
+    validation_failed: "Request failed schema validation",
+    missing_field: "Required field is missing",
   },
   401: {
-    'missing_token': 'Authorization header is required',
-    'invalid_token': 'Token is malformed or signature is invalid',
-    'expired_token': 'Token has expired',
+    missing_token: "Authorization header is required",
+    invalid_token: "Token is malformed or signature is invalid",
+    expired_token: "Token has expired",
   },
   403: {
-    'insufficient_permissions': 'Role does not have required permission',
-    'invalid_tenant_claim': 'JWT tenant claim mismatch',
-    'tenant_suspended': 'Tenant account is suspended',
-    'session_revoked': 'Session has been revoked',
-    'cross_tenant_access': 'Access to another tenant is forbidden',
+    insufficient_permissions: "Role does not have required permission",
+    invalid_tenant_claim: "JWT tenant claim mismatch",
+    tenant_suspended: "Tenant account is suspended",
+    session_revoked: "Session has been revoked",
+    cross_tenant_access: "Access to another tenant is forbidden",
   },
   404: {
-    'route_not_found': 'The requested endpoint does not exist',
-    'resource_not_found': 'The requested resource does not exist',
+    route_not_found: "The requested endpoint does not exist",
+    resource_not_found: "The requested resource does not exist",
   },
   429: {
-    'rate_limited': 'Too many requests',
+    rate_limited: "Too many requests",
   },
   500: {
-    'internal_error': 'An unexpected error occurred',
-    'service_unavailable': 'A downstream service is unavailable',
+    internal_error: "An unexpected error occurred",
+    service_unavailable: "A downstream service is unavailable",
   },
 } as const;
 ```
@@ -1434,14 +1575,14 @@ cpu_ms = 50  # Gateway is lightweight — auth, route, bind
 
 ### 16.2 Monitoring & Alerting
 
-| Metric | Source | Threshold | Alert |
-|---|---|---|---|
-| Gateway p99 latency | Workers Analytics | > 100ms | P2 |
-| Auth failure rate | `spine_audit_log` | > 5% of requests | P1 |
-| Rate limit hits | KV counters | > 10% of tenants | P2 |
-| JWT verification errors | Gateway logs | > 1% of requests | P1 |
-| Discovery cache miss rate | KV stats | > 20% | P3 |
-| MCP session count | KV key count | Approaching KV limits | P2 |
+| Metric                    | Source            | Threshold             | Alert |
+| ------------------------- | ----------------- | --------------------- | ----- |
+| Gateway p99 latency       | Workers Analytics | > 100ms               | P2    |
+| Auth failure rate         | `spine_audit_log` | > 5% of requests      | P1    |
+| Rate limit hits           | KV counters       | > 10% of tenants      | P2    |
+| JWT verification errors   | Gateway logs      | > 1% of requests      | P1    |
+| Discovery cache miss rate | KV stats          | > 20%                 | P3    |
+| MCP session count         | KV key count      | Approaching KV limits | P2    |
 
 ### 16.3 Scaling Considerations
 
@@ -1455,12 +1596,12 @@ cpu_ms = 50  # Gateway is lightweight — auth, route, bind
 
 ## 17. Changelog
 
-| Version | Date | Change |
-|---|---|---|
-| 2.0.0 | 2026-07-02 | Initial v2.0 specification. Unified Identity + Ingress into single domain. Formalized JWT claims, API key model, RBAC hierarchy, rate limit tiers, MCP SSE transport, Discovery contract. Aligned with 6-layer architecture. |
+| Version | Date       | Change                                                                                                                                                                                                                       |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-02 | Initial v2.0 specification. Unified Identity + Ingress into single domain. Formalized JWT claims, API key model, RBAC hierarchy, rate limit tiers, MCP SSE transport, Discovery contract. Aligned with 6-layer architecture. |
 
 ---
 
 **END OF SPECIFICATION**
 
-*This document is the definitive reference for the Identity & Ingress Layers of the IntegrateWise Continuity Bridge v2.0. All downstream implementations must conform to the interfaces, flows, and security boundaries defined herein.*
+_This document is the definitive reference for the Identity & Ingress Layers of the IntegrateWise Continuity Bridge v2.0. All downstream implementations must conform to the interfaces, flows, and security boundaries defined herein._

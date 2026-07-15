@@ -8,19 +8,19 @@
 
 ## 1. The Audit Summary (171d Ago v0 Session)
 
-| Finding | Count | Canonical Rule | Status |
-|---|---|---|---|
-| Total pages | 83 | ~25 (core app only) | **Bloat** |
-| Marketing pages | 50+ | Should be on Webflow | **Scope creep** |
-| Duplicate layouts | 7 | 5 max | **Debt** |
-| Tables with RLS enabled, ZERO policies | 30+ | D1 + `WHERE tenant_id = ?` | **§14.1 Live** |
-| Hardcoded hex colors | 40+ files | CSS variables / design tokens | **Debt** |
-| `@iw/*` namespace | 25+ files | `@integratewise/*` | **Drift** |
-| Missing SpeedInsights | 1 | Standard L1 feature | **Incomplete** |
-| Missing demo seeds | 0 scripts | Required for onboarding | **Incomplete** |
-| Missing unified theme | 1 | 7× UI agnostic moat | **Blocks moat** |
-| `tsconfig.json` JSX mode | `react-jsx` | `preserve` (Next.js req) | **Fixed** |
-| `.npmrc` / pnpm config | Incomplete | `shamefully-hoist=true` | **Fixed** |
+| Finding                                | Count       | Canonical Rule                | Status          |
+| -------------------------------------- | ----------- | ----------------------------- | --------------- |
+| Total pages                            | 83          | ~25 (core app only)           | **Bloat**       |
+| Marketing pages                        | 50+         | Should be on Webflow          | **Scope creep** |
+| Duplicate layouts                      | 7           | 5 max                         | **Debt**        |
+| Tables with RLS enabled, ZERO policies | 30+         | D1 + `WHERE tenant_id = ?`    | **§14.1 Live**  |
+| Hardcoded hex colors                   | 40+ files   | CSS variables / design tokens | **Debt**        |
+| `@iw/*` namespace                      | 25+ files   | `@integratewise/*`            | **Drift**       |
+| Missing SpeedInsights                  | 1           | Standard L1 feature           | **Incomplete**  |
+| Missing demo seeds                     | 0 scripts   | Required for onboarding       | **Incomplete**  |
+| Missing unified theme                  | 1           | 7× UI agnostic moat           | **Blocks moat** |
+| `tsconfig.json` JSX mode               | `react-jsx` | `preserve` (Next.js req)      | **Fixed**       |
+| `.npmrc` / pnpm config                 | Incomplete  | `shamefully-hoist=true`       | **Fixed**       |
 
 ---
 
@@ -31,6 +31,7 @@
 **Canon (§20.2 FINAL):** 100% Cloudflare — D1, DO, KV, R2, Vectorize, AI Search, Queues. No Supabase / Vercel / AWS / Neon.
 
 **Actual codebase:**
+
 - Next.js 16 + `tsconfig.json` with JSX `preserve` → **Vercel**
 - `supabase` import in `tsconfig.json` paths → **Supabase**
 - 30+ RLS-enabled tables with auth.users references → **Supabase Auth + PostgreSQL**
@@ -41,11 +42,11 @@
 
 **Options:**
 
-| Option | Effort | Risk | Template Timeline |
-|---|---|---|---|
-| A. In-place migration (Supabase → D1) | 2–3 months | High — every query, every auth flow, every RLS policy must be rewritten | Month 4+ |
-| B. **Fork: new Vite workbench + keep legacy Next.js** | 1 month parallel | Low — CZ stays running, new repo is clean | Month 2–3 |
-| C. Keep Supabase, call it "provider-agnostic" | 0 months | Fatal — contradicts DECISION 22, template teaches wrong architecture | Never |
+| Option                                                | Effort           | Risk                                                                    | Template Timeline |
+| ----------------------------------------------------- | ---------------- | ----------------------------------------------------------------------- | ----------------- |
+| A. In-place migration (Supabase → D1)                 | 2–3 months       | High — every query, every auth flow, every RLS policy must be rewritten | Month 4+          |
+| B. **Fork: new Vite workbench + keep legacy Next.js** | 1 month parallel | Low — CZ stays running, new repo is clean                               | Month 2–3         |
+| C. Keep Supabase, call it "provider-agnostic"         | 0 months         | Fatal — contradicts DECISION 22, template teaches wrong architecture    | Never             |
 
 **Recommendation: Option B.**
 
@@ -54,6 +55,7 @@
 **Canon (§20.2 FINAL):** API Keys (external) + JWT (internal). Clerk/Stack/Descope **removed**.
 
 **Actual codebase:**
+
 - `middleware.ts` with `supabase.auth.getSession()`
 - `auth/callback/route.ts` with Supabase OAuth
 - `auth/confirm/route.ts` with Supabase email verification
@@ -91,18 +93,18 @@
 
 ## 3. The P0 Blockers — Which Are Real in the Codebase
 
-| P0 # | Description | Present in Codebase? | Evidence |
-|---|---|---|---|
-| 1 | Cross-tenant data leak | **YES** | 30+ tables with RLS enabled but **zero policies** — any authenticated user can read all rows |
-| 2 | Tenant-id spoofing | **YES** | `supabase.from('table').select()` — no `tenant_id` filtering in most queries |
-| 3 | Tenant middleware no-op | **YES** | `middleware.ts` validates session but does not enforce `tenant_id` scoping on requests |
-| 4 | HITL DO global ID | **N/A** | No Durable Objects in codebase — this is a Cloudflare-only concern |
-| 5 | Invitation cross-tenant scan | **LIKELY** | `auth/invites` logic not audited in snippet |
-| 6 | Hardcoded secrets | **CHECK** | `.env` files not visible in audit; need to verify git history |
-| 7 | `.env` committed | **CHECK** | Need to verify git history |
-| 8 | SQL injection in shims | **PARTIAL** | `supabase.from()` is parameterized, but raw SQL in `db.sql` file not audited |
-| 9 | MCP-JWT bypass | **YES** | No MCP server exists in codebase at all |
-| 10 | Auth root thrashing | **PARTIAL** | Auth is Supabase (stable), but not the canonical Gateway JWT |
+| P0 # | Description                  | Present in Codebase? | Evidence                                                                                     |
+| ---- | ---------------------------- | -------------------- | -------------------------------------------------------------------------------------------- |
+| 1    | Cross-tenant data leak       | **YES**              | 30+ tables with RLS enabled but **zero policies** — any authenticated user can read all rows |
+| 2    | Tenant-id spoofing           | **YES**              | `supabase.from('table').select()` — no `tenant_id` filtering in most queries                 |
+| 3    | Tenant middleware no-op      | **YES**              | `middleware.ts` validates session but does not enforce `tenant_id` scoping on requests       |
+| 4    | HITL DO global ID            | **N/A**              | No Durable Objects in codebase — this is a Cloudflare-only concern                           |
+| 5    | Invitation cross-tenant scan | **LIKELY**           | `auth/invites` logic not audited in snippet                                                  |
+| 6    | Hardcoded secrets            | **CHECK**            | `.env` files not visible in audit; need to verify git history                                |
+| 7    | `.env` committed             | **CHECK**            | Need to verify git history                                                                   |
+| 8    | SQL injection in shims       | **PARTIAL**          | `supabase.from()` is parameterized, but raw SQL in `db.sql` file not audited                 |
+| 9    | MCP-JWT bypass               | **YES**              | No MCP server exists in codebase at all                                                      |
+| 10   | Auth root thrashing          | **PARTIAL**          | Auth is Supabase (stable), but not the canonical Gateway JWT                                 |
 
 **Critical finding: P0 #1 is catastrophic.** 30+ tables with RLS enabled but zero policies means **any authenticated user can read any other tenant's data**. This is not a theoretical risk — it's a live vulnerability.
 
@@ -142,6 +144,7 @@ integratewiseosmain/
 ```
 
 **This becomes a consumer of the Bridge.** Gradually migrate:
+
 1. **Week 1–2:** Wrap Supabase queries in `@integratewise/sdk` calls. The SDK talks to the Bridge; the Bridge talks to Supabase (temporary adapter).
 2. **Week 3–4:** Move auth from Supabase Auth to Gateway JWT. Supabase becomes read-only data store.
 3. **Month 2:** Once D1 has all data, cut Supabase reads. Supabase is removed.
@@ -156,13 +159,11 @@ Even if you keep Supabase temporarily, add `tenant_id` filtering to every query:
 
 ```typescript
 // BEFORE (vulnerable — any user reads all rows)
-const { data } = await supabase.from('accounts').select('*');
+const { data } = await supabase.from("accounts").select("*");
 
 // AFTER (scoped — user reads only their tenant)
 const tenantId = jwt.tenant_id; // from Gateway JWT
-const { data } = await supabase.from('accounts')
-  .select('*')
-  .eq('tenant_id', tenantId);
+const { data } = await supabase.from("accounts").select("*").eq("tenant_id", tenantId);
 ```
 
 **All 30+ tables need this fix.** No exceptions.
@@ -183,6 +184,7 @@ rm -rf app/solutions
 ```
 
 These belong on Webflow (§17 GTM). They're not part of the Continuity Bridge. The remaining 25 pages should be:
+
 - User Workbench (dashboard, accounts, deals, tasks)
 - Twin Workbench (AI reasoning, proposals)
 - My Desk (approvals, governance)
@@ -200,6 +202,7 @@ sed -i '' 's/@\b iw\b /@integratewise/g' $(grep -rl "@iw/" --include="*.ts" --in
 ```
 
 Update `tsconfig.json` paths:
+
 ```json
 {
   "compilerOptions": {
@@ -216,12 +219,14 @@ Update `tsconfig.json` paths:
 
 ```typescript
 // middleware.ts — BEFORE (Supabase session)
-const { data: { session } } = await supabase.auth.getSession();
+const {
+  data: { session },
+} = await supabase.auth.getSession();
 
 // middleware.ts — AFTER (Gateway JWT)
-const jwt = await verifyGatewayJWT(req.headers.get('Authorization'));
+const jwt = await verifyGatewayJWT(req.headers.get("Authorization"));
 const tenantId = jwt.tenant_id; // extracted from claim, not client payload
-req.headers.set('x-tenant-id', tenantId);
+req.headers.set("x-tenant-id", tenantId);
 ```
 
 The Supabase session is **not** the source of truth. The Gateway JWT is.
@@ -230,13 +235,13 @@ The Supabase session is **not** the source of truth. The Gateway JWT is.
 
 ## 6. What This Means for the Template
 
-| Milestone | Blocked By | ETA |
-|---|---|---|
-| Publish `integratewise-continuity-bridge` template | P0 #1–10 in NEW repo | Month 2–3 |
-| Close P0 #1 in legacy repo | Add `tenant_id` to all 30+ tables | This week |
-| Close P0 #9 (MCP-JWT) | Build `apps/mcp-server` in new repo | Month 1 |
-| Close P0 #10 (Auth freeze) | Remove Supabase Auth, deploy Gateway JWT | Month 1 |
-| De-Supabase (DECISION 22) | Migrate data from Supabase → D1 | Month 2–3 |
+| Milestone                                          | Blocked By                               | ETA       |
+| -------------------------------------------------- | ---------------------------------------- | --------- |
+| Publish `integratewise-continuity-bridge` template | P0 #1–10 in NEW repo                     | Month 2–3 |
+| Close P0 #1 in legacy repo                         | Add `tenant_id` to all 30+ tables        | This week |
+| Close P0 #9 (MCP-JWT)                              | Build `apps/mcp-server` in new repo      | Month 1   |
+| Close P0 #10 (Auth freeze)                         | Remove Supabase Auth, deploy Gateway JWT | Month 1   |
+| De-Supabase (DECISION 22)                          | Migrate data from Supabase → D1          | Month 2–3 |
 
 **The template is NOT a fork of the current codebase.** The template is a **new repo** built to the canonical spec. The current codebase is the **legacy surface** that will gradually consume the Bridge.
 
@@ -244,16 +249,16 @@ The Supabase session is **not** the source of truth. The Gateway JWT is.
 
 ## 7. The Honest Assessment
 
-| Claim | Reality | Gap |
-|---|---|---|
-| "100% Cloudflare" | Next.js + Vercel + Supabase | **Massive** |
-| "26 services, service bindings" | 0 Cloudflare Workers | **Massive** |
-| "MCP-first ingress" | 0 MCP server code | **Massive** |
-| "Gateway JWT" | Supabase Auth | **Large** |
-| "Capability-first APIs" | Conventional Next.js API routes | **Large** |
-| "One full UI, 8 projections" | 83 pages, 50+ marketing pages | **Medium** |
-| "@integratewise/sdk" | `@iw/*` in 25+ files | **Small** |
-| "Design tokens, no hardcoded colors" | 40+ hardcoded hex files | **Medium** |
+| Claim                                | Reality                         | Gap         |
+| ------------------------------------ | ------------------------------- | ----------- |
+| "100% Cloudflare"                    | Next.js + Vercel + Supabase     | **Massive** |
+| "26 services, service bindings"      | 0 Cloudflare Workers            | **Massive** |
+| "MCP-first ingress"                  | 0 MCP server code               | **Massive** |
+| "Gateway JWT"                        | Supabase Auth                   | **Large**   |
+| "Capability-first APIs"              | Conventional Next.js API routes | **Large**   |
+| "One full UI, 8 projections"         | 83 pages, 50+ marketing pages   | **Medium**  |
+| "@integratewise/sdk"                 | `@iw/*` in 25+ files            | **Small**   |
+| "Design tokens, no hardcoded colors" | 40+ hardcoded hex files         | **Medium**  |
 
 **The architecture is 6–12 months ahead of the codebase.** This is not a criticism — it's a common pattern for ambitious systems. The FINAL spec is the **target**; the L1 audit is the **baseline**. The gap is the work.
 
@@ -277,4 +282,4 @@ Given the 83-page bloat, the Supabase entanglement, and the Next.js/Vercel lock-
 
 **END OF DOCUMENT**
 
-*This is the companion reality check to FINAL_E2E_SYSTEM.md. It exists to prevent the template from being built on fiction. The architecture is correct. The codebase is real. The gap is the work.*
+_This is the companion reality check to FINAL_E2E_SYSTEM.md. It exists to prevent the template from being built on fiction. The architecture is correct. The codebase is real. The gap is the work._

@@ -6,86 +6,337 @@
   "spine_entities": [
     {
       "entity_type": "spine_organizations",
-      "required_columns": ["id", "tenant_id", "name", "legal_name", "industry", "region", "size", "fiscal_year_end", "currency_code", "status", "created_at", "updated_at"],
-      "optional_columns": ["parent_organization_id", "tax_id", "billing_address", "headquarters_location", "annual_revenue", "employee_count"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "legal_name",
+        "industry",
+        "region",
+        "size",
+        "fiscal_year_end",
+        "currency_code",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "parent_organization_id",
+        "tax_id",
+        "billing_address",
+        "headquarters_location",
+        "annual_revenue",
+        "employee_count"
+      ],
       "default_filters": { "status": "active", "tenant_id": "{{tenant_id}}" }
     },
     {
       "entity_type": "spine_persons",
-      "required_columns": ["id", "tenant_id", "name", "email", "role", "department", "seniority", "status", "created_at", "updated_at"],
-      "optional_columns": ["phone", "employee_id", "manager_id", "cost_center", "hire_date", "termination_date"],
-      "default_filters": { "department": "finance", "status": "active", "tenant_id": "{{tenant_id}}" }
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "email",
+        "role",
+        "department",
+        "seniority",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "phone",
+        "employee_id",
+        "manager_id",
+        "cost_center",
+        "hire_date",
+        "termination_date"
+      ],
+      "default_filters": {
+        "department": "finance",
+        "status": "active",
+        "tenant_id": "{{tenant_id}}"
+      }
     },
     {
       "entity_type": "spine_teams",
-      "required_columns": ["id", "tenant_id", "name", "team_type", "cost_center", "status", "created_at", "updated_at"],
-      "optional_columns": ["parent_team_id", "lead_person_id", "budget_owner_id", "annual_budget_usd"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "team_type",
+        "cost_center",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "parent_team_id",
+        "lead_person_id",
+        "budget_owner_id",
+        "annual_budget_usd"
+      ],
       "default_filters": { "status": "active", "tenant_id": "{{tenant_id}}" }
     },
     {
       "entity_type": "spine_assets",
-      "required_columns": ["id", "tenant_id", "name", "asset_type", "asset_category", "book_value", "currency_code", "status", "acquisition_date", "created_at", "updated_at"],
-      "optional_columns": ["depreciation_method", "useful_life_months", "salvage_value", "location", "owner_team_id", "vendor_id"],
-      "default_filters": { "asset_category": "financial", "status": "active", "tenant_id": "{{tenant_id}}" }
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "asset_type",
+        "asset_category",
+        "book_value",
+        "currency_code",
+        "status",
+        "acquisition_date",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "depreciation_method",
+        "useful_life_months",
+        "salvage_value",
+        "location",
+        "owner_team_id",
+        "vendor_id"
+      ],
+      "default_filters": {
+        "asset_category": "financial",
+        "status": "active",
+        "tenant_id": "{{tenant_id}}"
+      }
     },
     {
       "entity_type": "spine_projects",
-      "required_columns": ["id", "tenant_id", "name", "project_type", "budget_allocated", "budget_spent", "currency_code", "status", "start_date", "target_end_date", "created_at", "updated_at"],
-      "optional_columns": ["sponsor_person_id", "owning_team_id", "priority", "risk_level", "roi_target_percent"],
-      "default_filters": { "project_type": "budget", "status": "active", "tenant_id": "{{tenant_id}}" }
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "project_type",
+        "budget_allocated",
+        "budget_spent",
+        "currency_code",
+        "status",
+        "start_date",
+        "target_end_date",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "sponsor_person_id",
+        "owning_team_id",
+        "priority",
+        "risk_level",
+        "roi_target_percent"
+      ],
+      "default_filters": {
+        "project_type": "budget",
+        "status": "active",
+        "tenant_id": "{{tenant_id}}"
+      }
     },
     {
       "entity_type": "spine_outcomes",
-      "required_columns": ["id", "tenant_id", "name", "outcome_type", "measured_value", "target_value", "unit", "currency_code", "status", "measurement_date", "created_at", "updated_at"],
-      "optional_columns": ["associated_project_id", "associated_asset_id", "contributing_team_id", "variance_percent"],
-      "default_filters": { "outcome_type": "financial", "status": "approved", "tenant_id": "{{tenant_id}}" }
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "outcome_type",
+        "measured_value",
+        "target_value",
+        "unit",
+        "currency_code",
+        "status",
+        "measurement_date",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "associated_project_id",
+        "associated_asset_id",
+        "contributing_team_id",
+        "variance_percent"
+      ],
+      "default_filters": {
+        "outcome_type": "financial",
+        "status": "approved",
+        "tenant_id": "{{tenant_id}}"
+      }
     },
     {
       "entity_type": "spine_decisions",
-      "required_columns": ["id", "tenant_id", "title", "decision_type", "decision_category", "status", "approved_by", "approved_at", "created_at", "updated_at"],
-      "optional_columns": ["requested_amount", "approved_amount", "currency_code", "associated_project_id", "associated_asset_id", "rationale"],
-      "default_filters": { "decision_category": "financial", "status": "approved", "tenant_id": "{{tenant_id}}" }
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "title",
+        "decision_type",
+        "decision_category",
+        "status",
+        "approved_by",
+        "approved_at",
+        "created_at",
+        "updated_at"
+      ],
+      "optional_columns": [
+        "requested_amount",
+        "approved_amount",
+        "currency_code",
+        "associated_project_id",
+        "associated_asset_id",
+        "rationale"
+      ],
+      "default_filters": {
+        "decision_category": "financial",
+        "status": "approved",
+        "tenant_id": "{{tenant_id}}"
+      }
     },
     {
       "entity_type": "spine_policies",
-      "required_columns": ["id", "tenant_id", "name", "policy_type", "policy_scope", "effective_date", "status", "created_at", "updated_at"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "name",
+        "policy_type",
+        "policy_scope",
+        "effective_date",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
       "optional_columns": ["expiry_date", "owner_team_id", "approval_authority", "spend_limit_usd"],
-      "default_filters": { "policy_type": "financial", "status": "active", "tenant_id": "{{tenant_id}}" }
+      "default_filters": {
+        "policy_type": "financial",
+        "status": "active",
+        "tenant_id": "{{tenant_id}}"
+      }
     }
   ],
   "memory_types": [
     {
       "memory_table": "memory_revenue",
-      "required_columns": ["id", "tenant_id", "entity_id", "entity_type", "recognized_revenue", "deferred_revenue", "billing_period_start", "billing_period_end", "currency_code", "confidence", "generated_at", "valid_from"],
-      "optional_columns": ["forecasted_revenue", "revenue_type", "contract_id", "source_system", "evidence_urls"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_id",
+        "entity_type",
+        "recognized_revenue",
+        "deferred_revenue",
+        "billing_period_start",
+        "billing_period_end",
+        "currency_code",
+        "confidence",
+        "generated_at",
+        "valid_from"
+      ],
+      "optional_columns": [
+        "forecasted_revenue",
+        "revenue_type",
+        "contract_id",
+        "source_system",
+        "evidence_urls"
+      ],
       "default_filters": { "tenant_id": "{{tenant_id}}", "confidence": ">= 0.70" },
       "confidence_threshold": 0.7
     },
     {
       "memory_table": "memory_forecast",
-      "required_columns": ["id", "tenant_id", "entity_id", "entity_type", "forecasted_value", "forecast_period", "forecast_type", "currency_code", "confidence", "generated_at", "valid_from"],
-      "optional_columns": ["scenario", "variance_percent", "previous_forecast_value", "source_model", "reasoning"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_id",
+        "entity_type",
+        "forecasted_value",
+        "forecast_period",
+        "forecast_type",
+        "currency_code",
+        "confidence",
+        "generated_at",
+        "valid_from"
+      ],
+      "optional_columns": [
+        "scenario",
+        "variance_percent",
+        "previous_forecast_value",
+        "source_model",
+        "reasoning"
+      ],
       "default_filters": { "tenant_id": "{{tenant_id}}", "confidence": ">= 0.75" },
       "confidence_threshold": 0.75
     },
     {
       "memory_table": "memory_budget",
-      "required_columns": ["id", "tenant_id", "entity_id", "entity_type", "budget_allocated", "budget_spent", "budget_remaining", "budget_period", "currency_code", "confidence", "generated_at", "valid_from"],
-      "optional_columns": ["variance_percent", "overspend_risk", "cost_center", "owner_team_id", "reasoning"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_id",
+        "entity_type",
+        "budget_allocated",
+        "budget_spent",
+        "budget_remaining",
+        "budget_period",
+        "currency_code",
+        "confidence",
+        "generated_at",
+        "valid_from"
+      ],
+      "optional_columns": [
+        "variance_percent",
+        "overspend_risk",
+        "cost_center",
+        "owner_team_id",
+        "reasoning"
+      ],
       "default_filters": { "tenant_id": "{{tenant_id}}", "confidence": ">= 0.70" },
       "confidence_threshold": 0.7
     },
     {
       "memory_table": "memory_risk",
-      "required_columns": ["id", "tenant_id", "entity_id", "entity_type", "risk_score", "risk_label", "severity", "reasoning", "confidence", "generated_at", "valid_from"],
-      "optional_columns": ["mitigation_plan", "risk_owner_id", "risk_category", "probability", "impact_usd", "resolution_target_date"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_id",
+        "entity_type",
+        "risk_score",
+        "risk_label",
+        "severity",
+        "reasoning",
+        "confidence",
+        "generated_at",
+        "valid_from"
+      ],
+      "optional_columns": [
+        "mitigation_plan",
+        "risk_owner_id",
+        "risk_category",
+        "probability",
+        "impact_usd",
+        "resolution_target_date"
+      ],
       "default_filters": { "tenant_id": "{{tenant_id}}", "confidence": ">= 0.70" },
       "confidence_threshold": 0.7
     },
     {
       "memory_table": "memory_business_context",
-      "required_columns": ["id", "tenant_id", "entity_id", "entity_type", "summary", "context_type", "confidence", "generated_at", "valid_from"],
-      "optional_columns": ["key_initiatives", "market_position", "competitive_landscape", "regulatory_notes", "fiscal_notes"],
+      "required_columns": [
+        "id",
+        "tenant_id",
+        "entity_id",
+        "entity_type",
+        "summary",
+        "context_type",
+        "confidence",
+        "generated_at",
+        "valid_from"
+      ],
+      "optional_columns": [
+        "key_initiatives",
+        "market_position",
+        "competitive_landscape",
+        "regulatory_notes",
+        "fiscal_notes"
+      ],
       "default_filters": { "tenant_id": "{{tenant_id}}", "confidence": ">= 0.80" },
       "confidence_threshold": 0.8
     }
@@ -157,9 +408,17 @@
   ],
   "filters": {
     "tenant_isolation": { "field": "tenant_id", "operator": "eq", "value": "{{tenant_id}}" },
-    "finance_department": { "field": "spine_persons.department", "operator": "in", "value": ["finance", "fpanda", "accounting", "treasury"] },
+    "finance_department": {
+      "field": "spine_persons.department",
+      "operator": "in",
+      "value": ["finance", "fpanda", "accounting", "treasury"]
+    },
     "active_entities": { "field": "status", "operator": "eq", "value": "active" },
-    "financial_categories": { "field": "asset_category", "operator": "in", "value": ["financial", "budget", "revenue", "expense"] },
+    "financial_categories": {
+      "field": "asset_category",
+      "operator": "in",
+      "value": ["financial", "budget", "revenue", "expense"]
+    },
     "approved_decisions": { "field": "decision_status", "operator": "eq", "value": "approved" },
     "fiscal_period": { "field": "fiscal_year_end", "operator": "is_not_null", "value": null }
   },

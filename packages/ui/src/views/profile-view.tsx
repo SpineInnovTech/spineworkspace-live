@@ -1,36 +1,36 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { User, Mail, Calendar, Star, Sparkles, Save } from "lucide-react"
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { User, Mail, Calendar, Star, Sparkles, Save } from "lucide-react";
 
 export function ProfileView() {
-  const [activeTab, setActiveTab] = useState("personal")
-  const [name, setName] = useState("Demo User")
-  const [email, setEmail] = useState("demo@integratewise.online")
-  const [dob, setDob] = useState("1990-01-15")
+  const [activeTab, setActiveTab] = useState("personal");
+  const [name, setName] = useState("Demo User");
+  const [email, setEmail] = useState("demo@integratewise.online");
+  const [dob, setDob] = useState("1990-01-15");
 
   // Numerology calculations (simplified)
   const calculateLifePath = (dateStr: string) => {
-    const digits = dateStr.replace(/-/g, "").split("").map(Number)
-    let sum = digits.reduce((a, b) => a + b, 0)
+    const digits = dateStr.replace(/-/g, "").split("").map(Number);
+    let sum = digits.reduce((a, b) => a + b, 0);
     while (sum > 9 && sum !== 11 && sum !== 22 && sum !== 33) {
       sum = sum
         .toString()
         .split("")
         .map(Number)
-        .reduce((a, b) => a + b, 0)
+        .reduce((a, b) => a + b, 0);
     }
-    return sum
-  }
+    return sum;
+  };
 
-  const lifePath = calculateLifePath(dob)
+  const lifePath = calculateLifePath(dob);
 
   const lifePathMeanings: Record<number, { title: string; traits: string[] }> = {
     1: { title: "The Leader", traits: ["Independent", "Innovative", "Ambitious"] },
@@ -45,9 +45,9 @@ export function ProfileView() {
     11: { title: "The Visionary", traits: ["Inspirational", "Intuitive", "Enlightened"] },
     22: { title: "The Master Builder", traits: ["Visionary", "Practical", "Powerful"] },
     33: { title: "The Master Teacher", traits: ["Selfless", "Nurturing", "Spiritual"] },
-  }
+  };
 
-  const meaning = lifePathMeanings[lifePath] || lifePathMeanings[1]
+  const meaning = lifePathMeanings[lifePath] || lifePathMeanings[1];
 
   return (
     <div className="p-6 space-y-6">
@@ -99,7 +99,12 @@ export function ProfileView() {
                       <Label htmlFor="name">Full Name</Label>
                       <div className="relative">
                         <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="pl-10" />
+                        <Input
+                          id="name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="pl-10"
+                        />
                       </div>
                     </div>
                     <div className="space-y-2">
@@ -128,7 +133,9 @@ export function ProfileView() {
                         className="pl-10"
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground">Used to calculate your personal insights</p>
+                    <p className="text-xs text-muted-foreground">
+                      Used to calculate your personal insights
+                    </p>
                   </div>
                   <Button>
                     <Save className="h-4 w-4 mr-2" />
@@ -149,7 +156,9 @@ export function ProfileView() {
                       <CardTitle>
                         Life Path {lifePath}: {meaning.title}
                       </CardTitle>
-                      <CardDescription>Your numerological profile based on your birth date</CardDescription>
+                      <CardDescription>
+                        Your numerological profile based on your birth date
+                      </CardDescription>
                     </div>
                   </div>
                 </CardHeader>
@@ -175,33 +184,36 @@ export function ProfileView() {
                     {lifePath <= 3 && (
                       <>
                         <p className="text-sm">
-                          As a <strong>{meaning.title}</strong>, you thrive with creative and communicative tasks.
+                          As a <strong>{meaning.title}</strong>, you thrive with creative and
+                          communicative tasks.
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Start with Brainstorming to capture your ideas, then use the Loader to organize them into
-                          actionable tasks.
+                          Start with Brainstorming to capture your ideas, then use the Loader to
+                          organize them into actionable tasks.
                         </p>
                       </>
                     )}
                     {lifePath > 3 && lifePath <= 6 && (
                       <>
                         <p className="text-sm">
-                          As a <strong>{meaning.title}</strong>, you excel at organization and building systems.
+                          As a <strong>{meaning.title}</strong>, you excel at organization and
+                          building systems.
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Start with the Loader to import your existing data, then use Tasks to create structured
-                          workflows.
+                          Start with the Loader to import your existing data, then use Tasks to
+                          create structured workflows.
                         </p>
                       </>
                     )}
                     {lifePath > 6 && (
                       <>
                         <p className="text-sm">
-                          As a <strong>{meaning.title}</strong>, you have natural analytical and strategic abilities.
+                          As a <strong>{meaning.title}</strong>, you have natural analytical and
+                          strategic abilities.
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Start with Insights to understand patterns in your data, then use Brainstorming for strategic
-                          planning.
+                          Start with Insights to understand patterns in your data, then use
+                          Brainstorming for strategic planning.
                         </p>
                       </>
                     )}
@@ -213,5 +225,5 @@ export function ProfileView() {
         </div>
       </div>
     </div>
-  )
+  );
 }

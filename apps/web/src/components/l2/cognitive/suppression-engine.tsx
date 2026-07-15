@@ -92,9 +92,7 @@ export class SuppressionEngine {
 
     // Clean old signals
     this.signalHistory = this.signalHistory.filter((s) => s.timestamp > windowStart);
-    this.suppressedHistory = this.suppressedHistory.filter(
-      (s) => s.suppressedAt > windowStart
-    );
+    this.suppressedHistory = this.suppressedHistory.filter((s) => s.suppressedAt > windowStart);
 
     // Bypass rules — these signals always get through
     if (signal.materialImpact) {
@@ -159,9 +157,7 @@ export class SuppressionEngine {
 
     // Low-value signal throttling — group into summary
     if (this.isLowValue(signal)) {
-      const similarCount = this.signalHistory.filter(
-        (s) => s.category === signal.category
-      ).length;
+      const similarCount = this.signalHistory.filter((s) => s.category === signal.category).length;
 
       if (similarCount >= 2) {
         this.suppressedHistory.push({
@@ -220,9 +216,8 @@ export class SuppressionEngine {
   private getCategoryCount(category: string): number {
     const now = Date.now();
     const windowStart = now - this.config.timeWindow;
-    return this.signalHistory.filter(
-      (s) => s.category === category && s.timestamp > windowStart
-    ).length;
+    return this.signalHistory.filter((s) => s.category === category && s.timestamp > windowStart)
+      .length;
   }
 
   private getSuppressedCount(category: string): number {
@@ -245,11 +240,7 @@ export class SuppressionEngine {
 
 // ─── Suppression Summary Component ───────────────────────────────────────────
 
-export function SuppressionSummaryDisplay({
-  summary,
-}: {
-  summary: SuppressionSummary;
-}) {
+export function SuppressionSummaryDisplay({ summary }: { summary: SuppressionSummary }) {
   if (summary.totalSuppressed === 0) return null;
 
   return (

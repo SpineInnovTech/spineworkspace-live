@@ -20,13 +20,13 @@ IntegrateWise is an adaptive Workbench where users perform daily work across con
 
 The system continuously assembles permitted operational context through the Adaptive Spine. Twin acts as a silent partner that:
 
-* Understands the user's active work;
-* Identifies meaningful changes;
-* Retrieves related history and evidence;
-* Prepares summaries, drafts, and recommendations;
-* Proposes next actions;
-* Requests approval before consequential execution;
-* Records and synchronizes the outcome.
+- Understands the user's active work;
+- Identifies meaningful changes;
+- Retrieves related history and evidence;
+- Prepares summaries, drafts, and recommendations;
+- Proposes next actions;
+- Requests approval before consequential execution;
+- Records and synchronizes the outcome.
 
 The user does not need to open a chat interface or manually provide context.
 
@@ -48,13 +48,13 @@ When the user opens IntegrateWise, they should immediately understand:
 
 #### The product removes:
 
-* Repetitive context gathering;
-* Unnecessary tool switching;
-* Manual cross-system updates;
-* Blank-slate AI conversations;
-* Missed follow-ups;
-* Duplicated operational work;
-* Untraceable automation.
+- Repetitive context gathering;
+- Unnecessary tool switching;
+- Manual cross-system updates;
+- Blank-slate AI conversations;
+- Missed follow-ups;
+- Duplicated operational work;
+- Untraceable automation.
 
 ---
 
@@ -124,7 +124,7 @@ The main navigation contains:
 6. **Approvals**
 7. **Timeline**
 
-*Secondary items:* Connections, Twin Activity, Settings, Help, and Administration (when authorized).
+_Secondary items:_ Connections, Twin Activity, Settings, Help, and Administration (when authorized).
 
 #### 5.2 Global App Shell
 
@@ -162,8 +162,8 @@ Home answers: **What should I know and do now?** It is personalized by user role
 
 Shows the last active context, active task, last viewed section, unresolved draft, pending approval, and latest relevant change.
 
-* *Primary action:* **Resume**
-* *Secondary actions:* Open context, Review changes, Dismiss from Home.
+- _Primary action:_ **Resume**
+- _Secondary actions:_ Open context, Review changes, Dismiss from Home.
 
 ##### B. My Priorities
 
@@ -253,12 +253,12 @@ The available tabs depend on context type. The canonical tab set includes:
 
 Context360 loads in this order: (1) identity and header, (2) key operational state, (3) current work, (4) primary relationships, (5) recent timeline, (6) knowledge and files, and (7) Twin-generated interpretation.
 
-| State | Target Response Time |
-| --- | --- |
-| **Prepped context** | Immediate perceived display |
-| **Warm context** | 200 ms for cached projection |
-| **Cold context** | 2–4 seconds with progressive loading |
-| **AI enrichment** | Asynchronous; never blocks core context |
+| State               | Target Response Time                    |
+| ------------------- | --------------------------------------- |
+| **Prepped context** | Immediate perceived display             |
+| **Warm context**    | 200 ms for cached projection            |
+| **Cold context**    | 2–4 seconds with progressive loading    |
+| **AI enrichment**   | Asynchronous; never blocks core context |
 
 Every cached projection displays freshness metadata when relevant.
 
@@ -312,7 +312,7 @@ Filters include: Needs My Approval, Submitted by Me, In Execution, Completed, Re
 
 Every approval must show: proposed action, business purpose, initiating user or Twin assignment, affected contexts, affected systems, exact fields or operations, evidence, execution-plan version, risk classification, approval policy, expected outcome, and rollback or recovery availability.
 
-*Available decisions:* Approve, Reject, Request Changes, Edit and Approve (when policy permits), Delegate Approval, or Cancel. If a proposal changes after approval, the changed version must be approved again when its consequence boundary changes.
+_Available decisions:_ Approve, Reject, Request Changes, Edit and Approve (when policy permits), Delegate Approval, or Cancel. If a proposal changes after approval, the changed version must be approved again when its consequence boundary changes.
 
 ---
 
@@ -336,25 +336,25 @@ Each event includes: event type, actor, timestamp, affected context, source, des
 
 #### 13.1 Twin States
 
-* **Quiet:** No intervention is needed.
-* **Observing:** Context is being processed without interrupting the workflow.
-* **Prepared:** Useful work is complete and available.
-* **Attention:** A meaningful issue requires immediate review.
-* **Approval Required:** A proposed action needs authorization.
-* **Executing:** An approved plan is running.
-* **Completed:** An outcome is available.
-* **Blocked:** Execution requires user or administrator intervention.
+- **Quiet:** No intervention is needed.
+- **Observing:** Context is being processed without interrupting the workflow.
+- **Prepared:** Useful work is complete and available.
+- **Attention:** A meaningful issue requires immediate review.
+- **Approval Required:** A proposed action needs authorization.
+- **Executing:** An approved plan is running.
+- **Completed:** An outcome is available.
+- **Blocked:** Execution requires user or administrator intervention.
 
 > "Observing" should not imply that private or unrestricted user activity is being recorded.
 
 #### 13.2 Twin Panel Sections (Right Panel)
 
-* **Current Context:** Active entity, active work, current objective (when known), and recent relevant changes.
-* **What Twin Noticed:** Only meaningful, high-signal observations.
-* **Prepared for You:** Summaries, drafts, comparisons, briefs, and recommendations.
-* **Suggested Next Step:** One primary recommendation, with alternatives when necessary.
-* **Evidence:** Expandable list of supporting sources.
-* **Activity:** Current assignments, execution progress, and recent outcomes.
+- **Current Context:** Active entity, active work, current objective (when known), and recent relevant changes.
+- **What Twin Noticed:** Only meaningful, high-signal observations.
+- **Prepared for You:** Summaries, drafts, comparisons, briefs, and recommendations.
+- **Suggested Next Step:** One primary recommendation, with alternatives when necessary.
+- **Evidence:** Expandable list of supporting sources.
+- **Activity:** Current assignments, execution progress, and recent outcomes.
 
 #### 13.3 User Actions
 
@@ -388,12 +388,12 @@ After approval, the UI displays: execution progress, provider responses, partial
 
 #### 15.1 Intervention Levels
 
-* **Level 0 — No Surface:** Used for low-value observations and routine context assembly.
-* **Level 1 — Passive Indication:** A small badge or "Prepared" indicator appears without forcing a panel open.
-* **Level 2 — Contextual Card:** A non-blocking Twin card appears directly within the current view.
-* **Level 3 — Attention Notification:** Used for important risks, deadlines, or material changes.
-* **Level 4 — Decision Required:** A proposal or approval appears in the approval queue and bottom action sheet.
-* **Level 5 — Blocking Policy Event:** Used only when policy, security, or data integrity explicitly prevents the requested operation.
+- **Level 0 — No Surface:** Used for low-value observations and routine context assembly.
+- **Level 1 — Passive Indication:** A small badge or "Prepared" indicator appears without forcing a panel open.
+- **Level 2 — Contextual Card:** A non-blocking Twin card appears directly within the current view.
+- **Level 3 — Attention Notification:** Used for important risks, deadlines, or material changes.
+- **Level 4 — Decision Required:** A proposal or approval appears in the approval queue and bottom action sheet.
+- **Level 5 — Blocking Policy Event:** Used only when policy, security, or data integrity explicitly prevents the requested operation.
 
 #### 15.2 Interruption Rules
 
@@ -403,10 +403,10 @@ Twin should interrupt only when at least one condition is met: user impact is ma
 
 ### 16. Context and Memory Model
 
-* **16.1 Working Context:** Temporary context includes current page, active entity, selected work item, active filter, current meeting, in-progress draft, and recent Workbench actions. Working context expires and is not automatically committed as permanent memory.
-* **16.2 Candidate Memory:** Twin may identify potential operational patterns (e.g., preferred report format, recurring meeting preparation, frequently selected action). Candidate memories remain tentative.
-* **16.3 Promoted Memory:** A memory becomes durable only through applicable validation, meeting confidence thresholds, user confirmation, organizational policy, retention controls, and source provenance.
-* **16.4 Correction:** Users must be able to correct a Twin assumption, remove a memory, change a preference, identify an incorrect relationship, report stale context, or prevent similar suggestions.
+- **16.1 Working Context:** Temporary context includes current page, active entity, selected work item, active filter, current meeting, in-progress draft, and recent Workbench actions. Working context expires and is not automatically committed as permanent memory.
+- **16.2 Candidate Memory:** Twin may identify potential operational patterns (e.g., preferred report format, recurring meeting preparation, frequently selected action). Candidate memories remain tentative.
+- **16.3 Promoted Memory:** A memory becomes durable only through applicable validation, meeting confidence thresholds, user confirmation, organizational policy, retention controls, and source provenance.
+- **16.4 Correction:** Users must be able to correct a Twin assumption, remove a memory, change a preference, identify an incorrect relationship, report stale context, or prevent similar suggestions.
 
 ---
 
@@ -422,7 +422,7 @@ Every action uses the following states:
 
 $$\text{Draft} \longrightarrow \text{Validating} \longrightarrow \text{Approval Required / Authorized} \longrightarrow \text{Queued} \longrightarrow \text{Executing} \longrightarrow \text{Provider Confirmed} \longrightarrow \text{Synchronizing} \longrightarrow \text{Completed}$$
 
-*Alternative states:* Denied, Cancelled, Partially Completed, Failed, Retry Available, Recovery Required, and Sync Conflict.
+_Alternative states:_ Denied, Cancelled, Partially Completed, Failed, Retry Available, Recovery Required, and Sync Conflict.
 
 #### 17.3 Provider Transparency
 
@@ -432,11 +432,11 @@ Users see exactly which provider is affected, which account or connection is use
 
 ### 18. Key End-to-End Workflows
 
-* **18.1 Resume Daily Work:** User opens Home $\rightarrow$ Home restores the previous active context $\rightarrow$ Spine supplies current state and changes $\rightarrow$ Twin silently compares new state with the previous session $\rightarrow$ Home shows Resume Work and changes $\rightarrow$ User resumes without manual briefing.
-* **18.2 Context Risk Detected:** Connected-system event enters the Observe Pipeline $\rightarrow$ Spine links it to the appropriate context $\rightarrow$ Orient Pipeline evaluates related work and history $\rightarrow$ Twin identifies a material risk $\rightarrow$ A contextual card appears in Context360 $\rightarrow$ User reviews evidence, and Twin prepares recommended next steps.
-* **18.3 Draft and Send Follow-Up:** Twin detects an unresolved commitment $\rightarrow$ Twin prepares a follow-up draft $\rightarrow$ Workbench shows the draft non-intrusively $\rightarrow$ User reviews and edits $\rightarrow$ System displays recipients and provider $\rightarrow$ User approves sending $\rightarrow$ Hermes dispatches the authorized plan $\rightarrow$ Outcome is logged in Timeline.
-* **18.4 Meeting Preparation:** Calendar event is observed $\rightarrow$ Participants are linked to Spine contexts $\rightarrow$ Recent updates are assembled $\rightarrow$ Twin prepares a brief $\rightarrow$ User opens meeting and reviews brief $\rightarrow$ Post-meeting decisions and follow-ups are proposed for validation.
-* **18.5 Cross-System Update:** User changes operational state in the Workbench $\rightarrow$ Capability Fabric resolves required provider operations $\rightarrow$ Governance checks authority $\rightarrow$ UI previews material changes $\rightarrow$ User approves $\rightarrow$ Adapters execute $\rightarrow$ Sync Engine reconciles state $\rightarrow$ Context360 refreshes and logs complete outcome.
+- **18.1 Resume Daily Work:** User opens Home $\rightarrow$ Home restores the previous active context $\rightarrow$ Spine supplies current state and changes $\rightarrow$ Twin silently compares new state with the previous session $\rightarrow$ Home shows Resume Work and changes $\rightarrow$ User resumes without manual briefing.
+- **18.2 Context Risk Detected:** Connected-system event enters the Observe Pipeline $\rightarrow$ Spine links it to the appropriate context $\rightarrow$ Orient Pipeline evaluates related work and history $\rightarrow$ Twin identifies a material risk $\rightarrow$ A contextual card appears in Context360 $\rightarrow$ User reviews evidence, and Twin prepares recommended next steps.
+- **18.3 Draft and Send Follow-Up:** Twin detects an unresolved commitment $\rightarrow$ Twin prepares a follow-up draft $\rightarrow$ Workbench shows the draft non-intrusively $\rightarrow$ User reviews and edits $\rightarrow$ System displays recipients and provider $\rightarrow$ User approves sending $\rightarrow$ Hermes dispatches the authorized plan $\rightarrow$ Outcome is logged in Timeline.
+- **18.4 Meeting Preparation:** Calendar event is observed $\rightarrow$ Participants are linked to Spine contexts $\rightarrow$ Recent updates are assembled $\rightarrow$ Twin prepares a brief $\rightarrow$ User opens meeting and reviews brief $\rightarrow$ Post-meeting decisions and follow-ups are proposed for validation.
+- **18.5 Cross-System Update:** User changes operational state in the Workbench $\rightarrow$ Capability Fabric resolves required provider operations $\rightarrow$ Governance checks authority $\rightarrow$ UI previews material changes $\rightarrow$ User approves $\rightarrow$ Adapters execute $\rightarrow$ Sync Engine reconciles state $\rightarrow$ Context360 refreshes and logs complete outcome.
 
 ---
 
@@ -444,23 +444,23 @@ Users see exactly which provider is affected, which account or connection is use
 
 #### 19.1 Work Card
 
-* *Required fields:* title, context, status, priority, due date, source, last change, and primary action.
-* *Optional fields:* owner, blocker, Twin-prepared indicator, risk, and provider health.
+- _Required fields:_ title, context, status, priority, due date, source, last change, and primary action.
+- _Optional fields:_ owner, blocker, Twin-prepared indicator, risk, and provider health.
 
 #### 19.2 Change Card
 
-* *Required fields:* description, affected context, previous and current state, time, source, and impact level.
-* *Actions:* Review, Open Context, Ask Twin, and Dismiss.
+- _Required fields:_ description, affected context, previous and current state, time, source, and impact level.
+- _Actions:_ Review, Open Context, Ask Twin, and Dismiss.
 
 #### 19.3 Twin Insight Card
 
-* *Required fields:* concise insight, reason surfaced, evidence count, freshness, confidence or uncertainty indicator, and recommended action.
-* *Actions:* Review Evidence, Ask Twin, Assign Follow-up, Dismiss, and Correct.
+- _Required fields:_ concise insight, reason surfaced, evidence count, freshness, confidence or uncertainty indicator, and recommended action.
+- _Actions:_ Review Evidence, Ask Twin, Assign Follow-up, Dismiss, and Correct.
 
 #### 19.4 Proposal Card
 
-* *Required fields:* proposed outcome, exact action, affected systems, risk, approval requirement, and execution-plan version.
-* *Actions:* Review, Approve, Edit, and Reject.
+- _Required fields:_ proposed outcome, exact action, affected systems, risk, approval requirement, and execution-plan version.
+- _Actions:_ Review, Approve, Edit, and Reject.
 
 #### 19.5 Source Indicator
 
@@ -474,27 +474,26 @@ Use clear, human-friendly language: `Ready`, `Preparing`, `Needs Review`, `Appro
 
 ### 20. Visual Design Direction
 
-* **20.1 Character:** The interface must feel calm, operational, trustworthy, precise, and information-dense without becoming crowded. It must appear intelligent without seeming autonomously rogue.
-* **20.2 Color Semantics:**
-* *Neutral:* Standard context and inactive state
-* *Blue:* Information and active selection
-* *Green:* Successful completion and healthy state
-* *Amber:* Attention and uncertainty
-* *Red:* Failure, high risk, or policy denial
-* *Violet:* Twin-prepared intelligence
-* *Rule:* Color must never be the only status indicator.
+- **20.1 Character:** The interface must feel calm, operational, trustworthy, precise, and information-dense without becoming crowded. It must appear intelligent without seeming autonomously rogue.
+- **20.2 Color Semantics:**
+- _Neutral:_ Standard context and inactive state
+- _Blue:_ Information and active selection
+- _Green:_ Successful completion and healthy state
+- _Amber:_ Attention and uncertainty
+- _Red:_ Failure, high risk, or policy denial
+- _Violet:_ Twin-prepared intelligence
+- _Rule:_ Color must never be the only status indicator.
 
-
-* **20.3 Twin Visual Treatment:** Twin content uses a subtle violet accent but remains visually integrated with the Workbench framework. Avoid excessive glowing effects, animated AI avatars, constant typing indicators, or intrusive assistant pop-ups.
-* **20.4 Density:** Standardizes on Comfortable and Compact layouts. Operational users must be able to process high-density work queues cleanly and efficiently.
+- **20.3 Twin Visual Treatment:** Twin content uses a subtle violet accent but remains visually integrated with the Workbench framework. Avoid excessive glowing effects, animated AI avatars, constant typing indicators, or intrusive assistant pop-ups.
+- **20.4 Density:** Standardizes on Comfortable and Compact layouts. Operational users must be able to process high-density work queues cleanly and efficiently.
 
 ---
 
 ### 21. Responsive Behavior
 
-* **Desktop:** Persistent left navigation, full main canvas, optional persistent Twin panel, and multi-column Context360 layout.
-* **Tablet:** Collapsible navigation rail, single- or dual-column canvas, and Twin surfaced as a right drawer.
-* **Mobile:** Bottom or drawer navigation, single-column cards, Twin as a full-screen sheet. Approval actions are fixed near the viewport bottom. No critical interactions can rely exclusively on hover states. Prioritizes quick reviews, updates, and notifications.
+- **Desktop:** Persistent left navigation, full main canvas, optional persistent Twin panel, and multi-column Context360 layout.
+- **Tablet:** Collapsible navigation rail, single- or dual-column canvas, and Twin surfaced as a right drawer.
+- **Mobile:** Bottom or drawer navigation, single-column cards, Twin as a full-screen sheet. Approval actions are fixed near the viewport bottom. No critical interactions can rely exclusively on hover states. Prioritizes quick reviews, updates, and notifications.
 
 ---
 
@@ -506,17 +505,17 @@ The product must achieve full compliance with **WCAG 2.2 AA**, supporting keyboa
 
 ### 23. Empty, Loading, and Failure States
 
-* **Empty State:** Explains exactly why the surface is empty, whether a system connection is missing, what the user can do next, or whether Twin is currently compiling context.
-* **Loading State:** Uses progressive skeletons for the context header, work cards, timeline, and relationships. Do not block the main canvas while Twin generates background enrichment.
-* **Stale State:** Displays the last updated timestamp, affected provider system, a manual refresh trigger, and whether the cached state remains safe to use.
-* **Failure State:** Explicitly displays what failed, what completed, whether external state was altered, whether retry is safe, and the required user or administrator resolution action. Generic "Something went wrong" messages are entirely prohibited.
+- **Empty State:** Explains exactly why the surface is empty, whether a system connection is missing, what the user can do next, or whether Twin is currently compiling context.
+- **Loading State:** Uses progressive skeletons for the context header, work cards, timeline, and relationships. Do not block the main canvas while Twin generates background enrichment.
+- **Stale State:** Displays the last updated timestamp, affected provider system, a manual refresh trigger, and whether the cached state remains safe to use.
+- **Failure State:** Explicitly displays what failed, what completed, whether external state was altered, whether retry is safe, and the required user or administrator resolution action. Generic "Something went wrong" messages are entirely prohibited.
 
 ---
 
 ### 24. Notifications
 
-* **Notification Categories:** Assignment, Meaningful Change, Prepared by Twin, Approval Required, Execution Completed, Execution Failed, Sync Conflict, Connection Issue, Policy or Security Event.
-* **Delivery Policy:** Users can configure notifications across in-app feeds, email digests, Slack, or Microsoft Teams. Low-value Twin observations must be bundled into summaries rather than delivered individually.
+- **Notification Categories:** Assignment, Meaningful Change, Prepared by Twin, Approval Required, Execution Completed, Execution Failed, Sync Conflict, Connection Issue, Policy or Security Event.
+- **Delivery Policy:** Users can configure notifications across in-app feeds, email digests, Slack, or Microsoft Teams. Low-value Twin observations must be bundled into summaries rather than delivered individually.
 
 ---
 
@@ -557,7 +556,7 @@ The L1 product is complete when:
 ### 28. Final Experience Statement
 
 > **IntegrateWise L1 is an adaptive daily Workbench with a silent AI partner. The user works normally across connected business contexts. The Adaptive Spine assembles permitted context and continuity in the background. Twin observes structured operational signals, understands what changed, prepares useful details, and proposes next actions. It remains quiet until assistance is relevant, and it never acts beyond granted authority. The user decides; IntegrateWise executes, synchronizes, and remembers the governed outcome.**
-> *Canonical product line:* **Your work is already in context. The hard lifting is prepared. You stay in control.**
+> _Canonical product line:_ **Your work is already in context. The hard lifting is prepared. You stay in control.**
 
 ---
 
@@ -620,7 +619,7 @@ The platform connects enterprise systems, tools, AI providers, APIs, MCP runtime
 
 ### 31. Configuration Manager
 
-Configuration Manager answers: *How should the platform behave for this deployment, tenant, workspace, role, and policy context?*
+Configuration Manager answers: _How should the platform behave for this deployment, tenant, workspace, role, and policy context?_
 
 It owns runtime configuration, provider bindings, tenant configuration, Workbench composition rules, feature policy, Twin policy, memory policy, retention policy, and policy references. It never owns OAuth tokens, API keys, database passwords, or provider credentials.
 
@@ -646,67 +645,66 @@ IntegrateWise defines contracts. Configuration Manager compiles effective bindin
 
 Every external interaction passes through six discrete architectural stages to resolve execution boundaries without direct dependency injection:
 
-| Stage | Responsibility | Governance Enforcement |
-| --- | --- | --- |
-| **1. Plane** | Defines the operational layer initiating the request (e.g., Capability Fabric, Governance, Integration Manager). | Validates tenant-level plane access boundaries. |
-| **2. Contract** | The strictly typed interface (TypeScript/Go) declaring the required capability, inputs, and expected output format. | Hard-coded schema structural verification; cannot be altered by downstream configurations. |
-| **3. Configuration Binding** | The runtime directive fetched from the `CompiledTenantConfig` mapping the contract to a specific provider ID based on tenant context. | Asserts that the requested binding conforms to organization safety and compliance rules. |
-| **4. Provider Registry** | The system directory tracking active, authenticated adapters, their lifecycle state, and health signatures. | Verifies credential validity via the `Secrets Provider` before routing. |
-| **5. Adapter** | The isolated, deterministic translation layer converting IntegrateWise domain models into provider-native schemas. | Enforces strict outbound data sanitization and removes proprietary internal metadata. |
-| **6. Provider** | The external endpoint (API, Model, Database, or Protocol Runtime) executing the localized operation. | Bound by downstream API rate-limits and token constraints. |
+| Stage                        | Responsibility                                                                                                                        | Governance Enforcement                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **1. Plane**                 | Defines the operational layer initiating the request (e.g., Capability Fabric, Governance, Integration Manager).                      | Validates tenant-level plane access boundaries.                                            |
+| **2. Contract**              | The strictly typed interface (TypeScript/Go) declaring the required capability, inputs, and expected output format.                   | Hard-coded schema structural verification; cannot be altered by downstream configurations. |
+| **3. Configuration Binding** | The runtime directive fetched from the `CompiledTenantConfig` mapping the contract to a specific provider ID based on tenant context. | Asserts that the requested binding conforms to organization safety and compliance rules.   |
+| **4. Provider Registry**     | The system directory tracking active, authenticated adapters, their lifecycle state, and health signatures.                           | Verifies credential validity via the `Secrets Provider` before routing.                    |
+| **5. Adapter**               | The isolated, deterministic translation layer converting IntegrateWise domain models into provider-native schemas.                    | Enforces strict outbound data sanitization and removes proprietary internal metadata.      |
+| **6. Provider**              | The external endpoint (API, Model, Database, or Protocol Runtime) executing the localized operation.                                  | Bound by downstream API rate-limits and token constraints.                                 |
 
 #### 32.2 Contract Foundations & Zero-SDK Leakage
 
 To prevent architectural drift and vendor lock-in, the application layer is structurally isolated from vendor code.
 
-* **Dependency Isolation:** All system operations must interact via abstract, internal domain interfaces. Product code is explicitly forbidden from introducing direct vendor dependencies.
-* **The Adapter Boundary:** Provider SDKs are quarantined inside their specific adapter module. If an external provider updates its SDK or introduces breaking API structural shifts, modifications are strictly bound to that single adapter; the core platform remains untouched.
-* **Data Normalization:** External payloads are mapped immediately to canonical IntegrateWise schemas upon ingress, and internal entities are translated to provider formats only at the edge of egress.
+- **Dependency Isolation:** All system operations must interact via abstract, internal domain interfaces. Product code is explicitly forbidden from introducing direct vendor dependencies.
+- **The Adapter Boundary:** Provider SDKs are quarantined inside their specific adapter module. If an external provider updates its SDK or introduces breaking API structural shifts, modifications are strictly bound to that single adapter; the core platform remains untouched.
+- **Data Normalization:** External payloads are mapped immediately to canonical IntegrateWise schemas upon ingress, and internal entities are translated to provider formats only at the edge of egress.
 
 #### 32.3 The Adapter Registry & Lifecycle Management
 
 The Adapter Registry acts as the central coordinator for all discovered, initialized, and running adapters, controlled exclusively by the `Integration Manager`.
 
-* **Dynamic Discovery:** On application startup or configuration compilation, the registry scans active adapters and validates their contract compliance via structural typing checks.
-* **Hot-Swapping Operations:** The registry supports live configuration reloads. If a model provider or enterprise system suffers an outage, the registry redirects inbound requests to a designated fallback adapter within 50 ms, bypassing any need to restart runtime services.
-* **Lifecycle Management:** Adapters navigate through four primary runtime states: `Uninitialized` $\rightarrow$ `Authenticating` $\rightarrow$ `Active` $\rightarrow$ `Degraded/Failed`. A degraded state automatically trips circuit breakers, isolating failures and protecting the User Workbench canvas from cascading degradation.
+- **Dynamic Discovery:** On application startup or configuration compilation, the registry scans active adapters and validates their contract compliance via structural typing checks.
+- **Hot-Swapping Operations:** The registry supports live configuration reloads. If a model provider or enterprise system suffers an outage, the registry redirects inbound requests to a designated fallback adapter within 50 ms, bypassing any need to restart runtime services.
+- **Lifecycle Management:** Adapters navigate through four primary runtime states: `Uninitialized` $\rightarrow$ `Authenticating` $\rightarrow$ `Active` $\rightarrow$ `Degraded/Failed`. A degraded state automatically trips circuit breakers, isolating failures and protecting the User Workbench canvas from cascading degradation.
 
 #### 32.4 Boundary Definition: API Connectors
 
 API Connectors govern structured, traditional data exchanges (REST, GraphQL, gRPC) between the platform and core business systems.
 
-* **Ingress Execution:** API Connectors feed data into the Observe Pipeline using three explicit operations:
-* *Creamy Load:* Bulk initialization of historical context records.
-* *Delta Load:* Polling-based retrieval of state updates within a defined time window.
-* *Streaming Load:* Webhook-driven, real-time ingestion of transactional events.
+- **Ingress Execution:** API Connectors feed data into the Observe Pipeline using three explicit operations:
+- _Creamy Load:_ Bulk initialization of historical context records.
+- _Delta Load:_ Polling-based retrieval of state updates within a defined time window.
+- _Streaming Load:_ Webhook-driven, real-time ingestion of transactional events.
 
-
-* **Egress Limitations:** API Connectors cannot execute write mutations on external systems autonomously. They must receive a validated, signed `ExecutionPlan` compiled by the Plan Builder and authorized by user sign-off or explicit policy bypass.
-* **State Translation:** Connectors cleanly manage external cursor pagination, rate-limiting headers, and retry back-offs, presenting a unified asynchronous stream back to the core platform.
+- **Egress Limitations:** API Connectors cannot execute write mutations on external systems autonomously. They must receive a validated, signed `ExecutionPlan` compiled by the Plan Builder and authorized by user sign-off or explicit policy bypass.
+- **State Translation:** Connectors cleanly manage external cursor pagination, rate-limiting headers, and retry back-offs, presenting a unified asynchronous stream back to the core platform.
 
 #### 32.5 Boundary Definition: MCP (Model Context Protocol) Connectors
 
 MCP Connectors implement an open standard for securely exposing local tools, system resources, and prompt templates to intelligence components without establishing hard-coded point-to-point connections.
 
-* **Schema Exposure:** The MCP Connector discovers tool schemas exposed by local runtimes (e.g., safe filesystem accessors, browser automation scripts, isolated terminal runners) and marshals them into a standard format that the Twin can safely evaluate.
-* **The Isolation Boundary:** The Twin *sees* the capabilities exposed by the MCP Connector as tools it can call, but it cannot invoke them directly. The Twin must generate an isolated tool-call request payload.
-* **Interception & Execution:** The MCP Connector intercepts the model's tool-call request and routes it directly to the `Governance` plane. The tool is executed within an isolated sandbox environment only after checking user permissions, validating token payloads, and confirming explicit authorization.
+- **Schema Exposure:** The MCP Connector discovers tool schemas exposed by local runtimes (e.g., safe filesystem accessors, browser automation scripts, isolated terminal runners) and marshals them into a standard format that the Twin can safely evaluate.
+- **The Isolation Boundary:** The Twin _sees_ the capabilities exposed by the MCP Connector as tools it can call, but it cannot invoke them directly. The Twin must generate an isolated tool-call request payload.
+- **Interception & Execution:** The MCP Connector intercepts the model's tool-call request and routes it directly to the `Governance` plane. The tool is executed within an isolated sandbox environment only after checking user permissions, validating token payloads, and confirming explicit authorization.
 
 #### 32.6 Boundary Definition: AI Connectors
 
 AI Connectors establish a unified gateway over large language models, embedding systems, and semantic rerankers. They completely decouple inference mechanics from the Orient phase.
 
-* **Unified Format Interface:** AI Connectors accept an internal, standard conversation and system directive state, abstracting away vendor-specific formatting quirks (such as Anthropic's block syntax vs. OpenAI's role schemas).
-* **Token & Cost Optimization:** Every outbound request through an AI Connector is injected with structural constraints (such as max tokens, temperature clamp, and stop sequences) defined by the `CompiledTenantConfig`. The connector streams responses back via server-sent events (SSE) while updating real-time cost meters.
-* **Fallback & Deterministic Failover:** When an external LLM fails, throws a `429 Rate Limit`, or hits a content safety block, the AI Connector evaluates the configured tenant routing profile. It gracefully degrades execution down a deterministic cascade path (e.g., switching from a premium frontier model to an enterprise-grade self-hosted alternative) while dispatching an operational warning to the user's top-bar status indicator.
+- **Unified Format Interface:** AI Connectors accept an internal, standard conversation and system directive state, abstracting away vendor-specific formatting quirks (such as Anthropic's block syntax vs. OpenAI's role schemas).
+- **Token & Cost Optimization:** Every outbound request through an AI Connector is injected with structural constraints (such as max tokens, temperature clamp, and stop sequences) defined by the `CompiledTenantConfig`. The connector streams responses back via server-sent events (SSE) while updating real-time cost meters.
+- **Fallback & Deterministic Failover:** When an external LLM fails, throws a `429 Rate Limit`, or hits a content safety block, the AI Connector evaluates the configured tenant routing profile. It gracefully degrades execution down a deterministic cascade path (e.g., switching from a premium frontier model to an enterprise-grade self-hosted alternative) while dispatching an operational warning to the user's top-bar status indicator.
 
 ### 32.7 API Wrapper Boundary
 
 The API Wrapper boundary encapsulates legacy, custom, or un-architected downstream API endpoints, converting non-standard transactional patterns into schema-compliant capabilities that adhere to internal IntegrateWise contracts.
 
-* **Structural Contract Enforcement:** Wrappers explicitly declare their inputs and outputs using strict JSON Schema declarations. Any underlying changes to vendor data models are caught, isolated, and normalized at this boundary before touching the application core.
-* **Idempotency Insertion:** For downstream APIs lacking native idempotency guarantees, the API Wrapper dynamically injects unique transaction tokens ($K_{idem}$) tracking states via the `State Substrate` to prevent duplicate writes during execution retries.
-* **Payload Sanitation:** Outbound requests are stripped of user PII or system metadata unless explicitly white-listed by the `Governance` plane. Inbound payloads are pruned of extraneous properties, retaining only fields mapped to canonical contexts.
+- **Structural Contract Enforcement:** Wrappers explicitly declare their inputs and outputs using strict JSON Schema declarations. Any underlying changes to vendor data models are caught, isolated, and normalized at this boundary before touching the application core.
+- **Idempotency Insertion:** For downstream APIs lacking native idempotency guarantees, the API Wrapper dynamically injects unique transaction tokens ($K_{idem}$) tracking states via the `State Substrate` to prevent duplicate writes during execution retries.
+- **Payload Sanitation:** Outbound requests are stripped of user PII or system metadata unless explicitly white-listed by the `Governance` plane. Inbound payloads are pruned of extraneous properties, retaining only fields mapped to canonical contexts.
 
 ### 32.8 ProviderBinding
 
@@ -717,9 +715,9 @@ Configuration Manager ──> CompiledTenantConfig ──> ProviderBinding ─�
 
 ```
 
-* **Resolution Logic:** At thread initialization, the execution context requests a capability. The platform checks the `CompiledTenantConfig` for the active tenant, workspace, and user role to extract the exact `ProviderBinding` key.
-* **Context Immutability:** Once a `ProviderBinding` is resolved for a specific transaction or event lifecycle step, it is frozen. Mid-flight configuration changes cannot alter the binding definition for an active execution path.
-* **Binding Overrides:** System administrators can define conditional fallback bindings directly within the configuration layer to routing traffic based on performance metrics, compliance restrictions, or regional localization laws.
+- **Resolution Logic:** At thread initialization, the execution context requests a capability. The platform checks the `CompiledTenantConfig` for the active tenant, workspace, and user role to extract the exact `ProviderBinding` key.
+- **Context Immutability:** Once a `ProviderBinding` is resolved for a specific transaction or event lifecycle step, it is frozen. Mid-flight configuration changes cannot alter the binding definition for an active execution path.
+- **Binding Overrides:** System administrators can define conditional fallback bindings directly within the configuration layer to routing traffic based on performance metrics, compliance restrictions, or regional localization laws.
 
 ### 32.9 Provider Registry Ownership Correction
 
@@ -739,70 +737,70 @@ Configuration Manager ──> CompiledTenantConfig ──> Provider Binding ─�
 
 ```
 
-* **Integration Manager Limits:** The `Integration Manager` interacts exclusively with the `ConnectionProviderRegistry` to coordinate connection lifecycles (such as OAuth handshakes and token refreshes), handle MCP registration patterns, and manage API Wrapper declarations. It is completely blind to internal state engines, identity systems, and observability fabrics.
-* **Registry Isolation:** Each registry inside the `Provider Fabric` operates as a isolated, self-contained domain. Registries pull safe access parameters from the `Secrets Provider` and match incoming `ProviderBinding` directives against active compiled adapters without cross-domain leakage.
+- **Integration Manager Limits:** The `Integration Manager` interacts exclusively with the `ConnectionProviderRegistry` to coordinate connection lifecycles (such as OAuth handshakes and token refreshes), handle MCP registration patterns, and manage API Wrapper declarations. It is completely blind to internal state engines, identity systems, and observability fabrics.
+- **Registry Isolation:** Each registry inside the `Provider Fabric` operates as a isolated, self-contained domain. Registries pull safe access parameters from the `Secrets Provider` and match incoming `ProviderBinding` directives against active compiled adapters without cross-domain leakage.
 
 ### 32.10 Adapter Capability Negotiation
 
 Adapters dynamically declare their runtime features, resource limitations, and supported schemas to their respective registries using an asynchronous negotiation protocol during boot or hot-reload sequences.
 
-* **Feature Flags:** An adapter must export a strongly typed feature capability matrix specifying which primitive mutations it natively supports (e.g., `SupportsBatchWrites: true`, `SupportsOptimisticLocking: false`).
-* **Schema Validation:** If a connected provider modifies its native structure, the adapter negotiates supported protocol variants with the registry. If structural mutations violate minimum platform contract constraints, the registry flags the adapter as `Degraded`.
-* **Rate Limit Profiling:** Adapters declare hard capacity floors and window dynamics to prevent token exhaustion, allowing the platform's throttling infrastructure to cushion outbound queues before dispatching commands.
+- **Feature Flags:** An adapter must export a strongly typed feature capability matrix specifying which primitive mutations it natively supports (e.g., `SupportsBatchWrites: true`, `SupportsOptimisticLocking: false`).
+- **Schema Validation:** If a connected provider modifies its native structure, the adapter negotiates supported protocol variants with the registry. If structural mutations violate minimum platform contract constraints, the registry flags the adapter as `Degraded`.
+- **Rate Limit Profiling:** Adapters declare hard capacity floors and window dynamics to prevent token exhaustion, allowing the platform's throttling infrastructure to cushion outbound queues before dispatching commands.
 
 ### 32.11 Config Version Pinning
 
 To prevent schema corruption or asynchronous execution drift within active OODA loops, all configurations compiled by the `Configuration Manager` are assigned an immutable, monotonic version identifier.
 
-* **Transactional Anchoring:** When an `ExecutionPlan` is generated during the Decide phase, it pins the exact version hash of the `CompiledTenantConfig`.
-* **Zero Mid-Flight Drift:** If a tenant administrator updates access policies, credential sets, or provider configurations mid-execution, the running saga processes its steps using its pinned version state. The updated configuration applies only to OODA loops initiated post-commit.
-* **Compaction & Purging:** Historical configuration versions are retained in the `State Substrate` for audit trails and rollback workflows, adhering strictly to the time horizons defined by retention policies.
+- **Transactional Anchoring:** When an `ExecutionPlan` is generated during the Decide phase, it pins the exact version hash of the `CompiledTenantConfig`.
+- **Zero Mid-Flight Drift:** If a tenant administrator updates access policies, credential sets, or provider configurations mid-execution, the running saga processes its steps using its pinned version state. The updated configuration applies only to OODA loops initiated post-commit.
+- **Compaction & Purging:** Historical configuration versions are retained in the `State Substrate` for audit trails and rollback workflows, adhering strictly to the time horizons defined by retention policies.
 
 ### 32.12 Provider Failover and Migration
 
 The platform manages provider failovers deterministically through declarative routing matrices rather than relying on heuristic runtime guesses.
 
-* **Failover Cascades:** When an adapter reports a `Failed` state or trips a circuit breaker, the registry references the tenant's failover cascade sequence (e.g., Primary LLM $\rightarrow$ Secondary LLM $\rightarrow$ Local Sandbox Model).
-* **Migration Mechanics:** Data migration pathways between providers (such as moving from an external database instance to an on-premise target) use a dual-write runtime adapter strategy. The platform streams mutations to both targets simultaneously while executing background reconciliation via the `Sync Engine`.
-* **Data Integrity Checks:** The transition to a fallback provider requires verification from the governance plane. If the safety score of the fallback provider falls below the current context requirement, the action is escalated to a `Level 5 Blocking Policy Event`.
+- **Failover Cascades:** When an adapter reports a `Failed` state or trips a circuit breaker, the registry references the tenant's failover cascade sequence (e.g., Primary LLM $\rightarrow$ Secondary LLM $\rightarrow$ Local Sandbox Model).
+- **Migration Mechanics:** Data migration pathways between providers (such as moving from an external database instance to an on-premise target) use a dual-write runtime adapter strategy. The platform streams mutations to both targets simultaneously while executing background reconciliation via the `Sync Engine`.
+- **Data Integrity Checks:** The transition to a fallback provider requires verification from the governance plane. If the safety score of the fallback provider falls below the current context requirement, the action is escalated to a `Level 5 Blocking Policy Event`.
 
 ### 32.13 Tenant Isolation and Residency
 
 Data segregation and compliance boundaries are enforced programmatically at the `Provider Fabric` layer, ensuring total partition integrity across multi-tenant environments.
 
-* **Cryptographic Partitioning:** Tenant data fields residing within shared physical databases are encrypted using distinct data-encryption keys (DEKs) managed by the `Secrets Provider`. Keys are fetched just-in-time and exist exclusively within volatile process memory.
-* **Residency Routing:** The `Configuration Manager` maps workspace identities to fixed regional availability zones. Adapters violating location constraints (e.g., passing data through an LLM endpoint outside the European Union for a GDPR-bound tenant) are structurally blocked during the binding phase.
-* **No Shared State:** No two tenants share raw execution loops, in-memory caches, or untrusted MCP execution blocks. Cross-tenant references are strictly impossible due to hard-coded workspace scopes in every data layer query.
+- **Cryptographic Partitioning:** Tenant data fields residing within shared physical databases are encrypted using distinct data-encryption keys (DEKs) managed by the `Secrets Provider`. Keys are fetched just-in-time and exist exclusively within volatile process memory.
+- **Residency Routing:** The `Configuration Manager` maps workspace identities to fixed regional availability zones. Adapters violating location constraints (e.g., passing data through an LLM endpoint outside the European Union for a GDPR-bound tenant) are structurally blocked during the binding phase.
+- **No Shared State:** No two tenants share raw execution loops, in-memory caches, or untrusted MCP execution blocks. Cross-tenant references are strictly impossible due to hard-coded workspace scopes in every data layer query.
 
 ### 32.14 Secrets Resolution
 
 Credentials, secret strings, API keys, and private certificates are resolved just-in-time, preventing sensitive data exposure within configuration structures.
 
-* **Token Tokenization:** The `CompiledTenantConfig` stores only abstract reference URIs pointing to the `Secrets Provider`.
-* **Just-in-Time Injection:** Adapters receive structural secrets at the absolute edge of network transmission. The decrypted key materials are never written to disk, never emitted to log aggregators, and are immediately cleared from runtime memory buffers upon request completion.
-* **Automated Rotation:** When the `Secrets Provider` rotates a downstream token, it dispatches an invalidation signal to the relevant provider registry. The system flushes active connections and silently re-authenticates using the new secret material without interrupting user experiences.
+- **Token Tokenization:** The `CompiledTenantConfig` stores only abstract reference URIs pointing to the `Secrets Provider`.
+- **Just-in-Time Injection:** Adapters receive structural secrets at the absolute edge of network transmission. The decrypted key materials are never written to disk, never emitted to log aggregators, and are immediately cleared from runtime memory buffers upon request completion.
+- **Automated Rotation:** When the `Secrets Provider` rotates a downstream token, it dispatches an invalidation signal to the relevant provider registry. The system flushes active connections and silently re-authenticates using the new secret material without interrupting user experiences.
 
 ### 32.15 Provider Health and Degradation
 
 Provider health states are tracked using active synthetic heartbeats and passive operational telemetry tracking.
 
-* **The Degradation Metric:** Health status is evaluated across a spectrum of operational variables:
+- **The Degradation Metric:** Health status is evaluated across a spectrum of operational variables:
 
 $$\text{Health Score} = f(\text{Latency}, \text{Error Rate}, \text{Saturation})$$
 
 If the rolling error rate over a 60-second window exceeds a configured threshold, the registry shifts the provider's status from `Active` to `Degraded`.
 
-* **Passive Interception:** Every outbound request measures downstream response codes. If a provider begins emitting `503 Service Unavailable` or `429 Too Many Requests`, circuit breakers trip automatically, switching the interface to a cached read-only or fallback mode.
-* **Workbench Feedback:** When a provider degrades, the top-bar status indicator lights up amber. Active work cards tied to that specific provider display explicit warnings detailing which operations are temporarily limited.
+- **Passive Interception:** Every outbound request measures downstream response codes. If a provider begins emitting `503 Service Unavailable` or `429 Too Many Requests`, circuit breakers trip automatically, switching the interface to a cached read-only or fallback mode.
+- **Workbench Feedback:** When a provider degrades, the top-bar status indicator lights up amber. Active work cards tied to that specific provider display explicit warnings detailing which operations are temporarily limited.
 
 ### 32.16 Swappable-Layer Invariants
 
 The `Provider Fabric` is bound by a set of unalterable architectural constraints designed to prevent structural corruption:
 
-* No product code may introduce a direct import of any external vendor SDK.
-* All data exiting an adapter must map directly to an internal, platform-owned contract schema.
-* Adapters must remain completely stateless; they are forbidden from persisting transient data outside of designated system engines.
-* A provider failure must never cause an application container to crash or leak memory across parallel tenant threads.
+- No product code may introduce a direct import of any external vendor SDK.
+- All data exiting an adapter must map directly to an internal, platform-owned contract schema.
+- Adapters must remain completely stateless; they are forbidden from persisting transient data outside of designated system engines.
+- A provider failure must never cause an application container to crash or leak memory across parallel tenant threads.
 
 ---
 
@@ -847,9 +845,9 @@ Establishes secure data tunnels to high-throughput enterprise backends (e.g., Po
 
 The `Activation Bridge` translates stateless, incoming tenant authorization states and credentials into active, initialized system connection contexts within the workspace.
 
-* **Context Initialization:** When a user activates a system capability, the bridge fetches OAuth token matrices or authorization parameters, passing them through validation layers to guarantee scope configuration alignment.
-* **Isolation Handshake:** The bridge issues context-bound session identifiers, binding the specific adapter initialization routine to a single tenant thread.
-* **Separation of Concerns:** The `Activation Bridge` acts exclusively as an onboarding gate. Once the connection state is verified and cataloged inside the `ConnectionProviderRegistry`, the bridge disconnects, transferring runtime tracking to downstream operational engines.
+- **Context Initialization:** When a user activates a system capability, the bridge fetches OAuth token matrices or authorization parameters, passing them through validation layers to guarantee scope configuration alignment.
+- **Isolation Handshake:** The bridge issues context-bound session identifiers, binding the specific adapter initialization routine to a single tenant thread.
+- **Separation of Concerns:** The `Activation Bridge` acts exclusively as an onboarding gate. Once the connection state is verified and cataloged inside the `ConnectionProviderRegistry`, the bridge disconnects, transferring runtime tracking to downstream operational engines.
 
 ---
 
@@ -862,10 +860,10 @@ External Provider ──> Load Planner ──> [Creamy | Delta | Streaming] ─�
 
 ```
 
-* **Creamy Load (Bulk Historical Realignment):** Executed during workspace activation or entity onboarding. It schedules large, chunked extractions of historical records, utilizing database cursors to build a foundational context graph.
-* **Delta Load (Time-Window Polling):** Runs on automated intervals (e.g., every 5 minutes). It scans for updated records using mutation timestamps, ensuring cached data layers catch up with downstream changes.
-* **Streaming Load (Event-Driven Ingestion):** Processes near-instantaneous state updates via webhooks. It prioritizes low-latency ingestion for highly critical, volatile business fields.
-* **The Ingestion Pipeline:** All three patterns funnel raw structures into a unified parsing network. Payloads are checked for schema compliance, filtered for privacy controls, and prepared for integration into the core network.
+- **Creamy Load (Bulk Historical Realignment):** Executed during workspace activation or entity onboarding. It schedules large, chunked extractions of historical records, utilizing database cursors to build a foundational context graph.
+- **Delta Load (Time-Window Polling):** Runs on automated intervals (e.g., every 5 minutes). It scans for updated records using mutation timestamps, ensuring cached data layers catch up with downstream changes.
+- **Streaming Load (Event-Driven Ingestion):** Processes near-instantaneous state updates via webhooks. It prioritizes low-latency ingestion for highly critical, volatile business fields.
+- **The Ingestion Pipeline:** All three patterns funnel raw structures into a unified parsing network. Payloads are checked for schema compliance, filtered for privacy controls, and prepared for integration into the core network.
 
 ---
 
@@ -884,9 +882,9 @@ Context Object (Customer) ──(Relationship)──> Context Object (Invoice)
 
 ```
 
-* **Context & Relationship Graphs:** The Spine maps diverse data entities (e.g., matching a Salesforce Opportunity to a Jira Ticket and a Stripe Invoice) into a singular, unified context record. Entities are stored as graph nodes linked by operational dependencies.
-* **Multi-Node Context Replication:** In high-availability deployment profiles, the Spine replicates core graph topologies across regional clusters. State synchronization uses raft-consensus mechanics to guarantee data write consistency.
-* **Logical, Non-ESB Nature:** The Spine is not an Enterprise Service Bus (ESB) that passes transient messages between external applications. It is an active persistence network that maintains a unified, operational representation of enterprise realities.
+- **Context & Relationship Graphs:** The Spine maps diverse data entities (e.g., matching a Salesforce Opportunity to a Jira Ticket and a Stripe Invoice) into a singular, unified context record. Entities are stored as graph nodes linked by operational dependencies.
+- **Multi-Node Context Replication:** In high-availability deployment profiles, the Spine replicates core graph topologies across regional clusters. State synchronization uses raft-consensus mechanics to guarantee data write consistency.
+- **Logical, Non-ESB Nature:** The Spine is not an Enterprise Service Bus (ESB) that passes transient messages between external applications. It is an active persistence network that maintains a unified, operational representation of enterprise realities.
 
 ---
 
@@ -894,9 +892,9 @@ Context Object (Customer) ──(Relationship)──> Context Object (Invoice)
 
 The `State Substrate` provides the physical, multi-tenant persistence layer supporting the logical architecture of the `Adaptive Spine`.
 
-* **Storage Engines:** Implemented via decoupled engines optimized for distinct access patterns: relational tables for transactional audit histories, graph databases for contextual relationship tracking, and key-value layers for quick caching.
-* **Multi-Tenant Schema Enforcement:** Every table row, document, and graph edge contains a composite, cryptographically validated primary key containing the `TenantID` and `WorkspaceID`. High-level query abstractions inject these constraints automatically, making manual partition isolation errors mathematically impossible.
-* **Snapshotting & Time Travel:** The substrate saves historical snapshots of context configurations. This architecture allows the platform to restore and inspect the exact data state of any given context at any specific historical timestamp.
+- **Storage Engines:** Implemented via decoupled engines optimized for distinct access patterns: relational tables for transactional audit histories, graph databases for contextual relationship tracking, and key-value layers for quick caching.
+- **Multi-Tenant Schema Enforcement:** Every table row, document, and graph edge contains a composite, cryptographically validated primary key containing the `TenantID` and `WorkspaceID`. High-level query abstractions inject these constraints automatically, making manual partition isolation errors mathematically impossible.
+- **Snapshotting & Time Travel:** The substrate saves historical snapshots of context configurations. This architecture allows the platform to restore and inspect the exact data state of any given context at any specific historical timestamp.
 
 ---
 
@@ -933,9 +931,9 @@ A candidate memory shifts to a durable state only after passing confidence score
 
 The `Embeddings and Retrieval Fabric` powers semantic discovery and contextual injection across the platform.
 
-* **Vectorization Mechanics:** Incoming data fragments, unstructured documents, and timeline events are transformed into vector spaces using the active embedding model configured in the `AIProviderRegistry`.
-* **Hybrid Search Topologies:** Search queries combine dense semantic vectors with classic BM25 keyword matching scores, optimizing accuracy across unstructured concepts and precise identifiers alike.
-* **Reranking Architecture:** Raw search results pass through an isolated semantic reranking layer before prompt construction. This step enforces strict contextual relevance, stripping out non-essential fragments to prevent token bloat and eliminate model attention dispersion.
+- **Vectorization Mechanics:** Incoming data fragments, unstructured documents, and timeline events are transformed into vector spaces using the active embedding model configured in the `AIProviderRegistry`.
+- **Hybrid Search Topologies:** Search queries combine dense semantic vectors with classic BM25 keyword matching scores, optimizing accuracy across unstructured concepts and precise identifiers alike.
+- **Reranking Architecture:** Raw search results pass through an isolated semantic reranking layer before prompt construction. This step enforces strict contextual relevance, stripping out non-essential fragments to prevent token bloat and eliminate model attention dispersion.
 
 ---
 
@@ -943,12 +941,12 @@ The `Embeddings and Retrieval Fabric` powers semantic discovery and contextual i
 
 The `Workbench Composition` engine constructs the visual user interface dynamically from abstract metadata models, bypassing the need for static, hard-coded layouts.
 
-* **Composition Resolution:** When a user navigates to the L1 environment, the engine resolves UI configuration blocks through a strict processing path:
+- **Composition Resolution:** When a user navigates to the L1 environment, the engine resolves UI configuration blocks through a strict processing path:
 
 $$\text{Role Matrix} + \text{Active Context Type} + \text{Capability Set} \longrightarrow \text{Layout Profile}$$
 
-* **Dynamic Canvas Rendering:** Layout profiles dictate exactly which cards, action bars, tabs, and panels render on screen. If a tenant loses access to an external system, the layout automatically prunes corresponding interface elements without requiring redeployments.
-* **State Preservation:** The UI retains tab selections and viewport layouts locally. When a user shifts contexts, the workspace caches state, allowing smooth restoration when resuming tasks.
+- **Dynamic Canvas Rendering:** Layout profiles dictate exactly which cards, action bars, tabs, and panels render on screen. If a tenant loses access to an external system, the layout automatically prunes corresponding interface elements without requiring redeployments.
+- **State Preservation:** The UI retains tab selections and viewport layouts locally. When a user shifts contexts, the workspace caches state, allowing smooth restoration when resuming tasks.
 
 ---
 
@@ -956,18 +954,18 @@ $$\text{Role Matrix} + \text{Active Context Type} + \text{Capability Set} \longr
 
 The `Context Observer` continuously monitors user operations, system modifications, and environmental events to orchestrate Twin activity profiles.
 
-* **Signal Capture Matrix:** The observer aggregates interaction events across five discrete system dimensions:
+- **Signal Capture Matrix:** The observer aggregates interaction events across five discrete system dimensions:
 
-| Signal Dimension | Ingress Source | Processing Pathway | Volatility Profile |
-| --- | --- | --- | --- |
-| **User Mutation** | UI Form Inputs, Field Changes | Active Working Context | High — Volatile until save |
-| **System Event** | Webhooks, Streaming Loads | Observe Pipeline Ingress | Low — Permanent log insertion |
-| **Temporal Trigger** | Cron Clocks, SLA Deadlines | Load Planner Scheduling | Critical — Triggers background alerts |
-| **Knowledge Flux** | Document Uploads, Policy Shifts | Vector Fabric Indexing | Static — Updates semantic spaces |
-| **Governance Sign** | Policy Revocations, Role Shifts | Configuration Invalidation | Instant — Structural re-evaluation |
+| Signal Dimension     | Ingress Source                  | Processing Pathway         | Volatility Profile                    |
+| -------------------- | ------------------------------- | -------------------------- | ------------------------------------- |
+| **User Mutation**    | UI Form Inputs, Field Changes   | Active Working Context     | High — Volatile until save            |
+| **System Event**     | Webhooks, Streaming Loads       | Observe Pipeline Ingress   | Low — Permanent log insertion         |
+| **Temporal Trigger** | Cron Clocks, SLA Deadlines      | Load Planner Scheduling    | Critical — Triggers background alerts |
+| **Knowledge Flux**   | Document Uploads, Policy Shifts | Vector Fabric Indexing     | Static — Updates semantic spaces      |
+| **Governance Sign**  | Policy Revocations, Role Shifts | Configuration Invalidation | Instant — Structural re-evaluation    |
 
-* **Twin Trigger Evaluation:** Incoming signals are evaluated against the active Twin Trigger Policy. If a modification matches an escalation criteria (e.g., an opportunity value falls below a specific threshold while open tickets are unresolved), it trips an execution flag, elevating the Twin intervention level.
-* **Suppression Control:** To enforce the *Quiet by default* principle, repetitive or low-signal triggers are automatically grouped and throttled by a token-bucket algorithm, protecting the user from interaction fatigue.
+- **Twin Trigger Evaluation:** Incoming signals are evaluated against the active Twin Trigger Policy. If a modification matches an escalation criteria (e.g., an opportunity value falls below a specific threshold while open tickets are unresolved), it trips an execution flag, elevating the Twin intervention level.
+- **Suppression Control:** To enforce the _Quiet by default_ principle, repetitive or low-signal triggers are automatically grouped and throttled by a token-bucket algorithm, protecting the user from interaction fatigue.
 
 ---
 
@@ -1005,7 +1003,6 @@ All operational entities traversing the `Adaptive Spine` must conform to strictl
   },
   "required": ["contextId", "tenantId", "entityType", "canonicalTruth", "providerMappings"]
 }
-
 ```
 
 Contracts strictly enforce type definitions, validation constraints, and serialization schemas, ensuring data consistency as information migrates across external adapters, internal storage domains, and the user-facing canvas.
@@ -1016,9 +1013,9 @@ Contracts strictly enforce type definitions, validation constraints, and seriali
 
 The `Capability Fabric` maps available external service endpoints and native code features into actionable, high-level structural declarations inside the Workbench.
 
-* **Capability Introspection:** The fabric reads capability parameters exposed by active adapters in the `ConnectionProviderRegistry`. It determines exactly what analytical transformations or transactional mutations can be performed based on current system conditions.
-* **Unified API Abstraction:** It transforms diverse downstream operational models into standardized business intents (e.g., converting a unique Salesforce SOAP request structure into a generic platform action: `ExecuteRecordUpdate`).
-* **Availability Resolution:** If a downstream target changes status to offline or an active connection loses write privileges, the fabric updates its internal state table, causing the UI layer to disable corresponding action buttons instantly.
+- **Capability Introspection:** The fabric reads capability parameters exposed by active adapters in the `ConnectionProviderRegistry`. It determines exactly what analytical transformations or transactional mutations can be performed based on current system conditions.
+- **Unified API Abstraction:** It transforms diverse downstream operational models into standardized business intents (e.g., converting a unique Salesforce SOAP request structure into a generic platform action: `ExecuteRecordUpdate`).
+- **Availability Resolution:** If a downstream target changes status to offline or an active connection loses write privileges, the fabric updates its internal state table, causing the UI layer to disable corresponding action buttons instantly.
 
 ---
 
@@ -1026,22 +1023,22 @@ The `Capability Fabric` maps available external service endpoints and native cod
 
 `Unified Governance` serves as the centralized gatekeeper for all actions, auditing security parameters, role boundaries, and transactional risk scales before execution.
 
-* **Dual-Engine Access Controls:** Policy execution processes requests through a continuous validation sequence:
+- **Dual-Engine Access Controls:** Policy execution processes requests through a continuous validation sequence:
 
 $$\text{Role Matrix (RBAC)} \times \text{Context Attributes (ABAC)} \longrightarrow \text{Permission Status}$$
 
 Both conditions must resolve to an authorized state to clear execution boundaries.
 
-* **Risk Categorization Matrix:** Proposed actions are assigned an objective risk score based on blast radius, resource costs, and systemic irreversibility:
+- **Risk Categorization Matrix:** Proposed actions are assigned an objective risk score based on blast radius, resource costs, and systemic irreversibility:
 
-| Risk Profile | Consequence Metrics | Authorization Protocol | Safety Guardrail |
-| --- | --- | --- | --- |
-| **Low Risk** | Localized read operations, text drafts | Automated Execution | Optional source inspection |
-| **Medium Risk** | Single-record CRM edits, status flips | Policy Bypass or Light Review | Basic validation checks |
-| **High Risk** | Bulk mutations, payment dispatches | Explicit Multi-Actor Approval | Hard-coded field limits |
-| **Critical Risk** | Global configuration or policy resets | Cryptographic Sign-Off Required | Rollback snapshot enforcement |
+| Risk Profile      | Consequence Metrics                    | Authorization Protocol          | Safety Guardrail              |
+| ----------------- | -------------------------------------- | ------------------------------- | ----------------------------- |
+| **Low Risk**      | Localized read operations, text drafts | Automated Execution             | Optional source inspection    |
+| **Medium Risk**   | Single-record CRM edits, status flips  | Policy Bypass or Light Review   | Basic validation checks       |
+| **High Risk**     | Bulk mutations, payment dispatches     | Explicit Multi-Actor Approval   | Hard-coded field limits       |
+| **Critical Risk** | Global configuration or policy resets  | Cryptographic Sign-Off Required | Rollback snapshot enforcement |
 
-* **Immutable Policy Storage:** Governance rules are stored as compiled configurations within the `Configuration Manager`. They cannot be modified, overridden, or deactivated by model outputs or agent workflows.
+- **Immutable Policy Storage:** Governance rules are stored as compiled configurations within the `Configuration Manager`. They cannot be modified, overridden, or deactivated by model outputs or agent workflows.
 
 ---
 
@@ -1054,14 +1051,13 @@ User/Twin Intent ──> Plan Builder ──> [Governance Check] ──> Immutab
 
 ```
 
-* **Compilation Pipeline:** The builder receives an operational directive, maps the requested mutations to required adapter capabilities, checks role authorization states, and constructs an explicit execution sequence.
-* **The ExecutionPlan Schema:** Plans are compiled as structured objects containing detailed step dependencies:
-* `PlanVersion`: Monotonic layout hash tracking execution configurations.
-* `SagaSequence`: Array of operations containing target provider IDs, specific adapter endpoints, and payload structures.
-* `CompensationSteps`: Alternative actions to run if a downstream provider fails mid-execution.
+- **Compilation Pipeline:** The builder receives an operational directive, maps the requested mutations to required adapter capabilities, checks role authorization states, and constructs an explicit execution sequence.
+- **The ExecutionPlan Schema:** Plans are compiled as structured objects containing detailed step dependencies:
+- `PlanVersion`: Monotonic layout hash tracking execution configurations.
+- `SagaSequence`: Array of operations containing target provider IDs, specific adapter endpoints, and payload structures.
+- `CompensationSteps`: Alternative actions to run if a downstream provider fails mid-execution.
 
-
-* **Immutability Lock:** Once an `ExecutionPlan` is generated, it is cryptographically hashed. Any attempt to modify payload parameters post-generation invalidates the signature, causing `Hermes` to reject execution during processing.
+- **Immutability Lock:** Once an `ExecutionPlan` is generated, it is cryptographically hashed. Any attempt to modify payload parameters post-generation invalidates the signature, causing `Hermes` to reject execution during processing.
 
 ---
 
@@ -1069,9 +1065,9 @@ User/Twin Intent ──> Plan Builder ──> [Governance Check] ──> Immutab
 
 `Hermes` coordinates distributed transaction sagas across external provider systems based on signed `ExecutionPlan` structures.
 
-* **The Saga Orchestration Pattern:** Hermes executes tasks sequentially or in parallel based on plan dependencies. It tracks execution outcomes within a highly resilient transaction log inside the `State Substrate`.
-* **State Management:** Hermes transitions tasks through strict operational boundaries: `Queued` $\rightarrow$ `Executing` $\rightarrow$ `Provider Confirmed`.
-* **Distributed Failure Recovery:** If a downstream provider system throws an unrecoverable exception, Hermes stops forward execution, activates the plan's compensation sequence, and reverses partial writes to prevent enterprise data fragmentation.
+- **The Saga Orchestration Pattern:** Hermes executes tasks sequentially or in parallel based on plan dependencies. It tracks execution outcomes within a highly resilient transaction log inside the `State Substrate`.
+- **State Management:** Hermes transitions tasks through strict operational boundaries: `Queued` $\rightarrow$ `Executing` $\rightarrow$ `Provider Confirmed`.
+- **Distributed Failure Recovery:** If a downstream provider system throws an unrecoverable exception, Hermes stops forward execution, activates the plan's compensation sequence, and reverses partial writes to prevent enterprise data fragmentation.
 
 ---
 
@@ -1079,9 +1075,9 @@ User/Twin Intent ──> Plan Builder ──> [Governance Check] ──> Immutab
 
 `Runtime Adapters` act as the low-level compute environments that execute the commands dispatched by `Hermes`.
 
-* **Sandbox Security Boundaries:** External tool executions, untrusted script blocks, and MCP-driven tasks run within isolated container processes. These sandboxes possess no raw network visibility and cannot access systemic environment variables unless explicitly permitted by configuration rules.
-* **Payload Serialization:** The adapter layer marshals internal engine models into target API specifications, managing specific wire protocol details (such as REST over HTTPS or custom gRPC streaming channels) cleanly.
-* **Error Translation Mapping:** Low-level connection errors, timeout drops, and vendor-specific error codes (e.g., `ERR_CODE_5129`) are caught and mapped into clear, platform-standard status definitions before propagation.
+- **Sandbox Security Boundaries:** External tool executions, untrusted script blocks, and MCP-driven tasks run within isolated container processes. These sandboxes possess no raw network visibility and cannot access systemic environment variables unless explicitly permitted by configuration rules.
+- **Payload Serialization:** The adapter layer marshals internal engine models into target API specifications, managing specific wire protocol details (such as REST over HTTPS or custom gRPC streaming channels) cleanly.
+- **Error Translation Mapping:** Low-level connection errors, timeout drops, and vendor-specific error codes (e.g., `ERR_CODE_5129`) are caught and mapped into clear, platform-standard status definitions before propagation.
 
 ---
 
@@ -1101,12 +1097,12 @@ The `Sync Engine` handles bidirectional reconciliation between the internal `Sta
 
 ```
 
-* **Conflict Resolution Matrix:** When data drift is detected between local caches and external endpoints, the engine evaluates conflict resolution hierarchies:
+- **Conflict Resolution Matrix:** When data drift is detected between local caches and external endpoints, the engine evaluates conflict resolution hierarchies:
 
 $$\text{System Preference} \times \text{Freshness Timestamp} \longrightarrow \text{Authoritative State}$$
 
-* **Optimistic Locking Guardrails:** Write operations use monotonic version tokens ($V_{mono}$). If an external system record updates between the Decide and Act phases, the engine flags a collision, blocks data overwrite, and initiates a localized Delta Load to refresh the view.
-* **Reconciliation Queues:** Deviations are logged into reconciliation streams. Minor updates are merged automatically; major data discrepancies freeze the local entity card and trigger an explicit `Sync Conflict` notification.
+- **Optimistic Locking Guardrails:** Write operations use monotonic version tokens ($V_{mono}$). If an external system record updates between the Decide and Act phases, the engine flags a collision, blocks data overwrite, and initiates a localized Delta Load to refresh the view.
+- **Reconciliation Queues:** Deviations are logged into reconciliation streams. Minor updates are merged automatically; major data discrepancies freeze the local entity card and trigger an explicit `Sync Conflict` notification.
 
 ---
 
@@ -1114,12 +1110,11 @@ $$\text{System Preference} \times \text{Freshness Timestamp} \longrightarrow \te
 
 The `Outcome and Promotion` module evaluates completed execution loops to determine if resulting states qualify for integration into the authoritative operational truth.
 
-* **Validation Pipelines:** Once `Hermes` confirms an operation, the promotion evaluator checks data integrity:
-* *Provider Confirmation Verification:* Validates the receipt signature from the external endpoint.
-* *Policy Alignment Review:* Ensures the final mutation state does not violate workspace rules.
+- **Validation Pipelines:** Once `Hermes` confirms an operation, the promotion evaluator checks data integrity:
+- _Provider Confirmation Verification:_ Validates the receipt signature from the external endpoint.
+- _Policy Alignment Review:_ Ensures the final mutation state does not violate workspace rules.
 
-
-* **Promotion to Spine:** If validation checks clear, the entity's state changes inside the graph database layer. The updated configuration becomes part of the canonical data view, pushing live updates out to connected L1 User Workbench interfaces.
+- **Promotion to Spine:** If validation checks clear, the entity's state changes inside the graph database layer. The updated configuration becomes part of the canonical data view, pushing live updates out to connected L1 User Workbench interfaces.
 
 ---
 
@@ -1169,8 +1164,8 @@ State Substrate Schema ──> Graph Definition ──> API Contract ──> UI 
 
 ```
 
-* **Compilation Graph:** Every context configuration type maps to a singular, authoritative source specification. Build pipelines automatically compile these definitions into language-specific structures (TypeScript types for the L1 UI layer, Go/Rust structures for backend engines).
-* **Breaking-Change Interception:** Any structural deviation introduced into an adapter layer triggers a compilation failure during CI/CD checks, preventing corrupted or unaligned payload transformations from deploying to live clusters.
+- **Compilation Graph:** Every context configuration type maps to a singular, authoritative source specification. Build pipelines automatically compile these definitions into language-specific structures (TypeScript types for the L1 UI layer, Go/Rust structures for backend engines).
+- **Breaking-Change Interception:** Any structural deviation introduced into an adapter layer triggers a compilation failure during CI/CD checks, preventing corrupted or unaligned payload transformations from deploying to live clusters.
 
 ---
 
@@ -1222,9 +1217,9 @@ IntegrateWise isolates compute capabilities from deployment environments, ensuri
 
 ```
 
-* **Runtime Independence:** Core engine blocks are packaged as immutable, containerized images. Deployment manifests determine whether capabilities deploy inside a unified, single-instance container cluster or map to isolated microservice instances.
-* **Edge Routing Mechanics:** Light read tasks, context projection updates, and UI layout streaming run on edge computing nodes geographically close to users, maximizing responsiveness.
-* **State Isolation Protocols:** Distributed clusters partition database layers by tenant keys. Scale actions add localized processing nodes without introducing cross-tenant data interdependencies.
+- **Runtime Independence:** Core engine blocks are packaged as immutable, containerized images. Deployment manifests determine whether capabilities deploy inside a unified, single-instance container cluster or map to isolated microservice instances.
+- **Edge Routing Mechanics:** Light read tasks, context projection updates, and UI layout streaming run on edge computing nodes geographically close to users, maximizing responsiveness.
+- **State Isolation Protocols:** Distributed clusters partition database layers by tenant keys. Scale actions add localized processing nodes without introducing cross-tenant data interdependencies.
 
 ---
 
@@ -1249,15 +1244,15 @@ integratewise-root/
 
 ```
 
-* **The Import Barrier Rule:** Core logic sub-packages (`/pkg`) are strictly prohibited from importing code blocks residing within the `/providers` domain. Storage and API dependencies are injected into engines at boot using abstract, structural contracts.
+- **The Import Barrier Rule:** Core logic sub-packages (`/pkg`) are strictly prohibited from importing code blocks residing within the `/providers` domain. Storage and API dependencies are injected into engines at boot using abstract, structural contracts.
 
 ---
 
 ## 55. Cross-Cutting Infrastructure
 
-* **Distributed Tracing:** Every execution thread is assigned a unique `CorrelationID` at the edge boundary. This identifier is injected into all internal messages, asynchronous event steps, and adapter payloads, allowing full request tracing within system observability dashboards.
-* **Token Throttling Engines:** Outbound request traffic passes through rate-limiting gateways managed by the `ConnectionProviderRegistry`. These systems track downstream quota limits, automatically buffering or delaying execution threads to protect endpoints from saturation.
-* **Structured System Auditing:** Structural mutations, policy changes, and approval actions are formatted into canonical log structures and streamed to tamper-resistant storage networks, fulfilling corporate compliance requirements.
+- **Distributed Tracing:** Every execution thread is assigned a unique `CorrelationID` at the edge boundary. This identifier is injected into all internal messages, asynchronous event steps, and adapter payloads, allowing full request tracing within system observability dashboards.
+- **Token Throttling Engines:** Outbound request traffic passes through rate-limiting gateways managed by the `ConnectionProviderRegistry`. These systems track downstream quota limits, automatically buffering or delaying execution threads to protect endpoints from saturation.
+- **Structured System Auditing:** Structural mutations, policy changes, and approval actions are formatted into canonical log structures and streamed to tamper-resistant storage networks, fulfilling corporate compliance requirements.
 
 ---
 
@@ -1277,14 +1272,14 @@ A platform build is validated for production deployment only when it passes five
 
 This document establishes the primary baseline for the platform's architecture. Additional deep technical directives are detailed across auxiliary design profiles:
 
-* *Design Profile: Spine Architecture & Graph Topologies*
-* *Design Profile: Hermes Saga Orchestration Protocols*
-* *Design Profile: Unified Governance & Policy Execution Schema*
-* *Design Profile: L1 User Workbench Design Patterns & Component Tokens*
+- _Design Profile: Spine Architecture & Graph Topologies_
+- _Design Profile: Hermes Saga Orchestration Protocols_
+- _Design Profile: Unified Governance & Policy Execution Schema_
+- _Design Profile: L1 User Workbench Design Patterns & Component Tokens_
 
 ---
 
 ## 58. Final Canonical Experience Statement
 
 > **IntegrateWise combines distributed execution architecture with context-aware governance. By separating operational data layers from raw model inference, the platform provides users with an intelligent digital workspace that eliminates context gaps and avoids tool-switching fatigue. The Adaptive Spine serves as an authoritative source of operational continuity, ensuring internal data fields reflect actual enterprise realities. Operating under the strict OODA model, the platform maintains silent situational awareness, structures useful drafts, maps systemic risks, and runs complex multi-system transactions under direct human control. Decisions remain entirely in the hands of the user; IntegrateWise coordinates, secures, balances, and records the governed outcome.**
-> *Canonical Doctrine:* **Truth you own. AI you rent. Approval in between.**
+> _Canonical Doctrine:_ **Truth you own. AI you rent. Approval in between.**

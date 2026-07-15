@@ -1,6 +1,6 @@
 /**
  * Workflow Engine and Long-Running Task Orchestration
- * 
+ *
  * Manages:
  * - Complex multi-step workflows
  * - Long-running tasks that survive restarts
@@ -9,9 +9,15 @@
  * - Parallel and sequential execution
  */
 
-export type WorkflowStatus = 'pending' | 'running' | 'paused' | 'completed' | 'failed' | 'cancelled';
-export type StepStatus = 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
-export type ExecutionStrategy = 'sequential' | 'parallel' | 'conditional';
+export type WorkflowStatus =
+  | "pending"
+  | "running"
+  | "paused"
+  | "completed"
+  | "failed"
+  | "cancelled";
+export type StepStatus = "pending" | "running" | "completed" | "failed" | "skipped";
+export type ExecutionStrategy = "sequential" | "parallel" | "conditional";
 
 export interface WorkflowStep {
   id: string;
@@ -26,7 +32,7 @@ export interface WorkflowStep {
     backoff_multiplier: number;
   };
   error_handler?: {
-    on_failure: 'retry' | 'skip' | 'abort' | 'goto_step';
+    on_failure: "retry" | "skip" | "abort" | "goto_step";
     goto_step_id?: string;
   };
   status: StepStatus;
@@ -78,23 +84,45 @@ export interface WorkflowEngine {
   createWorkflow(workflow: Workflow, env: any): Promise<string>;
   getWorkflow(workflow_id: string, env: any): Promise<Workflow | null>;
   listWorkflows(tenant_id: string, env: any): Promise<Workflow[]>;
-  
+
   // Execution management
-  startWorkflow(workflow_id: string, tenant_id: string, inputs: Record<string, any>, session_id?: string, env?: any): Promise<string>;
+  startWorkflow(
+    workflow_id: string,
+    tenant_id: string,
+    inputs: Record<string, any>,
+    session_id?: string,
+    env?: any
+  ): Promise<string>;
   pauseWorkflow(execution_id: string, env: any): Promise<void>;
   resumeWorkflow(execution_id: string, env: any): Promise<void>;
   cancelWorkflow(execution_id: string, env: any): Promise<void>;
-  
+
   // Execution tracking
   getExecution(execution_id: string, env: any): Promise<WorkflowExecution | null>;
-  getExecutionHistory(workflow_id: string, tenant_id: string, limit: number, env: any): Promise<WorkflowExecution[]>;
-  
+  getExecutionHistory(
+    workflow_id: string,
+    tenant_id: string,
+    limit: number,
+    env: any
+  ): Promise<WorkflowExecution[]>;
+
   // Step execution
   executeStep(execution_id: string, step_id: string, env: any): Promise<any>;
-  updateStepStatus(execution_id: string, step_id: string, status: StepStatus, result?: any, error?: string, env?: any): Promise<void>;
-  
+  updateStepStatus(
+    execution_id: string,
+    step_id: string,
+    status: StepStatus,
+    result?: any,
+    error?: string,
+    env?: any
+  ): Promise<void>;
+
   // Context management
-  updateExecutionContext(execution_id: string, context: Record<string, any>, env: any): Promise<void>;
+  updateExecutionContext(
+    execution_id: string,
+    context: Record<string, any>,
+    env: any
+  ): Promise<void>;
   getExecutionContext(execution_id: string, env: any): Promise<Record<string, any>>;
 }
 
@@ -103,8 +131,10 @@ export interface WorkflowEngine {
  */
 export async function initializeWorkflowSchema(env: any): Promise<void> {
   const db = env.D1;
-  
-  await db.prepare(`
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS workflows (
       id TEXT PRIMARY KEY,
       tenant_id TEXT NOT NULL,
@@ -120,9 +150,13 @@ export async function initializeWorkflowSchema(env: any): Promise<void> {
       INDEX idx_tenant (tenant_id),
       INDEX idx_name (name)
     )
-  `).run();
-  
-  await db.prepare(`
+  `
+    )
+    .run();
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS workflow_executions (
       id TEXT PRIMARY KEY,
       workflow_id TEXT NOT NULL,
@@ -142,16 +176,22 @@ export async function initializeWorkflowSchema(env: any): Promise<void> {
       INDEX idx_session (session_id),
       INDEX idx_status (status)
     )
-  `).run();
-  
-  await db.prepare(`
+  `
+    )
+    .run();
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS execution_context (
       execution_id TEXT PRIMARY KEY,
       context_data TEXT NOT NULL DEFAULT '{}',
       updated_at TEXT NOT NULL,
       FOREIGN KEY (execution_id) REFERENCES workflow_executions(id)
     )
-  `).run();
+  `
+    )
+    .run();
 }
 
 /**
@@ -160,11 +200,13 @@ export async function initializeWorkflowSchema(env: any): Promise<void> {
 export function createWorkflowEngine(): WorkflowEngine {
   return {
     async createWorkflow(workflow: Workflow, env: any): Promise<string> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         INSERT INTO workflows
         (id, tenant_id, name, description, version, steps, execution_strategy, max_parallel_steps, metadata, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
         .bind(
           workflow.id,
           workflow.tenant_id,
@@ -179,19 +221,21 @@ export function createWorkflowEngine(): WorkflowEngine {
           new Date().toISOString()
         )
         .run();
-      
+
       return workflow.id;
     },
 
     async getWorkflow(workflow_id: string, env: any): Promise<Workflow | null> {
-      const result = await env.D1.prepare(`
+      const result = await env.D1.prepare(
+        `
         SELECT * FROM workflows WHERE id = ?
-      `)
+      `
+      )
         .bind(workflow_id)
         .first();
-      
+
       if (!result) return null;
-      
+
       return {
         id: result.id,
         tenant_id: result.tenant_id,
@@ -199,7 +243,7 @@ export function createWorkflowEngine(): WorkflowEngine {
         description: result.description,
         version: result.version,
         steps: JSON.parse(result.steps),
-        status: 'pending',
+        status: "pending",
         execution_strategy: result.execution_strategy,
         max_parallel_steps: result.max_parallel_steps,
         context: {},
@@ -209,13 +253,15 @@ export function createWorkflowEngine(): WorkflowEngine {
     },
 
     async listWorkflows(tenant_id: string, env: any): Promise<Workflow[]> {
-      const results = await env.D1.prepare(`
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM workflows WHERE tenant_id = ?
         ORDER BY updated_at DESC
-      `)
+      `
+      )
         .bind(tenant_id)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         tenant_id: row.tenant_id,
@@ -223,7 +269,7 @@ export function createWorkflowEngine(): WorkflowEngine {
         description: row.description,
         version: row.version,
         steps: JSON.parse(row.steps),
-        status: 'pending',
+        status: "pending",
         execution_strategy: row.execution_strategy,
         max_parallel_steps: row.max_parallel_steps,
         context: {},
@@ -232,62 +278,80 @@ export function createWorkflowEngine(): WorkflowEngine {
       }));
     },
 
-    async startWorkflow(workflow_id: string, tenant_id: string, inputs: Record<string, any>, session_id?: string, env?: any): Promise<string> {
+    async startWorkflow(
+      workflow_id: string,
+      tenant_id: string,
+      inputs: Record<string, any>,
+      session_id?: string,
+      env?: any
+    ): Promise<string> {
       const execution_id = crypto.randomUUID();
       const now = new Date().toISOString();
-      
-      await env.D1.prepare(`
+
+      await env.D1.prepare(
+        `
         INSERT INTO workflow_executions
         (id, workflow_id, tenant_id, session_id, status, started_at, last_updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-      `)
-        .bind(execution_id, workflow_id, tenant_id, session_id || null, 'running', now, now)
+      `
+      )
+        .bind(execution_id, workflow_id, tenant_id, session_id || null, "running", now, now)
         .run();
-      
+
       // Initialize context
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         INSERT INTO execution_context (execution_id, context_data, updated_at)
         VALUES (?, ?, ?)
-      `)
+      `
+      )
         .bind(execution_id, JSON.stringify(inputs), now)
         .run();
-      
+
       return execution_id;
     },
 
     async pauseWorkflow(execution_id: string, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         UPDATE workflow_executions SET status = ?, last_updated_at = ? WHERE id = ?
-      `)
-        .bind('paused', new Date().toISOString(), execution_id)
+      `
+      )
+        .bind("paused", new Date().toISOString(), execution_id)
         .run();
     },
 
     async resumeWorkflow(execution_id: string, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         UPDATE workflow_executions SET status = ?, last_updated_at = ? WHERE id = ?
-      `)
-        .bind('running', new Date().toISOString(), execution_id)
+      `
+      )
+        .bind("running", new Date().toISOString(), execution_id)
         .run();
     },
 
     async cancelWorkflow(execution_id: string, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         UPDATE workflow_executions SET status = ?, last_updated_at = ?, completed_at = ? WHERE id = ?
-      `)
-        .bind('cancelled', new Date().toISOString(), new Date().toISOString(), execution_id)
+      `
+      )
+        .bind("cancelled", new Date().toISOString(), new Date().toISOString(), execution_id)
         .run();
     },
 
     async getExecution(execution_id: string, env: any): Promise<WorkflowExecution | null> {
-      const result = await env.D1.prepare(`
+      const result = await env.D1.prepare(
+        `
         SELECT * FROM workflow_executions WHERE id = ?
-      `)
+      `
+      )
         .bind(execution_id)
         .first();
-      
+
       if (!result) return null;
-      
+
       return {
         id: result.id,
         workflow_id: result.workflow_id,
@@ -304,16 +368,23 @@ export function createWorkflowEngine(): WorkflowEngine {
       };
     },
 
-    async getExecutionHistory(workflow_id: string, tenant_id: string, limit: number, env: any): Promise<WorkflowExecution[]> {
-      const results = await env.D1.prepare(`
+    async getExecutionHistory(
+      workflow_id: string,
+      tenant_id: string,
+      limit: number,
+      env: any
+    ): Promise<WorkflowExecution[]> {
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM workflow_executions
         WHERE workflow_id = ? AND tenant_id = ?
         ORDER BY started_at DESC
         LIMIT ?
-      `)
+      `
+      )
         .bind(workflow_id, tenant_id, limit)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         workflow_id: row.workflow_id,
@@ -332,35 +403,44 @@ export function createWorkflowEngine(): WorkflowEngine {
 
     async executeStep(execution_id: string, step_id: string, env: any): Promise<any> {
       const execution = await this.getExecution(execution_id, env);
-      if (!execution) throw new Error('Execution not found');
-      
+      if (!execution) throw new Error("Execution not found");
+
       // Mark step as running
-      await this.updateStepStatus(execution_id, step_id, 'running', undefined, undefined, env);
-      
-      return { execution_id, step_id, status: 'started' };
+      await this.updateStepStatus(execution_id, step_id, "running", undefined, undefined, env);
+
+      return { execution_id, step_id, status: "started" };
     },
 
-    async updateStepStatus(execution_id: string, step_id: string, status: StepStatus, result?: any, error?: string, env?: any): Promise<void> {
+    async updateStepStatus(
+      execution_id: string,
+      step_id: string,
+      status: StepStatus,
+      result?: any,
+      error?: string,
+      env?: any
+    ): Promise<void> {
       const execution = await this.getExecution(execution_id, env);
       if (!execution) return;
-      
+
       const stepStates = { ...execution.step_states, [step_id]: status };
       const stepResults = { ...execution.step_results };
-      
+
       if (result) {
         stepResults[step_id] = result;
       }
-      
+
       let execStatus = execution.status;
-      if (status === 'failed' && execution.status === 'running') {
-        execStatus = 'failed';
+      if (status === "failed" && execution.status === "running") {
+        execStatus = "failed";
       }
-      
-      await env.D1.prepare(`
+
+      await env.D1.prepare(
+        `
         UPDATE workflow_executions
         SET step_states = ?, step_results = ?, status = ?, error = ?, last_updated_at = ?
         WHERE id = ?
-      `)
+      `
+      )
         .bind(
           JSON.stringify(stepStates),
           JSON.stringify(stepResults),
@@ -372,22 +452,30 @@ export function createWorkflowEngine(): WorkflowEngine {
         .run();
     },
 
-    async updateExecutionContext(execution_id: string, context: Record<string, any>, env: any): Promise<void> {
-      await env.D1.prepare(`
+    async updateExecutionContext(
+      execution_id: string,
+      context: Record<string, any>,
+      env: any
+    ): Promise<void> {
+      await env.D1.prepare(
+        `
         UPDATE execution_context SET context_data = ?, updated_at = ?
         WHERE execution_id = ?
-      `)
+      `
+      )
         .bind(JSON.stringify(context), new Date().toISOString(), execution_id)
         .run();
     },
 
     async getExecutionContext(execution_id: string, env: any): Promise<Record<string, any>> {
-      const result = await env.D1.prepare(`
+      const result = await env.D1.prepare(
+        `
         SELECT context_data FROM execution_context WHERE execution_id = ?
-      `)
+      `
+      )
         .bind(execution_id)
         .first();
-      
+
       return result ? JSON.parse(result.context_data) : {};
     },
   };

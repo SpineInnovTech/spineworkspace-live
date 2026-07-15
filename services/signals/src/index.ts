@@ -1,6 +1,6 @@
 /**
  * @integratewise/signals — Signal Event Bus with Event Sourcing
- * 
+ *
  * Standalone, replayable service that implements observe() + replay() pattern.
  * All platform events flow through signals for:
  * - Real-time subscriptions (observe)
@@ -202,11 +202,7 @@ export default {
     return router.handle(request, env);
   },
 
-  async queue(
-    batch: MessageBatch<SignalMessage>,
-    env: Env,
-    ctx: ExecutionContext
-  ) {
+  async queue(batch: MessageBatch<SignalMessage>, env: Env, ctx: ExecutionContext) {
     const store = new SignalStore(env.SIGNALS_DB);
 
     for (const message of batch.messages) {

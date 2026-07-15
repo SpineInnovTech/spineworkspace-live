@@ -7,6 +7,7 @@ export default defineConfig({
     resolve: ["src/env.ts", "src/features.ts"],
     entry: ["src/index.ts"],
   },
+  tsconfig: "tsconfig.build.json",
   splitting: false,
   sourcemap: true,
   clean: true,

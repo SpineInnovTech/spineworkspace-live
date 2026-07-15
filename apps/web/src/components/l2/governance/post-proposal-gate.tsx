@@ -128,8 +128,7 @@ export async function evaluatePostProposalGate(
   // 3. Approval requirement check
   // Critical: confidence NEVER grants authority. Policy does.
   const requiresHumanApproval =
-    (context.capability?.requiresHumanApproval ??
-    (riskLevel === "HIGH" || riskLevel === "CRITICAL"));
+    context.capability?.requiresHumanApproval ?? (riskLevel === "HIGH" || riskLevel === "CRITICAL");
 
   if (requiresHumanApproval) {
     return {
@@ -172,6 +171,10 @@ export async function evaluatePostProposalGate(
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-export function PostProposalGate({ context, onEvaluate, isLoading = false }: PostProposalGateProps) {
+export function PostProposalGate({
+  context,
+  onEvaluate,
+  isLoading = false,
+}: PostProposalGateProps) {
   return null;
 }

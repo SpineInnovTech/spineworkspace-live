@@ -4,16 +4,16 @@
  * Handles null policies, adaptive thresholds, and data-gap signals
  */
 
-import type { SpineRow, MetricDefinition, CanonicalField } from './spine-types';
+import type { SpineRow, MetricDefinition, CanonicalField } from "./spine-types";
 
 export interface ComputedMetric {
   metric_id: string;
   metric_name: string;
   value: number | string | null;
   unit: string;
-  status: 'good' | 'warning' | 'critical' | 'unknown' | 'insufficient_data';
+  status: "good" | "warning" | "critical" | "unknown" | "insufficient_data";
   trend: {
-    direction: 'up' | 'down' | 'flat';
+    direction: "up" | "down" | "flat";
     percentage: number;
     period: string;
   };
@@ -32,7 +32,7 @@ export interface DataQityStatus {
   actionable_gaps: Array<{
     field_name: string;
     connector_needed: string;
-    impact: 'high' | 'medium' | 'low';
+    impact: "high" | "medium" | "low";
     metric_unlocks: string[];
   }>;
 }
@@ -56,8 +56,10 @@ export class MetricEngine {
     const missingFields: string[] = [];
 
     for (const fieldRef of field_refs) {
-      const values = spineRows.map(row => row.data[fieldRef]).filter(v => v !== null && v !== undefined);
-      
+      const values = spineRows
+        .map((row) => row.data[fieldRef])
+        .filter((v) => v !== null && v !== undefined);
+
       if (values.length === 0) {
         missingFields.push(fieldRef);
         fieldValues[fieldRef] = null;
@@ -73,18 +75,18 @@ export class MetricEngine {
         metric_name: metric.metric_name,
         value: null,
         unit: metric.unit,
-        status: 'insufficient_data',
-        trend: { direction: 'flat', percentage: 0, period: metric.trend_period },
+        status: "insufficient_data",
+        trend: { direction: "flat", percentage: 0, period: metric.trend_period },
         last_updated: new Date().toISOString(),
         confidence_score: 0,
         missing_fields: missingFields,
-        recommendation: `Connect data source to unlock ${metric.metric_name}. Missing: ${missingFields.join(', ')}`,
+        recommendation: `Connect data source to unlock ${metric.metric_name}. Missing: ${missingFields.join(", ")}`,
       };
     }
 
     // Compute metric value using formula
     const computedValue = this.evaluateFormula(formula, fieldValues);
-    
+
     // Determine status based on thresholds
     const status = this.determineStatus(computedValue, threshold_good, threshold_warning);
 
@@ -92,7 +94,7 @@ export class MetricEngine {
     const trend = this.calculateTrend(computedValue, historicalData);
 
     // Confidence score based on data completeness
-    const confidence = Math.max(0, 1 - (missingFields.length / field_refs.length));
+    const confidence = Math.max(0, 1 - missingFields.length / field_refs.length);
 
     return {
       metric_id: metric.metric_id,
@@ -113,20 +115,23 @@ export class MetricEngine {
    */
   private static evaluateFormula(formula: string, fields: Record<string, any>): number {
     // Example formulas:
-    // "SUM(revenue_amount)" 
+    // "SUM(revenue_amount)"
     // "AVG(customer_health_score)"
     // "COUNT(won_deals) / COUNT(total_deals)"
     // "WEIGHTED(nrr_points, account_weight)"
 
     try {
-      if (formula.startsWith('SUM(')) {
+      if (formula.startsWith("SUM(")) {
         const fieldName = formula.match(/SUM\(([^)]+)\)/)?.[1];
         if (!fieldName) return 0;
         const values = fields[fieldName] || [];
-        return (Array.isArray(values) ? values : [values]).reduce((a: number, b: number) => a + (Number(b) || 0), 0);
+        return (Array.isArray(values) ? values : [values]).reduce(
+          (a: number, b: number) => a + (Number(b) || 0),
+          0
+        );
       }
 
-      if (formula.startsWith('AVG(')) {
+      if (formula.startsWith("AVG(")) {
         const fieldName = formula.match(/AVG\(([^)]+)\)/)?.[1];
         if (!fieldName) return 0;
         const values = fields[fieldName] || [];
@@ -135,14 +140,14 @@ export class MetricEngine {
         return arr.length > 0 ? sum / arr.length : 0;
       }
 
-      if (formula.startsWith('COUNT(')) {
+      if (formula.startsWith("COUNT(")) {
         const fieldName = formula.match(/COUNT\(([^)]+)\)/)?.[1];
         if (!fieldName) return 0;
         const values = fields[fieldName] || [];
-        return (Array.isArray(values) ? values : [values]).filter(v => v !== null).length;
+        return (Array.isArray(values) ? values : [values]).filter((v) => v !== null).length;
       }
 
-      if (formula.includes('RATE(')) {
+      if (formula.includes("RATE(")) {
         const match = formula.match(/RATE\(([^,]+),\s*([^)]+)\)/);
         if (!match) return 0;
         const numerator = this.evaluateFormula(`COUNT(${match[1]})`, fields);
@@ -154,14 +159,14 @@ export class MetricEngine {
       let expression = formula;
       for (const [key, value] of Object.entries(fields)) {
         const sum = (Array.isArray(value) ? value : [value])
-          .filter(v => v !== null)
+          .filter((v) => v !== null)
           .reduce((a: number, b: number) => a + (Number(b) || 0), 0);
-        expression = expression.replace(new RegExp(key, 'g'), sum.toString());
+        expression = expression.replace(new RegExp(key, "g"), sum.toString());
       }
 
       return eval(expression);
     } catch (error) {
-      console.error('[MetricEngine] Formula evaluation failed:', formula, error);
+      console.error("[MetricEngine] Formula evaluation failed:", formula, error);
       return 0;
     }
   }
@@ -173,10 +178,10 @@ export class MetricEngine {
     value: number,
     thresholdGood: number,
     thresholdWarning: number
-  ): 'good' | 'warning' | 'critical' {
-    if (value >= thresholdGood) return 'good';
-    if (value >= thresholdWarning) return 'warning';
-    return 'critical';
+  ): "good" | "warning" | "critical" {
+    if (value >= thresholdGood) return "good";
+    if (value >= thresholdWarning) return "warning";
+    return "critical";
   }
 
   /**
@@ -185,23 +190,23 @@ export class MetricEngine {
   private static calculateTrend(
     current: number,
     historical?: ComputedMetric[]
-  ): { direction: 'up' | 'down' | 'flat'; percentage: number; period: string } {
+  ): { direction: "up" | "down" | "flat"; percentage: number; period: string } {
     if (!historical || historical.length === 0) {
-      return { direction: 'flat', percentage: 0, period: 'N/A' };
+      return { direction: "flat", percentage: 0, period: "N/A" };
     }
 
     const previous = historical[historical.length - 1]?.value as number;
-    if (typeof previous !== 'number') {
-      return { direction: 'flat', percentage: 0, period: 'N/A' };
+    if (typeof previous !== "number") {
+      return { direction: "flat", percentage: 0, period: "N/A" };
     }
 
     const change = ((current - previous) / Math.abs(previous)) * 100;
-    const direction = change > 1 ? 'up' : change < -1 ? 'down' : 'flat';
+    const direction = change > 1 ? "up" : change < -1 ? "down" : "flat";
 
     return {
       direction,
       percentage: Math.abs(Math.round(change * 10) / 10),
-      period: '30d',
+      period: "30d",
     };
   }
 
@@ -220,35 +225,27 @@ export class MetricEngine {
         connected_tools: [],
         missing_connectors: [],
         missing_critical_fields: canonicalFields
-          .filter(f => f.null_policy === 'BLOCK')
-          .map(f => f.field_name),
+          .filter((f) => f.null_policy === "BLOCK")
+          .map((f) => f.field_name),
         actionable_gaps: [],
       };
     }
 
-    const allConnectedTools = Array.from(
-      new Set(spineRows.flatMap(row => row.connected_tools))
-    );
+    const allConnectedTools = Array.from(new Set(spineRows.flatMap((row) => row.connected_tools)));
 
     const missingCritical = canonicalFields
-      .filter(f => f.null_policy === 'BLOCK')
-      .filter(f => spineRows.every(row => !row.data[f.field_name]))
-      .map(f => f.field_name);
+      .filter((f) => f.null_policy === "BLOCK")
+      .filter((f) => spineRows.every((row) => !row.data[f.field_name]))
+      .map((f) => f.field_name);
 
-    const actionableGaps = missingCritical
-      .map(fieldName => ({
-        field_name: fieldName,
-        connector_needed: this.suggestConnector(fieldName, domain),
-        impact: 'high' as const,
-        metric_unlocks: canonicalFields
-          .find(f => f.field_name === fieldName)
-          ?.metric_refs || [],
-      }));
+    const actionableGaps = missingCritical.map((fieldName) => ({
+      field_name: fieldName,
+      connector_needed: this.suggestConnector(fieldName, domain),
+      impact: "high" as const,
+      metric_unlocks: canonicalFields.find((f) => f.field_name === fieldName)?.metric_refs || [],
+    }));
 
-    const overallScore = Math.max(
-      0,
-      100 - (missingCritical.length * 10)
-    );
+    const overallScore = Math.max(0, 100 - missingCritical.length * 10);
 
     return {
       domain,
@@ -264,22 +261,22 @@ export class MetricEngine {
     // Simple mapping - in production, would be more sophisticated
     const suggestions: Record<string, Record<string, string>> = {
       sales_revops: {
-        deal_amount: 'Salesforce',
-        forecast_category: 'Salesforce',
-        pipeline_coverage: 'Salesforce',
+        deal_amount: "Salesforce",
+        forecast_category: "Salesforce",
+        pipeline_coverage: "Salesforce",
       },
       finance: {
-        invoice_amount: 'QuickBooks',
-        revenue_recognized: 'NetSuite',
-        aging_bucket: 'QuickBooks',
+        invoice_amount: "QuickBooks",
+        revenue_recognized: "NetSuite",
+        aging_bucket: "QuickBooks",
       },
       csm: {
-        nrr: 'Gainsight',
-        health_score: 'Gainsight',
-        usage_metrics: 'Usage tracking tool',
+        nrr: "Gainsight",
+        health_score: "Gainsight",
+        usage_metrics: "Usage tracking tool",
       },
     };
 
-    return suggestions[domain]?.[fieldName] || 'Data connector';
+    return suggestions[domain]?.[fieldName] || "Data connector";
   }
 }

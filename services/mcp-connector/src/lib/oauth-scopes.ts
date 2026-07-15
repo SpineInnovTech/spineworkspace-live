@@ -5,12 +5,8 @@
  * If a token has limited scopes, it cannot invoke tools outside those scopes.
  */
 
-/**
- * Mapping of tool name prefixes to required scopes.
- * A tool requires ANY ONE of its mapped scopes to execute.
- */
+/** Mapping of tool name prefixes to required scopes. */
 const TOOL_SCOPE_MAP: Record<string, string[]> = {
-  // Knowledge Bank tools — require mcp:tools or tenant:read/write
   "kb.write_session_summary": ["mcp:tools", "tenant:write", "memory:write"],
   "kb.write_article": ["mcp:tools", "tenant:write", "memory:write"],
   "kb.get_artifact": ["mcp:tools", "mcp:resources", "tenant:read"],
@@ -19,24 +15,20 @@ const TOOL_SCOPE_MAP: Record<string, string[]> = {
   "kb.topic_upsert": ["mcp:tools", "tenant:write"],
   "kb.topic_list": ["mcp:tools", "mcp:resources", "tenant:read"],
 
-  // Memory tools
   "memory.write_conversational": ["mcp:tools", "memory:write"],
   "memory.read_conversational": ["mcp:tools", "mcp:resources", "memory:read"],
   "memory.search_org": ["mcp:tools", "mcp:resources", "memory:read"],
   "memory.propose": ["mcp:tools", "memory:write"],
 
-  // Spine tools — read-only via mcp:resources or tenant:read
   "spine.entity.get": ["mcp:tools", "mcp:resources", "tenant:read"],
   "spine.entity.list": ["mcp:tools", "mcp:resources", "tenant:read"],
   "spine.entity.search": ["mcp:tools", "mcp:resources", "tenant:read"],
 
-  // Signal + governance
   "signal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
   "proposal.list": ["mcp:tools", "mcp:resources", "tenant:read"],
   "proposal.approve": ["mcp:tools", "tenant:write"],
   "proposal.reject": ["mcp:tools", "tenant:write"],
 
-  // Semantic search
   "search.semantic": ["mcp:tools", "mcp:resources", "tenant:read", "memory:read"],
 };
 
@@ -89,6 +81,84 @@ const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
   "get_action_plan",
 ]);
 
+export type ContinuityBridgeDistributionProfile = "chatgpt" | "claude" | "perplexity" | "internal";
+
+const BRIDGE_DISTRIBUTION_PROFILES: Record<
+  Exclude<ContinuityBridgeDistributionProfile, "internal">,
+  { allowed: string[]; publicScopes: string[] }
+> = {
+  chatgpt: {
+    allowed: [
+      "get_active_context",
+      "get_my_continuity",
+      "get_available_actions",
+      "ask_twin",
+      "assign_twin",
+      "get_prepared_work",
+      "prepare_action",
+      "approve_action",
+      "store_in_spine",
+    ],
+    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+  },
+  claude: {
+    allowed: [
+      "get_active_context",
+      "get_my_continuity",
+      "get_available_actions",
+      "ask_twin",
+      "assign_twin",
+      "get_prepared_work",
+      "prepare_action",
+      "approve_action",
+      "store_in_spine",
+    ],
+    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+  },
+  perplexity: {
+    allowed: [
+      "get_active_context",
+      "get_my_continuity",
+      "get_available_actions",
+      "ask_twin",
+      "assign_twin",
+      "get_prepared_work",
+      "prepare_action",
+      "approve_action",
+      "store_in_spine",
+    ],
+    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+  },
+};
+
+export { BRIDGE_DISTRIBUTION_PROFILES };
+
+/** Get the public tool subset for a marketplace distribution profile. */
+export function toolsForDistributionProfile(
+  profile: ContinuityBridgeDistributionProfile,
+  tools: Array<{ name: string }>
+): Array<{ name: string }> {
+  if (profile === "internal") {
+    return tools;
+  }
+
+  const allowed = new Set(BRIDGE_DISTRIBUTION_PROFILES[profile].allowed);
+  return tools.filter((tool) => allowed.has(tool.name));
+}
+
+/** Get the public OAuth scope set required by a marketplace distribution profile. */
+export function scopesForDistributionProfile(
+  profile: ContinuityBridgeDistributionProfile
+): string[] {
+  if (profile === "internal") {
+    return Array.from(
+      new Set(Object.values(CONTINUITY_BRIDGE_SCOPE_MAP).flatMap((scopes) => scopes))
+    );
+  }
+
+  return BRIDGE_DISTRIBUTION_PROFILES[profile].publicScopes;
+}
+
 /**
  * Check if the given token scopes allow access to a specific tool.
  *
@@ -98,21 +168,16 @@ const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
  * - Otherwise, the token must have at least one scope from the tool's required scopes.
  */
 export function hasToolScope(toolName: string, tokenScopes: string | undefined): boolean {
-  // No scopes = legacy auth (API key, service binding) — allow all
   if (!tokenScopes || tokenScopes.trim() === "") return true;
 
   const scopes = new Set(tokenScopes.split(" ").filter(Boolean));
-
-  // mcp:tools is the superscope — grants access to all tools
   if (scopes.has("mcp:tools")) return true;
 
   const requiredScopes = TOOL_SCOPE_MAP[toolName];
   if (!requiredScopes) {
-    // Unknown tool — default to requiring mcp:tools
     return scopes.has("mcp:tools");
   }
 
-  // Token must have at least one of the required scopes
   return requiredScopes.some((s) => scopes.has(s));
 }
 
@@ -133,8 +198,6 @@ export function hasContinuityBridgeToolScope(
   toolName: string,
   tokenScopes: string | undefined
 ): boolean {
-  // An unscoped credential can inspect its own continuity but can never
-  // promote state, cross an exchange boundary, or approve/delegate work.
   if (!tokenScopes || tokenScopes.trim() === "") {
     return UNSCOPED_BRIDGE_READ_TOOLS.has(toolName);
   }
@@ -150,6 +213,19 @@ export function hasContinuityBridgeToolScope(
   if (!requiredScopes) return false;
 
   return requiredScopes.some((scope) => scopes.has(scope));
+}
+
+/** Filter the Bridge catalog without accidentally granting privileged tools. */
+export function filterContinuityBridgeToolsByProfile<T extends { name: string }>(
+  tools: T[],
+  profile: ContinuityBridgeDistributionProfile
+): T[] {
+  if (profile === "internal") {
+    return tools;
+  }
+
+  const allowed = new Set(BRIDGE_DISTRIBUTION_PROFILES[profile].allowed);
+  return tools.filter((tool) => allowed.has(tool.name));
 }
 
 /** Filter the Bridge catalog without accidentally granting privileged tools. */

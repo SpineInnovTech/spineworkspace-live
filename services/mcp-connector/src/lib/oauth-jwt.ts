@@ -49,9 +49,7 @@ export async function signJWT(
     }
   }
   if (!privateJwkJson) {
-    throw new Error(
-      "CRITICAL: OAUTH_PRIVATE_KEY is not configured. JWT signing is disabled."
-    );
+    throw new Error("CRITICAL: OAUTH_PRIVATE_KEY is not configured. JWT signing is disabled.");
   }
   const privateJwk = JSON.parse(privateJwkJson);
 

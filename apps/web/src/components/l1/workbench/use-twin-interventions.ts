@@ -91,7 +91,11 @@ function shouldResolve(eventType: string): boolean {
 function matchesPlacement(intervention: TwinIntervention, query: TwinPlacementQuery): boolean {
   if (!query.surface) return true;
   if (intervention.placement.surface !== query.surface) return false;
-  return !query.anchor || !intervention.placement.anchor || intervention.placement.anchor === query.anchor;
+  return (
+    !query.anchor ||
+    !intervention.placement.anchor ||
+    intervention.placement.anchor === query.anchor
+  );
 }
 
 /**
@@ -126,7 +130,10 @@ export function useTwinInterventions(query: TwinPlacementQuery = {}): TwinInterv
   }, [eventKey, latestEvent, query.enabled]);
 
   return useMemo(
-    () => (response?.interventions || []).filter((intervention) => matchesPlacement(intervention, query)),
+    () =>
+      (response?.interventions || []).filter((intervention) =>
+        matchesPlacement(intervention, query)
+      ),
     [query, response]
   );
 }

@@ -26,51 +26,63 @@
 ```css
 :root {
   /* Primary: Deep Trust Blue */
-  --iw-primary-50:  #eff6ff;   --iw-primary-100: #dbeafe;
-  --iw-primary-200: #bfdbfe;   --iw-primary-300: #93c5fd;
-  --iw-primary-400: #60a5fa;   --iw-primary-500: #3b82f6;
-  --iw-primary-600: #2563eb;   --iw-primary-700: #1d4ed8;
-  --iw-primary-800: #1e40af;   --iw-primary-900: #1e3a8a;
+  --iw-primary-50: #eff6ff;
+  --iw-primary-100: #dbeafe;
+  --iw-primary-200: #bfdbfe;
+  --iw-primary-300: #93c5fd;
+  --iw-primary-400: #60a5fa;
+  --iw-primary-500: #3b82f6;
+  --iw-primary-600: #2563eb;
+  --iw-primary-700: #1d4ed8;
+  --iw-primary-800: #1e40af;
+  --iw-primary-900: #1e3a8a;
 
   /* Neutral: Slate — NOT gray for warmth */
-  --iw-neutral-50:  #f8fafc;   --iw-neutral-100: #f1f5f9;
-  --iw-neutral-200: #e2e8f0;   --iw-neutral-300: #cbd5e1;
-  --iw-neutral-400: #94a3b8;   --iw-neutral-500: #64748b;
-  --iw-neutral-600: #475569;   --iw-neutral-700: #334155;
-  --iw-neutral-800: #1e293b;   --iw-neutral-900: #0f172a;
+  --iw-neutral-50: #f8fafc;
+  --iw-neutral-100: #f1f5f9;
+  --iw-neutral-200: #e2e8f0;
+  --iw-neutral-300: #cbd5e1;
+  --iw-neutral-400: #94a3b8;
+  --iw-neutral-500: #64748b;
+  --iw-neutral-600: #475569;
+  --iw-neutral-700: #334155;
+  --iw-neutral-800: #1e293b;
+  --iw-neutral-900: #0f172a;
 
   /* Semantic */
-  --iw-success: #22c55e;       --iw-warning: #f59e0b;
-  --iw-danger:  #ef4444;       --iw-info:    #3b82f6;
+  --iw-success: #22c55e;
+  --iw-warning: #f59e0b;
+  --iw-danger: #ef4444;
+  --iw-info: #3b82f6;
 
   /* Confidence heat */
-  --iw-confidence-high:   #22c55e;  /* ≥0.85 */
-  --iw-confidence-medium: #f59e0b;  /* 0.70–0.85 */
-  --iw-confidence-low:    #ef4444;  /* <0.70 */
+  --iw-confidence-high: #22c55e; /* ≥0.85 */
+  --iw-confidence-medium: #f59e0b; /* 0.70–0.85 */
+  --iw-confidence-low: #ef4444; /* <0.70 */
 
   /* Surface */
-  --iw-surface:   #ffffff;
-  --iw-elevated:  #f8fafc;
-  --iw-canvas:    #f1f5f9;
-  --iw-overlay:   rgba(15, 23, 42, 0.40);
+  --iw-surface: #ffffff;
+  --iw-elevated: #f8fafc;
+  --iw-canvas: #f1f5f9;
+  --iw-overlay: rgba(15, 23, 42, 0.4);
 }
 ```
 
 ### Typography
 
 ```css
---iw-font-sans:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
---iw-font-mono:    'JetBrains Mono', 'Fira Code', monospace;
---iw-font-display: 'Inter', sans-serif; /* Use variable weight for headings */
+--iw-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+--iw-font-mono: "JetBrains Mono", "Fira Code", monospace;
+--iw-font-display: "Inter", sans-serif; /* Use variable weight for headings */
 
 /* Scale */
---text-xs:   0.75rem;  /* 12px — captions, tags */
---text-sm:   0.875rem; /* 14px — body secondary, metadata */
---text-base: 1rem;     /* 16px — primary body */
---text-lg:   1.125rem; /* 18px — section titles */
---text-xl:   1.25rem;  /* 20px — card titles */
---text-2xl:  1.5rem;   /* 24px — page titles */
---text-3xl:  1.875rem; /* 30px — hero headings */
+--text-xs: 0.75rem; /* 12px — captions, tags */
+--text-sm: 0.875rem; /* 14px — body secondary, metadata */
+--text-base: 1rem; /* 16px — primary body */
+--text-lg: 1.125rem; /* 18px — section titles */
+--text-xl: 1.25rem; /* 20px — card titles */
+--text-2xl: 1.5rem; /* 24px — page titles */
+--text-3xl: 1.875rem; /* 30px — hero headings */
 ```
 
 ### Spacing Scale (Tailwind)
@@ -91,21 +103,21 @@
 ### Shadow & Elevation
 
 ```css
---shadow-sm:  0 1px 2px 0 rgba(0,0,0,0.04);
---shadow-md:  0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -1px rgba(0,0,0,0.04);
---shadow-lg:  0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
---shadow-xl:  0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
---shadow-twin: 0 0 0 1px rgba(59,130,246,0.15), 0 4px 12px rgba(59,130,246,0.12);
+--shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+--shadow-twin: 0 0 0 1px rgba(59, 130, 246, 0.15), 0 4px 12px rgba(59, 130, 246, 0.12);
 ```
 
 ### Animation Tokens
 
 ```css
---ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
---duration-fast:   150ms;  /* micro-interactions */
---duration-normal: 250ms;  /* state transitions */
---duration-slow:   400ms;  /* panel movements */
+--duration-fast: 150ms; /* micro-interactions */
+--duration-normal: 250ms; /* state transitions */
+--duration-slow: 400ms; /* panel movements */
 --duration-dramatic: 600ms; /* page transitions */
 ```
 
@@ -120,6 +132,7 @@ The User Workbench is the primary working surface of IntegrateWise. It is not a 
 **User Journey Position:** Step 3 (WORK) of the 6-step flow: CONNECT → HYDRATE → **WORK** → AI → MEMORY → REPEAT.
 
 **Core Principles:**
+
 - One workbench. All tools. One truth. No tab switching.
 - Every action is governed and audited.
 - 8 projections adapt the interface to the user's role without changing the underlying data.
@@ -196,6 +209,7 @@ interface TopBarProps {
 ```
 
 **Visual Spec:**
+
 - Height: `64px` (`h-16`)
 - Background: `--iw-surface` with `border-b border-neutral-200`
 - Left: IntegrateWise logo (`32px` square) + tenant name (truncated to `max-w-[160px]`)
@@ -219,6 +233,7 @@ interface ProjectionSwitcherProps {
 ```
 
 **Visual Spec:**
+
 - Collapsible sidebar section, pinned to top of Entity Explorer
 - 8 icons in a vertical stack, `40px` each, `rounded-lg`
 - Active projection: `bg-primary-50 text-primary-700`, left border `3px` `bg-primary-500`
@@ -248,6 +263,7 @@ interface EntityTypeInfo {
 ```
 
 **Visual Spec:**
+
 - Width: `240px` (`w-60`), collapsible to `64px` (`w-16`) — icons only
 - Background: `--iw-elevated` (`bg-slate-50`)
 - Section 1: Projection Switcher (see above)
@@ -271,10 +287,11 @@ interface DetailPaneProps {
   onAction: (capability: string, payload: unknown) => void;
 }
 
-type DetailTab = 'entity360' | 'relationships' | 'timeline' | 'memory' | 'audit' | 'knowledge';
+type DetailTab = "entity360" | "relationships" | "timeline" | "memory" | "audit" | "knowledge";
 ```
 
 **Visual Spec:**
+
 - Fluid width: `flex-1`, min `480px`
 - Background: `--iw-surface` (`bg-white`)
 - Entity Header (`80px`):
@@ -287,6 +304,7 @@ type DetailTab = 'entity360' | 'relationships' | 'timeline' | 'memory' | 'audit'
 - Content area: scrollable, `p-6`
 
 **Entity360 Tab Content:**
+
 - Traits grid: `grid-cols-2` or `grid-cols-3` depending on viewport
   - Each trait: `label` (`text-xs uppercase tracking-wide text-neutral-500`) + `value` (`text-sm`)
   - Editable traits: click to edit, `inline` `input` or `select`, `blur` or `Enter` to save
@@ -308,6 +326,7 @@ interface ActionPanelProps {
 ```
 
 **Visual Spec:**
+
 - Width: `320px` (`w-80`), collapsible to `0` (hidden)
 - Background: `--iw-elevated` (`bg-slate-50`), `border-l border-neutral-200`
 - Section 1: Quick Actions (primary CTA buttons)
@@ -330,12 +349,12 @@ interface ActionPanelProps {
 interface TwinEnrichmentBarProps {
   insights: TwinInsight[];
   onDismiss: (insightId: string) => void;
-  onAction: (insightId: string, action: 'accept' | 'reject' | 'view') => void;
+  onAction: (insightId: string, action: "accept" | "reject" | "view") => void;
 }
 
 interface TwinInsight {
   id: string;
-  type: 'proposal' | 'context' | 'suggestion' | 'alert' | 'pattern';
+  type: "proposal" | "context" | "suggestion" | "alert" | "pattern";
   message: string;
   confidence: number;
   entityId?: string;
@@ -344,6 +363,7 @@ interface TwinInsight {
 ```
 
 **Visual Spec:**
+
 - Height: `48px` (single line), expandable to `auto` (multi-line)
 - Background: `bg-primary-50 border-t border-primary-100`
 - Left: Sparkle icon (`text-primary-500`) + insight text (`text-sm text-primary-800`)
@@ -363,6 +383,7 @@ interface MemoryPanelProps {
 ```
 
 **Visual Spec:**
+
 - Collapsible drawer, `200px` open, `0` closed
 - Handle: `w-12 h-1 bg-neutral-300 rounded-full mx-auto mt-2`
 - Content: `p-4`
@@ -383,7 +404,7 @@ interface UniversalSearchProps {
 }
 
 interface SearchResult {
-  type: 'entity' | 'capability' | 'memory' | 'knowledge' | 'command';
+  type: "entity" | "capability" | "memory" | "knowledge" | "command";
   id: string;
   title: string;
   subtitle: string;
@@ -394,6 +415,7 @@ interface SearchResult {
 ```
 
 **Visual Spec:**
+
 - Modal overlay: `bg-black/40 backdrop-blur-sm`, `z-50`
 - Search container: `max-w-2xl mx-auto mt-24 bg-white rounded-xl shadow-2xl overflow-hidden`
 - Input: `w-full px-4 py-3 text-lg border-b border-neutral-200`, auto-focus
@@ -417,13 +439,14 @@ interface Command {
   id: string;
   label: string;
   shortcut?: string; // e.g., '⌘E'
-  category: 'navigation' | 'action' | 'projection' | 'twin' | 'system';
+  category: "navigation" | "action" | "projection" | "twin" | "system";
   icon: string;
   action: () => void;
 }
 ```
 
 **Visual Spec:**
+
 - Same container as Universal Search, but commands are static/preset
 - Grouped by category with headers (`text-xs uppercase text-neutral-400 font-semibold px-4 py-2`)
 - Each command: `flex row gap-3 px-4 py-2.5 hover:bg-neutral-50`
@@ -485,16 +508,16 @@ interface Command {
 
 #### Flow: Sales Rep Reviews an Account and Acts
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | User opens app, already authenticated | Discovery returns available projections | Sales projection is active (from preference) |
-| 2 | User presses `⌘K` | Command palette opens | Modal overlay with focus on input |
-| 3 | User types "Acme" | Universal search queries Spine + Memory | Results show: Account "Acme Corp", Contact "John @ Acme", Deal "Acme Expansion" |
-| 4 | User selects "Acme Corp" account | Entity360 assembled, SSE stream opens to Twin | Detail pane loads account header, traits, timeline. Twin bar appears: "Last contact: 5 days ago. Suggested: send follow-up." |
-| 5 | User clicks "Send Follow-up Email" in Action Panel | Capability invocation routed through Hermes, governance pre-check | If confidence ≥0.85: executes immediately. If 0.70–0.85: proposal queued in My Desk. If <0.70: shows reason for low confidence. |
-| 6 | User switches to CS projection (`2` key) | Same account, CS lens applied | Detail pane shows: health score, support tickets, NPS, churn risk. Twin bar updates: "Churn risk: medium (0.62). 2 open tickets > 3 days." |
-| 7 | User clicks "Review Tickets" | Capability invocation to `platform.entity360.get` with `includeTickets=true` | Detail pane updates to show embedded ticket list |
-| 8 | User clicks Memory Panel handle | Drawer opens, queries `continuity` service | Memory snippets displayed: sentiment, key topics, last interaction |
+| Step | Action                                             | System Response                                                              | UI Change                                                                                                                                  |
+| ---- | -------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | User opens app, already authenticated              | Discovery returns available projections                                      | Sales projection is active (from preference)                                                                                               |
+| 2    | User presses `⌘K`                                  | Command palette opens                                                        | Modal overlay with focus on input                                                                                                          |
+| 3    | User types "Acme"                                  | Universal search queries Spine + Memory                                      | Results show: Account "Acme Corp", Contact "John @ Acme", Deal "Acme Expansion"                                                            |
+| 4    | User selects "Acme Corp" account                   | Entity360 assembled, SSE stream opens to Twin                                | Detail pane loads account header, traits, timeline. Twin bar appears: "Last contact: 5 days ago. Suggested: send follow-up."               |
+| 5    | User clicks "Send Follow-up Email" in Action Panel | Capability invocation routed through Hermes, governance pre-check            | If confidence ≥0.85: executes immediately. If 0.70–0.85: proposal queued in My Desk. If <0.70: shows reason for low confidence.            |
+| 6    | User switches to CS projection (`2` key)           | Same account, CS lens applied                                                | Detail pane shows: health score, support tickets, NPS, churn risk. Twin bar updates: "Churn risk: medium (0.62). 2 open tickets > 3 days." |
+| 7    | User clicks "Review Tickets"                       | Capability invocation to `platform.entity360.get` with `includeTickets=true` | Detail pane updates to show embedded ticket list                                                                                           |
+| 8    | User clicks Memory Panel handle                    | Drawer opens, queries `continuity` service                                   | Memory snippets displayed: sentiment, key topics, last interaction                                                                         |
 
 ---
 
@@ -502,71 +525,71 @@ interface Command {
 
 #### Empty States
 
-| State | Visual Treatment | Action |
-|-------|------------------|--------|
+| State                  | Visual Treatment                                                                      | Action                         |
+| ---------------------- | ------------------------------------------------------------------------------------- | ------------------------------ |
 | **No entity selected** | Detail pane: centered illustration + "Select an entity to begin" + suggested entities | Show recent + popular entities |
-| **No connected tools** | Entity Explorer: "Connect your first tool" CTA + connector marketplace link | Prompt to CONNECT step |
-| **No search results** | Search: "No results for 'X'" + "Did you mean?" + create entity option | Offer fuzzy match + create |
-| **No Twin insights** | Twin bar: collapsed to 0px, no handle visible | Silent — no UI for absence |
-| **No memory** | Memory panel: "No accumulated memory yet. Interactions will appear here." | Inform + reassure |
+| **No connected tools** | Entity Explorer: "Connect your first tool" CTA + connector marketplace link           | Prompt to CONNECT step         |
+| **No search results**  | Search: "No results for 'X'" + "Did you mean?" + create entity option                 | Offer fuzzy match + create     |
+| **No Twin insights**   | Twin bar: collapsed to 0px, no handle visible                                         | Silent — no UI for absence     |
+| **No memory**          | Memory panel: "No accumulated memory yet. Interactions will appear here."             | Inform + reassure              |
 
 #### Loading States
 
-| Component | Loading Indicator | Duration Expectation |
-|-----------|-------------------|----------------------|
-| Entity list | Skeleton rows (`animate-pulse`, `bg-neutral-200`) | <200ms (KV) |
-| Entity360 | Skeleton cards + shimmer on header | <2s (cache hit <100ms) |
-| Capabilities | Spinner in Action Panel | <50ms (KV) |
-| Search results | Inline spinner in search bar | <500ms |
-| Twin insights | `...` typing indicator in bar | <3s |
+| Component      | Loading Indicator                                 | Duration Expectation   |
+| -------------- | ------------------------------------------------- | ---------------------- |
+| Entity list    | Skeleton rows (`animate-pulse`, `bg-neutral-200`) | <200ms (KV)            |
+| Entity360      | Skeleton cards + shimmer on header                | <2s (cache hit <100ms) |
+| Capabilities   | Spinner in Action Panel                           | <50ms (KV)             |
+| Search results | Inline spinner in search bar                      | <500ms                 |
+| Twin insights  | `...` typing indicator in bar                     | <3s                    |
 
 #### Error States
 
-| Error | Visual Treatment | Recovery |
-|-------|------------------|----------|
-| **Entity not found** | "Entity not found or access denied" + 403 icon + "Go back" | Return to previous entity |
-| **Capability blocked** | Governance badge: "Requires approval" + "Go to My Desk" | Redirect to proposal |
-| **Network error** | Toast: "Connection lost. Retrying..." + offline indicator in header | Auto-retry SSE, manual retry for sync |
-| **Rate limited** | Toast: "Too many requests. Slow down." + countdown | Disable rapid actions |
-| **Permission denied** | "You don't have access to this" + contact admin CTA | Read-only mode |
+| Error                  | Visual Treatment                                                    | Recovery                              |
+| ---------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+| **Entity not found**   | "Entity not found or access denied" + 403 icon + "Go back"          | Return to previous entity             |
+| **Capability blocked** | Governance badge: "Requires approval" + "Go to My Desk"             | Redirect to proposal                  |
+| **Network error**      | Toast: "Connection lost. Retrying..." + offline indicator in header | Auto-retry SSE, manual retry for sync |
+| **Rate limited**       | Toast: "Too many requests. Slow down." + countdown                  | Disable rapid actions                 |
+| **Permission denied**  | "You don't have access to this" + contact admin CTA                 | Read-only mode                        |
 
 #### Success States
 
-| Action | Feedback | Duration |
-|--------|----------|----------|
-| Entity created | Toast: "Account created" + link to new entity | 3s |
-| Capability executed | Toast: "Done" + inline checkmark | 2s |
-| Proposal approved | Inline badge update: "Approved → Executing" | Immediate |
-| Memory reinforced | Subtle sparkle on Memory Panel icon | 500ms |
-| Projection switched | Content crossfade | 200ms |
+| Action              | Feedback                                      | Duration  |
+| ------------------- | --------------------------------------------- | --------- |
+| Entity created      | Toast: "Account created" + link to new entity | 3s        |
+| Capability executed | Toast: "Done" + inline checkmark              | 2s        |
+| Proposal approved   | Inline badge update: "Approved → Executing"   | Immediate |
+| Memory reinforced   | Subtle sparkle on Memory Panel icon           | 500ms     |
+| Projection switched | Content crossfade                             | 200ms     |
 
 ---
 
 ### 1.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Keyboard navigation** | `Tab` cycles through all interactive elements. `Shift+Tab` reverse. `Enter`/`Space` activates. `Esc` closes modals/panels. |
-| **Command palette** | `⌘K` (Mac) / `Ctrl+K` (Win) opens. `↑`/`↓` navigates. `Enter` selects. `Esc` closes. |
-| **Projection shortcuts** | `1`–`8` switches projections. `Shift+number` opens in split view. |
-| **Screen reader** | All icons have `aria-label`. Entity list: `role="listbox"`, `aria-activedescendant`. Detail pane: `aria-live="polite"` for updates. |
-| **Focus management** | Focus trap in modals. Return focus after close. Visible focus ring: `ring-2 ring-primary-500 ring-offset-2`. |
-| **Color contrast** | All text meets WCAG AA (4.5:1). Confidence badges use shape + text, not just color. |
-| **Reduced motion** | `prefers-reduced-motion: reduce` disables animations. Transitions become instant. |
-| **Entity Explorer** | `aria-label="Entity Explorer"`. Collapsible: `aria-expanded`. Tree items: `aria-selected`. |
-| **Twin Bar** | `aria-live="polite"` so insights are announced. Dismiss button has `aria-label="Dismiss insight"`. |
-| **Memory Panel** | `aria-label="Memory about this entity"`. Drawer: `aria-hidden` when closed. |
+| Requirement              | Implementation                                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Keyboard navigation**  | `Tab` cycles through all interactive elements. `Shift+Tab` reverse. `Enter`/`Space` activates. `Esc` closes modals/panels.          |
+| **Command palette**      | `⌘K` (Mac) / `Ctrl+K` (Win) opens. `↑`/`↓` navigates. `Enter` selects. `Esc` closes.                                                |
+| **Projection shortcuts** | `1`–`8` switches projections. `Shift+number` opens in split view.                                                                   |
+| **Screen reader**        | All icons have `aria-label`. Entity list: `role="listbox"`, `aria-activedescendant`. Detail pane: `aria-live="polite"` for updates. |
+| **Focus management**     | Focus trap in modals. Return focus after close. Visible focus ring: `ring-2 ring-primary-500 ring-offset-2`.                        |
+| **Color contrast**       | All text meets WCAG AA (4.5:1). Confidence badges use shape + text, not just color.                                                 |
+| **Reduced motion**       | `prefers-reduced-motion: reduce` disables animations. Transitions become instant.                                                   |
+| **Entity Explorer**      | `aria-label="Entity Explorer"`. Collapsible: `aria-expanded`. Tree items: `aria-selected`.                                          |
+| **Twin Bar**             | `aria-live="polite"` so insights are announced. Dismiss button has `aria-label="Dismiss insight"`.                                  |
+| **Memory Panel**         | `aria-label="Memory about this entity"`. Drawer: `aria-hidden` when closed.                                                         |
 
 ---
 
 ### 1.8 Responsive Behavior
 
-| Breakpoint | Layout | Behavior |
-|------------|--------|----------|
-| **Desktop (≥1280px)** | Full 3-column: Explorer (240px) + Detail (fluid) + Action (320px) | All panels visible. Twin bar and Memory drawer at bottom. |
-| **Tablet (768–1279px)** | 2-column: Explorer (collapsed to 64px icons) + Detail (fluid). Action panel as overlay drawer. | Action panel toggles via floating FAB. Memory drawer as bottom sheet. |
-| **Mobile (<768px)** | Single column: Detail pane only. Explorer as overlay drawer. Action panel as bottom sheet. | Swipe left from edge opens Explorer. Swipe right from edge opens Action panel. Bottom nav bar for common actions. |
-| **Mobile collapsed** | Only selected entity visible. Search is primary entry point. | Command palette becomes primary navigation. |
+| Breakpoint              | Layout                                                                                         | Behavior                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Desktop (≥1280px)**   | Full 3-column: Explorer (240px) + Detail (fluid) + Action (320px)                              | All panels visible. Twin bar and Memory drawer at bottom.                                                         |
+| **Tablet (768–1279px)** | 2-column: Explorer (collapsed to 64px icons) + Detail (fluid). Action panel as overlay drawer. | Action panel toggles via floating FAB. Memory drawer as bottom sheet.                                             |
+| **Mobile (<768px)**     | Single column: Detail pane only. Explorer as overlay drawer. Action panel as bottom sheet.     | Swipe left from edge opens Explorer. Swipe right from edge opens Action panel. Bottom nav bar for common actions. |
+| **Mobile collapsed**    | Only selected entity visible. Search is primary entry point.                                   | Command palette becomes primary navigation.                                                                       |
 
 ---
 
@@ -579,6 +602,7 @@ The Overlay is the **ambient, always-on communication layer**. It is not a separ
 **User Journey Position:** Cross-cutting. Present in all phases after HYDRATE. The Twin is ambient — it does not wait to be called.
 
 **Core Principles:**
+
 - Ephemeral: never takes over the screen.
 - Context-aware: shows insights based on what the user is looking at.
 - Dismissible: every message can be dismissed with one click or swipe.
@@ -681,7 +705,7 @@ The Overlay is the **ambient, always-on communication layer**. It is not a separ
 ```typescript
 interface FloatingBubbleProps {
   unreadCount: number;
-  priority: 'none' | 'info' | 'warning' | 'proposal';
+  priority: "none" | "info" | "warning" | "proposal";
   isOpen: boolean;
   onClick: () => void;
   onDragEnd: (position: { x: number; y: number }) => void;
@@ -689,6 +713,7 @@ interface FloatingBubbleProps {
 ```
 
 **Visual Spec:**
+
 - Size: `56px` circle (`w-14 h-14`)
 - Position: `fixed bottom-6 right-6`, `z-50`
 - Background: `bg-white shadow-lg border border-neutral-200`
@@ -716,16 +741,17 @@ interface OverlayPanelProps {
 
 interface OverlayMessage {
   id: string;
-  type: 'notification' | 'proposal' | 'twin' | 'briefing' | 'user';
+  type: "notification" | "proposal" | "twin" | "briefing" | "user";
   content: string;
   timestamp: Date;
   confidence?: number;
-  actions?: { label: string; action: string; style: 'primary' | 'secondary' | 'danger' }[];
+  actions?: { label: string; action: string; style: "primary" | "secondary" | "danger" }[];
   metadata?: Record<string, unknown>;
 }
 ```
 
 **Visual Spec:**
+
 - Width: `400px` (`w-[400px]`), max `90vw` on mobile
 - Height: `max-h-[80vh]`, `min-h-[400px]`
 - Position: `fixed right-0 bottom-0`, slides in from right
@@ -778,6 +804,7 @@ interface ProposalCardProps {
 ```
 
 **Visual Spec:**
+
 - Container: `bg-primary-50 border border-primary-200 rounded-lg p-4`
 - Header: `💡` + "Proposal" + confidence badge
   - Confidence badge: `rounded-full px-2 py-0.5 text-xs font-bold`
@@ -797,7 +824,7 @@ interface ProposalCardProps {
 ```typescript
 interface ToastProps {
   id: string;
-  type: 'success' | 'warning' | 'error' | 'info';
+  type: "success" | "warning" | "error" | "info";
   message: string;
   duration: number; // ms, 0 = persistent
   action?: { label: string; onClick: () => void };
@@ -806,6 +833,7 @@ interface ToastProps {
 ```
 
 **Visual Spec:**
+
 - Position: `fixed top-6 right-6`, `z-50`, stacked with `gap-2`
 - Container: `bg-white rounded-lg shadow-lg border px-4 py-3 min-w-[300px] max-w-[400px] flex items-start gap-3`
 - Border color by type:
@@ -837,6 +865,7 @@ interface MorningBriefingCardProps {
 ```
 
 **Visual Spec:**
+
 - Full-width within overlay, `bg-blue-50 border border-blue-200 rounded-lg p-4 mb-3`
 - Header: `☀️` + "Good morning, [Name]" + `text-sm font-medium text-blue-900`
 - Sections (collapsible, default open):
@@ -890,13 +919,13 @@ interface MorningBriefingCardProps {
 
 #### Flow: User Receives and Acts on a Proposal
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | Twin generates proposal (confidence 0.78) | Proposal queued in HITL DO, SSE event emitted | Floating bubble pulses orange, unread badge +1 |
-| 2 | User clicks floating bubble | Overlay panel slides in, message stream shows new proposal at bottom | Proposal card rendered with "Needs approval" badge |
-| 3 | User clicks "Approve" | Gateway → govern → HITL DO → ACT_QUEUE → act → provider | Proposal card updates: "Approved → Executing..." → "Done ✅" |
-| 4 | User types "Why did you suggest that?" in input | Gateway → twin-orchestrator DO → reasoning trace returned | Twin message appears: "Based on the pattern..." |
-| 5 | User dismisses overlay | Panel slides out, floating bubble returns to normal | Bubble shows no unread if all handled |
+| Step | Action                                          | System Response                                                      | UI Change                                                    |
+| ---- | ----------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1    | Twin generates proposal (confidence 0.78)       | Proposal queued in HITL DO, SSE event emitted                        | Floating bubble pulses orange, unread badge +1               |
+| 2    | User clicks floating bubble                     | Overlay panel slides in, message stream shows new proposal at bottom | Proposal card rendered with "Needs approval" badge           |
+| 3    | User clicks "Approve"                           | Gateway → govern → HITL DO → ACT_QUEUE → act → provider              | Proposal card updates: "Approved → Executing..." → "Done ✅" |
+| 4    | User types "Why did you suggest that?" in input | Gateway → twin-orchestrator DO → reasoning trace returned            | Twin message appears: "Based on the pattern..."              |
+| 5    | User dismisses overlay                          | Panel slides out, floating bubble returns to normal                  | Bubble shows no unread if all handled                        |
 
 ---
 
@@ -904,43 +933,43 @@ interface MorningBriefingCardProps {
 
 #### Empty States
 
-| State | Visual Treatment |
-|-------|------------------|
-| **No messages** | "You're all caught up. The Twin is watching." + subtle robot illustration |
-| **No context** | Context chip shows: "No entity selected. Browse or search to begin." |
-| **Disconnected** | "Reconnecting..." + spinner in header. Retry button after 5s. |
+| State            | Visual Treatment                                                          |
+| ---------------- | ------------------------------------------------------------------------- |
+| **No messages**  | "You're all caught up. The Twin is watching." + subtle robot illustration |
+| **No context**   | Context chip shows: "No entity selected. Browse or search to begin."      |
+| **Disconnected** | "Reconnecting..." + spinner in header. Retry button after 5s.             |
 
 #### Loading States
 
-| Component | Indicator |
-|-----------|-----------|
-| Message stream | Skeleton messages (`animate-pulse`) |
-| Proposal card | Inline spinner on action buttons |
-| Send message | Input disabled + "Thinking..." placeholder |
-| SSE reconnecting | Header dot: `yellow` + "Reconnecting..." |
+| Component        | Indicator                                  |
+| ---------------- | ------------------------------------------ |
+| Message stream   | Skeleton messages (`animate-pulse`)        |
+| Proposal card    | Inline spinner on action buttons           |
+| Send message     | Input disabled + "Thinking..." placeholder |
+| SSE reconnecting | Header dot: `yellow` + "Reconnecting..."   |
 
 ---
 
 ### 2.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Keyboard** | `Esc` closes overlay. `Tab` traps within panel. `Enter` sends message. `↑`/`↓` navigates message history (in input). |
+| Requirement       | Implementation                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Keyboard**      | `Esc` closes overlay. `Tab` traps within panel. `Enter` sends message. `↑`/`↓` navigates message history (in input).        |
 | **Screen reader** | Messages: `aria-live="polite"` on stream container. Proposals: `role="alert"` + `aria-label="Proposal requiring approval"`. |
-| **Focus** | When panel opens, focus moves to input. When closed, focus returns to trigger. |
-| **Motion** | Panel slides only if `prefers-reduced-motion: no-preference`. Otherwise: instant appear. |
-| **Contrast** | All message types meet AA. Proposal badges have text + color. |
+| **Focus**         | When panel opens, focus moves to input. When closed, focus returns to trigger.                                              |
+| **Motion**        | Panel slides only if `prefers-reduced-motion: no-preference`. Otherwise: instant appear.                                    |
+| **Contrast**      | All message types meet AA. Proposal badges have text + color.                                                               |
 
 ---
 
 ### 2.8 Responsive Behavior
 
-| Breakpoint | Behavior |
-|------------|----------|
-| **Desktop** | Panel: `400px` right-side drawer. Bubble: bottom-right. |
-| **Tablet** | Panel: `100vw` overlay from bottom (sheet). Bubble: bottom-right. |
-| **Mobile** | Panel: full-screen bottom sheet (`h-[90vh]`). Bubble: bottom-right, `48px`. Swipe down to close. |
-| **Mobile landscape** | Panel: `50vw` right-side drawer. |
+| Breakpoint           | Behavior                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| **Desktop**          | Panel: `400px` right-side drawer. Bubble: bottom-right.                                          |
+| **Tablet**           | Panel: `100vw` overlay from bottom (sheet). Bubble: bottom-right.                                |
+| **Mobile**           | Panel: full-screen bottom sheet (`h-[90vh]`). Bubble: bottom-right, `48px`. Swipe down to close. |
+| **Mobile landscape** | Panel: `50vw` right-side drawer.                                                                 |
 
 ---
 
@@ -953,6 +982,7 @@ AI Home is the dedicated natural-language interface to the entire platform. It i
 **User Journey Position:** Step 4 (AI) — "The AI knew what I needed before I asked."
 
 **Core Principles:**
+
 - Natural language is the primary input. The AI understands context, capabilities, and intent.
 - Every response is grounded in what the system knows (Memory, Entity360, Knowledge).
 - The AI can cite its sources. The user can verify.
@@ -1065,6 +1095,7 @@ interface ChatSession {
 ```
 
 **Visual Spec:**
+
 - Width: `260px` (`w-65`), collapsible to `0` on mobile
 - Background: `bg-slate-50 border-r border-neutral-200`
 - Top: "New Chat" button (`full-width`, `primary`, `gap-2`, `+` icon)
@@ -1086,22 +1117,23 @@ interface ChatCanvasProps {
   isGenerating: boolean;
   onRegenerate: (messageId: string) => void;
   onCopy: (text: string) => void;
-  onFeedback: (messageId: string, feedback: 'good' | 'bad') => void;
+  onFeedback: (messageId: string, feedback: "good" | "bad") => void;
 }
 
 interface ChatMessage {
   id: string;
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
   timestamp: Date;
   toolCalls?: ToolCallDisplay[];
   memoryCitations?: MemoryCitation[];
   fileAttachments?: FileAttachment[];
-  proposal?: ProposalCardProps['proposal'];
+  proposal?: ProposalCardProps["proposal"];
 }
 ```
 
 **Visual Spec:**
+
 - Centered, `max-w-3xl`, `mx-auto`
 - Background: `bg-white` (subtle `bg-neutral-50` for AI messages)
 - Scrollable, reverse? No — scrollable top-to-bottom, auto-scroll to bottom on new messages
@@ -1125,14 +1157,15 @@ interface ModelSelectorProps {
 interface AIModel {
   id: string;
   name: string;
-  provider: 'openai' | 'anthropic' | 'openrouter' | 'local';
+  provider: "openai" | "anthropic" | "openrouter" | "local";
   description: string;
-  capabilities: ('text' | 'vision' | 'code' | 'long-context')[];
+  capabilities: ("text" | "vision" | "code" | "long-context")[];
   isAvailable: boolean;
 }
 ```
 
 **Visual Spec:**
+
 - Dropdown in top bar, right-aligned
 - Trigger: `rounded-full bg-neutral-100 px-3 py-1.5 text-sm flex items-center gap-2`
 - Selected model name + `▾` chevron
@@ -1151,7 +1184,7 @@ interface ToolCallDisplayProps {
   toolCall: {
     id: string;
     capability: string;
-    status: 'pending' | 'running' | 'success' | 'error';
+    status: "pending" | "running" | "success" | "error";
     input?: unknown;
     output?: unknown;
     latencyMs?: number;
@@ -1160,6 +1193,7 @@ interface ToolCallDisplayProps {
 ```
 
 **Visual Spec:**
+
 - Inline within AI message, `full-width`
 - Container: `bg-neutral-100 rounded-lg border border-neutral-200 p-3 mb-2`
 - Header: `flex row gap-2 items-center`
@@ -1186,6 +1220,7 @@ interface MemoryCitationProps {
 ```
 
 **Visual Spec:**
+
 - Inline within AI message, `inline-block` or `block` depending on context
 - Container: `bg-amber-50 border border-amber-200 rounded px-2 py-1 text-xs inline-flex items-center gap-1`
 - Icon: `bookmark` or `brain` (`text-amber-600`)
@@ -1203,6 +1238,7 @@ interface CapabilityButtonsProps {
 ```
 
 **Visual Spec:**
+
 - Row of `rounded-full bg-white border border-neutral-200 px-3 py-1 text-xs` pills
 - Above input bar, `gap-2`, `flex-wrap`
 - Context-aware: changes based on conversation topic
@@ -1222,6 +1258,7 @@ interface FileUploadProps {
 ```
 
 **Visual Spec:**
+
 - Trigger: `📎` icon button in input bar, left side
 - Click: opens file picker
 - Drag-and-drop: entire chat canvas accepts drops (`border-2 border-dashed border-primary-400 bg-primary-50` when dragging)
@@ -1277,15 +1314,15 @@ interface FileUploadProps {
 
 #### Flow: User Asks About an Account and Gets a Proposal
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | User types "What should I do about Acme Corp?" | Message sent to twin-orchestrator DO | User message appears in canvas. AI shows "Thinking..." |
-| 2 | Twin assembles context: Entity360 for Acme + Memory + Knowledge | DO queries intelligence, continuity, knowledge | Tool call displays: `entity360.get` (success), `memory.query` (success) |
-| 3 | LLM generates response with proposal | Streaming response via SSE | AI message appears with inline memory citations |
-| 4 | Proposal generated (confidence 0.91) | Govern pre-check: auto-approve | Proposal card inline: "I suggest escalating to CSM." + "Approved" badge |
-| 5 | User clicks "Tell me more" | Twin explains reasoning trace | New AI message with expanded reasoning |
-| 6 | User drags a PDF into chat | File uploaded to R2, indexed | File chip appears. Knowledge query includes document. |
-| 7 | User asks "What does the contract say about renewals?" | Knowledge RAG → LLM | AI cites knowledge chunks with page numbers |
+| Step | Action                                                          | System Response                                | UI Change                                                               |
+| ---- | --------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| 1    | User types "What should I do about Acme Corp?"                  | Message sent to twin-orchestrator DO           | User message appears in canvas. AI shows "Thinking..."                  |
+| 2    | Twin assembles context: Entity360 for Acme + Memory + Knowledge | DO queries intelligence, continuity, knowledge | Tool call displays: `entity360.get` (success), `memory.query` (success) |
+| 3    | LLM generates response with proposal                            | Streaming response via SSE                     | AI message appears with inline memory citations                         |
+| 4    | Proposal generated (confidence 0.91)                            | Govern pre-check: auto-approve                 | Proposal card inline: "I suggest escalating to CSM." + "Approved" badge |
+| 5    | User clicks "Tell me more"                                      | Twin explains reasoning trace                  | New AI message with expanded reasoning                                  |
+| 6    | User drags a PDF into chat                                      | File uploaded to R2, indexed                   | File chip appears. Knowledge query includes document.                   |
+| 7    | User asks "What does the contract say about renewals?"          | Knowledge RAG → LLM                            | AI cites knowledge chunks with page numbers                             |
 
 ---
 
@@ -1293,45 +1330,45 @@ interface FileUploadProps {
 
 #### Empty States
 
-| State | Visual Treatment |
-|-------|------------------|
-| **No chat selected** | Center: Twin avatar + "What can I help you with today?" + Quick starter cards (3×2 grid) |
-| **No history** | Sidebar: "No conversations yet. Start one!" |
-| **No context** | Context panel: "Start a conversation to see context." |
-| **Model unavailable** | Selector: "Unavailable" badge + tooltip. Fallback to next model. |
+| State                 | Visual Treatment                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| **No chat selected**  | Center: Twin avatar + "What can I help you with today?" + Quick starter cards (3×2 grid) |
+| **No history**        | Sidebar: "No conversations yet. Start one!"                                              |
+| **No context**        | Context panel: "Start a conversation to see context."                                    |
+| **Model unavailable** | Selector: "Unavailable" badge + tooltip. Fallback to next model.                         |
 
 #### Loading States
 
-| Component | Indicator |
-|-----------|-----------|
-| AI response | Streaming dots + "Thinking..." |
-| Tool call | Inline spinner with capability name |
-| File upload | Progress bar + "Uploading..." |
-| Context assembly | Subtle shimmer on Context Panel |
-| Session load | Skeleton message list |
+| Component        | Indicator                           |
+| ---------------- | ----------------------------------- |
+| AI response      | Streaming dots + "Thinking..."      |
+| Tool call        | Inline spinner with capability name |
+| File upload      | Progress bar + "Uploading..."       |
+| Context assembly | Subtle shimmer on Context Panel     |
+| Session load     | Skeleton message list               |
 
 ---
 
 ### 3.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Keyboard** | `Tab` navigates input + buttons. `Enter` sends. `Shift+Enter` newline. `↑` recalls last message (in input). |
+| Requirement       | Implementation                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Keyboard**      | `Tab` navigates input + buttons. `Enter` sends. `Shift+Enter` newline. `↑` recalls last message (in input).              |
 | **Screen reader** | Messages: `aria-live="polite"`. User messages: `aria-label="You said: ..."`. AI messages: `aria-label="Twin said: ..."`. |
-| **Focus** | Input always focusable. New messages scroll into view. |
-| **High contrast** | User messages: white on primary. AI messages: neutral-900 on neutral-50. |
-| **Motion** | `prefers-reduced-motion` disables streaming animation. Text appears instantly. |
+| **Focus**         | Input always focusable. New messages scroll into view.                                                                   |
+| **High contrast** | User messages: white on primary. AI messages: neutral-900 on neutral-50.                                                 |
+| **Motion**        | `prefers-reduced-motion` disables streaming animation. Text appears instantly.                                           |
 
 ---
 
 ### 3.8 Responsive Behavior
 
-| Breakpoint | Layout |
-|------------|--------|
-| **Desktop** | Full 3-column: History (260px) + Canvas (fluid) + Context (320px) |
-| **Tablet** | History collapsible (drawer). Canvas + Context visible. |
-| **Mobile** | Full-screen canvas. History via swipe from left. Context via swipe from right. |
-| **Mobile portrait** | Input bar fixed at bottom. Messages scroll above. |
+| Breakpoint          | Layout                                                                         |
+| ------------------- | ------------------------------------------------------------------------------ |
+| **Desktop**         | Full 3-column: History (260px) + Canvas (fluid) + Context (320px)              |
+| **Tablet**          | History collapsible (drawer). Canvas + Context visible.                        |
+| **Mobile**          | Full-screen canvas. History via swipe from left. Context via swipe from right. |
+| **Mobile portrait** | Input bar fixed at bottom. Messages scroll above.                              |
 
 ---
 
@@ -1344,6 +1381,7 @@ The Capability Fabric is the **"what can I do?" layer**. It is the user-facing d
 **User Journey Position:** Post-CONNECT (Step 1), pre-WORK (Step 3). Users visit to discover capabilities after connecting tools, or to explore what's possible.
 
 **Core Principles:**
+
 - Discovery-first: show capabilities, not just tools.
 - Confidence and transparency: every capability shows what it does, what it needs, and how often it's used.
 - Try it: execute capabilities directly from the Fabric without leaving.
@@ -1455,13 +1493,14 @@ interface Connector {
   provider: string;
   displayName: string;
   icon: string;
-  status: 'connected' | 'disconnected' | 'error' | 'syncing';
+  status: "connected" | "disconnected" | "error" | "syncing";
   capabilityCount: number;
   lastSyncAt?: Date;
 }
 ```
 
 **Visual Spec:**
+
 - Horizontal scrollable row, `h-[120px]`, `gap-4`, `px-4`
 - Each card: `w-[140px] h-[100px] bg-white rounded-xl border border-neutral-200 p-3 flex flex-col justify-between`
 - Top: provider icon (`24px`) + status dot (`8px` circle, absolute top-right)
@@ -1485,6 +1524,7 @@ interface CategoryFilterProps {
 ```
 
 **Visual Spec:**
+
 - Horizontal scrollable row, `h-[48px]`, `gap-2`, `px-4 py-2`
 - Each chip: `rounded-full px-3 py-1 text-sm`
 - Active: `bg-primary-100 text-primary-700 border border-primary-200`
@@ -1512,6 +1552,7 @@ interface CapabilityCardProps {
 ```
 
 **Visual Spec:**
+
 - Grid: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4`
 - Card: `bg-white rounded-xl border border-neutral-200 p-5 hover:shadow-md hover:border-primary-200 transition-all duration-200`
 - Top row: icon (`32px`, `rounded-lg bg-primary-100 text-primary-600`) + capability name (`text-sm font-semibold`)
@@ -1537,6 +1578,7 @@ interface CapabilityDetailProps {
 ```
 
 **Visual Spec:**
+
 - Drawer: `w-[480px]`, slides from right, `shadow-2xl`
 - Header: icon + name + URI (`font-mono text-xs`) + close `×`
 - Sections with `border-b border-neutral-200 pb-4 mb-4`:
@@ -1589,14 +1631,14 @@ interface CapabilityDetailProps {
 
 #### Flow: User Discovers and Tries a Capability
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | User opens Capability Fabric from nav | Discovery returns all capabilities | Gallery shows connected tools + grid of capability cards |
-| 2 | User clicks "Salesforce" filter | Capabilities filtered by namespace | Grid updates, only Salesforce capabilities shown |
-| 3 | User clicks "Details" on "Send Email" | Capability schema + audit stats fetched | Detail drawer slides in with params, permissions, history |
-| 4 | User clicks "Try It" | Modal form opens with parameters | Form with `contact_id` (entity picker), `subject`, `body` |
-| 5 | User fills form, clicks "Execute" | Gateway → Hermes → act → Salesforce | Inline result: "Email sent successfully" + message ID |
-| 6 | User clicks "Copy API Call" | Clipboard: curl command | Toast: "Copied to clipboard" |
+| Step | Action                                | System Response                         | UI Change                                                 |
+| ---- | ------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
+| 1    | User opens Capability Fabric from nav | Discovery returns all capabilities      | Gallery shows connected tools + grid of capability cards  |
+| 2    | User clicks "Salesforce" filter       | Capabilities filtered by namespace      | Grid updates, only Salesforce capabilities shown          |
+| 3    | User clicks "Details" on "Send Email" | Capability schema + audit stats fetched | Detail drawer slides in with params, permissions, history |
+| 4    | User clicks "Try It"                  | Modal form opens with parameters        | Form with `contact_id` (entity picker), `subject`, `body` |
+| 5    | User fills form, clicks "Execute"     | Gateway → Hermes → act → Salesforce     | Inline result: "Email sent successfully" + message ID     |
+| 6    | User clicks "Copy API Call"           | Clipboard: curl command                 | Toast: "Copied to clipboard"                              |
 
 ---
 
@@ -1604,42 +1646,42 @@ interface CapabilityDetailProps {
 
 #### Empty States
 
-| State | Visual Treatment |
-|-------|------------------|
-| **No connected tools** | Center: "Connect your first tool to discover capabilities" + CTA to Connector Marketplace |
-| **No capabilities in filter** | "No capabilities match this filter. Try another." |
-| **Search no results** | "No capabilities found for 'X'. Search entities or knowledge instead?" |
-| **Connector error** | Card: red border + "Connection error. Retry?" |
+| State                         | Visual Treatment                                                                          |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| **No connected tools**        | Center: "Connect your first tool to discover capabilities" + CTA to Connector Marketplace |
+| **No capabilities in filter** | "No capabilities match this filter. Try another."                                         |
+| **Search no results**         | "No capabilities found for 'X'. Search entities or knowledge instead?"                    |
+| **Connector error**           | Card: red border + "Connection error. Retry?"                                             |
 
 #### Loading States
 
-| Component | Indicator |
-|-----------|-----------|
-| Gallery | Skeleton cards |
-| Grid | Skeleton cards with shimmer |
-| Detail drawer | Spinner in header + skeleton sections |
-| Try It execution | Inline spinner + "Executing..." |
+| Component        | Indicator                             |
+| ---------------- | ------------------------------------- |
+| Gallery          | Skeleton cards                        |
+| Grid             | Skeleton cards with shimmer           |
+| Detail drawer    | Spinner in header + skeleton sections |
+| Try It execution | Inline spinner + "Executing..."       |
 
 ---
 
 ### 4.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Keyboard** | `Tab` navigates cards. `Enter` opens details. `Esc` closes drawer. Arrow keys scroll gallery. |
+| Requirement       | Implementation                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| **Keyboard**      | `Tab` navigates cards. `Enter` opens details. `Esc` closes drawer. Arrow keys scroll gallery.      |
 | **Screen reader** | Cards: `role="button"`, `aria-label="Capability: [name]. [description]. Press Enter for details."` |
-| **Focus** | Focus visible on all cards. Drawer traps focus. Return focus on close. |
-| **Search** | `aria-live="polite"` on grid for filter results. |
+| **Focus**         | Focus visible on all cards. Drawer traps focus. Return focus on close.                             |
+| **Search**        | `aria-live="polite"` on grid for filter results.                                                   |
 
 ---
 
 ### 4.8 Responsive Behavior
 
-| Breakpoint | Layout |
-|------------|--------|
-| **Desktop** | Full gallery + `4-col` grid. Detail drawer `480px`. |
-| **Tablet** | Gallery scrolls. `2-col` grid. Detail drawer `50vw`. |
-| **Mobile** | Gallery collapses to dropdown. `1-col` grid. Detail drawer full-screen. |
+| Breakpoint  | Layout                                                                  |
+| ----------- | ----------------------------------------------------------------------- |
+| **Desktop** | Full gallery + `4-col` grid. Detail drawer `480px`.                     |
+| **Tablet**  | Gallery scrolls. `2-col` grid. Detail drawer `50vw`.                    |
+| **Mobile**  | Gallery collapses to dropdown. `1-col` grid. Detail drawer full-screen. |
 
 ---
 
@@ -1652,6 +1694,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 **User Journey Position:** Step 1 (CONNECT) — "One click and Salesforce is here."
 
 **Core Principles:**
+
 - One-click auth: minimize friction.
 - Progressive disclosure: don't overwhelm on first visit.
 - Trust signals: security badges, clear data handling, transparent scopes.
@@ -1868,13 +1911,14 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 
 ```typescript
 interface OAuthButtonProps {
-  provider: 'google' | 'github' | 'microsoft' | 'okta';
+  provider: "google" | "github" | "microsoft" | "okta";
   onClick: () => void;
   isLoading: boolean;
 }
 ```
 
 **Visual Spec:**
+
 - Full-width: `w-full h-12 rounded-lg border flex items-center justify-center gap-3`
 - Google: `bg-white border-neutral-200 text-neutral-700 hover:bg-neutral-50`
 - GitHub: `bg-neutral-900 text-white hover:bg-neutral-800`
@@ -1897,6 +1941,7 @@ interface ConnectorCardProps {
 ```
 
 **Visual Spec:**
+
 - `bg-white rounded-xl border border-neutral-200 p-5 hover:shadow-md transition-all`
 - Top: icon (`48px`) + `isPopular` ? ` Popular` badge (`bg-primary-100 text-primary-700 text-xs rounded-full px-2`) : null
 - Name: `text-base font-semibold mt-3`
@@ -1913,7 +1958,7 @@ interface ConnectorCardProps {
 interface McEndpointCardProps {
   endpoint: string;
   token: string;
-  connectionStatus: 'connected' | 'disconnected' | 'testing';
+  connectionStatus: "connected" | "disconnected" | "testing";
   toolCount: number;
   lastPingAt?: Date;
   onCopy: () => void;
@@ -1923,6 +1968,7 @@ interface McEndpointCardProps {
 ```
 
 **Visual Spec:**
+
 - `bg-neutral-50 rounded-xl border border-neutral-200 p-6`
 - Endpoint: `font-mono text-sm bg-white rounded-lg border border-neutral-200 px-3 py-2 flex justify-between items-center`
   - Copy button: `text-neutral-400 hover:text-neutral-600`
@@ -1953,6 +1999,7 @@ interface ApiKeyRowProps {
 ```
 
 **Visual Spec:**
+
 - Table row: `border-b border-neutral-100 hover:bg-neutral-50`
 - Columns: Name (`text-sm font-medium`), Preview (`font-mono text-xs`), Scopes (`flex gap-1`), Created (`text-xs text-neutral-500`), Actions (`...` dropdown)
 - Scopes: each is `bg-neutral-100 rounded-full px-2 py-0.5 text-[10px]`
@@ -1968,7 +2015,7 @@ interface WebhookDeliveryRowProps {
     receivedAt: Date;
     provider: string;
     eventType: string;
-    status: 'success' | 'retry' | 'failed';
+    status: "success" | "retry" | "failed";
     statusCode: number;
     payload: unknown;
   };
@@ -1978,6 +2025,7 @@ interface WebhookDeliveryRowProps {
 ```
 
 **Visual Spec:**
+
 - Table row: `border-b border-neutral-100`
 - Status: icon + `text-xs`
   - Success: `✅ text-success`
@@ -2039,15 +2087,15 @@ interface WebhookDeliveryRowProps {
 
 #### Flow: New User Signs Up and Connects Salesforce
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | User visits app, clicks "Continue with Google" | OAuth 2.0 flow initiated | Redirect to Google auth |
-| 2 | User grants consent | Redirect to IntegrateWise with code | Gateway exchanges code, JWT minted, workbench loads |
-| 3 | Onboarding: "Connect your first tool" CTA | Discovery shows no connectors | Marketplace opens with popular tools |
-| 4 | User clicks "Connect" on Salesforce card | OAuth flow to Salesforce | Salesforce auth window opens |
-| 5 | User grants Salesforce scopes | Redirect back, credential wall stores token, sync enqueued | Card updates: "Connected ✓" + "Syncing..." badge |
-| 6 | Sync completes (SSE notification) | Data flows through normalizer to Spine | Toast: "Salesforce connected. 1,247 records synced." |
-| 7 | User clicks "Go to Workbench" | Workbench loads with Sales projection | Entity explorer shows accounts, contacts, deals |
+| Step | Action                                         | System Response                                            | UI Change                                            |
+| ---- | ---------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| 1    | User visits app, clicks "Continue with Google" | OAuth 2.0 flow initiated                                   | Redirect to Google auth                              |
+| 2    | User grants consent                            | Redirect to IntegrateWise with code                        | Gateway exchanges code, JWT minted, workbench loads  |
+| 3    | Onboarding: "Connect your first tool" CTA      | Discovery shows no connectors                              | Marketplace opens with popular tools                 |
+| 4    | User clicks "Connect" on Salesforce card       | OAuth flow to Salesforce                                   | Salesforce auth window opens                         |
+| 5    | User grants Salesforce scopes                  | Redirect back, credential wall stores token, sync enqueued | Card updates: "Connected ✓" + "Syncing..." badge     |
+| 6    | Sync completes (SSE notification)              | Data flows through normalizer to Spine                     | Toast: "Salesforce connected. 1,247 records synced." |
+| 7    | User clicks "Go to Workbench"                  | Workbench loads with Sales projection                      | Entity explorer shows accounts, contacts, deals      |
 
 ---
 
@@ -2055,44 +2103,44 @@ interface WebhookDeliveryRowProps {
 
 #### Empty States
 
-| State | Visual Treatment |
-|-------|------------------|
-| **No connectors** | Marketplace: "Connect your first tool to get started" + popular tools |
-| **No API keys** | "No API keys yet. Create one for external integrations." |
-| **No webhooks** | "No webhook deliveries yet. Connect a tool to receive events." |
-| **No pending invites** | "No pending invitations. Invite your team to collaborate." |
+| State                  | Visual Treatment                                                      |
+| ---------------------- | --------------------------------------------------------------------- |
+| **No connectors**      | Marketplace: "Connect your first tool to get started" + popular tools |
+| **No API keys**        | "No API keys yet. Create one for external integrations."              |
+| **No webhooks**        | "No webhook deliveries yet. Connect a tool to receive events."        |
+| **No pending invites** | "No pending invitations. Invite your team to collaborate."            |
 
 #### Error States
 
-| Error | Visual Treatment | Recovery |
-|-------|------------------|----------|
-| **OAuth failed** | "Connection failed. [Provider] returned an error." + "Try again" | Retry OAuth flow |
-| **Invalid scopes** | "This tool requires additional permissions." + scope list | Re-auth with correct scopes |
-| **Webhook secret mismatch** | "Signature verification failed." + regenerate CTA | Regenerate secret, update provider |
-| **Invite expired** | "This invitation has expired." + resend option | Resend invite |
-| **API key revoked** | "Authentication failed. Key may be revoked." | Prompt to create new key |
+| Error                       | Visual Treatment                                                 | Recovery                           |
+| --------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
+| **OAuth failed**            | "Connection failed. [Provider] returned an error." + "Try again" | Retry OAuth flow                   |
+| **Invalid scopes**          | "This tool requires additional permissions." + scope list        | Re-auth with correct scopes        |
+| **Webhook secret mismatch** | "Signature verification failed." + regenerate CTA                | Regenerate secret, update provider |
+| **Invite expired**          | "This invitation has expired." + resend option                   | Resend invite                      |
+| **API key revoked**         | "Authentication failed. Key may be revoked."                     | Prompt to create new key           |
 
 ---
 
 ### 5.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Sign-in** | All inputs have `label`. Error messages: `aria-live="polite"`. Focus on first error field. |
-| **Marketplace** | Cards: `role="button"` or `role="link"`. Filter: `aria-label="Filter by category"`. |
-| **MCP screen** | Endpoint/token: `aria-label` on copy buttons. Status announced via `aria-live`. |
-| **Tables** | `scope="col"` on headers. Row actions: `aria-label` per row. |
-| **Keyboard** | `Tab` navigates all fields. `Enter` submits forms. `Esc` closes modals. |
+| Requirement     | Implementation                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| **Sign-in**     | All inputs have `label`. Error messages: `aria-live="polite"`. Focus on first error field. |
+| **Marketplace** | Cards: `role="button"` or `role="link"`. Filter: `aria-label="Filter by category"`.        |
+| **MCP screen**  | Endpoint/token: `aria-label` on copy buttons. Status announced via `aria-live`.            |
+| **Tables**      | `scope="col"` on headers. Row actions: `aria-label` per row.                               |
+| **Keyboard**    | `Tab` navigates all fields. `Enter` submits forms. `Esc` closes modals.                    |
 
 ---
 
 ### 5.8 Responsive Behavior
 
-| Breakpoint | Behavior |
-|------------|----------|
-| **Desktop** | Centered auth card (`max-w-[400px]`). Marketplace: `3-col` grid. Tables: full width. |
-| **Tablet** | Auth card: `max-w-[360px]`. Marketplace: `2-col`. Tables: scrollable. |
-| **Mobile** | Auth card: full width with padding. Marketplace: `1-col`. Tables: card view (stacked). |
+| Breakpoint  | Behavior                                                                               |
+| ----------- | -------------------------------------------------------------------------------------- |
+| **Desktop** | Centered auth card (`max-w-[400px]`). Marketplace: `3-col` grid. Tables: full width.   |
+| **Tablet**  | Auth card: `max-w-[360px]`. Marketplace: `2-col`. Tables: scrollable.                  |
+| **Mobile**  | Auth card: full width with padding. Marketplace: `1-col`. Tables: card view (stacked). |
 
 ---
 
@@ -2105,6 +2153,7 @@ The Audit Logs interface is the **"what did the AI do?" transparency layer**. It
 **User Journey Position:** Cross-cutting. Accessible from any screen. Critical for compliance (SOC 2, GDPR) and trust.
 
 **Core Principles:**
+
 - Immutable: every log is append-only. No edits, no deletes.
 - Filterable: users can find what they're looking for in seconds.
 - Exportable: compliance requires exports (CSV, JSON, Parquet).
@@ -2223,12 +2272,13 @@ interface AuditFilterBarProps {
     status?: string[];
     dateRange?: { start: Date; end: Date };
   };
-  onFilterChange: (filters: AuditFilterBarProps['filters']) => void;
+  onFilterChange: (filters: AuditFilterBarProps["filters"]) => void;
   availableFilters: { actors: string[]; actions: string[]; vias: string[]; statuses: string[] };
 }
 ```
 
 **Visual Spec:**
+
 - Horizontal row, `h-[56px]`, `flex items-center gap-3 px-4`
 - Each filter: `rounded-lg bg-white border border-neutral-200 px-3 py-1.5 text-sm flex items-center gap-2`
 - Dropdowns: multi-select checkboxes
@@ -2262,6 +2312,7 @@ interface AuditEvent {
 ```
 
 **Visual Spec:**
+
 - Vertical timeline with `border-l-2 border-neutral-200` left gutter
 - Date headers: `text-xs font-semibold text-neutral-500 uppercase tracking-wide my-4`
 - Each event:
@@ -2289,12 +2340,21 @@ interface AuditEvent {
 
 ```typescript
 interface GovernanceBadgeProps {
-  decision: 'auto_approved' | 'queued' | 'discarded' | 'rule_blocked' | 'approved' | 'rejected' | 'modified' | 'expired';
+  decision:
+    | "auto_approved"
+    | "queued"
+    | "discarded"
+    | "rule_blocked"
+    | "approved"
+    | "rejected"
+    | "modified"
+    | "expired";
   confidence?: number;
 }
 ```
 
 **Visual Spec:**
+
 - Inline badge within event card
 - `rounded-full px-2 py-0.5 text-[10px] font-bold uppercase`
 - Colors:
@@ -2320,6 +2380,7 @@ interface AuditDetailDrawerProps {
 ```
 
 **Visual Spec:**
+
 - Drawer: `w-[520px]`, slides from right
 - Sections with `border-b border-neutral-200 pb-4 mb-4`:
   - Metadata: key-value grid, `grid-cols-[120px_1fr]`, `text-sm`
@@ -2335,15 +2396,16 @@ interface AuditDetailDrawerProps {
 ```typescript
 interface ExportModalProps {
   isOpen: boolean;
-  format: 'csv' | 'json' | 'parquet';
+  format: "csv" | "json" | "parquet";
   dateRange: { start: Date; end: Date };
-  filters: AuditFilterBarProps['filters'];
+  filters: AuditFilterBarProps["filters"];
   onExport: () => void;
   onClose: () => void;
 }
 ```
 
 **Visual Spec:**
+
 - Modal: `max-w-[480px]`, centered
 - Format: `flex gap-3` — radio cards with icon + label
 - Date range: pre-filled from current view, editable
@@ -2395,13 +2457,13 @@ interface ExportModalProps {
 
 #### Flow: Admin Investigates a Twin Proposal
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | Admin opens Audit Logs, filters by Actor = "twin" | Query returns twin events | Timeline shows only twin-generated events |
-| 2 | Admin clicks on "PROPOSED" event from Jun 3 | Detail drawer opens | Full payload, governance decision, confidence |
-| 3 | Admin clicks "View in My Desk" | Navigates to My Desk (governance) | Proposal shown with approve/reject options |
-| 4 | Admin clicks "View Entity" | Workbench loads with entity selected | Entity360 shows context at time of proposal |
-| 5 | Admin clicks "Export This Event" | JSON generated, download triggered | File: `audit_event_aud_01H.json` |
+| Step | Action                                            | System Response                      | UI Change                                     |
+| ---- | ------------------------------------------------- | ------------------------------------ | --------------------------------------------- |
+| 1    | Admin opens Audit Logs, filters by Actor = "twin" | Query returns twin events            | Timeline shows only twin-generated events     |
+| 2    | Admin clicks on "PROPOSED" event from Jun 3       | Detail drawer opens                  | Full payload, governance decision, confidence |
+| 3    | Admin clicks "View in My Desk"                    | Navigates to My Desk (governance)    | Proposal shown with approve/reject options    |
+| 4    | Admin clicks "View Entity"                        | Workbench loads with entity selected | Entity360 shows context at time of proposal   |
+| 5    | Admin clicks "Export This Event"                  | JSON generated, download triggered   | File: `audit_event_aud_01H.json`              |
 
 ---
 
@@ -2409,42 +2471,42 @@ interface ExportModalProps {
 
 #### Empty States
 
-| State | Visual Treatment |
-|-------|------------------|
-| **No events** | "No audit events yet. Actions will appear here as they occur." |
+| State                      | Visual Treatment                                                               |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| **No events**              | "No audit events yet. Actions will appear here as they occur."                 |
 | **Filter returns nothing** | "No events match these filters. Try broadening your search." + "Clear filters" |
-| **No permission** | "You don't have access to audit logs. Contact your admin." |
+| **No permission**          | "You don't have access to audit logs. Contact your admin."                     |
 
 #### Loading States
 
-| Component | Indicator |
-|-----------|-----------|
-| Timeline | Skeleton events with timeline dots |
-| Detail drawer | Spinner + skeleton sections |
-| Export | Modal with progress bar + "Generating..." |
-| Filter counts | `...` in dropdown badges while loading |
+| Component     | Indicator                                 |
+| ------------- | ----------------------------------------- |
+| Timeline      | Skeleton events with timeline dots        |
+| Detail drawer | Spinner + skeleton sections               |
+| Export        | Modal with progress bar + "Generating..." |
+| Filter counts | `...` in dropdown badges while loading    |
 
 ---
 
 ### 6.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
+| Requirement  | Implementation                                                                |
+| ------------ | ----------------------------------------------------------------------------- |
 | **Timeline** | `role="list"`. Each event: `role="listitem"`. Date headers: `role="heading"`. |
-| **Filters** | `aria-label` on each dropdown. Multi-select: `aria-expanded`. |
-| **Drawer** | Focus trap. `Esc` closes. Return focus to trigger. |
-| **Export** | Progress announced via `aria-live="polite"`. Download link auto-focused. |
-| **Color** | Timeline dots use shape + position, not just color. Badges have text labels. |
+| **Filters**  | `aria-label` on each dropdown. Multi-select: `aria-expanded`.                 |
+| **Drawer**   | Focus trap. `Esc` closes. Return focus to trigger.                            |
+| **Export**   | Progress announced via `aria-live="polite"`. Download link auto-focused.      |
+| **Color**    | Timeline dots use shape + position, not just color. Badges have text labels.  |
 
 ---
 
 ### 6.8 Responsive Behavior
 
-| Breakpoint | Behavior |
-|------------|----------|
-| **Desktop** | Full timeline + `520px` detail drawer. Filter bar visible. |
-| **Tablet** | Timeline + `50vw` drawer. Filters in collapsible row. |
-| **Mobile** | Table view default (more compact). Timeline becomes vertical cards. Drawer full-screen. |
+| Breakpoint  | Behavior                                                                                |
+| ----------- | --------------------------------------------------------------------------------------- |
+| **Desktop** | Full timeline + `520px` detail drawer. Filter bar visible.                              |
+| **Tablet**  | Timeline + `50vw` drawer. Filters in collapsible row.                                   |
+| **Mobile**  | Table view default (more compact). Timeline becomes vertical cards. Drawer full-screen. |
 
 ---
 
@@ -2457,6 +2519,7 @@ Browser Automation is the **workflow studio for browser-based tasks**. Unlike AP
 **User Journey Position:** Operations (Ops) projection primarily. Used by power users, admins, and developers.
 
 **Core Principles:**
+
 - Record by doing: no code required to start.
 - Visual workflow builder: drag, drop, and connect steps.
 - Safety first: human-in-the-loop for sensitive actions, screenshots for every step.
@@ -2525,11 +2588,17 @@ interface WorkflowLibraryProps {
 
 interface WorkflowFolder {
   name: string;
-  workflows: { id: string; name: string; lastRunAt?: Date; status?: 'success' | 'failed' | 'never' }[];
+  workflows: {
+    id: string;
+    name: string;
+    lastRunAt?: Date;
+    status?: "success" | "failed" | "never";
+  }[];
 }
 ```
 
 **Visual Spec:**
+
 - Width: `240px`, collapsible to `64px`
 - Background: `bg-slate-50 border-r border-neutral-200`
 - Folders: collapsible, `text-sm font-semibold uppercase text-neutral-500 px-3 py-2`
@@ -2553,7 +2622,7 @@ interface WorkflowCanvasProps {
 
 interface WorkflowNode {
   id: string;
-  type: 'visit' | 'click' | 'type' | 'wait' | 'screenshot' | 'extract' | 'condition' | 'loop';
+  type: "visit" | "click" | "type" | "wait" | "screenshot" | "extract" | "condition" | "loop";
   position: { x: number; y: number };
   data: Record<string, unknown>;
 }
@@ -2567,6 +2636,7 @@ interface WorkflowEdge {
 ```
 
 **Visual Spec:**
+
 - Background: `bg-white` with `dot-grid` pattern (subtle `bg-neutral-50` dots, `16px` spacing)
 - Drag-and-drop canvas: `@xyflow/react` or similar
 - Nodes: `rounded-lg bg-white border-2 shadow-sm min-w-[140px] p-3`
@@ -2594,6 +2664,7 @@ interface PropertiesPanelProps {
 ```
 
 **Visual Spec:**
+
 - Width: `280px`, `bg-slate-50 border-l border-neutral-200`
 - Empty: "Select a node to edit properties"
 - Node selected:
@@ -2619,7 +2690,7 @@ interface BrowserPreviewProps {
 
 interface BrowserLog {
   timestamp: Date;
-  level: 'info' | 'warn' | 'error';
+  level: "info" | "warn" | "error";
   message: string;
   step?: number;
   screenshotUrl?: string;
@@ -2627,6 +2698,7 @@ interface BrowserLog {
 ```
 
 **Visual Spec:**
+
 - Panel: `bg-neutral-900 rounded-lg border border-neutral-700 overflow-hidden`
 - Header: `bg-neutral-800 px-3 py-2 flex items-center gap-2 text-xs text-neutral-300`
   - Mock browser chrome: `● ● ●` (red/yellow/green dots) + URL bar showing current URL
@@ -2645,13 +2717,14 @@ interface TriggerConfigProps {
 }
 
 type Trigger =
-  | { type: 'scheduled'; cron: string; timezone: string }
-  | { type: 'event'; event: string; condition?: string }
-  | { type: 'manual' }
-  | { type: 'ai_proposed'; confidence: number };
+  | { type: "scheduled"; cron: string; timezone: string }
+  | { type: "event"; event: string; condition?: string }
+  | { type: "manual" }
+  | { type: "ai_proposed"; confidence: number };
 ```
 
 **Visual Spec:**
+
 - Collapsible bottom panel, `h-[200px]` when open
 - Trigger list: `flex gap-3` cards
   - Each trigger: `bg-white rounded-lg border border-neutral-200 p-3 flex-1`
@@ -2672,11 +2745,12 @@ interface SafetyControlsProps {
     maxExecutionTime: number; // seconds
     screenshotOnEveryStep: boolean;
   };
-  onUpdate: (settings: SafetyControlsProps['settings']) => void;
+  onUpdate: (settings: SafetyControlsProps["settings"]) => void;
 }
 ```
 
 **Visual Spec:**
+
 - Tab or section within bottom panel
 - `bg-warning-50 border border-warning-200 rounded-lg p-4`
 - Header: `⚠️` + "Safety Controls" + `text-sm font-semibold`
@@ -2727,15 +2801,15 @@ interface SafetyControlsProps {
 
 #### Flow: User Records a Login Workflow
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | User clicks "+ New Workflow" | New workflow created in D1 | Blank canvas with start node |
-| 2 | User clicks "Record" button | Browser automation worker opens headless Chrome | Recording indicator appears, preview shows live browser |
-| 3 | User types URL, fills form, clicks submit | Each action captured as node | Nodes appear on canvas: Visit → Type → Type → Click |
-| 4 | User clicks "Stop Recording" | Recording ends, workflow saved | Recording indicator disappears. Nodes are editable. |
-| 5 | User clicks "Run Now" | Workflow DO executes in headless browser | Preview shows live screenshots. Step-by-step progress. |
-| 6 | Workflow completes | Screenshot saved to R2, log written to D1 | Toast: "Workflow completed. 5 steps, 12s." + "View log" |
-| 7 | User clicks "Schedule" | Cron trigger created | Bottom panel shows "Daily at 9am" trigger card |
+| Step | Action                                    | System Response                                 | UI Change                                               |
+| ---- | ----------------------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
+| 1    | User clicks "+ New Workflow"              | New workflow created in D1                      | Blank canvas with start node                            |
+| 2    | User clicks "Record" button               | Browser automation worker opens headless Chrome | Recording indicator appears, preview shows live browser |
+| 3    | User types URL, fills form, clicks submit | Each action captured as node                    | Nodes appear on canvas: Visit → Type → Type → Click     |
+| 4    | User clicks "Stop Recording"              | Recording ends, workflow saved                  | Recording indicator disappears. Nodes are editable.     |
+| 5    | User clicks "Run Now"                     | Workflow DO executes in headless browser        | Preview shows live screenshots. Step-by-step progress.  |
+| 6    | Workflow completes                        | Screenshot saved to R2, log written to D1       | Toast: "Workflow completed. 5 steps, 12s." + "View log" |
+| 7    | User clicks "Schedule"                    | Cron trigger created                            | Bottom panel shows "Daily at 9am" trigger card          |
 
 ---
 
@@ -2743,52 +2817,52 @@ interface SafetyControlsProps {
 
 #### Empty States
 
-| State | Visual Treatment |
-|-------|------------------|
-| **No workflows** | Library: "No workflows yet. Create one or record your first automation." + tutorial CTA |
-| **No node selected** | Properties panel: "Select a node to edit properties." |
-| **Preview idle** | "Ready to run. Click 'Run Now' to see the browser in action." |
-| **No triggers** | "No triggers set. This workflow can only be run manually." |
+| State                | Visual Treatment                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| **No workflows**     | Library: "No workflows yet. Create one or record your first automation." + tutorial CTA |
+| **No node selected** | Properties panel: "Select a node to edit properties."                                   |
+| **Preview idle**     | "Ready to run. Click 'Run Now' to see the browser in action."                           |
+| **No triggers**      | "No triggers set. This workflow can only be run manually."                              |
 
 #### Loading States
 
-| Component | Indicator |
-|-----------|-----------|
-| Canvas | Skeleton nodes |
-| Recording | Red pulse indicator + "Recording..." |
-| Playback | Progress bar across steps + screenshot updates |
-| Preview | Spinner + "Launching browser..." |
+| Component | Indicator                                      |
+| --------- | ---------------------------------------------- |
+| Canvas    | Skeleton nodes                                 |
+| Recording | Red pulse indicator + "Recording..."           |
+| Playback  | Progress bar across steps + screenshot updates |
+| Preview   | Spinner + "Launching browser..."               |
 
 #### Error States
 
-| Error | Visual Treatment | Recovery |
-|-------|------------------|----------|
-| **Selector not found** | Node turns red. Log: "Element '#submit' not found." | Edit selector, re-run. |
-| **Timeout** | Node turns red. Log: "Timeout after 30s." | Increase wait, check URL. |
-| **Domain blocked** | Toast: "Navigation to example.com blocked by safety rules." | Add to allowed domains or edit workflow. |
-| **HITL rejected** | Log: "Human rejected step 4. Workflow halted." | Resume from step or abort. |
+| Error                  | Visual Treatment                                            | Recovery                                 |
+| ---------------------- | ----------------------------------------------------------- | ---------------------------------------- |
+| **Selector not found** | Node turns red. Log: "Element '#submit' not found."         | Edit selector, re-run.                   |
+| **Timeout**            | Node turns red. Log: "Timeout after 30s."                   | Increase wait, check URL.                |
+| **Domain blocked**     | Toast: "Navigation to example.com blocked by safety rules." | Add to allowed domains or edit workflow. |
+| **HITL rejected**      | Log: "Human rejected step 4. Workflow halted."              | Resume from step or abort.               |
 
 ---
 
 ### 7.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Canvas** | Nodes: `role="button"`, `aria-label="[type] node: [description]"`. Edges: `aria-label="Connection from [A] to [B]"`. |
-| **Properties** | All inputs have `label`. Error messages: `aria-live="polite"`. |
-| **Recording** | `aria-live="assertive"` announces "Recording started" / "Recording stopped". |
-| **Preview** | Screenshots: `alt` text describes current step. If iframe, `title` attribute. |
-| **Keyboard** | `Tab` navigates nodes. `Enter` selects. `Delete` removes. `Ctrl+Z` undo. |
+| Requirement    | Implementation                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Canvas**     | Nodes: `role="button"`, `aria-label="[type] node: [description]"`. Edges: `aria-label="Connection from [A] to [B]"`. |
+| **Properties** | All inputs have `label`. Error messages: `aria-live="polite"`.                                                       |
+| **Recording**  | `aria-live="assertive"` announces "Recording started" / "Recording stopped".                                         |
+| **Preview**    | Screenshots: `alt` text describes current step. If iframe, `title` attribute.                                        |
+| **Keyboard**   | `Tab` navigates nodes. `Enter` selects. `Delete` removes. `Ctrl+Z` undo.                                             |
 
 ---
 
 ### 7.8 Responsive Behavior
 
-| Breakpoint | Behavior |
-|------------|----------|
-| **Desktop** | Full 3-column: Library + Canvas + Properties. Bottom panel visible. |
-| **Tablet** | Library collapsible. Properties as overlay. Bottom panel `h-[160px]`. |
-| **Mobile** | Not supported for editing. Read-only: execution logs, run/pause. |
+| Breakpoint  | Behavior                                                              |
+| ----------- | --------------------------------------------------------------------- |
+| **Desktop** | Full 3-column: Library + Canvas + Properties. Bottom panel visible.   |
+| **Tablet**  | Library collapsible. Properties as overlay. Bottom panel `h-[160px]`. |
+| **Mobile**  | Not supported for editing. Read-only: execution logs, run/pause.      |
 
 ---
 
@@ -2801,6 +2875,7 @@ Workflows are **user-defined or AI-proposed sequences of actions**. They are the
 **User Journey Position:** Cross-cutting. Used in Sales (follow-up sequences), CS (health check workflows), Operations (sync + reconcile), and Architecture (CI/CD pipelines).
 
 **Core Principles:**
+
 - Visual first, code optional: anyone can build a workflow.
 - AI-assisted: the Twin proposes workflows based on observed patterns.
 - Reusable: templates and marketplace enable sharing.
@@ -2878,16 +2953,17 @@ interface Workflow {
   name: string;
   description: string;
   trigger: Trigger;
-  status: 'draft' | 'active' | 'paused' | 'error';
+  status: "draft" | "active" | "paused" | "error";
   isTemplate: boolean;
   owner: string;
-  teamAccess: 'private' | 'team' | 'organization';
+  teamAccess: "private" | "team" | "organization";
   createdAt: Date;
   updatedAt: Date;
 }
 ```
 
 **Visual Spec:**
+
 - Similar to Browser Automation canvas but with workflow-specific nodes
 - Node types:
   - `trigger`: `rounded-full bg-neutral-900 text-white`, start of workflow
@@ -2920,6 +2996,7 @@ interface AIProposalBannerProps {
 ```
 
 **Visual Spec:**
+
 - Full-width banner: `bg-primary-50 border border-primary-200 rounded-xl p-4 mb-6 flex items-center gap-4`
 - Left: `🤖` icon (`40px`, `bg-primary-100 rounded-full p-2`)
 - Center: `text-sm text-primary-900`
@@ -2944,10 +3021,10 @@ interface WorkflowExecution {
   id: string;
   workflowId: string;
   workflowName: string;
-  status: 'running' | 'completed' | 'failed' | 'cancelled' | 'waiting';
+  status: "running" | "completed" | "failed" | "cancelled" | "waiting";
   startedAt: Date;
   completedAt?: Date;
-  triggeredBy: 'schedule' | 'manual' | 'event' | 'ai';
+  triggeredBy: "schedule" | "manual" | "event" | "ai";
   stepCount: number;
   currentStep?: number;
   errorMessage?: string;
@@ -2955,6 +3032,7 @@ interface WorkflowExecution {
 ```
 
 **Visual Spec:**
+
 - Table: `w-full text-sm`
 - Columns: Status (icon + text), Workflow (name + link), Triggered By (badge), Started (time), Duration, Steps (progress), Actions
 - Status icons:
@@ -2988,6 +3066,7 @@ interface WorkflowTemplate {
 ```
 
 **Visual Spec:**
+
 - Grid: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4`
 - Card: `bg-white rounded-xl border border-neutral-200 p-5 hover:shadow-md transition-all`
 - Top: `text-xs text-neutral-400 uppercase` category + `isOfficial` ? `Official` badge : null
@@ -3009,6 +3088,7 @@ interface TriggerConfigModalProps {
 ```
 
 **Visual Spec:**
+
 - Modal: `max-w-[560px]`
 - Type selector: `flex gap-3` — card radio buttons
   - `Time-based`: `⏰` + "Run on a schedule"
@@ -3063,14 +3143,14 @@ interface TriggerConfigModalProps {
 
 #### Flow: User Creates and Runs a Workflow from Template
 
-| Step | Action | System Response | UI Change |
-|------|--------|----------------|-----------|
-| 1 | User opens Workflows, clicks "Templates" | Templates fetched from D1 | Gallery of official + community templates |
-| 2 | User clicks "Install" on "Revenue Recognition" | Workflow definition copied to user's tenant | Editor opens with template pre-loaded |
-| 3 | User customizes trigger to "Monthly, 1st at 9am" | Cron trigger saved | Trigger node shows "Monthly 9am" |
-| 4 | User clicks "Publish" | Workflow status → `active` | Toast: "Workflow active. Next run: July 1, 9:00 AM." |
-| 5 | Workflow runs on schedule | Execution log written, capabilities invoked | Execution dashboard shows "Running" → "Completed" |
-| 6 | User views execution log | Step-by-step trace fetched | Log drawer shows each node, input/output, latency |
+| Step | Action                                           | System Response                             | UI Change                                            |
+| ---- | ------------------------------------------------ | ------------------------------------------- | ---------------------------------------------------- |
+| 1    | User opens Workflows, clicks "Templates"         | Templates fetched from D1                   | Gallery of official + community templates            |
+| 2    | User clicks "Install" on "Revenue Recognition"   | Workflow definition copied to user's tenant | Editor opens with template pre-loaded                |
+| 3    | User customizes trigger to "Monthly, 1st at 9am" | Cron trigger saved                          | Trigger node shows "Monthly 9am"                     |
+| 4    | User clicks "Publish"                            | Workflow status → `active`                  | Toast: "Workflow active. Next run: July 1, 9:00 AM." |
+| 5    | Workflow runs on schedule                        | Execution log written, capabilities invoked | Execution dashboard shows "Running" → "Completed"    |
+| 6    | User views execution log                         | Step-by-step trace fetched                  | Log drawer shows each node, input/output, latency    |
 
 ---
 
@@ -3078,53 +3158,53 @@ interface TriggerConfigModalProps {
 
 #### Empty States
 
-| State | Visual Treatment |
-|-------|------------------|
-| **No workflows** | "No workflows yet. Create one from scratch or install a template." + CTA buttons |
-| **No templates** | "No templates available. Check back later." |
-| **No executions** | "This workflow hasn't run yet. Click 'Run Now' to test." |
-| **No AI proposals** | "The Twin is watching. When it spots a pattern, a proposal will appear here." |
+| State               | Visual Treatment                                                                 |
+| ------------------- | -------------------------------------------------------------------------------- |
+| **No workflows**    | "No workflows yet. Create one from scratch or install a template." + CTA buttons |
+| **No templates**    | "No templates available. Check back later."                                      |
+| **No executions**   | "This workflow hasn't run yet. Click 'Run Now' to test."                         |
+| **No AI proposals** | "The Twin is watching. When it spots a pattern, a proposal will appear here."    |
 
 #### Loading States
 
-| Component | Indicator |
-|-----------|-----------|
-| Editor | Skeleton nodes + "Loading workflow..." |
-| Gallery | Skeleton cards |
-| Dashboard | Skeleton table rows |
-| Execution | Real-time step progress + spinner |
-| Run | Inline button spinner + "Running..." |
+| Component | Indicator                              |
+| --------- | -------------------------------------- |
+| Editor    | Skeleton nodes + "Loading workflow..." |
+| Gallery   | Skeleton cards                         |
+| Dashboard | Skeleton table rows                    |
+| Execution | Real-time step progress + spinner      |
+| Run       | Inline button spinner + "Running..."   |
 
 #### Error States
 
-| Error | Visual Treatment | Recovery |
-|-------|------------------|----------|
-| **Workflow invalid** | Node red border + "Invalid configuration" tooltip | Fix properties, re-save. |
-| **Execution failed** | Status: red + error message in log. Toast: "Workflow failed at step 3." | View log, edit, rerun. |
-| **Trigger error** | "Invalid cron expression" inline. | Correct cron syntax. |
-| **Permission denied** | "You don't have permission to edit this workflow." | Fork or request access. |
+| Error                 | Visual Treatment                                                        | Recovery                 |
+| --------------------- | ----------------------------------------------------------------------- | ------------------------ |
+| **Workflow invalid**  | Node red border + "Invalid configuration" tooltip                       | Fix properties, re-save. |
+| **Execution failed**  | Status: red + error message in log. Toast: "Workflow failed at step 3." | View log, edit, rerun.   |
+| **Trigger error**     | "Invalid cron expression" inline.                                       | Correct cron syntax.     |
+| **Permission denied** | "You don't have permission to edit this workflow."                      | Fork or request access.  |
 
 ---
 
 ### 8.7 Accessibility
 
-| Requirement | Implementation |
-|-------------|----------------|
-| **Editor** | Same as Browser Automation canvas: `role` and `aria-label` on nodes. |
-| **Dashboard** | Table: `scope="col"` headers. Row actions: `aria-label`. |
-| **Triggers** | `aria-live="polite"` on cron preview. Slider: `aria-valuemin/max`. |
-| **Modals** | Focus trap. `Esc` closes. Return focus. |
-| **Notifications** | Toast: `aria-live="polite"`. AI banner: `aria-live="polite"`. |
+| Requirement       | Implementation                                                       |
+| ----------------- | -------------------------------------------------------------------- |
+| **Editor**        | Same as Browser Automation canvas: `role` and `aria-label` on nodes. |
+| **Dashboard**     | Table: `scope="col"` headers. Row actions: `aria-label`.             |
+| **Triggers**      | `aria-live="polite"` on cron preview. Slider: `aria-valuemin/max`.   |
+| **Modals**        | Focus trap. `Esc` closes. Return focus.                              |
+| **Notifications** | Toast: `aria-live="polite"`. AI banner: `aria-live="polite"`.        |
 
 ---
 
 ### 8.8 Responsive Behavior
 
-| Breakpoint | Behavior |
-|------------|----------|
-| **Desktop** | Full editor canvas + side panels. Gallery `3-col`. Dashboard full table. |
-| **Tablet** | Editor: properties panel as overlay. Gallery `2-col`. Dashboard scrollable. |
-| **Mobile** | Editor: read-only, view executions. Gallery `1-col`. Dashboard: card view. |
+| Breakpoint  | Behavior                                                                    |
+| ----------- | --------------------------------------------------------------------------- |
+| **Desktop** | Full editor canvas + side panels. Gallery `3-col`. Dashboard full table.    |
+| **Tablet**  | Editor: properties panel as overlay. Gallery `2-col`. Dashboard scrollable. |
+| **Mobile**  | Editor: read-only, view executions. Gallery `1-col`. Dashboard: card view.  |
 
 ---
 
@@ -3136,18 +3216,18 @@ interface TriggerConfigModalProps {
 // ============================================
 
 export type ProjectionType =
-  | 'sales'
-  | 'cs'
-  | 'finance'
-  | 'executive'
-  | 'architecture'
-  | 'operations'
-  | 'personal'
-  | 'developer';
+  | "sales"
+  | "cs"
+  | "finance"
+  | "executive"
+  | "architecture"
+  | "operations"
+  | "personal"
+  | "developer";
 
-export type Role = 'owner' | 'admin' | 'member' | 'viewer' | 'api' | 'tam' | 'account_success';
+export type Role = "owner" | "admin" | "member" | "viewer" | "api" | "tam" | "account_success";
 
-export type OodaPhase = 'observe' | 'orient' | 'decide' | 'act' | 'cross-phase';
+export type OodaPhase = "observe" | "orient" | "decide" | "act" | "cross-phase";
 
 export interface Entity360 {
   primaryEntity: {
@@ -3223,7 +3303,7 @@ export interface GovernanceStatus {
 
 export interface TwinInsight {
   id: string;
-  type: 'proposal' | 'context' | 'suggestion' | 'alert' | 'pattern';
+  type: "proposal" | "context" | "suggestion" | "alert" | "pattern";
   message: string;
   confidence: number;
   entityId?: string;
@@ -3234,8 +3314,8 @@ export interface TwinInsight {
 
 export interface MemoryRecord {
   id: string;
-  scope: 'personal' | 'work' | 'organization' | 'ai';
-  tier: 'active' | 'staging' | 'archived';
+  scope: "personal" | "work" | "organization" | "ai";
+  tier: "active" | "staging" | "archived";
   content: string;
   confidence: number;
   source: string;
@@ -3246,7 +3326,7 @@ export interface MemoryRecord {
 }
 
 export interface SearchResult {
-  type: 'entity' | 'capability' | 'memory' | 'knowledge' | 'command';
+  type: "entity" | "capability" | "memory" | "knowledge" | "command";
   id: string;
   title: string;
   subtitle: string;
@@ -3260,7 +3340,7 @@ export interface Command {
   id: string;
   label: string;
   shortcut?: string;
-  category: 'navigation' | 'action' | 'projection' | 'twin' | 'system';
+  category: "navigation" | "action" | "projection" | "twin" | "system";
   icon: string;
   action: () => void;
 }
@@ -3276,7 +3356,7 @@ export interface ChatSession {
 
 export interface ChatMessage {
   id: string;
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
   timestamp: Date;
   toolCalls?: ToolCallDisplay[];
@@ -3289,7 +3369,7 @@ export interface ChatMessage {
 export interface ToolCallDisplay {
   id: string;
   capability: string;
-  status: 'pending' | 'running' | 'success' | 'error';
+  status: "pending" | "running" | "success" | "error";
   input?: unknown;
   output?: unknown;
   latencyMs?: number;
@@ -3494,29 +3574,29 @@ module.exports = {
 
 ## Appendix C: Keyboard Shortcuts Reference
 
-| Shortcut | Action | Context |
-|----------|--------|---------|
-| `⌘K` / `Ctrl+K` | Open Command Palette | Global |
-| `⌘/` / `Ctrl+/` | Toggle Overlay | Global |
-| `1`–`8` | Switch Projection | Workbench |
-| `⌘E` / `Ctrl+E` | Focus Entity Explorer | Workbench |
-| `⌘F` / `Ctrl+F` | Focus Universal Search | Workbench |
-| `Esc` | Close modal / drawer / overlay | Global |
-| `?` | Show keyboard shortcuts help | Global |
-| `Shift+1`–`Shift+8` | Open projection in split view | Workbench |
-| `⌘Enter` / `Ctrl+Enter` | Send message | AI Home |
-| `Shift+Enter` | New line in message | AI Home |
-| `↑` (in empty input) | Recall last message | AI Home |
-| `⌘S` / `Ctrl+S` | Save workflow | Workflow Editor |
-| `⌘R` / `Ctrl+R` | Run workflow | Workflow Editor |
-| `Delete` / `Backspace` | Delete selected node | Canvas (Workflow/Automation) |
-| `Ctrl+Z` / `⌘Z` | Undo | Canvas |
-| `Ctrl+Shift+Z` / `⌘Shift+Z` | Redo | Canvas |
+| Shortcut                    | Action                         | Context                      |
+| --------------------------- | ------------------------------ | ---------------------------- |
+| `⌘K` / `Ctrl+K`             | Open Command Palette           | Global                       |
+| `⌘/` / `Ctrl+/`             | Toggle Overlay                 | Global                       |
+| `1`–`8`                     | Switch Projection              | Workbench                    |
+| `⌘E` / `Ctrl+E`             | Focus Entity Explorer          | Workbench                    |
+| `⌘F` / `Ctrl+F`             | Focus Universal Search         | Workbench                    |
+| `Esc`                       | Close modal / drawer / overlay | Global                       |
+| `?`                         | Show keyboard shortcuts help   | Global                       |
+| `Shift+1`–`Shift+8`         | Open projection in split view  | Workbench                    |
+| `⌘Enter` / `Ctrl+Enter`     | Send message                   | AI Home                      |
+| `Shift+Enter`               | New line in message            | AI Home                      |
+| `↑` (in empty input)        | Recall last message            | AI Home                      |
+| `⌘S` / `Ctrl+S`             | Save workflow                  | Workflow Editor              |
+| `⌘R` / `Ctrl+R`             | Run workflow                   | Workflow Editor              |
+| `Delete` / `Backspace`      | Delete selected node           | Canvas (Workflow/Automation) |
+| `Ctrl+Z` / `⌘Z`             | Undo                           | Canvas                       |
+| `Ctrl+Shift+Z` / `⌘Shift+Z` | Redo                           | Canvas                       |
 
 ---
 
 > **End of Document**
-> 
+>
 > This specification is the definitive product UI reference for the IntegrateWise Continuity Bridge. All frontend implementations should conform to the layouts, components, data flows, states, accessibility requirements, and responsive behaviors described herein.
-> 
+>
 > For questions or clarifications, contact the Product Design team.

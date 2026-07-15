@@ -1,6 +1,6 @@
 /**
  * @integratewise/sdk/memory — Memory & Context Management
- * 
+ *
  * Store, retrieve, and manage context across conversations and sessions.
  */
 

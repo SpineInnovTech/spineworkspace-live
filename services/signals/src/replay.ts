@@ -1,6 +1,6 @@
 /**
  * Replay engine — Historical signal replay with event sourcing
- * 
+ *
  * Enables complete system recovery by replaying signals from any point in time.
  */
 
@@ -46,12 +46,14 @@ export class ReplayEngine {
     const count = await this.countSignals(params);
 
     await this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT INTO replay_batches (
           id, tenant_id, signal_type, start_time, end_time,
           filter_json, status, total_count, started_by, started_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
       .bind(
         id,
         params.tenant_id,
@@ -99,9 +101,7 @@ export class ReplayEngine {
       signal_type: (result as any).signal_type,
       start_time: (result as any).start_time,
       end_time: (result as any).end_time,
-      filter: (result as any).filter_json
-        ? JSON.parse((result as any).filter_json)
-        : undefined,
+      filter: (result as any).filter_json ? JSON.parse((result as any).filter_json) : undefined,
       status: (result as any).status,
       progress_count: (result as any).progress_count,
       total_count: (result as any).total_count,
@@ -141,9 +141,7 @@ export class ReplayEngine {
 
         // Mark as replayed
         await this.db
-          .prepare(
-            "UPDATE signals SET replayed_from_id = ? WHERE id = ?"
-          )
+          .prepare("UPDATE signals SET replayed_from_id = ? WHERE id = ?")
           .bind(signal.id, replayedSignal.id)
           .run();
 
@@ -152,28 +150,26 @@ export class ReplayEngine {
 
         // Update progress
         await this.db
-          .prepare(
-            "UPDATE replay_batches SET progress_count = progress_count + 1 WHERE id = ?"
-          )
+          .prepare("UPDATE replay_batches SET progress_count = progress_count + 1 WHERE id = ?")
           .bind(batchId)
           .run();
       }
 
       // Mark as completed
       await this.db
-        .prepare(`
+        .prepare(
+          `
           UPDATE replay_batches
           SET status = ?, completed_at = ?, replayed_signal_ids = ?
           WHERE id = ?
-        `)
+        `
+        )
         .bind("completed", Date.now(), JSON.stringify(replayedIds), batchId)
         .run();
     } catch (err) {
       console.error("[signals] Replay error:", err);
       await this.db
-        .prepare(
-          "UPDATE replay_batches SET status = ?, error_message = ? WHERE id = ?"
-        )
+        .prepare("UPDATE replay_batches SET status = ?, error_message = ? WHERE id = ?")
         .bind("failed", String(err), batchId)
         .run();
       throw err;

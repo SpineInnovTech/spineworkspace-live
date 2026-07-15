@@ -51,9 +51,10 @@ export interface CompileWorkspaceCompositionInput {
   bootstrapNavigation: NavSection[];
 }
 
-function selectConfiguredNavigation(
-  input: CompileWorkspaceCompositionInput
-): { source: WorkspaceCompositionSource; navigation: NavSection[] } {
+function selectConfiguredNavigation(input: CompileWorkspaceCompositionInput): {
+  source: WorkspaceCompositionSource;
+  navigation: NavSection[];
+} {
   if (input.projectedNavigation.length > 0) {
     return { source: "projection", navigation: input.projectedNavigation };
   }

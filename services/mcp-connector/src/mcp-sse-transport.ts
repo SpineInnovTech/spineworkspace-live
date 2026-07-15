@@ -28,15 +28,13 @@ export function handleSseConnect(_request: Request, baseUrl: string): Response {
 
   // Create SSE response with initial endpoint event
   const encoder = new TextEncoder();
-  const body = encoder.encode(
-    `event: endpoint\ndata: ${messageEndpoint}\n\n`
-  );
+  const body = encoder.encode(`event: endpoint\ndata: ${messageEndpoint}\n\n`);
 
   return new Response(body, {
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      "Connection": "keep-alive",
+      Connection: "keep-alive",
       "Access-Control-Allow-Origin": "*",
       "X-Session-Id": sessionId,
     },
@@ -127,7 +125,7 @@ function sseResponse(message: JSONRPCMessage): Response {
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      "Connection": "keep-alive",
+      Connection: "keep-alive",
       "Access-Control-Allow-Origin": "*",
     },
   });

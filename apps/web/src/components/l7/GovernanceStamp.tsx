@@ -19,11 +19,16 @@ export function GovernanceStamp({ stamp }: { stamp: GovernanceStampData }) {
     <div className="governance-stamp">
       <h4>🔏 Governance Stamp</h4>
       <dl>
-        <dt>Decision ID</dt><dd>{stamp.decision_id}</dd>
-        <dt>Policy</dt><dd>{stamp.policy_id}</dd>
-        <dt>Approver</dt><dd>{stamp.approver}</dd>
-        <dt>Decided</dt><dd>{new Date(stamp.decided_at).toLocaleString()}</dd>
-        <dt>Audit ID</dt><dd>{stamp.audit_id}</dd>
+        <dt>Decision ID</dt>
+        <dd>{stamp.decision_id}</dd>
+        <dt>Policy</dt>
+        <dd>{stamp.policy_id}</dd>
+        <dt>Approver</dt>
+        <dd>{stamp.approver}</dd>
+        <dt>Decided</dt>
+        <dd>{new Date(stamp.decided_at).toLocaleString()}</dd>
+        <dt>Audit ID</dt>
+        <dd>{stamp.audit_id}</dd>
       </dl>
     </div>
   );

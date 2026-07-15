@@ -1,1 +1,1 @@
-export { ProactiveCapabilitiesSidebar } from './proactive-capabilities-sidebar';
+export { ProactiveCapabilitiesSidebar } from "./proactive-capabilities-sidebar";

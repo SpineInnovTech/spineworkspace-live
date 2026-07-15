@@ -267,16 +267,16 @@ The Workbench and the Twin are two parts of the same daily experience.
 
 IntegrateWise succeeds when the user spends less time:
 
-* finding information;
-* switching between tools;
-* reconstructing context;
-* remembering previous commitments;
-* repeating information to AI;
-* preparing repetitive work;
-* manually comparing systems;
-* copying updates between tools;
-* checking whether work was completed;
-* rebuilding yesterday's context.
+- finding information;
+- switching between tools;
+- reconstructing context;
+- remembering previous commitments;
+- repeating information to AI;
+- preparing repetitive work;
+- manually comparing systems;
+- copying updates between tools;
+- checking whether work was completed;
+- rebuilding yesterday's context.
 
 The product should not be measured by how many AI messages the user sends.
 
@@ -290,24 +290,24 @@ The user buys a simpler working day.
 
 The platform exists to make that experience dependable.
 
-| What the user expects | What IntegrateWise uses internally |
-| --- | --- |
-| My work is together | User Workbench |
-| I do not search five tools | Common Connected Surface |
-| It knows what I am working on | Active Context |
-| It remembers useful context | Memory |
-| It does not forget what happened | Adaptive Spine |
-| AI does not drift away from the work | Context and memory boundaries |
-| It finds the right information | Knowledge and Retrieval |
-| AI prepares the hard work | Twin |
-| I can give AI preparation work | Assign Your Twin |
-| It can use my connected tools | Capability Fabric |
-| It does not act behind my back | Governance |
-| I see exactly what will happen | ExecutionPlan |
-| I decide whether it happens | Approve Twin's Action |
-| The approved work gets done | Hermes and Runtime |
-| My tools remain updated | Sync |
-| Tomorrow starts with context | Continuity |
+| What the user expects                | What IntegrateWise uses internally |
+| ------------------------------------ | ---------------------------------- |
+| My work is together                  | User Workbench                     |
+| I do not search five tools           | Common Connected Surface           |
+| It knows what I am working on        | Active Context                     |
+| It remembers useful context          | Memory                             |
+| It does not forget what happened     | Adaptive Spine                     |
+| AI does not drift away from the work | Context and memory boundaries      |
+| It finds the right information       | Knowledge and Retrieval            |
+| AI prepares the hard work            | Twin                               |
+| I can give AI preparation work       | Assign Your Twin                   |
+| It can use my connected tools        | Capability Fabric                  |
+| It does not act behind my back       | Governance                         |
+| I see exactly what will happen       | ExecutionPlan                      |
+| I decide whether it happens          | Approve Twin's Action              |
+| The approved work gets done          | Hermes and Runtime                 |
+| My tools remain updated              | Sync                               |
+| Tomorrow starts with context         | Continuity                         |
 
 From this point forward, the specification defines the product and platform mechanisms used to keep these promises.
 
@@ -320,6 +320,7 @@ From this point forward, the specification defines the product and platform mech
 #### 9.1 Global Navigation
 
 The main navigation contains:
+
 1. Home
 2. My Work
 3. Contexts
@@ -373,6 +374,7 @@ Ranked work requiring attention. Each item includes title, context or entity, pr
 Meaningful operational changes rather than raw activity.
 
 Examples:
+
 - account health declined after unresolved tickets;
 - opportunity stage changed without forecast update;
 - project deadline moved;
@@ -439,6 +441,7 @@ Context name, context type, current status, owner, health or risk state, key ide
 #### 12.4 Context360 Tabs
 
 The canonical tab set includes:
+
 1. Overview
 2. Work
 3. Relationships
@@ -452,6 +455,7 @@ The canonical tab set includes:
 #### 12.5 Progressive Loading
 
 Context360 loads in order:
+
 1. identity and header
 2. key operational state
 3. current work
@@ -460,12 +464,12 @@ Context360 loads in order:
 6. knowledge and files
 7. Twin-generated interpretation
 
-| State | Target Response Time |
-| --- | --- |
-| Prepped context | Immediate perceived display |
-| Warm context | 200 ms for cached projection |
-| Cold context | 2–4 seconds with progressive loading |
-| AI enrichment | Asynchronous; never blocks core context |
+| State           | Target Response Time                    |
+| --------------- | --------------------------------------- |
+| Prepped context | Immediate perceived display             |
+| Warm context    | 200 ms for cached projection            |
+| Cold context    | 2–4 seconds with progressive loading    |
+| AI enrichment   | Asynchronous; never blocks core context |
 
 Every cached projection displays freshness metadata when relevant.
 
@@ -484,6 +488,7 @@ Title, participants, linked contexts, calendar source, agenda, previous commitme
 #### 13.3 Silent Preparation
 
 Twin prepares a meeting brief automatically when:
+
 - the meeting is approaching;
 - relevant context exists;
 - the user has access;
@@ -527,6 +532,7 @@ Needs My Approval, Submitted by Me, In Execution, Completed, Rejected, Failed, E
 #### 15.3 Approval Detail
 
 Every approval must show:
+
 - proposed action;
 - business purpose;
 - initiating user or Twin assignment;
@@ -620,6 +626,7 @@ Not every single event becomes canonical truth.
 Retrieve and interpret active continuity context.
 
 Twin answers using:
+
 - active Workbench context;
 - Spine state;
 - relationships;
@@ -634,6 +641,7 @@ Questions automatically inherit the active context unless the user explicitly ch
 #### 18.3 Decide — Assign Your Twin
 
 Delegate preparation:
+
 - investigate an issue;
 - compare alternatives;
 - prepare a meeting;
@@ -649,6 +657,7 @@ It does not automatically grant execution authority.
 #### 18.4 Act — Approve Twin's Action
 
 Before approval, the UI displays:
+
 - what will happen;
 - where it will happen;
 - which records will change;
@@ -659,6 +668,7 @@ Before approval, the UI displays:
 - execution-plan version.
 
 After approval, the UI displays:
+
 - execution progress;
 - provider responses;
 - partial completion;
@@ -686,6 +696,7 @@ The fourth button is **Approve Twin's Action**, not Run Twin, Execute, or Automa
 #### 19.2 Interruption Rules
 
 Twin interrupts only when at least one condition is met:
+
 - user impact is material;
 - the action is time-sensitive;
 - confidence and evidence are sufficient;
@@ -721,6 +732,7 @@ These are separate substrates.
 #### 21.1 Capability Rendering
 
 The Workbench renders actions based on:
+
 - provider capabilities;
 - active context;
 - user authority;
@@ -741,6 +753,7 @@ Denied, Cancelled, Partially Completed, Failed, Retry Available, Recovery Requir
 #### 21.3 Provider Transparency
 
 Users see exactly:
+
 - which provider is affected;
 - which account or connection is used;
 - what data will be sent;
@@ -772,6 +785,7 @@ Twin detects an unresolved commitment -> Twin prepares a follow-up draft -> Work
 Calendar event is observed -> Participants are linked to Spine contexts -> Recent updates are assembled -> Twin prepares a brief -> User opens meeting and reviews brief -> Post-meeting decisions and follow-ups are proposed for validation.
 
 The correct runtime chain is:
+
 1. User requests or initiates an operational change.
 2. Capability Fabric resolves the applicable CapabilityContract.
 3. Pre-Proposal Governance evaluates authority, scope, policy.
@@ -805,6 +819,7 @@ It compiles the effective runtime configuration from platform defaults, deployme
 #### 23.2 Authority
 
 Configuration Manager owns:
+
 - provider selection;
 - adapter selection;
 - binding references;
@@ -830,6 +845,7 @@ Platform Default -> Deployment Profile -> Environment Profile -> Tenant Config -
 Not every layer may override every field.
 
 Some fields are platform-only:
+
 - mandatory audit;
 - governance bypass prevention;
 - tenant isolation;
@@ -891,6 +907,7 @@ They do not share one generic integration contract.
 #### 25.1 Activation Bridge
 
 Compiles:
+
 - compiled tenant configuration;
 - connected ecosystem;
 - organization structure;
@@ -904,6 +921,7 @@ Compiles:
 Produces the Active Workspace Definition.
 
 Hydration phases:
+
 - Instant Hydration
 - Operational Hydration
 - Historical Hydration
@@ -913,6 +931,7 @@ Hydration phases:
 Delivers the active context bundle to the active runtime.
 
 Resolves:
+
 - user memory;
 - work memory;
 - organization memory;
@@ -974,6 +993,7 @@ Tools connect once to IntegrateWise.
 Canonical entities and governed context become reusable across every authorized Workbench, Twin, agent, and capability.
 
 Spine Networking understands:
+
 - source ownership;
 - canonical state;
 - consumer scope;
@@ -986,15 +1006,15 @@ Spine Networking understands:
 
 #### 27.1 Semantic planes
 
-| Semantic Plane | Responsibility | Physical Customer Zero Binding |
-| --- | --- | --- |
-| Adaptive Spine | canonical operational truth | D1 / Postgres |
-| Spine Cache | hot projections and hydration acceleration | KV |
-| Memory Fabric | Memory metadata and lifecycle | D1 + KV + Vectorize |
-| Knowledge | semantic retrieval representations | D1 metadata + R2 source + Vectorize |
-| Twin Runtime | session coordination and active runtime | Durable Object |
-| Blobs | large immutable or versioned artifacts | R2 |
-| Sync State | convergence progress | D1 + queues |
+| Semantic Plane | Responsibility                             | Physical Customer Zero Binding      |
+| -------------- | ------------------------------------------ | ----------------------------------- |
+| Adaptive Spine | canonical operational truth                | D1 / Postgres                       |
+| Spine Cache    | hot projections and hydration acceleration | KV                                  |
+| Memory Fabric  | Memory metadata and lifecycle              | D1 + KV + Vectorize                 |
+| Knowledge      | semantic retrieval representations         | D1 metadata + R2 source + Vectorize |
+| Twin Runtime   | session coordination and active runtime    | Durable Object                      |
+| Blobs          | large immutable or versioned artifacts     | R2                                  |
+| Sync State     | convergence progress                       | D1 + queues                         |
 
 #### 27.2 Laws
 
@@ -1043,6 +1063,7 @@ Twin Memory, Session Logs, Audit Logs, and Spine state remain separate.
 #### 28.2 Memory Record
 
 Each memory record contains:
+
 - memoryId
 - tenantId
 - scope
@@ -1076,6 +1097,7 @@ If an embedding model changes, re-embed from source truth.
 Vectorize is a retrieval primitive.
 
 Logical index families:
+
 - memory retrieval
 - knowledge retrieval
 - Spine semantic retrieval
@@ -1092,22 +1114,26 @@ Similarity score semantics differ by domain.
 #### 30.1 Two gates
 
 **Pre-Proposal Gate**
+
 - Authority
 - Scope
 - Policy
 
 Result:
+
 - ALLOW_PROCEED
 - REQUIRE_PRE_APPROVAL
 - DENY
 
 **Post-Proposal Gate**
+
 - Risk
 - Evidence
 - Confidence
 - Approval Requirement
 
 Result:
+
 - AUTO_APPROVE
 - REQUIRE_HUMAN_APPROVAL
 - DENY
@@ -1135,6 +1161,7 @@ A 0.99 confidence proposal for a consequential action can still require human ap
 **Approve Twin's Action approves an ExecutionPlan, not an AI message.**
 
 ExecutionPlan describes:
+
 - planId
 - tenantId
 - proposalId
@@ -1174,6 +1201,7 @@ Execution mode and synchronization mode are independent.
 Hermes is the execution coordinator.
 
 Hermes:
+
 1. RECEIVE the ExecutionPlan
 2. RESOLVE runtime binding
 3. VALIDATE schema and permissions
@@ -1183,6 +1211,7 @@ Hermes:
 7. REPORT telemetry and outcome events
 
 Hermes does not:
+
 - assemble continuity context;
 - make governance decisions;
 - write to Spine;
@@ -1231,6 +1260,7 @@ Work now. Converge by policy.
 Every governed execution produces an OutcomeEvent.
 
 The pipeline evaluates:
+
 - intent,
 - action,
 - evidence,
@@ -1302,6 +1332,7 @@ Each arrow is a transformation with ownership.
 Context proliferation is avoided.
 
 **Three canonical context contracts**:
+
 - SpineContext
 - WorkbenchComposition
 - ContinuityBundle

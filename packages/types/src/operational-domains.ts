@@ -1,6 +1,6 @@
 /**
  * Operational Domains: Functional lenses over the shared continuity platform.
- * 
+ *
  * Each domain defines:
  * 1. The functional category (Sales, CS, Finance, etc.)
  * 2. Which connectors feed it (Apollo, Freshsales, Gmail, Razorpay, etc.)
@@ -31,7 +31,7 @@ export const OperationalDomainSchema = z.object({
   ]),
   description: z.string(),
   icon: z.string(), // emoji or icon name
-  
+
   // Which connectors this domain activates
   active_connectors: z.array(
     z.object({
@@ -76,7 +76,7 @@ export type OperationalDomain = z.infer<typeof OperationalDomainSchema>;
 
 /**
  * SALES (WIN) Operational Domain for Customer Zero
- * 
+ *
  * This is the "find prospects → qualify → meet → close deal" motion.
  * It's the first motion we're optimizing for, driven by:
  * - Apollo (find + qualify prospects)
@@ -169,13 +169,7 @@ export const SALES_WIN_DOMAIN: OperationalDomain = {
       id: "qualify-lead",
       name: "Qualify Lead",
       triggers: ["user_opens_leads_page", "new_lead_created"],
-      requires_fields: [
-        "fit_score",
-        "icp_match",
-        "seniority",
-        "company_size",
-        "industry",
-      ],
+      requires_fields: ["fit_score", "icp_match", "seniority", "company_size", "industry"],
       consumes_signals: ["lead_score", "intent_topic"],
       produces_outcomes: ["lead_ranked", "lead_ready_to_call"],
     },
@@ -283,7 +277,7 @@ export const SALES_WIN_DOMAIN: OperationalDomain = {
 
 /**
  * CS (GROW) Operational Domain for Customer Zero
- * 
+ *
  * This is the "keep customers, expand their usage, increase lifetime value" motion.
  * It reuses Account, Opportunity (post-close, expansion deals), Ticket, and Health metrics.
  */
@@ -412,12 +406,7 @@ export const FINANCE_COLLECT_DOMAIN: OperationalDomain = {
       id: "prioritize-collections",
       name: "Prioritize Collections",
       triggers: ["on_schedule"],
-      requires_fields: [
-        "payment_status",
-        "days_overdue",
-        "account_health",
-        "payment_history",
-      ],
+      requires_fields: ["payment_status", "days_overdue", "account_health", "payment_history"],
       consumes_signals: ["collection_risk", "payment_delay_signal"],
       produces_outcomes: ["collection_priority_list", "collection_strategy"],
     },

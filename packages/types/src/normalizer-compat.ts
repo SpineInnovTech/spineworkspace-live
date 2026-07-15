@@ -47,17 +47,38 @@ export type { ResolvedAdaptiveSchema } from "./adaptive-schema";
 export interface SchemaAccessor {
   extractFields(schema: Record<string, any> | null, entityType: string): string[];
   filterEntityType(schema: Record<string, any> | null, entityType: string): boolean;
-  validateField(field: string, value: unknown): { field: string; error: string; severity: "warning" | "error" } | null;
-  resolveSchema(_tenantId: string, _department: string, _industry?: string | null): Promise<Record<string, any>>;
-  getCachedSchema(_tenantId: string, _department: string, _industry?: string | null): Promise<Record<string, any>>;
+  validateField(
+    field: string,
+    value: unknown
+  ): { field: string; error: string; severity: "warning" | "error" } | null;
+  resolveSchema(
+    _tenantId: string,
+    _department: string,
+    _industry?: string | null
+  ): Promise<Record<string, any>>;
+  getCachedSchema(
+    _tenantId: string,
+    _department: string,
+    _industry?: string | null
+  ): Promise<Record<string, any>>;
 }
 
 export function createSchemaAccessor(_opts: { KV_CACHE?: any }): SchemaAccessor {
   return {
-    extractFields() { return []; },
-    filterEntityType() { return true; },
-    validateField() { return null; },
-    async resolveSchema() { return {}; },
-    async getCachedSchema() { return {}; },
+    extractFields() {
+      return [];
+    },
+    filterEntityType() {
+      return true;
+    },
+    validateField() {
+      return null;
+    },
+    async resolveSchema() {
+      return {};
+    },
+    async getCachedSchema() {
+      return {};
+    },
   };
 }

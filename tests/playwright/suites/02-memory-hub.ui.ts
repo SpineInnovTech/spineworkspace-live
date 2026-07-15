@@ -29,7 +29,9 @@ test.describe("Memory Hub", () => {
 
   test("governance status is visible for pending items", async ({ page }) => {
     await page.click("[data-testid=tab-pending]");
-    await expect(page.locator("[data-testid=governance-badge]").first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("[data-testid=governance-badge]").first()).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test("visibility controls render", async ({ page }) => {

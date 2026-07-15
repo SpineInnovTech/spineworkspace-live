@@ -12,6 +12,7 @@
 ## Deployment Timeline
 
 ### Phase 1: Preparation (Complete ✓)
+
 - [x] Created canonical Next.js 15 application (apps/live)
 - [x] Built all 25+ pages and routes
 - [x] Integrated Clerk authentication
@@ -22,6 +23,7 @@
 - [x] All code committed to GitHub
 
 ### Phase 2: Deployment Configuration (Complete ✓)
+
 - [x] Created vercel.json with build configuration
 - [x] Set buildCommand to `pnpm --filter live build`
 - [x] Configured outputDirectory as `apps/live/.next`
@@ -29,6 +31,7 @@
 - [x] Triggered production deployment via `vercel deploy --prod`
 
 ### Phase 3: Build & Deploy (In Progress)
+
 - [~] Vercel building the application
 - [~] Installing dependencies (pnpm)
 - [~] Compiling TypeScript
@@ -43,6 +46,7 @@
 ## What's Being Deployed
 
 ### Application Structure
+
 ```
 apps/live/
 ├── app/
@@ -72,6 +76,7 @@ apps/live/
 ```
 
 ### Features Deployed
+
 - **Authentication**: Clerk with protected routes and middleware
 - **Onboarding**: 13-stage customer journey (Email → Ready)
 - **Dashboard**: Adaptive workspace with role-based views
@@ -82,6 +87,7 @@ apps/live/
 - **UI Components**: 30+ production-grade React components
 
 ### Technology Stack
+
 - **Runtime**: Node.js (Vercel serverless)
 - **Framework**: Next.js 15.5.20 (App Router, Server Components)
 - **React**: 19.2.6 + React DOM 19.2.6
@@ -96,6 +102,7 @@ apps/live/
 ## Deployment Configuration
 
 ### vercel.json
+
 ```json
 {
   "buildCommand": "pnpm --filter live build",
@@ -106,6 +113,7 @@ apps/live/
 ```
 
 ### Environment Variables Required
+
 ```
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY    = [Production Clerk Key]
 CLERK_SECRET_KEY                     = [Production Clerk Secret]
@@ -118,6 +126,7 @@ VERCEL_WEB_ANALYTICS_ID              = [Analytics ID]
 ## Build Metrics
 
 **Expected Build Time**: 5-8 minutes
+
 - Install dependencies: ~2 min
 - TypeScript compilation: ~1 min
 - Next.js build: ~2 min
@@ -125,6 +134,7 @@ VERCEL_WEB_ANALYTICS_ID              = [Analytics ID]
 - Vercel deployment: ~1 min
 
 **Build Output Size**: ~2.5-3MB (optimized)
+
 - Next.js runtime: ~500KB
 - React + React DOM: ~400KB
 - Application code: ~800KB
@@ -144,12 +154,14 @@ VERCEL_WEB_ANALYTICS_ID              = [Analytics ID]
 ## Post-Deployment Setup
 
 ### Immediate (5 minutes)
+
 1. [ ] Verify landing page loads: https://integratewise-live.vercel.app/landing
 2. [ ] Check login page: https://integratewise-live.vercel.app/login
 3. [ ] Verify signup redirect: https://integratewise-live.vercel.app/signup
 4. [ ] Test auth redirect: Visit root, should redirect to /landing
 
 ### Within 1 hour
+
 1. [ ] Configure Clerk production instance
    - Add allowed redirect URIs
    - Enable email verification
@@ -159,6 +171,7 @@ VERCEL_WEB_ANALYTICS_ID              = [Analytics ID]
 4. [ ] Test onboarding flow (manual walkthrough)
 
 ### Within 24 hours
+
 1. [ ] Configure custom domain (integratewise.com)
 2. [ ] Set up email notifications
 3. [ ] Enable security headers
@@ -170,18 +183,22 @@ VERCEL_WEB_ANALYTICS_ID              = [Analytics ID]
 ## Known Issues & Resolutions
 
 ### Issue: TypeScript unused imports
+
 **Status**: Fixed  
 **Resolution**: Disabled `noUnusedLocals` and `noUnusedParameters` in tsconfig.json
 
 ### Issue: React version mismatch
+
 **Status**: Fixed  
 **Resolution**: Updated to React 19.2.6 across all packages
 
 ### Issue: Monorepo build failures
+
 **Status**: Fixed  
 **Resolution**: Created vercel.json to build only apps/live instead of entire monorepo
 
 ### Issue: Clerk environment variables missing
+
 **Status**: Requires manual setup  
 **Resolution**: Add CLERK env vars in Vercel project settings after deployment
 
@@ -197,6 +214,7 @@ If deployment fails:
 4. Rerun `vercel deploy --prod`
 
 Previous stable version is available by:
+
 - Revert branch: `git reset --hard HEAD~1`
 - Redeploy: `vercel deploy --prod`
 
@@ -213,7 +231,7 @@ Previous stable version is available by:
 ✓ Integration manager UI renders  
 ✓ Schema discovery page loads  
 ✓ Workspace adaptive views working  
-✓ Response time < 200ms (p95)  
+✓ Response time < 200ms (p95)
 
 ---
 
@@ -252,7 +270,7 @@ Previous stable version is available by:
 **Dashboard**: https://vercel.com/consolidated/projects  
 **Logs**: Vercel → Project → Deployments → Recent build logs  
 **Alerts**: Configure in Vercel project settings  
-**Status Page**: https://www.vercelstatus.com  
+**Status Page**: https://www.vercelstatus.com
 
 ---
 

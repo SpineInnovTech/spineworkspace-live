@@ -170,7 +170,9 @@ function InterventionCard({
   // Approval has one canonical home: the contextual Twin control grammar below.
   // It must never appear as a generic card-level "Run" equivalent.
   const visibleActions = intervention.actions.filter((action) => action.verb !== "APPROVE");
-  const primary = visibleActions.find((action) => action.style !== "SECONDARY" && action.style !== "QUIET");
+  const primary = visibleActions.find(
+    (action) => action.style !== "SECONDARY" && action.style !== "QUIET"
+  );
   const secondary = visibleActions.find((action) => action.style === "SECONDARY");
 
   if (intervention.priority === "BACKGROUND") {
@@ -186,7 +188,10 @@ function InterventionCard({
     <article className="relative overflow-hidden rounded-2xl border border-border bg-card/80 p-4 shadow-[0_1px_0_rgba(12,12,12,0.04)]">
       <span className={`absolute inset-y-0 left-0 w-1 ${config.iconSurface}`} aria-hidden />
       <div className="flex items-start gap-3">
-        <span className={`mt-0.5 rounded-xl p-2 ${config.accent} ${config.iconSurface}`} aria-hidden>
+        <span
+          className={`mt-0.5 rounded-xl p-2 ${config.accent} ${config.iconSurface}`}
+          aria-hidden
+        >
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -200,11 +205,17 @@ function InterventionCard({
               </span>
             )}
           </div>
-          <h3 className="mt-1.5 text-sm font-semibold leading-5 text-foreground">{intervention.title}</h3>
-          <p className="mt-1 text-sm leading-5 text-muted-foreground text-pretty">{intervention.summary}</p>
+          <h3 className="mt-1.5 text-sm font-semibold leading-5 text-foreground">
+            {intervention.title}
+          </h3>
+          <p className="mt-1 text-sm leading-5 text-muted-foreground text-pretty">
+            {intervention.summary}
+          </p>
           <EvidenceLine intervention={intervention} />
           {intervention.uncertainty && (
-            <p className="mt-2 text-xs leading-5 text-muted-foreground">{intervention.uncertainty}</p>
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              {intervention.uncertainty}
+            </p>
           )}
           {onAction && (primary || secondary) && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -252,7 +263,11 @@ export function TwinInlineInterventions({
   return (
     <div className="space-y-3">
       {visibleInterventions.map((intervention) => (
-        <InterventionCard key={intervention.interventionId} intervention={intervention} onAction={onAction} />
+        <InterventionCard
+          key={intervention.interventionId}
+          intervention={intervention}
+          onAction={onAction}
+        />
       ))}
       {showCanonicalControls && (
         <CanonicalTwinControls

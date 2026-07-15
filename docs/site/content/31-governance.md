@@ -11,11 +11,13 @@ Governance uses two phases:
 ### Pre-Proposal Gate
 
 Evaluates:
+
 - authority
 - scope
 - policy
 
 Possible results:
+
 - ALLOW_PROCEED
 - REQUIRE_PRE_APPROVAL
 - DENY
@@ -25,12 +27,14 @@ A 0.99 confidence proposal with missing authority is still DENY.
 ### Post-Proposal Gate
 
 Evaluates:
+
 - risk
 - evidence
 - confidence
 - approval requirement
 
 Possible results:
+
 - AUTO_APPROVE
 - REQUIRE_HUMAN_APPROVAL
 - DENY
@@ -42,6 +46,7 @@ Confidence never grants authority. High confidence does not remove approval requ
 The Approval Center is the user-facing governance surface. Every proposed consequential action must flow through it.
 
 Approval records include:
+
 - proposed action
 - business purpose
 - initiating actor
@@ -55,6 +60,7 @@ Approval records include:
 - rollback or recovery availability
 
 Available decisions:
+
 - Approve
 - Reject
 - Request Changes
@@ -67,6 +73,7 @@ Available decisions:
 The user never approves an AI message. The user approves an ExecutionPlan.
 
 ExecutionPlan contains:
+
 - plan identity and tenant scope
 - proposal lineage
 - immutable plan version
@@ -89,6 +96,7 @@ After approval, the Workbench shows execution progress, provider responses, part
 ## Audit expectations
 
 Every consequential action must log:
+
 - actor
 - authority scope
 - policy validation result

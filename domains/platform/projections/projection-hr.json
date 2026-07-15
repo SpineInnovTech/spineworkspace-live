@@ -33,14 +33,7 @@
     },
     {
       "entity_type": "spine_teams",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "status",
-        "created_at",
-        "updated_at"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "status", "created_at", "updated_at"],
       "optional_columns": [
         "description",
         "team_type",
@@ -56,14 +49,7 @@
     },
     {
       "entity_type": "spine_organizations",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "status",
-        "created_at",
-        "updated_at"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "status", "created_at", "updated_at"],
       "optional_columns": [
         "industry",
         "region",
@@ -80,20 +66,8 @@
     },
     {
       "entity_type": "spine_workspaces",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "status",
-        "created_at",
-        "updated_at"
-      ],
-      "optional_columns": [
-        "description",
-        "workspace_type",
-        "owner_id",
-        "parent_workspace_id"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "status", "created_at", "updated_at"],
+      "optional_columns": ["description", "workspace_type", "owner_id", "parent_workspace_id"],
       "default_filters": {
         "status": "active",
         "tenant_id": "${tenant_id}"
@@ -101,14 +75,7 @@
     },
     {
       "entity_type": "spine_projects",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "status",
-        "created_at",
-        "updated_at"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "status", "created_at", "updated_at"],
       "optional_columns": [
         "description",
         "start_date",
@@ -125,14 +92,7 @@
     },
     {
       "entity_type": "spine_objectives",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "status",
-        "created_at",
-        "updated_at"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "status", "created_at", "updated_at"],
       "optional_columns": [
         "description",
         "objective_type",
@@ -149,14 +109,7 @@
     },
     {
       "entity_type": "spine_capabilities",
-      "required_columns": [
-        "id",
-        "tenant_id",
-        "name",
-        "status",
-        "created_at",
-        "updated_at"
-      ],
+      "required_columns": ["id", "tenant_id", "name", "status", "created_at", "updated_at"],
       "optional_columns": [
         "description",
         "capability_type",
@@ -211,13 +164,7 @@
         "generated_at",
         "created_at"
       ],
-      "optional_columns": [
-        "skill_category",
-        "verified_by",
-        "source",
-        "valid_from",
-        "valid_until"
-      ],
+      "optional_columns": ["skill_category", "verified_by", "source", "valid_from", "valid_until"],
       "default_filters": {
         "entity_type": "spine_persons",
         "tenant_id": "${tenant_id}"

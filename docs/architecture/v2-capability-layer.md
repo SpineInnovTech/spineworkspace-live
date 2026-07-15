@@ -4,7 +4,7 @@
 **Status:** STAGE 1/2 DEEP-DIVE — PRODUCTION SPECIFICATION  
 **Version:** 2.0.0-DRAFT  
 **Date:** 2026-07-02  
-**Supersedes:** v1.0.1-FINAL §6 (Tier 3), §7 (Layers 9–11), §12 (AI/Twin/Reasoning)  
+**Supersedes:** v1.0.1-FINAL §6 (Tier 3), §7 (Layers 9–11), §12 (AI/Twin/Reasoning)
 
 ---
 
@@ -40,15 +40,15 @@
 
 The Capability Layer exposes five canonical primitives to all consumers:
 
-| Primitive | Contract | Runtime |
-|---|---|---|
-| **Identity** | `whoami` — JWT claims, tenant, org, role | `gateway` → `tenants` |
-| **Discovery** | `GET /api/v1/discovery` — what exists, what can I do | `gateway` → `agent-registry` + `intelligence` |
-| **Projections** | L1–L4 capability tiers — persona-specific views | `l2`, `store`, `intelligence` |
-| **Capabilities** | Named business actions with typed schemas | `capability-registry` → `hermes` → `act` / `workflow` |
-| **Events** | Signal, Proposal, Approval, Outcome, Stream | `hermes` + `mcp-connector` + `telemetry` |
+| Primitive        | Contract                                             | Runtime                                               |
+| ---------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| **Identity**     | `whoami` — JWT claims, tenant, org, role             | `gateway` → `tenants`                                 |
+| **Discovery**    | `GET /api/v1/discovery` — what exists, what can I do | `gateway` → `agent-registry` + `intelligence`         |
+| **Projections**  | L1–L4 capability tiers — persona-specific views      | `l2`, `store`, `intelligence`                         |
+| **Capabilities** | Named business actions with typed schemas            | `capability-registry` → `hermes` → `act` / `workflow` |
+| **Events**       | Signal, Proposal, Approval, Outcome, Stream          | `hermes` + `mcp-connector` + `telemetry`              |
 
-**The Twin is AMBIENT.** It is not a separate service that consumers call. It is the persistent reasoning substrate that lives *inside* the Capability Runtime, accessible via the `twin-orchestrator` Durable Object, surfaced through capabilities like `twin/propose` and `insights`. Consumers never interact with `twin-orchestrator` directly — they invoke capabilities that *use* the Twin.
+**The Twin is AMBIENT.** It is not a separate service that consumers call. It is the persistent reasoning substrate that lives _inside_ the Capability Runtime, accessible via the `twin-orchestrator` Durable Object, surfaced through capabilities like `twin/propose` and `insights`. Consumers never interact with `twin-orchestrator` directly — they invoke capabilities that _use_ the Twin.
 
 ---
 
@@ -66,41 +66,41 @@ The Capability Registry is the **single source of truth** for every named action
 import { sqliteTable, text, integer, real, blob } from "drizzle-orm/sqlite-core";
 
 export const capabilityRegistry = sqliteTable("capability_registry", {
-  id: text("id").primaryKey(),           // capability URI: "salesforce.opportunity.update"
-  tenantId: text("tenant_id").notNull(),   // NULLABLE for platform-level capabilities
-  namespace: text("namespace").notNull(),  // "salesforce", "twin", "platform"
-  name: text("name").notNull(),            // "opportunity.update"
-  displayName: text("display_name"),       // "Update Opportunity"
+  id: text("id").primaryKey(), // capability URI: "salesforce.opportunity.update"
+  tenantId: text("tenant_id").notNull(), // NULLABLE for platform-level capabilities
+  namespace: text("namespace").notNull(), // "salesforce", "twin", "platform"
+  name: text("name").notNull(), // "opportunity.update"
+  displayName: text("display_name"), // "Update Opportunity"
   description: text("description"),
   version: text("version").notNull().default("1.0.0"),
-  
+
   // OODA phase classification
   oodaPhase: text("ooda_phase", {
-    enum: ["observe", "orient", "decide", "act", "cross-phase"]
+    enum: ["observe", "orient", "decide", "act", "cross-phase"],
   }).notNull(),
-  
+
   // Execution routing
   runtime: text("runtime", {
-    enum: ["agent", "pipeline", "workflow", "mcp", "direct"]
+    enum: ["agent", "pipeline", "workflow", "mcp", "direct"],
   }).notNull(),
-  
+
   // Routing target
   serviceBinding: text("service_binding").notNull(),
-  handler: text("handler").notNull(),       // "execute", "propose", "sync", "invoke"
-  
+  handler: text("handler").notNull(), // "execute", "propose", "sync", "invoke"
+
   // Schema references
-  inputSchema: text("input_schema"),        // JSON Schema URI
-  outputSchema: text("output_schema"),      // JSON Schema URI
-  
+  inputSchema: text("input_schema"), // JSON Schema URI
+  outputSchema: text("output_schema"), // JSON Schema URI
+
   // Governance
   requiresApproval: integer("requires_approval", { mode: "boolean" }).default(false),
   minConfidence: real("min_confidence").default(0.7),
   autoApproveThreshold: real("auto_approve_threshold").default(0.85),
-  
+
   // Authorization
-  requiredRoles: text("required_roles"),    // JSON array of RBAC role IDs
-  requiredScopes: text("required_scopes"),  // JSON array: ["read", "write", "admin"]
-  
+  requiredRoles: text("required_roles"), // JSON array of RBAC role IDs
+  requiredScopes: text("required_scopes"), // JSON array: ["read", "write", "admin"]
+
   // Metadata
   isActive: integer("is_active", { mode: "boolean" }).default(true),
   isDeprecated: integer("is_deprecated", { mode: "boolean" }).default(false),
@@ -111,15 +111,15 @@ export const capabilityRegistry = sqliteTable("capability_registry", {
 
 // Platform SDK Contract table — shared across all SDK clients
 export const platformContracts = sqliteTable("platform_contracts", {
-  id: text("id").primaryKey(),              // contract URI
+  id: text("id").primaryKey(), // contract URI
   capabilityId: text("capability_id").references(() => capabilityRegistry.id),
   contractType: text("contract_type", {
-    enum: ["request", "response", "event", "error", "schema"]
+    enum: ["request", "response", "event", "error", "schema"],
   }).notNull(),
-  schema: blob("schema", { mode: "json" }).notNull(),  // JSON Schema
+  schema: blob("schema", { mode: "json" }).notNull(), // JSON Schema
   version: text("version").notNull(),
   isBreaking: integer("is_breaking", { mode: "boolean" }).default(false),
-  migrationPath: text("migration_path"),     // URI to migration guide
+  migrationPath: text("migration_path"), // URI to migration guide
 });
 ```
 
@@ -133,6 +133,7 @@ name       := <resource> "." <action>
 ```
 
 **Examples:**
+
 - `salesforce.opportunity.update` — Provider capability, Act phase
 - `twin.propose` — Twin reasoning capability, Decide phase
 - `platform.discovery` — Platform capability, Observe phase
@@ -149,19 +150,19 @@ interface CapabilityRegistryAPI {
    * Writes to D1, invalidates KV cache.
    */
   register(capability: CapabilityRegistration): Promise<RegistrationResult>;
-  
+
   /**
    * Resolve a capability URI to its runtime configuration.
    * Hot path — reads from KV cache first, D1 fallback.
    */
   resolve(capabilityUri: string, tenantId: string): Promise<ResolvedCapability>;
-  
+
   /**
    * List capabilities filtered by tenant, role, OODA phase, runtime.
    * Powers Discovery endpoint.
    */
   list(filters: CapabilityFilter): Promise<CapabilityList>;
-  
+
   /**
    * Validate a capability invocation against its schema and permissions.
    */
@@ -171,7 +172,7 @@ interface CapabilityRegistryAPI {
     callerRole: string,
     payload: unknown
   ): Promise<ValidationResult>;
-  
+
   /**
    * Deprecate a capability. Marks as deprecated, schedules removal.
    */
@@ -179,12 +180,12 @@ interface CapabilityRegistryAPI {
 }
 
 interface CapabilityRegistration {
-  id: string;              // capability URI
+  id: string; // capability URI
   namespace: string;
   name: string;
   oodaPhase: OodaPhase;
   runtime: RuntimeType;
-  serviceBinding: string;   // e.g., "ACT", "WORKFLOW", "IW_AGENT_RUNTIME"
+  serviceBinding: string; // e.g., "ACT", "WORKFLOW", "IW_AGENT_RUNTIME"
   handler: string;
   inputSchema: JsonSchema;
   outputSchema: JsonSchema;
@@ -198,18 +199,18 @@ interface CapabilityRegistration {
 interface ResolvedCapability {
   capability: typeof capabilityRegistry.$inferSelect;
   contract: PlatformContract;
-  route: ServiceRoute;      // Which binding + handler to call
+  route: ServiceRoute; // Which binding + handler to call
   cacheHit: boolean;
 }
 ```
 
 ### 2.5 Registry Caching Strategy
 
-| Tier | TTL | Source | Invalidation |
-|---|---|---|---|
-| **KV Cache** | 5 min | `agent-registry` writes to KV on registration | Service deploy, manual registry update |
-| **D1** | Persistent | Source of truth | Never directly by runtime |
-| **Service Binding Memo** | 30 sec | `gateway` memoizes binding resolution per tenant | TTL expiry |
+| Tier                     | TTL        | Source                                           | Invalidation                           |
+| ------------------------ | ---------- | ------------------------------------------------ | -------------------------------------- |
+| **KV Cache**             | 5 min      | `agent-registry` writes to KV on registration    | Service deploy, manual registry update |
+| **D1**                   | Persistent | Source of truth                                  | Never directly by runtime              |
+| **Service Binding Memo** | 30 sec     | `gateway` memoizes binding resolution per tenant | TTL expiry                             |
 
 ---
 
@@ -233,25 +234,18 @@ export class PlatformSDK {
   constructor(private client: CapabilityClient) {}
 
   // ── Observe Phase Capabilities ──
-  
+
   async discover(tenantId: string): Promise<DiscoveryResponse> {
     return this.client.invoke("platform.discovery", tenantId, {});
   }
 
-  async querySignals(
-    tenantId: string,
-    filter: SignalFilter
-  ): Promise<SignalStream> {
+  async querySignals(tenantId: string, filter: SignalFilter): Promise<SignalStream> {
     return this.client.invoke("platform.signals.query", tenantId, filter);
   }
 
   // ── Orient Phase Capabilities ──
 
-  async getEntity360(
-    tenantId: string,
-    entityType: string,
-    entityId: string
-  ): Promise<Entity360> {
+  async getEntity360(tenantId: string, entityType: string, entityId: string): Promise<Entity360> {
     return this.client.invoke("platform.entity360.get", tenantId, {
       entityType,
       entityId,
@@ -267,11 +261,7 @@ export class PlatformSDK {
 
   // ── Decide Phase Capabilities ──
 
-  async twinPropose(
-    tenantId: string,
-    userId: string,
-    prompt: string
-  ): Promise<Proposal> {
+  async twinPropose(tenantId: string, userId: string, prompt: string): Promise<Proposal> {
     return this.client.invoke("twin.propose", tenantId, {
       userId,
       prompt,
@@ -279,11 +269,7 @@ export class PlatformSDK {
     });
   }
 
-  async twinAnalyze(
-    tenantId: string,
-    entityType: string,
-    entityId: string
-  ): Promise<Analysis> {
+  async twinAnalyze(tenantId: string, entityType: string, entityId: string): Promise<Analysis> {
     return this.client.invoke("twin.analyze", tenantId, {
       entityType,
       entityId,
@@ -334,28 +320,28 @@ export class PlatformSDK {
 export interface CapabilityInvocation {
   /** Capability URI being invoked */
   capability: string;
-  
+
   /** Tenant scope — extracted from JWT claim, never from client payload */
   tenantId: string;
-  
+
   /** User scope — extracted from JWT sub claim */
   userId: string;
-  
+
   /** Caller role — from JWT rbac claim */
   role: string;
-  
+
   /** Correlation ID for distributed tracing */
   correlationId: string;
-  
+
   /** JWT scope array */
   scopes: string[];
-  
+
   /** The actual payload — validated against capability.inputSchema */
   payload: unknown;
-  
+
   /** Context assembly hints — passed to intelligence service */
   contextHints?: ContextHint[];
-  
+
   /** Requested OODA phase — used for routing and telemetry */
   oodaPhase: OodaPhase;
 }
@@ -364,19 +350,19 @@ export interface CapabilityResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: CapabilityError;
-  
+
   /** Confidence score — populated by Decide-phase capabilities */
   confidence?: number;
-  
+
   /** Governance state — for capabilities requiring approval */
   governance?: GovernanceState;
-  
+
   /** Telemetry metadata */
   meta: ResponseMeta;
 }
 
 export interface CapabilityError {
-  code: string;           // "CAPABILITY_NOT_FOUND" | "VALIDATION_FAILED" | "GOVERNANCE_DENIED" | ...
+  code: string; // "CAPABILITY_NOT_FOUND" | "VALIDATION_FAILED" | "GOVERNANCE_DENIED" | ...
   message: string;
   details?: Record<string, unknown>;
   retryable: boolean;
@@ -439,46 +425,46 @@ Context Assembly is the **Orient phase engine**. It gathers Entity360, Memory, K
 export interface AssembledContext {
   /** The entity at the center of this context window */
   entity360: Entity360;
-  
+
   /** Relevant memory entries — active tier, ranked by recency + relevance */
   memory: MemoryEntry[];
-  
+
   /** Knowledge base hits — RAG results from Vectorize + AI Search */
   knowledge: KnowledgeHit[];
-  
+
   /** Available tools/capabilities for this tenant + role */
   tools: ToolCatalog;
-  
+
   /** Evidence — audit trail, past decisions, lineage */
   evidence: Evidence[];
-  
+
   /** Relationship graph — connected entities within 2 hops */
   relationships: Relationship[];
-  
+
   /** Assembled prompt — ready for LLM consumption */
   prompt: StructuredPrompt;
-  
+
   /** Metadata about the assembly process */
   assemblyMeta: AssemblyMeta;
 }
 
 export interface Entity360 {
-  id: string;                    // SSOC stable UUID
-  type: string;                  // "account", "contact", "opportunity", ...
+  id: string; // SSOC stable UUID
+  type: string; // "account", "contact", "opportunity", ...
   tenantId: string;
-  
+
   /** Canonical properties from Spine */
   properties: Record<string, unknown>;
-  
+
   /** Computed traits from Normalizer */
   traits: EntityTrait[];
-  
+
   /** Temporal context — when this entity was created, updated, last seen */
   timeline: EntityTimeline;
-  
+
   /** Projection data — L1/L2 lens overlays */
   projections: ProjectionData;
-  
+
   /** Source-of-truth provenance */
   provenance: Provenance[];
 }
@@ -488,29 +474,29 @@ export interface MemoryEntry {
   scope: "Personal" | "Work" | "Organization" | "AI";
   tier: "active" | "staging" | "archived";
   content: string;
-  confidence: number;            // TriageBot score
-  source: string;                // Which service created this memory
+  confidence: number; // TriageBot score
+  source: string; // Which service created this memory
   createdAt: Date;
   accessedAt: Date;
-  reinforcementCount: number;    // How many times this memory was reinforced
+  reinforcementCount: number; // How many times this memory was reinforced
 }
 
 export interface KnowledgeHit {
   id: string;
-  source: string;                // Document name, URL, or KB entry
+  source: string; // Document name, URL, or KB entry
   content: string;
-  embeddingScore: number;        // Vectorize cosine similarity
-  semanticScore: number;         // AI Search relevance
-  chunkIndex: number;            // Which chunk of the document
+  embeddingScore: number; // Vectorize cosine similarity
+  semanticScore: number; // AI Search relevance
+  chunkIndex: number; // Which chunk of the document
 }
 
 export interface ToolCatalog {
   /** Capabilities available to this tenant + role + context */
   capabilities: ResolvedCapability[];
-  
+
   /** Tool schemas for LLM function calling */
   schemas: Record<string, JsonSchema>;
-  
+
   /** Tool descriptions for prompt injection */
   descriptions: ToolDescription[];
 }
@@ -518,26 +504,26 @@ export interface ToolCatalog {
 export interface StructuredPrompt {
   /** System prompt — platform identity, constraints, safety rules */
   system: string;
-  
+
   /** Context window — the assembled Entity360 + Memory + Knowledge */
   context: string;
-  
+
   /** Available tools — formatted for the specific LLM provider */
   tools: string;
-  
+
   /** The user's actual request */
   user: string;
-  
+
   /** Total token count estimate */
   estimatedTokens: number;
-  
+
   /** Model that will consume this prompt */
   targetModel: string;
 }
 
 export interface AssemblyMeta {
   correlationId: string;
-  stagesCompleted: string[];     // ["resolve", "fetch", "assemble", "optimize"]
+  stagesCompleted: string[]; // ["resolve", "fetch", "assemble", "optimize"]
   durationMs: number;
   sourcesQueried: number;
   memoryEntriesScanned: number;
@@ -558,55 +544,44 @@ export interface ContextAssemblyEngine {
    * This is the hot path for every Twin proposal and every Act execution.
    */
   assemble(request: ContextAssemblyRequest): Promise<AssembledContext>;
-  
+
   /**
    * Lightweight entity resolution — SSOC lookup only.
    * Used by Observe-phase handlers that don't need full context.
    */
-  resolveEntity(
-    tenantId: string,
-    entityType: string,
-    entityId: string
-  ): Promise<Entity360 | null>;
-  
+  resolveEntity(tenantId: string, entityType: string, entityId: string): Promise<Entity360 | null>;
+
   /**
    * Memory-only retrieval — used by continuity service for decay decisions.
    */
-  queryMemory(
-    tenantId: string,
-    query: MemoryQuery
-  ): Promise<MemoryEntry[]>;
-  
+  queryMemory(tenantId: string, query: MemoryQuery): Promise<MemoryEntry[]>;
+
   /**
    * Tool catalog assembly — used by MCP /tools endpoint.
    */
-  assembleToolCatalog(
-    tenantId: string,
-    role: string,
-    scopes: string[]
-  ): Promise<ToolCatalog>;
+  assembleToolCatalog(tenantId: string, role: string, scopes: string[]): Promise<ToolCatalog>;
 }
 
 export interface ContextAssemblyRequest {
   tenantId: string;
   userId: string;
   correlationId: string;
-  
+
   /** The primary entity being operated on */
   primaryEntity?: {
     type: string;
     id: string;
   };
-  
+
   /** The user's natural language request (for Twin reasoning) */
   naturalLanguage?: string;
-  
+
   /** Explicit context hints from the caller */
   hints?: ContextHint[];
-  
+
   /** Maximum tokens for the assembled context */
   maxTokens?: number;
-  
+
   /** Which OODA phase is requesting context — affects depth */
   forPhase: OodaPhase;
 }
@@ -614,7 +589,7 @@ export interface ContextAssemblyRequest {
 export interface ContextHint {
   type: "include_memory" | "include_knowledge" | "focus_entity" | "time_range" | "lens";
   value: string | Record<string, unknown>;
-  priority: number;  // 0.0–1.0, higher = more important
+  priority: number; // 0.0–1.0, higher = more important
 }
 ```
 
@@ -677,12 +652,12 @@ OODA runs **across** the Capability Layer (Layer 3) and the Continuity Layer (La
 
 ### 5.2 Phase-to-Service Matrix
 
-| OODA Phase | Primary Services | Capability Runtime | Data Layer | Speed Target |
-|---|---|---|---|---|
-| **Observe** | `webhook-ingress`, `connector-sync`, `folder-watcher`, `mcp-connector` (inbound) | Event ingestion only | Spine read (Entity360 for routing) | ms–min |
-| **Orient** | `intelligence`, `knowledge`, `continuity`, `normalizer` | Context Assembly engine | D1 + Vectorize + KV + AI Search | <2s normalizer p99, <10ms cache hit |
-| **Decide** | `twin-orchestrator`, `think`, `govern` | Proposal generation + confidence scoring | OpenRouter API, KV model config | 1–2s simple, 5–10s complex |
-| **Act** | `hermes`, `workflow`, `act`, `iw-agent-runtime` | Execution routing + adapter dispatch | Durable Objects, Queues, external APIs | 500ms–2s (external API) |
+| OODA Phase  | Primary Services                                                                 | Capability Runtime                       | Data Layer                             | Speed Target                        |
+| ----------- | -------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------- | ----------------------------------- |
+| **Observe** | `webhook-ingress`, `connector-sync`, `folder-watcher`, `mcp-connector` (inbound) | Event ingestion only                     | Spine read (Entity360 for routing)     | ms–min                              |
+| **Orient**  | `intelligence`, `knowledge`, `continuity`, `normalizer`                          | Context Assembly engine                  | D1 + Vectorize + KV + AI Search        | <2s normalizer p99, <10ms cache hit |
+| **Decide**  | `twin-orchestrator`, `think`, `govern`                                           | Proposal generation + confidence scoring | OpenRouter API, KV model config        | 1–2s simple, 5–10s complex          |
+| **Act**     | `hermes`, `workflow`, `act`, `iw-agent-runtime`                                  | Execution routing + adapter dispatch     | Durable Objects, Queues, external APIs | 500ms–2s (external API)             |
 
 ### 5.3 Phase-to-Queue Mapping
 
@@ -696,19 +671,19 @@ OODA runs **across** the Capability Layer (Layer 3) and the Continuity Layer (La
 export const QUEUES = {
   // Observe → Orient handoff
   OBSERVE_QUEUE: "iw-observe-queue",
-  
+
   // Orient → Decide handoff (context assembly complete, ready for reasoning)
   ORIENT_QUEUE: "iw-orient-queue",
-  
+
   // Decide → Act handoff (proposal approved or auto-approved)
   ACT_QUEUE: "iw-act-queue",
-  
+
   // Act → Continuity handoff (execution result, writeback pending)
   PIPELINE_QUEUE: "iw-pipeline-queue",
-  
+
   // Governance review queue (0.70–0.85 proposals awaiting HITL)
   GOVERNANCE_QUEUE: "iw-governance-queue",
-  
+
   // Cross-cutting: telemetry, audit, memory triage
   TELEMETRY_QUEUE: "iw-telemetry-queue",
   MEMORY_TRIAGE_QUEUE: "iw-memory-triage-queue",
@@ -782,11 +757,8 @@ export class CapabilityRouter {
   private contextAssembly: ContextAssemblyEngine;
   private governance: GovernanceGate;
   private telemetry: TelemetryCollector;
-  
-  constructor(
-    state: DurableObjectState,
-    env: Env
-  ) {
+
+  constructor(state: DurableObjectState, env: Env) {
     this.registry = new CachedRegistry(env);
     this.contextAssembly = new ContextAssemblyClient(env.INTELLIGENCE);
     this.governance = new GovernanceGate(env.GOVERN);
@@ -799,18 +771,18 @@ export class CapabilityRouter {
    */
   async route(invocation: CapabilityInvocation): Promise<CapabilityResponse> {
     const start = Date.now();
-    
+
     try {
       // 1. RESOLVE — capability URI → runtime config
-      const resolved = await this.registry.resolve(
-        invocation.capability,
-        invocation.tenantId
-      );
-      
+      const resolved = await this.registry.resolve(invocation.capability, invocation.tenantId);
+
       if (!resolved) {
-        return this.error("CAPABILITY_NOT_FOUND", `No capability registered for ${invocation.capability}`);
+        return this.error(
+          "CAPABILITY_NOT_FOUND",
+          `No capability registered for ${invocation.capability}`
+        );
       }
-      
+
       // 2. VALIDATE — schema + permissions
       const validation = await this.registry.validate(
         invocation.capability,
@@ -818,11 +790,11 @@ export class CapabilityRouter {
         invocation.role,
         invocation.payload
       );
-      
+
       if (!validation.valid) {
         return this.error("VALIDATION_FAILED", validation.errors.join("; "));
       }
-      
+
       // 3. GOVERNANCE PRE-CHECK — block before expensive operations
       if (resolved.capability.requiresApproval) {
         const preCheck = await this.governance.preCheck(invocation);
@@ -830,7 +802,7 @@ export class CapabilityRouter {
           return this.error("GOVERNANCE_DENIED", "This capability requires explicit approval");
         }
       }
-      
+
       // 4. CONTEXT ASSEMBLY (for Orient+ phases)
       let context: AssembledContext | undefined;
       if (["orient", "decide", "act", "cross-phase"].includes(resolved.capability.oodaPhase)) {
@@ -842,10 +814,10 @@ export class CapabilityRouter {
           hints: invocation.contextHints,
         });
       }
-      
+
       // 5. EXECUTE — route to the appropriate runtime
       const result = await this.execute(resolved, invocation, context);
-      
+
       // 6. POST-EXECUTION GOVERNANCE (for Decide phase)
       if (resolved.capability.oodaPhase === "decide" && result.confidence !== undefined) {
         const governanceResult = await this.governance.evaluate({
@@ -855,15 +827,15 @@ export class CapabilityRouter {
           confidence: result.confidence,
           proposal: result.data,
         });
-        
+
         result.governance = governanceResult;
-        
+
         // Auto-approve or queue for review
         if (governanceResult.action === "queue") {
           await this.enqueueGovernanceReview(invocation, result);
         }
       }
-      
+
       // 7. TELEMETRY
       await this.telemetry.record({
         correlationId: invocation.correlationId,
@@ -874,7 +846,7 @@ export class CapabilityRouter {
         oodaPhase: resolved.capability.oodaPhase,
         runtime: resolved.capability.runtime,
       });
-      
+
       return {
         success: true,
         data: result.data,
@@ -888,7 +860,6 @@ export class CapabilityRouter {
           oodaPhase: resolved.capability.oodaPhase,
         },
       };
-      
     } catch (err) {
       await this.telemetry.record({
         correlationId: invocation.correlationId,
@@ -898,7 +869,7 @@ export class CapabilityRouter {
         success: false,
         error: err instanceof Error ? err.message : String(err),
       });
-      
+
       return this.error("EXECUTION_ERROR", err instanceof Error ? err.message : String(err));
     }
   }
@@ -918,28 +889,28 @@ export class CapabilityRouter {
       _userId: invocation.userId,
       _correlationId: invocation.correlationId,
     };
-    
+
     switch (resolved.capability.runtime) {
       case "direct":
         // Direct execution via service binding (synchronous, <100ms)
         return this.executeDirect(resolved, enrichedPayload);
-        
+
       case "agent":
         // Agent runtime — MCP-compliant AI agent execution
         return this.executeAgent(resolved, enrichedPayload);
-        
+
       case "pipeline":
         // Pipeline execution — enqueues to PIPELINE_QUEUE
         return this.executePipeline(resolved, enrichedPayload);
-        
+
       case "workflow":
         // Durable workflow — saga pattern, retries, pause/resume
         return this.executeWorkflow(resolved, enrichedPayload);
-        
+
       case "mcp":
         // MCP outbound execution — via act service MCP adapter
         return this.executeMCP(resolved, enrichedPayload);
-        
+
       default:
         throw new Error(`Unknown runtime: ${resolved.capability.runtime}`);
     }
@@ -952,13 +923,17 @@ export class CapabilityRouter {
     const binding = resolved.capability.serviceBinding;
     // Service binding call — synchronous RPC
     const service = this.env[binding] as ServiceBinding;
-    return service.fetch(new Request("http://internal/execute", {
-      method: "POST",
-      body: JSON.stringify({
-        handler: resolved.capability.handler,
-        payload,
-      }),
-    })).then(r => r.json());
+    return service
+      .fetch(
+        new Request("http://internal/execute", {
+          method: "POST",
+          body: JSON.stringify({
+            handler: resolved.capability.handler,
+            payload,
+          }),
+        })
+      )
+      .then((r) => r.json());
   }
 
   private async executeAgent(
@@ -967,13 +942,17 @@ export class CapabilityRouter {
   ): Promise<ExecutionResult> {
     // Route to iw-agent-runtime for MCP-compliant agent execution
     const agentRuntime = this.env.IW_AGENT_RUNTIME as ServiceBinding;
-    return agentRuntime.fetch(new Request("http://internal/agent/execute", {
-      method: "POST",
-      body: JSON.stringify({
-        capability: resolved.capability.id,
-        payload,
-      }),
-    })).then(r => r.json());
+    return agentRuntime
+      .fetch(
+        new Request("http://internal/agent/execute", {
+          method: "POST",
+          body: JSON.stringify({
+            capability: resolved.capability.id,
+            payload,
+          }),
+        })
+      )
+      .then((r) => r.json());
   }
 
   private async executeWorkflow(
@@ -982,14 +961,18 @@ export class CapabilityRouter {
   ): Promise<ExecutionResult> {
     // Start a durable workflow — returns a handle, not a result
     const workflow = this.env.WORKFLOW as ServiceBinding;
-    const handle = await workflow.fetch(new Request("http://internal/workflow/start", {
-      method: "POST",
-      body: JSON.stringify({
-        type: resolved.capability.handler,
-        input: payload,
-      }),
-    })).then(r => r.json());
-    
+    const handle = await workflow
+      .fetch(
+        new Request("http://internal/workflow/start", {
+          method: "POST",
+          body: JSON.stringify({
+            type: resolved.capability.handler,
+            input: payload,
+          }),
+        })
+      )
+      .then((r) => r.json());
+
     return {
       data: { workflowId: handle.id, status: "started" },
     };
@@ -1001,13 +984,17 @@ export class CapabilityRouter {
   ): Promise<ExecutionResult> {
     // Route to act service — MCP outbound adapter handles provider specifics
     const act = this.env.ACT as ServiceBinding;
-    return act.fetch(new Request("http://internal/mcp/execute", {
-      method: "POST",
-      body: JSON.stringify({
-        capability: resolved.capability.id,
-        payload,
-      }),
-    })).then(r => r.json());
+    return act
+      .fetch(
+        new Request("http://internal/mcp/execute", {
+          method: "POST",
+          body: JSON.stringify({
+            capability: resolved.capability.id,
+            payload,
+          }),
+        })
+      )
+      .then((r) => r.json());
   }
 
   private error(code: string, message: string): CapabilityResponse {
@@ -1015,7 +1002,7 @@ export class CapabilityRouter {
       success: false,
       error: { code, message, retryable: code !== "VALIDATION_FAILED" },
       meta: {
-        correlationId: "",  // populated by caller
+        correlationId: "", // populated by caller
         durationMs: 0,
         serviceBinding: "hermes",
         cacheHit: false,
@@ -1034,25 +1021,25 @@ export class CapabilityRouter {
 export interface ExecutionResult {
   /** The primary output of the execution */
   data?: unknown;
-  
+
   /** Confidence score — set by Decide-phase capabilities */
   confidence?: number;
-  
+
   /** Governance state — populated for capabilities requiring approval */
   governance?: GovernanceState;
-  
+
   /** For workflow executions — the workflow handle */
   workflowHandle?: WorkflowHandle;
-  
+
   /** For streaming capabilities — SSE stream reference */
   streamRef?: string;
-  
+
   /** Side effects — what was written, what changed */
   sideEffects?: SideEffect[];
-  
+
   /** Whether the result should be written back to Spine */
   requiresWriteback: boolean;
-  
+
   /** Memory entries to persist */
   memoryToCreate?: MemoryEntryDraft[];
 }
@@ -1063,7 +1050,7 @@ export interface GovernanceState {
   threshold: number;
   reviewer?: string;
   reviewedAt?: Date;
-  auditRef: string;  // Reference to governance_audit_log entry
+  auditRef: string; // Reference to governance_audit_log entry
 }
 
 export interface SideEffect {
@@ -1160,28 +1147,28 @@ export interface ADKRuntime {
    * This is the core Decide-phase capability.
    */
   propose(request: ProposeRequest): Promise<Proposal>;
-  
+
   /**
    * Analyze an entity and return structured insights.
    */
   analyze(request: AnalyzeRequest): Promise<Analysis>;
-  
+
   /**
    * Generate a forecast or prediction.
    */
   predict(request: PredictRequest): Promise<Prediction>;
-  
+
   /**
    * Ingest a new observation into the Twin's session state.
    * Called by Observe-phase handlers to keep the Twin current.
    */
   observe(event: TwinObservation): Promise<void>;
-  
+
   /**
    * Get the current OODA state of this Twin session.
    */
   getState(): Promise<TwinState>;
-  
+
   /**
    * Reinforce a memory — mark it as important, reset decay clock.
    */
@@ -1192,19 +1179,19 @@ export interface ProposeRequest {
   tenantId: string;
   userId: string;
   prompt: string;
-  
+
   /** Optional: focus on a specific entity */
   targetEntity?: {
     type: string;
     id: string;
   };
-  
+
   /** Optional: constrain to specific capability namespaces */
   capabilityNamespaces?: string[];
-  
+
   /** Maximum number of proposals to generate */
   maxProposals?: number;
-  
+
   /** Whether to include evidence citations in proposals */
   includeEvidence?: boolean;
 }
@@ -1212,43 +1199,43 @@ export interface ProposeRequest {
 export interface Proposal {
   id: string;
   correlationId: string;
-  
+
   /** The proposed action */
   action: {
-    capability: string;     // e.g., "salesforce.opportunity.update"
+    capability: string; // e.g., "salesforce.opportunity.update"
     payload: unknown;
-    description: string;    // Human-readable description
+    description: string; // Human-readable description
   };
-  
+
   /** Reasoning trace */
   reasoning: string;
-  
+
   /** Evidence supporting this proposal */
   evidence: Evidence[];
-  
+
   /** Confidence score — 0.0 to 1.0 */
   confidence: number;
-  
+
   /** Estimated impact */
   impact: {
     type: "revenue" | "risk" | "efficiency" | "relationship";
-    score: number;          // -1.0 to 1.0
+    score: number; // -1.0 to 1.0
     description: string;
   };
-  
+
   /** Alternative actions considered */
   alternatives: Alternative[];
-  
+
   /** Governance requirements */
   governance: {
     requiresApproval: boolean;
     autoApproveThreshold: number;
     minConfidence: number;
   };
-  
+
   /** Model used to generate this proposal */
   model: string;
-  
+
   createdAt: Date;
 }
 
@@ -1256,37 +1243,37 @@ export interface TwinState {
   sessionId: string;
   userId: string;
   tenantId: string;
-  
+
   /** Current OODA phase */
   currentPhase: OodaPhase;
-  
+
   /** Turn count in this session */
   turnCount: number;
-  
+
   /** Active context window */
   activeContext: AssembledContext;
-  
+
   /** Pending proposals awaiting governance */
   pendingProposals: Proposal[];
-  
+
   /** Last interaction timestamp */
   lastActiveAt: Date;
-  
+
   /** Session health */
   health: {
-    contextSize: number;       // tokens
+    contextSize: number; // tokens
     memoryEntries: number;
-    modelLatencyAvg: number;   // ms
-    errorRate: number;         // 0.0–1.0
+    modelLatencyAvg: number; // ms
+    errorRate: number; // 0.0–1.0
   };
 }
 
 export interface TwinObservation {
   type: "signal" | "event" | "user_action" | "execution_result";
-  source: string;              // Which service produced this observation
+  source: string; // Which service produced this observation
   payload: unknown;
   timestamp: Date;
-  entityRefs?: string[];       // SSOC UUIDs referenced
+  entityRefs?: string[]; // SSOC UUIDs referenced
 }
 ```
 
@@ -1305,17 +1292,17 @@ export interface ThinkEngine {
    * Generate a completion from the configured model provider.
    */
   complete(request: CompletionRequest): Promise<CompletionResponse>;
-  
+
   /**
    * Generate a structured output (JSON mode).
    */
   structured<T>(request: StructuredRequest<T>): Promise<T>;
-  
+
   /**
    * Stream a completion (SSE).
    */
   stream(request: CompletionRequest): ReadableStream;
-  
+
   /**
    * Select the optimal model for a given capability and context.
    */
@@ -1324,11 +1311,11 @@ export interface ThinkEngine {
 
 export interface CompletionRequest {
   prompt: string | StructuredPrompt;
-  model?: string;              // Override default model selection
+  model?: string; // Override default model selection
   maxTokens?: number;
   temperature?: number;
-  tools?: ToolDescription[];   // For function calling
-  
+  tools?: ToolDescription[]; // For function calling
+
   /** Which capability is requesting this completion — used for model selection */
   forCapability?: string;
 }
@@ -1416,22 +1403,26 @@ export class InboundMCPRuntime {
     const claims = await this.verifyJWT(jwt);
     const tenantId = claims.tenant_id;
     const userId = claims.sub;
-    
+
     // Security: fail-loud on cross-tenant session reuse
     const sessionId = crypto.randomUUID();
     const sessionKey = `mcp:session:${tenantId}:${sessionId}`;
-    
-    await this.env.KV.put(sessionKey, JSON.stringify({
-      tenantId,
-      userId,
-      role: claims.rbac_role,
-      scopes: claims.scopes,
-      createdAt: Date.now(),
-    }), { expirationTtl: 3600 });
-    
+
+    await this.env.KV.put(
+      sessionKey,
+      JSON.stringify({
+        tenantId,
+        userId,
+        role: claims.rbac_role,
+        scopes: claims.scopes,
+        createdAt: Date.now(),
+      }),
+      { expirationTtl: 3600 }
+    );
+
     return { id: sessionId, tenantId, userId };
   }
-  
+
   /**
    * Assemble the tool catalog for this tenant + role.
    * Read-only tools are always included. Write tools require scope:write.
@@ -1439,55 +1430,53 @@ export class InboundMCPRuntime {
   async getToolCatalog(session: MCPSession): Promise<Tool[]> {
     const cacheKey = `mcp:tools:${session.tenantId}:${session.role}`;
     const cached = await this.env.KV.get(cacheKey);
-    
+
     if (cached) {
       return JSON.parse(cached);
     }
-    
+
     // Fetch from Capability Registry
     const capabilities = await this.registry.list({
       tenantId: session.tenantId,
       role: session.role,
       isActive: true,
     });
-    
+
     // Map capabilities to MCP Tool format
-    const tools = capabilities.items.map(cap => ({
+    const tools = capabilities.items.map((cap) => ({
       name: cap.id,
       description: cap.description || cap.displayName,
       inputSchema: cap.inputSchema,
       // Read-only default: only include write tools if scope includes "write"
       readOnly: !cap.requiredScopes?.includes("write"),
     }));
-    
+
     // Cache for 5 minutes
     await this.env.KV.put(cacheKey, JSON.stringify(tools), { expirationTtl: 300 });
-    
+
     return tools;
   }
-  
+
   /**
    * Invoke a capability via MCP.
    * Routes through Hermes (CapabilityRouter) for full OODA execution.
    */
-  async invokeTool(
-    session: MCPSession,
-    toolName: string,
-    arguments: unknown
-  ): Promise<ToolResult> {
+  async invokeTool(session: MCPSession, toolName: string, arguments: unknown): Promise<ToolResult> {
     // Resolve the capability
     const resolved = await this.registry.resolve(toolName, session.tenantId);
-    
+
     if (!resolved) {
       return { error: `Tool ${toolName} not found for this tenant` };
     }
-    
+
     // Read-only gate
-    if (resolved.capability.requiredScopes?.includes("write") &&
-        !session.scopes.includes("write")) {
+    if (
+      resolved.capability.requiredScopes?.includes("write") &&
+      !session.scopes.includes("write")
+    ) {
       return { error: "Write scope required for this tool" };
     }
-    
+
     // Build CapabilityInvocation and route through Hermes
     const invocation: CapabilityInvocation = {
       capability: toolName,
@@ -1499,9 +1488,9 @@ export class InboundMCPRuntime {
       payload: arguments,
       oodaPhase: resolved.capability.oodaPhase,
     };
-    
+
     const result = await this.hermes.route(invocation);
-    
+
     // Audit
     await this.audit.log({
       via: "mcp",
@@ -1511,11 +1500,9 @@ export class InboundMCPRuntime {
       success: result.success,
       correlationId: invocation.correlationId,
     });
-    
+
     return {
-      content: result.success
-        ? JSON.stringify(result.data)
-        : JSON.stringify(result.error),
+      content: result.success ? JSON.stringify(result.data) : JSON.stringify(result.error),
       isError: !result.success,
     };
   }
@@ -1547,18 +1534,18 @@ export class MCPOutboundAdapter implements OutboundAdapter {
     // 1. Fetch Entity360 context for injection
     const entityContext = payload["_context"] as AssembledContext | undefined;
     const entity360 = entityContext?.entity360;
-    
+
     // 2. Build MCP tool call
     const toolCall = {
       name: `${this.provider}.${resource}.${operation}`,
       arguments: this.enrichPayload(payload, entity360),
     };
-    
+
     // 3. Call provider MCP server
     const response = await fetch(this.serverUrl, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${credentials.accessToken}`,
+        Authorization: `Bearer ${credentials.accessToken}`,
         "Content-Type": "application/json",
         "X-Tenant-Id": credentials.tenantId,
       },
@@ -1569,35 +1556,32 @@ export class MCPOutboundAdapter implements OutboundAdapter {
         id: crypto.randomUUID(),
       }),
     });
-    
+
     if (!response.ok) {
       throw new Error(`MCP outbound call failed: ${response.status} ${await response.text()}`);
     }
-    
+
     const result = await response.json();
-    
+
     // 4. Normalize result to Spine schema
     const normalizedResult = await this.normalizeResult(result, resource, operation);
-    
+
     // 5. Enqueue to Pipeline for writeback
     await this.enqueueWriteback({
       tenantId: credentials.tenantId,
       capability: `${this.provider}.${resource}.${operation}`,
       result: normalizedResult,
     });
-    
+
     return {
       data: normalizedResult,
       requiresWriteback: true,
     };
   }
 
-  private enrichPayload(
-    payload: unknown,
-    entity360?: Entity360
-  ): unknown {
+  private enrichPayload(payload: unknown, entity360?: Entity360): unknown {
     if (!entity360) return payload;
-    
+
     // Inject relevant Entity360 properties into the payload
     // Provider-specific enrichment rules live in config
     return {
@@ -1689,12 +1673,12 @@ export interface RoutingTable {
    * Get the route for a capability URI.
    */
   getRoute(capabilityUri: string): RouteEntry | undefined;
-  
+
   /**
    * Refresh the routing table from the Capability Registry.
    */
   refresh(): Promise<void>;
-  
+
   /**
    * Register a dynamic route (for runtime-discovered capabilities).
    */
@@ -1703,33 +1687,33 @@ export interface RoutingTable {
 
 export interface RouteEntry {
   capabilityUri: string;
-  
+
   /** Primary target */
   target: {
-    serviceBinding: string;   // e.g., "ACT", "WORKFLOW", "IW_AGENT_RUNTIME"
-    handler: string;          // e.g., "execute", "start", "agent/execute"
+    serviceBinding: string; // e.g., "ACT", "WORKFLOW", "IW_AGENT_RUNTIME"
+    handler: string; // e.g., "execute", "start", "agent/execute"
   };
-  
+
   /** Fallback target if primary fails */
   fallback?: {
     serviceBinding: string;
     handler: string;
   };
-  
+
   /** Circuit breaker config */
   circuitBreaker: {
     failureThreshold: number;
-    recoveryTimeout: number;  // ms
+    recoveryTimeout: number; // ms
     halfOpenMaxCalls: number;
   };
-  
+
   /** Retry config */
   retry: {
     maxRetries: number;
     backoffType: "fixed" | "exponential";
     backoffMs: number;
   };
-  
+
   /** Timeout config */
   timeout: {
     requestTimeoutMs: number;
@@ -1744,17 +1728,17 @@ export interface RouteEntry {
 
 ### 10.1 The Fundamental Distinction
 
-| Dimension | **Agent** (iw-agent-runtime) | **Pipeline** (pipeline service) |
-|---|---|---|
-| **Purpose** | Execute AI-driven, reasoning-intensive capabilities | Write canonical data to the Spine |
-| **Runtime** | MCP-compliant, LLM-orchestrated | Deterministic, schema-validated |
-| **Input** | Natural language + Entity360 + Tools | Normalized canonical records |
-| **Output** | Proposals, analysis, predictions, tool calls | Spine entities, relationships, audit logs |
-| **State** | Stateful (Durable Object per user) | Stateless (single Worker, all tenants) |
-| **Governance** | Always through confidence gate | Always through schema validation |
-| **Speed** | 1–10s (LLM latency) | <2s p99 (database writes) |
-| **Queue** | `ORIENT_QUEUE` → `ACT_QUEUE` | `PIPELINE_QUEUE` |
-| **Moat** | The Twin is ambient — consumers don't call it directly | Pipeline is the **ONLY** Spine writer |
+| Dimension      | **Agent** (iw-agent-runtime)                           | **Pipeline** (pipeline service)           |
+| -------------- | ------------------------------------------------------ | ----------------------------------------- |
+| **Purpose**    | Execute AI-driven, reasoning-intensive capabilities    | Write canonical data to the Spine         |
+| **Runtime**    | MCP-compliant, LLM-orchestrated                        | Deterministic, schema-validated           |
+| **Input**      | Natural language + Entity360 + Tools                   | Normalized canonical records              |
+| **Output**     | Proposals, analysis, predictions, tool calls           | Spine entities, relationships, audit logs |
+| **State**      | Stateful (Durable Object per user)                     | Stateless (single Worker, all tenants)    |
+| **Governance** | Always through confidence gate                         | Always through schema validation          |
+| **Speed**      | 1–10s (LLM latency)                                    | <2s p99 (database writes)                 |
+| **Queue**      | `ORIENT_QUEUE` → `ACT_QUEUE`                           | `PIPELINE_QUEUE`                          |
+| **Moat**       | The Twin is ambient — consumers don't call it directly | Pipeline is the **ONLY** Spine writer     |
 
 ### 10.2 When to Use Agent vs Pipeline
 
@@ -1825,25 +1809,20 @@ export function enforceAgentBoundary(serviceName: string): void {
 }
 
 // Pipeline boundary: Pipeline MUST be the only Spine writer
-export function enforcePipelineBoundary(
-  serviceName: string,
-  operation: string
-): void {
+export function enforcePipelineBoundary(serviceName: string, operation: string): void {
   if (operation.startsWith("INSERT") || operation.startsWith("UPDATE")) {
     if (serviceName !== "pipeline") {
       throw new Error(
         `SPINE_WRITE_VIOLATION: Only 'pipeline' may write to Spine. ` +
-        `Attempted by '${serviceName}'. ` +
-        `Use PIPELINE_QUEUE instead.`
+          `Attempted by '${serviceName}'. ` +
+          `Use PIPELINE_QUEUE instead.`
       );
     }
   }
 }
 
 // Runtime check: every D1 query must pass through pipeline service
-export async function spineWrite(
-  payload: SpineWritePayload
-): Promise<void> {
+export async function spineWrite(payload: SpineWritePayload): Promise<void> {
   // This function ONLY exists in the pipeline service
   // All other services call this via service binding or queue
   throw new Error("spineWrite is only available in pipeline service");
@@ -1918,18 +1897,18 @@ export async function spineWrite(
 
 ### 11.2 Security Checklist for Capability Layer
 
-| # | Check | Implementation |
-|---|---|---|
-| 1 | Every capability invocation carries valid JWT | `gateway` validates, passes claims via service binding |
-| 2 | `tenant_id` never from client payload | Extracted from JWT `tenant_id` claim only |
-| 3 | Cross-tenant capability resolution → 403 | Registry query includes `WHERE tenant_id = ?` |
-| 4 | Read-only default for MCP | `scope: read` in JWT; write requires `scope: write` |
-| 5 | Tool catalog filtered by tenant | `agent-registry.list()` enforces `tenant_id` filter |
-| 6 | Every invocation audited | `spine_audit_log` with `via: capability` |
-| 7 | Capability schema validated before execution | `registry.validate()` runs JSON Schema validation |
-| 8 | Agent cannot write to Spine directly | Build-time restriction: no D1 binding in `iw-agent-runtime` |
-| 9 | Pipeline cannot call LLM | Build-time restriction: no OpenRouter import in `pipeline` |
-| 10 | Dead-letter queues for every queue | `OBSERVE_DLQ`, `ACT_DLQ`, `PIPELINE_DLQ` |
+| #   | Check                                         | Implementation                                              |
+| --- | --------------------------------------------- | ----------------------------------------------------------- |
+| 1   | Every capability invocation carries valid JWT | `gateway` validates, passes claims via service binding      |
+| 2   | `tenant_id` never from client payload         | Extracted from JWT `tenant_id` claim only                   |
+| 3   | Cross-tenant capability resolution → 403      | Registry query includes `WHERE tenant_id = ?`               |
+| 4   | Read-only default for MCP                     | `scope: read` in JWT; write requires `scope: write`         |
+| 5   | Tool catalog filtered by tenant               | `agent-registry.list()` enforces `tenant_id` filter         |
+| 6   | Every invocation audited                      | `spine_audit_log` with `via: capability`                    |
+| 7   | Capability schema validated before execution  | `registry.validate()` runs JSON Schema validation           |
+| 8   | Agent cannot write to Spine directly          | Build-time restriction: no D1 binding in `iw-agent-runtime` |
+| 9   | Pipeline cannot call LLM                      | Build-time restriction: no OpenRouter import in `pipeline`  |
+| 10  | Dead-letter queues for every queue            | `OBSERVE_DLQ`, `ACT_DLQ`, `PIPELINE_DLQ`                    |
 
 ---
 
@@ -1937,36 +1916,36 @@ export async function spineWrite(
 
 ### 12.1 Northbound: Ingress Layer (Layer 2)
 
-| Integration | Contract | Direction |
-|---|---|---|
-| `gateway` → `hermes` | `CapabilityInvocation` via service binding | Ingress → Capability |
-| `mcp-connector` → `hermes` | MCP `tools/call` → `CapabilityInvocation` | Ingress → Capability |
+| Integration                  | Contract                                                 | Direction            |
+| ---------------------------- | -------------------------------------------------------- | -------------------- |
+| `gateway` → `hermes`         | `CapabilityInvocation` via service binding               | Ingress → Capability |
+| `mcp-connector` → `hermes`   | MCP `tools/call` → `CapabilityInvocation`                | Ingress → Capability |
 | `webhook-ingress` → `hermes` | Webhook payload → `CapabilityInvocation` (observe phase) | Ingress → Capability |
 
 ### 12.2 Southbound: Continuity Layer (Layer 4)
 
-| Integration | Contract | Direction |
-|---|---|---|
+| Integration               | Contract                                      | Direction               |
+| ------------------------- | --------------------------------------------- | ----------------------- |
 | `hermes` → `intelligence` | `ContextAssemblyRequest` → `AssembledContext` | Capability → Continuity |
-| `hermes` → `continuity` | Memory retrieval for context assembly | Capability → Continuity |
-| `hermes` → `knowledge` | RAG queries for knowledge hits | Capability → Continuity |
-| `act` → `pipeline` | `ExecutionResult` → `PIPELINE_QUEUE` | Capability → Continuity |
+| `hermes` → `continuity`   | Memory retrieval for context assembly         | Capability → Continuity |
+| `hermes` → `knowledge`    | RAG queries for knowledge hits                | Capability → Continuity |
+| `act` → `pipeline`        | `ExecutionResult` → `PIPELINE_QUEUE`          | Capability → Continuity |
 
 ### 12.3 Eastbound: Governance Layer (Layer 5)
 
-| Integration | Contract | Direction |
-|---|---|---|
-| `hermes` → `govern` | Proposal + confidence → `GovernanceState` | Capability → Governance |
-| `govern` → `hermes` | Approval/denial → execution routing | Governance → Capability |
-| `workflow` → `govern` | HITL pause → approval checkpoint | Capability → Governance |
+| Integration           | Contract                                  | Direction               |
+| --------------------- | ----------------------------------------- | ----------------------- |
+| `hermes` → `govern`   | Proposal + confidence → `GovernanceState` | Capability → Governance |
+| `govern` → `hermes`   | Approval/denial → execution routing       | Governance → Capability |
+| `workflow` → `govern` | HITL pause → approval checkpoint          | Capability → Governance |
 
 ### 12.4 Westbound: Provider Fabric (Layer 6)
 
-| Integration | Contract | Direction |
-|---|---|---|
-| `act` → Provider APIs | Adapter modules (Nango, MCP, Native) | Capability → Provider |
-| `act` → `spine-v2` | Entity360 injection before outbound call | Capability → Continuity |
-| `connector-sync` → `normalizer` | Raw records → canonical transform | Provider → Continuity |
+| Integration                     | Contract                                 | Direction               |
+| ------------------------------- | ---------------------------------------- | ----------------------- |
+| `act` → Provider APIs           | Adapter modules (Nango, MCP, Native)     | Capability → Provider   |
+| `act` → `spine-v2`              | Entity360 injection before outbound call | Capability → Continuity |
+| `connector-sync` → `normalizer` | Raw records → canonical transform        | Provider → Continuity   |
 
 ---
 
@@ -1975,6 +1954,7 @@ export async function spineWrite(
 ### 13.1 Definition
 
 The **Ecosystem** is the capability fabric for:
+
 - **Knowledge sharing** — cross-tenant (with consent) and cross-entity knowledge propagation
 - **Tool-to-tool communication** — agents and tools coordinate through Spine, not peer-to-peer
 - **Agent communication** — A2A protocol through shared Spine context
@@ -1994,13 +1974,13 @@ export interface EcosystemAPI {
    * Knowledge packets are anonymized, scored, and governed before broadcast.
    */
   broadcast(tenantId: string, packet: KnowledgePacket): Promise<EcosystemReceipt>;
-  
+
   /**
    * Query the ecosystem for relevant knowledge.
    * Returns knowledge from other tenants (anonymized) + own tenant.
    */
   query(tenantId: string, query: EcosystemQuery): Promise<KnowledgeHit[]>;
-  
+
   /**
    * Subscribe to ecosystem signals.
    * Relevant signals from other tenants (anonymized patterns, not raw data).
@@ -2010,16 +1990,16 @@ export interface EcosystemAPI {
 
 export interface KnowledgePacket {
   id: string;
-  tenantId: string;           // Source tenant (anonymized in broadcast)
+  tenantId: string; // Source tenant (anonymized in broadcast)
   category: "pattern" | "insight" | "best_practice" | "cautionary_tale";
   content: string;
-  confidence: number;         // Must be ≥ 0.85 for ecosystem broadcast
+  confidence: number; // Must be ≥ 0.85 for ecosystem broadcast
   evidence: Evidence[];
   tags: string[];
-  
+
   /** Whether this packet can be shared across tenant boundaries */
   shareable: boolean;
-  
+
   /** Anonymization level */
   anonymization: "full" | "partial" | "none";
 }
@@ -2029,22 +2009,22 @@ export interface KnowledgePacket {
 
 ## 14. Service Topology for This Domain
 
-| Service | Tier | Binding | Role in This Domain |
-|---|---|---|---|
-| `hermes` | Tier 3 | `HERMES` | Capability Router — Durable Object, execution orchestration |
-| `iw-agent-runtime` | Tier 3 | `IW_AGENT_RUNTIME` | MCP-compliant agent execution |
-| `workflow` | Tier 3 | `WORKFLOW` | Durable orchestration — sagas, retries, HITL pause |
-| `act` | Tier 2 | `ACT` | Outbound execution + adapter modules |
-| `mcp-connector` | Tier 3 | `MCP_CONNECTOR` | Inbound MCP bridge |
-| `twin-orchestrator` | Tier 2 | `TWIN_ORCHESTRATOR` | Persistent per-user OODA engine (Durable Object) |
-| `think` | Tier 4 | `THINK` | LLM orchestration — OpenRouter abstraction |
-| `govern` | Tier 2 | `GOVERN` | Confidence gate — approval thresholds |
-| `agent-registry` | Tier 4 | `AGENT_REGISTRY` | Capability Registry — catalog of all capabilities |
-| `intelligence` | Tier 2 | `INTELLIGENCE` | Context Assembly — Entity360, memory, knowledge |
-| `knowledge` | Tier 2 | `KNOWLEDGE` | RAG, semantic search, document chunking |
-| `continuity` | Tier 4 | `CONTINUITY` | Memory retrieval, SSOC resolution |
-| `normalizer` | Tier 1 | `NORMALIZER` | 8-stage canonicalization (Observe → Orient) |
-| `pipeline` | Tier 2 | `PIPELINE` | **ONLY Spine writer** — all writeback routes here |
+| Service             | Tier   | Binding             | Role in This Domain                                         |
+| ------------------- | ------ | ------------------- | ----------------------------------------------------------- |
+| `hermes`            | Tier 3 | `HERMES`            | Capability Router — Durable Object, execution orchestration |
+| `iw-agent-runtime`  | Tier 3 | `IW_AGENT_RUNTIME`  | MCP-compliant agent execution                               |
+| `workflow`          | Tier 3 | `WORKFLOW`          | Durable orchestration — sagas, retries, HITL pause          |
+| `act`               | Tier 2 | `ACT`               | Outbound execution + adapter modules                        |
+| `mcp-connector`     | Tier 3 | `MCP_CONNECTOR`     | Inbound MCP bridge                                          |
+| `twin-orchestrator` | Tier 2 | `TWIN_ORCHESTRATOR` | Persistent per-user OODA engine (Durable Object)            |
+| `think`             | Tier 4 | `THINK`             | LLM orchestration — OpenRouter abstraction                  |
+| `govern`            | Tier 2 | `GOVERN`            | Confidence gate — approval thresholds                       |
+| `agent-registry`    | Tier 4 | `AGENT_REGISTRY`    | Capability Registry — catalog of all capabilities           |
+| `intelligence`      | Tier 2 | `INTELLIGENCE`      | Context Assembly — Entity360, memory, knowledge             |
+| `knowledge`         | Tier 2 | `KNOWLEDGE`         | RAG, semantic search, document chunking                     |
+| `continuity`        | Tier 4 | `CONTINUITY`        | Memory retrieval, SSOC resolution                           |
+| `normalizer`        | Tier 1 | `NORMALIZER`        | 8-stage canonicalization (Observe → Orient)                 |
+| `pipeline`          | Tier 2 | `PIPELINE`          | **ONLY Spine writer** — all writeback routes here           |
 
 ---
 
@@ -2201,4 +2181,4 @@ services/
 
 **END OF SPECIFICATION**
 
-*IntegrateWise Continuity Bridge v2.0 — Capability Layer and OODA Runtime. This document is Stage 1/2 of the canonical architecture deep-dive. It feeds into the final v2.0 canonical architecture document.*
+_IntegrateWise Continuity Bridge v2.0 — Capability Layer and OODA Runtime. This document is Stage 1/2 of the canonical architecture deep-dive. It feeds into the final v2.0 canonical architecture document._

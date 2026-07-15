@@ -1,6 +1,6 @@
 /**
  * Session Logging and Audit Trail
- * 
+ *
  * Comprehensive logging for:
  * - Agent actions and decisions
  * - API calls and responses
@@ -17,8 +17,8 @@ export interface AuditLog {
   user_id?: string;
   action: string;
   resource: string;
-  operation: 'create' | 'read' | 'update' | 'delete' | 'execute';
-  status: 'success' | 'failure' | 'pending';
+  operation: "create" | "read" | "update" | "delete" | "execute";
+  status: "success" | "failure" | "pending";
   input: Record<string, any>;
   output?: Record<string, any>;
   error?: string;
@@ -34,7 +34,7 @@ export interface SessionLog {
   tenant_id: string;
   agent_id: string;
   user_id?: string;
-  event_type: 'start' | 'action' | 'decision' | 'error' | 'end';
+  event_type: "start" | "action" | "decision" | "error" | "end";
   description: string;
   context: Record<string, any>;
   timestamp: string;
@@ -56,15 +56,20 @@ export interface SessionLogger {
   logAudit(log: AuditLog, env: any): Promise<void>;
   getAuditLog(session_id: string, env: any): Promise<AuditLog[]>;
   getAuditByUser(user_id: string, tenant_id: string, limit: number, env: any): Promise<AuditLog[]>;
-  
+
   // Session logging
   logSessionEvent(log: SessionLog, env: any): Promise<void>;
   getSessionLog(session_id: string, env: any): Promise<SessionLog[]>;
-  
+
   // Performance tracking
   recordMetric(metric: PerformanceMetric, env: any): Promise<void>;
-  getMetrics(tenant_id: string, agent_id: string, time_window_minutes: number, env: any): Promise<PerformanceMetric[]>;
-  
+  getMetrics(
+    tenant_id: string,
+    agent_id: string,
+    time_window_minutes: number,
+    env: any
+  ): Promise<PerformanceMetric[]>;
+
   // Stats
   getLogsStats(tenant_id: string, env: any): Promise<any>;
 }
@@ -74,8 +79,10 @@ export interface SessionLogger {
  */
 export async function initializeLoggingSchema(env: any): Promise<void> {
   const db = env.D1;
-  
-  await db.prepare(`
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS audit_logs (
       id TEXT PRIMARY KEY,
       session_id TEXT,
@@ -99,9 +106,13 @@ export async function initializeLoggingSchema(env: any): Promise<void> {
       INDEX idx_timestamp (timestamp),
       INDEX idx_operation_status (operation, status)
     )
-  `).run();
-  
-  await db.prepare(`
+  `
+    )
+    .run();
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS session_logs (
       id TEXT PRIMARY KEY,
       session_id TEXT NOT NULL,
@@ -118,9 +129,13 @@ export async function initializeLoggingSchema(env: any): Promise<void> {
       INDEX idx_event_type (event_type),
       INDEX idx_timestamp (timestamp)
     )
-  `).run();
-  
-  await db.prepare(`
+  `
+    )
+    .run();
+
+  await db
+    .prepare(
+      `
     CREATE TABLE IF NOT EXISTS performance_metrics (
       id TEXT PRIMARY KEY,
       tenant_id TEXT NOT NULL,
@@ -133,7 +148,9 @@ export async function initializeLoggingSchema(env: any): Promise<void> {
       INDEX idx_operation (operation),
       INDEX idx_timestamp (timestamp)
     )
-  `).run();
+  `
+    )
+    .run();
 }
 
 /**
@@ -142,11 +159,13 @@ export async function initializeLoggingSchema(env: any): Promise<void> {
 export function createSessionLogger(): SessionLogger {
   return {
     async logAudit(log: AuditLog, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         INSERT INTO audit_logs
         (id, session_id, tenant_id, agent_id, user_id, action, resource, operation, status, input, output, error, duration_ms, timestamp, ip_address, metadata)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
         .bind(
           log.id,
           log.session_id || null,
@@ -169,14 +188,16 @@ export function createSessionLogger(): SessionLogger {
     },
 
     async getAuditLog(session_id: string, env: any): Promise<AuditLog[]> {
-      const results = await env.D1.prepare(`
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM audit_logs
         WHERE session_id = ?
         ORDER BY timestamp DESC
-      `)
+      `
+      )
         .bind(session_id)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         session_id: row.session_id,
@@ -197,16 +218,23 @@ export function createSessionLogger(): SessionLogger {
       }));
     },
 
-    async getAuditByUser(user_id: string, tenant_id: string, limit: number, env: any): Promise<AuditLog[]> {
-      const results = await env.D1.prepare(`
+    async getAuditByUser(
+      user_id: string,
+      tenant_id: string,
+      limit: number,
+      env: any
+    ): Promise<AuditLog[]> {
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM audit_logs
         WHERE user_id = ? AND tenant_id = ?
         ORDER BY timestamp DESC
         LIMIT ?
-      `)
+      `
+      )
         .bind(user_id, tenant_id, limit)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         session_id: row.session_id,
@@ -228,11 +256,13 @@ export function createSessionLogger(): SessionLogger {
     },
 
     async logSessionEvent(log: SessionLog, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         INSERT INTO session_logs
         (id, session_id, tenant_id, agent_id, user_id, event_type, description, context, timestamp, tags)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
         .bind(
           log.id,
           log.session_id,
@@ -249,14 +279,16 @@ export function createSessionLogger(): SessionLogger {
     },
 
     async getSessionLog(session_id: string, env: any): Promise<SessionLog[]> {
-      const results = await env.D1.prepare(`
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM session_logs
         WHERE session_id = ?
         ORDER BY timestamp ASC
-      `)
+      `
+      )
         .bind(session_id)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         session_id: row.session_id,
@@ -272,11 +304,13 @@ export function createSessionLogger(): SessionLogger {
     },
 
     async recordMetric(metric: PerformanceMetric, env: any): Promise<void> {
-      await env.D1.prepare(`
+      await env.D1.prepare(
+        `
         INSERT INTO performance_metrics
         (id, tenant_id, agent_id, operation, duration_ms, timestamp, metadata)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
         .bind(
           metric.id,
           metric.tenant_id,
@@ -289,17 +323,24 @@ export function createSessionLogger(): SessionLogger {
         .run();
     },
 
-    async getMetrics(tenant_id: string, agent_id: string, time_window_minutes: number, env: any): Promise<PerformanceMetric[]> {
+    async getMetrics(
+      tenant_id: string,
+      agent_id: string,
+      time_window_minutes: number,
+      env: any
+    ): Promise<PerformanceMetric[]> {
       const cutoff = new Date(Date.now() - time_window_minutes * 60 * 1000).toISOString();
-      
-      const results = await env.D1.prepare(`
+
+      const results = await env.D1.prepare(
+        `
         SELECT * FROM performance_metrics
         WHERE tenant_id = ? AND agent_id = ? AND timestamp > ?
         ORDER BY timestamp DESC
-      `)
+      `
+      )
         .bind(tenant_id, agent_id, cutoff)
         .all();
-      
+
       return (results.results || []).map((row: any) => ({
         id: row.id,
         tenant_id: row.tenant_id,
@@ -312,32 +353,40 @@ export function createSessionLogger(): SessionLogger {
     },
 
     async getLogsStats(tenant_id: string, env: any): Promise<any> {
-      const auditCount = await env.D1.prepare(`
+      const auditCount = await env.D1.prepare(
+        `
         SELECT COUNT(*) as count FROM audit_logs WHERE tenant_id = ?
-      `)
+      `
+      )
         .bind(tenant_id)
         .first();
-      
-      const sessionCount = await env.D1.prepare(`
+
+      const sessionCount = await env.D1.prepare(
+        `
         SELECT COUNT(*) as count FROM session_logs WHERE tenant_id = ?
-      `)
+      `
+      )
         .bind(tenant_id)
         .first();
-      
-      const metricsCount = await env.D1.prepare(`
+
+      const metricsCount = await env.D1.prepare(
+        `
         SELECT COUNT(*) as count FROM performance_metrics WHERE tenant_id = ?
-      `)
+      `
+      )
         .bind(tenant_id)
         .first();
-      
-      const errorStats = await env.D1.prepare(`
+
+      const errorStats = await env.D1.prepare(
+        `
         SELECT COUNT(*) as error_count, AVG(duration_ms) as avg_error_duration
         FROM audit_logs
         WHERE tenant_id = ? AND status = 'failure'
-      `)
+      `
+      )
         .bind(tenant_id)
         .first();
-      
+
       return {
         total_audit_logs: auditCount.count,
         total_session_logs: sessionCount.count,

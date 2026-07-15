@@ -118,12 +118,7 @@
           "revenue"
         ]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act",
-        "can_approve",
-        "can_admin"
-      ]
+      "governance_gates": ["can_view", "can_act", "can_approve", "can_admin"]
     },
     "cs_lead": {
       "description": "Customer Success lead overseeing CS operations with cross-projection visibility and approval authority.",
@@ -210,17 +205,11 @@
           "forecast"
         ]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act",
-        "can_approve"
-      ]
+      "governance_gates": ["can_view", "can_act", "can_approve"]
     },
     "csm": {
       "description": "Customer Success Manager managing account health, engagement, and renewal outcomes.",
-      "allowed_projections": [
-        "projection-account-success"
-      ],
+      "allowed_projections": ["projection-account-success"],
       "allowed_spine_entities": {
         "read": [
           "account",
@@ -232,12 +221,7 @@
           "task",
           "spine_relationships"
         ],
-        "write": [
-          "account",
-          "person",
-          "meeting",
-          "task"
-        ]
+        "write": ["account", "person", "meeting", "task"]
       },
       "allowed_memory_types": {
         "read": [
@@ -255,34 +239,14 @@
           "timeline",
           "forecast"
         ],
-        "write": [
-          "health",
-          "risk",
-          "engagement",
-          "recommendations",
-          "insights",
-          "timeline"
-        ],
-        "generate": [
-          "health",
-          "risk",
-          "engagement",
-          "recommendations",
-          "insights",
-          "timeline"
-        ]
+        "write": ["health", "risk", "engagement", "recommendations", "insights", "timeline"],
+        "generate": ["health", "risk", "engagement", "recommendations", "insights", "timeline"]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act"
-      ]
+      "governance_gates": ["can_view", "can_act"]
     },
     "account_manager": {
       "description": "Account Manager focused on commercial relationships, renewals, and expansion.",
-      "allowed_projections": [
-        "projection-account-success",
-        "projection-executive"
-      ],
+      "allowed_projections": ["projection-account-success", "projection-executive"],
       "allowed_spine_entities": {
         "read": [
           "account",
@@ -294,13 +258,7 @@
           "task",
           "spine_relationships"
         ],
-        "write": [
-          "account",
-          "contract",
-          "subscription",
-          "meeting",
-          "task"
-        ]
+        "write": ["account", "contract", "subscription", "meeting", "task"]
       },
       "allowed_memory_types": {
         "read": [
@@ -338,16 +296,11 @@
           "forecast"
         ]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act"
-      ]
+      "governance_gates": ["can_view", "can_act"]
     },
     "tam": {
       "description": "Technical Account Manager managing deployment health, integrations, and technical architecture.",
-      "allowed_projections": [
-        "projection-technical-account-success"
-      ],
+      "allowed_projections": ["projection-technical-account-success"],
       "allowed_spine_entities": {
         "read": [
           "account",
@@ -358,12 +311,7 @@
           "product",
           "spine_relationships"
         ],
-        "write": [
-          "account",
-          "deployment",
-          "integration",
-          "environment"
-        ]
+        "write": ["account", "deployment", "integration", "environment"]
       },
       "allowed_memory_types": {
         "read": [
@@ -394,16 +342,11 @@
           "risk"
         ]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act"
-      ]
+      "governance_gates": ["can_view", "can_act"]
     },
     "solution_engineer": {
       "description": "Solution Engineer assisting with technical architecture, integrations, and product deployment.",
-      "allowed_projections": [
-        "projection-technical-account-success"
-      ],
+      "allowed_projections": ["projection-technical-account-success"],
       "allowed_spine_entities": {
         "read": [
           "account",
@@ -414,12 +357,7 @@
           "product",
           "spine_relationships"
         ],
-        "write": [
-          "account",
-          "deployment",
-          "integration",
-          "environment"
-        ]
+        "write": ["account", "deployment", "integration", "environment"]
       },
       "allowed_memory_types": {
         "read": [
@@ -450,30 +388,14 @@
           "risk"
         ]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act"
-      ]
+      "governance_gates": ["can_view", "can_act"]
     },
     "onboarding_manager": {
       "description": "Onboarding Manager guiding customers through implementation and go-live milestones.",
-      "allowed_projections": [
-        "projection-implementation"
-      ],
+      "allowed_projections": ["projection-implementation"],
       "allowed_spine_entities": {
-        "read": [
-          "account",
-          "person",
-          "task",
-          "objective",
-          "spine_relationships"
-        ],
-        "write": [
-          "account",
-          "person",
-          "task",
-          "objective"
-        ]
+        "read": ["account", "person", "task", "objective", "spine_relationships"],
+        "write": ["account", "person", "task", "objective"]
       },
       "allowed_memory_types": {
         "read": [
@@ -487,43 +409,17 @@
           "usage",
           "evidence"
         ],
-        "write": [
-          "milestones",
-          "timeline",
-          "signals",
-          "business_context"
-        ],
-        "generate": [
-          "milestones",
-          "timeline",
-          "signals",
-          "business_context"
-        ]
+        "write": ["milestones", "timeline", "signals", "business_context"],
+        "generate": ["milestones", "timeline", "signals", "business_context"]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act"
-      ]
+      "governance_gates": ["can_view", "can_act"]
     },
     "support_engineer": {
       "description": "Support Engineer handling technical cases, incidents, and troubleshooting.",
-      "allowed_projections": [
-        "projection-support"
-      ],
+      "allowed_projections": ["projection-support"],
       "allowed_spine_entities": {
-        "read": [
-          "account",
-          "person",
-          "product",
-          "deployment",
-          "spine_relationships"
-        ],
-        "write": [
-          "account",
-          "person",
-          "product",
-          "deployment"
-        ]
+        "read": ["account", "person", "product", "deployment", "spine_relationships"],
+        "write": ["account", "person", "product", "deployment"]
       },
       "allowed_memory_types": {
         "read": [
@@ -537,44 +433,17 @@
           "risk",
           "evidence"
         ],
-        "write": [
-          "cases",
-          "errors",
-          "incidents",
-          "sla"
-        ],
-        "generate": [
-          "cases",
-          "errors",
-          "incidents",
-          "sla",
-          "usage"
-        ]
+        "write": ["cases", "errors", "incidents", "sla"],
+        "generate": ["cases", "errors", "incidents", "sla", "usage"]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act"
-      ]
+      "governance_gates": ["can_view", "can_act"]
     },
     "support_manager": {
       "description": "Support Manager overseeing support operations, SLA compliance, and team performance.",
-      "allowed_projections": [
-        "projection-support"
-      ],
+      "allowed_projections": ["projection-support"],
       "allowed_spine_entities": {
-        "read": [
-          "account",
-          "person",
-          "product",
-          "deployment",
-          "spine_relationships"
-        ],
-        "write": [
-          "account",
-          "person",
-          "product",
-          "deployment"
-        ]
+        "read": ["account", "person", "product", "deployment", "spine_relationships"],
+        "write": ["account", "person", "product", "deployment"]
       },
       "allowed_memory_types": {
         "read": [
@@ -589,40 +458,16 @@
           "engagement",
           "evidence"
         ],
-        "write": [
-          "cases",
-          "errors",
-          "incidents",
-          "sla",
-          "usage"
-        ],
-        "generate": [
-          "cases",
-          "errors",
-          "incidents",
-          "sla",
-          "usage"
-        ]
+        "write": ["cases", "errors", "incidents", "sla", "usage"],
+        "generate": ["cases", "errors", "incidents", "sla", "usage"]
       },
-      "governance_gates": [
-        "can_view",
-        "can_act",
-        "can_approve"
-      ]
+      "governance_gates": ["can_view", "can_act", "can_approve"]
     },
     "executive": {
       "description": "Executive role (VP CS, CRO, CFO) with read-only access to high-level domain data and approval authority.",
-      "allowed_projections": [
-        "projection-executive"
-      ],
+      "allowed_projections": ["projection-executive"],
       "allowed_spine_entities": {
-        "read": [
-          "account",
-          "organization",
-          "contract",
-          "subscription",
-          "spine_relationships"
-        ],
+        "read": ["account", "organization", "contract", "subscription", "spine_relationships"],
         "write": []
       },
       "allowed_memory_types": {
@@ -640,10 +485,7 @@
         "write": [],
         "generate": []
       },
-      "governance_gates": [
-        "can_view",
-        "can_approve"
-      ]
+      "governance_gates": ["can_view", "can_approve"]
     },
     "viewer": {
       "description": "Read-only observer with access to all projections for reporting and auditing.",
@@ -700,9 +542,7 @@
         "write": [],
         "generate": []
       },
-      "governance_gates": [
-        "can_view"
-      ]
+      "governance_gates": ["can_view"]
     }
   },
   "governance_gates": {
@@ -738,18 +578,11 @@
     },
     "can_approve": {
       "description": "Can approve actions, escalations, and governance decisions proposed by other roles",
-      "applies_to": [
-        "admin",
-        "cs_lead",
-        "support_manager",
-        "executive"
-      ]
+      "applies_to": ["admin", "cs_lead", "support_manager", "executive"]
     },
     "can_admin": {
       "description": "Can administer domain settings, roles, governance rules, and cross-tenant configurations",
-      "applies_to": [
-        "admin"
-      ]
+      "applies_to": ["admin"]
     }
   }
 }

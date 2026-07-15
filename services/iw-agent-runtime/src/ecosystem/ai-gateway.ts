@@ -80,7 +80,9 @@ export async function gatewayChat(
       }
     }
 
-    throw new Error(`AI_COMPLETION_ERROR: All CF Workers AI models failed. Last: ${primaryError.message}`);
+    throw new Error(
+      `AI_COMPLETION_ERROR: All CF Workers AI models failed. Last: ${primaryError.message}`
+    );
   }
 }
 

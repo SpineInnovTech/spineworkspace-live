@@ -6,7 +6,7 @@
 **Layer Position:** Layer 4 (Continuity) + Layer 5 (Governance) in the 6-layer stack  
 **Adjacent Layers:** Capability (Layer 3, north-bound) → Continuity (Layer 4) → Governance (Layer 5) → Provider Fabric (Layer 6, south-bound)  
 **OODA Span:** Observe + Orient phases run across Capability and Continuity. Decide + Act phases are gated by Governance.  
-**Twin Posture:** AMBIENT — the Twin is not a separate entity; it is a reasoning quality that permeates Context Assembly, Memory, and Knowledge.  
+**Twin Posture:** AMBIENT — the Twin is not a separate entity; it is a reasoning quality that permeates Context Assembly, Memory, and Knowledge.
 
 ---
 
@@ -65,41 +65,45 @@ The Adaptive Spine is the **single source of context**. It is a directed propert
 ```typescript
 // packages/spine-schema/src/schema/spine.ts
 
-export const entities = sqliteTable('entities', {
-  id: text('id').primaryKey(),              // SSOC UUID (v4, stable)
-  tenantId: text('tenant_id').notNull(),
-  entityType: text('entity_type').notNull(), // 'account', 'contact', 'deal', 'task', ...
-  sourceId: text('source_id').notNull(),     // Provider-native ID
-  sourceProvider: text('source_provider').notNull(), // 'salesforce', 'hubspot', 'slack'
-  canonicalName: text('canonical_name'),
-  traits: text('traits', { mode: 'json' }),  // Normalizer-detected traits
-  ssocConfidence: real('ssoc_confidence'),   // 0.0–1.0
-  firstSeenAt: integer('first_seen_at', { mode: 'timestamp' }),
-  lastModifiedAt: integer('last_modified_at', { mode: 'timestamp' }),
-  archivedAt: integer('archived_at', { mode: 'timestamp' }),
+export const entities = sqliteTable("entities", {
+  id: text("id").primaryKey(), // SSOC UUID (v4, stable)
+  tenantId: text("tenant_id").notNull(),
+  entityType: text("entity_type").notNull(), // 'account', 'contact', 'deal', 'task', ...
+  sourceId: text("source_id").notNull(), // Provider-native ID
+  sourceProvider: text("source_provider").notNull(), // 'salesforce', 'hubspot', 'slack'
+  canonicalName: text("canonical_name"),
+  traits: text("traits", { mode: "json" }), // Normalizer-detected traits
+  ssocConfidence: real("ssoc_confidence"), // 0.0–1.0
+  firstSeenAt: integer("first_seen_at", { mode: "timestamp" }),
+  lastModifiedAt: integer("last_modified_at", { mode: "timestamp" }),
+  archivedAt: integer("archived_at", { mode: "timestamp" }),
   // Tenant isolation: every query MUST include WHERE tenant_id = ?
 });
 
-export const relationships = sqliteTable('relationships', {
-  id: text('id').primaryKey(),
-  tenantId: text('tenant_id').notNull(),
-  sourceEntityId: text('source_entity_id').notNull().references(() => entities.id),
-  targetEntityId: text('target_entity_id').notNull().references(() => entities.id),
-  relationType: text('relation_type').notNull(), // 'owns', 'reports_to', 'participates_in'
-  confidence: real('confidence').notNull(),      // 0.0–1.0
-  provenance: text('provenance'),                // 'inferred', 'declared', 'synced'
-  firstInferredAt: integer('first_inferred_at', { mode: 'timestamp' }),
+export const relationships = sqliteTable("relationships", {
+  id: text("id").primaryKey(),
+  tenantId: text("tenant_id").notNull(),
+  sourceEntityId: text("source_entity_id")
+    .notNull()
+    .references(() => entities.id),
+  targetEntityId: text("target_entity_id")
+    .notNull()
+    .references(() => entities.id),
+  relationType: text("relation_type").notNull(), // 'owns', 'reports_to', 'participates_in'
+  confidence: real("confidence").notNull(), // 0.0–1.0
+  provenance: text("provenance"), // 'inferred', 'declared', 'synced'
+  firstInferredAt: integer("first_inferred_at", { mode: "timestamp" }),
 });
 
-export const spineAuditLog = sqliteTable('spine_audit_log', {
-  id: text('id').primaryKey(),
-  tenantId: text('tenant_id').notNull(),
-  entityId: text('entity_id'),
-  action: text('action').notNull(),            // 'create', 'update', 'delete', 'read', 'mcp_invoke'
-  actor: text('actor').notNull(),              // 'user:<id>', 'twin', 'agent:<id>', 'system'
-  via: text('via'),                            // 'mcp', 'webhook', 'sync', 'act', 'govern'
-  payloadHash: text('payload_hash'),           // SHA-256 of normalized payload
-  timestamp: integer('timestamp', { mode: 'timestamp' }).notNull(),
+export const spineAuditLog = sqliteTable("spine_audit_log", {
+  id: text("id").primaryKey(),
+  tenantId: text("tenant_id").notNull(),
+  entityId: text("entity_id"),
+  action: text("action").notNull(), // 'create', 'update', 'delete', 'read', 'mcp_invoke'
+  actor: text("actor").notNull(), // 'user:<id>', 'twin', 'agent:<id>', 'system'
+  via: text("via"), // 'mcp', 'webhook', 'sync', 'act', 'govern'
+  payloadHash: text("payload_hash"), // SHA-256 of normalized payload
+  timestamp: integer("timestamp", { mode: "timestamp" }).notNull(),
   // Index: (tenant_id, timestamp) for audit queries
 });
 ```
@@ -119,12 +123,12 @@ Every entity in the Spine carries a **stable UUID** (SSOC) that survives provide
 
 ### 5.2.3 Spine Access Rules
 
-| Operation | Allowed Service | Queue / Binding | Constraint |
-|---|---|---|---|
-| **WRITE** | `pipeline` only | `PIPELINE_QUEUE` | Must carry `tenant_id` from JWT |
-| **READ** | `intelligence`, `knowledge`, `continuity`, `govern`, `twin-orchestrator`, `l2`, `store` | Service bindings | `WHERE tenant_id = ?` enforced |
-| **AUDIT** | All services | Direct D1 write | `spine_audit_log` append-only |
-| **DELETE** | `pipeline` only (soft delete) | `PIPELINE_QUEUE` | Sets `archivedAt`, never `DELETE FROM` |
+| Operation  | Allowed Service                                                                         | Queue / Binding  | Constraint                             |
+| ---------- | --------------------------------------------------------------------------------------- | ---------------- | -------------------------------------- |
+| **WRITE**  | `pipeline` only                                                                         | `PIPELINE_QUEUE` | Must carry `tenant_id` from JWT        |
+| **READ**   | `intelligence`, `knowledge`, `continuity`, `govern`, `twin-orchestrator`, `l2`, `store` | Service bindings | `WHERE tenant_id = ?` enforced         |
+| **AUDIT**  | All services                                                                            | Direct D1 write  | `spine_audit_log` append-only          |
+| **DELETE** | `pipeline` only (soft delete)                                                           | `PIPELINE_QUEUE` | Sets `archivedAt`, never `DELETE FROM` |
 
 **Invariant:** `pipeline` is the only writer. If any other service attempts `INSERT` or `UPDATE` on `entities` or `relationships`, the `db-gate` adapter rejects it.
 
@@ -222,12 +226,12 @@ This subdomain handles **all inbound data**. No provider writes directly to the 
 export interface SyncJob {
   id: string;
   tenantId: string;
-  connectorId: string;       // 'salesforce', 'hubspot', 'slack', ...
+  connectorId: string; // 'salesforce', 'hubspot', 'slack', ...
   provider: string;
-  syncType: 'full' | 'incremental' | 'webhook' | 'creamy';
-  since: Date;               // Last successful sync timestamp
-  triggeredBy: 'cron' | 'webhook' | 'manual' | 'loader';
-  status: 'queued' | 'running' | 'completed' | 'failed' | 'dlq';
+  syncType: "full" | "incremental" | "webhook" | "creamy";
+  since: Date; // Last successful sync timestamp
+  triggeredBy: "cron" | "webhook" | "manual" | "loader";
+  status: "queued" | "running" | "completed" | "failed" | "dlq";
   recordsFetched: number;
   recordsNormalized: number;
   recordsRejected: number;
@@ -238,11 +242,7 @@ export interface SyncJob {
 
 export interface SyncAdapter {
   // Fetches raw records from the provider
-  fetch(
-    credentials: Credentials,
-    config: ConnectorConfig,
-    since: Date
-  ): Promise<RawRecord[]>;
+  fetch(credentials: Credentials, config: ConnectorConfig, since: Date): Promise<RawRecord[]>;
 
   // Returns the provider's native schema for a resource
   getSchema(resource: string): Promise<ProviderSchema>;
@@ -255,7 +255,7 @@ export async function runSync(job: SyncJob): Promise<SyncResult> {
   // 1. Tenant isolation: verify connector belongs to tenant
   const config = await getConnectorConfig(job.connectorId, job.tenantId);
   if (!config || config.tenantId !== job.tenantId) {
-    throw new SyncError('CROSS_TENANT_CONNECTOR', 403);
+    throw new SyncError("CROSS_TENANT_CONNECTOR", 403);
   }
 
   // 2. Credential wall: fetch from Nango vault or CF Secrets
@@ -291,7 +291,7 @@ export async function runSync(job: SyncJob): Promise<SyncResult> {
     timestamp: Date.now(),
   });
 
-  return { recordsFetched: rawRecords.length, status: 'normalized' };
+  return { recordsFetched: rawRecords.length, status: "normalized" };
 }
 ```
 
@@ -303,48 +303,53 @@ The `loader` service is the **on-ramp** for new tenants and real-time events.
 // services/loader/src/index.ts
 
 export interface LoaderEvent {
-  type: 'auth.created' | 'auth.updated' | 'webhook.received' | 'nango.sync';
+  type: "auth.created" | "auth.updated" | "webhook.received" | "nango.sync";
   tenantId: string;
   provider: string;
   payload: unknown;
-  signature?: string;        // Nango webhook signature
-  idempotencyKey: string;    // Prevent duplicate processing
+  signature?: string; // Nango webhook signature
+  idempotencyKey: string; // Prevent duplicate processing
 }
 
 export async function handleLoaderEvent(event: LoaderEvent): Promise<void> {
   // 1. Verify webhook signature (P0 security)
   if (event.signature && !verifyNangoSignature(event.payload, event.signature)) {
-    await auditLog({ tenantId: event.tenantId, action: 'webhook_rejected', via: 'loader', reason: 'bad_signature' });
-    throw new LoaderError('INVALID_SIGNATURE', 401);
+    await auditLog({
+      tenantId: event.tenantId,
+      action: "webhook_rejected",
+      via: "loader",
+      reason: "bad_signature",
+    });
+    throw new LoaderError("INVALID_SIGNATURE", 401);
   }
 
   // 2. Deduplicate via idempotency key
   const seen = await kv.get(`idempotency:${event.idempotencyKey}`);
   if (seen) return;
-  await kv.put(`idempotency:${event.idempotencyKey}`, '1', { expirationTtl: 86400 });
+  await kv.put(`idempotency:${event.idempotencyKey}`, "1", { expirationTtl: 86400 });
 
   // 3. For auth.created — trigger "creamy" (full) sync immediately
-  if (event.type === 'auth.created') {
-    await updateTenantConnectorStatus(event.tenantId, event.provider, 'connected');
+  if (event.type === "auth.created") {
+    await updateTenantConnectorStatus(event.tenantId, event.provider, "connected");
     await enqueueToConnectorSyncQueue({
       tenantId: event.tenantId,
       connectorId: event.provider,
       provider: event.provider,
-      syncType: 'creamy',
-      triggeredBy: 'loader',
+      syncType: "creamy",
+      triggeredBy: "loader",
       since: new Date(0), // Full historical sync
     });
     return;
   }
 
   // 4. For webhook.received — trigger incremental sync
-  if (event.type === 'webhook.received') {
+  if (event.type === "webhook.received") {
     await enqueueToConnectorSyncQueue({
       tenantId: event.tenantId,
       connectorId: event.provider,
       provider: event.provider,
-      syncType: 'incremental',
-      triggeredBy: 'webhook',
+      syncType: "incremental",
+      triggeredBy: "webhook",
       since: await getLastSyncTime(event.tenantId, event.provider),
     });
     return;
@@ -354,11 +359,11 @@ export async function handleLoaderEvent(event: LoaderEvent): Promise<void> {
 
 **Queues involved:**
 
-| Queue | Producer | Consumer | Message Type | Delivery |
-|---|---|---|---|---|
-| `CONNECTOR_SYNC_QUEUE` | `loader`, cron trigger, manual UI | `connector-sync` | `SyncJob` | At-least-once |
-| `NORMALIZER_QUEUE` | `connector-sync` | `normalizer` | `NormalizationBatch` | At-least-once |
-| `PIPELINE_QUEUE` | `normalizer` | `pipeline` | `CanonicalEntityBatch` | Exactly-once (idempotency) |
+| Queue                  | Producer                          | Consumer         | Message Type           | Delivery                   |
+| ---------------------- | --------------------------------- | ---------------- | ---------------------- | -------------------------- |
+| `CONNECTOR_SYNC_QUEUE` | `loader`, cron trigger, manual UI | `connector-sync` | `SyncJob`              | At-least-once              |
+| `NORMALIZER_QUEUE`     | `connector-sync`                  | `normalizer`     | `NormalizationBatch`   | At-least-once              |
+| `PIPELINE_QUEUE`       | `normalizer`                      | `pipeline`       | `CanonicalEntityBatch` | Exactly-once (idempotency) |
 
 ---
 
@@ -386,16 +391,16 @@ The Normalizer transforms **raw provider records** into **canonical Spine entiti
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Stage | Name | Function | Failure Behavior |
-|---|---|---|---|
-| **NA0** | Parse | JSON/CSV/XML → structured object | DLQ + audit log |
-| **NA1** | Trait Detect | Identify entity type from field heuristics | Retry ×3 → DLQ |
-| **NA2** | Resolve Type | Map to canonical entity type from Schema Provider | Retry ×3 → DLQ |
-| **NA3** | Resolve Entity | SSOC lookup or mint new stable UUID | Retry ×3 → DLQ |
-| **NA4** | Link Relations | Traverse foreign keys, infer relationships | Log low-confidence, continue |
-| **NA5** | Enrich & Map | Apply tenant-specific field mappings, enrich from Knowledge | Continue (enrichment is optional) |
-| **NA6** | Validate | Schema validation against Schema Provider contract | Reject + audit log (do NOT DLQ schema violations) |
-| **NA7** | Emit Canonical | Serialize to `CanonicalEntityBatch`, enqueue to `PIPELINE_QUEUE` | Retry ×5 → DLQ (critical path) |
+| Stage   | Name           | Function                                                         | Failure Behavior                                  |
+| ------- | -------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
+| **NA0** | Parse          | JSON/CSV/XML → structured object                                 | DLQ + audit log                                   |
+| **NA1** | Trait Detect   | Identify entity type from field heuristics                       | Retry ×3 → DLQ                                    |
+| **NA2** | Resolve Type   | Map to canonical entity type from Schema Provider                | Retry ×3 → DLQ                                    |
+| **NA3** | Resolve Entity | SSOC lookup or mint new stable UUID                              | Retry ×3 → DLQ                                    |
+| **NA4** | Link Relations | Traverse foreign keys, infer relationships                       | Log low-confidence, continue                      |
+| **NA5** | Enrich & Map   | Apply tenant-specific field mappings, enrich from Knowledge      | Continue (enrichment is optional)                 |
+| **NA6** | Validate       | Schema validation against Schema Provider contract               | Reject + audit log (do NOT DLQ schema violations) |
+| **NA7** | Emit Canonical | Serialize to `CanonicalEntityBatch`, enqueue to `PIPELINE_QUEUE` | Retry ×5 → DLQ (critical path)                    |
 
 ### 5.4.2 Normalizer Interfaces
 
@@ -413,7 +418,7 @@ export interface NormalizationBatch {
 }
 
 export interface CanonicalEntity {
-  ssocId: string;              // Stable UUID
+  ssocId: string; // Stable UUID
   tenantId: string;
   entityType: string;
   sourceId: string;
@@ -421,7 +426,7 @@ export interface CanonicalEntity {
   canonicalPayload: Record<string, unknown>;
   traits: Trait[];
   relations: CanonicalRelation[];
-  confidence: number;          // Overall confidence 0.0–1.0
+  confidence: number; // Overall confidence 0.0–1.0
   provenance: ProvenanceChain;
 }
 
@@ -429,13 +434,13 @@ export interface CanonicalRelation {
   targetSsocId: string;
   relationType: string;
   confidence: number;
-  provenance: 'inferred' | 'declared' | 'synced';
+  provenance: "inferred" | "declared" | "synced";
 }
 
 export interface ProvenanceChain {
   syncJobId: string;
   normalizerBatchId: string;
-  stages: { stage: string; timestamp: number; status: 'ok' | 'warn' | 'fail' }[];
+  stages: { stage: string; timestamp: number; status: "ok" | "warn" | "fail" }[];
 }
 
 export interface NormalizerState {
@@ -443,7 +448,7 @@ export interface NormalizerState {
   lastProcessedAt: number;
   stageLatencies: Record<string, number>; // p99 per stage
   dlqCount: number;
-  backpressure: boolean;       // If true, pause ingress
+  backpressure: boolean; // If true, pause ingress
 }
 ```
 
@@ -454,17 +459,13 @@ export interface NormalizerState {
 
 export const NORMALIZER_RETRY_POLICY: RetryPolicy = {
   maxRetries: 5,
-  backoff: 'exponential',      // 1s, 2s, 4s, 8s, 16s
+  backoff: "exponential", // 1s, 2s, 4s, 8s, 16s
   maxDelayMs: 30000,
-  retryableErrors: [
-    'NETWORK_TIMEOUT',
-    'RATE_LIMITED',
-    'SCHEMA_PROVIDER_UNAVAILABLE',
-  ],
+  retryableErrors: ["NETWORK_TIMEOUT", "RATE_LIMITED", "SCHEMA_PROVIDER_UNAVAILABLE"],
   nonRetryableErrors: [
-    'SCHEMA_VIOLATION',        // Bad data → reject, don't retry
-    'CROSS_TENANT_RECORD',     // Security violation → reject + alert
-    'INVALID_TRAIT',           // Data quality issue → reject
+    "SCHEMA_VIOLATION", // Bad data → reject, don't retry
+    "CROSS_TENANT_RECORD", // Security violation → reject + alert
+    "INVALID_TRAIT", // Data quality issue → reject
   ],
 };
 
@@ -475,15 +476,19 @@ export async function handleDLQ(batch: NormalizationBatch, error: NormalizerErro
   // 2. Audit log
   await auditLog({
     tenantId: batch.tenantId,
-    action: 'normalizer_dlq',
-    via: 'normalizer',
+    action: "normalizer_dlq",
+    via: "normalizer",
     payloadHash: hash(batch),
     errorCode: error.code,
   });
 
   // 3. If cross-tenant, alert security
-  if (error.code === 'CROSS_TENANT_RECORD') {
-    await alertSecurity({ tenantId: batch.tenantId, severity: 'critical', message: 'Cross-tenant data detected in normalizer' });
+  if (error.code === "CROSS_TENANT_RECORD") {
+    await alertSecurity({
+      tenantId: batch.tenantId,
+      severity: "critical",
+      message: "Cross-tenant data detected in normalizer",
+    });
   }
 }
 ```
@@ -534,17 +539,17 @@ The Schema Provider is a **contractual layer** between the proprietary Integrate
 // packages/spine-schema/src/schema/schema-provider.ts
 
 export interface BaseSchema {
-  version: string;             // Semver
+  version: string; // Semver
   entityTypes: EntityTypeDef[];
   relationTypes: RelationTypeDef[];
   validationRules: ValidationRule[];
 }
 
 export interface EntityTypeDef {
-  name: string;                // e.g., 'account', 'contact', 'opportunity'
+  name: string; // e.g., 'account', 'contact', 'opportunity'
   fields: FieldDef[];
   requiredTraits: string[];
-  displayTemplate: string;     // e.g., "{{name}} ({{industry}})"
+  displayTemplate: string; // e.g., "{{name}} ({{industry}})"
   // IntegrateWise-owned; never exposed to tenant
 }
 
@@ -559,7 +564,7 @@ export interface TenantOverlay {
 export interface ProviderMap {
   provider: string;
   entityMappings: Record<string, string>; // provider type → canonical type
-  fieldMappings: Record<string, string>;  // provider field → canonical field
+  fieldMappings: Record<string, string>; // provider field → canonical field
   // Swappable; changes when provider changes
 }
 
@@ -574,7 +579,11 @@ export interface SchemaProviderAPI {
   validate(tenantId: string, entityType: string, payload: unknown): Promise<ValidationResult>;
 
   // Called by Schema AI on tenant onboarding
-  generateInitialSchema(tenantId: string, industry: string, connectedProviders: string[]): Promise<BaseSchema>;
+  generateInitialSchema(
+    tenantId: string,
+    industry: string,
+    connectedProviders: string[]
+  ): Promise<BaseSchema>;
 }
 ```
 
@@ -632,9 +641,9 @@ export async function initializeWorkspace(
   const baseSchema = await schemaProvider.generateInitialSchema(tenantId, industry, []);
 
   // 3. Create RBAC roles
-  await createRole(tenantId, 'owner', OWNER_PERMISSIONS);
-  await createRole(tenantId, 'tam', TAM_PERMISSIONS);
-  await createRole(tenantId, 'account_success', CS_PERMISSIONS);
+  await createRole(tenantId, "owner", OWNER_PERMISSIONS);
+  await createRole(tenantId, "tam", TAM_PERMISSIONS);
+  await createRole(tenantId, "account_success", CS_PERMISSIONS);
 
   // 4. Initialize memory tiers
   await continuity.initMemoryForTenant(tenantId);
@@ -646,9 +655,9 @@ export async function initializeWorkspace(
   await govern.setDefaultRules(tenantId);
 
   // 7. Audit log
-  await auditLog({ tenantId, action: 'workspace_initialized', actor: `user:${ownerEmail}` });
+  await auditLog({ tenantId, action: "workspace_initialized", actor: `user:${ownerEmail}` });
 
-  return { tenantId, status: 'active', createdAt: new Date() };
+  return { tenantId, status: "active", createdAt: new Date() };
 }
 ```
 
@@ -660,14 +669,14 @@ Memory is **compounding context**. Every agent turn, every user action, every pr
 
 ### 5.7.1 Memory Scopes (v2.0 FINAL)
 
-| Scope | Owner | Lifetime | Access |
-|---|---|---|---|
-| **Personal** | Human user | Session → Active → Archive | User + their Twin |
-| **Work** | Task / Project | Duration of task | Project members + Twin |
-| **Organization** | Tenant | Permanent (with decay) | All org members (RBAC-gated) |
-| **AI** | Twin / Agent | Ephemeral → Active → Archive | Twin only (reasoning scratchpad) |
+| Scope            | Owner          | Lifetime                     | Access                           |
+| ---------------- | -------------- | ---------------------------- | -------------------------------- |
+| **Personal**     | Human user     | Session → Active → Archive   | User + their Twin                |
+| **Work**         | Task / Project | Duration of task             | Project members + Twin           |
+| **Organization** | Tenant         | Permanent (with decay)       | All org members (RBAC-gated)     |
+| **AI**           | Twin / Agent   | Ephemeral → Active → Archive | Twin only (reasoning scratchpad) |
 
-*Audit is cross-cutting Compliance, not a memory scope.*
+_Audit is cross-cutting Compliance, not a memory scope._
 
 ### 5.7.2 Memory Tiers
 
@@ -716,41 +725,41 @@ Memory is **compounding context**. Every agent turn, every user action, every pr
 ```typescript
 // packages/twin-types/src/memory.ts
 
-export type MemoryScope = 'personal' | 'work' | 'organization' | 'ai';
+export type MemoryScope = "personal" | "work" | "organization" | "ai";
 
-export type MemoryTier = 'active' | 'staging' | 'archived';
+export type MemoryTier = "active" | "staging" | "archived";
 
 export interface MemoryRecord {
   id: string;
   tenantId: string;
   scope: MemoryScope;
-  ownerId: string;             // user_id for personal, task_id for work, etc.
+  ownerId: string; // user_id for personal, task_id for work, etc.
   tier: MemoryTier;
-  content: string;             // Text content or serialized JSON
-  embedding?: number[];        // Vectorize embedding for semantic retrieval
-  confidence: number;          // Triage-assigned confidence
-  source: string;              // 'sync', 'user_action', 'twin_proposal', 'act_writeback'
-  ssocReferences: string[];    // SSOC IDs referenced in this memory
+  content: string; // Text content or serialized JSON
+  embedding?: number[]; // Vectorize embedding for semantic retrieval
+  confidence: number; // Triage-assigned confidence
+  source: string; // 'sync', 'user_action', 'twin_proposal', 'act_writeback'
+  ssocReferences: string[]; // SSOC IDs referenced in this memory
   accessCount: number;
   lastAccessedAt?: Date;
   createdAt: Date;
-  decayAt?: Date;              // When this record will auto-archive
+  decayAt?: Date; // When this record will auto-archive
 }
 
 export interface MemoryQuery {
   tenantId: string;
   scope?: MemoryScope;
   ownerId?: string;
-  semanticQuery?: string;      // Natural language query → embedding search
-  ssocFilter?: string[];       // Filter to memories referencing these entities
-  recencyWeight?: number;      // 0.0–1.0, default 0.5
-  relevanceWeight?: number;    // 0.0–1.0, default 0.5
+  semanticQuery?: string; // Natural language query → embedding search
+  ssocFilter?: string[]; // Filter to memories referencing these entities
+  recencyWeight?: number; // 0.0–1.0, default 0.5
+  relevanceWeight?: number; // 0.0–1.0, default 0.5
   limit: number;
 }
 
 export interface MemoryStoreAPI {
   // Store a new memory (post-triage)
-  store(record: Omit<MemoryRecord, 'id'>): Promise<MemoryRecord>;
+  store(record: Omit<MemoryRecord, "id">): Promise<MemoryRecord>;
 
   // Query memories (semantic + keyword hybrid)
   query(q: MemoryQuery): Promise<MemoryRecord[]>;
@@ -762,7 +771,12 @@ export interface MemoryStoreAPI {
   runDecay(tenantId: string): Promise<{ archived: number; decayed: number }>;
 
   // Cross-scope promotion (e.g., personal insight → org knowledge)
-  promote(memoryId: string, fromScope: MemoryScope, toScope: MemoryScope, approvedBy: string): Promise<void>;
+  promote(
+    memoryId: string,
+    fromScope: MemoryScope,
+    toScope: MemoryScope,
+    approvedBy: string
+  ): Promise<void>;
 }
 ```
 
@@ -779,18 +793,15 @@ export interface ContinuityGraphAPI {
     tenantId: string,
     startSsocId: string,
     options: {
-      depth: number;           // Max traversal depth (default 3)
+      depth: number; // Max traversal depth (default 3)
       relationTypes?: string[]; // Filter to these relation types
-      minConfidence?: number;   // Filter edges ≥ this confidence
-      direction?: 'out' | 'in' | 'both';
+      minConfidence?: number; // Filter edges ≥ this confidence
+      direction?: "out" | "in" | "both";
     }
   ): Promise<GraphWalkResult>;
 
   // Compute "Entity360" — the full context assembly for an entity
-  getEntity360(
-    tenantId: string,
-    ssocId: string
-  ): Promise<Entity360>;
+  getEntity360(tenantId: string, ssocId: string): Promise<Entity360>;
 }
 
 export interface Entity360 {
@@ -799,8 +810,8 @@ export interface Entity360 {
   indirectRelations: RelatedEntity[];
   recentMemory: MemoryRecord[];
   timeline: TimelineEvent[];
-  sentiment?: number;          // Computed by intelligence service
-  healthScore?: number;        // Computed by intelligence service
+  sentiment?: number; // Computed by intelligence service
+  healthScore?: number; // Computed by intelligence service
 }
 ```
 
@@ -852,9 +863,9 @@ export interface KnowledgeDocument {
   id: string;
   tenantId: string;
   title: string;
-  source: 'upload' | 'sync' | 'twin_generated' | 'user_created';
+  source: "upload" | "sync" | "twin_generated" | "user_created";
   mimeType: string;
-  r2Key: string;               // Location in R2
+  r2Key: string; // Location in R2
   chunks: KnowledgeChunk[];
   metadata: Record<string, unknown>;
   createdBy: string;
@@ -878,18 +889,18 @@ export interface KnowledgeChunk {
 
 export interface KnowledgeQuery {
   tenantId: string;
-  query: string;               // Natural language
+  query: string; // Natural language
   filters?: {
     source?: string[];
     createdAfter?: Date;
     createdBy?: string;
   };
-  topK: number;                // Number of chunks to return
-  minScore?: number;           // Minimum relevance score
+  topK: number; // Number of chunks to return
+  minScore?: number; // Minimum relevance score
 }
 
 export interface KnowledgeAPI {
-  ingest(doc: Omit<KnowledgeDocument, 'id' | 'chunks'>): Promise<KnowledgeDocument>;
+  ingest(doc: Omit<KnowledgeDocument, "id" | "chunks">): Promise<KnowledgeDocument>;
   query(q: KnowledgeQuery): Promise<KnowledgeChunk[]>;
   reindex(tenantId: string, documentId: string): Promise<void>;
   delete(tenantId: string, documentId: string): Promise<void>;
@@ -908,19 +919,19 @@ This law governs **two triage gates** that run on the same thresholds but for di
 
 #### Gate 1: Governance Triage (Execution Gate)
 
-| Confidence | Action | Destination | Human Touch | Audit |
-|---|---|---|---|---|
-| **≥ 0.85** | Auto-approve | `ACT_QUEUE` | None | `governance_audit_log` (auto-approved) |
-| **0.70 – 0.85** | Queue for review | **My Desk** (owner review) | Approve / Modify / Dismiss | `governance_audit_log` (pending) |
-| **< 0.70** | Discard | — | None | `governance_audit_log` (discarded) |
+| Confidence      | Action           | Destination                | Human Touch                | Audit                                  |
+| --------------- | ---------------- | -------------------------- | -------------------------- | -------------------------------------- |
+| **≥ 0.85**      | Auto-approve     | `ACT_QUEUE`                | None                       | `governance_audit_log` (auto-approved) |
+| **0.70 – 0.85** | Queue for review | **My Desk** (owner review) | Approve / Modify / Dismiss | `governance_audit_log` (pending)       |
+| **< 0.70**      | Discard          | —                          | None                       | `governance_audit_log` (discarded)     |
 
 #### Gate 2: Memory Triage (Knowledge Gate)
 
-| Confidence | Action | Destination | Where |
-|---|---|---|---|
-| **≥ 0.85** | Auto-promote | Active memory | `continuity` (D1 + KV + Vectorize) |
-| **0.70 – 0.85** | Staging | Staging memory | `continuity` (D1 only) |
-| **< 0.70** | Discard | R2 cold storage | `continuity` (compliance/audit) |
+| Confidence      | Action       | Destination     | Where                              |
+| --------------- | ------------ | --------------- | ---------------------------------- |
+| **≥ 0.85**      | Auto-promote | Active memory   | `continuity` (D1 + KV + Vectorize) |
+| **0.70 – 0.85** | Staging      | Staging memory  | `continuity` (D1 only)             |
+| **< 0.70**      | Discard      | R2 cold storage | `continuity` (compliance/audit)    |
 
 **Rule:** Even Customer-Zero cannot bypass hard approval-expiry gates. Proposals in My Desk expire after 72 hours if not reviewed.
 
@@ -933,10 +944,10 @@ export interface GovernanceRule {
   id: string;
   tenantId: string;
   name: string;
-  scope: 'global' | 'capability' | 'provider' | 'entity';
-  target: string;              // e.g., 'salesforce.opportunity.update' or 'account'
+  scope: "global" | "capability" | "provider" | "entity";
+  target: string; // e.g., 'salesforce.opportunity.update' or 'account'
   condition: RuleCondition;
-  action: 'auto_approve' | 'require_approval' | 'block' | 'escalate';
+  action: "auto_approve" | "require_approval" | "block" | "escalate";
   confidenceOverride?: number; // Override the default 0.70/0.85 for this rule
   expiresAt?: Date;
   createdBy: string;
@@ -944,7 +955,7 @@ export interface GovernanceRule {
 }
 
 export interface RuleCondition {
-  type: 'confidence_threshold' | 'field_match' | 'role_based' | 'time_based' | 'composite';
+  type: "confidence_threshold" | "field_match" | "role_based" | "time_based" | "composite";
   config: Record<string, unknown>;
 }
 
@@ -954,7 +965,7 @@ export interface GovernanceDecision {
   userId: string;
   capability: string;
   confidence: number;
-  decision: 'auto_approved' | 'queued' | 'discarded' | 'rule_blocked' | 'escalated';
+  decision: "auto_approved" | "queued" | "discarded" | "rule_blocked" | "escalated";
   ruleId?: string;
   reason: string;
   timestamp: Date;
@@ -974,7 +985,7 @@ export interface GovernAPI {
   // Approve/reject/dismiss a pending proposal
   resolveProposal(
     proposalId: string,
-    resolution: 'approve' | 'reject' | 'modify',
+    resolution: "approve" | "reject" | "modify",
     resolverId: string,
     modifiedPayload?: unknown
   ): Promise<void>;
@@ -1004,27 +1015,27 @@ export class HITLOrchestrator implements DurableObject {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    if (path === '/proposals') {
+    if (path === "/proposals") {
       return this.listProposals();
     }
-    if (path === '/proposals/:id/approve') {
-      return this.approveProposal(url.searchParams.get('id')!);
+    if (path === "/proposals/:id/approve") {
+      return this.approveProposal(url.searchParams.get("id")!);
     }
-    if (path === '/proposals/:id/reject') {
-      return this.rejectProposal(url.searchParams.get('id')!);
+    if (path === "/proposals/:id/reject") {
+      return this.rejectProposal(url.searchParams.get("id")!);
     }
-    if (path === '/proposals/:id/modify') {
-      return this.modifyProposal(url.searchParams.get('id')!, await request.json());
+    if (path === "/proposals/:id/modify") {
+      return this.modifyProposal(url.searchParams.get("id")!, await request.json());
     }
 
-    return new Response('Not Found', { status: 404 });
+    return new Response("Not Found", { status: 404 });
   }
 
   async queueProposal(proposal: ActionProposal): Promise<void> {
     // 1. Store in DO state
     await this.state.storage.put(`proposal:${proposal.id}`, {
       ...proposal,
-      status: 'pending',
+      status: "pending",
       queuedAt: Date.now(),
     });
 
@@ -1033,7 +1044,7 @@ export class HITLOrchestrator implements DurableObject {
 
     // 3. Notify user (SSE push, email, or Slack — configured per tenant)
     await notifyUser(this.tenantId, this.userId, {
-      type: 'proposal_queued',
+      type: "proposal_queued",
       proposalId: proposal.id,
       summary: proposal.summary,
     });
@@ -1041,17 +1052,17 @@ export class HITLOrchestrator implements DurableObject {
 
   async alarm(): Promise<void> {
     // Expire old proposals
-    const proposals = await this.state.storage.list<ActionProposal>({ prefix: 'proposal:' });
+    const proposals = await this.state.storage.list<ActionProposal>({ prefix: "proposal:" });
     const now = Date.now();
     for (const [key, proposal] of proposals) {
-      if (proposal.status === 'pending' && now - proposal.queuedAt > 72 * 60 * 60 * 1000) {
-        proposal.status = 'expired';
+      if (proposal.status === "pending" && now - proposal.queuedAt > 72 * 60 * 60 * 1000) {
+        proposal.status = "expired";
         await this.state.storage.put(key, proposal);
         await auditLog({
           tenantId: this.tenantId,
-          action: 'proposal_expired',
+          action: "proposal_expired",
           proposalId: proposal.id,
-          via: 'govern',
+          via: "govern",
         });
       }
     }
@@ -1120,14 +1131,14 @@ Audit is **immutable, fail-loud, and cross-cutting**. Compliance is enforced by 
 
 ### 5.10.1 Audit Tables
 
-| Table | What It Logs | Failure Behavior | Retention |
-|---|---|---|---|
-| `audit_logs` | Generic platform events | Write failure → halt operation | 90 days (R2 archive after) |
-| `governance_audit_log` | Approval decisions (approve/reject/discard/expire) | Write failure → halt proposal | 7 years |
-| `spine_audit_log` | Entity changes, MCP access, reads, writes | Write failure → halt sync | 7 years |
-| `twin_audit_events` | Reasoning trace, model calls, confidence scores | Write failure → halt proposal | 90 days |
-| `outbound_mcp_calls` | Provider calls, latency, errors | Write failure → circuit break | 90 days |
-| `normalizer_dlq` | Rejected records with error context | Write failure → alert | 7 years |
+| Table                  | What It Logs                                       | Failure Behavior               | Retention                  |
+| ---------------------- | -------------------------------------------------- | ------------------------------ | -------------------------- |
+| `audit_logs`           | Generic platform events                            | Write failure → halt operation | 90 days (R2 archive after) |
+| `governance_audit_log` | Approval decisions (approve/reject/discard/expire) | Write failure → halt proposal  | 7 years                    |
+| `spine_audit_log`      | Entity changes, MCP access, reads, writes          | Write failure → halt sync      | 7 years                    |
+| `twin_audit_events`    | Reasoning trace, model calls, confidence scores    | Write failure → halt proposal  | 90 days                    |
+| `outbound_mcp_calls`   | Provider calls, latency, errors                    | Write failure → circuit break  | 90 days                    |
+| `normalizer_dlq`       | Rejected records with error context                | Write failure → alert          | 7 years                    |
 
 ### 5.10.2 Audit Interface
 
@@ -1135,37 +1146,37 @@ Audit is **immutable, fail-loud, and cross-cutting**. Compliance is enforced by 
 // packages/lib/src/audit.ts
 
 export interface AuditEvent {
-  id: string;                  // ULID
+  id: string; // ULID
   tenantId: string;
   timestamp: Date;
   action: string;
-  actor: string;               // 'user:<id>', 'twin', 'agent:<id>', 'system'
-  resource?: string;           // SSOC ID or capability name
-  via: string;                 // 'mcp', 'webhook', 'sync', 'act', 'govern', 'normalizer'
-  payloadHash?: string;        // SHA-256
+  actor: string; // 'user:<id>', 'twin', 'agent:<id>', 'system'
+  resource?: string; // SSOC ID or capability name
+  via: string; // 'mcp', 'webhook', 'sync', 'act', 'govern', 'normalizer'
+  payloadHash?: string; // SHA-256
   metadata?: Record<string, unknown>;
   // Compliance fields
-  gdprCategory?: 'personal_data' | 'sensitive_data' | 'anonymized';
-  dataSubjectId?: string;      // For GDPR subject access requests
-  retentionPolicy: 'standard' | 'extended' | 'permanent';
+  gdprCategory?: "personal_data" | "sensitive_data" | "anonymized";
+  dataSubjectId?: string; // For GDPR subject access requests
+  retentionPolicy: "standard" | "extended" | "permanent";
 }
 
 export interface AuditAPI {
   // Append-only write
-  log(event: Omit<AuditEvent, 'id' | 'timestamp'>): Promise<void>;
+  log(event: Omit<AuditEvent, "id" | "timestamp">): Promise<void>;
 
   // Query (tenant-scoped, time-bounded)
   query(tenantId: string, since: Date, until: Date, filters?: AuditFilter): Promise<AuditEvent[]>;
 
   // Export for compliance (GDPR Right to Access, SOC2)
-  export(tenantId: string, format: 'json' | 'csv'): Promise<ReadableStream>;
+  export(tenantId: string, format: "json" | "csv"): Promise<ReadableStream>;
 
   // GDPR Right to Erasure (anonymize, do NOT delete — audit must remain)
   anonymize(tenantId: string, dataSubjectId: string): Promise<void>;
 }
 
 // CRITICAL: Audit write failure stops the operation
-export async function auditLog(event: Omit<AuditEvent, 'id' | 'timestamp'>): Promise<void> {
+export async function auditLog(event: Omit<AuditEvent, "id" | "timestamp">): Promise<void> {
   const fullEvent: AuditEvent = {
     ...event,
     id: generateUlid(),
@@ -1176,8 +1187,8 @@ export async function auditLog(event: Omit<AuditEvent, 'id' | 'timestamp'>): Pro
     await db.insert(auditLogs).values(fullEvent);
   } catch (err) {
     // FAIL-LOUD: If we cannot audit, we do not proceed
-    throw new AuditError('AUDIT_WRITE_FAILURE', 500, {
-      message: 'Audit log write failed; operation halted for compliance',
+    throw new AuditError("AUDIT_WRITE_FAILURE", 500, {
+      message: "Audit log write failed; operation halted for compliance",
       originalEvent: fullEvent,
     });
   }
@@ -1293,16 +1304,16 @@ export async function auditLog(event: Omit<AuditEvent, 'id' | 'timestamp'>): Pro
 
 ### 5.11.2 P0 Security Checklist (Continuity + Governance)
 
-| # | Control | Implementation | Owner |
-|---|---|---|---|
-| 1 | Cross-tenant query enforcement | `withTenant(query, tenantId)` in `packages/spine-schema` | ALL |
-| 2 | Spine write isolation | `pipeline` is the only writer; `db-gate` rejects writes from other services | `pipeline` |
-| 3 | HITL DO isolation | `idFromName(tenant_id + user_id)` — never global | `govern` |
-| 4 | Memory scope enforcement | `continuity` service validates scope on every read/write | `continuity` |
-| 5 | Audit tamper resistance | Append-only D1 table; no UPDATE or DELETE privileges | `pipeline` |
-| 6 | Normalizer cross-tenant detection | Reject + alert if `tenant_id` in record mismatches batch | `normalizer` |
-| 7 | Knowledge tenant isolation | Vectorize index filtered by `tenant_id` at query time | `knowledge` |
-| 8 | Governance rule integrity | Rules are tenant-scoped; no global rules that affect all tenants | `govern` |
+| #   | Control                           | Implementation                                                              | Owner        |
+| --- | --------------------------------- | --------------------------------------------------------------------------- | ------------ |
+| 1   | Cross-tenant query enforcement    | `withTenant(query, tenantId)` in `packages/spine-schema`                    | ALL          |
+| 2   | Spine write isolation             | `pipeline` is the only writer; `db-gate` rejects writes from other services | `pipeline`   |
+| 3   | HITL DO isolation                 | `idFromName(tenant_id + user_id)` — never global                            | `govern`     |
+| 4   | Memory scope enforcement          | `continuity` service validates scope on every read/write                    | `continuity` |
+| 5   | Audit tamper resistance           | Append-only D1 table; no UPDATE or DELETE privileges                        | `pipeline`   |
+| 6   | Normalizer cross-tenant detection | Reject + alert if `tenant_id` in record mismatches batch                    | `normalizer` |
+| 7   | Knowledge tenant isolation        | Vectorize index filtered by `tenant_id` at query time                       | `knowledge`  |
+| 8   | Governance rule integrity         | Rules are tenant-scoped; no global rules that affect all tenants            | `govern`     |
 
 ---
 
@@ -1310,31 +1321,31 @@ export async function auditLog(event: Omit<AuditEvent, 'id' | 'timestamp'>): Pro
 
 ### 5.12.1 North-Bound (Capability Layer)
 
-| From | To | Interface | Data |
-|---|---|---|---|
-| `twin-orchestrator` | `govern` | Service binding `GOVERN` | `ActionProposal` |
-| `intelligence` | `continuity` | Service binding `CONTINUITY` | `MemoryQuery` → `MemoryRecord[]` |
-| `knowledge` | `intelligence` | Service binding `INTELLIGENCE` | `KnowledgeChunk[]` for Context Assembly |
-| `l2` | `pipeline` | Service binding `PIPELINE` | `ProjectionBatch` for Spine write |
-| `store` | `pipeline` | Service binding `PIPELINE` | `EntityCRUD` operations |
+| From                | To             | Interface                      | Data                                    |
+| ------------------- | -------------- | ------------------------------ | --------------------------------------- |
+| `twin-orchestrator` | `govern`       | Service binding `GOVERN`       | `ActionProposal`                        |
+| `intelligence`      | `continuity`   | Service binding `CONTINUITY`   | `MemoryQuery` → `MemoryRecord[]`        |
+| `knowledge`         | `intelligence` | Service binding `INTELLIGENCE` | `KnowledgeChunk[]` for Context Assembly |
+| `l2`                | `pipeline`     | Service binding `PIPELINE`     | `ProjectionBatch` for Spine write       |
+| `store`             | `pipeline`     | Service binding `PIPELINE`     | `EntityCRUD` operations                 |
 
 ### 5.12.2 South-Bound (Provider Fabric)
 
-| From | To | Interface | Data |
-|---|---|---|---|
-| `govern` | `hermes` | Queue `ACT_QUEUE` | `ApprovedAction` |
-| `hermes` | `act` | Service binding `ACT` | `ExecutionJob` |
-| `act` | `pipeline` | Queue `PIPELINE_QUEUE` | `ExecutionResult` (writeback) |
-| `connector-sync` | `normalizer` | Queue `NORMALIZER_QUEUE` | `RawRecord[]` |
-| `normalizer` | `pipeline` | Queue `PIPELINE_QUEUE` | `CanonicalEntity[]` |
+| From             | To           | Interface                | Data                          |
+| ---------------- | ------------ | ------------------------ | ----------------------------- |
+| `govern`         | `hermes`     | Queue `ACT_QUEUE`        | `ApprovedAction`              |
+| `hermes`         | `act`        | Service binding `ACT`    | `ExecutionJob`                |
+| `act`            | `pipeline`   | Queue `PIPELINE_QUEUE`   | `ExecutionResult` (writeback) |
+| `connector-sync` | `normalizer` | Queue `NORMALIZER_QUEUE` | `RawRecord[]`                 |
+| `normalizer`     | `pipeline`   | Queue `PIPELINE_QUEUE`   | `CanonicalEntity[]`           |
 
 ### 5.12.3 Cross-Cutting (All Layers)
 
-| Service | Integration | Purpose |
-|---|---|---|
-| `telemetry` | All 26 services | Metrics, traces, logs via Workers Analytics |
-| `billing` | `govern`, `pipeline`, `continuity` | Usage metering for actions, storage, model calls |
-| `admin` | `govern`, `tenants` | Override governance rules, workspace management |
+| Service     | Integration                        | Purpose                                          |
+| ----------- | ---------------------------------- | ------------------------------------------------ |
+| `telemetry` | All 26 services                    | Metrics, traces, logs via Workers Analytics      |
+| `billing`   | `govern`, `pipeline`, `continuity` | Usage metering for actions, storage, model calls |
+| `admin`     | `govern`, `tenants`                | Override governance rules, workspace management  |
 
 ---
 
@@ -1342,16 +1353,16 @@ export async function auditLog(event: Omit<AuditEvent, 'id' | 'timestamp'>): Pro
 
 The Continuity + Governance domain is implemented across **9 of the 26 services**:
 
-| Service | Tier | Role in This Domain | Binding |
-|---|---|---|---|
-| `pipeline` | Tier 2 | **Sole Spine writer**; audit log writer | `PIPELINE` |
-| `normalizer` | Tier 1 | 8-stage NA0–NA7 pipeline | `NORMALIZER` |
-| `connector-sync` | Tier 1 | Sync orchestration; inbound adapters | `CONNECTOR_SYNC` |
-| `loader` | Tier 1 | Cold-start; Nango webhook handler | `LOADER` |
-| `continuity` | Tier 4 | Memory consolidation + decay | `CONTINUITY` |
-| `knowledge` | Tier 2 | RAG, semantic search, document indexing | `KNOWLEDGE` |
-| `govern` | Tier 2 | Governance rules; approval gates; HITL DO | `GOVERN` |
-| `intelligence` | Tier 2 | Context Assembly; Entity360 | `INTELLIGENCE` |
+| Service             | Tier   | Role in This Domain                            | Binding             |
+| ------------------- | ------ | ---------------------------------------------- | ------------------- |
+| `pipeline`          | Tier 2 | **Sole Spine writer**; audit log writer        | `PIPELINE`          |
+| `normalizer`        | Tier 1 | 8-stage NA0–NA7 pipeline                       | `NORMALIZER`        |
+| `connector-sync`    | Tier 1 | Sync orchestration; inbound adapters           | `CONNECTOR_SYNC`    |
+| `loader`            | Tier 1 | Cold-start; Nango webhook handler              | `LOADER`            |
+| `continuity`        | Tier 4 | Memory consolidation + decay                   | `CONTINUITY`        |
+| `knowledge`         | Tier 2 | RAG, semantic search, document indexing        | `KNOWLEDGE`         |
+| `govern`            | Tier 2 | Governance rules; approval gates; HITL DO      | `GOVERN`            |
+| `intelligence`      | Tier 2 | Context Assembly; Entity360                    | `INTELLIGENCE`      |
 | `twin-orchestrator` | Tier 2 | Persistent per-user reasoning (Durable Object) | `TWIN_ORCHESTRATOR` |
 
 ---
@@ -1373,19 +1384,19 @@ The Continuity + Governance domain is implemented across **9 of the 26 services*
 
 ## 5.15 Glossary
 
-| Term | Definition |
-|---|---|
-| **Spine** | The directed property graph of all canonical entities and relationships. The single source of context. |
-| **SSOC** | Stable Source-Object Correlation. A UUID that survives provider swaps. |
-| **Normalizer** | The 8-stage pipeline that transforms raw provider records into canonical Spine entities. |
-| **Creamy Sync** | A full historical sync triggered on first auth (as opposed to incremental). |
-| **My Desk** | The human approval interface for proposals in the 0.70–0.85 confidence band. |
-| **HITL** | Human-in-the-Loop. The orchestration of human approval within automated workflows. |
-| **Triage** | The confidence-scoring and routing logic for both execution and memory. |
-| **Entity360** | The assembled context for a single entity: its properties, relations, memory, and timeline. |
-| **OODA** | Observe → Orient → Decide → Act. The decision cycle that runs across Capability and Continuity. |
-| **Provider Fabric** | The swappable layer of external SaaS providers, APIs, and runtimes. |
+| Term                | Definition                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Spine**           | The directed property graph of all canonical entities and relationships. The single source of context. |
+| **SSOC**            | Stable Source-Object Correlation. A UUID that survives provider swaps.                                 |
+| **Normalizer**      | The 8-stage pipeline that transforms raw provider records into canonical Spine entities.               |
+| **Creamy Sync**     | A full historical sync triggered on first auth (as opposed to incremental).                            |
+| **My Desk**         | The human approval interface for proposals in the 0.70–0.85 confidence band.                           |
+| **HITL**            | Human-in-the-Loop. The orchestration of human approval within automated workflows.                     |
+| **Triage**          | The confidence-scoring and routing logic for both execution and memory.                                |
+| **Entity360**       | The assembled context for a single entity: its properties, relations, memory, and timeline.            |
+| **OODA**            | Observe → Orient → Decide → Act. The decision cycle that runs across Capability and Continuity.        |
+| **Provider Fabric** | The swappable layer of external SaaS providers, APIs, and runtimes.                                    |
 
 ---
 
-*End of §5 — Continuity Layer & Governance. This section is a Stage 1/2 deep-dive for the IntegrateWise Continuity Bridge v2.0 Canonical Architecture. It will be merged into the final canonical document after review.*
+_End of §5 — Continuity Layer & Governance. This section is a Stage 1/2 deep-dive for the IntegrateWise Continuity Bridge v2.0 Canonical Architecture. It will be merged into the final canonical document after review._

@@ -102,7 +102,15 @@ const PHASE_CONFIG: Record<
 
 // ─── Action Button ───────────────────────────────────────────────────────────
 
-function OodaButton({ action, onClick, disabled }: { action: OodaAction; onClick: () => void; disabled?: boolean }) {
+function OodaButton({
+  action,
+  onClick,
+  disabled,
+}: {
+  action: OodaAction;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
   const phaseConfig = PHASE_CONFIG[action.phase];
 
   return (
@@ -122,10 +130,7 @@ function OodaButton({ action, onClick, disabled }: { action: OodaAction; onClick
       <span className="hidden sm:inline text-sm font-medium">{action.label}</span>
       <span className="sm:hidden text-sm font-medium">{action.shortLabel}</span>
       {action.badge !== undefined && action.badge > 0 && (
-        <Badge
-          variant="secondary"
-          className="h-4 min-w-4 px-1 text-[10px] ml-1"
-        >
+        <Badge variant="secondary" className="h-4 min-w-4 px-1 text-[10px] ml-1">
           {action.badge}
         </Badge>
       )}
@@ -135,7 +140,15 @@ function OodaButton({ action, onClick, disabled }: { action: OodaAction; onClick
 
 // ─── Quick ACT Action ────────────────────────────────────────────────────────
 
-function QuickActButton({ phase, onClick, executionState }: { phase: OodaPhase; onClick: () => void; executionState?: string }) {
+function QuickActButton({
+  phase,
+  onClick,
+  executionState,
+}: {
+  phase: OodaPhase;
+  onClick: () => void;
+  executionState?: string;
+}) {
   const config = PHASE_CONFIG[phase];
 
   if (executionState === "awaiting-approval") {
@@ -152,7 +165,10 @@ function QuickActButton({ phase, onClick, executionState }: { phase: OodaPhase; 
 
   if (executionState === "executing") {
     return (
-      <Button disabled className="flex items-center gap-2 h-9 px-4 rounded-lg bg-violet-50 text-violet-600 border border-violet-200">
+      <Button
+        disabled
+        className="flex items-center gap-2 h-9 px-4 rounded-lg bg-violet-50 text-violet-600 border border-violet-200"
+      >
         <Loader2 className="w-4 h-4 animate-spin" />
         <span className="text-sm font-medium">Executing...</span>
       </Button>
@@ -178,7 +194,12 @@ function QuickActButton({ phase, onClick, executionState }: { phase: OodaPhase; 
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
-export function OodaActionBar({ actions, onAction, executionState = "idle", className }: OodaActionBarProps) {
+export function OodaActionBar({
+  actions,
+  onAction,
+  executionState = "idle",
+  className,
+}: OodaActionBarProps) {
   const actAction = actions.find((a) => a.phase === "ACT");
   const otherActions = actions.filter((a) => a.phase !== "ACT");
 
@@ -197,11 +218,7 @@ export function OodaActionBar({ actions, onAction, executionState = "idle", clas
       {/* Observe / Orient / Decide */}
       <div className="flex items-center gap-1.5">
         {otherActions.map((action) => (
-          <OodaButton
-            key={action.phase}
-            action={action}
-            onClick={() => onAction(action.phase)}
-          />
+          <OodaButton key={action.phase} action={action} onClick={() => onAction(action.phase)} />
         ))}
       </div>
 

@@ -98,10 +98,7 @@ function bootstrapManifestVersion() {
     status: integration.status || "",
   }));
   return activateRuntimeBindings(
-    resolveRuntimeBindings(
-      compileRuntimeWiring(BOOTSTRAP_WORKBENCH_RUNTIME_WIRING),
-      registry
-    )
+    resolveRuntimeBindings(compileRuntimeWiring(BOOTSTRAP_WORKBENCH_RUNTIME_WIRING), registry)
   ).manifestVersion;
 }
 
@@ -126,7 +123,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(200);
     expect(body.activeContext).toMatchObject({
@@ -162,7 +159,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const resolvedBody = await resolved?.json() as any;
+    const resolvedBody = (await resolved?.json()) as any;
     expect(resolved?.status).toBe(200);
     expect(resolvedBody.capabilities.map((capability: { id: string }) => capability.id)).toEqual([
       "slack.message.send",
@@ -180,7 +177,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const preparedBody = await prepared?.json() as any;
+    const preparedBody = (await prepared?.json()) as any;
     expect(prepared?.status).toBe(409);
     expect(preparedBody.error).toBe("capability_not_activated");
   });
@@ -204,7 +201,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(201);
     expect(body).toMatchObject({
@@ -251,7 +248,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(400);
     expect(body.error).toBe("invalid_input");
@@ -289,7 +286,10 @@ describe("Workbench Capability Fabric", () => {
       id: "wcp-1",
       action_type: "workbench.capability.slack.message.send",
       status: "pending",
-      parameters: JSON.stringify({ execution, signature: await __test__.planSignature("nango-secret", execution) }),
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
     };
     const { db } = createDb({ proposal, integrations: integrations() });
     proxy.mockResolvedValue({ channel: "C123", ts: "1710000000.0001" });
@@ -303,7 +303,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(200);
     expect(body).toEqual({
@@ -312,13 +312,10 @@ describe("Workbench Capability Fabric", () => {
       result: { provider: "slack", channel: "C123", timestamp: "1710000000.0001" },
     });
     expect(createNangoClientMock).toHaveBeenCalledWith("nango-secret");
-    expect(proxy).toHaveBeenCalledWith(
-      "POST",
-      "slack",
-      "tenant-a:slack",
-      "/api/chat.postMessage",
-      { channel: "C123", text: "Renewal approved" }
-    );
+    expect(proxy).toHaveBeenCalledWith("POST", "slack", "tenant-a:slack", "/api/chat.postMessage", {
+      channel: "C123",
+      text: "Renewal approved",
+    });
   });
 
   it("does not execute a signed plan when its configured connection is no longer active", async () => {
@@ -355,20 +352,26 @@ describe("Workbench Capability Fabric", () => {
       id: "wcp-revoked",
       action_type: "workbench.capability.slack.message.send",
       status: "pending",
-      parameters: JSON.stringify({ execution, signature: await __test__.planSignature("nango-secret", execution) }),
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
     };
     const { db } = createDb({ proposal, integrations: inactiveIntegrations });
 
     const response = await routeWorkbenchCapabilityRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/capability-plans/wcp-revoked/approve", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmation: "approve" }),
-      }),
+      new Request(
+        "https://app.integratewise.ai/api/v1/workbench/capability-plans/wcp-revoked/approve",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirmation: "approve" }),
+        }
+      ),
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(409);
     expect(body.error).toBe("activated_route_unavailable");
@@ -417,7 +420,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(409);
     expect(body.error).toBe("plan_integrity_failed");
@@ -453,7 +456,10 @@ describe("Workbench Capability Fabric", () => {
       id: "wcp-3",
       action_type: "workbench.capability.slack.message.send",
       status: "pending",
-      parameters: JSON.stringify({ execution, signature: await __test__.planSignature("nango-secret", execution) }),
+      parameters: JSON.stringify({
+        execution,
+        signature: await __test__.planSignature("nango-secret", execution),
+      }),
     };
     const { db } = createDb({ proposal, integrations: integrations() });
 
@@ -466,7 +472,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(403);
     expect(body.error).toBe("approval_not_authorized");
@@ -483,7 +489,7 @@ describe("Workbench Capability Fabric", () => {
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(400);
     expect(body.error).toBe("approval_confirmation_required");

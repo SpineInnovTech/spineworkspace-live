@@ -18,9 +18,11 @@ function createDb(options: DbOptions = {}) {
     prepare: vi.fn((sql: string) => ({
       bind: (..._binds: unknown[]) => ({
         all: vi.fn(async () => {
-          if (sql.includes("FROM tenant_integrations")) return { results: options.integrations || [] };
+          if (sql.includes("FROM tenant_integrations"))
+            return { results: options.integrations || [] };
           if (sql.includes("FROM spine_entity_links")) {
-            if (options.relationshipsUnavailable) throw new Error("no such table: spine_entity_links");
+            if (options.relationshipsUnavailable)
+              throw new Error("no such table: spine_entity_links");
             return { results: options.relationships || [] };
           }
           return { results: [] };
@@ -85,7 +87,7 @@ describe("Connected Ecosystem evidence facade", () => {
       { DB: db as any },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(200);
     expect(body).toMatchObject({
@@ -153,7 +155,7 @@ describe("Connected Ecosystem evidence facade", () => {
       { DB: db as any },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(200);
     expect(body.activation.routeCount).toBe(0);
@@ -186,7 +188,7 @@ describe("Connected Ecosystem evidence facade", () => {
       { DB: db as any },
       actor
     );
-    const body = await response?.json() as any;
+    const body = (await response?.json()) as any;
 
     expect(response?.status).toBe(200);
     expect(body.routes).toMatchObject([{ capabilityId: "jira.issue.create", provider: "jira" }]);
@@ -197,7 +199,9 @@ describe("Connected Ecosystem evidence facade", () => {
   it("only accepts the authenticated read route", async () => {
     const db = createDb();
     const post = await routeConnectedEcosystemRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/connected-ecosystem", { method: "POST" }),
+      new Request("https://app.integratewise.ai/api/v1/workbench/connected-ecosystem", {
+        method: "POST",
+      }),
       { DB: db as any },
       actor
     );

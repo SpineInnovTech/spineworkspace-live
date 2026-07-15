@@ -1,4 +1,5 @@
 # Figma UI Component Decisions
+
 ## Based on AGENTS.md Architecture
 
 ---
@@ -6,6 +7,7 @@
 ## 1. L0: Onboarding Flow (4 Screens)
 
 ### Screen 1: Welcome + AI Insights
+
 ```
 Layout: Centered card, full-bleed background gradient
 
@@ -38,6 +40,7 @@ Animation: Card slides up, AI insights fade in
 ```
 
 ### Screen 2: AI Loader Demo
+
 ```
 Layout: Split screen
 
@@ -68,6 +71,7 @@ Colors: Left (white), Right (slate-50 with tool icons)
 ```
 
 ### Screen 3: Context Selection
+
 ```
 Layout: Two large cards side by side
 
@@ -103,6 +107,7 @@ Selected: Blue border, checkmark icon
 ```
 
 ### Screen 4: Tool Connection + Hydration
+
 ```
 Layout: Stepper with progress
 
@@ -149,6 +154,7 @@ Progress: Animated gradient bar
 ## 2. L1: Navigation Structure
 
 ### Sidebar Redesign (Collapsible)
+
 ```
 Expanded State (240px width):
 
@@ -196,6 +202,7 @@ Collapsed State (64px width):
 ## 3. L2: Cognitive Components
 
 ### L2SignalBar (Enhanced)
+
 ```
 Current: Bottom bar with rotating signals
 
@@ -220,6 +227,7 @@ New: "Why?" button opens EvidencePanel
 ```
 
 ### EvidencePanel (New Component)
+
 ```
 Side Drawer (400px width):
 
@@ -260,6 +268,7 @@ Side Drawer (400px width):
 ```
 
 ### SpineUI (New Component)
+
 ```
 Full-width data browser:
 
@@ -288,6 +297,7 @@ Click row → Open entity 360° view
 ```
 
 ### KnowledgeUI (New Component)
+
 ```
 Knowledge Graph Visualization:
 
@@ -320,6 +330,7 @@ Interactive: Drag nodes, zoom, click for details
 ```
 
 ### DigitalTwin (New Component)
+
 ```
 Full-screen simulation:
 
@@ -360,6 +371,7 @@ Full-screen simulation:
 ## 4. Component Specifications
 
 ### Color Palette (Architecture-Aligned)
+
 ```
 Primary:     slate-900 (L3 - Backend/Trust)
 Secondary:   slate-700 (L2 - Intelligence)
@@ -373,6 +385,7 @@ Surface:     white     (Cards)
 ```
 
 ### Typography Scale
+
 ```
 Hero:        48px/1.1 (Onboarding headlines)
 H1:          32px/1.2 (Page titles)
@@ -384,6 +397,7 @@ Signal:      13px/1.4 (L2 cognitive text)
 ```
 
 ### Spacing System
+
 ```
 xs:  4px   (Tight padding)
 sm:  8px   (Component internal)
@@ -395,6 +409,7 @@ xl:  32px  (Page sections)
 ```
 
 ### Animation Standards
+
 ```
 Micro-interactions: 150ms ease-out
 Panel transitions:  300ms ease-in-out
@@ -419,17 +434,20 @@ Wide:      > 1440px   (Maximized workspace, side panels)
 ## Summary: What to Build in Figma
 
 ### Priority 1: Onboarding (L0)
+
 1. Welcome screen with AI insights
 2. Demo screen with live preview
 3. Context selection cards
 4. Tool connection wizard
 
 ### Priority 2: Navigation (L1)
+
 1. Full sidebar with 15 modules
 2. Collapsed sidebar state
 3. Mobile navigation drawer
 
 ### Priority 3: L2 Components
+
 1. Enhanced SignalBar with evidence
 2. EvidencePanel side drawer
 3. SpineUI data browser
@@ -437,6 +455,7 @@ Wide:      > 1440px   (Maximized workspace, side panels)
 5. DigitalTwin simulation
 
 ### Priority 4: Page Templates
+
 1. Home dashboard (12 domain toggles)
 2. Entity list pages (Accounts, Contacts, etc.)
 3. Detail pages (360° view)

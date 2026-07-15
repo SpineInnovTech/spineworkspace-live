@@ -24,16 +24,16 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 
 ### 2.1 Cost Comparison Table
 
-| Cost Category | US/SF Bay Area | India (Tier 1 City) | India (Tier 2 City) | Savings |
-|---------------|----------------|---------------------|---------------------|---------|
-| **Senior Engineer (annual)** | $180K-$250K | $40K-$60K | $25K-$40K | 70-85% |
-| **Full Stack Developer (annual)** | $120K-$180K | $25K-$40K | $15K-$25K | 75-85% |
-| **Office Space (per seat/month)** | $800-$1,500 | $150-$300 | $80-$150 | 80-90% |
-| **Cloud Infrastructure (monthly)** | $5K-$15K | $5K-$15K | $5K-$15K | 0% (global) |
-| **AI/ML APIs (per query)** | $0.01-$0.10 | $0.01-$0.10 | $0.01-$0.10 | 0% (global) |
-| **Legal/Compliance (annual)** | $50K-$100K | $10K-$20K | $8K-$15K | 80-85% |
-| **Marketing (per lead)** | $200-$500 | $50-$150 | $30-$80 | 70-85% |
-| **Customer Support (per ticket)** | $15-$30 | $5-$10 | $3-$7 | 65-80% |
+| Cost Category                      | US/SF Bay Area | India (Tier 1 City) | India (Tier 2 City) | Savings     |
+| ---------------------------------- | -------------- | ------------------- | ------------------- | ----------- |
+| **Senior Engineer (annual)**       | $180K-$250K    | $40K-$60K           | $25K-$40K           | 70-85%      |
+| **Full Stack Developer (annual)**  | $120K-$180K    | $25K-$40K           | $15K-$25K           | 75-85%      |
+| **Office Space (per seat/month)**  | $800-$1,500    | $150-$300           | $80-$150            | 80-90%      |
+| **Cloud Infrastructure (monthly)** | $5K-$15K       | $5K-$15K            | $5K-$15K            | 0% (global) |
+| **AI/ML APIs (per query)**         | $0.01-$0.10    | $0.01-$0.10         | $0.01-$0.10         | 0% (global) |
+| **Legal/Compliance (annual)**      | $50K-$100K     | $10K-$20K           | $8K-$15K            | 80-85%      |
+| **Marketing (per lead)**           | $200-$500      | $50-$150            | $30-$80             | 70-85%      |
+| **Customer Support (per ticket)**  | $15-$30        | $5-$10              | $3-$7               | 65-80%      |
 
 ### 2.2 Why This Matters
 
@@ -50,12 +50,14 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 ### 3.1 Scenario A: Lean (₹3Cr / ~$360K)
 
 **Use of funds:**
+
 - 60% Engineering (2 senior + 2 mid-level for 18 months)
 - 20% Operations (Cloudflare, AI APIs, tools)
 - 10% Go-to-market (content, community, first 10 customers)
 - 10% Legal/Admin (company setup, IP protection)
 
 **Milestones to hit:**
+
 - Customer Zero activation (first real tenant with real operational memory)
 - 5 paying customers within 12 months
 - 20% MoM growth in connected operational objects
@@ -68,6 +70,7 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 ### 3.2 Scenario B: Standard (₹5-6Cr / ~$600-720K)
 
 **Use of funds:**
+
 - 50% Engineering (3 senior + 3 mid-level for 24 months)
 - 20% Operations (infrastructure, AI, tools)
 - 15% Go-to-market (content, community, sales, first 20 customers)
@@ -75,6 +78,7 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 - 5% Buffer
 
 **Milestones to hit:**
+
 - Customer Zero + 10 paying customers within 12 months
 - 50% MoM growth in connected operational objects
 - Cloudflare infrastructure at $10K/month run rate
@@ -87,6 +91,7 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 ### 3.3 Scenario C: Aggressive (₹8-10Cr / ~$960K-$1.2M)
 
 **Use of funds:**
+
 - 45% Engineering (4 senior + 4 mid-level + 2 junior for 30 months)
 - 20% Operations (infrastructure, AI, tools, redundancy)
 - 20% Go-to-market (content, community, sales team, first 50 customers)
@@ -94,6 +99,7 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 - 5% Buffer
 
 **Milestones to hit:**
+
 - Customer Zero + 30 paying customers within 18 months
 - $1M ARR run rate
 - Cloudflare infrastructure at $20K/month run rate
@@ -110,41 +116,39 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 ### 4.1 What Determines Seed Valuation
 
 **Primary factors (60% weight):**
+
 1. **Team quality** — Technical depth, domain expertise, execution track record
 2. **Market size** — TAM/SAM/SOM for operational continuity platform
 3. **Product differentiation** — Spine architecture, governed AI, Cloudflare-native
 4. **Traction** — Revenue, users, connected systems, operational objects
 
-**Secondary factors (40% weight):**
-5. **Technology moat** — Proprietary architecture, data network effects
-6. **Go-to-market strategy** — Channel partnerships, content strategy, community
-7. **Competitive landscape** — Positioning vs existing tools
-8. **Founder-market fit** — Why this founder, why now
+**Secondary factors (40% weight):** 5. **Technology moat** — Proprietary architecture, data network effects 6. **Go-to-market strategy** — Channel partnerships, content strategy, community 7. **Competitive landscape** — Positioning vs existing tools 8. **Founder-market fit** — Why this founder, why now
 
 ### 4.2 Premium Factors (+10-20% above baseline)
 
-| Premium Factor | Impact | Evidence |
-|----------------|--------|----------|
-| Technical founder with domain expertise | +10-15% | Track record, architecture depth |
-| Early revenue/traction | +10-20% | MRR, customer logos, growth rate |
-| Strong technical moat | +5-15% | Patents, proprietary tech, data effects |
-| Cloudflare ecosystem advantage | +5-10% | Infrastructure efficiency, scalability |
-| India cost advantage | +5-10% | Runway multiplier, talent quality |
-| Existing customer relationships | +10-15% | Warm intros, pilot customers |
+| Premium Factor                          | Impact  | Evidence                                |
+| --------------------------------------- | ------- | --------------------------------------- |
+| Technical founder with domain expertise | +10-15% | Track record, architecture depth        |
+| Early revenue/traction                  | +10-20% | MRR, customer logos, growth rate        |
+| Strong technical moat                   | +5-15%  | Patents, proprietary tech, data effects |
+| Cloudflare ecosystem advantage          | +5-10%  | Infrastructure efficiency, scalability  |
+| India cost advantage                    | +5-10%  | Runway multiplier, talent quality       |
+| Existing customer relationships         | +10-15% | Warm intros, pilot customers            |
 
 ### 4.3 Discount Factors (-10-20% below baseline)
 
-| Discount Factor | Impact | Mitigation |
-|-----------------|--------|------------|
-| Pre-revenue | -15-20% | Show pipeline, pilot interest |
-| Solo founder risk | -10-15% | Technical co-founder search |
-| Competitive market | -5-10% | Differentiation narrative |
-| Early stage (pre-product) | -10-15% | Strong demo, architecture proof |
-| Geographic discount (India) | -5-10% | Global-first positioning |
+| Discount Factor             | Impact  | Mitigation                      |
+| --------------------------- | ------- | ------------------------------- |
+| Pre-revenue                 | -15-20% | Show pipeline, pilot interest   |
+| Solo founder risk           | -10-15% | Technical co-founder search     |
+| Competitive market          | -5-10%  | Differentiation narrative       |
+| Early stage (pre-product)   | -10-15% | Strong demo, architecture proof |
+| Geographic discount (India) | -5-10%  | Global-first positioning        |
 
 ### 4.4 Recommended Raise: ₹5.5Cr at ₹30Cr Pre-money
 
 **Rationale:**
+
 - 15% dilution at seed (healthy range: 10-20%)
 - ₹5.5Cr provides 24-month runway at ₹5-6Cr Scenario burn
 - ₹30Cr pre-money = ₹35.5Cr post-money
@@ -168,18 +172,19 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 
 ### 5.2 Cap Table Evolution
 
-| Stakeholder | Pre-Seed | Post-Seed | Post-Series A | Post-Series B |
-|-------------|----------|-----------|---------------|---------------|
-| **Founder (Nirmal)** | 100% | 70-75% | 55-60% | 40-45% |
-| **Technical Co-founder** | 0% | 10-15% | 8-10% | 6-8% |
-| **Seed Investors** | 0% | 15.5% | 13.3% | 11.1% |
-| **Series A Investors** | 0% | 0% | 14.3% | 12.0% |
-| **Series B Investors** | 0% | 0% | 0% | 16.7% |
-| **ESOP Pool** | 0% | 5% | 15% | 20% |
+| Stakeholder              | Pre-Seed | Post-Seed | Post-Series A | Post-Series B |
+| ------------------------ | -------- | --------- | ------------- | ------------- |
+| **Founder (Nirmal)**     | 100%     | 70-75%    | 55-60%        | 40-45%        |
+| **Technical Co-founder** | 0%       | 10-15%    | 8-10%         | 6-8%          |
+| **Seed Investors**       | 0%       | 15.5%     | 13.3%         | 11.1%         |
+| **Series A Investors**   | 0%       | 0%        | 14.3%         | 12.0%         |
+| **Series B Investors**   | 0%       | 0%        | 0%            | 16.7%         |
+| **ESOP Pool**            | 0%       | 5%        | 15%           | 20%           |
 
 ### 5.3 Key Metrics for Each Round
 
 **Seed → Series A (18-24 months):**
+
 - $500K-$1M ARR
 - 20+ paying customers
 - 120%+ Net Revenue Retention
@@ -187,6 +192,7 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 - $10K+ MRR with 20%+ MoM growth
 
 **Series A → Series B (18-24 months):**
+
 - $3-5M ARR
 - 100+ paying customers
 - 130%+ Net Revenue Retention
@@ -211,11 +217,13 @@ IntegrateWise is building the IW Continuity Bridge — the Operational Continuit
 ### 6.3 Return Math (2 minutes)
 
 "If we hit our Series A metrics ($1M ARR, 20 customers, 120% NRR) in 24 months:
+
 - Conservative exit at 10x ARR = $10M revenue multiple
 - Seed investor return: 5-7x in 5-7 years
 - Series A investor return: 3-5x in 4-6 years
 
 If we hit our Series B metrics ($5M ARR, 100 customers):
+
 - Growth exit at 15x ARR = $75M revenue multiple
 - Seed investor return: 15-20x in 7-9 years
 - Series A investor return: 8-12x in 5-7 years"
@@ -223,6 +231,7 @@ If we hit our Series B metrics ($5M ARR, 100 customers):
 ### 6.4 Risk-Adjusted View (1 minute)
 
 "Key risks we're mitigating:
+
 1. **Market risk:** Operational continuity is a $50B+ market; we're not creating demand, we're capturing it with a better architecture
 2. **Technology risk:** Cloudflare-native architecture is proven at scale; we're building on infrastructure that powers 20% of the internet
 3. **Execution risk:** Founder has deep domain expertise in continuity systems; technical co-founder search is active
@@ -290,6 +299,7 @@ If we hit our Series B metrics ($5M ARR, 100 customers):
 **Market:** $50B+ operational tools market (Salesforce, HubSpot, ServiceNow, Atlassian, etc.)
 
 **Traction:**
+
 - Customer Zero activation in progress
 - 5+ pilot conversations
 - Architecture 80% built on Cloudflare
@@ -298,6 +308,7 @@ If we hit our Series B metrics ($5M ARR, 100 customers):
 **Ask:** ₹5.5Cr ($660K) at ₹30Cr ($3.6M) pre-money
 
 **Use of Funds (24 months):**
+
 - 50% Engineering (3 senior + 3 mid-level)
 - 20% Operations (infrastructure, AI, tools)
 - 15% Go-to-market (content, community, sales)
@@ -305,6 +316,7 @@ If we hit our Series B metrics ($5M ARR, 100 customers):
 - 5% Buffer
 
 **Milestones:**
+
 - 20 paying customers in 24 months
 - $1M ARR run rate
 - Series A readiness
@@ -319,16 +331,16 @@ If we hit our Series B metrics ($5M ARR, 100 customers):
 
 ## 10. APPENDIX: KEY METRICS TRACKER
 
-| Metric | Seed Target | Series A Target | Series B Target |
-|--------|-------------|-----------------|-----------------|
-| ARR | $0 → $200K | $1M | $5M |
-| Paying Customers | 0 → 20 | 50 | 100+ |
-| MRR | $0 → $15K | $80K | $400K+ |
-| NRR | N/A | 120%+ | 130%+ |
-| Logo Retention | N/A | 90%+ | 95%+ |
-| MoM Growth | N/A | 20%+ | 15%+ |
-| Cloudflare Cost | $5K/mo | $15K/mo | $30K/mo |
-| Team Size | 3-5 | 10-15 | 25-35 |
+| Metric           | Seed Target | Series A Target | Series B Target |
+| ---------------- | ----------- | --------------- | --------------- |
+| ARR              | $0 → $200K  | $1M             | $5M             |
+| Paying Customers | 0 → 20      | 50              | 100+            |
+| MRR              | $0 → $15K   | $80K            | $400K+          |
+| NRR              | N/A         | 120%+           | 130%+           |
+| Logo Retention   | N/A         | 90%+            | 95%+            |
+| MoM Growth       | N/A         | 20%+            | 15%+            |
+| Cloudflare Cost  | $5K/mo      | $15K/mo         | $30K/mo         |
+| Team Size        | 3-5         | 10-15           | 25-35           |
 
 ---
 

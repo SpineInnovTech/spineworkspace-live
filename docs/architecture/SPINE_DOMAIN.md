@@ -24,38 +24,38 @@ The platform defines **16 root concepts** (Business Ontology, Doc 21) + **7 oper
 
 ### 1.1 The 16 Root Concepts (Business Ontology)
 
-| Root Concept | Prefix | What it is | Concrete types that inherit |
-|-------------|--------|-----------|---------------------------|
-| `Organization` | `org_` | Legal entity owning the tenant | Tenant, Company, Division |
-| `Workspace` | `wsp_` | Bounded context inside Organization | Department, Team Workspace, Project Space |
-| `Person` | `usr_` | First-class human | User, Contact, Lead, Stakeholder, Employee, CSM, AE |
-| `Team` | `team_` | Durable grouping of Persons | Sales Team, CS Team, Engineering Squad |
-| `Process` | `proc_` | Repeatable set of capabilities | Sales Motion, Renewal Cycle, Incident Response, Onboarding Flow |
-| `Project` | `prj_` | Temporary initiative with timeline | Sprint, Campaign, Launch, Migration, Implementation |
-| `Objective` | `obj_` | Measurable goal | KPI, OKR, North Star Metric, Strategic Objective |
-| `Outcome` | `out_` | Evidence-verified result | Closed Deal, Resolved Ticket, Published Article, Deployed Release, Renewal |
-| `Asset` | `ast_` | Durable resource | Document, Code Repository, Design File, Data Source, Contract, Subscription |
-| `Knowledge` | `knw_` | Curated institutional memory | Playbook, Runbook, SOP, Template, Approved Pattern, Business Context |
-| `Decision` | `dec_` | Governance-approved choice | Approval, Rejection, Override, Prioritization Choice, Governance Token |
-| `Policy` | `pol_` | Declarative rule | Confidence Policy, Data Scoping Policy, Approval Policy, Retention Policy |
-| `Capability` | `cap_` | Declarable action on the fabric | Draft Outreach, Sync Connector, Generate Report, Send Notification |
-| `Signal` | `sig_` | Derived delta with score | Health Alert, Risk Trigger, Anomaly Detection, Usage Spike |
-| `Memory` | `mem_` | Captured observation with lifecycle | Twin Memory, Intake, Triage, Evolution, Queue, Approved Memory, Knowledge Article |
-| `Conversation` | `conv_` | Twin ↔ User dialog | Chat Session, Brainstorming Session, QBR Meeting |
+| Root Concept   | Prefix  | What it is                          | Concrete types that inherit                                                       |
+| -------------- | ------- | ----------------------------------- | --------------------------------------------------------------------------------- |
+| `Organization` | `org_`  | Legal entity owning the tenant      | Tenant, Company, Division                                                         |
+| `Workspace`    | `wsp_`  | Bounded context inside Organization | Department, Team Workspace, Project Space                                         |
+| `Person`       | `usr_`  | First-class human                   | User, Contact, Lead, Stakeholder, Employee, CSM, AE                               |
+| `Team`         | `team_` | Durable grouping of Persons         | Sales Team, CS Team, Engineering Squad                                            |
+| `Process`      | `proc_` | Repeatable set of capabilities      | Sales Motion, Renewal Cycle, Incident Response, Onboarding Flow                   |
+| `Project`      | `prj_`  | Temporary initiative with timeline  | Sprint, Campaign, Launch, Migration, Implementation                               |
+| `Objective`    | `obj_`  | Measurable goal                     | KPI, OKR, North Star Metric, Strategic Objective                                  |
+| `Outcome`      | `out_`  | Evidence-verified result            | Closed Deal, Resolved Ticket, Published Article, Deployed Release, Renewal        |
+| `Asset`        | `ast_`  | Durable resource                    | Document, Code Repository, Design File, Data Source, Contract, Subscription       |
+| `Knowledge`    | `knw_`  | Curated institutional memory        | Playbook, Runbook, SOP, Template, Approved Pattern, Business Context              |
+| `Decision`     | `dec_`  | Governance-approved choice          | Approval, Rejection, Override, Prioritization Choice, Governance Token            |
+| `Policy`       | `pol_`  | Declarative rule                    | Confidence Policy, Data Scoping Policy, Approval Policy, Retention Policy         |
+| `Capability`   | `cap_`  | Declarable action on the fabric     | Draft Outreach, Sync Connector, Generate Report, Send Notification                |
+| `Signal`       | `sig_`  | Derived delta with score            | Health Alert, Risk Trigger, Anomaly Detection, Usage Spike                        |
+| `Memory`       | `mem_`  | Captured observation with lifecycle | Twin Memory, Intake, Triage, Evolution, Queue, Approved Memory, Knowledge Article |
+| `Conversation` | `conv_` | Twin ↔ User dialog                  | Chat Session, Brainstorming Session, QBR Meeting                                  |
 
 ### 1.2 The 7 Operational Primitives (Operational Spine)
 
 These are the runtime entities that make the Spine operational. They exist in every tenant, regardless of business domain.
 
-| Primitive | Prefix | What it is | Source |
-|-----------|--------|-----------|--------|
-| `Tenant` | `tnt_` | The top-level isolation boundary | Operational Spine (02) |
-| `Entity` (base) | `ent_` | Base type for all concrete entities | Operational Spine (02) |
-| `Relationship` | `rel_` | Directed, typed edge between entities | Operational Spine (02) |
-| `Timeline` | `tl_` | Event-sourced append-only history | Operational Spine (02) |
-| `Activity` | `act_` | Unit of work within a Timeline | Operational Spine (02) |
-| `Evidence` | `evd_` | Citation for any claim | Operational Spine (02) |
-| `Provenance` | — | Metadata on every row (actor, source, timestamp) | Operational Spine (02) |
+| Primitive       | Prefix | What it is                                       | Source                 |
+| --------------- | ------ | ------------------------------------------------ | ---------------------- |
+| `Tenant`        | `tnt_` | The top-level isolation boundary                 | Operational Spine (02) |
+| `Entity` (base) | `ent_` | Base type for all concrete entities              | Operational Spine (02) |
+| `Relationship`  | `rel_` | Directed, typed edge between entities            | Operational Spine (02) |
+| `Timeline`      | `tl_`  | Event-sourced append-only history                | Operational Spine (02) |
+| `Activity`      | `act_` | Unit of work within a Timeline                   | Operational Spine (02) |
+| `Evidence`      | `evd_` | Citation for any claim                           | Operational Spine (02) |
+| `Provenance`    | —      | Metadata on every row (actor, source, timestamp) | Operational Spine (02) |
 
 ### 1.3 Domain-Specific Inheritance (Entity Framework)
 
@@ -203,36 +203,36 @@ CREATE INDEX IF NOT EXISTS idx_spine_rel_type
 
 ### 4.1 The 8-layer memory pipeline (Memory System, Doc 07)
 
-| Layer | Memory Type | What it is | TTL | Source |
-|-------|------------|-----------|-----|--------|
-| L1 | `twin_memory` | Conversational working memory | Session | Twin Runtime |
-| L2 | `memory_intake` | Raw observations, immutable | 24h | Twin, Connector, Manual |
-| L3 | `memory_triage` | Classification (fact/decision/observation/relationship/noise) | 7d | Triage Bot |
-| L4 | `memory_evolution` | Pattern detection, cluster, dedupe | 14d | Evolution Engine |
-| L5 | `memory_promotion_queue` | Staging surface for human approval | 30d | Promotion Queue |
-| L6 | `memory_approval` | Governance-approved or rejected memory | Persistent | Human Approval |
-| L7 | `memory_organizational` | Durable, indexed, queryable | Persistent | L6 promotion |
-| L8 | `memory_knowledge` | SOPs, playbooks, runbooks | Persistent | L7 + human authored |
+| Layer | Memory Type              | What it is                                                    | TTL        | Source                  |
+| ----- | ------------------------ | ------------------------------------------------------------- | ---------- | ----------------------- |
+| L1    | `twin_memory`            | Conversational working memory                                 | Session    | Twin Runtime            |
+| L2    | `memory_intake`          | Raw observations, immutable                                   | 24h        | Twin, Connector, Manual |
+| L3    | `memory_triage`          | Classification (fact/decision/observation/relationship/noise) | 7d         | Triage Bot              |
+| L4    | `memory_evolution`       | Pattern detection, cluster, dedupe                            | 14d        | Evolution Engine        |
+| L5    | `memory_promotion_queue` | Staging surface for human approval                            | 30d        | Promotion Queue         |
+| L6    | `memory_approval`        | Governance-approved or rejected memory                        | Persistent | Human Approval          |
+| L7    | `memory_organizational`  | Durable, indexed, queryable                                   | Persistent | L6 promotion            |
+| L8    | `memory_knowledge`       | SOPs, playbooks, runbooks                                     | Persistent | L7 + human authored     |
 
 ### 4.2 Domain-specific memory types (derived from platform signals)
 
-| Memory | What it is | TTL | Derived from |
-|--------|-----------|-----|-------------|
-| `memory_health` | Account/entity health score | 7d | Usage, support, engagement, NPS |
-| `memory_risk` | Risk score + reasoning | 14d | Contract, usage, stakeholder changes |
-| `memory_sentiment` | Emotional tone | 7d | Transcripts, emails, support |
-| `memory_signals` | Detected anomalies | 1d | Telemetry, webhooks, deltas |
-| `memory_usage` | Aggregated consumption | 30d | Telemetry, API logs |
-| `memory_architecture` | Architecture posture | 90d | API inventory, topology |
-| `memory_technical_debt` | Technical liabilities | 30d | Tickets, post-mortems |
-| `memory_business_context` | Synthesized business understanding | 30d | Public data, earnings, news |
-| `memory_engagement` | Relationship history | 30d | Meetings, emails, calls |
-| `memory_stakeholder` | Stakeholder intelligence | 14d | Org chart, engagement |
-| `memory_recommendations` | Suggested actions | 7d | Health + Risk + Engagement |
-| `memory_insights` | Generated findings | 7d | Cross-signal synthesis |
-| `memory_evidence` | Supporting data for claims | Persistent | Links, metrics, quotes |
-| `memory_timeline` | Projected events | 90d | Contracts, renewals, initiatives |
-| `memory_forecast` | Predicted revenue/churn | 30d | ML models, historical patterns |
+| Memory                    | What it is                         | TTL        | Derived from                         |
+| ------------------------- | ---------------------------------- | ---------- | ------------------------------------ |
+| `memory_health`           | Account/entity health score        | 7d         | Usage, support, engagement, NPS      |
+| `memory_risk`             | Risk score + reasoning             | 14d        | Contract, usage, stakeholder changes |
+| `memory_sentiment`        | Emotional tone                     | 7d         | Transcripts, emails, support         |
+| `memory_signals`          | Detected anomalies                 | 1d         | Telemetry, webhooks, deltas          |
+| `memory_usage`            | Aggregated consumption             | 30d        | Telemetry, API logs                  |
+| `memory_architecture`     | Architecture posture               | 90d        | API inventory, topology              |
+| `memory_technical_debt`   | Technical liabilities              | 30d        | Tickets, post-mortems                |
+| `memory_business_context` | Synthesized business understanding | 30d        | Public data, earnings, news          |
+| `memory_engagement`       | Relationship history               | 30d        | Meetings, emails, calls              |
+| `memory_stakeholder`      | Stakeholder intelligence           | 14d        | Org chart, engagement                |
+| `memory_recommendations`  | Suggested actions                  | 7d         | Health + Risk + Engagement           |
+| `memory_insights`         | Generated findings                 | 7d         | Cross-signal synthesis               |
+| `memory_evidence`         | Supporting data for claims         | Persistent | Links, metrics, quotes               |
+| `memory_timeline`         | Projected events                   | 90d        | Contracts, renewals, initiatives     |
+| `memory_forecast`         | Predicted revenue/churn            | 30d        | ML models, historical patterns       |
 
 ### 4.3 Memory rules (platform-level)
 
@@ -261,18 +261,18 @@ Account Success, Sales, Engineering, Finance, HR — all read from the same Spin
 
 ### 5.3 Canonical projections for all business domains
 
-| Projection | Consumer | Spine roots | Memory types | Key relationships |
-|-----------|----------|------------|-------------|-------------------|
-| `account-success` | CSM, Account Manager | Person, Asset (Contract, Subscription), Process (Task), Conversation (Meeting) | Health, Risk, Engagement, Timeline, Insights, Recommendations | Person↔Asset, Process↔Person, Conversation↔Person |
-| `sales` | AE, SDR, Sales Manager | Person, Process (Opportunity), Outcome (Deal), Asset (Contract) | Forecast, Pipeline, Engagement, Insights | Person↔Process, Process↔Outcome, Asset↔Outcome |
-| `engineering` | IC, Engineering Manager | Person, Project (Sprint), Asset (Code), Process (Task), Knowledge | Architecture, Usage, Technical Debt, Signals | Person↔Project, Project↔Asset, Asset↔Process |
-| `executive` | VP, CRO, CFO | Organization, Asset, Process, Outcome | Health, Risk, Forecast, Revenue, Business Context | Organization↔Asset↔Process↔Outcome |
-| `finance` | Finance Manager, CFO | Asset (Invoice, Contract), Outcome (Revenue), Decision, Policy | Forecast, Budget, Metrics, Compliance | Asset↔Outcome, Decision↔Policy, Asset↔Decision |
-| `hr` | HRBP, CHRO | Person, Team, Process (Onboarding), Knowledge (SOP), Decision | Engagement, Metrics, Timeline, Insights | Person↔Team, Team↔Process, Process↔Knowledge |
-| `support` | Support Engineer, Manager | Person, Asset (Product, Deployment), Process (Ticket), Outcome (Resolution) | Cases, Errors, Incidents, SLA, Usage | Person↔Asset, Asset↔Process, Process↔Outcome |
-| `implementation` | Onboarding Manager | Person, Project, Process (Task), Objective | Milestones, Timeline, Signals, Business Context | Project↔Process, Process↔Person, Project↔Objective |
-| `marketing` | Marketing Manager | Person, Project (Campaign), Asset (Content), Outcome (Lead) | Engagement, Insights, Metrics, Timeline | Project↔Asset, Asset↔Outcome, Project↔Person |
-| `operations` | Ops Manager | Process, Policy, Decision, Knowledge, Outcome | Metrics, Compliance, Timeline, Insights | Process↔Policy, Decision↔Policy, Knowledge↔Process |
+| Projection        | Consumer                  | Spine roots                                                                    | Memory types                                                  | Key relationships                                  |
+| ----------------- | ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------- |
+| `account-success` | CSM, Account Manager      | Person, Asset (Contract, Subscription), Process (Task), Conversation (Meeting) | Health, Risk, Engagement, Timeline, Insights, Recommendations | Person↔Asset, Process↔Person, Conversation↔Person  |
+| `sales`           | AE, SDR, Sales Manager    | Person, Process (Opportunity), Outcome (Deal), Asset (Contract)                | Forecast, Pipeline, Engagement, Insights                      | Person↔Process, Process↔Outcome, Asset↔Outcome     |
+| `engineering`     | IC, Engineering Manager   | Person, Project (Sprint), Asset (Code), Process (Task), Knowledge              | Architecture, Usage, Technical Debt, Signals                  | Person↔Project, Project↔Asset, Asset↔Process       |
+| `executive`       | VP, CRO, CFO              | Organization, Asset, Process, Outcome                                          | Health, Risk, Forecast, Revenue, Business Context             | Organization↔Asset↔Process↔Outcome                 |
+| `finance`         | Finance Manager, CFO      | Asset (Invoice, Contract), Outcome (Revenue), Decision, Policy                 | Forecast, Budget, Metrics, Compliance                         | Asset↔Outcome, Decision↔Policy, Asset↔Decision     |
+| `hr`              | HRBP, CHRO                | Person, Team, Process (Onboarding), Knowledge (SOP), Decision                  | Engagement, Metrics, Timeline, Insights                       | Person↔Team, Team↔Process, Process↔Knowledge       |
+| `support`         | Support Engineer, Manager | Person, Asset (Product, Deployment), Process (Ticket), Outcome (Resolution)    | Cases, Errors, Incidents, SLA, Usage                          | Person↔Asset, Asset↔Process, Process↔Outcome       |
+| `implementation`  | Onboarding Manager        | Person, Project, Process (Task), Objective                                     | Milestones, Timeline, Signals, Business Context               | Project↔Process, Process↔Person, Project↔Objective |
+| `marketing`       | Marketing Manager         | Person, Project (Campaign), Asset (Content), Outcome (Lead)                    | Engagement, Insights, Metrics, Timeline                       | Project↔Asset, Asset↔Outcome, Project↔Person       |
+| `operations`      | Ops Manager               | Process, Policy, Decision, Knowledge, Outcome                                  | Metrics, Compliance, Timeline, Insights                       | Process↔Policy, Decision↔Policy, Knowledge↔Process |
 
 ---
 
@@ -314,43 +314,43 @@ Assembly  ──returns──▶  TypedProjectionResult (JSON, never SQL directl
 
 ### Old Account Success model → New platform model
 
-| Old domain-specific | New platform-level | Mapping |
-|----------------------|-------------------|---------|
-| `spine_accounts` | `spine_organizations` + `spine_assets` (Contract, Subscription) | Account = Organization + Asset |
-| `spine_people` | `spine_persons` | Same entity, now universal |
-| `spine_business_context` | `memory_business_context` | Memory layer, opinion |
-| `spine_strategic_objectives` | `spine_objectives` | Objective root concept |
-| `spine_capabilities` | `memory_architecture` | Memory layer, assessed |
-| `spine_api_portfolio` | `spine_integrations` (Capability + Asset) | Integration inherits from Capability + Asset |
-| `spine_platform_metrics` | `memory_usage` + `memory_signals` | Derived metrics, not raw facts |
-| `spine_initiatives` | `spine_projects` | Project root concept |
-| `spine_technical_debt` | `memory_technical_debt` | Memory layer, opinionated |
-| `spine_stakeholder_outcomes` | `memory_stakeholder` | Memory layer, derived |
-| `spine_engagements` | `memory_engagement` + `spine_conversations` | Conversation is real; engagement depth is derived |
-| `spine_success_plans` | Projection + `spine_objectives` + `spine_projects` | Plan = projection of objectives + projects + timeline |
-| `spine_insights` | `memory_insights` | Memory layer, ephemeral |
+| Old domain-specific          | New platform-level                                              | Mapping                                               |
+| ---------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
+| `spine_accounts`             | `spine_organizations` + `spine_assets` (Contract, Subscription) | Account = Organization + Asset                        |
+| `spine_people`               | `spine_persons`                                                 | Same entity, now universal                            |
+| `spine_business_context`     | `memory_business_context`                                       | Memory layer, opinion                                 |
+| `spine_strategic_objectives` | `spine_objectives`                                              | Objective root concept                                |
+| `spine_capabilities`         | `memory_architecture`                                           | Memory layer, assessed                                |
+| `spine_api_portfolio`        | `spine_integrations` (Capability + Asset)                       | Integration inherits from Capability + Asset          |
+| `spine_platform_metrics`     | `memory_usage` + `memory_signals`                               | Derived metrics, not raw facts                        |
+| `spine_initiatives`          | `spine_projects`                                                | Project root concept                                  |
+| `spine_technical_debt`       | `memory_technical_debt`                                         | Memory layer, opinionated                             |
+| `spine_stakeholder_outcomes` | `memory_stakeholder`                                            | Memory layer, derived                                 |
+| `spine_engagements`          | `memory_engagement` + `spine_conversations`                     | Conversation is real; engagement depth is derived     |
+| `spine_success_plans`        | Projection + `spine_objectives` + `spine_projects`              | Plan = projection of objectives + projects + timeline |
+| `spine_insights`             | `memory_insights`                                               | Memory layer, ephemeral                               |
 
 ---
 
 ## 8. Source-of-Truth Index
 
-| Concept | Authoritative source |
-|---------|-------------------|
-| Three-layer model (this doc) | `docs/architecture/SPINE_DOMAIN.md` |
-| 16 root concepts | `docs/platform-specs/21-business-ontology.md` |
-| Operational Spine | `docs/platform-specs/02-operational-spine.md` |
-| Entity Framework | `docs/platform-specs/12-entity-framework.md` |
-| Capability Fabric | `docs/platform-specs/05-capability-fabric.md` |
-| Memory System | `docs/platform-specs/07-memory-system.md` |
-| Twin Runtime | `docs/platform-specs/06-twin-runtime.md` |
-| Connector Framework | `docs/platform-specs/08-connector-framework.md` |
-| Governance Engine | `docs/platform-specs/09-governance-engine.md` |
-| Signal Engine | `docs/platform-specs/10-signal-engine.md` |
-| Workflow Engine | `docs/platform-specs/11-workflow-engine.md` |
-| Agent pipeline | `docs/architecture/SPINE_INTELLIGENCE_AGENT.md` |
-| Physical storage | `docs/architecture/SPINE_MODEL.md` |
-| Projection engine | `docs/architecture/PROJECTION_MODEL.md` |
-| 35-document hierarchy | Notion Document Hub |
+| Concept                      | Authoritative source                            |
+| ---------------------------- | ----------------------------------------------- |
+| Three-layer model (this doc) | `docs/architecture/SPINE_DOMAIN.md`             |
+| 16 root concepts             | `docs/platform-specs/21-business-ontology.md`   |
+| Operational Spine            | `docs/platform-specs/02-operational-spine.md`   |
+| Entity Framework             | `docs/platform-specs/12-entity-framework.md`    |
+| Capability Fabric            | `docs/platform-specs/05-capability-fabric.md`   |
+| Memory System                | `docs/platform-specs/07-memory-system.md`       |
+| Twin Runtime                 | `docs/platform-specs/06-twin-runtime.md`        |
+| Connector Framework          | `docs/platform-specs/08-connector-framework.md` |
+| Governance Engine            | `docs/platform-specs/09-governance-engine.md`   |
+| Signal Engine                | `docs/platform-specs/10-signal-engine.md`       |
+| Workflow Engine              | `docs/platform-specs/11-workflow-engine.md`     |
+| Agent pipeline               | `docs/architecture/SPINE_INTELLIGENCE_AGENT.md` |
+| Physical storage             | `docs/architecture/SPINE_MODEL.md`              |
+| Projection engine            | `docs/architecture/PROJECTION_MODEL.md`         |
+| 35-document hierarchy        | Notion Document Hub                             |
 
 ---
 

@@ -1,6 +1,5 @@
 # V0 Rendered UI Reality Audit
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 **Audit date:** July 11, 2026  
@@ -24,11 +23,11 @@ The repository contains a very large UI component inventory, but the currently r
 
 ## 2. Evidence captured
 
-| Evidence | Observation |
-|---|---|
-| [`audit-evidence/v0-rendered-ui/landing-593x765.png`](audit-evidence/v0-rendered-ui/landing-593x765.png) | The nominal landing journey resolves to Clerk's generic development sign-in card, not IntegrateWise marketing UI. |
+| Evidence                                                                                                                             | Observation                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`audit-evidence/v0-rendered-ui/landing-593x765.png`](audit-evidence/v0-rendered-ui/landing-593x765.png)                             | The nominal landing journey resolves to Clerk's generic development sign-in card, not IntegrateWise marketing UI.             |
 | [`audit-evidence/v0-rendered-ui/onboarding-department-593x765.png`](audit-evidence/v0-rendered-ui/onboarding-department-593x765.png) | Department onboarding at the active preview width: overlapping wordmarks and a Clerk environment warning obscure the product. |
-| [`audit-evidence/v0-rendered-ui/onboarding-department-375x667.png`](audit-evidence/v0-rendered-ui/onboarding-department-375x667.png) | On mobile, the same header collision persists; warning UI obscures middle choices and footer text wraps poorly. |
+| [`audit-evidence/v0-rendered-ui/onboarding-department-375x667.png`](audit-evidence/v0-rendered-ui/onboarding-department-375x667.png) | On mobile, the same header collision persists; warning UI obscures middle choices and footer text wraps poorly.               |
 
 Browser console evidence included:
 
@@ -49,19 +48,19 @@ The root `package.json` points `dev` to `@integratewise/live`. `vercel.json` als
 
 ### 3.2 Next.js route inventory
 
-| Route family | Browser/HTTP reality | Classification |
-|---|---|---|
-| `/` | 307 to `/landing` | Redirect only |
-| `/landing` | HTTP 200, but browser was taken into Clerk keyless sign-in synchronization | Broken public entry |
-| `/login`, `/signup` | HTTP 200; Clerk-backed pages | Auth prototype; brand/runtime mismatch |
-| `/onboarding` | 307 to `/onboarding/email-verification` | Redirect only |
-| 14 onboarding step routes | Source pages exist; first steps compiled and rendered publicly | UI prototype; progression not trustworthy |
-| `/dashboard` | Protected by Clerk; simple zero-state dashboard in source | Stub/prototype |
-| `/workspace` | Protected by Clerk; mounts the large internal app in a MemoryRouter | Main product prototype, not externally deep-linkable |
-| `/capabilities` | Protected standalone page | Prototype |
-| `/integrations` | Protected standalone page | Prototype |
-| `/schema` | Protected standalone page | Prototype |
-| `/leads`, `/lead/:id`, `/admin`, `/settings` | No Next.js pages | Missing as actual routes |
+| Route family                                 | Browser/HTTP reality                                                       | Classification                                       |
+| -------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `/`                                          | 307 to `/landing`                                                          | Redirect only                                        |
+| `/landing`                                   | HTTP 200, but browser was taken into Clerk keyless sign-in synchronization | Broken public entry                                  |
+| `/login`, `/signup`                          | HTTP 200; Clerk-backed pages                                               | Auth prototype; brand/runtime mismatch               |
+| `/onboarding`                                | 307 to `/onboarding/email-verification`                                    | Redirect only                                        |
+| 14 onboarding step routes                    | Source pages exist; first steps compiled and rendered publicly             | UI prototype; progression not trustworthy            |
+| `/dashboard`                                 | Protected by Clerk; simple zero-state dashboard in source                  | Stub/prototype                                       |
+| `/workspace`                                 | Protected by Clerk; mounts the large internal app in a MemoryRouter        | Main product prototype, not externally deep-linkable |
+| `/capabilities`                              | Protected standalone page                                                  | Prototype                                            |
+| `/integrations`                              | Protected standalone page                                                  | Prototype                                            |
+| `/schema`                                    | Protected standalone page                                                  | Prototype                                            |
+| `/leads`, `/lead/:id`, `/admin`, `/settings` | No Next.js pages                                                           | Missing as actual routes                             |
 
 ### 3.3 Route grammar conflict
 
@@ -174,28 +173,28 @@ A real Leads surface needs one consistent grammar:
 
 ## 6. Major product surfaces
 
-| Surface | Actual state | User-risk |
-|---|---|---|
-| Landing | Implemented in source, not reliably reachable in browser due Clerk keyless flow | Critical acquisition failure |
-| Login/signup | Clerk surface plus separate Cloudflare auth inside workspace | Critical identity inconsistency |
-| Onboarding | 14 source routes plus a second six-step embedded onboarding flow | Critical duplicated journey |
-| Dashboard | Basic zero-state cards with hard-coded 0/1 values | High; looks disconnected from product |
-| Workspace shell | Broad internal UI with Work/Personal views and projected nav | High-potential prototype, blocked by auth/routing |
-| Account Success | Deepest component family; many views and an entity-centric model | Medium-to-high; needs runtime proof |
-| Sales | Dashboard, pipeline, Kanban, deals, contacts, activities, forecasting, quotes, sequences, analytics | Prototype coverage |
-| Marketing | Campaigns, leads, analytics, channels, forms | Read-heavy prototype |
-| RevOps | Pipeline, forecast, quotas, cohorts, metrics, review, decisions | Prototype coverage |
-| Product & Engineering | Incidents, roadmap, features, bugs, sprints, releases, analytics, feedback | Prototype coverage |
-| Finance | Revenue, expenses, reports, forecast, budget, approvals | Prototype coverage |
-| Service | Tickets, customers, knowledge, analytics, satisfaction, SLA | Prototype coverage |
-| Procurement | Renewals, vendors, orders, contracts, spend, savings | Prototype coverage |
-| IT Admin | Systems, incidents, vulnerabilities, certificates, licenses | Prototype coverage |
-| Student/Teacher | At-risk, students, courses, assignments, gradebook | Prototype coverage |
-| Personal | Dashboard, today, projects, decisions, knowledge, tasks, calendar, notes | Prototype coverage |
-| BizOps | Very broad super-domain with cross-department copies of modules | Severe navigation overload risk |
-| Admin | Large component inventory but no standalone Next.js `/admin` route | Inaccessible/inconsistent |
-| Settings | Internal module exists; dashboard links to missing `/settings/team` | Broken navigation |
-| Capabilities/integrations/schema | Standalone protected pages outside the main internal route grammar | Fragmented architecture |
+| Surface                          | Actual state                                                                                        | User-risk                                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Landing                          | Implemented in source, not reliably reachable in browser due Clerk keyless flow                     | Critical acquisition failure                      |
+| Login/signup                     | Clerk surface plus separate Cloudflare auth inside workspace                                        | Critical identity inconsistency                   |
+| Onboarding                       | 14 source routes plus a second six-step embedded onboarding flow                                    | Critical duplicated journey                       |
+| Dashboard                        | Basic zero-state cards with hard-coded 0/1 values                                                   | High; looks disconnected from product             |
+| Workspace shell                  | Broad internal UI with Work/Personal views and projected nav                                        | High-potential prototype, blocked by auth/routing |
+| Account Success                  | Deepest component family; many views and an entity-centric model                                    | Medium-to-high; needs runtime proof               |
+| Sales                            | Dashboard, pipeline, Kanban, deals, contacts, activities, forecasting, quotes, sequences, analytics | Prototype coverage                                |
+| Marketing                        | Campaigns, leads, analytics, channels, forms                                                        | Read-heavy prototype                              |
+| RevOps                           | Pipeline, forecast, quotas, cohorts, metrics, review, decisions                                     | Prototype coverage                                |
+| Product & Engineering            | Incidents, roadmap, features, bugs, sprints, releases, analytics, feedback                          | Prototype coverage                                |
+| Finance                          | Revenue, expenses, reports, forecast, budget, approvals                                             | Prototype coverage                                |
+| Service                          | Tickets, customers, knowledge, analytics, satisfaction, SLA                                         | Prototype coverage                                |
+| Procurement                      | Renewals, vendors, orders, contracts, spend, savings                                                | Prototype coverage                                |
+| IT Admin                         | Systems, incidents, vulnerabilities, certificates, licenses                                         | Prototype coverage                                |
+| Student/Teacher                  | At-risk, students, courses, assignments, gradebook                                                  | Prototype coverage                                |
+| Personal                         | Dashboard, today, projects, decisions, knowledge, tasks, calendar, notes                            | Prototype coverage                                |
+| BizOps                           | Very broad super-domain with cross-department copies of modules                                     | Severe navigation overload risk                   |
+| Admin                            | Large component inventory but no standalone Next.js `/admin` route                                  | Inaccessible/inconsistent                         |
+| Settings                         | Internal module exists; dashboard links to missing `/settings/team`                                 | Broken navigation                                 |
+| Capabilities/integrations/schema | Standalone protected pages outside the main internal route grammar                                  | Fragmented architecture                           |
 
 ## 7. Navigation and shell audit
 
@@ -267,22 +266,22 @@ Density also varies sharply: onboarding is spacious and card-heavy, the dashboar
 
 ## 11. Interaction matrix
 
-| Interaction | Observed/implemented behavior | Verdict |
-|---|---|---|
-| Root entry | Redirects into Clerk keyless flow | Broken |
-| Department select | Selection changes visually | Partial |
-| Department Next | Can remain `Continuing...` without navigation | Broken |
-| Marketing lead search | Local filter | Works in source |
-| Marketing Add Lead | No handler | Inert |
-| Marketing lead row | Cursor/hover only | Inert |
-| CRM search/filter/view toggle | Local state logic exists | Prototype functional |
-| CRM Add Lead | No handler | Inert |
-| CRM lead card/row | Cursor/hover only | Inert |
-| Dashboard Manage Team | Links to nonexistent `/settings/team` | Broken |
-| Workspace deep links | Internal MemoryRouter only | Not refresh-safe |
-| Module error Retry | Resets boundary state | Partial |
-| Command palette | Implemented in shell | Not runtime-proven due auth block |
-| Notifications | Implemented in shell | Not runtime-proven due auth block |
+| Interaction                   | Observed/implemented behavior                 | Verdict                           |
+| ----------------------------- | --------------------------------------------- | --------------------------------- |
+| Root entry                    | Redirects into Clerk keyless flow             | Broken                            |
+| Department select             | Selection changes visually                    | Partial                           |
+| Department Next               | Can remain `Continuing...` without navigation | Broken                            |
+| Marketing lead search         | Local filter                                  | Works in source                   |
+| Marketing Add Lead            | No handler                                    | Inert                             |
+| Marketing lead row            | Cursor/hover only                             | Inert                             |
+| CRM search/filter/view toggle | Local state logic exists                      | Prototype functional              |
+| CRM Add Lead                  | No handler                                    | Inert                             |
+| CRM lead card/row             | Cursor/hover only                             | Inert                             |
+| Dashboard Manage Team         | Links to nonexistent `/settings/team`         | Broken                            |
+| Workspace deep links          | Internal MemoryRouter only                    | Not refresh-safe                  |
+| Module error Retry            | Resets boundary state                         | Partial                           |
+| Command palette               | Implemented in shell                          | Not runtime-proven due auth block |
+| Notifications                 | Implemented in shell                          | Not runtime-proven due auth block |
 
 ## 12. Broken UI and engineering defects
 

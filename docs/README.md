@@ -16,11 +16,11 @@ This file is the documentation entry point. Read this before trusting any other 
 
 Every document belongs to one tier:
 
-| Tier | Meaning | Rule |
-|-----------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------|
-| **A — Canon** | Authoritative architecture set | Code points here; when conflicts, canon wins | 
-| **B — Derived** | Specs, marketing, design, ops guides | Must reference Canon; align when touched |
-| **C — Historical** | Dated snapshots of a past era | Archive with banner; never trust as current |
+| Tier               | Meaning                              | Rule                                         |
+| ------------------ | ------------------------------------ | -------------------------------------------- |
+| **A — Canon**      | Authoritative architecture set       | Code points here; when conflicts, canon wins |
+| **B — Derived**    | Specs, marketing, design, ops guides | Must reference Canon; align when touched     |
+| **C — Historical** | Dated snapshots of a past era        | Archive with banner; never trust as current  |
 
 When any document contradicts the canon below, **the canon wins**.
 
@@ -30,45 +30,45 @@ When any document contradicts the canon below, **the canon wins**.
 
 These documents are the authoritative source for IntegrateWise architecture, product, and platform truth.
 
-| Document | Subject | Tier | Status | Canonical Owner |
-|----------|---------|------|--------|-----------------|
-| `docs/architecture/PRODUCT_ARCHITECTURE.md` | Product front door | A | CURRENT | Product |
-| `docs/architecture/WORKBENCH_DOCTRINE.md` | Workbench doctrine | A | CURRENT | Product |
-| `docs/architecture/PROJECTION_MODEL.md` | Projection model | A | CURRENT | Platform |
-| `docs/architecture/SPINE_MODEL.md` | Spine data model | A | CURRENT | SPINE |
-| `docs/architecture/ONBOARDING_FLOW.md` | Onboarding flow | A | CURRENT | Product |
-| `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` | Layers and stages | A | HISTORICAL (lineage) | Platform |
-| `docs/architecture/END_TO_END_ARCHITECTURE.md` | End-to-end systems view | A | MIGRATING | Platform/Product |
-| `AGENTS.md` | Agent protocol, decisions, bindings | A | CURRENT | Nirmal + Hermes |
-| `docs/CANON.md` | Canon doc map and tiers | A | CURRENT | Tier A canon |
-| `docs/CANONICAL_STATE.md` | Canonical launch state | A | CURRENT | Tier A canon |
-| `docs/FINAL_E2E_SYSTEM.md` | Master end-to-end system contract | A | CURRENT | Tier A canon |
-| `docs/FEATURE_MAP.md` | Feature mapping | A | CURRENT | Tier A canon |
-| `docs/migrations/DE_SUPABASE_MIGRATION.md` | De-Supabase migration tracker | A | CURRENT | Platform |
-| `docs/operations/CF_WIRE_STATUS.md` | Live Cloudflare wiring | A | CURRENT | Platform |
-| `docs/product/FUNDRAISE.md` | Fundraise strategy and scenarios | A | CURRENT | Product |
-| `docs/product/TECHNICAL_COFOUNDER.md` | Technical co-founder role and equity | A | CURRENT | Product |
+| Document                                             | Subject                              | Tier | Status               | Canonical Owner  |
+| ---------------------------------------------------- | ------------------------------------ | ---- | -------------------- | ---------------- |
+| `docs/architecture/PRODUCT_ARCHITECTURE.md`          | Product front door                   | A    | CURRENT              | Product          |
+| `docs/architecture/WORKBENCH_DOCTRINE.md`            | Workbench doctrine                   | A    | CURRENT              | Product          |
+| `docs/architecture/PROJECTION_MODEL.md`              | Projection model                     | A    | CURRENT              | Platform         |
+| `docs/architecture/SPINE_MODEL.md`                   | Spine data model                     | A    | CURRENT              | SPINE            |
+| `docs/architecture/ONBOARDING_FLOW.md`               | Onboarding flow                      | A    | CURRENT              | Product          |
+| `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md` | Layers and stages                    | A    | HISTORICAL (lineage) | Platform         |
+| `docs/architecture/END_TO_END_ARCHITECTURE.md`       | End-to-end systems view              | A    | MIGRATING            | Platform/Product |
+| `AGENTS.md`                                          | Agent protocol, decisions, bindings  | A    | CURRENT              | Nirmal + Hermes  |
+| `docs/CANON.md`                                      | Canon doc map and tiers              | A    | CURRENT              | Tier A canon     |
+| `docs/CANONICAL_STATE.md`                            | Canonical launch state               | A    | CURRENT              | Tier A canon     |
+| `docs/FINAL_E2E_SYSTEM.md`                           | Master end-to-end system contract    | A    | CURRENT              | Tier A canon     |
+| `docs/FEATURE_MAP.md`                                | Feature mapping                      | A    | CURRENT              | Tier A canon     |
+| `docs/migrations/DE_SUPABASE_MIGRATION.md`           | De-Supabase migration tracker        | A    | CURRENT              | Platform         |
+| `docs/operations/CF_WIRE_STATUS.md`                  | Live Cloudflare wiring               | A    | CURRENT              | Platform         |
+| `docs/product/FUNDRAISE.md`                          | Fundraise strategy and scenarios     | A    | CURRENT              | Product          |
+| `docs/product/TECHNICAL_COFOUNDER.md`                | Technical co-founder role and equity | A    | CURRENT              | Product          |
 
 ### Canonical Topology and State Documents
 
-| Document | Subject | Tier | Status | Canonical Owner |
-|----------|---------|------|--------|-----------------|
-| `RUNTIME-TOPOLOGY.md` | Runtime identities | A | CURRENT | Platform |
-| `DEPLOYMENT-STATE.md` | Deployed Cloudflare infrastructure | A | CURRENT | Platform |
-| `SPINE.md` | Canonical truth and write authority | A | CURRENT | SPINE |
-| `CONTINUITY.md` | Platform capability and L1 expression | A | CURRENT | Platform |
-| `HERMES.md` | Cognitive orchestration runtime | A | CURRENT | Hermes |
-| `GOVERNANCE.md` | Policy, HITL, semantic stages | A | CURRENT | Governance |
-| `CAPABILITY-FABRIC.md` | Capability discovery, selection, execution | A | CURRENT | Platform |
-| `INTEGRATION-MANAGER.md` | Connection and hydration lifecycle | A | CURRENT | Platform |
-| `MCP.md` | MCP protocol role | A | CURRENT | Platform |
-| `CUSTOMER-ZERO.md` | First real tenant activation | A | CURRENT | Platform |
-| `MIGRATION-STATE.md` | Option B and product reconciliation state | A | CURRENT | Platform |
-| `READINESS.md` | Evidence-based operational readiness | A | CURRENT | Platform |
-| `PRODUCT.md` | What IntegrateWise is | A | CURRENT | Product |
-| `PLATFORM.md` | Platform capability model | A | CURRENT | Platform |
-| `ARCHITECTURE.md` | System composition and architectural laws | A | CURRENT | Platform |
-| `L1-WORKBENCH.md` | Human product grammar | A | CURRENT | Product |
+| Document                 | Subject                                    | Tier | Status  | Canonical Owner |
+| ------------------------ | ------------------------------------------ | ---- | ------- | --------------- |
+| `RUNTIME-TOPOLOGY.md`    | Runtime identities                         | A    | CURRENT | Platform        |
+| `DEPLOYMENT-STATE.md`    | Deployed Cloudflare infrastructure         | A    | CURRENT | Platform        |
+| `SPINE.md`               | Canonical truth and write authority        | A    | CURRENT | SPINE           |
+| `CONTINUITY.md`          | Platform capability and L1 expression      | A    | CURRENT | Platform        |
+| `HERMES.md`              | Cognitive orchestration runtime            | A    | CURRENT | Hermes          |
+| `GOVERNANCE.md`          | Policy, HITL, semantic stages              | A    | CURRENT | Governance      |
+| `CAPABILITY-FABRIC.md`   | Capability discovery, selection, execution | A    | CURRENT | Platform        |
+| `INTEGRATION-MANAGER.md` | Connection and hydration lifecycle         | A    | CURRENT | Platform        |
+| `MCP.md`                 | MCP protocol role                          | A    | CURRENT | Platform        |
+| `CUSTOMER-ZERO.md`       | First real tenant activation               | A    | CURRENT | Platform        |
+| `MIGRATION-STATE.md`     | Option B and product reconciliation state  | A    | CURRENT | Platform        |
+| `READINESS.md`           | Evidence-based operational readiness       | A    | CURRENT | Platform        |
+| `PRODUCT.md`             | What IntegrateWise is                      | A    | CURRENT | Product         |
+| `PLATFORM.md`            | Platform capability model                  | A    | CURRENT | Platform        |
+| `ARCHITECTURE.md`        | System composition and architectural laws  | A    | CURRENT | Platform        |
+| `L1-WORKBENCH.md`        | Human product grammar                      | A    | CURRENT | Product         |
 
 ---
 
@@ -76,13 +76,13 @@ These documents are the authoritative source for IntegrateWise architecture, pro
 
 These documents are active and real, but they are **downstream of Tier A**. They may describe how and for whom, never redefine what.
 
-| Category | Location | Must match |
-|----------------------------------|-------------------------------------------------------|-------------------------------------------------------|
-| Feature specs | `docs/platform-specs/00-vision-doctrine.md` through `34-system-lifecycle.md` | Current Tier A canon |
-| Public / marketing / GTM | `docs/public/**` | `docs/architecture/PRODUCT_ARCHITECTURE.md` |
-| Design specs | `docs/public/design/**` | `docs/architecture/PROJECTION_MODEL.md` |
-| Developer docs | `docs/internal/operations/**`, `docs/internal/runbooks/**`, `docs/internal/playbooks/**` | `AGENTS.md`, `DEPLOYMENT-STATE.md` |
-| Product catalog | `docs/public/product/**` | `docs/architecture/PRODUCT_ARCHITECTURE.md` |
+| Category                 | Location                                                                                 | Must match                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Feature specs            | `docs/platform-specs/00-vision-doctrine.md` through `34-system-lifecycle.md`             | Current Tier A canon                        |
+| Public / marketing / GTM | `docs/public/**`                                                                         | `docs/architecture/PRODUCT_ARCHITECTURE.md` |
+| Design specs             | `docs/public/design/**`                                                                  | `docs/architecture/PROJECTION_MODEL.md`     |
+| Developer docs           | `docs/internal/operations/**`, `docs/internal/runbooks/**`, `docs/internal/playbooks/**` | `AGENTS.md`, `DEPLOYMENT-STATE.md`          |
+| Product catalog          | `docs/public/product/**`                                                                 | `docs/architecture/PRODUCT_ARCHITECTURE.md` |
 
 ---
 

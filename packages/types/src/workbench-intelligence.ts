@@ -377,8 +377,7 @@ export function workbenchSurfaceForEntity(entityType?: string): string {
   if (!entityType) return "context.overview";
   const normalized = entityType.trim().toLowerCase().replace(/\s+/g, "_");
   return (
-    WORKBENCH_ENTITY_SURFACES[
-      normalized as keyof typeof WORKBENCH_ENTITY_SURFACES
-    ] || "context.overview"
+    WORKBENCH_ENTITY_SURFACES[normalized as keyof typeof WORKBENCH_ENTITY_SURFACES] ||
+    "context.overview"
   );
 }

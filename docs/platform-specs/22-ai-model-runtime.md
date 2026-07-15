@@ -27,7 +27,7 @@ Response Validation
 Memory Commit (via 07 Memory → L1)
 22.3 Inputs
 Twin chat (06).
-Workflow steps (11) calling capability cap_llm_x.
+Workflow steps (11) calling capability cap*llm_x.
 Ad-hoc admin calls from /ai/run.
 22.4 Outputs
 Streamed (SSE or chunked) or buffered model output.
@@ -36,7 +36,7 @@ Cost/latency metrics (16, 30).
 22.5 Events produced
 ModelRouted, ModelInvoked, ModelStreamingStarted, ModelCompleted, ModelFailed, ModelFallbackEngaged, PromptVersionUsed, SafetyFilterTriggered, CacheHit, CacheMiss, EvalRunCompleted.
 22.6 Events consumed
-TwinChat, CapabilityInvoked (when capability is llm_*), WorkflowStepStarted.
+TwinChat, CapabilityInvoked (when capability is llm*\*), WorkflowStepStarted.
 22.7 APIs
 POST /ai/run, POST /ai/route, POST /ai/eval, GET /ai/prompts/{prompt_id}/versions, POST /ai/prompts/{prompt_id}/publish.
 22.8 State transitions
@@ -48,7 +48,7 @@ Fallback exhaustion → degrade to “Last Good Answer” projection (06.10).
 Safety filter trigger: warn returns redacted content, block denies, quarantine sends to admin review.
 Eval regression detected on stable prompt version → auto-rollback to last known-good version.
 22.10 Fallback hierarchy (default)
-Primary (provider × model) per tenant_spine_config.model_profile.
+Primary (provider × model) per tenant*spine_config.model_profile.
 Cheap secondary (smaller/cheaper model same vendor).
 Cross-vendor secondary.
 Cached prior good response (cache TTL ≤ 7 d).
@@ -59,12 +59,12 @@ Per-route cost_budget_per_turn_cents and p95_latency_ms.
 Router picks provider/model by (capability_needed × cost × latency × traffic_class).
 Off-peak windows may choose smaller models automatically; near SLA breach escalates to premium model.
 22.12 Prompt versioning
-Every prompt template is a mod_prompt_{id} with version (semver), status, owner, evalset_ref.
+Every prompt template is a mod_prompt*{id} with version (semver), status, owner, evalset*ref.
 Browse + diffing in CLI (iw prompt diff v1.4 v1.5).
 Canary rollout through feature flags (15.3, 19.4).
 22.13 Evaluation
 evalset = golden prompts × expected behaviors (text, tool-calls, JSON schema, refusal). Runs on every prompt publish and every model swap.
-Run record: mod_evalrun_{id} with pass/fail per expectation; downstream alerting.
+Run record: mod_evalrun*{id} with pass/fail per expectation; downstream alerting.
 22.14 Safety filters
 Categories: PII exfiltration, jailbreak, toxicity, secret-leak, prompt-injection, vendor-policy-violation.
 Levels: bypass (debug only), warn, block, quarantine.

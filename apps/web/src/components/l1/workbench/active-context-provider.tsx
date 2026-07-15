@@ -92,13 +92,17 @@ function activeContextFrom(event: WorkbenchContextEvent): ActiveWorkContext {
         ? {
             type: event.entityType,
             id: event.entityId,
-            name: typeof event.metadata?.entityName === "string" ? event.metadata.entityName : undefined,
+            name:
+              typeof event.metadata?.entityName === "string"
+                ? event.metadata.entityName
+                : undefined,
           }
         : undefined,
     work: event.workId
       ? {
           id: event.workId,
-          state: typeof event.metadata?.workState === "string" ? event.metadata.workState : undefined,
+          state:
+            typeof event.metadata?.workState === "string" ? event.metadata.workState : undefined,
         }
       : undefined,
     updatedAt: event.occurredAt,

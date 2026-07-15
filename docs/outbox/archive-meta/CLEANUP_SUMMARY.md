@@ -1,6 +1,5 @@
 # Cleanup & Binding Summary
 
-
 > **Tier C — Historical.** This document is a point-in-time snapshot preserved for reference. For current architecture, see [CANONICAL_PLATFORM_ARCHITECTURE.md](../architecture/CANONICAL_PLATFORM_ARCHITECTURE.md).
 
 ## Date: February 27, 2026
@@ -11,13 +10,13 @@
 
 ### 1. Removed Duplicate/Problematic Code
 
-| Item | Action | Reason |
-|------|--------|--------|
-| Next.js app (`apps/web`) | Archived & Removed | Complex, broken imports |
-| Vite app (`apps/web-vite`) | Renamed to `apps/web` | Now primary |
-| `src/imports/` folder | Deleted | 1.6MB of unused Figma artifacts |
-| `src/components/figma/` | Deleted | Duplicate structure |
-| `src/components/spine/` stubs | Not migrated | Were temporary stubs |
+| Item                          | Action                | Reason                          |
+| ----------------------------- | --------------------- | ------------------------------- |
+| Next.js app (`apps/web`)      | Archived & Removed    | Complex, broken imports         |
+| Vite app (`apps/web-vite`)    | Renamed to `apps/web` | Now primary                     |
+| `src/imports/` folder         | Deleted               | 1.6MB of unused Figma artifacts |
+| `src/components/figma/`       | Deleted               | Duplicate structure             |
+| `src/components/spine/` stubs | Not migrated          | Were temporary stubs            |
 
 ### 2. Consolidated to Single App
 
@@ -38,11 +37,11 @@ AFTER:
 
 ### 3. Created Missing Files
 
-| File | Purpose |
-|------|---------|
-| `tsconfig.json` | TypeScript config |
+| File                 | Purpose           |
+| -------------------- | ----------------- |
+| `tsconfig.json`      | TypeScript config |
 | `tsconfig.node.json` | Vite config types |
-| `src/lib/api.ts` | API service layer |
+| `src/lib/api.ts`     | API service layer |
 
 ---
 
@@ -61,17 +60,18 @@ AFTER:
 
 ### 2. Component Binding
 
-| Marketing | App Dashboard |
-|-----------|---------------|
-| `Layout` (with AntiGravityBackground) | `AppLayout` (with sidebar) |
-| `HomePage` | `DashboardPage` (WorkspaceScreen) |
-| `PricingPage` | `AccountsPage` |
-| `SecurityPage` | `IntelligencePage` |
-| `LoginPage` | `SettingsPage` |
+| Marketing                             | App Dashboard                     |
+| ------------------------------------- | --------------------------------- |
+| `Layout` (with AntiGravityBackground) | `AppLayout` (with sidebar)        |
+| `HomePage`                            | `DashboardPage` (WorkspaceScreen) |
+| `PricingPage`                         | `AccountsPage`                    |
+| `SecurityPage`                        | `IntelligencePage`                |
+| `LoginPage`                           | `SettingsPage`                    |
 
 ### 3. UI Component Library Bound
 
 All pages use consistent:
+
 - `shadcn/ui` components (Button, Card, Input, etc.)
 - Tailwind v4 styles
 - Framer Motion animations
@@ -118,26 +118,28 @@ apps/web/
 
 ## 📈 Stats
 
-| Metric | Value |
-|--------|-------|
-| Source files | 87 TypeScript files |
-| Source size | 9.7 MB (including assets) |
-| Build output | 707 KB JS + 68 KB CSS |
-| Build time | 1.7 seconds |
-| Pages | 14 total (8 marketing + 6 app) |
-| Components | 25+ shadcn/ui + custom |
+| Metric       | Value                          |
+| ------------ | ------------------------------ |
+| Source files | 87 TypeScript files            |
+| Source size  | 9.7 MB (including assets)      |
+| Build output | 707 KB JS + 68 KB CSS          |
+| Build time   | 1.7 seconds                    |
+| Pages        | 14 total (8 marketing + 6 app) |
+| Components   | 25+ shadcn/ui + custom         |
 
 ---
 
 ## ✨ Clean Features
 
 ### Marketing Site
+
 - ✅ Anti-gravity background
 - ✅ 5 complete pages
 - ✅ Professional animations
 - ✅ Responsive design
 
 ### App Dashboard
+
 - ✅ Sidebar navigation
 - ✅ 6 functional pages
 - ✅ Workspace screen (Figma)
@@ -148,6 +150,7 @@ apps/web/
 - ✅ Settings & integrations
 
 ### Unified Flow
+
 ```
 Landing Page → CTA → Login → App Dashboard
      ↓                                    ↓

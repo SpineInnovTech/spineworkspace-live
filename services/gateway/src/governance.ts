@@ -1,8 +1,8 @@
 /**
  * Governance Framework
- * 
+ *
  * Enforces compliance, audit trails, and control mechanisms across the system.
- * 
+ *
  * Components:
  * 1. Audit Logger - tracks all state changes
  * 2. Compliance Checker - validates against policies
@@ -10,7 +10,7 @@
  * 4. Data Lineage - track data provenance
  */
 
-import { z } from "zod"
+import { z } from "zod";
 
 // ============================================================================
 // AUDIT LOGGING
@@ -56,61 +56,49 @@ export const AuditEventSchema = z.object({
   errorMessage: z.string().optional(),
   ipAddress: z.string().ip().optional(),
   userAgent: z.string().optional(),
-})
+});
 
-export type AuditEvent = z.infer<typeof AuditEventSchema>
+export type AuditEvent = z.infer<typeof AuditEventSchema>;
 
 export class AuditLogger {
-  private events: AuditEvent[] = []
+  private events: AuditEvent[] = [];
 
   async log(event: Omit<AuditEvent, "id" | "timestamp">): Promise<AuditEvent> {
     const auditEvent: AuditEvent = {
       ...event,
       id: crypto.randomUUID(),
       timestamp: new Date(),
-    }
+    };
 
-    this.events.push(auditEvent)
+    this.events.push(auditEvent);
 
     // TODO: Persist to D1 audit_log table
     // TODO: Send to compliance system (e.g., Datadog, Splunk)
-    console.log("[governance] Audit event logged:", auditEvent.action)
+    console.log("[governance] Audit event logged:", auditEvent.action);
 
-    return auditEvent
+    return auditEvent;
   }
 
-  async getAuditTrail(
-    filters: {
-      userId?: string
-      action?: string
-      resourceType?: string
-      startDate?: Date
-      endDate?: Date
-    }
-  ): Promise<AuditEvent[]> {
+  async getAuditTrail(filters: {
+    userId?: string;
+    action?: string;
+    resourceType?: string;
+    startDate?: Date;
+    endDate?: Date;
+  }): Promise<AuditEvent[]> {
     return this.events.filter((e) => {
-      if (filters.userId && e.actor.userId !== filters.userId) return false
-      if (filters.action && e.action !== filters.action) return false
-      if (filters.resourceType && e.resource.type !== filters.resourceType)
-        return false
-      if (filters.startDate && e.timestamp < filters.startDate) return false
-      if (filters.endDate && e.timestamp > filters.endDate) return false
-      return true
-    })
+      if (filters.userId && e.actor.userId !== filters.userId) return false;
+      if (filters.action && e.action !== filters.action) return false;
+      if (filters.resourceType && e.resource.type !== filters.resourceType) return false;
+      if (filters.startDate && e.timestamp < filters.startDate) return false;
+      if (filters.endDate && e.timestamp > filters.endDate) return false;
+      return true;
+    });
   }
 
-  async exportAuditLog(
-    format: "json" | "csv" = "json"
-  ): Promise<string> {
+  async exportAuditLog(format: "json" | "csv" = "json"): Promise<string> {
     if (format === "csv") {
-      const headers = [
-        "timestamp",
-        "actor_id",
-        "action",
-        "resource_type",
-        "result",
-        "error",
-      ]
+      const headers = ["timestamp", "actor_id", "action", "resource_type", "result", "error"];
       const rows = this.events.map((e) => [
         e.timestamp.toISOString(),
         e.actor.userId,
@@ -118,10 +106,10 @@ export class AuditLogger {
         e.resource.type,
         e.result,
         e.errorMessage || "",
-      ])
-      return [headers, ...rows].map((row) => row.join(",")).join("\n")
+      ]);
+      return [headers, ...rows].map((row) => row.join(",")).join("\n");
     }
-    return JSON.stringify(this.events, null, 2)
+    return JSON.stringify(this.events, null, 2);
   }
 }
 
@@ -137,15 +125,15 @@ export const ComplianceRuleSchema = z.object({
   rule: z.string(), // e.g., "all_data_access_requires_audit_log"
   severity: z.enum(["critical", "high", "medium", "low"]),
   enabled: z.boolean(),
-})
+});
 
-export type ComplianceRule = z.infer<typeof ComplianceRuleSchema>
+export type ComplianceRule = z.infer<typeof ComplianceRuleSchema>;
 
 export class ComplianceChecker {
-  private rules: ComplianceRule[] = []
+  private rules: ComplianceRule[] = [];
 
   constructor() {
-    this.initializeDefaultRules()
+    this.initializeDefaultRules();
   }
 
   private initializeDefaultRules() {
@@ -195,50 +183,46 @@ export class ComplianceChecker {
         severity: "critical",
         enabled: true,
       },
-    ]
+    ];
   }
 
-  async checkCompliance(
-    event: AuditEvent
-  ): Promise<{ compliant: boolean; violations: string[] }> {
-    const violations: string[] = []
+  async checkCompliance(event: AuditEvent): Promise<{ compliant: boolean; violations: string[] }> {
+    const violations: string[] = [];
 
     for (const rule of this.rules) {
-      if (!rule.enabled) continue
+      if (!rule.enabled) continue;
 
       // Simplified compliance checks
       if (rule.rule === "data_access_requires_audit" && event.action === "data_accessed") {
-        if (!event.id) violations.push("Data access not logged")
+        if (!event.id) violations.push("Data access not logged");
       }
 
       if (rule.rule === "rbac_enforced" && event.action.includes("permission")) {
-        if (!event.actor.role) violations.push("Role not verified")
+        if (!event.actor.role) violations.push("Role not verified");
       }
     }
 
     return {
       compliant: violations.length === 0,
       violations,
-    }
+    };
   }
 
-  async generateComplianceReport(
-    framework: "gdpr" | "ccpa" | "hipaa" | "soc2"
-  ): Promise<{
-    framework: string
-    timestamp: Date
-    totalRules: number
-    compliantRules: number
-    violations: string[]
+  async generateComplianceReport(framework: "gdpr" | "ccpa" | "hipaa" | "soc2"): Promise<{
+    framework: string;
+    timestamp: Date;
+    totalRules: number;
+    compliantRules: number;
+    violations: string[];
   }> {
-    const frameworkRules = this.rules.filter((r) => r.framework === framework)
+    const frameworkRules = this.rules.filter((r) => r.framework === framework);
     return {
       framework,
       timestamp: new Date(),
       totalRules: frameworkRules.length,
       compliantRules: frameworkRules.filter((r) => r.enabled).length,
       violations: [], // Would be populated from audit checks
-    }
+    };
   }
 }
 
@@ -250,14 +234,7 @@ export const ChangeRequestSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   description: z.string(),
-  type: z.enum([
-    "feature",
-    "bugfix",
-    "hotfix",
-    "security",
-    "config",
-    "schema",
-  ]),
+  type: z.enum(["feature", "bugfix", "hotfix", "security", "config", "schema"]),
   requestedBy: z.object({
     userId: z.string(),
     email: z.string().email(),
@@ -279,12 +256,12 @@ export const ChangeRequestSchema = z.object({
       rollbackProcedure: z.string(),
     })
     .optional(),
-})
+});
 
-export type ChangeRequest = z.infer<typeof ChangeRequestSchema>
+export type ChangeRequest = z.infer<typeof ChangeRequestSchema>;
 
 export class ChangeManager {
-  private changes: ChangeRequest[] = []
+  private changes: ChangeRequest[] = [];
 
   async requestChange(
     params: Omit<ChangeRequest, "id" | "createdAt" | "status" | "approvals" | "deployedAt">
@@ -304,12 +281,12 @@ export class ChangeManager {
           status: "pending",
         },
       ],
-    }
+    };
 
-    this.changes.push(change)
-    console.log("[governance] Change request created:", change.id)
+    this.changes.push(change);
+    console.log("[governance] Change request created:", change.id);
 
-    return change
+    return change;
   }
 
   async approveChange(
@@ -317,45 +294,45 @@ export class ChangeManager {
     approverId: string,
     comment?: string
   ): Promise<ChangeRequest | null> {
-    const change = this.changes.find((c) => c.id === changeId)
-    if (!change) return null
+    const change = this.changes.find((c) => c.id === changeId);
+    if (!change) return null;
 
-    const approval = change.approvals.find((a) => a.approverId === approverId)
+    const approval = change.approvals.find((a) => a.approverId === approverId);
     if (approval) {
-      approval.status = "approved"
-      approval.comment = comment
-      approval.timestamp = new Date()
+      approval.status = "approved";
+      approval.comment = comment;
+      approval.timestamp = new Date();
     }
 
     // Check if all approvals are done
-    const allApproved = change.approvals.every((a) => a.status === "approved")
+    const allApproved = change.approvals.every((a) => a.status === "approved");
     if (allApproved) {
-      change.status = "approved"
+      change.status = "approved";
     }
 
-    return change
+    return change;
   }
 
   async deployChange(changeId: string): Promise<ChangeRequest | null> {
-    const change = this.changes.find((c) => c.id === changeId)
-    if (!change || change.status !== "approved") return null
+    const change = this.changes.find((c) => c.id === changeId);
+    if (!change || change.status !== "approved") return null;
 
-    change.status = "deployed"
-    change.deployedAt = new Date()
+    change.status = "deployed";
+    change.deployedAt = new Date();
 
-    console.log("[governance] Change deployed:", changeId)
-    return change
+    console.log("[governance] Change deployed:", changeId);
+    return change;
   }
 
   async rollbackChange(changeId: string): Promise<boolean> {
-    const change = this.changes.find((c) => c.id === changeId)
-    if (!change || !change.rollbackInfo) return false
+    const change = this.changes.find((c) => c.id === changeId);
+    if (!change || !change.rollbackInfo) return false;
 
-    console.log("[governance] Rolling back change:", changeId)
-    console.log("[governance] Rollback procedure:", change.rollbackInfo.rollbackProcedure)
+    console.log("[governance] Rolling back change:", changeId);
+    console.log("[governance] Rollback procedure:", change.rollbackInfo.rollbackProcedure);
 
     // TODO: Execute rollback procedure
-    return true
+    return true;
   }
 }
 
@@ -379,49 +356,49 @@ export const DataLineageSchema = z.object({
   recordsSuccessful: z.number(),
   recordsFailed: z.number(),
   dataQualityScore: z.number().min(0).max(1),
-})
+});
 
-export type DataLineage = z.infer<typeof DataLineageSchema>
+export type DataLineage = z.infer<typeof DataLineageSchema>;
 
 export class DataLineageTracker {
-  private lineages: Map<string, DataLineage> = new Map()
+  private lineages: Map<string, DataLineage> = new Map();
 
   async trackLineage(lineage: Omit<DataLineage, "id">): Promise<DataLineage> {
     const tracked: DataLineage = {
       ...lineage,
       id: crypto.randomUUID(),
-    }
+    };
 
-    const key = `${lineage.sourceConnector}_to_${lineage.destinationSpineTable}`
-    this.lineages.set(key, tracked)
+    const key = `${lineage.sourceConnector}_to_${lineage.destinationSpineTable}`;
+    this.lineages.set(key, tracked);
 
-    console.log("[governance] Lineage tracked:", key)
-    return tracked
+    console.log("[governance] Lineage tracked:", key);
+    return tracked;
   }
 
   async getDataProvenance(
     spineTable: string
   ): Promise<{ upstream: DataLineage[]; downstream: DataLineage[] }> {
-    const upstream: DataLineage[] = []
-    const downstream: DataLineage[] = []
+    const upstream: DataLineage[] = [];
+    const downstream: DataLineage[] = [];
 
     for (const lineage of this.lineages.values()) {
-      if (lineage.destinationSpineTable === spineTable) upstream.push(lineage)
-      if (lineage.sourceConnector === spineTable) downstream.push(lineage)
+      if (lineage.destinationSpineTable === spineTable) upstream.push(lineage);
+      if (lineage.sourceConnector === spineTable) downstream.push(lineage);
     }
 
-    return { upstream, downstream }
+    return { upstream, downstream };
   }
 
   async generateDataQualityReport(): Promise<{
-    timestamp: Date
-    totalConnectors: number
-    averageQualityScore: number
-    failedSyncs: number
-    details: DataLineage[]
+    timestamp: Date;
+    totalConnectors: number;
+    averageQualityScore: number;
+    failedSyncs: number;
+    details: DataLineage[];
   }> {
-    const lineages = Array.from(this.lineages.values())
-    const totalQuality = lineages.reduce((sum, l) => sum + l.dataQualityScore, 0)
+    const lineages = Array.from(this.lineages.values());
+    const totalQuality = lineages.reduce((sum, l) => sum + l.dataQualityScore, 0);
 
     return {
       timestamp: new Date(),
@@ -429,7 +406,7 @@ export class DataLineageTracker {
       averageQualityScore: lineages.length > 0 ? totalQuality / lineages.length : 0,
       failedSyncs: lineages.filter((l) => l.recordsFailed > 0).length,
       details: lineages,
-    }
+    };
   }
 }
 
@@ -438,44 +415,42 @@ export class DataLineageTracker {
 // ============================================================================
 
 export class GovernanceOrchestrator {
-  private auditLogger: AuditLogger
-  private complianceChecker: ComplianceChecker
-  private changeManager: ChangeManager
-  private dataLineageTracker: DataLineageTracker
+  private auditLogger: AuditLogger;
+  private complianceChecker: ComplianceChecker;
+  private changeManager: ChangeManager;
+  private dataLineageTracker: DataLineageTracker;
 
   constructor() {
-    this.auditLogger = new AuditLogger()
-    this.complianceChecker = new ComplianceChecker()
-    this.changeManager = new ChangeManager()
-    this.dataLineageTracker = new DataLineageTracker()
+    this.auditLogger = new AuditLogger();
+    this.complianceChecker = new ComplianceChecker();
+    this.changeManager = new ChangeManager();
+    this.dataLineageTracker = new DataLineageTracker();
   }
 
   getAuditLogger(): AuditLogger {
-    return this.auditLogger
+    return this.auditLogger;
   }
 
   getComplianceChecker(): ComplianceChecker {
-    return this.complianceChecker
+    return this.complianceChecker;
   }
 
   getChangeManager(): ChangeManager {
-    return this.changeManager
+    return this.changeManager;
   }
 
   getDataLineageTracker(): DataLineageTracker {
-    return this.dataLineageTracker
+    return this.dataLineageTracker;
   }
 
-  async captureEvent(
-    event: Omit<AuditEvent, "id" | "timestamp">
-  ): Promise<void> {
+  async captureEvent(event: Omit<AuditEvent, "id" | "timestamp">): Promise<void> {
     // Log event
-    const auditEvent = await this.auditLogger.log(event)
+    const auditEvent = await this.auditLogger.log(event);
 
     // Check compliance
-    const compliance = await this.complianceChecker.checkCompliance(auditEvent)
+    const compliance = await this.complianceChecker.checkCompliance(auditEvent);
     if (!compliance.compliant) {
-      console.warn("[governance] Compliance violations:", compliance.violations)
+      console.warn("[governance] Compliance violations:", compliance.violations);
     }
 
     // Track if data-related
@@ -486,4 +461,4 @@ export class GovernanceOrchestrator {
 }
 
 // Export singleton
-export const governance = new GovernanceOrchestrator()
+export const governance = new GovernanceOrchestrator();

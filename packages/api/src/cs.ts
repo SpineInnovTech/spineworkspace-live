@@ -34,21 +34,26 @@ app.get("/api/cs/health-score", async (c) => {
 
   try {
     const entity = await c.env.DB.prepare("SELECT * FROM entities WHERE id = ? AND tenant_id = ?")
-      .bind(entityId, tenantId).first();
+      .bind(entityId, tenantId)
+      .first();
 
     if (!entity) return c.json({ error: "Entity not found" }, 404);
 
     const metadata = entity.metadata ? JSON.parse(entity.metadata as string) : {};
     const activities = await c.env.DB.prepare(
       "SELECT COUNT(*) as activity_count FROM activities WHERE entity_id = ? AND created_at > datetime('now', '-30 days')"
-    ).bind(entityId).first();
+    )
+      .bind(entityId)
+      .first();
 
     const activityCount = (activities?.activity_count as number) || 0;
     const lastUpdated = entity.updated_at as string;
-    const daysSinceUpdate = Math.floor((Date.now() - new Date(lastUpdated).getTime()) / (1000 * 60 * 60 * 24));
+    const daysSinceUpdate = Math.floor(
+      (Date.now() - new Date(lastUpdated).getTime()) / (1000 * 60 * 60 * 24)
+    );
 
     // Simple health score algorithm: 100 - (days since update * 2) + (activity count * 5)
-    let score = 100 - (daysSinceUpdate * 2) + (activityCount * 5);
+    let score = 100 - daysSinceUpdate * 2 + activityCount * 5;
     score = Math.max(0, Math.min(100, score));
 
     let status = "healthy";
@@ -85,7 +90,9 @@ app.post("/api/cs/health-score", async (c) => {
   try {
     await c.env.DB.prepare(
       `UPDATE entities SET metadata = json_patch(COALESCE(metadata, '{}'), json_object('health_score', ?, 'health_score_notes', ?, 'health_score_updated_at', ?)) WHERE id = ? AND tenant_id = ?`
-    ).bind(customScore, notes || "", new Date().toISOString(), entityId, tenantId).run();
+    )
+      .bind(customScore, notes || "", new Date().toISOString(), entityId, tenantId)
+      .run();
 
     return c.json({ success: true, data: { entityId, customScore, notes } });
   } catch (err: any) {

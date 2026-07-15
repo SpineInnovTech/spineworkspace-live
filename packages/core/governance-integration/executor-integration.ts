@@ -1,8 +1,8 @@
 /**
  * Governance Integration with Capability Executor
  */
-import { GovernanceEngine, ExecutionContext, GovernanceDecision } from '../governance-engine';
-import { ApprovalQueue } from '../governance-engine/approval-queue';
+import { GovernanceEngine, ExecutionContext, GovernanceDecision } from "../governance-engine";
+import { ApprovalQueue } from "../governance-engine/approval-queue";
 
 export interface ExecutionWithGovernance {
   canExecute: boolean;
@@ -14,7 +14,7 @@ export interface ExecutionWithGovernance {
 export class GovernanceIntegratedExecutor {
   constructor(
     private governanceEngine: GovernanceEngine,
-    private approvalQueue: ApprovalQueue,
+    private approvalQueue: ApprovalQueue
   ) {}
 
   async checkGovernance(context: ExecutionContext): Promise<ExecutionWithGovernance> {
@@ -29,7 +29,7 @@ export class GovernanceIntegratedExecutor {
 
   async executeWithGovernance(
     context: ExecutionContext,
-    handler: (ctx: ExecutionContext) => Promise<any>,
+    handler: (ctx: ExecutionContext) => Promise<any>
   ): Promise<{ success: boolean; result?: any; error?: string }> {
     const govCheck = await this.checkGovernance(context);
     if (!govCheck.canExecute) {
@@ -39,7 +39,7 @@ export class GovernanceIntegratedExecutor {
       const result = await handler(context);
       return { success: true, result };
     } catch (err) {
-      return { success: false, error: err instanceof Error ? err.message : 'Failed' };
+      return { success: false, error: err instanceof Error ? err.message : "Failed" };
     }
   }
 

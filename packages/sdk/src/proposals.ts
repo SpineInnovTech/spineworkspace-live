@@ -1,6 +1,6 @@
 /**
  * @integratewise/sdk/proposals — Proposal & Approval Management
- * 
+ *
  * Create, approve, and execute proposals for AI-driven actions.
  */
 
@@ -48,12 +48,14 @@ export interface ProposalsClient {
   batchApprove(ids: string[]): Promise<Proposal[]>;
 
   /** Get proposal history */
-  getHistory(id: string): Promise<Array<{
-    timestamp: number;
-    action: string;
-    userId: string;
-    details: Record<string, any>;
-  }>>;
+  getHistory(id: string): Promise<
+    Array<{
+      timestamp: number;
+      action: string;
+      userId: string;
+      details: Record<string, any>;
+    }>
+  >;
 
   /** Watch proposal for changes (streaming) */
   watch(id: string): AsyncIterable<Proposal>;

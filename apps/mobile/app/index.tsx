@@ -3,7 +3,14 @@
  * Shows: stats, active signals, connected tools
  * Real gateway integration via IntegrateWiseMobileClient
  */
-import { View, Text, ScrollView, StyleSheet, RefreshControl, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  RefreshControl,
+  ActivityIndicator,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState, useCallback, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
@@ -175,7 +182,14 @@ export default function DashboardScreen() {
               <View style={styles.connectorInfo}>
                 <Text style={styles.connectorName}>{connector.name}</Text>
                 <View style={styles.connectorMeta}>
-                  <View style={[styles.statusDot, { backgroundColor: connector.status === "active" ? COLORS.green : COLORS.red }]} />
+                  <View
+                    style={[
+                      styles.statusDot,
+                      {
+                        backgroundColor: connector.status === "active" ? COLORS.green : COLORS.red,
+                      },
+                    ]}
+                  />
                   <Text style={styles.connectorStatus}>{connector.status}</Text>
                 </View>
               </View>
@@ -195,7 +209,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   centerContent: { justifyContent: "center", alignItems: "center" },
   content: { padding: 16, paddingBottom: 32 },
-  errorBanner: { 
+  errorBanner: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: COLORS.red,
@@ -205,7 +219,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   errorText: { fontSize: 13, color: "#fff", flex: 1 },
-  emptyText: { fontSize: 14, color: COLORS.muted, fontStyle: "italic", padding: 16, textAlign: "center" },
+  emptyText: {
+    fontSize: 14,
+    color: COLORS.muted,
+    fontStyle: "italic",
+    padding: 16,
+    textAlign: "center",
+  },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
