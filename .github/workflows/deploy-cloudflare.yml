@@ -89,7 +89,7 @@ jobs:
       - name: TypeScript type check (frontend)
         # Scoped to the frontend: the Pages deploy validates apps/web, not the
         # whole monorepo. Backend services typecheck + deploy via deploy-workers.yml.
-        run: pnpm --filter @integratewise/os typecheck
+        run: pnpm --filter @integratewise/web typecheck
 
       - name: Build application
         run: |
@@ -99,6 +99,7 @@ jobs:
           VITE_SUPABASE_URL: https://placeholder.supabase.co
           VITE_SUPABASE_ANON_KEY: placeholder
           VITE_API_BASE_URL: ""
+          VITE_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
 
       - name: Build summary
         run: |
@@ -140,7 +141,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build with GitHub Secrets
-        run: pnpm --filter @integratewise/os build
+        run: pnpm --filter @integratewise/web build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -149,6 +150,7 @@ jobs:
           VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           VITE_LANDING_URL: ${{ secrets.VITE_LANDING_URL }}
+          VITE_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
 
       - name: Create deployment marker
         run: |
