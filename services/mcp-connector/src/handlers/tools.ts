@@ -10,7 +10,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import { getTraceId } from "../lib/logging";
 import { buildOrSyncDoc } from "../../../../packages/coda-pack/template";
-import { DescopeMcpAdapter } from "../providers/descope";
+import { DescopeMcpAdapter, type ResultEmitter } from "../providers/descope";
 
 export type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -1129,7 +1129,18 @@ async function buildDescopeAdapter(env: Bindings): Promise<DescopeMcpAdapter> {
   } else if (raw && typeof (raw as { get?: unknown }).get === "function") {
     managementKey = await (raw as { get(): Promise<string> }).get();
   }
-  return new DescopeMcpAdapter({ projectId, managementKey });
+  // Continuity return path: emitResult flows to the Pipeline queue (never
+  // directly to Spine). Seam B — EXECUTION_RESULT_EMISSION_SEAM_MISSING
+  // closed: the adapter now has a real producer instead of a no-op.
+  const emitResult: ResultEmitter = async (result) => {
+    if (env.PIPELINE_QUEUE) {
+      await env.PIPELINE_QUEUE.send({
+        type: "capability_execution_result",
+        payload: result,
+      } as unknown as Parameters<Queue["send"]>[0]);
+    }
+  };
+  return new DescopeMcpAdapter({ projectId, managementKey, emitResult });
 }
 
 export const WriteConversationalInputSchema = z.object({
