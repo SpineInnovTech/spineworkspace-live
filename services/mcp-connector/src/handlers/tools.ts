@@ -10,6 +10,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import { getTraceId } from "../lib/logging";
 import { buildOrSyncDoc } from "../../../../packages/coda-pack/template";
+import { DescopeMcpAdapter } from "../providers/descope";
 
 export type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -44,6 +45,9 @@ export type Bindings = {
   // Cloudflare Access OAuth
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
+  // Descope — authorization authority for outbound connections.
+  DESCOPE_PROJECT_ID?: string;
+  DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
 };
 
 function readBooleanFlag(value: unknown): boolean {
@@ -1081,6 +1085,52 @@ const InvokeRequestSchema = z.object({
     arguments: z.record(z.unknown()),
   }),
 });
+
+// ── Descope MCP Adapter — internal runtime tool schemas ──
+// These tools are reachable only via the gateway-trusted /invoke transport.
+// They are NOT part of the public IW-Continuity-Bridge semantic surface.
+
+const DescopeResolveSchema = z.object({
+  tenant_id: z.string().min(1),
+  organization_id: z.string().min(1),
+  connector_id: z.string().min(1),
+  connection_id: z.string().min(1),
+  authorization_ref: z.string().min(1),
+  principal_id: z.string().min(1),
+});
+
+const DescopeHealthSchema = z.object({
+  connection_id: z.string().min(1),
+});
+
+const DescopeExecuteSchema = z.object({
+  correlation_id: z.string().min(1),
+  tenant_id: z.string().min(1),
+  organization_id: z.string().min(1),
+  principal_id: z.string().min(1),
+  capability_id: z.string().min(1),
+  connector_id: z.string().min(1),
+  connection_id: z.string().min(1),
+  authorization_ref: z.string().min(1),
+  activated_manifest_version: z.string().min(1),
+  governance_decision_id: z.string().min(1),
+  execution_plan_id: z.string().min(1),
+  operation: z.string().min(1),
+  validated_input: z.record(z.unknown()).default({}),
+});
+
+/** Build the Descope adapter from environment bindings. */
+async function buildDescopeAdapter(env: Bindings): Promise<DescopeMcpAdapter> {
+  const projectId = env.DESCOPE_PROJECT_ID || "";
+  const raw = env.DESCOPE_MANAGEMENT_KEY as unknown;
+  let managementKey = "";
+  if (typeof raw === "string") {
+    managementKey = raw;
+  } else if (raw && typeof (raw as { get?: unknown }).get === "function") {
+    managementKey = await (raw as { get(): Promise<string> }).get();
+  }
+  return new DescopeMcpAdapter({ projectId, managementKey });
+}
 
 export const WriteConversationalInputSchema = z.object({
   tenant_id: z.string().min(1),
@@ -3166,6 +3216,55 @@ export async function invokeHandler(c: Context) {
           doc_url: `https://coda.io/d/${docId}`,
           tables_updated: ["Org Memory", "Personal Memory"],
         };
+        break;
+      }
+      case "descope_connection_resolve": {
+        const input = DescopeResolveSchema.parse(request.tool.arguments);
+        const adapter = await buildDescopeAdapter(env);
+        result = await adapter.connectionResolve({
+          tenantId: input.tenant_id,
+          organizationId: input.organization_id,
+          connectorId: input.connector_id,
+          connectionId: input.connection_id,
+          authorizationRef: input.authorization_ref,
+          principalId: input.principal_id,
+        });
+        break;
+      }
+      case "descope_connection_health": {
+        const input = DescopeHealthSchema.parse(request.tool.arguments);
+        const adapter = await buildDescopeAdapter(env);
+        result = await adapter.connectionHealth(input.connection_id);
+        break;
+      }
+      case "descope_capability_execute": {
+        const input = DescopeExecuteSchema.parse(request.tool.arguments);
+        const adapter = await buildDescopeAdapter(env);
+        const resolved = await adapter.connectionResolve({
+          tenantId: input.tenant_id,
+          organizationId: input.organization_id,
+          connectorId: input.connector_id,
+          connectionId: input.connection_id,
+          authorizationRef: input.authorization_ref,
+          principalId: input.principal_id,
+        });
+        result = await adapter.capabilityExecute(
+          {
+            correlationId: input.correlation_id,
+            tenantId: input.tenant_id,
+            organizationId: input.organization_id,
+            principalId: input.principal_id,
+            capabilityId: input.capability_id,
+            connectionId: input.connection_id,
+            authorizationRef: input.authorization_ref,
+            activatedManifestVersion: input.activated_manifest_version,
+            governanceDecisionId: input.governance_decision_id,
+            executionPlanId: input.execution_plan_id,
+            validatedInput: input.validated_input,
+            operation: input.operation,
+          },
+          resolved,
+        );
         break;
       }
       default:
