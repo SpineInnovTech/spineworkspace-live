@@ -319,6 +319,7 @@ id = "d610b2da55bf437ba90444f93077e1c6"
 [dev]
 inspector_port = 9246
 port = 8786
+vars = { ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://app.integratewise.ai,https://preview.integratewise.ai" }
 
 # ═══════════════════════════════════════════════
 # TEST ENVIRONMENT
@@ -336,6 +337,7 @@ AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
+ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
 
 # AI binding
 [env.test.ai]
@@ -613,6 +615,11 @@ AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
+
+# CORS allowlist — frontend origins that may call the gateway cross-origin.
+# Without this, the gateway sends no Access-Control-Allow-Origin, so the
+# browser blocks even 401 responses as a NetworkError (e.g. "Unable to Load Connectors").
+ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
 
 # Descope project ID (public — not a secret)
 DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
