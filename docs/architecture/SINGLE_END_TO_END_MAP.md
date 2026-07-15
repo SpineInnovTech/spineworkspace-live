@@ -197,7 +197,7 @@ Immutable audit tables: `audit_logs` (generic), `governance_audit_log` (approval
 ## 13. Deployment, CI/CD & agent continuity
 
 - **Runtime (canon):** 100% Cloudflare — D1 / KV / R2 / Vectorize / AI Search / Durable Objects / Workflows / Queues.
-- **Connectors:** Nango. **MCP:** `mcp.integratewise.ai`.
+- **Connectors:** Descope is the canonical external authorization authority for outbound connections (Nango retained as dormant compatibility). **MCP:** `mcp.integratewise.ai` (IW-Continuity-Bridge public semantic surface; Descope MCP Adapter is the internal execution surface, commit `5c15413e`).
 - **CI/CD gap:** no GitHub Actions gate today; manual `wrangler deploy` per env caused runaway version bloat (pipeline ~1.18M, workflow ~1.9M versions). Needed: unified pipeline, pre-deploy test/typecheck gate, semantic versioning, rollback.
 - **Folder Monitor bridge:** macOS chokidar watcher → Cloudflare Folder Watcher DO → `spine_audit_log` + AI Search; powers the Agent Continuity Protocol (session handoffs → triage → org memory).
 
@@ -215,7 +215,7 @@ These are places where the docs actively contradict each other. Freezing anythin
 
    → Four different backends. De-Supabase migration is incomplete and the deploy guide describes a non-canonical stack.
 
-2. **Auth model.** Canon = gateway-issued JWT + per-request Spine authorization. AI_INTEGRATION = **Clerk** auth on `/api/ai/*`. Pick one identity/authz root.
+2. **Auth model.** Internal: gateway-issued JWT + per-request Spine authorization. External identity + outbound connection authorization: **Descope is the canonical authority** (Clerk not used; Nango retained as dormant compatibility). Pick one identity/authz root.
 3. **Frontend host.** README = **Replit** (iwa-customer-zero monorepo); canonical-architecture = `apps/web` (**Vite**); DEPLOYMENT_SETUP = **Vercel/Next.js** at `app.integratewise.ai`; AI_INTEGRATION assumes Next.js. Three+ frontends.
 4. **Product framing.** DECISION 23 says "not a platform"; the Platform Activation plan reframes everything as "Platform-first" with a `Platform` layer. Reconcile the naming before freezing contracts.
 5. **Layer model.** Canon = 4 layers (Bridge/Kernel/Fabric); the frozen plan = 10-layer named stack. Treat the 10-layer as an internal decomposition of the Kernel, or issue a superseding DECISION.
@@ -351,9 +351,9 @@ Identity (who) → Auth (trust) → Discovery (what can I do) → Connections (r
 | Open conflict             | v1.0 FINAL decision                                                              |
 | ------------------------- | -------------------------------------------------------------------------------- |
 | §14.1 Storage/runtime     | **100% Cloudflare** — D1, Durable Objects, KV, R2, Vectorize, AI Search, Queues. |
-| §14.2 Auth model          | **API Keys (external) + JWT (internal)**. Clerk is **out**.                      |
+| §14.2 Auth model          | Internal: **API Keys (external) + JWT (internal)**. External identity + outbound connection authorization: **Descope is the canonical authority** (Clerk is out; Nango retained as dormant compatibility). |
 | §18.3 Integration Manager | Folded into **§5 Continuity Bridge**. Not a separate 4th service.                |
-| §18.4 One-auth vs Nango   | **Both:** "Connect Once" at the surface; Nango is the Credential Wall behind it. |
+| §18.4 One-auth vs Nango   | **Both:** "Connect Once" at the surface; **Descope is the canonical outbound authorization authority** behind it (Nango retained as dormant compatibility). |
 | §18.6 ADK vs Twin naming  | **ADK is now canonical** — it lives in §11 Capability Runtime.                   |
 
 ### 20.3 Conflicts it does NOT resolve (or newly sharpens)

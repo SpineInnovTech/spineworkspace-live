@@ -90,7 +90,7 @@ The Twin is not a chatbot you open when you have a question. It is a persistent 
 Shared Continuity
 One Spine. One memory. Every tool reads from it, writes to it, and benefits from what the others contributed. The context compounds. Each day your workspace knows more than the day before. Memory does not reset when you switch tools, switch AI providers, or switch devices. It stays.
 Connected Ecosystem
-Connect once. Your Spine hydrates. Memory starts flowing. Adding a third tool is an enable toggle, not a project. The platform supports every major connector through MCP-first ingestion with Nango as the credential wall. Your tools talk to each other through the platform — you never become the bridge between them.
+Connect once. Your Spine hydrates. Memory starts flowing. Adding a third tool is an enable toggle, not a project. The platform supports every major connector through MCP-first ingestion with **Descope as the canonical authorization authority** for outbound connections; Nango remains only as dormant compatibility for providers Descope outbound does not yet support. Your tools talk to each other through the platform — you never become the bridge between them.
 Governed Intelligence
 Every AI action passes through a governance gate. Confidence-scored proposals. Human-in-the-loop approval for medium-risk actions. Auto-execute for high-confidence actions with full audit trail. Discard for low-confidence noise. The governance layer never opens. Even the platform operator cannot bypass it.
 ⁠
@@ -513,12 +513,27 @@ What exists today
 The Spine architecture and normalization pipeline
 The Twin reasoning engine with confidence-gated governance
 The MCP surface for AI-assistant-first ingress
-The Nango credential wall for secure tool connections
+Descope as the canonical authorization authority for outbound connections (Nango retained as dormant compatibility)
 The multi-experience architecture (web, embedded, platform)
 The identity projection system (12 departments, 6+ industries, 4 role buckets)
 The Discovery contract and capability registry
 Native deployment on Cloudflare, with Vercel and Replit as first-class deployment profiles
 Customer Zero proof framework (Salesforce + Slack, CS experience)
+
+Launch narrative (frozen)
+
+Campaign thesis: **Your Last Auth. Total Continuity.**
+Product mechanism: **One Click to Total Ecosystem.**
+Category: **Operational Continuity Infrastructure** (not "Operating System for Enterprise Context").
+Core enemy: **Starting from zero** — AUTH AGAIN · CONNECT AGAIN · EXPLAIN AGAIN · SEARCH AGAIN · RECONSTRUCT AGAIN · START AGAIN. Not Salesforce, not Slack, not integrations, not stateless AI.
+Core problem: **The Empty Context Tax.**
+Product promise: **The next piece of work starts where the last one ended.**
+AI difference: **Your AI starts in context.**
+Governance law: **Twin prepares. Human approves.**
+Ownership doctrine: **Truth you own. AI you rent. Approval in between.**
+Primary CTA: **Connect Your Ecosystem.**
+IntegrateWise is the continuity layer between your tools, your people, and the AI working with them.
+Launch film spine: "The Last Auth" → AUTHORIZE → CONNECT → RETAIN → CONTINUE → ACT → REMEMBER ↺.
 ⁠
 What is coming
 MCP marketplace listings (ChatGPT, Claude, Perplexity)

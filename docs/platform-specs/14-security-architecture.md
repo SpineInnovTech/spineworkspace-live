@@ -18,7 +18,7 @@ Encryption at rest (D1+R2) and in transit (HTTPS).
 14.3 Tenant isolation
 Logical: row-level multi-tenancy via tnt_id predicate in every query.
 Physical: per-tenant D1 partition (tnt_id sharding key) + per-tenant DO.
-Network: egress to connectors only via Nango + allowlist.
+Network: egress to connectors only via the authorized outbound connection layer (Descope as canonical authorization authority, Nango retained as dormant compatibility) + allowlist.
 14.4 Secret management
 Cloudflare Secrets + KMS-backed envelope.
 Key rotation cadence: 90 days for connector tokens; 30 days for signing keys.

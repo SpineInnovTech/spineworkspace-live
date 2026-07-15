@@ -846,7 +846,7 @@ _The "how the system runs" layer. Identity, Billing, Deployment, Security, Obser
 Auth Model (Locked by DECISION 22):
 ├── API Keys (external consumers) + JWT (internal service bindings)
 ├── Same code path for both
-├── Clerk / Stack Auth / Descope REMOVED
+├── Clerk / Stack Auth REMOVED — Descope is the canonical authorization authority (inbound identity + outbound connection authorization); Nango retained as dormant compatibility for providers Descope outbound does not support
 ├── JWT issued by Gateway, bound to tenant_id
 ├── x-tenant-id extracted from JWT claim ONLY (never from client payload, URL parameter, or header injection)
 └── Service bindings carry tenant_id implicitly
