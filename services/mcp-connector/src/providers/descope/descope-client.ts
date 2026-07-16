@@ -75,16 +75,19 @@ export class DescopeClient {
       throw DescopeAdapterErrors.MISSING_AUTHORIZATION_REF();
     }
 
-    const { provider, integration } = parseAuthorizationRef(req.authorizationRef);
+    const { provider } = parseAuthorizationRef(req.authorizationRef);
+    const { outboundAppId, externalConnectionId } = req;
 
-    let outboundAppId: string;
-    let descopeConnectionId: string;
+    if (!outboundAppId) {
+      throw new Error("outboundAppId is required — use authoritative Descope resource ID");
+    }
+    if (!externalConnectionId) {
+      throw new Error("externalConnectionId is required — use authoritative Descope connection ID");
+    }
+
     let lifecycle: ConnectionLifecycle;
-
     try {
-      const resolved = await this.fetchOutboundConnection(req, provider, integration);
-      outboundAppId = resolved.outboundAppId;
-      descopeConnectionId = resolved.descopeConnectionId;
+      const resolved = await this.fetchOutboundConnection(outboundAppId, externalConnectionId);
       lifecycle = resolved.lifecycle;
     } catch (err) {
       if (err instanceof DescopeAdapterError) throw err;
@@ -101,8 +104,8 @@ export class DescopeClient {
       connectorId: req.connectorId,
       connectionId: req.connectionId,
       authorizationRef: req.authorizationRef,
-      outboundAppId,
-      descopeConnectionId,
+      outboundAppId,                    // authoritative Descope app ID (not derived)
+      descopeConnectionId: externalConnectionId, // authoritative Descope connection ID
       provider,
       lifecycle,
       resolvedAt: new Date().toISOString(),
@@ -131,23 +134,16 @@ export class DescopeClient {
   }
 
   /**
-   * Read the Descope outbound connection for the given authorizationRef.
-   *
-   * Kept as a single internal call so the adapter remains the only place that
-   * speaks Descope's outbound connection schema.
+   * Read the Descope outbound connection for the given authoritative
+   * outbound-app and connection IDs. No derivation from provider name.
    */
   private async fetchOutboundConnection(
-    req: AuthorizationResolutionRequest,
-    provider: string,
-    integration: string,
-  ): Promise<{
-    outboundAppId: string;
-    descopeConnectionId: string;
-    lifecycle: ConnectionLifecycle;
-  }> {
+    outboundAppId: string,
+    externalConnectionId: string,
+  ): Promise<{ lifecycle: ConnectionLifecycle }> {
     const url = `${DESCOPE_API_BASE}/v1/mgmt/outbound/apps/${encodeURIComponent(
-      `${provider}-${integration}`,
-    )}/connections/${encodeURIComponent(req.connectionId)}`;
+      outboundAppId,
+    )}/connections/${encodeURIComponent(externalConnectionId)}`;
 
     const res = await fetch(url, {
       method: "GET",
@@ -155,20 +151,19 @@ export class DescopeClient {
     });
 
     if (res.status === 404) {
-      throw DescopeAdapterErrors.UNKNOWN_CONNECTION(req.authorizationRef);
+      throw DescopeAdapterErrors.UNKNOWN_CONNECTION(
+        `outboundAppId=${outboundAppId}, externalConnectionId=${externalConnectionId}`,
+      );
     }
     if (!res.ok) {
       throw DescopeAdapterErrors.DESCOPE_UNREACHABLE(`status ${res.status}`);
     }
 
     const data = (await res.json().catch(() => ({}))) as {
-      id?: string;
       status?: string;
     };
 
     return {
-      outboundAppId: `${provider}-${integration}`,
-      descopeConnectionId: data.id || req.connectionId,
       lifecycle: normalizeLifecycle(data.status),
     };
   }
