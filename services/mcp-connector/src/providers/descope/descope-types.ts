@@ -20,8 +20,11 @@ export type ConnectionLifecycle =
 
 /**
  * Input to connection resolution. The Capability Fabric supplies the
- * already-activated connection identity; the adapter only resolves it to a
- * Descope-managed outbound connection.
+ * already-activated connection identity with authoritative Descope resource
+ * IDs. The adapter does not derive external resource identity.
+ *
+ * Canonical law: External resource identity is authoritative data, not
+ * a derived naming convention.
  */
 export interface AuthorizationResolutionRequest {
   tenantId: string;
@@ -30,6 +33,10 @@ export interface AuthorizationResolutionRequest {
   connectionId: string;
   authorizationRef: string;
   principalId: string;
+  /** Authoritative Descope outbound-app ID (NOT derived from provider name). */
+  outboundAppId: string;
+  /** Authoritative Descope connection ID (NOT derived from connectionId). */
+  externalConnectionId: string;
 }
 
 /**

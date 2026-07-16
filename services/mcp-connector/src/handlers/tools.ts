@@ -1097,6 +1097,10 @@ const DescopeResolveSchema = z.object({
   connection_id: z.string().min(1),
   authorization_ref: z.string().min(1),
   principal_id: z.string().min(1),
+  /** Authoritative Descope outbound-app ID (NOT derived from provider name). */
+  outbound_app_id: z.string().min(1),
+  /** Authoritative Descope connection ID (NOT derived from connection_id). */
+  external_connection_id: z.string().min(1),
 });
 
 const DescopeHealthSchema = z.object({
@@ -1112,11 +1116,13 @@ const DescopeExecuteSchema = z.object({
   connector_id: z.string().min(1),
   connection_id: z.string().min(1),
   authorization_ref: z.string().min(1),
+  outbound_app_id: z.string().min(1),
+  external_connection_id: z.string().min(1),
   activated_manifest_version: z.string().min(1),
   governance_decision_id: z.string().min(1),
   execution_plan_id: z.string().min(1),
+  validated_input: z.record(z.unknown()),
   operation: z.string().min(1),
-  validated_input: z.record(z.unknown()).default({}),
 });
 
 /** Build the Descope adapter from environment bindings. */
@@ -3239,6 +3245,8 @@ export async function invokeHandler(c: Context) {
           connectionId: input.connection_id,
           authorizationRef: input.authorization_ref,
           principalId: input.principal_id,
+          outboundAppId: input.outbound_app_id,
+          externalConnectionId: input.external_connection_id,
         });
         break;
       }
@@ -3258,6 +3266,8 @@ export async function invokeHandler(c: Context) {
           connectionId: input.connection_id,
           authorizationRef: input.authorization_ref,
           principalId: input.principal_id,
+          outboundAppId: input.outbound_app_id,
+          externalConnectionId: input.external_connection_id,
         });
         result = await adapter.capabilityExecute(
           {

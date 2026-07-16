@@ -39,6 +39,8 @@ const baseResolve = {
   connectionId: "conn_github_customer_zero",
   authorizationRef: "descope:github:integration",
   principalId: "user:nirmal",
+  outboundAppId: "github",
+  externalConnectionId: "ext-conn-cz-github",
 };
 
 const baseInvoke = {
@@ -101,7 +103,7 @@ describe("Descope MCP Adapter — connection resolution", () => {
     const resolved = await adapter.connectionResolve(baseResolve);
     expect(resolved.provider).toBe("github");
     expect(resolved.lifecycle).toBe("activated");
-    expect(resolved.outboundAppId).toBe("github-integration");
+    expect(resolved.outboundAppId).toBe("github"); // authoritative Descope app ID, not derived
   });
 
   it("rejects a missing authorizationRef", async () => {
