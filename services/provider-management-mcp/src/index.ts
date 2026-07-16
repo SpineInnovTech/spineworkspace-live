@@ -1,0 +1,134 @@
+/**
+ * Provider Management MCP — main entry.
+ *
+ * Internal MCP server for managing provider apps, connections, and OAuth
+ * flows. Not exposed to external AI; used by Hermes and the operational
+ * control plane.
+ *
+ * Streamable HTTP transport. Tools are grouped by domain:
+ *   provider.*    — list/health registered provider backends
+ *   apps.*        — CRUD provider-registered applications
+ *   connections.* — manage authorized OAuth connections
+ *   oauth.*       — start/complete/poll OAuth flows
+ */
+
+import { Hono } from "hono";
+import { registerProvider, getProvider, listProviders } from "./providers/index";
+import { createDescopeAdapter } from "./providers/descope";
+import {
+  handleAppsList,
+  handleAppsGet,
+  handleAppsCreate,
+} from "./tools/apps";
+import {
+  handleConnList,
+  handleConnGet,
+  handleConnConnect,
+  handleConnDelete,
+  handleConnStatus,
+} from "./tools/connections";
+import {
+  handleOAuthStart,
+  handleOAuthCallback,
+  handleOAuthStatus,
+} from "./tools/oauth";
+import {
+  handleProvidersList,
+  handleProviderHealth,
+} from "./tools/providers";
+
+// ── Bindings ──
+export interface Bindings {
+  DESCOPE_PROJECT_ID?: string;
+  DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
+}
+
+// ── Adapter tool dispatch ──
+type ToolHandler = (adapter: any, args: unknown) => Promise<unknown>;
+
+const toolMap: Record<string, ToolHandler> = {
+  "providers.list": (_, _a) => handleProvidersList(listProviders()),
+  "providers.health": (a) => handleProviderHealth(a),
+  "apps.list": (a, args) => handleAppsList(a, args),
+  "apps.get": (a, args) => handleAppsGet(a, args),
+  "apps.create": (a, args) => handleAppsCreate(a, args),
+  "connections.list": (a, args) => handleConnList(a, args),
+  "connections.get": (a, args) => handleConnGet(a, args),
+  "connections.connect": (a, args) => handleConnConnect(a, args),
+  "connections.delete": (a, args) => handleConnDelete(a, args),
+  "connections.status": (a, args) => handleConnStatus(a, args),
+  "oauth.start": (a, args) => handleOAuthStart(a, args),
+  "oauth.callback": (a, args) => handleOAuthCallback(a, args),
+  "oauth.status": (a, args) => handleOAuthStatus(a, args),
+};
+
+// ── Build app ──
+export function buildApp(env: Bindings) {
+  // Register Descope provider
+  if (env.DESCOPE_PROJECT_ID) {
+    registerProvider(createDescopeAdapter(
+      env.DESCOPE_PROJECT_ID,
+      resolveKey(env.DESCOPE_MANAGEMENT_KEY),
+    ));
+  }
+
+  const app = new Hono<{ Bindings: Bindings }>();
+
+  // Health
+  app.get("/health", (c) => c.json({ ok: true }));
+
+  // Streamable HTTP MCP transport
+  app.post("/mcp", async (c) => {
+    const body = await c.req.json<{ method: string; params?: { name: string; arguments?: unknown } }>();
+    const { method, params } = body;
+
+    if (method === "tools/list") {
+      return c.json({
+        tools: Object.keys(toolMap).map((name) => {
+          const parts = name.split(".");
+          return {
+            name,
+            description: `${parts[0]} management: ${parts[1]}`,
+            inputSchema: { type: "object" },
+          };
+        }),
+      });
+    }
+
+    if (method === "tools/call") {
+      const toolName = params?.name ?? "";
+      const handler = toolMap[toolName];
+      if (!handler) {
+        return c.json({ error: `Unknown tool: ${toolName}` }, 400);
+      }
+      const providerId = (params?.arguments as any)?.provider_id ?? "descope";
+      try {
+        const adapter = getProvider(providerId);
+        const result = await handler(adapter, params?.arguments);
+        return c.json({ result });
+      } catch (e: any) {
+        return c.json({ error: e.message }, 400);
+      }
+    }
+
+    if (method === "resources/list") {
+      return c.json({ resources: [] });
+    }
+
+    return c.json({ error: "Method not found" }, 404);
+  });
+
+  return app;
+}
+
+function resolveKey(raw: unknown): string {
+  if (typeof raw === "string") return raw;
+  if (raw && typeof (raw as any).get === "function") return "";
+  return "";
+}
+
+export default {
+  fetch(req: Request, env: Bindings) {
+    return buildApp(env).fetch(req);
+  },
+};

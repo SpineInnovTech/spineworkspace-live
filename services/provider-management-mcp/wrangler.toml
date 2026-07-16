@@ -1,0 +1,26 @@
+name = "integratewise-provider-management-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+
+routes = [{ pattern = "provider-mgmt.integratewise.ai", custom_domain = false }]
+
+# Descope — management bound for the first provider adapter
+# The project id is a public env var; the management key comes from the
+# Cloudflare Secret Store.
+DESCOPE_PROJECT_ID = "P3FsuxiG33B1n0G6601XP9bn75Yp"
+
+[[secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
+
+# Dev environment
+[env.dev]
+vars = { ENVIRONMENT = "development" }
+
+[env.test]
+vars = { ENVIRONMENT = "test" }
+
+# Prod environment
+[env.prod]
+vars = { ENVIRONMENT = "production" }
