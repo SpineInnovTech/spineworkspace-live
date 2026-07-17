@@ -372,6 +372,59 @@ The Workbench reads from Spine via:
 - `workspace-api.ts` — Workspace-specific API calls
 - Gateway integration via `VITE_API_BASE_URL`
 
+---
+
+# VI. DATA FLOW (Canonical)
+
+## Source Documents
+
+- `docs/architecture/source/integratewise-data-flow.md` — Canonical data flow KT
+- `docs/architecture/source/code-map-appendix.md` — Code implementation map
+- `docs/architecture/source/product-service-offers.md` — Productized service offers
+- `docs/architecture/source/app-landing-page.md` — App landing page content
+
+## The Canonical Runtime Chain
+
+```
+Landing → Auth → L0 Onboarding → L1 Workspace → L2 Cognitive → L3 Backend
+```
+
+## The Canonical System Loop
+
+```
+LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
+```
+
+## The Four Flows
+
+| Flow | Purpose | Writes to Spine? |
+|------|---------|-----------------|
+| **Flow A** | Structured ingestion (webhooks, polls) | ✅ Yes (pipeline-normalized) |
+| **Flow B** | Connector sync (8-stage pipeline) | ✅ Yes (pipeline-normalized) |
+| **Flow C** | AI sessions / unstructured input | ❌ No (contributes knowledge, not truth) |
+| **Flow D** | Approved actions → external systems | ✅ Yes (via Act → pipeline re-ingestion) |
+
+## The Pipeline Stages (8-Stage)
+
+```
+1. Raw Event Ingestion
+2. Canonical Field Mapping
+3. Schema Normalization
+4. Entity Resolution
+5. Deduplication
+6. Relationship Linking
+7. Depth Matrix Evaluation
+8. Spine Write
+```
+
+## Core Principles
+
+1. **The Spine is the single source of truth** — all durable business value must be created through a Spine-based flow
+2. **No data may bypass Layer 3** — every piece of information must pass through the controlled L3 pipeline
+3. **Flow C never writes directly to the Spine** — knowledge and decision context only become truth through approved actions
+4. **The workspace is not a truth layer** — L1 is dynamically generated from Spine data, not a separate SSOT
+5. **No action executes without approval** — Think → Govern → HITL → Act / Adjust
+
 ## Desktop
 
 **App**: `apps/desktop/` (Electron + electron-vite)
