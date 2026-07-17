@@ -1,7 +1,7 @@
 # Adaptive Spine — Canonical Model v1.0 (FROZEN)
 
 **Status:** FROZEN — 2026-07-17
-**Model version:** `spine-model/1.3.0`
+**Model version:** `spine-model/1.3.1`
 **Scope:** the canonical operational database of the IntegrateWise platform (Phase 6).
 
 This document freezes the Adaptive Spine's entity model, relationships, identity
@@ -64,6 +64,19 @@ part of the freeze: deployment-domain records belong to the
 no tenant-less record), and **secret material is never a spine record** —
 `secrets.*` capabilities operate against the Cloudflare secret store while the
 spine records only rotation and validation events on the timeline.
+
+**Coding agents are deployment clients, never deployment systems.** Claude
+Code, Codex, Gemini CLI, Cursor, and any future agent deploy by invoking
+`deployments.*` capabilities (`deployment.create({service, environment,
+version})`) and consuming the result; the Deployment MCP owns build, gates,
+migrations, provider adapters, health verification, spine recording, and
+timeline emission. Direct provider deploys from an agent (`wrangler deploy`,
+dashboard pushes, per-service CI auto-deploys) are out-of-band and retired
+once the Deployment MCP is live. The rule is enforced by credential
+placement, not convention: production provider credentials are held by the
+Deployment MCP alone — agents never carry them. Adding a deployment target
+(Kubernetes, AWS, on-prem) adds an adapter inside the Deployment MCP;
+no client changes.
 
 `Signal` and `Intelligence` are distinct and both canonical. A **Signal** is a
 detected condition on an entity (renewal_risk, sla_breach, deal_stalled —
@@ -403,3 +416,4 @@ event per §6.
 | 2026-07-17 | Add Signal domain; Spine SDK surface (§9.1); replace build order with P0–P9 backlog + foundation-complete definition | `spine-model/1.1.0` |
 | 2026-07-17 | Add Deployment, Environment, Release domains (platform-operator tenant scope; secrets never stored); Deployment MCP slotted after P1 | `spine-model/1.2.0` |
 | 2026-07-17 | Add Application domain (Connection → Application → Provider chain); field-level provenance for multi-source Entities | `spine-model/1.3.0` |
+| 2026-07-17 | Doctrine: coding agents are deployment clients (deployments.* only; credentials live with the Deployment MCP) | `spine-model/1.3.1` |
