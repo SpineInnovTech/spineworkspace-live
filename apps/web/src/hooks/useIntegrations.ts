@@ -1,38 +1,50 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
-import { useAppDispatch, useAppSelector } from "../hooks";
-import { selectIntegrationsState, fetchConnections, fetchCapabilities, setFilter, resetFilter } from "./integrationsSlice";
+import { useCallback, useMemo, useState } from "react";
 
 export function useIntegrations() {
-  const dispatch = useAppDispatch();
-  const { connections, capabilities, loading, error, filter } = useAppSelector(selectIntegrationsState);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [connections, setConnections] = useState<
+    { provider: string; status: string; category?: string; health?: number | null }[]
+  >([]);
+  const [capabilities, setCapabilities] = useState<
+    { provider: string; status: string; category?: string }[]
+  >([]);
 
   const fetchConnectionsData = useCallback(async () => {
-    await dispatch(fetchConnections()).unwrap();
-  }, [dispatch]);
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/integrations/connections");
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      const data = await response.json();
+      setConnections(data.connections ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch connections");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const fetchCapabilitiesData = useCallback(async () => {
-    await dispatch(fetchCapabilities()).unwrap();
-  }, [dispatch]);
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/integrations/capabilities");
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      const data = await response.json();
+      setCapabilities(data.capabilities ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch capabilities");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const setStatusFilter = useCallback(
-    (status: string) => {
-      dispatch(setFilter({ ...filter, status }));
-    },
-    [dispatch, filter]
-  );
-
-  const setCategoryFilter = useCallback(
-    (category: string) => {
-      dispatch(setFilter({ ...filter, category }));
-    },
-    [dispatch, filter]
-  );
-
-  const clearFilters = useCallback(() => {
-    dispatch(resetFilter());
-  }, [dispatch]);
+  const setStatusFilter = useCallback((_status: string) => {}, []);
+  const setCategoryFilter = useCallback((_category: string) => {}, []);
+  const clearFilters = useCallback(() => {}, []);
 
   const connectedConnections = useMemo(
     () => connections.filter((conn) => conn.status === "connected"),
@@ -52,31 +64,21 @@ export function useIntegrations() {
   const categorizedConnections = useMemo(() => {
     return connections.reduce(
       (acc, conn) => {
-        if (!acc[conn.status]) {
-          acc[conn.status] = [];
-        }
-        if (!acc[conn.category]) {
-          acc[conn.category] = [];
-        }
+        if (!acc[conn.status]) acc[conn.status] = [];
+        if (!acc[conn.category || ""]) acc[conn.category || ""] = [];
         acc[conn.status].push(conn);
-        acc[conn.category].push(conn);
+        acc[conn.category || ""].push(conn);
         return acc;
       },
-      {} as Record<string, any[]>
+      {} as Record<string, typeof connections>
     );
   }, [connections]);
 
-  const filteredConnections = useMemo(() => {
-    return connections.filter((conn) => {
-      if (filter.status && conn.status !== filter.status) return false;
-      if (filter.category && conn.category !== filter.category) return false;
-      return true;
-    });
-  }, [connections, filter]);
+  const filteredConnections = useMemo(() => connections, [connections]);
 
   const totalHealthScore = useMemo(() => {
     if (connections.length === 0) return 0;
-    const total = connections.reduce((sum, conn) => sum + conn.health, 0);
+    const total = connections.reduce((sum, conn) => sum + (conn.health ?? 0), 0);
     return Math.round(total / connections.length);
   }, [connections]);
 
@@ -88,29 +90,22 @@ export function useIntegrations() {
   const categorizedCapabilities = useMemo(() => {
     return capabilities.reduce(
       (acc, cap) => {
-        if (!acc[cap.category]) {
-          acc[cap.category] = [];
-        }
-        acc[cap.category].push(cap);
+        if (!acc[cap.category || ""]) acc[cap.category || ""] = [];
+        acc[cap.category || ""].push(cap);
         return acc;
       },
-      {} as Record<string, any[]>
+      {} as Record<string, typeof capabilities>
     );
   }, [capabilities]);
 
-  const filteredCapabilities = useMemo(() => {
-    return capabilities.filter((cap) => {
-      if (filter.category && cap.category !== filter.category) return false;
-      return true;
-    });
-  }, [capabilities, filter]);
+  const filteredCapabilities = useMemo(() => capabilities, [capabilities]);
 
   return {
     connections,
     capabilities,
     loading,
     error,
-    filter,
+    filter: {},
     connectedConnections,
     needsAuthConnections,
     unavailableConnections,

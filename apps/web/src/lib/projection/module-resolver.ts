@@ -36,11 +36,14 @@ export function getRenderMode(depth: number): RenderMode {
   return "canvas";
 }
 
-// ─── Three Views Resolution ────────────────────────────────────────────────────
+// ─── Two Views Resolution ────────────────────────────────────────────────────
+//
+// Role-specific view rule:
+// - work: modules for the user's single primary department only
+// - personal: user-scoped modules not tied to department
 
 export interface ViewModules {
   work: ProjectedModule[];
-  org: ProjectedModule[];
   personal: ProjectedModule[];
 }
 
@@ -50,11 +53,15 @@ export function resolveViews(
   tenant: TenantContext
 ): ViewModules {
   const workModules: ProjectedModule[] = [];
-  const orgModules: ProjectedModule[] = [];
   const personalModules: ProjectedModule[] = [];
+  const seen = new Set<string>();
 
   for (const mod of projectedModules) {
-    // Work view: modules matching user's primary department
+    if (seen.has(mod.id)) continue;
+    seen.add(mod.id);
+
+    // Department modules belong to the single primary work view when
+    // they match the user's department by entity type or module id.
     if (
       mod.entityTypes.some((et) => et.startsWith(user.department)) ||
       mod.id.includes(user.department)
@@ -63,28 +70,13 @@ export function resolveViews(
       continue;
     }
 
-    // Org view: cross-department modules for elevated roles
-    if (["owner", "admin", "manager"].includes(user.role)) {
-      orgModules.push(mod);
-      continue;
-    }
-
-    // Personal view: user-scoped modules (not tied to department)
+    // Personal modules are non-department user-scoped modules.
     if (mod.id.includes("personal") || mod.id.includes("task") || mod.id.includes("calendar")) {
       personalModules.push(mod);
     }
   }
 
-  // Fallback: if work is empty, show all personal
-  if (workModules.length === 0 && personalModules.length === 0) {
-    for (const mod of projectedModules) {
-      if (!orgModules.includes(mod)) {
-        workModules.push(mod);
-      }
-    }
-  }
-
-  return { work: workModules, org: orgModules, personal: personalModules };
+  return { work: workModules, personal: personalModules };
 }
 
 // ─── Module Resolver from Raw Data ─────────────────────────────────────────────

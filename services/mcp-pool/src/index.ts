@@ -23,7 +23,9 @@ import type { InvocationRequest, PoolApiResponse } from "./types";
 export interface Bindings {
   /** Pre-wired service bindings (registered MCPs). */
   PROVIDER_MANAGEMENT?: Fetcher;
+  INTEGRATION_MANAGEMENT?: Fetcher;
   TASK_MANAGEMENT?: Fetcher;
+  SPINE?: Fetcher;
   /** Env vars. */
   ENVIRONMENT?: string;
   /** Allow additional bindings to be resolved dynamically. */

@@ -75,8 +75,8 @@ Defined in `use-projection.ts`. Navigation is built from it (`projection/nav-bui
 `buildNavFromProjection`); module access is gated by it (`projection/module-guard.ts`); field
 visibility (render / search / AI-readable) is governed by it (`projection/field-policy.ts`).
 
-**Three Doors** are enforced at the nav layer: _My Work_ (department modules), _Cross-Dept_
-(depth-matrix visibility), _My Self_ (personal modules).
+**Two Views** are enforced at the nav layer: _My Department_ (department modules), _My Self_
+(personal modules). Cross-department visibility is no longer surfaced as a separate org view.
 
 ---
 

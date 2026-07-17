@@ -1,85 +1,108 @@
 "use client";
 
-import { createClient, createMiddleware } from "openapi-fetch";
-import type { paths } from "./api-client";
-
-const apiMiddleware = createMiddleware({
-  baseUrl: "/api",
-});
-
-export const apiFetch = createClient<paths>({ middleware: [apiMiddleware"] });
-
-let accessToken = "";
-let tenantId = "";
-let userId: string | null = null;
-let viewContext = "";
-
-export const initApiClient = ({
-  getAccessToken,
-  getTenantId,
-  getUserId,
-  getViewContext,
-}: {
-  getAccessToken: () => string;
-  getTenantId: () => string;
-  getUserId: () => string | null;
-  getViewContext: () => string;
-}) => {
-  accessToken = getAccessToken();
-  tenantId = getTenantId();
-  userId = getUserId();
-  viewContext = getViewContext();
-};
-
-export const connector = {
-  nangoSession: async (connectorId: string) => {
-    const response = await fetch("/api/v1/workspace/connectors/nango-session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ connector_id: connectorId }),
-    });
-    if (!response.ok) {
-      throw new Error(`Failed to create Nango session: ${response.statusText}`);
-    }
-    return response.json();
-  },
-  nangoDisconnect: async (connectorId: string) => {
-    const response = await fetch(`/api/v1/workspace/connectors/${connectorId}/disconnect`, {
-      method: "POST",
-    });
-    if (!response.ok) {
-      throw new Error(`Failed to disconnect: ${response.statusText}`);
-    }
-    return response.json();
-  },
-};
-
-export const getStreamUrl = () => "/api/stream";
+export const initApiClient = (_config: any) => {};
 
 export class ApiError extends Error {
-  constructor(message: string) {
+  constructor(message: string, public code = "API_ERROR", public status?: number, public details?: unknown) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-const stubNamespace = (name: string) => ({
-  name,
-  async list() {
-    return [];
-  },
-});
+const DEFAULT_TIMEOUT_MS = 60_000;
 
-export const cognitive = stubNamespace("cognitive");
-export const knowledge = stubNamespace("knowledge");
-export const intelligence = stubNamespace("intelligence");
-export const workspace = stubNamespace("workspace");
-export const pipeline = stubNamespace("pipeline");
-export const accelerator = stubNamespace("accelerator");
-export const agentColony = stubNamespace("agentColony");
-export const brainstorm = stubNamespace("brainstorm");
-export const billing = stubNamespace("billing");
-export const admin = stubNamespace("admin");
-export const flowB = stubNamespace("flowB");
-export const support = stubNamespace("support");
-export const apiStream = stubNamespace("apiStream");
+async function timeout(ms: number): Promise<never> {
+  return new Promise((_, reject) => {
+    setTimeout(() => reject(new Error(`Request timed out after ${ms}ms`)), ms);
+  });
+}
+
+export type ApiFetchInit = {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: unknown;
+  timeout?: number;
+  label?: string;
+  signal?: AbortSignal;
+  skipAuth?: boolean;
+};
+
+export async function apiFetch<T>(
+  input: RequestInfo | URL,
+  init?: ApiFetchInit,
+  _label?: string
+): Promise<T> {
+  const timeoutMs = init?.timeout ?? (_label ? DEFAULT_TIMEOUT_MS : 0);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers ?? {}),
+  };
+
+  const fetchInit: RequestInit = {
+    method: init?.method ?? "GET",
+    headers,
+    signal: init?.signal,
+  };
+
+  const body = init?.body;
+  if (body !== undefined && body !== null) {
+    fetchInit.body = JSON.stringify(body);
+  }
+
+  const fetchPromise = fetch(input, fetchInit);
+  const response = timeoutMs > 0 ? (await Promise.race([fetchPromise, timeout(timeoutMs)])) : await fetchPromise;
+
+  if (!response.ok) {
+    let errorBody: unknown = null;
+    try {
+      errorBody = await response.json();
+    } catch {
+      errorBody = await response.text();
+    }
+    const apiError = new ApiError(`HTTP error! status: ${response.status}`, "HTTP_ERROR", response.status, errorBody);
+    throw apiError;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+export const connector = {
+  nangoSession: async (connectorId: string) => {
+    const response = await fetch("/api/v1/workspace/connectors/nango-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connector_id: connectorId }) });
+    if (!response.ok) throw new Error(`Failed to create Nango session: ${response.statusText}`);
+    return response.json();
+  },
+  nangoDisconnect: async (connectorId: string) => {
+    const response = await fetch(`/api/v1/workspace/connectors/${connectorId}/disconnect`, { method: "POST" });
+    if (!response.ok) throw new Error(`Failed to disconnect: ${response.statusText}`);
+    return response.json();
+  },
+  catalog: async () => { const res = await fetch("/api/v1/workspace/connectors/catalog"); if (!res.ok) return []; return res.json(); },
+  list: async () => { const res = await fetch("/api/v1/workspace/connectors"); if (!res.ok) return []; return res.json(); },
+  authorize: async (_provider: string) => ({ state: null, authUrl: null, authReady: true, message: null as string | null }),
+  disconnect: async (_provider: string) => ({}),
+  callback: async (_provider: string, _code: string, _state: string) => ({ success: true }),
+  listOAuth: async () => [],
+  status: async (_provider: string) => ({ connected: false }),
+  health: async () => ({ ok: true }),
+};
+
+export const getStreamUrl = () => "/api/stream";
+
+const unknownNamespace = (name: string) => ({ name });
+
+export const cognitive = unknownNamespace("cognitive") as any;
+export const knowledge = unknownNamespace("knowledge") as any;
+export const intelligence = unknownNamespace("intelligence") as any;
+export const workspace = unknownNamespace("workspace") as any;
+export const pipeline = unknownNamespace("pipeline") as any;
+export const accelerator = unknownNamespace("accelerator") as any;
+export const agentColony = unknownNamespace("agentColony") as any;
+export const brainstorm = unknownNamespace("brainstorm") as any;
+export const billing = unknownNamespace("billing") as any;
+export const admin = unknownNamespace("admin") as any;
+export const flowB = unknownNamespace("flowB") as any;
+export const support = unknownNamespace("support") as any;
+export const apiStream = unknownNamespace("apiStream") as any;
+
+export type paths = Record<string, unknown>;

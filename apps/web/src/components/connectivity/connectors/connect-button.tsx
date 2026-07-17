@@ -46,13 +46,11 @@ export function ConnectButton({
   const handleConnect = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await connector.authorize(provider);
+        const result = await connector.authorize(provider) as any;
       if (result?.authUrl) {
-        // Store state for CSRF verification on return
         if (result.state) {
           sessionStorage.setItem(`iw_oauth_state_${provider}`, result.state);
         }
-        // Redirect to provider's OAuth consent page
         window.location.href = result.authUrl;
       } else if (result && result.authReady === false) {
         console.warn(

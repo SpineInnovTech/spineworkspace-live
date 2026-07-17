@@ -11,7 +11,8 @@ export interface IntegrationConnection {
     | "Operations"
     | "Finance"
     | "Marketing"
-    | "Support";
+    | "Support"
+    | "Sales";
   status: "connected" | "needs_auth" | "unavailable";
   health: number;
   lastSync?: string;
@@ -32,7 +33,8 @@ export interface Capability {
     | "Operations"
     | "Finance"
     | "Marketing"
-    | "Support";
+    | "Support"
+    | "Sales";
   status: "available" | "beta" | "planning" | "deprecated";
   capabilities: string[];
   requiredConnections: string[];

@@ -3,51 +3,11 @@
  *
  * Canonical entity CRUD service. Every MCP and service reads/writes
  * through the Spine. This is the platform's single source of truth.
- *
- * ── Routes ──
- *
- * Connections:
- *   POST   /api/v1/connections              — Create
- *   GET    /api/v1/connections              — List
- *   GET    /api/v1/connections/:id          — Get
- *   PATCH  /api/v1/connections/:id          — Update
- *   DELETE /api/v1/connections/:id          — Delete
- *
- * Connectors:
- *   POST   /api/v1/connectors              — Create
- *   GET    /api/v1/connectors              — List
- *   GET    /api/v1/connectors/:id          — Get
- *   PATCH  /api/v1/connectors/:id          — Update
- *   DELETE /api/v1/connectors/:id          — Delete
- *
- * Sync Jobs:
- *   POST   /api/v1/sync-jobs               — Create
- *   GET    /api/v1/sync-jobs               — List
- *   GET    /api/v1/sync-jobs/:id           — Get
- *   PATCH  /api/v1/sync-jobs/:id           — Update
- *
- * Webhooks:
- *   POST   /api/v1/webhooks                — Create
- *   GET    /api/v1/webhooks                — List
- *   GET    /api/v1/webhooks/:id            — Get
- *   PATCH  /api/v1/webhooks/:id            — Update
- *   DELETE /api/v1/webhooks/:id            — Delete
- *
- * Schemas:
- *   POST   /api/v1/schemas                 — Create
- *   GET    /api/v1/schemas                 — List
- *   GET    /api/v1/schemas/:id             — Get
- *
- * Timeline:
- *   POST   /api/v1/timeline                — Create event
- *   GET    /api/v1/timeline                — List events
- *
- * Health:
- *   GET    /health                         — Health check
  */
 
 import { Hono } from "hono";
 import { EntityStore } from "./entity-store";
+import { ensureSchema } from "./schema.sql";
 import type {
   Connection,
   Connector,
@@ -56,126 +16,122 @@ import type {
   Schema,
   Capability,
   TimelineEvent,
+  TimelineEventCategory,
 } from "@integratewise/spine-entities";
 
-// ── Bindings ──
+const PREFIX_TO_CATEGORY: Record<string, TimelineEventCategory> = {
+  connections: "connection",
+  connectors: "connector",
+  "sync-jobs": "sync",
+  webhooks: "webhook",
+  schemas: "schema",
+  capabilities: "capability",
+};
+
+function mapPrefixToCategory(prefix: string): TimelineEventCategory {
+  return PREFIX_TO_CATEGORY[prefix] ?? "system";
+}
 export interface Bindings {
-  DB?: D1Database;
+  DB: D1Database;
   ENVIRONMENT?: string;
 }
 
-// ── Stores ──
-const connections = new EntityStore<Connection>({ entityType: "Connection" });
-const connectors = new EntityStore<Connector>({ entityType: "Connector" });
-const syncJobs = new EntityStore<SyncJob>({ entityType: "SyncJob" });
-const webhooks = new EntityStore<Webhook>({ entityType: "Webhook" });
-const schemas = new EntityStore<Schema>({ entityType: "Schema" });
-const capabilities = new EntityStore<Capability>({ entityType: "Capability" });
-const timeline = new EntityStore<TimelineEvent>({ entityType: "TimelineEvent" });
-
-// ── Store map for dynamic routing ──
-const stores = {
-  connections,
-  connectors,
-  "sync-jobs": syncJobs,
-  webhooks,
-  schemas,
-  capabilities,
-  timeline,
-} as const;
-
-type EntityName = keyof typeof stores;
-
-// ── App ──
-function buildApp(_env: Bindings) {
+export function buildApp(env: Bindings) {
   const app = new Hono<{ Bindings: Bindings }>();
 
-  // Health
   app.get("/health", (c) => c.json({ ok: true, service: "integratewise-spine" }));
 
-  // ── CRUD factory ──
-  function entityRoutes(entityName: EntityName) {
-    const store = stores[entityName];
-    const basePath = `/api/v1/${entityName}`;
+  app.use("*", async (c, next) => {
+    await ensureSchema(c.env.DB);
+    await next();
+  });
 
-    // List
-    app.get(basePath, (c) => {
-      const tenantId = c.req.query("tenantId");
-      const status = c.req.query("status");
-      const provider = c.req.query("provider");
-      const limit = c.req.query("limit") ? parseInt(c.req.query("limit")!) : undefined;
-      const offset = c.req.query("offset") ? parseInt(c.req.query("offset")!) : undefined;
+  const connections = new EntityStore<Connection>({ entityType: "connections", db: env.DB });
+  const connectors = new EntityStore<Connector>({ entityType: "connectors", db: env.DB });
+  const syncJobs = new EntityStore<SyncJob>({ entityType: "sync-jobs", db: env.DB });
+  const webhooks = new EntityStore<Webhook>({ entityType: "webhooks", db: env.DB });
+  const schemas = new EntityStore<Schema>({ entityType: "schemas", db: env.DB });
+  const capabilities = new EntityStore<Capability>({ entityType: "capabilities", db: env.DB });
+  const timeline = new EntityStore<TimelineEvent>({ entityType: "timeline-events", db: env.DB });
 
-      const filter: Record<string, unknown> = {};
-      if (tenantId) filter.tenantId = tenantId;
-      if (status) filter.status = status;
-      if (provider) filter.provider = provider;
+  const list = (store: EntityStore<any>) => (c: any) => {
+    const tenantId = c.req.query("tenantId");
+    const status = c.req.query("status");
+    const provider = c.req.query("provider");
+    const limit = c.req.query("limit") ? parseInt(c.req.query("limit")!) : undefined;
+    const offset = c.req.query("offset") ? parseInt(c.req.query("offset")!) : undefined;
 
-      const result = store.list(filter, { limit, offset });
-      return c.json({ success: true, data: result.items, meta: { total: result.total, limit: result.limit, offset: result.offset } });
-    });
+    const filter: Record<string, unknown> = {};
+    if (tenantId) filter.tenantId = tenantId;
+    if (status) filter.status = status;
+    if (provider) filter.provider = provider;
 
-    // Get by ID
-    app.get(`${basePath}/:id`, (c) => {
-      const entity = store.get(c.req.param("id"));
-      if (!entity) {
-        return c.json({ success: false, error: `${entityName} not found` }, 404);
-      }
-      return c.json({ success: true, data: entity });
-    });
+    const result = store.list(filter, { limit, offset });
+    return c.json({ success: true, data: result.items, meta: { total: result.total, limit: result.limit, offset: result.offset } });
+  };
 
-    // Create
-    app.post(basePath, async (c) => {
-      const body = await c.req.json();
-      const entity = store.upsert(body);
-      // Record timeline event
+  const get = (store: EntityStore<any>) => (c: any) => {
+    const entity = store.get(c.req.param("id"));
+    if (!entity) return c.json({ success: false, error: "not found" }, 404);
+    return c.json({ success: true, data: entity });
+  };
+
+  const post = (store: EntityStore<any>, name: string) => async (c: any) => {
+    const body = await c.req.json();
+    const entity = store.upsert(body);
+    if (name !== "timeline-events") {
+      const category = mapPrefixToCategory(name);
       timeline.upsert({
         id: `evt_${Date.now()}`,
-        category: entityName === "timeline" ? "system" : entityName.replace("-", "_") as any,
-        action: `${entityName}.created`,
+        category,
+        action: `${name}.created`,
+        entityType: name,
         entityId: entity.id,
-        entityType: entityName,
         payload: entity as unknown as Record<string, unknown>,
-        tenantId: (entity as any).tenantId || "",
+        tenantId: entity.tenantId || "",
         userId: null,
         timestamp: new Date().toISOString(),
       });
-      return c.json({ success: true, data: entity }, 201);
-    });
+    }
+    return c.json({ success: true, data: entity }, 201);
+  };
 
-    // Update
-    app.patch(`${basePath}/:id`, async (c) => {
-      const body = await c.req.json();
-      try {
-        const entity = store.update(c.req.param("id"), body);
-        return c.json({ success: true, data: entity });
-      } catch (e: any) {
-        return c.json({ success: false, error: e.message }, 404);
-      }
-    });
+  const patch = (store: EntityStore<any>) => async (c: any) => {
+    const body = await c.req.json();
+    try {
+      const entity = store.update(c.req.param("id"), body);
+      return c.json({ success: true, data: entity });
+    } catch (e: any) {
+      return c.json({ success: false, error: e.message }, 404);
+    }
+  };
 
-    // Delete (where applicable)
-    if (entityName !== "timeline" && entityName !== "sync-jobs") {
-      app.delete(`${basePath}/:id`, (c) => {
-        const removed = store.delete(c.req.param("id"));
-        if (!removed) {
-          return c.json({ success: false, error: `${entityName} not found` }, 404);
-        }
-        return c.json({ success: true });
-      });
+  const del = (store: EntityStore<any>) => (c: any) => {
+    const removed = store.delete(c.req.param("id"));
+    if (!removed) return c.json({ success: false, error: "not found" }, 404);
+    return c.json({ success: true });
+  };
+
+  const routes = [
+    { prefix: "connections", store: connections as any },
+    { prefix: "connectors", store: connectors as any },
+    { prefix: "sync-jobs", store: syncJobs as any },
+    { prefix: "webhooks", store: webhooks as any },
+    { prefix: "schemas", store: schemas as any },
+    { prefix: "capabilities", store: capabilities as any },
+    { prefix: "timeline-events", store: timeline as any },
+  ];
+
+  for (const route of routes) {
+    app.get(`/api/v1/${route.prefix}`, list(route.store));
+    app.get(`/api/v1/${route.prefix}/:id`, get(route.store));
+    app.post(`/api/v1/${route.prefix}`, post(route.store, route.prefix));
+    app.patch(`/api/v1/${route.prefix}/:id`, patch(route.store));
+    if (route.prefix !== "timeline-events" && route.prefix !== "sync-jobs") {
+      app.delete(`/api/v1/${route.prefix}/:id`, del(route.store));
     }
   }
 
-  // Register routes for each entity
-  entityRoutes("connections");
-  entityRoutes("connectors");
-  entityRoutes("sync-jobs");
-  entityRoutes("webhooks");
-  entityRoutes("schemas");
-  entityRoutes("capabilities");
-  entityRoutes("timeline");
-
-  // ── Stats endpoint ──
   app.get("/api/v1/stats", (c) => {
     const tenantId = c.req.query("tenantId");
     const filter = tenantId ? { tenantId } : {};
@@ -196,7 +152,6 @@ function buildApp(_env: Bindings) {
   return app;
 }
 
-// ── Export ──
 export default {
   fetch(req: Request, env: Bindings) {
     return buildApp(env).fetch(req);

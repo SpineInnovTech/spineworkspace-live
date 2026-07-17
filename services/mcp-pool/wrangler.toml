@@ -10,6 +10,7 @@ PROVIDER_MANAGEMENT = "integratewise-provider-management-mcp"
 # Integration Management MCP (second registered MCP)
 INTEGRATION_MANAGEMENT = "integratewise-integration-management-mcp"
 TASK_MANAGEMENT = "integratewise-task-management"
+SPINE = "integratewise-spine"
 
 [env.dev]
 vars = { ENVIRONMENT = "development" }
