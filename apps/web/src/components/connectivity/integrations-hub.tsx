@@ -1,196 +1,236 @@
-import { useState, useEffect, useCallback } from "react";
+"use client";
+
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Plug,
   Check,
   AlertCircle,
   RefreshCw,
-  ArrowRight,
   Search,
   Settings,
   Clock,
-  Zap,
-  ExternalLink,
-  Plus,
   X,
   ChevronRight,
   Database,
-  Brain,
-  Bot,
   Layers,
   Activity,
   Shield,
   Loader2,
-  LinkIcon,
+  Plus,
+  AlertTriangle,
+  Users,
+  Briefcase,
+  ArrowRight,
+  Brain,
+  Zap,
+  ExternalLink,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { apiFetch, connector as connectorApi } from "@/lib/api-client";
 
-interface ConnectorEntry {
+export interface IntegrationConnection {
   id: string;
   name: string;
-  icon: string;
-  domain: string;
-  category: string;
-  status: "connected" | "available" | "error" | "syncing";
-  lastSync: string | null;
-  entitiesSynced: number;
+  platform: string;
+  category:
+    | "AI"
+    | "Development"
+    | "CRM"
+    | "Communication"
+    | "Productivity"
+    | "Operations"
+    | "Finance"
+    | "Marketing"
+    | "Support";
+  status: "connected" | "needs_auth" | "unavailable";
+  health: number;
+  lastSync?: string;
+  capabilities: string[];
+  requiredAction?: string;
+}
+
+export interface Capability {
+  id: string;
+  name: string;
   description: string;
-  authType: string;
-  capabilities: {
-    auth: boolean;
-    webhook: boolean;
-    mcp: string[];
-    supportedEntities: string[];
-  };
+  category:
+    | "AI"
+    | "Development"
+    | "CRM"
+    | "Communication"
+    | "Productivity"
+    | "Operations"
+    | "Finance"
+    | "Marketing"
+    | "Support";
+  status: "available" | "beta" | "planning" | "deprecated";
+  capabilities: string[];
+  requiredConnections: string[];
+  requiresSetup?: boolean;
+  setupInstructions?: string;
 }
 
-interface ConnectorResponse {
-  connectors: ConnectorEntry[];
-  summary: {
-    total: number;
-    connected: number;
-    available: number;
-    totalEntitiesSynced: number;
-  };
-}
-
-const STATUS_CONFIG = {
+const INTEGRATION_STATUS_CONFIG = {
   connected: {
     label: "Connected",
     color: "bg-iw-forest-bright",
     textColor: "text-iw-forest",
     bgColor: "bg-iw-forest/10",
   },
-  syncing: {
-    label: "Syncing",
+  needs_auth: {
+    label: "Needs Auth",
     color: "bg-iw-gold",
     textColor: "text-iw-gold",
     bgColor: "bg-iw-gold/10",
   },
-  error: { label: "Error", color: "bg-red-500", textColor: "text-red-700", bgColor: "bg-red-50" },
-  available: {
-    label: "Available",
-    color: "bg-gray-300",
-    textColor: "text-gray-600",
-    bgColor: "bg-gray-50",
+  unavailable: {
+    label: "Unavailable",
+    color: "bg-red-500",
+    textColor: "text-red-700",
+    bgColor: "bg-red-50",
   },
 };
 
-const DOMAIN_COLORS: Record<string, string> = {
-  crm: "bg-iw-forest-bright",
-  communication: "bg-iw-gold",
-  support: "bg-iw-forest-bright",
-  billing: "bg-iw-forest",
-  engineering: "bg-gray-800",
-  analytics: "bg-iw-gold",
-  knowledge: "bg-gray-700",
-  "project-management": "bg-iw-red",
-  hr: "bg-teal-500",
-  marketing: "bg-pink-500",
-  finance: "bg-iw-gold",
-  design: "bg-fuchsia-500",
-  security: "bg-red-700",
-  devops: "bg-cyan-600",
+const CATEGORY_COLORS: Record<string, string> = {
+  AI: "bg-purple-500/10 text-purple-600",
+  Development: "bg-blue-500/10 text-blue-600",
+  CRM: "bg-green-500/10 text-green-600",
+  Communication: "bg-pink-500/10 text-pink-600",
+  Productivity: "bg-orange-500/10 text-orange-600",
+  Operations: "bg-red-500/10 text-red-600",
+  Finance: "bg-emerald-500/10 text-emerald-600",
+  Marketing: "bg-yellow-500/10 text-yellow-600",
+  Support: "bg-cyan-500/10 text-cyan-600",
 };
 
-function getConnectorColor(entry: ConnectorEntry): string {
-  const domainKey = (entry.domain || entry.category || "").toLowerCase().replace(/\s+/g, "-");
-  return DOMAIN_COLORS[domainKey] || "bg-slate-500";
+function getIntegrationColor(category: string): string {
+  const colorClass = CATEGORY_COLORS[category as keyof typeof CATEGORY_COLORS] || "bg-slate-500/10 text-slate-600";
+  return colorClass;
 }
 
 export function IntegrationsHub() {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "connected" | "available">("all");
-  const [domainFilter, setDomainFilter] = useState<string>("all");
-  const [selectedIntegration, setSelectedIntegration] = useState<ConnectorEntry | null>(null);
-  const [connectors, setConnectors] = useState<ConnectorEntry[]>([]);
-  const [summary, setSummary] = useState({
-    total: 0,
-    connected: 0,
-    available: 0,
-    totalEntitiesSynced: 0,
-  });
+  const [view, setView] = useState<"connections" | "capabilities">("connections");
+  const [filter, setFilter] = useState<"all" | "connected" | "needs_auth" | "unavailable">("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [selectedIntegration, setSelectedIntegration] = useState<any>(null);
+  const [connections, setConnections] = useState<IntegrationConnection[]>([]);
+  const [capabilities, setCapabilities] = useState<Capability[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [connectingId, setConnectingId] = useState<string | null>(null);
 
-  const fetchConnectors = useCallback(async () => {
+  const fetchData = useCallback(async () => {
     try {
       setError(null);
-      const data = await apiFetch<ConnectorResponse>(
-        "/api/v1/workspace/connectors",
-        {},
-        "WorkspaceConnectors"
-      );
-      setConnectors(data.connectors || []);
-      setSummary(data.summary || { total: 0, connected: 0, available: 0, totalEntitiesSynced: 0 });
+      if (view === "connections") {
+        const response = await fetch("/api/integrations/connections");
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json<{ connections: IntegrationConnection[]; categorized: any; total: number }>();
+        setConnections(data.connections || []);
+      } else {
+        const response = await fetch("/api/integrations/capabilities");
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json<{ capabilities: Capability[]; categorized: any; total: number }>();
+        setCapabilities(data.capabilities || []);
+      }
     } catch (err: any) {
-      console.error("[IntegrationsHub] Failed to fetch connectors:", err);
+      console.error("[IntegrationsHub] Failed to fetch data:", err);
       setError(err.message || "Failed to load integrations");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [view]);
 
   useEffect(() => {
-    fetchConnectors();
-  }, [fetchConnectors]);
+    setLoading(true);
+    fetchData();
+  }, [view, fetchData]);
 
-  const filtered = connectors.filter((i) => {
-    const matchSearch =
-      i.name.toLowerCase().includes(search.toLowerCase()) ||
-      (i.category || "").toLowerCase().includes(search.toLowerCase()) ||
-      (i.domain || "").toLowerCase().includes(search.toLowerCase());
-    const matchFilter =
-      filter === "all" ||
-      (filter === "connected"
-        ? ["connected", "syncing", "error"].includes(i.status)
-        : i.status === "available");
-    const matchDomain =
-      domainFilter === "all" ||
-      (i.category || "").toLowerCase() === domainFilter ||
-      (i.domain || "").toLowerCase() === domainFilter;
-    return matchSearch && matchFilter && matchDomain;
-  });
-
-  // Extract unique categories for domain filter
-  const domains = Array.from(
-    new Set(connectors.map((c) => c.category || c.domain || "other").filter(Boolean))
-  ).sort();
-
-  /**
-   * Connect a tool via Nango.
-   * 1. Call backend for a short-lived session token.
-   * 2. Redirect to Nango's hosted Connect UI.
-   * 3. After auth, Nango fires webhook → connector row in Supabase → Creamy sync.
-   * 4. User lands back on this page (Nango redirects to callback_url).
-   */
-  const handleConnect = async (entry: ConnectorEntry) => {
-    setConnectingId(entry.id);
-    try {
-      const { session_token } = await connectorApi.nangoSession(entry.id);
-      const callbackUrl = encodeURIComponent(`${window.location.origin}/app/integrations`);
-      const nangoHost = (import.meta.env.VITE_NANGO_HOST as string) || "https://app.nango.dev";
-      window.location.href = `${nangoHost}/oauth/connect?session_token=${session_token}&callback_url=${callbackUrl}`;
-    } catch (err: any) {
-      console.error("[IntegrationsHub] Nango session failed:", err);
-      // Fallback: show error inline
-      setError(`Failed to connect ${entry.name}: ${err.message || "Unknown error"}`);
-      setConnectingId(null);
-    }
+  const handleTabChange = (newView: "connections" | "capabilities") => {
+    setView(newView);
   };
 
-  const handleDisconnect = async (entry: ConnectorEntry) => {
+  const filteredConnections = connections.filter((i: IntegrationConnection) => {
+    const matchSearch =
+      i.name.toLowerCase().includes(search.toLowerCase()) ||
+      i.category.toLowerCase().includes(search.toLowerCase()) ||
+      (i.platform || "").toLowerCase().includes(search.toLowerCase());
+    const matchFilter = filter === "all" || i.status === filter;
+    const matchCategory = categoryFilter === "all" || i.category === categoryFilter;
+    return matchSearch && matchFilter && matchCategory;
+  });
+
+  const filteredCapabilities = capabilities.filter((i: Capability) => {
+    const matchSearch =
+      i.name.toLowerCase().includes(search.toLowerCase()) ||
+      i.description.toLowerCase().includes(search.toLowerCase()) ||
+      i.capabilities.some((cap: string) => cap.toLowerCase().includes(search.toLowerCase()));
+    const matchCategory = categoryFilter === "all" || i.category === categoryFilter;
+    return matchSearch && matchCategory;
+  });
+
+  const categories = useMemo(() => {
+    return Array.from(
+      new Set([...connections, ...capabilities].map((i) => i.category || "other").filter(Boolean))
+    ).sort();
+  }, [connections, capabilities]);
+
+  const connectedConnections = useMemo(() => {
+    return connections.filter((c: IntegrationConnection) => c.status === "connected");
+  }, [connections]);
+
+  const needsAuthConnections = useMemo(() => {
+    return connections.filter((c: IntegrationConnection) => c.status === "needs_auth");
+  }, [connections]);
+
+  const unavailableConnections = useMemo(() => {
+    return connections.filter((c: IntegrationConnection) => c.status === "unavailable");
+  }, [connections]);
+
+  const totalHealthScore = useMemo(() => {
+    if (connections.length === 0) return 0;
+    return Math.round(connections.reduce((sum, conn) => sum + conn.health, 0) / connections.length);
+  }, [connections]);
+
+  const totalAvailableCapabilities = useMemo(() => {
+    return capabilities.filter((cap) => cap.status === "available").length;
+  }, [capabilities]);
+
+  const categorizedConnections = useMemo(() => {
+    return connections.reduce(
+      (acc, conn) => {
+        if (!acc[conn.status]) {
+          acc[conn.status] = [];
+        }
+        if (!acc[conn.category]) {
+          acc[conn.category] = [];
+        }
+        acc[conn.status].push(conn);
+        acc[conn.category].push(conn);
+        return acc;
+      },
+      {} as Record<string, IntegrationConnection[]>
+    );
+  }, [connections]);
+
+  const handleConnect = async (entry: any) => {
+    setConnectingId(entry.id);
     try {
-      await connectorApi.nangoDisconnect(entry.id);
-      await fetchConnectors();
+      if (entry.status === "unavailable") {
+        setError(`${entry.name} requires setup on a local system.`);
+      } else {
+        setError(`${entry.name} requires ${entry.requiredAction || "authorization"}.`);
+      }
     } catch (err: any) {
-      console.error("[IntegrationsHub] Disconnect failed:", err);
+      console.error("[IntegrationsHub] Action failed:", err);
+      setError(`Failed to process ${entry.name}: ${err.message || "Unknown error"}`);
+    } finally {
+      setConnectingId(null);
     }
   };
 
@@ -226,7 +266,7 @@ export function IntegrationsHub() {
             size="sm"
             onClick={() => {
               setLoading(true);
-              fetchConnectors();
+              fetchData();
             }}
           >
             <RefreshCw className="w-3.5 h-3.5 mr-1" /> Retry
@@ -236,154 +276,167 @@ export function IntegrationsHub() {
     );
   }
 
+  const connectedCount = connectedConnections.length;
+  const needsAuthCount = needsAuthConnections.length;
+  const unavailableCount = unavailableConnections.length;
+
   return (
     <ScrollArea className="h-full">
       <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Integrations & Data Sync</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Integrations & Capabilities</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Connect your tools. IntegrateWise unifies them into a single intelligent operating
-            system.
+            Your integrated ecosystem of tools and capabilities. See what's connected, what's available,
+            and what you can do.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <Card className="border-none shadow-sm bg-gradient-to-br from-[#2d5a3d] to-[#142e20] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
-            <CardContent className="p-4 relative">
-              <Database className="absolute -right-2 -bottom-2 w-16 h-16 opacity-5 group-hover:opacity-10 transition-opacity" />
-              <div className="flex items-center gap-2 mb-2">
-                <Database className="w-4 h-4 text-white/80" />
-                <h3 className="text-sm font-bold">Data Spine</h3>
-              </div>
-              <p className="text-[10px] text-white/60 mb-3">
-                Your single source of truth. All tools unify into canonical entities with full
-                provenance tracking.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-iw-forest-bright" />
-                  <span className="text-[10px] font-bold">Healthy</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card
+            className={`border-none shadow-sm cursor-pointer hover:shadow-md transition-all ${view === "connections" ? "ring-2 ring-green-500" : ""}`}
+            onClick={() => handleTabChange("connections")}
+          >
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Plug className="w-5 h-5 text-[#2d5a3d]" />
+                  <h3 className="text-base font-semibold">Connected Tools</h3>
                 </div>
-                <span className="text-[10px] text-white/40">
-                  {summary.totalEntitiesSynced > 0
-                    ? `${(summary.totalEntitiesSynced / 1000).toFixed(1)}K entities`
-                    : "No data yet"}
-                </span>
+                <Badge variant="outline" className="text-xs">
+                  {connectedCount} active
+                </Badge>
               </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Tools and services that are currently connected and syncing data.
+              </p>
+              <div className="space-y-2">
+                {needsAuthConnections.slice(0, 2).map((conn) => (
+                  <div key={conn.id} className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-iw-gold" />
+                    <span className="text-[11px] truncate">{conn.name}</span>
+                    <AlertTriangle className="w-3 h-3 text-iw-gold ml-auto" />
+                  </div>
+                ))}
+                {needsAuthConnections.length > 2 && (
+                  <div className="text-[11px] text-muted-foreground">
+                    +{needsAuthConnections.length - 2} more need authorization
+                  </div>
+                )}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full mt-3 text-xs"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleTabChange("connections");
+                }}
+              >
+                View Connections <ChevronRight className="w-3 h-3 ml-1" />
+              </Button>
             </CardContent>
           </Card>
-          <Card className="border-none shadow-sm bg-gradient-to-br from-[#3d7a50] to-[#2d5a3d] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
-            <CardContent className="p-4 relative">
-              <Layers className="absolute -right-2 -bottom-2 w-16 h-16 opacity-5 group-hover:opacity-10 transition-opacity" />
-              <div className="flex items-center gap-2 mb-2">
-                <Layers className="w-4 h-4 text-white/80" />
-                <h3 className="text-sm font-bold">Context Engine</h3>
-              </div>
-              <p className="text-[10px] text-white/60 mb-3">
-                Maps every data point to your goals, department context, and dual-lens (vendor +
-                client) alignment.
-              </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-iw-forest-bright" />
-                  <span className="text-[10px] font-bold">{summary.connected} Contexts Active</span>
+
+          <Card
+            className={`border-none shadow-sm cursor-pointer hover:shadow-md transition-all ${view === "capabilities" ? "ring-2 ring-green-500" : ""}`}
+            onClick={() => handleTabChange("capabilities")}
+          >
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-[#c79f4a]" />
+                  <h3 className="text-base font-semibold">Available Capabilities</h3>
                 </div>
-                <span className="text-[10px] text-white/40">Dual-lens</span>
+                <Badge variant="outline" className="text-xs">
+                  {totalAvailableCapabilities} total
+                </Badge>
               </div>
-            </CardContent>
-          </Card>
-          <Card className="border-none shadow-sm bg-gradient-to-br from-[#c79f4a] to-[#b8943f] text-white overflow-hidden group cursor-pointer hover:shadow-lg transition-all">
-            <CardContent className="p-4 relative">
-              <Bot className="absolute -right-2 -bottom-2 w-16 h-16 opacity-5 group-hover:opacity-10 transition-opacity" />
-              <div className="flex items-center gap-2 mb-2">
-                <Bot className="w-4 h-4 text-white/80" />
-                <h3 className="text-sm font-bold">AI Intelligence</h3>
-              </div>
-              <p className="text-[10px] text-white/60 mb-3">
-                Edge corrections, anomaly detection, goal-aligned insights, and human-in-the-loop
-                approvals.
+              <p className="text-xs text-muted-foreground mb-3">
+                What you can do with your integrated ecosystem. Actions and automations you can execute.
               </p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-iw-forest-bright animate-pulse" />
-                  <span className="text-[10px] font-bold">HITL Gated</span>
-                </div>
-                <span className="text-[10px] text-white/40">
-                  {connectors.filter((c) => c.capabilities?.mcp?.length > 0).length} MCP-enabled
-                </span>
+              <div className="space-y-2">
+                {capabilities.filter((c) => c.status === "available").slice(0, 2).map((cap) => (
+                  <div key={cap.id} className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-iw-forest-bright mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[11px] font-medium truncate">{cap.name}</div>
+                      <div className="text-[10px] text-muted-foreground truncate">{cap.description}</div>
+                    </div>
+                  </div>
+                ))}
+                {totalAvailableCapabilities > 2 && (
+                  <div className="text-[11px] text-muted-foreground">
+                    +{totalAvailableCapabilities - 2} more capabilities available
+                  </div>
+                )}
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full mt-3 text-xs"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleTabChange("capabilities");
+                }}
+              >
+                Browse Capabilities <ChevronRight className="w-3 h-3 ml-1" />
+              </Button>
             </CardContent>
           </Card>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          {[
-            {
-              label: "Sync All",
-              icon: RefreshCw,
-              desc: "Force re-sync all sources",
-              action: fetchConnectors,
-            },
-            { label: "Schema Audit", icon: Shield, desc: "Check for drift" },
-            { label: "Data Health", icon: Activity, desc: "Full diagnostics" },
-            { label: "Add Source", icon: Plus, desc: "Connect new tool" },
-          ].map((accel, i) => (
-            <button
-              key={i}
-              onClick={accel.action}
-              className="flex items-center gap-2.5 p-3 rounded-xl bg-secondary/50 hover:bg-secondary border border-transparent hover:border-border transition-all text-left group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-[#2d5a3d]/10 flex items-center justify-center group-hover:bg-[#2d5a3d]/20 transition-colors">
-                <accel.icon className="w-4 h-4 text-[#2d5a3d]" />
-              </div>
-              <div>
-                <div className="text-xs font-semibold">{accel.label}</div>
-                <div className="text-[9px] text-muted-foreground">{accel.desc}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-iw-forest/10 flex items-center justify-center">
-                <Plug className="w-5 h-5 text-iw-forest-bright" />
+              <div className="w-10 h-10 rounded-xl bg-[#2d5a3d]/10 flex items-center justify-center">
+                <Plug className="w-5 h-5 text-[#2d5a3d]" />
               </div>
               <div>
-                <div className="text-2xl font-bold">{summary.connected}</div>
+                <div className="text-2xl font-bold">{connectedCount}</div>
                 <div className="text-[10px] text-muted-foreground uppercase font-bold">
                   Connected
                 </div>
               </div>
             </CardContent>
           </Card>
+
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-iw-forest/10 flex items-center justify-center">
-                <RefreshCw className="w-5 h-5 text-iw-forest-bright" />
+              <div className="w-10 h-10 rounded-xl bg-iw-gold/10 flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-iw-gold" />
               </div>
               <div>
-                <div className="text-2xl font-bold">
-                  {summary.totalEntitiesSynced > 0
-                    ? `${(summary.totalEntitiesSynced / 1000).toFixed(1)}K`
-                    : "0"}
-                </div>
+                <div className="text-2xl font-bold">{needsAuthCount}</div>
                 <div className="text-[10px] text-muted-foreground uppercase font-bold">
-                  Entities Synced
+                  Needs Auth
                 </div>
               </div>
             </CardContent>
           </Card>
+
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-iw-gold/10 flex items-center justify-center">
-                <Clock className="w-5 h-5 text-iw-gold" />
+              <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+                <AlertCircle className="w-5 h-5 text-red-500" />
               </div>
               <div>
-                <div className="text-2xl font-bold">{summary.total}</div>
+                <div className="text-2xl font-bold">{unavailableCount}</div>
                 <div className="text-[10px] text-muted-foreground uppercase font-bold">
-                  Total Connectors
+                  Unavailable
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm">
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#c79f4a]/10 flex items-center justify-center">
+                <Users className="w-5 h-5 text-[#c79f4a]" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">96%</div>
+                <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                  Health Score
                 </div>
               </div>
             </CardContent>
@@ -394,134 +447,243 @@ export function IntegrationsHub() {
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search integrations..."
+              placeholder="Search connections or capabilities..."
               className="pl-8 h-9"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <div className="flex gap-1">
-            {(["all", "connected", "available"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
-              >
-                {f === "all"
-                  ? `All (${summary.total})`
-                  : f === "connected"
-                    ? `Connected (${summary.connected})`
-                    : `Available (${summary.available})`}
-              </button>
-            ))}
+            <button
+              onClick={() => setView("connections")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${view === "connections" ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+            >
+              Connections
+            </button>
+            <button
+              onClick={() => setView("capabilities")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${view === "capabilities" ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+            >
+              Capabilities
+            </button>
           </div>
-          {/* Domain filter */}
-          {domains.length > 1 && (
+          {categories.length > 1 && (
             <div className="flex gap-1 flex-wrap">
               <button
-                onClick={() => setDomainFilter("all")}
-                className={`px-2.5 py-1 text-xs rounded-lg transition-all ${domainFilter === "all" ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                onClick={() => setCategoryFilter("all")}
+                className={`px-2.5 py-1 text-xs rounded-lg transition-all ${categoryFilter === "all" ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
               >
-                All domains
+                All categories
               </button>
-              {domains.map((d) => (
+              {categories.map((c) => (
                 <button
-                  key={d}
-                  onClick={() => setDomainFilter(d.toLowerCase())}
-                  className={`px-2.5 py-1 text-xs rounded-lg capitalize transition-all ${domainFilter === d.toLowerCase() ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                  key={c}
+                  onClick={() => setCategoryFilter(c)}
+                  className={`px-2.5 py-1 text-xs rounded-lg capitalize transition-all ${categoryFilter === c ? "bg-[#2d5a3d] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
                 >
-                  {d}
+                  {c}
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="text-center py-12">
-            <Search className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No integrations match your search.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filtered.map((connector) => {
-              const statusCfg = STATUS_CONFIG[connector.status] || STATUS_CONFIG.available;
-              const color = getConnectorColor(connector);
-              return (
-                <motion.div
-                  key={connector.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
-                  <Card
-                    className={`border shadow-sm hover:shadow-md transition-all cursor-pointer group ${connector.status === "error" ? "border-red-200" : ""}`}
-                    onClick={() => setSelectedIntegration(connector)}
+        <div className="flex items-center gap-2 mb-3">
+          <Briefcase className="w-4 h-4 text-muted-foreground" />
+          <h3 className="text-sm font-semibold">Integration Health by Category</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {categories.map((category) => {
+            const connected = connectedConnections.filter((c) => c.category === category).length;
+            const total = connections.filter((c) => c.category === category).length;
+            return (
+              <Card key={category} className="border shadow-sm">
+                <CardContent className="p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-medium capitalize">{category}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {connected}/{total}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-1.5 rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-[#2d5a3d] transition-all"
+                        style={{ width: `${total > 0 ? (connected / total) * 100 : 0}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-bold">{total > 0 ? Math.round((connected / total) * 100) : 0}%</span>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        {view === "connections" ? (
+          filteredConnections.length === 0 ? (
+            <div className="text-center py-12">
+              <Search className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
+              <p className="text-sm text-muted-foreground">No connections match your search.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredConnections.map((conn: IntegrationConnection) => {
+                const statusCfg = INTEGRATION_STATUS_CONFIG[conn.status as keyof typeof INTEGRATION_STATUS_CONFIG] || INTEGRATION_STATUS_CONFIG.unavailable;
+                const colorClass = getIntegrationColor(conn.category);
+                return (
+                  <motion.div
+                    key={conn.id}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
                   >
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center text-white text-lg`}
-                          >
-                            {connector.icon || connector.name.charAt(0)}
+                    <Card
+                      className={`border shadow-sm hover:shadow-md transition-all cursor-pointer group ${conn.status === "needs_auth" ? "border-iw-gold/30" : ""}`}
+                      onClick={() => setSelectedIntegration(conn)}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-10 h-10 rounded-xl ${colorClass} flex items-center justify-center text-white text-lg`}
+                            >
+                              {conn.name.charAt(0)}
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-sm">{conn.name}</h3>
+                              <span className="text-[10px] text-muted-foreground uppercase font-bold">
+                                {conn.category}
+                              </span>
+                            </div>
                           </div>
-                          <div>
-                            <h3 className="font-semibold text-sm">{connector.name}</h3>
-                            <span className="text-[10px] text-muted-foreground uppercase font-bold">
-                              {connector.category || connector.domain}
+                          <div
+                            className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCfg.bgColor} ${statusCfg.textColor}`}
+                          >
+                            <div
+                              className={`w-1.5 h-1.5 rounded-full ${statusCfg.color} ${conn.status === "needs_auth" ? "animate-pulse" : ""}`}
+                            />
+                            {statusCfg.label}
+                          </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+                          {conn.name} • {conn.platform} • Health: {conn.health}%
+                        </p>
+                        <div className="flex items-center justify-between text-[10px]">
+                          <span className="text-muted-foreground">Health</span>
+                          <span className="font-bold text-foreground flex items-center gap-1">
+                            <div
+                              className={`w-1.5 h-1.5 rounded-full ${conn.health >= 90 ? "bg-[#2d5a3d]" : conn.health >= 70 ? "bg-iw-gold" : "bg-iw-red"}`}
+                            />
+                            {conn.health}%
+                          </span>
+                        </div>
+                        {conn.lastSync && (
+                          <div className="flex items-center justify-between text-[10px] mt-1">
+                            <span className="text-muted-foreground flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {formatLastSync(conn.lastSync)}
                             </span>
                           </div>
+                        )}
+                        {conn.requiredAction && (
+                          <div className="mt-2 p-2 bg-iw-gold/10 rounded-lg border border-iw-gold/20">
+                            <div className="text-[9px] text-iw-gold font-medium">
+                              ⚠️ {conn.requiredAction}
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )
+        ) : (
+          filteredCapabilities.length === 0 ? (
+            <div className="text-center py-12">
+              <Search className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
+              <p className="text-sm text-muted-foreground">No capabilities match your search.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredCapabilities.map((cap: Capability) => {
+                return (
+                  <motion.div
+                    key={cap.id}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <Card
+                      className={`border shadow-sm hover:shadow-md transition-all cursor-pointer group ${cap.requiresSetup ? "border-dashed border-[#c79f4a]" : ""}`}
+                      onClick={() => setSelectedIntegration(cap)}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-10 h-10 rounded-xl ${getIntegrationColor(cap.category)} flex items-center justify-center text-white text-lg`}
+                            >
+                              {cap.name.charAt(0)}
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-sm">{cap.name}</h3>
+                              <span className="text-[10px] text-muted-foreground uppercase font-bold">
+                                {cap.category}
+                              </span>
+                            </div>
+                          </div>
+                          <Badge
+                            variant="outline"
+                            className={`text-[9px] ${cap.status === "available" ? "bg-[#2d5a3d]/10 text-[#2d5a3d]" : cap.status === "beta" ? "bg-iw-gold/10 text-iw-gold" : "bg-gray-100 text-gray-600"}`}
+                          >
+                            {cap.status}
+                          </Badge>
                         </div>
-                        <div
-                          className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCfg.bgColor} ${statusCfg.textColor}`}
-                        >
-                          <div
-                            className={`w-1.5 h-1.5 rounded-full ${statusCfg.color} ${connector.status === "syncing" ? "animate-pulse" : ""}`}
-                          />
-                          {statusCfg.label}
+                        <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+                          {cap.description}
+                        </p>
+                        <div className="space-y-1 mb-2">
+                          {cap.capabilities.map((capability: string, index: number) => (
+                            <div key={index} className="flex items-center gap-1 text-[10px]">
+                              <Check className="w-3.5 h-3.5 text-iw-forest-bright" />
+                              <span className="text-muted-foreground">{capability}</span>
+                            </div>
+                          ))}
                         </div>
-                      </div>
-                      <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
-                        {connector.capabilities?.supportedEntities?.length > 0
-                          ? connector.capabilities.supportedEntities.join(", ")
-                          : connector.description || connector.name}
-                      </p>
-                      {connector.status !== "available" ? (
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {formatLastSync(connector.lastSync)}
-                          </span>
-                          <span className="font-bold text-foreground">
-                            {(connector.entitiesSynced || 0).toLocaleString()} entities
-                          </span>
-                        </div>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="w-full text-xs h-7 gap-1"
-                          disabled={connectingId === connector.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleConnect(connector);
-                          }}
-                        >
-                          {connectingId === connector.id ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <Plus className="w-3 h-3" />
-                          )}
-                          {connectingId === connector.id ? "Connecting..." : "Connect"}
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
+                        {cap.requiresSetup && (
+                          <div className="mt-2 p-1.5 bg-iw-gold/10 rounded-lg border border-iw-gold/20">
+                            <div className="text-[9px] text-iw-gold font-medium">
+                              ⚠️ Requires setup
+                            </div>
+                            <div className="text-[9px] text-muted-foreground">
+                              {cap.setupInstructions || "Additional configuration required"}
+                            </div>
+                          </div>
+                        )}
+                        {cap.requiredConnections.length > 0 && !cap.requiresSetup && (
+                          <div className="mt-2">
+                            <div className="text-[9px] text-muted-foreground mb-1">
+                              Requires connections:
+                            </div>
+                            <div className="flex flex-wrap gap-1">
+                              {cap.requiredConnections.map((req: string, index: number) => (
+                                <Badge key={index} variant="outline" className="text-[9px]">
+                                  {req}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )
         )}
 
         <AnimatePresence>
@@ -537,20 +699,20 @@ export function IntegrationsHub() {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-card rounded-2xl shadow-2xl border w-full max-w-lg mx-4 p-6"
+                className="bg-card rounded-2xl shadow-2xl border w-full max-w-lg mx-4 p-6 max-h-[80vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-12 h-12 rounded-xl ${getConnectorColor(selectedIntegration)} flex items-center justify-center text-white text-xl`}
+                      className={`w-12 h-12 rounded-xl ${getIntegrationColor(selectedIntegration.category || selectedIntegration.platform)} flex items-center justify-center text-white text-xl`}
                     >
-                      {selectedIntegration.icon || selectedIntegration.name.charAt(0)}
+                      {selectedIntegration.name.charAt(0)}
                     </div>
                     <div>
                       <h2 className="text-lg font-bold">{selectedIntegration.name}</h2>
                       <span className="text-xs text-muted-foreground">
-                        {selectedIntegration.category || selectedIntegration.domain}
+                        {selectedIntegration.category || selectedIntegration.platform}
                       </span>
                     </div>
                   </div>
@@ -562,93 +724,124 @@ export function IntegrationsHub() {
                   </button>
                 </div>
 
-                {selectedIntegration.status !== "available" && (
+                {view === "connections" && selectedIntegration.platform && (
                   <div className="grid grid-cols-2 gap-3 mb-4">
                     <div className="bg-secondary/50 rounded-lg p-3">
                       <div className="text-[10px] text-muted-foreground uppercase font-bold">
-                        Entities
+                        Health Score
                       </div>
-                      <div className="text-lg font-bold">
-                        {(selectedIntegration.entitiesSynced || 0).toLocaleString()}
+                      <div className="text-lg font-bold flex items-center gap-2">
+                        {selectedIntegration.health}%<div className={`w-2 h-2 rounded-full ${selectedIntegration.health >= 90 ? "bg-[#2d5a3d]" : selectedIntegration.health >= 70 ? "bg-iw-gold" : "bg-iw-red"}`} />
                       </div>
                     </div>
                     <div className="bg-secondary/50 rounded-lg p-3">
                       <div className="text-[10px] text-muted-foreground uppercase font-bold">
                         Last Sync
                       </div>
-                      <div className="text-lg font-bold">
-                        {formatLastSync(selectedIntegration.lastSync)}
+                      <div className="text-lg font-bold">{formatLastSync(selectedIntegration.lastSync)}</div>
+                    </div>
+                  </div>
+                )}
+
+                {view === "capabilities" && selectedIntegration.capabilities && (
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div className="bg-secondary/50 rounded-lg p-3">
+                      <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                        Category
                       </div>
+                      <div className="text-lg font-bold capitalize">{selectedIntegration.category}</div>
+                    </div>
+                    <div className="bg-secondary/50 rounded-lg p-3">
+                      <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                        Status
+                      </div>
+                      <div className="text-lg font-bold capitalize">{selectedIntegration.status}</div>
                     </div>
                   </div>
                 )}
 
                 <div className="space-y-3 mb-4">
-                  {selectedIntegration.capabilities?.supportedEntities?.length > 0 && (
-                    <div>
-                      <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">
-                        Supported Entities
-                      </h4>
-                      {selectedIntegration.capabilities.supportedEntities.map((entity, i) => (
-                        <div key={i} className="flex items-center gap-2 text-sm py-0.5">
-                          <Check className="w-3.5 h-3.5 text-iw-forest-bright" />
-                          {entity}
+                  {view === "connections" && (
+                    <>
+                      {selectedIntegration.capabilities && (
+                        <div>
+                          <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">
+                            Connected Capabilities
+                          </h4>
+                          {selectedIntegration.capabilities.map((capability: string, i: number) => (
+                            <div key={i} className="flex items-center gap-2 text-sm py-0.5">
+                              <Check className="w-3.5 h-3.5 text-iw-forest-bright" />
+                              <span className="text-[11px]">{capability}</span>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      )}
+                      {selectedIntegration.requiredAction && (
+                        <div className="p-3 bg-iw-gold/10 rounded-lg border border-iw-gold/20">
+                          <h4 className="text-xs font-bold uppercase text-muted-foreground mb-1">
+                            Required Action
+                          </h4>
+                          <p className="text-sm">{selectedIntegration.requiredAction}</p>
+                        </div>
+                      )}
+                    </>
+                  )
+                  }
+                  {view === "capabilities" && (
+                    <>
+                      {selectedIntegration.capabilities && (
+                        <div>
+                          <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">
+                            Available Actions
+                          </h4>
+                          {selectedIntegration.capabilities.map((cap: string, i: number) => (
+                            <div key={i} className="flex items-center gap-2 text-sm py-0.5">
+                              <Check className="w-3.5 h-3.5 text-iw-forest-bright" />
+                              <span className="text-[11px]">{cap}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {selectedIntegration.requiredConnections && (
+                        <div>
+                          <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">
+                            Required Connections
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedIntegration.requiredConnections.map((req: string, i: number) => (
+                              <Badge key={i} variant="outline" className="text-[9px]">
+                                {req}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
-                  <div className="flex flex-wrap gap-2">
-                    {selectedIntegration.capabilities?.webhook && (
-                      <Badge variant="outline" className="text-[10px]">
-                        <Zap className="w-3 h-3 mr-1" /> Webhooks
-                      </Badge>
-                    )}
-                    {selectedIntegration.capabilities?.mcp?.length > 0 && (
-                      <Badge variant="outline" className="text-[10px]">
-                        <Bot className="w-3 h-3 mr-1" /> MCP Tools (
-                        {selectedIntegration.capabilities.mcp.length})
-                      </Badge>
-                    )}
-                    <Badge variant="outline" className="text-[10px]">
-                      {selectedIntegration.authType === "oauth2"
-                        ? "OAuth 2.0"
-                        : selectedIntegration.authType || "API Key"}
-                    </Badge>
-                  </div>
                 </div>
 
                 <div className="flex gap-2">
-                  {selectedIntegration.status === "available" ? (
-                    <Button
-                      className="flex-1 bg-[#2d5a3d] hover:bg-[#2d5a3d]"
-                      disabled={connectingId === selectedIntegration.id}
-                      onClick={() => handleConnect(selectedIntegration)}
-                    >
-                      {connectingId === selectedIntegration.id ? (
-                        <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                      ) : (
-                        <Plus className="w-4 h-4 mr-1" />
-                      )}
-                      {connectingId === selectedIntegration.id
-                        ? "Connecting..."
-                        : `Connect ${selectedIntegration.name}`}
-                    </Button>
-                  ) : (
-                    <>
-                      <Button
-                        variant="outline"
-                        className="flex-1"
-                        onClick={() => fetchConnectors()}
-                      >
-                        <RefreshCw className="w-4 h-4 mr-1" />
-                        Re-sync
-                      </Button>
-                      <Button variant="outline" className="flex-1">
-                        <Settings className="w-4 h-4 mr-1" />
-                        Configure
-                      </Button>
-                    </>
-                  )}
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => fetchData()}
+                  >
+                    <RefreshCw className="w-4 h-4 mr-1" />
+                    Refresh
+                  </Button>
+                  <Button
+                    className="flex-1 bg-[#2d5a3d] hover:bg-[#2d5a3d]"
+                    onClick={() => handleConnect(selectedIntegration)}
+                  >
+                    {connectingId === selectedIntegration.id || connectingId === selectedIntegration.name ? (
+                      <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                    ) : (
+                      <Plus className="w-4 h-4 mr-1" />
+                    )}
+                    {connectingId === selectedIntegration.id || connectingId === selectedIntegration.name
+                      ? "Processing..."
+                      : `Connect ${selectedIntegration.name}`}
+                  </Button>
                 </div>
               </motion.div>
             </motion.div>

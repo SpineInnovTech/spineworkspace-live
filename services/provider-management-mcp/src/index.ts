@@ -13,7 +13,13 @@
  */
 
 import { Hono } from "hono";
-import { registerProvider, getProvider, listProviders } from "./providers/index";
+import {
+  registerProvider,
+  getProvider,
+  listProviders,
+  registerProviderSchemas,
+  getRegisteredSchemas,
+} from "./providers/index";
 import { createDescopeAdapter } from "./providers/descope";
 import {
   handleAppsList,
@@ -40,6 +46,10 @@ import {
   handleConnInvoke,
   handleConnHealth,
 } from "./tools/invoke";
+import {
+  handleSchemasList,
+  handleSchemasGetProvider,
+} from "./tools/schemas";
 
 // ── Bindings ──
 export interface Bindings {
@@ -66,22 +76,45 @@ const toolMap: Record<string, ToolHandler> = {
   "oauth.start": (a, args) => handleOAuthStart(a, args),
   "oauth.callback": (a, args) => handleOAuthCallback(a, args),
   "oauth.status": (a, args) => handleOAuthStatus(a, args),
+  "schemas.list": (_a, _args) => handleSchemasList(_a),
+  "schemas.provider": (a, _args) => handleSchemasGetProvider(a),
 };
 
 // ── Build app ──
 export function buildApp(env: Bindings) {
+  const registered: Array<{ id: string; adapter: ReturnType<typeof createDescopeAdapter> }> = [];
+
   // Register Descope provider
   if (env.DESCOPE_PROJECT_ID) {
-    registerProvider(createDescopeAdapter(
+    const adapter = createDescopeAdapter(
       env.DESCOPE_PROJECT_ID,
       resolveKey(env.DESCOPE_MANAGEMENT_KEY),
-    ));
+    );
+    registerProvider(adapter);
+    registered.push({ id: "descope", adapter });
   }
 
   const app = new Hono<{ Bindings: Bindings }>();
 
   // Health
   app.get("/health", (c) => c.json({ ok: true }));
+
+  // Register provider schemas for schema-first behavior
+  for (const { id, adapter } of registered) {
+    const schemaSource = adapter as unknown as {
+      capabilities?: Array<{ id: string; name: string; version: string; summary: string }>;
+      schemas?: Array<{
+        entity: string;
+        fields: Array<{ name: string; spineType: string; providerType: string; required: boolean }>;
+      }>;
+    };
+    if (Array.isArray(schemaSource.schemas)) {
+      registerProviderSchemas(id, schemaSource.schemas as Array<{ entity: string; fields: Array<{ name: string; spineType: string; providerType: string; required: boolean }> }>);
+    }
+  }
+
+  const providerSchemaRegistry = getRegisteredSchemas();
+  void providerSchemaRegistry.size;
 
   // Streamable HTTP MCP transport
   app.post("/mcp", async (c) => {

@@ -777,6 +777,15 @@ importers:
         specifier: ^13.0.0
         version: 13.0.0
 
+  packages/provider-base:
+    devDependencies:
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+
   packages/rbac:
     dependencies:
       zod:
@@ -807,6 +816,25 @@ importers:
       '@integratewise/types':
         specifier: workspace:*
         version: link:../types
+    devDependencies:
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+
+  packages/spine-entities:
+    devDependencies:
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+
+  packages/spine-schema-generator:
+    dependencies:
+      '@integratewise/provider-base':
+        specifier: workspace:*
+        version: link:../provider-base
+      '@integratewise/spine-entities':
+        specifier: workspace:*
+        version: link:../spine-entities
     devDependencies:
       typescript:
         specifier: ^5.5.0
@@ -931,6 +959,12 @@ importers:
       typescript:
         specifier: ^5.0.0
         version: 5.9.3
+
+  packages/workbench-config:
+    devDependencies:
+      typescript:
+        specifier: 5.8.3
+        version: 5.8.3
 
   services/act:
     dependencies:
@@ -1566,6 +1600,34 @@ importers:
         specifier: ^3.60.0
         version: 3.114.17(@cloudflare/workers-types@4.20260317.1)
 
+  services/spine:
+    dependencies:
+      '@integratewise/spine-entities':
+        specifier: workspace:*
+        version: link:../../packages/spine-entities
+      '@integratewise/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      hono:
+        specifier: ^4.12.4
+        version: 4.12.8
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260317.1
+        version: 4.20260702.1
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.37)(lightningcss@1.32.0)(terser@5.46.0)
+      wrangler:
+        specifier: 4.76.0
+        version: 4.76.0(@cloudflare/workers-types@4.20260702.1)
+
   services/store:
     dependencies:
       '@neondatabase/serverless':
@@ -1706,6 +1768,34 @@ importers:
       wrangler:
         specifier: ^3.94.0
         version: 3.114.17(@cloudflare/workers-types@4.20260317.1)
+
+  services/vercel-mcp:
+    dependencies:
+      '@integratewise/spine-entities':
+        specifier: workspace:*
+        version: link:../../packages/spine-entities
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.27.1
+        version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+      hono:
+        specifier: ^4.12.4
+        version: 4.12.8
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260317.1
+        version: 4.20260702.1
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.37)(lightningcss@1.32.0)(terser@5.46.0)
+      wrangler:
+        specifier: 4.76.0
+        version: 4.76.0(@cloudflare/workers-types@4.20260702.1)
 
   services/webhook-ingress:
     dependencies:
@@ -11938,6 +12028,11 @@ packages:
 
   typescript@5.1.6:
     resolution: {integrity: sha512-zaWCozRZ6DLEWAWFrVDz1H6FVXzUSfTy5FUMWsQlU8Ym5JP9eO4xkTIROFCQvhQf61z6O/G6ugw3SgAnvvm+HA==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+  typescript@5.8.3:
+    resolution: {integrity: sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==}
     engines: {node: '>=14.17'}
     hasBin: true
 
@@ -24973,6 +25068,8 @@ snapshots:
       - supports-color
 
   typescript@5.1.6: {}
+
+  typescript@5.8.3: {}
 
   typescript@5.9.3: {}
 

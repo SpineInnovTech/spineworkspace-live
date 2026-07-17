@@ -110,8 +110,12 @@ const PRE_WIRED: PreWiredRegistration[] = [
         { name: "tasks.delete", version: "1.0.0", description: "Delete a task permanently" },
         { name: "tasks.pause", version: "1.0.0", description: "Pause a task (stop scheduling, mark paused)" },
         { name: "tasks.resume", version: "1.0.0", description: "Resume a paused task" },
+        { name: "tasks.retry", version: "1.0.0", description: "Retry a failed task (reset to idle)" },
+        { name: "tasks.cancel", version: "1.0.0", description: "Cancel a running task and stop future scheduling" },
         { name: "tasks.runNow", version: "1.0.0", description: "Trigger immediate execution of a task" },
         { name: "tasks.history", version: "1.0.0", description: "Get execution history for a task" },
+        { name: "tasks.logs", version: "1.0.0", description: "Get execution logs with optional status/trigger filters" },
+        { name: "tasks.metrics", version: "1.0.0", description: "Get aggregated metrics for a task (error rate, avg duration, etc.)" },
         // Scheduler internal capabilities (used by SchedulerDO, not user-facing)
         { name: "tasks.getDue", version: "1.0.0", description: "[internal] Get tasks due for execution" },
         { name: "tasks.markCompleted", version: "1.0.0", description: "[internal] Mark a task run as completed" },

@@ -72,6 +72,7 @@ import { TenantProvider } from "@/contexts/tenant-context";
 // Types
 import type { Domain } from "@/components/l1/workspace/workspace-config";
 import { resolveContext } from "@/lib/projection/context-resolver";
+import { MODULE_ROUTES, resolveModuleFromSlug } from "@/lib/router-config";
 
 // ─── Domain/Department → View Context (CTX) ────────────────────────────────
 // In IntegrateWise's 12×11 model, Department (trait) drives the CTX. Domain is the
@@ -501,22 +502,19 @@ function WorkspaceApp() {
       );
     case "workspace": {
       const p = location.pathname;
-      // A former parallel UnifiedShell route exposed a persistent Twin
-      // substrate. Preserve its deep-link compatibility, but compose it into
-      // the canonical contextual Workbench rather than exposing a second AI
-      // product surface.
       const workspacePath = p.startsWith("/app/unified/") ? p.replace("/app/unified", "/app") : p;
 
       let initialPath: string | undefined;
-      if (workspacePath === "/app/settings") {
-        initialPath = "/work/settings";
-      } else if (
-        workspacePath.startsWith("/app/work/") ||
-        workspacePath.startsWith("/app/personal/")
-      ) {
+      if (workspacePath.startsWith("/work/") || workspacePath.startsWith("/personal/")) {
         initialPath = workspacePath.slice(4);
-      } else {
+      } else if (workspacePath.includes("://")) {
         initialPath = undefined;
+      } else if (workspacePath === "/app/settings") {
+        initialPath = "/work/settings";
+      } else {
+        const slug = workspacePath.replace(/^\/app\//, "").split(/[?#/]/)[0];
+        const resolved = resolveModuleFromSlug(slug);
+        initialPath = resolved?.legacyPath;
       }
       return (
         <GoalProvider initialOrgType="PRODUCT">

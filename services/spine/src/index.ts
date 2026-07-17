@@ -135,7 +135,7 @@ function buildApp(_env: Bindings) {
         action: `${entityName}.created`,
         entityId: entity.id,
         entityType: entityName,
-        payload: entity,
+        payload: entity as unknown as Record<string, unknown>,
         tenantId: (entity as any).tenantId || "",
         userId: null,
         timestamp: new Date().toISOString(),

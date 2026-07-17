@@ -7,6 +7,8 @@
 
 /** A canonical Capability entity. */
 export interface Capability {
+  /** Tenant this capability belongs to. */
+  tenantId: string;
   /** Unique identifier (e.g. "cap_provider-management_connections.list"). */
   id: string;
   /** Fully-qualified name (e.g. "connections.list"). */
@@ -51,6 +53,7 @@ export function createCapability(overrides: Partial<Capability> & {
   provider: string;
   description: string;
   targetBinding: string;
+  tenantId: string;
 }): Capability {
   return {
     inputs: {},
