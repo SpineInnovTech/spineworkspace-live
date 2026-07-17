@@ -30,6 +30,10 @@ export interface CreateAppConfig {
   discoveryUrl?: string;
   usePkce?: boolean;
   accessType?: string;
+  /** Default redirect URI for OAuth flows (e.g. Descope proxy callback). */
+  defaultRedirectUrl?: string;
+  /** Callback domain registered with the external provider. */
+  callbackDomain?: string;
 }
 
 /** Configuration for creating/authorizing a connection. */
