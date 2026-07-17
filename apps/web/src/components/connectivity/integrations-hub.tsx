@@ -130,12 +130,12 @@ export function IntegrationsHub() {
       if (view === "connections") {
         const response = await fetch("/api/integrations/connections");
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-        const data = await response.json<{ connections: IntegrationConnection[]; categorized: any; total: number }>();
+        const data = await response.json();
         setConnections(data.connections || []);
       } else {
         const response = await fetch("/api/integrations/capabilities");
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-        const data = await response.json<{ capabilities: Capability[]; categorized: any; total: number }>();
+        const data = await response.json();
         setCapabilities(data.capabilities || []);
       }
     } catch (err: any) {

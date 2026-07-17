@@ -386,13 +386,8 @@ export function WorkspaceShellNew({
   // Configuration Manager input: the gateway-resolved projection is the
   // effective work configuration. Product and bootstrap profiles are explicit
   // lower-precedence configuration sources, never router fallbacks.
-  const projectedWorkNavigation = buildNavFromProjection(projection, "WORK", {
-    includeCrossDept: true,
-    maxCrossDepth: 3,
-  });
-  const projectedPersonalNavigation = buildNavFromProjection(projection, "PERSONAL", {
-    includeCrossDept: false,
-  });
+  const projectedWorkNavigation = buildNavFromProjection(projection, "WORK");
+  const projectedPersonalNavigation = buildNavFromProjection(projection, "PERSONAL");
 
   // ─── Product-based navigation (legacy fallback) ──────────────────────────
   // Load the tenant's assigned products and their nav items from DB.

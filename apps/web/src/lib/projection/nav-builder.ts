@@ -4,9 +4,8 @@
  * Builds sidebar navigation sections directly from projected modules.
  * Replaces hardcoded domain configs with projection-driven nav.
  *
- * Three Doors enforced:
+ * Two Views enforced:
  *   - My Department: primary department modules
- *   - My Organization: cross-department modules (depth_matrix gated)
  *   - My Self: personal modules
  *
  * Doctrine: Navigation is a projection of capability, not a static menu.
@@ -21,9 +20,8 @@ import type { NavSection } from "@/components/l1/workspace/workspace-config";
 
 const SECTION_LABELS = {
   primary: "My Department",
-  crossDept: "Organization",
-  system: "System",
   personal: "Personal",
+  system: "System",
   intelligence: "Intelligence",
 } as const;
 
@@ -101,10 +99,6 @@ export interface BuildNavOptions {
   includeSystem?: boolean;
   /** If true, include intelligence modules (AI chat, signals) */
   includeIntelligence?: boolean;
-  /** If true, include cross-department modules */
-  includeCrossDept?: boolean;
-  /** Max depth level for cross-department modules */
-  maxCrossDepth?: number;
 }
 
 export function buildWorkNavSections(
@@ -114,8 +108,6 @@ export function buildWorkNavSections(
   const {
     includeSystem = true,
     includeIntelligence = true,
-    includeCrossDept = true,
-    maxCrossDepth = 3,
   } = opts;
 
   const { modules, user } = projection;
@@ -130,24 +122,16 @@ export function buildWorkNavSections(
 
   // Group modules by category
   const primary: ProjectedModule[] = [];
-  const crossDept: ProjectedModule[] = [];
   const system: ProjectedModule[] = [];
   const intelligence: ProjectedModule[] = [];
 
   for (const mod of modules) {
-    // Skip if module is not accessible
-    const domain = mod.path.startsWith("/personal") ? "PERSONAL" : "BIZOPS";
-    if (!canAccessModule(mod.id, domain, guardContext)) continue;
+    if (!canAccessModule(mod.id, "BIZOPS", guardContext)) continue;
 
     const category = categorizeModule(mod, user.department);
     switch (category) {
       case "primary":
         primary.push(mod);
-        break;
-      case "crossDept":
-        if (includeCrossDept && mod.depth <= maxCrossDepth) {
-          crossDept.push(mod);
-        }
         break;
       case "system":
         if (includeSystem) system.push(mod);
@@ -158,6 +142,10 @@ export function buildWorkNavSections(
       case "personal":
         // Personal modules don't appear in work nav
         break;
+      case "crossDept":
+        // Cross-department modules are not exposed as a separate org view.
+        // They remain visible only when they belong to the user's department.
+        break;
     }
   }
 
@@ -166,13 +154,6 @@ export function buildWorkNavSections(
     sections.push({
       label: SECTION_LABELS.primary,
       items: primary.map((m) => buildNavItem(m, user.department)),
-    });
-  }
-
-  if (crossDept.length > 0) {
-    sections.push({
-      label: SECTION_LABELS.crossDept,
-      items: crossDept.map((m) => buildNavItem(m, user.department)),
     });
   }
 
@@ -235,34 +216,26 @@ export function buildNavFromProjection(
 
 export interface CrossDeptVisibility {
   department: string;
-  depth: number;
   modules: ProjectedModule[];
 }
 
 /**
- * Get cross-department visibility summary for the Org View.
+ * Returns limited cross-department visibility info.
+ *
+ * This retains access to cross-department module access checks,
+ * but no longer exposes a full org view. Visibility summary may
+ * still be used for internal gating or future admin diagnostics.
  */
 export function getCrossDeptVisibility(projection: ProjectionResult): CrossDeptVisibility[] {
-  const { modules, user, tenant } = projection;
-  const result: CrossDeptVisibility[] = [];
+  const { modules, user } = projection;
 
-  const depthMap = tenant.depthMatrix[tenant.industryVertical] || {};
+  const deptModules = modules.filter(
+    (m) =>
+      m.id.includes(user.department) ||
+      m.entityTypes.some((et) => et.startsWith(user.department))
+  );
 
-  for (const [dept, depth] of Object.entries(depthMap)) {
-    if (dept === user.department) continue;
-    if (depth <= 1) continue;
+  if (deptModules.length === 0) return [];
 
-    const deptModules = modules.filter(
-      (m) =>
-        m.entityTypes.some((et) => et.startsWith(dept)) ||
-        m.id.includes(dept) ||
-        categorizeModule(m, user.department) === "crossDept"
-    );
-
-    if (deptModules.length > 0) {
-      result.push({ department: dept, depth, modules: deptModules });
-    }
-  }
-
-  return result.sort((a, b) => b.depth - a.depth);
+  return [{ department: user.department, modules: deptModules }];
 }

@@ -459,10 +459,7 @@ export function SpineProvider({ children }: { children: ReactNode }) {
     async (params: { connectedApps: string[]; userName: string; role: string }) => {
       setInitializing(true);
       try {
-        const result = await initializeSpine(params);
-        setConnectedApps(params.connectedApps);
-        setUserName(params.userName);
-        setRole(params.role);
+        const result = await initializeSpine(params) as any;
         setReadiness(result.readiness);
         setInitialized(true);
         if (import.meta.env.DEV)
@@ -483,7 +480,7 @@ export function SpineProvider({ children }: { children: ReactNode }) {
 
   const addNewConnector = useCallback(async (connectorId: string) => {
     try {
-      const result = await addConnector(connectorId);
+      const result = (await addConnector(connectorId)) as { readiness?: any };
       setConnectedApps((prev) => [...prev, connectorId]);
       setReadiness(result.readiness);
       if (import.meta.env.DEV)
