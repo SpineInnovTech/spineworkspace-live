@@ -16,6 +16,8 @@ export interface ProviderApp {
   scopes: string[];
   authorizationUrl?: string;
   tokenUrl?: string;
+  defaultRedirectUrl?: string;
+  callbackDomain?: string;
   createdAt: string;
   updatedAt: string;
 }

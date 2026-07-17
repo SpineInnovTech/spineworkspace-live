@@ -56,11 +56,14 @@ export function createDescopeAdapter(
   }
 
   async function createApp(config: CreateAppConfig): Promise<ProviderApp> {
+    const descopeCallback = `https://auth.descope.com/oauth/callback/${projectId}`;
     const payload: Record<string, unknown> = {
       name: config.name,
       appType: "oauth",
       authorizationUrl: config.authorizationUrl ?? "",
       tokenUrl: config.tokenUrl ?? "",
+      defaultRedirectUrl: config.defaultRedirectUrl ?? descopeCallback,
+      callbackDomain: config.callbackDomain ?? "auth.descope.com",
       defaultScopes: config.scopes ?? [],
       useDcr: false,
       accessType: "offline",
@@ -79,9 +82,23 @@ export function createDescopeAdapter(
   }
 
   async function updateApp(id: string, config: Partial<CreateAppConfig>): Promise<ProviderApp> {
+    const payload: Record<string, unknown> = {};
+    if (config.name) payload.name = config.name;
+    if (config.description !== undefined) payload.description = config.description;
+    if (config.authorizationUrl !== undefined) payload.authorizationUrl = config.authorizationUrl;
+    if (config.tokenUrl !== undefined) payload.tokenUrl = config.tokenUrl;
+    if (config.defaultRedirectUrl !== undefined) payload.defaultRedirectUrl = config.defaultRedirectUrl;
+    if (config.callbackDomain !== undefined) payload.callbackDomain = config.callbackDomain;
+    if (config.scopes) payload.defaultScopes = config.scopes;
+    if (config.clientId) payload.clientId = config.clientId;
+    if (config.usePkce !== undefined) payload.pkce = config.usePkce;
+    if (config.accessType) payload.accessType = config.accessType;
+    if (config.dcrUrl) payload.useDcr = true;
+    if (config.discoveryUrl) payload.discoveryUrl = config.discoveryUrl;
+
     const data = await api(`/v1/mgmt/outbound/apps/${encodeURIComponent(id)}`, {
       method: "PUT",
-      body: config,
+      body: payload,
     }) as any;
     return mapApp(data);
   }
@@ -143,7 +160,12 @@ export function createDescopeAdapter(
     const app = await getApp(appId);
     const authUrl = new URL(app.authorizationUrl ?? `${API_BASE}/v1/oauth2/authorize`);
     authUrl.searchParams.set("client_id", app.clientId ?? "");
-    authUrl.searchParams.set("redirect_uri", redirectUri ?? app.authorizationUrl ?? "");
+    // Use the app's registered defaultRedirectUrl (Descope proxy callback)
+    // as the fallback when no explicit redirect_uri is provided.
+    authUrl.searchParams.set(
+      "redirect_uri",
+      redirectUri ?? app.defaultRedirectUrl ?? `https://auth.descope.com/oauth/callback/${projectId}`,
+    );
     authUrl.searchParams.set("response_type", "code");
     authUrl.searchParams.set("scope", app.scopes.join(" "));
     authUrl.searchParams.set("access_type", "offline");
@@ -213,6 +235,8 @@ function mapApp(a: any): ProviderApp {
     scopes: a.defaultScopes ?? [],
     authorizationUrl: a.authorizationUrl ?? "",
     tokenUrl: a.tokenUrl ?? "",
+    defaultRedirectUrl: a.defaultRedirectUrl ?? "",
+    callbackDomain: a.callbackDomain ?? "",
     createdAt: a.createdAt ?? new Date().toISOString(),
     updatedAt: a.updatedAt ?? new Date().toISOString(),
   };

@@ -24,6 +24,8 @@ export const AppsCreateSchema = z.object({
   client_id: z.string().optional(),
   dcr_url: z.string().optional(),
   discovery_url: z.string().optional(),
+  default_redirect_url: z.string().optional(),
+  callback_domain: z.string().optional(),
 });
 
 export async function handleAppsList(
@@ -60,6 +62,8 @@ export async function handleAppsCreate(
     clientId: input.client_id,
     dcrUrl: input.dcr_url,
     discoveryUrl: input.discovery_url,
+    defaultRedirectUrl: input.default_redirect_url,
+    callbackDomain: input.callback_domain,
   });
   return { app };
 }
