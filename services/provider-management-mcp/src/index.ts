@@ -36,6 +36,10 @@ import {
   handleProvidersList,
   handleProviderHealth,
 } from "./tools/providers";
+import {
+  handleConnInvoke,
+  handleConnHealth,
+} from "./tools/invoke";
 
 // ── Bindings ──
 export interface Bindings {
@@ -57,6 +61,8 @@ const toolMap: Record<string, ToolHandler> = {
   "connections.connect": (a, args) => handleConnConnect(a, args),
   "connections.delete": (a, args) => handleConnDelete(a, args),
   "connections.status": (a, args) => handleConnStatus(a, args),
+  "connections.invoke": (a, args) => handleConnInvoke(a, args),
+  "connections.health": (a, args) => handleConnHealth(a, args),
   "oauth.start": (a, args) => handleOAuthStart(a, args),
   "oauth.callback": (a, args) => handleOAuthCallback(a, args),
   "oauth.status": (a, args) => handleOAuthStatus(a, args),
@@ -116,6 +122,33 @@ export function buildApp(env: Bindings) {
     }
 
     return c.json({ error: "Method not found" }, 404);
+  });
+
+  // MCP Pool invoke endpoint — receives capability routing from the Pool
+  app.post("/invoke", async (c) => {
+    const body = await c.req.json<{
+      capability: string;
+      args: Record<string, unknown>;
+    }>();
+    const { capability, args } = body;
+
+    if (!capability) {
+      return c.json({ error: "Missing 'capability'" }, 400);
+    }
+
+    const handler = toolMap[capability];
+    if (!handler) {
+      return c.json({ error: `Unknown capability: ${capability}` }, 400);
+    }
+
+    const providerId = (args?.provider_id as string) ?? "descope";
+    try {
+      const adapter = getProvider(providerId);
+      const result = await handler(adapter, args);
+      return c.json({ result });
+    } catch (e: any) {
+      return c.json({ error: e.message }, 400);
+    }
   });
 
   return app;

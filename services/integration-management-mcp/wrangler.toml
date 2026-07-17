@@ -1,0 +1,12 @@
+name = "integratewise-integration-management-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+
+# No secrets needed — this service manages metadata and orchestration,
+# not direct provider credentials (that's Provider Management MCP's job).
+
+[env.dev]
+vars = { ENVIRONMENT = "development" }
+
+[env.prod]
+vars = { ENVIRONMENT = "production" }

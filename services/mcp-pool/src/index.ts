@@ -1,0 +1,175 @@
+/**
+ * MCP Pool — Worker Entry Point.
+ *
+ * Runtime control plane for capability routing and MCP lifecycle.
+ *
+ * ── Routes ──
+ *   POST /register        — Register an MCP service
+ *   POST /unregister      — Unregister an MCP service
+ *   GET  /capabilities    — List all registered capabilities
+ *   GET  /health          — Pool health summary
+ *   POST /invoke          — Invoke a capability
+ *   POST /health/check    — Trigger health checks on all registered MCPs
+ *   GET  /                 — Pool info
+ */
+
+import { Hono } from "hono";
+import { Pool } from "./pool";
+import { registerPreWired } from "./registrations";
+import type { InvocationRequest, PoolApiResponse } from "./types";
+
+// ── Bindings ─────────────────────────────────────────────────────────────────
+
+export interface Bindings {
+  /** Pre-wired service bindings (registered MCPs). */
+  PROVIDER_MANAGEMENT?: Fetcher;
+  TASK_MANAGEMENT?: Fetcher;
+  /** Env vars. */
+  ENVIRONMENT?: string;
+  /** Allow additional bindings to be resolved dynamically. */
+  [key: string]: unknown;
+}
+
+// ── Initialize Pool ──────────────────────────────────────────────────────────
+
+const pool = new Pool();
+let registered = false;
+
+function ensureRegistered(env: Record<string, unknown>): void {
+  if (registered) return;
+  registerPreWired(pool, env);
+  registered = true;
+}
+
+// ── Worker ───────────────────────────────────────────────────────────────────
+
+const app = new Hono<{ Bindings: Bindings }>();
+
+// Auto-register pre-wired MCPs on first request
+app.use("*", (c, next) => {
+  ensureRegistered(c.env as unknown as Record<string, unknown>);
+  return next();
+});
+
+// ── Health ───────────────────────────────────────────────────────────────────
+
+app.get("/health", (c) => {
+  const summary = pool.healthSummary();
+  return c.json<PoolApiResponse>({
+    success: true,
+    data: summary,
+  });
+});
+
+app.post("/health/check", async (c) => {
+  const bindingResolver = (name: string): Fetcher | undefined => {
+    return c.env[name as keyof Bindings] as Fetcher | undefined;
+  };
+
+  const healthyCount = await pool.checkAllHealth(bindingResolver);
+  const summary = pool.healthSummary();
+
+  return c.json<PoolApiResponse>({
+    success: true,
+    data: { ...summary, healthyCount },
+  });
+});
+
+// ── Registration ─────────────────────────────────────────────────────────────
+
+app.post("/register", async (c) => {
+  const body = await c.req.json<{ manifest: unknown; binding: string }>();
+
+  if (!body.manifest) {
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'manifest' in request body" }, 400);
+  }
+  if (!body.binding) {
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'binding' in request body" }, 400);
+  }
+
+  const result = pool.register(body.manifest, body.binding);
+  if (!result.success) {
+    return c.json<PoolApiResponse>({ success: false, error: result.error }, 400);
+  }
+
+  return c.json<PoolApiResponse>({
+    success: true,
+    data: { serviceId: result.entry.manifest.id, registeredAt: result.entry.registeredAt },
+  }, 201);
+});
+
+app.post("/unregister", async (c) => {
+  const body = await c.req.json<{ serviceId: string }>();
+  if (!body.serviceId) {
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'serviceId'" }, 400);
+  }
+
+  const removed = pool.unregister(body.serviceId);
+  if (!removed) {
+    return c.json<PoolApiResponse>({ success: false, error: `Service "${body.serviceId}" not found` }, 404);
+  }
+
+  return c.json<PoolApiResponse>({ success: true });
+});
+
+// ── Discovery ────────────────────────────────────────────────────────────────
+
+app.get("/capabilities", (c) => {
+  const capabilities = pool.capabilities();
+  const manifests = pool.manifests();
+
+  return c.json<PoolApiResponse>({
+    success: true,
+    data: { capabilities, services: manifests },
+  });
+});
+
+// ── Invocation ───────────────────────────────────────────────────────────────
+
+app.post("/invoke", async (c) => {
+  const body = await c.req.json<InvocationRequest>();
+
+  if (!body.capability) {
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'capability'" }, 400);
+  }
+  if (!body.args) {
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'args'" }, 400);
+  }
+  if (!body.context) {
+    return c.json<PoolApiResponse>({ success: false, error: "Missing 'context'" }, 400);
+  }
+
+  const bindingResolver = (name: string): Fetcher | undefined => {
+    return c.env[name as keyof Bindings] as Fetcher | undefined;
+  };
+
+  const result = await pool.invoke(body, bindingResolver);
+
+  if (result.status === "error") {
+    return c.json<PoolApiResponse>({
+      success: false,
+      error: result.error,
+      data: { durationMs: result.durationMs },
+    }, 502);
+  }
+
+  return c.json<PoolApiResponse>({
+    success: true,
+    data: result.data,
+  });
+});
+
+// ── Root ─────────────────────────────────────────────────────────────────────
+
+app.get("/", (c) => {
+  return c.json({
+    name: "integratewise-mcp-pool",
+    version: "1.0.0",
+    registered: pool.registry.list().length,
+    capabilities: pool.capabilities().length,
+  });
+});
+
+// ── Export ───────────────────────────────────────────────────────────────────
+
+export default app;

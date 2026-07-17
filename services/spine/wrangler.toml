@@ -1,0 +1,12 @@
+name = "integratewise-spine"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+
+# D1 for entity persistence
+DB = "integratewise-spine-db"
+
+[env.dev]
+vars = { ENVIRONMENT = "development" }
+
+[env.prod]
+vars = { ENVIRONMENT = "production" }
