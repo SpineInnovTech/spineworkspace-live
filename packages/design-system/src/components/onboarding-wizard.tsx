@@ -7,8 +7,8 @@ import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Checkbox } from "./ui/checkbox";
 import { Badge } from "./ui/badge";
-import { getSelectedTools, persistSelectedTools, TOOL_CATALOG } from "./lib-config-stub";
-import type { ToolSelection } from "./lib-config-stub";
+import { getSelectedTools, persistSelectedTools, TOOL_CATALOG } from "../lib/tool-catalog";
+import type { ToolSelection } from "../lib/tool-catalog";
 import { useToast } from "../hooks/use-toast";
 
 export function OnboardingWizard() {
@@ -47,9 +47,7 @@ export function OnboardingWizard() {
     });
   };
 
-  const categories = Object.keys(TOOL_CATALOG) as (keyof ToolSelection)[] as Array<
-    keyof typeof TOOL_CATALOG
-  >;
+  const categories = Object.keys(TOOL_CATALOG);
   const totalSelected = Object.values(selected).flat().length;
 
   return (

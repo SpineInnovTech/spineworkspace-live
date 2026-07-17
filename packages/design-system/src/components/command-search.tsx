@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Skeleton } from "./ui/skeleton";
@@ -15,7 +15,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { cn } from "../lib/utils";
-import { useSearch } from "./use-data-stub";
+import { useSearch } from "../hooks/use-search";
 import { useRouter } from "next/navigation";
 
 interface CommandSearchProps {
@@ -25,7 +25,6 @@ interface CommandSearchProps {
 
 export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
   const [query, setQuery] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
   const router = useRouter();
 
   const { data: searchResults, isLoading } = useSearch(query);
@@ -41,11 +40,6 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
   }, [open, onOpenChange]);
-
-  // Reset selection when results change
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [searchResults]);
 
   const navigateTo = (path: string) => {
     router.push(path);

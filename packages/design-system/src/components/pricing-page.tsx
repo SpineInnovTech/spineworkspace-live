@@ -61,7 +61,7 @@ const tiers = [
 ];
 
 export function PricingPage() {
-  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
+  const [billingPeriod, _setBillingPeriod] = useState<"monthly" | "annual">("annual");
 
   return (
     <div className={cn("min-h-screen bg-white", spaceGrotesk.variable)}>

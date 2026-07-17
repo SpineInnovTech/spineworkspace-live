@@ -88,7 +88,7 @@ const clientItems = [
   { name: "Projects", href: "/projects" },
 ];
 
-export function Sidebar({ onSearchClick, onAIClick }: SidebarProps) {
+export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarProps) {
   const pathname = usePathname();
   const [knowledgeOpen, setKnowledgeOpen] = useState(false);
   const [crmOpen, setCrmOpen] = useState(false);

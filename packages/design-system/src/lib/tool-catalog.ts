@@ -18,6 +18,6 @@ export function getSelectedTools(): ToolSelection | null {
   return null;
 }
 
-export function persistSelectedTools(selection: ToolSelection): void {
+export function persistSelectedTools(_selection: ToolSelection): void {
   // No-op stub
 }

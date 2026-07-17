@@ -10,8 +10,8 @@ import { Badge } from "./ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Checkbox } from "./ui/checkbox";
 import { useToast } from "../hooks/use-toast";
-import { getSelectedTools, persistSelectedTools, TOOL_CATALOG } from "./lib-config-stub";
-import type { ToolSelection } from "./lib-config-stub";
+import { getSelectedTools, persistSelectedTools, TOOL_CATALOG } from "../lib/tool-catalog";
+import type { ToolSelection } from "../lib/tool-catalog";
 
 export function IntegrationsSelection() {
   const [selected, setSelected] = useState<ToolSelection>({
