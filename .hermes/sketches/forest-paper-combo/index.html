@@ -1,417 +1,548 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Forest · Paper · Combo</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        forest: {
-          50: '#f4f7f2',
-          100: '#e3ebe0',
-          200: '#c6d6c0',
-          300: '#a0ba98',
-          400: '#7a9d70',
-          500: '#5b814f',
-          600: '#2d5a3d',
-          700: '#1e3d28',
-          800: '#132619',
-          900: '#0a130d',
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forest · Paper · Combo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              forest: {
+                50: "#f4f7f2",
+                100: "#e3ebe0",
+                200: "#c6d6c0",
+                300: "#a0ba98",
+                400: "#7a9d70",
+                500: "#5b814f",
+                600: "#2d5a3d",
+                700: "#1e3d28",
+                800: "#132619",
+                900: "#0a130d",
+              },
+              paper: {
+                50: "#fefefe",
+                100: "#faf8f5",
+                200: "#f5f1ec",
+                300: "#ede7dd",
+                400: "#e0d7c8",
+                500: "#d1c6b4",
+              },
+            },
+          },
         },
-        paper: {
-          50: '#fefefe',
-          100: '#faf8f5',
-          200: '#f5f1ec',
-          300: '#ede7dd',
-          400: '#e0d7c8',
-          500: '#d1c6b4',
-        },
+      };
+    </script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
       }
-    }
-  }
-}
-</script>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  background: #f5f1ec;
-  color: #1a1a1a;
-  line-height: 1.5;
-}
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        background: #f5f1ec;
+        color: #1a1a1a;
+        line-height: 1.5;
+      }
 
-/* Forest: sidebar tree styling */
-.forest-sidebar {
-  background: #1a1a1a;
-  color: #c6d6c0;
-}
-.forest-sidebar .tree-branch {
-  position: relative;
-}
-.forest-sidebar .tree-branch::before {
-  content: '';
-  position: absolute;
-  left: 12px;
-  top: 28px;
-  bottom: 0;
-  width: 1px;
-  background: #2d5a3d;
-  opacity: 0.4;
-}
-.forest-sidebar .tree-item {
-  position: relative;
-  padding: 6px 12px 6px 28px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.15s;
-  border-left: 2px solid transparent;
-}
-.forest-sidebar .tree-item::before {
-  content: '';
-  position: absolute;
-  left: 12px;
-  top: 16px;
-  width: 16px;
-  height: 1px;
-  background: #2d5a3d;
-  opacity: 0.4;
-}
-.forest-sidebar .tree-item:hover {
-  background: rgba(255,255,255,0.04);
-  color: #fff;
-}
-.forest-sidebar .tree-item.active {
-  background: rgba(91, 129, 79, 0.2);
-  border-left-color: #7a9d70;
-  color: #fff;
-}
-.forest-sidebar .nav-section-title {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  color: #7a9d70;
-  padding: 16px 16px 8px;
-  font-weight: 600;
-}
-.forest-sidebar .top-logo {
-  padding: 16px;
-  border-bottom: 1px solid #2d5a3d;
-}
+      /* Forest: sidebar tree styling */
+      .forest-sidebar {
+        background: #1a1a1a;
+        color: #c6d6c0;
+      }
+      .forest-sidebar .tree-branch {
+        position: relative;
+      }
+      .forest-sidebar .tree-branch::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 28px;
+        bottom: 0;
+        width: 1px;
+        background: #2d5a3d;
+        opacity: 0.4;
+      }
+      .forest-sidebar .tree-item {
+        position: relative;
+        padding: 6px 12px 6px 28px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.15s;
+        border-left: 2px solid transparent;
+      }
+      .forest-sidebar .tree-item::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 16px;
+        width: 16px;
+        height: 1px;
+        background: #2d5a3d;
+        opacity: 0.4;
+      }
+      .forest-sidebar .tree-item:hover {
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
+      }
+      .forest-sidebar .tree-item.active {
+        background: rgba(91, 129, 79, 0.2);
+        border-left-color: #7a9d70;
+        color: #fff;
+      }
+      .forest-sidebar .nav-section-title {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #7a9d70;
+        padding: 16px 16px 8px;
+        font-weight: 600;
+      }
+      .forest-sidebar .top-logo {
+        padding: 16px;
+        border-bottom: 1px solid #2d5a3d;
+      }
 
-/* Paper: main content styling */
-.paper-content {
-  background: #faf8f5;
-  background-image: 
-    linear-gradient(rgba(237, 231, 221, 0.3) 1px, transparent 1px);
-  background-size: 100% 24px;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.03);
-}
-.paper-card {
-  background: #fff;
-  border: 1px solid #ede7dd;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
-}
-.paper-card-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid #f5f1ec;
-  font-weight: 600;
-  font-size: 14px;
-  color: #1a1a1a;
-}
-.paper-card-body {
-  padding: 16px 20px;
-}
+      /* Paper: main content styling */
+      .paper-content {
+        background: #faf8f5;
+        background-image: linear-gradient(rgba(237, 231, 221, 0.3) 1px, transparent 1px);
+        background-size: 100% 24px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.03);
+      }
+      .paper-card {
+        background: #fff;
+        border: 1px solid #ede7dd;
+        border-radius: 12px;
+        box-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.04),
+          0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+      .paper-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f5f1ec;
+        font-weight: 600;
+        font-size: 14px;
+        color: #1a1a1a;
+      }
+      .paper-card-body {
+        padding: 16px 20px;
+      }
 
-/* Combo: overlay panel styling */
-.combo-panel {
-  background: rgba(255,255,255,0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(237, 231, 221, 0.6);
-  border-radius: 16px;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
-}
-.combo-card {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #ede7dd;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  transition: box-shadow 0.2s;
-}
-.combo-card:hover {
-  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-}
+      /* Combo: overlay panel styling */
+      .combo-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(237, 231, 221, 0.6);
+        border-radius: 16px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      }
+      .combo-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #ede7dd;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.2s;
+      }
+      .combo-card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
 
-/* Branch line connector */
-.branch-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.branch-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #5b814f;
-  flex-shrink: 0;
-}
-</style>
-</head>
-<body>
-
-<div class="flex h-screen overflow-hidden">
-
-  <!-- ═══════════════ FOREST (Sidebar) ═══════════════ -->
-  <aside class="forest-sidebar w-64 h-full flex flex-col shrink-0">
-
-    <!-- Canopy / Logo -->
-    <div class="top-logo flex items-center gap-3">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-forest-400 to-forest-600 flex items-center justify-center text-white text-xs font-bold">IW</div>
-      <div>
-        <div class="text-white text-sm font-semibold">IntegrateWise</div>
-        <div class="text-forest-300 text-[10px]">Customer Zero</div>
-      </div>
-    </div>
-
-    <!-- Nav: Operator mode -->
-    <div class="flex-1 overflow-y-auto py-4">
-
-      <div class="nav-section-title">Operator</div>
-      <div class="tree-branch">
-        <div class="tree-item active flex items-center gap-2">
-          <span class="text-xs">🌲</span> Dashboard
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">📋</span> Today's Context
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">📊</span> Performance
-        </div>
-      </div>
-
-      <div class="nav-section-title mt-4">Awareness</div>
-      <div class="tree-branch">
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">🔔</span> Signals
-          <span class="ml-auto text-[10px] bg-forest-500 text-white px-1.5 rounded-full">3</span>
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">⚡</span> Intelligence
-          <span class="ml-auto text-[10px] bg-forest-500 text-white px-1.5 rounded-full">5</span>
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">🧭</span> Proposals
-        </div>
-      </div>
-
-      <div class="nav-section-title mt-4">Department</div>
-      <div class="tree-branch">
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">👥</span> Accounts
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">📈</span> Activity
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">📅</span> Planning
-        </div>
-      </div>
-
-      <div class="nav-section-title mt-4">Memory</div>
-      <div class="tree-branch">
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">📚</span> Knowledge Base
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">📝</span> Past Decisions
-        </div>
-      </div>
-
-      <div class="nav-section-title mt-4">Admin</div>
-      <div class="tree-branch">
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">⚙️</span> Settings
-        </div>
-        <div class="tree-item flex items-center gap-2">
-          <span class="text-xs">🔐</span> Governance
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Forest floor (user) -->
-    <div class="border-t border-forest-700 p-4">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-full bg-forest-500 flex items-center justify-center text-white text-xs font-bold">NP</div>
-        <div class="text-sm text-white/80">NiRmAl PrInCE</div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- ═══════════════ PAPER (Content) + COMBO (Header) ═══════════════ -->
-  <div class="flex-1 flex flex-col overflow-hidden">
-
-    <!-- Combo: Header zone -->
-    <header class="h-14 bg-white/90 backdrop-blur-md border-b border-paper-300 flex items-center px-4 gap-3">
-      <button class="w-8 h-8 rounded-lg hover:bg-paper-200 flex items-center justify-center transition-colors">
-        <svg class="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-
-      <div class="flex-1 max-w-md">
-        <div class="relative">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input placeholder="Search..." class="w-full pl-9 pr-3 py-1.5 text-sm bg-paper-100 border border-paper-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-400/30 focus:border-forest-400 transition-all" readonly />
-        </div>
-      </div>
-
-      <button class="combo-panel px-2 py-1 text-xs font-medium text-forest-700 flex items-center gap-1">
-        <kbd class="text-[10px] bg-forest-100 px-1 rounded">⌘</kbd>
-        <span>K</span>
-      </button>
-
-      <div class="flex items-center gap-2">
-        <button class="w-8 h-8 rounded-lg hover:bg-paper-200 flex items-center justify-center">
-          <svg class="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405 1.405A2.032 2.032 0 0118 19a1.994 1.994 0 01-1.664-1.376A1.994 1.994 0 0118 17h1m-4 0H3m12 0a3 3 0 11-6 0m6 0a3 3 0 00-6 0m6 0H3m6 0H3"/></svg>
-        </button>
-        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-forest-300 to-forest-600 flex items-center justify-center text-white text-xs font-bold">NP</div>
-      </div>
-    </header>
-
-    <!-- Paper: Main content area -->
-    <main class="paper-content flex-1 overflow-auto p-6">
-      <div class="max-w-5xl mx-auto">
-
-        <!-- Page heading -->
-        <div class="mb-6">
-          <h1 class="text-2xl font-semibold text-[#1a1a1a]">Dashboard</h1>
-          <p class="text-sm text-gray-500 mt-1">Today's overview for Customer Success</p>
-        </div>
-
-        <!-- Paper cards row -->
-        <div class="grid grid-cols-3 gap-4 mb-6">
-          <div class="paper-card">
-            <div class="paper-card-body">
-              <div class="text-xs text-gray-400 uppercase tracking-wide">Active Accounts</div>
-              <div class="text-3xl font-semibold mt-1">24</div>
-              <div class="text-xs text-forest-600 mt-1">↑ 3 this week</div>
-            </div>
-          </div>
-          <div class="paper-card">
-            <div class="paper-card-body">
-              <div class="text-xs text-gray-400 uppercase tracking-wide">Open Tickets</div>
-              <div class="text-3xl font-semibold mt-1">7</div>
-              <div class="text-xs text-amber-600 mt-1">2 overdue</div>
-            </div>
-          </div>
-          <div class="paper-card">
-            <div class="paper-card-body">
-              <div class="text-xs text-gray-400 uppercase tracking-wide">Health Score</div>
-              <div class="text-3xl font-semibold mt-1">87%</div>
-              <div class="text-xs text-forest-600 mt-1">↑ 5% from last month</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Paper card with table -->
-        <div class="paper-card mb-6">
-          <div class="paper-card-header flex items-center justify-between">
-            <span>Recent Activity</span>
-            <button class="text-xs text-forest-600 font-medium hover:underline">View all</button>
-          </div>
-          <div class="paper-card-body">
-            <div class="space-y-3">
-              <div class="flex items-center gap-3 py-2 border-b border-paper-100">
-                <div class="w-2 h-2 rounded-full bg-forest-500"></div>
-                <span class="text-sm flex-1">Contract renewal completed — Acme Corp</span>
-                <span class="text-xs text-gray-400">2h ago</span>
-              </div>
-              <div class="flex items-center gap-3 py-2 border-b border-paper-100">
-                <div class="w-2 h-2 rounded-full bg-amber-400"></div>
-                <span class="text-sm flex-1">Support ticket escalated — #48291</span>
-                <span class="text-xs text-gray-400">4h ago</span>
-              </div>
-              <div class="flex items-center gap-3 py-2 border-b border-paper-100">
-                <div class="w-2 h-2 rounded-full bg-blue-400"></div>
-                <span class="text-sm flex-1">New intelligence signal: churn risk detected</span>
-                <span class="text-xs text-gray-400">6h ago</span>
-              </div>
-              <div class="flex items-center gap-3 py-2">
-                <div class="w-2 h-2 rounded-full bg-forest-500"></div>
-                <span class="text-sm flex-1">Twin proposal approved — expansion plan</span>
-                <span class="text-xs text-gray-400">12h ago</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </main>
-
-  </div>
-
-  <!-- ═══════════════ COMBO (Twin panel) ═══════════════ -->
-  <aside class="w-[340px] h-full flex flex-col shrink-0 border-l border-paper-300 bg-white/80 backdrop-blur-sm">
-
-    <!-- Combo header -->
-    <div class="h-14 flex items-center px-4 border-b border-paper-200 gap-2">
-      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-forest-400 to-amber-500 flex items-center justify-center">
-        <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
-      </div>
-      <span class="text-sm font-semibold text-gray-800">Twin</span>
-      <span class="text-[10px] bg-forest-100 text-forest-700 px-1.5 rounded-full font-medium">3 proposals</span>
-    </div>
-
-    <!-- Combo content -->
-    <div class="flex-1 overflow-auto p-4 space-y-3">
-      <div class="combo-card p-3">
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full bg-forest-100 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 text-forest-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      /* Branch line connector */
+      .branch-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .branch-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #5b814f;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="flex h-screen overflow-hidden">
+      <!-- ═══════════════ FOREST (Sidebar) ═══════════════ -->
+      <aside class="forest-sidebar w-64 h-full flex flex-col shrink-0">
+        <!-- Canopy / Logo -->
+        <div class="top-logo flex items-center gap-3">
+          <div
+            class="w-8 h-8 rounded-lg bg-gradient-to-br from-forest-400 to-forest-600 flex items-center justify-center text-white text-xs font-bold"
+          >
+            IW
           </div>
           <div>
-            <div class="text-sm font-medium">Expand account</div>
-            <div class="text-xs text-gray-500 mt-1">Cross-sell opportunity detected in Acme Corp's engineering team</div>
-            <div class="flex gap-2 mt-2">
-              <button class="text-xs bg-forest-600 text-white px-2.5 py-1 rounded-md hover:bg-forest-700 transition-colors">Approve</button>
-              <button class="text-xs border border-paper-300 px-2.5 py-1 rounded-md hover:bg-paper-200 transition-colors">Review</button>
+            <div class="text-white text-sm font-semibold">IntegrateWise</div>
+            <div class="text-forest-300 text-[10px]">Customer Zero</div>
+          </div>
+        </div>
+
+        <!-- Nav: Operator mode -->
+        <div class="flex-1 overflow-y-auto py-4">
+          <div class="nav-section-title">Operator</div>
+          <div class="tree-branch">
+            <div class="tree-item active flex items-center gap-2">
+              <span class="text-xs">🌲</span> Dashboard
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">📋</span> Today's Context
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">📊</span> Performance
+            </div>
+          </div>
+
+          <div class="nav-section-title mt-4">Awareness</div>
+          <div class="tree-branch">
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">🔔</span> Signals
+              <span class="ml-auto text-[10px] bg-forest-500 text-white px-1.5 rounded-full"
+                >3</span
+              >
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">⚡</span> Intelligence
+              <span class="ml-auto text-[10px] bg-forest-500 text-white px-1.5 rounded-full"
+                >5</span
+              >
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">🧭</span> Proposals
+            </div>
+          </div>
+
+          <div class="nav-section-title mt-4">Department</div>
+          <div class="tree-branch">
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">👥</span> Accounts
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">📈</span> Activity
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">📅</span> Planning
+            </div>
+          </div>
+
+          <div class="nav-section-title mt-4">Memory</div>
+          <div class="tree-branch">
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">📚</span> Knowledge Base
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">📝</span> Past Decisions
+            </div>
+          </div>
+
+          <div class="nav-section-title mt-4">Admin</div>
+          <div class="tree-branch">
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">⚙️</span> Settings
+            </div>
+            <div class="tree-item flex items-center gap-2">
+              <span class="text-xs">🔐</span> Governance
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="combo-card p-3">
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
-          </div>
-          <div>
-            <div class="text-sm font-medium">Renewal at risk</div>
-            <div class="text-xs text-gray-500 mt-1">Globex Inc's contract expires in 14 days with no renewal activity</div>
+        <!-- Forest floor (user) -->
+        <div class="border-t border-forest-700 p-4">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-8 h-8 rounded-full bg-forest-500 flex items-center justify-center text-white text-xs font-bold"
+            >
+              NP
+            </div>
+            <div class="text-sm text-white/80">NiRmAl PrInCE</div>
           </div>
         </div>
+      </aside>
+
+      <!-- ═══════════════ PAPER (Content) + COMBO (Header) ═══════════════ -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Combo: Header zone -->
+        <header
+          class="h-14 bg-white/90 backdrop-blur-md border-b border-paper-300 flex items-center px-4 gap-3"
+        >
+          <button
+            class="w-8 h-8 rounded-lg hover:bg-paper-200 flex items-center justify-center transition-colors"
+          >
+            <svg
+              class="w-4 h-4 text-gray-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </button>
+
+          <div class="flex-1 max-w-md">
+            <div class="relative">
+              <svg
+                class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <input
+                placeholder="Search..."
+                class="w-full pl-9 pr-3 py-1.5 text-sm bg-paper-100 border border-paper-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-400/30 focus:border-forest-400 transition-all"
+                readonly
+              />
+            </div>
+          </div>
+
+          <button
+            class="combo-panel px-2 py-1 text-xs font-medium text-forest-700 flex items-center gap-1"
+          >
+            <kbd class="text-[10px] bg-forest-100 px-1 rounded">⌘</kbd>
+            <span>K</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button class="w-8 h-8 rounded-lg hover:bg-paper-200 flex items-center justify-center">
+              <svg
+                class="w-4 h-4 text-gray-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 17h5l-1.405 1.405A2.032 2.032 0 0118 19a1.994 1.994 0 01-1.664-1.376A1.994 1.994 0 0118 17h1m-4 0H3m12 0a3 3 0 11-6 0m6 0a3 3 0 00-6 0m6 0H3m6 0H3"
+                />
+              </svg>
+            </button>
+            <div
+              class="w-8 h-8 rounded-full bg-gradient-to-br from-forest-300 to-forest-600 flex items-center justify-center text-white text-xs font-bold"
+            >
+              NP
+            </div>
+          </div>
+        </header>
+
+        <!-- Paper: Main content area -->
+        <main class="paper-content flex-1 overflow-auto p-6">
+          <div class="max-w-5xl mx-auto">
+            <!-- Page heading -->
+            <div class="mb-6">
+              <h1 class="text-2xl font-semibold text-[#1a1a1a]">Dashboard</h1>
+              <p class="text-sm text-gray-500 mt-1">Today's overview for Customer Success</p>
+            </div>
+
+            <!-- Paper cards row -->
+            <div class="grid grid-cols-3 gap-4 mb-6">
+              <div class="paper-card">
+                <div class="paper-card-body">
+                  <div class="text-xs text-gray-400 uppercase tracking-wide">Active Accounts</div>
+                  <div class="text-3xl font-semibold mt-1">24</div>
+                  <div class="text-xs text-forest-600 mt-1">↑ 3 this week</div>
+                </div>
+              </div>
+              <div class="paper-card">
+                <div class="paper-card-body">
+                  <div class="text-xs text-gray-400 uppercase tracking-wide">Open Tickets</div>
+                  <div class="text-3xl font-semibold mt-1">7</div>
+                  <div class="text-xs text-amber-600 mt-1">2 overdue</div>
+                </div>
+              </div>
+              <div class="paper-card">
+                <div class="paper-card-body">
+                  <div class="text-xs text-gray-400 uppercase tracking-wide">Health Score</div>
+                  <div class="text-3xl font-semibold mt-1">87%</div>
+                  <div class="text-xs text-forest-600 mt-1">↑ 5% from last month</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Paper card with table -->
+            <div class="paper-card mb-6">
+              <div class="paper-card-header flex items-center justify-between">
+                <span>Recent Activity</span>
+                <button class="text-xs text-forest-600 font-medium hover:underline">
+                  View all
+                </button>
+              </div>
+              <div class="paper-card-body">
+                <div class="space-y-3">
+                  <div class="flex items-center gap-3 py-2 border-b border-paper-100">
+                    <div class="w-2 h-2 rounded-full bg-forest-500"></div>
+                    <span class="text-sm flex-1">Contract renewal completed — Acme Corp</span>
+                    <span class="text-xs text-gray-400">2h ago</span>
+                  </div>
+                  <div class="flex items-center gap-3 py-2 border-b border-paper-100">
+                    <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+                    <span class="text-sm flex-1">Support ticket escalated — #48291</span>
+                    <span class="text-xs text-gray-400">4h ago</span>
+                  </div>
+                  <div class="flex items-center gap-3 py-2 border-b border-paper-100">
+                    <div class="w-2 h-2 rounded-full bg-blue-400"></div>
+                    <span class="text-sm flex-1">New intelligence signal: churn risk detected</span>
+                    <span class="text-xs text-gray-400">6h ago</span>
+                  </div>
+                  <div class="flex items-center gap-3 py-2">
+                    <div class="w-2 h-2 rounded-full bg-forest-500"></div>
+                    <span class="text-sm flex-1">Twin proposal approved — expansion plan</span>
+                    <span class="text-xs text-gray-400">12h ago</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
+
+      <!-- ═══════════════ COMBO (Twin panel) ═══════════════ -->
+      <aside
+        class="w-[340px] h-full flex flex-col shrink-0 border-l border-paper-300 bg-white/80 backdrop-blur-sm"
+      >
+        <!-- Combo header -->
+        <div class="h-14 flex items-center px-4 border-b border-paper-200 gap-2">
+          <div
+            class="w-7 h-7 rounded-lg bg-gradient-to-br from-forest-400 to-amber-500 flex items-center justify-center"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"
+              />
+            </svg>
+          </div>
+          <span class="text-sm font-semibold text-gray-800">Twin</span>
+          <span class="text-[10px] bg-forest-100 text-forest-700 px-1.5 rounded-full font-medium"
+            >3 proposals</span
+          >
+        </div>
+
+        <!-- Combo content -->
+        <div class="flex-1 overflow-auto p-4 space-y-3">
+          <div class="combo-card p-3">
+            <div class="flex items-start gap-3">
+              <div
+                class="w-8 h-8 rounded-full bg-forest-100 flex items-center justify-center shrink-0"
+              >
+                <svg
+                  class="w-4 h-4 text-forest-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-medium">Expand account</div>
+                <div class="text-xs text-gray-500 mt-1">
+                  Cross-sell opportunity detected in Acme Corp's engineering team
+                </div>
+                <div class="flex gap-2 mt-2">
+                  <button
+                    class="text-xs bg-forest-600 text-white px-2.5 py-1 rounded-md hover:bg-forest-700 transition-colors"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    class="text-xs border border-paper-300 px-2.5 py-1 rounded-md hover:bg-paper-200 transition-colors"
+                  >
+                    Review
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="combo-card p-3">
+            <div class="flex items-start gap-3">
+              <div
+                class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center shrink-0"
+              >
+                <svg
+                  class="w-4 h-4 text-amber-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-medium">Renewal at risk</div>
+                <div class="text-xs text-gray-500 mt-1">
+                  Globex Inc's contract expires in 14 days with no renewal activity
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combo chat input -->
+        <div class="p-4 border-t border-paper-200">
+          <div class="combo-panel flex items-center gap-2 px-3 py-2">
+            <input
+              placeholder="Ask your twin..."
+              class="flex-1 text-sm bg-transparent focus:outline-none"
+            />
+            <button
+              class="w-7 h-7 rounded-md bg-forest-600 text-white flex items-center justify-center"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 12h14M12 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
     </div>
-
-    <!-- Combo chat input -->
-    <div class="p-4 border-t border-paper-200">
-      <div class="combo-panel flex items-center gap-2 px-3 py-2">
-        <input placeholder="Ask your twin..." class="flex-1 text-sm bg-transparent focus:outline-none" />
-        <button class="w-7 h-7 rounded-md bg-forest-600 text-white flex items-center justify-center">
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </button>
-      </div>
-    </div>
-  </aside>
-
-</div>
-
-</body>
+  </body>
 </html>

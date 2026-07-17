@@ -105,10 +105,7 @@ export function buildWorkNavSections(
   projection: ProjectionResult,
   opts: BuildNavOptions = {}
 ): NavSection[] {
-  const {
-    includeSystem = true,
-    includeIntelligence = true,
-  } = opts;
+  const { includeSystem = true, includeIntelligence = true } = opts;
 
   const { modules, user } = projection;
   const sections: NavSection[] = [];
@@ -231,8 +228,7 @@ export function getCrossDeptVisibility(projection: ProjectionResult): CrossDeptV
 
   const deptModules = modules.filter(
     (m) =>
-      m.id.includes(user.department) ||
-      m.entityTypes.some((et) => et.startsWith(user.department))
+      m.id.includes(user.department) || m.entityTypes.some((et) => et.startsWith(user.department))
   );
 
   if (deptModules.length === 0) return [];

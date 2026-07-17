@@ -101,9 +101,7 @@ export class SpineSchemaGenerator {
   }
 
   private renderEntity(schema: ProviderEntitySchema, providerId: string): string {
-    const fields = schema.fields
-      .map((field) => `  ${field.name}: ${field.spineType};`)
-      .join("\n");
+    const fields = schema.fields.map((field) => `  ${field.name}: ${field.spineType};`).join("\n");
 
     return `/** Auto-generated from provider ${providerId}. */\nexport interface ${this.pascalCase(schema.entity)}Entity {\n${fields}\n}\n`;
   }

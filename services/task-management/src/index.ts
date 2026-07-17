@@ -56,7 +56,7 @@ export function buildApp(bindings: Bindings) {
       version: "1.0.0",
       description: "Task Registry — Hermes task management capability provider",
       capabilities: listCapabilities(),
-    }),
+    })
   );
 
   // ── MCP Pool invoke endpoint ────────────────────────────────────────────
@@ -107,7 +107,10 @@ export function buildApp(bindings: Bindings) {
   // Supports MCP protocol for direct AI tool calling (not Pool-based).
 
   app.post("/mcp", async (c) => {
-    const body = await c.req.json<{ method: string; params?: { name: string; arguments?: unknown } }>();
+    const body = await c.req.json<{
+      method: string;
+      params?: { name: string; arguments?: unknown };
+    }>();
     const { method, params } = body;
 
     if (method === "tools/list") {
@@ -131,7 +134,11 @@ export function buildApp(bindings: Bindings) {
           tenantId: "system",
           userId: "system",
         };
-        const result = await handler(store, (params?.arguments as Record<string, unknown>) || {}, ctx);
+        const result = await handler(
+          store,
+          (params?.arguments as Record<string, unknown>) || {},
+          ctx
+        );
         if (!result.success) {
           return c.json({ error: (result as { success: false; error: string }).error }, 400);
         }

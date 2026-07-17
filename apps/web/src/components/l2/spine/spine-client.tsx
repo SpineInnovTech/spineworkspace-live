@@ -459,7 +459,7 @@ export function SpineProvider({ children }: { children: ReactNode }) {
     async (params: { connectedApps: string[]; userName: string; role: string }) => {
       setInitializing(true);
       try {
-        const result = await initializeSpine(params) as any;
+        const result = (await initializeSpine(params)) as any;
         setReadiness(result.readiness);
         setInitialized(true);
         if (import.meta.env.DEV)

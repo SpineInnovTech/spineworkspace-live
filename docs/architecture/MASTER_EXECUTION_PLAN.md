@@ -6,18 +6,18 @@
 
 ## 10 Execution Phases
 
-| Phase | Name | Status |
-|---|---|---|
-| 1 | Foundation | ✅ |
-| 2 | Execution Fabric | ✅ |
-| 3 | Adaptive Spine | 🚧 Current |
-| 4 | Projection Engine | — |
-| 5 | Intelligence | — |
-| 6 | Governance | — |
-| 7 | Experience | — |
-| 8 | Solutions | — |
-| 9 | Platform Operations | — |
-| 10 | Ecosystem | — |
+| Phase | Name                | Status     |
+| ----- | ------------------- | ---------- |
+| 1     | Foundation          | ✅         |
+| 2     | Execution Fabric    | ✅         |
+| 3     | Adaptive Spine      | 🚧 Current |
+| 4     | Projection Engine   | —          |
+| 5     | Intelligence        | —          |
+| 6     | Governance          | —          |
+| 7     | Experience          | —          |
+| 8     | Solutions           | —          |
+| 9     | Platform Operations | —          |
+| 10    | Ecosystem           | —          |
 
 ---
 
@@ -46,6 +46,7 @@ Adaptive Spine, Identity, Security, Storage, Timeline, Relationship Graph, Proje
 ## Phase 3 — Adaptive Spine (Current)
 
 Canonical entities:
+
 - Tenant, Workspace, User, Provider, Application, Connection, Connector, Capability, Schema, Webhook, SyncJob, Entity, Timeline, Knowledge, Memory, Policy, Approval, Audit, Signal, Deployment
 
 Relationships, Timeline, and Provenance on every field.

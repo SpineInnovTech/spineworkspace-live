@@ -348,13 +348,13 @@ Identity (who) → Auth (trust) → Discovery (what can I do) → Connections (r
 
 ### 20.2 Conflicts this LOCKED diagram resolves
 
-| Open conflict             | v1.0 FINAL decision                                                              |
-| ------------------------- | -------------------------------------------------------------------------------- |
-| §14.1 Storage/runtime     | **100% Cloudflare** — D1, Durable Objects, KV, R2, Vectorize, AI Search, Queues. |
+| Open conflict             | v1.0 FINAL decision                                                                                                                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| §14.1 Storage/runtime     | **100% Cloudflare** — D1, Durable Objects, KV, R2, Vectorize, AI Search, Queues.                                                                                                                           |
 | §14.2 Auth model          | Internal: **API Keys (external) + JWT (internal)**. External identity + outbound connection authorization: **Descope is the canonical authority** (Clerk is out; Nango retained as dormant compatibility). |
-| §18.3 Integration Manager | Folded into **§5 Continuity Bridge**. Not a separate 4th service.                |
-| §18.4 One-auth vs Nango   | **Both:** "Connect Once" at the surface; **Descope is the canonical outbound authorization authority** behind it (Nango retained as dormant compatibility). |
-| §18.6 ADK vs Twin naming  | **ADK is now canonical** — it lives in §11 Capability Runtime.                   |
+| §18.3 Integration Manager | Folded into **§5 Continuity Bridge**. Not a separate 4th service.                                                                                                                                          |
+| §18.4 One-auth vs Nango   | **Both:** "Connect Once" at the surface; **Descope is the canonical outbound authorization authority** behind it (Nango retained as dormant compatibility).                                                |
+| §18.6 ADK vs Twin naming  | **ADK is now canonical** — it lives in §11 Capability Runtime.                                                                                                                                             |
 
 ### 20.3 Conflicts it does NOT resolve (or newly sharpens)
 

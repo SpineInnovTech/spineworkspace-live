@@ -28,28 +28,19 @@ export const AppsCreateSchema = z.object({
   callback_domain: z.string().optional(),
 });
 
-export async function handleAppsList(
-  adapter: ProviderAdapter,
-  args: unknown,
-) {
+export async function handleAppsList(adapter: ProviderAdapter, args: unknown) {
   const { provider_id: _pi } = AppsListSchema.parse(args);
   const apps = await adapter.listApps();
   return { apps };
 }
 
-export async function handleAppsGet(
-  adapter: ProviderAdapter,
-  args: unknown,
-) {
+export async function handleAppsGet(adapter: ProviderAdapter, args: unknown) {
   const { provider_id: _pid, app_id } = AppsGetSchema.parse(args);
   const app = await adapter.getApp(app_id);
   return { app };
 }
 
-export async function handleAppsCreate(
-  adapter: ProviderAdapter,
-  args: unknown,
-) {
+export async function handleAppsCreate(adapter: ProviderAdapter, args: unknown) {
   const input = AppsCreateSchema.parse(args);
   const app = await adapter.createApp({
     name: input.name,

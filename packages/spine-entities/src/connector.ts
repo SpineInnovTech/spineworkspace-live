@@ -51,12 +51,14 @@ export interface Connector {
 }
 
 /** Create a new Connector with defaults. */
-export function createConnector(overrides: Partial<Connector> & {
-  id: string;
-  name: string;
-  provider: string;
-  tenantId: string;
-}): Connector {
+export function createConnector(
+  overrides: Partial<Connector> & {
+    id: string;
+    name: string;
+    provider: string;
+    tenantId: string;
+  }
+): Connector {
   const now = new Date().toISOString();
   return {
     version: "1.0.0",

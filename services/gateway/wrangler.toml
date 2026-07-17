@@ -252,7 +252,7 @@ service = "integratewise-knowledge"
 
 [[services]]
 binding = "BFF"
-service = "integratewise-bff"
+service = "workflow"
 
 [[services]]
 binding = "L2"

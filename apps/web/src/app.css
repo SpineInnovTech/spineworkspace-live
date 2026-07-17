@@ -7,7 +7,7 @@
 body,
 #root {
   min-height: 100vh;
-  background: var(--iw-paper, #F7F6F2);
+  background: var(--iw-paper, #f7f6f2);
 }
 
 :root {
@@ -23,21 +23,21 @@ body,
    */
 
   /* Paper Base (Backgrounds) */
-  --iw-paper: #F7F6F2;
-  --iw-paper-warm: #F0EDE7;
-  --iw-paper-deep: #E4E0D6;
+  --iw-paper: #f7f6f2;
+  --iw-paper-warm: #f0ede7;
+  --iw-paper-deep: #e4e0d6;
 
   /* Ink (Texts) */
   --iw-ink: #0c0c0c;
 
   /* Forest Canvas (Sidebar, Navigation) */
-  --iw-forest: #1A1A1A;
-  --iw-forest-mid: #2A2826;
-  --iw-forest-bright: #5B814F;
+  --iw-forest: #1a1a1a;
+  --iw-forest-mid: #2a2826;
+  --iw-forest-bright: #5b814f;
 
   /* Forest Green — accent, not foundation */
-  --iw-accent: #5B814F;
-  --iw-accent-light: #7AA06F;
+  --iw-accent: #5b814f;
+  --iw-accent-light: #7aa06f;
 
   /* Gold (Complementary accent) */
   --iw-gold: #b8943f;
@@ -45,11 +45,11 @@ body,
   --iw-gold-pale: #f0e0b0;
 
   /* Neutrals & Accents */
-  --iw-slate: #2A2826;
-  --iw-slate-mid: #3A3835;
-  --iw-red: #D03131;
-  --iw-rule: #C8C3B8;
-  --iw-rule-light: #D8D4CA;
+  --iw-slate: #2a2826;
+  --iw-slate-mid: #3a3835;
+  --iw-red: #d03131;
+  --iw-rule: #c8c3b8;
+  --iw-rule-light: #d8d4ca;
 
   /* Aliases for backward compat (used across nav, charts, calendar, workbench) */
   --iw-blue: var(--iw-accent);

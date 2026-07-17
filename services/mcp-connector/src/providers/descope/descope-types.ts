@@ -12,11 +12,7 @@
  */
 
 /** Lifecycle of a Customer Zero outbound connection. */
-export type ConnectionLifecycle =
-  | "discovered"
-  | "authorized"
-  | "activated"
-  | "suspended";
+export type ConnectionLifecycle = "discovered" | "authorized" | "activated" | "suspended";
 
 /**
  * Input to connection resolution. The Capability Fabric supplies the

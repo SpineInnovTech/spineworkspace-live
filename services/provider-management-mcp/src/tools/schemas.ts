@@ -46,7 +46,7 @@ export function registerProviderSchemas(
   schemas: Array<{
     entity: string;
     fields: Array<{ name: string; spineType: string; providerType: string; required: boolean }>;
-  }>,
+  }>
 ) {
   for (const schema of schemas) {
     registerProviderSchema(providerId, schema);

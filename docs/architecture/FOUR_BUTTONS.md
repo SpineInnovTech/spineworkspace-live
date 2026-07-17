@@ -43,12 +43,14 @@ Twin: Observes the resulting Spine change; it does not write directly.
 ```
 
 **What it does:**
+
 - Submits the observation to the governed Pipeline
 - Records it in Spine as a TimelineEvent with entity links and provenance
 - Feeds the resulting canonical change into Twin observation
 - The Twin does not write truth directly
 
 **When to use:**
+
 - Capturing a meeting outcome
 - Recording a risk or decision
 - Logging an operational observation
@@ -67,12 +69,14 @@ Twin: Analyzes Spine context. Surfaces evidence.
 ```
 
 **What it does:**
+
 - Escalates the Twin from passive observation into Orient reasoning
 - Reads the current Workbench surface, current entity, related entities, and OODA state
 - Reads grounded Spine context, pipeline state/freshness, evidence, connected-system context, and organizational memory
 - Produces an evidence-backed recommendation; it never decides for the user
 
 **When to use:**
+
 - "What should I do next?"
 - "What are the risks here?"
 - "What did I miss in this meeting?"
@@ -91,12 +95,14 @@ Twin: Drafts email. Waits for approval.
 ```
 
 **What it does:**
+
 - Twin receives intent + context
 - Twin executes draft/proposal/analysis
 - Twin presents output for approval
 - Twin does NOT execute until approved
 
 **When to use:**
+
 - "Draft a follow-up email"
 - "Prepare a QBR deck"
 - "Create a risk report"
@@ -115,12 +121,14 @@ Twin: Sends email. Logs outcome. Updates Spine.
 ```
 
 **What it does:**
+
 - Governance validates the approval
 - Pipeline invokes the authorized capability against the connected system
 - Outcome is recorded and reconciled back through Spine
 - OODA loop completes
 
 **When to use:**
+
 - Approving an email draft
 - Approving a workflow automation
 - Approving a pipeline update
@@ -247,9 +255,9 @@ LOAD → NORMALIZE → STORE → THINK (Twin) → APPROVE → ACT → REPEAT
 interface RoleConfig {
   // ... existing fields
   buttons: {
-    storeInSpine: ButtonConfig;    // Always visible
-    askYourTwin: ButtonConfig;     // Always visible
-    assignYourTwin: ButtonConfig;  // Context-dependent
+    storeInSpine: ButtonConfig; // Always visible
+    askYourTwin: ButtonConfig; // Always visible
+    assignYourTwin: ButtonConfig; // Context-dependent
     approveTwinAction: ButtonConfig; // When Twin proposes
   };
 }

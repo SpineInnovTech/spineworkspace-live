@@ -21,6 +21,7 @@ Descope becomes the **single source of truth** for all inbound and outbound conn
 ## Architecture
 
 ### Current State (Inbound - Already Done)
+
 ```
 User Browser
     ↓ (login)
@@ -34,6 +35,7 @@ AppShell (WorkspaceShell)
 ### Desired State (All Connections Through Descope)
 
 #### Inbound Connections (Auth)
+
 ```
 User
     ↓ (login email/password or OAuth: Google, GitHub, Microsoft)
@@ -45,6 +47,7 @@ AppShell (WorkspaceShell + context)
 ```
 
 #### Outbound Connections (Integrations)
+
 ```
 User clicks "Connect Salesforce" (in Integrations Hub)
     ↓
@@ -71,9 +74,11 @@ Later, when executing capability requiring Salesforce:
 ## Components
 
 ### 1. Frontend: OAuth Callback Handler (Updated)
+
 **File**: `apps/web/src/components/connectivity/connectors/oauth-callback.tsx`
 
-**Current flow**: 
+**Current flow**:
+
 ```
 ?code=X&state=Y → connector.callback(provider, code, state)
               → Gateway POST /api/v1/connector/callback
@@ -81,6 +86,7 @@ Later, when executing capability requiring Salesforce:
 ```
 
 **New flow**:
+
 ```
 ?code=X&state=Y → connector.callback(provider, code, state)
               → Gateway POST /api/v1/descope/callback
@@ -91,27 +97,28 @@ Later, when executing capability requiring Salesforce:
 ```
 
 ### 2. Gateway: Descope Callback Handler (New)
+
 **File**: `services/gateway/src/descope-callback.ts` (to create)
 
 ```typescript
 export async function descopeCallback(req: Request, context: ContextEnvelope) {
   const { provider, code, state } = await req.json();
-  
+
   // Validate state (CSRF protection)
   const storedState = await context.kv.get(`oauth_state_${state}`);
   if (!storedState) throw new Error("Invalid state");
-  
+
   // Exchange code with Descope Outbound App for authorization
   const authResult = await descopeClient.authorizeOutboundApp({
-    provider,      // e.g., "salesforce"
-    code,          // OAuth code from provider
-    state,         // CSRF state
+    provider, // e.g., "salesforce"
+    code, // OAuth code from provider
+    state, // CSRF state
     projectId: context.env.DESCOPE_PROJECT_ID,
   });
-  
+
   // Descope stores credentials and returns authorizationRef
   const authorizationRef = authResult.authorizationRef; // e.g., "descope:salesforce:iw"
-  
+
   return json({
     success: true,
     authorizationRef,
@@ -122,9 +129,11 @@ export async function descopeCallback(req: Request, context: ContextEnvelope) {
 ```
 
 ### 3. Frontend: Integration Manager (Updated)
+
 **File**: `apps/web/src/components/connectivity/integrations-hub.tsx`
 
 **Change**: When OAuth callback succeeds, store authorizationRef in Spine:
+
 ```typescript
 const IntegrationConnection = {
   id: crypto.randomUUID(),
@@ -140,9 +149,11 @@ await spine.integrations.create(IntegrationConnection);
 ```
 
 ### 4. Capability Execution (Already Wired)
+
 **File**: `services/mcp-connector/src/providers/descope/descope-connection-resolver.ts`
 
 When executing a capability:
+
 ```typescript
 // Capability Fabric selects route:
 const route = capabilityFabric.select({
@@ -183,7 +194,9 @@ return result;
 ## Integration Points
 
 ### Descope Outbound Apps (To Create)
+
 In Descope console, create outbound connections for:
+
 - Salesforce (OAuth 2.0)
 - GitHub (OAuth 2.0)
 - Google Workspace (OAuth 2.0)
@@ -196,6 +209,7 @@ In Descope console, create outbound connections for:
 - Zapier (OAuth 2.0)
 
 Each outbound app maps to a provider in the authorizationRef:
+
 - `descope:salesforce:iw`
 - `descope:github:iw`
 - `descope:google:iw`
@@ -208,49 +222,53 @@ Each outbound app maps to a provider in the authorizationRef:
 - `descope:zapier:iw`
 
 ### Spine Schema (To Update)
+
 **File**: `apps/web/src/data/knowledge.ts`
 
 Add IntegrationConnection model:
+
 ```typescript
 export interface IntegrationConnection {
   id: string;
   tenant_id: string;
   user_id: string;
-  provider: string;  // "salesforce", "github", etc.
-  authorizationRef: string;  // "descope:salesforce:iw"
+  provider: string; // "salesforce", "github", etc.
+  authorizationRef: string; // "descope:salesforce:iw"
   status: "connected" | "disconnected" | "error" | "refreshing";
   lastSyncAt: Date;
   lastError?: string;
-  metadata?: Record<string, any>;  // provider-specific metadata
+  metadata?: Record<string, any>; // provider-specific metadata
   createdAt: Date;
   updatedAt: Date;
 }
 ```
 
 ### MCP Provider Integration
+
 **File**: `services/mcp-connector/src/providers/salesforce/index.ts` (example)
 
 Each provider receives credentials from Descope Adapter:
+
 ```typescript
 export async function execute(tool: SalesforceToolRequest, context: ExecutionContext) {
   const connection = await descopeResolver.resolve({
     authorizationRef: context.authorizationRef,
   });
-  
-  // connection.credentials now has: 
+
+  // connection.credentials now has:
   // - access_token (fresh, refreshed by Descope if needed)
   // - refresh_token
   // - token_type
   // - expires_at
   // - instance_url (Salesforce-specific)
-  
+
   const client = new SalesforceClient({
     instanceUrl: connection.credentials.instance_url,
     accessToken: connection.credentials.access_token,
   });
-  
+
   const result = await client[tool.operation](tool.inputs);
-  
+
   // Credentials are NOT stored; they're discarded after execution
   return result;
 }
@@ -261,6 +279,7 @@ export async function execute(tool: SalesforceToolRequest, context: ExecutionCon
 ## Security Model
 
 ### Token Storage Hierarchy
+
 ```
 ❌ NOT stored in IntegrateWise state (D1, Spine, cache, localStorage)
 ✅ Stored only in Descope backend (encrypted, managed)
@@ -269,6 +288,7 @@ export async function execute(tool: SalesforceToolRequest, context: ExecutionCon
 ```
 
 ### Credential Lifecycle
+
 ```
 1. User authorizes in Descope (OAuth consent screen)
 2. Descope stores credentials + refresh tokens (encrypted)
@@ -282,6 +302,7 @@ export async function execute(tool: SalesforceToolRequest, context: ExecutionCon
 ```
 
 ### RBAC & Governance
+
 ```
 User clicks "Connect Salesforce"
   ↓
@@ -300,29 +321,34 @@ Only users with INTEGRATION_USE can trigger capabilities using this connection
 ## Implementation Checklist
 
 ### Phase 1: Foundation (Week 1)
+
 - [ ] Create Descope Outbound Apps (Salesforce, GitHub, Google, HubSpot)
 - [ ] Add DESCOPE_OUTBOUND_APP_ID env variable to services/gateway
 - [ ] Implement descopeCallback handler in services/gateway/src/descope-callback.ts
 - [ ] Update services/gateway/wrangler.toml with outbound app secret
 
 ### Phase 2: Frontend Integration (Week 1)
+
 - [ ] Update oauth-callback.tsx to call /api/v1/descope/callback (not connector)
 - [ ] Remove token storage from OAuthCallbackPage
 - [ ] Update IntegrationsHub to store authorizationRef in Spine
 - [ ] Add IntegrationConnection model to knowledge.ts
 
 ### Phase 3: Spine Schema (Week 1)
+
 - [ ] Create IntegrationConnection table in D1
 - [ ] Add migrations for existing integrations (migrate to authorizationRef)
 - [ ] Update Spine client to fetch IntegrationConnections
 
 ### Phase 4: MCP Execution (Week 2)
+
 - [ ] Update DescopeConnectionResolver to handle all provider types
 - [ ] Add provider-specific handlers (Salesforce, GitHub, Google, etc.)
 - [ ] Update MCP tools to receive credentials from Descope Adapter
 - [ ] Remove credential storage from provider code
 
 ### Phase 5: Testing & Monitoring (Week 2)
+
 - [ ] Add integration tests (connect → execute → disconnect)
 - [ ] Monitor credential refresh rates + expiry handling
 - [ ] Alert on credential resolution failures
@@ -333,6 +359,7 @@ Only users with INTEGRATION_USE can trigger capabilities using this connection
 ## Testing Scenarios
 
 ### Test 1: OAuth Connect Flow
+
 ```
 1. User clicks "Connect Salesforce"
 2. Redirected to Descope OAuth consent
@@ -344,6 +371,7 @@ Only users with INTEGRATION_USE can trigger capabilities using this connection
 ```
 
 ### Test 2: Capability Execution
+
 ```
 1. User triggers "Export leads to Salesforce"
 2. Capability Fabric selects route with authorizationRef
@@ -354,6 +382,7 @@ Only users with INTEGRATION_USE can trigger capabilities using this connection
 ```
 
 ### Test 3: Token Refresh
+
 ```
 1. Execute capability with expired token
 2. Descope automatically refreshes token
@@ -362,6 +391,7 @@ Only users with INTEGRATION_USE can trigger capabilities using this connection
 ```
 
 ### Test 4: Credential Revocation
+
 ```
 1. User disconnects Salesforce in Descope
 2. MCP Adapter tries to resolve authorizationRef
@@ -381,7 +411,7 @@ Only users with INTEGRATION_USE can trigger capabilities using this connection
 ✅ **Scalable**: Add new providers by creating Descope Outbound App  
 ✅ **Governance enforced**: INTEGRATION_CONNECT and INTEGRATION_USE authorities  
 ✅ **Just-in-time execution**: Credentials fetched only when needed  
-✅ **Automatic token refresh**: No background job needed  
+✅ **Automatic token refresh**: No background job needed
 
 ---
 
@@ -399,4 +429,3 @@ Only users with INTEGRATION_USE can trigger capabilities using this connection
 - MCP Descope Adapter Tests: `services/mcp-connector/src/providers/descope/descope-adapter.test.ts`
 - Integration Manager: `apps/web/src/components/connectivity/integrations-hub.tsx`
 - Current OAuth Callback: `apps/web/src/components/connectivity/connectors/oauth-callback.tsx`
-

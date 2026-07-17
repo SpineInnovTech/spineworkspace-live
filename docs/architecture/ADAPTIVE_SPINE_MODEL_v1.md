@@ -22,31 +22,31 @@ The Spine has two tiers. **Platform entities** describe the machinery: who is
 connected to what, through which adapter, moving which shapes. **Operational
 entities** are tenant business data and what the platform has learned about it.
 
-| Domain | Tier | ID prefix | Owner service | Status |
-|---|---|---|---|---|
-| Tenant | platform | `ten` | Spine Service | model frozen, impl pending |
-| Workspace | platform | `wsp` | Spine Service | model frozen, impl pending |
-| User | platform | `usr` | Spine Service | model frozen, impl pending |
-| Provider | platform | `prv` | Provider Management MCP | model frozen, impl pending |
-| Application | platform | `app` | Provider Management MCP | model frozen, impl pending |
-| Connection | platform | `con` | Provider Management MCP | landed (`packages/spine-entities`) |
-| Connector | platform | `cnr` | Integration Management MCP | landed |
-| Capability | platform | `cap` | MCP Pool | landed |
-| SyncJob | platform | `syn` | Integration Management MCP | landed |
-| Webhook | platform | `wbk` | Integration Management MCP | landed |
-| Schema | platform | `sch` | Integration Management MCP | landed |
-| Environment | platform | `env` | Deployment MCP | model frozen, impl pending |
-| Release | platform | `rel` | Deployment MCP | model frozen, impl pending |
-| Deployment | platform | `dep` | Deployment MCP | model frozen, impl pending |
-| Entity | operational | `ent` | Entity Service | model frozen, impl pending |
-| TimelineEvent | operational | `evt` | Timeline Service | landed |
-| Memory | operational | `mem` | Memory Service | model frozen, impl pending |
-| Knowledge | operational | `knw` | Knowledge Service | model frozen, impl pending |
-| Policy | operational | `pol` | Governance MCP | model frozen, impl pending |
-| Approval | operational | `apr` | Governance MCP | model frozen, impl pending |
-| Audit | operational | `aud` | Governance MCP | model frozen, impl pending |
-| Signal | operational | `sig` | Intelligence MCP | model frozen, impl pending |
-| Intelligence | operational | `int` | Intelligence MCP | model frozen, impl pending |
+| Domain        | Tier        | ID prefix | Owner service              | Status                             |
+| ------------- | ----------- | --------- | -------------------------- | ---------------------------------- |
+| Tenant        | platform    | `ten`     | Spine Service              | model frozen, impl pending         |
+| Workspace     | platform    | `wsp`     | Spine Service              | model frozen, impl pending         |
+| User          | platform    | `usr`     | Spine Service              | model frozen, impl pending         |
+| Provider      | platform    | `prv`     | Provider Management MCP    | model frozen, impl pending         |
+| Application   | platform    | `app`     | Provider Management MCP    | model frozen, impl pending         |
+| Connection    | platform    | `con`     | Provider Management MCP    | landed (`packages/spine-entities`) |
+| Connector     | platform    | `cnr`     | Integration Management MCP | landed                             |
+| Capability    | platform    | `cap`     | MCP Pool                   | landed                             |
+| SyncJob       | platform    | `syn`     | Integration Management MCP | landed                             |
+| Webhook       | platform    | `wbk`     | Integration Management MCP | landed                             |
+| Schema        | platform    | `sch`     | Integration Management MCP | landed                             |
+| Environment   | platform    | `env`     | Deployment MCP             | model frozen, impl pending         |
+| Release       | platform    | `rel`     | Deployment MCP             | model frozen, impl pending         |
+| Deployment    | platform    | `dep`     | Deployment MCP             | model frozen, impl pending         |
+| Entity        | operational | `ent`     | Entity Service             | model frozen, impl pending         |
+| TimelineEvent | operational | `evt`     | Timeline Service           | landed                             |
+| Memory        | operational | `mem`     | Memory Service             | model frozen, impl pending         |
+| Knowledge     | operational | `knw`     | Knowledge Service          | model frozen, impl pending         |
+| Policy        | operational | `pol`     | Governance MCP             | model frozen, impl pending         |
+| Approval      | operational | `apr`     | Governance MCP             | model frozen, impl pending         |
+| Audit         | operational | `aud`     | Governance MCP             | model frozen, impl pending         |
+| Signal        | operational | `sig`     | Intelligence MCP           | model frozen, impl pending         |
+| Intelligence  | operational | `int`     | Intelligence MCP           | model frozen, impl pending         |
 
 `Entity` is the canonical business object (account, contact, deal, ticket,
 project, invoice, vendor, …). Its `entityType` vocabulary is the existing
@@ -82,7 +82,7 @@ no client changes.
 detected condition on an entity (renewal_risk, sla_breach, deal_stalled —
 the existing `signalTypes` vocabulary in `spine-schema.ts`): high-volume,
 short-lived, always tied to a subject entity. **Intelligence** is a derived
-artifact (prediction, recommendation, score, forecast) computed *from* signals,
+artifact (prediction, recommendation, score, forecast) computed _from_ signals,
 timeline, and memory: lower-volume, longer-lived, versioned.
 
 ### 1.1 Common record envelope
@@ -92,18 +92,18 @@ extend it; nothing replaces it.
 
 ```ts
 interface SpineRecord {
-  id: string;              // §3 — prefixed ULID, immutable
-  tenantId: string;        // §2 — isolation wall; only Tenant itself omits this
-  workspaceId?: string;    // present when the record is workspace-scoped
-  status: string;          // §4 — value from the domain's state machine
-  version: number;         // §5 — record version, optimistic concurrency
-  schemaVersion: string;   // §5 — contract version of the domain, semver
-  dataClass: "public" | "internal" | "confidential" | "pii";  // §8
-  provenance: Provenance;  // §7 — mandatory on every write
-  createdAt: string;       // ISO-8601 UTC
-  updatedAt: string;       // ISO-8601 UTC
-  archivedAt?: string;     // set if and only if status is archival/terminal
-  metadata: Record<string, unknown>;  // free-form, never load-bearing
+  id: string; // §3 — prefixed ULID, immutable
+  tenantId: string; // §2 — isolation wall; only Tenant itself omits this
+  workspaceId?: string; // present when the record is workspace-scoped
+  status: string; // §4 — value from the domain's state machine
+  version: number; // §5 — record version, optimistic concurrency
+  schemaVersion: string; // §5 — contract version of the domain, semver
+  dataClass: "public" | "internal" | "confidential" | "pii"; // §8
+  provenance: Provenance; // §7 — mandatory on every write
+  createdAt: string; // ISO-8601 UTC
+  updatedAt: string; // ISO-8601 UTC
+  archivedAt?: string; // set if and only if status is archival/terminal
+  metadata: Record<string, unknown>; // free-form, never load-bearing
 }
 ```
 
@@ -215,11 +215,11 @@ through the Governance MCP, and always leave an Audit record. No service issues
 
 Three planes, none optional:
 
-| Plane | Field | Semantics |
-|---|---|---|
-| Record | `version` (int) | +1 on every mutation; optimistic concurrency — writes carry expected version, mismatch rejects |
-| Contract | `schemaVersion` (semver) | version of the domain's shape the record was written under |
-| Model | `spine-model/1.0.0` | this document; the whole vocabulary |
+| Plane    | Field                    | Semantics                                                                                      |
+| -------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Record   | `version` (int)          | +1 on every mutation; optimistic concurrency — writes carry expected version, mismatch rejects |
+| Contract | `schemaVersion` (semver) | version of the domain's shape the record was written under                                     |
+| Model    | `spine-model/1.0.0`      | this document; the whole vocabulary                                                            |
 
 Evolution rules: adding optional fields or new entity domains = **minor**;
 removing, renaming, or changing the semantics of a field, or changing a state
@@ -237,18 +237,18 @@ It is written by services, never by clients, and never updated or deleted
 
 ```ts
 interface TimelineEvent {
-  id: string;              // evt_<ulid> — recording order
+  id: string; // evt_<ulid> — recording order
   tenantId: string;
-  eventType: string;       // "{domain}.{action}": connection.authorized,
-                           // sync.completed, entity.merged, memory.promoted…
+  eventType: string; // "{domain}.{action}": connection.authorized,
+  // sync.completed, entity.merged, memory.promoted…
   subject: { entityType: string; entityId: string };
-  occurredAt: string;      // when it happened in the world
-  recordedAt: string;      // when the spine recorded it
-  actor: Actor;            // §7
-  provenance: Provenance;  // §7
-  payload: Record<string, unknown>;   // domain summary / field diff
-  correlationId?: string;  // groups one logical operation across services
-  causationId?: string;    // the event that caused this one
+  occurredAt: string; // when it happened in the world
+  recordedAt: string; // when the spine recorded it
+  actor: Actor; // §7
+  provenance: Provenance; // §7
+  payload: Record<string, unknown>; // domain summary / field diff
+  correlationId?: string; // groups one logical operation across services
+  causationId?: string; // the event that caused this one
   schemaVersion: string;
 }
 ```
@@ -271,17 +271,17 @@ Service rejects writes without it.
 ```ts
 interface Actor {
   type: "user" | "agent" | "system";
-  id: string;              // usr_… | agent id | service name
+  id: string; // usr_… | agent id | service name
 }
 
 interface Provenance {
-  sourceSystem: string;    // provider key ("hubspot", "descope") or "internal"
-  sourceId?: string;       // id in the source system, if externally sourced
-  capabilityId?: string;   // cap_… that performed the write
-  syncJobId?: string;      // syn_… when written by a sync run
-  webhookId?: string;      // wbk_… when written by an event delivery
+  sourceSystem: string; // provider key ("hubspot", "descope") or "internal"
+  sourceId?: string; // id in the source system, if externally sourced
+  capabilityId?: string; // cap_… that performed the write
+  syncJobId?: string; // syn_… when written by a sync run
+  webhookId?: string; // wbk_… when written by an event delivery
   trustLevel: "source_of_record" | "user_asserted" | "model_inferred";
-  evidenceRefs: string[];  // evidence ids supporting the write
+  evidenceRefs: string[]; // evidence ids supporting the write
 }
 ```
 
@@ -326,13 +326,13 @@ who is asking.
 
 ## 9. Core services
 
-| Service | Owns | Writes |
-|---|---|---|
-| Spine Service | envelope enforcement, CRUD, projections | all platform domains |
-| Entity Service | canonical Entity, source-identity upsert, merge | Entity |
-| Timeline Service | append-only event log | TimelineEvent |
-| Memory Service | proposal → governance → promotion | Memory |
-| Knowledge Service | documents, graph, search | Knowledge |
+| Service           | Owns                                            | Writes               |
+| ----------------- | ----------------------------------------------- | -------------------- |
+| Spine Service     | envelope enforcement, CRUD, projections         | all platform domains |
+| Entity Service    | canonical Entity, source-identity upsert, merge | Entity               |
+| Timeline Service  | append-only event log                           | TimelineEvent        |
+| Memory Service    | proposal → governance → promotion               | Memory               |
+| Knowledge Service | documents, graph, search                        | Knowledge            |
 
 All five enforce: tenant wall (§2), envelope (§1.1), provenance (§7),
 one-event-per-transition (§4.1), projection-only reads (§8).
@@ -343,14 +343,14 @@ MCPs never write to spine storage directly — all access goes through the Spine
 SDK, the single typed client over the services above. Frozen surface:
 
 ```ts
-spine.create(domain, record)        // envelope + provenance enforced
-spine.update(domain, id, patch, expectedVersion)
-spine.archive(domain, id)           // soft delete only (§4.2)
-spine.get(domain, id, projection)
-spine.search(domain, filter, projection)
-spine.timeline(subject, range)      // read the event log
-spine.relationships(id)             // resolve reference edges
-spine.events.emit(event)            // service-side only
+spine.create(domain, record); // envelope + provenance enforced
+spine.update(domain, id, patch, expectedVersion);
+spine.archive(domain, id); // soft delete only (§4.2)
+spine.get(domain, id, projection);
+spine.search(domain, filter, projection);
+spine.timeline(subject, range); // read the event log
+spine.relationships(id); // resolve reference edges
+spine.events.emit(event); // service-side only
 ```
 
 The SDK is the conformance boundary: everything in §11 is enforced inside it,
@@ -364,18 +364,18 @@ Frozen implementation sequence. Within P0, entity contracts land in the order
 Connection → Connector → Capability → SyncJob → Webhook → Schema — each with
 its projections and timeline events before the next begins.
 
-| Priority | Deliverable | Outcome |
-|---|---|---|
-| P0 | Freeze Adaptive Spine schema (this document) | Stable platform contracts |
-| P1 | Spine SDK (§9.1) | Unified read/write API |
-| P2 | Timeline Engine (§6) | Immutable event history |
-| P3 | Relationship Graph (§2) | Canonical links between entities |
-| P4 | Entity360 | Unified operational view |
-| P5 | Projection Registry (§8) | Schema-driven UI |
-| P6 | Adaptive Workbench Runtime | Runtime-generated workbenches |
-| P7 | Governance MCP | Policy and approval engine |
-| P8 | Knowledge & Memory | Organizational intelligence |
-| P9 | Hermes Runtime | Autonomous orchestration |
+| Priority | Deliverable                                  | Outcome                          |
+| -------- | -------------------------------------------- | -------------------------------- |
+| P0       | Freeze Adaptive Spine schema (this document) | Stable platform contracts        |
+| P1       | Spine SDK (§9.1)                             | Unified read/write API           |
+| P2       | Timeline Engine (§6)                         | Immutable event history          |
+| P3       | Relationship Graph (§2)                      | Canonical links between entities |
+| P4       | Entity360                                    | Unified operational view         |
+| P5       | Projection Registry (§8)                     | Schema-driven UI                 |
+| P6       | Adaptive Workbench Runtime                   | Runtime-generated workbenches    |
+| P7       | Governance MCP                               | Policy and approval engine       |
+| P8       | Knowledge & Memory                           | Organizational intelligence      |
+| P9       | Hermes Runtime                               | Autonomous orchestration         |
 
 Entity360 (P4) composes; it must not precede what it composes (P0–P3).
 Governance (P7) consumes Spine entities; it owns no parallel state.
@@ -410,10 +410,10 @@ event per §6.
 
 ## 12. Document timeline
 
-| Date | Change | Model version |
-|---|---|---|
-| 2026-07-17 | Initial freeze | `spine-model/1.0.0` |
-| 2026-07-17 | Add Signal domain; Spine SDK surface (§9.1); replace build order with P0–P9 backlog + foundation-complete definition | `spine-model/1.1.0` |
+| Date       | Change                                                                                                                               | Model version       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| 2026-07-17 | Initial freeze                                                                                                                       | `spine-model/1.0.0` |
+| 2026-07-17 | Add Signal domain; Spine SDK surface (§9.1); replace build order with P0–P9 backlog + foundation-complete definition                 | `spine-model/1.1.0` |
 | 2026-07-17 | Add Deployment, Environment, Release domains (platform-operator tenant scope; secrets never stored); Deployment MCP slotted after P1 | `spine-model/1.2.0` |
-| 2026-07-17 | Add Application domain (Connection → Application → Provider chain); field-level provenance for multi-source Entities | `spine-model/1.3.0` |
-| 2026-07-17 | Doctrine: coding agents are deployment clients (deployments.* only; credentials live with the Deployment MCP) | `spine-model/1.3.1` |
+| 2026-07-17 | Add Application domain (Connection → Application → Provider chain); field-level provenance for multi-source Entities                 | `spine-model/1.3.0` |
+| 2026-07-17 | Doctrine: coding agents are deployment clients (deployments.\* only; credentials live with the Deployment MCP)                       | `spine-model/1.3.1` |

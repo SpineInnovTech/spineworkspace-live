@@ -1,6 +1,6 @@
 {
-  "buildCommand": "pnpm --filter live build",
+  "buildCommand": "pnpm --filter @integratewise/web build",
   "installCommand": "pnpm install --frozen-lockfile",
-  "outputDirectory": "apps/live/.next",
-  "framework": "nextjs"
+  "outputDirectory": "apps/web/dist",
+  "framework": "vite"
 }

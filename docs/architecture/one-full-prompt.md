@@ -551,16 +551,16 @@ curl https://api.integratewise.ai/api/v1/discovery -H "Authorization: Bearer $JW
 
 ## 16. What NOT to Build
 
-| Do NOT Build                             | Why                                             | Where It Goes Instead        |
-| ---------------------------------------- | ----------------------------------------------- | ---------------------------- |
-| Marketing pages (landing, pricing, blog) | Bloats app, slows deploy                        | Webflow (`integratewise.ai`) |
-| Marketplace UI                           | We list in THEIR marketplaces (ChatGPT, Claude) | Not our app                  |
-| Partner portal                           | Not needed for CZ                               | Future, not now              |
-| Per-app OAuth flows                      | Nango handles this                              | `services/connector/`        |
-| Frontend → direct DB calls               | Violates architecture                           | Always through Gateway SDK   |
-| Clerk / Stack Auth                      | Auth root thrashing                             | Gateway JWT (internal) + Descope (canonical external identity + outbound authorization authority); Nango dormant compatibility |
-| Next.js migration                        | Already on Vite                                 | Vite is canonical            |
-| 12 department lenses                     | Canon locks 8                                   | Merge 12 → 8                 |
+| Do NOT Build                             | Why                                             | Where It Goes Instead                                                                                                          |
+| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Marketing pages (landing, pricing, blog) | Bloats app, slows deploy                        | Webflow (`integratewise.ai`)                                                                                                   |
+| Marketplace UI                           | We list in THEIR marketplaces (ChatGPT, Claude) | Not our app                                                                                                                    |
+| Partner portal                           | Not needed for CZ                               | Future, not now                                                                                                                |
+| Per-app OAuth flows                      | Nango handles this                              | `services/connector/`                                                                                                          |
+| Frontend → direct DB calls               | Violates architecture                           | Always through Gateway SDK                                                                                                     |
+| Clerk / Stack Auth                       | Auth root thrashing                             | Gateway JWT (internal) + Descope (canonical external identity + outbound authorization authority); Nango dormant compatibility |
+| Next.js migration                        | Already on Vite                                 | Vite is canonical                                                                                                              |
+| 12 department lenses                     | Canon locks 8                                   | Merge 12 → 8                                                                                                                   |
 
 ---
 

@@ -44,14 +44,16 @@ export interface WebhookStatistics {
 }
 
 /** Create a new Webhook with defaults. */
-export function createWebhook(overrides: Partial<Webhook> & {
-  id: string;
-  connectorId: string;
-  provider: string;
-  eventType: string;
-  endpoint: string;
-  tenantId: string;
-}): Webhook {
+export function createWebhook(
+  overrides: Partial<Webhook> & {
+    id: string;
+    connectorId: string;
+    provider: string;
+    eventType: string;
+    endpoint: string;
+    tenantId: string;
+  }
+): Webhook {
   return {
     status: "active",
     secret: null,

@@ -38,16 +38,16 @@ Owner: Founder
 
 Legal Identity
 
-* Company Name: IntegrateWise LLP
-* Headquarters: Bengaluru, India
+- Company Name: IntegrateWise LLP
+- Headquarters: Bengaluru, India
 
 Category
 
 IntegrateWise operates in a category that combines:
 
-* Knowledge Workspace
-* Cognitive Operating System
-* AI-governed work platform
+- Knowledge Workspace
+- Cognitive Operating System
+- AI-governed work platform
 
 Core Positioning
 
@@ -59,20 +59,20 @@ IntegrateWise is building infrastructure for a future in which AI is not an isol
 
 The company is not building:
 
-* just another dashboard
-* just another AI assistant
-* just another integration layer
-* just another workflow automation tool
+- just another dashboard
+- just another AI assistant
+- just another integration layer
+- just another workflow automation tool
 
 It is building a knowledge workspace where the Spine serves as the single source of truth and AI operates on that context — thinking, proposing, and learning while every action remains under human approval.
 
 Product Essence
 
-* Knowledge Workspace — the place where work happens
-* Spine (SSOT) — the unified intelligence layer connecting tools, context, and decisions
-* AI Context Engine — AI that reasons over Spine context instead of generic prompts
-* Approval Governance — every AI-initiated action passes through human-controlled checkpoints
-* Workspace Layers — structured layers for knowledge management, task orchestration, and cross-tool integration
+- Knowledge Workspace — the place where work happens
+- Spine (SSOT) — the unified intelligence layer connecting tools, context, and decisions
+- AI Context Engine — AI that reasons over Spine context instead of generic prompts
+- Approval Governance — every AI-initiated action passes through human-controlled checkpoints
+- Workspace Layers — structured layers for knowledge management, task orchestration, and cross-tool integration
 
 ---
 
@@ -162,11 +162,11 @@ What customers buy
 
 Customers buy a system that:
 
-* connects existing tools without migration
-* normalizes data into one Adaptive Spine
-* renders role-specific work environments
-* adds contextual intelligence over live business truth
-* keeps execution approval-first and governed
+- connects existing tools without migration
+- normalizes data into one Adaptive Spine
+- renders role-specific work environments
+- adds contextual intelligence over live business truth
+- keeps execution approval-first and governed
 
 Expansion model
 
@@ -183,20 +183,20 @@ Revenue logic
 
 The business supports tiered commercial growth:
 
-* Starter — one CS or RevOps team
-* Growth — multi-department GTM stack
-* Enterprise — org-wide intelligence across up to 12 departments
+- Starter — one CS or RevOps team
+- Growth — multi-department GTM stack
+- Enterprise — org-wide intelligence across up to 12 departments
 
 Packaging logic
 
 Every plan should reinforce that the value is not only in individual features, but in the combined loop:
 
-* Adaptive Spine SSOT
-* 8-stage normalized pipeline
-* HITL approval queue and audit trail
-* Entity 360
-* AI signal intelligence
-* evidence-cited proposals
+- Adaptive Spine SSOT
+- 8-stage normalized pipeline
+- HITL approval queue and audit trail
+- Entity 360
+- AI signal intelligence
+- evidence-cited proposals
 
 Business moat
 
@@ -214,26 +214,26 @@ Strategic Priorities
 
 Own and repeat the language of the category consistently:
 
-* Knowledge Workspace
-* Adaptive Spine
-* AI thinks in context
-* approval-first execution
+- Knowledge Workspace
+- Adaptive Spine
+- AI thinks in context
+- approval-first execution
 
-6.2 Complete and harden the core platform
+  6.2 Complete and harden the core platform
 
 The platform must be robust across:
 
-* onboarding
-* connector auth
-* data loading
-* normalization
-* Spine truth
-* workspace rendering
-* Entity 360
-* Think / Govern / HITL / Act
-* re-ingestion
+- onboarding
+- connector auth
+- data loading
+- normalization
+- Spine truth
+- workspace rendering
+- Entity 360
+- Think / Govern / HITL / Act
+- re-ingestion
 
-6.3 Make the Spine unmistakably valuable
+  6.3 Make the Spine unmistakably valuable
 
 The Spine must not remain an abstract architectural term. It must be experienced by customers as the reason the product works better than disconnected tools.
 
@@ -253,10 +253,10 @@ Every additional team added to the Spine should make the whole system more valua
 
 The company must avoid slipping into being described as:
 
-* a dashboard company
-* an AI assistant company
-* an integration company
-* a data platform company
+- a dashboard company
+- an AI assistant company
+- an integration company
+- a data platform company
 
 The product is a workspace over the Spine.
 
@@ -288,20 +288,20 @@ AI adoption is accelerating, but much of it is shallow, isolated, and weakly gov
 
 Resulting operational drag
 
-* lost time due to switching between tools and rebuilding context
-* lower quality decisions because evidence is scattered
-* delayed action because insights are disconnected from workflows
-* risk exposure from ungoverned automation and poor traceability
-* reduced trust in dashboards and AI systems
+- lost time due to switching between tools and rebuilding context
+- lower quality decisions because evidence is scattered
+- delayed action because insights are disconnected from workflows
+- risk exposure from ungoverned automation and poor traceability
+- reduced trust in dashboards and AI systems
 
 Why IntegrateWise is well positioned
 
 IntegrateWise addresses this by introducing a new architectural layer for work itself:
 
-* a connected workspace
-* a structured truth layer in the Adaptive Spine
-* contextual intelligence
-* governed execution
+- a connected workspace
+- a structured truth layer in the Adaptive Spine
+- contextual intelligence
+- governed execution
 
 Horizontal relevance
 
@@ -309,16 +309,16 @@ The platform is intentionally adaptable across departments and industries becaus
 
 Relevant sectors include:
 
-* software and SaaS
-* professional services
-* healthcare
-* education
-* manufacturing
-* retail and commerce
-* financial services
-* logistics and operations-heavy businesses
-* media and information-rich organisations
-* public sector and regulated environments
+- software and SaaS
+- professional services
+- healthcare
+- education
+- manufacturing
+- retail and commerce
+- financial services
+- logistics and operations-heavy businesses
+- media and information-rich organisations
+- public sector and regulated environments
 
 Why timing matters
 
@@ -336,19 +336,19 @@ Start where tool fragmentation is painful, context is expensive, and AI without 
 
 Initial target teams
 
-* Customer Success
-* RevOps
-* MarketingOps
-* Founder / Executive visibility
+- Customer Success
+- RevOps
+- MarketingOps
+- Founder / Executive visibility
 
 Positioning logic
 
 IntegrateWise should be positioned as:
 
-* not another dashboard
-* not another AI chatbot
-* not another integration layer
-* a new operating layer for work
+- not another dashboard
+- not another AI chatbot
+- not another integration layer
+- a new operating layer for work
 
 Primary GTM promise
 
@@ -382,57 +382,57 @@ Messaging architecture
 
 Brand foundation
 
-* Tagline: AI Thinks in Context. Actions Wait for Humans.
-* One-liner: IntegrateWise is a Knowledge Workspace where your full tech stack connects into one Adaptive Spine, AI surfaces what matters, and nothing executes without your approval.
-* Category: Adaptive Signal Intelligence Workspace
-* Philosophy: Context before Intelligence. Governance before Execution.
-* Proof point: Built by a 13-year MuleSoft architect who saved an $8M account that no tool had flagged as at risk.
+- Tagline: AI Thinks in Context. Actions Wait for Humans.
+- One-liner: IntegrateWise is a Knowledge Workspace where your full tech stack connects into one Adaptive Spine, AI surfaces what matters, and nothing executes without your approval.
+- Category: Adaptive Signal Intelligence Workspace
+- Philosophy: Context before Intelligence. Governance before Execution.
+- Proof point: Built by a 13-year MuleSoft architect who saved an $8M account that no tool had flagged as at risk.
 
 Page-level GTM structure
 
 Homepage
 
-* Hero: “Your tools have all the answers. They just never talk to each other.”
-* Problem: tool sprawl, GenAI Divide, CS Paradox
-* Solution: Adaptive Spine
-* 5-step flow: Connect → Normalize → Think → Approve → Act
-* Proof: $8M story, 18% churn reduction, 60-second sync
+- Hero: “Your tools have all the answers. They just never talk to each other.”
+- Problem: tool sprawl, GenAI Divide, CS Paradox
+- Solution: Adaptive Spine
+- 5-step flow: Connect → Normalize → Think → Approve → Act
+- Proof: $8M story, 18% churn reduction, 60-second sync
 
 Platform page
 
-* The Adaptive Spine
-* 4-layer stack
-* 8-stage pipeline
-* Flow A / B / C
-* “If it’s not in the Spine, it’s not in the system.”
+- The Adaptive Spine
+- 4-layer stack
+- 8-stage pipeline
+- Flow A / B / C
+- “If it’s not in the Spine, it’s not in the system.”
 
 Who It’s For
 
-* Customer Success
-* RevOps
-* MarketingOps
-* Founders / CEOs
+- Customer Success
+- RevOps
+- MarketingOps
+- Founders / CEOs
 
 Use Cases
 
-* Account Health & Churn Prevention
-* Revenue Operations Intelligence
-* Marketing Attribution & Campaign ROI
-* Customer Onboarding & Time-to-Value
+- Account Health & Churn Prevention
+- Revenue Operations Intelligence
+- Marketing Attribution & Campaign ROI
+- Customer Onboarding & Time-to-Value
 
 Integrations
 
-* 50+ connectors
-* OAuth where available
-* API-key for others
-* first sync in 60 seconds
-* full depth in 24 hours
+- 50+ connectors
+- OAuth where available
+- API-key for others
+- first sync in 60 seconds
+- full depth in 24 hours
 
 Pricing
 
-* Start with one team
-* grow to whole organisation
-* all plans include the Spine, HITL, Entity 360, and signal intelligence
+- Start with one team
+- grow to whole organisation
+- all plans include the Spine, HITL, Entity 360, and signal intelligence
 
 Sales sequencing
 
@@ -440,16 +440,16 @@ First demo
 
 Lead with:
 
-* Account 360
-* Proactive Signal Engine
-* HITL approval dashboard
-* the $8M story
+- Account 360
+- Proactive Signal Engine
+- HITL approval dashboard
+- the $8M story
 
 Discovery questions
 
-* How long does QBR prep take per CSM?
-* When did you last learn about a churn risk too late?
-* How many tools does your team touch each day?
+- How long does QBR prep take per CSM?
+- When did you last learn about a churn risk too late?
+- How many tools does your team touch each day?
 
 Expansion motion
 

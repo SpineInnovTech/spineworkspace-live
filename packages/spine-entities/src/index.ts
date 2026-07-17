@@ -7,49 +7,23 @@
  */
 
 // ── Entities ──
-export type {
-  Connection,
-  ConnectionHealth,
-  ConnectionStatus,
-} from "./connection";
+export type { Connection, ConnectionHealth, ConnectionStatus } from "./connection";
 export { createConnection } from "./connection";
 
-export type {
-  Connector,
-  ConnectorCapability,
-  ConnectorStatus,
-} from "./connector";
+export type { Connector, ConnectorCapability, ConnectorStatus } from "./connector";
 export { createConnector } from "./connector";
 
-export type {
-  SyncJob,
-  SyncJobStatus,
-  SyncMode,
-  SyncError,
-  SyncMetrics,
-} from "./sync-job";
+export type { SyncJob, SyncJobStatus, SyncMode, SyncError, SyncMetrics } from "./sync-job";
 export { createSyncJob } from "./sync-job";
 
-export type {
-  Webhook,
-  WebhookStatus,
-  WebhookStatistics,
-} from "./webhook";
+export type { Webhook, WebhookStatus, WebhookStatistics } from "./webhook";
 export { createWebhook } from "./webhook";
 
-export type {
-  Schema,
-} from "./schema";
+export type { Schema } from "./schema";
 export { createSchema } from "./schema";
 
-export type {
-  Capability,
-  CapabilityPolicy,
-} from "./capability";
+export type { Capability, CapabilityPolicy } from "./capability";
 export { createCapability } from "./capability";
 
-export type {
-  TimelineEvent,
-  TimelineEventCategory,
-} from "./timeline";
+export type { TimelineEvent, TimelineEventCategory } from "./timeline";
 export { createTimelineEvent } from "./timeline";

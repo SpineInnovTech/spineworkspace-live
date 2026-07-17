@@ -23,26 +23,17 @@ export const OAuthStatusSchema = z.object({
   connection_id: z.string().min(1),
 });
 
-export async function handleOAuthStart(
-  adapter: ProviderAdapter,
-  args: unknown,
-) {
+export async function handleOAuthStart(adapter: ProviderAdapter, args: unknown) {
   const { app_id, redirect_uri } = OAuthStartSchema.parse(args);
   return adapter.startOAuth(app_id, redirect_uri);
 }
 
-export async function handleOAuthCallback(
-  adapter: ProviderAdapter,
-  args: unknown,
-) {
+export async function handleOAuthCallback(adapter: ProviderAdapter, args: unknown) {
   const { state, code } = OAuthCallbackSchema.parse(args);
   return adapter.completeOAuth(state, code);
 }
 
-export async function handleOAuthStatus(
-  adapter: ProviderAdapter,
-  args: unknown,
-) {
+export async function handleOAuthStatus(adapter: ProviderAdapter, args: unknown) {
   const { connection_id } = OAuthStatusSchema.parse(args);
   return adapter.oAuthStatus(connection_id);
 }

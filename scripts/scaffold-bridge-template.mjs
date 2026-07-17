@@ -1,11 +1,11 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const TARGET_DIR = path.resolve(__dirname, '..', 'integratewise-continuity-bridge');
+const TARGET_DIR = path.resolve(__dirname, "..", "integratewise-continuity-bridge");
 
 console.log(`🚀 Scaffolding IntegrateWise Continuity Bridge Template at: ${TARGET_DIR}`);
 
@@ -13,61 +13,87 @@ console.log(`🚀 Scaffolding IntegrateWise Continuity Bridge Template at: ${TAR
 function write(filePath, content) {
   const fullPath = path.join(TARGET_DIR, filePath);
   fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-  fs.writeFileSync(fullPath, content.trim() + '\n', 'utf-8');
+  fs.writeFileSync(fullPath, content.trim() + "\n", "utf-8");
   console.log(`  📝 Created: ${filePath}`);
 }
 
 // Write Workspace files
-write('pnpm-workspace.yaml', `
+write(
+  "pnpm-workspace.yaml",
+  `
 packages:
   - 'apps/*'
   - 'packages/*'
   - 'services/*'
-`);
+`
+);
 
-write('package.json', JSON.stringify({
-  name: "integratewise-continuity-bridge-template",
-  version: "1.0.0",
-  private: true,
-  scripts: {
-    build: "turbo build",
-    dev: "turbo dev",
-    lint: "turbo lint",
-    test: "turbo test",
-    typecheck: "turbo typecheck"
-  },
-  devDependencies: {
-    prettier: "^3.4.2",
-    turbo: "^2.0.0",
-    typescript: "^5.3.3"
-  },
-  packageManager: "pnpm@9.0.0"
-}, null, 2));
+write(
+  "package.json",
+  JSON.stringify(
+    {
+      name: "integratewise-continuity-bridge-template",
+      version: "1.0.0",
+      private: true,
+      scripts: {
+        build: "turbo build",
+        dev: "turbo dev",
+        lint: "turbo lint",
+        test: "turbo test",
+        typecheck: "turbo typecheck",
+      },
+      devDependencies: {
+        prettier: "^3.4.2",
+        turbo: "^2.0.0",
+        typescript: "^5.3.3",
+      },
+      packageManager: "pnpm@9.0.0",
+    },
+    null,
+    2
+  )
+);
 
-write('tsconfig.json', JSON.stringify({
-  compilerOptions: {
-    target: "ES2022",
-    module: "NodeNext",
-    moduleResolution: "NodeNext",
-    esModuleInterop: true,
-    strict: true,
-    skipLibCheck: true,
-    declaration: true,
-    declarationMap: true,
-    sourceMap: true
-  }
-}, null, 2));
+write(
+  "tsconfig.json",
+  JSON.stringify(
+    {
+      compilerOptions: {
+        target: "ES2022",
+        module: "NodeNext",
+        moduleResolution: "NodeNext",
+        esModuleInterop: true,
+        strict: true,
+        skipLibCheck: true,
+        declaration: true,
+        declarationMap: true,
+        sourceMap: true,
+      },
+    },
+    null,
+    2
+  )
+);
 
 // packages/twin-types
-write('packages/twin-types/package.json', JSON.stringify({
-  name: "@integratewise/twin-types",
-  version: "1.0.0",
-  main: "./src/proposal.ts",
-  types: "./src/proposal.ts",
-  private: true
-}, null, 2));
+write(
+  "packages/twin-types/package.json",
+  JSON.stringify(
+    {
+      name: "@integratewise/twin-types",
+      version: "1.0.0",
+      main: "./src/proposal.ts",
+      types: "./src/proposal.ts",
+      private: true,
+    },
+    null,
+    2
+  )
+);
 
-write('packages/twin-types/src/proposal.ts', `
+write(
+  "packages/twin-types/src/proposal.ts",
+  `
 export interface Proposal {
   id: string;
   tenantId: string;
@@ -96,21 +122,31 @@ export interface GovernanceEvent {
 
 export type MemoryScope = 'Personal' | 'Work' | 'Organization' | 'AI';
 export type MemoryTier = 'active' | 'staging' | 'archived';
-`);
+`
+);
 
 // packages/mcp-types
-write('packages/mcp-types/package.json', JSON.stringify({
-  name: "@integratewise/mcp-types",
-  version: "1.0.0",
-  main: "./src/inbound.ts",
-  types: "./src/inbound.ts",
-  private: true,
-  dependencies: {
-    "@integratewise/twin-types": "workspace:*"
-  }
-}, null, 2));
+write(
+  "packages/mcp-types/package.json",
+  JSON.stringify(
+    {
+      name: "@integratewise/mcp-types",
+      version: "1.0.0",
+      main: "./src/inbound.ts",
+      types: "./src/inbound.ts",
+      private: true,
+      dependencies: {
+        "@integratewise/twin-types": "workspace:*",
+      },
+    },
+    null,
+    2
+  )
+);
 
-write('packages/mcp-types/src/inbound.ts', `
+write(
+  "packages/mcp-types/src/inbound.ts",
+  `
 import { MemoryScope } from '@integratewise/twin-types';
 
 export interface McpSession {
@@ -134,18 +170,28 @@ export interface McpInvokeRequest {
     arguments: Record<string, any>;
   };
 }
-`);
+`
+);
 
 // packages/spine-schema
-write('packages/spine-schema/package.json', JSON.stringify({
-  name: "@integratewise/spine-schema",
-  version: "1.0.0",
-  main: "./src/helpers.ts",
-  types: "./src/helpers.ts",
-  private: true
-}, null, 2));
+write(
+  "packages/spine-schema/package.json",
+  JSON.stringify(
+    {
+      name: "@integratewise/spine-schema",
+      version: "1.0.0",
+      main: "./src/helpers.ts",
+      types: "./src/helpers.ts",
+      private: true,
+    },
+    null,
+    2
+  )
+);
 
-write('packages/spine-schema/src/schema/index.ts', `
+write(
+  "packages/spine-schema/src/schema/index.ts",
+  `
 export const entitiesTable = {
   id: 'id',
   tenantId: 'tenant_id',
@@ -167,24 +213,37 @@ export const governanceAuditLogTable = {
   reason: 'reason',
   createdAt: 'created_at'
 };
-`);
+`
+);
 
-write('packages/spine-schema/src/helpers.ts', `
+write(
+  "packages/spine-schema/src/helpers.ts",
+  `
 export function withTenant<T extends { tenantId: string }>(query: T[], tenantId: string): T[] {
   return query.filter(row => row.tenantId === tenantId);
 }
-`);
+`
+);
 
 // packages/integration-manager
-write('packages/integration-manager/package.json', JSON.stringify({
-  name: "@integratewise/integration-manager",
-  version: "1.0.0",
-  main: "./src/index.ts",
-  types: "./src/index.ts",
-  private: true
-}, null, 2));
+write(
+  "packages/integration-manager/package.json",
+  JSON.stringify(
+    {
+      name: "@integratewise/integration-manager",
+      version: "1.0.0",
+      main: "./src/index.ts",
+      types: "./src/index.ts",
+      private: true,
+    },
+    null,
+    2
+  )
+);
 
-write('packages/integration-manager/src/auth-router.ts', `
+write(
+  "packages/integration-manager/src/auth-router.ts",
+  `
 export type AuthProviderType = 'jwt' | 'clerk' | 'descope' | 'stack';
 
 export class AuthRouter {
@@ -193,9 +252,12 @@ export class AuthRouter {
     return { verified: true, tenantId: 'integratewise-tenant-1' };
   }
 }
-`);
+`
+);
 
-write('packages/integration-manager/src/db-router.ts', `
+write(
+  "packages/integration-manager/src/db-router.ts",
+  `
 export type DatabaseTargetType = 'd1' | 'neon' | 'supabase' | 'rds';
 
 export class DbRouter {
@@ -205,9 +267,12 @@ export class DbRouter {
     return process.env.DATABASE_URL || 'postgresql://localhost:5432';
   }
 }
-`);
+`
+);
 
-write('packages/integration-manager/src/deploy-router.ts', `
+write(
+  "packages/integration-manager/src/deploy-router.ts",
+  `
 export type DeploymentPlatformType = 'cloudflare' | 'vercel' | 'aws';
 
 export class DeployRouter {
@@ -216,24 +281,37 @@ export class DeployRouter {
     return { platform: type, edge: true };
   }
 }
-`);
+`
+);
 
-write('packages/integration-manager/src/index.ts', `
+write(
+  "packages/integration-manager/src/index.ts",
+  `
 export * from './auth-router.js';
 export * from './db-router.js';
 export * from './deploy-router.js';
-`);
+`
+);
 
 // packages/normalizer
-write('packages/normalizer/package.json', JSON.stringify({
-  name: "@integratewise/normalizer",
-  version: "1.0.0",
-  main: "./src/index.ts",
-  types: "./src/index.ts",
-  private: true
-}, null, 2));
+write(
+  "packages/normalizer/package.json",
+  JSON.stringify(
+    {
+      name: "@integratewise/normalizer",
+      version: "1.0.0",
+      main: "./src/index.ts",
+      types: "./src/index.ts",
+      private: true,
+    },
+    null,
+    2
+  )
+);
 
-write('packages/normalizer/src/index.ts', `
+write(
+  "packages/normalizer/src/index.ts",
+  `
 export interface RawPayload {
   source: string;
   data: Record<string, any>;
@@ -258,18 +336,28 @@ export class Normalizer {
   private static na4RelationBind(p: any) { return p; }
   private static na5Publish(p: any) { return p; }
 }
-`);
+`
+);
 
 // packages/sdk
-write('packages/sdk/package.json', JSON.stringify({
-  name: "@integratewise/sdk",
-  version: "1.0.0",
-  main: "./src/client.ts",
-  types: "./src/client.ts",
-  private: true
-}, null, 2));
+write(
+  "packages/sdk/package.json",
+  JSON.stringify(
+    {
+      name: "@integratewise/sdk",
+      version: "1.0.0",
+      main: "./src/client.ts",
+      types: "./src/client.ts",
+      private: true,
+    },
+    null,
+    2
+  )
+);
 
-write('packages/sdk/src/client.ts', `
+write(
+  "packages/sdk/src/client.ts",
+  `
 export class IntegrateWiseClient {
   constructor(private gatewayUrl: string, private jwt: string) {}
 
@@ -292,28 +380,38 @@ export class IntegrateWiseClient {
     return res.json();
   }
 }
-`);
+`
+);
 
 // apps/gateway
-write('apps/gateway/package.json', JSON.stringify({
-  name: "gateway",
-  version: "1.0.0",
-  private: true,
-  scripts: {
-    dev: "wrangler dev",
-    deploy: "wrangler deploy"
-  },
-  dependencies: {
-    hono: "^4.0.0",
-    "@integratewise/spine-schema": "workspace:*",
-    "@integratewise/integration-manager": "workspace:*"
-  },
-  devDependencies: {
-    wrangler: "^4.98.0"
-  }
-}, null, 2));
+write(
+  "apps/gateway/package.json",
+  JSON.stringify(
+    {
+      name: "gateway",
+      version: "1.0.0",
+      private: true,
+      scripts: {
+        dev: "wrangler dev",
+        deploy: "wrangler deploy",
+      },
+      dependencies: {
+        hono: "^4.0.0",
+        "@integratewise/spine-schema": "workspace:*",
+        "@integratewise/integration-manager": "workspace:*",
+      },
+      devDependencies: {
+        wrangler: "^4.98.0",
+      },
+    },
+    null,
+    2
+  )
+);
 
-write('apps/gateway/wrangler.toml', `
+write(
+  "apps/gateway/wrangler.toml",
+  `
 name = "integratewise-gateway"
 main = "src/index.ts"
 compatibility_date = "2026-07-02"
@@ -326,17 +424,23 @@ ENVIRONMENT = "production"
 binding = "DB"
 database_name = "integratewise-spine-prod"
 database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
-`);
+`
+);
 
-write('apps/gateway/src/bindings.ts', `
+write(
+  "apps/gateway/src/bindings.ts",
+  `
 export interface Env {
   DB: D1Database;
   ENVIRONMENT: string;
   OAUTH_PRIVATE_KEY: string;
 }
-`);
+`
+);
 
-write('apps/gateway/src/auth.ts', `
+write(
+  "apps/gateway/src/auth.ts",
+  `
 import { Env } from './bindings.js';
 import { AuthRouter } from '@integratewise/integration-manager';
 
@@ -344,9 +448,12 @@ export async function verifyGatewayJwt(jwt: string, env: Env): Promise<{ verifie
   if (!jwt) return { verified: false };
   return AuthRouter.resolveProvider('jwt', jwt);
 }
-`);
+`
+);
 
-write('apps/gateway/src/discovery.ts', `
+write(
+  "apps/gateway/src/discovery.ts",
+  `
 export interface DiscoveryResponse {
   identity: { userId: string; tenantId: string; role: string };
   projections: string[];
@@ -360,9 +467,12 @@ export function generateDiscovery(tenantId: string, role: string): DiscoveryResp
     capabilities: ['spine.entity.get', 'memory.search_org', 'twin.propose', 'signal.list']
   };
 }
-`);
+`
+);
 
-write('apps/gateway/src/index.ts', `
+write(
+  "apps/gateway/src/index.ts",
+  `
 import { Hono } from 'hono';
 import { Env } from './bindings.js';
 import { verifyGatewayJwt } from './auth.js';
@@ -391,28 +501,38 @@ app.get('/api/v1/discovery', async (c) => {
 });
 
 export default app;
-`);
+`
+);
 
 // apps/mcp-server
-write('apps/mcp-server/package.json', JSON.stringify({
-  name: "mcp-server",
-  version: "1.0.0",
-  private: true,
-  scripts: {
-    dev: "wrangler dev",
-    deploy: "wrangler deploy"
-  },
-  dependencies: {
-    hono: "^4.0.0",
-    "@integratewise/mcp-types": "workspace:*",
-    "@integratewise/integration-manager": "workspace:*"
-  },
-  devDependencies: {
-    wrangler: "^4.98.0"
-  }
-}, null, 2));
+write(
+  "apps/mcp-server/package.json",
+  JSON.stringify(
+    {
+      name: "mcp-server",
+      version: "1.0.0",
+      private: true,
+      scripts: {
+        dev: "wrangler dev",
+        deploy: "wrangler deploy",
+      },
+      dependencies: {
+        hono: "^4.0.0",
+        "@integratewise/mcp-types": "workspace:*",
+        "@integratewise/integration-manager": "workspace:*",
+      },
+      devDependencies: {
+        wrangler: "^4.98.0",
+      },
+    },
+    null,
+    2
+  )
+);
 
-write('apps/mcp-server/wrangler.toml', `
+write(
+  "apps/mcp-server/wrangler.toml",
+  `
 name = "integratewise-mcp-server"
 main = "src/index.ts"
 compatibility_date = "2026-07-02"
@@ -421,18 +541,24 @@ compatibility_flags = ["nodejs_compat"]
 [[kv_namespaces]]
 binding = "SESSIONS_PROD"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
-`);
+`
+);
 
-write('apps/mcp-server/src/guard.ts', `
+write(
+  "apps/mcp-server/src/guard.ts",
+  `
 import { AuthRouter } from '@integratewise/integration-manager';
 
 export async function verifyMcpToken(token: string): Promise<{ verified: boolean; tenantId?: string }> {
   if (!token) return { verified: false };
   return AuthRouter.resolveProvider('jwt', token);
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/sessions.ts', `
+write(
+  "apps/mcp-server/src/sessions.ts",
+  `
 export interface McpSession {
   sessionId: string;
   tenantId: string;
@@ -451,9 +577,12 @@ export class SessionStore {
     return raw ? JSON.parse(raw) : null;
   }
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/tools.ts', `
+write(
+  "apps/mcp-server/src/tools.ts",
+  `
 export function getTenantToolCatalog(tenantId: string) {
   return [
     {
@@ -469,9 +598,12 @@ export function getTenantToolCatalog(tenantId: string) {
     }
   ];
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/invoke.ts', `
+write(
+  "apps/mcp-server/src/invoke.ts",
+  `
 export async function executeMcpTool(toolName: string, args: Record<string, any>, tenantId: string): Promise<any> {
   console.log(\`[McpInvoke] Executing tool: \${toolName} for tenant: \${tenantId}\`);
   if (toolName === 'spine_entity_get') {
@@ -479,9 +611,12 @@ export async function executeMcpTool(toolName: string, args: Record<string, any>
   }
   throw new Error('Tool not found');
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/index.ts', `
+write(
+  "apps/mcp-server/src/index.ts",
+  `
 import { Hono } from 'hono';
 import { verifyMcpToken } from './guard.js';
 import { SessionStore } from './sessions.js';
@@ -547,34 +682,50 @@ app.post('/v1/mcp/invoke', async (c) => {
 });
 
 export default app;
-`);
+`
+);
 
 // apps/workbench
-write('apps/workbench/package.json', JSON.stringify({
-  name: "workbench",
-  version: "1.0.0",
-  private: true,
-  scripts: {
-    dev: "vite",
-    build: "vite build",
-    deploy: "wrangler pages deploy dist"
-  },
-  devDependencies: {
-    vite: "^5.0.0",
-    wrangler: "^4.98.0"
-  }
-}, null, 2));
+write(
+  "apps/workbench/package.json",
+  JSON.stringify(
+    {
+      name: "workbench",
+      version: "1.0.0",
+      private: true,
+      scripts: {
+        dev: "vite",
+        build: "vite build",
+        deploy: "wrangler pages deploy dist",
+      },
+      devDependencies: {
+        vite: "^5.0.0",
+        wrangler: "^4.98.0",
+      },
+    },
+    null,
+    2
+  )
+);
 
-write('apps/workbench/wrangler.toml', `
+write(
+  "apps/workbench/wrangler.toml",
+  `
 name = "integratewise-workbench"
 pages_build_output_dir = "dist"
-`);
+`
+);
 
-write('apps/workbench/src/main.tsx', `
+write(
+  "apps/workbench/src/main.tsx",
+  `
 console.log('[Workbench] Entry point loaded');
-`);
+`
+);
 
-write('apps/workbench/src/App.tsx', `
+write(
+  "apps/workbench/src/App.tsx",
+  `
 import React from 'react';
 
 export default function App() {
@@ -585,10 +736,13 @@ export default function App() {
     </div>
   );
 }
-`);
+`
+);
 
 // infra/wrangler.toml
-write('infra/wrangler.toml', `
+write(
+  "infra/wrangler.toml",
+  `
 name = "integratewise-infra"
 
 [[services]]
@@ -598,10 +752,13 @@ service = "integratewise-gateway"
 [[services]]
 binding = "CONNECTOR_SYNC"
 service = "integratewise-connector-sync"
-`);
+`
+);
 
 // .github/workflows/deploy.yml
-write('.github/workflows/deploy.yml', `
+write(
+  ".github/workflows/deploy.yml",
+  `
 name: CI/CD Pipeline
 
 on:
@@ -625,6 +782,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm run build
-`);
+`
+);
 
-console.log('✅ Template scaffolding complete!');
+console.log("✅ Template scaffolding complete!");

@@ -31,16 +31,11 @@ export class HealthMonitor {
     const healthy = services.filter((s) => s.status === "healthy").length;
     const degraded = services.filter((s) => s.status === "degraded").length;
     const unhealthy = services.filter(
-      (s) => s.status === "unhealthy" || s.status === "unknown",
+      (s) => s.status === "unhealthy" || s.status === "unknown"
     ).length;
 
     return {
-      overall:
-        unhealthy > 0
-          ? "unhealthy"
-          : degraded > 0
-            ? "degraded"
-            : "healthy",
+      overall: unhealthy > 0 ? "unhealthy" : degraded > 0 ? "degraded" : "healthy",
       services,
       total: services.length,
       healthy,
@@ -54,15 +49,9 @@ export class HealthMonitor {
    * Expects a Fetcher (service binding) with a /health route returning 200.
    * Updates the registry entry status.
    */
-  async check(
-    serviceId: string,
-    target: Fetcher,
-    healthEndpoint = "/health",
-  ): Promise<boolean> {
+  async check(serviceId: string, target: Fetcher, healthEndpoint = "/health"): Promise<boolean> {
     try {
-      const response = await target.fetch(
-        new Request(healthEndpoint, { method: "GET" }),
-      );
+      const response = await target.fetch(new Request(healthEndpoint, { method: "GET" }));
       const isHealthy = response.ok;
 
       this.registry.updateStatus(serviceId, {
@@ -87,9 +76,7 @@ export class HealthMonitor {
    * Check health of all registered services.
    * Returns count of healthy services.
    */
-  async checkAll(
-    bindingResolver: (bindingName: string) => Fetcher | undefined,
-  ): Promise<number> {
+  async checkAll(bindingResolver: (bindingName: string) => Fetcher | undefined): Promise<number> {
     const entries = this.registry.list();
     let healthyCount = 0;
 
@@ -104,11 +91,7 @@ export class HealthMonitor {
         continue;
       }
 
-      const healthy = await this.check(
-        entry.manifest.id,
-        target,
-        entry.manifest.healthEndpoint,
-      );
+      const healthy = await this.check(entry.manifest.id, target, entry.manifest.healthEndpoint);
       if (healthy) healthyCount++;
     }
 

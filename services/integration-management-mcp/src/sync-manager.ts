@@ -20,11 +20,7 @@ export class SyncJobManager {
   /**
    * Start a new sync job for a connector.
    */
-  start(
-    connectorId: string,
-    type: "full" | "incremental",
-    tenantId: string,
-  ): SyncJob {
+  start(connectorId: string, type: "full" | "incremental", tenantId: string): SyncJob {
     const id = `sync_${connectorId}_${Date.now()}`;
     const job: SyncJob = {
       id,
@@ -54,7 +50,7 @@ export class SyncJobManager {
     syncJobId: string,
     recordsProcessed: number,
     recordsChanged: number,
-    success = true,
+    success = true
   ): SyncJob {
     const job = this.get(syncJobId);
     const now = new Date().toISOString();
@@ -107,12 +103,7 @@ export class SyncJobManager {
   /**
    * List sync jobs, optionally filtered.
    */
-  list(
-    tenantId?: string,
-    connectorId?: string,
-    status?: SyncStatus,
-    limit = 50,
-  ): SyncJob[] {
+  list(tenantId?: string, connectorId?: string, status?: SyncStatus, limit = 50): SyncJob[] {
     let result = Array.from(this.jobs.values());
 
     if (tenantId) {
@@ -126,10 +117,7 @@ export class SyncJobManager {
     }
 
     return result
-      .sort(
-        (a, b) =>
-          new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime(),
-      )
+      .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
       .slice(0, limit);
   }
 
@@ -155,8 +143,7 @@ export class SyncJobManager {
     const completed = all.filter((j) => j.status === "completed");
     const avgDuration =
       completed.length > 0
-        ? completed.reduce((sum, j) => sum + (j.durationMs || 0), 0) /
-          completed.length
+        ? completed.reduce((sum, j) => sum + (j.durationMs || 0), 0) / completed.length
         : 0;
 
     return {
