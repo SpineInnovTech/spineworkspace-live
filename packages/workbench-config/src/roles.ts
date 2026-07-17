@@ -6,7 +6,28 @@
  * AI capabilities, and operational features.
  */
 
-import type { RoleConfig } from "./types";
+import type { RoleConfig, ModuleId } from "./types";
+
+/**
+ * Platform modules shared by all roles.
+ * These are the platform control surfaces — NOT layers, NOT the Twin,
+ * NOT sidebar destinations that open separate "workspaces".
+ *
+ * - integrations  → Integration Manager (connectors, sync, webhooks, schemas)
+ * - configuration → Configuration Manager (tenant schema, depth matrix, policies)
+ * - activation    → Activation Hub (onboarding completion, intelligence activation)
+ * - governance    → Governance (approvals, audit, policy gates)
+ * - continuity    → Continuity (memory, context)
+ * - network-graphs → Network Graphs (Spine entity relationship graph)
+ */
+export const PLATFORM_MODULES: ModuleId[] = [
+  "integrations",
+  "configuration",
+  "activation",
+  "governance",
+  "continuity",
+  "network-graphs",
+];
 
 // ─── Founder (Customer Zero) ──────────────────────────────────────────────────
 
@@ -32,9 +53,7 @@ export const founderConfig: RoleConfig = {
     "projects",
     "notes",
     "team",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
     "operations",
     "admin",
     "settings",
@@ -109,9 +128,7 @@ export const customerSuccessConfig: RoleConfig = {
     "risks",
     "expansion",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "salesforce",
@@ -168,9 +185,7 @@ export const salesConfig: RoleConfig = {
     "calendar",
     "docs",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "salesforce",
@@ -223,9 +238,7 @@ export const supportConfig: RoleConfig = {
     "calendar",
     "knowledge-space",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "zendesk",
@@ -276,9 +289,7 @@ export const projectManagementConfig: RoleConfig = {
     "calendar",
     "knowledge-space",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "jira",
@@ -329,9 +340,7 @@ export const marketingConfig: RoleConfig = {
     "contacts",
     "docs",
     "calendar",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "hubspot",
@@ -388,9 +397,7 @@ export const businessOperationsConfig: RoleConfig = {
     "risks",
     "expansion",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "salesforce",
@@ -445,9 +452,7 @@ export const technologyConfig: RoleConfig = {
     "docs",
     "knowledge-space",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "github",
@@ -499,9 +504,7 @@ export const humanResourcesConfig: RoleConfig = {
     "docs",
     "meetings",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "workday",
@@ -550,9 +553,7 @@ export const financeConfig: RoleConfig = {
     "accounts",
     "docs",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "netsuite",
@@ -598,9 +599,7 @@ export const legalConfig: RoleConfig = {
     "docs",
     "tasks",
     "analytics",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "docusign",
@@ -642,9 +641,7 @@ export const personalConfig: RoleConfig = {
     "calendar",
     "notes",
     "knowledge-space",
-    "ingress",
-    "governance",
-    "continuity",
+    ...PLATFORM_MODULES,
   ],
   connectedSystems: [
     "gmail",

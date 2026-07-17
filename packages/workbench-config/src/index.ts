@@ -27,6 +27,7 @@ export {
   financeConfig,
   legalConfig,
   personalConfig,
+  PLATFORM_MODULES,
 } from "./roles";
 
 import type { RoleConfig, RoleId } from "./types";
