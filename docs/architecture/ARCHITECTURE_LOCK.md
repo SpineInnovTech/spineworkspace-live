@@ -291,22 +291,68 @@ Onboarding (onboarding-flow.tsx)
 Workspace Shell (workspace-shell.tsx)
     ↓
 L1 Module Content (l1-module-content.tsx)
-    ├── Home (DashboardView)
-    ├── Domain Modules (per context)
-    │   ├── CTX_CS: Home, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Risks, Expansion, Analytics
-    │   ├── CTX_SALES: Home, Pipeline, Accounts, Contacts, Meetings, Tasks, Calendar, Docs, Analytics
-    │   ├── CTX_SUPPORT: Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics
-    │   ├── CTX_PM: Home, Projects, Tasks, Docs, Meetings, Calendar, Knowledge Space, Analytics
-    │   ├── CTX_MARKETING: Home, Analytics, Contacts, Docs, Calendar
-    │   ├── CTX_BIZOPS: Home, Projects, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Notes, Knowledge Space, Team, Pipeline, Risks, Expansion, Analytics
-    │   ├── CTX_TECH: Home, Projects, Tasks, Docs, Knowledge Space, Analytics
-    │   ├── CTX_HR: Home, Team, Tasks, Docs, Meetings, Analytics
-    │   ├── CTX_FINANCE: Home, Accounts, Docs, Analytics
-    │   └── CTX_LEGAL: Home, Docs, Tasks, Analytics
-    └── Framework Modules (all users)
-        ├── Continuity
-        ├── Governance
-        └── Ingress
+    └── Per-role departmental modules ONLY (not everything)
+```
+
+### Role → Module Mapping (12 roles × departmental views)
+
+Each role has **only the modules that belong to its department**. The Framework Modules (Continuity, Governance, Ingress) are available to all roles.
+
+| Role | Context | Departmental Modules (excl. framework) | Count |
+|------|---------|---------------------------------------|-------|
+| **Customer Success** | CTX_CS | Home, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Risks, Expansion, Analytics | 10 |
+| **Sales** | CTX_SALES | Home, Pipeline, Accounts, Contacts, Meetings, Tasks, Calendar, Docs, Analytics | 9 |
+| **Support** | CTX_SUPPORT | Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics | 7 |
+| **Project Management** | CTX_PM | Home, Projects, Tasks, Docs, Meetings, Calendar, Knowledge Space, Analytics | 8 |
+| **Marketing** | CTX_MARKETING | Home, Analytics, Contacts, Docs, Calendar | 5 |
+| **Business Operations** | CTX_BIZOPS | Home, Projects, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Notes, Knowledge Space, Team, Pipeline, Risks, Expansion, Analytics | 15 |
+| **Technology** | CTX_TECH | Home, Projects, Tasks, Docs, Knowledge Space, Analytics | 7 |
+| **Human Resources** | CTX_HR | Home, Team, Tasks, Docs, Meetings, Analytics | 6 |
+| **Finance** | CTX_FINANCE | Home, Accounts, Docs, Analytics | 4 |
+| **Legal** | CTX_LEGAL | Home, Docs, Tasks, Analytics | 4 |
+| **Founder (Customer Zero)** | integratewise-apac | Full console — manage integrations, workflows, users, all modules | all |
+| **Personal** | personal | Tasks, Calendar, Notes, Goals, Personal Knowledge Base | ~5 |
+
+### Framework Modules (all roles)
+
+| Module | Component | Purpose |
+|--------|-----------|---------|
+| Continuity | `continuity-shell.tsx` | Memory hub (L4) |
+| Governance | `governance-workbench.tsx` | Approval/governance (L7) |
+| Ingress | `ingress-plane.tsx` | Connector management |
+
+### Domain Structure (from IW-CUS-ZERO)
+
+```typescript
+type DomainId =
+  | "integratewise-apac"  // Founder / Customer Zero
+  | "personal"            // Personal workspace
+  | "account-success"     // Customer Success
+  | "revops"              // Revenue Operations
+  | "salesops";           // Sales Operations
+```
+
+### Domain Views (Account Success example — 17 views)
+
+```
+domains/account-success/views/
+├── account-master-view.tsx
+├── api-portfolio-view.tsx
+├── business-context-view.tsx
+├── capabilities-view.tsx
+├── company-growth-view.tsx
+├── engagement-log-view.tsx
+├── initiatives-view.tsx
+├── insights-view.tsx
+├── people-team-view.tsx
+├── platform-health-view.tsx
+├── product-client-view.tsx
+├── risk-register-view.tsx
+├── stakeholder-outcomes-view.tsx
+├── strategic-objectives-view.tsx
+├── success-plans-view.tsx
+├── task-manager-view.tsx
+└── value-streams-view.tsx
 ```
 
 ### Workbench Components
