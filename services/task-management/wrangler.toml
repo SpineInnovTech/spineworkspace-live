@@ -1,0 +1,16 @@
+name = "integratewise-task-management"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Task Registry — D1 persistence for scheduled tasks
+[[d1_databases]]
+binding = "TASK_DB"
+database_name = "integratewise-tasks"
+database_id = ""
+
+[env.dev]
+vars = { ENVIRONMENT = "development" }
+
+[env.prod]
+vars = { ENVIRONMENT = "production" }

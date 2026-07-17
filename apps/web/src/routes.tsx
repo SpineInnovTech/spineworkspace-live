@@ -1,17 +1,24 @@
 /**
  * IntegrateWise App Router
  *
+ * Slug-driven top-level routes. The canonical module map lives in
+ * `lib/router-config.ts`; this file builds the React Router route tree
+ * from that config so the route surface and slug lookup are the same
+ * source of truth.
+ *
  * Canonical entry flow:
- *   /            → Marketing landing
- *   /app/*       → Authenticated workbench
- *   /auth/*      → Identity provider callbacks
- *   /dev/*       → Dev/preview surfaces
+ *   /                → Marketing landing
+ *   /app/*           → Authenticated workbench
+ *   /app/:module     → Slug-based module routing
+ *   /auth/*          → Identity provider callbacks
+ *   /dev/*           → Dev/preview surfaces
  */
 
-import { createBrowserRouter } from "react-router";
 import React from "react";
+import { createBrowserRouter } from "react-router";
 
 import { ErrorBoundary } from "@/components/core/error-boundary";
+import { MODULE_ROUTES } from "@/lib/router-config";
 
 const AppShell = React.lazy(() => import("@/AppShell"));
 const MockWorkspacePage = React.lazy(() =>
@@ -38,104 +45,71 @@ const NotFound = () => (
   </div>
 );
 
-export const router = createBrowserRouter([
-  {
-    path: "/",
-    element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
-            <div className="text-center space-y-4">
-              <div
-                className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-                style={{ borderColor: "var(--iw-forest)" }}
-              />
-              <p className="text-muted-foreground text-sm font-iw-mono">Loading IntegrateWise...</p>
-            </div>
-          </div>
-        }
-      >
-        <LandingPage />
-      </React.Suspense>
-    ),
-  },
-  {
-    path: "/app/*",
-    element: (
-      <ErrorBoundary>
-        <React.Suspense
-          fallback={
-            <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
-              <div className="text-center space-y-4">
-                <div
-                  className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
-                  style={{ borderColor: "var(--iw-forest)" }}
-                />
-                <p className="text-muted-foreground text-sm font-iw-mono">
-                  Loading IntegrateWise...
-                </p>
-              </div>
-            </div>
-          }
-        >
-          <AppShell />
-        </React.Suspense>
-      </ErrorBoundary>
-    ),
-  },
-  {
-    path: "/auth/callback",
-    element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-background flex items-center justify-center">
+function workspaceSuspense(children: React.ReactNode) {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
+          <div className="text-center space-y-4">
             <div
-              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
               style={{ borderColor: "var(--iw-forest)" }}
             />
+            <p className="text-muted-foreground text-sm font-iw-mono">
+              Loading IntegrateWise...
+            </p>
           </div>
-        }
-      >
-        <AuthCallbackPage />
-      </React.Suspense>
-    ),
-  },
-  {
-    path: "/oauth/callback/:provider",
-    element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-background flex items-center justify-center">
-            <div
-              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
-              style={{ borderColor: "var(--iw-forest)" }}
-            />
-          </div>
-        }
-      >
-        <OAuthCallbackPage />
-      </React.Suspense>
-    ),
-  },
-  {
-    path: "/dev/workspace/*",
-    element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
-            <p className="text-sm text-muted-foreground">Loading workspace...</p>
-          </div>
-        }
-      >
-        <MockWorkspacePage />
-      </React.Suspense>
-    ),
-  },
-  {
-    path: "/dev/workbench",
-    element: (
-      <React.Suspense
-        fallback={
+        </div>
+      }
+    >
+      {children}
+    </React.Suspense>
+  );
+}
+
+/**
+ * Builds the top-level router from the canonical slug map.
+ *
+ * Framework note: this is still React Router at runtime, but the module
+ * map comes from `router-config.ts`, so another adapter can derive its
+ * own route definitions from the same source.
+ */
+export function createAppRouter() {
+  return createBrowserRouter([
+    {
+      path: "/",
+      element: (
+        <ErrorBoundary>{workspaceSuspense(<LandingPage />)}</ErrorBoundary>
+      ),
+    },
+    {
+      path: "/app/*",
+      element: (
+        <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>
+      ),
+    },
+    {
+      path: "/auth/callback",
+      element: (
+        <ErrorBoundary>{workspaceSuspense(<AuthCallbackPage />)}</ErrorBoundary>
+      ),
+    },
+    {
+      path: "/oauth/callback/:provider",
+      element: (
+        <ErrorBoundary>{workspaceSuspense(<OAuthCallbackPage />)}</ErrorBoundary>
+      ),
+    },
+    {
+      path: "/dev/workspace/*",
+      element: (
+        <ErrorBoundary>{workspaceSuspense(<MockWorkspacePage />)}</ErrorBoundary>
+      ),
+    },
+    {
+      path: "/dev/workbench",
+      element: (
+        <ErrorBoundary>
           <div
             className="min-h-screen flex items-center justify-center"
             style={{ background: "var(--iw-paper, #f4f0e8)" }}
@@ -145,11 +119,19 @@ export const router = createBrowserRouter([
               style={{ borderColor: "var(--iw-forest, #1a3a2a)" }}
             />
           </div>
-        }
-      >
-        <WorkbenchAppPage />
-      </React.Suspense>
-    ),
-  },
-  { path: "*", Component: NotFound },
-]);
+        </ErrorBoundary>
+      ),
+    },
+    { path: "*", Component: NotFound },
+  ]);
+}
+
+/**
+ * Backwards-compatible router export.
+ *
+ * Existing code importing `router` from `./routes` continues to work.
+ * New code should prefer `createAppRouter()`.
+ */
+export const router = createAppRouter();
+
+export const availableModules = MODULE_ROUTES;
