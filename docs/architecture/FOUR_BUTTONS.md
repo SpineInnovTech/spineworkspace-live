@@ -7,7 +7,7 @@
 
 # The Four Buttons
 
-Every user action in IntegrateWise flows through one of four buttons:
+The four buttons are the explicit OODA control grammar for truth capture, Twin reasoning, delegation, and governed execution. They complement ordinary Workbench interactions such as navigating modules, editing records, and logging activity.
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
@@ -38,14 +38,15 @@ Every user action in IntegrateWise flows through one of four buttons:
 ```text
 User: "This account is at risk. Stakeholder changed. Budget cut."
 User clicks: [Store in Spine]
-Twin: Stores observation to Spine. Links to Account entity.
+Workbench: Submits the observation through the governed Pipeline. Spine records its entity link, timeline event, and provenance.
+Twin: Observes the resulting Spine change; it does not write directly.
 ```
 
 **What it does:**
-- Writes observation to Spine as TimelineEvent
-- Links to relevant entity (Account, Contact, Deal, etc.)
-- Creates provenance record (who, when, why)
-- Feeds into Twin's OODA loop
+- Submits the observation to the governed Pipeline
+- Records it in Spine as a TimelineEvent with entity links and provenance
+- Feeds the resulting canonical change into Twin observation
+- The Twin does not write truth directly
 
 **When to use:**
 - Capturing a meeting outcome
@@ -66,10 +67,10 @@ Twin: Analyzes Spine context. Surfaces evidence.
 ```
 
 **What it does:**
-- Twin reads Spine context (entities, timeline, signals)
-- Twin synthesizes understanding
-- Twin surfaces evidence-backed analysis
-- Twin recommends (never decides)
+- Escalates the Twin from passive observation into Orient reasoning
+- Reads the current Workbench surface, current entity, related entities, and OODA state
+- Reads grounded Spine context, pipeline state/freshness, evidence, connected-system context, and organizational memory
+- Produces an evidence-backed recommendation; it never decides for the user
 
 **When to use:**
 - "What should I do next?"
@@ -114,9 +115,9 @@ Twin: Sends email. Logs outcome. Updates Spine.
 ```
 
 **What it does:**
-- Twin executes approved action
-- Action logged in Spine (TimelineEvent)
-- Outcome recorded (success/failure)
+- Governance validates the approval
+- Pipeline invokes the authorized capability against the connected system
+- Outcome is recorded and reconciled back through Spine
 - OODA loop completes
 
 **When to use:**
