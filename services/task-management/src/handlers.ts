@@ -17,14 +17,12 @@ import type { HandlerContext } from "./types";
 
 // ─── Handler signature ───────────────────────────────────────────────────────
 
-type HandlerResult =
-  | { success: true; data: unknown }
-  | { success: false; error: string };
+type HandlerResult = { success: true; data: unknown } | { success: false; error: string };
 
 type CapabilityHandler = (
   store: TaskStore,
   args: Record<string, unknown>,
-  ctx: HandlerContext,
+  ctx: HandlerContext
 ) => Promise<HandlerResult>;
 
 // ─── Schema validation ───────────────────────────────────────────────────────
@@ -34,7 +32,10 @@ const CreateSchema = z.object({
   tenantId: z.string().min(1),
   workspaceId: z.string().optional(),
   ownerId: z.string().min(1),
-  triggerType: z.enum(["cron", "interval", "event", "conditional", "continuous"]).optional().default("cron"),
+  triggerType: z
+    .enum(["cron", "interval", "event", "conditional", "continuous"])
+    .optional()
+    .default("cron"),
   schedule: z.string().optional(),
   eventPattern: z.string().optional(),
   eventFilter: z.any().optional(),
@@ -276,9 +277,9 @@ const handlers: Record<string, CapabilityHandler> = {
 
     // Merge template defaults with caller overrides
     const overrides = parsed.data.overrides as Record<string, unknown>;
-    const input = { ...template.input, ...(overrides.input as Record<string, unknown> || {}) };
+    const input = { ...template.input, ...((overrides.input as Record<string, unknown>) || {}) };
     const task = await store.create({
-      name: overrides.name as string || template.name,
+      name: (overrides.name as string) || template.name,
       tenantId: parsed.data.tenantId,
       workspaceId: (overrides.workspaceId as string) || parsed.data.workspaceId,
       ownerId: parsed.data.ownerId,

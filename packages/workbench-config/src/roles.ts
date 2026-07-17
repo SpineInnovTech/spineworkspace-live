@@ -35,8 +35,7 @@ export const founderConfig: RoleConfig = {
   id: "founder",
   label: "Founder (Customer Zero)",
   shortLabel: "Founder",
-  description:
-    "Executive Console — Portfolio, Strategy, Org Health. Full platform access.",
+  description: "Executive Console — Portfolio, Strategy, Org Health. Full platform access.",
   modules: [
     "home",
     "accounts",
@@ -74,18 +73,8 @@ export const founderConfig: RoleConfig = {
     "notion",
     "linkedin",
   ],
-  aiCapabilities: [
-    "executive-twin",
-    "cross-domain-intelligence",
-    "predictive-insights",
-  ],
-  operationalFeatures: [
-    "governance",
-    "continuity",
-    "approvals",
-    "kpis",
-    "command-center",
-  ],
+  aiCapabilities: ["executive-twin", "cross-domain-intelligence", "predictive-insights"],
+  operationalFeatures: ["governance", "continuity", "approvals", "kpis", "command-center"],
   mcpCapabilities: [
     "entity360.*",
     "connections.*",
@@ -115,8 +104,7 @@ export const customerSuccessConfig: RoleConfig = {
   id: "customer-success",
   label: "Customer Success",
   shortLabel: "CS",
-  description:
-    "Accounts, Contacts, Success Plans, Meetings, Risks, Renewals.",
+  description: "Accounts, Contacts, Success Plans, Meetings, Risks, Renewals.",
   modules: [
     "home",
     "accounts",
@@ -140,17 +128,8 @@ export const customerSuccessConfig: RoleConfig = {
     "intercom",
     "zendesk",
   ],
-  aiCapabilities: [
-    "risk-prediction",
-    "next-best-action",
-    "meeting-intelligence",
-  ],
-  operationalFeatures: [
-    "qbrs",
-    "health-scores",
-    "expansion",
-    "renewals",
-  ],
+  aiCapabilities: ["risk-prediction", "next-best-action", "meeting-intelligence"],
+  operationalFeatures: ["qbrs", "health-scores", "expansion", "renewals"],
   mcpCapabilities: [
     "entity360.account",
     "entity360.contact",
@@ -196,16 +175,8 @@ export const salesConfig: RoleConfig = {
     "gmail",
     "google-calendar",
   ],
-  aiCapabilities: [
-    "deal-intelligence",
-    "forecasting",
-    "opportunity-scoring",
-  ],
-  operationalFeatures: [
-    "pipeline-reviews",
-    "forecasting",
-    "approvals",
-  ],
+  aiCapabilities: ["deal-intelligence", "forecasting", "opportunity-scoring"],
+  operationalFeatures: ["pipeline-reviews", "forecasting", "approvals"],
   mcpCapabilities: [
     "entity360.account",
     "entity360.contact",
@@ -240,24 +211,9 @@ export const supportConfig: RoleConfig = {
     "analytics",
     ...PLATFORM_MODULES,
   ],
-  connectedSystems: [
-    "zendesk",
-    "freshdesk",
-    "jira",
-    "slack",
-    "intercom",
-    "confluence",
-  ],
-  aiCapabilities: [
-    "case-summaries",
-    "auto-classification",
-    "suggested-resolution",
-  ],
-  operationalFeatures: [
-    "sla-tracking",
-    "escalations",
-    "incident-response",
-  ],
+  connectedSystems: ["zendesk", "freshdesk", "jira", "slack", "intercom", "confluence"],
+  aiCapabilities: ["case-summaries", "auto-classification", "suggested-resolution"],
+  operationalFeatures: ["sla-tracking", "escalations", "incident-response"],
   mcpCapabilities: [
     "entity360.account",
     "entity360.contact",
@@ -301,15 +257,8 @@ export const projectManagementConfig: RoleConfig = {
     "slack",
     "google-calendar",
   ],
-  aiCapabilities: [
-    "delivery-intelligence",
-    "sprint-analysis",
-  ],
-  operationalFeatures: [
-    "resource-planning",
-    "dependencies",
-    "risks",
-  ],
+  aiCapabilities: ["delivery-intelligence", "sprint-analysis"],
+  operationalFeatures: ["resource-planning", "dependencies", "risks"],
   mcpCapabilities: [
     "entity360.project",
     "entity360.task",
@@ -334,14 +283,7 @@ export const marketingConfig: RoleConfig = {
   label: "Marketing",
   shortLabel: "Marketing",
   description: "Campaigns, Leads, Content, Analytics.",
-  modules: [
-    "home",
-    "analytics",
-    "contacts",
-    "docs",
-    "calendar",
-    ...PLATFORM_MODULES,
-  ],
+  modules: ["home", "analytics", "contacts", "docs", "calendar", ...PLATFORM_MODULES],
   connectedSystems: [
     "hubspot",
     "google-analytics",
@@ -351,15 +293,8 @@ export const marketingConfig: RoleConfig = {
     "notion",
     "google-drive",
   ],
-  aiCapabilities: [
-    "campaign-intelligence",
-    "attribution",
-    "content-assistant",
-  ],
-  operationalFeatures: [
-    "campaign-planning",
-    "roi-analysis",
-  ],
+  aiCapabilities: ["campaign-intelligence", "attribution", "content-assistant"],
+  operationalFeatures: ["campaign-planning", "roi-analysis"],
   mcpCapabilities: [
     "entity360.campaign",
     "entity360.contact",
@@ -410,16 +345,8 @@ export const businessOperationsConfig: RoleConfig = {
     "quickbooks",
     "bamboohr",
   ],
-  aiCapabilities: [
-    "operational-twin",
-    "process-mining",
-    "cross-domain-intelligence",
-  ],
-  operationalFeatures: [
-    "cross-functional-coordination",
-    "approvals",
-    "kpis",
-  ],
+  aiCapabilities: ["operational-twin", "process-mining", "cross-domain-intelligence"],
+  operationalFeatures: ["cross-functional-coordination", "approvals", "kpis"],
   mcpCapabilities: [
     "entity360.*",
     "connections.*",
@@ -466,15 +393,8 @@ export const technologyConfig: RoleConfig = {
     "notion",
     "confluence",
   ],
-  aiCapabilities: [
-    "code-intelligence",
-    "architecture-advisor",
-  ],
-  operationalFeatures: [
-    "deployments",
-    "incident-response",
-    "change-management",
-  ],
+  aiCapabilities: ["code-intelligence", "architecture-advisor"],
+  operationalFeatures: ["deployments", "incident-response", "change-management"],
   mcpCapabilities: [
     "entity360.project",
     "entity360.task",
@@ -497,15 +417,7 @@ export const humanResourcesConfig: RoleConfig = {
   label: "Human Resources",
   shortLabel: "HR",
   description: "Employees, Hiring, Performance.",
-  modules: [
-    "home",
-    "team",
-    "tasks",
-    "docs",
-    "meetings",
-    "analytics",
-    ...PLATFORM_MODULES,
-  ],
+  modules: ["home", "team", "tasks", "docs", "meetings", "analytics", ...PLATFORM_MODULES],
   connectedSystems: [
     "workday",
     "bamboohr",
@@ -516,15 +428,8 @@ export const humanResourcesConfig: RoleConfig = {
     "google-calendar",
     "notion",
   ],
-  aiCapabilities: [
-    "talent-intelligence",
-    "hiring-assistant",
-  ],
-  operationalFeatures: [
-    "reviews",
-    "onboarding",
-    "compliance",
-  ],
+  aiCapabilities: ["talent-intelligence", "hiring-assistant"],
+  operationalFeatures: ["reviews", "onboarding", "compliance"],
   mcpCapabilities: [
     "entity360.employee",
     "entity360.project",
@@ -548,13 +453,7 @@ export const financeConfig: RoleConfig = {
   label: "Finance",
   shortLabel: "Finance",
   description: "Revenue, Expenses, Billing, Forecasting.",
-  modules: [
-    "home",
-    "accounts",
-    "docs",
-    "analytics",
-    ...PLATFORM_MODULES,
-  ],
+  modules: ["home", "accounts", "docs", "analytics", ...PLATFORM_MODULES],
   connectedSystems: [
     "netsuite",
     "quickbooks",
@@ -564,15 +463,8 @@ export const financeConfig: RoleConfig = {
     "google-drive",
     "notion",
   ],
-  aiCapabilities: [
-    "financial-intelligence",
-    "variance-analysis",
-  ],
-  operationalFeatures: [
-    "budgeting",
-    "approvals",
-    "close-process",
-  ],
+  aiCapabilities: ["financial-intelligence", "variance-analysis"],
+  operationalFeatures: ["budgeting", "approvals", "close-process"],
   mcpCapabilities: [
     "entity360.account",
     "entity360.invoice",
@@ -594,28 +486,10 @@ export const legalConfig: RoleConfig = {
   label: "Legal",
   shortLabel: "Legal",
   description: "Contracts, Policies, Compliance.",
-  modules: [
-    "home",
-    "docs",
-    "tasks",
-    "analytics",
-    ...PLATFORM_MODULES,
-  ],
-  connectedSystems: [
-    "docusign",
-    "ironclad",
-    "google-drive",
-    "notion",
-    "confluence",
-  ],
-  aiCapabilities: [
-    "contract-intelligence",
-    "clause-review",
-  ],
-  operationalFeatures: [
-    "approvals",
-    "compliance",
-  ],
+  modules: ["home", "docs", "tasks", "analytics", ...PLATFORM_MODULES],
+  connectedSystems: ["docusign", "ironclad", "google-drive", "notion", "confluence"],
+  aiCapabilities: ["contract-intelligence", "clause-review"],
+  operationalFeatures: ["approvals", "compliance"],
   mcpCapabilities: [
     "entity360.contract",
     "connections.*",
@@ -636,13 +510,7 @@ export const personalConfig: RoleConfig = {
   label: "Personal",
   shortLabel: "Personal",
   description: "Tasks, Calendar, Notes, Goals.",
-  modules: [
-    "tasks",
-    "calendar",
-    "notes",
-    "knowledge-space",
-    ...PLATFORM_MODULES,
-  ],
+  modules: ["tasks", "calendar", "notes", "knowledge-space", ...PLATFORM_MODULES],
   connectedSystems: [
     "gmail",
     "google-calendar",
@@ -652,19 +520,9 @@ export const personalConfig: RoleConfig = {
     "ticktick",
     "readwise",
   ],
-  aiCapabilities: [
-    "personal-twin",
-    "daily-briefing",
-  ],
-  operationalFeatures: [
-    "personal-productivity",
-  ],
-  mcpCapabilities: [
-    "tasks.*",
-    "calendar.*",
-    "knowledge.*",
-    "connections.*",
-  ],
+  aiCapabilities: ["personal-twin", "daily-briefing"],
+  operationalFeatures: ["personal-productivity"],
+  mcpCapabilities: ["tasks.*", "calendar.*", "knowledge.*", "connections.*"],
   spineProjection: "personal",
   defaultRole: "developer",
 };

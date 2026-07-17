@@ -13,17 +13,17 @@
 
 All architecture is frozen under [`docs/architecture/`](docs/architecture/). Read these before editing code:
 
-| Doc | Purpose |
-|-----|---------|
-| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md) | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence, Four Planes, Gateway, Capability Fabric, Adaptive Spine, Workbench. |
-| [`PLATFORM_LOCK_v1.0.md`](docs/architecture/PLATFORM_LOCK_v1.0.md) | Platform Lock v1.0 declaration — what is frozen and the implementation order. |
-| [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md) | The Four Buttons (OODA control grammar) — definitions, placement, pipeline participation. |
-| [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md) | Twin runtime behavior — silence law, surfacing rules, capability boundaries. |
-| [`WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md) | 12 roles × departmental modules = 132 views. |
-| [`WORKBENCH_ROLE_CAPABILITY_MAP.md`](docs/architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md) | Role → module → capability mapping. |
-| [`CANONICAL_ARCHITECTURE.md`](docs/architecture/CANONICAL_ARCHITECTURE.md) | End-to-end canonical architecture reference. |
-| [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md) | 10 execution phases, four planes, definition of done. |
-| [`source/`](docs/architecture/source/) | Excavated source documents (data flow, code map, service offers). |
+| Doc                                                                                      | Purpose                                                                                                                                               |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`ARCHITECTURE_LOCK.md`](docs/architecture/ARCHITECTURE_LOCK.md)                         | **Canonical spec.** 12 kernel terms, OODA Grammar, Frozen Laws, Runtime Sequence, Four Planes, Gateway, Capability Fabric, Adaptive Spine, Workbench. |
+| [`PLATFORM_LOCK_v1.0.md`](docs/architecture/PLATFORM_LOCK_v1.0.md)                       | Platform Lock v1.0 declaration — what is frozen and the implementation order.                                                                         |
+| [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md)                                   | The Four Buttons (OODA control grammar) — definitions, placement, pipeline participation.                                                             |
+| [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md)                                 | Twin runtime behavior — silence law, surfacing rules, capability boundaries.                                                                          |
+| [`WORKBENCH_MATRIX.md`](docs/architecture/WORKBENCH_MATRIX.md)                           | 12 roles × departmental modules = 132 views.                                                                                                          |
+| [`WORKBENCH_ROLE_CAPABILITY_MAP.md`](docs/architecture/WORKBENCH_ROLE_CAPABILITY_MAP.md) | Role → module → capability mapping.                                                                                                                   |
+| [`CANONICAL_ARCHITECTURE.md`](docs/architecture/CANONICAL_ARCHITECTURE.md)               | End-to-end canonical architecture reference.                                                                                                          |
+| [`MASTER_EXECUTION_PLAN.md`](docs/architecture/MASTER_EXECUTION_PLAN.md)                 | 10 execution phases, four planes, definition of done.                                                                                                 |
+| [`source/`](docs/architecture/source/)                                                   | Excavated source documents (data flow, code map, service offers).                                                                                     |
 
 ---
 
@@ -41,12 +41,12 @@ Full definitions: [`ARCHITECTURE_LOCK.md §I`](docs/architecture/ARCHITECTURE_LO
 
 The only OODA control grammar for truth capture, Twin reasoning, delegation, and governed execution. Full spec: [`FOUR_BUTTONS.md`](docs/architecture/FOUR_BUTTONS.md).
 
-| OODA | Button | Meaning |
-|------|--------|---------|
-| **Observe** | **Store in Spine** | Capture truth |
-| **Orient** | **Ask your Twin** | Understand the work |
-| **Decide** | **Assign your Twin** | Delegate intent |
-| **Act** | **Approve Twin's Action** | Authorize execution |
+| OODA        | Button                    | Meaning             |
+| ----------- | ------------------------- | ------------------- |
+| **Observe** | **Store in Spine**        | Capture truth       |
+| **Orient**  | **Ask your Twin**         | Understand the work |
+| **Decide**  | **Assign your Twin**      | Delegate intent     |
+| **Act**     | **Approve Twin's Action** | Authorize execution |
 
 > The Twin NEVER acts without approval. The user ALWAYS has control.
 > No chat required. No prompt required. No context explaining required.
@@ -85,14 +85,14 @@ Full behavior: [`TWIN_BEHAVIOR.md`](docs/architecture/TWIN_BEHAVIOR.md).
 
 The Platform section of the Workbench sidebar. Each is a real module wired to the platform — **not an architectural layer and not the Twin.**
 
-| Module | Purpose |
-|--------|---------|
-| **Integration Manager** | Connectors, sync, webhooks, schemas |
-| **Configuration Manager** | Tenant schema, depth matrix, policies |
-| **Activation Hub** | Onboarding completion, intelligence activation |
-| **Network Graphs** | Spine entity relationship graph |
-| **Governance** | Approvals, audit, policy gates |
-| **Continuity** | Memory, context |
+| Module                    | Purpose                                        |
+| ------------------------- | ---------------------------------------------- |
+| **Integration Manager**   | Connectors, sync, webhooks, schemas            |
+| **Configuration Manager** | Tenant schema, depth matrix, policies          |
+| **Activation Hub**        | Onboarding completion, intelligence activation |
+| **Network Graphs**        | Spine entity relationship graph                |
+| **Governance**            | Approvals, audit, policy gates                 |
+| **Continuity**            | Memory, context                                |
 
 ---
 
@@ -109,12 +109,12 @@ LOAD → NORMALIZE → STORE → THINK → APPROVE → ACT → REPEAT
 
 ## 9. Capability Fabric
 
-| MCP | Capabilities | Service |
-|-----|--------------|---------|
-| **MCP Pool** | 55 registered (registry → resolver → health → routing → versioning) | `services/mcp-pool/` |
-| **Provider Management MCP** | 15 (`provider.*`, `apps.*`, `connections.*`, `oauth.*`) | `services/provider-management-mcp/` |
-| **Integration Management MCP** | 28 (`connectors.*`, `sync.*`, `webhooks.*`, `schemas.*`) | `services/integration-management-mcp/` |
-| **Task Management MCP** | 12 (`tasks.*`) | `services/task-management/` |
+| MCP                            | Capabilities                                                        | Service                                |
+| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------- |
+| **MCP Pool**                   | 55 registered (registry → resolver → health → routing → versioning) | `services/mcp-pool/`                   |
+| **Provider Management MCP**    | 15 (`provider.*`, `apps.*`, `connections.*`, `oauth.*`)             | `services/provider-management-mcp/`    |
+| **Integration Management MCP** | 28 (`connectors.*`, `sync.*`, `webhooks.*`, `schemas.*`)            | `services/integration-management-mcp/` |
+| **Task Management MCP**        | 12 (`tasks.*`)                                                      | `services/task-management/`            |
 
 **Adaptive Spine** — 7 canonical entity types: `Connection`, `Connector`, `SyncJob`, `Webhook`, `Schema`, `Capability`, `TimelineEvent`. Package: [`packages/spine-entities/`](packages/spine-entities/).
 

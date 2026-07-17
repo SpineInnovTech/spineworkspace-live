@@ -25,9 +25,7 @@ export class DescopeConnectionResolver {
   }
 
   /** Resolve a valid authorizationRef to an activated Descope connection. */
-  async resolve(
-    req: AuthorizationResolutionRequest,
-  ): Promise<ResolvedAuthorizationContext> {
+  async resolve(req: AuthorizationResolutionRequest): Promise<ResolvedAuthorizationContext> {
     if (!req.authorizationRef) {
       throw new Error("authorizationRef is required");
     }

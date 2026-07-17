@@ -83,10 +83,16 @@ app.post("/register", async (c) => {
   const body = await c.req.json<{ manifest: unknown; binding: string }>();
 
   if (!body.manifest) {
-    return c.json<PoolApiResponse>({ success: false, error: "Missing 'manifest' in request body" }, 400);
+    return c.json<PoolApiResponse>(
+      { success: false, error: "Missing 'manifest' in request body" },
+      400
+    );
   }
   if (!body.binding) {
-    return c.json<PoolApiResponse>({ success: false, error: "Missing 'binding' in request body" }, 400);
+    return c.json<PoolApiResponse>(
+      { success: false, error: "Missing 'binding' in request body" },
+      400
+    );
   }
 
   const result = pool.register(body.manifest, body.binding);
@@ -94,10 +100,13 @@ app.post("/register", async (c) => {
     return c.json<PoolApiResponse>({ success: false, error: result.error }, 400);
   }
 
-  return c.json<PoolApiResponse>({
-    success: true,
-    data: { serviceId: result.entry.manifest.id, registeredAt: result.entry.registeredAt },
-  }, 201);
+  return c.json<PoolApiResponse>(
+    {
+      success: true,
+      data: { serviceId: result.entry.manifest.id, registeredAt: result.entry.registeredAt },
+    },
+    201
+  );
 });
 
 app.post("/unregister", async (c) => {
@@ -108,7 +117,10 @@ app.post("/unregister", async (c) => {
 
   const removed = pool.unregister(body.serviceId);
   if (!removed) {
-    return c.json<PoolApiResponse>({ success: false, error: `Service "${body.serviceId}" not found` }, 404);
+    return c.json<PoolApiResponse>(
+      { success: false, error: `Service "${body.serviceId}" not found` },
+      404
+    );
   }
 
   return c.json<PoolApiResponse>({ success: true });
@@ -148,11 +160,14 @@ app.post("/invoke", async (c) => {
   const result = await pool.invoke(body, bindingResolver);
 
   if (result.status === "error") {
-    return c.json<PoolApiResponse>({
-      success: false,
-      error: result.error,
-      data: { durationMs: result.durationMs },
-    }, 502);
+    return c.json<PoolApiResponse>(
+      {
+        success: false,
+        error: result.error,
+        data: { durationMs: result.durationMs },
+      },
+      502
+    );
   }
 
   return c.json<PoolApiResponse>({

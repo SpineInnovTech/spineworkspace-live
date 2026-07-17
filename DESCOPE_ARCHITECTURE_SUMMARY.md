@@ -21,31 +21,35 @@ This is **not** Descope-specific architecture. It's a provider-neutral pattern t
 
 ## Why This Matters
 
-| Problem | Solution | Benefit |
-|---------|----------|---------|
-| Vendor lock-in to Descope | Provider Management MCP abstraction | Swap identity provider without rewriting code |
-| Business logic couples to Descope | Provider-neutral Connection model | Hermes, Fabric, providers never see Descope concepts |
-| Token sprawl (stored everywhere) | authorizationRef bridge only | Zero credentials in IW state |
-| Manual credential refresh | Descope owns token lifecycle | Automatic refresh, no background jobs |
-| Unclear ownership | Clear responsibility table | Zero confusion about who owns what |
+| Problem                           | Solution                            | Benefit                                              |
+| --------------------------------- | ----------------------------------- | ---------------------------------------------------- |
+| Vendor lock-in to Descope         | Provider Management MCP abstraction | Swap identity provider without rewriting code        |
+| Business logic couples to Descope | Provider-neutral Connection model   | Hermes, Fabric, providers never see Descope concepts |
+| Token sprawl (stored everywhere)  | authorizationRef bridge only        | Zero credentials in IW state                         |
+| Manual credential refresh         | Descope owns token lifecycle        | Automatic refresh, no background jobs                |
+| Unclear ownership                 | Clear responsibility table          | Zero confusion about who owns what                   |
 
 ---
 
 ## Architecture Comparison
 
 ### V1.0 (Tightly Coupled)
+
 ```
 Hermes → Capability → Descope Adapter → Descope → Credentials
          (business logic sees Descope)
 ```
+
 **Problem**: Hard to replace Descope later.
 
 ### V1.1 (Abstracted) ✅
+
 ```
 Hermes → Capability → Provider Management MCP → Descope Adapter → Descope
          (business logic provider-agnostic)                    ↓
                                                         Credentials (temporary)
 ```
+
 **Benefit**: Replace Descope Adapter with Auth0 Adapter without touching Hermes.
 
 ---
@@ -53,6 +57,7 @@ Hermes → Capability → Provider Management MCP → Descope Adapter → Descop
 ## Key Design Decisions
 
 ### 1. Ownership Table
+
 ```
 | Layer | Owner | Reason |
 |-------|-------|--------|
@@ -68,14 +73,15 @@ Hermes → Capability → Provider Management MCP → Descope Adapter → Descop
 ```
 
 ### 2. Connection Abstraction
+
 ```typescript
 interface Connection {
-  id: string;              // "github-primary"
-  provider: string;        // "github" (provider-neutral)
-  authorizationRef: string;  // "descope:github:auth_123" (credential bridge)
-  status: string;          // "connected" (operational metadata)
-  capabilities: string[];  // ["repo.read", "repo.write"]
-  owner: string;           // user_id
+  id: string; // "github-primary"
+  provider: string; // "github" (provider-neutral)
+  authorizationRef: string; // "descope:github:auth_123" (credential bridge)
+  status: string; // "connected" (operational metadata)
+  capabilities: string[]; // ["repo.read", "repo.write"]
+  owner: string; // user_id
   tenantId: string;
   createdAt: Date;
   lastUsedAt: Date;
@@ -85,6 +91,7 @@ interface Connection {
 **Principle**: Spine stores only provider-neutral fields. authorizationRef is the **only** link to Descope.
 
 ### 3. Runtime Execution
+
 ```
 Hermes calls Capability Fabric with authorizationRef
     ↓
@@ -112,11 +119,13 @@ No token storage. No credential persistence. Ever.
 ## Files Delivered
 
 ### Architecture Documentation
+
 - **DESCOPE_CONNECTION_HUB.md** (v1.0) — Initial design
 - **DESCOPE_CONNECTION_HUB_REFINED.md** (v1.1) — Refined with Provider Management MCP
 - **DESCOPE_ARCHITECTURE_SUMMARY.md** (this file) — Executive overview
 
 ### Implementation
+
 - **services/gateway/src/descope-callback.ts** (207 lines) — OAuth callback handler
   - Validates CSRF state
   - Exchanges code with Descope Management API
@@ -124,20 +133,21 @@ No token storage. No credential persistence. Ever.
   - Health check endpoint
 
 ### Memory
+
 - **v0_memories/user/MEMORY.md** — Updated with refined architecture + next steps
 
 ---
 
 ## Implementation Roadmap (6 Phases)
 
-| Phase | Task | Timeline | Owner |
-|-------|------|----------|-------|
-| 1 | Create ProviderManagementMCP interface | 2 days | Architecture |
-| 2 | Wire gateway routing for `/api/v1/provider-management/callback` | 1 day | Gateway |
-| 3 | Implement Descope Adapter (V0) | 3 days | Adapter |
-| 4 | Create Spine Connection model + migrations | 2 days | Spine |
-| 5 | Update all providers to use Provider Management MCP | 5 days | Providers |
-| 6 | End-to-end testing + monitoring | 3 days | QA |
+| Phase | Task                                                            | Timeline | Owner        |
+| ----- | --------------------------------------------------------------- | -------- | ------------ |
+| 1     | Create ProviderManagementMCP interface                          | 2 days   | Architecture |
+| 2     | Wire gateway routing for `/api/v1/provider-management/callback` | 1 day    | Gateway      |
+| 3     | Implement Descope Adapter (V0)                                  | 3 days   | Adapter      |
+| 4     | Create Spine Connection model + migrations                      | 2 days   | Spine        |
+| 5     | Update all providers to use Provider Management MCP             | 5 days   | Providers    |
+| 6     | End-to-end testing + monitoring                                 | 3 days   | QA           |
 
 **Total**: 2-3 weeks  
 **V0 Ready**: After Phase 4 (Connection model in Spine)  
@@ -150,12 +160,13 @@ No token storage. No credential persistence. Ever.
 This architecture enables future migrations:
 
 ### Scenario: Migrate from Descope to Auth0
+
 ```typescript
 // Today: Descope Adapter
 class DescopeAdapter implements ProviderAdapter { ... }
 
 // Tomorrow: Auth0 Adapter (drop-in replacement)
-class Auth0Adapter implements ProviderAdapter { 
+class Auth0Adapter implements ProviderAdapter {
   async resolveCredentials(authorizationRef: string): Promise<Credentials> {
     // Call Auth0 Management API instead
     const connection = await auth0Client.getConnection(authorizationRef);
@@ -181,13 +192,14 @@ class Auth0Adapter implements ProviderAdapter {
 ✅ **Audit trail**: All operations recorded in Spine + Descope  
 ✅ **Governance enforced**: INTEGRATION_CONNECT and INTEGRATION_USE authorities  
 ✅ **CSRF protection**: State validation on OAuth callbacks  
-✅ **Error handling**: Graceful degradation, no credential leaks in logs  
+✅ **Error handling**: Graceful degradation, no credential leaks in logs
 
 ---
 
 ## Ownership Boundaries (Locked)
 
 ### Descope Manages
+
 - User login/SSO/MFA
 - OAuth consent flows
 - Access token generation + signing
@@ -196,6 +208,7 @@ class Auth0Adapter implements ProviderAdapter {
 - Authorization references (authorizationRef generation)
 
 ### IntegrateWise Manages
+
 - Connection metadata (status, lastValidatedAt, health)
 - Capability routing + selection
 - Governance (authority checks, approval chains)
@@ -204,6 +217,7 @@ class Auth0Adapter implements ProviderAdapter {
 - Provider dispatch + execution
 
 ### Nobody Manages (Avoided)
+
 - ❌ Token storage in IW state
 - ❌ Manual token refresh logic
 - ❌ Credential caching
@@ -214,12 +228,14 @@ class Auth0Adapter implements ProviderAdapter {
 ## Next Actions
 
 ### Immediate (This Week)
+
 1. ✅ Finalize ProviderManagementMCP interface contract
 2. ✅ Design Descope Adapter implementation
 3. ✅ Spike gateway routing changes
 4. ✅ Plan Spine Connection model schema
 
 ### Week 1-2 (Implementation)
+
 1. Create Provider Management MCP interface
 2. Implement Descope Adapter
 3. Wire gateway callback routing
@@ -227,6 +243,7 @@ class Auth0Adapter implements ProviderAdapter {
 5. Update providers (GitHub, Salesforce, Slack, etc.)
 
 ### Week 3 (Testing + Deployment)
+
 1. End-to-end testing (connect → execute → health check)
 2. Monitoring + alerting
 3. Deploy to staging
@@ -248,15 +265,19 @@ class Auth0Adapter implements ProviderAdapter {
 ## Decision Log
 
 ### Why Provider Management MCP?
+
 To avoid Descope concepts leaking into Hermes, Capability Fabric, and provider implementations. One adapter change shouldn't ripple through the entire system.
 
 ### Why authorizationRef only?
+
 To force separation of concerns. IW never sees actual credentials. Only references to Descope-managed credentials.
 
 ### Why temporary credentials?
+
 To minimize blast radius if credentials are compromised. In-memory, ephemeral credentials mean no stored secrets.
 
 ### Why Descope for V0?
+
 It's a battle-tested identity platform with OAuth, SSO, MFA, SCIM. Reduces time-to-market. Architecture doesn't lock us in.
 
 ---
@@ -283,6 +304,7 @@ A: Every execution recorded in Spine (operator, timestamp, capability, result). 
 ## Locked Decisions
 
 This architecture is **locked**. Any changes require written approval from:
+
 - [ ] Architecture Lead
 - [ ] Security Lead
 - [ ] Product Lead
@@ -293,15 +315,14 @@ This architecture is **locked**. Any changes require written approval from:
 
 ## Version History
 
-| Version | Date | Changes |
-|---------|------|---------|
-| v1.0 | July 17, 2026 | Initial architecture |
-| v1.1 | July 17, 2026 | Refined with Provider Management MCP abstraction |
-| v1.1 (current) | July 17, 2026 | This summary document |
+| Version        | Date          | Changes                                          |
+| -------------- | ------------- | ------------------------------------------------ |
+| v1.0           | July 17, 2026 | Initial architecture                             |
+| v1.1           | July 17, 2026 | Refined with Provider Management MCP abstraction |
+| v1.1 (current) | July 17, 2026 | This summary document                            |
 
 ---
 
 **Status**: Ready for Phase 1 implementation  
 **Owner**: Integration Architecture Team  
-**Approval**: Pending  
-
+**Approval**: Pending

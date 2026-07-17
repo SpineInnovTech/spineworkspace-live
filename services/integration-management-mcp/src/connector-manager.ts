@@ -19,7 +19,7 @@ export class ConnectorManager {
     name: string,
     tenantId: string,
     config: Record<string, unknown> = {},
-    capabilities: ConnectorCapability[] = [],
+    capabilities: ConnectorCapability[] = []
   ): Connector {
     const id = `conn_${provider}_${Date.now()}`;
     const connector: Connector = {
@@ -44,10 +44,7 @@ export class ConnectorManager {
   /**
    * Configure a connector with new settings.
    */
-  configure(
-    connectorId: string,
-    config: Record<string, unknown>,
-  ): Connector {
+  configure(connectorId: string, config: Record<string, unknown>): Connector {
     const connector = this.get(connectorId);
     connector.config = { ...connector.config, ...config };
     connector.status = "configured";
@@ -96,11 +93,7 @@ export class ConnectorManager {
   /**
    * List all connectors, optionally filtered by tenant and status.
    */
-  list(
-    tenantId?: string,
-    status?: ConnectorStatus,
-    provider?: string,
-  ): Connector[] {
+  list(tenantId?: string, status?: ConnectorStatus, provider?: string): Connector[] {
     let result = Array.from(this.connectors.values());
 
     if (tenantId) {
@@ -113,9 +106,7 @@ export class ConnectorManager {
       result = result.filter((c) => c.provider === provider);
     }
 
-    return result.sort(
-      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-    );
+    return result.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
   }
 
   /**
@@ -132,10 +123,7 @@ export class ConnectorManager {
   /**
    * Update connector sync timestamps.
    */
-  updateSync(
-    connectorId: string,
-    success: boolean,
-  ): Connector {
+  updateSync(connectorId: string, success: boolean): Connector {
     const connector = this.get(connectorId);
     const now = new Date().toISOString();
     connector.lastSyncAt = now;

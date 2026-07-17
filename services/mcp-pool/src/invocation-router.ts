@@ -27,7 +27,7 @@ export class InvocationRouter {
    */
   async invoke(
     request: InvocationRequest,
-    bindingResolver: (bindingName: string) => Fetcher | undefined,
+    bindingResolver: (bindingName: string) => Fetcher | undefined
   ): Promise<InvocationResult> {
     const start = performance.now();
 
@@ -66,7 +66,7 @@ export class InvocationRouter {
             args: request.args,
             context: request.context,
           }),
-        }),
+        })
       );
 
       // 4. Parse response

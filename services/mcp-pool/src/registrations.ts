@@ -31,20 +31,64 @@ const PRE_WIRED: PreWiredRegistration[] = [
       visibility: "internal",
       healthEndpoint: "/health",
       capabilities: [
-        { name: "provider.list", version: "1.0.0", description: "List all registered provider backends" },
-        { name: "provider.health", version: "1.0.0", description: "Check health of a specific provider backend" },
-        { name: "apps.list", version: "1.0.0", description: "List applications registered with a provider" },
-        { name: "apps.get", version: "1.0.0", description: "Get details of a specific provider app" },
-        { name: "apps.create", version: "1.0.0", description: "Register a new application with a provider" },
-        { name: "connections.list", version: "1.0.0", description: "List OAuth connections for a provider" },
-        { name: "connections.get", version: "1.0.0", description: "Get details of a specific connection" },
-        { name: "connections.connect", version: "1.0.0", description: "Initiate a new OAuth connection" },
+        {
+          name: "provider.list",
+          version: "1.0.0",
+          description: "List all registered provider backends",
+        },
+        {
+          name: "provider.health",
+          version: "1.0.0",
+          description: "Check health of a specific provider backend",
+        },
+        {
+          name: "apps.list",
+          version: "1.0.0",
+          description: "List applications registered with a provider",
+        },
+        {
+          name: "apps.get",
+          version: "1.0.0",
+          description: "Get details of a specific provider app",
+        },
+        {
+          name: "apps.create",
+          version: "1.0.0",
+          description: "Register a new application with a provider",
+        },
+        {
+          name: "connections.list",
+          version: "1.0.0",
+          description: "List OAuth connections for a provider",
+        },
+        {
+          name: "connections.get",
+          version: "1.0.0",
+          description: "Get details of a specific connection",
+        },
+        {
+          name: "connections.connect",
+          version: "1.0.0",
+          description: "Initiate a new OAuth connection",
+        },
         { name: "connections.delete", version: "1.0.0", description: "Remove a connection" },
         { name: "connections.status", version: "1.0.0", description: "Check connection status" },
-        { name: "connections.invoke", version: "1.0.0", description: "Invoke an external API through an existing connection" },
-        { name: "connections.health", version: "1.0.0", description: "Check health of a connection" },
+        {
+          name: "connections.invoke",
+          version: "1.0.0",
+          description: "Invoke an external API through an existing connection",
+        },
+        {
+          name: "connections.health",
+          version: "1.0.0",
+          description: "Check health of a connection",
+        },
         { name: "oauth.start", version: "1.0.0", description: "Start an OAuth authorization flow" },
-        { name: "oauth.callback", version: "1.0.0", description: "Handle OAuth callback to complete authorization" },
+        {
+          name: "oauth.callback",
+          version: "1.0.0",
+          description: "Handle OAuth callback to complete authorization",
+        },
         { name: "oauth.status", version: "1.0.0", description: "Check status of an OAuth flow" },
       ],
     },
@@ -56,7 +100,8 @@ const PRE_WIRED: PreWiredRegistration[] = [
       id: "integration-management",
       name: "Integration Management MCP",
       version: "1.0.0",
-      description: "Manages connector lifecycle, sync orchestration, webhook management, and schema intelligence",
+      description:
+        "Manages connector lifecycle, sync orchestration, webhook management, and schema intelligence",
       visibility: "internal",
       healthEndpoint: "/health",
       capabilities: [
@@ -74,19 +119,35 @@ const PRE_WIRED: PreWiredRegistration[] = [
         { name: "sync.cancel", version: "1.0.0", description: "Cancel a sync job" },
         { name: "sync.retry", version: "1.0.0", description: "Retry a failed sync job" },
         { name: "sync.list", version: "1.0.0", description: "List sync jobs" },
-        { name: "sync.latest", version: "1.0.0", description: "Get latest sync job for a connector" },
+        {
+          name: "sync.latest",
+          version: "1.0.0",
+          description: "Get latest sync job for a connector",
+        },
         { name: "sync.stats", version: "1.0.0", description: "Sync job statistics" },
         { name: "webhooks.register", version: "1.0.0", description: "Register a webhook" },
         { name: "webhooks.pause", version: "1.0.0", description: "Pause a webhook" },
         { name: "webhooks.resume", version: "1.0.0", description: "Resume a webhook" },
         { name: "webhooks.remove", version: "1.0.0", description: "Remove a webhook" },
         { name: "webhooks.list", version: "1.0.0", description: "List webhooks" },
-        { name: "webhooks.findByEvent", version: "1.0.0", description: "Find webhooks by provider + event type" },
+        {
+          name: "webhooks.findByEvent",
+          version: "1.0.0",
+          description: "Find webhooks by provider + event type",
+        },
         { name: "webhooks.stats", version: "1.0.0", description: "Webhook statistics" },
         { name: "schemas.register", version: "1.0.0", description: "Register a raw schema" },
-        { name: "schemas.normalize", version: "1.0.0", description: "Normalize a schema to canonical form" },
+        {
+          name: "schemas.normalize",
+          version: "1.0.0",
+          description: "Normalize a schema to canonical form",
+        },
         { name: "schemas.list", version: "1.0.0", description: "List schemas" },
-        { name: "schemas.latest", version: "1.0.0", description: "Get latest schema for connector + entity type" },
+        {
+          name: "schemas.latest",
+          version: "1.0.0",
+          description: "Get latest schema for connector + entity type",
+        },
         { name: "schemas.entityTypes", version: "1.0.0", description: "List all entity types" },
         { name: "schemas.diff", version: "1.0.0", description: "Compare two schemas" },
       ],
@@ -99,27 +160,72 @@ const PRE_WIRED: PreWiredRegistration[] = [
       id: "task-management",
       name: "Task Management MCP",
       version: "1.0.0",
-      description: "Task Registry — manages scheduled tasks, execution history, and lifecycle across all task categories",
+      description:
+        "Task Registry — manages scheduled tasks, execution history, and lifecycle across all task categories",
       visibility: "internal",
       healthEndpoint: "/health",
       capabilities: [
         { name: "tasks.create", version: "1.0.0", description: "Create a new scheduled task" },
         { name: "tasks.get", version: "1.0.0", description: "Get task details by ID" },
-        { name: "tasks.list", version: "1.0.0", description: "List tasks with filters (tenant, type, status, capability)" },
+        {
+          name: "tasks.list",
+          version: "1.0.0",
+          description: "List tasks with filters (tenant, type, status, capability)",
+        },
         { name: "tasks.update", version: "1.0.0", description: "Update task fields" },
         { name: "tasks.delete", version: "1.0.0", description: "Delete a task permanently" },
-        { name: "tasks.pause", version: "1.0.0", description: "Pause a task (stop scheduling, mark paused)" },
+        {
+          name: "tasks.pause",
+          version: "1.0.0",
+          description: "Pause a task (stop scheduling, mark paused)",
+        },
         { name: "tasks.resume", version: "1.0.0", description: "Resume a paused task" },
-        { name: "tasks.retry", version: "1.0.0", description: "Retry a failed task (reset to idle)" },
-        { name: "tasks.cancel", version: "1.0.0", description: "Cancel a running task and stop future scheduling" },
-        { name: "tasks.runNow", version: "1.0.0", description: "Trigger immediate execution of a task" },
-        { name: "tasks.history", version: "1.0.0", description: "Get execution history for a task" },
-        { name: "tasks.logs", version: "1.0.0", description: "Get execution logs with optional status/trigger filters" },
-        { name: "tasks.metrics", version: "1.0.0", description: "Get aggregated metrics for a task (error rate, avg duration, etc.)" },
+        {
+          name: "tasks.retry",
+          version: "1.0.0",
+          description: "Retry a failed task (reset to idle)",
+        },
+        {
+          name: "tasks.cancel",
+          version: "1.0.0",
+          description: "Cancel a running task and stop future scheduling",
+        },
+        {
+          name: "tasks.runNow",
+          version: "1.0.0",
+          description: "Trigger immediate execution of a task",
+        },
+        {
+          name: "tasks.history",
+          version: "1.0.0",
+          description: "Get execution history for a task",
+        },
+        {
+          name: "tasks.logs",
+          version: "1.0.0",
+          description: "Get execution logs with optional status/trigger filters",
+        },
+        {
+          name: "tasks.metrics",
+          version: "1.0.0",
+          description: "Get aggregated metrics for a task (error rate, avg duration, etc.)",
+        },
         // Scheduler internal capabilities (used by SchedulerDO, not user-facing)
-        { name: "tasks.getDue", version: "1.0.0", description: "[internal] Get tasks due for execution" },
-        { name: "tasks.markCompleted", version: "1.0.0", description: "[internal] Mark a task run as completed" },
-        { name: "tasks.markFailed", version: "1.0.0", description: "[internal] Mark a task run as failed" },
+        {
+          name: "tasks.getDue",
+          version: "1.0.0",
+          description: "[internal] Get tasks due for execution",
+        },
+        {
+          name: "tasks.markCompleted",
+          version: "1.0.0",
+          description: "[internal] Mark a task run as completed",
+        },
+        {
+          name: "tasks.markFailed",
+          version: "1.0.0",
+          description: "[internal] Mark a task run as failed",
+        },
       ],
     },
   },
@@ -181,10 +287,14 @@ export function registerPreWired(pool: Pool, env: Record<string, unknown>): numb
 
     const result = pool.register(registration.manifest, registration.bindingName);
     if (result.success) {
-      console.log(`[mcp-pool] Registered: ${registration.manifest.id} (${registration.bindingName})`);
+      console.log(
+        `[mcp-pool] Registered: ${registration.manifest.id} (${registration.bindingName})`
+      );
       count++;
     } else {
-      console.warn(`[mcp-pool] Failed to register ${registration.manifest.id}: ${(result as any).error}`);
+      console.warn(
+        `[mcp-pool] Failed to register ${registration.manifest.id}: ${(result as any).error}`
+      );
     }
   }
 

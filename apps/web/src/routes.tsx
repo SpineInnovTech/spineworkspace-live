@@ -55,9 +55,7 @@ function workspaceSuspense(children: React.ReactNode) {
               className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
               style={{ borderColor: "var(--iw-forest)" }}
             />
-            <p className="text-muted-foreground text-sm font-iw-mono">
-              Loading IntegrateWise...
-            </p>
+            <p className="text-muted-foreground text-sm font-iw-mono">Loading IntegrateWise...</p>
           </div>
         </div>
       }
@@ -78,33 +76,27 @@ export function createAppRouter() {
   return createBrowserRouter([
     {
       path: "/",
-      element: (
-        <ErrorBoundary>{workspaceSuspense(<LandingPage />)}</ErrorBoundary>
-      ),
+      element: <ErrorBoundary>{workspaceSuspense(<LandingPage />)}</ErrorBoundary>,
     },
     {
       path: "/app/*",
-      element: (
-        <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>
-      ),
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
+    },
+    {
+      path: "/login",
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
     },
     {
       path: "/auth/callback",
-      element: (
-        <ErrorBoundary>{workspaceSuspense(<AuthCallbackPage />)}</ErrorBoundary>
-      ),
+      element: <ErrorBoundary>{workspaceSuspense(<AuthCallbackPage />)}</ErrorBoundary>,
     },
     {
       path: "/oauth/callback/:provider",
-      element: (
-        <ErrorBoundary>{workspaceSuspense(<OAuthCallbackPage />)}</ErrorBoundary>
-      ),
+      element: <ErrorBoundary>{workspaceSuspense(<OAuthCallbackPage />)}</ErrorBoundary>,
     },
     {
       path: "/dev/workspace/*",
-      element: (
-        <ErrorBoundary>{workspaceSuspense(<MockWorkspacePage />)}</ErrorBoundary>
-      ),
+      element: <ErrorBoundary>{workspaceSuspense(<MockWorkspacePage />)}</ErrorBoundary>,
     },
     {
       path: "/dev/workbench",

@@ -32,10 +32,10 @@ export interface ScheduledTask {
 
   // Trigger
   triggerType: TriggerType;
-  schedule: string | null;           // "0 */6 * * *" or "every 5m"
-  eventPattern: string | null;       // "provider.salesforce.opportunity.updated"
-  eventFilter: unknown | null;       // JSON filter expression
-  conditionJson: unknown | null;     // Conditional: threshold expression
+  schedule: string | null; // "0 */6 * * *" or "every 5m"
+  eventPattern: string | null; // "provider.salesforce.opportunity.updated"
+  eventFilter: unknown | null; // JSON filter expression
+  conditionJson: unknown | null; // Conditional: threshold expression
   pollIntervalSeconds: number | null; // Continuous: polling frequency
 
   // Execution
@@ -46,7 +46,7 @@ export interface ScheduledTask {
   timeoutSeconds: number;
 
   // Template tracking
-  templateId: string | null;         // Which built-in template created this
+  templateId: string | null; // Which built-in template created this
 
   // Lifecycle
   enabled: boolean;

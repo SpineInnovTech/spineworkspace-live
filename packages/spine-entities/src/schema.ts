@@ -36,13 +36,15 @@ export interface Schema {
 }
 
 /** Create a new Schema with defaults. */
-export function createSchema(overrides: Partial<Schema> & {
-  id: string;
-  connectorId: string;
-  provider: string;
-  entity: string;
-  tenantId: string;
-}): Schema {
+export function createSchema(
+  overrides: Partial<Schema> & {
+    id: string;
+    connectorId: string;
+    provider: string;
+    entity: string;
+    tenantId: string;
+  }
+): Schema {
   const now = new Date().toISOString();
   return {
     version: "1.0.0",

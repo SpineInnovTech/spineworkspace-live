@@ -108,7 +108,8 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 function getIntegrationColor(category: string): string {
-  const colorClass = CATEGORY_COLORS[category as keyof typeof CATEGORY_COLORS] || "bg-slate-500/10 text-slate-600";
+  const colorClass =
+    CATEGORY_COLORS[category as keyof typeof CATEGORY_COLORS] || "bg-slate-500/10 text-slate-600";
   return colorClass;
 }
 
@@ -286,8 +287,8 @@ export function IntegrationsHub() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Integrations & Capabilities</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Your integrated ecosystem of tools and capabilities. See what's connected, what's available,
-            and what you can do.
+            Your integrated ecosystem of tools and capabilities. See what's connected, what's
+            available, and what you can do.
           </p>
         </div>
 
@@ -352,18 +353,24 @@ export function IntegrationsHub() {
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mb-3">
-                What you can do with your integrated ecosystem. Actions and automations you can execute.
+                What you can do with your integrated ecosystem. Actions and automations you can
+                execute.
               </p>
               <div className="space-y-2">
-                {capabilities.filter((c) => c.status === "available").slice(0, 2).map((cap) => (
-                  <div key={cap.id} className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-iw-forest-bright mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[11px] font-medium truncate">{cap.name}</div>
-                      <div className="text-[10px] text-muted-foreground truncate">{cap.description}</div>
+                {capabilities
+                  .filter((c) => c.status === "available")
+                  .slice(0, 2)
+                  .map((cap) => (
+                    <div key={cap.id} className="flex items-start gap-2">
+                      <Check className="w-3.5 h-3.5 text-iw-forest-bright mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[11px] font-medium truncate">{cap.name}</div>
+                        <div className="text-[10px] text-muted-foreground truncate">
+                          {cap.description}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
                 {totalAvailableCapabilities > 2 && (
                   <div className="text-[11px] text-muted-foreground">
                     +{totalAvailableCapabilities - 2} more capabilities available
@@ -512,7 +519,9 @@ export function IntegrationsHub() {
                         style={{ width: `${total > 0 ? (connected / total) * 100 : 0}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-bold">{total > 0 ? Math.round((connected / total) * 100) : 0}%</span>
+                    <span className="text-[10px] font-bold">
+                      {total > 0 ? Math.round((connected / total) * 100) : 0}%
+                    </span>
                   </div>
                 </CardContent>
               </Card>
@@ -529,7 +538,10 @@ export function IntegrationsHub() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {filteredConnections.map((conn: IntegrationConnection) => {
-                const statusCfg = INTEGRATION_STATUS_CONFIG[conn.status as keyof typeof INTEGRATION_STATUS_CONFIG] || INTEGRATION_STATUS_CONFIG.unavailable;
+                const statusCfg =
+                  INTEGRATION_STATUS_CONFIG[
+                    conn.status as keyof typeof INTEGRATION_STATUS_CONFIG
+                  ] || INTEGRATION_STATUS_CONFIG.unavailable;
                 const colorClass = getIntegrationColor(conn.category);
                 return (
                   <motion.div
@@ -600,90 +612,88 @@ export function IntegrationsHub() {
               })}
             </div>
           )
+        ) : filteredCapabilities.length === 0 ? (
+          <div className="text-center py-12">
+            <Search className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
+            <p className="text-sm text-muted-foreground">No capabilities match your search.</p>
+          </div>
         ) : (
-          filteredCapabilities.length === 0 ? (
-            <div className="text-center py-12">
-              <Search className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No capabilities match your search.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredCapabilities.map((cap: Capability) => {
-                return (
-                  <motion.div
-                    key={cap.id}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filteredCapabilities.map((cap: Capability) => {
+              return (
+                <motion.div
+                  key={cap.id}
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <Card
+                    className={`border shadow-sm hover:shadow-md transition-all cursor-pointer group ${cap.requiresSetup ? "border-dashed border-[#c79f4a]" : ""}`}
+                    onClick={() => setSelectedIntegration(cap)}
                   >
-                    <Card
-                      className={`border shadow-sm hover:shadow-md transition-all cursor-pointer group ${cap.requiresSetup ? "border-dashed border-[#c79f4a]" : ""}`}
-                      onClick={() => setSelectedIntegration(cap)}
-                    >
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={`w-10 h-10 rounded-xl ${getIntegrationColor(cap.category)} flex items-center justify-center text-white text-lg`}
-                            >
-                              {cap.name.charAt(0)}
-                            </div>
-                            <div>
-                              <h3 className="font-semibold text-sm">{cap.name}</h3>
-                              <span className="text-[10px] text-muted-foreground uppercase font-bold">
-                                {cap.category}
-                              </span>
-                            </div>
-                          </div>
-                          <Badge
-                            variant="outline"
-                            className={`text-[9px] ${cap.status === "available" ? "bg-[#2d5a3d]/10 text-[#2d5a3d]" : cap.status === "beta" ? "bg-iw-gold/10 text-iw-gold" : "bg-gray-100 text-gray-600"}`}
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-10 h-10 rounded-xl ${getIntegrationColor(cap.category)} flex items-center justify-center text-white text-lg`}
                           >
-                            {cap.status}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
-                          {cap.description}
-                        </p>
-                        <div className="space-y-1 mb-2">
-                          {cap.capabilities.map((capability: string, index: number) => (
-                            <div key={index} className="flex items-center gap-1 text-[10px]">
-                              <Check className="w-3.5 h-3.5 text-iw-forest-bright" />
-                              <span className="text-muted-foreground">{capability}</span>
-                            </div>
-                          ))}
-                        </div>
-                        {cap.requiresSetup && (
-                          <div className="mt-2 p-1.5 bg-iw-gold/10 rounded-lg border border-iw-gold/20">
-                            <div className="text-[9px] text-iw-gold font-medium">
-                              ⚠️ Requires setup
-                            </div>
-                            <div className="text-[9px] text-muted-foreground">
-                              {cap.setupInstructions || "Additional configuration required"}
-                            </div>
+                            {cap.name.charAt(0)}
                           </div>
-                        )}
-                        {cap.requiredConnections.length > 0 && !cap.requiresSetup && (
-                          <div className="mt-2">
-                            <div className="text-[9px] text-muted-foreground mb-1">
-                              Requires connections:
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {cap.requiredConnections.map((req: string, index: number) => (
-                                <Badge key={index} variant="outline" className="text-[9px]">
-                                  {req}
-                                </Badge>
-                              ))}
-                            </div>
+                          <div>
+                            <h3 className="font-semibold text-sm">{cap.name}</h3>
+                            <span className="text-[10px] text-muted-foreground uppercase font-bold">
+                              {cap.category}
+                            </span>
                           </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={`text-[9px] ${cap.status === "available" ? "bg-[#2d5a3d]/10 text-[#2d5a3d]" : cap.status === "beta" ? "bg-iw-gold/10 text-iw-gold" : "bg-gray-100 text-gray-600"}`}
+                        >
+                          {cap.status}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+                        {cap.description}
+                      </p>
+                      <div className="space-y-1 mb-2">
+                        {cap.capabilities.map((capability: string, index: number) => (
+                          <div key={index} className="flex items-center gap-1 text-[10px]">
+                            <Check className="w-3.5 h-3.5 text-iw-forest-bright" />
+                            <span className="text-muted-foreground">{capability}</span>
+                          </div>
+                        ))}
+                      </div>
+                      {cap.requiresSetup && (
+                        <div className="mt-2 p-1.5 bg-iw-gold/10 rounded-lg border border-iw-gold/20">
+                          <div className="text-[9px] text-iw-gold font-medium">
+                            ⚠️ Requires setup
+                          </div>
+                          <div className="text-[9px] text-muted-foreground">
+                            {cap.setupInstructions || "Additional configuration required"}
+                          </div>
+                        </div>
+                      )}
+                      {cap.requiredConnections.length > 0 && !cap.requiresSetup && (
+                        <div className="mt-2">
+                          <div className="text-[9px] text-muted-foreground mb-1">
+                            Requires connections:
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {cap.requiredConnections.map((req: string, index: number) => (
+                              <Badge key={index} variant="outline" className="text-[9px]">
+                                {req}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
         )}
 
         <AnimatePresence>
@@ -731,14 +741,19 @@ export function IntegrationsHub() {
                         Health Score
                       </div>
                       <div className="text-lg font-bold flex items-center gap-2">
-                        {selectedIntegration.health}%<div className={`w-2 h-2 rounded-full ${selectedIntegration.health >= 90 ? "bg-[#2d5a3d]" : selectedIntegration.health >= 70 ? "bg-iw-gold" : "bg-iw-red"}`} />
+                        {selectedIntegration.health}%
+                        <div
+                          className={`w-2 h-2 rounded-full ${selectedIntegration.health >= 90 ? "bg-[#2d5a3d]" : selectedIntegration.health >= 70 ? "bg-iw-gold" : "bg-iw-red"}`}
+                        />
                       </div>
                     </div>
                     <div className="bg-secondary/50 rounded-lg p-3">
                       <div className="text-[10px] text-muted-foreground uppercase font-bold">
                         Last Sync
                       </div>
-                      <div className="text-lg font-bold">{formatLastSync(selectedIntegration.lastSync)}</div>
+                      <div className="text-lg font-bold">
+                        {formatLastSync(selectedIntegration.lastSync)}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -749,13 +764,17 @@ export function IntegrationsHub() {
                       <div className="text-[10px] text-muted-foreground uppercase font-bold">
                         Category
                       </div>
-                      <div className="text-lg font-bold capitalize">{selectedIntegration.category}</div>
+                      <div className="text-lg font-bold capitalize">
+                        {selectedIntegration.category}
+                      </div>
                     </div>
                     <div className="bg-secondary/50 rounded-lg p-3">
                       <div className="text-[10px] text-muted-foreground uppercase font-bold">
                         Status
                       </div>
-                      <div className="text-lg font-bold capitalize">{selectedIntegration.status}</div>
+                      <div className="text-lg font-bold capitalize">
+                        {selectedIntegration.status}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -785,8 +804,7 @@ export function IntegrationsHub() {
                         </div>
                       )}
                     </>
-                  )
-                  }
+                  )}
                   {view === "capabilities" && (
                     <>
                       {selectedIntegration.capabilities && (
@@ -808,11 +826,13 @@ export function IntegrationsHub() {
                             Required Connections
                           </h4>
                           <div className="flex flex-wrap gap-2">
-                            {selectedIntegration.requiredConnections.map((req: string, i: number) => (
-                              <Badge key={i} variant="outline" className="text-[9px]">
-                                {req}
-                              </Badge>
-                            ))}
+                            {selectedIntegration.requiredConnections.map(
+                              (req: string, i: number) => (
+                                <Badge key={i} variant="outline" className="text-[9px]">
+                                  {req}
+                                </Badge>
+                              )
+                            )}
                           </div>
                         </div>
                       )}
@@ -821,11 +841,7 @@ export function IntegrationsHub() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => fetchData()}
-                  >
+                  <Button variant="outline" className="flex-1" onClick={() => fetchData()}>
                     <RefreshCw className="w-4 h-4 mr-1" />
                     Refresh
                   </Button>
@@ -833,12 +849,14 @@ export function IntegrationsHub() {
                     className="flex-1 bg-[#2d5a3d] hover:bg-[#2d5a3d]"
                     onClick={() => handleConnect(selectedIntegration)}
                   >
-                    {connectingId === selectedIntegration.id || connectingId === selectedIntegration.name ? (
+                    {connectingId === selectedIntegration.id ||
+                    connectingId === selectedIntegration.name ? (
                       <Loader2 className="w-4 h-4 mr-1 animate-spin" />
                     ) : (
                       <Plus className="w-4 h-4 mr-1" />
                     )}
-                    {connectingId === selectedIntegration.id || connectingId === selectedIntegration.name
+                    {connectingId === selectedIntegration.id ||
+                    connectingId === selectedIntegration.name
                       ? "Processing..."
                       : `Connect ${selectedIntegration.name}`}
                   </Button>

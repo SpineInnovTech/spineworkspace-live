@@ -19,7 +19,7 @@ export class SchemaManager {
     connectorId: string,
     entityType: string,
     rawSchema: Record<string, unknown>,
-    tenantId: string,
+    tenantId: string
   ): ConnectorSchema {
     const id = `schm_${connectorId}_${entityType}_${Date.now()}`;
     const schema: ConnectorSchema = {
@@ -69,11 +69,7 @@ export class SchemaManager {
   /**
    * List schemas, optionally filtered.
    */
-  list(
-    tenantId?: string,
-    connectorId?: string,
-    entityType?: string,
-  ): ConnectorSchema[] {
+  list(tenantId?: string, connectorId?: string, entityType?: string): ConnectorSchema[] {
     let result = Array.from(this.schemas.values());
 
     if (tenantId) {
@@ -87,9 +83,7 @@ export class SchemaManager {
     }
 
     return result.sort(
-      (a, b) =>
-        new Date(b.discoveredAt).getTime() -
-        new Date(a.discoveredAt).getTime(),
+      (a, b) => new Date(b.discoveredAt).getTime() - new Date(a.discoveredAt).getTime()
     );
   }
 
@@ -117,7 +111,7 @@ export class SchemaManager {
    */
   diff(
     oldSchemaId: string,
-    newSchemaId: string,
+    newSchemaId: string
   ): {
     addedFields: string[];
     removedFields: string[];
@@ -206,7 +200,7 @@ const FIELD_VOCABULARY: Record<string, string> = {
  */
 function normalizeSchema(
   rawSchema: Record<string, unknown>,
-  entityType: string,
+  entityType: string
 ): Record<string, unknown> {
   const properties = (rawSchema as any)?.properties || {};
   const canonical: Record<string, unknown> = {};
@@ -231,7 +225,7 @@ function normalizeSchema(
  */
 function computeFieldMapping(
   rawSchema: Record<string, unknown>,
-  _canonical: Record<string, unknown>,
+  _canonical: Record<string, unknown>
 ): Record<string, string> {
   const properties = (rawSchema as any)?.properties || {};
   const mapping: Record<string, string> = {};
@@ -253,7 +247,12 @@ function inferType(definition: unknown): string {
   if (!definition || typeof definition !== "object") return "unknown";
   const def = definition as Record<string, unknown>;
 
-  if (def.type === "string" || def.type === "integer" || def.type === "number" || def.type === "boolean") {
+  if (
+    def.type === "string" ||
+    def.type === "integer" ||
+    def.type === "number" ||
+    def.type === "boolean"
+  ) {
     return def.type as string;
   }
   if (def.type === "array") return "array";

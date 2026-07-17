@@ -3,7 +3,12 @@
 export const initApiClient = (_config: any) => {};
 
 export class ApiError extends Error {
-  constructor(message: string, public code = "API_ERROR", public status?: number, public details?: unknown) {
+  constructor(
+    message: string,
+    public code = "API_ERROR",
+    public status?: number,
+    public details?: unknown
+  ) {
     super(message);
     this.name = "ApiError";
   }
@@ -27,6 +32,26 @@ export type ApiFetchInit = {
   skipAuth?: boolean;
 };
 
+/** Inject auth headers (Authorization + x-tenant-id) from the active AuthManager session. */
+async function injectAuthHeaders(
+  headers: Record<string, string>,
+  skipAuth?: boolean
+): Promise<Record<string, string>> {
+  if (skipAuth) return headers;
+  try {
+    // Dynamic import to avoid circular dependency with auth-context
+    const { activeAuthManager } = await import("@/lib/active-auth-manager");
+    const session = await activeAuthManager.getSession();
+    if (session) {
+      headers["Authorization"] = `Bearer ${session.accessToken}`;
+      headers["x-tenant-id"] = session.user.tenant_id;
+    }
+  } catch {
+    // No session or auth not initialized — proceed without auth headers
+  }
+  return headers;
+}
+
 export async function apiFetch<T>(
   input: RequestInfo | URL,
   init?: ApiFetchInit,
@@ -38,9 +63,12 @@ export async function apiFetch<T>(
     ...(init?.headers ?? {}),
   };
 
+  // Inject auth headers from active session
+  const authedHeaders = await injectAuthHeaders(headers, init?.skipAuth);
+
   const fetchInit: RequestInit = {
     method: init?.method ?? "GET",
-    headers,
+    headers: authedHeaders,
     signal: init?.signal,
   };
 
@@ -50,7 +78,8 @@ export async function apiFetch<T>(
   }
 
   const fetchPromise = fetch(input, fetchInit);
-  const response = timeoutMs > 0 ? (await Promise.race([fetchPromise, timeout(timeoutMs)])) : await fetchPromise;
+  const response =
+    timeoutMs > 0 ? await Promise.race([fetchPromise, timeout(timeoutMs)]) : await fetchPromise;
 
   if (!response.ok) {
     let errorBody: unknown = null;
@@ -59,7 +88,12 @@ export async function apiFetch<T>(
     } catch {
       errorBody = await response.text();
     }
-    const apiError = new ApiError(`HTTP error! status: ${response.status}`, "HTTP_ERROR", response.status, errorBody);
+    const apiError = new ApiError(
+      `HTTP error! status: ${response.status}`,
+      "HTTP_ERROR",
+      response.status,
+      errorBody
+    );
     throw apiError;
   }
 
@@ -68,18 +102,37 @@ export async function apiFetch<T>(
 
 export const connector = {
   nangoSession: async (connectorId: string) => {
-    const response = await fetch("/api/v1/workspace/connectors/nango-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connector_id: connectorId }) });
+    const response = await fetch("/api/v1/workspace/connectors/nango-session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ connector_id: connectorId }),
+    });
     if (!response.ok) throw new Error(`Failed to create Nango session: ${response.statusText}`);
     return response.json();
   },
   nangoDisconnect: async (connectorId: string) => {
-    const response = await fetch(`/api/v1/workspace/connectors/${connectorId}/disconnect`, { method: "POST" });
+    const response = await fetch(`/api/v1/workspace/connectors/${connectorId}/disconnect`, {
+      method: "POST",
+    });
     if (!response.ok) throw new Error(`Failed to disconnect: ${response.statusText}`);
     return response.json();
   },
-  catalog: async () => { const res = await fetch("/api/v1/workspace/connectors/catalog"); if (!res.ok) return []; return res.json(); },
-  list: async () => { const res = await fetch("/api/v1/workspace/connectors"); if (!res.ok) return []; return res.json(); },
-  authorize: async (_provider: string) => ({ state: null, authUrl: null, authReady: true, message: null as string | null }),
+  catalog: async () => {
+    const res = await fetch("/api/v1/workspace/connectors/catalog");
+    if (!res.ok) return [];
+    return res.json();
+  },
+  list: async () => {
+    const res = await fetch("/api/v1/workspace/connectors");
+    if (!res.ok) return [];
+    return res.json();
+  },
+  authorize: async (_provider: string) => ({
+    state: null,
+    authUrl: null,
+    authReady: true,
+    message: null as string | null,
+  }),
   disconnect: async (_provider: string) => ({}),
   callback: async (_provider: string, _code: string, _state: string) => ({ success: true }),
   listOAuth: async () => [],

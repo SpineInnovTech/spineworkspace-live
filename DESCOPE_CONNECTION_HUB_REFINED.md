@@ -11,19 +11,19 @@
 
 Clear separation of concerns:
 
-| Layer | Owner | Responsibility |
-|-------|-------|-----------------|
-| User authentication | Descope | Login, SSO, MFA, session management |
-| OAuth authorization | Descope | User consent, authorization flow |
-| Access tokens | Descope | Token generation, signing, validation |
-| Refresh tokens | Descope | Token refresh, rotation, expiry |
-| Credential refresh | Descope | Auto-refresh expired credentials |
-| Authorization references | Descope | `descope:github:auth_123` generation |
-| **Connection metadata** | **IntegrateWise** | Status, labels, policies, last used |
-| **Continuity** | **IntegrateWise** | Memory, audit trail, context |
-| **Capability routing** | **MCP Pool** | Route selection, provider dispatch |
-| **Governance** | **IntegrateWise** | Authority checks, approval workflows |
-| **Memory / Spine** | **IntegrateWise** | Persistent state, knowledge base |
+| Layer                    | Owner             | Responsibility                        |
+| ------------------------ | ----------------- | ------------------------------------- |
+| User authentication      | Descope           | Login, SSO, MFA, session management   |
+| OAuth authorization      | Descope           | User consent, authorization flow      |
+| Access tokens            | Descope           | Token generation, signing, validation |
+| Refresh tokens           | Descope           | Token refresh, rotation, expiry       |
+| Credential refresh       | Descope           | Auto-refresh expired credentials      |
+| Authorization references | Descope           | `descope:github:auth_123` generation  |
+| **Connection metadata**  | **IntegrateWise** | Status, labels, policies, last used   |
+| **Continuity**           | **IntegrateWise** | Memory, audit trail, context          |
+| **Capability routing**   | **MCP Pool**      | Route selection, provider dispatch    |
+| **Governance**           | **IntegrateWise** | Authority checks, approval workflows  |
+| **Memory / Spine**       | **IntegrateWise** | Persistent state, knowledge base      |
 
 ---
 
@@ -38,10 +38,7 @@ Provider-neutral Connection records (no vendor lock-in):
   "credentialProvider": "descope",
   "authorizationRef": "descope:github:auth_123",
   "status": "connected",
-  "capabilities": [
-    "repo.read",
-    "repo.write"
-  ],
+  "capabilities": ["repo.read", "repo.write"],
   "lastValidatedAt": "2026-07-17T14:32:00Z",
   "health": "healthy",
   "owner": "user_123",
@@ -101,12 +98,12 @@ Business logic never couples to Descope concepts:
 
 ```typescript
 interface Connection {
-  id: string;                    // UUID
-  provider: string;              // "github", "salesforce", "slack"
-  authorizationRef: string;      // "descope:github:auth_123" or provider-agnostic
+  id: string; // UUID
+  provider: string; // "github", "salesforce", "slack"
+  authorizationRef: string; // "descope:github:auth_123" or provider-agnostic
   status: "connected" | "disconnected" | "error" | "refreshing";
-  scopes: string[];              // ["repo.read", "repo.write"]
-  owner: string;                 // user_id
+  scopes: string[]; // ["repo.read", "repo.write"]
+  owner: string; // user_id
   tenantId: string;
   createdAt: Date;
   lastUsedAt: Date;
@@ -152,6 +149,7 @@ External APIs (GitHub, Salesforce, Slack, etc.)
 ## Connection Flow (OAuth to Execution)
 
 ### 1. User Initiates Connection
+
 ```
 User clicks "Connect GitHub"
     ↓
@@ -162,6 +160,7 @@ If no: Error (no permission)
 ```
 
 ### 2. OAuth Authorization
+
 ```
 User redirected to Descope OAuth consent
     ↓
@@ -173,6 +172,7 @@ Provider Management MCP receives authorizationRef: "descope:github:auth_123"
 ```
 
 ### 3. Connection Stored in Spine
+
 ```
 Provider Management MCP returns to Gateway
     ↓
@@ -189,6 +189,7 @@ Spine stores Connection (NO credentials, only authorizationRef)
 ```
 
 ### 4. Later: Capability Execution
+
 ```
 User triggers "Merge PR" (capability)
     ↓
@@ -212,9 +213,11 @@ Credentials destroyed (NOT stored)
 ## Components
 
 ### 1. Provider Management MCP (New Core)
+
 **File**: `services/mcp-connector/src/providers/provider-management/index.ts`
 
 Responsibilities:
+
 - Route OAuth flows for all providers
 - Abstract provider-specific logic
 - Resolve authorizationRef to fresh credentials
@@ -226,21 +229,22 @@ export interface ProviderManagementMCP {
   // OAuth flows
   initiateConnection(provider: string, user: User): Promise<OAuthUrl>;
   handleCallback(provider: string, code: string, state: string): Promise<Connection>;
-  
+
   // Credential resolution
   resolveCredentials(authorizationRef: string): Promise<Credentials>;
-  
+
   // Connection management
   listConnections(user: User): Promise<Connection[]>;
   updateConnectionStatus(connectionId: string, status: string): Promise<void>;
   deleteConnection(connectionId: string): Promise<void>;
-  
+
   // Health checks
   checkHealth(connectionId: string): Promise<HealthStatus>;
 }
 ```
 
 ### 2. Descope Adapter (V0 Implementation)
+
 **File**: `services/mcp-connector/src/providers/descope-adapter/index.ts`
 
 Implements Provider Management MCP interface for Descope:
@@ -250,12 +254,12 @@ export class DescopeAdapter implements ProviderAdapter {
   async resolveCredentials(authorizationRef: string): Promise<Credentials> {
     // Call Descope Management API: GET /v1/auth/connection/{authorizationRef}
     const connection = await descopeClient.getConnection(authorizationRef);
-    
+
     // Refresh token if expired
     if (connection.expiresAt < Date.now()) {
       connection = await descopeClient.refreshToken(authorizationRef);
     }
-    
+
     return {
       accessToken: connection.accessToken,
       refreshToken: connection.refreshToken,
@@ -263,24 +267,24 @@ export class DescopeAdapter implements ProviderAdapter {
       provider: connection.provider,
     };
   }
-  
+
   async initiateOAuth(provider: string): Promise<string> {
     const state = crypto.randomUUID();
     const url = `https://descope.com/oauth/${provider}?state=${state}`;
     await kv.put(`oauth_state_${state}`, provider, { expirationTtl: 600 });
     return url;
   }
-  
+
   async handleCallback(code: string, state: string): Promise<Connection> {
     const provider = await kv.get(`oauth_state_${state}`);
     if (!provider) throw new Error("Invalid state");
-    
+
     const authResult = await descopeClient.exchangeCode({
       provider,
       code,
       state,
     });
-    
+
     return {
       provider,
       authorizationRef: authResult.authorizationRef,
@@ -292,6 +296,7 @@ export class DescopeAdapter implements ProviderAdapter {
 ```
 
 ### 3. Spine Connection Model
+
 **File**: `apps/web/src/data/knowledge.ts`
 
 ```typescript
@@ -315,14 +320,14 @@ export interface Connection {
 
 ## Implementation Priority
 
-| Priority | Task | Timeline | Blocker |
-|----------|------|----------|---------|
-| 1 | Create Provider Management MCP interface & contract | 2 days | None |
-| 2 | Wire `/api/v1/provider-management/callback` into Gateway | 1 day | Priority 1 |
-| 3 | Implement Descope Adapter (V0) | 3 days | Priority 1, 2 |
-| 4 | Create Spine Connection model + migrations | 2 days | Priority 3 |
-| 5 | Update all providers to use Provider Management MCP | 5 days | Priority 3, 4 |
-| 6 | Test end-to-end: connect → execute → health check | 3 days | Priority 5 |
+| Priority | Task                                                     | Timeline | Blocker       |
+| -------- | -------------------------------------------------------- | -------- | ------------- |
+| 1        | Create Provider Management MCP interface & contract      | 2 days   | None          |
+| 2        | Wire `/api/v1/provider-management/callback` into Gateway | 1 day    | Priority 1    |
+| 3        | Implement Descope Adapter (V0)                           | 3 days   | Priority 1, 2 |
+| 4        | Create Spine Connection model + migrations               | 2 days   | Priority 3    |
+| 5        | Update all providers to use Provider Management MCP      | 5 days   | Priority 3, 4 |
+| 6        | Test end-to-end: connect → execute → health check        | 3 days   | Priority 5    |
 
 **Total**: 2-3 weeks  
 **V0 Ready**: After Priority 4 (Connection model in Spine)  
@@ -339,20 +344,20 @@ export interface Connection {
 ✅ **Auditable**: All operations recorded in Spine + Descope audit trail  
 ✅ **Scalable**: Add providers by implementing ProviderAdapter interface  
 ✅ **Governance enforced**: Authority checks at every connection point  
-✅ **Future-proof**: Architecture supports Auth0, Okta, internal SSO, etc.  
+✅ **Future-proof**: Architecture supports Auth0, Okta, internal SSO, etc.
 
 ---
 
 ## Comparison: V1.0 vs V1.1
 
-| Aspect | V1.0 | V1.1 |
-|--------|------|------|
-| Descope role | Single source of truth | Identity + credential provider |
-| IntegrateWise role | State storage only | Operations + governance + continuity |
-| Provider abstraction | None (Descope-specific) | Provider Management MCP |
-| Extensibility | Add more Descope apps | Add ProviderAdapter implementations |
-| Vendor lock-in | High (tightly coupled) | Low (pluggable adapters) |
-| Future migration | Difficult | Straightforward (new adapter) |
+| Aspect               | V1.0                    | V1.1                                 |
+| -------------------- | ----------------------- | ------------------------------------ |
+| Descope role         | Single source of truth  | Identity + credential provider       |
+| IntegrateWise role   | State storage only      | Operations + governance + continuity |
+| Provider abstraction | None (Descope-specific) | Provider Management MCP              |
+| Extensibility        | Add more Descope apps   | Add ProviderAdapter implementations  |
+| Vendor lock-in       | High (tightly coupled)  | Low (pluggable adapters)             |
+| Future migration     | Difficult               | Straightforward (new adapter)        |
 
 ---
 
@@ -362,4 +367,3 @@ export interface Connection {
 - MCP Descope Adapter: `services/mcp-connector/src/providers/descope/`
 - Continuity Bridge: `services/mcp-connector/src/continuity-bridge.ts`
 - Integration Manager: `apps/web/src/components/connectivity/integrations-hub.tsx`
-

@@ -19,7 +19,7 @@ export interface VersionMatch {
  */
 export function resolveVersion(
   candidates: CapabilityDeclaration[],
-  query: CapabilityQuery,
+  query: CapabilityQuery
 ): CapabilityDeclaration | null {
   const matches: VersionMatch[] = [];
 

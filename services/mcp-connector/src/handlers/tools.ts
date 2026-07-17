@@ -3284,7 +3284,7 @@ export async function invokeHandler(c: Context) {
             validatedInput: input.validated_input,
             operation: input.operation,
           },
-          resolved,
+          resolved
         );
         break;
       }
