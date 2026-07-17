@@ -156,6 +156,67 @@ export function createDescopeAdapter(
     throw new Error(`Descope connection not found: ${id}`);
   }
 
+  /**
+   * Invoke an external API through a Descope outbound connection.
+   *
+   * Uses the Descope management API to exchange an authorizationRef for
+   * temporary credentials and proxies the API call. The caller never
+   * sees the raw access token.
+   *
+   * This is the canonical bridge between IW's connection model and
+   * external provider APIs: authorizationRef → Descope token exchange →
+   * API call → result.
+   */
+  async function invokeConnection({
+    authorizationRef,
+    method,
+    path,
+    body,
+    query,
+  }: {
+    authorizationRef: string;
+    method: string;
+    path: string;
+    body?: Record<string, unknown>;
+    query?: Record<string, string>;
+  }): Promise<{ status: number; headers: Record<string, string>; data: unknown }> {
+    // Descope provides an API proxy through outbound connections.
+    // The authorizationRef is exchanged for credentials, and Descope
+    // proxies the API call so tokens never leave Descope's backend.
+    const proxyUrl = new URL(`${API_BASE}/v1/auth/outbound/call`);
+    proxyUrl.searchParams.set("authorizationRef", authorizationRef);
+    if (query) {
+      for (const [k, v] of Object.entries(query)) {
+        proxyUrl.searchParams.set(k, v);
+      }
+    }
+
+    const proxyResponse = await fetch(proxyUrl.toString(), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${projectId}:${managementKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        method: method.toUpperCase(),
+        path,
+        body,
+      }),
+    });
+
+    const data = await proxyResponse.json().catch(() => ({}));
+    const headers: Record<string, string> = {};
+    proxyResponse.headers.forEach((value, key) => {
+      headers[key.toLowerCase()] = value;
+    });
+
+    return {
+      status: proxyResponse.status,
+      headers,
+      data,
+    };
+  }
+
   async function startOAuth(appId: string, redirectUri?: string): Promise<OAuthStartResult> {
     const app = await getApp(appId);
     const authUrl = new URL(app.authorizationUrl ?? `${API_BASE}/v1/oauth2/authorize`);
@@ -222,6 +283,7 @@ export function createDescopeAdapter(
     completeOAuth,
     oAuthStatus,
     health,
+    invokeConnection,
   };
 }
 

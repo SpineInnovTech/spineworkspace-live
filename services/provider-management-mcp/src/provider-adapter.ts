@@ -68,4 +68,18 @@ export interface ProviderAdapter {
 
   // ── Health ──
   health(): Promise<ProviderHealth>;
+
+  // ── Connection Invocation (API proxy) ──
+  /**
+   * Invoke an external API through this provider's connection proxy.
+   * Uses the authorizationRef to retrieve credentials and proxy the call.
+   * The caller never sees the raw access token.
+   */
+  invokeConnection?(opts: {
+    authorizationRef: string;
+    method: string;
+    path: string;
+    body?: Record<string, unknown>;
+    query?: Record<string, string>;
+  }): Promise<{ status: number; headers: Record<string, string>; data: unknown }>;
 }

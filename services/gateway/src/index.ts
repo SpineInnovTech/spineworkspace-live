@@ -50,6 +50,7 @@ import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
+import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 
@@ -1003,6 +1004,15 @@ const handler = {
     const path = url.pathname;
     const hostname = url.hostname;
 
+    // ── Descope OAuth callback ────────────────────────────────────────────
+    if (path === "/api/v1/descope/callback" && request.method === "POST") {
+      return descopeCallback(request, env);
+    }
+    if (path === "/api/v1/descope/health" && request.method === "GET") {
+      return descopeCallbackHealth(env);
+    }
+
+    // ── CORS ──────────────────────────────────────────────────────────────
     let allowedOrigins = env.ALLOWED_ORIGINS
       ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
       : [];
