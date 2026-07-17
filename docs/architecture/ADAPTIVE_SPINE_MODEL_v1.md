@@ -1,7 +1,7 @@
 # Adaptive Spine — Canonical Model v1.0 (FROZEN)
 
 **Status:** FROZEN — 2026-07-17
-**Model version:** `spine-model/1.1.0`
+**Model version:** `spine-model/1.3.0`
 **Scope:** the canonical operational database of the IntegrateWise platform (Phase 6).
 
 This document freezes the Adaptive Spine's entity model, relationships, identity
@@ -28,12 +28,16 @@ entities** are tenant business data and what the platform has learned about it.
 | Workspace | platform | `wsp` | Spine Service | model frozen, impl pending |
 | User | platform | `usr` | Spine Service | model frozen, impl pending |
 | Provider | platform | `prv` | Provider Management MCP | model frozen, impl pending |
+| Application | platform | `app` | Provider Management MCP | model frozen, impl pending |
 | Connection | platform | `con` | Provider Management MCP | landed (`packages/spine-entities`) |
 | Connector | platform | `cnr` | Integration Management MCP | landed |
 | Capability | platform | `cap` | MCP Pool | landed |
 | SyncJob | platform | `syn` | Integration Management MCP | landed |
 | Webhook | platform | `wbk` | Integration Management MCP | landed |
 | Schema | platform | `sch` | Integration Management MCP | landed |
+| Environment | platform | `env` | Deployment MCP | model frozen, impl pending |
+| Release | platform | `rel` | Deployment MCP | model frozen, impl pending |
+| Deployment | platform | `dep` | Deployment MCP | model frozen, impl pending |
 | Entity | operational | `ent` | Entity Service | model frozen, impl pending |
 | TimelineEvent | operational | `evt` | Timeline Service | landed |
 | Memory | operational | `mem` | Memory Service | model frozen, impl pending |
@@ -48,6 +52,18 @@ entities** are tenant business data and what the platform has learned about it.
 project, invoice, vendor, …). Its `entityType` vocabulary is the existing
 canonical set in `packages/types` (`schema.ts` DOMAIN_SPINE_CONFIG +
 CROSS_DOMAIN_ENTITY_TYPES) — this document does not fork that vocabulary.
+
+The deployment domains make shipping the platform part of the platform.
+An **Environment** is a promotion stage (development → integration → qa →
+staging → production); a **Release** is a versioned, promotable unit; a
+**Deployment** is one execution of a release into an environment
+(`environment`, `service`, `version`, `gitCommit`, `buildNumber`,
+`rollbackVersion`, `health`, `metrics`, `artifacts`). Two scoping rules are
+part of the freeze: deployment-domain records belong to the
+**platform-operator tenant** (the envelope's tenant invariant holds — there is
+no tenant-less record), and **secret material is never a spine record** —
+`secrets.*` capabilities operate against the Cloudflare secret store while the
+spine records only rotation and validation events on the timeline.
 
 `Signal` and `Intelligence` are distinct and both canonical. A **Signal** is a
 detected condition on an entity (renewal_risk, sla_breach, deal_stalled —
@@ -93,7 +109,7 @@ Ownership is a tree; everything else is a reference edge.
 ```text
 Tenant
  ├── Workspace ──── User (membership, role-scoped)
- ├── Connection ──→ Provider          (authorizationRef binds them)
+ ├── Connection ──→ Application ──→ Provider   (authorizationRef binds them)
  │     └── Connector                  (executes over one Connection)
  │           ├── SyncJob              (execution records)
  │           ├── Webhook              (event subscriptions)
@@ -105,7 +121,8 @@ Tenant
  │     ├── Memory (entityRefs)
  │     ├── Knowledge (entityRefs)
  │     └── Intelligence (entityRefs)
- └── Policy ── Approval ── Audit      (governance chain)
+ ├── Policy ── Approval ── Audit      (governance chain)
+ └── Environment ── Release ── Deployment   (platform-operator tenant only)
 ```
 
 Rules — all mandatory:
@@ -147,12 +164,17 @@ lexicographically sortable by creation time.
 ### 4.1 State machines (frozen)
 
 ```text
+Application: registered → configured → active ⇄ suspended → archived
 Connection: pending → authorized → active ⇄ degraded → expired | revoked
 Connector:  installed → configured → enabled ⇄ disabled → archived
 Capability: registered → active ⇄ deprecated → retired
 SyncJob:    queued → running → succeeded | failed | cancelled     (terminal)
 Webhook:    registered → active ⇄ paused → failed → archived
 Schema:     discovered → mapped → approved → active → superseded
+Environment: provisioned → active ⇄ frozen → destroyed
+Release:    draft → candidate → released → superseded | rolled_back
+Deployment: queued → building → deploying → verifying → live | failed ;
+            live → superseded | rolled_back
 Entity:     active ⇄ stale → archived
 Signal:     detected → active ⇄ acknowledged → resolved | expired
 Memory:     proposed → approved | rejected ; approved → promoted → archived
@@ -254,6 +276,14 @@ interface Provenance {
 Model-inferred writes (Memory, Intelligence) can never carry
 `source_of_record`; sync-ingested provider data always does.
 
+**Field-level provenance (Entity only).** Merged multi-source Entities may
+additionally carry `fieldProvenance`: a per-field map of
+`{sourceSystem, confidence, updatedBy, updatedAt, resolution}` recording which
+source won each field and why — the contract form of the existing
+`merge-fields` resolution machinery in `packages/types`. Record-level
+provenance stays mandatory everywhere; field-level provenance is required
+whenever an Entity has more than one sourceRef.
+
 ---
 
 ## 8. Projection metadata
@@ -337,6 +367,13 @@ its projections and timeline events before the next begins.
 Entity360 (P4) composes; it must not precede what it composes (P0–P3).
 Governance (P7) consumes Spine entities; it owns no parallel state.
 
+The Deployment platform (Deployment MCP, environment manager, Cloudflare
+adapters, migration/secret managers, rollback engine, deployment workbench)
+enters **after P1**: its entities are frozen here in P0, and the MCP is built
+exclusively on the Spine SDK — the first MCP conformant by construction. Every
+gate stage (typecheck → … → traffic shift) emits a `deployment.*` timeline
+event per §6.
+
 **Platform Foundation is complete** — and the repository is tagged
 `v1-platform-foundation` — when all of the following hold:
 
@@ -364,3 +401,5 @@ Governance (P7) consumes Spine entities; it owns no parallel state.
 |---|---|---|
 | 2026-07-17 | Initial freeze | `spine-model/1.0.0` |
 | 2026-07-17 | Add Signal domain; Spine SDK surface (§9.1); replace build order with P0–P9 backlog + foundation-complete definition | `spine-model/1.1.0` |
+| 2026-07-17 | Add Deployment, Environment, Release domains (platform-operator tenant scope; secrets never stored); Deployment MCP slotted after P1 | `spine-model/1.2.0` |
+| 2026-07-17 | Add Application domain (Connection → Application → Provider chain); field-level provenance for multi-source Entities | `spine-model/1.3.0` |
