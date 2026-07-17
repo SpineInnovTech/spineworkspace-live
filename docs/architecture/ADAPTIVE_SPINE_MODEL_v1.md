@@ -1,7 +1,7 @@
 # Adaptive Spine — Canonical Model v1.0 (FROZEN)
 
 **Status:** FROZEN — 2026-07-17
-**Model version:** `spine-model/1.0.0`
+**Model version:** `spine-model/1.1.0`
 **Scope:** the canonical operational database of the IntegrateWise platform (Phase 6).
 
 This document freezes the Adaptive Spine's entity model, relationships, identity
@@ -41,12 +41,20 @@ entities** are tenant business data and what the platform has learned about it.
 | Policy | operational | `pol` | Governance MCP | model frozen, impl pending |
 | Approval | operational | `apr` | Governance MCP | model frozen, impl pending |
 | Audit | operational | `aud` | Governance MCP | model frozen, impl pending |
+| Signal | operational | `sig` | Intelligence MCP | model frozen, impl pending |
 | Intelligence | operational | `int` | Intelligence MCP | model frozen, impl pending |
 
 `Entity` is the canonical business object (account, contact, deal, ticket,
 project, invoice, vendor, …). Its `entityType` vocabulary is the existing
 canonical set in `packages/types` (`schema.ts` DOMAIN_SPINE_CONFIG +
 CROSS_DOMAIN_ENTITY_TYPES) — this document does not fork that vocabulary.
+
+`Signal` and `Intelligence` are distinct and both canonical. A **Signal** is a
+detected condition on an entity (renewal_risk, sla_breach, deal_stalled —
+the existing `signalTypes` vocabulary in `spine-schema.ts`): high-volume,
+short-lived, always tied to a subject entity. **Intelligence** is a derived
+artifact (prediction, recommendation, score, forecast) computed *from* signals,
+timeline, and memory: lower-volume, longer-lived, versioned.
 
 ### 1.1 Common record envelope
 
@@ -93,6 +101,7 @@ Tenant
  ├── Capability ──→ Connector/MCP     (registry entry → implementation)
  ├── Entity ──→ sourceRefs            (produced by SyncJobs via Schema mappings)
  │     ├── TimelineEvent (subject)
+ │     ├── Signal (subject entity)
  │     ├── Memory (entityRefs)
  │     ├── Knowledge (entityRefs)
  │     └── Intelligence (entityRefs)
@@ -145,6 +154,7 @@ SyncJob:    queued → running → succeeded | failed | cancelled     (terminal)
 Webhook:    registered → active ⇄ paused → failed → archived
 Schema:     discovered → mapped → approved → active → superseded
 Entity:     active ⇄ stale → archived
+Signal:     detected → active ⇄ acknowledged → resolved | expired
 Memory:     proposed → approved | rejected ; approved → promoted → archived
 Approval:   pending → approved | rejected | expired               (terminal)
 Policy:     draft → active ⇄ suspended → retired
@@ -284,19 +294,60 @@ who is asking.
 All five enforce: tenant wall (§2), envelope (§1.1), provenance (§7),
 one-event-per-transition (§4.1), projection-only reads (§8).
 
----
+### 9.1 Spine SDK
 
-## 10. Build order
+MCPs never write to spine storage directly — all access goes through the Spine
+SDK, the single typed client over the services above. Frozen surface:
 
-Frozen implementation sequence — each step lands with its projections and
-timeline events before the next begins:
-
-```text
-Connection → Connector → Capability → SyncJob → Webhook → Schema → Timeline → Entity360
+```ts
+spine.create(domain, record)        // envelope + provenance enforced
+spine.update(domain, id, patch, expectedVersion)
+spine.archive(domain, id)           // soft delete only (§4.2)
+spine.get(domain, id, projection)
+spine.search(domain, filter, projection)
+spine.timeline(subject, range)      // read the event log
+spine.relationships(id)             // resolve reference edges
+spine.events.emit(event)            // service-side only
 ```
 
-Entity360 is last by design: it composes; it must not precede what it composes.
-When this sequence completes, tag the repository `v1-platform-foundation`.
+The SDK is the conformance boundary: everything in §11 is enforced inside it,
+so an MCP that only uses the SDK is conformant by construction.
+
+---
+
+## 10. Execution backlog
+
+Frozen implementation sequence. Within P0, entity contracts land in the order
+Connection → Connector → Capability → SyncJob → Webhook → Schema — each with
+its projections and timeline events before the next begins.
+
+| Priority | Deliverable | Outcome |
+|---|---|---|
+| P0 | Freeze Adaptive Spine schema (this document) | Stable platform contracts |
+| P1 | Spine SDK (§9.1) | Unified read/write API |
+| P2 | Timeline Engine (§6) | Immutable event history |
+| P3 | Relationship Graph (§2) | Canonical links between entities |
+| P4 | Entity360 | Unified operational view |
+| P5 | Projection Registry (§8) | Schema-driven UI |
+| P6 | Adaptive Workbench Runtime | Runtime-generated workbenches |
+| P7 | Governance MCP | Policy and approval engine |
+| P8 | Knowledge & Memory | Organizational intelligence |
+| P9 | Hermes Runtime | Autonomous orchestration |
+
+Entity360 (P4) composes; it must not precede what it composes (P0–P3).
+Governance (P7) consumes Spine entities; it owns no parallel state.
+
+**Platform Foundation is complete** — and the repository is tagged
+`v1-platform-foundation` — when all of the following hold:
+
+- Gateway, Identity, OAuth, and MCP Pool are stable.
+- Provider, Integration, and Task MCPs operate exclusively through the Spine SDK.
+- The Adaptive Spine schema is frozen and versioned (this document).
+- Every entity has a timeline and relationship graph.
+- Workbenches are projections generated from Spine metadata, not hardcoded pages.
+- Governance operates on canonical entities.
+- Hermes plans and executes via the Capability Fabric and Spine, never
+  provider-specific logic.
 
 ## 11. Conformance checklist (for every MCP)
 
@@ -312,3 +363,4 @@ When this sequence completes, tag the repository `v1-platform-foundation`.
 | Date | Change | Model version |
 |---|---|---|
 | 2026-07-17 | Initial freeze | `spine-model/1.0.0` |
+| 2026-07-17 | Add Signal domain; Spine SDK surface (§9.1); replace build order with P0–P9 backlog + foundation-complete definition | `spine-model/1.1.0` |
