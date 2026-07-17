@@ -302,7 +302,10 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 │ ── Platform ──                                             │
 │ Continuity   │                                             │
 │ Governance   │                                             │
-│ Integrations │                                             │
+│ Integrations │  (Integration Manager)                     │
+│ Configuration│  (Configuration Manager)                    │
+│ Activation   │  (Activation Hub)                           │
+│ Network Graphs│ (Spine relationship graph)                │
 │ Settings     │                                             │
 │              │                                             │
 │ Twin: NOT a sidebar item. It surfaces contextually,      │
@@ -311,6 +314,15 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 └──────────────┴─────────────────────────────────────────────┘
 ```
 
+> **Platform section = the platform control surfaces.** Each is a real module
+> wired to the platform, not an architectural layer and not the Twin.
+> - **Integrations** → Integration Manager (connectors, sync, webhooks, schemas)
+> - **Configuration** → Configuration Manager (tenant schema, depth matrix, policies)
+> - **Activation** → Activation Hub (onboarding completion, intelligence activation)
+> - **Network Graphs** → Spine entity relationship graph
+> - **Governance** → Approvals, audit, policy gates
+> - **Continuity** → Memory, context
+>
 > **Twin is silent by default.** It is NOT a permanent sidebar destination, panel, or layer.
 > It observes the pipeline continuously and surfaces only when there is material value
 > or when the user explicitly engages via the Four Buttons.
@@ -350,7 +362,7 @@ Workbench
 ── Operational ──
 Home, Accounts, Contacts, Meetings, Tasks, Calendar, Risks, Renewals, Analytics
 ── Platform ──
-Continuity, Governance, Integrations, Settings
+Continuity, Governance, Integrations, Configuration, Activation, Network Graphs, Settings
 (Twin is silent — surfaces contextually, not a nav item)
 ```
 
@@ -359,7 +371,7 @@ Continuity, Governance, Integrations, Settings
 ── Operational ──
 Home, Repositories, Services, Deployments, Incidents, Knowledge, Analytics
 ── Platform ──
-Continuity, Governance, Integrations, Settings
+Continuity, Governance, Integrations, Configuration, Activation, Network Graphs, Settings
 (Twin is silent — surfaces contextually, not a nav item)
 ```
 
@@ -368,7 +380,7 @@ Continuity, Governance, Integrations, Settings
 ── Operational ──
 All operational modules (union of all roles)
 ── Platform ──
-Continuity, Governance, Integrations, Settings
+Continuity, Governance, Integrations, Configuration, Activation, Network Graphs, Settings
 (Twin is silent — surfaces contextually, not a nav item)
 ```
 
