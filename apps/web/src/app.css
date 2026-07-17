@@ -3,48 +3,63 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Avoid flash before React loads; matches the paper canvas (Forest/Paper/Gold) */
+/* Avoid flash before React loads; matches the paper canvas (Forest/Paper) */
 body,
 #root {
   min-height: 100vh;
-  background: var(--iw-paper, #f4f0e8);
+  background: var(--iw-paper, #F7F6F2);
 }
 
 :root {
   --font-size: 16px;
   /* ============================================================
-   * IntegrateWise Brand Palette - Premium Editorial Paper & Ink
-   * ============================================================ */
+   * IntegrateWise Forest · Paper · Combo Design Tokens
+   * ============================================================
+   * Canvas  → #1A1A1A  (sidebar, nav foundation)
+   * Panels  → Warm charcoal (composite surfaces)
+   * Paper   → #F7F6F2  (main content)
+   * Accent  → Forest green (highlights, active states)
+   * Ink     → #0c0c0c  (text)
+   */
 
   /* Paper Base (Backgrounds) */
-  --iw-paper: #f4f0e8;
-  --iw-paper-warm: #ebe5d8;
-  --iw-paper-deep: #e0d9c8;
+  --iw-paper: #F7F6F2;
+  --iw-paper-warm: #F0EDE7;
+  --iw-paper-deep: #E4E0D6;
 
   /* Ink (Texts) */
   --iw-ink: #0c0c0c;
 
-  /* Forest (Primary Green) */
-  --iw-forest: #1a3a2a;
-  --iw-forest-mid: #2d5a3d;
-  --iw-forest-bright: #3d7a50;
+  /* Forest Canvas (Sidebar, Navigation) */
+  --iw-forest: #1A1A1A;
+  --iw-forest-mid: #2A2826;
+  --iw-forest-bright: #5B814F;
 
-  /* Aliases for legacy iw-blue/iw-purple (now forest/gold per design system) */
-  --iw-blue: var(--iw-forest);
-  --iw-blue-mid: var(--iw-forest-mid);
-  --iw-purple: var(--iw-gold);
+  /* Forest Green — accent, not foundation */
+  --iw-accent: #5B814F;
+  --iw-accent-light: #7AA06F;
 
-  /* Gold (Accents) */
+  /* Gold (Complementary accent) */
   --iw-gold: #b8943f;
   --iw-gold-light: #d4ac5a;
   --iw-gold-pale: #f0e0b0;
 
   /* Neutrals & Accents */
-  --iw-slate: #28332c;
-  --iw-slate-mid: #3d5247;
-  --iw-red: #8b2020;
-  --iw-rule: #c4baa8;
-  --iw-rule-light: #d8d0c0;
+  --iw-slate: #2A2826;
+  --iw-slate-mid: #3A3835;
+  --iw-red: #D03131;
+  --iw-rule: #C8C3B8;
+  --iw-rule-light: #D8D4CA;
+
+  /* Aliases for backward compat (used across nav, charts, calendar, workbench) */
+  --iw-blue: var(--iw-accent);
+  --iw-blue-mid: var(--iw-accent-light);
+  --iw-purple: var(--iw-gold);
+  --iw-purple-light: var(--iw-gold-light);
+  --iw-navy: var(--iw-forest);
+  --iw-indigo: var(--iw-forest-mid);
+  --iw-red-pale: #f5e0e0;
+  --cloud: #eef3f0;
 
   /* Semantic Mappings */
   --background: var(--iw-paper);
@@ -54,7 +69,7 @@ body,
   --popover: var(--iw-paper-warm);
   --popover-foreground: var(--iw-ink);
 
-  --primary: var(--iw-forest);
+  --primary: var(--iw-accent);
   --primary-foreground: var(--iw-paper);
 
   --secondary: var(--iw-paper-warm);
@@ -115,18 +130,21 @@ body,
   --iw-domain-revops: var(--iw-slate);
   --iw-domain-marketing: var(--iw-red);
   --iw-domain-product: var(--iw-forest-mid);
-  --iw-domain-finance: #2d5a3d;
+  --iw-domain-finance: var(--iw-accent);
   --iw-domain-service: var(--iw-gold-light);
-  --iw-domain-procurement: #3d7a50;
-  --iw-domain-it: #5a5550;
-  --iw-domain-education: #b8943f;
+  --iw-domain-procurement: var(--iw-accent-light);
+  --iw-domain-it: var(--iw-slate-mid);
+  --iw-domain-education: var(--iw-gold);
+  --iw-domain-hr: var(--iw-gold);
+  --iw-domain-legal: var(--iw-slate-mid);
+  --iw-domain-bizops: var(--iw-forest);
 
   /* L2 Signal colors */
   --iw-signal-critical: var(--iw-red);
   --iw-signal-warning: var(--iw-gold);
-  --iw-signal-info: var(--iw-slate);
-  --iw-signal-success: var(--iw-forest-bright);
-  --iw-signal-ai: rgba(26, 58, 42, 0.15);
+  --iw-signal-info: var(--iw-accent);
+  --iw-signal-success: var(--iw-accent-light);
+  --iw-signal-ai: color-mix(in srgb, var(--iw-accent) 15%, transparent);
 
   /* Marketing Design Tokens */
   --iw-mkt-bg: var(--iw-paper);
@@ -200,6 +218,8 @@ body,
   --color-iw-forest: var(--iw-forest);
   --color-iw-forest-mid: var(--iw-forest-mid);
   --color-iw-forest-bright: var(--iw-forest-bright);
+  --color-iw-accent: var(--iw-accent);
+  --color-iw-accent-light: var(--iw-accent-light);
   --color-iw-gold: var(--iw-gold);
   --color-iw-gold-light: var(--iw-gold-light);
   --color-iw-gold-pale: var(--iw-gold-pale);
@@ -209,6 +229,8 @@ body,
   --color-iw-red-pale: var(--iw-red-pale);
   --color-iw-navy: var(--iw-navy);
   --color-iw-indigo: var(--iw-indigo);
+  --color-iw-blue: var(--iw-blue);
+  --color-iw-purple: var(--iw-purple);
   --color-iw-text-secondary: var(--iw-text-secondary);
   --color-cloud: var(--cloud);
 
