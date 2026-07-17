@@ -147,14 +147,17 @@ jobs:
 
           echo "Deploying ${{ matrix.service }}..."
 
-          # Use correct environment flag based on wrangler.toml config
-          if grep -q '\[env\.production\]' "$CONFIG"; then
-            npx wrangler deploy -c "$CONFIG" --env production --keep-vars
-          elif grep -q '\[env\.prod\]' "$CONFIG"; then
-            npx wrangler deploy -c "$CONFIG" --env prod --keep-vars
+          # Use the canonical prod environment name.
+          # Configs may expose [env.prod] or [env.production] with aliases.
+          if grep -q '^\[env\.prod\]' "$CONFIG"; then
+            ENV_FLAG="--env prod"
+          elif grep -q '^\[env\.production\]' "$CONFIG"; then
+            ENV_FLAG="--env production"
           else
-            npx wrangler deploy -c "$CONFIG" --keep-vars
+            ENV_FLAG=""
           fi
+
+          npx wrangler deploy -c "$CONFIG" $ENV_FLAG --keep-vars
 
           echo "Deployed ${{ matrix.service }}"
 

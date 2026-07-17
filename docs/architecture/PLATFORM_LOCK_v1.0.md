@@ -64,3 +64,23 @@ User Workbench
 **Platform Lock: DECLARED**
 **Version: 1.0**
 **Status: FROZEN**
+
+## Deployment Surfaces (Frozen)
+
+| Surface | Environment alias | Worker name suffix | Route pattern |
+|---------|-------------------|--------------------|---------------|
+| Live | `prod` / `production` | `-prod` | `*.integratewise.ai` |
+| Demo | `test` | `-test` | `*.test.integratewise.ai` / `*.dev.integratewise.ai` |
+| Local | default / `dev` | none | `localhost` |
+
+**Invariant**
+- All `services/*/wrangler.toml` environments deploy through the same surface boundary.
+- `--env prod` is canonical; `--env production` is retained as an alias only.
+- Demo and live never share KV/Queue/D1 bindings.
+- MCP Connector explicit isolation:
+  - Live: `mcp-connector-prod`
+  - Demo: `mcp-connector-test`
+
+**Customer Zero Identity**
+- `TENANT_ID`, `ORG_ID`, `CLIENT_ID` are defined in `wrangler.toml` for customer zero only.
+- Runtime consumption remains deferred until auth source wiring is safe to commit.
