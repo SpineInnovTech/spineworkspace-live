@@ -1,8 +1,9 @@
 # Descope Connection Hub Architecture (Refined v1.1)
 
-**Status**: Design Document  
+**Status**: CANONICAL — supersedes DESCOPE_CONNECTION_HUB.md and DESCOPE_ARCHITECTURE_SUMMARY.md  
 **Date**: July 17, 2026  
-**Version**: v1.1 (Provider-Abstracted with Refined Ownership)
+**Version**: v1.1 (Provider-Abstracted with Refined Ownership)  
+**Canonical Path**: docs/architecture/CONNECTION_ARCHITECTURE.md
 
 ---
 

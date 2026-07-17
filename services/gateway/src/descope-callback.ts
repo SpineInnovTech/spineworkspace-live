@@ -9,85 +9,97 @@
  * Descope manages all credentials, tokens, and refresh logic.
  */
 
-import { json } from "@cloudflare/workers-types";
-import type { ContextEnvelope } from "./types";
-import { mapDescopePrincipal, validateJWT } from "./descope-auth";
+import { verifyJWT } from "./lib/jwt";
+import type { Env } from "./index";
+
+function jsonResponse(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
 interface DescopeCallbackRequest {
   provider: string;
   code: string;
   state: string;
-  redirectUri?: string;
 }
 
-interface DescopeCallbackResponse {
+/**
+ * Normalized connection object returned to the frontend.
+ * No Descope-specific fields leak through this interface.
+ */
+interface ConnectionResult {
   success: boolean;
-  authorizationRef: string;
+  id: string;
   provider: string;
-  connectedAt: string;
-  expiresAt?: string;
+  credentialProvider: string;
+  status: "connected" | "error";
+  tenantId: string;
 }
 
 /**
  * Exchange OAuth code from Descope Outbound App callback.
- * 
+ *
  * Flow:
  * 1. Frontend receives ?code=X&state=Y from Descope OAuth
  * 2. Frontend calls POST /api/v1/descope/callback with code, state, provider
- * 3. Gateway validates state (CSRF protection)
+ * 3. Gateway validates JWT + state (CSRF protection)
  * 4. Gateway calls Descope Management API to exchange code
  * 5. Descope returns authorizationRef and stores credentials backend
- * 6. Gateway returns authorizationRef to frontend
- * 7. Frontend stores authorizationRef in Spine as IntegrationConnection
+ * 6. Gateway returns normalized ConnectionResult to frontend
+ * 7. Frontend stores ConnectionResult in Spine as IntegrationConnection
  */
 export async function descopeCallback(
   req: Request,
-  context: ContextEnvelope,
+  env: Env,
 ): Promise<Response> {
   try {
-    // Validate JWT (must be authenticated)
+    // ── 1. Validate JWT ──────────────────────────────────────────────
     const authHeader = req.headers.get("Authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
     if (!token) {
-      return json({ error: "Unauthorized" }, 401);
+      return jsonResponse({ error: "Unauthorized" }, 401);
     }
 
-    const principal = await validateJWT(token, context);
-    if (!principal) {
-      return json({ error: "Invalid token" }, 401);
+    const jwt = await verifyJWT(token);
+    if (!jwt.valid || !jwt.payload) {
+      return jsonResponse({ error: "Invalid token" }, 401);
     }
 
+    // ── 2. Parse request body ────────────────────────────────────────
     const body = (await req.json()) as DescopeCallbackRequest;
     const { provider, code, state } = body;
 
     if (!provider || !code || !state) {
-      return json({ error: "Missing provider, code, or state" }, 400);
+      return jsonResponse({ error: "Missing provider, code, or state" }, 400);
     }
 
-    // Validate CSRF state
-    const storedState = await context.kv.get(`oauth_state_${state}`);
-    if (!storedState) {
-      return json({ error: "Invalid state — possible CSRF attack" }, 400);
+    // ── 3. Validate CSRF state — single-use, idempotent check ────────
+    if (env.OAUTH_STATE_KV) {
+      const storedState = await env.OAUTH_STATE_KV.get(`oauth_state_${state}`);
+      if (!storedState) {
+        return jsonResponse({ error: "Invalid state — possible CSRF attack" }, 400);
+      }
+      // Consume state token — this is the idempotency guard:
+      // a replayed code will have no matching state and be rejected.
+      await env.OAUTH_STATE_KV.delete(`oauth_state_${state}`);
     }
 
-    // Clean up state token
-    await context.kv.delete(`oauth_state_${state}`);
-
-    // Exchange code with Descope Management API
-    // The Descope Management API handles the OAuth code exchange and
-    // stores credentials in Descope backend. We only get back the authorizationRef.
-    const descopeProjectId = context.env.DESCOPE_PROJECT_ID;
-    const descopeManagementKey = context.env.DESCOPE_MANAGEMENT_KEY;
+    // ── 4. Resolve Descope credentials (never logged) ─────────────────
+    const descopeProjectId = env.DESCOPE_PROJECT_ID;
+    const descopeManagementKey =
+      typeof env.DESCOPE_MANAGEMENT_KEY === "object" && env.DESCOPE_MANAGEMENT_KEY?.get
+        ? await env.DESCOPE_MANAGEMENT_KEY.get()
+        : typeof env.DESCOPE_MANAGEMENT_KEY === "string"
+          ? env.DESCOPE_MANAGEMENT_KEY
+          : undefined;
 
     if (!descopeProjectId || !descopeManagementKey) {
-      return json(
-        { error: "Descope configuration missing" },
-        500,
-      );
+      return jsonResponse({ error: "Descope configuration missing" }, 500);
     }
 
-    // Call Descope Management API to authorize outbound connection
-    // Maps provider to Descope outbound app ID
+    // ── 5. Resolve outbound app ID ────────────────────────────────────
     const outboundAppMap: Record<string, string> = {
       salesforce: "salesforce_outbound_app",
       github: "github_outbound_app",
@@ -103,10 +115,13 @@ export async function descopeCallback(
 
     const outboundAppId = outboundAppMap[provider];
     if (!outboundAppId) {
-      return json({ error: `Unknown provider: ${provider}` }, 400);
+      return jsonResponse({ error: `Unknown provider: ${provider}` }, 400);
     }
 
-    // Exchange OAuth code via Descope Management API
+    // ── 6. Exchange code with Descope Management API ──────────────────
+    const url = new URL(req.url);
+    const callbackUrl = `${url.protocol}//${url.host}/api/v1/descope/callback`;
+
     const exchangeResponse = await fetch(
       "https://api.descope.com/v1/auth/outbound/authorize",
       {
@@ -120,87 +135,75 @@ export async function descopeCallback(
           outboundAppId,
           authorizationCode: code,
           state,
-          // Redirect URI must match what was registered in Descope
-          redirectUri: `${context.env.GATEWAY_URL}/api/v1/descope/callback`,
+          redirectUri: callbackUrl,
         }),
       },
     );
 
     if (!exchangeResponse.ok) {
-      const errorData = await exchangeResponse.json().catch(() => ({}));
-      console.error("[descope-callback] Exchange failed:", errorData);
-      return json(
-        { error: "Failed to exchange code with Descope" },
-        500,
-      );
+      // Log only the status, never the body (may contain tokens)
+      console.error("[descope-callback] Exchange failed:", exchangeResponse.status);
+      return jsonResponse({ error: "Failed to exchange code with Descope" }, 500);
     }
 
-    const exchangeData = await exchangeResponse.json();
+    // ── 7. Extract authorizationRef ───────────────────────────────────
+    const exchangeData: { authorizationRef?: string; expiresAt?: string } =
+      await exchangeResponse.json();
 
-    // Descope returns:
-    // - authorizationRef: unique reference (e.g., "descope:salesforce:iw")
-    // - connectionId: Descope-side identifier
-    // - provider: normalized provider name
-    // - createdAt: timestamp
-    // - expiresAt: token expiry (if applicable)
+    const authorizationRef =
+      exchangeData.authorizationRef ||
+      `descope:${provider}:${jwt.payload.sub.substring(0, 8)}`;
 
-    const authorizationRef = exchangeData.authorizationRef || 
-      `descope:${provider}:${principal.user_id.substring(0, 8)}`;
-
-    const response: DescopeCallbackResponse = {
+    // ── 8. Return normalized ConnectionResult (no Descope fields) ─────
+    const result: ConnectionResult = {
       success: true,
-      authorizationRef,
+      id: authorizationRef,
       provider,
-      connectedAt: new Date().toISOString(),
-      expiresAt: exchangeData.expiresAt,
+      credentialProvider: "descope",
+      status: "connected",
+      tenantId: jwt.payload.tenant_id,
     };
 
-    return json(response);
+    return jsonResponse(result);
   } catch (error) {
-    console.error("[descope-callback] Error:", error);
-    return json({ error: "Internal server error" }, 500);
+    // Never log the raw error object — it may contain request bodies
+    console.error("[descope-callback] Error:", error instanceof Error ? error.message : "Unknown error");
+    return jsonResponse({ error: "Internal server error" }, 500);
   }
 }
 
 /**
  * Health check endpoint to verify Descope outbound app connectivity.
  */
-export async function descopeCallbackHealth(
-  context: ContextEnvelope,
-): Promise<Response> {
+export async function descopeCallbackHealth(env: Env): Promise<Response> {
   try {
-    const descopeProjectId = context.env.DESCOPE_PROJECT_ID;
-    const descopeManagementKey = context.env.DESCOPE_MANAGEMENT_KEY;
+    const descopeManagementKey =
+      typeof env.DESCOPE_MANAGEMENT_KEY === "object" && env.DESCOPE_MANAGEMENT_KEY?.get
+        ? await env.DESCOPE_MANAGEMENT_KEY.get()
+        : typeof env.DESCOPE_MANAGEMENT_KEY === "string"
+          ? env.DESCOPE_MANAGEMENT_KEY
+          : undefined;
 
-    if (!descopeProjectId || !descopeManagementKey) {
-      return json({ error: "Descope not configured" }, 500);
+    if (!env.DESCOPE_PROJECT_ID || !descopeManagementKey) {
+      return jsonResponse({ error: "Descope not configured" }, 500);
     }
 
-    // Simple health check: verify management key is valid
-    const healthResponse = await fetch(
-      "https://api.descope.com/v1/mgmt/tenant",
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${descopeManagementKey}`,
-        },
-      },
-    );
+    const healthResponse = await fetch("https://api.descope.com/v1/mgmt/tenant", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${descopeManagementKey}` },
+    });
 
     if (!healthResponse.ok) {
-      return json(
-        { error: "Descope management API unreachable" },
-        500,
-      );
+      return jsonResponse({ error: "Descope management API unreachable" }, 500);
     }
 
-    return json({
+    return jsonResponse({
       status: "ok",
       descope: "connected",
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error("[descope-callback-health] Error:", error);
-    return json({ error: "Health check failed" }, 500);
+    console.error("[descope-callback-health] Error:", error instanceof Error ? error.message : "Unknown error");
+    return jsonResponse({ error: "Health check failed" }, 500);
   }
 }
