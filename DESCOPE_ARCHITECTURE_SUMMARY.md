@@ -1,8 +1,9 @@
 # Descope Connection Hub: Complete Architecture Summary
 
-**Status**: Ready for Implementation  
+**Status**: SUPERSEDED — see DESCOPE_CONNECTION_HUB_REFINED.md (CANONICAL)  
 **Date**: July 17, 2026  
-**Version**: v1.1 (Refined - Provider-Abstracted)
+**Version**: v1.1 (Summary)  
+**Canonical Path**: docs/architecture/CONNECTION_ARCHITECTURE.md
 
 ---
 
