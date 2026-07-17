@@ -1,14 +1,15 @@
 /**
  * IntegrateWise — Canonical Design Tokens
  * ========================================
- * Source: IntegrateWise Canonical Architecture v2.0
+ * Source: IntegrateWise Canonical Architecture v2.1
  * Authority: Nirmal (Founder)
  * Status: LOCKED — do not change colours without explicit instruction
  *
- * Design Language:
- *   Forest  (#1A3A2A) — stability, growth, institutional trust
- *   Paper   (#F4F0E8) — warmth, texture, human scale
- *   Gold    (#B8943F) — insight, premium, wayfinding
+ * Design Language: Forest · Paper · Combo
+ *   Canvas  → #1A1A1A  (sidebar, nav foundation — dark earthy)
+ *   Paper   → #F7F6F2  (main content — warm white)
+ *   Accent  → #5B814F  (forest green — highlights, active states)
+ *   Gold    → #B8943F  (insight, premium, wayfinding)
  *
  * Fonts (loaded in index.html):
  *   Bebas Neue        → display / hero headlines ONLY
@@ -244,7 +245,7 @@
   --iw-status-success: var(--iw-forest-bright);
   --iw-status-warning: var(--iw-gold-light);
   --iw-status-danger: #c04040;
-  --iw-status-info: #2d5a3d;
+  --iw-status-info: var(--iw-slate-mid);
 
   --iw-overlay-soft: rgba(244, 240, 232, 0.04);
   --iw-overlay-medium: rgba(244, 240, 232, 0.08);

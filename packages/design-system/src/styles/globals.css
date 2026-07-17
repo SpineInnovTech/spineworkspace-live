@@ -1,10 +1,11 @@
-/* IntegrateWise Design System v5.0 - MailerLite/Webflow Inspired
+/* IntegrateWise Design System v5.0 — Forest · Paper · Combo
    Zero hardcoded colors. All configurable via CSS variables.
    
    Core Philosophy:
-   - Blue & White primary palette (Webflow/MailerLite inspired)
-   - View-based theming (Personal/Business/CS lens variants)
-   - Consistent spacing, typography, and components
+   - Dark earthy canvas → forest sidebar/nav (#1A1A1A)
+   - Warm paper surfaces → main content (#F7F6F2)
+   - Forest green accent → highlights, active states (#5B814F)
+   - Solid panels, no glass — layered elevation for depth
    - WCAG AA compliant, accessible by default
 */
 
@@ -15,29 +16,29 @@
 
 :root {
   /* === Surfaces === */
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --background: #F7F6F2;
+  --foreground: #0c0c0c;
+  --card: #F0EDE7;
+  --card-foreground: #0c0c0c;
+  --popover: #F0EDE7;
+  --popover-foreground: #0c0c0c;
 
-  /* === Brand Primary (Webflow/MailerLite Blue) === */
-  --primary: #2563eb;
+  /* === Brand Primary (Forest Green) === */
+  --primary: #5B814F;
   --primary-foreground: #ffffff;
-  --primary-hover: #1d4ed8;
+  --primary-hover: #4A6E3E;
 
-  /* === Secondary === */
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+  /* === Secondary (Warm Paper) === */
+  --secondary: #F0EDE7;
+  --secondary-foreground: #0c0c0c;
 
   /* === Muted === */
-  --muted: #f8fafc;
-  --muted-foreground: #64748b;
+  --muted: #E4E0D6;
+  --muted-foreground: #3A3835;
 
-  /* === Accent === */
-  --accent: #3b82f6;
-  --accent-foreground: #ffffff;
+  /* === Accent (Gold) === */
+  --accent: #B8943F;
+  --accent-foreground: #0c0c0c;
 
   /* === Status Colors === */
   --success: #10b981;
@@ -50,15 +51,15 @@
   --warning-muted: #fef3c7;
   --warning-muted-foreground: #92400e;
 
-  --danger: #ef4444;
+  --danger: #D03131;
   --danger-foreground: #ffffff;
   --danger-muted: #fee2e2;
   --danger-muted-foreground: #991b1b;
 
-  --info: #3b82f6;
+  --info: #5B814F;
   --info-foreground: #ffffff;
-  --info-muted: #dbeafe;
-  --info-muted-foreground: #1e40af;
+  --info-muted: #f0f4ee;
+  --info-muted-foreground: #2A2826;
 
   /* === Semantic Health States === */
   --health-excellent: #10b981;
@@ -82,58 +83,58 @@
   --health-critical-fg: #991b1b;
 
   /* === Lines & Borders === */
-  --border: #e2e8f0;
-  --input: #f1f5f9;
-  --ring: #2563eb;
+  --border: #C8C3B8;
+  --input: #E4E0D6;
+  --ring: #5B814F;
 
   /* === Charts === */
-  --chart-1: #2563eb;
-  --chart-2: #3b82f6;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #8b5cf6;
+  --chart-1: #5B814F;
+  --chart-2: #B8943F;
+  --chart-3: #2A2826;
+  --chart-4: #D03131;
+  --chart-5: #7AA06F;
 
   /* === Radius === */
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  /* === Sidebar === */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #2563eb;
+  /* === Sidebar (dark canvas Forest variant) === */
+  --sidebar: #1A1A1A;
+  --sidebar-foreground: #F0EDE7;
+  --sidebar-primary: #5B814F;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f8fafc;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2563eb;
+  --sidebar-accent: #2A2826;
+  --sidebar-accent-foreground: #F0EDE7;
+  --sidebar-border: #2A2826;
+  --sidebar-ring: #5B814F;
 
   /* === View-Based Brand Color (dynamically set by layout) === */
-  --brand: #2563eb;
+  --brand: #5B814F;
   --brand-foreground: #ffffff;
-  --brand-hover: #1d4ed8;
-  --brand-muted: #dbeafe;
-  --brand-muted-foreground: #1e40af;
+  --brand-hover: #4A6E3E;
+  --brand-muted: #f0f4ee;
+  --brand-muted-foreground: #2A2826;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
+  --background: #1A1A1A;
+  --foreground: #E4E0D6;
+  --card: #2A2826;
+  --card-foreground: #E4E0D6;
+  --popover: #2A2826;
+  --popover-foreground: #E4E0D6;
 
-  --primary: #3b82f6;
+  --primary: #5B814F;
   --primary-foreground: #ffffff;
-  --primary-hover: #2563eb;
+  --primary-hover: #7AA06F;
 
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
+  --secondary: #2A2826;
+  --secondary-foreground: #E4E0D6;
 
-  --muted: #334155;
-  --muted-foreground: #94a3b8;
+  --muted: #1A1A1A;
+  --muted-foreground: #8A8580;
 
-  --accent: #3b82f6;
-  --accent-foreground: #0f172a;
+  --accent: #B8943F;
+  --accent-foreground: #ffffff;
 
   --success: #10b981;
   --success-foreground: #ffffff;
@@ -145,15 +146,15 @@
   --warning-muted: #78350f;
   --warning-muted-foreground: #fef3c7;
 
-  --danger: #ef4444;
+  --danger: #D03131;
   --danger-foreground: #ffffff;
   --danger-muted: #7f1d1d;
   --danger-muted-foreground: #fee2e2;
 
-  --info: #3b82f6;
+  --info: #7AA06F;
   --info-foreground: #ffffff;
-  --info-muted: #1e3a8a;
-  --info-muted-foreground: #dbeafe;
+  --info-muted: #1A1A1A;
+  --info-muted-foreground: #E4E0D6;
 
   --health-excellent: #10b981;
   --health-excellent-bg: #064e3b;
@@ -175,96 +176,96 @@
   --health-critical-bg: #7f1d1d;
   --health-critical-fg: #fee2e2;
 
-  --border: #334155;
-  --input: #1e293b;
-  --ring: #3b82f6;
+  --border: #2A2826;
+  --input: #2A2826;
+  --ring: #5B814F;
 
-  --chart-1: #3b82f6;
-  --chart-2: #60a5fa;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #a78bfa;
+  --chart-1: #5B814F;
+  --chart-2: #B8943F;
+  --chart-3: #7AA06F;
+  --chart-4: #D03131;
+  --chart-5: #8A8580;
 
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #3b82f6;
+  --sidebar: #1A1A1A;
+  --sidebar-foreground: #E4E0D6;
+  --sidebar-primary: #5B814F;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #334155;
-  --sidebar-accent-foreground: #f1f5f9;
-  --sidebar-border: #334155;
-  --sidebar-ring: #3b82f6;
+  --sidebar-accent: #2A2826;
+  --sidebar-accent-foreground: #E4E0D6;
+  --sidebar-border: #2A2826;
+  --sidebar-ring: #5B814F;
 
-  --brand: #3b82f6;
+  --brand: #5B814F;
   --brand-foreground: #ffffff;
-  --brand-hover: #2563eb;
-  --brand-muted: #1e3a8a;
-  --brand-muted-foreground: #dbeafe;
+  --brand-hover: #4A6E3E;
+  --brand-muted: #1A1A1A;
+  --brand-muted-foreground: #E4E0D6;
 }
 
 /* === View Themes === */
 .view-personal {
-  --brand: #2563eb;
+  --brand: #5B814F;
   --brand-foreground: #ffffff;
-  --brand-hover: #1d4ed8;
-  --brand-muted: #dbeafe;
-  --brand-muted-foreground: #1e40af;
+  --brand-hover: #4A6E3E;
+  --brand-muted: #f0f4ee;
+  --brand-muted-foreground: #2A2826;
 }
 
 .view-business {
-  --brand: #10b981;
+  --brand: #7AA06F;
   --brand-foreground: #ffffff;
-  --brand-hover: #059669;
-  --brand-muted: #d1fae5;
-  --brand-muted-foreground: #065f46;
+  --brand-hover: #5B814F;
+  --brand-muted: #f0f4ee;
+  --brand-muted-foreground: #2A2826;
 }
 
 .view-cs {
-  --brand: #8b5cf6;
+  --brand: #B8943F;
   --brand-foreground: #ffffff;
-  --brand-hover: #7c3aed;
-  --brand-muted: #ede9fe;
-  --brand-muted-foreground: #5b21b6;
+  --brand-hover: #d4ac5a;
+  --brand-muted: #fcf6e6;
+  --brand-muted-foreground: #5C4A1E;
 }
 
 .view-admin {
-  --brand: #f59e0b;
+  --brand: #D03131;
   --brand-foreground: #ffffff;
-  --brand-hover: #d97706;
-  --brand-muted: #fef3c7;
-  --brand-muted-foreground: #92400e;
+  --brand-hover: #B82828;
+  --brand-muted: #fce8e8;
+  --brand-muted-foreground: #7A1C1C;
 }
 
 /* Dark mode view variants */
 .dark .view-personal {
-  --brand: #3b82f6;
+  --brand: #7AA06F;
   --brand-foreground: #ffffff;
-  --brand-hover: #2563eb;
-  --brand-muted: #1e3a8a;
+  --brand-hover: #5B814F;
+  --brand-muted: #1A1A1A;
   --brand-muted-foreground: #dbeafe;
 }
 
 .dark .view-business {
-  --brand: #10b981;
+  --brand: #7AA06F;
   --brand-foreground: #ffffff;
-  --brand-hover: #059669;
-  --brand-muted: #064e3b;
-  --brand-muted-foreground: #d1fae5;
+  --brand-hover: #5B814F;
+  --brand-muted: #1A1A1A;
+  --brand-muted-foreground: #E4E0D6;
 }
 
 .dark .view-cs {
-  --brand: #a78bfa;
+  --brand: #B8943F;
   --brand-foreground: #ffffff;
-  --brand-hover: #8b5cf6;
-  --brand-muted: #4c1d95;
-  --brand-muted-foreground: #ede9fe;
+  --brand-hover: #d4ac5a;
+  --brand-muted: #1A1A1A;
+  --brand-muted-foreground: #E4E0D6;
 }
 
 .dark .view-admin {
-  --brand: #fbbf24;
+  --brand: #D03131;
   --brand-foreground: #ffffff;
-  --brand-hover: #f59e0b;
-  --brand-muted: #78350f;
-  --brand-muted-foreground: #fef3c7;
+  --brand-hover: #B82828;
+  --brand-muted: #1A1A1A;
+  --brand-muted-foreground: #E4E0D6;
 }
 
 /* === Tailwind Theme Mapping === */
