@@ -273,54 +273,102 @@ Every entity owns:
 
 # V. PRODUCT SURFACES
 
-## User Workbench
+## The Workbench
 
-**App**: `apps/web/` (Vite + React 18 + React Router v7 + Tailwind v4)
-**Framework**: shadcn/ui components
-**Routes**: 7 top-level + 12 domain sub-route maps (~100+ module views)
+> **The User Workbench is the role-specific projection of work and context presented to a human.**
 
-### Architecture
+The Workbench is NOT the 7 layers. It is:
+1. **Onboarding** → entry point
+2. **L1 User Workbench** → the actual work surface
+
+The layers (L2 cognitive overlay, L4 memory, L7 governance) are **components that plug into** the Workbench, not the Workbench itself.
+
+### Workbench Architecture (from IW-CUS-ZERO)
 
 ```
-app/
-├── src/
-│   ├── AppShell.tsx          ← Auth + layout wrapper
-│   ├── routes.tsx            ← Router definition
-│   ├── components/
-│   │   ├── workbench/        ← WorkbenchApp, domain workbenches
-│   │   ├── l1/               ← L1 Home/Personal views
-│   │   ├── l2/               ← L2 Cognitive overlay
-│   │   ├── l4/               ← L4 Memory Hub
-│   │   ├── l7/               ← L7 Governance/Approval
-│   │   ├── shells/           ← Layout shells (TwinSidebar, etc.)
-│   │   ├── ooda/             ← OODA action components
-│   │   ├── twin/             ← Twin interface
-│   │   └── governance/       ← Governance components
-│   ├── hooks/                ← API hooks
-│   ├── api/                  ← API client
-│   └── lib/                  ← Utilities
+Onboarding (onboarding-flow.tsx)
+    ↓
+Workspace Shell (workspace-shell.tsx)
+    ↓
+L1 Module Content (l1-module-content.tsx)
+    ├── Home (DashboardView)
+    ├── Domain Modules (per context)
+    │   ├── CTX_CS: Home, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Risks, Expansion, Analytics
+    │   ├── CTX_SALES: Home, Pipeline, Accounts, Contacts, Meetings, Tasks, Calendar, Docs, Analytics
+    │   ├── CTX_SUPPORT: Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics
+    │   ├── CTX_PM: Home, Projects, Tasks, Docs, Meetings, Calendar, Knowledge Space, Analytics
+    │   ├── CTX_MARKETING: Home, Analytics, Contacts, Docs, Calendar
+    │   ├── CTX_BIZOPS: Home, Projects, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Notes, Knowledge Space, Team, Pipeline, Risks, Expansion, Analytics
+    │   ├── CTX_TECH: Home, Projects, Tasks, Docs, Knowledge Space, Analytics
+    │   ├── CTX_HR: Home, Team, Tasks, Docs, Meetings, Analytics
+    │   ├── CTX_FINANCE: Home, Accounts, Docs, Analytics
+    │   └── CTX_LEGAL: Home, Docs, Tasks, Analytics
+    └── Framework Modules (all users)
+        ├── Continuity
+        ├── Governance
+        └── Ingress
 ```
 
-### Domain Workbenches
+### Workbench Components
 
-| Domain | Component | Status |
-|--------|-----------|--------|
-| Customer Success | `cs-workbench.tsx` | ✅ Built |
-| Business Operations | `bizops-workbench.tsx` | ✅ Built |
-| Department | `department-workbench.tsx` | ✅ Built |
+| Component | File | Size | Purpose |
+|-----------|------|------|---------|
+| Workspace Shell | `workspace-shell.tsx` | 11KB | Top-level layout, context switching |
+| L1 Module Content | `l1-module-content.tsx` | 57KB | Domain-specific module rendering |
+| Onboarding Flow | `onboarding/onboarding-flow.tsx` | 26KB | Initial setup and activation |
+| Intelligence Overlay | `intelligence-overlay.tsx` | — | L2 cognitive overlay |
+| Command Palette | `command-palette.tsx` | — | Quick actions |
+| Twin UI | `twin-ui/twin-shell.tsx` | — | Twin interface |
+| Governance Workbench | `governance/governance-workbench.tsx` | 21KB | L7 governance/approval |
+| Continuity Shell | `continuity/continuity-shell.tsx` | — | L4 memory hub |
+| Integrations Hub | `integrations-hub.tsx` | — | Connector management |
 
-### L1-L7 Layer Stack
+### Context Types (CTXEnum)
 
-| Layer | Purpose | Components |
-|-------|---------|------------|
-| L1 | Home/Personal | Domain views, personal hub |
-| L2 | Cognitive Overlay | 14 components: admin, analytics, bridge, command-palette, domains, drafts, ecosystem, knowledge, meetings, navigation, notifications, ooda, settings, surfaces, twin, workspace |
-| L4 | Memory | MemoryHub, MemorySearch, MemoryProposeForm, MemoryGovernanceStatus, MemoryVisibilityControls |
-| L7 | Governance | ApprovalCenter, AuditTrail, GovernanceStamp, PendingQueue, ProposalDetail |
+| Context | Role |
+|---------|------|
+| `CTX_CS` | Customer Success |
+| `CTX_SALES` | Sales |
+| `CTX_SUPPORT` | Support |
+| `CTX_PM` | Project Management |
+| `CTX_MARKETING` | Marketing |
+| `CTX_BIZOPS` | Business Operations |
+| `CTX_TECH` | Technology |
+| `CTX_HR` | Human Resources |
+| `CTX_FINANCE` | Finance |
+| `CTX_LEGAL` | Legal |
 
-### Backend Integration
+### L1 Module Types
 
-- `api-client.ts` — Direct fetch to `/api/*` endpoints
+```typescript
+type L1Module =
+  | "Home" | "Projects" | "Accounts" | "Contacts" | "Meetings"
+  | "Docs" | "Tasks" | "Calendar" | "Notes" | "Knowledge Space"
+  | "Team" | "Pipeline" | "Risks" | "Expansion" | "Analytics"
+  | "Integrations" | "Ingress" | "Schema Registry" | "Governance"
+  | "Continuity" | "Operations" | "Admin" | "AI Chat" | "Settings"
+  | "Subscriptions" | "Profile";
+```
+
+### L2 Component Types
+
+```typescript
+type L2Component =
+  | "SpineUI" | "ContextUI" | "KnowledgeUI" | "Evidence Drawer"
+  | "Signals" | "Think" | "Act" | "HITL" | "Govern" | "Adjust";
+```
+
+### Spine Integration
+
+The Workbench reads from Spine via:
+- `useSpine()` — Spine client hook
+- `useDomainTable(domain, table)` — Domain-specific data
+- `useSpineProjection(context)` — Context projection
+- `useSpineReadiness()` — Spine readiness status
+
+### Backend Connection
+
+- `api-client.ts` — Direct fetch to `/api/*`
 - `workspace-api.ts` — Workspace-specific API calls
 - Gateway integration via `VITE_API_BASE_URL`
 
