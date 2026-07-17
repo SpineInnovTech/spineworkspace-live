@@ -6,66 +6,370 @@
 
 ---
 
-# The Workbench Matrix
+# The Workbench
 
-| Workbench | Primary Apps | Connected Systems | AI Capabilities | Operational Features |
-|-----------|-------------|-------------------|-----------------|---------------------|
-| **Founder (Customer Zero)** | Executive Console, Portfolio, Strategy, Org Health | All connected systems | Executive Twin, Cross-domain Intelligence, Predictive Insights | Governance, Continuity, Approvals, KPIs, Command Center |
-| **Customer Success** | Accounts, Contacts, Success Plans, Meetings, Risks, Renewals | Salesforce, HubSpot, Gainsight, Slack, Gmail, Calendar | Risk Prediction, Next Best Action, Meeting Intelligence | QBRs, Health Scores, Expansion, Renewals |
-| **Sales** | Pipeline, Opportunities, Accounts, Quotes | Salesforce, HubSpot, Outreach, LinkedIn | Deal Intelligence, Forecasting, Opportunity Scoring | Pipeline Reviews, Forecasting, Approvals |
-| **Support** | Tickets, Customers, Knowledge Base, Incidents | Zendesk, Freshdesk, Jira, Slack | Case Summaries, Auto Classification, Suggested Resolution | SLA Tracking, Escalations, Incident Response |
-| **Project Management** | Projects, Tasks, Sprints, Roadmaps | Jira, Linear, Asana, GitHub | Delivery Intelligence, Sprint Analysis | Resource Planning, Dependencies, Risks |
-| **Marketing** | Campaigns, Leads, Content, Analytics | HubSpot, Google Analytics, Meta, LinkedIn | Campaign Intelligence, Attribution, Content Assistant | Campaign Planning, ROI Analysis |
-| **Business Operations** | Operations, Processes, Workflows, KPIs | ERP, CRM, HRIS, Finance | Operational Twin, Process Mining | Cross-functional Coordination |
-| **Technology** | Repositories, Services, APIs, Infrastructure | GitHub, Cloudflare, Vercel, Kubernetes | Code Intelligence, Architecture Advisor | Deployments, Incidents, Change Management |
-| **Human Resources** | Employees, Hiring, Performance | Workday, BambooHR, Greenhouse | Talent Intelligence, Hiring Assistant | Reviews, Onboarding, Compliance |
-| **Finance** | Revenue, Expenses, Billing, Forecasting | NetSuite, QuickBooks, Stripe | Financial Intelligence, Variance Analysis | Budgeting, Approvals, Close Process |
-| **Legal** | Contracts, Policies, Compliance | DocuSign, Ironclad, Google Drive | Contract Intelligence, Clause Review | Approvals, Compliance Tracking |
-| **Personal** | Tasks, Calendar, Notes, Goals | Gmail, Calendar, Notion | Personal Twin, Daily Briefing | Personal Productivity |
+> **The User Workbench is the role-specific projection of work and context presented to a human.**
+
+One surface. One sidebar. No L1/L2/L4/L7 layers in the UI.
 
 ---
 
-# Column Definitions
+# Sidebar = Capability Navigation
 
-## Primary Apps
-The core modules that appear in the Workbench sidebar for this role. These are the **departmental views** — not every module, only the ones relevant to this role.
+```
+┌────────────────────────────────────────────────────────────┐
+│ Header                                                     │
+├──────────────┬─────────────────────────────────────────────┤
+│ Left Sidebar │                                             │
+│              │          Active Workspace                   │
+│              │                                             │
+│ ── Operational ──                                          │
+│ Home         │                                             │
+│ Accounts     │                                             │
+│ Contacts     │                                             │
+│ Meetings     │                                             │
+│ Tasks        │                                             │
+│ Calendar     │                                             │
+│ Docs         │                                             │
+│ Knowledge    │                                             │
+│ Analytics    │                                             │
+│              │                                             │
+│ ── Platform ──                                             │
+│ Continuity   │                                             │
+│ Governance   │                                             │
+│ Integrations │                                             │
+│ Settings     │                                             │
+│              │                                             │
+│ Twin: NOT a sidebar item. It surfaces contextually,      │
+│       invoked by "Ask your Twin" / "Assign your Twin".    │
+│              │                                             │
+└──────────────┴─────────────────────────────────────────────┘
+```
 
-## Connected Systems
-The external tools and platforms that feed data into the Spine for this role. Each connected system maps to a provider in the MCP Pool.
-
-## AI Capabilities
-The Twin interventions and intelligence features specific to this role. These are the **cognitive capabilities** that the Twin provides.
-
-## Operational Features
-The workflows, processes, and operational tools that this role uses daily. These map to **MCP capabilities** and **governance gates**.
+> **Twin is silent by default.** It is NOT a permanent sidebar destination, panel, or layer.
+> It observes the pipeline continuously and surfaces only when there is material value
+> or when the user explicitly engages via the Four Buttons.
 
 ---
 
-# Role → System → Capability Flow
+# Role → Sidebar Projection
+
+## Customer Success
 
 ```
-Role selects module
-    ↓
-Workbench requests Spine projection for role
-    ↓
-Spine returns entity data + relationships
-    ↓
-Twin evaluates context (role + module + entities)
-    ↓
-Twin emits intervention (if useful)
-    ↓
-User sees: State + Capabilities + Twin
-    ↓
-User invokes capability (Store / Ask / Assign / Approve)
-    ↓
-MCP Pool routes to provider
-    ↓
-Provider executes via connected system
-    ↓
-Outcome returns to Spine
-    ↓
-Next OODA loop
+── Operational ──
+Home
+Accounts
+Contacts
+Meetings
+Tasks
+Calendar
+Risks
+Renewals
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
 ```
+
+**Connected Systems**: Salesforce, HubSpot, Gainsight, Slack, Gmail, Calendar
+**AI Capabilities**: Risk Prediction, Next Best Action, Meeting Intelligence
+**Operational Features**: QBRs, Health Scores, Expansion, Renewals
+
+---
+
+## Sales
+
+```
+── Operational ──
+Home
+Pipeline
+Accounts
+Contacts
+Meetings
+Tasks
+Calendar
+Docs
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: Salesforce, HubSpot, Outreach, LinkedIn
+**AI Capabilities**: Deal Intelligence, Forecasting, Opportunity Scoring
+**Operational Features**: Pipeline Reviews, Forecasting, Approvals
+
+---
+
+## Support
+
+```
+── Operational ──
+Home
+Tickets
+Customers
+Knowledge Base
+Incidents
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: Zendesk, Freshdesk, Jira, Slack
+**AI Capabilities**: Case Summaries, Auto Classification, Suggested Resolution
+**Operational Features**: SLA Tracking, Escalations, Incident Response
+
+---
+
+## Project Management
+
+```
+── Operational ──
+Home
+Projects
+Tasks
+Sprints
+Roadmaps
+Knowledge
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: Jira, Linear, Asana, GitHub
+**AI Capabilities**: Delivery Intelligence, Sprint Analysis
+**Operational Features**: Resource Planning, Dependencies, Risks
+
+---
+
+## Marketing
+
+```
+── Operational ──
+Home
+Campaigns
+Leads
+Content
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: HubSpot, Google Analytics, Meta, LinkedIn
+**AI Capabilities**: Campaign Intelligence, Attribution, Content Assistant
+**Operational Features**: Campaign Planning, ROI Analysis
+
+---
+
+## Business Operations
+
+```
+── Operational ──
+Home
+Operations
+Processes
+Workflows
+KPIs
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: ERP, CRM, HRIS, Finance
+**AI Capabilities**: Operational Twin, Process Mining
+**Operational Features**: Cross-functional Coordination
+
+---
+
+## Technology
+
+```
+── Operational ──
+Home
+Repositories
+Services
+APIs
+Infrastructure
+Knowledge
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: GitHub, Cloudflare, Vercel, Kubernetes
+**AI Capabilities**: Code Intelligence, Architecture Advisor
+**Operational Features**: Deployments, Incidents, Change Management
+
+---
+
+## Human Resources
+
+```
+── Operational ──
+Home
+Employees
+Hiring
+Performance
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: Workday, BambooHR, Greenhouse
+**AI Capabilities**: Talent Intelligence, Hiring Assistant
+**Operational Features**: Reviews, Onboarding, Compliance
+
+---
+
+## Finance
+
+```
+── Operational ──
+Home
+Revenue
+Expenses
+Billing
+Forecasting
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: NetSuite, QuickBooks, Stripe
+**AI Capabilities**: Financial Intelligence, Variance Analysis
+**Operational Features**: Budgeting, Approvals, Close Process
+
+---
+
+## Legal
+
+```
+── Operational ──
+Home
+Contracts
+Policies
+Compliance
+Analytics
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: DocuSign, Ironclad, Google Drive
+**AI Capabilities**: Contract Intelligence, Clause Review
+**Operational Features**: Approvals, Compliance Tracking
+
+---
+
+## Founder (Customer Zero)
+
+```
+── Operational ──
+All operational modules (union of all roles)
+── Platform ──
+Continuity, Governance, Integrations, Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: All connected systems
+**AI Capabilities**: Executive Twin, Cross-domain Intelligence, Predictive Insights
+**Operational Features**: Governance, Continuity, Approvals, KPIs, Command Center
+
+---
+
+## Personal
+
+```
+── Operational ──
+Tasks
+Calendar
+Notes
+Goals
+Personal KB
+── Platform ──
+Continuity
+Governance
+Integrations
+Settings
+(Twin is silent — surfaces contextually, not a nav item)
+```
+
+**Connected Systems**: Gmail, Calendar, Notion
+**AI Capabilities**: Personal Twin, Daily Briefing
+**Operational Features**: Personal Productivity
+
+---
+
+# The User Never Sees Layers
+
+| ❌ Never in UI | ✅ Always in UI |
+|---------------|----------------|
+| "Open L2" | "Open Twin" |
+| "Switch to L4" | "Open Continuity" |
+| "Go to L7" | "Open Governance" |
+| "Layer 1 Workbench" | "Open Home" |
+
+---
+
+# Internal Architecture (invisible to user)
+
+```
+Workbench (UI)
+    ↓
+Continuity (L4 — memory, context)
+Governance (L7 — approvals, policies)
+Twin (L2 — cognitive overlay)
+Spine (SSOT)
+Gateway (routing)
+MCP (capabilities)
+```
+
+---
+
+# Documentation Convention
+
+| Context | Reference |
+|---------|-----------|
+| **Product docs** | Workbench, Operational Modules, Platform Capabilities, Twin, Adaptive Spine |
+| **Engineering docs** | L1 (Workbench), L2 (Cognitive), L4 (Memory), L7 (Governance) |
+| **User-facing** | Never mention L1–L7 |
 
 ---
 
@@ -73,51 +377,36 @@ Next OODA loop
 
 ## packages/workbench-config/
 
-This package will contain the canonical role→capability mappings:
-
 ```typescript
-// packages/workbench-config/src/roles/founder.ts
-export const founderConfig: RoleConfig = {
-  id: "founder",
-  label: "Founder (Customer Zero)",
-  modules: ["all"],
-  connectedSystems: ["all"],
-  aiCapabilities: ["executive-twin", "cross-domain-intelligence", "predictive-insights"],
-  operationalFeatures: ["governance", "continuity", "approvals", "kpis", "command-center"],
-};
-```
-
-## services/mcp-pool/
-
-The MCP Pool resolves capabilities based on role context:
-
-```typescript
-pool.resolve({
-  capability: "entity360.account",
-  role: "customer-success",
-  context: { accountId: "acc_123" },
-});
-```
-
-## services/spine/
-
-The Spine returns role-specific projections:
-
-```typescript
-spine.getProjection({
-  role: "customer-success",
-  entity: "account",
-  id: "acc_123",
-});
+// Each role config defines:
+interface RoleConfig {
+  id: RoleId;
+  label: string;
+  sidebar: {
+    operational: ModuleId[];  // role-specific modules
+    platform: PlatformCapability[];  // shared across all roles
+  };
+  connectedSystems: ConnectedSystem[];
+  aiCapabilities: AiCapability[];
+  operationalFeatures: OperationalFeature[];
+}
 ```
 
 ## apps/web/
 
-The Workbench renders role-specific views:
-
 ```typescript
-// apps/web/src/components/l1-module-content.tsx
-if (module === "Accounts" && role === "customer-success") {
-  return <CSEntity360View accountId={id} />;
+// Sidebar renders based on role config
+function Sidebar({ role }: { role: RoleId }) {
+  const config = getRoleConfig(role);
+  return (
+    <nav>
+      <Section label="Operational">
+        {config.sidebar.operational.map(m => <NavItem key={m.id} {...m} />)}
+      </Section>
+      <Section label="Platform">
+        {config.sidebar.platform.map(c => <NavItem key={c.id} {...c} />)}
+      </Section>
+    </nav>
+  );
 }
 ```

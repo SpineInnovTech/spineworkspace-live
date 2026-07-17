@@ -303,11 +303,17 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 │ Continuity   │                                             │
 │ Governance   │                                             │
 │ Integrations │                                             │
-│ Twin         │                                             │
 │ Settings     │                                             │
+│              │                                             │
+│ Twin: NOT a sidebar item. It surfaces contextually,      │
+│       invoked by "Ask your Twin" / "Assign your Twin".    │
 │              │                                             │
 └──────────────┴─────────────────────────────────────────────┘
 ```
+
+> **Twin is silent by default.** It is NOT a permanent sidebar destination, panel, or layer.
+> It observes the pipeline continuously and surfaces only when there is material value
+> or when the user explicitly engages via the Four Buttons.
 
 ### The User Never Sees Layers
 
@@ -344,7 +350,8 @@ Workbench
 ── Operational ──
 Home, Accounts, Contacts, Meetings, Tasks, Calendar, Risks, Renewals, Analytics
 ── Platform ──
-Continuity, Governance, Twin, Integrations, Settings
+Continuity, Governance, Integrations, Settings
+(Twin is silent — surfaces contextually, not a nav item)
 ```
 
 **Technology:**
@@ -352,7 +359,8 @@ Continuity, Governance, Twin, Integrations, Settings
 ── Operational ──
 Home, Repositories, Services, Deployments, Incidents, Knowledge, Analytics
 ── Platform ──
-Continuity, Governance, Twin, Integrations, Settings
+Continuity, Governance, Integrations, Settings
+(Twin is silent — surfaces contextually, not a nav item)
 ```
 
 **Founder:**
@@ -360,7 +368,8 @@ Continuity, Governance, Twin, Integrations, Settings
 ── Operational ──
 All operational modules (union of all roles)
 ── Platform ──
-All platform capabilities
+Continuity, Governance, Integrations, Settings
+(Twin is silent — surfaces contextually, not a nav item)
 ```
 
 ### Documentation Convention
