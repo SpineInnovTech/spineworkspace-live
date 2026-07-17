@@ -277,49 +277,99 @@ Every entity owns:
 
 > **The User Workbench is the role-specific projection of work and context presented to a human.**
 
-The Workbench is NOT the 7 layers. It is:
-1. **Onboarding** → entry point
-2. **L1 User Workbench** → the actual work surface
+The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
-The layers (L2 cognitive overlay, L4 memory, L7 governance) are **components that plug into** the Workbench, not the Workbench itself.
-
-### Workbench Architecture (from IW-CUS-ZERO)
+### Sidebar = Capability Navigation
 
 ```
-Onboarding (onboarding-flow.tsx)
-    ↓
-Workspace Shell (workspace-shell.tsx)
-    ↓
-L1 Module Content (l1-module-content.tsx)
-    └── Per-role departmental modules ONLY (not everything)
+┌────────────────────────────────────────────────────────────┐
+│ Header                                                     │
+├──────────────┬─────────────────────────────────────────────┤
+│ Left Sidebar │                                             │
+│              │          Active Workspace                   │
+│              │                                             │
+│ ── Operational ──                                          │
+│ Home         │                                             │
+│ Accounts     │                                             │
+│ Contacts     │                                             │
+│ Meetings     │                                             │
+│ Tasks        │                                             │
+│ Calendar     │                                             │
+│ Docs         │                                             │
+│ Knowledge    │                                             │
+│ Analytics    │                                             │
+│              │                                             │
+│ ── Platform ──                                             │
+│ Continuity   │                                             │
+│ Governance   │                                             │
+│ Integrations │                                             │
+│ Twin         │                                             │
+│ Settings     │                                             │
+│              │                                             │
+└──────────────┴─────────────────────────────────────────────┘
 ```
 
-### Role → Module Mapping (12 roles × departmental views)
+### The User Never Sees Layers
 
-Each role has **only the modules that belong to its department**. The Framework Modules (Continuity, Governance, Ingress) are available to all roles.
+| ❌ Never in UI | ✅ Always in UI |
+|---------------|----------------|
+| "Open L2" | "Open Twin" |
+| "Switch to L4" | "Open Continuity" |
+| "Go to L7" | "Open Governance" |
+| "Layer 1 Workbench" | "Open Home" |
 
-| Role | Context | Departmental Modules (excl. framework) | Count |
-|------|---------|---------------------------------------|-------|
-| **Customer Success** | CTX_CS | Home, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Risks, Expansion, Analytics | 10 |
-| **Sales** | CTX_SALES | Home, Pipeline, Accounts, Contacts, Meetings, Tasks, Calendar, Docs, Analytics | 9 |
-| **Support** | CTX_SUPPORT | Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics | 7 |
-| **Project Management** | CTX_PM | Home, Projects, Tasks, Docs, Meetings, Calendar, Knowledge Space, Analytics | 8 |
-| **Marketing** | CTX_MARKETING | Home, Analytics, Contacts, Docs, Calendar | 5 |
-| **Business Operations** | CTX_BIZOPS | Home, Projects, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Notes, Knowledge Space, Team, Pipeline, Risks, Expansion, Analytics | 15 |
-| **Technology** | CTX_TECH | Home, Projects, Tasks, Docs, Knowledge Space, Analytics | 7 |
-| **Human Resources** | CTX_HR | Home, Team, Tasks, Docs, Meetings, Analytics | 6 |
-| **Finance** | CTX_FINANCE | Home, Accounts, Docs, Analytics | 4 |
-| **Legal** | CTX_LEGAL | Home, Docs, Tasks, Analytics | 4 |
-| **Founder (Customer Zero)** | integratewise-apac | Full console — manage integrations, workflows, users, all modules | all |
-| **Personal** | personal | Tasks, Calendar, Notes, Goals, Personal Knowledge Base | ~5 |
+### Internal Architecture (invisible to user)
 
-### Framework Modules (all roles)
+```
+Workbench (UI)
+    ↓
+Continuity (L4 — memory, context)
+Governance (L7 — approvals, policies)
+Twin (L2 — cognitive overlay)
+Spine (SSOT)
+Gateway (routing)
+MCP (capabilities)
+```
 
-| Module | Component | Purpose |
-|--------|-----------|---------|
-| Continuity | `continuity-shell.tsx` | Memory hub (L4) |
-| Governance | `governance-workbench.tsx` | Approval/governance (L7) |
-| Ingress | `ingress-plane.tsx` | Connector management |
+### External Architecture (what user sees)
+
+```
+Workbench
+```
+
+### Role Projection (sidebar per role)
+
+**Customer Success:**
+```
+── Operational ──
+Home, Accounts, Contacts, Meetings, Tasks, Calendar, Risks, Renewals, Analytics
+── Platform ──
+Continuity, Governance, Twin, Integrations, Settings
+```
+
+**Technology:**
+```
+── Operational ──
+Home, Repositories, Services, Deployments, Incidents, Knowledge, Analytics
+── Platform ──
+Continuity, Governance, Twin, Integrations, Settings
+```
+
+**Founder:**
+```
+── Operational ──
+All operational modules (union of all roles)
+── Platform ──
+All platform capabilities
+```
+
+### Documentation Convention
+
+| Context | Reference |
+|---------|-----------|
+| **Product docs** | Workbench, Operational Modules, Platform Capabilities, Twin, Adaptive Spine |
+| **Engineering docs** | L1 (Workbench), L2 (Cognitive), L4 (Memory), L7 (Governance) |
+| **User-facing** | Never mention L1–L7 |
 
 ### Domain Structure (from IW-CUS-ZERO)
 
