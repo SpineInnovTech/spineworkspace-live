@@ -13,6 +13,7 @@
  */
 
 import { DurableObject } from "cloudflare:workers";
+import { TaskStore } from "./store";
 import type { ScheduledTask, AlarmPayload } from "./types";
 
 // =============================================================================
@@ -252,14 +253,9 @@ export class SchedulerDO extends DurableObject<Env, {}> {
           scheduledAt: nextRunAt,
           retryCount: 0,
         });
-        await this.ctx.waitUntil(
-          (async () => {
-            await new Promise((r) => setTimeout(r, delayMs));
-            await this.alarm({ retryCount: 0 });
-          })()
-        );
+        this.stateAlarm(delayMs);
       } else {
-        this.stateAlarm(Date.now() + 1, { retryCount: 0 });
+        this.stateAlarm(1);
       }
 
       console.log(`[SchedulerDO] Task ${task.id} next run at ${nextRunAt}`);
@@ -298,7 +294,7 @@ export class SchedulerDO extends DurableObject<Env, {}> {
       .bind(id)
       .first<any>();
     if (!row) return null;
-    return this.rowToTask(row);
+    return TaskStore.rowToTask(row);
   }
 
   private async markTaskRunning(id: string): Promise<void> {
@@ -399,16 +395,41 @@ export class SchedulerDO extends DurableObject<Env, {}> {
 
   private nextCronRun(cronExpr: string): string {
     try {
-      const parts = cronExpr.split(" ").map((p) => parseInt(p, 10));
+      const parts = cronExpr.trim().split(/\s+/).map((p) => p.trim());
       const now = new Date();
       let next = new Date(now);
 
       if (parts.length === 5) {
-        next.setMinutes(parts[0] ?? next.getMinutes(), 0, 0);
-        next.setHours(parts[1] ?? next.getHours());
+        const [minute, hour] = parts;
+        next.setSeconds(0, 0);
+
+        // Set minute
+        if (minute !== "*") {
+          const mins = minute.split(",").map((m) => parseInt(m, 10));
+          next.setMinutes(mins[0] || next.getMinutes());
+        }
+
+        // Set hour
+        if (hour !== "*") {
+          const hours = hour.split(",").map((h) => parseInt(h, 10));
+          next.setHours(hours[0] || next.getHours());
+        }
+
+        // If next <= now, advance by one day and recalculate
         if (next <= now) {
+          next = new Date(now);
+          next.setHours(0, 0, 0, 0);
           next.setDate(next.getDate() + 1);
-          next.setHours(parts[1] ?? 0, parts[0] ?? 0, 0, 0);
+
+          if (minute !== "*") {
+            const mins = minute.split(",").map((m) => parseInt(m, 10));
+            next.setMinutes(mins[0] || 0);
+          }
+
+          if (hour !== "*") {
+            const hours = hour.split(",").map((h) => parseInt(h, 10));
+            next.setHours(hours[0] || 0);
+          }
         }
       } else {
         next = new Date(now.getTime() + 60 * 60 * 1000);
@@ -419,37 +440,5 @@ export class SchedulerDO extends DurableObject<Env, {}> {
       const next = new Date(Date.now() + 60 * 60 * 1000);
       return next.toISOString();
     }
-  }
-
-  private rowToTask(row: any): ScheduledTask {
-    return {
-      id: row.id as string,
-      name: row.name as string,
-      tenantId: row.tenant_id as string,
-      workspaceId: row.workspace_id as string | null,
-      ownerId: row.owner_id as string,
-      triggerType: row.trigger_type as ScheduledTask["triggerType"],
-      schedule: row.schedule as string | null,
-      eventPattern: row.event_pattern as string | null,
-      eventFilter: row.event_filter ? JSON.parse(row.event_filter) : null,
-      conditionJson: row.condition_json ? JSON.parse(row.condition_json) : null,
-      pollIntervalSeconds: row.poll_interval_seconds as number | null,
-      templateId: row.template_id as string | null,
-      capability: row.capability as string,
-      input: JSON.parse(row.input_json as string),
-      governancePolicy: row.governance_policy as string,
-      retryPolicy: JSON.parse(row.retry_policy_json as string),
-      timeoutSeconds: row.timeout_seconds as number,
-      enabled: row.enabled === 1,
-      status: row.status as ScheduledTask["status"],
-      lastRunAt: row.last_run_at as string | null,
-      nextRunAt: row.next_run_at as string | null,
-      lastRunStatus: row.last_run_status as ScheduledTask["lastRunStatus"],
-      totalRuns: row.total_runs as number,
-      totalErrors: row.total_errors as number,
-      lastError: row.last_error as string | null,
-      createdAt: row.created_at as string,
-      updatedAt: row.updated_at as string,
-    };
   }
 }

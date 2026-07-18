@@ -73,7 +73,7 @@ export class TaskStore {
       )
       .run();
 
-    return this.rowToTask({
+    return TaskStore.rowToTask({
       id,
       name: input.name,
       tenant_id: input.tenantId,
@@ -111,7 +111,7 @@ export class TaskStore {
       .prepare("SELECT * FROM scheduled_tasks WHERE id = ?")
       .bind(id)
       .first();
-    return row ? this.rowToTask(row) : null;
+    return row ? TaskStore.rowToTask(row) : null;
   }
 
   async list(options: TaskListOptions): Promise<{ tasks: ScheduledTask[]; total: number }> {
@@ -173,7 +173,7 @@ export class TaskStore {
       .all();
 
     return {
-      tasks: (rows.results || []).map((r: any) => this.rowToTask(r)),
+      tasks: (rows.results || []).map((r: any) => TaskStore.rowToTask(r)),
       total: countRow?.count || 0,
     };
   }
@@ -441,12 +441,51 @@ export class TaskStore {
       .bind(now, limit)
       .all();
 
-    return (rows.results || []).map((r: any) => this.rowToTask(r));
+    return (rows.results || []).map((r: any) => TaskStore.rowToTask(r));
+  }
+
+  async getDeadLetterTasks(
+    options: { tenantId?: string; limit?: number; offset?: number } = {}
+  ): Promise<ScheduledTask[]> {
+    const { tenantId, limit = 50, offset = 0 } = options;
+    const conditions: string[] = ["status = 'paused'", "last_run_status = 'failed'"];
+    const params: unknown[] = [];
+
+    if (tenantId) {
+      conditions.push("tenant_id = ?");
+      params.push(tenantId);
+    }
+
+    const where = conditions.join(" AND ");
+    const rows = await this.db
+      .prepare(`SELECT * FROM scheduled_tasks WHERE ${where} ORDER BY updated_at DESC LIMIT ? OFFSET ?`)
+      .bind(...params, limit, offset)
+      .all();
+
+    return (rows.results || []).map((r: any) => TaskStore.rowToTask(r));
+  }
+
+  async countDeadLetterTasks(tenantId?: string): Promise<number> {
+    const conditions: string[] = ["status = 'paused'", "last_run_status = 'failed'"];
+    const params: unknown[] = [];
+
+    if (tenantId) {
+      conditions.push("tenant_id = ?");
+      params.push(tenantId);
+    }
+
+    const where = conditions.join(" AND ");
+    const row = await this.db
+      .prepare(`SELECT COUNT(*) as count FROM scheduled_tasks WHERE ${where}`)
+      .bind(...params)
+      .first<{ count: number }>();
+
+    return row?.count || 0;
   }
 
   // ── Row mapping ───────────────────────────────────────────────────────────
 
-  private rowToTask(row: any): ScheduledTask {
+  static rowToTask(row: any): ScheduledTask {
     return {
       id: row.id as string,
       name: row.name as string,
