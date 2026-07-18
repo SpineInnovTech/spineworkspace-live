@@ -7,7 +7,7 @@
  * Capabilities:
  *   User-facing:  create, get, list, update, delete, pause, resume, runNow, history
  *   Templates:    createFromTemplate, listTemplates
- *   Internal:     getDue, markCompleted, markFailed
+ *   Internal:     getDue, markCompleted, markFailed, dlq
  */
 
 import { z } from "zod";
@@ -114,6 +114,12 @@ const LogsSchema = z.object({
 
 const MetricsSchema = z.object({
   taskId: z.string().min(1),
+});
+
+const DLQSchema = z.object({
+  tenantId: z.string().min(1),
+  limit: z.number().int().min(1).max(200).optional().default(50),
+  offset: z.number().int().min(0).optional().default(0),
 });
 
 const RunNowSchema = z.object({
@@ -342,6 +348,23 @@ const handlers: Record<string, CapabilityHandler> = {
       return { success: false, error: `Task "${parsed.data.id}" not found` };
     }
     return { success: true, data: task };
+  },
+
+  async "tasks.dlq"(store, args, _ctx) {
+    const parsed = DLQSchema.safeParse(args);
+    if (!parsed.success) {
+      return { success: false, error: `Validation error: ${parsed.error.message}` };
+    }
+    const { tenantId, limit, offset } = parsed.data;
+    const entries = await store.getDeadLetterTasks({ tenantId, limit, offset });
+    const total = await store.countDeadLetterTasks(tenantId);
+    return {
+      success: true,
+      data: {
+        entries,
+        total,
+      },
+    };
   },
 
   async "tasks.cancel"(store, args, _ctx) {

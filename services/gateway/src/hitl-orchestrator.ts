@@ -219,12 +219,7 @@ export class HITLOrchestrator {
    * Results become the next cycle's observations.
    */
   async executeApprovedAction(approval: HumanApproval): Promise<ExecutionResult> {
-    const proposal = await this.db.getProposal(approval.proposalId);
-
-    if (!proposal) {
-      throw new Error(`Proposal ${approval.proposalId} not found`);
-    }
-
+    // A rejection terminates the flow without touching the proposal record.
     if (!approval.approved) {
       return {
         id: nanoid(),
@@ -232,6 +227,12 @@ export class HITLOrchestrator {
         status: "failed",
         error: "Proposal was rejected",
       };
+    }
+
+    const proposal = await this.db.getProposal(approval.proposalId);
+
+    if (!proposal) {
+      throw new Error(`Proposal ${approval.proposalId} not found`);
     }
 
     const executionResult: ExecutionResult = {
@@ -258,11 +259,16 @@ export class HITLOrchestrator {
       executionResult.executedAt = Date.now();
       await this.db.updateExecution(executionResult.id, executionResult);
     } catch (error) {
-      // Handle execution error
+      // Handle execution error; persisting the failure is best-effort so a
+      // storage error cannot mask the failed result itself.
       executionResult.status = "failed";
       executionResult.error = String(error);
       executionResult.executedAt = Date.now();
-      await this.db.updateExecution(executionResult.id, executionResult);
+      try {
+        await this.db.updateExecution(executionResult.id, executionResult);
+      } catch (persistError) {
+        console.error("[hitl] Failed to persist execution failure:", persistError);
+      }
     }
 
     return executionResult;

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /login
+Disallow: /auth/
+Disallow: /oauth/
+Disallow: /dev/
+
+Sitemap: https://integratewise.ai/sitemap.xml

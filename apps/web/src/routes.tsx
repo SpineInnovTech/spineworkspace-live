@@ -15,7 +15,7 @@
  */
 
 import React from "react";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, useParams } from "react-router";
 
 import { ErrorBoundary } from "@/components/core/error-boundary";
 import { MODULE_ROUTES } from "@/lib/router-config";
@@ -32,6 +32,66 @@ const OAuthCallbackPage = React.lazy(
 );
 const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
 const LandingPage = React.lazy(() => import("@/pages/LandingPage"));
+const MarketingShell = React.lazy(() => import("@/pages/marketing/MarketingShell"));
+const PlatformPage = React.lazy(() => import("@/pages/marketing/PlatformPage"));
+const WorkbenchesPage = React.lazy(() => import("@/pages/marketing/WorkbenchesPage"));
+const EcosystemPage = React.lazy(() => import("@/pages/marketing/EcosystemPage"));
+const SolutionsPage = React.lazy(() => import("@/pages/marketing/SolutionsPage"));
+const PricingPage = React.lazy(() => import("@/pages/marketing/PricingPage"));
+const BlogPage = React.lazy(() => import("@/pages/marketing/BlogPage"));
+const DevelopersPage = React.lazy(() => import("@/pages/marketing/DevelopersPage"));
+const ResourcesPage = React.lazy(() => import("@/pages/marketing/ResourcesPage"));
+const AboutPage = React.lazy(() => import("@/pages/marketing/AboutPage"));
+const ContactPage = React.lazy(() => import("@/pages/marketing/ContactPage"));
+const DocsPage = React.lazy(() => import("@/pages/marketing/DocsPage"));
+const ChangelogPage = React.lazy(() => import("@/pages/marketing/ChangelogPage"));
+const PortfolioPage = React.lazy(() => import("@/pages/marketing/PortfolioPage"));
+
+type MarketingPageSlug =
+  | "platform"
+  | "workbenches"
+  | "ecosystem"
+  | "solutions"
+  | "pricing"
+  | "blog"
+  | "developers"
+  | "resources"
+  | "about"
+  | "contact"
+  | "docs"
+  | "changelog"
+  | "portfolio";
+
+const marketingPages: Record<MarketingPageSlug, React.LazyExoticComponent<React.ComponentType>> = {
+  platform: PlatformPage,
+  workbenches: WorkbenchesPage,
+  ecosystem: EcosystemPage,
+  solutions: SolutionsPage,
+  pricing: PricingPage,
+  blog: BlogPage,
+  developers: DevelopersPage,
+  resources: ResourcesPage,
+  about: AboutPage,
+  contact: ContactPage,
+  docs: DocsPage,
+  changelog: ChangelogPage,
+  portfolio: PortfolioPage,
+};
+
+function MarketingSlugPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const normalized = (slug ?? "").toLowerCase();
+  const PageComponent = marketingPages[normalized as MarketingPageSlug];
+  if (!PageComponent) {
+    return <NotFound />;
+  }
+  return <ErrorBoundary>{workspaceSuspense(<PageComponent />)}</ErrorBoundary>;
+}
+
+function DocsSlugPage() {
+  const { slug } = useParams<{ slug: string }>();
+  return <DocsPage slug={slug} />;
+}
 
 const NotFound = () => (
   <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
@@ -44,6 +104,21 @@ const NotFound = () => (
     </div>
   </div>
 );
+
+function MarketingIndexPage() {
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <p className="text-muted-foreground">Redirecting to the marketing site...</p>
+          <a href="/marketing" className="text-primary font-semibold hover:underline">
+            Continue to /marketing
+          </a>
+        </div>
+      </div>
+    </ErrorBoundary>
+  );
+}
 
 function workspaceSuspense(children: React.ReactNode) {
   return (
@@ -76,7 +151,17 @@ export function createAppRouter() {
   return createBrowserRouter([
     {
       path: "/",
-      element: <ErrorBoundary>{workspaceSuspense(<LandingPage />)}</ErrorBoundary>,
+      element: <ErrorBoundary>{workspaceSuspense(<MarketingShell><LandingPage /></MarketingShell>)}</ErrorBoundary>,
+    },
+    { path: "/:slug", element: <ErrorBoundary>{workspaceSuspense(<MarketingSlugPage />)}</ErrorBoundary> },
+    { path: "/marketing", element: <ErrorBoundary>{workspaceSuspense(<MarketingIndexPage />)}</ErrorBoundary> },
+    {
+      path: "/app/:module",
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
+    },
+    {
+      path: "/app",
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
     },
     {
       path: "/app/*",

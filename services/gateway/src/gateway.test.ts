@@ -13,21 +13,13 @@ import { signJWT } from "./lib/jwt";
 // MOCKS
 // =============================================================================
 
-// Mock sub-services imported by gateway
+// Service-binding spies. The gateway is decoupled: sibling services are
+// reached only through env bindings (env.ADMIN, env.BILLING, env.TENANTS),
+// never through in-process imports.
 const { mockAdminFetch, mockBillingFetch, mockTenantsFetch } = vi.hoisted(() => ({
   mockAdminFetch: vi.fn((_req?: Request) => new Response("admin ok")),
   mockBillingFetch: vi.fn((_req?: Request) => new Response("billing ok")),
   mockTenantsFetch: vi.fn((_req?: Request) => new Response("tenants ok")),
-}));
-
-vi.mock("../../admin/src/index", () => ({
-  default: { fetch: mockAdminFetch },
-}));
-vi.mock("../../billing/src/index", () => ({
-  default: { fetch: mockBillingFetch },
-}));
-vi.mock("../../tenants/src/index", () => ({
-  default: { fetch: mockTenantsFetch },
 }));
 
 import gateway from "./index";
@@ -107,6 +99,10 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
     KNOWLEDGE: { fetch: vi.fn(() => new Response("knowledge ok")) },
     BFF: { fetch: vi.fn(() => new Response("bff ok")) },
     L2: { fetch: vi.fn(() => new Response("l2 ok")) },
+    ADMIN: { fetch: mockAdminFetch },
+    BILLING: { fetch: mockBillingFetch },
+    TENANTS: { fetch: mockTenantsFetch },
+    HUB_CONTROLLER: { fetch: vi.fn(() => new Response("hub ok")) },
     RATE_LIMITS: {
       get: vi.fn(() => Promise.resolve("0")),
       put: vi.fn(() => Promise.resolve()),
@@ -695,7 +691,7 @@ describe("Gateway", () => {
       expect(body.connectors.hubspot.status).toBe("syncing");
     });
 
-    it("returns 404 for unknown routes", async () => {
+    it("forwards unmatched /api/* routes to Hub Controller", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/nonexistent", {
@@ -704,7 +700,8 @@ describe("Gateway", () => {
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
-      expect(res.status).toBe(404);
+      expect(env.HUB_CONTROLLER.fetch).toHaveBeenCalledTimes(1);
+      expect(res.status).toBe(200);
     });
   });
 

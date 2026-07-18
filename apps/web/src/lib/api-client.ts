@@ -52,6 +52,16 @@ async function injectAuthHeaders(
   return headers;
 }
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+
+/** Resolve relative API paths against the configured gateway base URL. */
+function resolveUrl(input: RequestInfo | URL): RequestInfo | URL {
+  if (typeof input === "string" && input.startsWith("/") && API_BASE) {
+    return `${API_BASE}${input}`;
+  }
+  return input;
+}
+
 export async function apiFetch<T>(
   input: RequestInfo | URL,
   init?: ApiFetchInit,
@@ -77,7 +87,7 @@ export async function apiFetch<T>(
     fetchInit.body = JSON.stringify(body);
   }
 
-  const fetchPromise = fetch(input, fetchInit);
+  const fetchPromise = fetch(resolveUrl(input), fetchInit);
   const response =
     timeoutMs > 0 ? await Promise.race([fetchPromise, timeout(timeoutMs)]) : await fetchPromise;
 
@@ -102,7 +112,7 @@ export async function apiFetch<T>(
 
 export const connector = {
   nangoSession: async (connectorId: string) => {
-    const response = await fetch("/api/v1/workspace/connectors/nango-session", {
+    const response = await fetch(resolveUrl("/api/v1/workspace/connectors/nango-session") as string, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ connector_id: connectorId }),
@@ -111,19 +121,19 @@ export const connector = {
     return response.json();
   },
   nangoDisconnect: async (connectorId: string) => {
-    const response = await fetch(`/api/v1/workspace/connectors/${connectorId}/disconnect`, {
+    const response = await fetch(resolveUrl(`/api/v1/workspace/connectors/${connectorId}/disconnect`) as string, {
       method: "POST",
     });
     if (!response.ok) throw new Error(`Failed to disconnect: ${response.statusText}`);
     return response.json();
   },
   catalog: async () => {
-    const res = await fetch("/api/v1/workspace/connectors/catalog");
+    const res = await fetch(resolveUrl("/api/v1/workspace/connectors/catalog") as string);
     if (!res.ok) return [];
     return res.json();
   },
   list: async () => {
-    const res = await fetch("/api/v1/workspace/connectors");
+    const res = await fetch(resolveUrl("/api/v1/workspace/connectors") as string);
     if (!res.ok) return [];
     return res.json();
   },

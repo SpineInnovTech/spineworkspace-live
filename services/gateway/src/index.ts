@@ -2018,6 +2018,88 @@ const handler = {
       return corsInt;
     }
 
+    // ─── Intercept Nango Connect session token requests from onboarding connectors step ───
+    if (url.pathname === "/api/v1/workspace/connectors/nango-session" && request.method === "POST") {
+      try {
+        const body: any = await request.clone().json();
+        const connectorId = body.connector_id || body.integration_id;
+        if (!connectorId) {
+          return new Response(JSON.stringify({ error: "Missing connector_id" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          });
+        }
+        
+        const rewrittenUrl = new URL(request.url);
+        rewrittenUrl.pathname = "/internal/nango/session";
+        
+        const internalHeaders = new Headers(enrichedHeaders);
+        internalHeaders.set("Content-Type", "application/json");
+        if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+          internalHeaders.set("cf-worker", "integratewise-gateway");
+          internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+        }
+        
+        const rewrittenRequest = new Request(rewrittenUrl.toString(), {
+          method: "POST",
+          headers: internalHeaders,
+          body: JSON.stringify({ integration_id: connectorId }),
+          ...({ duplex: "half" } as object),
+        });
+        
+        const response = await env.CONNECTOR.fetch(rewrittenRequest);
+        const corsResp = new Response(response.body, response);
+        corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsResp.headers.set("Access-Control-Allow-Credentials", "true");
+        corsResp.headers.set("Vary", "Origin");
+        return corsResp;
+      } catch (err: any) {
+        console.error("[Gateway] Failed to handle connectors nango-session request:", err);
+        return new Response(JSON.stringify({ error: "Internal Server Error", message: err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+    }
+
+    // ─── Intercept Nango Connect disconnect requests from onboarding / dashboard ───
+    const workspaceDisconnectMatch = url.pathname.match(/^\/api\/v1\/workspace\/connectors\/([^/]+)\/disconnect$/);
+    if (workspaceDisconnectMatch && request.method === "POST") {
+      try {
+        const connectorId = workspaceDisconnectMatch[1];
+        
+        const rewrittenUrl = new URL(request.url);
+        rewrittenUrl.pathname = "/internal/nango/disconnect";
+        
+        const internalHeaders = new Headers(enrichedHeaders);
+        internalHeaders.set("Content-Type", "application/json");
+        if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+          internalHeaders.set("cf-worker", "integratewise-gateway");
+          internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+        }
+        
+        const rewrittenRequest = new Request(rewrittenUrl.toString(), {
+          method: "POST",
+          headers: internalHeaders,
+          body: JSON.stringify({ integration_id: connectorId }),
+          ...({ duplex: "half" } as object),
+        });
+        
+        const response = await env.CONNECTOR.fetch(rewrittenRequest);
+        const corsResp = new Response(response.body, response);
+        corsResp.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsResp.headers.set("Access-Control-Allow-Credentials", "true");
+        corsResp.headers.set("Vary", "Origin");
+        return corsResp;
+      } catch (err: any) {
+        console.error("[Gateway] Failed to handle connectors disconnect request:", err);
+        return new Response(JSON.stringify({ error: "Internal Server Error", message: err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+    }
+
     // ─── Workbench Capability Fabric ─────────────────────────────────────
     // Product actions are resolved from a server-owned manifest using the
     // verified tenant/user above. The browser never supplies a provider,

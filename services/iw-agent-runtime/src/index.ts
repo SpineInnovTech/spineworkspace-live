@@ -3,11 +3,18 @@ import { cors } from "hono/cors";
 import type { Env } from "./types";
 import { TwinAgent } from "./twin-agent";
 import { TenantBrainDO } from "./tenant-brain-do";
+import { AISDKRuntime } from "./runtime";
 
 console.log("[Runtime Worker] Loading index.ts...");
 
 // Export Durable Object classes for Cloudflare registration
 export { TwinAgent, TenantBrainDO };
+export { AISDKRuntime } from "./runtime";
+export type {
+  RuntimeInvocationRequest,
+  RuntimeInvocationResult,
+  RuntimeInvocationContext,
+} from "./runtime";
 
 const app = new Hono<{ Bindings: Env; Variables: { tenantId: string; userId?: string } }>();
 
@@ -157,8 +164,53 @@ app.get("/", (c) => {
 });
 
 // ============================================================================
+// Agent Runtime Smoke-Test Route (/v1/agent/invoke)
+// ============================================================================
+
+app.post("/v1/agent/invoke", async (c) => {
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const providerKey = String(body.provider || "openai").toLowerCase();
+  const model = String(body.model || c.env.DEFAULT_CHAT_MODEL || "gpt-4o");
+  const input = typeof body.input === "string" ? body.input : "";
+
+  const provider = createStubProvider(providerKey, model);
+  const registry = createStubRegistry();
+
+  const runtime = new AISDKRuntime(c.env, {
+    registry,
+    provider,
+    defaultModelId: model,
+  });
+
+  const result = await runtime.invoke({
+    agentId: body.agentId || "smoke-test",
+    messages: [{ role: "user", content: input || "ping" }],
+    modelId: model,
+  });
+
+  return c.json(result);
+});
+
+// ============================================================================
 // TenantBrainDO Routes (/do/brain/:tenant_id/*)
 // ============================================================================
+
+const createStubProvider = (providerKey: string, modelId: string) => {
+  return () => ({
+    generateText: async () => ({ text: `[stub/${providerKey}] no provider wired for ${modelId}` }),
+    streamText: async () => ({ textStream: async function* () {} }),
+  });
+};
+
+const createStubRegistry = () => ({
+  resolve: (_query: any) => null,
+});
 
 app.all("/do/brain/:tenant_id/*", async (c) => {
   const jwtTenant = c.get("tenantId");
