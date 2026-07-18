@@ -27,10 +27,7 @@ export class Registry {
    * Register an MCP service with the pool.
    * Throws if a service with the same ID is already registered.
    */
-  register(
-    manifest: MCPServiceManifest,
-    targetBinding: string,
-  ): PoolEntry {
+  register(manifest: MCPServiceManifest, targetBinding: string): PoolEntry {
     if (this.services.has(manifest.id)) {
       throw new Error(`MCP service "${manifest.id}" is already registered`);
     }
@@ -115,9 +112,7 @@ export class Registry {
       const entry = this.services.get(serviceId);
       if (!entry) continue;
 
-      const match = entry.manifest.capabilities.find(
-        (c) => c.name === query.capability,
-      );
+      const match = entry.manifest.capabilities.find((c) => c.name === query.capability);
       if (!match) continue;
 
       // If version constraint specified, check exact match for now
@@ -141,7 +136,7 @@ export class Registry {
     const resolution = this.resolve(query);
     if (!resolution) {
       throw new Error(
-        `No MCP provides capability "${query.capability}"${query.version ? ` at version "${query.version}"` : ""}`,
+        `No MCP provides capability "${query.capability}"${query.version ? ` at version "${query.version}"` : ""}`
       );
     }
     return resolution.targetBinding;
@@ -150,10 +145,7 @@ export class Registry {
   // ── Status ──────────────────────────────────────────────────────────────
 
   /** Update the health status for a registered service. */
-  updateStatus(
-    serviceId: string,
-    status: Partial<PoolEntryStatus>,
-  ): void {
+  updateStatus(serviceId: string, status: Partial<PoolEntryStatus>): void {
     const entry = this.services.get(serviceId);
     if (!entry) return;
     entry.status = { ...entry.status, ...status };

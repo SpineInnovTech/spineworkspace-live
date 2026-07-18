@@ -12,7 +12,13 @@
  *   - continuous: poll-based (Scheduler DO runs at fixed interval)
  */
 
-import type { ScheduledTask, CreateTaskInput, UpdateTaskInput, TaskListOptions, TaskExecutionLogEntry } from "./types";
+import type {
+  ScheduledTask,
+  CreateTaskInput,
+  UpdateTaskInput,
+  TaskListOptions,
+  TaskExecutionLogEntry,
+} from "./types";
 
 // ─── Store ───────────────────────────────────────────────────────────────────
 
@@ -54,14 +60,16 @@ export class TaskStore {
         input.capability,
         JSON.stringify(input.input || {}),
         input.governancePolicy || "auto-approve",
-        JSON.stringify(input.retryPolicy || { maxRetries: 3, backoff: "exponential", initialDelayMs: 5000 }),
+        JSON.stringify(
+          input.retryPolicy || { maxRetries: 3, backoff: "exponential", initialDelayMs: 5000 }
+        ),
         input.timeoutSeconds || 300,
         1,
         "idle",
         0,
         0,
         now,
-        now,
+        now
       )
       .run();
 
@@ -81,7 +89,9 @@ export class TaskStore {
       capability: input.capability,
       input_json: JSON.stringify(input.input || {}),
       governance_policy: input.governancePolicy || "auto-approve",
-      retry_policy_json: JSON.stringify(input.retryPolicy || { maxRetries: 3, backoff: "exponential", initialDelayMs: 5000 }),
+      retry_policy_json: JSON.stringify(
+        input.retryPolicy || { maxRetries: 3, backoff: "exponential", initialDelayMs: 5000 }
+      ),
       timeout_seconds: input.timeoutSeconds || 300,
       enabled: 1,
       status: "idle",
@@ -97,12 +107,25 @@ export class TaskStore {
   }
 
   async get(id: string): Promise<ScheduledTask | null> {
-    const row = await this.db.prepare("SELECT * FROM scheduled_tasks WHERE id = ?").bind(id).first();
+    const row = await this.db
+      .prepare("SELECT * FROM scheduled_tasks WHERE id = ?")
+      .bind(id)
+      .first();
     return row ? this.rowToTask(row) : null;
   }
 
   async list(options: TaskListOptions): Promise<{ tasks: ScheduledTask[]; total: number }> {
-    const { tenantId, triggerType, enabled, status, capability, ownerId, templateId, limit = 50, offset = 0 } = options;
+    const {
+      tenantId,
+      triggerType,
+      enabled,
+      status,
+      capability,
+      ownerId,
+      templateId,
+      limit = 50,
+      offset = 0,
+    } = options;
 
     const conditions: string[] = [];
     const params: unknown[] = [];
@@ -143,7 +166,9 @@ export class TaskStore {
       .first<{ count: number }>();
 
     const rows = await this.db
-      .prepare(`SELECT * FROM scheduled_tasks WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
+      .prepare(
+        `SELECT * FROM scheduled_tasks WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+      )
       .bind(...params, limit, offset)
       .all();
 
@@ -217,7 +242,9 @@ export class TaskStore {
 
   async pause(id: string): Promise<ScheduledTask | null> {
     await this.db
-      .prepare("UPDATE scheduled_tasks SET enabled = 0, status = 'paused', updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE scheduled_tasks SET enabled = 0, status = 'paused', updated_at = ? WHERE id = ?"
+      )
       .bind(new Date().toISOString(), id)
       .run();
     return this.get(id);
@@ -225,7 +252,9 @@ export class TaskStore {
 
   async resume(id: string): Promise<ScheduledTask | null> {
     await this.db
-      .prepare("UPDATE scheduled_tasks SET enabled = 1, status = 'idle', updated_at = ? WHERE id = ?")
+      .prepare(
+        "UPDATE scheduled_tasks SET enabled = 1, status = 'idle', updated_at = ? WHERE id = ?"
+      )
       .bind(new Date().toISOString(), id)
       .run();
     return this.get(id);
@@ -330,14 +359,14 @@ export class TaskStore {
         entry.errorMessage || null,
         entry.retryAttempt || 0,
         entry.correlationId || null,
-        now,
+        now
       )
       .run();
   }
 
   async getExecutionHistory(
     taskId: string,
-    options: { limit?: number; offset?: number } = {},
+    options: { limit?: number; offset?: number } = {}
   ): Promise<{ entries: TaskExecutionLogEntry[]; total: number }> {
     const { limit = 50, offset = 0 } = options;
 
@@ -361,7 +390,7 @@ export class TaskStore {
 
   async getExecutionLogs(
     taskId: string,
-    options: { status?: string; trigger?: string; limit?: number; offset?: number } = {},
+    options: { status?: string; trigger?: string; limit?: number; offset?: number } = {}
   ): Promise<{ entries: TaskExecutionLogEntry[]; total: number }> {
     const { status, trigger, limit = 50, offset = 0 } = options;
 
@@ -383,7 +412,9 @@ export class TaskStore {
       .first<{ count: number }>();
 
     const rows = await this.db
-      .prepare(`SELECT * FROM task_execution_log WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
+      .prepare(
+        `SELECT * FROM task_execution_log WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+      )
       .bind(...params, limit, offset)
       .all();
 

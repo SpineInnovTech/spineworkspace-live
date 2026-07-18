@@ -42,11 +42,8 @@ const queryClient = new QueryClient({
 // ─── Mock Workspace App (for local development testing) ──────
 
 // Auth
-import {
-  AuthProvider,
-  useAuth,
-  type OnboardingMetadata,
-} from "@/components/core/auth/auth-provider";
+import { AuthProvider, useAuthContext } from "@/contexts/auth-context";
+import { useAuth, type OnboardingMetadata } from "@/components/core/auth/auth-provider";
 
 // API Client (v3.5 wiring)
 import { initApiClient, apiFetch } from "@/lib/api-client";

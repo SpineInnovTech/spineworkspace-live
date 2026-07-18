@@ -14,13 +14,7 @@
  * so the same Authorization: Bearer <jwt> contract holds end-to-end.
  */
 import createSdk from "@descope/web-js-sdk";
-import type {
-  IAuthManager,
-  AuthUser,
-  AuthSession,
-  AuthEvent,
-  Unsubscribe,
-} from "./auth-manager";
+import type { IAuthManager, AuthUser, AuthSession, AuthEvent, Unsubscribe } from "./auth-manager";
 
 const PROJECT_ID = import.meta.env.VITE_DESCOPE_PROJECT_ID as string;
 const DESCOPE_BASE_URL = import.meta.env.VITE_DESCOPE_BASE_URL || undefined;
@@ -158,9 +152,7 @@ class DescopeAuthManagerImpl implements IAuthManager {
         return null;
       }
     }
-    return this.session
-      ? { accessToken: this.session.accessToken, user: this.session.user }
-      : null;
+    return this.session ? { accessToken: this.session.accessToken, user: this.session.user } : null;
   }
 
   async refreshToken(): Promise<string> {

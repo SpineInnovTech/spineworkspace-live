@@ -10,14 +10,7 @@
 export type ProviderId = string;
 export type TenantId = string;
 
-export type AuthStrategy =
-  | "oauth2"
-  | "oauth1"
-  | "api_key"
-  | "basic"
-  | "bearer"
-  | "mtls"
-  | "custom";
+export type AuthStrategy = "oauth2" | "oauth1" | "api_key" | "basic" | "bearer" | "mtls" | "custom";
 
 export interface ProviderAuthConfig {
   strategy: AuthStrategy;
@@ -119,10 +112,7 @@ export interface Provider {
   health(): Promise<ProviderHealth>;
   listEntities(input: ListEntitiesInput): Promise<ListEntitiesResult>;
   invoke(input: InvokeInput): Promise<InvokeResult>;
-  normalizeEntity?(
-    entity: string,
-    payload: Record<string, unknown>
-  ): Record<string, unknown>;
+  normalizeEntity?(entity: string, payload: Record<string, unknown>): Record<string, unknown>;
   close?(context: ProviderContext): Promise<void>;
 }
 

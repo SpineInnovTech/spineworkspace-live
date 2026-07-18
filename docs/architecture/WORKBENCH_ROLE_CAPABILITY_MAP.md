@@ -23,18 +23,18 @@ Each view = State Composition + Capability Composition + Twin Cognition
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Accounts** | Salesforce / HubSpot | Zendesk, Intercom | `connections.get`, `sync.*`, `entity360.*` |
-| **Contacts** | Salesforce / HubSpot | LinkedIn | `connections.list`, `sync.*` |
-| **Meetings** | Google Calendar / Outlook | Calendly, Zoom | `connections.get`, `calendar.*` |
-| **Docs** | Google Drive / Notion | Confluence | `connections.get`, `knowledge.*` |
-| **Tasks** | Asana / Linear | Jira | `tasks.*`, `connections.get` |
-| **Calendar** | Google Calendar | Outlook | `calendar.*`, `connections.get` |
-| **Risks** | Depth Matrix | Zendesk, Stripe | `signals.*`, `entity360.*` |
-| **Expansion** | Salesforce / HubSpot | Stripe, Chargebee | `connections.get`, `analytics.*` |
-| **Analytics** | Built-in | Mixpanel, Amplitude | `analytics.*`, `spine.entity.*` |
+| Module        | Primary App               | Secondary Apps      | MCP Capabilities                           |
+| ------------- | ------------------------- | ------------------- | ------------------------------------------ |
+| **Home**      | Dashboard                 | —                   | `spine.entity.*`, `analytics.*`            |
+| **Accounts**  | Salesforce / HubSpot      | Zendesk, Intercom   | `connections.get`, `sync.*`, `entity360.*` |
+| **Contacts**  | Salesforce / HubSpot      | LinkedIn            | `connections.list`, `sync.*`               |
+| **Meetings**  | Google Calendar / Outlook | Calendly, Zoom      | `connections.get`, `calendar.*`            |
+| **Docs**      | Google Drive / Notion     | Confluence          | `connections.get`, `knowledge.*`           |
+| **Tasks**     | Asana / Linear            | Jira                | `tasks.*`, `connections.get`               |
+| **Calendar**  | Google Calendar           | Outlook             | `calendar.*`, `connections.get`            |
+| **Risks**     | Depth Matrix              | Zendesk, Stripe     | `signals.*`, `entity360.*`                 |
+| **Expansion** | Salesforce / HubSpot      | Stripe, Chargebee   | `connections.get`, `analytics.*`           |
+| **Analytics** | Built-in                  | Mixpanel, Amplitude | `analytics.*`, `spine.entity.*`            |
 
 ### Role-Specific Capabilities
 
@@ -69,17 +69,17 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Pipeline** | Salesforce / HubSpot | Pipedrive, Close | `connections.get`, `sync.*`, `pipeline.*` |
-| **Accounts** | Salesforce / HubSpot | LinkedIn Sales Nav | `connections.get`, `sync.*` |
-| **Contacts** | Salesforce / HubSpot | LinkedIn | `connections.list`, `sync.*` |
-| **Meetings** | Google Calendar | Calendly, Gong | `calendar.*`, `connections.get` |
-| **Tasks** | Salesforce / HubSpot | Asana, Linear | `tasks.*`, `connections.get` |
-| **Calendar** | Google Calendar | Outlook | `calendar.*`, `connections.get` |
-| **Docs** | Google Drive / Notion | DocuSign | `connections.get`, `knowledge.*` |
-| **Analytics** | Built-in | Salesforce Reports | `analytics.*`, `spine.entity.*` |
+| Module        | Primary App           | Secondary Apps     | MCP Capabilities                          |
+| ------------- | --------------------- | ------------------ | ----------------------------------------- |
+| **Home**      | Dashboard             | —                  | `spine.entity.*`, `analytics.*`           |
+| **Pipeline**  | Salesforce / HubSpot  | Pipedrive, Close   | `connections.get`, `sync.*`, `pipeline.*` |
+| **Accounts**  | Salesforce / HubSpot  | LinkedIn Sales Nav | `connections.get`, `sync.*`               |
+| **Contacts**  | Salesforce / HubSpot  | LinkedIn           | `connections.list`, `sync.*`              |
+| **Meetings**  | Google Calendar       | Calendly, Gong     | `calendar.*`, `connections.get`           |
+| **Tasks**     | Salesforce / HubSpot  | Asana, Linear      | `tasks.*`, `connections.get`              |
+| **Calendar**  | Google Calendar       | Outlook            | `calendar.*`, `connections.get`           |
+| **Docs**      | Google Drive / Notion | DocuSign           | `connections.get`, `knowledge.*`          |
+| **Analytics** | Built-in              | Salesforce Reports | `analytics.*`, `spine.entity.*`           |
 
 ### Role-Specific Capabilities
 
@@ -117,15 +117,15 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Accounts** | Zendesk / Intercom | Salesforce | `connections.get`, `sync.*` |
-| **Contacts** | Zendesk / Intercom | Salesforce | `connections.list`, `sync.*` |
-| **Tasks** | Zendesk / Jira | Asana | `tasks.*`, `connections.get` |
-| **Calendar** | Google Calendar | — | `calendar.*`, `connections.get` |
-| **Knowledge Space** | Confluence / Notion | Guru, Slab | `connections.get`, `knowledge.*` |
-| **Analytics** | Built-in | Zendesk Explore | `analytics.*`, `spine.entity.*` |
+| Module              | Primary App         | Secondary Apps  | MCP Capabilities                 |
+| ------------------- | ------------------- | --------------- | -------------------------------- |
+| **Home**            | Dashboard           | —               | `spine.entity.*`, `analytics.*`  |
+| **Accounts**        | Zendesk / Intercom  | Salesforce      | `connections.get`, `sync.*`      |
+| **Contacts**        | Zendesk / Intercom  | Salesforce      | `connections.list`, `sync.*`     |
+| **Tasks**           | Zendesk / Jira      | Asana           | `tasks.*`, `connections.get`     |
+| **Calendar**        | Google Calendar     | —               | `calendar.*`, `connections.get`  |
+| **Knowledge Space** | Confluence / Notion | Guru, Slab      | `connections.get`, `knowledge.*` |
+| **Analytics**       | Built-in            | Zendesk Explore | `analytics.*`, `spine.entity.*`  |
 
 ### Role-Specific Capabilities
 
@@ -159,16 +159,16 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Projects** | Jira / Linear | Asana, Monday | `connections.get`, `sync.*`, `projects.*` |
-| **Tasks** | Jira / Linear | Asana | `tasks.*`, `connections.get` |
-| **Docs** | Notion / Confluence | Google Drive | `connections.get`, `knowledge.*` |
-| **Meetings** | Google Calendar | Zoom, Teams | `calendar.*`, `connections.get` |
-| **Calendar** | Google Calendar | Outlook | `calendar.*`, `connections.get` |
-| **Knowledge Space** | Confluence / Notion | Guru | `connections.get`, `knowledge.*` |
-| **Analytics** | Built-in | Jira Reports | `analytics.*`, `spine.entity.*` |
+| Module              | Primary App         | Secondary Apps | MCP Capabilities                          |
+| ------------------- | ------------------- | -------------- | ----------------------------------------- |
+| **Home**            | Dashboard           | —              | `spine.entity.*`, `analytics.*`           |
+| **Projects**        | Jira / Linear       | Asana, Monday  | `connections.get`, `sync.*`, `projects.*` |
+| **Tasks**           | Jira / Linear       | Asana          | `tasks.*`, `connections.get`              |
+| **Docs**            | Notion / Confluence | Google Drive   | `connections.get`, `knowledge.*`          |
+| **Meetings**        | Google Calendar     | Zoom, Teams    | `calendar.*`, `connections.get`           |
+| **Calendar**        | Google Calendar     | Outlook        | `calendar.*`, `connections.get`           |
+| **Knowledge Space** | Confluence / Notion | Guru           | `connections.get`, `knowledge.*`          |
+| **Analytics**       | Built-in            | Jira Reports   | `analytics.*`, `spine.entity.*`           |
 
 ### Role-Specific Capabilities
 
@@ -203,13 +203,13 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
+| Module        | Primary App                | Secondary Apps      | MCP Capabilities                 |
+| ------------- | -------------------------- | ------------------- | -------------------------------- |
+| **Home**      | Dashboard                  | —                   | `spine.entity.*`, `analytics.*`  |
 | **Analytics** | HubSpot / Google Analytics | Mixpanel, Amplitude | `analytics.*`, `connections.get` |
-| **Contacts** | HubSpot | LinkedIn, Mailchimp | `connections.list`, `sync.*` |
-| **Docs** | Google Drive / Notion | Canva | `connections.get`, `knowledge.*` |
-| **Calendar** | Google Calendar | — | `calendar.*`, `connections.get` |
+| **Contacts**  | HubSpot                    | LinkedIn, Mailchimp | `connections.list`, `sync.*`     |
+| **Docs**      | Google Drive / Notion      | Canva               | `connections.get`, `knowledge.*` |
+| **Calendar**  | Google Calendar            | —                   | `calendar.*`, `connections.get`  |
 
 ### Role-Specific Capabilities
 
@@ -242,22 +242,22 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **All** | All integrations | — | All capabilities |
+| Module  | Primary App      | Secondary Apps | MCP Capabilities |
+| ------- | ---------------- | -------------- | ---------------- |
+| **All** | All integrations | —              | All capabilities |
 
 ### Role-Specific Capabilities
 
 ```yaml
 role: business-operations
 departmental_capabilities:
-  - entity360.*  # All entity types
-  - pipeline.*   # Full pipeline access
-  - tasks.*      # Full task access
-  - analytics.*  # Full analytics access
-  - knowledge.*  # Full knowledge access
+  - entity360.* # All entity types
+  - pipeline.* # Full pipeline access
+  - tasks.* # Full task access
+  - analytics.* # Full analytics access
+  - knowledge.* # Full knowledge access
   - connections.* # Full connection management
-  - sync.*       # Full sync management
+  - sync.* # Full sync management
 twin_capabilities:
   - twin.cross_department_analysis
   - twin.operational_insights
@@ -273,14 +273,14 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Projects** | GitHub / GitLab | Jira, Linear | `connections.get`, `sync.*`, `projects.*` |
-| **Tasks** | GitHub Issues | Jira, Linear | `tasks.*`, `connections.get` |
-| **Docs** | Notion / Confluence | GitHub Wiki | `connections.get`, `knowledge.*` |
-| **Knowledge Space** | Confluence / Notion | Stack Overflow | `connections.get`, `knowledge.*` |
-| **Analytics** | Built-in | GitHub Analytics | `analytics.*`, `spine.entity.*` |
+| Module              | Primary App         | Secondary Apps   | MCP Capabilities                          |
+| ------------------- | ------------------- | ---------------- | ----------------------------------------- |
+| **Home**            | Dashboard           | —                | `spine.entity.*`, `analytics.*`           |
+| **Projects**        | GitHub / GitLab     | Jira, Linear     | `connections.get`, `sync.*`, `projects.*` |
+| **Tasks**           | GitHub Issues       | Jira, Linear     | `tasks.*`, `connections.get`              |
+| **Docs**            | Notion / Confluence | GitHub Wiki      | `connections.get`, `knowledge.*`          |
+| **Knowledge Space** | Confluence / Notion | Stack Overflow   | `connections.get`, `knowledge.*`          |
+| **Analytics**       | Built-in            | GitHub Analytics | `analytics.*`, `spine.entity.*`           |
 
 ### Role-Specific Capabilities
 
@@ -315,14 +315,14 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Team** | BambooHR / Deel | LinkedIn, Gusto | `connections.get`, `sync.*` |
-| **Tasks** | Asana / BambooHR | Jira | `tasks.*`, `connections.get` |
-| **Docs** | Google Drive / Notion | BambooHR Docs | `connections.get`, `knowledge.*` |
-| **Meetings** | Google Calendar | Calendly | `calendar.*`, `connections.get` |
-| **Analytics** | Built-in | BambooHR Reports | `analytics.*`, `spine.entity.*` |
+| Module        | Primary App           | Secondary Apps   | MCP Capabilities                 |
+| ------------- | --------------------- | ---------------- | -------------------------------- |
+| **Home**      | Dashboard             | —                | `spine.entity.*`, `analytics.*`  |
+| **Team**      | BambooHR / Deel       | LinkedIn, Gusto  | `connections.get`, `sync.*`      |
+| **Tasks**     | Asana / BambooHR      | Jira             | `tasks.*`, `connections.get`     |
+| **Docs**      | Google Drive / Notion | BambooHR Docs    | `connections.get`, `knowledge.*` |
+| **Meetings**  | Google Calendar       | Calendly         | `calendar.*`, `connections.get`  |
+| **Analytics** | Built-in              | BambooHR Reports | `analytics.*`, `spine.entity.*`  |
 
 ### Role-Specific Capabilities
 
@@ -356,12 +356,12 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Accounts** | QuickBooks / Xero | Stripe, Chargebee | `connections.get`, `sync.*` |
-| **Docs** | Google Drive / Notion | QuickBooks Docs | `connections.get`, `knowledge.*` |
-| **Analytics** | Built-in | QuickBooks Reports | `analytics.*`, `spine.entity.*` |
+| Module        | Primary App           | Secondary Apps     | MCP Capabilities                 |
+| ------------- | --------------------- | ------------------ | -------------------------------- |
+| **Home**      | Dashboard             | —                  | `spine.entity.*`, `analytics.*`  |
+| **Accounts**  | QuickBooks / Xero     | Stripe, Chargebee  | `connections.get`, `sync.*`      |
+| **Docs**      | Google Drive / Notion | QuickBooks Docs    | `connections.get`, `knowledge.*` |
+| **Analytics** | Built-in              | QuickBooks Reports | `analytics.*`, `spine.entity.*`  |
 
 ### Role-Specific Capabilities
 
@@ -394,12 +394,12 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Home** | Dashboard | — | `spine.entity.*`, `analytics.*` |
-| **Docs** | Google Drive / Notion | DocuSign, Ironclad | `connections.get`, `knowledge.*` |
-| **Tasks** | Asana / Jira | — | `tasks.*`, `connections.get` |
-| **Analytics** | Built-in | — | `analytics.*`, `spine.entity.*` |
+| Module        | Primary App           | Secondary Apps     | MCP Capabilities                 |
+| ------------- | --------------------- | ------------------ | -------------------------------- |
+| **Home**      | Dashboard             | —                  | `spine.entity.*`, `analytics.*`  |
+| **Docs**      | Google Drive / Notion | DocuSign, Ironclad | `connections.get`, `knowledge.*` |
+| **Tasks**     | Asana / Jira          | —                  | `tasks.*`, `connections.get`     |
+| **Analytics** | Built-in              | —                  | `analytics.*`, `spine.entity.*`  |
 
 ### Role-Specific Capabilities
 
@@ -430,28 +430,28 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **All** | All integrations | — | All capabilities |
-| **Operations** | Admin panel | — | `admin.*`, `billing.*`, `tenants.*` |
-| **Integrations** | Integration Management | — | `connectors.*`, `sync.*`, `webhooks.*` |
-| **Schema Registry** | Schema Management | — | `schemas.*` |
+| Module              | Primary App            | Secondary Apps | MCP Capabilities                       |
+| ------------------- | ---------------------- | -------------- | -------------------------------------- |
+| **All**             | All integrations       | —              | All capabilities                       |
+| **Operations**      | Admin panel            | —              | `admin.*`, `billing.*`, `tenants.*`    |
+| **Integrations**    | Integration Management | —              | `connectors.*`, `sync.*`, `webhooks.*` |
+| **Schema Registry** | Schema Management      | —              | `schemas.*`                            |
 
 ### Role-Specific Capabilities
 
 ```yaml
 role: founder
 departmental_capabilities:
-  - entity360.*  # All entity types
-  - admin.*      # Full admin access
-  - billing.*    # Billing management
-  - tenants.*    # Tenant management
+  - entity360.* # All entity types
+  - admin.* # Full admin access
+  - billing.* # Billing management
+  - tenants.* # Tenant management
   - connectors.* # Integration management
-  - sync.*       # Sync management
-  - webhooks.*   # Webhook management
-  - schemas.*    # Schema management
-  - pipeline.*   # Full pipeline access
-  - analytics.*  # Full analytics access
+  - sync.* # Sync management
+  - webhooks.* # Webhook management
+  - schemas.* # Schema management
+  - pipeline.* # Full pipeline access
+  - analytics.* # Full analytics access
 twin_capabilities:
   - twin.platform_health
   - twin.revenue_overview
@@ -468,13 +468,13 @@ twin_capabilities:
 
 ### Connected Apps & Tools
 
-| Module | Primary App | Secondary Apps | MCP Capabilities |
-|--------|-------------|----------------|-----------------|
-| **Tasks** | Todoist / TickTick | Apple Reminders | `tasks.*`, `connections.get` |
-| **Calendar** | Google Calendar | Apple Calendar | `calendar.*`, `connections.get` |
-| **Notes** | Notion / Obsidian | Apple Notes | `connections.get`, `knowledge.*` |
-| **Goals** | Notion / Obsidian | — | `connections.get`, `knowledge.*` |
-| **Personal KB** | Notion / Obsidian | Readwise | `connections.get`, `knowledge.*` |
+| Module          | Primary App        | Secondary Apps  | MCP Capabilities                 |
+| --------------- | ------------------ | --------------- | -------------------------------- |
+| **Tasks**       | Todoist / TickTick | Apple Reminders | `tasks.*`, `connections.get`     |
+| **Calendar**    | Google Calendar    | Apple Calendar  | `calendar.*`, `connections.get`  |
+| **Notes**       | Notion / Obsidian  | Apple Notes     | `connections.get`, `knowledge.*` |
+| **Goals**       | Notion / Obsidian  | —               | `connections.get`, `knowledge.*` |
+| **Personal KB** | Notion / Obsidian  | Readwise        | `connections.get`, `knowledge.*` |
 
 ### Role-Specific Capabilities
 
@@ -502,25 +502,25 @@ twin_capabilities:
 
 ## MCP Pool Capabilities by Category
 
-| Category | Capabilities | Used By Roles |
-|----------|-------------|---------------|
-| **Entity** | `entity360.*`, `spine.entity.*` | All |
-| **Connections** | `connections.*`, `oauth.*` | All |
-| **Sync** | `sync.*` | All (via connectors) |
-| **Tasks** | `tasks.*` | All (departmental) |
-| **Analytics** | `analytics.*` | All |
-| **Knowledge** | `knowledge.*` | CS, Support, PM, Tech, HR, Legal, Personal |
-| **Pipeline** | `pipeline.*` | Sales, BizOps, Founder |
-| **Signals** | `signals.*` | CS, BizOps, Founder |
-| **Projects** | `projects.*` | PM, Tech, BizOps, HR |
-| **Calendar** | `calendar.*` | CS, Sales, Support, PM, HR, Personal |
-| **Documents** | `docs.*` | All (departmental) |
-| **Meetings** | `meetings.*` | CS, Sales, PM, HR, BizOps |
-| **Admin** | `admin.*` | Founder only |
-| **Billing** | `billing.*` | Founder only |
-| **Connectors** | `connectors.*` | Founder, BizOps |
-| **Webhooks** | `webhooks.*` | Founder, BizOps |
-| **Schemas** | `schemas.*` | Founder, BizOps |
+| Category        | Capabilities                    | Used By Roles                              |
+| --------------- | ------------------------------- | ------------------------------------------ |
+| **Entity**      | `entity360.*`, `spine.entity.*` | All                                        |
+| **Connections** | `connections.*`, `oauth.*`      | All                                        |
+| **Sync**        | `sync.*`                        | All (via connectors)                       |
+| **Tasks**       | `tasks.*`                       | All (departmental)                         |
+| **Analytics**   | `analytics.*`                   | All                                        |
+| **Knowledge**   | `knowledge.*`                   | CS, Support, PM, Tech, HR, Legal, Personal |
+| **Pipeline**    | `pipeline.*`                    | Sales, BizOps, Founder                     |
+| **Signals**     | `signals.*`                     | CS, BizOps, Founder                        |
+| **Projects**    | `projects.*`                    | PM, Tech, BizOps, HR                       |
+| **Calendar**    | `calendar.*`                    | CS, Sales, Support, PM, HR, Personal       |
+| **Documents**   | `docs.*`                        | All (departmental)                         |
+| **Meetings**    | `meetings.*`                    | CS, Sales, PM, HR, BizOps                  |
+| **Admin**       | `admin.*`                       | Founder only                               |
+| **Billing**     | `billing.*`                     | Founder only                               |
+| **Connectors**  | `connectors.*`                  | Founder, BizOps                            |
+| **Webhooks**    | `webhooks.*`                    | Founder, BizOps                            |
+| **Schemas**     | `schemas.*`                     | Founder, BizOps                            |
 
 ---
 
@@ -528,26 +528,27 @@ twin_capabilities:
 
 ## Twin Capabilities by Role
 
-| Role | Twin Capabilities |
-|------|-------------------|
-| **Customer Success** | Proactive risk alerts, QBR preparation, account health analysis, expansion recommendations |
-| **Sales** | Deal risk analysis, meeting preparation, follow-up drafts, forecast update |
-| **Support** | Ticket summary, knowledge suggestion, escalation prediction, response draft |
-| **Project Management** | Project status summary, blocker identification, resource allocation, sprint planning |
-| **Marketing** | Campaign analysis, content recommendation, audience segmentation, attribution report |
+| Role                    | Twin Capabilities                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| **Customer Success**    | Proactive risk alerts, QBR preparation, account health analysis, expansion recommendations |
+| **Sales**               | Deal risk analysis, meeting preparation, follow-up drafts, forecast update                 |
+| **Support**             | Ticket summary, knowledge suggestion, escalation prediction, response draft                |
+| **Project Management**  | Project status summary, blocker identification, resource allocation, sprint planning       |
+| **Marketing**           | Campaign analysis, content recommendation, audience segmentation, attribution report       |
 | **Business Operations** | Cross-department analysis, operational insights, process optimization, resource allocation |
-| **Technology** | Code review summary, deployment risk, incident analysis, technical debt assessment |
-| **Human Resources** | Onboarding assistance, retention risk, performance insights, policy compliance |
-| **Finance** | Revenue forecast, invoice reconciliation, churn cost analysis, LTV projection |
-| **Legal** | Contract review, compliance check, risk assessment, renewal reminder |
-| **Founder** | Platform health, revenue overview, customer success overview, strategic recommendations |
-| **Personal** | Daily briefing, task prioritization, meeting preparation, personal insights |
+| **Technology**          | Code review summary, deployment risk, incident analysis, technical debt assessment         |
+| **Human Resources**     | Onboarding assistance, retention risk, performance insights, policy compliance             |
+| **Finance**             | Revenue forecast, invoice reconciliation, churn cost analysis, LTV projection              |
+| **Legal**               | Contract review, compliance check, risk assessment, renewal reminder                       |
+| **Founder**             | Platform health, revenue overview, customer success overview, strategic recommendations    |
+| **Personal**            | Daily briefing, task prioritization, meeting preparation, personal insights                |
 
 ---
 
 # V. IMPLEMENTATION ORDER
 
 ## Phase 1: Foundation (Complete)
+
 1. ✅ MCP Pool registry (55 capabilities)
 2. ✅ Provider Management MCP (15 capabilities)
 3. ✅ Integration Management MCP (28 capabilities)
@@ -555,18 +556,21 @@ twin_capabilities:
 5. ✅ Spine entities (7 types)
 
 ## Phase 2: Role → Capability Wiring (Next)
+
 1. Create `packages/workbench-config/` with role→capability mappings
 2. Wire each role's modules to specific MCP capabilities
 3. Implement capability resolution per role
 4. Add Twin cognition triggers per role
 
 ## Phase 3: View Enhancement
+
 1. Enhance each module view with tool-specific UI
 2. Add capability-aware components
 3. Implement role-based capability rendering
 4. Add Twin intervention points per view
 
 ## Phase 4: Cross-Role Intelligence
+
 1. Implement cross-department insights
 2. Add role-specific analytics dashboards
 3. Implement Twin cross-role recommendations

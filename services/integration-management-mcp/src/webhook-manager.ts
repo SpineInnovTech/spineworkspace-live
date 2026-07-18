@@ -20,7 +20,7 @@ export class WebhookManager {
     eventType: string,
     url: string,
     tenantId: string,
-    secret?: string,
+    secret?: string
   ): Webhook {
     const id = `whk_${provider}_${eventType}_${Date.now()}`;
     const webhook: Webhook = {
@@ -82,12 +82,7 @@ export class WebhookManager {
   /**
    * List webhooks, optionally filtered.
    */
-  list(
-    tenantId?: string,
-    connectorId?: string,
-    provider?: string,
-    eventType?: string,
-  ): Webhook[] {
+  list(tenantId?: string, connectorId?: string, provider?: string, eventType?: string): Webhook[] {
     let result = Array.from(this.webhooks.values());
 
     if (tenantId) {
@@ -103,10 +98,7 @@ export class WebhookManager {
       result = result.filter((w) => w.eventType === eventType);
     }
 
-    return result.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   /**
@@ -122,11 +114,7 @@ export class WebhookManager {
   /**
    * Verify a webhook signature using HMAC-SHA256.
    */
-  verifySignature(
-    webhookId: string,
-    _payload: string,
-    _signature: string,
-  ): boolean {
+  verifySignature(webhookId: string, _payload: string, _signature: string): boolean {
     const webhook = this.get(webhookId);
     if (!webhook.secret) {
       // No secret configured — cannot verify
@@ -140,11 +128,7 @@ export class WebhookManager {
   /**
    * Find webhook by provider + event type.
    */
-  findByEvent(
-    provider: string,
-    eventType: string,
-    tenantId?: string,
-  ): Webhook[] {
+  findByEvent(provider: string, eventType: string, tenantId?: string): Webhook[] {
     return this.list(tenantId, undefined, provider, eventType);
   }
 

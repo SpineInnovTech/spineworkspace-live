@@ -36,7 +36,7 @@ interface InvokeResult {
  */
 export async function handleConnInvoke(
   adapter: ProviderAdapter,
-  args: unknown,
+  args: unknown
 ): Promise<InvokeResult> {
   const { authorizationRef, method, path, body, query } = args as InvokeArgs;
 
@@ -66,7 +66,7 @@ export async function handleConnInvoke(
  */
 export async function handleConnHealth(
   adapter: ProviderAdapter,
-  args: unknown,
+  args: unknown
 ): Promise<{ healthy: boolean; statusCode?: number; error?: string }> {
   const { authorizationRef } = args as { authorizationRef: string };
   if (!authorizationRef) {

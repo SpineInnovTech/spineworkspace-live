@@ -46,7 +46,7 @@ export function ConnectButton({
   const handleConnect = useCallback(async () => {
     setLoading(true);
     try {
-        const result = await connector.authorize(provider) as any;
+      const result = (await connector.authorize(provider)) as any;
       if (result?.authUrl) {
         if (result.state) {
           sessionStorage.setItem(`iw_oauth_state_${provider}`, result.state);

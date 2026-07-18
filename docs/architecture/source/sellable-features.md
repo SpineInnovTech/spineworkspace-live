@@ -160,11 +160,11 @@ ROI/outcome: AI reasoning quality compounds over time; onboarding new team membe
 One-line pitch: "AI memory that lives in the Spine, not in a browser tab. Every prior session is context for the next."
 
 Buyer Persona Map (Updated)
-Persona	Primary Features	Core Message
-Persona	Primary Features	Core Message
-Founder / CEO	Spine Intelligence Graph, Three Data Flows, Re-ingestion Loop, 12 Department Views	"One truth layer for the whole business. Every team, every system, always current."
-VP Customer Success / CCO	Account 360, Proactive Signals, Depth Matrix, QBR Pack, HITL	"Know what's happening with every account before it becomes a problem — with evidence."
-RevOps / Operations Head	8-Stage Pipeline, 50 Connectors, Workflow Builder, Depth Matrix	"Data quality is enforced by the architecture. Every input is normalized before it becomes truth."
-Sales / AE	Account 360, Ask the Spine, 12 Views, Memory Accumulator	"Walk into every call with the full account picture already assembled. No research required."
-CTO / Head of Engineering	8-Stage Pipeline, Three Data Flows, Flow C governance rule, Re-ingestion	"The canonical data path ensures no connector or AI session writes dirty truth. Architecture enforces quality."
-SMB Owner	Ask the Spine, 50 Connectors, Spine Intelligence Graph	"One system that connects everything you use and answers any business question in real time."
+Persona Primary Features Core Message
+Persona Primary Features Core Message
+Founder / CEO Spine Intelligence Graph, Three Data Flows, Re-ingestion Loop, 12 Department Views "One truth layer for the whole business. Every team, every system, always current."
+VP Customer Success / CCO Account 360, Proactive Signals, Depth Matrix, QBR Pack, HITL "Know what's happening with every account before it becomes a problem — with evidence."
+RevOps / Operations Head 8-Stage Pipeline, 50 Connectors, Workflow Builder, Depth Matrix "Data quality is enforced by the architecture. Every input is normalized before it becomes truth."
+Sales / AE Account 360, Ask the Spine, 12 Views, Memory Accumulator "Walk into every call with the full account picture already assembled. No research required."
+CTO / Head of Engineering 8-Stage Pipeline, Three Data Flows, Flow C governance rule, Re-ingestion "The canonical data path ensures no connector or AI session writes dirty truth. Architecture enforces quality."
+SMB Owner Ask the Spine, 50 Connectors, Spine Intelligence Graph "One system that connects everything you use and answers any business question in real time."

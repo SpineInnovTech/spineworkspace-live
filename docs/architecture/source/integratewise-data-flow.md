@@ -29,12 +29,12 @@ IntegrateWise is a Knowledge Workspace over the Spine, empowered by AI and gover
 
 That means:
 
-* Workspace is where users operate
-* Spine is the structured source of truth
-* Knowledge carries linked unstructured context and approved compounding context
-* AI / Cognitive reasons over canonical data
-* Approvals gate execution
-* Actions must reconcile back through the platform so the Spine stays current
+- Workspace is where users operate
+- Spine is the structured source of truth
+- Knowledge carries linked unstructured context and approved compounding context
+- AI / Cognitive reasons over canonical data
+- Approvals gate execution
+- Actions must reconcile back through the platform so the Spine stays current
 
 ---
 
@@ -70,10 +70,10 @@ Experience → Gateway → Workspace Runtime → External Connectivity → Data 
 
 Layer roles
 
-* L0 Onboarding: collects context, seeds tenant_spine_config, and prepares workspace + schema direction
-* L1 Workspace: personalized work layer with modules, dashboards, approvals, and entity views driven by Spine + Depth Matrix
-* L2 Cognitive: Think, Govern, HITL, Act, Adjust operating on Spine + linked context
-* L3 Backend: Gateway, connectors, loader, pipeline, Spine, knowledge, and background services; the only entry point for external data into the system
+- L0 Onboarding: collects context, seeds tenant_spine_config, and prepares workspace + schema direction
+- L1 Workspace: personalized work layer with modules, dashboards, approvals, and entity views driven by Spine + Depth Matrix
+- L2 Cognitive: Think, Govern, HITL, Act, Adjust operating on Spine + linked context
+- L3 Backend: Gateway, connectors, loader, pipeline, Spine, knowledge, and background services; the only entry point for external data into the system
 
 ---
 
@@ -86,19 +86,19 @@ Load → Normalize → Store → Think → Govern → HITL → Act → Adjust �
 Expanded meaning
 
 1. Load
-Data enters through connectors, files, webhooks, MCP sessions, or AI session capture.
+   Data enters through connectors, files, webhooks, MCP sessions, or AI session capture.
 2. Normalize
-The pipeline transforms raw source payloads into tenant-valid, schema-valid, entity-valid structures.
+   The pipeline transforms raw source payloads into tenant-valid, schema-valid, entity-valid structures.
 3. Store
-Canonical truth is written to Spine; linked unstructured context goes to Knowledge.
+   Canonical truth is written to Spine; linked unstructured context goes to Knowledge.
 4. Think
-Entity 360, signals, and approved context are used to generate proposals and insights.
+   Entity 360, signals, and approved context are used to generate proposals and insights.
 5. Govern / HITL
-Policies are checked and humans approve or reject actions.
+   Policies are checked and humans approve or reject actions.
 6. Act
-Approved actions execute through controlled integration channels.
+   Approved actions execute through controlled integration channels.
 7. Adjust / Repeat
-Outcomes are recorded, decision memory improves the next cycle, and re-ingestion reconciles truth.
+   Outcomes are recorded, decision memory improves the next cycle, and re-ingestion reconciles truth.
 
 ---
 
@@ -127,13 +127,13 @@ Onboarding is the point where tenant reality is declared.
 
 It determines:
 
-* who the tenant is
-* industry
-* department / domains
-* desired workspace
-* connector relevance
-* whether knowledge UI should link into Entity 360
-* the initial Depth Matrix / Spine direction
+- who the tenant is
+- industry
+- department / domains
+- desired workspace
+- connector relevance
+- whether knowledge UI should link into Entity 360
+- the initial Depth Matrix / Spine direction
 
 The system stores this in tenant-scoped configuration, especially tenant_spine_config, which later drives workspace navigation, readiness, entity types, and allowed schema behavior.
 
@@ -155,11 +155,11 @@ The connect stage must work like this:
 
 The internal landing-flow doc explicitly describes the chain:
 
-* connectors filtered by industry + department
-* authentication callback
-* resource types + traits determine what data is allowed
-* creamy runs through loader → queue → 8-stage pipeline → normalizer → Spine
-* workspace then reads BFF dashboard, readiness, tenant-config, modules, and Entity 360 sources
+- connectors filtered by industry + department
+- authentication callback
+- resource types + traits determine what data is allowed
+- creamy runs through loader → queue → 8-stage pipeline → normalizer → Spine
+- workspace then reads BFF dashboard, readiness, tenant-config, modules, and Entity 360 sources
 
 ---
 
@@ -209,19 +209,19 @@ The workspace does not load raw connector data directly. L1 is a projection laye
 
 L1 is the user-facing work surface, but it is not:
 
-* the ingestion layer
-* the truth layer
-* a direct connector read layer
+- the ingestion layer
+- the truth layer
+- a direct connector read layer
 
 Its job is to render context-aware views of already normalized data coming from:
 
-* Spine truth
-* BFF projections
-* linked Knowledge
-* Signals
-* optional compounding space when linked into Entity 360
+- Spine truth
+- BFF projections
+- linked Knowledge
+- Signals
+- optional compounding space when linked into Entity 360
 
-10.2 What makes the workspace “ready”
+  10.2 What makes the workspace “ready”
 
 The workspace becomes usable after the initial Creamy phase has passed through:
 
@@ -229,14 +229,14 @@ connector auth → loader → queue → 8-stage pipeline → normalizer → Spin
 
 The fixed runtime path explicitly says:
 
-* initial workspace is created from onboarding
-* real connector auth succeeds
-* phase: "creamy" hydration is triggered
-* canonical truth is written
-* the Initial Workspace becomes usable after Creamy
-* Needed and Delta continue later in the background
+- initial workspace is created from onboarding
+- real connector auth succeeds
+- phase: "creamy" hydration is triggered
+- canonical truth is written
+- the Initial Workspace becomes usable after Creamy
+- Needed and Delta continue later in the background
 
-10.3 The exact L1 loading chain
+  10.3 The exact L1 loading chain
 
 The correct loading sequence is:
 
@@ -250,12 +250,12 @@ This is the first visible workspace load.
 
 It includes:
 
-* workspace shell
-* sidebar / nav
-* tenant context
-* active domain / view
-* work vs personal mode
-* readiness state
+- workspace shell
+- sidebar / nav
+- tenant context
+- active domain / view
+- work vs personal mode
+- readiness state
 
 The landing-flow doc states that L1 is built from WorkspaceShell, nav from tenant_spine_config, BFF dashboard/readiness/HITL/analytics, and ContentRouter to domain modules.
 
@@ -265,19 +265,19 @@ This is the next visible layer.
 
 It includes:
 
-* summary cards
-* approvals count
-* intelligence count
-* focus items
-* dashboard widgets
-* readiness / dashboard state
+- summary cards
+- approvals count
+- intelligence count
+- focus items
+- dashboard widgets
+- readiness / dashboard state
 
 The BFF surface explicitly serves:
 
-* GET /api/v1/workspace/tenant-config
-* GET /api/v1/workspace/dashboard
-* GET /api/v1/workspace/readiness
-* HITL queue and actions
+- GET /api/v1/workspace/tenant-config
+- GET /api/v1/workspace/dashboard
+- GET /api/v1/workspace/readiness
+- HITL queue and actions
 
 C. Module data load
 
@@ -285,18 +285,18 @@ This is where module views load.
 
 Examples seen in current workspace design and docs:
 
-* Accounts / Projects
-* Meetings
-* Docs
-* Tasks
-* Calendar
-* Notes
-* Knowledge Space
-* Team
-* Pipeline
-* Risks
-* Expansion
-* Intelligence surfaces
+- Accounts / Projects
+- Meetings
+- Docs
+- Tasks
+- Calendar
+- Notes
+- Knowledge Space
+- Team
+- Pipeline
+- Risks
+- Expansion
+- Intelligence surfaces
 
 These are domain projections rendered from Spine-backed runtime data, not live connector API reads. The full flow docs describe the workspace as dashboard, list views, modules, and Entity 360 built from Spine and internal stores.
 
@@ -304,11 +304,11 @@ D. Intelligence overlays back into L1
 
 L1 also shows intelligence before the user opens L2, including:
 
-* banners
-* signal indicators
-* approvals
-* feed summaries
-* attention queues
+- banners
+- signal indicators
+- approvals
+- feed summaries
+- attention queues
 
 The phased flow doc says dashboard and list views are built from Spine and BFF, while proposals from Think appear in the workspace and the user approves, edits, or rejects there.
 
@@ -321,7 +321,7 @@ The workspace reads from these internal sources:
 3. Knowledge UI / compounding space — only when link_knowledge_ui_to_entity360 is true
 4. Signals — derived from Normalizer + Think
 
-10.6 Workspace loading happens in phases
+   10.6 Workspace loading happens in phases
 
 L1 loading is phased.
 
@@ -349,28 +349,28 @@ Incremental refresh keeps L1 current.
 
 Load immediately after Creamy
 
-* shell and nav
-* tenant identity
-* dashboard cards
-* initial approvals and intelligence feed
-* first account/task/meeting/contact projections
-* first entity-ready work surfaces
+- shell and nav
+- tenant identity
+- dashboard cards
+- initial approvals and intelligence feed
+- first account/task/meeting/contact projections
+- first entity-ready work surfaces
 
 Load later through Needed / Delta
 
-* deeper history
-* wider entity coverage
-* more complete module views
-* richer Entity 360
-* stronger signal quality
-* better cognitive recommendations
+- deeper history
+- wider entity coverage
+- more complete module views
+- richer Entity 360
+- stronger signal quality
+- better cognitive recommendations
 
-10.8 L1 / L2 activation dependency
+  10.8 L1 / L2 activation dependency
 
 The official rule is:
 
-* L1 can render once Creamy truth exists
-* L2 intelligence should activate only after Creamy is complete and at least 2–3 meaningful connectors are loaded
+- L1 can render once Creamy truth exists
+- L2 intelligence should activate only after Creamy is complete and at least 2–3 meaningful connectors are loaded
 
 This is the dependency that prevents empty or weak intelligence on shallow data.
 
@@ -386,7 +386,7 @@ The user-visible meaning of workspace loading is:
 6. Needed and Delta deepen the workspace silently
 7. L2 activates once enough truth exists
 
-10.10 One-line workspace rule
+   10.10 One-line workspace rule
 
 The Workspace Layer does not load from connectors directly; it loads from Spine-backed runtime projections after Creamy hydration has passed through connector auth, loader, pipeline, normalizer, and canonical Spine write.
 
@@ -415,10 +415,10 @@ Entity 360 is a read-time fusion view.
 
 It is built from:
 
-* Spine
-* Knowledge
-* Signals
-* optional compounding space when link_knowledge_ui_to_entity360 is true
+- Spine
+- Knowledge
+- Signals
+- optional compounding space when link_knowledge_ui_to_entity360 is true
 
 Rule
 
@@ -497,17 +497,17 @@ The dashboard is powered from internal Spine-backed data via the BFF. It does no
 Do not allow these:
 
 1. Direct source-to-truth writes
-Connectors or webhooks must not directly write business truth outside the pipeline.
+   Connectors or webhooks must not directly write business truth outside the pipeline.
 2. AI direct-to-Spine writes
-Flow C must never mutate truth directly.
+   Flow C must never mutate truth directly.
 3. Shadow schemas
-No parallel truth models in modules, connectors, or AI services. The Spine is the foundation.
+   No parallel truth models in modules, connectors, or AI services. The Spine is the foundation.
 4. Workspace reading external systems directly
-L1 must read from BFF / Spine-backed projections, not from raw connector APIs.
+   L1 must read from BFF / Spine-backed projections, not from raw connector APIs.
 5. Entity 360 as write surface
-Entity 360 is for fusion and reasoning only.
+   Entity 360 is for fusion and reasoning only.
 6. Approval bypass
-No governed action may execute without the correct approval path.
+   No governed action may execute without the correct approval path.
 
 ---
 
@@ -515,16 +515,16 @@ No governed action may execute without the correct approval path.
 
 For engineers tracing implementation, the main runtime map is:
 
-* onboarding seeds tenant config and schema direction
-* connector auth binds installation
-* sync triggers creamy
-* loader enqueues to pipeline
-* normalizer runs 8 stages
-* Spine writes truth
-* BFF exposes tenant-config, readiness, dashboard
-* WorkspaceShell + ContentRouter render L1
-* Entity 360 reads Spine + Knowledge + Signals
-* Think / Govern / HITL / Act run on top of that truth
+- onboarding seeds tenant config and schema direction
+- connector auth binds installation
+- sync triggers creamy
+- loader enqueues to pipeline
+- normalizer runs 8 stages
+- Spine writes truth
+- BFF exposes tenant-config, readiness, dashboard
+- WorkspaceShell + ContentRouter render L1
+- Entity 360 reads Spine + Knowledge + Signals
+- Think / Govern / HITL / Act run on top of that truth
 
 ---
 
@@ -532,40 +532,40 @@ For engineers tracing implementation, the main runtime map is:
 
 Tenant and onboarding
 
-* tenant config is seeded correctly
-* onboarding choices define runtime scope
-* workspace shell uses tenant config and readiness
+- tenant config is seeded correctly
+- onboarding choices define runtime scope
+- workspace shell uses tenant config and readiness
 
 Connector and sync
 
-* connector auth binds to tenant
-* connection success triggers creamy
-* source data enters the queue path
+- connector auth binds to tenant
+- connection success triggers creamy
+- source data enters the queue path
 
 Pipeline and truth
 
-* all records pass through all 8 stages
-* truth writes land in Spine
-* Flow B writes linked Knowledge context
-* Flow C remains knowledge-first until approval-driven action
+- all records pass through all 8 stages
+- truth writes land in Spine
+- Flow B writes linked Knowledge context
+- Flow C remains knowledge-first until approval-driven action
 
 Workspace loading
 
-* L1 shell reads BFF / tenant-config / readiness
-* dashboard uses Spine-backed projections
-* connectors do not directly populate L1
-* creamy is the gate for usable workspace
-* needed and delta deepen the workspace in background
-* signals in L1 come from normalized data and Think
-* L2 activation is gated until creamy + connector threshold
+- L1 shell reads BFF / tenant-config / readiness
+- dashboard uses Spine-backed projections
+- connectors do not directly populate L1
+- creamy is the gate for usable workspace
+- needed and delta deepen the workspace in background
+- signals in L1 come from normalized data and Think
+- L2 activation is gated until creamy + connector threshold
 
 Cognitive and action
 
-* Entity 360 is read-time fusion only
-* Think reads canonical truth
-* Govern and HITL gate action
-* Act results re-enter the pipeline
-* final workspace state reflects reconciled truth
+- Entity 360 is read-time fusion only
+- Think reads canonical truth
+- Govern and HITL gate action
+- Act results re-enter the pipeline
+- final workspace state reflects reconciled truth
 
 ---
 

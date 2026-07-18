@@ -39,7 +39,7 @@ export class Pool {
   /** Register an MCP service. */
   register(
     rawManifest: unknown,
-    targetBinding: string,
+    targetBinding: string
   ): { success: true; entry: PoolEntry } | { success: false; error: string } {
     try {
       const manifest = validateManifest(rawManifest);
@@ -70,7 +70,7 @@ export class Pool {
   /** Invoke a capability. */
   async invoke(
     request: InvocationRequest,
-    bindingResolver: BindingResolver,
+    bindingResolver: BindingResolver
   ): Promise<InvocationResult> {
     return this.invoker.invoke(request, bindingResolver);
   }
@@ -93,9 +93,7 @@ export class Pool {
   }
 
   /** Run health checks on all services. */
-  async checkAllHealth(
-    bindingResolver: BindingResolver,
-  ): Promise<number> {
+  async checkAllHealth(bindingResolver: BindingResolver): Promise<number> {
     return this.health.checkAll(bindingResolver);
   }
 }

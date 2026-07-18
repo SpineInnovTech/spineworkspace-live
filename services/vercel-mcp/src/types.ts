@@ -7,7 +7,13 @@
 
 // ─── Deployment ──────────────────────────────────────────────────────────────
 
-export type DeploymentState = "BUILDING" | "ERROR" | "INITIALIZING" | "QUEUED" | "READY" | "CANCELED";
+export type DeploymentState =
+  | "BUILDING"
+  | "ERROR"
+  | "INITIALIZING"
+  | "QUEUED"
+  | "READY"
+  | "CANCELED";
 
 export interface Deployment {
   uid: string;

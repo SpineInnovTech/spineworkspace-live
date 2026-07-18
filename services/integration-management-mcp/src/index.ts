@@ -37,9 +37,7 @@ const toolMap: Record<string, ToolHandler> = {
   // Connector lifecycle
   "connectors.install": (args) => {
     const a = args as any;
-    return connectorManager.install(
-      a.provider, a.name, a.tenantId, a.config, a.capabilities,
-    );
+    return connectorManager.install(a.provider, a.name, a.tenantId, a.config, a.capabilities);
   },
   "connectors.configure": (args) => {
     const a = args as any;
@@ -78,9 +76,7 @@ const toolMap: Record<string, ToolHandler> = {
   },
   "sync.complete": (args) => {
     const a = args as any;
-    return syncManager.complete(
-      a.syncJobId, a.recordsProcessed, a.recordsChanged, a.success,
-    );
+    return syncManager.complete(a.syncJobId, a.recordsProcessed, a.recordsChanged, a.success);
   },
   "sync.cancel": (args) => {
     const a = args as any;
@@ -107,7 +103,12 @@ const toolMap: Record<string, ToolHandler> = {
   "webhooks.register": (args) => {
     const a = args as any;
     return webhookManager.register(
-      a.connectorId, a.provider, a.eventType, a.url, a.tenantId, a.secret,
+      a.connectorId,
+      a.provider,
+      a.eventType,
+      a.url,
+      a.tenantId,
+      a.secret
     );
   },
   "webhooks.pause": (args) => {
@@ -138,9 +139,7 @@ const toolMap: Record<string, ToolHandler> = {
   // Schema intelligence
   "schemas.register": (args) => {
     const a = args as any;
-    return schemaManager.register(
-      a.connectorId, a.entityType, a.rawSchema, a.tenantId,
-    );
+    return schemaManager.register(a.connectorId, a.entityType, a.rawSchema, a.tenantId);
   },
   "schemas.normalize": (args) => {
     const a = args as any;

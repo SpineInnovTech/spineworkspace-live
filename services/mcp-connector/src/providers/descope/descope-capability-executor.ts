@@ -48,7 +48,7 @@ export class DescopeCapabilityExecutor {
    */
   async execute(
     invocation: AuthorizedCapabilityInvocation,
-    resolved: ResolvedAuthorizationContext,
+    resolved: ResolvedAuthorizationContext
   ): Promise<CapabilityExecutionResult> {
     const startedAt = new Date().toISOString();
 
@@ -109,7 +109,7 @@ export class DescopeCapabilityExecutor {
    */
   private async invokeProvider(
     resolved: ResolvedAuthorizationContext,
-    invocation: AuthorizedCapabilityInvocation,
+    invocation: AuthorizedCapabilityInvocation
   ): Promise<{ reference?: string; metadata: Record<string, unknown> }> {
     // The HTTP call to the provider uses the Descope-issued outbound
     // connection credential, fetched server-side by the Descope client. No
@@ -131,7 +131,7 @@ export class DescopeCapabilityExecutor {
     if (!res.ok) {
       throw DescopeAdapterErrors.PROVIDER_EXECUTION_FAILED(
         `status ${res.status}`,
-        res.status >= 500,
+        res.status >= 500
       );
     }
 

@@ -1,5 +1,3 @@
-
-
 Status: Canonical internal reference
 Classification: Internal
 Product Statement: IntegrateWise is a Knowledge Workspace over the Spine, empowered by AI and governed by approvals.
@@ -8,17 +6,16 @@ Product Statement: IntegrateWise is a Knowledge Workspace over the Spine, empowe
 
 Document Control
 
-Column 1	Column 2
-Field	Value
-Document	IntegrateWise Data Flow KT
-Version	v1.2
-Date	2026-03-23
-Owner	IntegrateWise LLP
-Audience	Product, Engineering, AI, Connector, Workflow, GTM
-Scope	End-to-end data flow from landing and onboarding through Spine, Workspace, Cognitive, approval, action, and re-ingestion
-Canonical runtime path	Landing → Auth → L0 Onboarding → L1 Workspace → L2 Cognitive → L3 Platform
-Canonical engine loop	Load → Normalize → Store → Think → Review & Approve → Act → Repeat
-
+Column 1 Column 2
+Field Value
+Document IntegrateWise Data Flow KT
+Version v1.2
+Date 2026-03-23
+Owner IntegrateWise LLP
+Audience Product, Engineering, AI, Connector, Workflow, GTM
+Scope End-to-end data flow from landing and onboarding through Spine, Workspace, Cognitive, approval, action, and re-ingestion
+Canonical runtime path Landing → Auth → L0 Onboarding → L1 Workspace → L2 Cognitive → L3 Platform
+Canonical engine loop Load → Normalize → Store → Think → Review & Approve → Act → Repeat
 
 ---
 
@@ -68,31 +65,31 @@ Experience → Gateway → Workspace Runtime → External Connectivity → Data 
 
 Layer summary
 
-* L0 Onboarding — Tenant identity, business context, schema direction, connector relevance
-* L1 Workspace — Where users work: dashboard, modules, approvals, entity views, and signals
-* L2 Cognitive — Context, IQ Hub, Evidence, Signals, Think, Act, Approval, Governance, Adjust, Audit, Agents, Twin
-* L3 Platform — Gateway, connectors, loader, pipeline, Spine, knowledge, workflow, and background processing
+- L0 Onboarding — Tenant identity, business context, schema direction, connector relevance
+- L1 Workspace — Where users work: dashboard, modules, approvals, entity views, and signals
+- L2 Cognitive — Context, IQ Hub, Evidence, Signals, Think, Act, Approval, Governance, Adjust, Audit, Agents, Twin
+- L3 Platform — Gateway, connectors, loader, pipeline, Spine, knowledge, workflow, and background processing
 
 ---
 
 4. End-to-End Flow
 
 flowchart TB
-  A[Landing] --> B[Auth]
-  B --> C[L0 Onboarding]
-  C --> D[Connector Selection and Auth]
-  D --> E[Creamy Hydration]
-  E --> F[Loader and Queue]
-  F --> G[8-Stage Pipeline]
-  G --> H[Spine Write]
-  H --> I[L1 Workspace Ready]
-  H --> J[Entity 360]
-  J --> K[L2 Cognitive]
-  K --> L[Think]
-  L --> M[Govern / HITL]
-  M --> N[Act]
-  N --> O[Re-ingest]
-  O --> G
+A[Landing] --> B[Auth]
+B --> C[L0 Onboarding]
+C --> D[Connector Selection and Auth]
+D --> E[Creamy Hydration]
+E --> F[Loader and Queue]
+F --> G[8-Stage Pipeline]
+G --> H[Spine Write]
+H --> I[L1 Workspace Ready]
+H --> J[Entity 360]
+J --> K[L2 Cognitive]
+K --> L[Think]
+L --> M[Govern / HITL]
+M --> N[Act]
+N --> O[Re-ingest]
+O --> G
 
 Expanded meaning
 
@@ -116,23 +113,23 @@ Expanded meaning
 
 Onboarding determines:
 
-* who the tenant is
-* industry and department context
-* desired workspace mode and goals
-* connector relevance
-* schema direction
-* whether approved knowledge can be linked into Entity 360
+- who the tenant is
+- industry and department context
+- desired workspace mode and goals
+- connector relevance
+- schema direction
+- whether approved knowledge can be linked into Entity 360
 
 L0 output
 
 Onboarding seeds tenant runtime configuration, especially tenant_spine_config, which later drives:
 
-* workspace navigation
-* readiness
-* allowed entity types
-* depth matrix behavior
-* module visibility
-* schema routing
+- workspace navigation
+- readiness
+- allowed entity types
+- depth matrix behavior
+- module visibility
+- schema routing
 
 Core rule
 
@@ -167,27 +164,27 @@ Connect → Authenticate → Extract → Queue → Normalize → Spine → Works
 Flow A handles structured data from systems like CRM, billing, support, project tools, and operational SaaS apps.
 
 flowchart LR
-  A[Structured Connector or Webhook] --> B[Loader]
-  B --> C[PIPELINE_QUEUE]
-  C --> D[8-Stage Pipeline]
-  D --> E[Normalizer]
-  E --> F[Spine Truth]
-  F --> G[Entity 360]
-  F --> H[L1 Workspace Views]
+A[Structured Connector or Webhook] --> B[Loader]
+B --> C[PIPELINE_QUEUE]
+C --> D[8-Stage Pipeline]
+D --> E[Normalizer]
+E --> F[Spine Truth]
+F --> G[Entity 360]
+F --> H[L1 Workspace Views]
 
 Role of Flow A
 
-* create canonical business truth
-* populate domain tables
-* record schema observations
-* power lists, dashboards, views, and signals
-* support write-back reconciliation after approved actions
+- create canonical business truth
+- populate domain tables
+- record schema observations
+- power lists, dashboards, views, and signals
+- support write-back reconciliation after approved actions
 
 Sync phases
 
-* Creamy — first useful value, fast
-* Needed — next meaningful coverage
-* Delta — continuous incremental freshness
+- Creamy — first useful value, fast
+- Needed — next meaningful coverage
+- Delta — continuous incremental freshness
 
 No default full-sync-everything behavior should exist.
 
@@ -198,20 +195,20 @@ No default full-sync-everything behavior should exist.
 Flow B handles documents, emails, PDFs, chats, transcripts, and related artifacts.
 
 flowchart LR
-  A[Docs, Mail, PDF, Chat] --> B[Ingest]
-  B --> C[Loader and Pipeline]
-  C --> D[Entity Linking]
-  D --> E[Spine References]
-  D --> F[Knowledge Chunks and Embeddings]
-  E --> G[Entity 360]
-  F --> G
+A[Docs, Mail, PDF, Chat] --> B[Ingest]
+B --> C[Loader and Pipeline]
+C --> D[Entity Linking]
+D --> E[Spine References]
+D --> F[Knowledge Chunks and Embeddings]
+E --> G[Entity 360]
+F --> G
 
 Role of Flow B
 
-* enrich context without replacing structured truth
-* link artifacts to Spine entities
-* create evidence-backed views
-* support retrieval, IQ Hub, and grounded reasoning
+- enrich context without replacing structured truth
+- link artifacts to Spine entities
+- create evidence-backed views
+- support retrieval, IQ Hub, and grounded reasoning
 
 Rule
 
@@ -224,16 +221,16 @@ Flow B may enrich truth with references and structured metadata, but it must not
 Flow C handles AI sessions, MCP sessions, external AI content, and human-AI memory.
 
 flowchart LR
-  A[MCP, AI Chat, Custom AI] --> B[D1 Buffer or Capture Layer]
-  B --> C[Triage]
-  C --> D{User Decision}
-  D -->|Approve| E[Compounding Space]
-  D -->|Discard| F[Archive]
-  D -->|Defer| C
-  E -. optional .-> G[Entity 360]
-  C -. action path .-> H[Think -> Govern -> HITL -> Act]
-  H --> I[Pipeline Re-ingest]
-  I --> J[Spine]
+A[MCP, AI Chat, Custom AI] --> B[D1 Buffer or Capture Layer]
+B --> C[Triage]
+C --> D{User Decision}
+D -->|Approve| E[Compounding Space]
+D -->|Discard| F[Archive]
+D -->|Defer| C
+E -. optional .-> G[Entity 360]
+C -. action path .-> H[Think -> Govern -> HITL -> Act]
+H --> I[Pipeline Re-ingest]
+I --> J[Spine]
 
 Rule
 
@@ -260,10 +257,10 @@ Why this matters
 
 This is the platform’s normalization contract. It ensures:
 
-* no raw source payload becomes truth directly
-* tenant and schema rules are applied consistently
-* only canonical shapes reach the Spine
-* Flow A and Flow B remain compatible with Entity 360 and Cognitive
+- no raw source payload becomes truth directly
+- tenant and schema rules are applied consistently
+- only canonical shapes reach the Spine
+- Flow A and Flow B remain compatible with Entity 360 and Cognitive
 
 ---
 
@@ -273,21 +270,21 @@ Spine
 
 Stores canonical structured truth:
 
-* entities
-* relationships
-* schema observations
-* operational truth
-* approval and action records where needed
-* linked references
+- entities
+- relationships
+- schema observations
+- operational truth
+- approval and action records where needed
+- linked references
 
 Knowledge
 
 Stores retrieval-optimized context:
 
-* chunks
-* embeddings
-* linked unstructured artifacts
-* evidence content
+- chunks
+- embeddings
+- linked unstructured artifacts
+- evidence content
 
 Compounding Space / Approved Memory
 
@@ -297,11 +294,11 @@ Audit / Decisions / Actions
 
 Stores:
 
-* approvals
-* denials
-* action history
-* traceability
-* decision memory
+- approvals
+- denials
+- action history
+- traceability
+- decision memory
 
 Important rule
 
@@ -321,25 +318,25 @@ L1 becomes usable only after Spine-backed data exists.
 
 L1 is:
 
-* the operating surface
-* the place where users work
-* the place where signals, approvals, and context are surfaced
+- the operating surface
+- the place where users work
+- the place where signals, approvals, and context are surfaced
 
 L1 is not:
 
-* the ingestion layer
-* the truth layer
-* a direct connector-read layer
+- the ingestion layer
+- the truth layer
+- a direct connector-read layer
 
 It renders data from:
 
-* Spine truth
-* workflow / BFF projections
-* Knowledge links
-* Signals
-* optional approved memory when explicitly linked into Entity 360
+- Spine truth
+- workflow / BFF projections
+- Knowledge links
+- Signals
+- optional approved memory when explicitly linked into Entity 360
 
-10.2 What makes L1 ready
+  10.2 What makes L1 ready
 
 The workspace becomes usable after Creamy has successfully passed through:
 
@@ -350,17 +347,17 @@ Only then should the workspace hydrate from canonical data.
 10.3 The exact L1 loading chain
 
 flowchart LR
-  A[Auth and Onboarding] --> B[Connector Auth]
-  B --> C[Creamy Sync]
-  C --> D[Loader]
-  D --> E[Queue]
-  E --> F[Pipeline]
-  F --> G[Spine Write]
-  G --> H[BFF / Readiness / Tenant Config]
-  H --> I[WorkspaceShell]
-  I --> J[Dashboard and Modules]
-  G --> K[Entity 360]
-  K --> L[Signals and L2 Activation]
+A[Auth and Onboarding] --> B[Connector Auth]
+B --> C[Creamy Sync]
+C --> D[Loader]
+D --> E[Queue]
+E --> F[Pipeline]
+F --> G[Spine Write]
+G --> H[BFF / Readiness / Tenant Config]
+H --> I[WorkspaceShell]
+I --> J[Dashboard and Modules]
+G --> K[Entity 360]
+K --> L[Signals and L2 Activation]
 
 10.4 The four loading surfaces inside L1
 
@@ -368,53 +365,53 @@ A. Workspace shell load
 
 Includes:
 
-* shell
-* sidebar / nav
-* tenant context
-* active view
-* personal vs work mode
-* readiness state
+- shell
+- sidebar / nav
+- tenant context
+- active view
+- personal vs work mode
+- readiness state
 
 B. Home dashboard load
 
 Includes:
 
-* dashboard cards
-* approvals count
-* intelligence count
-* focus items
-* summary widgets
+- dashboard cards
+- approvals count
+- intelligence count
+- focus items
+- summary widgets
 
 C. Module data load
 
 Includes workspace module views such as:
 
-* Home
-* Accounts / Projects
-* Contacts
-* Meetings
-* Docs
-* Tasks
-* Calendar
-* Notes
-* Knowledge Space
-* Team
-* Pipeline
-* Risks
-* Expansion
-* Intelligence-linked module states
+- Home
+- Accounts / Projects
+- Contacts
+- Meetings
+- Docs
+- Tasks
+- Calendar
+- Notes
+- Knowledge Space
+- Team
+- Pipeline
+- Risks
+- Expansion
+- Intelligence-linked module states
 
 D. Intelligence overlays back into L1
 
 Includes:
 
-* banners
-* signal indicators
-* attention queues
-* approvals
-* feed summaries
+- banners
+- signal indicators
+- attention queues
+- approvals
+- feed summaries
 
-10.5 Official L1 data sources
+  10.5 Official L1 data sources
 
 The workspace reads from:
 
@@ -423,7 +420,7 @@ The workspace reads from:
 3. Approved memory / compounding space when explicitly linked
 4. Signals generated from normalized truth and Think
 
-10.6 Phased workspace loading
+   10.6 Phased workspace loading
 
 Phase 1 — Shell ready
 
@@ -449,25 +446,25 @@ Incremental sync keeps L1 current.
 
 Immediately after Creamy
 
-* shell and nav
-* dashboard cards
-* first entity projections
-* first approvals and signal feed
+- shell and nav
+- dashboard cards
+- first entity projections
+- first approvals and signal feed
 
 Later through Needed / Delta
 
-* deeper history
-* broader entity coverage
-* richer module views
-* stronger Entity 360
-* better cognitive quality
+- deeper history
+- broader entity coverage
+- richer module views
+- stronger Entity 360
+- better cognitive quality
 
-10.8 L1 and L2 dependency
+  10.8 L1 and L2 dependency
 
-* L1 can render after Creamy
-* L2 should only fully activate after Creamy and enough meaningful connectors are loaded
+- L1 can render after Creamy
+- L2 should only fully activate after Creamy and enough meaningful connectors are loaded
 
-10.9 User-visible interpretation
+  10.9 User-visible interpretation
 
 1. Onboarding decides the lens
 2. Connector auth makes the data real
@@ -485,10 +482,10 @@ Entity 360 is the read-time fusion layer for the platform.
 
 It combines:
 
-* Spine truth
-* Knowledge context
-* Signals
-* optional approved memory when linked
+- Spine truth
+- Knowledge context
+- Signals
+- optional approved memory when linked
 
 Rule
 
@@ -496,10 +493,10 @@ Entity 360 is a read model, not a write model.
 
 It exists to support:
 
-* workspace understanding
-* grounded reasoning
-* evidence-backed proposals
-* consistent entity views
+- workspace understanding
+- grounded reasoning
+- evidence-backed proposals
+- consistent entity views
 
 ---
 
@@ -510,14 +507,14 @@ The cognitive loop is:
 Entity 360 → Think → Govern → HITL → Act → Adjust
 
 flowchart LR
-  A[Entity 360] --> B[Think]
-  B --> C[Govern]
-  C --> D[HITL]
-  D --> E[Act]
-  D --> F[Adjust]
-  E --> G[Re-ingest]
-  G --> H[Spine]
-  F --> B
+A[Entity 360] --> B[Think]
+B --> C[Govern]
+C --> D[HITL]
+D --> E[Act]
+D --> F[Adjust]
+E --> G[Re-ingest]
+G --> H[Spine]
+F --> B
 
 Think
 
@@ -562,11 +559,11 @@ This prevents internal truth from drifting away from real external state.
 14. Anti-Patterns to Avoid
 
 1. Direct source-to-truth writes
-2. AI directly mutating Spine truth
-3. Shadow schemas in modules or connectors
-4. Workspace reading raw connector APIs directly
-5. Entity 360 becoming a hidden write surface
-6. Approval bypass for governed actions
+1. AI directly mutating Spine truth
+1. Shadow schemas in modules or connectors
+1. Workspace reading raw connector APIs directly
+1. Entity 360 becoming a hidden write surface
+1. Approval bypass for governed actions
 
 ---
 
@@ -574,40 +571,40 @@ This prevents internal truth from drifting away from real external state.
 
 Tenant and onboarding
 
-* tenant config is seeded correctly
-* onboarding choices define scope and schema direction
-* workspace shell uses tenant config and readiness
+- tenant config is seeded correctly
+- onboarding choices define scope and schema direction
+- workspace shell uses tenant config and readiness
 
 Connector and sync
 
-* connector auth binds correctly to tenant
-* connection success triggers Creamy
-* source data enters the approved queue path
+- connector auth binds correctly to tenant
+- connection success triggers Creamy
+- source data enters the approved queue path
 
 Pipeline and truth
 
-* all records pass through all 8 stages
-* truth writes land in Spine
-* Flow B writes linked Knowledge context
-* Flow C remains knowledge-first until approved action
+- all records pass through all 8 stages
+- truth writes land in Spine
+- Flow B writes linked Knowledge context
+- Flow C remains knowledge-first until approved action
 
 Workspace loading
 
-* L1 shell reads BFF / readiness / tenant config
-* dashboard uses Spine-backed runtime projections
-* connectors do not directly populate L1
-* Creamy is the gate for usable workspace
-* Needed and Delta deepen the workspace in the background
-* signals in L1 come from normalized data and Think
-* L2 activation is gated until enough truth exists
+- L1 shell reads BFF / readiness / tenant config
+- dashboard uses Spine-backed runtime projections
+- connectors do not directly populate L1
+- Creamy is the gate for usable workspace
+- Needed and Delta deepen the workspace in the background
+- signals in L1 come from normalized data and Think
+- L2 activation is gated until enough truth exists
 
 Cognitive and action
 
-* Entity 360 is read-time fusion only
-* Think reads canonical truth
-* Govern and HITL gate action
-* Act results re-enter the pipeline
-* final workspace state reflects reconciled truth
+- Entity 360 is read-time fusion only
+- Think reads canonical truth
+- Govern and HITL gate action
+- Act results re-enter the pipeline
+- final workspace state reflects reconciled truth
 
 ---
 

@@ -7,9 +7,7 @@
 import type { MCPServiceManifest, CapabilityDeclaration } from "./types";
 
 /** Validate a manifest and return normalized version or throw. */
-export function validateManifest(
-  raw: unknown,
-): MCPServiceManifest {
+export function validateManifest(raw: unknown): MCPServiceManifest {
   const obj = asRecord(raw);
   const id = asString(obj, "id");
   const name = asString(obj, "name");
@@ -79,7 +77,7 @@ function asCapabilityArray(v: unknown): CapabilityDeclaration[] {
 
 function optionalRecord(
   obj: Record<string, unknown>,
-  key: string,
+  key: string
 ): Record<string, unknown> | undefined {
   const v = obj[key];
   return v && typeof v === "object" && !Array.isArray(v)

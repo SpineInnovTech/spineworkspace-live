@@ -21,11 +21,7 @@ import {
   getRegisteredSchemas,
 } from "./providers/index";
 import { createDescopeAdapter } from "./providers/descope";
-import {
-  handleAppsList,
-  handleAppsGet,
-  handleAppsCreate,
-} from "./tools/apps";
+import { handleAppsList, handleAppsGet, handleAppsCreate } from "./tools/apps";
 import {
   handleConnList,
   handleConnGet,
@@ -33,23 +29,10 @@ import {
   handleConnDelete,
   handleConnStatus,
 } from "./tools/connections";
-import {
-  handleOAuthStart,
-  handleOAuthCallback,
-  handleOAuthStatus,
-} from "./tools/oauth";
-import {
-  handleProvidersList,
-  handleProviderHealth,
-} from "./tools/providers";
-import {
-  handleConnInvoke,
-  handleConnHealth,
-} from "./tools/invoke";
-import {
-  handleSchemasList,
-  handleSchemasGetProvider,
-} from "./tools/schemas";
+import { handleOAuthStart, handleOAuthCallback, handleOAuthStatus } from "./tools/oauth";
+import { handleProvidersList, handleProviderHealth } from "./tools/providers";
+import { handleConnInvoke, handleConnHealth } from "./tools/invoke";
+import { handleSchemasList, handleSchemasGetProvider } from "./tools/schemas";
 
 // ── Bindings ──
 export interface Bindings {
@@ -88,7 +71,7 @@ export function buildApp(env: Bindings) {
   if (env.DESCOPE_PROJECT_ID) {
     const adapter = createDescopeAdapter(
       env.DESCOPE_PROJECT_ID,
-      resolveKey(env.DESCOPE_MANAGEMENT_KEY),
+      resolveKey(env.DESCOPE_MANAGEMENT_KEY)
     );
     registerProvider(adapter);
     registered.push({ id: "descope", adapter });
@@ -109,7 +92,18 @@ export function buildApp(env: Bindings) {
       }>;
     };
     if (Array.isArray(schemaSource.schemas)) {
-      registerProviderSchemas(id, schemaSource.schemas as Array<{ entity: string; fields: Array<{ name: string; spineType: string; providerType: string; required: boolean }> }>);
+      registerProviderSchemas(
+        id,
+        schemaSource.schemas as Array<{
+          entity: string;
+          fields: Array<{
+            name: string;
+            spineType: string;
+            providerType: string;
+            required: boolean;
+          }>;
+        }>
+      );
     }
   }
 
@@ -118,7 +112,10 @@ export function buildApp(env: Bindings) {
 
   // Streamable HTTP MCP transport
   app.post("/mcp", async (c) => {
-    const body = await c.req.json<{ method: string; params?: { name: string; arguments?: unknown } }>();
+    const body = await c.req.json<{
+      method: string;
+      params?: { name: string; arguments?: unknown };
+    }>();
     const { method, params } = body;
 
     if (method === "tools/list") {

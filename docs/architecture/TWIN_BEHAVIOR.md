@@ -110,12 +110,12 @@ The Twin must distinguish facts, evidence, freshness, uncertainty, and recommend
 
 The four buttons are the explicit human-to-platform control grammar. They do not replace normal operational interactions such as navigating modules, editing a record, or logging activity.
 
-| Button | OODA phase | User intent | Platform behavior |
-|--------|------------|-------------|-------------------|
-| **Store in Spine** | Observe | Capture a durable observation or decision | Workbench submits a governed write through the Pipeline; Spine records entity, timeline, provenance, and links. The Twin does **not** write directly. |
-| **Ask your Twin** | Orient | Request understanding of current work | Twin reads the current surface and bounded context, then reasons over Pipeline, Spine, OODA, evidence, connected systems, and memory. |
-| **Assign your Twin** | Decide | Delegate a bounded task | Twin creates a draft, analysis, or proposed action from grounded context; it does not externally execute. |
-| **Approve Twin's Action** | Act | Authorize a proposal | Governance validates approval; the Pipeline invokes the authorized capability; external result is reconciled back to Spine. |
+| Button                    | OODA phase | User intent                               | Platform behavior                                                                                                                                     |
+| ------------------------- | ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Store in Spine**        | Observe    | Capture a durable observation or decision | Workbench submits a governed write through the Pipeline; Spine records entity, timeline, provenance, and links. The Twin does **not** write directly. |
+| **Ask your Twin**         | Orient     | Request understanding of current work     | Twin reads the current surface and bounded context, then reasons over Pipeline, Spine, OODA, evidence, connected systems, and memory.                 |
+| **Assign your Twin**      | Decide     | Delegate a bounded task                   | Twin creates a draft, analysis, or proposed action from grounded context; it does not externally execute.                                             |
+| **Approve Twin's Action** | Act        | Authorize a proposal                      | Governance validates approval; the Pipeline invokes the authorized capability; external result is reconciled back to Spine.                           |
 
 ## Example: Customer Success Account
 

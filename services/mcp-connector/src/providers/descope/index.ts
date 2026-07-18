@@ -35,13 +35,13 @@ export class DescopeMcpAdapter {
     this.resolver = new DescopeConnectionResolver(config);
     this.executor = new DescopeCapabilityExecutor(
       config,
-      config.emitResult ?? (async () => undefined),
+      config.emitResult ?? (async () => undefined)
     );
   }
 
   /** descope_connection_resolve — internal tool. */
   async connectionResolve(
-    req: AuthorizationResolutionRequest,
+    req: AuthorizationResolutionRequest
   ): Promise<ResolvedAuthorizationContext> {
     return this.resolver.resolve(req);
   }
@@ -54,7 +54,7 @@ export class DescopeMcpAdapter {
   /** descope_capability_execute — internal tool. */
   async capabilityExecute(
     invocation: AuthorizedCapabilityInvocation,
-    resolved: ResolvedAuthorizationContext,
+    resolved: ResolvedAuthorizationContext
   ): Promise<CapabilityExecutionResult> {
     return this.executor.execute(invocation, resolved);
   }

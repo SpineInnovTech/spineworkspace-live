@@ -51,6 +51,7 @@ One surface. One sidebar. No L1/L2/L4/L7 layers in the UI.
 
 > **Platform section = the platform control surfaces.** Each is a real module
 > wired to the platform, not an architectural layer and not the Twin.
+>
 > - **Integrations** → Integration Manager (connectors, sync, webhooks, schemas)
 > - **Configuration** → Configuration Manager (tenant schema, depth matrix, policies)
 > - **Activation** → Activation Hub (onboarding completion, intelligence activation)
@@ -384,12 +385,12 @@ Settings
 
 # The User Never Sees Layers
 
-| ❌ Never in UI | ✅ Always in UI |
-|---------------|----------------|
-| "Open L2" | "Open Twin" |
-| "Switch to L4" | "Open Continuity" |
-| "Go to L7" | "Open Governance" |
-| "Layer 1 Workbench" | "Open Home" |
+| ❌ Never in UI      | ✅ Always in UI   |
+| ------------------- | ----------------- |
+| "Open L2"           | "Open Twin"       |
+| "Switch to L4"      | "Open Continuity" |
+| "Go to L7"          | "Open Governance" |
+| "Layer 1 Workbench" | "Open Home"       |
 
 ---
 
@@ -410,11 +411,11 @@ MCP (capabilities)
 
 # Documentation Convention
 
-| Context | Reference |
-|---------|-----------|
-| **Product docs** | Workbench, Operational Modules, Platform Capabilities, Twin, Adaptive Spine |
-| **Engineering docs** | L1 (Workbench), L2 (Cognitive), L4 (Memory), L7 (Governance) |
-| **User-facing** | Never mention L1–L7 |
+| Context              | Reference                                                                   |
+| -------------------- | --------------------------------------------------------------------------- |
+| **Product docs**     | Workbench, Operational Modules, Platform Capabilities, Twin, Adaptive Spine |
+| **Engineering docs** | L1 (Workbench), L2 (Cognitive), L4 (Memory), L7 (Governance)                |
+| **User-facing**      | Never mention L1–L7                                                         |
 
 ---
 
@@ -428,8 +429,8 @@ interface RoleConfig {
   id: RoleId;
   label: string;
   sidebar: {
-    operational: ModuleId[];  // role-specific modules
-    platform: PlatformCapability[];  // shared across all roles
+    operational: ModuleId[]; // role-specific modules
+    platform: PlatformCapability[]; // shared across all roles
   };
   connectedSystems: ConnectedSystem[];
   aiCapabilities: AiCapability[];

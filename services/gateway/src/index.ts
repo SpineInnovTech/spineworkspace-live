@@ -1004,6 +1004,13 @@ const handler = {
     const path = url.pathname;
     const hostname = url.hostname;
 
+    // ── Public Connector Catalog (no auth required) ──────────────────────
+    // Returns available connectors from Nango + AI providers for onboarding discovery
+    if (path === "/api/v1/connectors/catalog" && request.method === "GET") {
+      const catalogTenant = request.headers.get("x-tenant-id") || "iw-customer-zero";
+      return getConnectorCatalog(env as Env & { DB: D1Database }, catalogTenant);
+    }
+
     // ── Descope OAuth callback ────────────────────────────────────────────
     if (path === "/api/v1/descope/callback" && request.method === "POST") {
       return descopeCallback(request, env);
