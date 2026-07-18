@@ -201,6 +201,28 @@ describe("Gateway", () => {
     });
   });
 
+  // ─── Public Connector Catalog ─────────────────────────────
+  describe("Public connector catalog", () => {
+    it("carries CORS headers on the actual GET response, not just the preflight", async () => {
+      // Regression: this route bypasses the auth gate entirely (onboarding runs
+      // before a session exists), and previously returned before any
+      // Access-Control-Allow-Origin header was set. The preflight OPTIONS
+      // succeeded, but the browser then blocked the real GET response —
+      // surfacing to users as "Unable to load connectors" in onboarding.
+      const db = { prepare: vi.fn(() => ({ bind: () => ({ first: async () => null }) })) } as any;
+      const env = createMockEnv({ DB: db });
+      const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
+        headers: { Origin: "https://integratewise.ai" },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://integratewise.ai");
+      expect(res.headers.get("Access-Control-Allow-Credentials")).toBe("true");
+    });
+  });
+
   // ─── Health ───────────────────────────────────────────────
   describe("Health check", () => {
     it("should return ok on /health", async () => {
