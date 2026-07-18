@@ -88,6 +88,7 @@ import {
   withConnectedEcosystemNavigation,
 } from "./workspace-config";
 import { getAvailableWorkspaceModuleIds } from "./content-router";
+import { MODULE_ROUTES } from "@/lib/router-config";
 import { AnimatedContentRouter, FadeInSection } from "./animated-content-router";
 import { useModuleDataContext } from "@/hooks/use-module-data-context";
 import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
@@ -305,11 +306,17 @@ export function WorkspaceShellNew({
   const pathFromUrl = (() => {
     const p = location.pathname;
     const fullPath = `${location.pathname}${location.search}`;
-    if (p === `${normalizedRouteBase}/settings`) return "/work/settings";
-    if (
-      p.startsWith(`${normalizedRouteBase}/work/`) ||
-      p.startsWith(`${normalizedRouteBase}/personal/`)
-    ) {
+
+    const moduleSlug = p.split("/").pop();
+    const moduleEntry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+    if (moduleEntry) {
+      if (moduleEntry.workspace === "personal") {
+        return `/personal/${moduleEntry.moduleId}`;
+      }
+      return `/work/${moduleEntry.moduleId}`;
+    }
+
+    if (p.startsWith(`${normalizedRouteBase}/work/`) || p.startsWith(`${normalizedRouteBase}/personal/`)) {
       return fullPath.slice(normalizedRouteBase.length);
     }
     return null;
@@ -350,8 +357,19 @@ export function WorkspaceShellNew({
   useEffect(() => {
     if (pathFromUrl && pathFromUrl !== activePath) {
       setActivePath(pathFromUrl);
-      if (pathFromUrl.startsWith("/personal")) setActiveView("PERSONAL");
-      else if (pathFromUrl.startsWith("/work")) setActiveView("WORK");
+      if (pathFromUrl.startsWith("/personal")) {
+        setActiveView("PERSONAL");
+      } else if (pathFromUrl.startsWith("/work")) {
+        setActiveView("WORK");
+      } else {
+        const moduleSlug = pathFromUrl.split("/").pop();
+        const moduleEntry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+        if (moduleEntry?.workspace === "personal") {
+          setActiveView("PERSONAL");
+        } else if (moduleEntry?.workspace === "work") {
+          setActiveView("WORK");
+        }
+      }
     }
   }, [pathFromUrl, activePath]);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -605,28 +623,48 @@ export function WorkspaceShellNew({
     [navigationPathIndex, personalCompositionManifest, workCompositionManifest]
   );
 
+  const resolveInternalModulePath = useCallback((path: string) => {
+    const moduleSlug = path.split("/").pop();
+    const entry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+    if (!entry) return path;
+    return entry.workspace === "personal" ? `/personal/${entry.moduleId}` : `/work/${entry.moduleId}`;
+  }, []);
+
+  const resolveCanonicalPath = useCallback((path: string) => {
+    const moduleSlug = path.split("/").pop();
+    const entry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+    if (!entry) return path;
+    return `/app/${entry.path.startsWith("/app/work/") || entry.path.startsWith("/app/personal/") ? entry.path.slice(5) : entry.moduleId}`;
+  }, []);
+
   const handleNavigate = useCallback(
     (pathOrModule: string) => {
-      // A destination is the natural close boundary for the mobile drawer. It
-      // keeps navigation direct instead of leaving an opaque overlay on top of
-      // the newly selected work.
       setIsMobileNavOpen(false);
       setIsDropdownOpen(false);
-      const path = resolveNavigationTarget(pathOrModule);
-      setActivePath(path);
-      const pathRoot = path.split("?")[0];
-      // Determine view from path
-      if (pathRoot.startsWith("/personal")) {
+      const resolved = resolveNavigationTarget(pathOrModule);
+      const activeInternal = resolved;
+      const active = resolveCanonicalPath(resolved);
+      setActivePath(active);
+
+      const pathRoot = active.split("?")[0];
+      const moduleSlug = pathRoot.split("/").pop();
+      const moduleEntry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+      if (moduleEntry?.workspace === "personal") {
+        setActiveView("PERSONAL");
+      } else if (moduleEntry?.workspace === "work") {
+        setActiveView("WORK");
+      } else if (pathRoot.startsWith("/personal")) {
         setActiveView("PERSONAL");
       } else if (pathRoot.startsWith("/work")) {
         setActiveView("WORK");
       }
-      const targetPath = `${normalizedRouteBase}${path}`;
+
+      const targetPath = `${normalizedRouteBase}${active}`;
       if (`${location.pathname}${location.search}` !== targetPath) {
         navigate(targetPath, { replace: true });
       }
     },
-    [location.pathname, location.search, navigate, normalizedRouteBase, resolveNavigationTarget]
+    [location.pathname, location.search, navigate, normalizedRouteBase, resolveNavigationTarget, resolveCanonicalPath]
   );
 
   const handleDeepDive = useCallback(

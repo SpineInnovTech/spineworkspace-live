@@ -160,6 +160,10 @@ export function createAppRouter() {
       element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
     },
     {
+      path: "/app",
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
+    },
+    {
       path: "/app/*",
       element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
     },
