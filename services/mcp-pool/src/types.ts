@@ -19,6 +19,12 @@ export interface CapabilityDeclaration {
   inputSchema?: Record<string, unknown>;
   /** Optional JSON Schema for invocation result. */
   outputSchema?: Record<string, unknown>;
+  /** Capability plane for governance/routing. */
+  plane?: "operational" | "cognitive";
+  /** If true, capability may be shared across tenants in the same org. */
+  crossTenant?: boolean;
+  /** If true, capability may be invoked by machine clients. */
+  machineClient?: boolean;
 }
 
 /** Visibility scope for an MCP. */
