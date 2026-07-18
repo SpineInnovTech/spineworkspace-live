@@ -1,6 +1,0 @@
-{
-  "buildCommand": "pnpm --filter @integratewise/web build",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "outputDirectory": "apps/web/dist",
-  "framework": "vite"
-}

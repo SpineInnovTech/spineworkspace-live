@@ -28,7 +28,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useLocation, useSearchParams } from "react-router";
+import { useLocation, useSearchParams, useParams } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
@@ -69,7 +69,7 @@ import { TenantProvider } from "@/contexts/tenant-context";
 // Types
 import type { Domain } from "@/components/l1/workspace/workspace-config";
 import { resolveContext } from "@/lib/projection/context-resolver";
-import { MODULE_ROUTES, resolveModuleFromSlug } from "@/lib/router-config";
+import { MODULE_ROUTES, resolveSlugFromPath } from "@/lib/router-config";
 
 // ─── Domain/Department → View Context (CTX) ────────────────────────────────
 // In IntegrateWise's 12×11 model, Department (trait) drives the CTX. Domain is the
@@ -499,6 +499,8 @@ function WorkspaceApp() {
       );
     case "workspace": {
       const p = location.pathname;
+      const { module: urlSlug } = useParams<{ module?: string }>();
+      const slugFromParams = urlSlug?.split(/[?#/]/)[0];
       const workspacePath = p.startsWith("/app/unified/") ? p.replace("/app/unified", "/app") : p;
 
       let initialPath: string | undefined;
@@ -509,9 +511,8 @@ function WorkspaceApp() {
       } else if (workspacePath === "/app/settings") {
         initialPath = "/work/settings";
       } else {
-        const slug = workspacePath.replace(/^\/app\//, "").split(/[?#/]/)[0];
-        const resolved = resolveModuleFromSlug(slug);
-        initialPath = resolved?.legacyPath;
+        const resolved = resolveSlugFromPath(workspacePath) || (slugFromParams ? MODULE_ROUTES[slugFromParams as keyof typeof MODULE_ROUTES] : undefined);
+        initialPath = resolved?.path || resolved?.legacyPath;
       }
       return (
         <GoalProvider initialOrgType="PRODUCT">

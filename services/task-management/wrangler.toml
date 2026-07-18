@@ -9,6 +9,20 @@ binding = "TASK_DB"
 database_name = "integratewise-tasks"
 database_id = ""
 
+# Service bindings for capability invocation + MCP pool fallback
+[[services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management"
+
+[[services]]
+binding = "MCP_POOL"
+service = "integratewise-mcp-pool"
+
+# Queue bindings — ops-dlq is shared across the platform
+[[queues.producers]]
+binding = "DLQ"
+queue = "ops-dlq"
+
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 

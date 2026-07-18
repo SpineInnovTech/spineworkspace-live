@@ -6,7 +6,7 @@
  */
 
 import type { Registry } from "./registry";
-import type { InvocationRequest, InvocationResult } from "./types";
+import type { InvocationRequest, InvocationResult, CapabilityResolution } from "./types";
 
 export class InvocationRouter {
   private registry: Registry;
@@ -19,11 +19,10 @@ export class InvocationRouter {
    * Invoke a capability on the target MCP.
    *
    * Resolution:
-   * 1. Look up the capability in the registry
-   * 2. Resolve version constraint
-   * 3. Get the service binding name
-   * 4. POST to the target MCP's /invoke endpoint
-   * 5. Return the result
+   * 1. Enforce tenant/client/org governance via registry
+   * 2. Resolve the capability to a target binding
+   * 3. POST to the target MCP's /invoke endpoint
+   * 4. Return the result
    */
   async invoke(
     request: InvocationRequest,
@@ -32,21 +31,21 @@ export class InvocationRouter {
     const start = performance.now();
 
     try {
-      // 1. Resolve capability
-      const resolution = this.registry.resolve({
-        capability: request.capability,
-        version: request.version,
-      });
+      // 1. Governance enforcement
+      const resolutionOrError = this.registry.resolveWithGovernance(
+        { capability: request.capability, version: request.version },
+        request.context
+      );
 
-      if (!resolution) {
+      if ("status" in resolutionOrError && resolutionOrError.status === "error") {
         return {
           status: "error",
-          error: `Capability "${request.capability}"${request.version ? ` (v${request.version})` : ""} not found in pool`,
+          error: resolutionOrError.error,
           durationMs: Math.round(performance.now() - start),
         };
       }
 
-      // 2. Get the binding
+      const resolution = resolutionOrError as CapabilityResolution;
       const target = bindingResolver(resolution.targetBinding);
       if (!target) {
         return {
@@ -56,7 +55,7 @@ export class InvocationRouter {
         };
       }
 
-      // 3. POST to the MCP's invoke handler
+      // 2. POST to the MCP's invoke handler
       const response = await target.fetch(
         new Request("http://mcp/invoke", {
           method: "POST",
@@ -69,7 +68,7 @@ export class InvocationRouter {
         })
       );
 
-      // 4. Parse response
+      // 3. Parse response
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         return {

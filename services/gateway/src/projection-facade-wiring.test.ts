@@ -159,7 +159,7 @@ describe("ProjectionEngine", () => {
 
     expect(projected.data.greeting).toBe("Good morning");
     expect(projected.data.topPriorities).toBeDefined();
-    expect(projected.data.approvals).toBeDefined();
+    expect(projected.data.pendingApprovals).toBeDefined();
   });
 
   it("should hide approvals from viewers", async () => {

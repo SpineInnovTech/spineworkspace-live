@@ -71,37 +71,28 @@ describe("ADK Middleware", () => {
     let mockEnv: any;
 
     beforeEach(() => {
+      // Canonical ADK resolver contract: resolve({capability, arguments,
+      // context}) → { resolved, target } where target names the executing
+      // service. MCP-owned targets route through the MCP connector.
       mockResolver = {
-        resolve: async (id: string) => {
-          const capabilities: Record<string, Capability> = {
+        resolve: async ({ capability }: { capability: string }) => {
+          const targets: Record<string, unknown> = {
             "salesforce:read-accounts": {
-              id: "salesforce:read-accounts",
-              name: "Read Accounts",
-              description: "Fetch accounts from Salesforce",
-              ownerService: "salesforce",
-              inputSchema: { limit: "number" },
-              outputSchema: { accounts: "array" },
-              tags: ["crm", "read"],
-              runtime: "adk",
-              requiresApproval: false,
-              version: "1.0.0",
-              availableSince: Date.now(),
+              resolved: true,
+              target: { type: "SERVICE_BINDING", target: "intelligence", strategy: "direct" },
             },
             "slack:send-message": {
-              id: "slack:send-message",
-              name: "Send Message",
-              description: "Send message to Slack",
-              ownerService: "slack",
-              inputSchema: { channel: "string", message: "string" },
-              outputSchema: { success: "boolean" },
-              tags: ["messaging"],
-              runtime: "mcp",
-              requiresApproval: false,
-              version: "1.0.0",
-              availableSince: Date.now(),
+              resolved: true,
+              target: { type: "SERVICE_BINDING", target: "mcp-connector", strategy: "direct" },
             },
           };
-          return capabilities[id];
+          return (
+            targets[capability] || {
+              resolved: false,
+              error: "CAPABILITY_NOT_FOUND",
+              message: `Capability '${capability}' is not supported.`,
+            }
+          );
         },
       };
 
@@ -277,18 +268,9 @@ describe("ADK Middleware", () => {
 
     it("should handle service fetch errors", async () => {
       const mockResolver = {
-        resolve: async (id: string) => ({
-          id,
-          runtime: "adk",
-          ownerService: "test",
-          name: "Test",
-          description: "Test",
-          inputSchema: {},
-          outputSchema: {},
-          tags: [],
-          requiresApproval: false,
-          version: "1.0.0",
-          availableSince: Date.now(),
+        resolve: async () => ({
+          resolved: true,
+          target: { type: "SERVICE_BINDING", target: "intelligence", strategy: "direct" },
         }),
       };
 

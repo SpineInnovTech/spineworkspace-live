@@ -12,6 +12,7 @@ import type {
   PoolEntryStatus,
   CapabilityQuery,
   CapabilityResolution,
+  InvocationContext,
 } from "./types";
 
 export class Registry {
@@ -126,6 +127,62 @@ export class Registry {
     }
 
     return null;
+  }
+
+  /**
+   * Resolve a capability with tenant/client/org governance enforcement.
+   *
+   * Applies constraints in order:
+   * 1. Plane compatibility
+   * 2. Cross-tenant invocation rules
+   * 3. Machine/client invocation rules
+   */
+  resolveWithGovernance(
+    query: CapabilityQuery,
+    context: InvocationContext
+  ): CapabilityResolution | { status: "error"; error: string } {
+    const resolution = this.resolve(query);
+    if (!resolution) {
+      return {
+        status: "error",
+        error: `Capability "${query.capability}"${query.version ? ` (v${query.version})` : ""} not found in pool`,
+      };
+    }
+
+    const capability = resolution.declaration;
+    const service = resolution.service;
+    const capabilityPlane = capability.plane || service.description?.includes("AI") || service.description?.includes("reasoning") || service.description?.includes("search") ? "cognitive" : "operational";
+
+    // 1. Plane compatibility
+    if (context.plane && context.plane !== capabilityPlane) {
+      return {
+        status: "error",
+        error: `Plane mismatch: request is "${context.plane}", but capability "${query.capability}" is "${capabilityPlane}"`,
+      };
+    }
+
+    // 2. Cross-tenant constraints
+    const isCrossTenant =
+      typeof context.targetTenantId === "string" &&
+      context.targetTenantId.length > 0 &&
+      context.targetTenantId !== context.tenantId;
+
+    if (isCrossTenant && !capability.crossTenant) {
+      return {
+        status: "error",
+        error: `Cross-tenant invocation is not allowed for capability "${query.capability}"`,
+      };
+    }
+
+    // 3. Machine/client constraints
+    if (context.isMachineClient && !capability.machineClient) {
+      return {
+        status: "error",
+        error: `Machine/client invocation is not allowed for capability "${query.capability}"`,
+      };
+    }
+
+    return resolution;
   }
 
   /**

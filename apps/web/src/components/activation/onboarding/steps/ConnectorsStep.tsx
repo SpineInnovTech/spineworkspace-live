@@ -146,6 +146,8 @@ const CONNECTOR_LOGOS: Record<string, { slug: string; color?: string }> = {
 
   // AI
   openai: { slug: "openai", color: "412991" },
+  anthropic: { slug: "anthropic", color: "D4A537" },
+  perplexity: { slug: "perplexity", color: "2E77D0" },
   cohere: { slug: "cohere", color: "323539" },
 
   // Fallbacks & aliases
@@ -359,14 +361,14 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
         try {
           const data = await apiFetch<{ connectors: CatalogConnector[] }>(
             "/api/v1/workspace/connectors",
-            {},
+            { skipAuth: true },
             "ConnectorsStep"
           );
           loaded = data.connectors || [];
         } catch {
           const fallbackData = await apiFetch<{ connectors: CatalogConnector[] }>(
             "/api/v1/connectors/catalog",
-            {},
+            { skipAuth: true },
             "ConnectorsStep-Fallback"
           );
           loaded = fallbackData.connectors || [];

@@ -46,7 +46,7 @@ describe("Security Hardening", () => {
       expect(result.valid).toBe(false);
     });
 
-    it("should use middleware factory", () => {
+    it("should use middleware factory", async () => {
       const middleware = MCPJWTValidator.createMiddleware();
 
       const requestWithAuth = new Request("http://localhost/api/test", {
@@ -54,7 +54,7 @@ describe("Security Hardening", () => {
       });
 
       // Non-MCP request should pass through
-      const result = middleware(requestWithAuth);
+      const result = await middleware(requestWithAuth);
       expect(result).toBeNull();
     });
   });
@@ -227,9 +227,9 @@ describe("Security Hardening", () => {
       let loggedValue: any;
 
       const mockLogs = {
-        put: async (..._args: any[]) => {
-          const value = typeof _args[1] === "string" ? _args[1] : "{}";
-          loggedValue = JSON.parse(_args[1] ?? "{}");
+        put: async (key: string, value: string) => {
+          loggedKey = key;
+          loggedValue = JSON.parse(value ?? "{}");
         },
       } as any;
 
