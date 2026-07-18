@@ -62,8 +62,9 @@ exists in the account (Cloudflare → Workers & Pages). Landing uses `integratew
 
 ## Verify (after the fixes)
 
-1. **Frontend preview deploy** — push to a `feat/**` branch or run _Deploy Frontend — Preview Only_.
-   Expect a `*.integratewise.pages.dev` preview URL in the run summary. (Prod promotion stays manual.)
+1. **Frontend preview deploy** — push to a `feat/**` or `staging` branch, or run _Deploy Frontend_
+   manually. Expect a `*.integratewise.pages.dev` preview URL in the run summary. Pushes to `main`
+   deploy straight to `app.integratewise.ai` instead (see below).
 2. **Live Verification becomes real** — set the GitHub secret **`PLAYWRIGHT_BASE_URL`** to the preview
    (or `app.integratewise.ai`) and run _Live Verification → e2e_. The CS-persona projection guard then
    runs against a real deployed app instead of a bare dev server.
@@ -71,10 +72,13 @@ exists in the account (Cloudflare → Workers & Pages). Landing uses `integratew
 
 ---
 
-## What is NOT automated (by design)
+## Production deploys
 
-- **Production promotion** to `app.integratewise.ai` is **manual** by Nirmal via the Cloudflare
-  dashboard (workflows deploy preview-only; HARD RULE 3 — preview first, then promote).
+- Pushes to `main` (touching `apps/web/**`, `packages/**`, or `pnpm-lock.yaml`) deploy straight to
+  `app.integratewise.ai` — `deploy-frontend.yml` and `deploy-cloudflare.yml` both target
+  `--branch=main` (Cloudflare Pages' production branch) automatically, no manual dashboard step.
+  Every other branch (`staging`, `feat/**`, `fix/**`) and manual dispatch still deploy to a preview
+  URL only.
 - **Local wrangler:** `unset CLOUDFLARE_API_TOKEN` before any local `wrangler` command so the
   OAuth session (connect@integratewise.ai) is used (AGENTS.md). CI uses the token instead.
 
