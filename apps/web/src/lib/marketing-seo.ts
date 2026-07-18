@@ -19,7 +19,9 @@ export interface MarketingMeta {
 export function applyMarketingMeta(meta: MarketingMeta): void {
   if (typeof document === "undefined") return;
 
-  document.title = `${meta.title} | IntegrateWise`;
+  // Pages may already carry the brand suffix; never double it.
+  const title = meta.title.includes("IntegrateWise") ? meta.title : `${meta.title} | IntegrateWise`;
+  document.title = title;
 
   const desc = document.querySelector('meta[name="description"]');
   if (desc instanceof HTMLMetaElement) desc.setAttribute("content", meta.description);
@@ -44,7 +46,7 @@ export function applyMarketingMeta(meta: MarketingMeta): void {
     keywords.setAttribute("content", meta.keywords.join(", "));
   }
 
-  setMeta("property", "og:title", `${meta.title} | IntegrateWise`);
+  setMeta("property", "og:title", title);
   setMeta("property", "og:description", meta.description);
   setMeta("property", "og:type", "website");
   if (meta.canonical) setMeta("property", "og:url", meta.canonical);
@@ -54,7 +56,7 @@ export function applyMarketingMeta(meta: MarketingMeta): void {
   }
 
   setMeta("name", "twitter:card", "summary_large_image");
-  setMeta("name", "twitter:title", `${meta.title} | IntegrateWise`);
+  setMeta("name", "twitter:title", title);
   setMeta("name", "twitter:description", meta.description);
 }
 
