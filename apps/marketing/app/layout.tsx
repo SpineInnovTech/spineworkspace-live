@@ -1,11 +1,19 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import localFont from "next/font/local"
 import "./globals.css"
 
 import { FirebaseAnalytics } from "@/components/firebase-analytics"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
+// Self-hosted (not next/font/google) so the build never depends on a live
+// fetch to Google's font CDN — that fetch was observed to fail under
+// concurrent build load, breaking CI non-deterministically.
+const inter = localFont({
+  src: "./fonts/inter-latin-variable.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://integratewise.ai"),

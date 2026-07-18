@@ -33,50 +33,104 @@ const heroFade = (delay = 0) => ({
   transition: { type: "spring", damping: 16, mass: 1, stiffness: 52, delay },
 });
 
+const HERO_LEFT_ENTITIES = [
+  { name: "Acme Corp", system: "Salesforce", confidence: 94 },
+  { name: "Acme Inc.", system: "Stripe", confidence: 87 },
+  { name: "ACME Corporation", system: "Zendesk", confidence: 72 },
+];
+
+const HERO_RIGHT_RESOLVED = [
+  { name: "Acme Corp", status: "Matched", color: "text-emerald-400" },
+  { name: "Globex Ltd", status: "Review", color: "text-amber-400" },
+  { name: "Initech", status: "Matched", color: "text-emerald-400" },
+];
+
+function HeroEntityNode({
+  nodeRef,
+  entity,
+  delay,
+}: {
+  nodeRef: React.RefObject<HTMLDivElement>;
+  entity: { name: string; system: string; confidence: number };
+  delay: number;
+}) {
+  return (
+    <motion.div
+      {...heroFade(delay)}
+      ref={nodeRef}
+      className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm"
+    >
+      <div className="text-[13px] font-semibold text-white">{entity.name}</div>
+      <div className="mt-1 flex items-center gap-2">
+        <span className="text-[11px] text-white/40">{entity.system}</span>
+        <span className="ml-auto text-[11px] font-bold text-primary">{entity.confidence}%</span>
+      </div>
+    </motion.div>
+  );
+}
+
+function HeroResolvedNode({
+  nodeRef,
+  resolved,
+  delay,
+}: {
+  nodeRef: React.RefObject<HTMLDivElement>;
+  resolved: { name: string; status: string; color: string };
+  delay: number;
+}) {
+  return (
+    <motion.div
+      {...heroFade(delay)}
+      ref={nodeRef}
+      className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm"
+    >
+      <div className="text-[13px] font-semibold text-white">{resolved.name}</div>
+      <div className={`mt-1 text-[11px] font-bold ${resolved.color}`}>{resolved.status}</div>
+    </motion.div>
+  );
+}
+
+function HeroBeam({
+  containerRef,
+  nodeRef,
+  centerRef,
+  curvature,
+  reverse,
+}: {
+  containerRef: React.RefObject<HTMLDivElement>;
+  nodeRef: React.RefObject<HTMLDivElement>;
+  centerRef: React.RefObject<HTMLDivElement>;
+  curvature: number;
+  reverse?: boolean;
+}) {
+  return (
+    <AnimatedBeam
+      containerRef={containerRef}
+      fromRef={nodeRef}
+      toRef={centerRef}
+      curvature={curvature}
+      reverse={reverse}
+    />
+  );
+}
+
 function HeroMatchVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const centerRef = useRef<HTMLDivElement>(null);
-  const leftRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
-  const rightRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
-
-  const leftEntities = [
-    { name: "Acme Corp", system: "Salesforce", confidence: 94 },
-    { name: "Acme Inc.", system: "Stripe", confidence: 87 },
-    { name: "ACME Corporation", system: "Zendesk", confidence: 72 },
-  ];
-
-  const rightResolved = [
-    { name: "Acme Corp", status: "Matched", color: "text-emerald-400" },
-    { name: "Globex Ltd", status: "Review", color: "text-amber-400" },
-    { name: "Initech", status: "Matched", color: "text-emerald-400" },
-  ];
+  const leftRef0 = useRef<HTMLDivElement>(null);
+  const leftRef1 = useRef<HTMLDivElement>(null);
+  const leftRef2 = useRef<HTMLDivElement>(null);
+  const rightRef0 = useRef<HTMLDivElement>(null);
+  const rightRef1 = useRef<HTMLDivElement>(null);
+  const rightRef2 = useRef<HTMLDivElement>(null);
 
   return (
     <div ref={containerRef} className="relative w-full max-w-[420px]">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-3">
-          {leftEntities.map((e, i) => (
-            <motion.div
-              key={e.name}
-              {...heroFade(0.8 + i * 0.15)}
-              ref={leftRefs[i]}
-              className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm"
-            >
-              <div className="text-[13px] font-semibold text-white">{e.name}</div>
-              <div className="mt-1 flex items-center gap-2">
-                <span className="text-[11px] text-white/40">{e.system}</span>
-                <span className="ml-auto text-[11px] font-bold text-primary">{e.confidence}%</span>
-              </div>
-            </motion.div>
-          ))}
+          <HeroEntityNode nodeRef={leftRef0} entity={HERO_LEFT_ENTITIES[0]} delay={0.8} />
+          <HeroEntityNode nodeRef={leftRef1} entity={HERO_LEFT_ENTITIES[1]} delay={0.95} />
+          <HeroEntityNode nodeRef={leftRef2} entity={HERO_LEFT_ENTITIES[2]} delay={1.1} />
         </div>
 
         <div ref={centerRef} className="mt-8 flex flex-col items-center gap-1.5">
@@ -93,39 +147,18 @@ function HeroMatchVisual() {
         </div>
 
         <div className="flex flex-col gap-3">
-          {rightResolved.map((e, i) => (
-            <motion.div
-              key={e.name}
-              {...heroFade(1.0 + i * 0.15)}
-              ref={rightRefs[i]}
-              className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm"
-            >
-              <div className="text-[13px] font-semibold text-white">{e.name}</div>
-              <div className={`mt-1 text-[11px] font-bold ${e.color}`}>{e.status}</div>
-            </motion.div>
-          ))}
+          <HeroResolvedNode nodeRef={rightRef0} resolved={HERO_RIGHT_RESOLVED[0]} delay={1.0} />
+          <HeroResolvedNode nodeRef={rightRef1} resolved={HERO_RIGHT_RESOLVED[1]} delay={1.15} />
+          <HeroResolvedNode nodeRef={rightRef2} resolved={HERO_RIGHT_RESOLVED[2]} delay={1.3} />
         </div>
       </div>
 
-      {leftRefs.map((ref, i) => (
-        <AnimatedBeam
-          key={`l-${i}`}
-          containerRef={containerRef}
-          fromRef={ref}
-          toRef={centerRef}
-          curvature={15 * (i % 2 === 0 ? 1 : -1)}
-        />
-      ))}
-      {rightRefs.map((ref, i) => (
-        <AnimatedBeam
-          key={`r-${i}`}
-          containerRef={containerRef}
-          fromRef={ref}
-          toRef={centerRef}
-          curvature={15 * (i % 2 === 0 ? -1 : 1)}
-          reverse
-        />
-      ))}
+      <HeroBeam containerRef={containerRef} nodeRef={leftRef0} centerRef={centerRef} curvature={15} />
+      <HeroBeam containerRef={containerRef} nodeRef={leftRef1} centerRef={centerRef} curvature={-15} />
+      <HeroBeam containerRef={containerRef} nodeRef={leftRef2} centerRef={centerRef} curvature={15} />
+      <HeroBeam containerRef={containerRef} nodeRef={rightRef0} centerRef={centerRef} curvature={-15} reverse />
+      <HeroBeam containerRef={containerRef} nodeRef={rightRef1} centerRef={centerRef} curvature={15} reverse />
+      <HeroBeam containerRef={containerRef} nodeRef={rightRef2} centerRef={centerRef} curvature={-15} reverse />
     </div>
   );
 }

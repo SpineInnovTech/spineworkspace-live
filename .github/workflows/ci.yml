@@ -8,11 +8,12 @@ name: CI — Build & Validate
 #   - Deprecated services (act, normalizer, think, govern, store, loader, agents) and
 #     integration-tests (need deployed infra) are excluded here and run in
 #     live-verification.yml.
-#   - @integratewise/marketing and @integratewise/portfolio (ported reference Next.js
-#     apps, not yet wired to any deploy pipeline) are excluded from typecheck/lint/build:
-#     marketing has pre-existing lint errors (react-hooks/refs, set-state-in-effect) and
-#     portfolio's build fails on a framer-motion/motion-dom version mismatch. Neither is
-#     caused by app changes elsewhere in the monorepo; fix or wire up separately.
+#   - @integratewise/marketing is the canonical marketing site for integratewise.ai
+#     (wired to its own vercel.json) and is included in the blocking gate below.
+#   - @integratewise/portfolio (a ported reference Next.js app, not yet wired to any
+#     deploy pipeline) is still excluded from typecheck/lint/build: its build fails on a
+#     framer-motion/motion-dom version mismatch unrelated to app changes elsewhere in the
+#     monorepo; fix or wire up separately.
 
 on:
   pull_request:
@@ -54,19 +55,16 @@ jobs:
       - name: Typecheck
         run: |
           pnpm exec turbo typecheck \
-            --filter='!@integratewise/marketing' \
             --filter='!@integratewise/portfolio'
 
       - name: Lint
         run: |
           pnpm exec turbo lint \
-            --filter='!@integratewise/marketing' \
             --filter='!@integratewise/portfolio'
 
       - name: Build all
         run: |
           pnpm exec turbo build \
-            --filter='!@integratewise/marketing' \
             --filter='!@integratewise/portfolio'
         env:
           VITE_SUPABASE_URL: https://placeholder.supabase.co
