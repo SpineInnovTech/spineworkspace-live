@@ -8,31 +8,43 @@ export const meta = {
   canonical: "https://integratewise.ai/docs",
 };
 
-const rootDocs = import.meta.glob("/docs/**/*.md", { eager: true, query: "?url", import: "default" }) as Record<string, { default?: string }>;
+// Only the curated developer/partner docs set is published; the wider repo
+// docs tree (internal, IP, sales) must never reach the marketing bundle.
+const siteDocs = import.meta.glob("../../../../../docs/site/content/**/*.md", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+}) as Record<string, string>;
 
 type DocEntry = {
   slug: string;
   title: string;
   path: string;
+  content: string;
 };
 
-const entries: DocEntry[] = Object.entries(rootDocs)
-  .map(([path, mod]) => {
-    const filePath = path.replace(/^\/docs\//, "");
-    const slug = filePath.replace(/\/index\.md$/, "").replace(/\.md$/, "");
-    const title = filePath.split("/").pop()!.replace(/\.md$/, "").replace(/-/g, " ");
-    return { slug, title, path: `/docs/${slug}` };
+function titleFrom(content: string, fallback: string): string {
+  const heading = content.match(/^#\s+(.+)$/m);
+  return heading ? heading[1].trim() : fallback;
+}
+
+const entries: DocEntry[] = Object.entries(siteDocs)
+  .map(([path, content]) => {
+    const fileName = path.split("/").pop()!.replace(/\.md$/, "");
+    const slug = fileName.toLowerCase();
+    const fallbackTitle = fileName.replace(/^\d+-/, "").replace(/-/g, " ");
+    return {
+      slug,
+      title: titleFrom(content, fallbackTitle),
+      path: `/docs/${slug}`,
+      content,
+    };
   })
   .filter((entry) => entry.slug && !entry.slug.startsWith("."))
-  .sort((a, b) => a.title.localeCompare(b.title));
+  .sort((a, b) => a.slug.localeCompare(b.slug));
 
-function getDoc(slug: string): { title: string; content: string } | null {
-  const found = rootDocs[`/docs/${slug}.md`] || rootDocs[`/docs/${slug}/index.md`];
-  if (!found?.default) return null;
-  const title = slug.replace(/-/g, " ");
-  const content = found.default;
-  if (!content) return null;
-  return { title, content };
+function getDoc(slug: string): DocEntry | null {
+  return entries.find((entry) => entry.slug === slug.toLowerCase()) || null;
 }
 
 export default function DocsPage({ slug }: { slug?: string }) {
@@ -40,7 +52,7 @@ export default function DocsPage({ slug }: { slug?: string }) {
 
   if (active) {
     return (
-      <MarketingShell meta={{ ...meta, canonical: `https://integratewise.ai/docs/${slug}` }}>
+      <MarketingShell meta={{ ...meta, canonical: `https://integratewise.ai/docs/${active.slug}` }}>
         <div className="min-h-screen bg-background">
           <div className="mx-auto max-w-6xl px-6 py-20">
             <div className="mb-10">
@@ -49,7 +61,6 @@ export default function DocsPage({ slug }: { slug?: string }) {
               </a>
             </div>
             <article className="prose prose-slate max-w-3xl">
-              <h1>{active.title}</h1>
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{active.content}</ReactMarkdown>
             </article>
           </div>

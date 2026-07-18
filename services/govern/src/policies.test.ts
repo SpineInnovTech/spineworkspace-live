@@ -91,6 +91,15 @@ describe("Governance", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockNeon.mockReturnValue(mockSql);
+    // mockReset (vitest.config.ts) wipes factory implementations, so the D1
+    // statement chain must be re-established for every test.
+    mockEnv.D1.prepare.mockImplementation(() => ({
+      bind: vi.fn(() => ({
+        run: vi.fn(() => Promise.resolve({ success: true })),
+        first: vi.fn(() => Promise.resolve(null)),
+        all: vi.fn(() => Promise.resolve({ results: [] })),
+      })),
+    }));
   });
 
   afterEach(() => {

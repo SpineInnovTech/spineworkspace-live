@@ -48,20 +48,23 @@ export interface ProjectedData {
  */
 export class ProjectionFacadeResolver {
   private facades = {
+    // Access is projected, not denied: every role sees the facade, and the
+    // transform reduces content by role (non-owners get critical alerts only).
     executive_dashboard: {
       label: "Executive Dashboard",
       sources: ["entity_360", "account_health", "renewal_forecast"],
-      roleGated: ["owner", "admin"],
+      roleGated: ["owner", "admin", "manager", "member", "viewer"],
     },
     twin_interface: {
       label: "Twin Interface",
       sources: ["entity_360", "mcp_console"],
       roleGated: ["owner", "admin", "manager"],
     },
+    // Viewers get the briefing with approvals projected away, not a denial.
     morning_context: {
       label: "Morning Context",
       sources: ["inbox", "account_health", "renewal_forecast"],
-      roleGated: ["owner", "admin", "manager", "member"],
+      roleGated: ["owner", "admin", "manager", "member", "viewer"],
     },
     entity_360: {
       label: "Entity 360",

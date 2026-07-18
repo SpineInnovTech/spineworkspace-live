@@ -15,7 +15,7 @@
  */
 
 import React from "react";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, useParams } from "react-router";
 
 import { ErrorBoundary } from "@/components/core/error-boundary";
 import { MODULE_ROUTES } from "@/lib/router-config";
@@ -43,6 +43,12 @@ const DevelopersPage = React.lazy(() => import("@/pages/marketing/DevelopersPage
 const ResourcesPage = React.lazy(() => import("@/pages/marketing/ResourcesPage"));
 const AboutPage = React.lazy(() => import("@/pages/marketing/AboutPage"));
 const ContactPage = React.lazy(() => import("@/pages/marketing/ContactPage"));
+const DocsPage = React.lazy(() => import("@/pages/marketing/DocsPage"));
+
+function DocsSlugPage() {
+  const { slug } = useParams<{ slug: string }>();
+  return <DocsPage slug={slug} />;
+}
 
 const NotFound = () => (
   <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
@@ -96,6 +102,8 @@ export function createAppRouter() {
     { path: "/solutions", element: <ErrorBoundary>{workspaceSuspense(<SolutionsPage />)}</ErrorBoundary> },
     { path: "/pricing", element: <ErrorBoundary>{workspaceSuspense(<PricingPage />)}</ErrorBoundary> },
     { path: "/blog", element: <ErrorBoundary>{workspaceSuspense(<BlogPage />)}</ErrorBoundary> },
+    { path: "/docs", element: <ErrorBoundary>{workspaceSuspense(<DocsPage />)}</ErrorBoundary> },
+    { path: "/docs/:slug", element: <ErrorBoundary>{workspaceSuspense(<DocsSlugPage />)}</ErrorBoundary> },
     { path: "/developers", element: <ErrorBoundary>{workspaceSuspense(<DevelopersPage />)}</ErrorBoundary> },
     { path: "/resources", element: <ErrorBoundary>{workspaceSuspense(<ResourcesPage />)}</ErrorBoundary> },
     { path: "/about", element: <ErrorBoundary>{workspaceSuspense(<AboutPage />)}</ErrorBoundary> },
