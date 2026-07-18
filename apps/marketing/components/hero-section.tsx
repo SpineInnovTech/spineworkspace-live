@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { ArrowRight } from "lucide-react";
+import { useHasMounted } from "@/hooks/use-has-mounted";
 
 const TOOLS = [
   { name: "Salesforce", logo: "/logos/salesforce.svg" },
@@ -99,20 +100,12 @@ function DataPulse({ fromAngle, radius, delay }: { fromAngle: number; radius: nu
 }
 
 export function HeroSection() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHasMounted();
   const prefersReducedMotion = useReducedMotion();
   const [phase, setPhase] = useState<"chaos" | "reveal">("chaos");
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setPhase("reveal");
-      return;
-    }
-    const timer = setTimeout(() => setPhase("reveal"), 1800);
+    const timer = setTimeout(() => setPhase("reveal"), prefersReducedMotion ? 0 : 1800);
     return () => clearTimeout(timer);
   }, [prefersReducedMotion]);
 
@@ -127,11 +120,9 @@ export function HeroSection() {
   }, [phase]);
 
   const toolsPerRing = useMemo(() => {
-    let idx = 0;
-    return RING_CONFIG.map((ring) => {
-      const tools = TOOLS.slice(idx, idx + ring.count);
-      idx += ring.count;
-      return tools;
+    return RING_CONFIG.map((ring, ringIndex) => {
+      const start = RING_CONFIG.slice(0, ringIndex).reduce((sum, r) => sum + r.count, 0);
+      return TOOLS.slice(start, start + ring.count);
     });
   }, []);
 

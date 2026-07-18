@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -27,9 +27,11 @@ function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNo
 
 export function LeadForm({ defaultIntent = "contact" }: { defaultIntent?: LeadIntent }) {
   const [intent, setIntent] = useState<LeadIntent>(defaultIntent)
-  useEffect(() => {
+  const [prevDefaultIntent, setPrevDefaultIntent] = useState(defaultIntent)
+  if (defaultIntent !== prevDefaultIntent) {
+    setPrevDefaultIntent(defaultIntent)
     setIntent(defaultIntent)
-  }, [defaultIntent])
+  }
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [company, setCompany] = useState("")

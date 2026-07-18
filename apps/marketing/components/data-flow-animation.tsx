@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { SpineLogo } from "@/components/spine-logo";
+import { useHasMounted } from "@/hooks/use-has-mounted";
 
 /* ─── Source tools (left side) ─── */
 const SOURCES = [
@@ -27,12 +28,8 @@ const OUTPUTS = [
 ];
 
 export function DataFlowAnimation() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHasMounted();
   const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   return (
     <div

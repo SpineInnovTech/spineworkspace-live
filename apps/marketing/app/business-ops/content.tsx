@@ -226,34 +226,71 @@ function HeroBusinessOpsVisual() {
    STICKY SCROLL VISUALS
    ═══════════════════════════════════════════════════════════ */
 
+const OPS_CONNECT_LEFT_TOOLS = [
+  { src: "/logos/salesforce.svg", alt: "Salesforce" },
+  { src: "/logos/stripe.svg", alt: "Stripe" },
+  { src: "/logos/jira.svg", alt: "Jira" },
+  { src: "/logos/quickbooks.svg", alt: "QuickBooks" },
+];
+const OPS_CONNECT_RIGHT_TOOLS = [
+  { src: "/logos/hubspot.svg", alt: "HubSpot" },
+  { src: "/logos/slack.svg", alt: "Slack" },
+  { src: "/logos/asana.svg", alt: "Asana" },
+  { src: "/logos/gmail.svg", alt: "Gmail" },
+];
+
+function OpsToolNode({
+  nodeRef,
+  tool,
+}: {
+  nodeRef: React.RefObject<HTMLDivElement>;
+  tool: { src: string; alt: string };
+}) {
+  return (
+    <div
+      ref={nodeRef}
+      className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/50 bg-white shadow-sm"
+    >
+      <Image src={tool.src} alt={tool.alt} width={22} height={22} />
+    </div>
+  );
+}
+
+function OpsToolBeam({
+  containerRef,
+  nodeRef,
+  centerRef,
+  curvature,
+  reverse,
+}: {
+  containerRef: React.RefObject<HTMLDivElement>;
+  nodeRef: React.RefObject<HTMLDivElement>;
+  centerRef: React.RefObject<HTMLDivElement>;
+  curvature: number;
+  reverse?: boolean;
+}) {
+  return (
+    <AnimatedBeam
+      containerRef={containerRef}
+      fromRef={nodeRef}
+      toRef={centerRef}
+      curvature={curvature}
+      reverse={reverse}
+    />
+  );
+}
+
 function OpsConnectVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const centerRef = useRef<HTMLDivElement>(null);
-  const leftRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
-  const rightRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
-
-  const left = [
-    { src: "/logos/salesforce.svg", alt: "Salesforce" },
-    { src: "/logos/stripe.svg", alt: "Stripe" },
-    { src: "/logos/jira.svg", alt: "Jira" },
-    { src: "/logos/quickbooks.svg", alt: "QuickBooks" },
-  ];
-  const right = [
-    { src: "/logos/hubspot.svg", alt: "HubSpot" },
-    { src: "/logos/slack.svg", alt: "Slack" },
-    { src: "/logos/asana.svg", alt: "Asana" },
-    { src: "/logos/gmail.svg", alt: "Gmail" },
-  ];
+  const leftRef0 = useRef<HTMLDivElement>(null);
+  const leftRef1 = useRef<HTMLDivElement>(null);
+  const leftRef2 = useRef<HTMLDivElement>(null);
+  const leftRef3 = useRef<HTMLDivElement>(null);
+  const rightRef0 = useRef<HTMLDivElement>(null);
+  const rightRef1 = useRef<HTMLDivElement>(null);
+  const rightRef2 = useRef<HTMLDivElement>(null);
+  const rightRef3 = useRef<HTMLDivElement>(null);
 
   return (
     <div
@@ -261,15 +298,10 @@ function OpsConnectVisual() {
       className="relative flex h-[340px] w-full max-w-[440px] items-center justify-between px-4"
     >
       <div className="flex flex-col gap-6">
-        {left.map((t, i) => (
-          <div
-            key={t.alt}
-            ref={leftRefs[i]}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/50 bg-white shadow-sm"
-          >
-            <Image src={t.src} alt={t.alt} width={22} height={22} />
-          </div>
-        ))}
+        <OpsToolNode nodeRef={leftRef0} tool={OPS_CONNECT_LEFT_TOOLS[0]} />
+        <OpsToolNode nodeRef={leftRef1} tool={OPS_CONNECT_LEFT_TOOLS[1]} />
+        <OpsToolNode nodeRef={leftRef2} tool={OPS_CONNECT_LEFT_TOOLS[2]} />
+        <OpsToolNode nodeRef={leftRef3} tool={OPS_CONNECT_LEFT_TOOLS[3]} />
       </div>
       <div ref={centerRef} className="flex flex-col items-center gap-1.5">
         <div
@@ -289,35 +321,19 @@ function OpsConnectVisual() {
         </span>
       </div>
       <div className="flex flex-col gap-6">
-        {right.map((t, i) => (
-          <div
-            key={t.alt}
-            ref={rightRefs[i]}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/50 bg-white shadow-sm"
-          >
-            <Image src={t.src} alt={t.alt} width={22} height={22} />
-          </div>
-        ))}
+        <OpsToolNode nodeRef={rightRef0} tool={OPS_CONNECT_RIGHT_TOOLS[0]} />
+        <OpsToolNode nodeRef={rightRef1} tool={OPS_CONNECT_RIGHT_TOOLS[1]} />
+        <OpsToolNode nodeRef={rightRef2} tool={OPS_CONNECT_RIGHT_TOOLS[2]} />
+        <OpsToolNode nodeRef={rightRef3} tool={OPS_CONNECT_RIGHT_TOOLS[3]} />
       </div>
-      {leftRefs.map((ref, i) => (
-        <AnimatedBeam
-          key={`l-${i}`}
-          containerRef={containerRef}
-          fromRef={ref}
-          toRef={centerRef}
-          curvature={20 * (i % 2 === 0 ? 1 : -1)}
-        />
-      ))}
-      {rightRefs.map((ref, i) => (
-        <AnimatedBeam
-          key={`r-${i}`}
-          containerRef={containerRef}
-          fromRef={ref}
-          toRef={centerRef}
-          curvature={20 * (i % 2 === 0 ? -1 : 1)}
-          reverse
-        />
-      ))}
+      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef0} centerRef={centerRef} curvature={20} />
+      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef1} centerRef={centerRef} curvature={-20} />
+      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef2} centerRef={centerRef} curvature={20} />
+      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef3} centerRef={centerRef} curvature={-20} />
+      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef0} centerRef={centerRef} curvature={-20} reverse />
+      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef1} centerRef={centerRef} curvature={20} reverse />
+      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef2} centerRef={centerRef} curvature={-20} reverse />
+      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef3} centerRef={centerRef} curvature={20} reverse />
     </div>
   );
 }
