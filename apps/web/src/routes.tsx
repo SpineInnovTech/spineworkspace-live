@@ -44,6 +44,8 @@ const ResourcesPage = React.lazy(() => import("@/pages/marketing/ResourcesPage")
 const AboutPage = React.lazy(() => import("@/pages/marketing/AboutPage"));
 const ContactPage = React.lazy(() => import("@/pages/marketing/ContactPage"));
 const DocsPage = React.lazy(() => import("@/pages/marketing/DocsPage"));
+const ChangelogPage = React.lazy(() => import("@/pages/marketing/ChangelogPage"));
+const PortfolioPage = React.lazy(() => import("@/pages/marketing/PortfolioPage"));
 
 function DocsSlugPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -104,6 +106,8 @@ export function createAppRouter() {
     { path: "/blog", element: <ErrorBoundary>{workspaceSuspense(<BlogPage />)}</ErrorBoundary> },
     { path: "/docs", element: <ErrorBoundary>{workspaceSuspense(<DocsPage />)}</ErrorBoundary> },
     { path: "/docs/:slug", element: <ErrorBoundary>{workspaceSuspense(<DocsSlugPage />)}</ErrorBoundary> },
+    { path: "/changelog", element: <ErrorBoundary>{workspaceSuspense(<ChangelogPage />)}</ErrorBoundary> },
+    { path: "/portfolio", element: <ErrorBoundary>{workspaceSuspense(<PortfolioPage />)}</ErrorBoundary> },
     { path: "/developers", element: <ErrorBoundary>{workspaceSuspense(<DevelopersPage />)}</ErrorBoundary> },
     { path: "/resources", element: <ErrorBoundary>{workspaceSuspense(<ResourcesPage />)}</ErrorBoundary> },
     { path: "/about", element: <ErrorBoundary>{workspaceSuspense(<AboutPage />)}</ErrorBoundary> },
