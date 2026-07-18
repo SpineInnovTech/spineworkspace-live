@@ -7,17 +7,17 @@
     "redirects": [
       {
         "source": "/docs",
-        "destination": "https://integratewise.ai/docs",
+        "destination": "https://app.integratewise.ai/docs",
         "type": 301
       },
       {
         "source": "/blog",
-        "destination": "https://integratewise.ai/blog",
+        "destination": "https://app.integratewise.ai/blog",
         "type": 301
       },
       {
         "source": "/changelog",
-        "destination": "https://integratewise.ai/changelog",
+        "destination": "https://app.integratewise.ai/changelog",
         "type": 301
       }
     ],
