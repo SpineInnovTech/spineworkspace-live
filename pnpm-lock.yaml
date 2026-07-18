@@ -185,6 +185,9 @@ importers:
       '@integratewise/types':
         specifier: workspace:*
         version: link:../../packages/types
+      '@integratewise/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@nangohq/frontend':
         specifier: ^0.70.7
         version: 0.70.9
@@ -349,10 +352,10 @@ importers:
         version: 1.1.2(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@playwright/test':
-        specifier: 1.58.2
+        specifier: ^1.58.2
         version: 1.58.2
       '@swc/helpers':
-        specifier: 0.5.17
+        specifier: ^0.5.17
         version: 0.5.17
       '@tailwindcss/vite':
         specifier: ^4.1.3
@@ -370,7 +373,7 @@ importers:
         specifier: ^3.10.2
         version: 3.11.0(@swc/helpers@0.5.17)(vite@6.4.1(@types/node@20.19.37)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.0))
       playwright:
-        specifier: 1.58.2
+        specifier: ^1.58.2
         version: 1.58.2
       tailwindcss:
         specifier: ^4.1.3
@@ -379,7 +382,7 @@ importers:
         specifier: ^5.5.0
         version: 5.9.3
       vite:
-        specifier: 6.4.1
+        specifier: ^6.4.1
         version: 6.4.1(@types/node@20.19.37)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.0)
 
   packages/accelerators:

@@ -53,15 +53,15 @@ export const PLATFORM_MODULES_REGISTRY: PlatformModule[] = [
     loader: () =>
       import("@/components/l1/admin/config-manager").then((m) => {
         const ConfigurationManagerWrapper = () => {
-          const sections: import("@/components/l1/admin/config-manager").ConfigSection[] = [
-            "providers",
-            "tenant",
-            "workspace",
-            "twin",
-            "memory",
-            "notifications",
-            "retention",
-          ];
+        const sections: import("@/components/l1/admin/config-manager").ConfigSection[] = [
+          "providers",
+          "tenant",
+          "workbench",
+          "twin",
+          "memory",
+          "notifications",
+          "retention",
+        ];
           return (
             <div className="h-full overflow-y-auto bg-background p-6">
               <m.ConfigurationManager

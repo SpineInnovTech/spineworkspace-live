@@ -20,6 +20,7 @@
     "@integratewise/core": "workspace:*",
     "@integratewise/rbac": "workspace:*",
     "@integratewise/types": "workspace:*",
+    "@integratewise/workbench-config": "workspace:*",
     "@nangohq/frontend": "^0.70.7",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-alert-dialog": "^1.1.6",
@@ -76,16 +77,16 @@
     "vaul": "^1.1.2"
   },
   "devDependencies": {
-    "@playwright/test": "1.58.2",
-    "@swc/helpers": "0.5.17",
+    "@playwright/test": "^1.58.2",
+    "@swc/helpers": "^0.5.17",
     "@tailwindcss/vite": "^4.1.3",
     "@types/node": "^20.10.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react-swc": "^3.10.2",
-    "playwright": "1.58.2",
+    "playwright": "^1.58.2",
     "tailwindcss": "^4.1.3",
     "typescript": "^5.5.0",
-    "vite": "6.4.1"
+    "vite": "^6.4.1"
   }
 }
