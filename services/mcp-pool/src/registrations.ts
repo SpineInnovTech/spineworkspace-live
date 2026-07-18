@@ -8,11 +8,13 @@
 import type { Pool } from "./pool";
 import type { MCPServiceManifest } from "./types";
 
-interface PreWiredRegistration {
+export interface PreWiredRegistration {
   /** The service binding name in wrangler.toml. */
   bindingName: string;
   /** The manifest describing this MCP's capabilities. */
   manifest: MCPServiceManifest;
+  /** Capability plane for governance/routing. */
+  plane?: "operational" | "cognitive";
 }
 
 /**
