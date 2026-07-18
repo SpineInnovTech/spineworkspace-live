@@ -1,23 +1,13 @@
 /**
  * IntegrateWise Connector (Consolidated Router) - Test Suite
  *
- * Tests for health check and route dispatching to
- * LOADER, MCP, and STORE service bindings.
+ * Tests for health check and route dispatching to the LOADER, MCP, and
+ * STORE service bindings. The connector is Wave-1 decoupled: it never
+ * imports sibling worker source in-process, so routing is asserted only
+ * through the env service bindings.
  */
 
 import { vi, describe, it, expect } from "vitest";
-
-vi.mock("../../loader/src/index", () => ({
-  default: { fetch: vi.fn(() => new Response("loader ok")) },
-}));
-
-vi.mock("../../mcp-connector/src/index", () => ({
-  default: { fetch: vi.fn(() => new Response("mcp ok")) },
-}));
-
-vi.mock("../../store/src/index", () => ({
-  default: { fetch: vi.fn(() => new Response("store ok")) },
-}));
 
 import connector from "./index";
 
@@ -45,70 +35,35 @@ describe("Connector (Consolidated Router)", () => {
     expect(body.components).toEqual(["loader", "mcp-connector", "store"]);
   });
 
-  it("should route /mcp/* to MCP connector", async () => {
-    const { default: mcpApp } = await import("../../mcp-connector/src/index");
-    const req = new Request("http://connector/mcp/tools");
-    await connector.fetch(req, createEnv(), ctx);
-    expect(mcpApp.fetch).toHaveBeenCalled();
-  });
-
-  it("should route /tools/* to MCP connector", async () => {
-    const { default: mcpApp } = await import("../../mcp-connector/src/index");
-    const req = new Request("http://connector/tools/list");
-    await connector.fetch(req, createEnv(), ctx);
-    expect(mcpApp.fetch).toHaveBeenCalled();
-  });
-
-  it("should route /files/* to store", async () => {
-    const { default: storeApp } = await import("../../store/src/index");
-    const req = new Request("http://connector/files/abc-123");
-    await connector.fetch(req, createEnv(), ctx);
-    expect(storeApp.fetch).toHaveBeenCalled();
-  });
-
-  it("should route /upload/* to store", async () => {
-    const { default: storeApp } = await import("../../store/src/index");
-    const req = new Request("http://connector/upload/file.pdf");
-    await connector.fetch(req, createEnv(), ctx);
-    expect(storeApp.fetch).toHaveBeenCalled();
-  });
-
-  it("should route unknown paths to loader (default)", async () => {
-    const { default: loaderWorker } = await import("../../loader/src/index");
-    const req = new Request("http://connector/webhooks/hubspot");
-    await connector.fetch(req, createEnv(), ctx);
-    expect(loaderWorker.fetch).toHaveBeenCalled();
-  });
-
-  it("should route /mcp/* to MCP connector with env mock", async () => {
+  it("should route /mcp/* to the MCP service binding", async () => {
     const env = createEnv();
     const req = new Request("http://connector/mcp/tools");
     await connector.fetch(req, env, ctx);
     expect(env.MCP.fetch).toHaveBeenCalled();
   });
 
-  it("should route /tools/* to MCP connector with env mock", async () => {
+  it("should route /tools/* to the MCP service binding", async () => {
     const env = createEnv();
     const req = new Request("http://connector/tools/list");
     await connector.fetch(req, env, ctx);
     expect(env.MCP.fetch).toHaveBeenCalled();
   });
 
-  it("should route /files/* to store with env mock", async () => {
+  it("should route /files/* to the STORE service binding", async () => {
     const env = createEnv();
     const req = new Request("http://connector/files/abc-123");
     await connector.fetch(req, env, ctx);
     expect(env.STORE.fetch).toHaveBeenCalled();
   });
 
-  it("should route /upload/* to store with env mock", async () => {
+  it("should route /upload/* to the STORE service binding", async () => {
     const env = createEnv();
     const req = new Request("http://connector/upload/file.pdf");
     await connector.fetch(req, env, ctx);
     expect(env.STORE.fetch).toHaveBeenCalled();
   });
 
-  it("should route unknown paths to loader (default) with env mock", async () => {
+  it("should route unknown paths to the LOADER service binding (default)", async () => {
     const env = createEnv();
     const req = new Request("http://connector/webhooks/hubspot");
     await connector.fetch(req, env, ctx);
