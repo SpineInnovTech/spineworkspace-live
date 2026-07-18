@@ -47,6 +47,47 @@ const DocsPage = React.lazy(() => import("@/pages/marketing/DocsPage"));
 const ChangelogPage = React.lazy(() => import("@/pages/marketing/ChangelogPage"));
 const PortfolioPage = React.lazy(() => import("@/pages/marketing/PortfolioPage"));
 
+type MarketingPageSlug =
+  | "platform"
+  | "workbenches"
+  | "ecosystem"
+  | "solutions"
+  | "pricing"
+  | "blog"
+  | "developers"
+  | "resources"
+  | "about"
+  | "contact"
+  | "docs"
+  | "changelog"
+  | "portfolio";
+
+const marketingPages: Record<MarketingPageSlug, React.LazyExoticComponent<React.ComponentType>> = {
+  platform: PlatformPage,
+  workbenches: WorkbenchesPage,
+  ecosystem: EcosystemPage,
+  solutions: SolutionsPage,
+  pricing: PricingPage,
+  blog: BlogPage,
+  developers: DevelopersPage,
+  resources: ResourcesPage,
+  about: AboutPage,
+  contact: ContactPage,
+  docs: DocsPage,
+  changelog: ChangelogPage,
+  portfolio: PortfolioPage,
+};
+
+function MarketingSlugPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const normalized = (slug ?? "").toLowerCase();
+  const PageComponent = marketingPages[normalized as MarketingPageSlug];
+  if (!PageComponent) {
+    return <NotFound />;
+  }
+  return <ErrorBoundary>{workspaceSuspense(<PageComponent />)}</ErrorBoundary>;
+}
+
 function DocsSlugPage() {
   const { slug } = useParams<{ slug: string }>();
   return <DocsPage slug={slug} />;
@@ -63,6 +104,21 @@ const NotFound = () => (
     </div>
   </div>
 );
+
+function MarketingIndexPage() {
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <p className="text-muted-foreground">Redirecting to the marketing site...</p>
+          <a href="/marketing" className="text-primary font-semibold hover:underline">
+            Continue to /marketing
+          </a>
+        </div>
+      </div>
+    </ErrorBoundary>
+  );
+}
 
 function workspaceSuspense(children: React.ReactNode) {
   return (
@@ -97,21 +153,8 @@ export function createAppRouter() {
       path: "/",
       element: <ErrorBoundary>{workspaceSuspense(<MarketingShell><LandingPage /></MarketingShell>)}</ErrorBoundary>,
     },
-    { path: "/platform", element: <ErrorBoundary>{workspaceSuspense(<PlatformPage />)}</ErrorBoundary> },
-    { path: "/workbenches", element: <ErrorBoundary>{workspaceSuspense(<WorkbenchesPage />)}</ErrorBoundary> },
-    { path: "/capabilities", element: <ErrorBoundary>{workspaceSuspense(<PlatformPage />)}</ErrorBoundary> },
-    { path: "/ecosystem", element: <ErrorBoundary>{workspaceSuspense(<EcosystemPage />)}</ErrorBoundary> },
-    { path: "/solutions", element: <ErrorBoundary>{workspaceSuspense(<SolutionsPage />)}</ErrorBoundary> },
-    { path: "/pricing", element: <ErrorBoundary>{workspaceSuspense(<PricingPage />)}</ErrorBoundary> },
-    { path: "/blog", element: <ErrorBoundary>{workspaceSuspense(<BlogPage />)}</ErrorBoundary> },
-    { path: "/docs", element: <ErrorBoundary>{workspaceSuspense(<DocsPage />)}</ErrorBoundary> },
-    { path: "/docs/:slug", element: <ErrorBoundary>{workspaceSuspense(<DocsSlugPage />)}</ErrorBoundary> },
-    { path: "/changelog", element: <ErrorBoundary>{workspaceSuspense(<ChangelogPage />)}</ErrorBoundary> },
-    { path: "/portfolio", element: <ErrorBoundary>{workspaceSuspense(<PortfolioPage />)}</ErrorBoundary> },
-    { path: "/developers", element: <ErrorBoundary>{workspaceSuspense(<DevelopersPage />)}</ErrorBoundary> },
-    { path: "/resources", element: <ErrorBoundary>{workspaceSuspense(<ResourcesPage />)}</ErrorBoundary> },
-    { path: "/about", element: <ErrorBoundary>{workspaceSuspense(<AboutPage />)}</ErrorBoundary> },
-    { path: "/contact", element: <ErrorBoundary>{workspaceSuspense(<ContactPage />)}</ErrorBoundary> },
+    { path: "/:slug", element: <ErrorBoundary>{workspaceSuspense(<MarketingSlugPage />)}</ErrorBoundary> },
+    { path: "/marketing", element: <ErrorBoundary>{workspaceSuspense(<MarketingIndexPage />)}</ErrorBoundary> },
     {
       path: "/app/*",
       element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
