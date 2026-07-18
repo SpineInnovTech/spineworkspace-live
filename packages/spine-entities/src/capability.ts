@@ -45,16 +45,18 @@ export interface CapabilityPolicy {
 }
 
 /** Create a new Capability with defaults. */
-export function createCapability(overrides: Partial<Capability> & {
-  id: string;
-  name: string;
-  namespace: string;
-  version: string;
-  provider: string;
-  description: string;
-  targetBinding: string;
-  tenantId: string;
-}): Capability {
+export function createCapability(
+  overrides: Partial<Capability> & {
+    id: string;
+    name: string;
+    namespace: string;
+    version: string;
+    provider: string;
+    description: string;
+    targetBinding: string;
+    tenantId: string;
+  }
+): Capability {
   return {
     inputs: {},
     outputs: {},

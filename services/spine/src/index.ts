@@ -67,7 +67,11 @@ export function buildApp(env: Bindings) {
     if (provider) filter.provider = provider;
 
     const result = store.list(filter, { limit, offset });
-    return c.json({ success: true, data: result.items, meta: { total: result.total, limit: result.limit, offset: result.offset } });
+    return c.json({
+      success: true,
+      data: result.items,
+      meta: { total: result.total, limit: result.limit, offset: result.offset },
+    });
   };
 
   const get = (store: EntityStore<any>) => (c: any) => {

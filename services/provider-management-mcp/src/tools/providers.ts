@@ -12,13 +12,11 @@ export async function handleProvidersList(adapters: ProviderAdapter[]) {
       id: a.id,
       name: a.name,
       health: await a.health(),
-    })),
+    }))
   );
   return { providers };
 }
 
-export async function handleProviderHealth(
-  adapter: ProviderAdapter,
-) {
+export async function handleProviderHealth(adapter: ProviderAdapter) {
   return { health: await adapter.health() };
 }

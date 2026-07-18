@@ -6,7 +6,7 @@
 
 ---
 
-*See attached PDF for full content. Key extracts below.*
+_See attached PDF for full content. Key extracts below._
 
 ## The Product Promise
 
@@ -19,12 +19,12 @@
 
 ## OODA = The Human Control Grammar
 
-| OODA | Action | Meaning |
-|------|--------|---------|
-| **Observe** | **Store in Spine** | Capture truth |
-| **Orient** | **Ask Your Twin** | Understand the work |
-| **Decide** | **Assign Your Twin** | Delegate intent |
-| **Act** | **Approve Twin's Action** | Authorize execution |
+| OODA        | Action                    | Meaning             |
+| ----------- | ------------------------- | ------------------- |
+| **Observe** | **Store in Spine**        | Capture truth       |
+| **Orient**  | **Ask Your Twin**         | Understand the work |
+| **Decide**  | **Assign Your Twin**      | Delegate intent     |
+| **Act**     | **Approve Twin's Action** | Authorize execution |
 
 ## The 12 Kernel Terms
 
@@ -46,12 +46,12 @@ CAPABILITY · GOVERNANCE · HERMES · SYNC · BRIDGE · OUTCOME
 
 ## Four Connection Paths
 
-| Path | Purpose |
-|------|---------|
-| **MCP** | Tool protocol |
-| **AI Connector** | Intelligence provider contract |
-| **API Connector** | Provider integration contract |
-| **API Wrapper** | Capability abstraction contract |
+| Path              | Purpose                         |
+| ----------------- | ------------------------------- |
+| **MCP**           | Tool protocol                   |
+| **AI Connector**  | Intelligence provider contract  |
+| **API Connector** | Provider integration contract   |
+| **API Wrapper**   | Capability abstraction contract |
 
 ## Two Governance Gates
 

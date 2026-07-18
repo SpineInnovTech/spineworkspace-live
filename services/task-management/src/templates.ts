@@ -94,7 +94,8 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "memory-compaction",
     name: "Memory Compaction",
     category: "memory",
-    description: "Compress low-signal memory events to reduce storage while preserving high-value context",
+    description:
+      "Compress low-signal memory events to reduce storage while preserving high-value context",
     icon: "🗜️",
     triggerType: "cron",
     schedule: "0 3 * * *",
@@ -311,7 +312,8 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "daily-workspace-brief",
     name: "Daily Workspace Brief",
     category: "workspace",
-    description: "Generate a morning summary of workspace activity, health scores, and pending items",
+    description:
+      "Generate a morning summary of workspace activity, health scores, and pending items",
     icon: "☀️",
     triggerType: "cron",
     schedule: "0 8 * * *",
@@ -328,7 +330,8 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "weekly-executive-report",
     name: "Weekly Executive Report",
     category: "workspace",
-    description: "Compile weekly metrics, renewals at risk, and team performance into an executive summary",
+    description:
+      "Compile weekly metrics, renewals at risk, and team performance into an executive summary",
     icon: "📊",
     triggerType: "cron",
     schedule: "0 7 * * 1",
@@ -347,7 +350,8 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "evaluate-completed-plans",
     name: "Evaluate Completed Plans",
     category: "agent",
-    description: "Review finished plan executions for quality, completeness, and learning extraction",
+    description:
+      "Review finished plan executions for quality, completeness, and learning extraction",
     icon: "🧠",
     triggerType: "cron",
     schedule: "0 4 * * *",

@@ -50,10 +50,7 @@ interface ConnectionResult {
  * 6. Gateway returns normalized ConnectionResult to frontend
  * 7. Frontend stores ConnectionResult in Spine as IntegrationConnection
  */
-export async function descopeCallback(
-  req: Request,
-  env: Env,
-): Promise<Response> {
+export async function descopeCallback(req: Request, env: Env): Promise<Response> {
   try {
     // ── 1. Validate JWT ──────────────────────────────────────────────
     const authHeader = req.headers.get("Authorization") || "";
@@ -122,23 +119,20 @@ export async function descopeCallback(
     const url = new URL(req.url);
     const callbackUrl = `${url.protocol}//${url.host}/api/v1/descope/callback`;
 
-    const exchangeResponse = await fetch(
-      "https://api.descope.com/v1/auth/outbound/authorize",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${descopeManagementKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          projectId: descopeProjectId,
-          outboundAppId,
-          authorizationCode: code,
-          state,
-          redirectUri: callbackUrl,
-        }),
+    const exchangeResponse = await fetch("https://api.descope.com/v1/auth/outbound/authorize", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${descopeManagementKey}`,
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify({
+        projectId: descopeProjectId,
+        outboundAppId,
+        authorizationCode: code,
+        state,
+        redirectUri: callbackUrl,
+      }),
+    });
 
     if (!exchangeResponse.ok) {
       // Log only the status, never the body (may contain tokens)
@@ -151,8 +145,7 @@ export async function descopeCallback(
       await exchangeResponse.json();
 
     const authorizationRef =
-      exchangeData.authorizationRef ||
-      `descope:${provider}:${jwt.payload.sub.substring(0, 8)}`;
+      exchangeData.authorizationRef || `descope:${provider}:${jwt.payload.sub.substring(0, 8)}`;
 
     // ── 8. Return normalized ConnectionResult (no Descope fields) ─────
     const result: ConnectionResult = {
@@ -167,7 +160,10 @@ export async function descopeCallback(
     return jsonResponse(result);
   } catch (error) {
     // Never log the raw error object — it may contain request bodies
-    console.error("[descope-callback] Error:", error instanceof Error ? error.message : "Unknown error");
+    console.error(
+      "[descope-callback] Error:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
     return jsonResponse({ error: "Internal server error" }, 500);
   }
 }
@@ -203,7 +199,10 @@ export async function descopeCallbackHealth(env: Env): Promise<Response> {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error("[descope-callback-health] Error:", error instanceof Error ? error.message : "Unknown error");
+    console.error(
+      "[descope-callback-health] Error:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
     return jsonResponse({ error: "Health check failed" }, 500);
   }
 }

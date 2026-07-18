@@ -32,9 +32,11 @@ const DESCOPE_API_BASE = "https://api.descope.com";
  * Canonical shape: `descope:<provider>:<integration>`
  * Example:          `descope:github:integration`
  */
-export function parseAuthorizationRef(
-  authorizationRef: string,
-): { authority: string; provider: string; integration: string } {
+export function parseAuthorizationRef(authorizationRef: string): {
+  authority: string;
+  provider: string;
+  integration: string;
+} {
   const parts = authorizationRef.split(":");
   if (parts.length < 2 || parts[0] !== "descope") {
     throw DescopeAdapterErrors.UNKNOWN_CONNECTION(authorizationRef);
@@ -69,7 +71,7 @@ export class DescopeClient {
    * app + connection state. The management key never leaves this adapter.
    */
   async resolveConnection(
-    req: AuthorizationResolutionRequest,
+    req: AuthorizationResolutionRequest
   ): Promise<ResolvedAuthorizationContext> {
     if (!req.authorizationRef) {
       throw DescopeAdapterErrors.MISSING_AUTHORIZATION_REF();
@@ -104,7 +106,7 @@ export class DescopeClient {
       connectorId: req.connectorId,
       connectionId: req.connectionId,
       authorizationRef: req.authorizationRef,
-      outboundAppId,                    // authoritative Descope app ID (not derived)
+      outboundAppId, // authoritative Descope app ID (not derived)
       descopeConnectionId: externalConnectionId, // authoritative Descope connection ID
       provider,
       lifecycle,
@@ -139,10 +141,10 @@ export class DescopeClient {
    */
   private async fetchOutboundConnection(
     outboundAppId: string,
-    externalConnectionId: string,
+    externalConnectionId: string
   ): Promise<{ lifecycle: ConnectionLifecycle }> {
     const url = `${DESCOPE_API_BASE}/v1/mgmt/outbound/apps/${encodeURIComponent(
-      outboundAppId,
+      outboundAppId
     )}/connections/${encodeURIComponent(externalConnectionId)}`;
 
     const res = await fetch(url, {
@@ -152,7 +154,7 @@ export class DescopeClient {
 
     if (res.status === 404) {
       throw DescopeAdapterErrors.UNKNOWN_CONNECTION(
-        `outboundAppId=${outboundAppId}, externalConnectionId=${externalConnectionId}`,
+        `outboundAppId=${outboundAppId}, externalConnectionId=${externalConnectionId}`
       );
     }
     if (!res.ok) {
@@ -169,11 +171,11 @@ export class DescopeClient {
   }
 
   private async fetchConnectionStatus(
-    connectionId: string,
+    connectionId: string
   ): Promise<{ lifecycle: ConnectionLifecycle }> {
     const res = await fetch(
       `${DESCOPE_API_BASE}/v1/mgmt/outbound/connections/${encodeURIComponent(connectionId)}`,
-      { method: "GET", headers: this.authHeaders() },
+      { method: "GET", headers: this.authHeaders() }
     );
     if (!res.ok) {
       throw DescopeAdapterErrors.DESCOPE_UNREACHABLE(`status ${res.status}`);

@@ -41,14 +41,16 @@ export interface TimelineEvent {
 }
 
 /** Create a new TimelineEvent. */
-export function createTimelineEvent(overrides: Partial<TimelineEvent> & {
-  id: string;
-  category: TimelineEventCategory;
-  action: string;
-  entityId: string;
-  entityType: string;
-  tenantId: string;
-}): TimelineEvent {
+export function createTimelineEvent(
+  overrides: Partial<TimelineEvent> & {
+    id: string;
+    category: TimelineEventCategory;
+    action: string;
+    entityId: string;
+    entityType: string;
+    tenantId: string;
+  }
+): TimelineEvent {
   return {
     payload: {},
     userId: null,

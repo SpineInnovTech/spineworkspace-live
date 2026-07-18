@@ -90,10 +90,7 @@ export class EntityStore<T extends { id: string; tenantId: string }> {
   }
 
   /** List entities with optional filtering and pagination. */
-  list(
-    filter: EntityFilter = {},
-    pagination: PaginationOptions = {},
-  ): PaginatedResult<T> {
+  list(filter: EntityFilter = {}, pagination: PaginationOptions = {}): PaginatedResult<T> {
     let result = Array.from(this.#entities.values());
 
     if (filter.tenantId) {
@@ -182,10 +179,7 @@ export class EntityStore<T extends { id: string; tenantId: string }> {
 
   /** Remove one entity from D1. */
   private remove(id: string): boolean {
-    const result = this.db
-      .prepare(`DELETE FROM ${this.entityType} WHERE id = ?`)
-      .bind(id)
-      .run();
+    const result = this.db.prepare(`DELETE FROM ${this.entityType} WHERE id = ?`).bind(id).run();
 
     return (result as any).meta?.changed ?? false;
   }

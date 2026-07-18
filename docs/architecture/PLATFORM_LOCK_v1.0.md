@@ -45,15 +45,15 @@ User Workbench
 
 ## Platform Lock Implementation Order
 
-| # | Layer | Responsibility |
-|---|-------|----------------|
-| 1 | Adaptive Spine Runtime | Canonical entity model |
-| 2 | Projection Engine | Assemble workbench projections |
-| 3 | User Workbench Runtime | Universal frontend shell |
-| 4 | Twin Runtime | Embedded cognitive assistance |
-| 5 | Capability Runtime | Governed operation invocation |
-| 6 | Department Projections | Customer Success, Sales, Finance, HR, Operations |
-| 7 | Role-Specific Compositions | Different views over same Spine |
+| #   | Layer                      | Responsibility                                   |
+| --- | -------------------------- | ------------------------------------------------ |
+| 1   | Adaptive Spine Runtime     | Canonical entity model                           |
+| 2   | Projection Engine          | Assemble workbench projections                   |
+| 3   | User Workbench Runtime     | Universal frontend shell                         |
+| 4   | Twin Runtime               | Embedded cognitive assistance                    |
+| 5   | Capability Runtime         | Governed operation invocation                    |
+| 6   | Department Projections     | Customer Success, Sales, Finance, HR, Operations |
+| 7   | Role-Specific Compositions | Different views over same Spine                  |
 
 ## The Tagline
 
@@ -67,13 +67,14 @@ User Workbench
 
 ## Deployment Surfaces (Frozen)
 
-| Surface | Environment alias | Worker name suffix | Route pattern |
-|---------|-------------------|--------------------|---------------|
-| Live | `prod` / `production` | `-prod` | `*.integratewise.ai` |
-| Demo | `test` | `-test` | `*.test.integratewise.ai` / `*.dev.integratewise.ai` |
-| Local | default / `dev` | none | `localhost` |
+| Surface | Environment alias     | Worker name suffix | Route pattern                                        |
+| ------- | --------------------- | ------------------ | ---------------------------------------------------- |
+| Live    | `prod` / `production` | `-prod`            | `*.integratewise.ai`                                 |
+| Demo    | `test`                | `-test`            | `*.test.integratewise.ai` / `*.dev.integratewise.ai` |
+| Local   | default / `dev`       | none               | `localhost`                                          |
 
 **Invariant**
+
 - All `services/*/wrangler.toml` environments deploy through the same surface boundary.
 - `--env prod` is canonical; `--env production` is retained as an alias only.
 - Demo and live never share KV/Queue/D1 bindings.
@@ -82,5 +83,6 @@ User Workbench
   - Demo: `mcp-connector-test`
 
 **Customer Zero Identity**
+
 - `TENANT_ID`, `ORG_ID`, `CLIENT_ID` are defined in `wrangler.toml` for customer zero only.
 - Runtime consumption remains deferred until auth source wiring is safe to commit.

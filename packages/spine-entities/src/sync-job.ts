@@ -52,13 +52,15 @@ export interface SyncMetrics {
 }
 
 /** Create a new SyncJob with defaults. */
-export function createSyncJob(overrides: Partial<SyncJob> & {
-  id: string;
-  connectorId: string;
-  connectionId: string;
-  mode: SyncMode;
-  tenantId: string;
-}): SyncJob {
+export function createSyncJob(
+  overrides: Partial<SyncJob> & {
+    id: string;
+    connectorId: string;
+    connectionId: string;
+    mode: SyncMode;
+    tenantId: string;
+  }
+): SyncJob {
   return {
     status: "pending",
     startedAt: new Date().toISOString(),

@@ -63,7 +63,11 @@ const toolMap: Record<string, ToolHandler> = {
     return c.getProject(args.idOrName);
   },
   "projects.create": (c, a) => {
-    const args = a as { name: string; framework?: string; gitRepository?: { type: string; repo: string } };
+    const args = a as {
+      name: string;
+      framework?: string;
+      gitRepository?: { type: string; repo: string };
+    };
     return c.createProject(args);
   },
   "projects.delete": (c, a) => {

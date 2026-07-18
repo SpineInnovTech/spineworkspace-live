@@ -45,14 +45,16 @@ export interface ConnectionHealth {
 }
 
 /** Create a new Connection with defaults. */
-export function createConnection(overrides: Partial<Connection> & {
-  id: string;
-  provider: string;
-  credentialProvider: string;
-  authorizationRef: string;
-  tenantId: string;
-  userId: string;
-}): Connection {
+export function createConnection(
+  overrides: Partial<Connection> & {
+    id: string;
+    provider: string;
+    credentialProvider: string;
+    authorizationRef: string;
+    tenantId: string;
+    userId: string;
+  }
+): Connection {
   const now = new Date().toISOString();
   return {
     status: "pending",

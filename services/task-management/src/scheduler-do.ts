@@ -37,7 +37,6 @@ interface Env extends Bindings {
 // =============================================================================
 
 export class SchedulerDO extends DurableObject<Env, {}> {
-
   constructor(ctx: DurableObjectState<{}>, env: Env) {
     super(ctx, env);
   }
@@ -237,7 +236,8 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     } else if (task.triggerType === "interval" && task.schedule?.startsWith("every ")) {
       const match = task.schedule.match(/every\s+(\d+)(m|h)/);
       if (match) {
-        const ms = match[2] === "h" ? parseInt(match[1]) * 60 * 60 * 1000 : parseInt(match[1]) * 60 * 1000;
+        const ms =
+          match[2] === "h" ? parseInt(match[1]) * 60 * 60 * 1000 : parseInt(match[1]) * 60 * 1000;
         nextRunAt = new Date(Date.now() + ms).toISOString();
       }
     }
@@ -294,8 +294,7 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   // ── Data access ──────────────────────────────────────────────────────────
 
   private async getTask(id: string): Promise<ScheduledTask | null> {
-    const row = await this.env.TASK_DB
-      .prepare("SELECT * FROM scheduled_tasks WHERE id = ?")
+    const row = await this.env.TASK_DB.prepare("SELECT * FROM scheduled_tasks WHERE id = ?")
       .bind(id)
       .first<any>();
     if (!row) return null;
@@ -304,42 +303,43 @@ export class SchedulerDO extends DurableObject<Env, {}> {
 
   private async markTaskRunning(id: string): Promise<void> {
     const now = new Date().toISOString();
-    await this.env.TASK_DB
-      .prepare(
-        `UPDATE scheduled_tasks SET status = 'running', last_run_at = ?, total_runs = total_runs + 1, updated_at = ? WHERE id = ?`
-      )
+    await this.env.TASK_DB.prepare(
+      `UPDATE scheduled_tasks SET status = 'running', last_run_at = ?, total_runs = total_runs + 1, updated_at = ? WHERE id = ?`
+    )
       .bind(now, now, id)
       .run();
   }
 
   private async markTaskCompleted(id: string): Promise<void> {
-    await this.env.TASK_DB
-      .prepare(`UPDATE scheduled_tasks SET status = 'idle', last_run_status = 'success', updated_at = ? WHERE id = ?`)
+    await this.env.TASK_DB.prepare(
+      `UPDATE scheduled_tasks SET status = 'idle', last_run_status = 'success', updated_at = ? WHERE id = ?`
+    )
       .bind(new Date().toISOString(), id)
       .run();
   }
 
   private async markTaskFailed(id: string, error: string): Promise<void> {
     const now = new Date().toISOString();
-    await this.env.TASK_DB
-      .prepare(
-        `UPDATE scheduled_tasks SET status = 'failed', last_run_status = 'failed', total_errors = total_errors + 1, last_error = ?, updated_at = ? WHERE id = ?`
-      )
+    await this.env.TASK_DB.prepare(
+      `UPDATE scheduled_tasks SET status = 'failed', last_run_status = 'failed', total_errors = total_errors + 1, last_error = ?, updated_at = ? WHERE id = ?`
+    )
       .bind(error, now, id)
       .run();
   }
 
   private async markTaskCancelled(id: string): Promise<void> {
     const now = new Date().toISOString();
-    await this.env.TASK_DB
-      .prepare(`UPDATE scheduled_tasks SET status = 'paused', enabled = 0, updated_at = ? WHERE id = ?`)
+    await this.env.TASK_DB.prepare(
+      `UPDATE scheduled_tasks SET status = 'paused', enabled = 0, updated_at = ? WHERE id = ?`
+    )
       .bind(now, id)
       .run();
   }
 
   private async updateNextRun(id: string, nextRunAt: string): Promise<void> {
-    await this.env.TASK_DB
-      .prepare("UPDATE scheduled_tasks SET next_run_at = ?, updated_at = ? WHERE id = ?")
+    await this.env.TASK_DB.prepare(
+      "UPDATE scheduled_tasks SET next_run_at = ?, updated_at = ? WHERE id = ?"
+    )
       .bind(nextRunAt, new Date().toISOString(), id)
       .run();
   }
@@ -350,13 +350,12 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     retryAttempt: number,
     correlationId: string,
     resultSnapshot?: unknown,
-    errorMessage?: string,
+    errorMessage?: string
   ): Promise<void> {
     const id = crypto.randomUUID();
-    await this.env.TASK_DB
-      .prepare(
-        `INSERT INTO task_execution_log (id, task_id, tenant_id, status, trigger, input_snapshot, result_snapshot, started_at, completed_at, duration_ms, error_message, retry_attempt, correlation_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
+    await this.env.TASK_DB.prepare(
+      `INSERT INTO task_execution_log (id, task_id, tenant_id, status, trigger, input_snapshot, result_snapshot, started_at, completed_at, duration_ms, error_message, retry_attempt, correlation_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
       .bind(
         id,
         task.id,
@@ -371,14 +370,17 @@ export class SchedulerDO extends DurableObject<Env, {}> {
         errorMessage || null,
         retryAttempt,
         correlationId,
-        new Date().toISOString(),
+        new Date().toISOString()
       )
       .run();
   }
 
   // ── Utilities ────────────────────────────────────────────────────────────
 
-  private calculateBackoff(retryCount: number, retryPolicy?: { backoff?: string; initialDelayMs?: number; maxDelayMs?: number }): number {
+  private calculateBackoff(
+    retryCount: number,
+    retryPolicy?: { backoff?: string; initialDelayMs?: number; maxDelayMs?: number }
+  ): number {
     const backoff = retryPolicy?.backoff || "exponential";
     const initialDelayMs = retryPolicy?.initialDelayMs || 5000;
     const maxDelayMs = retryPolicy?.maxDelayMs || 60000;

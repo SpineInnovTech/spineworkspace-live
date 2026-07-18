@@ -28,7 +28,7 @@ export class VercelClient {
 
   private async request<T>(
     path: string,
-    options: { method?: string; body?: unknown } = {},
+    options: { method?: string; body?: unknown } = {}
   ): Promise<T> {
     const res = await fetch(`${VERCEL_API}${path}`, {
       method: options.method ?? "GET",
@@ -42,7 +42,7 @@ export class VercelClient {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(
-        `Vercel API ${res.status}: ${(err as any)?.error?.message || res.statusText}`,
+        `Vercel API ${res.status}: ${(err as any)?.error?.message || res.statusText}`
       );
     }
 
@@ -56,9 +56,7 @@ export class VercelClient {
     if (params.projectId) query.set("projectId", params.projectId);
     if (params.limit) query.set("limit", String(params.limit));
     const qs = query.toString() ? `?${query}` : "";
-    const data = await this.request<{ deployments: Deployment[] }>(
-      `/v6/deployments${qs}`,
-    );
+    const data = await this.request<{ deployments: Deployment[] }>(`/v6/deployments${qs}`);
     return data.deployments;
   }
 
@@ -79,9 +77,7 @@ export class VercelClient {
   // ── Projects ───────────────────────────────────────────────────────────
 
   async listProjects(): Promise<Project[]> {
-    const data = await this.request<{ projects: Project[] }>(
-      "/v9/projects",
-    );
+    const data = await this.request<{ projects: Project[] }>("/v9/projects");
     return data.projects;
   }
 
@@ -103,9 +99,7 @@ export class VercelClient {
   // ── Domains ────────────────────────────────────────────────────────────
 
   async listDomains(projectId: string): Promise<Domain[]> {
-    const data = await this.request<{ domains: Domain[] }>(
-      `/v9/projects/${projectId}/domains`,
-    );
+    const data = await this.request<{ domains: Domain[] }>(`/v9/projects/${projectId}/domains`);
     return data.domains;
   }
 
@@ -117,18 +111,13 @@ export class VercelClient {
   }
 
   async removeDomain(projectId: string, name: string): Promise<void> {
-    await this.request(
-      `/v9/projects/${projectId}/domains/${name}`,
-      { method: "DELETE" },
-    );
+    await this.request(`/v9/projects/${projectId}/domains/${name}`, { method: "DELETE" });
   }
 
   // ── Environment Variables ──────────────────────────────────────────────
 
   async listEnvVars(projectId: string): Promise<EnvVariable[]> {
-    const data = await this.request<{ envs: EnvVariable[] }>(
-      `/v9/projects/${projectId}/env`,
-    );
+    const data = await this.request<{ envs: EnvVariable[] }>(`/v9/projects/${projectId}/env`);
     return data.envs;
   }
 
@@ -136,7 +125,7 @@ export class VercelClient {
     projectId: string,
     key: string,
     value: string,
-    targets: EnvTarget[],
+    targets: EnvTarget[]
   ): Promise<EnvVariable> {
     return this.request<EnvVariable>(`/v9/projects/${projectId}/env`, {
       method: "POST",
@@ -145,10 +134,7 @@ export class VercelClient {
   }
 
   async deleteEnvVar(projectId: string, envId: string): Promise<void> {
-    await this.request(
-      `/v9/projects/${projectId}/env/${envId}`,
-      { method: "DELETE" },
-    );
+    await this.request(`/v9/projects/${projectId}/env/${envId}`, { method: "DELETE" });
   }
 
   // ── Health ─────────────────────────────────────────────────────────────

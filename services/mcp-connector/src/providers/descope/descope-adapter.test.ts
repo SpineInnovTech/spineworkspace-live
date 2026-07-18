@@ -67,25 +67,25 @@ function stubFetch(opts: { outboundStatus?: string; providerOk?: boolean } = {})
   globalThis.fetch = vi.fn(async (url: any) => {
     const u = String(url);
     if (u.includes("/v1/mgmt/outbound/")) {
-      return new Response(
-        JSON.stringify({ id: "descope-conn-1", status: outboundStatus }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ id: "descope-conn-1", status: outboundStatus }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     if (u.includes("/v1/mgmt/outbound/connections/")) {
-      return new Response(
-        JSON.stringify({ status: outboundStatus }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ status: outboundStatus }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     if (u.includes("/v1/invoke")) {
       if (opts.providerOk === false) {
         return new Response("boom", { status: 502 });
       }
-      return new Response(
-        JSON.stringify({ reference: "ext-123", metadata: { ok: true } }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ reference: "ext-123", metadata: { ok: true } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     return new Response("{}", { status: 200 });
   }) as unknown as typeof fetch;
@@ -110,26 +110,24 @@ describe("Descope MCP Adapter — connection resolution", () => {
     stubFetch();
     const adapter = makeAdapter();
     await expect(
-      adapter.connectionResolve({ ...baseResolve, authorizationRef: "" }),
+      adapter.connectionResolve({ ...baseResolve, authorizationRef: "" })
     ).rejects.toThrow("authorizationRef is required");
   });
 
   it("rejects an unknown Descope connection (404)", async () => {
-    globalThis.fetch = vi.fn(async () =>
-      new Response("{}", { status: 404 }),
+    globalThis.fetch = vi.fn(
+      async () => new Response("{}", { status: 404 })
     ) as unknown as typeof fetch;
     const adapter = makeAdapter();
     await expect(adapter.connectionResolve(baseResolve)).rejects.toThrow(
-      /No Descope outbound connection/,
+      /No Descope outbound connection/
     );
   });
 
   it("rejects an inactive connection", async () => {
     stubFetch({ outboundStatus: "discovered" });
     const adapter = makeAdapter();
-    await expect(adapter.connectionResolve(baseResolve)).rejects.toThrow(
-      /not activated/,
-    );
+    await expect(adapter.connectionResolve(baseResolve)).rejects.toThrow(/not activated/);
   });
 
   it("checks connection health", async () => {
@@ -146,7 +144,7 @@ describe("Descope MCP Adapter — capability execution", () => {
     const adapter = makeAdapter();
     const resolved = await adapter.connectionResolve(baseResolve);
     await expect(
-      adapter.capabilityExecute({ ...baseInvoke, governanceDecisionId: "" }, resolved),
+      adapter.capabilityExecute({ ...baseInvoke, governanceDecisionId: "" }, resolved)
     ).rejects.toThrow(/governance decision/);
   });
 
@@ -155,7 +153,7 @@ describe("Descope MCP Adapter — capability execution", () => {
     const adapter = makeAdapter();
     const resolved = await adapter.connectionResolve(baseResolve);
     await expect(
-      adapter.capabilityExecute({ ...baseInvoke, executionPlanId: "" }, resolved),
+      adapter.capabilityExecute({ ...baseInvoke, executionPlanId: "" }, resolved)
     ).rejects.toThrow(/execution plan/);
   });
 
@@ -164,7 +162,7 @@ describe("Descope MCP Adapter — capability execution", () => {
     const adapter = makeAdapter();
     const resolved = await adapter.connectionResolve(baseResolve);
     await expect(
-      adapter.capabilityExecute({ ...baseInvoke, activatedManifestVersion: "" }, resolved),
+      adapter.capabilityExecute({ ...baseInvoke, activatedManifestVersion: "" }, resolved)
     ).rejects.toThrow(/manifest version/);
   });
 

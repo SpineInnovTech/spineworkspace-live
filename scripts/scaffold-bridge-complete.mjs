@@ -1,11 +1,11 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const TARGET_DIR = path.resolve(__dirname, '..', 'integratewise-continuity-bridge');
+const TARGET_DIR = path.resolve(__dirname, "..", "integratewise-continuity-bridge");
 
 console.log(`🚀 Scaffolding Complete IntegrateWise Continuity Bridge Monorepo at: ${TARGET_DIR}`);
 
@@ -13,14 +13,16 @@ console.log(`🚀 Scaffolding Complete IntegrateWise Continuity Bridge Monorepo 
 function write(filePath, content) {
   const fullPath = path.join(TARGET_DIR, filePath);
   fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-  fs.writeFileSync(fullPath, content.trim() + '\n', 'utf-8');
+  fs.writeFileSync(fullPath, content.trim() + "\n", "utf-8");
   console.log(`  📝 Created: ${filePath}`);
 }
 
 // ==========================================
 // 1. Root Workspace and Workflows Configs
 // ==========================================
-write('.github/workflows/deploy-gateway.yml', `
+write(
+  ".github/workflows/deploy-gateway.yml",
+  `
 name: Deploy Gateway
 
 on:
@@ -38,9 +40,12 @@ jobs:
           version: 9.0.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter gateway run deploy
-`);
+`
+);
 
-write('.github/workflows/deploy-mcp-server.yml', `
+write(
+  ".github/workflows/deploy-mcp-server.yml",
+  `
 name: Deploy MCP Server
 
 on:
@@ -58,9 +63,12 @@ jobs:
           version: 9.0.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter mcp-server run deploy
-`);
+`
+);
 
-write('.github/workflows/deploy-workbench.yml', `
+write(
+  ".github/workflows/deploy-workbench.yml",
+  `
 name: Deploy Workbench
 
 on:
@@ -78,12 +86,15 @@ jobs:
           version: 9.0.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter workbench run deploy
-`);
+`
+);
 
 // ==========================================
 // 2. Packages: spine-schema
 // ==========================================
-write('packages/spine-schema/src/schema.ts', `
+write(
+  "packages/spine-schema/src/schema.ts",
+  `
 // Drizzle D1 Spine Tables Schema
 export const tenants = {
   id: 'id', // TEXT PRIMARY KEY
@@ -197,19 +208,25 @@ export const execution_packages = {
   status: 'status',
   createdAt: 'created_at'
 };
-`);
+`
+);
 
 // spine-schema migrations
-write('packages/spine-schema/src/migrations/001_tenants.sql', `
+write(
+  "packages/spine-schema/src/migrations/001_tenants.sql",
+  `
 CREATE TABLE IF NOT EXISTS tenants (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   plan_tier TEXT NOT NULL DEFAULT 'Free',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`);
+`
+);
 
-write('packages/spine-schema/src/migrations/002_entities.sql', `
+write(
+  "packages/spine-schema/src/migrations/002_entities.sql",
+  `
 CREATE TABLE IF NOT EXISTS entities (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL,
@@ -222,9 +239,12 @@ CREATE TABLE IF NOT EXISTS entities (
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(tenant_id, source, source_id)
 );
-`);
+`
+);
 
-write('packages/spine-schema/src/migrations/003_memory.sql', `
+write(
+  "packages/spine-schema/src/migrations/003_memory.sql",
+  `
 CREATE TABLE IF NOT EXISTS org_memory (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL,
@@ -240,9 +260,12 @@ CREATE TABLE IF NOT EXISTS personal_memory (
   content TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`);
+`
+);
 
-write('packages/spine-schema/src/migrations/004_governance.sql', `
+write(
+  "packages/spine-schema/src/migrations/004_governance.sql",
+  `
 CREATE TABLE IF NOT EXISTS proposals (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL,
@@ -263,9 +286,12 @@ CREATE TABLE IF NOT EXISTS governance_audit_log (
   reason TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`);
+`
+);
 
-write('packages/spine-schema/src/migrations/005_signals.sql', `
+write(
+  "packages/spine-schema/src/migrations/005_signals.sql",
+  `
 CREATE TABLE IF NOT EXISTS event_log (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL,
@@ -273,19 +299,25 @@ CREATE TABLE IF NOT EXISTS event_log (
   payload TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`);
+`
+);
 
 // ==========================================
 // 3. Packages: normalizer
 // ==========================================
-write('packages/normalizer/src/stages/01-parse.ts', `
+write(
+  "packages/normalizer/src/stages/01-parse.ts",
+  `
 export function parseRawPayload(payload: any) {
   console.log('[Normalizer Stage 1] Parsing raw payload payload');
   return typeof payload === 'string' ? JSON.parse(payload) : payload;
 }
-`);
+`
+);
 
-write('packages/normalizer/src/stages/02-trait-detect.ts', `
+write(
+  "packages/normalizer/src/stages/02-trait-detect.ts",
+  `
 export function detectTraits(parsed: any) {
   console.log('[Normalizer Stage 2] Detecting payload traits');
   const traits = [];
@@ -293,47 +325,65 @@ export function detectTraits(parsed: any) {
   if (parsed.amount) traits.push('transaction');
   return { ...parsed, detectedTraits: traits };
 }
-`);
+`
+);
 
-write('packages/normalizer/src/stages/03-resolve-type.ts', `
+write(
+  "packages/normalizer/src/stages/03-resolve-type.ts",
+  `
 export function resolveEntityType(enriched: any) {
   console.log('[Normalizer Stage 3] Resolving normalized entity type');
   const type = enriched.detectedTraits.includes('contact') ? 'CustomerContact' : 'SystemSignal';
   return { ...enriched, resolvedType: type };
 }
-`);
+`
+);
 
-write('packages/normalizer/src/stages/04-resolve-entity.ts', `
+write(
+  "packages/normalizer/src/stages/04-resolve-entity.ts",
+  `
 export function resolveEntityIdentity(typed: any) {
   console.log('[Normalizer Stage 4] Matching SSOC identifier');
   const ssocId = typed.email || typed.uuid || typed.id || 'unresolved-identity';
   return { ...typed, ssocId };
 }
-`);
+`
+);
 
-write('packages/normalizer/src/stages/05-link-rels.ts', `
+write(
+  "packages/normalizer/src/stages/05-link-rels.ts",
+  `
 export function linkRelationships(resolved: any) {
   console.log('[Normalizer Stage 5] Setting up entity graphs');
   return { ...resolved, linkedEntities: [resolved.ssocId] };
 }
-`);
+`
+);
 
-write('packages/normalizer/src/stages/06-enrich-map.ts', `
+write(
+  "packages/normalizer/src/stages/06-enrich-map.ts",
+  `
 export function enrichMetadata(linked: any) {
   console.log('[Normalizer Stage 6] Enriching entity metadata fields');
   return { ...linked, normalizedAt: new Date().toISOString() };
 }
-`);
+`
+);
 
-write('packages/normalizer/src/stages/07-validate.ts', `
+write(
+  "packages/normalizer/src/stages/07-validate.ts",
+  `
 export function validateCanonical(enriched: any) {
   console.log('[Normalizer Stage 7] Validating strict compliance schema');
   if (!enriched.ssocId) throw new Error('Normalization Failure: Missing SSOC identifier');
   return { ...enriched, isValid: true };
 }
-`);
+`
+);
 
-write('packages/normalizer/src/stages/08-emit-canonical.ts', `
+write(
+  "packages/normalizer/src/stages/08-emit-canonical.ts",
+  `
 export function emitCanonical(validated: any) {
   console.log('[Normalizer Stage 8] Generating final Spine record payload');
   return {
@@ -344,9 +394,12 @@ export function emitCanonical(validated: any) {
     emitted_at: new Date().toISOString()
   };
 }
-`);
+`
+);
 
-write('packages/normalizer/src/index.ts', `
+write(
+  "packages/normalizer/src/index.ts",
+  `
 import { parseRawPayload } from './stages/01-parse.js';
 import { detectTraits } from './stages/02-trait-detect.js';
 import { resolveEntityType } from './stages/03-resolve-type.js';
@@ -369,12 +422,15 @@ export class Normalizer {
     return emitCanonical(p7);
   }
 }
-`);
+`
+);
 
 // ==========================================
 // 4. Apps: gateway routes & middleware
 // ==========================================
-write('apps/gateway/src/middleware/auth.ts', `
+write(
+  "apps/gateway/src/middleware/auth.ts",
+  `
 import { Env } from '../bindings.js';
 import { AuthRouter } from '@integratewise/integration-manager';
 
@@ -382,9 +438,12 @@ export async function verifyGatewayJwt(jwt: string, env: Env): Promise<{ verifie
   if (!jwt) return { verified: false };
   return AuthRouter.resolveProvider('jwt', jwt);
 }
-`);
+`
+);
 
-write('apps/gateway/src/middleware/tenant.ts', `
+write(
+  "apps/gateway/src/middleware/tenant.ts",
+  `
 import { Context } from 'hono';
 
 export async function tenantIsolationGate(c: Context, next: () => Promise<void>) {
@@ -394,9 +453,12 @@ export async function tenantIsolationGate(c: Context, next: () => Promise<void>)
   }
   await next();
 }
-`);
+`
+);
 
-write('apps/gateway/src/middleware/rate-limit.ts', `
+write(
+  "apps/gateway/src/middleware/rate-limit.ts",
+  `
 import { Context } from 'hono';
 
 export async function gatewayRateLimiter(c: Context, next: () => Promise<void>) {
@@ -408,9 +470,12 @@ export async function gatewayRateLimiter(c: Context, next: () => Promise<void>) 
     return c.json({ error: 'Rate limit error' }, 429);
   }
 }
-`);
+`
+);
 
-write('apps/gateway/src/routes/discovery.ts', `
+write(
+  "apps/gateway/src/routes/discovery.ts",
+  `
 import { Hono } from 'hono';
 import { generateDiscovery } from '../discovery.js';
 
@@ -422,9 +487,12 @@ router.get('/', (c) => {
 });
 
 export default router;
-`);
+`
+);
 
-write('apps/gateway/src/routes/entity.ts', `
+write(
+  "apps/gateway/src/routes/entity.ts",
+  `
 import { Hono } from 'hono';
 
 const router = new Hono();
@@ -443,9 +511,12 @@ router.get('/:type/:id', (c) => {
 });
 
 export default router;
-`);
+`
+);
 
-write('apps/gateway/src/routes/memory.ts', `
+write(
+  "apps/gateway/src/routes/memory.ts",
+  `
 import { Hono } from 'hono';
 
 const router = new Hono();
@@ -463,9 +534,12 @@ router.post('/query', async (c) => {
 });
 
 export default router;
-`);
+`
+);
 
-write('apps/gateway/src/routes/twin.ts', `
+write(
+  "apps/gateway/src/routes/twin.ts",
+  `
 import { Hono } from 'hono';
 
 const router = new Hono();
@@ -483,9 +557,12 @@ router.post('/propose', async (c) => {
 });
 
 export default router;
-`);
+`
+);
 
-write('apps/gateway/src/routes/signals.ts', `
+write(
+  "apps/gateway/src/routes/signals.ts",
+  `
 import { Hono } from 'hono';
 
 const router = new Hono();
@@ -501,9 +578,12 @@ router.get('/', (c) => {
 });
 
 export default router;
-`);
+`
+);
 
-write('apps/gateway/src/routes/health.ts', `
+write(
+  "apps/gateway/src/routes/health.ts",
+  `
 import { Hono } from 'hono';
 
 const router = new Hono();
@@ -513,9 +593,12 @@ router.get('/', (c) => {
 });
 
 export default router;
-`);
+`
+);
 
-write('apps/gateway/src/index.ts', `
+write(
+  "apps/gateway/src/index.ts",
+  `
 import { Hono } from 'hono';
 import { Env } from './bindings.js';
 import { verifyGatewayJwt } from './middleware/auth.js';
@@ -568,12 +651,15 @@ app.route('/api/v1/twin', twinRouter);
 app.route('/api/v1/signals', signalsRouter);
 
 export default app;
-`);
+`
+);
 
 // ==========================================
 // 5. Apps: mcp-server tool groups
 // ==========================================
-write('apps/mcp-server/src/auth.ts', `
+write(
+  "apps/mcp-server/src/auth.ts",
+  `
 import { AuthRouter } from '@integratewise/integration-manager';
 
 export async function exchangeToken(hmacToken: string): Promise<string> {
@@ -581,17 +667,23 @@ export async function exchangeToken(hmacToken: string): Promise<string> {
   // Returns Gateway JWT token
   return 'gateway-jwt-token-stub';
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/governance.ts', `
+write(
+  "apps/mcp-server/src/governance.ts",
+  `
 export function verifyConfidenceScore(confidence: number): { decision: 'auto_approved' | 'hitl_required' } {
   console.log('[MCP Governance] Evaluating score for tool call');
   if (confidence >= 0.85) return { decision: 'auto_approved' };
   return { decision: 'hitl_required' };
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/catalog.ts', `
+write(
+  "apps/mcp-server/src/catalog.ts",
+  `
 export const CAPABILITIES_CATALOG = {
   spine: ['spine.entity.get', 'spine.entity.search'],
   memory: ['memory.search_org', 'memory.search_personal'],
@@ -599,9 +691,12 @@ export const CAPABILITIES_CATALOG = {
   twin: ['twin.propose', 'twin.evaluate_triggers'],
   signals: ['signal.list', 'signal.acknowledge']
 };
-`);
+`
+);
 
-write('apps/mcp-server/src/tools/spine.ts', `
+write(
+  "apps/mcp-server/src/tools/spine.ts",
+  `
 export async function getEntity(id: string, tenantId: string) {
   return { id, tenantId, name: 'Acme Corp Spine Entity', source: 'salesforce' };
 }
@@ -609,9 +704,12 @@ export async function getEntity(id: string, tenantId: string) {
 export async function searchEntities(query: string, tenantId: string) {
   return [{ id: 'ent-12', tenantId, name: query, source: 'slack' }];
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/tools/memory.ts', `
+write(
+  "apps/mcp-server/src/tools/memory.ts",
+  `
 export async function searchOrgMemory(query: string, tenantId: string) {
   return [{ id: 'mem-org-1', tenantId, content: query, rank: 92 }];
 }
@@ -619,9 +717,12 @@ export async function searchOrgMemory(query: string, tenantId: string) {
 export async function searchPersonalMemory(query: string, tenantId: string) {
   return [{ id: 'mem-pers-1', tenantId, content: query }];
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/tools/knowledge.ts', `
+write(
+  "apps/mcp-server/src/tools/knowledge.ts",
+  `
 export async function searchKnowledge(query: string, tenantId: string) {
   return [{ id: 'k-1', content: 'Doc details for: ' + query }];
 }
@@ -629,24 +730,33 @@ export async function searchKnowledge(query: string, tenantId: string) {
 export async function getKnowledgeDoc(id: string) {
   return { id, title: 'Knowledge canonical file' };
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/tools/twin.ts', `
+write(
+  "apps/mcp-server/src/tools/twin.ts",
+  `
 import { verifyConfidenceScore } from '../governance.js';
 
 export async function proposeTwinAction(action: string, confidence: number, tenantId: string) {
   const gov = verifyConfidenceScore(confidence);
   return { action, confidence, decision: gov.decision, status: 'submitted' };
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/tools/signals.ts', `
+write(
+  "apps/mcp-server/src/tools/signals.ts",
+  `
 export async function listSignals(tenantId: string) {
   return [{ id: 'sig-4', type: 'system.event', text: 'Signal payload' }];
 }
-`);
+`
+);
 
-write('apps/mcp-server/src/index.ts', `
+write(
+  "apps/mcp-server/src/index.ts",
+  `
 import { Hono } from 'hono';
 import { verifyMcpToken } from './guard.js';
 import { SessionStore } from './sessions.js';
@@ -715,12 +825,15 @@ app.post('/v1/mcp/invoke', async (c) => {
 });
 
 export default app;
-`);
+`
+);
 
 // ==========================================
 // 6. Apps: workbench hooks, components & API
 // ==========================================
-write('apps/workbench/src/lib/api.ts', `
+write(
+  "apps/workbench/src/lib/api.ts",
+  `
 export class BridgeApi {
   constructor(private baseUrl: string, private jwt: string) {}
 
@@ -755,9 +868,12 @@ export class BridgeApi {
     return res.json();
   }
 }
-`);
+`
+);
 
-write('apps/workbench/src/hooks/useDiscovery.ts', `
+write(
+  "apps/workbench/src/hooks/useDiscovery.ts",
+  `
 import { useState, useEffect } from 'react';
 import { BridgeApi } from '../lib/api.js';
 
@@ -773,9 +889,12 @@ export function useDiscovery(api: BridgeApi) {
 
   return { data, loading };
 }
-`);
+`
+);
 
-write('apps/workbench/src/hooks/useEntity360.ts', `
+write(
+  "apps/workbench/src/hooks/useEntity360.ts",
+  `
 import { useState, useEffect } from 'react';
 import { BridgeApi } from '../lib/api.js';
 
@@ -791,9 +910,12 @@ export function useEntity360(api: BridgeApi, type: string, id: string) {
 
   return { entity, loading };
 }
-`);
+`
+);
 
-write('apps/workbench/src/hooks/useTwinProposal.ts', `
+write(
+  "apps/workbench/src/hooks/useTwinProposal.ts",
+  `
 import { useState } from 'react';
 import { BridgeApi } from '../lib/api.js';
 
@@ -811,9 +933,12 @@ export function useTwinProposal(api: BridgeApi) {
 
   return { propose, submitting };
 }
-`);
+`
+);
 
-write('apps/workbench/src/components/Layout.tsx', `
+write(
+  "apps/workbench/src/components/Layout.tsx",
+  `
 import React from 'react';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -825,9 +950,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-`);
+`
+);
 
-write('apps/workbench/src/components/Entity360.tsx', `
+write(
+  "apps/workbench/src/components/Entity360.tsx",
+  `
 import React from 'react';
 
 export default function Entity360({ entity }: { entity: any }) {
@@ -840,9 +968,12 @@ export default function Entity360({ entity }: { entity: any }) {
     </div>
   );
 }
-`);
+`
+);
 
-write('apps/workbench/src/components/ProposalCard.tsx', `
+write(
+  "apps/workbench/src/components/ProposalCard.tsx",
+  `
 import React from 'react';
 
 export default function ProposalCard({ proposal, onApprove, onReject }: any) {
@@ -857,9 +988,12 @@ export default function ProposalCard({ proposal, onApprove, onReject }: any) {
     </div>
   );
 }
-`);
+`
+);
 
-write('apps/workbench/src/components/TwinRail.tsx', `
+write(
+  "apps/workbench/src/components/TwinRail.tsx",
+  `
 import React from 'react';
 import ProposalCard from './ProposalCard.js';
 
@@ -878,9 +1012,12 @@ export default function TwinRail({ proposals, onApprove, onReject }: any) {
     </div>
   );
 }
-`);
+`
+);
 
-write('apps/workbench/src/components/SignalFeed.tsx', `
+write(
+  "apps/workbench/src/components/SignalFeed.tsx",
+  `
 import React from 'react';
 
 export default function SignalFeed({ signals }: any) {
@@ -895,7 +1032,7 @@ export default function SignalFeed({ signals }: any) {
     </div>
   );
 }
-`);
+`
+);
 
-console.log('🚀 Executed full monorepo expansion successfully!');
-
+console.log("🚀 Executed full monorepo expansion successfully!");
