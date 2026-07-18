@@ -130,8 +130,8 @@ export function AIContent() {
               }}
               className="text-[48px] font-semibold leading-[1em] tracking-[-0.05em] text-white sm:text-[54px] lg:text-[64px]"
             >
-              Your AI copilot{" "}
-              <span className="text-primary">attached to the detection layer.</span>
+              AI comes to work{" "}
+              <span className="text-primary">along with you.</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
