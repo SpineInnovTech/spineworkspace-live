@@ -16,12 +16,23 @@ export default function ResourcesPage() {
           <p className="mt-2 text-muted-foreground">{resourcesContent.subheadline}</p>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {resourcesContent.items.map((item) => (
-              <div key={item.title} className="rounded-xl border border-border/60 bg-muted/30 p-6">
-                <h3 className="text-lg font-semibold">{item.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
-              </div>
-            ))}
+            {resourcesContent.items.map((item) =>
+              item.href ? (
+                <a
+                  key={item.title}
+                  href={item.href}
+                  className="rounded-xl border border-border/60 bg-muted/30 p-6 transition-colors hover:border-border"
+                >
+                  <h3 className="text-lg font-semibold">{item.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
+                </a>
+              ) : (
+                <div key={item.title} className="rounded-xl border border-border/60 bg-muted/30 p-6">
+                  <h3 className="text-lg font-semibold">{item.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
+                </div>
+              )
+            )}
           </div>
         </section>
       </div>
