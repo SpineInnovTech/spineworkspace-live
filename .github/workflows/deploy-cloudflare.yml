@@ -157,19 +157,26 @@ jobs:
           cd apps/web/dist
           echo '{"deployment_id":"${{ github.run_id }}","commit":"${{ github.sha }}","timestamp":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","environment":"${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}","actor":"${{ github.actor }}"}' > deployment.json
 
-      # Always deploy to a preview branch — never to main/production.
-      # Production promotion is manual by Nirmal via Cloudflare dashboard.
-      - name: Compute preview branch label
+      # Pushes to `main` deploy to production (branch=main). Everything else
+      # gets a sanitised preview label and can never resolve to "main"/"production".
+      - name: Compute deploy branch
         id: label
         run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${GITHUB_REF#refs/heads/}" = "main" ]; then
+            echo "branch=main" >> $GITHUB_OUTPUT
+            echo "is_production=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
           RAW="${GITHUB_REF#refs/heads/}"
           SAFE=$(echo "$RAW" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | cut -c1-28)
           if [ "$SAFE" = "main" ] || [ "$SAFE" = "production" ]; then
             SAFE="preview-$(echo ${{ github.sha }} | cut -c1-7)"
           fi
           echo "branch=$SAFE" >> $GITHUB_OUTPUT
+          echo "is_production=false" >> $GITHUB_OUTPUT
 
-      - name: Deploy to Cloudflare Pages (preview only)
+      - name: Deploy to Cloudflare Pages
         if: ${{ github.event.inputs.dry_run != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -182,17 +189,19 @@ jobs:
 
       - name: Deployment Summary
         run: |
-          echo "## ✅ Preview Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "## Deployment" >> $GITHUB_STEP_SUMMARY
           echo "- **Target:** ${{ github.event.inputs.target || 'frontend' }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Preview branch:** \`${{ steps.label.outputs.branch }}\`" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.label.outputs.is_production }}" = "true" ]; then
+            echo "- **Domain:** https://app.integratewise.ai" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- **Preview branch:** \`${{ steps.label.outputs.branch }}\`" >> $GITHUB_STEP_SUMMARY
+          fi
           echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Actor:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
           if [[ "${{ github.event.inputs.dry_run }}" == "true" ]]; then
             echo "- **Mode:** 🔍 Dry Run" >> $GITHUB_STEP_SUMMARY
           else
-            echo "- **Status:** 🚀 Preview deployed" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "> ⚠️ Production promotion is manual by Nirmal via Cloudflare dashboard." >> $GITHUB_STEP_SUMMARY
+            echo "- **Status:** 🚀 Deployed" >> $GITHUB_STEP_SUMMARY
           fi
 
   # ============================================================================
