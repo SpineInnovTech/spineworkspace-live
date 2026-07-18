@@ -14,7 +14,6 @@ import React from "react";
 import { landingContent } from "@/content/landing";
 import { useEffect } from "react";
 import { trackPageView } from "@/lib/marketing-seo";
-import { DashboardMockup } from "@/components/marketing/dashboard-mockup";
 
 const BRAND = {
   forest: "#1a3a2a",
@@ -585,32 +584,6 @@ const Workbenches = () => {
   );
 };
 
-const WorkbenchPreview = () => (
-  <section
-    style={{
-      padding: "70px 24px",
-      background: BRAND.paperDark,
-      borderTop: "1px solid rgba(28,25,23,0.07)",
-    }}
-  >
-    <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-      <div style={{ marginBottom: 10, fontSize: 13, fontWeight: 500, letterSpacing: "0.12em", color: BRAND.forestBright }}>
-        L1 WORKBENCH VIEW
-      </div>
-      <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
-        AI comes to work with you.
-      </h2>
-      <p style={{ marginTop: 16, color: BRAND.inkMuted, maxWidth: 780, marginLeft: "auto", marginRight: "auto" }}>
-        This is the actual operational workbench surface: governed capability execution, shared operational memory, and
-        approval-native workflow across the Adaptive Spine.
-      </p>
-      <div style={{ marginTop: 28 }}>
-        <DashboardMockup />
-      </div>
-    </div>
-  </section>
-);
-
 const Identity = () => (
   <section style={{ padding: "70px 24px", background: BRAND.paper, borderTop: "1px solid rgba(28,25,23,0.07)" }}>
     <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
@@ -764,7 +737,6 @@ const LandingPage = () => {
       <Shift />
       <Doctrine />
       <Workbenches />
-      <WorkbenchPreview />
       <Identity />
       <Model />
       <FinalCTA />

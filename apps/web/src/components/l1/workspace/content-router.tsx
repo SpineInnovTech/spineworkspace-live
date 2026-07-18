@@ -7,6 +7,7 @@
 
 import React, { Suspense, Component, type ReactNode } from "react";
 import type { Domain } from "./workspace-config";
+import { PLATFORM_MODULES_REGISTRY } from "./platform-registry";
 import { shouldRenderModule, getEmptyStateMessage, type ModuleData } from "./data-density-scorer";
 
 // ─── ERROR BOUNDARY ─────────────────────────────────────────────────────────
@@ -156,12 +157,18 @@ const biDashboardLoader = () =>
 // Product work is composed in-domain. These are human review surfaces, not
 // a persistent generic AI destination.
 const LAYER_MODULES: Record<string, () => Promise<any>> = {
+  // Legacy/Fallback aliases
   memory: () =>
     import("@/components/layers/l4-memory-hub").then((m) => ({ default: m.L4MemoryHub })),
-  governance: () =>
-    import("@/components/layers/l7-governance-workbench").then((m) => ({
-      default: m.L7GovernanceWorkbench,
+  "network-graphs": () =>
+    import("@/components/l1/placeholder-view").then((m) => ({
+      default: () => React.createElement(m.PlaceholderView, { module: "network-graphs", view: "relationship-map" }),
     })),
+  // Platform Registry entries
+  ...PLATFORM_MODULES_REGISTRY.reduce((acc, pm) => {
+    acc[pm.id] = pm.loader;
+    return acc;
+  }, {} as Record<string, () => Promise<any>>),
 };
 
 // Full layers (L5 + L6) only for IntegrateWise internal / Customer Zero showcase
