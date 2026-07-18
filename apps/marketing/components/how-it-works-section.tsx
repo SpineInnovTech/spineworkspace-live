@@ -15,34 +15,71 @@ import React, { useRef } from "react";
 
 /* ── Visuals for each step ─────────────────────────────── */
 
+const CONNECT_LEFT_TOOLS = [
+  { src: "/logos/salesforce.svg", alt: "Salesforce" },
+  { src: "/logos/hubspot.svg", alt: "HubSpot" },
+  { src: "/logos/zendesk.svg", alt: "Zendesk" },
+  { src: "/logos/stripe.svg", alt: "Stripe" },
+];
+const CONNECT_RIGHT_TOOLS = [
+  { src: "/logos/slack.svg", alt: "Slack" },
+  { src: "/logos/gmail.svg", alt: "Gmail" },
+  { src: "/logos/jira.svg", alt: "Jira" },
+  { src: "/logos/notion.svg", alt: "Notion" },
+];
+
+function ToolNode({
+  nodeRef,
+  tool,
+}: {
+  nodeRef: React.RefObject<HTMLDivElement>;
+  tool: { src: string; alt: string };
+}) {
+  return (
+    <div
+      ref={nodeRef}
+      className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/50 bg-white shadow-sm"
+    >
+      <Image src={tool.src} alt={tool.alt} width={22} height={22} />
+    </div>
+  );
+}
+
+function ToolBeam({
+  containerRef,
+  nodeRef,
+  centerRef,
+  curvature,
+  reverse,
+}: {
+  containerRef: React.RefObject<HTMLDivElement>;
+  nodeRef: React.RefObject<HTMLDivElement>;
+  centerRef: React.RefObject<HTMLDivElement>;
+  curvature: number;
+  reverse?: boolean;
+}) {
+  return (
+    <AnimatedBeam
+      containerRef={containerRef}
+      fromRef={nodeRef}
+      toRef={centerRef}
+      curvature={curvature}
+      reverse={reverse}
+    />
+  );
+}
+
 function ConnectVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const centerRef = useRef<HTMLDivElement>(null);
-  const leftRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
-  const rightRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
-
-  const leftTools = [
-    { src: "/logos/salesforce.svg", alt: "Salesforce" },
-    { src: "/logos/hubspot.svg", alt: "HubSpot" },
-    { src: "/logos/zendesk.svg", alt: "Zendesk" },
-    { src: "/logos/stripe.svg", alt: "Stripe" },
-  ];
-  const rightTools = [
-    { src: "/logos/slack.svg", alt: "Slack" },
-    { src: "/logos/gmail.svg", alt: "Gmail" },
-    { src: "/logos/jira.svg", alt: "Jira" },
-    { src: "/logos/notion.svg", alt: "Notion" },
-  ];
+  const leftRef0 = useRef<HTMLDivElement>(null);
+  const leftRef1 = useRef<HTMLDivElement>(null);
+  const leftRef2 = useRef<HTMLDivElement>(null);
+  const leftRef3 = useRef<HTMLDivElement>(null);
+  const rightRef0 = useRef<HTMLDivElement>(null);
+  const rightRef1 = useRef<HTMLDivElement>(null);
+  const rightRef2 = useRef<HTMLDivElement>(null);
+  const rightRef3 = useRef<HTMLDivElement>(null);
 
   return (
     <div
@@ -51,15 +88,10 @@ function ConnectVisual() {
     >
       {/* Left column */}
       <div className="flex flex-col gap-6">
-        {leftTools.map((t, i) => (
-          <div
-            key={t.alt}
-            ref={leftRefs[i]}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/50 bg-white shadow-sm"
-          >
-            <Image src={t.src} alt={t.alt} width={22} height={22} />
-          </div>
-        ))}
+        <ToolNode nodeRef={leftRef0} tool={CONNECT_LEFT_TOOLS[0]} />
+        <ToolNode nodeRef={leftRef1} tool={CONNECT_LEFT_TOOLS[1]} />
+        <ToolNode nodeRef={leftRef2} tool={CONNECT_LEFT_TOOLS[2]} />
+        <ToolNode nodeRef={leftRef3} tool={CONNECT_LEFT_TOOLS[3]} />
       </div>
 
       {/* Center — The Spine */}
@@ -83,37 +115,21 @@ function ConnectVisual() {
 
       {/* Right column */}
       <div className="flex flex-col gap-6">
-        {rightTools.map((t, i) => (
-          <div
-            key={t.alt}
-            ref={rightRefs[i]}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/50 bg-white shadow-sm"
-          >
-            <Image src={t.src} alt={t.alt} width={22} height={22} />
-          </div>
-        ))}
+        <ToolNode nodeRef={rightRef0} tool={CONNECT_RIGHT_TOOLS[0]} />
+        <ToolNode nodeRef={rightRef1} tool={CONNECT_RIGHT_TOOLS[1]} />
+        <ToolNode nodeRef={rightRef2} tool={CONNECT_RIGHT_TOOLS[2]} />
+        <ToolNode nodeRef={rightRef3} tool={CONNECT_RIGHT_TOOLS[3]} />
       </div>
 
       {/* Animated beams */}
-      {leftRefs.map((ref, i) => (
-        <AnimatedBeam
-          key={`l-${i}`}
-          containerRef={containerRef}
-          fromRef={ref}
-          toRef={centerRef}
-          curvature={20 * (i % 2 === 0 ? 1 : -1)}
-        />
-      ))}
-      {rightRefs.map((ref, i) => (
-        <AnimatedBeam
-          key={`r-${i}`}
-          containerRef={containerRef}
-          fromRef={ref}
-          toRef={centerRef}
-          curvature={20 * (i % 2 === 0 ? -1 : 1)}
-          reverse
-        />
-      ))}
+      <ToolBeam containerRef={containerRef} nodeRef={leftRef0} centerRef={centerRef} curvature={20} />
+      <ToolBeam containerRef={containerRef} nodeRef={leftRef1} centerRef={centerRef} curvature={-20} />
+      <ToolBeam containerRef={containerRef} nodeRef={leftRef2} centerRef={centerRef} curvature={20} />
+      <ToolBeam containerRef={containerRef} nodeRef={leftRef3} centerRef={centerRef} curvature={-20} />
+      <ToolBeam containerRef={containerRef} nodeRef={rightRef0} centerRef={centerRef} curvature={-20} reverse />
+      <ToolBeam containerRef={containerRef} nodeRef={rightRef1} centerRef={centerRef} curvature={20} reverse />
+      <ToolBeam containerRef={containerRef} nodeRef={rightRef2} centerRef={centerRef} curvature={-20} reverse />
+      <ToolBeam containerRef={containerRef} nodeRef={rightRef3} centerRef={centerRef} curvature={20} reverse />
     </div>
   );
 }
