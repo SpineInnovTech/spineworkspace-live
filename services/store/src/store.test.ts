@@ -126,7 +126,8 @@ describe("Store Service", () => {
       expect(res.status).toBe(200);
       const body = (await res.json()) as any;
       expect(body.success).toBe(true);
-      expect(body.id).toBeDefined();
+      expect(body.data.file_id).toBeDefined();
+      expect(body.data.upload_url).toContain("/upload");
     });
   });
 
@@ -157,7 +158,7 @@ describe("Store Service", () => {
   });
 
   describe("GET /store/files/:id", () => {
-    it("should return 503 for missing file", async () => {
+    it("should return 404 for missing file", async () => {
       mockFetch({ files: [] });
 
       const res = await app.request(
@@ -168,7 +169,7 @@ describe("Store Service", () => {
         env()
       );
 
-      expect(res.status).toBe(503);
+      expect(res.status).toBe(404);
     });
   });
 });

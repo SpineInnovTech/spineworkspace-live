@@ -112,6 +112,9 @@ function createMockEnv(overrides: Record<string, any> = {}) {
     SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
     ALLOWED_ORIGINS: "https://integratewise.ai",
     OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
+    // The gateway only stamps the cf-worker trust assertion when it is paired
+    // with the shared connector auth secret.
+    GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-connector-secret",
     ...overrides,
   } as any;
 }
@@ -334,6 +337,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       expect(forwardedReq.headers.get("x-tenant-id")).toBe("tenant-test-101");
       expect(forwardedReq.headers.get("x-user-id")).toBe("mcp-client");
       expect(forwardedReq.headers.get("cf-worker")).toBe("integratewise-gateway");
+      expect(forwardedReq.headers.get("x-iw-gateway-auth")).toBe("test-gateway-connector-secret");
     });
   });
 });

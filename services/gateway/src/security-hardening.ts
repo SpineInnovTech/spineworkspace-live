@@ -278,9 +278,10 @@ export function createSecurityMiddleware(
   const credentialManager = new CredentialManager(vault);
 
   return async (request: Request, jwtPayload: any): Promise<Response | null> => {
-    // 1. MCP JWT validation
+    // 1. MCP JWT validation. The validator is async — without awaiting it the
+    // returned Promise is always truthy and the rest of the stack is skipped.
     const mcpValidation = MCPJWTValidator.createMiddleware();
-    const mcpError = mcpValidation(request);
+    const mcpError = await mcpValidation(request);
     if (mcpError) return mcpError;
 
     // 2. Tenant isolation enforcement
