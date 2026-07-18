@@ -102,9 +102,7 @@ scripts/ai-gateway-demo/.agents/skills/
 .hermes/desktop-attachments/
 
 # Marketing/bootstrap not yet adapted to canonical routes
-apps/docs/
 docs/content-arch/
-apps/portfolio/
 
 # Broken copied marketing components (excluded from typecheck)
 apps/web/src/components/marketing/
