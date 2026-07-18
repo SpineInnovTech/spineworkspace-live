@@ -32,6 +32,17 @@ const OAuthCallbackPage = React.lazy(
 );
 const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
 const LandingPage = React.lazy(() => import("@/pages/LandingPage"));
+const MarketingShell = React.lazy(() => import("@/pages/marketing/MarketingShell"));
+const PlatformPage = React.lazy(() => import("@/pages/marketing/PlatformPage"));
+const WorkbenchesPage = React.lazy(() => import("@/pages/marketing/WorkbenchesPage"));
+const EcosystemPage = React.lazy(() => import("@/pages/marketing/EcosystemPage"));
+const SolutionsPage = React.lazy(() => import("@/pages/marketing/SolutionsPage"));
+const PricingPage = React.lazy(() => import("@/pages/marketing/PricingPage"));
+const BlogPage = React.lazy(() => import("@/pages/marketing/BlogPage"));
+const DevelopersPage = React.lazy(() => import("@/pages/marketing/DevelopersPage"));
+const ResourcesPage = React.lazy(() => import("@/pages/marketing/ResourcesPage"));
+const AboutPage = React.lazy(() => import("@/pages/marketing/AboutPage"));
+const ContactPage = React.lazy(() => import("@/pages/marketing/ContactPage"));
 
 const NotFound = () => (
   <div className="min-h-screen bg-background flex items-center justify-center font-iw-sans">
@@ -76,8 +87,19 @@ export function createAppRouter() {
   return createBrowserRouter([
     {
       path: "/",
-      element: <ErrorBoundary>{workspaceSuspense(<LandingPage />)}</ErrorBoundary>,
+      element: <ErrorBoundary>{workspaceSuspense(<MarketingShell><LandingPage /></MarketingShell>)}</ErrorBoundary>,
     },
+    { path: "/platform", element: <ErrorBoundary>{workspaceSuspense(<PlatformPage />)}</ErrorBoundary> },
+    { path: "/workbenches", element: <ErrorBoundary>{workspaceSuspense(<WorkbenchesPage />)}</ErrorBoundary> },
+    { path: "/capabilities", element: <ErrorBoundary>{workspaceSuspense(<PlatformPage />)}</ErrorBoundary> },
+    { path: "/ecosystem", element: <ErrorBoundary>{workspaceSuspense(<EcosystemPage />)}</ErrorBoundary> },
+    { path: "/solutions", element: <ErrorBoundary>{workspaceSuspense(<SolutionsPage />)}</ErrorBoundary> },
+    { path: "/pricing", element: <ErrorBoundary>{workspaceSuspense(<PricingPage />)}</ErrorBoundary> },
+    { path: "/blog", element: <ErrorBoundary>{workspaceSuspense(<BlogPage />)}</ErrorBoundary> },
+    { path: "/developers", element: <ErrorBoundary>{workspaceSuspense(<DevelopersPage />)}</ErrorBoundary> },
+    { path: "/resources", element: <ErrorBoundary>{workspaceSuspense(<ResourcesPage />)}</ErrorBoundary> },
+    { path: "/about", element: <ErrorBoundary>{workspaceSuspense(<AboutPage />)}</ErrorBoundary> },
+    { path: "/contact", element: <ErrorBoundary>{workspaceSuspense(<ContactPage />)}</ErrorBoundary> },
     {
       path: "/app/*",
       element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
