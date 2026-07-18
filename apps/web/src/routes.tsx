@@ -156,6 +156,10 @@ export function createAppRouter() {
     { path: "/:slug", element: <ErrorBoundary>{workspaceSuspense(<MarketingSlugPage />)}</ErrorBoundary> },
     { path: "/marketing", element: <ErrorBoundary>{workspaceSuspense(<MarketingIndexPage />)}</ErrorBoundary> },
     {
+      path: "/app/:module",
+      element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
+    },
+    {
       path: "/app/*",
       element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
     },
