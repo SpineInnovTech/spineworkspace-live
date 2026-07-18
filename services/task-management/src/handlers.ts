@@ -7,7 +7,7 @@
  * Capabilities:
  *   User-facing:  create, get, list, update, delete, pause, resume, runNow, history
  *   Templates:    createFromTemplate, listTemplates
- *   Internal:     getDue, markCompleted, markFailed
+ *   Internal:     getDue, markCompleted, markFailed, dlq
  */
 
 import { z } from "zod";
@@ -114,6 +114,12 @@ const LogsSchema = z.object({
 
 const MetricsSchema = z.object({
   taskId: z.string().min(1),
+});
+
+const DLQSchema = z.object({
+  tenantId: z.string().min(1),
+  limit: z.number().int().min(1).max(200).optional().default(50),
+  offset: z.number().int().min(0).optional().default(0),
 });
 
 const RunNowSchema = z.object({
@@ -342,6 +348,44 @@ const handlers: Record<string, CapabilityHandler> = {
       return { success: false, error: `Task "${parsed.data.id}" not found` };
     }
     return { success: true, data: task };
+  },
+
+  async "tasks.dlq"(store, args, _ctx) {
+    const parsed = DLQSchema.safeParse(args);
+    if (!parsed.success) {
+      return { success: false, error: `Validation error: ${parsed.error.message}` };
+    }
+    const { tenantId, limit, offset } = parsed.data;
+    const rows = await store.db
+      .prepare(
+        `SELECT * FROM scheduled_tasks
+         WHERE tenant_id = ?
+           AND status = 'paused'
+           AND last_run_status = 'failed'
+         ORDER BY updated_at DESC
+         LIMIT ? OFFSET ?`
+      )
+      .bind(tenantId, limit, offset)
+      .all();
+
+    const countRow = await store.db
+      .prepare(
+        `SELECT COUNT(*) as count FROM scheduled_tasks
+         WHERE tenant_id = ?
+           AND status = 'paused'
+           AND last_run_status = 'failed'`
+      )
+      .bind(tenantId)
+      .first<{ count: number }>();
+
+    const dlq = (rows.results || []).map((r: any) => TaskStore.rowToTask(r));
+    return {
+      success: true,
+      data: {
+        entries: dlq,
+        total: countRow?.count || 0,
+      },
+    };
   },
 
   async "tasks.cancel"(store, args, _ctx) {
