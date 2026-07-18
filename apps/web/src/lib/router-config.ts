@@ -26,24 +26,26 @@ export interface ModuleRouteEntry {
   moduleId: string;
   /** Human label for breadcrumbs / titles. */
   label: string;
-  /** Optional legacy/preferred path segment for compatibility. */
+  /** Preferred app-relative path segment, normalized by router. */
+  path: string;
+  /** Backwards-compatible legacy path, if still supported. */
   legacyPath?: string;
 }
 
 export const MODULE_ROUTES: Record<ModuleSlug, ModuleRouteEntry> = {
-  dashboard: { moduleId: "dashboard", label: "Dashboard", legacyPath: "/work/dashboard" },
-  accounts: { moduleId: "accounts", label: "Accounts", legacyPath: "/work/accounts" },
-  contacts: { moduleId: "contacts", label: "Contacts", legacyPath: "/work/contacts" },
-  meetings: { moduleId: "meetings", label: "Meetings", legacyPath: "/work/meetings" },
-  tasks: { moduleId: "tasks", label: "Tasks", legacyPath: "/work/tasks" },
-  calendar: { moduleId: "calendar", label: "Calendar", legacyPath: "/work/calendar" },
-  docs: { moduleId: "docs", label: "Docs", legacyPath: "/work/docs" },
-  knowledge: { moduleId: "knowledge", label: "Knowledge", legacyPath: "/work/knowledge" },
-  pipeline: { moduleId: "pipeline", label: "Pipeline", legacyPath: "/work/pipeline" },
-  deals: { moduleId: "deals", label: "Deals", legacyPath: "/work/deals" },
-  analytics: { moduleId: "analytics", label: "Analytics", legacyPath: "/work/analytics" },
-  settings: { moduleId: "settings", label: "Settings", legacyPath: "/work/settings" },
-  home: { moduleId: "dashboard", label: "Home", legacyPath: "/work/dashboard" },
+  dashboard: { moduleId: "dashboard", label: "Dashboard", path: "/app/work/dashboard", legacyPath: "/work/dashboard" },
+  accounts: { moduleId: "accounts", label: "Accounts", path: "/app/work/accounts", legacyPath: "/work/accounts" },
+  contacts: { moduleId: "contacts", label: "Contacts", path: "/app/work/contacts", legacyPath: "/work/contacts" },
+  meetings: { moduleId: "meetings", label: "Meetings", path: "/app/work/meetings", legacyPath: "/work/meetings" },
+  tasks: { moduleId: "tasks", label: "Tasks", path: "/app/work/tasks", legacyPath: "/work/tasks" },
+  calendar: { moduleId: "calendar", label: "Calendar", path: "/app/personal/calendar", legacyPath: "/work/calendar" },
+  docs: { moduleId: "docs", label: "Docs", path: "/app/work/docs", legacyPath: "/work/docs" },
+  knowledge: { moduleId: "knowledge", label: "Knowledge", path: "/app/work/knowledge", legacyPath: "/work/knowledge" },
+  pipeline: { moduleId: "pipeline", label: "Pipeline", path: "/app/work/pipeline", legacyPath: "/work/pipeline" },
+  deals: { moduleId: "deals", label: "Deals", path: "/app/work/deals", legacyPath: "/work/deals" },
+  analytics: { moduleId: "analytics", label: "Analytics", path: "/app/work/analytics", legacyPath: "/work/analytics" },
+  settings: { moduleId: "settings", label: "Settings", path: "/app/work/settings", legacyPath: "/work/settings" },
+  home: { moduleId: "dashboard", label: "Home", path: "/app/work/dashboard", legacyPath: "/work/dashboard" },
 };
 
 export const SLUGS = Object.keys(MODULE_ROUTES) as ModuleSlug[];
@@ -54,8 +56,8 @@ export function resolveModuleFromSlug(slug: string): ModuleRouteEntry | undefine
 
 export function resolveSlugFromPath(pathname: string): ModuleRouteEntry | undefined {
   const normalized = pathname.split(/[?#]/)[0].replace(/\/$/, "");
-  for (const entry of Object.values(MODULE_ROUTES)) {
-    if (entry.legacyPath && normalized === entry.legacyPath) return entry;
+  if (normalized === "/app/settings") {
+    return MODULE_ROUTES.settings;
   }
   const tail = normalized.split("/").pop();
   if (!tail) return undefined;
