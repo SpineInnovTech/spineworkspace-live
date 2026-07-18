@@ -1005,10 +1005,33 @@ const handler = {
     const hostname = url.hostname;
 
     // ── Public Connector Catalog (no auth required) ──────────────────────
-    // Returns available connectors from Nango + AI providers for onboarding discovery
+    // Returns available connectors from Nango + AI providers for onboarding discovery.
+    // This bypasses the auth gate entirely, so it must attach its own CORS headers —
+    // the browser's preflight OPTIONS for this path succeeds further down in this
+    // handler, but that does not cover the actual GET response, which was returned
+    // here before any Access-Control-Allow-Origin header was ever set. Onboarding
+    // callers send `Content-Type: application/json` on every request (apiFetch),
+    // which makes this a non-simple CORS request, so the missing header caused the
+    // browser to block the response outright — surfacing as "Unable to load
+    // connectors" in the onboarding connectors step.
     if (path === "/api/v1/connectors/catalog" && request.method === "GET") {
       const catalogTenant = request.headers.get("x-tenant-id") || "iw-customer-zero";
-      return getConnectorCatalog(env as Env & { DB: D1Database }, catalogTenant);
+      const catalogResponse = await getConnectorCatalog(
+        env as Env & { DB: D1Database },
+        catalogTenant
+      );
+      const catalogAllowedOrigins = env.ALLOWED_ORIGINS
+        ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
+        : [];
+      const catalogRequestOrigin = request.headers.get("Origin") || "";
+      const catalogCorsOrigin = catalogAllowedOrigins.includes(catalogRequestOrigin)
+        ? catalogRequestOrigin
+        : catalogAllowedOrigins[0] || "";
+      const corsResponse = new Response(catalogResponse.body, catalogResponse);
+      corsResponse.headers.set("Access-Control-Allow-Origin", catalogCorsOrigin);
+      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResponse.headers.set("Vary", "Origin");
+      return corsResponse;
     }
 
     // ── Descope OAuth callback ────────────────────────────────────────────
