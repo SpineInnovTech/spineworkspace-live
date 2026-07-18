@@ -90,15 +90,21 @@ export class CapabilityRouter {
         });
       }
 
+      // The resolver reports where the capability executes. MCP-owned targets
+      // run through the MCP connector; everything else runs through the ADK.
+      const targetService = response.target.target;
+      const runtime: Capability["runtime"] =
+        targetService === "mcp-connector" || targetService.startsWith("mcp") ? "mcp" : "adk";
+
       const capability: Capability = {
         id: capabilityId,
-        name: response.target.target,
+        name: targetService,
         description: response.message || "",
-        ownerService: response.target.target,
+        ownerService: targetService,
         inputSchema: {},
         outputSchema: {},
         tags: [],
-        runtime: "adk",
+        runtime,
         requiresApproval: false,
         version: "1.0.0",
         availableSince: Date.now(),
