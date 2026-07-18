@@ -66,7 +66,7 @@ const Nav = () => (
       </div>
 
       <div style={{ display: "flex", gap: 22, alignItems: "center" }}>
-        {["Platform", "Workbenches", "Capabilities", "Ecosystem", "Pricing", "Developers", "Resources"].map(
+        {["Platform", "Workbenches", "Capabilities", "Ecosystem", "Pricing", "Docs", "Developers", "Resources"].map(
           (item) => (
             <a
               key={item}

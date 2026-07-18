@@ -146,6 +146,8 @@ const CONNECTOR_LOGOS: Record<string, { slug: string; color?: string }> = {
 
   // AI
   openai: { slug: "openai", color: "412991" },
+  anthropic: { slug: "anthropic", color: "D4A537" },
+  perplexity: { slug: "perplexity", color: "2E77D0" },
   cohere: { slug: "cohere", color: "323539" },
 
   // Fallbacks & aliases
