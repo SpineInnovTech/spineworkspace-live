@@ -1,0 +1,101 @@
+name: Deploy Marketing (integratewise.ai)
+
+# apps/marketing (the ported Next.js "SaaS landing page") is the canonical
+# public site for https://integratewise.ai. It's a static export (next.config.mjs
+# has `output: "export"`) served from Firebase Hosting — apps.web stays on
+# Cloudflare Pages exactly as it already does (app.integratewise.ai), unaffected
+# by this workflow.
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - "apps/marketing/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/deploy-marketing.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/marketing/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deploy environment"
+        required: true
+        default: "production"
+        type: choice
+        options:
+          - production
+          - staging
+
+concurrency:
+  group: deploy-marketing-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  FIREBASE_PROJECT_ID: "integratewise-4a649"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy Marketing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build marketing (Next.js static export)
+        run: pnpm --filter @integratewise/marketing build
+
+      - name: Validate Firebase secret
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -z "${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649 }}" ]; then
+            echo "Missing required secret: FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649"
+            echo "Generate one in the Firebase console (Project settings > Service accounts > Generate new private key) and add its JSON as this repo secret."
+            exit 1
+          fi
+
+      - name: Deploy preview channel (pull requests)
+        if: github.event_name == 'pull_request'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: "${{ secrets.GITHUB_TOKEN }}"
+          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649 }}"
+          projectId: ${{ env.FIREBASE_PROJECT_ID }}
+          entryPoint: apps/marketing
+
+      - name: Deploy to production (live channel)
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.environment == 'production')
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: "${{ secrets.GITHUB_TOKEN }}"
+          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649 }}"
+          projectId: ${{ env.FIREBASE_PROJECT_ID }}
+          entryPoint: apps/marketing
+          channelId: live
+
+      - name: Deployment Summary
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "## Marketing Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "- **Firebase project:** ${{ env.FIREBASE_PROJECT_ID }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Domain:** https://integratewise.ai" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
