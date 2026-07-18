@@ -356,34 +356,13 @@ const handlers: Record<string, CapabilityHandler> = {
       return { success: false, error: `Validation error: ${parsed.error.message}` };
     }
     const { tenantId, limit, offset } = parsed.data;
-    const rows = await store.db
-      .prepare(
-        `SELECT * FROM scheduled_tasks
-         WHERE tenant_id = ?
-           AND status = 'paused'
-           AND last_run_status = 'failed'
-         ORDER BY updated_at DESC
-         LIMIT ? OFFSET ?`
-      )
-      .bind(tenantId, limit, offset)
-      .all();
-
-    const countRow = await store.db
-      .prepare(
-        `SELECT COUNT(*) as count FROM scheduled_tasks
-         WHERE tenant_id = ?
-           AND status = 'paused'
-           AND last_run_status = 'failed'`
-      )
-      .bind(tenantId)
-      .first<{ count: number }>();
-
-    const dlq = (rows.results || []).map((r: any) => TaskStore.rowToTask(r));
+    const entries = await store.getDeadLetterTasks({ tenantId, limit, offset });
+    const total = await store.countDeadLetterTasks(tenantId);
     return {
       success: true,
       data: {
-        entries: dlq,
-        total: countRow?.count || 0,
+        entries,
+        total,
       },
     };
   },
