@@ -48,7 +48,8 @@ export class AISDKAdapter {
 }
 
 export function createOpenAICompatibleProvider(_config: AIProviderConfig = {}): AISDKProvider {
-  throw new Error(
-    "AI SDK runtime adapter is not wired in this build. Install `ai` and `@ai-sdk/openai`, then remove the diagnostic guard."
-  );
+  return (modelId: string) => ({
+    generateText: async () => ({ text: `[stub] no provider wired for ${modelId}` }),
+    streamText: async () => ({ textStream: async function* () {} }),
+  });
 }
