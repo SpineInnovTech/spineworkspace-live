@@ -24,6 +24,7 @@ import {
   ClipboardList,
   FileSignature,
   Activity,
+  Zap,
 } from "lucide-react";
 
 const viewMeta: Record<
@@ -257,6 +258,46 @@ const viewMeta: Record<
       "E-signature (DocuSign, PandaDoc)",
       "Approval workflows for discounts",
       "Contract version history & redlining",
+    ],
+  },
+  "activation-hub": {
+    icon: Zap,
+    description: "Activation Hub for monitoring onboarding stages, user profile setup, and cognitive intelligence state.",
+    features: [
+      "Onboarding steps tracker",
+      "AI model and capability readiness",
+      "Platform hydration status",
+      "Connected provider connector health",
+    ],
+  },
+  "relationship-map": {
+    icon: Activity,
+    description: "Interactive network visualization of Spine entity relationships, provenance lineage, and context links.",
+    features: [
+      "Spine entity relationship graphs",
+      "Data provenance and lineage trees",
+      "Dynamic cross-system dependency tracking",
+      "Context boundary definitions",
+    ],
+  },
+  activation: {
+    icon: Zap,
+    description: "Activation Hub for monitoring onboarding stages, user profile setup, and cognitive intelligence state.",
+    features: [
+      "Onboarding steps tracker",
+      "AI model and capability readiness",
+      "Platform hydration status",
+      "Connected provider connector health",
+    ],
+  },
+  "spine-explorer": {
+    icon: Activity,
+    description: "Interactive network visualization of Spine entity relationships, provenance lineage, and context links.",
+    features: [
+      "Spine entity relationship graphs",
+      "Data provenance and lineage trees",
+      "Dynamic cross-system dependency tracking",
+      "Context boundary definitions",
     ],
   },
 };

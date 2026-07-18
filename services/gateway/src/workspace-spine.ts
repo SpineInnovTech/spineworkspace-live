@@ -867,13 +867,16 @@ const MCP_NATIVE = new Set(["jira", "github", "gitlab", "linear", "notion", "con
 const AI_PROVIDERS = new Set([
   "openai",
   "anthropic",
+  "claude",
   "google-gemini",
   "gemini",
+  "grok",
   "mistral",
   "cohere",
   "perplexity",
   "groq",
   "openrouter",
+  "chatgpt",
 ]);
 
 // Nango category → IW domains. Drives which department sees which connector.

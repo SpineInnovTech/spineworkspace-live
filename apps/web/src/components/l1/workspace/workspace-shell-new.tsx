@@ -80,6 +80,7 @@ import { LogoMark } from "@/components/common/brand/logo";
 import { CommandPalette } from "../navigation/command-palette";
 import { NotificationCenter } from "../notifications/notification-center";
 import type { Domain } from "./workspace-config";
+import { PLATFORM_MODULES_REGISTRY } from "./platform-registry";
 import {
   getDomainConfig,
   getWorkNavigation,
@@ -177,7 +178,7 @@ const ICON_MAP: Record<string, any> = {
   Brain,
 };
 
-const MODULE_PATH_MAP: Record<string, string> = {
+const BASE_MODULE_PATH_MAP: Record<string, string> = {
   Home: "/work/dashboard",
   Projects: "/work/projects",
   Accounts: "/work/accounts",
@@ -254,6 +255,20 @@ const MODULE_PATH_MAP: Record<string, string> = {
   "SLA Dashboard": "/work/sla-dashboard",
   Renewals: "/work/renewals",
   "At-risk students": "/work/at-risk",
+};
+
+const MODULE_PATH_MAP: Record<string, string> = {
+  ...BASE_MODULE_PATH_MAP,
+  // Legacy aliases
+  "Network Graphs": "/work/network-graphs",
+  "Personal Network Graphs": "/personal/network-graphs",
+  // Registry-driven mapping
+  ...PLATFORM_MODULES_REGISTRY.reduce((acc, pm) => {
+    acc[pm.title] = pm.workRoute;
+    acc[`Personal ${pm.title}`] = pm.personalRoute;
+    acc[pm.id] = pm.workRoute;
+    return acc;
+  }, {} as Record<string, string>),
 };
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────

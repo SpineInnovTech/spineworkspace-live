@@ -4,6 +4,7 @@
  * Standardized patterns, reduced duplication, and improved maintainability.
  * Uses helper functions to create consistent domain configurations.
  */
+import { PLATFORM_MODULES_REGISTRY } from "./platform-registry";
 
 export type Domain =
   | "CUSTOMER_SUCCESS"
@@ -1086,18 +1087,74 @@ function withLayerNav(sections: NavSection[], layerSection: NavSection): NavSect
 
 // ─── NAVIGATION GETTERS ────────────────────────────────────────────────────
 export function getPersonalNavigation(): NavSection[] {
-  return withLayerNav(
-    withConnectedEcosystemNavigation(DOMAIN_CONFIGS.PERSONAL.workNavigation, "PERSONAL"),
-    PERSONAL_LAYER_NAV_SECTION
-  );
+  const baseNav = DOMAIN_CONFIGS.PERSONAL.workNavigation;
+  const operationalSections = baseNav
+    .filter(
+      (section) =>
+        section.label !== "Tools" &&
+        section.label !== "Review" &&
+        section.label !== "System" &&
+        section.label !== "Platform"
+    )
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => !PLATFORM_MODULES_REGISTRY.some((pm) => pm.id === item.id || (pm.id === "spine-explorer" && item.id === "network-graphs"))
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
+
+  const platformSection: NavSection = {
+    label: "Platform",
+    items: PLATFORM_MODULES_REGISTRY.map((pm) => ({
+      id: pm.id,
+      label: pm.title,
+      icon: pm.icon,
+      path: pm.personalRoute,
+    })),
+  };
+
+  return [...operationalSections, platformSection];
 }
 
 export function getWorkNavigation(domain: Domain, fullLayers = false): NavSection[] {
-  const layerSection = fullLayers ? FULL_LAYER_NAV_SECTION : LAYER_NAV_SECTION;
-  return withLayerNav(
-    withConnectedEcosystemNavigation(DOMAIN_CONFIGS[domain].workNavigation),
-    layerSection
-  );
+  const baseNav = DOMAIN_CONFIGS[domain].workNavigation;
+  const operationalSections = baseNav
+    .filter(
+      (section) =>
+        section.label !== "Tools" &&
+        section.label !== "Review" &&
+        section.label !== "System" &&
+        section.label !== "Platform"
+    )
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => !PLATFORM_MODULES_REGISTRY.some((pm) => pm.id === item.id || (pm.id === "spine-explorer" && item.id === "network-graphs"))
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
+
+  const platformItems = PLATFORM_MODULES_REGISTRY.map((pm) => ({
+    id: pm.id,
+    label: pm.title,
+    icon: pm.icon,
+    path: pm.workRoute,
+  }));
+
+  if (fullLayers) {
+    platformItems.splice(2, 0,
+      { id: "operations", label: "Operations", icon: "GitBranch", path: "/work/operations" },
+      { id: "execution", label: "Execution", icon: "Zap", path: "/work/execution" }
+    );
+  }
+
+  const platformSection: NavSection = {
+    label: "Platform",
+    items: platformItems,
+  };
+
+  return [...operationalSections, platformSection];
 }
 
 export function getDomainConfig(domain: Domain): DomainConfig {
