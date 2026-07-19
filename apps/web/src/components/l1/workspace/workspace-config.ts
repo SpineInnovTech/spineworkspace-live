@@ -140,6 +140,7 @@ const createHappyPathNav = (prefix: string, domain: Domain): NavSection => ({
 const createAdminNav = (): NavSection => ({
   label: "System",
   items: [
+    { id: "integrations", label: "Integrations", icon: "Plug", path: "/marketplace" },
     { id: "fabric-admin", label: "Fabric Admin", icon: "Settings", path: "/work/fabric-admin" },
     { id: "settings", label: "Settings", icon: "Cog", path: "/work/settings" },
   ],
@@ -210,6 +211,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "knowledge", label: "Knowledge", icon: "BookOpen", path: "/work/knowledge" },
           { id: "workflows", label: "Workflows", icon: "Repeat", path: "/work/workflows" },
+          { id: "integrations", label: "Integrations", icon: "Plug", path: "/marketplace" },
           { id: "settings", label: "Settings", icon: "Settings", path: "/work/settings" },
         ],
       },
@@ -649,7 +651,6 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           { id: "users", label: "Users", icon: "Users", path: "/work/users" },
           { id: "devices", label: "Devices", icon: "Laptop", path: "/work/devices" },
           { id: "backups", label: "Backups", icon: "HardDrive", path: "/work/backups" },
-          { id: "integrations", label: "Integrations", icon: "Plug", path: "/work/integrations" },
         ],
       },
       {
@@ -896,6 +897,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
             path: "/work/document-governance",
           },
           { id: "workflows", label: "Workflows", icon: "GitBranch", path: "/work/workflows" },
+          { id: "integrations", label: "Integrations", icon: "Plug", path: "/marketplace" },
           { id: "settings", label: "Settings", icon: "Settings", path: "/work/settings" },
         ],
       },
