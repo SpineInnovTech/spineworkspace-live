@@ -10,7 +10,7 @@ import {
   Sparkles,
   AlertCircle,
 } from "lucide-react";
-import { connector, apiFetch } from "@/lib/api-client";
+import { connector, apiFetch, ApiError } from "@/lib/api-client";
 import Nango from "@nangohq/frontend";
 import { selectConnectors } from "@/lib/projection/connector-projection";
 
@@ -358,7 +358,7 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
       try {
         // Full Nango catalog via the CF Gateway — no hardcoded injection (spec R1).
         let loaded: CatalogConnector[] = [];
-        let lastError: Error | null = null;
+        let lastError: ApiError | Error | null = null;
 
         // Fetch connector catalog via gateway
         try {
@@ -378,7 +378,10 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
             setCatalog(loaded);
           } else if (lastError) {
             // Extract the actual error message from the ApiError
-            const errorMsg = lastError?.details || lastError?.message || "Unable to load connectors";
+            const errorMsg =
+              (lastError instanceof ApiError ? lastError.details : undefined) ||
+              lastError?.message ||
+              "Unable to load connectors";
             setError(
               typeof errorMsg === "string"
                 ? errorMsg

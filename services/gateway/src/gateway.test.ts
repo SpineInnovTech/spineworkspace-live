@@ -260,6 +260,48 @@ describe("Gateway", () => {
         fetchSpy.mockRestore();
       }
     });
+
+    it("keeps AI model connectors visible even when Nango has a same-id, non-popular entry and 40+ popular ones", async () => {
+      // Regression: the AI providers were force-pushed only `if (!entries.some(id))`.
+      // Nango independently defines "anthropic"/"openai" (not tagged "popular"), so the
+      // dedup check treated them as already present and skipped forcing popularity —
+      // the real Nango entries then lost the popular-first sort to 40+ other popular
+      // providers and fell off the capped catalog. Onboarding's "AI Chats" flow showed
+      // no AI connectors at all ("schema ai missing").
+      const db = { prepare: vi.fn(() => ({ bind: () => ({ first: async () => null }) })) } as any;
+      const env = createMockEnv({ DB: db, NANGO_SECRET_KEY: "" });
+      const popularFillers = Array.from({ length: 45 }, (_, i) => ({
+        name: `filler-${i}`,
+        display_name: `Filler ${i}`,
+        categories: ["popular", "communication"],
+        auth_mode: "OAUTH2",
+      }));
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            data: [
+              ...popularFillers,
+              { name: "anthropic", display_name: "Anthropic", categories: ["communication"], auth_mode: "API_KEY" },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+      try {
+        const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
+          headers: { Origin: "https://integratewise.ai" },
+        });
+        const res = await gateway.fetch(req, env, createMockCtx());
+        const body = (await res.json()) as any;
+        const ids = body.connectors.map((c: any) => c.id);
+
+        expect(ids).toEqual(
+          expect.arrayContaining(["openai", "anthropic", "cohere", "perplexity", "kimi"])
+        );
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    });
   });
 
   // ─── Health ───────────────────────────────────────────────
