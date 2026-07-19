@@ -134,6 +134,8 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/support", "INTERNAL_SUPPORT"],
   ["/api/v1/analytics", "BFF"],
   ["/api/v1/agents", "INTELLIGENCE"],
+  // Workspace routes (must come before /api/v1/connectors to take precedence)
+  ["/api/v1/workspace", "BFF"],
   // Semantic continuity facade used by the Product Workbench. This precedes
   // the generic /api route so context never falls through to Hub Controller.
   ["/api/v1/continuity-bridge", "CONNECTOR"],
@@ -156,7 +158,6 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/cognitive/hitl", "BFF"],
   ["/api/v1/brainstorm", "INTELLIGENCE"],
   ["/api/v1/knowledge", "KNOWLEDGE"],
-  ["/api/v1/workspace", "BFF"],
   ["/api/v1/cognitive/twin", "AGENT_RUNTIME"],
   ["/api/v1/cognitive/brain", "AGENT_RUNTIME"],
   ["/api/v1/execution-packages", "AGENT_RUNTIME"],

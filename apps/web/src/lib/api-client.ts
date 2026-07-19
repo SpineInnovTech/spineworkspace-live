@@ -93,10 +93,16 @@ export async function apiFetch<T>(
 
   if (!response.ok) {
     let errorBody: unknown = null;
+    const contentType = response.headers.get("content-type");
     try {
-      errorBody = await response.json();
+      if (contentType?.includes("application/json")) {
+        errorBody = await response.json();
+      } else {
+        errorBody = await response.text();
+      }
     } catch {
-      errorBody = await response.text();
+      // If parsing fails, get the raw text
+      errorBody = await response.text().catch(() => `HTTP ${response.status}`);
     }
     const apiError = new ApiError(
       `HTTP error! status: ${response.status}`,
@@ -105,6 +111,16 @@ export async function apiFetch<T>(
       errorBody
     );
     throw apiError;
+  }
+
+  const contentType = response.headers.get("content-type");
+  if (!contentType?.includes("application/json")) {
+    throw new ApiError(
+      "Invalid response: expected JSON but received " + (contentType || "unknown type"),
+      "INVALID_RESPONSE_TYPE",
+      response.status,
+      await response.text().catch(() => "Could not read response")
+    );
   }
 
   return response.json() as Promise<T>;
