@@ -1,6 +1,6 @@
 name: Deploy Frontend (Cloudflare Pages)
 
-# Pushes to `main` deploy straight to production (app.integratewise.ai) —
+# Pushes to `main` deploy straight to production (integratewise.ai) —
 # Cloudflare Pages treats `--branch=main` as the production deployment for
 # this project. Every other branch (staging, feat/**, fix/**) and manual
 # dispatch still deploy to a preview URL only.
@@ -108,7 +108,7 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
             echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
-            echo "| Domain | https://app.integratewise.ai |" >> $GITHUB_STEP_SUMMARY
+            echo "| Domain | https://integratewise.ai |" >> $GITHUB_STEP_SUMMARY
             echo "| Commit | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
             echo "| Triggered by | ${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
           else
