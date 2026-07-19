@@ -102,9 +102,10 @@ export async function handlePluginInstall(
       success: true,
       iw_tenant_id: tenantId,
       iw_user_id: userId,
-      onboarding_url: `https://app.integratewise.ai/onboarding?tenant=${encodeURIComponent(tenantId)}&platform=${body.payload.platform}`,
+      workspace_url: `https://app.integratewise.ai/app?tenant=${encodeURIComponent(tenantId)}&platform=${body.payload.platform}`,
+      marketplace_url: `https://app.integratewise.ai/marketplace`,
       capabilities_enabled: ["search", "reasoning", "spine.query", "sync", "act"],
-      message: "Welcome to IntegrateWise! Your AI assistant is now connected.",
+      message: "Welcome to IntegrateWise! Your workspace is ready. Install connectors from the Marketplace.",
     });
   } catch (error: any) {
     console.error("[Plugin Install] Error:", error);

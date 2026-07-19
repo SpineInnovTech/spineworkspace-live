@@ -46,6 +46,7 @@ const ContactPage = React.lazy(() => import("@/pages/marketing/ContactPage"));
 const DocsPage = React.lazy(() => import("@/pages/marketing/DocsPage"));
 const ChangelogPage = React.lazy(() => import("@/pages/marketing/ChangelogPage"));
 const PortfolioPage = React.lazy(() => import("@/pages/marketing/PortfolioPage"));
+const MarketplacePage = React.lazy(() => import("@/pages/marketplace/MarketplacePage"));
 
 type MarketingPageSlug =
   | "platform"
@@ -88,10 +89,7 @@ const marketingPages: Record<MarketingPageSlug, React.LazyExoticComponent<React.
  * Unset until apps/marketing is actually deployed and the domain points at
  * it — until then this is a no-op and apps/web keeps serving these pages.
  */
-const MARKETING_SITE_URL = (import.meta.env?.VITE_MARKETING_SITE_URL as string | undefined)?.replace(
-  /\/+$/,
-  ""
-);
+const MARKETING_SITE_URL = import.meta.env?.VITE_MARKETING_SITE_URL as string | undefined;
 
 const MARKETING_SITE_PATHS: Partial<Record<MarketingPageSlug, string>> = {
   platform: "/platform",
@@ -204,6 +202,14 @@ export function createAppRouter() {
     },
     { path: "/:slug", element: <ErrorBoundary>{workspaceSuspense(<MarketingSlugPage />)}</ErrorBoundary> },
     { path: "/marketing", element: <ErrorBoundary>{workspaceSuspense(<MarketingIndexPage />)}</ErrorBoundary> },
+    {
+      path: "/marketplace",
+      element: <ErrorBoundary>{workspaceSuspense(<MarketplacePage />)}</ErrorBoundary>,
+    },
+    {
+      path: "/marketplace/:connectorId",
+      element: <ErrorBoundary>{workspaceSuspense(<MarketplacePage />)}</ErrorBoundary>,
+    },
     {
       path: "/app/:module",
       element: <ErrorBoundary>{workspaceSuspense(<AppShell />)}</ErrorBoundary>,
