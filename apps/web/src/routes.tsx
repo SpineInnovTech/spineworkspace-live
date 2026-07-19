@@ -81,53 +81,16 @@ const marketingPages: Record<MarketingPageSlug, React.LazyExoticComponent<React.
 };
 
 /**
- * apps/marketing (the ported Next.js site) is the canonical public marketing
- * base for integratewise.ai. Where it has an equivalent page, apps/web
- * redirects out to it instead of rendering its own copy; slugs with no
- * marketing-site equivalent yet (workbenches, ecosystem, blog, developers,
- * resources, docs, changelog, portfolio) keep rendering from here.
- *
- * Unset until apps/marketing is actually deployed and the domain points at
- * it — until then this is a no-op and apps/web keeps serving these pages.
+ * Marketing routes are rendered directly in apps/web because integratewise.ai
+ * is now a unified frontend. No external marketing-site redirect is used.
  */
-const MARKETING_SITE_URL = import.meta.env?.VITE_MARKETING_SITE_URL as string | undefined;
-
-const MARKETING_SITE_PATHS: Partial<Record<MarketingPageSlug, string>> = {
-  platform: "/platform",
-  pricing: "/pricing",
-  about: "/about",
-  contact: "/contact",
-  solutions: "/solutions",
-};
-
-function useExternalMarketingRedirect(path: string | undefined) {
-  useEffect(() => {
-    if (path) {
-      window.location.replace(`${MARKETING_SITE_URL}${path}`);
-    }
-  }, [path]);
-}
-
 function HomeRoute() {
-  const externalPath = MARKETING_SITE_URL ? "/" : undefined;
-  useExternalMarketingRedirect(externalPath);
-  if (externalPath) {
-    return workspaceSuspense(<></>);
-  }
   return <ErrorBoundary>{workspaceSuspense(<MarketingShell><LandingPage /></MarketingShell>)}</ErrorBoundary>;
 }
 
 function MarketingSlugPage() {
   const { slug } = useParams<{ slug: string }>();
   const normalized = (slug ?? "").toLowerCase();
-
-  const externalPath = MARKETING_SITE_URL
-    ? MARKETING_SITE_PATHS[normalized as MarketingPageSlug]
-    : undefined;
-  useExternalMarketingRedirect(externalPath);
-  if (externalPath) {
-    return workspaceSuspense(<></>);
-  }
 
   const PageComponent = marketingPages[normalized as MarketingPageSlug];
   if (!PageComponent) {
