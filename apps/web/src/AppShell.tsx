@@ -58,8 +58,6 @@ import { GoalProvider } from "@/components/_deprecated/l2-removed/goal-framework
 // Core App Components
 import { LoginPage } from "@/components/core/auth/login-page";
 import { SignUpPage } from "@/components/core/auth/signup-page";
-// Onboarding Flow (Clean Architecture)
-import { OnboardingFlow } from "@/components/activation/onboarding/OnboardingFlow";
 import { LoaderPhase1 } from "@/components/l1/workspace/loader-phase1";
 import { WorkspaceShellNew } from "@/components/l1/workspace/workspace-shell-new";
 import { HydrationFabric } from "@/components/core/hydration";
@@ -95,7 +93,7 @@ type ConnectorSelections = {
 import { ErrorBoundary } from "@/components/core/error-boundary";
 
 // ─── Workspace App (Core authenticated experience) ───────────
-type WorkspaceStage = "login" | "signup" | "provisioning" | "onboarding" | "loading" | "workspace";
+type WorkspaceStage = "login" | "signup" | "provisioning" | "loading" | "workspace";
 
 function WorkspaceApp() {
   const spine = useSpine();
@@ -290,7 +288,8 @@ function WorkspaceApp() {
         await new Promise((r) => setTimeout(r, 800));
       }
       if (!cancelled) {
-        setStage("onboarding");
+        // Redirect to standalone onboarding route
+        window.location.href = "/onboarding";
       }
     })();
 
@@ -348,70 +347,6 @@ function WorkspaceApp() {
   );
 
   // Onboarding complete → Loader Phase 1
-  const handleOnboardingComplete = useCallback(async () => {
-    // Re-hydrate local state from persisted onboarding metadata so Workspace launches
-    // with the right domain/department (important for correct CTX + schema gating).
-    if (auth.user) {
-      const meta = auth.user.user_metadata as Partial<OnboardingMetadata> | undefined;
-      const storageKey = `iw_onboarding_${auth.user.id}`;
-      let stored: Partial<OnboardingMetadata> | null = null;
-      try {
-        const raw = localStorage.getItem(storageKey);
-        stored = raw ? JSON.parse(raw) : null;
-      } catch {
-        /* ignore */
-      }
-
-      const source = stored?.onboarding_complete ? stored : meta;
-      const validDomains = [
-        "CUSTOMER_SUCCESS",
-        "SALES",
-        "REVOPS",
-        "MARKETING",
-        "PRODUCT_ENGINEERING",
-        "FINANCE",
-        "SERVICE",
-        "PROCUREMENT",
-        "IT_ADMIN",
-        "STUDENT_TEACHER",
-        "PERSONAL",
-        "BIZOPS",
-      ] as const;
-      // Per spec: no default domain for work; only personal has default (PERSONAL).
-      let restoredDomain: Domain | undefined = source?.domain as Domain | undefined;
-      if (!validDomains.includes(restoredDomain as any)) {
-        restoredDomain = source?.useCase === "personal" ? "PERSONAL" : undefined;
-      }
-
-      setUserName(source?.userName || auth.user.name || "User");
-      setUseCase(source?.useCase || "work");
-      setDomain(
-        resolveContext({
-          role: source?.userRole,
-          department: source?.department,
-          domain: restoredDomain,
-        }).domain
-      );
-      setUserRole(source?.userRole || source?.domain || restoredDomain || "");
-      // Per spec: only personal + one work view.
-      const pref = source?.useCase === "personal" ? "PERSONAL" : "WORK";
-      setWorkspacePreference(pref);
-      setDepartment(source?.department);
-      setConnectors(source?.connectors || {});
-
-      const connectedApps = Object.values(source?.connectors || {}).filter(Boolean) as string[];
-      spine
-        .initialize({
-          connectedApps,
-          userName: source?.userName || "User",
-          role: source?.userRole || source?.domain || restoredDomain || "",
-        })
-        .catch((err) => console.error("[AppShell] Spine init after onboarding:", err));
-    }
-
-    setStage("workspace"); // AILoader + WorkplaceLoading (normalizer) already ran inside OnboardingFlow
-  }, [auth.user, spine]);
-
   // Loader complete → Workspace
   const handleLoaderComplete = useCallback(() => {
     setStage("workspace");
@@ -491,8 +426,6 @@ function WorkspaceApp() {
           </div>
         </div>
       );
-    case "onboarding":
-      return <OnboardingFlow onComplete={handleOnboardingComplete} />;
     case "loading":
       return (
         <LoaderPhase1 domain={domain} connectors={connectors} onComplete={handleLoaderComplete} />
