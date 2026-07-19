@@ -1,0 +1,6 @@
+{
+  "$comment": "Cloudflare is the only deployment platform for this repo (apps/web → Cloudflare Pages, services/* → Cloudflare Workers; apps/marketing → Firebase Hosting via deploy-marketing.yml). Several legacy Vercel projects are still connected to this repo across multiple Vercel teams; this flag stops them from building on every push. Remove those projects in the Vercel dashboards to clean up fully.",
+  "git": {
+    "deploymentEnabled": false
+  }
+}
