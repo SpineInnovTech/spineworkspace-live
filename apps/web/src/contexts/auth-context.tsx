@@ -50,11 +50,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Check for an existing session on mount
     const initSession = async () => {
       try {
-        const session = await authManager.getSession();
+        const timeoutMs = 4000;
+        const session = await Promise.race([
+          (authManager as any).getSession?.() ?? Promise.resolve(null),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Auth init timed out")), timeoutMs)
+          ),
+        ]);
         if (mounted) {
           if (session) {
-            setUser(session.user);
-            setAccessToken(session.accessToken);
+            setUser((session as any).user ?? null);
+            setAccessToken((session as any).accessToken ?? null);
           } else {
             setUser(null);
             setAccessToken(null);
@@ -64,6 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (mounted) {
           console.error("[AuthProvider] Session init failed:", err);
           setError(err instanceof Error ? err.message : "Failed to restore session");
+          setUser(null);
+          setAccessToken(null);
         }
       } finally {
         if (mounted) {
