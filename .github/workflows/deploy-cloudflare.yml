@@ -122,7 +122,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
-      url: ${{ github.ref == 'refs/heads/main' && 'https://app.integratewise.ai' || 'https://staging.integratewise.pages.dev' }}
+      url: ${{ github.ref == 'refs/heads/main' && 'https://integratewise.ai' || 'https://staging.integratewise.ai' }}
 
     steps:
       - name: Checkout
@@ -192,7 +192,7 @@ jobs:
           echo "## Deployment" >> $GITHUB_STEP_SUMMARY
           echo "- **Target:** ${{ github.event.inputs.target || 'frontend' }}" >> $GITHUB_STEP_SUMMARY
           if [ "${{ steps.label.outputs.is_production }}" = "true" ]; then
-            echo "- **Domain:** https://app.integratewise.ai" >> $GITHUB_STEP_SUMMARY
+            echo "- **Domain:** https://integratewise.ai" >> $GITHUB_STEP_SUMMARY
           else
             echo "- **Preview branch:** \`${{ steps.label.outputs.branch }}\`" >> $GITHUB_STEP_SUMMARY
           fi
@@ -328,12 +328,12 @@ jobs:
 
           if [[ "$ENV" == "production" ]]; then
             ENDPOINTS=(
-              "https://app.integratewise.ai/deployment.json"
+              "https://integratewise.ai/deployment.json"
               "https://gateway.integratewise.ai/health"
             )
           else
             ENDPOINTS=(
-              "https://staging.integratewise.pages.dev/deployment.json"
+              "https://staging.integratewise.ai/deployment.json"
               "https://gateway-staging.integratewise.ai/health"
             )
           fi
