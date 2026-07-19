@@ -535,6 +535,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: GitHubConnector,
     departments: ["Engineering", "Product"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["repositories", "search_code", "get_issue", "get_pull_request"],
   },
   {
     id: "gitlab",
@@ -545,6 +546,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: GitLabConnector,
     departments: ["Engineering"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["projects", "search_commits", "get_issue", "get_merge_request"],
   },
   {
     id: "bitbucket",
@@ -565,6 +567,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: JiraConnector,
     departments: ["Engineering", "Product"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["projects", "search_issues", "get_issue", "create_issue"],
   },
   {
     id: "linear",
@@ -575,6 +578,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: LinearConnector,
     departments: ["Engineering", "Product"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["teams", "projects", "search_issues", "get_issue", "create_issue"],
   },
 
   // Productivity (5)
@@ -587,6 +591,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: NotionConnector,
     departments: ["Product", "Engineering"],
     industries: ["SaaS / Technology", "Professional Services"],
+    mcpTools: ["search_pages", "get_page", "get_database", "query_database"],
   },
   {
     id: "google-drive",
@@ -723,6 +728,9 @@ export function getSerializableCatalog(): Array<{
   authType: string;
   departments?: string[];
   industries?: string[];
+  mcpTools?: string[];
+  webhookSupport?: boolean;
+  supportedEntities?: string[];
 }> {
   return CONNECTOR_CATALOG.map((c) => ({
     id: c.id,
@@ -732,5 +740,8 @@ export function getSerializableCatalog(): Array<{
     authType: c.authType,
     ...(c.departments?.length ? { departments: c.departments } : {}),
     ...(c.industries?.length ? { industries: c.industries } : {}),
+    ...(c.mcpTools?.length ? { mcpTools: c.mcpTools } : {}),
+    ...(c.webhookSupport !== undefined ? { webhookSupport: c.webhookSupport } : {}),
+    ...(c.supportedEntities?.length ? { supportedEntities: c.supportedEntities } : {}),
   }));
 }

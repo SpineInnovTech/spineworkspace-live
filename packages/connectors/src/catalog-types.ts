@@ -54,4 +54,6 @@ export interface ConnectorCatalogEntry<T = unknown> {
   scopes?: string[];
   webhookSupport?: boolean;
   syncMode?: string;
+  /** Optional: MCP tools exposed by this connector via marketplace plugin */
+  mcpTools?: string[];
 }
