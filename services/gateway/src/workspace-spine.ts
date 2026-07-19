@@ -857,8 +857,21 @@ function safeParse(value: unknown, fallback: unknown): unknown {
 type Mechanism = "mcp" | "ai_provider" | "nango" | "api_wrapper";
 
 interface WorkspaceEnvNango extends WorkspaceEnv {
-  NANGO_SECRET_KEY?: string;
+  // Plain string in tests/dev vars; a Secrets Store binding ({ get() }) in
+  // deployed workers — interpolating the binding directly sends
+  // "Bearer [object Object]" and Nango 401s.
+  NANGO_SECRET_KEY?: string | { get(): Promise<string> };
   CONNECTOR_STATUS?: KVNamespace;
+}
+
+async function resolveNangoSecret(value: WorkspaceEnvNango["NANGO_SECRET_KEY"]): Promise<string> {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  try {
+    return (await value.get()) || "";
+  } catch {
+    return "";
+  }
 }
 
 // Tools that connect via a native MCP server (override Nango default).
@@ -966,12 +979,14 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
       console.error("[catalog] Nango providers KV read failed:", err);
     }
   }
-  // Catalog can work without secret for public providers list (Nango /providers is public).
-  // Secret is required only for actual connect sessions / token exchange in connector service.
+  // Nango's /providers endpoint requires auth (401 without it) — without a
+  // resolvable secret this fetch fails and the catalog degrades to the
+  // AI-providers-only fallback.
   try {
     const headers: Record<string, string> = {};
-    if (env.NANGO_SECRET_KEY) {
-      headers.Authorization = `Bearer ${env.NANGO_SECRET_KEY}`;
+    const nangoSecret = await resolveNangoSecret(env.NANGO_SECRET_KEY);
+    if (nangoSecret) {
+      headers.Authorization = `Bearer ${nangoSecret}`;
     }
     const res = await fetch("https://api.nango.dev/providers", { headers });
     if (!res.ok) {

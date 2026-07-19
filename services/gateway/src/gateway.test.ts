@@ -221,6 +221,45 @@ describe("Gateway", () => {
       expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://integratewise.ai");
       expect(res.headers.get("Access-Control-Allow-Credentials")).toBe("true");
     });
+
+    it("resolves a Secrets Store NANGO_SECRET_KEY binding before calling Nango", async () => {
+      // Regression: deployed workers bind NANGO_SECRET_KEY via the Secrets
+      // Store ({ get() }), not as a string. The catalog path interpolated the
+      // binding object directly, sending "Bearer [object Object]" — Nango
+      // 401'd, providers came back empty, and production served the
+      // 3-connector AI-only fallback instead of the full catalog.
+      const db = { prepare: vi.fn(() => ({ bind: () => ({ first: async () => null }) })) } as any;
+      const env = createMockEnv({
+        DB: db,
+        NANGO_SECRET_KEY: { get: async () => "store-secret" },
+      });
+      const fetchSpy = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(
+          new Response(JSON.stringify({ data: [{ name: "slack", display_name: "Slack", categories: ["communication"], auth_mode: "OAUTH2" }] }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      try {
+        const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
+          headers: { Origin: "https://integratewise.ai" },
+        });
+
+        const res = await gateway.fetch(req, env, createMockCtx());
+        const body = (await res.json()) as any;
+
+        expect(fetchSpy).toHaveBeenCalledWith(
+          "https://api.nango.dev/providers",
+          expect.objectContaining({
+            headers: expect.objectContaining({ Authorization: "Bearer store-secret" }),
+          })
+        );
+        expect(body.source).toBe("nango");
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    });
   });
 
   // ─── Health ───────────────────────────────────────────────
