@@ -27,7 +27,7 @@ export function FinalCTA() {
               style={{ background: "var(--gradient-primary)", border: "2px solid rgba(248,248,250,0.12)", boxShadow: "var(--shadow-button)" }}
               asChild
             >
-              <Link href="/contact?intent=demo">See it live</Link>
+              <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
             </Button>
           </div>
         </motion.div>

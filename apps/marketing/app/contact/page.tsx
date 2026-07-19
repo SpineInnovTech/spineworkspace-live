@@ -8,11 +8,11 @@ import { BreadcrumbJsonLd } from "@/components/structured-data"
 export const metadata: Metadata = {
   title: "Contact | IntegrateWise",
   description:
-    "Book a demo or request a connector. We connect your tools live.",
+    "Get started free or request a connector. We connect your tools live.",
   alternates: { canonical: "/contact" },
   openGraph: {
     title: "Contact | IntegrateWise",
-    description: "Book a demo or request a connector. We connect your tools live.",
+    description: "Get started free or request a connector. We connect your tools live.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
 }

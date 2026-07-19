@@ -1060,26 +1060,46 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
     };
   });
 
-  // Always include AI providers (they aren't in Nango's OAuth catalog).
-  for (const ai of ["openai", "anthropic", "openrouter"]) {
-    if (!entries.some((x) => x.id === ai)) {
-      entries.push({
-        id: ai,
-        name: ai === "openai" ? "OpenAI" : ai === "anthropic" ? "Anthropic" : "OpenRouter",
-        category: "llm",
-        flowType: "C",
-        connectionMethod: "ai_provider",
-        domains: ALL_DOMAINS_REF(),
-        popular: true,
-        capabilities: { auth: true, webhook: false, mcp: [] },
-      });
-    }
+  // Always include AI model connectors (packages/connectors/src/ai), forced
+  // popular so they survive the cap below. Nango sometimes ALSO defines an
+  // entry with the same id (e.g. "anthropic") but without the "popular"
+  // category tag — if we only pushed when missing, that non-popular Nango
+  // entry would win the dedup check and then lose the popularity sort,
+  // silently dropping the AI provider once the catalog has 40+ genuinely
+  // popular entries. So we replace any same-id entry instead of skipping.
+  const AI_PROVIDER_NAMES: Record<string, string> = {
+    openai: "OpenAI",
+    anthropic: "Anthropic",
+    cohere: "Cohere",
+    perplexity: "Perplexity",
+    kimi: "Kimi",
+  };
+  for (const ai of Object.keys(AI_PROVIDER_NAMES)) {
+    entries = entries.filter((x) => x.id !== ai);
+    entries.push({
+      id: ai,
+      name: AI_PROVIDER_NAMES[ai],
+      category: "llm",
+      flowType: "C",
+      connectionMethod: "ai_provider",
+      domains: ALL_DOMAINS_REF(),
+      popular: true,
+      capabilities: { auth: true, webhook: false, mcp: [] },
+    });
   }
 
   // Domain-relevant filter; popular-first ordering; cap the tray sensibly.
+  // AI model connectors are excluded from the cap itself, not just sorted to
+  // the front — a "popular:true" tag alone doesn't guarantee a slot once 40+
+  // other popular Nango providers alphabetically precede them (see the AI
+  // injection comment above for why they must never compete for the cap).
+  const aiIds = new Set(Object.keys(AI_PROVIDER_NAMES));
   let relevant = activeDomain ? entries.filter((c) => c.domains.includes(activeDomain)) : entries;
-  relevant.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
-  const capped = relevant.slice(0, 40);
+  const aiEntries = relevant.filter((c) => aiIds.has(c.id));
+  const otherEntries = relevant.filter((c) => !aiIds.has(c.id));
+  aiEntries.sort((a, b) => a.name.localeCompare(b.name));
+  otherEntries.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
+  const capped = [...aiEntries, ...otherEntries].slice(0, 40);
 
   const connectors = capped.map((c) => ({
     id: c.id,

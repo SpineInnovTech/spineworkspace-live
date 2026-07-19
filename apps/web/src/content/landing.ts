@@ -3,8 +3,8 @@ export const landingContent = {
   headline: "AI Comes to Work With You.",
   subheadline:
     "Instead of taking your work to AI, IntegrateWise brings AI into your workspace—where it understands context, remembers continuously, collaborates across your ecosystem, and waits for your approval before acting.",
-  ctaPrimary: { label: "Start Free", href: "https://app.integratewise.ai/signup" },
-  ctaSecondary: { label: "Book a Demo", href: "https://app.integratewise.ai/demo" },
+  ctaPrimary: { label: "Start Free", href: "https://app.integratewise.ai/app?signup=1" },
+  ctaSecondary: { label: "See How It Works", href: "/platform" },
   trust: ["Enterprise grade security", "SOC 2", "GDPR", "HIPAA", "ISO 27001"],
   aiSurfaces: ["ChatGPT", "Claude", "Perplexity", "Hermes"],
   connectors: [

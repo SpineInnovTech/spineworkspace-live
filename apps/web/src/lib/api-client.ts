@@ -52,7 +52,7 @@ async function injectAuthHeaders(
   return headers;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "https://gateway.integratewise.ai";
 
 /** Resolve relative API paths against the configured gateway base URL. */
 function resolveUrl(input: RequestInfo | URL): RequestInfo | URL {

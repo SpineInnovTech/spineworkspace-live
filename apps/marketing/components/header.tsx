@@ -462,7 +462,7 @@ export function Header({
               }}
               asChild
             >
-              <Link href="/marketing/contact?intent=demo">Book a demo</Link>
+              <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
             </Button>
           </div>
 
@@ -583,11 +583,9 @@ export function Header({
                   asChild
                 >
                   <Link
-                    href="/marketing/contact?intent=demo"
+                    href="https://app.integratewise.ai/app?signup=1"
                     onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Book a demo
-                  </Link>
+                  >Get started</Link>
                 </Button>
               </div>
             </div>

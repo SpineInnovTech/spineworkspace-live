@@ -281,7 +281,7 @@ export function AccountSuccessContent() {
                   }}
                   asChild
                 >
-                  <Link href="/contact?intent=demo">Book a demo</Link>
+                  <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
                 </Button>
                 <Button
                   size="lg"
@@ -500,7 +500,7 @@ export function AccountSuccessContent() {
                 }}
                 asChild
               >
-                <Link href="/contact?intent=demo">Book a demo</Link>
+                <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
               </Button>
               <Button
                 size="lg"

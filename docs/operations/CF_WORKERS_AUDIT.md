@@ -93,8 +93,8 @@ Notes:
   the worker. None of the Tier-3 names are DO-bearing per repo configs, but
   the dashboard glance is the final check.
 - `integratewise-maketingsite`/`-marketingsite` (March) are superseded by the
-  Firebase marketing deploy; `hub-api-prod`/`hub-controller` are superseded by
-  `hub-controller-api`; `integratewise-gateway` (June 9) is the
+  `integratewise-marketing` Cloudflare Pages deploy; `hub-api-prod`/`hub-controller`
+  are superseded by `hub-controller-api`; `integratewise-gateway` (June 9) is the
   pre-consolidation gateway superseded by `gateway-prod`.
 - `v1-portfolio-hire`, `agents-starter`, `misty-brook-99b1d`, `modelflare`,
   `browser-agent` look personal/experimental — confirm before deleting.
