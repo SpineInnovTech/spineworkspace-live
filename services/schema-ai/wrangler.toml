@@ -1,0 +1,19 @@
+name = "integratewise-schema-ai"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+
+[[kv_namespaces]]
+binding = "SCHEMA_CACHE"
+id = ""
+
+[[d1_databases]]
+binding = "SCHEMA_DB"
+database_name = "integratewise-schema-ai"
+database_id = ""
+
+[env.dev]
+vars = { ENVIRONMENT = "development" }
