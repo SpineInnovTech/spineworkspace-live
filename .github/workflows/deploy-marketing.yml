@@ -1,10 +1,11 @@
 name: Deploy Marketing (integratewise.ai)
 
-# apps/marketing (the ported Next.js "SaaS landing page") is the canonical
-# public site for https://integratewise.ai. It's a static export (next.config.mjs
-# has `output: "export"`) served from Firebase Hosting — apps.web stays on
-# Cloudflare Pages exactly as it already does (app.integratewise.ai), unaffected
-# by this workflow.
+# apps/marketing (the ported Next.js site) is the canonical public site for
+# https://integratewise.ai. It's a static export (next.config.mjs has
+# `output: "export"`) served from Cloudflare Pages — same platform and same
+# push-to-main-is-production model as apps/web (deploy-frontend.yml), just a
+# separate Pages project. Redirects and headers live in apps/marketing/public
+# (_redirects / _headers), which the export copies into out/.
 
 on:
   push:
@@ -19,26 +20,22 @@ on:
       - "apps/marketing/**"
   workflow_dispatch:
     inputs:
-      environment:
-        description: "Deploy environment"
-        required: true
-        default: "production"
-        type: choice
-        options:
-          - production
-          - staging
+      branch_label:
+        description: "Preview branch label (e.g. feat-my-feature). Never use main or production."
+        required: false
+        default: "preview"
+        type: string
 
 concurrency:
   group: deploy-marketing-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  NODE_VERSION: "22"
-  FIREBASE_PROJECT_ID: "integratewise-4a649"
-
 permissions:
   contents: read
-  pull-requests: write
+
+env:
+  NODE_VERSION: "22"
+  PAGES_PROJECT: "integratewise-marketing"
 
 jobs:
   build-and-deploy:
@@ -64,38 +61,69 @@ jobs:
       - name: Build marketing (Next.js static export)
         run: pnpm --filter @integratewise/marketing build
 
-      - name: Validate Firebase secret
-        if: github.event_name != 'pull_request'
+      # Pushes to `main` deploy to production (branch=main). Everything else
+      # (pull requests, staging, workflow_dispatch) gets a sanitised preview
+      # label and can never resolve to "main" or "production".
+      - name: Compute deploy branch
+        id: label
         run: |
-          if [ -z "${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649 }}" ]; then
-            echo "Missing required secret: FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649"
-            echo "Generate one in the Firebase console (Project settings > Service accounts > Generate new private key) and add its JSON as this repo secret."
-            exit 1
+          if [ "${{ github.event_name }}" = "push" ] && [ "${GITHUB_REF#refs/heads/}" = "main" ]; then
+            echo "branch=main" >> $GITHUB_OUTPUT
+            echo "is_production=true" >> $GITHUB_OUTPUT
+            echo "Deploying to production (branch=main)"
+            exit 0
           fi
 
-      - name: Deploy preview channel (pull requests)
-        if: github.event_name == 'pull_request'
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: "${{ secrets.GITHUB_TOKEN }}"
-          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649 }}"
-          projectId: ${{ env.FIREBASE_PROJECT_ID }}
-          entryPoint: apps/marketing
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW="${{ inputs.branch_label }}"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            RAW="${{ github.head_ref }}"
+          else
+            RAW="${GITHUB_REF#refs/heads/}"
+          fi
+          SAFE=$(echo "$RAW" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | cut -c1-28)
+          if [ "$SAFE" = "main" ] || [ "$SAFE" = "production" ]; then
+            SAFE="preview-$(echo ${{ github.sha }} | cut -c1-7)"
+          fi
+          echo "branch=$SAFE" >> $GITHUB_OUTPUT
+          echo "is_production=false" >> $GITHUB_OUTPUT
+          echo "Preview branch label: $SAFE"
 
-      - name: Deploy to production (live channel)
-        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.environment == 'production')
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: "${{ secrets.GITHUB_TOKEN }}"
-          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTEGRATEWISE_4A649 }}"
-          projectId: ${{ env.FIREBASE_PROJECT_ID }}
-          entryPoint: apps/marketing
-          channelId: live
+      - name: Ensure Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm dlx wrangler@4 pages project create "$PAGES_PROJECT" \
+            --production-branch=main 2>/dev/null \
+            || echo "Project $PAGES_PROJECT already exists"
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm dlx wrangler@4 pages deploy apps/marketing/out \
+            --project-name="$PAGES_PROJECT" \
+            --branch="${{ steps.label.outputs.branch }}" \
+            --commit-dirty=true
 
       - name: Deployment Summary
-        if: github.event_name != 'pull_request'
         run: |
-          echo "## Marketing Deployment" >> $GITHUB_STEP_SUMMARY
-          echo "- **Firebase project:** ${{ env.FIREBASE_PROJECT_ID }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Domain:** https://integratewise.ai" >> $GITHUB_STEP_SUMMARY
-          echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.label.outputs.is_production }}" = "true" ]; then
+            echo "## 🚀 Marketing Production Deployment" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+            echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Domain | https://integratewise.ai |" >> $GITHUB_STEP_SUMMARY
+            echo "| Pages project | \`${{ env.PAGES_PROJECT }}\` |" >> $GITHUB_STEP_SUMMARY
+            echo "| Commit | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "## ✅ Marketing Preview Deployment" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+            echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Preview label | \`${{ steps.label.outputs.branch }}\` |" >> $GITHUB_STEP_SUMMARY
+            echo "| Pages project | \`${{ env.PAGES_PROJECT }}\` |" >> $GITHUB_STEP_SUMMARY
+            echo "| Commit | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          fi

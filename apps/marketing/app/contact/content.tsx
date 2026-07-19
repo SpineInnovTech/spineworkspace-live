@@ -84,7 +84,7 @@ export function ContactContent({
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.6 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] text-white/45"
           >
-            Whether you want a demo, have a question, or want to explore how
+            Whether you want to get started, have a question, or want to explore how
             IntegrateWise fits your apps — we&apos;re here.
           </motion.p>
         </div>
@@ -96,11 +96,11 @@ export function ContactContent({
             {[
               {
                 icon: MessageSquare,
-                title: "Book a demo",
-                desc: "See IntegrateWise in action with a live walkthrough tailored to your use case.",
-                cta: "Book a demo",
-                href: "/contact?intent=demo",
-                external: false,
+                title: "Get started",
+                desc: "Sign up free and connect your tools in minutes — no sales call required.",
+                cta: "Get started",
+                href: "https://app.integratewise.ai/app?signup=1",
+                external: true,
               },
               {
                 icon: Mail,

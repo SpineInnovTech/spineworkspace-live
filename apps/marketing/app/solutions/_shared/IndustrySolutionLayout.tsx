@@ -51,8 +51,8 @@ export function IndustrySolutionLayout({
   category,
   headline,
   subheadline,
-  ctaLabel = "Book a demo",
-  ctaHref = "/contact?intent=demo",
+  ctaLabel = "Get started",
+  ctaHref = "https://app.integratewise.ai/app?signup=1",
   problem,
   capabilities,
   governance,
@@ -274,11 +274,11 @@ export function IndustrySolutionLayout({
           </motion.p>
           <motion.div {...fade(0.16)} className="mt-8">
             <Link
-              href="/contact?intent=demo"
+              href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-12 items-center gap-2 rounded-full px-8 text-[15px] font-semibold text-white transition-all hover:opacity-90"
               style={{ background: "var(--gradient-primary)", boxShadow: "0 0 30px rgba(27,167,132,0.15)" }}
             >
-              Book a demo <ArrowRight className="h-4 w-4" />
+              Get started <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
         </div>

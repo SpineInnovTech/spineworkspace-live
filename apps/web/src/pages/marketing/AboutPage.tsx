@@ -16,7 +16,7 @@ export default function AboutPage() {
             IntegrateWise is the Operational Capability Platform for the AI era. We connect your AI, applications, and teams into a single governed fabric so work gets done seamlessly, securely, and at scale.
           </p>
           <div className="mt-8">
-            <a href="https://app.integratewise.ai/signup" className="inline-flex items-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+            <a href="https://app.integratewise.ai/app?signup=1" className="inline-flex items-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
               Start Free
             </a>
           </div>

@@ -141,7 +141,7 @@ export function IntegrationsContent() {
                 OAuth setup per app. No engineering needed. Custom connectors available.
               </p>
               <Button className="mt-6 h-[42px] rounded-xl px-4 text-[15px] font-semibold" style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-button)" }} asChild>
-                <Link href="/contact?intent=demo">See all integrations in a demo</Link>
+                <Link href="https://app.integratewise.ai/app?signup=1">See all integrations in a demo</Link>
               </Button>
             </div>
           </motion.div>
