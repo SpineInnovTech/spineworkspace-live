@@ -23,6 +23,20 @@ service = "integratewise-mcp-pool"
 binding = "DLQ"
 queue = "ops-dlq"
 
+[[queues.consumers]]
+binding = "DLQ"
+queue = "ops-dlq"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "ops-dlq"
+
+# Durable Object — Scheduler DO for alarm-based and event-based dispatch
+[[durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "SchedulerDO"
+script_name = "integratewise-task-management"
+
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 

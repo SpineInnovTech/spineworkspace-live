@@ -15,6 +15,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { TaskStore } from "./store";
 import type { ScheduledTask, AlarmPayload } from "./types";
+import { nextCronRun } from "./cron";
 
 // =============================================================================
 // ENV
@@ -393,52 +394,7 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     return Math.min(delay, maxDelayMs);
   }
 
-  private nextCronRun(cronExpr: string): string {
-    try {
-      const parts = cronExpr.trim().split(/\s+/).map((p) => p.trim());
-      const now = new Date();
-      let next = new Date(now);
-
-      if (parts.length === 5) {
-        const [minute, hour] = parts;
-        next.setSeconds(0, 0);
-
-        // Set minute
-        if (minute !== "*") {
-          const mins = minute.split(",").map((m) => parseInt(m, 10));
-          next.setMinutes(mins[0] || next.getMinutes());
-        }
-
-        // Set hour
-        if (hour !== "*") {
-          const hours = hour.split(",").map((h) => parseInt(h, 10));
-          next.setHours(hours[0] || next.getHours());
-        }
-
-        // If next <= now, advance by one day and recalculate
-        if (next <= now) {
-          next = new Date(now);
-          next.setHours(0, 0, 0, 0);
-          next.setDate(next.getDate() + 1);
-
-          if (minute !== "*") {
-            const mins = minute.split(",").map((m) => parseInt(m, 10));
-            next.setMinutes(mins[0] || 0);
-          }
-
-          if (hour !== "*") {
-            const hours = hour.split(",").map((h) => parseInt(h, 10));
-            next.setHours(hours[0] || 0);
-          }
-        }
-      } else {
-        next = new Date(now.getTime() + 60 * 60 * 1000);
-      }
-
-      return next.toISOString();
-    } catch {
-      const next = new Date(Date.now() + 60 * 60 * 1000);
-      return next.toISOString();
-    }
+  private nextCronRun(cronExpr: string): Date {
+    return nextCronRun(cronExpr);
   }
 }
