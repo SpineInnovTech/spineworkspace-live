@@ -18,6 +18,10 @@ dist/
 .env.*
 .env.local
 !.env.example
+# apps/web/.env.production is committed on purpose: VITE_* values ship in the
+# public client bundle (not secrets) and committing them keeps CF Pages,
+# GitHub Actions, and local builds deterministic.
+!apps/web/.env.production
 .secrets
 .secrets-new
 .dev.vars

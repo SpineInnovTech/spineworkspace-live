@@ -15,7 +15,7 @@
 import React, { useCallback } from "react";
 import { useAuthContext } from "@/contexts/auth-context";
 import { activeAuthManager as authManager } from "@/lib/active-auth-manager";
-import { descopeAuthManager, isDescopeEnabled } from "@/lib/descope-auth-manager";
+import { getDescopeAuthManager, isDescopeEnabled } from "@/lib/descope-auth-manager";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -192,7 +192,7 @@ export function useAuth() {
   // Both land back on /auth/callback; AuthCallback completes the session.
   const startSocialLogin = useCallback(async (provider: "google" | "github"): Promise<void> => {
     if (isDescopeEnabled()) {
-      await descopeAuthManager.startOAuth(provider);
+      await getDescopeAuthManager().startOAuth(provider);
       return;
     }
     const base = API_BASE || "https://gateway.integratewise.ai";

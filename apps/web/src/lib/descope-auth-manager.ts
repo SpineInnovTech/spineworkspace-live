@@ -177,4 +177,18 @@ class DescopeAuthManagerImpl implements IAuthManager {
   }
 }
 
-export const descopeAuthManager = new DescopeAuthManagerImpl();
+/**
+ * Lazy singleton: constructing the Descope SDK without a projectId throws at
+ * module load and white-screens the whole app. Only instantiate when
+ * VITE_DESCOPE_PROJECT_ID is actually configured; active-auth-manager falls
+ * back to the legacy manager otherwise and never touches this export.
+ */
+let _instance: DescopeAuthManagerImpl | null = null;
+
+export function getDescopeAuthManager(): DescopeAuthManagerImpl {
+  if (!isDescopeEnabled()) {
+    throw new Error("Descope auth requested but VITE_DESCOPE_PROJECT_ID is not set");
+  }
+  if (!_instance) _instance = new DescopeAuthManagerImpl();
+  return _instance;
+}
