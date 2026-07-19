@@ -57,6 +57,10 @@ const CreateSchema = z.object({
   templateId: z.string().optional(),
 });
 
+const WatchSchema = CreateSchema.omit({ triggerType: true, schedule: true }).extend({
+  eventPattern: z.string().min(1),
+});
+
 const UpdateSchema = z.object({
   id: z.string().min(1),
   name: z.string().optional(),
@@ -150,6 +154,15 @@ const handlers: Record<string, CapabilityHandler> = {
       return { success: false, error: `Validation error: ${parsed.error.message}` };
     }
     const task = await store.create(parsed.data);
+    return { success: true, data: task };
+  },
+
+  async "tasks.watch"(store, args, _ctx) {
+    const parsed = WatchSchema.safeParse(args);
+    if (!parsed.success) {
+      return { success: false, error: `Validation error: ${parsed.error.message}` };
+    }
+    const task = await store.create({ ...parsed.data, triggerType: "event" });
     return { success: true, data: task };
   },
 
