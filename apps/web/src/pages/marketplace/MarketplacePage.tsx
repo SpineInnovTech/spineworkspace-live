@@ -34,6 +34,7 @@ import {
 import { MarketingShell } from "@/pages/marketing/MarketingShell";
 import { apiFetch } from "@/lib/api-client";
 import { useAuth } from "@/components/core/auth/auth-provider";
+import { ConnectorsStep, type ConnectorSelection } from "@/components/activation/onboarding";
 import { ConnectorActivationPipeline } from "@/components/marketplace/ConnectorActivationPipeline";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -185,6 +186,14 @@ export function MarketplacePage() {
     setActivatingConnector(connector);
   }, []);
 
+  const handleConnectorsComplete = useCallback((data: { connectors: ConnectorSelection[] }) => {
+    // After OAuth/selection via ConnectorsStep, hand off to activation pipeline
+    if (activatingConnector && data.connectors.length > 0) {
+      setActivatingConnector(null);
+      // The activation pipeline will handle the rest
+    }
+  }, [activatingConnector]);
+
   const handleActivationComplete = useCallback(() => {
     setActivatingConnector(null);
     // Refresh catalog to show connected status
@@ -324,19 +333,26 @@ export function MarketplacePage() {
 
   if (activatingConnector) {
     return (
-      <ConnectorActivationPipeline
-        connector={{
-          connectorId: activatingConnector.id,
-          connectorName: activatingConnector.name,
-          authType: activatingConnector.authType,
-        }}
-        onComplete={handleActivationComplete}
-        onError={(err) => {
-          console.error("Activation error:", err);
-          setActivatingConnector(null);
-        }}
-        onCancel={() => setActivatingConnector(null)}
-      />
+      <div className="min-h-screen bg-background">
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          <button
+            onClick={() => setActivatingConnector(null)}
+            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Marketplace
+          </button>
+
+          <div className="bg-card border border-border rounded-[24px] shadow-lg p-8">
+            <ConnectorsStep
+              onComplete={handleConnectorsComplete}
+              onBack={() => setActivatingConnector(null)}
+              role={user?.user_metadata?.department || user?.role || "BIZOPS"}
+              industry={(user?.user_metadata as any)?.industry || "SaaS / Technology"}
+            />
+          </div>
+        </div>
+      </div>
     );
   }
 

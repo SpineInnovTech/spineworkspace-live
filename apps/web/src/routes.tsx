@@ -47,6 +47,7 @@ const DocsPage = React.lazy(() => import("@/pages/marketing/DocsPage"));
 const ChangelogPage = React.lazy(() => import("@/pages/marketing/ChangelogPage"));
 const PortfolioPage = React.lazy(() => import("@/pages/marketing/PortfolioPage"));
 const MarketplacePage = React.lazy(() => import("@/pages/marketplace/MarketplacePage"));
+const OnboardingShell = React.lazy(() => import("@/OnboardingShell"));
 
 type MarketingPageSlug =
   | "platform"
@@ -209,6 +210,14 @@ export function createAppRouter() {
     {
       path: "/marketplace/:connectorId",
       element: <ErrorBoundary>{workspaceSuspense(<MarketplacePage />)}</ErrorBoundary>,
+    },
+    {
+      path: "/onboarding",
+      element: <ErrorBoundary>{workspaceSuspense(<OnboardingShell />)}</ErrorBoundary>,
+    },
+    {
+      path: "/onboarding/*",
+      element: <ErrorBoundary>{workspaceSuspense(<OnboardingShell />)}</ErrorBoundary>,
     },
     {
       path: "/app/:module",
