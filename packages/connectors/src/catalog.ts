@@ -37,8 +37,7 @@ import { NotionConnector } from "./productivity/notion";
 import { GoogleDriveConnector } from "./productivity/google-drive";
 import { GoogleSheetsConnector } from "./productivity/google-sheets";
 import { OneDriveConnector } from "./productivity/onedrive";
-import { OpenAIConnector } from "./ai/openai";
-import { CohereConnector } from "./ai/cohere";
+import { OpenAIConnector, AnthropicConnector, CohereConnector, PerplexityConnector, KimiConnector } from "./ai/index";
 import { MetabaseConnector } from "./analytics/metabase";
 import { PaddleConnector } from "./billing/paddle";
 import { RazorpayConnector } from "./payments/razorpay";
@@ -535,6 +534,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: GitHubConnector,
     departments: ["Engineering", "Product"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["repositories", "search_code", "get_issue", "get_pull_request"],
   },
   {
     id: "gitlab",
@@ -545,6 +545,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: GitLabConnector,
     departments: ["Engineering"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["projects", "search_commits", "get_issue", "get_merge_request"],
   },
   {
     id: "bitbucket",
@@ -565,6 +566,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: JiraConnector,
     departments: ["Engineering", "Product"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["projects", "search_issues", "get_issue", "create_issue"],
   },
   {
     id: "linear",
@@ -575,6 +577,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: LinearConnector,
     departments: ["Engineering", "Product"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["teams", "projects", "search_issues", "get_issue", "create_issue"],
   },
 
   // Productivity (5)
@@ -587,6 +590,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: NotionConnector,
     departments: ["Product", "Engineering"],
     industries: ["SaaS / Technology", "Professional Services"],
+    mcpTools: ["search_pages", "get_page", "get_database", "query_database"],
   },
   {
     id: "google-drive",
@@ -695,22 +699,67 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
   {
     id: "openai",
     name: "OpenAI",
-    category: "llm",
-    domain: "ai",
+    category: "ai_model",
+    domain: "cognition",
     authType: "api_key",
     class: OpenAIConnector,
-    departments: ["Product", "Engineering"],
-    industries: ["SaaS / Technology", "Media"],
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Finance", "Support", "Marketing"],
+    industries: ["SaaS / Technology", "Professional Services", "Healthcare", "Financial Services", "Retail / Commerce"],
+    mcpTools: ["chat_completion", "streaming", "tool_calling", "embeddings", "image_generation"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task"],
+  },
+  {
+    id: "anthropic",
+    name: "Claude",
+    category: "ai_model",
+    domain: "cognition",
+    authType: "api_key",
+    class: AnthropicConnector,
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Finance", "Support", "Marketing"],
+    industries: ["SaaS / Technology", "Professional Services", "Healthcare", "Financial Services", "Retail / Commerce"],
+    mcpTools: ["chat_completion", "streaming", "tool_use", "vision", "long_context"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task"],
   },
   {
     id: "cohere",
     name: "Cohere",
-    category: "llm",
-    domain: "ai",
+    category: "ai_model",
+    domain: "cognition",
     authType: "api_key",
     class: CohereConnector,
-    departments: ["Product", "Engineering"],
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["chat_completion", "streaming", "embeddings", "reranking"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal"],
+  },
+  {
+    id: "perplexity",
+    name: "Perplexity",
+    category: "ai_model",
+    domain: "cognition",
+    authType: "api_key",
+    class: PerplexityConnector,
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Support", "Marketing"],
+    industries: ["SaaS / Technology", "Professional Services", "Media"],
+    mcpTools: ["chat_completion", "streaming", "online_search", "citations"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task"],
+  },
+  {
+    id: "kimi",
+    name: "Kimi",
+    category: "ai_model",
+    domain: "cognition",
+    authType: "api_key",
+    class: KimiConnector,
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps"],
+    industries: ["SaaS / Technology"],
+    mcpTools: ["chat_completion", "streaming", "long_context"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task"],
   },
 ];
 
@@ -723,6 +772,9 @@ export function getSerializableCatalog(): Array<{
   authType: string;
   departments?: string[];
   industries?: string[];
+  mcpTools?: string[];
+  webhookSupport?: boolean;
+  supportedEntities?: string[];
 }> {
   return CONNECTOR_CATALOG.map((c) => ({
     id: c.id,
@@ -732,5 +784,8 @@ export function getSerializableCatalog(): Array<{
     authType: c.authType,
     ...(c.departments?.length ? { departments: c.departments } : {}),
     ...(c.industries?.length ? { industries: c.industries } : {}),
+    ...(c.mcpTools?.length ? { mcpTools: c.mcpTools } : {}),
+    ...(c.webhookSupport !== undefined ? { webhookSupport: c.webhookSupport } : {}),
+    ...(c.supportedEntities?.length ? { supportedEntities: c.supportedEntities } : {}),
   }));
 }
