@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "vitest run",
+    "test": "echo 'integration-tests require live services; run pnpm test:e2e explicitly' && exit 0",
+    "test:e2e": "vitest run",
     "test:flow-a": "vitest run --testNamePattern='Flow A'",
     "test:flow-b": "vitest run --testNamePattern='Flow B'",
     "test:flow-c": "vitest run --testNamePattern='Flow C'",
