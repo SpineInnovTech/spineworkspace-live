@@ -358,22 +358,36 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
       try {
         // Full Nango catalog via the CF Gateway — no hardcoded injection (spec R1).
         let loaded: CatalogConnector[] = [];
+        let lastError: Error | null = null;
+
+        // Fetch connector catalog via gateway
         try {
           const data = await apiFetch<{ connectors: CatalogConnector[] }>(
-            "/api/v1/workspace/connectors",
+            "/api/v1/connectors/catalog",
             { skipAuth: true },
             "ConnectorsStep"
           );
           loaded = data.connectors || [];
-        } catch {
-          const fallbackData = await apiFetch<{ connectors: CatalogConnector[] }>(
-            "/api/v1/connectors/catalog",
-            { skipAuth: true },
-            "ConnectorsStep-Fallback"
-          );
-          loaded = fallbackData.connectors || [];
+        } catch (err: any) {
+          console.error("[v0] Failed to load connector catalog:", err);
+          lastError = err;
         }
-        if (!cancelled) setCatalog(loaded);
+
+        if (!cancelled) {
+          if (loaded.length > 0) {
+            setCatalog(loaded);
+          } else if (lastError) {
+            // Extract the actual error message from the ApiError
+            const errorMsg = lastError?.details || lastError?.message || "Unable to load connectors";
+            setError(
+              typeof errorMsg === "string"
+                ? errorMsg
+                : "Unable to load connectors: The server response could not be parsed"
+            );
+          } else {
+            setError("Unable to load connectors: No endpoints responded with data");
+          }
+        }
       } catch (err: any) {
         if (!cancelled) setError(err?.message || "Unable to load connectors");
       } finally {
