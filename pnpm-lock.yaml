@@ -1853,6 +1853,25 @@ importers:
         specifier: 4.76.0
         version: 4.76.0(@cloudflare/workers-types@4.20260702.1)
 
+  services/schema-ai:
+    dependencies:
+      '@integratewise/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260317.1
+        version: 4.20260702.1
+      typescript:
+        specifier: ^5.3.3
+        version: 5.9.3
+      vitest:
+        specifier: ^1.2.0
+        version: 1.6.1(@types/node@20.19.37)(lightningcss@1.32.0)(terser@5.46.0)
+      wrangler:
+        specifier: 4.76.0
+        version: 4.76.0(@cloudflare/workers-types@4.20260702.1)
+
   services/signals:
     dependencies:
       '@integratewise/types':
@@ -15387,7 +15406,7 @@ snapshots:
 
   '@babel/highlight@7.25.9':
     dependencies:
-      '@babel/helper-validator-identifier': 7.28.5
+      '@babel/helper-validator-identifier': 7.29.7
       chalk: 2.4.2
       js-tokens: 4.0.0
       picocolors: 1.1.1
@@ -17623,7 +17642,7 @@ snapshots:
 
   '@mixpanel/rrweb-snapshot@2.0.0-alpha.18.3':
     dependencies:
-      postcss: 8.5.15
+      postcss: 8.5.19
 
   '@mixpanel/rrweb-types@2.0.0-alpha.18.3': {}
 
@@ -30161,8 +30180,8 @@ snapshots:
 
   vite@5.4.21(@types/node@20.19.37)(lightningcss@1.32.0)(terser@5.46.0):
     dependencies:
-      esbuild: 0.25.0
-      postcss: 8.5.15
+      esbuild: 0.27.3
+      postcss: 8.5.19
       rollup: 4.59.0
     optionalDependencies:
       '@types/node': 20.19.37
@@ -30172,8 +30191,8 @@ snapshots:
 
   vite@5.4.21(@types/node@25.9.2)(lightningcss@1.32.0)(terser@5.46.0):
     dependencies:
-      esbuild: 0.25.0
-      postcss: 8.5.15
+      esbuild: 0.27.3
+      postcss: 8.5.19
       rollup: 4.59.0
     optionalDependencies:
       '@types/node': 25.9.2
