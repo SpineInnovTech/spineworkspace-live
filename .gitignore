@@ -106,3 +106,4 @@ docs/content-arch/
 
 # Broken copied marketing components (excluded from typecheck)
 apps/web/src/components/marketing/
+.iw
