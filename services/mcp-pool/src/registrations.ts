@@ -228,6 +228,11 @@ const PRE_WIRED: PreWiredRegistration[] = [
           version: "1.0.0",
           description: "[internal] Mark a task run as failed",
         },
+        {
+          name: "tasks.dlq",
+          version: "1.0.0",
+          description: "List dead-letter tasks for a tenant with replay count",
+        },
       ],
     },
   },
