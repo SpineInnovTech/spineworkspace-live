@@ -1,34 +1,31 @@
 /**
- * Onboarding Flow - Redesigned UI & Pipeline Sequence
+ * Onboarding Flow — Identity Only
  *
  * Pipeline Sequence:
- * signup → welcome → profile (spine hydration) → goals → connector → [CF auth gate] → AI Loader (creamy) → Normalizer → Spine → User Workbench
+ *   signup → welcome → profile (spine hydration) → goals → done → redirect to /marketplace
  *
  * Steps:
- * 0. Welcome (use case: Personal/Work/Business)
- * 1. Profile (industry + department + company size) → Spine schema initialized immediately
- * 2. Goals & Workspace (goals + workspace creation)
- * 3. Connectors (data sources with Flow A/B/C) → OAuth + data ingestion triggered
- * 4. AILoader (creamy layer extraction progress)
- * 5. WorkplaceLoading (normalizer/spine/traits/ui stages)
+ *   0. Welcome (use case: Personal/Work/Business)
+ *   1. Profile (industry + department + company size) → Spine schema initialized immediately
+ *   2. Goals & Workspace (goals + workspace creation)
+ *   3. Complete → redirect to workspace with Marketplace prompt
  *
- * PRINCIPLE: Schema is Backend IP - Frontend NEVER sees entity_type, field names, or schema structure.
+ * Connectors are NOT part of onboarding. They are discovered and installed
+ * via the Marketplace (/marketplace) which triggers the Connector Activation
+ * Pipeline independently.
  */
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Check, ArrowRight } from "lucide-react";
 import { initializeSpine, completeOnboarding } from "@/api/workspace";
 import { apiFetch } from "@/lib/api-client";
-import { triggerConnectorHydration } from "@/lib/onboarding-api";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { Logo } from "@/components/common/brand/logo";
 
 import { WelcomeStep } from "./steps/WelcomeStep";
 import { ProfileStep } from "./steps/ProfileStep";
 import { GoalsStep } from "./steps/GoalsStep";
-import { ConnectorsStep } from "./steps/ConnectorsStep";
-import { AILoader } from "./AILoader";
-import { WorkplaceLoading } from "./WorkplaceLoading";
 
 interface OnboardingData {
   useCase?: "personal" | "work" | "business";
@@ -38,8 +35,6 @@ interface OnboardingData {
   goal?: string;
   workspaceName?: string;
   workspaceType?: string;
-  connectors: Array<{ provider: string; flowType: "A" | "B" | "C" }>;
-  creamyJobId?: string; // job ID passed to AILoader for real-time progress
   spineInitialized?: boolean;
 }
 
@@ -119,10 +114,10 @@ const STEPS = [
   { id: "welcome", label: "Welcome" },
   { id: "profile", label: "Profile" },
   { id: "goals", label: "Goals" },
-  { id: "connectors", label: "Connect" },
+  { id: "complete", label: "Done" },
 ];
 
-const STEP_TIMINGS = ["~15s", "~30s", "~25s", "~45s"] as const;
+const STEP_TIMINGS = ["~15s", "~30s", "~25s", ""] as const;
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -135,7 +130,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const spineInitRef = useRef(false);
 
   const [currentStep, setCurrentStep] = useState(0);
-  const [data, setData] = useState<OnboardingData>({ connectors: [] });
+  const [data, setData] = useState<OnboardingData>({});
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -191,12 +186,12 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           domain: domain as any,
           industry: initData.industry,
           department,
-          connectors: [], // early schema only; real connectors come in step 3
+          connectors: [], // No connectors at identity stage — they come from Marketplace
         });
         console.log("[Onboarding] Spine schema initialized successfully via initializeSpine");
       } catch (err) {
         console.warn(
-          "[Onboarding] Spine init deferred (non-fatal, will retry in connectors step):",
+          "[Onboarding] Spine init deferred (non-fatal):",
           err
         );
       }
@@ -235,24 +230,22 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         workspaceName: goalsData.workspaceName,
         workspaceType: goalsData.workspaceType,
       }));
+      // Identity onboarding complete — finalize and show completion step
+      finalizeOnboarding(goalsData);
       setCurrentStep(3);
     },
     []
   );
 
   /**
-   * handleConnectorsComplete — universal post-connector handler.
+   * finalizeOnboarding — persist identity data, create subscription, hand off to workspace.
    *
-   * All flows (A/B/C — data load, delta, synchronous) go through the same
-   * UI path: AILoader (creamy layer) → WorkplaceLoading (normalizer).
-   * No branching on flow type. Backend calls consolidated in handleWorkplaceReady.
-   *
-   * CF Zero Trust: API calls use the CF access token from authManager.
+   * Connectors are NOT handled here. They are discovered and installed
+   * via the Marketplace (/marketplace) which triggers the Connector Activation
+   * Pipeline independently.
    */
-  const handleConnectorsComplete = useCallback(
-    async (connectorsData: {
-      connectors: Array<{ provider: string; flowType: "A" | "B" | "C" }>;
-    }) => {
+  const finalizeOnboarding = useCallback(
+    async (goalsData: { goal: string; workspaceName: string; workspaceType: string }) => {
       setIsLoading(true);
       setError(null);
 
@@ -260,127 +253,61 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       const department = data.department || "OPERATIONS";
       const domain = resolveDomain(useCase, department);
 
-      let creamyJobId: string | undefined;
-
-      // For REAL user flow only: call initializeSpine which triggers real creamy for the selected connectors.
-      // Real path requires success to get jobId and proceed. Errors are surfaced (see CZ Verification panel).
-      // Demo/skip (no connectors) tolerated with fallbacks.
-      const isRealFlow = connectorsData.connectors.length > 0;
-      try {
-        const result = await initializeSpine({
-          domain: domain as any,
-          industry: data.industry,
-          department,
-          connectors: connectorsData.connectors,
-        });
-        creamyJobId = result.syncJobs?.[0]?.jobId;
-      } catch (err) {
-        console.error(
-          "[Onboarding] initializeSpine failed for REAL user flow — check verification panel",
-          err
-        );
-        if (isRealFlow) {
-          // For real user flow, do not fake advance. Surface error.
-          setError(
-            "Failed to initialize spine/hydration for real connectors. See CZ Verification panel."
-          );
-          setIsLoading(false);
-          return; // do not advance to loader
+      // 1. Persist onboarding metadata LOCALLY first (authoritative for next render).
+      if (user) {
+        try {
+          await updateUser({
+            onboarding_complete: true,
+            domain,
+            department,
+            useCase: data.useCase as any,
+            userName: goalsData.workspaceName || user.name || user.email?.split("@")[0] || "User",
+          });
+        } catch (err) {
+          console.error("[Onboarding] updateUser sync failed:", err);
         }
-        // only for pure skip/demo allow continue
       }
 
-      // Store connector data + any running job ID for AILoader (real jobId only for real connectors)
-      setData((prev) => ({
-        ...prev,
-        connectors: connectorsData.connectors,
-        creamyJobId,
-      }));
+      // 2. Best-effort backend finalization — none of these block entering the workspace.
+      completeOnboarding({
+        preferences: {
+          useCase: data.useCase,
+          industry: data.industry,
+          department: data.department,
+          companySize: data.companySize,
+          goal: goalsData.goal,
+          workspaceName: goalsData.workspaceName,
+          workspaceType: goalsData.workspaceType,
+          connectors: [], // No connectors from onboarding — they come from Marketplace
+        },
+      }).catch((err) => {
+        console.error("[Onboarding] completeOnboarding failed:", err);
+      });
 
-      setCurrentStep(4);
+      const tenantId = user?.tenant_id;
+      if (tenantId) {
+        apiFetch(
+          "/api/v1/subscriptions",
+          { method: "POST", body: JSON.stringify({ tenantId, planId: "free" }) },
+          "CreateFreeSubscription"
+        ).catch((err) => {
+          console.error("[Onboarding] Free subscription failed:", err);
+        });
+      }
+
+      // 3. Clear draft
+      finishingRef.current = true;
+      if (storageKey) {
+        try {
+          sessionStorage.removeItem(storageKey);
+        } catch {
+          /* ignore */
+        }
+      }
       setIsLoading(false);
     },
-    [data.department, data.industry, data.useCase, user?.email]
+    [data, storageKey, updateUser, user]
   );
-
-  // AILoader → WorkplaceLoading (normalizer)
-  const handleLoaderComplete = useCallback(() => {
-    setCurrentStep(5);
-  }, []);
-
-  /**
-   * handleWorkplaceReady — normalizer complete, finalize onboarding.
-   *
-   * Fires all backend calls, persists metadata to CF + localStorage,
-   * then calls onComplete() → AppShell sets stage to "workspace" directly.
-   */
-  const handleWorkplaceReady = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    const useCase = data.useCase || "business";
-    const department = data.department || "OPERATIONS";
-    const domain = resolveDomain(useCase, department);
-
-    // 1. Persist onboarding metadata LOCALLY first (authoritative for next render).
-    //    updateUser writes localStorage instantly + best-effort CF Gateway sync.
-    if (user) {
-      try {
-        await updateUser({
-          onboarding_complete: true,
-          domain,
-          department,
-          useCase: data.useCase as any,
-          userName: data.workspaceName || user.name || user.email?.split("@")[0] || "User",
-        });
-      } catch (err) {
-        console.error("[Onboarding] updateUser sync failed for real flow:", err);
-      }
-    }
-
-    // 2. Best-effort backend finalization — none of these block entering the workspace.
-    completeOnboarding({
-      preferences: {
-        useCase: data.useCase,
-        industry: data.industry,
-        department: data.department,
-        companySize: data.companySize,
-        goal: data.goal,
-        workspaceName: data.workspaceName,
-        workspaceType: data.workspaceType,
-        connectors: data.connectors.map((c) => c.provider),
-      },
-    }).catch((err) => {
-      console.error("[Onboarding] completeOnboarding failed for real user flow:", err);
-    });
-
-    const tenantId = user?.tenant_id;
-    if (tenantId) {
-      apiFetch(
-        "/api/v1/subscriptions",
-        { method: "POST", body: JSON.stringify({ tenantId, planId: "free" }) },
-        "CreateFreeSubscription"
-      ).catch((err) => {
-        console.error("[Onboarding] Free subscription failed for real flow:", err);
-      });
-    }
-
-    triggerConnectorHydration().catch((err) => {
-      console.error("[Onboarding] Hydration trigger failed for real flow:", err);
-    });
-
-    // 3. Clear draft + hand off to AppShell (stage → workspace). Always runs.
-    finishingRef.current = true;
-    if (storageKey) {
-      try {
-        sessionStorage.removeItem(storageKey);
-      } catch {
-        /* ignore */
-      }
-    }
-    setIsLoading(false);
-    onComplete();
-  }, [data, onComplete, storageKey, updateUser, user]);
 
   const handleBack = useCallback(() => {
     // Only allow back navigation through the 4 visible steps (0-3)
@@ -422,34 +349,32 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         return <GoalsStep onComplete={handleGoalsComplete} onBack={handleBack} />;
 
       case 3:
+        // Identity onboarding complete — redirect to workspace + marketplace prompt
         return (
-          <ConnectorsStep
-            onComplete={handleConnectorsComplete}
-            onBack={handleBack}
-            role={data.department}
-            industry={data.industry}
-          />
-        );
-
-      case 4:
-        return (
-          <AILoader
-            jobId={data.creamyJobId || ""}
-            connector={data.connectors[0]?.provider || "CRM"}
-            domain={activeDomain}
-            onComplete={handleLoaderComplete}
-          />
-        );
-
-      case 5:
-        return (
-          <WorkplaceLoading
-            domain={activeDomain}
-            onStart={async () => {}}
-            onReady={handleWorkplaceReady}
-            realFlow={!!data.connectors && data.connectors.length > 0} // enforce real user flow only when connectors provided
-            tenantId={user?.tenant_id}
-          />
+          <div className="text-center space-y-6 py-8">
+            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+              <Check className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-2xl font-semibold text-foreground">Welcome to IntegrateWise</h2>
+            <p className="text-muted-foreground max-w-md mx-auto">
+              Your workspace is ready. Install your first connector from the Marketplace to start bringing in data.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <a
+                href="/marketplace"
+                className="h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
+              >
+                Browse Marketplace
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href="/app"
+                className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted transition-all inline-flex items-center"
+              >
+                Skip for Now
+              </a>
+            </div>
+          </div>
         );
 
       default:
