@@ -37,8 +37,7 @@ import { NotionConnector } from "./productivity/notion";
 import { GoogleDriveConnector } from "./productivity/google-drive";
 import { GoogleSheetsConnector } from "./productivity/google-sheets";
 import { OneDriveConnector } from "./productivity/onedrive";
-import { OpenAIConnector } from "./ai/openai";
-import { CohereConnector } from "./ai/cohere";
+import { OpenAIConnector, AnthropicConnector, CohereConnector, PerplexityConnector, KimiConnector } from "./ai/index";
 import { MetabaseConnector } from "./analytics/metabase";
 import { PaddleConnector } from "./billing/paddle";
 import { RazorpayConnector } from "./payments/razorpay";
@@ -700,22 +699,67 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
   {
     id: "openai",
     name: "OpenAI",
-    category: "llm",
-    domain: "ai",
+    category: "ai_model",
+    domain: "cognition",
     authType: "api_key",
     class: OpenAIConnector,
-    departments: ["Product", "Engineering"],
-    industries: ["SaaS / Technology", "Media"],
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Finance", "Service", "Marketing", "Procurement"],
+    industries: ["All Industries"],
+    mcpTools: ["chat_completion", "streaming", "tool_calling", "function_calling", "embeddings", "image_generation"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task", "Message"],
+  },
+  {
+    id: "anthropic",
+    name: "Claude",
+    category: "ai_model",
+    domain: "cognition",
+    authType: "api_key",
+    class: AnthropicConnector,
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Finance", "Service", "Marketing", "Procurement"],
+    industries: ["All Industries"],
+    mcpTools: ["chat_completion", "streaming", "tool_use", "vision", "long_context"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task", "Message"],
   },
   {
     id: "cohere",
     name: "Cohere",
-    category: "llm",
-    domain: "ai",
+    category: "ai_model",
+    domain: "cognition",
     authType: "api_key",
     class: CohereConnector,
-    departments: ["Product", "Engineering"],
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps"],
     industries: ["SaaS / Technology"],
+    mcpTools: ["chat_completion", "streaming", "embeddings", "reranking"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal"],
+  },
+  {
+    id: "perplexity",
+    name: "Perplexity",
+    category: "ai_model",
+    domain: "cognition",
+    authType: "api_key",
+    class: PerplexityConnector,
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Service", "Marketing"],
+    industries: ["All Industries"],
+    mcpTools: ["chat_completion", "streaming", "online_search", "citations"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task"],
+  },
+  {
+    id: "kimi",
+    name: "Kimi",
+    category: "ai_model",
+    domain: "cognition",
+    authType: "api_key",
+    class: KimiConnector,
+    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps"],
+    industries: ["All Industries"],
+    mcpTools: ["chat_completion", "streaming", "long_context", "chinese_native"],
+    webhookSupport: false,
+    supportedEntities: ["Account", "Contact", "Deal", "Task"],
   },
 ];
 
