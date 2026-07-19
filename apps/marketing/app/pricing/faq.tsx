@@ -9,7 +9,7 @@ const pricingFAQs = [
   },
   {
     question: "Is there a free trial?",
-    answer: "We offer guided demos where you can see IntegrateWise working with your actual tools and data. Book a demo and we'll walk you through a personalized setup.",
+    answer: "Yes — sign up free and connect your actual tools and data right away. No credit card required to get started.",
   },
   {
     question: "What counts as a 'connector'?",
@@ -17,7 +17,7 @@ const pricingFAQs = [
   },
   {
     question: "Do you offer annual billing?",
-    answer: "Yes. Annual plans come with a discount. Book a demo and we'll walk you through annual pricing.",
+    answer: "Yes. Annual plans come with a discount — switch to annual billing anytime from your workspace settings.",
   },
   {
     question: "What's included in the Implementation packages?",

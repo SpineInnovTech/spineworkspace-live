@@ -511,7 +511,7 @@ export function AIContent() {
               }}
               asChild
             >
-              <Link href="/contact?intent=demo">See the Approval Gate in action</Link>
+              <Link href="https://app.integratewise.ai/app?signup=1">See the Approval Gate in action</Link>
             </Button>
           </motion.div>
         </div>

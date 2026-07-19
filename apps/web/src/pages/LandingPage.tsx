@@ -81,7 +81,7 @@ const Nav = () => (
           Sign in
         </a>
         <a
-          href="https://app.integratewise.ai/signup"
+          href="https://app.integratewise.ai/app?signup=1"
           style={{
             fontSize: 13,
             fontWeight: 500,
@@ -147,7 +147,7 @@ const Hero = () => (
 
         <div style={{ marginTop: 30, display: "flex", gap: 12, alignItems: "center" }}>
           <a
-            href="https://app.integratewise.ai/signup"
+            href="https://app.integratewise.ai/app?signup=1"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -677,7 +677,7 @@ const FinalCTA = () => (
       </p>
       <div style={{ marginTop: 28, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
         <a
-          href="https://app.integratewise.ai/signup"
+          href="https://app.integratewise.ai/app?signup=1"
           style={{
             display: "inline-flex",
             alignItems: "center",

@@ -143,14 +143,14 @@ export function PricingComparison() {
         >
           <h3 className="text-[18px] font-semibold text-white">Still deciding?</h3>
           <p className="mt-2 text-[14px] font-medium text-white/45">
-            Book a demo and we&apos;ll help you find the right tier.
+            Sign up free and find the right tier as you go.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/contact?intent=demo"
+              href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-10 items-center rounded-xl bg-primary px-5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
             >
-              Book a demo
+              Get started
             </Link>
           </div>
         </motion.div>

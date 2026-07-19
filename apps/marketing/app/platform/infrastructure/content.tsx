@@ -108,7 +108,7 @@ export function InfrastructureContent() {
               Firebase, Cloudflare Workers, and six purpose-built microservices power every sync.
             </p>
             <Link
-              href="/contact?intent=demo"
+              href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-[15px] font-semibold text-white"
               style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-button)" }}
             >
@@ -236,11 +236,11 @@ export function InfrastructureContent() {
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Built for scale from day one.</h2>
             <p className="text-white/50 text-lg mb-10 max-w-lg mx-auto">Walk through the full architecture in a 30-minute session.</p>
             <Link
-              href="/contact?intent=demo"
+              href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-[15px] font-semibold text-white"
               style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-button)" }}
             >
-              Book a demo <ArrowRight className="w-4 h-4" />
+              Get started <ArrowRight className="w-4 h-4" />
             </Link>
           </motion.div>
         </div>

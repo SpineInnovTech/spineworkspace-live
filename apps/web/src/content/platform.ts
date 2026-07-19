@@ -3,7 +3,7 @@ export const platformContent = {
   headline: "The Operational Capability Platform for the AI Era.",
   subheadline:
     "IntegrateWise is the operational capability platform that unifies your AI, applications, and teams into one governed fabric—so work gets done seamlessly, securely, and at scale.",
-  ctaPrimary: { label: "Start Free", href: "https://app.integratewise.ai/signup" },
+  ctaPrimary: { label: "Start Free", href: "https://app.integratewise.ai/app?signup=1" },
   capabilities: [
     { title: "Universal Capability Fabric", body: "Translate human intent into governed execution across any application or system." },
     { title: "Adaptive Spine", body: "A continuously evolving operational memory that keeps your organization aligned and informed." },
