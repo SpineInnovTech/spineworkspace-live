@@ -20,6 +20,7 @@ import spineWorker, {
   extractTypedFields,
   type SpineTarget,
 } from "./spine/index";
+import { CanonicalSpineWriter } from "./canonical/canonical-writer";
 import { indexOrgMemoryBulk } from "./memory-indexer";
 import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
 
@@ -40,6 +41,8 @@ export interface Env {
   /** Spine → Memory promotion queue (spine-hydration-lifecycle Phase 5). */
   MEMORY_PROMOTE?: Queue;
   CACHE_DB: D1Database;
+  /** Canonical Spine D1 database (16 root concepts + relationship graph + timeline) */
+  CANONICAL_SPINE_DB?: D1Database;
   /**
    * Normalizer historically expects `env.D1`.
    * In the consolidated pipeline we bind it as `CACHE_DB`, so we alias it at runtime.
@@ -1914,6 +1917,19 @@ export default {
             await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
           } catch (wErr) {
             console.warn("[Pipeline] D1 writeToEntityCache failed:", wErr);
+          }
+
+          // Write to canonical spine (16 root concepts + relationship graph)
+          if (env.CANONICAL_SPINE_DB) {
+            try {
+              const canonicalWriter = new CanonicalSpineWriter(env.CANONICAL_SPINE_DB);
+              await canonicalWriter.write(rec as any, {
+                correlation_id: body?.correlation_id,
+                create_relationships: true,
+              });
+            } catch (cErr) {
+              console.warn("[Pipeline] Canonical spine write failed:", cErr);
+            }
           }
         }
       }

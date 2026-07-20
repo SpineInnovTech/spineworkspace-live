@@ -6,7 +6,8 @@
  */
 
 export * from "./types";
-export { mockPlatform as platform } from "./mock-adapter";
+export { SpinePlatform as platform } from "./spine-platform";
+export { mockPlatform } from "./mock-adapter";
 
 // ─── Context lens definitions ────────────────────────────────────────────────
 // These define the "lenses" the user can switch between in the workbench.
