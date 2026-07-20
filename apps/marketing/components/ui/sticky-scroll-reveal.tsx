@@ -1,29 +1,29 @@
-"use client"
+"use client";
 
-import React, { useRef, useState, useEffect } from "react"
-import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion"
-import { cn } from "@/lib/utils"
+import React, { useRef, useState, useEffect } from "react";
+import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 export interface StickyScrollStep {
   /** Small label above the title (e.g. "Step 01") */
-  label?: string
+  label?: string;
   /** Main title for this step */
-  title: string
+  title: string;
   /** Description paragraph */
-  description: string
+  description: string;
   /** React node rendered on the right/visual side */
-  visual: React.ReactNode
+  visual: React.ReactNode;
 }
 
 interface StickyScrollRevealProps {
-  steps: StickyScrollStep[]
+  steps: StickyScrollStep[];
   /** Section heading shown above the sticky area */
-  heading?: React.ReactNode
+  heading?: React.ReactNode;
   /** Background class for the section */
-  className?: string
+  className?: string;
   /** ID for anchor linking */
-  id?: string
-  style?: React.CSSProperties
+  id?: string;
+  style?: React.CSSProperties;
 }
 
 export function StickyScrollReveal({
@@ -33,31 +33,26 @@ export function StickyScrollReveal({
   id,
   style,
 }: StickyScrollRevealProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
-  })
+  });
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     // Map scroll progress to step index
-    const stepSize = 1 / steps.length
-    const idx = Math.min(
-      steps.length - 1,
-      Math.floor(v / stepSize)
-    )
-    setActiveIndex(idx)
-  })
+    const stepSize = 1 / steps.length;
+    const idx = Math.min(steps.length - 1, Math.floor(v / stepSize));
+    setActiveIndex(idx);
+  });
 
   return (
     <section id={id} className={cn("relative", className)} style={style}>
       {/* Section heading (outside sticky area) */}
       {heading && (
-        <div className="mx-auto max-w-[1100px] px-6 pt-[100px] pb-8 md:px-16">
-          {heading}
-        </div>
+        <div className="mx-auto max-w-[1100px] px-6 pt-[100px] pb-8 md:px-16">{heading}</div>
       )}
 
       {/* Tall scroll container — height drives the animation */}
@@ -78,9 +73,7 @@ export function StickyScrollReveal({
                     <motion.div
                       className={cn(
                         "flex h-9 w-9 items-center justify-center rounded-lg text-[13px] font-bold transition-colors duration-300",
-                        i <= activeIndex
-                          ? "text-white"
-                          : "bg-white/[0.08] text-white/40"
+                        i <= activeIndex ? "text-white" : "bg-white/[0.08] text-white/40"
                       )}
                       style={
                         i <= activeIndex
@@ -166,7 +159,7 @@ export function StickyScrollReveal({
       {/* Bottom padding so the last step has scroll room */}
       <div className="h-[10vh]" />
     </section>
-  )
+  );
 }
 
 /**
@@ -207,9 +200,7 @@ export function StickyScrollFallback({
                   {String(i + 1).padStart(2, "0")}
                 </div>
                 {step.label && (
-                  <span className="mb-1 text-[14px] font-semibold text-primary">
-                    {step.label}
-                  </span>
+                  <span className="mb-1 text-[14px] font-semibold text-primary">{step.label}</span>
                 )}
                 <h3 className="text-[28px] font-semibold tracking-[-0.04em] leading-[1.15] text-white">
                   {step.title}
@@ -224,5 +215,5 @@ export function StickyScrollFallback({
         </div>
       </div>
     </section>
-  )
+  );
 }

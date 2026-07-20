@@ -17,11 +17,11 @@
   "dependencies": {
     "@descope/web-js-sdk": "^1.51.2",
     "@integratewise/config": "workspace:*",
+    "@integratewise/connectors": "workspace:*",
     "@integratewise/core": "workspace:*",
     "@integratewise/rbac": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@integratewise/workbench-config": "workspace:*",
-    "@nangohq/frontend": "^0.70.7",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-alert-dialog": "^1.1.6",
     "@radix-ui/react-aspect-ratio": "^1.1.2",

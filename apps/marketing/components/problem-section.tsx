@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { AlertTriangle, Eye, GitBranch, ShieldOff } from "lucide-react"
-import { motion } from "framer-motion"
+import { AlertTriangle, Eye, GitBranch, ShieldOff } from "lucide-react";
+import { motion } from "framer-motion";
 
 const problems = [
   { icon: GitBranch, text: "Data scattered. You hunt across twelve tabs before every decision." },
   { icon: Eye, text: "Intelligence blind. No full context, so nudges arrive late or wrong." },
   { icon: ShieldOff, text: "Automation rogue. Things fire without you, so trust quietly erodes." },
-]
+];
 
 export function ProblemSection() {
   return (
@@ -20,9 +20,7 @@ export function ProblemSection() {
           transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <h2 className="section-heading text-[rgba(246,239,239,1)]">
-            The Core Problem of 2025
-          </h2>
+          <h2 className="section-heading text-[rgba(246,239,239,1)]">The Core Problem of 2025</h2>
           <p className="mt-6 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
             You are the bridge. And it&apos;s exhausting.
           </p>
@@ -40,15 +38,19 @@ export function ProblemSection() {
             >
               <div
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                style={{ background: "linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.05))" }}
+                style={{
+                  background: "linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.05))",
+                }}
               >
                 <Icon className="h-5 w-5 text-destructive" />
               </div>
-              <p className="text-[15px] font-medium leading-[1.5] tracking-[-0.02em] text-foreground">{text}</p>
+              <p className="text-[15px] font-medium leading-[1.5] tracking-[-0.02em] text-foreground">
+                {text}
+              </p>
             </motion.div>
           ))}
         </div>
       </div>
     </section>
-  )
+  );
 }

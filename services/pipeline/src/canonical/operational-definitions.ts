@@ -20,20 +20,57 @@
 // ─── Core Types ─────────────────────────────────────────────────────────────
 
 export type EntityType =
-  | "Organization" | "Workspace" | "Person" | "Team" | "Process"
-  | "Project" | "Objective" | "Outcome" | "Asset" | "Knowledge"
-  | "Decision" | "Policy" | "Capability" | "Signal" | "Memory"
+  | "Organization"
+  | "Workspace"
+  | "Person"
+  | "Team"
+  | "Process"
+  | "Project"
+  | "Objective"
+  | "Outcome"
+  | "Asset"
+  | "Knowledge"
+  | "Decision"
+  | "Policy"
+  | "Capability"
+  | "Signal"
+  | "Memory"
   | "Conversation"
-  | "Tenant" | "Entity" | "Relationship" | "Timeline" | "Activity"
-  | "Evidence" | "Provenance";
+  | "Tenant"
+  | "Entity"
+  | "Relationship"
+  | "Timeline"
+  | "Activity"
+  | "Evidence"
+  | "Provenance";
 
 export type RelationType =
-  | "owns" | "belongs_to" | "depends_on" | "reports_to" | "assigned_to"
-  | "produces" | "uses" | "part_of" | "measured_by" | "governs"
-  | "constrained_by" | "informs" | "reinforces" | "generates" | "promotes_to"
-  | "derived_from" | "supersedes" | "contested_by"
-  | "treated_by" | "manages" | "supports" | "escalated_to"
-  | "renewed_by" | "invoiced_for" | "deployed_to" | "authored_by";
+  | "owns"
+  | "belongs_to"
+  | "depends_on"
+  | "reports_to"
+  | "assigned_to"
+  | "produces"
+  | "uses"
+  | "part_of"
+  | "measured_by"
+  | "governs"
+  | "constrained_by"
+  | "informs"
+  | "reinforces"
+  | "generates"
+  | "promotes_to"
+  | "derived_from"
+  | "supersedes"
+  | "contested_by"
+  | "treated_by"
+  | "manages"
+  | "supports"
+  | "escalated_to"
+  | "renewed_by"
+  | "invoiced_for"
+  | "deployed_to"
+  | "authored_by";
 
 export type GovernanceLevel = "none" | "audit" | "approval" | "strict_approval";
 
@@ -141,22 +178,108 @@ export const ORGANIZATION_DEFINITIONS: Record<string, OperationalDefinition> = {
     name: "SaaS Company",
     description: "Subscription-based software company",
     fields: [
-      { name: "name", type: "string", required: true, description: "Company name", queryable: true },
-      { name: "domain", type: "string", required: false, description: "Business domain", queryable: true },
-      { name: "industry", type: "string", required: false, description: "Industry vertical", queryable: true },
-      { name: "arr", type: "number", required: false, description: "Annual Recurring Revenue", queryable: true },
-      { name: "mrr", type: "number", required: false, description: "Monthly Recurring Revenue", queryable: true },
-      { name: "renewal_date", type: "date", required: false, description: "Next renewal date", queryable: true },
-      { name: "health_score", type: "number", required: false, description: "Account health score (0-100)", queryable: true },
-      { name: "usage_score", type: "number", required: false, description: "Product usage score", queryable: false },
-      { name: "segment", type: "enum", required: false, description: "Customer segment", queryable: true, enum_values: ["enterprise", "mid-market", "smb", "startup"] },
-      { name: "tier", type: "enum", required: false, description: "Subscription tier", queryable: true, enum_values: ["free", "starter", "pro", "enterprise"] },
+      {
+        name: "name",
+        type: "string",
+        required: true,
+        description: "Company name",
+        queryable: true,
+      },
+      {
+        name: "domain",
+        type: "string",
+        required: false,
+        description: "Business domain",
+        queryable: true,
+      },
+      {
+        name: "industry",
+        type: "string",
+        required: false,
+        description: "Industry vertical",
+        queryable: true,
+      },
+      {
+        name: "arr",
+        type: "number",
+        required: false,
+        description: "Annual Recurring Revenue",
+        queryable: true,
+      },
+      {
+        name: "mrr",
+        type: "number",
+        required: false,
+        description: "Monthly Recurring Revenue",
+        queryable: true,
+      },
+      {
+        name: "renewal_date",
+        type: "date",
+        required: false,
+        description: "Next renewal date",
+        queryable: true,
+      },
+      {
+        name: "health_score",
+        type: "number",
+        required: false,
+        description: "Account health score (0-100)",
+        queryable: true,
+      },
+      {
+        name: "usage_score",
+        type: "number",
+        required: false,
+        description: "Product usage score",
+        queryable: false,
+      },
+      {
+        name: "segment",
+        type: "enum",
+        required: false,
+        description: "Customer segment",
+        queryable: true,
+        enum_values: ["enterprise", "mid-market", "smb", "startup"],
+      },
+      {
+        name: "tier",
+        type: "enum",
+        required: false,
+        description: "Subscription tier",
+        queryable: true,
+        enum_values: ["free", "starter", "pro", "enterprise"],
+      },
     ],
     relationships: [
-      { relation_type: "owns", target_type: "Person", description: "Has contacts", required: false, cardinality: "N" },
-      { relation_type: "owns", target_type: "Process", description: "Has opportunities", required: false, cardinality: "N" },
-      { relation_type: "measured_by", target_type: "Signal", description: "Has health signals", required: false, cardinality: "N" },
-      { relation_type: "part_of", target_type: "Organization", description: "Parent company", required: false, cardinality: "1" },
+      {
+        relation_type: "owns",
+        target_type: "Person",
+        description: "Has contacts",
+        required: false,
+        cardinality: "N",
+      },
+      {
+        relation_type: "owns",
+        target_type: "Process",
+        description: "Has opportunities",
+        required: false,
+        cardinality: "N",
+      },
+      {
+        relation_type: "measured_by",
+        target_type: "Signal",
+        description: "Has health signals",
+        required: false,
+        cardinality: "N",
+      },
+      {
+        relation_type: "part_of",
+        target_type: "Organization",
+        description: "Parent company",
+        required: false,
+        cardinality: "1",
+      },
     ],
     connector_mappings: [
       {
@@ -173,12 +296,35 @@ export const ORGANIZATION_DEFINITIONS: Record<string, OperationalDefinition> = {
       },
     ],
     governance: [
-      { trigger: "update", level: "audit", evidence_required: ["source_connector"], audit_fields: ["arr", "health_score"] },
+      {
+        trigger: "update",
+        level: "audit",
+        evidence_required: ["source_connector"],
+        audit_fields: ["arr", "health_score"],
+      },
     ],
     memory_categories: [
-      { name: "account_context", description: "Account background and history", ttl_seconds: 90 * 86400, auto_promote: true, promotion_governance: "none" },
-      { name: "relationship", description: "Key stakeholder relationships", ttl_seconds: null, auto_promote: true, promotion_governance: "none" },
-      { name: "risk", description: "Risk factors and mitigations", ttl_seconds: 30 * 86400, auto_promote: false, promotion_governance: "approval" },
+      {
+        name: "account_context",
+        description: "Account background and history",
+        ttl_seconds: 90 * 86400,
+        auto_promote: true,
+        promotion_governance: "none",
+      },
+      {
+        name: "relationship",
+        description: "Key stakeholder relationships",
+        ttl_seconds: null,
+        auto_promote: true,
+        promotion_governance: "none",
+      },
+      {
+        name: "risk",
+        description: "Risk factors and mitigations",
+        ttl_seconds: 30 * 86400,
+        auto_promote: false,
+        promotion_governance: "approval",
+      },
     ],
     projection_fields: [
       { field: "name", label: "Company", display: "text" },
@@ -194,19 +340,87 @@ export const ORGANIZATION_DEFINITIONS: Record<string, OperationalDefinition> = {
     name: "Healthcare Organization",
     description: "Hospital, clinic, or healthcare provider",
     fields: [
-      { name: "name", type: "string", required: true, description: "Organization name", queryable: true },
-      { name: "type", type: "enum", required: true, description: "Organization type", queryable: true, enum_values: ["hospital", "clinic", "lab", "pharmacy", "insurance"] },
-      { name: "department", type: "string", required: false, description: "Department", queryable: true },
-      { name: "budget", type: "number", required: false, description: "Annual budget", queryable: true },
-      { name: "program", type: "string", required: false, description: "Program or initiative", queryable: false },
-      { name: "compliance_status", type: "enum", required: false, description: "Regulatory compliance", queryable: true, enum_values: ["compliant", "pending_audit", "non_compliant"] },
-      { name: "accreditation", type: "string", required: false, description: "Accreditation body", queryable: false },
-      { name: "patient_capacity", type: "number", required: false, description: "Maximum patient capacity", queryable: false },
+      {
+        name: "name",
+        type: "string",
+        required: true,
+        description: "Organization name",
+        queryable: true,
+      },
+      {
+        name: "type",
+        type: "enum",
+        required: true,
+        description: "Organization type",
+        queryable: true,
+        enum_values: ["hospital", "clinic", "lab", "pharmacy", "insurance"],
+      },
+      {
+        name: "department",
+        type: "string",
+        required: false,
+        description: "Department",
+        queryable: true,
+      },
+      {
+        name: "budget",
+        type: "number",
+        required: false,
+        description: "Annual budget",
+        queryable: true,
+      },
+      {
+        name: "program",
+        type: "string",
+        required: false,
+        description: "Program or initiative",
+        queryable: false,
+      },
+      {
+        name: "compliance_status",
+        type: "enum",
+        required: false,
+        description: "Regulatory compliance",
+        queryable: true,
+        enum_values: ["compliant", "pending_audit", "non_compliant"],
+      },
+      {
+        name: "accreditation",
+        type: "string",
+        required: false,
+        description: "Accreditation body",
+        queryable: false,
+      },
+      {
+        name: "patient_capacity",
+        type: "number",
+        required: false,
+        description: "Maximum patient capacity",
+        queryable: false,
+      },
     ],
     relationships: [
-      { relation_type: "manages", target_type: "Person", description: "Manages patients/staff", required: false, cardinality: "N" },
-      { relation_type: "governs", target_type: "Policy", description: "Subject to policies", required: true, cardinality: "N" },
-      { relation_type: "constrained_by", target_type: "Policy", description: "Regulatory constraints", required: true, cardinality: "N" },
+      {
+        relation_type: "manages",
+        target_type: "Person",
+        description: "Manages patients/staff",
+        required: false,
+        cardinality: "N",
+      },
+      {
+        relation_type: "governs",
+        target_type: "Policy",
+        description: "Subject to policies",
+        required: true,
+        cardinality: "N",
+      },
+      {
+        relation_type: "constrained_by",
+        target_type: "Policy",
+        description: "Regulatory constraints",
+        required: true,
+        cardinality: "N",
+      },
     ],
     connector_mappings: [
       {
@@ -217,14 +431,47 @@ export const ORGANIZATION_DEFINITIONS: Record<string, OperationalDefinition> = {
       },
     ],
     governance: [
-      { trigger: "create", level: "strict_approval", evidence_required: ["compliance_check"], approvers: ["compliance_officer"] },
-      { trigger: "update", level: "strict_approval", evidence_required: ["audit_trail"], audit_fields: ["compliance_status", "accreditation"] },
-      { trigger: "delete", level: "strict_approval", evidence_required: ["regulatory_review"], approvers: ["legal", "compliance_officer"] },
+      {
+        trigger: "create",
+        level: "strict_approval",
+        evidence_required: ["compliance_check"],
+        approvers: ["compliance_officer"],
+      },
+      {
+        trigger: "update",
+        level: "strict_approval",
+        evidence_required: ["audit_trail"],
+        audit_fields: ["compliance_status", "accreditation"],
+      },
+      {
+        trigger: "delete",
+        level: "strict_approval",
+        evidence_required: ["regulatory_review"],
+        approvers: ["legal", "compliance_officer"],
+      },
     ],
     memory_categories: [
-      { name: "patient_context", description: "Patient relationship history", ttl_seconds: null, auto_promote: false, promotion_governance: "strict_approval" },
-      { name: "compliance", description: "Regulatory compliance status", ttl_seconds: null, auto_promote: false, promotion_governance: "strict_approval" },
-      { name: "clinical", description: "Clinical operational data", ttl_seconds: 90 * 86400, auto_promote: false, promotion_governance: "approval" },
+      {
+        name: "patient_context",
+        description: "Patient relationship history",
+        ttl_seconds: null,
+        auto_promote: false,
+        promotion_governance: "strict_approval",
+      },
+      {
+        name: "compliance",
+        description: "Regulatory compliance status",
+        ttl_seconds: null,
+        auto_promote: false,
+        promotion_governance: "strict_approval",
+      },
+      {
+        name: "clinical",
+        description: "Clinical operational data",
+        ttl_seconds: 90 * 86400,
+        auto_promote: false,
+        promotion_governance: "approval",
+      },
     ],
     projection_fields: [
       { field: "name", label: "Organization", display: "text" },
@@ -240,17 +487,72 @@ export const ORGANIZATION_DEFINITIONS: Record<string, OperationalDefinition> = {
     name: "Manufacturing Company",
     description: "Factory or manufacturing operation",
     fields: [
-      { name: "name", type: "string", required: true, description: "Company name", queryable: true },
-      { name: "factory", type: "string", required: false, description: "Factory name/location", queryable: true },
-      { name: "supplier_tier", type: "enum", required: false, description: "Supplier tier", queryable: true, enum_values: ["tier1", "tier2", "tier3"] },
-      { name: "quality_rating", type: "number", required: false, description: "Quality rating (0-100)", queryable: true },
-      { name: "production_capacity", type: "number", required: false, description: "Units per month", queryable: false },
-      { name: "certifications", type: "json", required: false, description: "ISO/quality certifications", queryable: false },
+      {
+        name: "name",
+        type: "string",
+        required: true,
+        description: "Company name",
+        queryable: true,
+      },
+      {
+        name: "factory",
+        type: "string",
+        required: false,
+        description: "Factory name/location",
+        queryable: true,
+      },
+      {
+        name: "supplier_tier",
+        type: "enum",
+        required: false,
+        description: "Supplier tier",
+        queryable: true,
+        enum_values: ["tier1", "tier2", "tier3"],
+      },
+      {
+        name: "quality_rating",
+        type: "number",
+        required: false,
+        description: "Quality rating (0-100)",
+        queryable: true,
+      },
+      {
+        name: "production_capacity",
+        type: "number",
+        required: false,
+        description: "Units per month",
+        queryable: false,
+      },
+      {
+        name: "certifications",
+        type: "json",
+        required: false,
+        description: "ISO/quality certifications",
+        queryable: false,
+      },
     ],
     relationships: [
-      { relation_type: "uses", target_type: "Asset", description: "Uses equipment/materials", required: false, cardinality: "N" },
-      { relation_type: "produces", target_type: "Asset", description: "Produces goods", required: false, cardinality: "N" },
-      { relation_type: "depends_on", target_type: "Organization", description: "Supplier relationships", required: false, cardinality: "N" },
+      {
+        relation_type: "uses",
+        target_type: "Asset",
+        description: "Uses equipment/materials",
+        required: false,
+        cardinality: "N",
+      },
+      {
+        relation_type: "produces",
+        target_type: "Asset",
+        description: "Produces goods",
+        required: false,
+        cardinality: "N",
+      },
+      {
+        relation_type: "depends_on",
+        target_type: "Organization",
+        description: "Supplier relationships",
+        required: false,
+        cardinality: "N",
+      },
     ],
     connector_mappings: [
       {
@@ -261,11 +563,28 @@ export const ORGANIZATION_DEFINITIONS: Record<string, OperationalDefinition> = {
       },
     ],
     governance: [
-      { trigger: "update", level: "audit", evidence_required: ["quality_record"], audit_fields: ["quality_rating", "certifications"] },
+      {
+        trigger: "update",
+        level: "audit",
+        evidence_required: ["quality_record"],
+        audit_fields: ["quality_rating", "certifications"],
+      },
     ],
     memory_categories: [
-      { name: "supplier_context", description: "Supplier relationship history", ttl_seconds: null, auto_promote: true, promotion_governance: "none" },
-      { name: "quality", description: "Quality metrics and issues", ttl_seconds: 90 * 86400, auto_promote: false, promotion_governance: "approval" },
+      {
+        name: "supplier_context",
+        description: "Supplier relationship history",
+        ttl_seconds: null,
+        auto_promote: true,
+        promotion_governance: "none",
+      },
+      {
+        name: "quality",
+        description: "Quality metrics and issues",
+        ttl_seconds: 90 * 86400,
+        auto_promote: false,
+        promotion_governance: "approval",
+      },
     ],
     projection_fields: [
       { field: "name", label: "Company", display: "text" },
@@ -286,17 +605,72 @@ export const PERSON_DEFINITIONS: Record<string, OperationalDefinition> = {
     description: "External contact at a customer organization",
     fields: [
       { name: "name", type: "string", required: true, description: "Full name", queryable: true },
-      { name: "email", type: "string", required: false, description: "Email address", queryable: true },
-      { name: "role", type: "string", required: false, description: "Job title/role", queryable: true },
-      { name: "department", type: "string", required: false, description: "Department", queryable: true },
-      { name: "seniority", type: "enum", required: false, description: "Seniority level", queryable: true, enum_values: ["executive", "director", "manager", "individual_contributor"] },
-      { name: "is_decision_maker", type: "boolean", required: false, description: "Is this a decision maker?", queryable: true },
-      { name: "last_engagement", type: "date", required: false, description: "Last interaction date", queryable: true },
+      {
+        name: "email",
+        type: "string",
+        required: false,
+        description: "Email address",
+        queryable: true,
+      },
+      {
+        name: "role",
+        type: "string",
+        required: false,
+        description: "Job title/role",
+        queryable: true,
+      },
+      {
+        name: "department",
+        type: "string",
+        required: false,
+        description: "Department",
+        queryable: true,
+      },
+      {
+        name: "seniority",
+        type: "enum",
+        required: false,
+        description: "Seniority level",
+        queryable: true,
+        enum_values: ["executive", "director", "manager", "individual_contributor"],
+      },
+      {
+        name: "is_decision_maker",
+        type: "boolean",
+        required: false,
+        description: "Is this a decision maker?",
+        queryable: true,
+      },
+      {
+        name: "last_engagement",
+        type: "date",
+        required: false,
+        description: "Last interaction date",
+        queryable: true,
+      },
     ],
     relationships: [
-      { relation_type: "belongs_to", target_type: "Organization", description: "Works at", required: true, cardinality: "1" },
-      { relation_type: "reports_to", target_type: "Person", description: "Reports to", required: false, cardinality: "1" },
-      { relation_type: "informs", target_type: "Signal", description: "Generates signals", required: false, cardinality: "N" },
+      {
+        relation_type: "belongs_to",
+        target_type: "Organization",
+        description: "Works at",
+        required: true,
+        cardinality: "1",
+      },
+      {
+        relation_type: "reports_to",
+        target_type: "Person",
+        description: "Reports to",
+        required: false,
+        cardinality: "1",
+      },
+      {
+        relation_type: "informs",
+        target_type: "Signal",
+        description: "Generates signals",
+        required: false,
+        cardinality: "N",
+      },
     ],
     connector_mappings: [
       {
@@ -313,11 +687,28 @@ export const PERSON_DEFINITIONS: Record<string, OperationalDefinition> = {
       },
     ],
     governance: [
-      { trigger: "update", level: "audit", evidence_required: ["source_connector"], audit_fields: ["role", "department"] },
+      {
+        trigger: "update",
+        level: "audit",
+        evidence_required: ["source_connector"],
+        audit_fields: ["role", "department"],
+      },
     ],
     memory_categories: [
-      { name: "relationship", description: "Interaction history", ttl_seconds: null, auto_promote: true, promotion_governance: "none" },
-      { name: "preference", description: "Communication preferences", ttl_seconds: null, auto_promote: true, promotion_governance: "none" },
+      {
+        name: "relationship",
+        description: "Interaction history",
+        ttl_seconds: null,
+        auto_promote: true,
+        promotion_governance: "none",
+      },
+      {
+        name: "preference",
+        description: "Communication preferences",
+        ttl_seconds: null,
+        auto_promote: true,
+        promotion_governance: "none",
+      },
     ],
     projection_fields: [
       { field: "name", label: "Name", display: "text" },
@@ -334,15 +725,51 @@ export const PERSON_DEFINITIONS: Record<string, OperationalDefinition> = {
     description: "Contact in a sales opportunity",
     fields: [
       { name: "name", type: "string", required: true, description: "Full name", queryable: true },
-      { name: "email", type: "string", required: false, description: "Email address", queryable: true },
+      {
+        name: "email",
+        type: "string",
+        required: false,
+        description: "Email address",
+        queryable: true,
+      },
       { name: "role", type: "string", required: false, description: "Job title", queryable: true },
-      { name: "is_champion", type: "boolean", required: false, description: "Is this a champion?", queryable: true },
-      { name: "is_blocker", type: "boolean", required: false, description: "Is this a blocker?", queryable: true },
-      { name: "engagement_score", type: "number", required: false, description: "Engagement score (0-100)", queryable: true },
+      {
+        name: "is_champion",
+        type: "boolean",
+        required: false,
+        description: "Is this a champion?",
+        queryable: true,
+      },
+      {
+        name: "is_blocker",
+        type: "boolean",
+        required: false,
+        description: "Is this a blocker?",
+        queryable: true,
+      },
+      {
+        name: "engagement_score",
+        type: "number",
+        required: false,
+        description: "Engagement score (0-100)",
+        queryable: true,
+      },
     ],
     relationships: [
-      { relation_type: "belongs_to", target_type: "Organization", description: "Works at", required: true, cardinality: "1" },
-      { relation_type: "assigned_to", target_type: "Process", description: "Involved in deals", required: false, cardinality: "N" },
+      {
+        relation_type: "belongs_to",
+        target_type: "Organization",
+        description: "Works at",
+        required: true,
+        cardinality: "1",
+      },
+      {
+        relation_type: "assigned_to",
+        target_type: "Process",
+        description: "Involved in deals",
+        required: false,
+        cardinality: "N",
+      },
     ],
     connector_mappings: [
       {
@@ -353,11 +780,28 @@ export const PERSON_DEFINITIONS: Record<string, OperationalDefinition> = {
       },
     ],
     governance: [
-      { trigger: "update", level: "audit", evidence_required: ["source_connector"], audit_fields: ["is_champion", "is_blocker"] },
+      {
+        trigger: "update",
+        level: "audit",
+        evidence_required: ["source_connector"],
+        audit_fields: ["is_champion", "is_blocker"],
+      },
     ],
     memory_categories: [
-      { name: "deal_context", description: "Deal-related context", ttl_seconds: 90 * 86400, auto_promote: false, promotion_governance: "approval" },
-      { name: "objection", description: "Sales objections and responses", ttl_seconds: 30 * 86400, auto_promote: false, promotion_governance: "approval" },
+      {
+        name: "deal_context",
+        description: "Deal-related context",
+        ttl_seconds: 90 * 86400,
+        auto_promote: false,
+        promotion_governance: "approval",
+      },
+      {
+        name: "objection",
+        description: "Sales objections and responses",
+        ttl_seconds: 30 * 86400,
+        auto_promote: false,
+        promotion_governance: "approval",
+      },
     ],
     projection_fields: [
       { field: "name", label: "Name", display: "text" },
@@ -373,16 +817,58 @@ export const PERSON_DEFINITIONS: Record<string, OperationalDefinition> = {
     description: "Engineering or product team member",
     fields: [
       { name: "name", type: "string", required: true, description: "Full name", queryable: true },
-      { name: "email", type: "string", required: false, description: "Email address", queryable: true },
-      { name: "role", type: "string", required: false, description: "Role (IC, Tech Lead, Manager)", queryable: true },
+      {
+        name: "email",
+        type: "string",
+        required: false,
+        description: "Email address",
+        queryable: true,
+      },
+      {
+        name: "role",
+        type: "string",
+        required: false,
+        description: "Role (IC, Tech Lead, Manager)",
+        queryable: true,
+      },
       { name: "team", type: "string", required: false, description: "Team name", queryable: true },
-      { name: "github_handle", type: "string", required: false, description: "GitHub username", queryable: true },
-      { name: "velocity_score", type: "number", required: false, description: "Velocity score", queryable: false },
+      {
+        name: "github_handle",
+        type: "string",
+        required: false,
+        description: "GitHub username",
+        queryable: true,
+      },
+      {
+        name: "velocity_score",
+        type: "number",
+        required: false,
+        description: "Velocity score",
+        queryable: false,
+      },
     ],
     relationships: [
-      { relation_type: "belongs_to", target_type: "Team", description: "On team", required: true, cardinality: "1" },
-      { relation_type: "assigned_to", target_type: "Project", description: "Working on", required: false, cardinality: "N" },
-      { relation_type: "produces", target_type: "Asset", description: "Produces code/artifacts", required: false, cardinality: "N" },
+      {
+        relation_type: "belongs_to",
+        target_type: "Team",
+        description: "On team",
+        required: true,
+        cardinality: "1",
+      },
+      {
+        relation_type: "assigned_to",
+        target_type: "Project",
+        description: "Working on",
+        required: false,
+        cardinality: "N",
+      },
+      {
+        relation_type: "produces",
+        target_type: "Asset",
+        description: "Produces code/artifacts",
+        required: false,
+        cardinality: "N",
+      },
     ],
     connector_mappings: [
       {
@@ -392,12 +878,22 @@ export const PERSON_DEFINITIONS: Record<string, OperationalDefinition> = {
         evidence_types: ["commit", "pull_request", "issue_comment"],
       },
     ],
-    governance: [
-      { trigger: "update", level: "none", evidence_required: [], audit_fields: [] },
-    ],
+    governance: [{ trigger: "update", level: "none", evidence_required: [], audit_fields: [] }],
     memory_categories: [
-      { name: "project_context", description: "Project-related context", ttl_seconds: 30 * 86400, auto_promote: true, promotion_governance: "none" },
-      { name: "convention", description: "Team conventions and patterns", ttl_seconds: null, auto_promote: true, promotion_governance: "none" },
+      {
+        name: "project_context",
+        description: "Project-related context",
+        ttl_seconds: 30 * 86400,
+        auto_promote: true,
+        promotion_governance: "none",
+      },
+      {
+        name: "convention",
+        description: "Team conventions and patterns",
+        ttl_seconds: null,
+        auto_promote: true,
+        promotion_governance: "none",
+      },
     ],
     projection_fields: [
       { field: "name", label: "Name", display: "text" },

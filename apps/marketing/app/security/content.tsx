@@ -80,9 +80,7 @@ export function SecurityContent() {
   return (
     <>
       {/* Hero */}
-      <section
-        className="relative overflow-hidden bg-dark-section"
-      >
+      <section className="relative overflow-hidden bg-dark-section">
         <div className="mx-auto max-w-[1200px] px-6 pt-[160px] pb-[100px] md:px-16">
           <div className="mx-auto max-w-3xl text-center">
             <motion.div
@@ -135,7 +133,8 @@ export function SecurityContent() {
               }}
               className="mx-auto mt-8 max-w-2xl text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-white/55"
             >
-              AI never acts without approval, data never moves without encryption, every action has an audit trail.
+              AI never acts without approval, data never moves without encryption, every action has
+              an audit trail.
             </motion.p>
           </div>
         </div>
@@ -152,8 +151,7 @@ export function SecurityContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              Enterprise-grade{" "}
-              <span className="text-primary">security & compliance</span>
+              Enterprise-grade <span className="text-primary">security & compliance</span>
             </h2>
           </motion.div>
 
@@ -220,9 +218,7 @@ export function SecurityContent() {
                 }}
                 className="arvio-card p-8"
               >
-                <h3 className="text-[18px] font-semibold tracking-[-0.03em]">
-                  {p.title}
-                </h3>
+                <h3 className="text-[18px] font-semibold tracking-[-0.03em]">{p.title}</h3>
                 <p className="mt-3 text-[15px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
                   {p.desc}
                 </p>
@@ -233,9 +229,7 @@ export function SecurityContent() {
       </section>
 
       {/* Security CTA */}
-      <section
-        className="arvio-section dark-section bg-dark-section"
-      >
+      <section className="arvio-section dark-section bg-dark-section">
         <div className="mx-auto max-w-[800px] text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -260,9 +254,7 @@ export function SecurityContent() {
                 }}
                 asChild
               >
-                <Link href="https://app.integratewise.ai/app?signup=1">
-                  Get started
-                </Link>
+                <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
               </Button>
               <Button
                 size="lg"

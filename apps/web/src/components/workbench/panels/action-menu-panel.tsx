@@ -1,6 +1,13 @@
 "use client";
 
-import { Children, cloneElement, Fragment, isValidElement, type ReactNode, type ReactElement } from "react";
+import {
+  Children,
+  cloneElement,
+  Fragment,
+  isValidElement,
+  type ReactNode,
+  type ReactElement,
+} from "react";
 
 export interface ActionMenuItem {
   id: string;
@@ -38,9 +45,7 @@ export function ActionMenuPanel({
       <div className="flex items-center justify-between px-4 py-3">
         <div>
           <p className="text-xs font-semibold text-foreground">{title}</p>
-          {subtitle ? (
-            <p className="text-[11px] text-muted-foreground">{subtitle}</p>
-          ) : null}
+          {subtitle ? <p className="text-[11px] text-muted-foreground">{subtitle}</p> : null}
         </div>
         <button
           type="button"

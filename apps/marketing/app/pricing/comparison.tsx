@@ -69,9 +69,7 @@ function CellValue({ value }: { value: boolean | string }) {
       </div>
     );
   }
-  return (
-    <span className="text-[12px] font-semibold text-white/60">{value}</span>
-  );
+  return <span className="text-[12px] font-semibold text-white/60">{value}</span>;
 }
 
 export function PricingComparison() {
@@ -125,9 +123,15 @@ export function PricingComparison() {
                   } ${fi < category.features.length - 1 ? "border-b border-white/[0.03]" : "border-b border-white/[0.06]"}`}
                 >
                   <span className="text-[13px] font-medium text-white/60 pr-4">{feature.name}</span>
-                  <div className="flex justify-center"><CellValue value={feature.starter} /></div>
-                  <div className="flex justify-center"><CellValue value={feature.growth} /></div>
-                  <div className="flex justify-center"><CellValue value={feature.command} /></div>
+                  <div className="flex justify-center">
+                    <CellValue value={feature.starter} />
+                  </div>
+                  <div className="flex justify-center">
+                    <CellValue value={feature.growth} />
+                  </div>
+                  <div className="flex justify-center">
+                    <CellValue value={feature.command} />
+                  </div>
                 </div>
               ))}
             </div>

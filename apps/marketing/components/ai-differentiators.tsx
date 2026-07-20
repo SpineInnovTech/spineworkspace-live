@@ -41,7 +41,10 @@ export function AIDifferentiators() {
   return (
     <section className="relative overflow-hidden py-24 bg-dark-section">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-[20%] h-[500px] w-[600px] -translate-x-1/2 rounded-full opacity-20 blur-[120px]" style={{ background: "radial-gradient(circle, rgba(45,212,191,0.2), transparent 70%)" }} />
+        <div
+          className="absolute left-1/2 top-[20%] h-[500px] w-[600px] -translate-x-1/2 rounded-full opacity-20 blur-[120px]"
+          style={{ background: "radial-gradient(circle, rgba(45,212,191,0.2), transparent 70%)" }}
+        />
       </div>
       <div className="relative mx-auto max-w-[1100px] px-6">
         <motion.div
@@ -51,10 +54,11 @@ export function AIDifferentiators() {
           transition={{ type: "spring", damping: 18, stiffness: 70 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">The Spine</p>
+          <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
+            The Spine
+          </p>
           <h2 className="text-[36px] font-semibold tracking-[-0.04em] leading-[1.15] text-white sm:text-[44px]">
-            Three flows.{" "}
-            <span className="text-primary">One complete picture.</span>
+            Three flows. <span className="text-primary">One complete picture.</span>
           </h2>
           <p className="mt-4 text-[15px] font-medium leading-[1.6] text-white/45">
             IntegrateWise works across three distinct data flows that other products miss.
@@ -80,7 +84,10 @@ export function AIDifferentiators() {
               >
                 <Icon className="h-5 w-5" style={{ color: color.text }} />
               </div>
-              <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.15em]" style={{ color: color.text }}>
+              <p
+                className="mt-5 text-[11px] font-bold uppercase tracking-[0.15em]"
+                style={{ color: color.text }}
+              >
                 {label}
               </p>
               <p className="mt-1 text-[16px] font-semibold text-white">{title}</p>

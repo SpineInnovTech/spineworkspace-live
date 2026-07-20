@@ -79,78 +79,78 @@ export type EntityType =
 
 ### 3.1 Account
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Spine entity id |
-| tenant_id | string | yes | Tenant partition |
-| name | string | yes | Account name |
-| industry | string | no | Industry vertical |
-| health_score | number | no | 0-100 |
-| arr | number | no | Annual recurring revenue |
-| mrr | number | no | Monthly recurring revenue |
-| renewal_date | string | no | ISO date |
-| risk | string | no | Risk level |
-| status | string | yes | Entity status |
-| source | string | no | Authoritative source connector |
-| created_at | string | yes | Spine timestamp |
-| updated_at | string | yes | Spine timestamp |
+| Field        | Type   | Required | Description                    |
+| ------------ | ------ | -------- | ------------------------------ |
+| id           | string | yes      | Spine entity id                |
+| tenant_id    | string | yes      | Tenant partition               |
+| name         | string | yes      | Account name                   |
+| industry     | string | no       | Industry vertical              |
+| health_score | number | no       | 0-100                          |
+| arr          | number | no       | Annual recurring revenue       |
+| mrr          | number | no       | Monthly recurring revenue      |
+| renewal_date | string | no       | ISO date                       |
+| risk         | string | no       | Risk level                     |
+| status       | string | yes      | Entity status                  |
+| source       | string | no       | Authoritative source connector |
+| created_at   | string | yes      | Spine timestamp                |
+| updated_at   | string | yes      | Spine timestamp                |
 
 ### 3.2 Opportunity / Deal
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Spine entity id |
-| account_id | string | yes | Linked account |
-| stage | string | yes | Pipeline stage |
-| amount | number | no | Deal value |
-| probability | number | no | 0-100 |
-| close_date | string | no | ISO date |
-| owner | string | no | Assigned owner |
-| next_step | string | no | Next action |
-| source | string | no | Authoritative source connector |
+| Field       | Type   | Required | Description                    |
+| ----------- | ------ | -------- | ------------------------------ |
+| id          | string | yes      | Spine entity id                |
+| account_id  | string | yes      | Linked account                 |
+| stage       | string | yes      | Pipeline stage                 |
+| amount      | number | no       | Deal value                     |
+| probability | number | no       | 0-100                          |
+| close_date  | string | no       | ISO date                       |
+| owner       | string | no       | Assigned owner                 |
+| next_step   | string | no       | Next action                    |
+| source      | string | no       | Authoritative source connector |
 
 ### 3.3 Task
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Spine entity id |
-| subject | string | yes | Task title |
-| status | string | yes | Task status |
-| priority | string | no | Task priority |
-| assignee | string | no | Assigned user |
-| due_date | string | no | ISO date |
-| entity_type | string | no | Linked entity type |
-| entity_id | string | no | Linked entity id |
-| source | string | no | Authoritative source connector |
+| Field       | Type   | Required | Description                    |
+| ----------- | ------ | -------- | ------------------------------ |
+| id          | string | yes      | Spine entity id                |
+| subject     | string | yes      | Task title                     |
+| status      | string | yes      | Task status                    |
+| priority    | string | no       | Task priority                  |
+| assignee    | string | no       | Assigned user                  |
+| due_date    | string | no       | ISO date                       |
+| entity_type | string | no       | Linked entity type             |
+| entity_id   | string | no       | Linked entity id               |
+| source      | string | no       | Authoritative source connector |
 
 ### 3.4 Ticket
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Spine entity id |
-| account_id | string | yes | Linked account |
-| status | string | yes | Ticket status |
-| priority | string | yes | Ticket priority |
-| assignee | string | no | Assigned agent |
-| sla_status | string | no | SLA state |
-| source | string | no | Authoritative source connector |
+| Field      | Type   | Required | Description                    |
+| ---------- | ------ | -------- | ------------------------------ |
+| id         | string | yes      | Spine entity id                |
+| account_id | string | yes      | Linked account                 |
+| status     | string | yes      | Ticket status                  |
+| priority   | string | yes      | Ticket priority                |
+| assignee   | string | no       | Assigned agent                 |
+| sla_status | string | no       | SLA state                      |
+| source     | string | no       | Authoritative source connector |
 
 ---
 
 ## 4. Relationship Contracts
 
-| Relationship | From | To | Cardinality | Description |
-|--------------|------|----|-------------|-------------|
-| account.contacts | account | contact | 1:N | Account contacts |
-| account.opportunities | account | opportunity | 1:N | Account opportunities |
-| account.renewals | account | renewal | 1:N | Account renewals |
-| account.risks | account | risk | 1:N | Account risks |
-| account.tickets | account | ticket | 1:N | Account tickets |
-| deal.contacts | deal | contact | 1:N | Deal contacts |
-| task.account | task | account | N:1 | Task account link |
-| ticket.account | ticket | account | N:1 | Ticket account link |
-| sprint.tasks | sprint | task | 1:N | Sprint tasks |
-| feature.epic | feature | epic | N:1 | Feature epic link |
+| Relationship          | From    | To          | Cardinality | Description           |
+| --------------------- | ------- | ----------- | ----------- | --------------------- |
+| account.contacts      | account | contact     | 1:N         | Account contacts      |
+| account.opportunities | account | opportunity | 1:N         | Account opportunities |
+| account.renewals      | account | renewal     | 1:N         | Account renewals      |
+| account.risks         | account | risk        | 1:N         | Account risks         |
+| account.tickets       | account | ticket      | 1:N         | Account tickets       |
+| deal.contacts         | deal    | contact     | 1:N         | Deal contacts         |
+| task.account          | task    | account     | N:1         | Task account link     |
+| ticket.account        | ticket  | account     | N:1         | Ticket account link   |
+| sprint.tasks          | sprint  | task        | 1:N         | Sprint tasks          |
+| feature.epic          | feature | epic        | N:1         | Feature epic link     |
 
 ---
 

@@ -262,7 +262,8 @@ const viewMeta: Record<
   },
   "activation-hub": {
     icon: Zap,
-    description: "Activation Hub for monitoring onboarding stages, user profile setup, and cognitive intelligence state.",
+    description:
+      "Activation Hub for monitoring onboarding stages, user profile setup, and cognitive intelligence state.",
     features: [
       "Onboarding steps tracker",
       "AI model and capability readiness",
@@ -272,7 +273,8 @@ const viewMeta: Record<
   },
   "relationship-map": {
     icon: Activity,
-    description: "Interactive network visualization of Spine entity relationships, provenance lineage, and context links.",
+    description:
+      "Interactive network visualization of Spine entity relationships, provenance lineage, and context links.",
     features: [
       "Spine entity relationship graphs",
       "Data provenance and lineage trees",
@@ -282,7 +284,8 @@ const viewMeta: Record<
   },
   activation: {
     icon: Zap,
-    description: "Activation Hub for monitoring onboarding stages, user profile setup, and cognitive intelligence state.",
+    description:
+      "Activation Hub for monitoring onboarding stages, user profile setup, and cognitive intelligence state.",
     features: [
       "Onboarding steps tracker",
       "AI model and capability readiness",
@@ -292,7 +295,8 @@ const viewMeta: Record<
   },
   "spine-explorer": {
     icon: Activity,
-    description: "Interactive network visualization of Spine entity relationships, provenance lineage, and context links.",
+    description:
+      "Interactive network visualization of Spine entity relationships, provenance lineage, and context links.",
     features: [
       "Spine entity relationship graphs",
       "Data provenance and lineage trees",

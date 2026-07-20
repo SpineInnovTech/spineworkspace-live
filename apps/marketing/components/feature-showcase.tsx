@@ -80,7 +80,9 @@ function VisualCard({ type }: { type: string }) {
       </div>
       <motion.div
         className="absolute inset-x-0 bottom-0 h-[2px] rounded-full"
-        style={{ background: `linear-gradient(90deg, transparent, ${v.color.replace("0.15", "0.6")}, transparent)` }}
+        style={{
+          background: `linear-gradient(90deg, transparent, ${v.color.replace("0.15", "0.6")}, transparent)`,
+        }}
         animate={{ opacity: [0.3, 0.8, 0.3] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -92,7 +94,8 @@ const defaultShowcases: ShowcaseItem[] = [
   {
     tag: "The Spine",
     title: "One source of truth for every tool.",
-    description: "Connect your apps once. The Spine normalizes, deduplicates, and versions everything into three data flows.",
+    description:
+      "Connect your apps once. The Spine normalizes, deduplicates, and versions everything into three data flows.",
     features: [
       "Normalized canonical records",
       "Auto-detected behavioral signals",
@@ -104,7 +107,8 @@ const defaultShowcases: ShowcaseItem[] = [
   {
     tag: "Workspace",
     title: "Where your team works every day.",
-    description: "Accounts, tasks, workflows, and calendar — unified in one workspace powered by the Spine.",
+    description:
+      "Accounts, tasks, workflows, and calendar — unified in one workspace powered by the Spine.",
     features: [
       "Entity 360 for every account",
       "AI-prioritized task queue",
@@ -116,7 +120,8 @@ const defaultShowcases: ShowcaseItem[] = [
   {
     tag: "Cognitive Layer",
     title: "AI that shows its work.",
-    description: "The Twin analyzes patterns, proposes actions with evidence, and waits for your approval before anything executes.",
+    description:
+      "The Twin analyzes patterns, proposes actions with evidence, and waits for your approval before anything executes.",
     features: [
       "Evidence chains on every insight",
       "Confidence scores for trust",
@@ -127,11 +132,7 @@ const defaultShowcases: ShowcaseItem[] = [
   },
 ];
 
-export function FeatureShowcase({
-  showcases = defaultShowcases,
-}: {
-  showcases?: ShowcaseItem[];
-}) {
+export function FeatureShowcase({ showcases = defaultShowcases }: { showcases?: ShowcaseItem[] }) {
   return (
     <>
       {showcases.map((item, i) => {
@@ -143,7 +144,9 @@ export function FeatureShowcase({
             style={{ background: "#05070A" }}
           >
             <div className="relative mx-auto max-w-[1100px] px-6">
-              <div className={`grid gap-12 lg:gap-16 lg:grid-cols-2 items-center ${isReversed ? "lg:[direction:rtl]" : ""}`}>
+              <div
+                className={`grid gap-12 lg:gap-16 lg:grid-cols-2 items-center ${isReversed ? "lg:[direction:rtl]" : ""}`}
+              >
                 <motion.div
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}

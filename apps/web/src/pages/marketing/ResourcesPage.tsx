@@ -27,7 +27,10 @@ export default function ResourcesPage() {
                   <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
                 </a>
               ) : (
-                <div key={item.title} className="rounded-xl border border-border/60 bg-muted/30 p-6">
+                <div
+                  key={item.title}
+                  className="rounded-xl border border-border/60 bg-muted/30 p-6"
+                >
                   <h3 className="text-lg font-semibold">{item.title}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
                 </div>

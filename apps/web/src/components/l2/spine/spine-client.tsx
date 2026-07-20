@@ -322,6 +322,102 @@ export function useDomainRegistry() {
   return { data, loading, error, refetch };
 }
 
+// ─── Spine Metadata (runtime stats) ────────────────────────────────────────
+
+export interface SpineMetadata {
+  entityCounts: Record<string, number>;
+  totalEntities: number;
+  totalRelationships: number;
+  totalEvents: number;
+  connectedConnectors: string[];
+  lastSyncAt: string | null;
+}
+
+export function useSpineMetadata() {
+  const [data, setData] = useState<SpineMetadata | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await fetchSpineMetadata();
+      setData(result as SpineMetadata);
+    } catch (err: any) {
+      console.error("[useSpineMetadata]:", err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  return { data, loading, error, refetch };
+}
+
+// ─── Connected Ecosystem Evidence ──────────────────────────────────────────
+
+export interface ConnectedEcosystemRoute {
+  capabilityId: string;
+  provider: string;
+  contribution: string;
+  capabilities: string[];
+  path: string[];
+  health: { state: "active" | "connected"; source: string };
+}
+
+export interface ConnectedEcosystemIntegration {
+  provider: string;
+  activatedCapabilityIds: string[];
+  health: "active" | "connected";
+}
+
+export interface ConnectedEcosystemResponse {
+  version: string;
+  generatedAt: string;
+  activation: {
+    source: string;
+    configVersion: string;
+    routeCount: number;
+  };
+  routes: ConnectedEcosystemRoute[];
+  integrations: ConnectedEcosystemIntegration[];
+}
+
+export function useConnectedEcosystem() {
+  const [data, setData] = useState<ConnectedEcosystemResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await apiFetch<ConnectedEcosystemResponse>(
+        "/api/v1/workbench/connected-ecosystem",
+        {},
+        "ConnectedEcosystem"
+      );
+      setData(result);
+    } catch (err: any) {
+      console.error("[useConnectedEcosystem]:", err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  return { data, loading, error, refetch };
+}
+
 // ─── React Hooks ─────────────────────────────────────────────────────────────
 
 export function useSpineProjection<T = any>(department: string) {

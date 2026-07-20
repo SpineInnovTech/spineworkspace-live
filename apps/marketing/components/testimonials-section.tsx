@@ -5,14 +5,16 @@ import { Star } from "lucide-react";
 
 const defaultTestimonials = [
   {
-    quote: "We went from 7 dashboards to one screen. The Spine connected everything our team needed.",
+    quote:
+      "We went from 7 dashboards to one screen. The Spine connected everything our team needed.",
     name: "Priya Sharma",
     role: "VP Customer Success",
     company: "TechScale India",
     avatar: "PS",
   },
   {
-    quote: "The Twin caught a renewal risk 45 days before we would have seen it. That's real intelligence.",
+    quote:
+      "The Twin caught a renewal risk 45 days before we would have seen it. That's real intelligence.",
     name: "David Chen",
     role: "Head of RevOps",
     company: "CloudFirst",
@@ -97,7 +99,10 @@ export function TestimonialsSection({
               <div className="mt-6 flex items-center gap-3 border-t border-white/[0.06] pt-5">
                 <div
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white"
-                  style={{ background: "linear-gradient(135deg, rgba(52,211,153,0.3), rgba(139,92,246,0.3))" }}
+                  style={{
+                    background:
+                      "linear-gradient(135deg, rgba(52,211,153,0.3), rgba(139,92,246,0.3))",
+                  }}
                 >
                   {t.avatar}
                 </div>

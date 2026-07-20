@@ -74,7 +74,9 @@ export default function DocsPage({ slug }: { slug?: string }) {
       <div className="min-h-screen bg-background">
         <section className="mx-auto max-w-6xl px-6 py-20">
           <h1 className="text-3xl font-semibold tracking-tight">Docs</h1>
-          <p className="mt-2 text-muted-foreground">Architecture docs, platform specs, and operational runbooks.</p>
+          <p className="mt-2 text-muted-foreground">
+            Architecture docs, platform specs, and operational runbooks.
+          </p>
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {entries.map((entry) => (
               <a

@@ -9,22 +9,19 @@ const pillars = [
     num: "01",
     icon: Database,
     title: "Unifies",
-    description:
-      "One truth from many sources, so you stop reconciling.",
+    description: "One truth from many sources, so you stop reconciling.",
   },
   {
     num: "02",
     icon: Brain,
     title: "Adapts",
-    description:
-      "Survives tool changes, so your history never resets.",
+    description: "Survives tool changes, so your history never resets.",
   },
   {
     num: "03",
     icon: ShieldCheck,
     title: "Remembers",
-    description:
-      "Compounds knowledge daily, so tomorrow starts smarter than today.",
+    description: "Compounds knowledge daily, so tomorrow starts smarter than today.",
   },
 ];
 
@@ -40,12 +37,11 @@ export function SolutionSection() {
           className="mx-auto max-w-2xl text-center"
         >
           <h2 className="section-heading">
-            The Spine{" "}
-            <span className="text-primary">connects.</span>
+            The Spine <span className="text-primary">connects.</span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
-            Manage accounts, track tasks, run workflows. The Twin watches
-            everything and proposes what&apos;s next.
+            Manage accounts, track tasks, run workflows. The Twin watches everything and proposes
+            what&apos;s next.
           </p>
         </motion.div>
 

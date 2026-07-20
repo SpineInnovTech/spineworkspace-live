@@ -22,35 +22,43 @@ interface FAQSectionProps {
 const platformFAQs: FAQItem[] = [
   {
     question: "What is the Adaptive Spine?",
-    answer: "The Spine is IntegrateWise's data backbone. It connects to your apps via OAuth, normalizes records from every system into a unified model, and keeps everything in sync. Think of it as a live, cross-system database — not a data warehouse. It's what makes Entity 360 views, AI reasoning, and cross-app actions possible.",
+    answer:
+      "The Spine is IntegrateWise's data backbone. It connects to your apps via OAuth, normalizes records from every system into a unified model, and keeps everything in sync. Think of it as a live, cross-system database — not a data warehouse. It's what makes Entity 360 views, AI reasoning, and cross-app actions possible.",
   },
   {
     question: "What are the Workspace and Cognitive Layer?",
-    answer: "The Workspace is where you see accounts, tasks, workflows, and engagement logs in one view. The Cognitive Layer is where the AI Twin reads your data through the Spine, spots patterns, drafts actions, and presents them with evidence. You approve everything from the Workspace.",
+    answer:
+      "The Workspace is where you see accounts, tasks, workflows, and engagement logs in one view. The Cognitive Layer is where the AI Twin reads your data through the Spine, spots patterns, drafts actions, and presents them with evidence. You approve everything from the Workspace.",
   },
   {
     question: "How is IntegrateWise different from a CRM or a dashboard tool?",
-    answer: "CRMs store your sales data. Dashboard tools visualize metrics. IntegrateWise connects all your tools — CRM, support, billing, project management — into one live workspace where AI reasons across the full picture and proposes actions with evidence. Nothing happens without your approval.",
+    answer:
+      "CRMs store your sales data. Dashboard tools visualize metrics. IntegrateWise connects all your tools — CRM, support, billing, project management — into one live workspace where AI reasons across the full picture and proposes actions with evidence. Nothing happens without your approval.",
   },
   {
     question: "What does 'human-in-the-loop' actually mean?",
-    answer: "Every AI-generated insight, recommendation, or proposed action is presented to you with evidence from your connected apps. You review the reasoning and approve, modify, or reject. Approved actions are logged in an immutable decision record. The AI never acts autonomously.",
+    answer:
+      "Every AI-generated insight, recommendation, or proposed action is presented to you with evidence from your connected apps. You review the reasoning and approve, modify, or reject. Approved actions are logged in an immutable decision record. The AI never acts autonomously.",
   },
   {
     question: "How many apps can I connect?",
-    answer: "Starter supports up to 5 connectors, Growth supports up to 15, and Command offers unlimited connectors. We support 70+ apps including Salesforce, HubSpot, Stripe, Slack, Jira, Zendesk, Gmail, Notion, and more.",
+    answer:
+      "Starter supports up to 5 connectors, Growth supports up to 15, and Command offers unlimited connectors. We support 70+ apps including Salesforce, HubSpot, Stripe, Slack, Jira, Zendesk, Gmail, Notion, and more.",
   },
   {
     question: "Is my data secure?",
-    answer: "Yes. All data is encrypted at rest (AES-256) and in transit (TLS 1.3). We're SOC 2 Type II compliant. The Spine reads data via OAuth with the minimum permissions required. Your data is never used to train AI models. Command tier includes SSO, RBAC with field-level permissions, and a full enterprise audit trail.",
+    answer:
+      "Yes. All data is encrypted at rest (AES-256) and in transit (TLS 1.3). We're SOC 2 Type II compliant. The Spine reads data via OAuth with the minimum permissions required. Your data is never used to train AI models. Command tier includes SSO, RBAC with field-level permissions, and a full enterprise audit trail.",
   },
   {
     question: "Can I start with just the Workspace?",
-    answer: "Absolutely. Our Starter tier gives you the Workspace with full Entity 360 views, unified tasks, workflows, and basic health signals. When you're ready, upgrade to Growth to unlock the Cognitive Layer where the Twin starts reasoning across your data.",
+    answer:
+      "Absolutely. Our Starter tier gives you the Workspace with full Entity 360 views, unified tasks, workflows, and basic health signals. When you're ready, upgrade to Growth to unlock the Cognitive Layer where the Twin starts reasoning across your data.",
   },
   {
     question: "What are Session Summaries?",
-    answer: "When you interact with the Twin in the Cognitive Layer, each conversation generates a Session Summary — a structured record of what was discussed, what was proposed, and what was approved. These summaries pass through the Approval Gate before entering the Spine's knowledge, ensuring your system's memory is always accurate and human-verified.",
+    answer:
+      "When you interact with the Twin in the Cognitive Layer, each conversation generates a Session Summary — a structured record of what was discussed, what was proposed, and what was approved. These summaries pass through the Approval Gate before entering the Spine's knowledge, ensuring your system's memory is always accurate and human-verified.",
   },
 ];
 

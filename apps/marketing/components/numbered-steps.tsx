@@ -17,10 +17,26 @@ type Step = {
 };
 
 const defaultSteps: Step[] = [
-  { num: "01", title: "Connect your tools", desc: "Link SaaS, webhooks, and MCP sources in minutes. No custom code required." },
-  { num: "02", title: "Spine normalizes everything", desc: "Raw data flows through 8-stage normalization into canonical Entity 360 records." },
-  { num: "03", title: "Twin surfaces signals", desc: "The Cognitive Layer detects patterns and proposes actions with evidence." },
-  { num: "04", title: "You approve and execute", desc: "Review AI suggestions in the approval queue. Edit, approve, or reject with full audit trail." },
+  {
+    num: "01",
+    title: "Connect your tools",
+    desc: "Link SaaS, webhooks, and MCP sources in minutes. No custom code required.",
+  },
+  {
+    num: "02",
+    title: "Spine normalizes everything",
+    desc: "Raw data flows through 8-stage normalization into canonical Entity 360 records.",
+  },
+  {
+    num: "03",
+    title: "Twin surfaces signals",
+    desc: "The Cognitive Layer detects patterns and proposes actions with evidence.",
+  },
+  {
+    num: "04",
+    title: "You approve and execute",
+    desc: "Review AI suggestions in the approval queue. Edit, approve, or reject with full audit trail.",
+  },
 ];
 
 export function NumberedSteps({
@@ -38,9 +54,15 @@ export function NumberedSteps({
     <section className="arvio-section dark-section">
       <div className="mx-auto max-w-[1100px]">
         <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-12">
-          <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">{tag}</p>
+          <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">
+            {tag}
+          </p>
           <h2 className="section-heading">
-            {heading || <>Turn complexity into <span className="text-primary">simple steps.</span></>}
+            {heading || (
+              <>
+                Turn complexity into <span className="text-primary">simple steps.</span>
+              </>
+            )}
           </h2>
         </motion.div>
 
@@ -55,9 +77,11 @@ export function NumberedSteps({
                   : "border border-white/10 bg-white/5 text-white/50 hover:border-white/20 hover:text-white/70"
               }`}
             >
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                active === i ? "bg-white/20 text-white" : "bg-white/10 text-white/40"
-              }`}>
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                  active === i ? "bg-white/20 text-white" : "bg-white/10 text-white/40"
+                }`}
+              >
                 {s.num}
               </span>
               {s.title}
@@ -97,14 +121,18 @@ export function NumberedSteps({
                   : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12]"
               }`}
             >
-              <div className={`text-[11px] font-bold uppercase tracking-[0.1em] mb-2 ${
-                active === i ? "text-primary" : "text-white/30"
-              }`}>
+              <div
+                className={`text-[11px] font-bold uppercase tracking-[0.1em] mb-2 ${
+                  active === i ? "text-primary" : "text-white/30"
+                }`}
+              >
                 Step {s.num}
               </div>
-              <h4 className={`text-[14px] font-semibold tracking-[-0.02em] ${
-                active === i ? "text-white" : "text-white/60"
-              }`}>
+              <h4
+                className={`text-[14px] font-semibold tracking-[-0.02em] ${
+                  active === i ? "text-white" : "text-white/60"
+                }`}
+              >
                 {s.title}
               </h4>
             </motion.div>

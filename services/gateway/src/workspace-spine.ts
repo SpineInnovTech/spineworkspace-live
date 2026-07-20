@@ -17,6 +17,14 @@
 
 import type { Env } from "./index";
 import { resolveSpineSchema, type Identity } from "./spine-schema";
+// Import real connector catalog from workspace package (browser-safe scoped exports already defined)
+import { CONNECTOR_CATALOG, getSerializableCatalog } from "@integratewise/connectors/catalog";
+import { ACCELERATOR_CATALOG, MCP_SERVERS, MCP_TOOLS } from "@integratewise/connectors/registry";
+import type {
+  ConnectorCatalogEntry,
+  Department,
+  Industry,
+} from "@integratewise/connectors/catalog-types";
 
 interface WorkspaceEnv extends Env {
   DB: D1Database;
@@ -1011,9 +1019,9 @@ async function fetchNangoProviders(env: WorkspaceEnvNango): Promise<NangoProvide
 }
 
 /**
- * Serve the connector catalog, dynamically sourced from Nango and mapped to
- * the tenant's domain. Tagged by connection mechanism. Merged with connected
- * status from the Spine config. No hardcoded tool list.
+ * Serve the connector catalog from the real @integratewise/connectors catalog.
+ * This replaces the Nango-API-based catalog with the canonical 65+ connector list,
+ * accelerators, and MCP servers already implemented in the repo.
  */
 export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): Promise<Response> {
   const e = env as WorkspaceEnvNango;
@@ -1034,72 +1042,38 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
   }
 
   const activeDomain = domains[0];
-  const providers = await fetchNangoProviders(e);
 
-  // Map Nango providers → IW catalog entries with domain + mechanism.
-  let entries = providers.map((p) => {
-    const cats = p.categories || [];
-    const domainSet = new Set<string>();
-    for (const c of cats) {
-      for (const d of CATEGORY_TO_DOMAINS[c] || []) domainSet.add(d);
-    }
-    const popular = cats.includes("popular");
-    return {
-      id: p.name,
-      name: p.display_name || p.name,
-      category: cats[0] || "other",
-      flowType: flowForCategories(cats),
-      connectionMethod: mechanismForProvider(p.name, p.auth_mode || ""),
-      domains: [...domainSet],
-      popular,
-      capabilities: {
-        auth: (p.auth_mode || "NONE") !== "NONE",
-        webhook: false,
-        mcp: MCP_NATIVE.has(p.name) ? ["mcp:tools", "mcp:resources"] : [],
-      },
-    };
-  });
+  // Use the REAL connector catalog (65+ entries) instead of Nango API
+  const rawCatalog = getSerializableCatalog();
 
-  // Always include AI model connectors (packages/connectors/src/ai), forced
-  // popular so they survive the cap below. Nango sometimes ALSO defines an
-  // entry with the same id (e.g. "anthropic") but without the "popular"
-  // category tag — if we only pushed when missing, that non-popular Nango
-  // entry would win the dedup check and then lose the popularity sort,
-  // silently dropping the AI provider once the catalog has 40+ genuinely
-  // popular entries. So we replace any same-id entry instead of skipping.
-  const AI_PROVIDER_NAMES: Record<string, string> = {
-    openai: "OpenAI",
-    anthropic: "Anthropic",
-    cohere: "Cohere",
-    perplexity: "Perplexity",
-    kimi: "Kimi",
-  };
-  for (const ai of Object.keys(AI_PROVIDER_NAMES)) {
-    entries = entries.filter((x) => x.id !== ai);
-    entries.push({
-      id: ai,
-      name: AI_PROVIDER_NAMES[ai],
-      category: "llm",
-      flowType: "C",
-      connectionMethod: "ai_provider",
-      domains: ALL_DOMAINS_REF(),
-      popular: true,
-      capabilities: { auth: true, webhook: false, mcp: [] },
-    });
-  }
+  // Map to the same shape the UI expects (CatalogConnector)
+  let entries = rawCatalog.map((c: any) => ({
+    id: c.id,
+    name: c.name,
+    category: c.category,
+    flowType: c.category === "llm" ? "C" : "A",
+    connectionMethod:
+      c.authType === "oauth" ? "nango" : c.authType === "api_key" ? "api_wrapper" : "ai_provider",
+    domains: c.departments || [],
+    popular: true,
+    capabilities: {
+      auth: c.authType !== "none",
+      webhook: c.webhookSupport ?? false,
+      mcp: c.mcpTools?.length ? ["mcp:tools", "mcp:resources"] : [],
+    },
+    // Carry through the rich metadata
+    departments: c.departments,
+    industries: c.industries,
+    mcpTools: c.mcpTools,
+    webhookSupport: c.webhookSupport,
+    supportedEntities: c.supportedEntities,
+    authType: c.authType,
+  }));
 
   // Domain-relevant filter; popular-first ordering; cap the tray sensibly.
-  // AI model connectors are excluded from the cap itself, not just sorted to
-  // the front — a "popular:true" tag alone doesn't guarantee a slot once 40+
-  // other popular Nango providers alphabetically precede them (see the AI
-  // injection comment above for why they must never compete for the cap).
-  const aiIds = new Set(Object.keys(AI_PROVIDER_NAMES));
   let relevant = activeDomain ? entries.filter((c) => c.domains.includes(activeDomain)) : entries;
-  const aiEntries = relevant.filter((c) => aiIds.has(c.id));
-  const otherEntries = relevant.filter((c) => !aiIds.has(c.id));
-  aiEntries.sort((a, b) => a.name.localeCompare(b.name));
-  otherEntries.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
-  const capped = [...aiEntries, ...otherEntries].slice(0, 40);
+  relevant.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
+  const capped = relevant.slice(0, 50); // Larger cap since we're the source of truth
 
   const connectors = capped.map((c) => ({
     id: c.id,
@@ -1111,6 +1085,13 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
     connectedAt: null,
     capabilities: c.capabilities,
     supportedCapabilities: c.capabilities,
+    // Rich metadata for UI
+    departments: c.departments,
+    industries: c.industries,
+    mcpTools: c.mcpTools,
+    webhookSupport: c.webhookSupport,
+    supportedEntities: c.supportedEntities,
+    authType: c.authType,
   }));
 
   return json({
@@ -1118,7 +1099,26 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
     domain: activeDomain || null,
     total: connectors.length,
     catalogSize: entries.length,
-    source: providers.length ? "nango" : "fallback",
+    source: "integratewise-connectors", // Real catalog, not Nango
+    // Include accelerators and MCP servers for Operational Fabric
+    accelerators: ACCELERATOR_CATALOG.map((a) => ({
+      id: a.id,
+      name: a.name,
+      required_connector_ids: a.required_connector_ids,
+      autoActivates: a.autoActivates || [],
+    })),
+    mcpServers: MCP_SERVERS.map((m) => ({
+      id: m.id,
+      name: m.name,
+      description: m.description,
+      endpoint: m.endpoint,
+    })),
+    mcpTools: MCP_TOOLS.map((t) => ({
+      id: t.id,
+      name: t.name,
+      description: t.description,
+      required_connector_ids: t.required_connector_ids,
+    })),
   });
 }
 

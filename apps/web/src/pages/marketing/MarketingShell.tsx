@@ -11,10 +11,19 @@ export type MarketingMeta = {
   ogImage?: string;
 };
 
-export function MarketingShell({ children, meta }: { children: React.ReactNode; meta?: MarketingMeta }) {
+export function MarketingShell({
+  children,
+  meta,
+}: {
+  children: React.ReactNode;
+  meta?: MarketingMeta;
+}) {
   useEffect(() => {
     applyMarketingMeta({
-      title: meta?.title || landingContent.headline.replace(/[^a-zA-Z0-9 ]+/g, "").trim() || "IntegrateWise",
+      title:
+        meta?.title ||
+        landingContent.headline.replace(/[^a-zA-Z0-9 ]+/g, "").trim() ||
+        "IntegrateWise",
       description: meta?.description || landingContent.subheadline,
       canonical: meta?.canonical || "https://integratewise.ai/",
       keywords: meta?.keywords || [

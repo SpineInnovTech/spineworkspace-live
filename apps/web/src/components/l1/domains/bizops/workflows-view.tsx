@@ -5,6 +5,7 @@
  * Entity type: "workflow" (bizops.workflow schema)
  */
 import { useState, useMemo } from "react";
+import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import {
   GitBranch,
   Plus,
@@ -106,6 +107,7 @@ export function WorkflowsView() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [showCreate, setShowCreate] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const filtered = workflows.filter((wf) => {
     if (searchQuery && !wf.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
@@ -141,12 +143,28 @@ export function WorkflowsView() {
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => refetch()}
+            onClick={async () => {
+              setError(null);
+              try {
+                await refetch();
+              } catch (err: any) {
+                setError(err?.message ?? "Unable to refresh workflows.");
+              }
+            }}
             className="p-2 rounded-lg border hover:bg-accent text-muted-foreground"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
+          {error && (
+            <GovernedErrorPanel
+              error={error}
+              onRetry={async () => {
+                setError(null);
+                await refetch();
+              }}
+            />
+          )}
           <button
             onClick={() => setShowCreate(true)}
             className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity text-sm"
@@ -213,7 +231,7 @@ export function WorkflowsView() {
           className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
         >
           <option value="all">All Categories</option>
-          {categories.map((c) => (
+          {categories.filter(Boolean).map((c: string) => (
             <option key={c} value={c}>
               {c}
             </option>

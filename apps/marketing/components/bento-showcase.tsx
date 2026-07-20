@@ -1,14 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  LayoutDashboard,
-  Brain,
-  ShieldCheck,
-  Activity,
-  Sparkles,
-  BarChart3,
-} from "lucide-react";
+import { LayoutDashboard, Brain, ShieldCheck, Activity, Sparkles, BarChart3 } from "lucide-react";
 
 const fade = (delay = 0) => ({
   initial: { opacity: 0, y: 24 } as const,
@@ -33,10 +26,15 @@ function DashboardMockup() {
             { label: "Health Score", value: "87", change: "+3.2" },
             { label: "Revenue at Risk", value: "$142K", change: "-8%" },
           ].map((m) => (
-            <div key={m.label} className="rounded-lg border border-white/[0.06] bg-white/[0.03] p-3">
+            <div
+              key={m.label}
+              className="rounded-lg border border-white/[0.06] bg-white/[0.03] p-3"
+            >
               <div className="text-[10px] font-medium text-white/35">{m.label}</div>
               <div className="mt-1 text-[18px] font-bold tracking-tight text-white">{m.value}</div>
-              <div className={`mt-0.5 text-[10px] font-semibold ${m.change.startsWith("+") ? "text-primary" : "text-red-400"}`}>
+              <div
+                className={`mt-0.5 text-[10px] font-semibold ${m.change.startsWith("+") ? "text-primary" : "text-red-400"}`}
+              >
                 {m.change}
               </div>
             </div>
@@ -63,7 +61,10 @@ function DashboardMockup() {
             { label: "QBR prep — CloudFirst", status: "AI draft ready", color: "text-primary" },
             { label: "Escalation — FinanceFlow", status: "Needs approval", color: "text-red-400" },
           ].map((task) => (
-            <div key={task.label} className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2">
+            <div
+              key={task.label}
+              className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2"
+            >
               <span className="text-[11px] font-medium text-white/55">{task.label}</span>
               <span className={`text-[10px] font-bold ${task.color}`}>{task.status}</span>
             </div>
@@ -88,7 +89,8 @@ function TwinMockup() {
             <span className="text-[10px] font-bold text-primary">Morning Brief</span>
           </div>
           <p className="text-[11px] leading-[1.6] text-white/55">
-            3 accounts need attention. TechScale&apos;s usage dropped 23% this week. CloudFirst has an unsigned renewal.
+            3 accounts need attention. TechScale&apos;s usage dropped 23% this week. CloudFirst has
+            an unsigned renewal.
           </p>
         </div>
         <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
@@ -118,8 +120,12 @@ function TwinMockup() {
           </div>
         </div>
         <div className="flex gap-2">
-          <span className="rounded-lg bg-primary px-3 py-1.5 text-[10px] font-bold text-white">Approve All</span>
-          <span className="rounded-lg border border-white/[0.1] px-3 py-1.5 text-[10px] font-bold text-white/40">Review Each</span>
+          <span className="rounded-lg bg-primary px-3 py-1.5 text-[10px] font-bold text-white">
+            Approve All
+          </span>
+          <span className="rounded-lg border border-white/[0.1] px-3 py-1.5 text-[10px] font-bold text-white/40">
+            Review Each
+          </span>
         </div>
       </div>
     </div>
@@ -138,15 +144,20 @@ export function BentoShowcase({
   return (
     <section className="relative overflow-hidden bg-dark-section py-28 md:py-36">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[20%] top-[25%] h-[400px] w-[500px] rounded-full opacity-12 blur-[120px]" style={{ background: "radial-gradient(circle, rgba(52,211,153,0.2), transparent 70%)" }} />
-        <div className="absolute right-[10%] bottom-[20%] h-[300px] w-[400px] rounded-full opacity-10 blur-[100px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)" }} />
+        <div
+          className="absolute left-[20%] top-[25%] h-[400px] w-[500px] rounded-full opacity-12 blur-[120px]"
+          style={{ background: "radial-gradient(circle, rgba(52,211,153,0.2), transparent 70%)" }}
+        />
+        <div
+          className="absolute right-[10%] bottom-[20%] h-[300px] w-[400px] rounded-full opacity-10 blur-[100px]"
+          style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)" }}
+        />
       </div>
       <div className="relative mx-auto max-w-[1100px] px-6">
-        <motion.div
-          {...fade(0)}
-          className="mx-auto mb-14 max-w-2xl text-center"
-        >
-          <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">{tag}</p>
+        <motion.div {...fade(0)} className="mx-auto mb-14 max-w-2xl text-center">
+          <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
+            {tag}
+          </p>
           <h2 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.04em] text-white sm:text-[44px]">
             {heading}
           </h2>

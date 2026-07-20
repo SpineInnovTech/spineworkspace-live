@@ -2,6 +2,7 @@ packages:
   - "services/*"
   - "packages/*"
   - "packages/connectors/*"
+  - "packages/projection-engine"
   - "apps/*"
   # Exclude backup/reference/archive directories — they duplicate package names
   - "!packages/*-backup-*"

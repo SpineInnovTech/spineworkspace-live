@@ -32,19 +32,32 @@ const heroFade = (delay = 0) => ({
   transition: { type: "spring" as const, damping: 16, mass: 1, stiffness: 52, delay },
 });
 
-
 function ExecutionPathVisual() {
   const steps = [
-    { icon: Database, label: "Load", desc: "Ingest from every connected app", color: "rgba(45,212,191,0.5)" },
+    {
+      icon: Database,
+      label: "Load",
+      desc: "Ingest from every connected app",
+      color: "rgba(45,212,191,0.5)",
+    },
     { icon: Server, label: "Store", desc: "Unified in the Spine", color: "rgba(52,211,153,0.5)" },
-    { icon: Brain, label: "Think", desc: "AI analyzes across full context", color: "rgba(139,92,246,0.5)" },
+    {
+      icon: Brain,
+      label: "Think",
+      desc: "AI analyzes across full context",
+      color: "rgba(139,92,246,0.5)",
+    },
     { icon: Zap, label: "Act", desc: "You approve. It executes.", color: "rgba(52,211,153,0.9)" },
   ];
 
   return (
     <div className="relative w-full max-w-[900px] mx-auto">
       <div className="relative">
-        <svg className="absolute inset-0 w-full h-full pointer-events-none hidden lg:block" viewBox="0 0 900 160" preserveAspectRatio="xMidYMid meet">
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none hidden lg:block"
+          viewBox="0 0 900 160"
+          preserveAspectRatio="xMidYMid meet"
+        >
           <defs>
             <linearGradient id="loop-grad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="rgba(45,212,191,0.3)" />
@@ -62,20 +75,64 @@ function ExecutionPathVisual() {
             const pathD = `M ${x1 + 50} 80 C ${x1 + 100} 80, ${x2 - 50} 80, ${x2 - 50} 80`;
             return (
               <g key={`arrow-${i}`}>
-                <path d={pathD} fill="none" stroke="url(#loop-grad)" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.4" />
+                <path
+                  d={pathD}
+                  fill="none"
+                  stroke="url(#loop-grad)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                  opacity="0.4"
+                />
                 {[0, 1].map((pIdx) => (
-                  <circle key={`lp-${i}-${pIdx}`} r="3" fill="rgb(52,211,153)" filter="url(#loop-glow)" opacity="0">
-                    <animateMotion dur="2s" repeatCount="indefinite" path={pathD} begin={`${i * 0.3 + pIdx * 1}s`} />
-                    <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.85;1" dur="2s" repeatCount="indefinite" begin={`${i * 0.3 + pIdx * 1}s`} />
+                  <circle
+                    key={`lp-${i}-${pIdx}`}
+                    r="3"
+                    fill="rgb(52,211,153)"
+                    filter="url(#loop-glow)"
+                    opacity="0"
+                  >
+                    <animateMotion
+                      dur="2s"
+                      repeatCount="indefinite"
+                      path={pathD}
+                      begin={`${i * 0.3 + pIdx * 1}s`}
+                    />
+                    <animate
+                      attributeName="opacity"
+                      values="0;0.8;0.8;0"
+                      keyTimes="0;0.15;0.85;1"
+                      dur="2s"
+                      repeatCount="indefinite"
+                      begin={`${i * 0.3 + pIdx * 1}s`}
+                    />
                   </circle>
                 ))}
               </g>
             );
           })}
-          <path d="M 787 90 C 850 90, 870 140, 450 150 C 30 140, 50 90, 112 90" fill="none" stroke="url(#loop-grad)" strokeWidth="1" strokeDasharray="3 5" opacity="0.2" />
+          <path
+            d="M 787 90 C 850 90, 870 140, 450 150 C 30 140, 50 90, 112 90"
+            fill="none"
+            stroke="url(#loop-grad)"
+            strokeWidth="1"
+            strokeDasharray="3 5"
+            opacity="0.2"
+          />
           <circle r="2.5" fill="rgb(110,231,183)" filter="url(#loop-glow)" opacity="0">
-            <animateMotion dur="6s" repeatCount="indefinite" path="M 787 90 C 850 90, 870 140, 450 150 C 30 140, 50 90, 112 90" begin="0.5s" />
-            <animate attributeName="opacity" values="0;0.6;0.6;0" keyTimes="0;0.1;0.9;1" dur="6s" repeatCount="indefinite" begin="0.5s" />
+            <animateMotion
+              dur="6s"
+              repeatCount="indefinite"
+              path="M 787 90 C 850 90, 870 140, 450 150 C 30 140, 50 90, 112 90"
+              begin="0.5s"
+            />
+            <animate
+              attributeName="opacity"
+              values="0;0.6;0.6;0"
+              keyTimes="0;0.1;0.9;1"
+              dur="6s"
+              repeatCount="indefinite"
+              begin="0.5s"
+            />
           </circle>
         </svg>
 
@@ -96,22 +153,33 @@ function ExecutionPathVisual() {
                     : "border-white/[0.06] hover:border-white/[0.12]"
                 }`}
                 style={{
-                  background: step.label === "Act" ? "rgba(52,211,153,0.06)" : "rgba(255,255,255,0.02)",
+                  background:
+                    step.label === "Act" ? "rgba(52,211,153,0.06)" : "rgba(255,255,255,0.02)",
                   backdropFilter: "blur(12px)",
-                  boxShadow: step.label === "Act" ? "0 0 40px rgba(52,211,153,0.08), inset 0 1px 0 rgba(255,255,255,0.04)" : "inset 0 1px 0 rgba(255,255,255,0.04)",
+                  boxShadow:
+                    step.label === "Act"
+                      ? "0 0 40px rgba(52,211,153,0.08), inset 0 1px 0 rgba(255,255,255,0.04)"
+                      : "inset 0 1px 0 rgba(255,255,255,0.04)",
                 }}
               >
                 <motion.div
                   className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{ background: `radial-gradient(circle at 50% 0%, ${step.color}, transparent 70%)`, opacity: 0.08 }}
+                  style={{
+                    background: `radial-gradient(circle at 50% 0%, ${step.color}, transparent 70%)`,
+                    opacity: 0.08,
+                  }}
                 />
                 <div
                   className={`mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl ${
                     step.label === "Act" ? "bg-primary/20" : "bg-white/[0.06]"
                   }`}
-                  style={{ boxShadow: step.label === "Act" ? "0 0 25px rgba(52,211,153,0.15)" : "none" }}
+                  style={{
+                    boxShadow: step.label === "Act" ? "0 0 25px rgba(52,211,153,0.15)" : "none",
+                  }}
                 >
-                  <step.icon className={`h-5 w-5 ${step.label === "Act" ? "text-primary" : "text-white/50"}`} />
+                  <step.icon
+                    className={`h-5 w-5 ${step.label === "Act" ? "text-primary" : "text-white/50"}`}
+                  />
                 </div>
                 <div className="text-[14px] font-bold text-white">{step.label}</div>
                 <div className="text-[12px] text-white/40 mt-1.5 leading-[1.5]">{step.desc}</div>
@@ -163,7 +231,11 @@ function ExecutionPathVisual() {
 const ACTIVE_TAB_CONTENT: Record<string, { icon: typeof Plug; features: string[] }> = {
   SaaS: {
     icon: Plug,
-    features: ["Salesforce, HubSpot, Pipedrive", "OAuth connect in minutes", "Auto-upgrade when APIs change"],
+    features: [
+      "Salesforce, HubSpot, Pipedrive",
+      "OAuth connect in minutes",
+      "Auto-upgrade when APIs change",
+    ],
   },
   Webhooks: {
     icon: Zap,
@@ -235,9 +307,15 @@ function ConnectorTabs() {
 export function PlatformContent() {
   return (
     <>
-      <section className="relative overflow-hidden pb-28 pt-[160px]" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden pb-28 pt-[160px]"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]" style={{ background: "radial-gradient(circle, rgba(27,167,132,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(27,167,132,0.4), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[900px] px-6 text-center">
           <motion.div
@@ -261,7 +339,9 @@ export function PlatformContent() {
             {...heroFade(0.38)}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/45"
           >
-            The Adaptive Spine ingests fragmented SaaS data, runs it through a governed normalization pipeline, and emits schema-stable entities that the Product layer consumes. Connect once. Never re-plumb.
+            The Adaptive Spine ingests fragmented SaaS data, runs it through a governed
+            normalization pipeline, and emits schema-stable entities that the Product layer
+            consumes. Connect once. Never re-plumb.
           </motion.p>
 
           <motion.div
@@ -280,9 +360,7 @@ export function PlatformContent() {
                 >
                   {item}
                 </span>
-                {i < arr.length - 1 && (
-                  <ArrowRight className="h-3.5 w-3.5 text-white/20" />
-                )}
+                {i < arr.length - 1 && <ArrowRight className="h-3.5 w-3.5 text-white/20" />}
               </span>
             ))}
           </motion.div>
@@ -311,7 +389,12 @@ export function PlatformContent() {
 
       <section className="relative overflow-hidden bg-dark-section py-28 md:py-36">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-[20%] top-[15%] h-[400px] w-[500px] rounded-full opacity-15 blur-[120px]" style={{ background: "radial-gradient(circle, rgba(27,167,132,0.15), transparent 70%)" }} />
+          <div
+            className="absolute left-[20%] top-[15%] h-[400px] w-[500px] rounded-full opacity-15 blur-[120px]"
+            style={{
+              background: "radial-gradient(circle, rgba(27,167,132,0.15), transparent 70%)",
+            }}
+          />
         </div>
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-14">
@@ -319,8 +402,7 @@ export function PlatformContent() {
               The Spine
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.15] tracking-[-0.05em] text-white sm:text-[52px]">
-              Adaptive fabric,{" "}
-              <span className="text-primary">not rigid pipes.</span>
+              Adaptive fabric, <span className="text-primary">not rigid pipes.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
               Connects applications as a unified layer. Adapts automatically.
@@ -368,8 +450,7 @@ export function PlatformContent() {
               Three Data Ecosystems
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              Truth. Context.{" "}
-              <span className="text-primary">AI Sessions.</span>
+              Truth. Context. <span className="text-primary">AI Sessions.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
               Three distinct ecosystems merge into Entity 360 — one unified view.
@@ -416,15 +497,23 @@ export function PlatformContent() {
                   <div className="mb-4 flex items-center gap-3">
                     <span
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold text-white"
-                      style={{ background: highlight ? "var(--gradient-primary-icon)" : "rgba(255,255,255,0.08)" }}
+                      style={{
+                        background: highlight
+                          ? "var(--gradient-primary-icon)"
+                          : "rgba(255,255,255,0.08)",
+                      }}
                     >
                       {num}
                     </span>
-                    <span className={`text-[12px] font-bold uppercase tracking-[0.1em] ${highlight ? "text-primary" : "text-white/40"}`}>
+                    <span
+                      className={`text-[12px] font-bold uppercase tracking-[0.1em] ${highlight ? "text-primary" : "text-white/40"}`}
+                    >
                       {label}
                     </span>
                   </div>
-                  <h3 className={`text-[16px] font-semibold tracking-[-0.03em] leading-[1.3] ${highlight ? "text-white" : "text-white/80"}`}>
+                  <h3
+                    className={`text-[16px] font-semibold tracking-[-0.03em] leading-[1.3] ${highlight ? "text-white" : "text-white/80"}`}
+                  >
                     {headline}
                   </h3>
                   <p className="mt-3 flex-1 text-[13px] font-medium leading-[1.65] text-white/40">
@@ -441,7 +530,12 @@ export function PlatformContent() {
 
       <section className="relative overflow-hidden bg-dark-section py-28 md:py-36">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute right-[15%] bottom-[20%] h-[350px] w-[450px] rounded-full opacity-12 blur-[100px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)" }} />
+          <div
+            className="absolute right-[15%] bottom-[20%] h-[350px] w-[450px] rounded-full opacity-12 blur-[100px]"
+            style={{
+              background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)",
+            }}
+          />
         </div>
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-14">
@@ -449,11 +543,11 @@ export function PlatformContent() {
               The Cognitive Loop
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              Think. Act. Govern.{" "}
-              <span className="text-primary">Repeat. Adjust.</span>
+              Think. Act. Govern. <span className="text-primary">Repeat. Adjust.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
-              The Spine runs this loop continuously. AI thinks. You approve or deny. AI works. Knowledge compounds.
+              The Spine runs this loop continuously. AI thinks. You approve or deny. AI works.
+              Knowledge compounds.
             </p>
           </motion.div>
 
@@ -499,7 +593,10 @@ export function PlatformContent() {
                   "Unified inbox from email, Slack, calendar",
                   "Portfolio health at a glance",
                 ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-[13px] font-medium text-white/60">
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-[13px] font-medium text-white/60"
+                  >
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                     {item}
                   </li>
@@ -509,24 +606,38 @@ export function PlatformContent() {
               <div className="mt-8 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Eye className="h-3.5 w-3.5 text-white/30" />
-                  <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Preview</span>
+                  <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">
+                    Preview
+                  </span>
                 </div>
                 <div className="space-y-2">
                   {[
                     { name: "Acme Corp", health: 92, status: "Healthy" },
                     { name: "Globex Inc", health: 61, status: "At Risk" },
                   ].map((acct) => (
-                    <div key={acct.name} className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-white" style={{ background: "var(--gradient-primary-icon)" }}>
+                    <div
+                      key={acct.name}
+                      className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2"
+                    >
+                      <div
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                        style={{ background: "var(--gradient-primary-icon)" }}
+                      >
                         {acct.name[0]}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-semibold text-white truncate">{acct.name}</div>
+                        <div className="text-[11px] font-semibold text-white truncate">
+                          {acct.name}
+                        </div>
                       </div>
-                      <div className={`text-[10px] font-bold ${acct.health > 80 ? "text-primary" : "text-amber-400"}`}>
+                      <div
+                        className={`text-[10px] font-bold ${acct.health > 80 ? "text-primary" : "text-amber-400"}`}
+                      >
                         {acct.health}
                       </div>
-                      <div className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${acct.health > 80 ? "bg-primary/15 text-primary" : "bg-amber-400/15 text-amber-400"}`}>
+                      <div
+                        className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${acct.health > 80 ? "bg-primary/15 text-primary" : "bg-amber-400/15 text-amber-400"}`}
+                      >
                         {acct.status}
                       </div>
                     </div>
@@ -558,7 +669,10 @@ export function PlatformContent() {
                   "Govern Gate: non-bypassable approval",
                   "Every decision improves the Twin",
                 ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-[13px] font-medium text-white/60">
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-[13px] font-medium text-white/60"
+                  >
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                     {item}
                   </li>
@@ -568,20 +682,31 @@ export function PlatformContent() {
               <div className="mt-8 rounded-xl border border-primary/15 bg-primary/[0.04] p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Brain className="h-3.5 w-3.5 text-primary/50" />
-                  <span className="text-[10px] font-bold text-primary/50 uppercase tracking-widest">Twin Suggestion</span>
+                  <span className="text-[10px] font-bold text-primary/50 uppercase tracking-widest">
+                    Twin Suggestion
+                  </span>
                 </div>
                 <div className="space-y-2">
                   {[
                     { action: "Draft renewal email for Acme", conf: 94 },
                     { action: "Escalate P1 tickets to VP", conf: 91 },
                   ].map((item) => (
-                    <div key={item.action} className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 text-[9px] font-bold text-primary">AI</div>
+                    <div
+                      key={item.action}
+                      className="flex items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2"
+                    >
+                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 text-[9px] font-bold text-primary">
+                        AI
+                      </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-semibold text-white truncate">{item.action}</div>
+                        <div className="text-[11px] font-semibold text-white truncate">
+                          {item.action}
+                        </div>
                       </div>
                       <div className="text-[10px] font-semibold text-primary">{item.conf}%</div>
-                      <div className="rounded-md bg-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary">Approve</div>
+                      <div className="rounded-md bg-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary">
+                        Approve
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -609,8 +734,7 @@ export function PlatformContent() {
               Connectors
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.15] tracking-[-0.05em] text-white sm:text-[52px]">
-              Universal{" "}
-              <span className="text-primary">data inputs.</span>
+              Universal <span className="text-primary">data inputs.</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/45">
               SaaS, MCP, webhooks. Auto-upgrade when APIs change.
@@ -635,11 +759,16 @@ export function PlatformContent() {
       <section className="relative overflow-hidden bg-dark-section py-28 md:py-36 bg-dot-grid">
         <div className="relative mx-auto max-w-[1100px] px-6">
           <div className="grid gap-6 lg:grid-cols-2">
-            <motion.div {...fade(0)} className="flex flex-col rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8 transition-all hover:border-white/[0.12]">
+            <motion.div
+              {...fade(0)}
+              className="flex flex-col rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8 transition-all hover:border-white/[0.12]"
+            >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 mb-5">
                 <Brain className="h-5 w-5 text-primary" />
               </div>
-              <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">Knowledge Base</p>
+              <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
+                Knowledge Base
+              </p>
               <h3 className="text-[24px] font-semibold tracking-[-0.04em] text-white leading-tight">
                 Persistent memory.
               </h3>
@@ -654,18 +783,25 @@ export function PlatformContent() {
                 ].map((stat) => (
                   <div key={stat.label} className="text-center">
                     <div className="text-[20px] font-bold text-primary">{stat.value}</div>
-                    <div className="text-[10px] text-white/30 font-semibold uppercase tracking-wider">{stat.label}</div>
+                    <div className="text-[10px] text-white/30 font-semibold uppercase tracking-wider">
+                      {stat.label}
+                    </div>
                   </div>
                 ))}
               </div>
             </motion.div>
 
             <div className="grid gap-6">
-              <motion.div {...fade(0.1)} className="flex flex-col rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8 transition-all hover:border-white/[0.12]">
+              <motion.div
+                {...fade(0.1)}
+                className="flex flex-col rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8 transition-all hover:border-white/[0.12]"
+              >
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 mb-4">
                   <Lock className="h-5 w-5 text-primary" />
                 </div>
-                <p className="mb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">Governance Layer</p>
+                <p className="mb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
+                  Governance Layer
+                </p>
                 <h3 className="text-[20px] font-semibold tracking-[-0.04em] text-white leading-tight">
                   Hard-coded human approval. Immutable audit.
                 </h3>
@@ -674,11 +810,16 @@ export function PlatformContent() {
                 </p>
               </motion.div>
 
-              <motion.div {...fade(0.18)} className="flex flex-col rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8 transition-all hover:border-white/[0.12]">
+              <motion.div
+                {...fade(0.18)}
+                className="flex flex-col rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8 transition-all hover:border-white/[0.12]"
+              >
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 mb-4">
                   <Zap className="h-5 w-5 text-primary" />
                 </div>
-                <p className="mb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">Infrastructure</p>
+                <p className="mb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
+                  Infrastructure
+                </p>
                 <h3 className="text-[20px] font-semibold tracking-[-0.04em] text-white leading-tight">
                   High-velocity data layer.
                 </h3>
@@ -700,11 +841,11 @@ export function PlatformContent() {
               Three Ecosystems Converge
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[52px]">
-              Truth + Context + AI Sessions{" "}
-              <span className="text-primary">= Entity 360.</span>
+              Truth + Context + AI Sessions <span className="text-primary">= Entity 360.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-lg text-[16px] font-medium leading-[1.6] text-white/45">
-              Three distinct data ecosystems merge into one unified view. The Spine gets richer. The Twin gets sharper.
+              Three distinct data ecosystems merge into one unified view. The Spine gets richer. The
+              Twin gets sharper.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold">
@@ -718,7 +859,9 @@ export function PlatformContent() {
                 { label: "Entity 360", accent: true },
               ].map(({ label, accent, arrow }, i) =>
                 arrow ? (
-                  <span key={i} className="text-[16px] font-bold text-white/25">{label}</span>
+                  <span key={i} className="text-[16px] font-bold text-white/25">
+                    {label}
+                  </span>
                 ) : (
                   <span
                     key={i}

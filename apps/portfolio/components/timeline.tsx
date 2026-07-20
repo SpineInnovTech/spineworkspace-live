@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { useMobile } from "@/hooks/use-mobile"
+import { motion } from "framer-motion";
+import { useMobile } from "@/hooks/use-mobile";
 
 const experiences = [
   {
@@ -29,12 +29,13 @@ const experiences = [
     title: "Intern",
     company: "Startup Hub",
     period: "2016 - 2017",
-    description: "Assisted in developing web applications and learned modern web development practices.",
+    description:
+      "Assisted in developing web applications and learned modern web development practices.",
   },
-]
+];
 
 export function Timeline() {
-  const isMobile = useMobile()
+  const isMobile = useMobile();
 
   return (
     <div
@@ -85,5 +86,5 @@ export function Timeline() {
         </div>
       ))}
     </div>
-  )
+  );
 }

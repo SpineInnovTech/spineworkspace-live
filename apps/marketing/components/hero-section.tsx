@@ -58,11 +58,32 @@ function SpineCore() {
           }}
         >
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-            <path d="M14 3L14 25" stroke="rgba(52,211,153,0.8)" strokeWidth="2" strokeLinecap="round" />
-            <path d="M7 8L14 3L21 8" stroke="rgba(52,211,153,0.8)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M14 3L14 25"
+              stroke="rgba(52,211,153,0.8)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M7 8L14 3L21 8"
+              stroke="rgba(52,211,153,0.8)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             <circle cx="14" cy="14" r="3" fill="rgba(52,211,153,0.9)" />
-            <path d="M5 14H9" stroke="rgba(52,211,153,0.5)" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M19 14H23" stroke="rgba(52,211,153,0.5)" strokeWidth="1.5" strokeLinecap="round" />
+            <path
+              d="M5 14H9"
+              stroke="rgba(52,211,153,0.5)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M19 14H23"
+              stroke="rgba(52,211,153,0.5)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
           </svg>
         </div>
       </motion.div>
@@ -70,7 +91,15 @@ function SpineCore() {
   );
 }
 
-function DataPulse({ fromAngle, radius, delay }: { fromAngle: number; radius: number; delay: number }) {
+function DataPulse({
+  fromAngle,
+  radius,
+  delay,
+}: {
+  fromAngle: number;
+  radius: number;
+  delay: number;
+}) {
   const startX = Math.cos((fromAngle * Math.PI) / 180) * radius;
   const startY = Math.sin((fromAngle * Math.PI) / 180) * radius;
 
@@ -127,7 +156,12 @@ export function HeroSection() {
   }, []);
 
   if (!mounted) {
-    return <section className="relative w-full min-h-screen overflow-hidden" style={{ background: "#05070A" }} />;
+    return (
+      <section
+        className="relative w-full min-h-screen overflow-hidden"
+        style={{ background: "#05070A" }}
+      />
+    );
   }
 
   const isReveal = phase === "reveal";
@@ -201,9 +235,7 @@ export function HeroSection() {
                       }}
                       animate={{
                         opacity: isReveal ? ring.opacity : ring.opacity * 0.5,
-                        borderColor: isReveal
-                          ? "rgba(27,167,132,0.15)"
-                          : "rgba(255,255,255,0.06)",
+                        borderColor: isReveal ? "rgba(27,167,132,0.15)" : "rgba(255,255,255,0.06)",
                       }}
                       transition={{ duration: 1.5 }}
                     >
@@ -224,14 +256,10 @@ export function HeroSection() {
 
           <SpineCore />
 
-          {!prefersReducedMotion && isReveal &&
+          {!prefersReducedMotion &&
+            isReveal &&
             Array.from({ length: 8 }).map((_, i) => (
-              <DataPulse
-                key={i}
-                fromAngle={i * 45}
-                radius={160 + (i % 3) * 100}
-                delay={i * 0.6}
-              />
+              <DataPulse key={i} fromAngle={i * 45} radius={160 + (i % 3) * 100} delay={i * 0.6} />
             ))}
         </div>
       </div>

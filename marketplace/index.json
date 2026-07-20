@@ -31,11 +31,7 @@
       "name": "Cognitive",
       "description": "AI provider connectors for reasoning, search, and synthesis.",
       "icon": "Brain",
-      "connectors": [
-        "integratewise.openai",
-        "integratewise.anthropic",
-        "integratewise.perplexity"
-      ]
+      "connectors": ["integratewise.openai", "integratewise.anthropic", "integratewise.perplexity"]
     }
   },
   "counts": {

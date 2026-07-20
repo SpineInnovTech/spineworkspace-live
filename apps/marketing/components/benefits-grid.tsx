@@ -1,14 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  Zap,
-  Shield,
-  Brain,
-  LayoutDashboard,
-  TrendingUp,
-  Clock,
-} from "lucide-react";
+import { Zap, Shield, Brain, LayoutDashboard, TrendingUp, Clock } from "lucide-react";
 
 const defaultBenefits = [
   {
@@ -91,17 +84,19 @@ export function BenefitsGrid({
                 boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04)",
               }}
             >
-              <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-0 blur-[50px] transition-opacity group-hover:opacity-100" style={{ background: "rgba(52,211,153,0.12)" }} />
+              <div
+                className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-0 blur-[50px] transition-opacity group-hover:opacity-100"
+                style={{ background: "rgba(52,211,153,0.12)" }}
+              />
 
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/[0.08] transition-transform group-hover:scale-105" style={{ boxShadow: "0 0 30px rgba(52,211,153,0.08)" }}>
+              <div
+                className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/[0.08] transition-transform group-hover:scale-105"
+                style={{ boxShadow: "0 0 30px rgba(52,211,153,0.08)" }}
+              >
                 <Icon className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="text-[17px] font-semibold tracking-[-0.03em] text-white">
-                {title}
-              </h3>
-              <p className="mt-2 text-[14px] font-medium leading-[1.65] text-white/40">
-                {desc}
-              </p>
+              <h3 className="text-[17px] font-semibold tracking-[-0.03em] text-white">{title}</h3>
+              <p className="mt-2 text-[14px] font-medium leading-[1.65] text-white/40">{desc}</p>
             </motion.div>
           ))}
         </div>
