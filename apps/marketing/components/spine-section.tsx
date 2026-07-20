@@ -6,10 +6,17 @@ import { DataFlowAnimation } from "@/components/data-flow-animation";
 
 export function SpineSection() {
   return (
-    <section id="spine-section" className="relative overflow-hidden py-40 md:py-52" style={{ background: "#05070A" }}>
+    <section
+      id="spine-section"
+      className="relative overflow-hidden py-40 md:py-52"
+      style={{ background: "#05070A" }}
+    >
       <div className="absolute inset-0 bg-grain" />
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-[30%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-15 blur-[200px]" style={{ background: "radial-gradient(circle, rgba(27,167,132,0.25), transparent 60%)" }} />
+        <div
+          className="absolute left-1/2 top-[30%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-15 blur-[200px]"
+          style={{ background: "radial-gradient(circle, rgba(27,167,132,0.25), transparent 60%)" }}
+        />
       </div>
 
       <div className="relative mx-auto max-w-[1100px] px-6">
@@ -20,12 +27,17 @@ export function SpineSection() {
           transition={{ type: "spring", damping: 20, stiffness: 60 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <Badge variant="outline" className="mb-6 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm">
+          <Badge
+            variant="outline"
+            className="mb-6 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm"
+          >
             The Spine
           </Badge>
           <h2 className="section-heading text-white">
             One layer{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-300 text-glow-emerald">connects everything.</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-300 text-glow-emerald">
+              connects everything.
+            </span>
           </h2>
           <p className="mt-6 text-[17px] font-medium leading-relaxed text-white/35">
             Apps plug in. Data normalizes. Truth stays intact — even when tools change.
@@ -62,8 +74,12 @@ export function SpineSection() {
               transition={{ type: "spring", damping: 20, stiffness: 60, delay: 0.4 + i * 0.1 }}
               className="text-center"
             >
-              <div className="text-[16px] font-semibold tracking-[-0.02em] text-white">{item.title}</div>
-              <p className="mt-3 text-[14px] font-medium leading-relaxed text-white/35">{item.desc}</p>
+              <div className="text-[16px] font-semibold tracking-[-0.02em] text-white">
+                {item.title}
+              </div>
+              <p className="mt-3 text-[14px] font-medium leading-relaxed text-white/35">
+                {item.desc}
+              </p>
             </motion.div>
           ))}
         </motion.div>

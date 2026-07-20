@@ -151,7 +151,13 @@ export class Registry {
 
     const capability = resolution.declaration;
     const service = resolution.service;
-    const capabilityPlane = capability.plane || service.description?.includes("AI") || service.description?.includes("reasoning") || service.description?.includes("search") ? "cognitive" : "operational";
+    const capabilityPlane =
+      capability.plane ||
+      service.description?.includes("AI") ||
+      service.description?.includes("reasoning") ||
+      service.description?.includes("search")
+        ? "cognitive"
+        : "operational";
 
     // 1. Plane compatibility
     if (context.plane && context.plane !== capabilityPlane) {

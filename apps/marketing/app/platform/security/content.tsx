@@ -88,28 +88,44 @@ const truthBoundary = [
 
 export function PlatformSecurityContent() {
   return (
-    <div className="relative min-h-screen text-white overflow-hidden" style={{ background: "#05070A" }}>
+    <div
+      className="relative min-h-screen text-white overflow-hidden"
+      style={{ background: "#05070A" }}
+    >
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-32 right-1/3 w-[700px] h-[700px] rounded-full blur-[220px]" style={{ background: "rgba(245,158,11,0.05)" }} />
-        <div className="absolute top-[50%] left-1/4 w-[500px] h-[500px] rounded-full blur-[180px]" style={{ background: "rgba(27,167,132,0.05)" }} />
+        <div
+          className="absolute -top-32 right-1/3 w-[700px] h-[700px] rounded-full blur-[220px]"
+          style={{ background: "rgba(245,158,11,0.05)" }}
+        />
+        <div
+          className="absolute top-[50%] left-1/4 w-[500px] h-[500px] rounded-full blur-[180px]"
+          style={{ background: "rgba(27,167,132,0.05)" }}
+        />
       </div>
 
       <Header />
 
       <section className="relative pt-36 pb-24 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+          >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-sm text-white/50 mb-8">
               <ShieldCheck className="w-3.5 h-3.5 text-primary" />
               <span>Security</span>
             </div>
             <h1 className="text-[52px] md:text-[68px] font-bold leading-[1.05] tracking-tight mb-6">
-              <span className="bg-gradient-to-b from-white to-white/60 bg-clip-text text-transparent">AI acts only</span>
+              <span className="bg-gradient-to-b from-white to-white/60 bg-clip-text text-transparent">
+                AI acts only
+              </span>
               <br />
               <span className="text-primary">when you say so.</span>
             </h1>
             <p className="text-xl text-white/55 max-w-2xl mx-auto leading-relaxed mb-10">
-              Encryption everywhere, RBAC, SOC 2 alignment, and an architectural mandate for human approval.
+              Encryption everywhere, RBAC, SOC 2 alignment, and an architectural mandate for human
+              approval.
             </p>
             <Link
               href="https://app.integratewise.ai/app?signup=1"
@@ -124,15 +140,19 @@ export function PlatformSecurityContent() {
 
       <section className="relative pb-16 px-6">
         <div className="max-w-5xl mx-auto space-y-16">
-
           <div>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(59,130,246,0.12)" }}>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center"
+                style={{ background: "rgba(59,130,246,0.12)" }}
+              >
                 <Lock className="w-5 h-5" style={{ color: "#3b82f6" }} />
               </div>
               <div>
                 <h2 className="text-2xl font-bold">Data Protection</h2>
-                <p className="text-white/40 text-sm">Encryption, transit security, regional sovereignty</p>
+                <p className="text-white/40 text-sm">
+                  Encryption, transit security, regional sovereignty
+                </p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -160,7 +180,10 @@ export function PlatformSecurityContent() {
 
           <div>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(27,167,132,0.12)" }}>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center"
+                style={{ background: "rgba(27,167,132,0.12)" }}
+              >
                 <Users className="w-5 h-5 text-primary" />
               </div>
               <div>
@@ -200,7 +223,10 @@ export function PlatformSecurityContent() {
             style={{ borderColor: "rgba(245,158,11,0.25)", background: "rgba(245,158,11,0.03)" }}
           >
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(245,158,11,0.12)" }}>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center"
+                style={{ background: "rgba(245,158,11,0.12)" }}
+              >
                 <ShieldCheck className="w-5 h-5" style={{ color: "#f59e0b" }} />
               </div>
               <h2 className="text-2xl font-bold">Governance Enforcement</h2>
@@ -230,7 +256,6 @@ export function PlatformSecurityContent() {
               ))}
             </div>
           </motion.div>
-
         </div>
       </section>
 
@@ -244,7 +269,9 @@ export function PlatformSecurityContent() {
             className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent p-14"
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Enterprise-grade from day one.</h2>
-            <p className="text-white/50 text-lg mb-10 max-w-lg mx-auto">Walk through the security model in a 30-minute session.</p>
+            <p className="text-white/50 text-lg mb-10 max-w-lg mx-auto">
+              Walk through the security model in a 30-minute session.
+            </p>
             <Link
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-[15px] font-semibold text-white"

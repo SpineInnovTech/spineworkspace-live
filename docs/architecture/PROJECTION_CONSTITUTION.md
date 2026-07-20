@@ -19,10 +19,29 @@ The UI never consumes raw API responses. The UI consumes stable projections only
 
 ```typescript
 interface ProjectionContract {
-  input: { role: Role; department: Department; industry: Industry; connectors: ConnectorId[]; capabilities: CapabilityId[]; schemaVersion: string };
-  composition: { select: (schema, persona) => Field[]; filter: (fields, permissions) => Field[]; enrich: (fields, context) => EnrichedField[] };
-  projection: { map: (fields) => UIComponent[]; layout: (components) => LayoutGrid; actions: (capabilities) => ActionButton[] };
-  render: { tree: (layout) => RenderTree; cache: (tree) => CacheKey; invalidate: (event) => boolean };
+  input: {
+    role: Role;
+    department: Department;
+    industry: Industry;
+    connectors: ConnectorId[];
+    capabilities: CapabilityId[];
+    schemaVersion: string;
+  };
+  composition: {
+    select: (schema, persona) => Field[];
+    filter: (fields, permissions) => Field[];
+    enrich: (fields, context) => EnrichedField[];
+  };
+  projection: {
+    map: (fields) => UIComponent[];
+    layout: (components) => LayoutGrid;
+    actions: (capabilities) => ActionButton[];
+  };
+  render: {
+    tree: (layout) => RenderTree;
+    cache: (tree) => CacheKey;
+    invalidate: (event) => boolean;
+  };
   output: { json: RenderTree; fingerprint: string; ttl: number };
 }
 ```

@@ -40,12 +40,14 @@ This separation allows tenants in different industries and with different operat
 ### Layer 1: Universal Ontology (Stable)
 
 The 16 root concepts + 7 operational primitives never change:
+
 - Organization, Person, Team, Process, Project, Objective, Outcome, Asset, Knowledge, Decision, Policy, Capability, Signal, Memory, Conversation
 - Tenant, Entity, Relationship, Timeline, Activity, Evidence, Provenance
 
 ### Layer 2: Adaptive Definitions
 
 What changes per tenant:
+
 - **Entity definitions:** What fields an Organization has for SaaS vs Healthcare
 - **Relationship patterns:** What graph edges are valid
 - **Connector mappings:** How Salesforce Account → Organization, HubSpot Company → Organization
@@ -55,6 +57,7 @@ What changes per tenant:
 ### Layer 3: Canonical Spine (Storage)
 
 The persisted graph:
+
 - `spine_entities` — append-only versioned entities
 - `spine_relationships` — typed edge graph
 - `spine_timeline` — immutable audit trail
@@ -98,6 +101,7 @@ Every business entity in IntegrateWise maps to one of these canonical types:
 ### Identity-Driven Adaptation
 
 The adaptive resolver (`services/gateway/src/spine-schema.ts`) evaluates:
+
 - Tenant
 - Department
 - Role
@@ -114,34 +118,37 @@ Two tenants in the same department but different industries get different operat
 Same ontology concept, different operational definitions:
 
 **SaaS Organization:**
+
 - ARR, MRR, Renewal Date, Health Score, Usage, Segment, Tier
 
 **Healthcare Organization:**
+
 - Type, Department, Budget, Program, Compliance Status, Accreditation, Patient Capacity
 
 **Manufacturing Organization:**
+
 - Factory, Supplier Tier, Quality Rating, Production Capacity, Certifications
 
 ### Relationship Adaptation
 
 The typed edge graph adapts per domain:
 
-| Domain | Relationship Example |
-|--------|---------------------|
+| Domain           | Relationship Example           |
+| ---------------- | ------------------------------ |
 | Customer Success | Organization owns Success Plan |
-| Engineering | Organization owns Repository |
-| Healthcare | Patient treated_by Provider |
-| Finance | Account belongs_to Portfolio |
+| Engineering      | Organization owns Repository   |
+| Healthcare       | Patient treated_by Provider    |
+| Finance          | Account belongs_to Portfolio   |
 
 ### Connector Adaptation
 
 Connectors determine what evidence exists. Pipeline normalizes to ontology:
 
-| Connector | Source Concept | Canonical Concept |
-|-----------|---------------|-------------------|
-| Salesforce | Account | Organization |
-| HubSpot | Company | Organization |
-| Dynamics | Customer | Organization |
+| Connector  | Source Concept | Canonical Concept |
+| ---------- | -------------- | ----------------- |
+| Salesforce | Account        | Organization      |
+| HubSpot    | Company        | Organization      |
+| Dynamics   | Customer       | Organization      |
 
 The Spine never stores Salesforce concepts. It stores ontology concepts.
 
@@ -149,20 +156,22 @@ The Spine never stores Salesforce concepts. It stores ontology concepts.
 
 Memory categories adapt per domain:
 
-| Domain | Memory Categories |
-|--------|------------------|
-| Sales | Deal Memory, Meeting Memory, Conversation Memory |
+| Domain  | Memory Categories                                    |
+| ------- | ---------------------------------------------------- |
+| Sales   | Deal Memory, Meeting Memory, Conversation Memory     |
 | Support | Incident Memory, Knowledge Memory, Resolution Memory |
-| Finance | Approval Memory, Policy Memory, Audit Memory |
+| Finance | Approval Memory, Policy Memory, Audit Memory         |
 
 ### Governance Adaptation
 
 Same ontology, different governance:
 
 **Healthcare:**
+
 - Signal → Approval Required → Evidence Required → Audit Trail
 
 **Startup SaaS:**
+
 - Signal → Auto Execute
 
 ### Projection Adaptation
@@ -254,20 +263,20 @@ Stored in `spine_operational_definitions`. Adapts fields, relationships, connect
 
 ## Implementation Status
 
-| Component | Status | Location |
-|-----------|--------|----------|
-| Universal Ontology | ✅ Stable | 16 root concepts + 7 primitives |
-| Adaptive Resolver | ✅ Complete | `services/gateway/src/spine-schema.ts` |
-| Operational Definitions | ✅ Complete | `services/pipeline/src/canonical/operational-definitions.ts` |
-| Entity Type Mapping | ✅ Complete | `services/pipeline/src/canonical/entity-type-map.ts` |
-| Canonical Spine Writer | ✅ Complete | `services/pipeline/src/canonical/canonical-writer.ts` |
-| Adaptive Bridge | ✅ Complete | `services/gateway/src/canonical-spine-bridge.ts` |
-| SQL Schema (core) | ✅ Complete | `sql-migrations/080_canonical_spine_entities.sql` |
-| SQL Schema (operational) | ✅ Complete | `sql-migrations/081_operational_definitions.sql` |
-| D1 Database | ⏳ Pending | Create via `wrangler d1 create integratewise-canonical-spine` |
-| Pipeline Integration | ✅ Complete | `services/pipeline/src/index.ts` |
-| Projection Engine | ⏳ Pending | Assemble role-specific views |
-| Memory → Spine Reads | ⏳ Pending | Memory should consume Spine |
+| Component                | Status      | Location                                                      |
+| ------------------------ | ----------- | ------------------------------------------------------------- |
+| Universal Ontology       | ✅ Stable   | 16 root concepts + 7 primitives                               |
+| Adaptive Resolver        | ✅ Complete | `services/gateway/src/spine-schema.ts`                        |
+| Operational Definitions  | ✅ Complete | `services/pipeline/src/canonical/operational-definitions.ts`  |
+| Entity Type Mapping      | ✅ Complete | `services/pipeline/src/canonical/entity-type-map.ts`          |
+| Canonical Spine Writer   | ✅ Complete | `services/pipeline/src/canonical/canonical-writer.ts`         |
+| Adaptive Bridge          | ✅ Complete | `services/gateway/src/canonical-spine-bridge.ts`              |
+| SQL Schema (core)        | ✅ Complete | `sql-migrations/080_canonical_spine_entities.sql`             |
+| SQL Schema (operational) | ✅ Complete | `sql-migrations/081_operational_definitions.sql`              |
+| D1 Database              | ⏳ Pending  | Create via `wrangler d1 create integratewise-canonical-spine` |
+| Pipeline Integration     | ✅ Complete | `services/pipeline/src/index.ts`                              |
+| Projection Engine        | ⏳ Pending  | Assemble role-specific views                                  |
+| Memory → Spine Reads     | ⏳ Pending  | Memory should consume Spine                                   |
 
 ---
 

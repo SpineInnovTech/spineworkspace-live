@@ -119,9 +119,7 @@ export class KimiConnector extends BaseConnector {
     }
   }
 
-  async *streamChatCompletion(
-    params: KimiChatCompletionParams
-  ): AsyncGenerator<
+  async *streamChatCompletion(params: KimiChatCompletionParams): AsyncGenerator<
     {
       id: string;
       choices: Array<{
@@ -194,12 +192,7 @@ export class KimiConnector extends BaseConnector {
   // Available models
   // ---------------------------------------------------------------------------
   getAvailableModels(): string[] {
-    return [
-      "moonshot-v1-8k",
-      "moonshot-v1-32k",
-      "moonshot-v1-128k",
-      "moonshot-v1-vision",
-    ];
+    return ["moonshot-v1-8k", "moonshot-v1-32k", "moonshot-v1-128k", "moonshot-v1-vision"];
   }
 
   // ---------------------------------------------------------------------------

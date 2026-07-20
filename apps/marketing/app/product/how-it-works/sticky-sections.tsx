@@ -1,19 +1,14 @@
 "use client";
 
 import { StickyScroll } from "@/components/sticky-scroll";
-import {
-  Brain,
-  Bell,
-  AlertTriangle,
-  TrendingUp,
-  Mail,
-} from "lucide-react";
+import { Brain, Bell, AlertTriangle, TrendingUp, Mail } from "lucide-react";
 
 const items = [
   {
     tag: "Morning Brief",
     title: "Start every day with a ranked action list",
-    description: "Overnight changes across your portfolio — health shifts, renewal risks, expansion signals — all evidence-linked and prioritized by impact.",
+    description:
+      "Overnight changes across your portfolio — health shifts, renewal risks, expansion signals — all evidence-linked and prioritized by impact.",
     icon: Bell,
     color: "#8b5cf6",
     features: [
@@ -26,7 +21,8 @@ const items = [
   {
     tag: "Signal Detection",
     title: "Cross-system patterns surfaced before you ask",
-    description: "Usage drops combined with support spikes and champion departures. The Twin detects compound signals humans would miss.",
+    description:
+      "Usage drops combined with support spikes and champion departures. The Twin detects compound signals humans would miss.",
     icon: AlertTriangle,
     color: "#ef4444",
     features: [
@@ -39,7 +35,8 @@ const items = [
   {
     tag: "Expansion Intelligence",
     title: "Growth signals ranked by conversion probability",
-    description: "Usage near capacity, early invoice payments, new stakeholders joining — expansion readiness scored and surfaced proactively.",
+    description:
+      "Usage near capacity, early invoice payments, new stakeholders joining — expansion readiness scored and surfaced proactively.",
     icon: TrendingUp,
     color: "#2dd4bf",
     features: [
@@ -52,7 +49,8 @@ const items = [
   {
     tag: "Session Intelligence",
     title: "Ask anything. AI answers from real data.",
-    description: "Session continuity means the Twin remembers context across conversations. Every answer traces back to source data.",
+    description:
+      "Session continuity means the Twin remembers context across conversations. Every answer traces back to source data.",
     icon: Brain,
     color: "#fbbf24",
     features: [
@@ -65,7 +63,8 @@ const items = [
   {
     tag: "Action Drafting",
     title: "AI-drafted emails, tasks, and escalations",
-    description: "Every proposed action comes with evidence, confidence scores, and a draft ready for your review.",
+    description:
+      "Every proposed action comes with evidence, confidence scores, and a draft ready for your review.",
     icon: Mail,
     color: "#3b82f6",
     features: [
@@ -81,7 +80,11 @@ export function IntelligenceStickyScroll() {
   return (
     <StickyScroll
       tag="Cognitive Layer"
-      heading={<>Five capabilities. <span className="text-primary">One thinking layer.</span></>}
+      heading={
+        <>
+          Five capabilities. <span className="text-primary">One thinking layer.</span>
+        </>
+      }
       subheading="Scroll to explore how the Cognitive Layer detects, reasons, and proposes."
       items={items}
     />

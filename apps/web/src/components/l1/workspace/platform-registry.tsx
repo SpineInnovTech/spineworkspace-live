@@ -53,15 +53,15 @@ export const PLATFORM_MODULES_REGISTRY: PlatformModule[] = [
     loader: () =>
       import("@/components/l1/admin/config-manager").then((m) => {
         const ConfigurationManagerWrapper = () => {
-        const sections: import("@/components/l1/admin/config-manager").ConfigSection[] = [
-          "providers",
-          "tenant",
-          "workbench",
-          "twin",
-          "memory",
-          "notifications",
-          "retention",
-        ];
+          const sections: import("@/components/l1/admin/config-manager").ConfigSection[] = [
+            "providers",
+            "tenant",
+            "workbench",
+            "twin",
+            "memory",
+            "notifications",
+            "retention",
+          ];
           return (
             <div className="h-full overflow-y-auto bg-background p-6">
               <m.ConfigurationManager
@@ -83,7 +83,8 @@ export const PLATFORM_MODULES_REGISTRY: PlatformModule[] = [
     personalRoute: "/personal/activation",
     loader: () =>
       import("@/components/l1/placeholder-view").then((m) => ({
-        default: () => React.createElement(m.PlaceholderView, { module: "activation", view: "activation" }),
+        default: () =>
+          React.createElement(m.PlaceholderView, { module: "activation", view: "activation" }),
       })),
     placeholderView: "activation",
   },
@@ -95,7 +96,11 @@ export const PLATFORM_MODULES_REGISTRY: PlatformModule[] = [
     personalRoute: "/personal/spine-explorer",
     loader: () =>
       import("@/components/l1/placeholder-view").then((m) => ({
-        default: () => React.createElement(m.PlaceholderView, { module: "spine-explorer", view: "spine-explorer" }),
+        default: () =>
+          React.createElement(m.PlaceholderView, {
+            module: "spine-explorer",
+            view: "spine-explorer",
+          }),
       })),
     placeholderView: "spine-explorer",
   },

@@ -128,18 +128,24 @@ export async function apiFetch<T>(
 
 export const connector = {
   nangoSession: async (connectorId: string) => {
-    const response = await fetch(resolveUrl("/api/v1/workspace/connectors/nango-session") as string, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ connector_id: connectorId }),
-    });
+    const response = await fetch(
+      resolveUrl("/api/v1/workspace/connectors/nango-session") as string,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ connector_id: connectorId }),
+      }
+    );
     if (!response.ok) throw new Error(`Failed to create Nango session: ${response.statusText}`);
     return response.json();
   },
   nangoDisconnect: async (connectorId: string) => {
-    const response = await fetch(resolveUrl(`/api/v1/workspace/connectors/${connectorId}/disconnect`) as string, {
-      method: "POST",
-    });
+    const response = await fetch(
+      resolveUrl(`/api/v1/workspace/connectors/${connectorId}/disconnect`) as string,
+      {
+        method: "POST",
+      }
+    );
     if (!response.ok) throw new Error(`Failed to disconnect: ${response.statusText}`);
     return response.json();
   },

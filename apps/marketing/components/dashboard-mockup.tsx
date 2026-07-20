@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react"
-import { motion } from "framer-motion"
-import { SpineLogo } from "@/components/spine-logo"
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
+import { SpineLogo } from "@/components/spine-logo";
 import {
   Home,
   FolderKanban,
@@ -41,7 +41,7 @@ import {
   UserCircle,
   Link,
   MessageSquare,
-} from "lucide-react"
+} from "lucide-react";
 
 /* ─── Sidebar nav ─── */
 const WORKSPACE_NAV = [
@@ -61,30 +61,130 @@ const WORKSPACE_NAV = [
   { icon: TrendingUp, label: "Forecasting" },
   { icon: LineChart, label: "Analytics" },
   { icon: Workflow, label: "Workflows" },
-]
+];
 
 const CONNECT_NAV = [
   { icon: Link, label: "Integrations" },
   { icon: MessageSquare, label: "AI Chat" },
-]
+];
 
 /* ─── Account card data ─── */
 const ACCOUNTS = [
-  { name: "TechServe India", type: "Enterprise · Tech", emoji: "🟢", arr: "$420K", growth: "+12.5%", growthUp: true, health: 92, healthLabel: "Healthy", healthColor: "rgb(27,167,132)", renewal: "126d", progress: 85 },
-  { name: "CloudBridge APAC", type: "Enterprise · Cloud", emoji: "🟢", arr: "$280K", growth: "+8.3%", growthUp: true, health: 78, healthLabel: "At-Risk", healthColor: "#f59e0b", renewal: "72d", progress: 92 },
-  { name: "FinanceFlow", type: "Mid-Market · FinTech", emoji: "🟠", arr: "$180K", growth: "-2.1%", growthUp: false, health: 54, healthLabel: "Critical", healthColor: "#ef4444", renewal: "29d", progress: 67 },
-  { name: "DataVault AU", type: "Enterprise · Security", emoji: "🟢", arr: "$350K", growth: "+15.2%", growthUp: true, health: 88, healthLabel: "Healthy", healthColor: "rgb(27,167,132)", renewal: "204d", progress: 78 },
-  { name: "RetailNest Pte", type: "SMB · Retail", emoji: "🟡", arr: "$95K", growth: "+5.7%", growthUp: true, health: 71, healthLabel: "At-Risk", healthColor: "#f59e0b", renewal: "98d", progress: 45 },
-  { name: "HealthTech Innov", type: "Mid-Market · Health", emoji: "🟢", arr: "$210K", growth: "+22%", growthUp: true, health: 95, healthLabel: "Healthy", healthColor: "rgb(27,167,132)", renewal: "202d", progress: 90 },
-]
+  {
+    name: "TechServe India",
+    type: "Enterprise · Tech",
+    emoji: "🟢",
+    arr: "$420K",
+    growth: "+12.5%",
+    growthUp: true,
+    health: 92,
+    healthLabel: "Healthy",
+    healthColor: "rgb(27,167,132)",
+    renewal: "126d",
+    progress: 85,
+  },
+  {
+    name: "CloudBridge APAC",
+    type: "Enterprise · Cloud",
+    emoji: "🟢",
+    arr: "$280K",
+    growth: "+8.3%",
+    growthUp: true,
+    health: 78,
+    healthLabel: "At-Risk",
+    healthColor: "#f59e0b",
+    renewal: "72d",
+    progress: 92,
+  },
+  {
+    name: "FinanceFlow",
+    type: "Mid-Market · FinTech",
+    emoji: "🟠",
+    arr: "$180K",
+    growth: "-2.1%",
+    growthUp: false,
+    health: 54,
+    healthLabel: "Critical",
+    healthColor: "#ef4444",
+    renewal: "29d",
+    progress: 67,
+  },
+  {
+    name: "DataVault AU",
+    type: "Enterprise · Security",
+    emoji: "🟢",
+    arr: "$350K",
+    growth: "+15.2%",
+    growthUp: true,
+    health: 88,
+    healthLabel: "Healthy",
+    healthColor: "rgb(27,167,132)",
+    renewal: "204d",
+    progress: 78,
+  },
+  {
+    name: "RetailNest Pte",
+    type: "SMB · Retail",
+    emoji: "🟡",
+    arr: "$95K",
+    growth: "+5.7%",
+    growthUp: true,
+    health: 71,
+    healthLabel: "At-Risk",
+    healthColor: "#f59e0b",
+    renewal: "98d",
+    progress: 45,
+  },
+  {
+    name: "HealthTech Innov",
+    type: "Mid-Market · Health",
+    emoji: "🟢",
+    arr: "$210K",
+    growth: "+22%",
+    growthUp: true,
+    health: 95,
+    healthLabel: "Healthy",
+    healthColor: "rgb(27,167,132)",
+    renewal: "202d",
+    progress: 90,
+  },
+];
 
 /* ─── Approval items ─── */
 const APPROVAL_ITEMS = [
-  { id: "1", title: "Update lifecycle stage in HubSpot", subtitle: "Move 'FinanceFlow' from Customer → At-Risk", confidence: 94, logo: "/logos/hubspot.svg", tool: "HubSpot" },
-  { id: "2", title: "Escalate support tickets to P1", subtitle: "3 open tickets blocking renewal sync", confidence: 91, logo: "/logos/jira.svg", tool: "Jira" },
-  { id: "3", title: "Alert the CS team on Slack", subtitle: "Notify #renewals-critical about FinanceFlow", confidence: 88, logo: "/logos/slack.svg", tool: "Slack" },
-  { id: "4", title: "Update opportunity in Salesforce", subtitle: "Move to 'Renewal at Risk' with notes", confidence: 96, logo: "/logos/salesforce.svg", tool: "Salesforce" },
-]
+  {
+    id: "1",
+    title: "Update lifecycle stage in HubSpot",
+    subtitle: "Move 'FinanceFlow' from Customer → At-Risk",
+    confidence: 94,
+    logo: "/logos/hubspot.svg",
+    tool: "HubSpot",
+  },
+  {
+    id: "2",
+    title: "Escalate support tickets to P1",
+    subtitle: "3 open tickets blocking renewal sync",
+    confidence: 91,
+    logo: "/logos/jira.svg",
+    tool: "Jira",
+  },
+  {
+    id: "3",
+    title: "Alert the CS team on Slack",
+    subtitle: "Notify #renewals-critical about FinanceFlow",
+    confidence: 88,
+    logo: "/logos/slack.svg",
+    tool: "Slack",
+  },
+  {
+    id: "4",
+    title: "Update opportunity in Salesforce",
+    subtitle: "Move to 'Renewal at Risk' with notes",
+    confidence: 96,
+    logo: "/logos/salesforce.svg",
+    tool: "Salesforce",
+  },
+];
 
 /* ─── Animation phases ─── */
 const PHASES = [
@@ -93,7 +193,7 @@ const PHASES = [
   { id: "context-loading", duration: 2500 },
   { id: "signal", duration: 3500 },
   { id: "done", duration: 3000 },
-] as const
+] as const;
 
 /* ─── Drawer tabs (user language) ─── */
 const DRAWER_TABS = [
@@ -110,7 +210,7 @@ const DRAWER_TABS = [
   { icon: GitBranch, label: "Learning" },
   { icon: Clock, label: "History" },
   { icon: UserCircle, label: "Your Twin" },
-]
+];
 
 /* ─── Account Card ─── */
 function AccountCard({ account, delay }: { account: (typeof ACCOUNTS)[0]; delay: number }) {
@@ -161,41 +261,41 @@ function AccountCard({ account, delay }: { account: (typeof ACCOUNTS)[0]; delay:
         </span>
       </div>
     </motion.div>
-  )
+  );
 }
 
 /* ═══════════════════════════════════════════════════════════
    MAIN COMPONENT
    ═══════════════════════════════════════════════════════════ */
 export function DashboardMockup() {
-  const [phaseIdx, setPhaseIdx] = useState(0)
-  const mountedRef = useRef(true)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [phaseIdx, setPhaseIdx] = useState(0);
+  const mountedRef = useRef(true);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const advancePhase = useCallback(() => {
-    if (!mountedRef.current) return
-    setPhaseIdx((p) => (p + 1) % PHASES.length)
-  }, [])
+    if (!mountedRef.current) return;
+    setPhaseIdx((p) => (p + 1) % PHASES.length);
+  }, []);
 
   useEffect(() => {
-    mountedRef.current = true
+    mountedRef.current = true;
     return () => {
-      mountedRef.current = false
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
+      mountedRef.current = false;
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(advancePhase, PHASES[phaseIdx].duration)
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(advancePhase, PHASES[phaseIdx].duration);
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [phaseIdx, advancePhase])
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [phaseIdx, advancePhase]);
 
-  const drawerOpen = phaseIdx >= 1
-  const contextLoading = phaseIdx >= 2
-  const showSignal = phaseIdx >= 3
+  const drawerOpen = phaseIdx >= 1;
+  const contextLoading = phaseIdx >= 2;
+  const showSignal = phaseIdx >= 3;
 
   return (
     <div className="relative w-full" style={{ height: 520 }}>
@@ -236,7 +336,9 @@ export function DashboardMockup() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[7px] text-[#e8edf3] font-semibold truncate">Business Ops</p>
-                  <p className="text-[6px] text-[#8da0b8]/40 uppercase tracking-wider">Product Org</p>
+                  <p className="text-[6px] text-[#8da0b8]/40 uppercase tracking-wider">
+                    Product Org
+                  </p>
                 </div>
               </div>
             </div>
@@ -247,8 +349,8 @@ export function DashboardMockup() {
                 Workspace
               </p>
               {WORKSPACE_NAV.map((item) => {
-                const NavIcon = item.icon
-                const active = "active" in item && item.active
+                const NavIcon = item.icon;
+                const active = "active" in item && item.active;
                 return (
                   <div
                     key={item.label}
@@ -262,13 +364,13 @@ export function DashboardMockup() {
                       {item.label}
                     </span>
                   </div>
-                )
+                );
               })}
               <p className="text-[6px] text-[#8da0b8]/40 uppercase tracking-wider px-1.5 mt-2 mb-1 font-bold">
                 Connect
               </p>
               {CONNECT_NAV.map((item) => {
-                const NavIcon = item.icon
+                const NavIcon = item.icon;
                 return (
                   <div
                     key={item.label}
@@ -277,7 +379,7 @@ export function DashboardMockup() {
                     <NavIcon className="w-2.5 h-2.5 shrink-0" />
                     <span className="text-[7px]">{item.label}</span>
                   </div>
-                )
+                );
               })}
 
               {/* Intelligence button */}
@@ -287,9 +389,7 @@ export function DashboardMockup() {
               <motion.div
                 className="flex items-center gap-1.5 px-1.5 py-[3px] rounded-md"
                 animate={{
-                  backgroundColor: drawerOpen
-                    ? "rgba(27,167,132,0.2)"
-                    : "rgba(27,167,132,0.08)",
+                  backgroundColor: drawerOpen ? "rgba(27,167,132,0.2)" : "rgba(27,167,132,0.08)",
                 }}
               >
                 <Sparkles className="w-2.5 h-2.5 text-primary" />
@@ -477,25 +577,21 @@ export function DashboardMockup() {
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {DRAWER_TABS.map((tab) => {
-            const TabIcon = tab.icon
-            const isActive = "active" in tab && tab.active
+            const TabIcon = tab.icon;
+            const isActive = "active" in tab && tab.active;
             return (
               <div
                 key={tab.label}
                 className={`flex items-center gap-1 px-2 py-1.5 shrink-0 border-b-2 transition-colors ${
-                  isActive
-                    ? "border-primary text-primary"
-                    : "border-transparent text-gray-400"
+                  isActive ? "border-primary text-primary" : "border-transparent text-gray-400"
                 }`}
               >
                 <TabIcon className="w-2.5 h-2.5" />
-                <span
-                  className={`text-[7px] whitespace-nowrap ${isActive ? "font-semibold" : ""}`}
-                >
+                <span className={`text-[7px] whitespace-nowrap ${isActive ? "font-semibold" : ""}`}>
                   {tab.label}
                 </span>
               </div>
-            )
+            );
           })}
         </div>
 
@@ -610,5 +706,5 @@ export function DashboardMockup() {
         </motion.div>
       )}
     </div>
-  )
+  );
 }

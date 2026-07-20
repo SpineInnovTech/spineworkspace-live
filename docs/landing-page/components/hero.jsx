@@ -30,16 +30,14 @@ const Hero = () => {
           <div className="reveal in" style={{ paddingTop: "8vh" }}>
             <div className="badge">
               <svg className="icon" viewBox="0 0 14 14" fill="none">
-                <path d="M7 1v2M7 11v2M1 7h2M11 7h2" stroke="currentColor" strokeWidth="1.2"/>
-                <circle cx="7" cy="7" r="2.5" stroke="currentColor" strokeWidth="1.2"/>
+                <path d="M7 1v2M7 11v2M1 7h2M11 7h2" stroke="currentColor" strokeWidth="1.2" />
+                <circle cx="7" cy="7" r="2.5" stroke="currentColor" strokeWidth="1.2" />
               </svg>
               AI-NATIVE. OPERATIONAL. GOVERNED.
             </div>
 
             <h1 className="h-display mt-24" style={{ lineHeight: 0.94 }}>
-              <span style={{ display: "block", color: "var(--ink-0)" }}>
-                Your Last Auth
-              </span>
+              <span style={{ display: "block", color: "var(--ink-0)" }}>Your Last Auth</span>
               <span style={{ display: "block", color: "var(--forest-5)", marginTop: "0.02em" }}>
                 to Complete Your Ecosystem.
               </span>
@@ -50,17 +48,21 @@ const Hero = () => {
             </p>
             <p className="body mt-12" style={{ maxWidth: 460, color: "var(--ink-3)" }}>
               Connect your AI, business applications, and teams into a single operational capability
-              fabric. Stay in ChatGPT, Claude, or your Workbench while IntegrateWise securely executes
-              across your entire ecosystem.
+              fabric. Stay in ChatGPT, Claude, or your Workbench while IntegrateWise securely
+              executes across your entire ecosystem.
             </p>
 
             <div className="row gap-12 mt-32" style={{ alignItems: "center" }}>
               <a className="btn btn-primary" href="#start">
                 Start Free
-                <svg className="btn-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+                <svg className="btn-arrow" viewBox="0 0 16 16">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
               </a>
               <a className="btn btn-ghost" href="#demo">
-                <svg className="btn-arrow" viewBox="0 0 16 16"><polygon points="5,3 13,8 5,13" fill="currentColor" stroke="none"/></svg>
+                <svg className="btn-arrow" viewBox="0 0 16 16">
+                  <polygon points="5,3 13,8 5,13" fill="currentColor" stroke="none" />
+                </svg>
                 Watch Demo
               </a>
             </div>
@@ -68,7 +70,11 @@ const Hero = () => {
             <div className="row gap-24 mt-32" style={{ alignItems: "center", flexWrap: "wrap" }}>
               <span className="trust-badge">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <path d="M7 1l2 4 4.5.5L10 8l1 4.5-4-2.5-4 2.5L4 8 .5 5.5 5 5z" fill="var(--forest-3)" opacity="0.5"/>
+                  <path
+                    d="M7 1l2 4 4.5.5L10 8l1 4.5-4-2.5-4 2.5L4 8 .5 5.5 5 5z"
+                    fill="var(--forest-3)"
+                    opacity="0.5"
+                  />
                 </svg>
                 Enterprise grade security
               </span>
@@ -149,10 +155,20 @@ const Hero = () => {
 
               {/* Text below circle */}
               <div style={{ marginTop: -28, textAlign: "center" }}>
-                <div className="mono" style={{ fontSize: 10, color: "var(--ink-3)", letterSpacing: "0.16em" }}>
+                <div
+                  className="mono"
+                  style={{ fontSize: 10, color: "var(--ink-3)", letterSpacing: "0.16em" }}
+                >
                   UNIVERSAL CAPABILITY FABRIC
                 </div>
-                <div style={{ fontSize: 13, color: "var(--ink-4)", marginTop: 4, letterSpacing: "0.02em" }}>
+                <div
+                  style={{
+                    fontSize: 13,
+                    color: "var(--ink-4)",
+                    marginTop: 4,
+                    letterSpacing: "0.02em",
+                  }}
+                >
                   Human intent → Governed execution
                 </div>
               </div>
@@ -160,7 +176,16 @@ const Hero = () => {
 
             {/* Connected Ecosystem grid */}
             <div style={{ marginTop: 24 }}>
-              <div className="mono" style={{ fontSize: 9, color: "var(--ink-4)", letterSpacing: "0.18em", textAlign: "center", marginBottom: 10 }}>
+              <div
+                className="mono"
+                style={{
+                  fontSize: 9,
+                  color: "var(--ink-4)",
+                  letterSpacing: "0.18em",
+                  textAlign: "center",
+                  marginBottom: 10,
+                }}
+              >
                 YOUR CONNECTED ECOSYSTEM
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
@@ -229,10 +254,20 @@ const Hero = () => {
                 border: "1px solid var(--forest-1)",
               }}
             >
-              <div className="mono" style={{ fontSize: 10, color: "var(--forest-4)", letterSpacing: "0.14em" }}>
+              <div
+                className="mono"
+                style={{ fontSize: 10, color: "var(--forest-4)", letterSpacing: "0.14em" }}
+              >
                 ADAPTIVE SPINE
               </div>
-              <div style={{ fontSize: 11, color: "var(--forest-3)", marginTop: 4, letterSpacing: "0.04em" }}>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: "var(--forest-3)",
+                  marginTop: 4,
+                  letterSpacing: "0.04em",
+                }}
+              >
                 Memory • Context • Intelligence • Governance • Continuity
               </div>
             </div>
@@ -253,12 +288,12 @@ const BraidedRopeCircle = () => {
 
   // Create braided effect with overlapping dashed arcs
   const strands = [
-    { r: r + 8, offset: 0, color: "#6B8262" },    // olive outer
-    { r: r + 8, offset: 14, color: "#C9BFA5" },   // beige outer
-    { r: r, offset: 7, color: "#C9BFA5" },         // beige mid
-    { r: r, offset: 21, color: "#6B8262" },        // olive mid
-    { r: r - 8, offset: 0, color: "#6B8262" },     // olive inner
-    { r: r - 8, offset: 14, color: "#C9BFA5" },    // beige inner
+    { r: r + 8, offset: 0, color: "#6B8262" }, // olive outer
+    { r: r + 8, offset: 14, color: "#C9BFA5" }, // beige outer
+    { r: r, offset: 7, color: "#C9BFA5" }, // beige mid
+    { r: r, offset: 21, color: "#6B8262" }, // olive mid
+    { r: r - 8, offset: 0, color: "#6B8262" }, // olive inner
+    { r: r - 8, offset: 14, color: "#C9BFA5" }, // beige inner
   ];
 
   return (
@@ -290,10 +325,10 @@ const BraidedRopeCircle = () => {
         ))}
 
         {/* Decorative small leaf accents on the ring */}
-        <path d="M132 36q-4 6-2 12" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.6"/>
-        <path d="M132 36q0-4 3-6" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.4"/>
-        <path d="M48 144q4 6 2 12" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.6"/>
-        <path d="M48 144q0 4-3 6" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.4"/>
+        <path d="M132 36q-4 6-2 12" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.6" />
+        <path d="M132 36q0-4 3-6" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.4" />
+        <path d="M48 144q4 6 2 12" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.6" />
+        <path d="M48 144q0 4-3 6" stroke="#6B8262" strokeWidth="1" fill="none" opacity="0.4" />
       </svg>
 
       {/* Inner white circle with iW logo */}
@@ -355,7 +390,14 @@ const RopeEdge = ({ side }) => {
         style={{ display: "block" }}
       >
         <defs>
-          <pattern id={`rope-${side}`} x="0" y="0" width="20" height="12" patternUnits="userSpaceOnUse">
+          <pattern
+            id={`rope-${side}`}
+            x="0"
+            y="0"
+            width="20"
+            height="12"
+            patternUnits="userSpaceOnUse"
+          >
             <rect width="10" height="12" fill="#C9BFA5" opacity="0.5" />
             <rect x="10" width="10" height="12" fill="#6B8262" opacity="0.3" />
           </pattern>
@@ -369,15 +411,51 @@ const RopeEdge = ({ side }) => {
         {/* Small leaves */}
         {isLeft ? (
           <>
-            <path d="M20 40q-8-4-12 0" stroke="#6B8262" strokeWidth="1" fill="var(--forest-0)" opacity="0.7"/>
-            <path d="M16 120q-6-6-10-2" stroke="#6B8262" strokeWidth="1" fill="var(--forest-0)" opacity="0.5"/>
-            <path d="M18 280q-8-2-10 4" stroke="#6B8262" strokeWidth="1" fill="var(--forest-0)" opacity="0.4"/>
+            <path
+              d="M20 40q-8-4-12 0"
+              stroke="#6B8262"
+              strokeWidth="1"
+              fill="var(--forest-0)"
+              opacity="0.7"
+            />
+            <path
+              d="M16 120q-6-6-10-2"
+              stroke="#6B8262"
+              strokeWidth="1"
+              fill="var(--forest-0)"
+              opacity="0.5"
+            />
+            <path
+              d="M18 280q-8-2-10 4"
+              stroke="#6B8262"
+              strokeWidth="1"
+              fill="var(--forest-0)"
+              opacity="0.4"
+            />
           </>
         ) : (
           <>
-            <path d="M20 50q8-4 12 0" stroke="#6B8262" strokeWidth="1" fill="var(--forest-0)" opacity="0.7"/>
-            <path d="M24 140q6-6 10-2" stroke="#6B8262" strokeWidth="1" fill="var(--forest-0)" opacity="0.5"/>
-            <path d="M22 300q8-2 10 4" stroke="#6B8262" strokeWidth="1" fill="var(--forest-0)" opacity="0.4"/>
+            <path
+              d="M20 50q8-4 12 0"
+              stroke="#6B8262"
+              strokeWidth="1"
+              fill="var(--forest-0)"
+              opacity="0.7"
+            />
+            <path
+              d="M24 140q6-6 10-2"
+              stroke="#6B8262"
+              strokeWidth="1"
+              fill="var(--forest-0)"
+              opacity="0.5"
+            />
+            <path
+              d="M22 300q8-2 10 4"
+              stroke="#6B8262"
+              strokeWidth="1"
+              fill="var(--forest-0)"
+              opacity="0.4"
+            />
           </>
         )}
       </svg>

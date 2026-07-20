@@ -12,13 +12,13 @@ The Spine is the canonical runtime substrate. Internal communication must not be
 
 ## 2. COMMUNICATION HIERARCHY
 
-| Priority | Mechanism | Use When |
-|----------|-----------|----------|
-| 1 | In-process function call | Logic lives in the same Worker/module |
-| 2 | Repository access | Reading/writing shared state (D1/KV/R2/DO) |
-| 3 | Service binding | Invoking another Worker that owns a distinct runtime capability |
-| 4 | Queue | Background or long-running work, retries, async propagation |
-| 5 | External HTTP | Browser ↔ Gateway, SaaS APIs, webhooks, public APIs only |
+| Priority | Mechanism                | Use When                                                        |
+| -------- | ------------------------ | --------------------------------------------------------------- |
+| 1        | In-process function call | Logic lives in the same Worker/module                           |
+| 2        | Repository access        | Reading/writing shared state (D1/KV/R2/DO)                      |
+| 3        | Service binding          | Invoking another Worker that owns a distinct runtime capability |
+| 4        | Queue                    | Background or long-running work, retries, async propagation     |
+| 5        | External HTTP            | Browser ↔ Gateway, SaaS APIs, webhooks, public APIs only        |
 
 Anti-pattern: chaining internal APIs through HTTP for operations that could use repositories or service bindings.
 
@@ -44,7 +44,9 @@ Spine / Memory / Intelligence / Governance
 ```
 
 ### 3.1 Capability Layer
+
 Capabilities are declarative contracts. They declare:
+
 - Input/output shapes
 - Required permissions/scopes
 - Policy requirements
@@ -55,7 +57,9 @@ Capabilities are declarative contracts. They declare:
 They do not implement execution logic.
 
 ### 3.2 Execution Layer
+
 Execution is the runtime. When a capability is invoked:
+
 1. Validate intent and inputs
 2. Load context
 3. Run governance gates
@@ -66,6 +70,7 @@ Execution is the runtime. When a capability is invoked:
 Execution commits canonical state first. Sync is independent.
 
 ### 3.3 Sync Layer
+
 Sync detects committed changes and propagates them to external/internal targets asynchronously. Failures in sync do not invalidate successful execution.
 
 ## 4. GOVERNANCE: TWO-GATE MODEL
@@ -105,6 +110,7 @@ Capability/Execution/Sync
 ```
 
 Rules:
+
 - UI components must not call raw databases
 - UI components must not bypass the Gateway for mutations
 - Projections must be swappable by changing the adapter, not the component

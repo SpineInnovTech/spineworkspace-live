@@ -9,13 +9,7 @@
  * the Gateway prepared in its active work context.
  */
 
-import { z } from "zod";
-import { createNangoClient, type NangoClient } from "./lib/nango-client";
 import {
-  BOOTSTRAP_WORKBENCH_RUNTIME_WIRING,
-  activateRuntimeBindings,
-  compileRuntimeWiring,
-  isActivatedRuntimeRoute,
   restrictBootstrapRuntimeWiring,
   resolveRuntimeBindings,
   selectActivatedRuntimeRoute,
@@ -24,12 +18,6 @@ import {
   type CompiledRuntimeWiring,
   type RuntimeProviderRegistryEntry,
 } from "./runtime-wiring";
-import {
-  appendAudit,
-  completeActionRun,
-  startActionRun,
-  type AuditMetadata,
-} from "./internal/capability-execution";
 
 export interface WorkbenchCapabilityEnv {
   DB?: D1Database;

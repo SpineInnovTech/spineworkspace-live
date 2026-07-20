@@ -190,10 +190,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         });
         console.log("[Onboarding] Spine schema initialized successfully via initializeSpine");
       } catch (err) {
-        console.warn(
-          "[Onboarding] Spine init deferred (non-fatal):",
-          err
-        );
+        console.warn("[Onboarding] Spine init deferred (non-fatal):", err);
       }
 
       setData((prev) => ({ ...prev, spineInitialized: true }));
@@ -357,7 +354,8 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             </div>
             <h2 className="text-2xl font-semibold text-foreground">Welcome to IntegrateWise</h2>
             <p className="text-muted-foreground max-w-md mx-auto">
-              Your workspace is ready. Install your first connector from the Marketplace to start bringing in data.
+              Your workspace is ready. Install your first connector from the Marketplace to start
+              bringing in data.
             </p>
             <div className="flex gap-3 justify-center">
               <a

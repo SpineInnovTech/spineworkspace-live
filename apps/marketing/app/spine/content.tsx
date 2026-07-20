@@ -97,9 +97,7 @@ export function SpineContent() {
   return (
     <>
       {/* Hero */}
-      <section
-        className="relative overflow-hidden pb-24 pt-40 bg-dark-section"
-      >
+      <section className="relative overflow-hidden pb-24 pt-40 bg-dark-section">
         <div className="mx-auto max-w-[800px] px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -116,8 +114,7 @@ export function SpineContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70, delay: 0.15 }}
             className="text-[48px] font-semibold leading-[1.1] tracking-[-0.05em] text-white sm:text-[64px]"
           >
-            The intelligence layer{" "}
-            <span className="text-primary">above your apps.</span>
+            The intelligence layer <span className="text-primary">above your apps.</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -125,7 +122,8 @@ export function SpineContent() {
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.35 }}
             className="mx-auto mt-8 max-w-2xl text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-white/55"
           >
-            A vendor-neutral layer unifying records, conversations, and AI outputs — every action waits for human approval.
+            A vendor-neutral layer unifying records, conversations, and AI outputs — every action
+            waits for human approval.
           </motion.p>
         </div>
       </section>
@@ -141,8 +139,7 @@ export function SpineContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              Three flows.{" "}
-              <span className="text-primary">One unified truth.</span>
+              Three flows. <span className="text-primary">One unified truth.</span>
             </h2>
             <p className="section-subheading mt-4">
               Truth, Context, and Session Summaries unified into one intelligence layer.
@@ -164,9 +161,7 @@ export function SpineContent() {
                 >
                   <Icon className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">
-                  {title}
-                </h3>
+                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">{title}</h3>
                 <p className="mt-2 text-[14px] font-medium leading-[1.6] text-muted-foreground">
                   {desc}
                 </p>
@@ -177,9 +172,7 @@ export function SpineContent() {
       </section>
 
       {/* HITL flow */}
-      <section
-        className="arvio-section dark-section bg-dark-section"
-      >
+      <section className="arvio-section dark-section bg-dark-section">
         <div className="mx-auto max-w-[1100px]">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -189,8 +182,7 @@ export function SpineContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="text-[40px] font-semibold tracking-[-0.05em] leading-[1.15] text-white sm:text-[48px]">
-              Human-in-the-loop is{" "}
-              <span className="text-primary">not a setting.</span>
+              Human-in-the-loop is <span className="text-primary">not a setting.</span>
             </h2>
             <p className="mt-4 text-[17px] font-medium leading-[1.5] text-white/55">
               The Govern Gate is built into the execution path. Nothing bypasses it.
@@ -210,9 +202,7 @@ export function SpineContent() {
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-white">
                     {i + 1}
                   </div>
-                  {i < hitlSteps.length - 1 && (
-                    <div className="mt-2 h-full w-px bg-white/10" />
-                  )}
+                  {i < hitlSteps.length - 1 && <div className="mt-2 h-full w-px bg-white/10" />}
                 </div>
                 <div className="pb-2">
                   <h3 className="text-[16px] font-semibold tracking-[-0.03em] text-white">
@@ -239,8 +229,7 @@ export function SpineContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              What makes the Spine{" "}
-              <span className="text-primary">different</span>
+              What makes the Spine <span className="text-primary">different</span>
             </h2>
           </motion.div>
           <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -259,9 +248,7 @@ export function SpineContent() {
                 >
                   <Icon className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">
-                  {title}
-                </h3>
+                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">{title}</h3>
                 <p className="mt-2 text-[14px] font-medium leading-[1.6] text-muted-foreground">
                   {desc}
                 </p>

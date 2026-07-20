@@ -27,7 +27,9 @@ function AnimatedCounter({ value, suffix = "" }: { value: number; suffix?: strin
   useEffect(() => {
     if (!ref.current) return;
     const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting && !started) setStarted(true); },
+      ([e]) => {
+        if (e.isIntersecting && !started) setStarted(true);
+      },
       { threshold: 0.3 }
     );
     obs.observe(ref.current);
@@ -49,7 +51,12 @@ function AnimatedCounter({ value, suffix = "" }: { value: number; suffix?: strin
     return () => cancelAnimationFrame(frame);
   }, [started, value]);
 
-  return <span ref={ref}>{count}{suffix}</span>;
+  return (
+    <span ref={ref}>
+      {count}
+      {suffix}
+    </span>
+  );
 }
 
 function seededRandom(seed: number) {
@@ -114,9 +121,18 @@ const layers = [
     title: "Your daily operating surface on top of the Spine",
     color: { bg: "rgba(45,212,191,0.12)", glow: "rgba(45,212,191,0.25)", text: "#2dd4bf" },
     items: [
-      { name: "Account 360s", desc: "Unified canonical record with activity, risk, and next steps." },
-      { name: "Task Queues & Workflows", desc: "Work from one screen instead of stitching together ten tools." },
-      { name: "Domain-Specific Views", desc: "Customer Success, RevOps, and BizOps share the same underlying reality." },
+      {
+        name: "Account 360s",
+        desc: "Unified canonical record with activity, risk, and next steps.",
+      },
+      {
+        name: "Task Queues & Workflows",
+        desc: "Work from one screen instead of stitching together ten tools.",
+      },
+      {
+        name: "Domain-Specific Views",
+        desc: "Customer Success, RevOps, and BizOps share the same underlying reality.",
+      },
     ],
   },
   {
@@ -125,9 +141,18 @@ const layers = [
     title: "Continuous detection engine bound to Spine events",
     color: { bg: "rgba(139,92,246,0.12)", glow: "rgba(139,92,246,0.25)", text: "#8b5cf6" },
     items: [
-      { name: "Cross-Stack Pattern Detection", desc: "Reads CRM, support, billing, email, and product — sees trends single-tool copilots miss." },
-      { name: "Scored Signals", desc: "Converts normalized streams into scored signals, ranked by impact." },
-      { name: "One Detection Layer", desc: "Instead of AI per app, one detection layer over your entire stack." },
+      {
+        name: "Cross-Stack Pattern Detection",
+        desc: "Reads CRM, support, billing, email, and product — sees trends single-tool copilots miss.",
+      },
+      {
+        name: "Scored Signals",
+        desc: "Converts normalized streams into scored signals, ranked by impact.",
+      },
+      {
+        name: "One Detection Layer",
+        desc: "Instead of AI per app, one detection layer over your entire stack.",
+      },
     ],
   },
   {
@@ -136,8 +161,14 @@ const layers = [
     title: "Your AI copilot attached to that detection layer",
     color: { bg: "rgba(251,191,36,0.12)", glow: "rgba(251,191,36,0.25)", text: "#fbbf24" },
     items: [
-      { name: "Evidence Assembly", desc: "Explains why a signal exists and proposes concrete actions." },
-      { name: "Spine-Grounded", desc: "Operates on the Spine's truth, not screen-scraped guesses." },
+      {
+        name: "Evidence Assembly",
+        desc: "Explains why a signal exists and proposes concrete actions.",
+      },
+      {
+        name: "Spine-Grounded",
+        desc: "Operates on the Spine's truth, not screen-scraped guesses.",
+      },
       { name: "Reasoning First", desc: "Always shows its reasoning before asking for approval." },
     ],
   },
@@ -147,9 +178,18 @@ const layers = [
     title: "The hard boundary between the Twin and execution",
     color: { bg: "rgba(239,68,68,0.08)", glow: "rgba(239,68,68,0.15)", text: "#f87171" },
     items: [
-      { name: "Evidence Links", desc: "Links back to Spine entities and raw events on every action." },
-      { name: "Confidence Scores", desc: "Tunable by team and signal type — you control the threshold." },
-      { name: "Impact Previews", desc: "See which records and tools will change before you approve." },
+      {
+        name: "Evidence Links",
+        desc: "Links back to Spine entities and raw events on every action.",
+      },
+      {
+        name: "Confidence Scores",
+        desc: "Tunable by team and signal type — you control the threshold.",
+      },
+      {
+        name: "Impact Previews",
+        desc: "See which records and tools will change before you approve.",
+      },
     ],
   },
 ];
@@ -183,8 +223,16 @@ export function ProductContent() {
       <section ref={heroRef} className="relative overflow-hidden" style={{ background: "#05070A" }}>
         <FloatingParticles count={25} />
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[15%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-30 blur-[140px]" style={{ background: "radial-gradient(circle, rgba(45,212,191,0.25), transparent 70%)" }} />
-          <div className="absolute right-[5%] top-[55%] h-[400px] w-[500px] rounded-full opacity-20 blur-[120px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[15%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-30 blur-[140px]"
+            style={{
+              background: "radial-gradient(circle, rgba(45,212,191,0.25), transparent 70%)",
+            }}
+          />
+          <div
+            className="absolute right-[5%] top-[55%] h-[400px] w-[500px] rounded-full opacity-20 blur-[120px]"
+            style={{ background: "radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%)" }}
+          />
         </div>
 
         <motion.div
@@ -212,10 +260,16 @@ export function ProductContent() {
             {...heroFade(0.4)}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/45"
           >
-            The Product layer is how your teams see, review, and act on the Spine&apos;s canonical truth. The Workspace, Cognitive Layer, Twin, and Approval Gate work together — the Spine cleans and unifies data; the Product turns that into a daily surface, an always-on detection engine, and a governed execution path that never bypasses human judgment.
+            The Product layer is how your teams see, review, and act on the Spine&apos;s canonical
+            truth. The Workspace, Cognitive Layer, Twin, and Approval Gate work together — the Spine
+            cleans and unifies data; the Product turns that into a daily surface, an always-on
+            detection engine, and a governed execution path that never bypasses human judgment.
           </motion.p>
 
-          <motion.div {...heroFade(0.52)} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <motion.div
+            {...heroFade(0.52)}
+            className="mt-9 flex flex-wrap items-center justify-center gap-3"
+          >
             <Link
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-[14px] font-semibold tracking-[-0.02em] text-white transition-opacity hover:opacity-90"
@@ -248,7 +302,8 @@ export function ProductContent() {
                 className="flex flex-col items-center justify-center gap-1.5 bg-white/[0.02] px-4 py-8"
               >
                 <span className="text-[32px] font-bold tracking-[-0.04em] text-white">
-                  {prefix || ""}<AnimatedCounter value={value} suffix={suffix} />
+                  {prefix || ""}
+                  <AnimatedCounter value={value} suffix={suffix} />
                 </span>
                 <span className="text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-white/40">
                   {label}
@@ -261,7 +316,10 @@ export function ProductContent() {
 
       <section ref={mockupRef} className="relative overflow-hidden py-24 bg-dark-section">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-[15%] top-[20%] h-[400px] w-[500px] rounded-full opacity-15 blur-[100px]" style={{ background: "radial-gradient(circle, rgba(45,212,191,0.3), transparent 70%)" }} />
+          <div
+            className="absolute left-[15%] top-[20%] h-[400px] w-[500px] rounded-full opacity-15 blur-[100px]"
+            style={{ background: "radial-gradient(circle, rgba(45,212,191,0.3), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div
@@ -271,13 +329,15 @@ export function ProductContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70 }}
             className="mx-auto mb-14 max-w-2xl text-center"
           >
-            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">How it works</p>
+            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
+              How it works
+            </p>
             <h2 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.04em] text-white sm:text-[44px]">
-              Connect. Detect. Propose.{" "}
-              <span className="text-primary">You approve.</span>
+              Connect. Detect. Propose. <span className="text-primary">You approve.</span>
             </h2>
             <p className="mt-4 text-[15px] font-medium leading-[1.6] text-white/50">
-              The Spine cleans data. The Cognitive Layer detects patterns. The Twin proposes actions. You decide what executes.
+              The Spine cleans data. The Cognitive Layer detects patterns. The Twin proposes
+              actions. You decide what executes.
             </p>
           </motion.div>
 
@@ -289,15 +349,49 @@ export function ProductContent() {
               <span className="h-3 w-3 rounded-full bg-red-400/40" />
               <span className="h-3 w-3 rounded-full bg-amber-400/40" />
               <span className="h-3 w-3 rounded-full bg-green-400/40" />
-              <span className="ml-3 text-[12px] font-semibold text-white/40">Account Command Center</span>
+              <span className="ml-3 text-[12px] font-semibold text-white/40">
+                Account Command Center
+              </span>
             </div>
 
             <div className="grid gap-px bg-white/[0.04] sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { num: "1", color: "#2dd4bf", label: "Connect", title: "Your tools stay where they are", desc: "CRM, billing, support, projects — connect once via OAuth.", tags: ["CRM", "Billing", "Support", "Projects"] },
-                { num: "2", color: "#8b5cf6", label: "Detect", title: "One detection layer over your stack", desc: "Cognitive Layer watches normalized streams and finds patterns.", alerts: null },
-                { num: "3", color: "#fbbf24", label: "Propose", title: "Twin assembles evidence", desc: "Explains why, proposes what to do, shows its reasoning.", draft: true },
-                { num: "4", color: "#2dd4bf", label: "Approve", title: "Nothing happens without you", desc: "", alerts: [{ label: "Evidence linked to Spine entities", severity: "High" }, { label: "Confidence score: 87", severity: "Critical" }, { label: "Impact preview ready", severity: "High" }] },
+                {
+                  num: "1",
+                  color: "#2dd4bf",
+                  label: "Connect",
+                  title: "Your tools stay where they are",
+                  desc: "CRM, billing, support, projects — connect once via OAuth.",
+                  tags: ["CRM", "Billing", "Support", "Projects"],
+                },
+                {
+                  num: "2",
+                  color: "#8b5cf6",
+                  label: "Detect",
+                  title: "One detection layer over your stack",
+                  desc: "Cognitive Layer watches normalized streams and finds patterns.",
+                  alerts: null,
+                },
+                {
+                  num: "3",
+                  color: "#fbbf24",
+                  label: "Propose",
+                  title: "Twin assembles evidence",
+                  desc: "Explains why, proposes what to do, shows its reasoning.",
+                  draft: true,
+                },
+                {
+                  num: "4",
+                  color: "#2dd4bf",
+                  label: "Approve",
+                  title: "Nothing happens without you",
+                  desc: "",
+                  alerts: [
+                    { label: "Evidence linked to Spine entities", severity: "High" },
+                    { label: "Confidence score: 87", severity: "Critical" },
+                    { label: "Impact preview ready", severity: "High" },
+                  ],
+                },
               ].map((step, i) => (
                 <motion.div
                   key={i}
@@ -307,37 +401,73 @@ export function ProductContent() {
                   transition={{ delay: i * 0.15, type: "spring", damping: 18, stiffness: 70 }}
                   className="flex flex-col gap-3 bg-white/[0.02] p-6"
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: `${step.color}15` }}>
-                    <span className="text-[13px] font-bold" style={{ color: step.color }}>{step.num}</span>
+                  <div
+                    className="flex h-9 w-9 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: `${step.color}15` }}
+                  >
+                    <span className="text-[13px] font-bold" style={{ color: step.color }}>
+                      {step.num}
+                    </span>
                   </div>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-white/40">{step.label}</p>
-                  <p className="text-[14px] font-semibold tracking-[-0.02em] text-white">{step.title}</p>
-                  {step.desc && <p className="text-[13px] font-medium leading-[1.6] text-white/45">{step.desc}</p>}
+                  <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-white/40">
+                    {step.label}
+                  </p>
+                  <p className="text-[14px] font-semibold tracking-[-0.02em] text-white">
+                    {step.title}
+                  </p>
+                  {step.desc && (
+                    <p className="text-[13px] font-medium leading-[1.6] text-white/45">
+                      {step.desc}
+                    </p>
+                  )}
                   {step.tags && (
                     <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
                       {step.tags.map((tag) => (
-                        <span key={tag} className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-white/40">{tag}</span>
+                        <span
+                          key={tag}
+                          className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-white/40"
+                        >
+                          {tag}
+                        </span>
                       ))}
                     </div>
                   )}
                   {step.alerts && (
                     <div className="mt-1 space-y-2">
                       {step.alerts.map(({ label, severity }) => (
-                        <div key={label} className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2">
+                        <div
+                          key={label}
+                          className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2"
+                        >
                           <span className="text-[12px] font-medium text-white/60">{label}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${severity === "Critical" ? "bg-red-500/15 text-red-400" : "bg-amber-500/15 text-amber-400"}`}>{severity}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${severity === "Critical" ? "bg-red-500/15 text-red-400" : "bg-amber-500/15 text-amber-400"}`}
+                          >
+                            {severity}
+                          </span>
                         </div>
                       ))}
                     </div>
                   )}
                   {step.draft && (
                     <div className="mt-1 rounded-xl border border-primary/20 bg-primary/[0.06] p-4">
-                      <p className="text-[12px] font-semibold text-primary mb-1">Twin Proposed Action</p>
-                      <p className="text-[12px] font-medium leading-[1.6] text-white/45">&quot;Escalate FinanceFlow — usage dropped 30%, champion left, renewal in 45 days. Recommend exec-level outreach.&quot;</p>
+                      <p className="text-[12px] font-semibold text-primary mb-1">
+                        Twin Proposed Action
+                      </p>
+                      <p className="text-[12px] font-medium leading-[1.6] text-white/45">
+                        &quot;Escalate FinanceFlow — usage dropped 30%, champion left, renewal in 45
+                        days. Recommend exec-level outreach.&quot;
+                      </p>
                       <div className="mt-3 flex gap-2">
-                        <span className="rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-white">Approve</span>
-                        <span className="rounded-lg border border-white/[0.1] px-3 py-1.5 text-[11px] font-bold text-white/40">Edit</span>
-                        <span className="rounded-lg border border-white/[0.1] px-3 py-1.5 text-[11px] font-bold text-white/40">Reject</span>
+                        <span className="rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-white">
+                          Approve
+                        </span>
+                        <span className="rounded-lg border border-white/[0.1] px-3 py-1.5 text-[11px] font-bold text-white/40">
+                          Edit
+                        </span>
+                        <span className="rounded-lg border border-white/[0.1] px-3 py-1.5 text-[11px] font-bold text-white/40">
+                          Reject
+                        </span>
                       </div>
                     </div>
                   )}
@@ -350,7 +480,10 @@ export function ProductContent() {
 
       <section className="relative overflow-hidden py-28 bg-dark-section border-t border-white/[0.06]">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[30%] h-[500px] w-[700px] -translate-x-1/2 rounded-full opacity-10 blur-[140px]" style={{ background: "radial-gradient(circle, rgba(52,211,153,0.3), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[30%] h-[500px] w-[700px] -translate-x-1/2 rounded-full opacity-10 blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(52,211,153,0.3), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div
@@ -360,13 +493,15 @@ export function ProductContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70 }}
             className="mx-auto mb-14 max-w-2xl text-center"
           >
-            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Live preview</p>
+            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
+              Live preview
+            </p>
             <h2 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.04em] text-white sm:text-[44px]">
-              Watch the Workspace{" "}
-              <span className="text-primary">in action.</span>
+              Watch the Workspace <span className="text-primary">in action.</span>
             </h2>
             <p className="mt-4 text-[15px] font-medium leading-[1.6] text-white/50">
-              Open one canonical record with activity, risk, and next steps already organized. No swiveling between Salesforce, Zendesk, Stripe, and Slack.
+              Open one canonical record with activity, risk, and next steps already organized. No
+              swiveling between Salesforce, Zendesk, Stripe, and Slack.
             </p>
           </motion.div>
 
@@ -385,7 +520,10 @@ export function ProductContent() {
       <section className="relative overflow-hidden py-28 bg-dark-section">
         <FloatingParticles count={15} />
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute right-[20%] top-[40%] h-[500px] w-[600px] rounded-full opacity-15 blur-[120px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%)" }} />
+          <div
+            className="absolute right-[20%] top-[40%] h-[500px] w-[600px] rounded-full opacity-15 blur-[120px]"
+            style={{ background: "radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div
@@ -395,10 +533,11 @@ export function ProductContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70 }}
             className="mx-auto mb-16 max-w-2xl text-center"
           >
-            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Four components</p>
+            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
+              Four components
+            </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[52px]">
-              Workspace. Cognitive Layer. Twin.{" "}
-              <span className="text-primary">Approval Gate.</span>
+              Workspace. Cognitive Layer. Twin. <span className="text-primary">Approval Gate.</span>
             </h2>
           </motion.div>
 
@@ -420,8 +559,12 @@ export function ProductContent() {
                     <Icon className="h-5 w-5" style={{ color: color.text }} />
                   </div>
                   <div>
-                    <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-white/40">{tag}</span>
-                    <h3 className="text-[17px] font-semibold tracking-[-0.03em] text-white">{title}</h3>
+                    <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-white/40">
+                      {tag}
+                    </span>
+                    <h3 className="text-[17px] font-semibold tracking-[-0.03em] text-white">
+                      {title}
+                    </h3>
                   </div>
                 </div>
                 <motion.div
@@ -437,7 +580,9 @@ export function ProductContent() {
                       variants={fadeUp}
                       className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-5 transition-colors hover:border-white/[0.12]"
                     >
-                      <div className="text-[14px] font-semibold tracking-[-0.02em] text-white mb-2">{name}</div>
+                      <div className="text-[14px] font-semibold tracking-[-0.02em] text-white mb-2">
+                        {name}
+                      </div>
                       <p className="text-[13px] font-medium leading-[1.65] text-white/45">{desc}</p>
                     </motion.div>
                   ))}
@@ -457,19 +602,29 @@ export function ProductContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70 }}
           >
             <Coins className="mx-auto mb-4 h-7 w-7 text-primary" />
-            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">Pricing</p>
+            <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
+              Pricing
+            </p>
             <h2 className="text-[32px] font-semibold leading-[1.15] tracking-[-0.04em] text-white">
-              Value per connected truth,{" "}
-              <span className="text-primary">not seat sprawl.</span>
+              Value per connected truth, <span className="text-primary">not seat sprawl.</span>
             </h2>
             <p className="mt-4 text-[15px] font-medium leading-[1.6] text-white/40">
-              Plans scale with entity volume and connected tools. Start by wiring a few high-leverage systems into the Spine and expand coverage over time. The same Product stack stays consistent as you grow from a single team pilot to organization-wide rollout.
+              Plans scale with entity volume and connected tools. Start by wiring a few
+              high-leverage systems into the Spine and expand coverage over time. The same Product
+              stack stays consistent as you grow from a single team pilot to organization-wide
+              rollout.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/pricing" className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-[13px] font-semibold text-white hover:opacity-90 transition-opacity">
+              <Link
+                href="/pricing"
+                className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-[13px] font-semibold text-white hover:opacity-90 transition-opacity"
+              >
                 View pricing →
               </Link>
-              <Link href="https://app.integratewise.ai/app?signup=1" className="inline-flex h-10 items-center rounded-full border border-white/15 px-5 text-[13px] font-semibold text-white/60 hover:border-white/30 hover:text-white transition-colors">
+              <Link
+                href="https://app.integratewise.ai/app?signup=1"
+                className="inline-flex h-10 items-center rounded-full border border-white/15 px-5 text-[13px] font-semibold text-white/60 hover:border-white/30 hover:text-white transition-colors"
+              >
                 Get started →
               </Link>
             </div>

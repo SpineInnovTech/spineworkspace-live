@@ -17,15 +17,21 @@ const painItems = [
   {
     tag: "Scattered signals",
     title: "Critical signals buried across 8–15 apps.",
-    description: "Usage drops in one tool, support spikes in another, billing flags in a third. No single system sees the full picture.",
+    description:
+      "Usage drops in one tool, support spikes in another, billing flags in a third. No single system sees the full picture.",
     icon: AlertTriangle,
     color: "#ef4444",
-    features: ["Cross-app signal detection", "Entity-level correlation", "Real-time anomaly surfacing"],
+    features: [
+      "Cross-app signal detection",
+      "Entity-level correlation",
+      "Real-time anomaly surfacing",
+    ],
   },
   {
     tag: "Blind AI",
     title: "Copilots reason on one app at a time.",
-    description: "Each AI assistant sees only its own silo. None can cross-reference billing against usage against support history.",
+    description:
+      "Each AI assistant sees only its own silo. None can cross-reference billing against usage against support history.",
     icon: Eye,
     color: "#f59e0b",
     features: ["Multi-system context", "Evidence-backed reasoning", "Full entity awareness"],
@@ -33,7 +39,8 @@ const painItems = [
   {
     tag: "Zero governance",
     title: "Automations run without approval.",
-    description: "Records change overnight. Nobody approved it. The audit trail shows nothing. Trust erodes silently.",
+    description:
+      "Records change overnight. Nobody approved it. The audit trail shows nothing. Trust erodes silently.",
     icon: ShieldAlert,
     color: "#8b5cf6",
     features: ["Non-bypassable approval gate", "Full audit trails", "Evidence-first execution"],
@@ -41,7 +48,8 @@ const painItems = [
   {
     tag: "Disconnected teams",
     title: "Every team builds their own workaround.",
-    description: "CS has one dashboard, sales has another, finance has a spreadsheet. Three versions of the same customer.",
+    description:
+      "CS has one dashboard, sales has another, finance has a spreadsheet. Three versions of the same customer.",
     icon: Unplug,
     color: "#3b82f6",
     features: ["One canonical record", "Role-based views", "Shared context layer"],

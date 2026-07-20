@@ -1099,7 +1099,11 @@ export function getPersonalNavigation(): NavSection[] {
     .map((section) => ({
       ...section,
       items: section.items.filter(
-        (item) => !PLATFORM_MODULES_REGISTRY.some((pm) => pm.id === item.id || (pm.id === "spine-explorer" && item.id === "network-graphs"))
+        (item) =>
+          !PLATFORM_MODULES_REGISTRY.some(
+            (pm) =>
+              pm.id === item.id || (pm.id === "spine-explorer" && item.id === "network-graphs")
+          )
       ),
     }))
     .filter((section) => section.items.length > 0);
@@ -1130,7 +1134,11 @@ export function getWorkNavigation(domain: Domain, fullLayers = false): NavSectio
     .map((section) => ({
       ...section,
       items: section.items.filter(
-        (item) => !PLATFORM_MODULES_REGISTRY.some((pm) => pm.id === item.id || (pm.id === "spine-explorer" && item.id === "network-graphs"))
+        (item) =>
+          !PLATFORM_MODULES_REGISTRY.some(
+            (pm) =>
+              pm.id === item.id || (pm.id === "spine-explorer" && item.id === "network-graphs")
+          )
       ),
     }))
     .filter((section) => section.items.length > 0);
@@ -1143,7 +1151,9 @@ export function getWorkNavigation(domain: Domain, fullLayers = false): NavSectio
   }));
 
   if (fullLayers) {
-    platformItems.splice(2, 0,
+    platformItems.splice(
+      2,
+      0,
       { id: "operations", label: "Operations", icon: "GitBranch", path: "/work/operations" },
       { id: "execution", label: "Execution", icon: "Zap", path: "/work/execution" }
     );

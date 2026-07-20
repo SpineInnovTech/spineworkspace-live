@@ -108,9 +108,7 @@ function ConnectVisual() {
             className="brightness-0 invert"
           />
         </div>
-        <span className="text-[11px] font-semibold text-muted-foreground">
-          IntegrateWise
-        </span>
+        <span className="text-[11px] font-semibold text-muted-foreground">IntegrateWise</span>
       </div>
 
       {/* Right column */}
@@ -122,14 +120,58 @@ function ConnectVisual() {
       </div>
 
       {/* Animated beams */}
-      <ToolBeam containerRef={containerRef} nodeRef={leftRef0} centerRef={centerRef} curvature={20} />
-      <ToolBeam containerRef={containerRef} nodeRef={leftRef1} centerRef={centerRef} curvature={-20} />
-      <ToolBeam containerRef={containerRef} nodeRef={leftRef2} centerRef={centerRef} curvature={20} />
-      <ToolBeam containerRef={containerRef} nodeRef={leftRef3} centerRef={centerRef} curvature={-20} />
-      <ToolBeam containerRef={containerRef} nodeRef={rightRef0} centerRef={centerRef} curvature={-20} reverse />
-      <ToolBeam containerRef={containerRef} nodeRef={rightRef1} centerRef={centerRef} curvature={20} reverse />
-      <ToolBeam containerRef={containerRef} nodeRef={rightRef2} centerRef={centerRef} curvature={-20} reverse />
-      <ToolBeam containerRef={containerRef} nodeRef={rightRef3} centerRef={centerRef} curvature={20} reverse />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef0}
+        centerRef={centerRef}
+        curvature={20}
+      />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef1}
+        centerRef={centerRef}
+        curvature={-20}
+      />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef2}
+        centerRef={centerRef}
+        curvature={20}
+      />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef3}
+        centerRef={centerRef}
+        curvature={-20}
+      />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef0}
+        centerRef={centerRef}
+        curvature={-20}
+        reverse
+      />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef1}
+        centerRef={centerRef}
+        curvature={20}
+        reverse
+      />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef2}
+        centerRef={centerRef}
+        curvature={-20}
+        reverse
+      />
+      <ToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef3}
+        centerRef={centerRef}
+        curvature={20}
+        reverse
+      />
     </div>
   );
 }
@@ -161,9 +203,7 @@ function NormalizeVisual() {
             className="brightness-0 invert"
           />
         </div>
-        <span className="text-[11px] font-semibold text-muted-foreground">
-          Cleaning data
-        </span>
+        <span className="text-[11px] font-semibold text-muted-foreground">Cleaning data</span>
       </div>
       <OrbitingCircles radius={130} duration={25} iconSize={36} path>
         {icons.map((icon) => (
@@ -194,12 +234,8 @@ function Entity360Visual() {
             <span className="text-[14px] font-bold text-white">A</span>
           </div>
           <div>
-            <div className="text-[15px] font-semibold tracking-[-0.02em]">
-              Acme Corp
-            </div>
-            <div className="text-[12px] font-medium text-muted-foreground">
-              Enterprise Account
-            </div>
+            <div className="text-[15px] font-semibold tracking-[-0.02em]">Acme Corp</div>
+            <div className="text-[12px] font-medium text-muted-foreground">Enterprise Account</div>
           </div>
           <div className="ml-auto rounded-full bg-emerald-50 px-2.5 py-0.5 text-[12px] font-semibold text-emerald-600">
             Healthy
@@ -212,14 +248,10 @@ function Entity360Visual() {
             { label: "Tickets", value: "3", color: "text-amber-600" },
           ].map((s) => (
             <div key={s.label} className="rounded-xl bg-muted p-3 text-center">
-              <div
-                className={`text-[22px] font-semibold tracking-[-0.03em] ${s.color}`}
-              >
+              <div className={`text-[22px] font-semibold tracking-[-0.03em] ${s.color}`}>
                 {s.value}
               </div>
-              <div className="text-[11px] font-medium text-muted-foreground">
-                {s.label}
-              </div>
+              <div className="text-[11px] font-medium text-muted-foreground">{s.label}</div>
             </div>
           ))}
         </div>
@@ -248,14 +280,9 @@ function Entity360Visual() {
               />
               <div className="flex-1">
                 <span className="text-[12px] font-semibold">{e.system}</span>
-                <span className="text-[12px] text-muted-foreground">
-                  {" "}
-                  — {e.event}
-                </span>
+                <span className="text-[12px] text-muted-foreground"> — {e.event}</span>
               </div>
-              <span className="text-[11px] text-muted-foreground">
-                {e.time}
-              </span>
+              <span className="text-[11px] text-muted-foreground">{e.time}</span>
             </div>
           ))}
         </div>
@@ -297,15 +324,7 @@ const approvalItems = [
   },
 ];
 
-function ApprovalItem({
-  title,
-  status,
-  type,
-}: {
-  title: string;
-  status: string;
-  type: string;
-}) {
+function ApprovalItem({ title, status, type }: { title: string; status: string; type: string }) {
   return (
     <div
       className="flex items-start gap-3 rounded-xl border border-border/50 bg-white px-4 py-3"
@@ -322,21 +341,11 @@ function ApprovalItem({
                 : "var(--gradient-primary-icon)",
         }}
       >
-        {type === "action"
-          ? "AI"
-          : type === "alert"
-            ? "!!"
-            : type === "signal"
-              ? "S"
-              : "U"}
+        {type === "action" ? "AI" : type === "alert" ? "!!" : type === "signal" ? "S" : "U"}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-semibold tracking-[-0.02em]">
-          {title}
-        </div>
-        <div className="text-[11px] font-medium text-muted-foreground">
-          {status}
-        </div>
+        <div className="truncate text-[13px] font-semibold tracking-[-0.02em]">{title}</div>
+        <div className="text-[11px] font-medium text-muted-foreground">{status}</div>
       </div>
     </div>
   );
@@ -397,7 +406,9 @@ const sectionHeading = (
   >
     <h2 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.04em] text-white sm:text-[44px]">
       How it{" "}
-      <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-300">actually works</span>
+      <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-300">
+        actually works
+      </span>
     </h2>
     <p className="mt-4 text-[16px] font-medium leading-[1.6] text-white/50">
       Four steps. One workspace. You stay in control.

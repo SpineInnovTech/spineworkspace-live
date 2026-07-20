@@ -80,13 +80,12 @@ const Workbenches = () => {
           ))}
         </div>
 
-        <div
-          className="reveal mt-32 row"
-          style={{ justifyContent: "center" }}
-        >
+        <div className="reveal mt-32 row" style={{ justifyContent: "center" }}>
           <a className="btn btn-outline" href="#">
             Explore All Workbenches
-            <svg className="btn-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            <svg className="btn-arrow" viewBox="0 0 16 16">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
           </a>
         </div>
       </div>

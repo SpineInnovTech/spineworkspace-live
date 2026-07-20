@@ -58,7 +58,11 @@ describe("tasks.metrics", () => {
       }),
     } as any;
 
-    const result = await handler(store, { taskId: "t1" }, { tenantId: "tenant-1", userId: "user-1" });
+    const result = await handler(
+      store,
+      { taskId: "t1" },
+      { tenantId: "tenant-1", userId: "user-1" }
+    );
     expect((result as any).success).toBe(true);
     const data = (result as any).data;
     expect(data.totalRuns).toBe(10);

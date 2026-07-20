@@ -55,6 +55,7 @@ AI stays in the background until it is valuable.
 ```
 
 Rules:
+
 - Sidebar shows **real control surfaces**, never architecture labels.
 - `Twin` is not a sidebar destination. It is a **capability** inside the Workbench.
 - Content area changes with the active module. Capability bar stays contextual.
@@ -63,14 +64,14 @@ Rules:
 
 ### 2.2 User mental model
 
-| The user thinks... | The platform does... |
-|--------------------|----------------------|
-| Where is everything for this account? | One Account view, all connected context |
-| How do I contact this person? | `Call` / `Email` / `Message` in capability bar |
-| What is happening right now? | Signals + timeline via Continuity |
-| Can I delegate this? | `Assign your Twin` via OODA grammar |
-| Is this safe to execute? | `Approve Twin’s Action` via Governance |
-| Who do I become here? | Role projection changes modules/capabilities |
+| The user thinks...                    | The platform does...                           |
+| ------------------------------------- | ---------------------------------------------- |
+| Where is everything for this account? | One Account view, all connected context        |
+| How do I contact this person?         | `Call` / `Email` / `Message` in capability bar |
+| What is happening right now?          | Signals + timeline via Continuity              |
+| Can I delegate this?                  | `Assign your Twin` via OODA grammar            |
+| Is this safe to execute?              | `Approve Twin’s Action` via Governance         |
+| Who do I become here?                 | Role projection changes modules/capabilities   |
 
 ---
 
@@ -81,6 +82,7 @@ Rules:
 Default landing inside `/app`.
 
 Shows:
+
 - Active work summary for the selected role
 - Entities needing attention
 - Signals from Continuity
@@ -91,6 +93,7 @@ No duplicate navigation. Home is a dashboard, not a menu.
 ### 3.2 Work modules
 
 Department-specific operational views:
+
 - Accounts
 - Contacts
 - Deals / Opportunities
@@ -122,6 +125,7 @@ Operational bar
 ### 3.3 Self modules
 
 Personal workspace:
+
 - Tasks
 - Calendar
 - Notes
@@ -133,6 +137,7 @@ These are personal projections of the same Spine data. Not a separate product.
 ### 3.4 Platform modules
 
 Real control surfaces, always available:
+
 - **Activation Hub** — finish onboarding, enable intelligence
 - **Integration Manager** — connect providers, manage auth/sync
 - **Configuration Manager** — tenant schema, depth matrix, policies
@@ -151,18 +156,18 @@ Only the available verbs change by entity type and connected providers.
 
 ### 4.1 Universal verbs
 
-| Verb | Meaning | Provider targets |
-|------|---------|------------------|
-| **View** | Open canonical entity | CRM, GitHub, Notion, Jira |
-| **Open** | Open in native app | Salesforce, HubSpot, Linear |
-| **Create** | Create linked record | Any connected provider |
-| **Message** | Send message | Slack, Teams, Gmail, Outlook |
-| **Call** | Place call / open dialer | Zoom, Teams, Airwatch |
-| **Email** | Compose email | Gmail, Outlook |
-| **Schedule** | Create meeting | Calendar, Calendly, Zoom |
-| **Share** | Share record / link | Any provider with share action |
-| **Assign** | Delegate via Twin | Twin runtime |
-| **Approve** | Execute approved action | Governance + Hermes |
+| Verb         | Meaning                  | Provider targets               |
+| ------------ | ------------------------ | ------------------------------ |
+| **View**     | Open canonical entity    | CRM, GitHub, Notion, Jira      |
+| **Open**     | Open in native app       | Salesforce, HubSpot, Linear    |
+| **Create**   | Create linked record     | Any connected provider         |
+| **Message**  | Send message             | Slack, Teams, Gmail, Outlook   |
+| **Call**     | Place call / open dialer | Zoom, Teams, Airwatch          |
+| **Email**    | Compose email            | Gmail, Outlook                 |
+| **Schedule** | Create meeting           | Calendar, Calendly, Zoom       |
+| **Share**    | Share record / link      | Any provider with share action |
+| **Assign**   | Delegate via Twin        | Twin runtime                   |
+| **Approve**  | Execute approved action  | Governance + Hermes            |
 
 ### 4.2 Rules
 
@@ -176,12 +181,14 @@ Only the available verbs change by entity type and connected providers.
 ## 5. Twin placement
 
 Twin is **not**:
+
 - a left sidebar icon
 - a right panel
 - a chat widget
 - a button in the capability bar
 
 Twin is:
+
 - ambient signal in the header when there is material output
 - contextual suggestion inside the capability bar when user is stuck
 - surfaced via `Ask your Twin` / `Assign your Twin` buttons

@@ -76,9 +76,7 @@ export function ComparisonSection({
           <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[52px]">
             {heading}
           </h2>
-          <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/40">
-            {subheading}
-          </p>
+          <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/40">{subheading}</p>
         </motion.div>
 
         <motion.div
@@ -116,9 +114,7 @@ export function ComparisonSection({
                 i % 2 === 0 ? "bg-white/[0.015]" : "bg-transparent"
               } ${i < rows.length - 1 ? "border-b border-white/[0.04]" : ""}`}
             >
-              <span className="text-[14px] font-medium text-white/60 pr-4">
-                {row.feature}
-              </span>
+              <span className="text-[14px] font-medium text-white/60 pr-4">{row.feature}</span>
               <div className="flex w-[100px] justify-center">
                 <CellValue value={row.us} />
               </div>

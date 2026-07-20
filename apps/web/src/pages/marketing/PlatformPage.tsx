@@ -25,7 +25,10 @@ export default function PlatformPage() {
           </div>
 
           <div className="mt-12">
-            <a href="https://app.integratewise.ai/signup" className="inline-flex items-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+            <a
+              href="https://app.integratewise.ai/signup"
+              className="inline-flex items-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+            >
               {platformContent.ctaPrimary.label}
             </a>
           </div>

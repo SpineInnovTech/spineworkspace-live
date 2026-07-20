@@ -21,7 +21,10 @@ export default function PricingPage() {
                 <h3 className="text-lg font-semibold">{plan.name}</h3>
                 <p className="mt-1 text-2xl font-bold">{plan.price}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
-                <a href={plan.href} className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                <a
+                  href={plan.href}
+                  className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                >
                   {plan.cta}
                 </a>
               </div>

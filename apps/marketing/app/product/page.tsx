@@ -12,8 +12,7 @@ import { SoftwareApplicationJsonLd, BreadcrumbJsonLd } from "@/components/struct
 
 export const metadata: Metadata = {
   title: "Product | IntegrateWise",
-  description:
-    "One workspace. AI surfaces what matters. You approve what happens.",
+  description: "One workspace. AI surfaces what matters. You approve what happens.",
   alternates: { canonical: "/product" },
   openGraph: {
     title: "Product | IntegrateWise",
@@ -26,10 +25,12 @@ export default function ProductPage() {
   return (
     <div className="min-h-screen bg-dark-section">
       <SoftwareApplicationJsonLd />
-      <BreadcrumbJsonLd items={[
-        { name: "Home", url: "https://integratewise.ai" },
-        { name: "Product", url: "https://integratewise.ai/product" },
-      ]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Product", url: "https://integratewise.ai/product" },
+        ]}
+      />
       <Header />
       <main id="main">
         <ProductContent />

@@ -23,7 +23,13 @@ export interface CapabilityQueryLike {
 }
 
 export interface CapabilityResolutionLike {
-  declaration: { name: string; version?: string; plane?: string; crossTenant?: boolean; machineClient?: boolean };
+  declaration: {
+    name: string;
+    version?: string;
+    plane?: string;
+    crossTenant?: boolean;
+    machineClient?: boolean;
+  };
   service: { id?: string; description?: string };
   targetBinding: string;
 }
@@ -94,10 +100,7 @@ export class AISDKRuntime {
 
     try {
       const result = await this.provider(modelId).generateText({
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...request.messages,
-        ],
+        messages: [{ role: "system", content: systemPrompt }, ...request.messages],
       });
 
       return {
@@ -125,7 +128,9 @@ export class AISDKRuntime {
   private newCorrelationId(parent?: string): string {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     this.correlationCounter += 1;
-    return parent ? `${parent}:${stamp}:${this.correlationCounter}` : `${stamp}:${this.correlationCounter}`;
+    return parent
+      ? `${parent}:${stamp}:${this.correlationCounter}`
+      : `${stamp}:${this.correlationCounter}`;
   }
 
   private buildContinuitySystemPrompt(request: RuntimeInvocationRequest): string {

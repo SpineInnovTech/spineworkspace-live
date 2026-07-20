@@ -86,10 +86,20 @@ export interface WorkbenchCapability {
   id: CoreCapabilityId;
   label: string;
   description: string;
-  category: "communication" | "crm" | "ticketing" | "knowledge" | "development" | "meetings" | "analytics";
+  category:
+    | "communication"
+    | "crm"
+    | "ticketing"
+    | "knowledge"
+    | "development"
+    | "meetings"
+    | "analytics";
   requiredSystems: ConnectedSystem[];
   available: (context: CapabilityContext) => boolean;
-  execute: (context: CapabilityContext, params?: Record<string, unknown>) => Promise<CapabilityResult>;
+  execute: (
+    context: CapabilityContext,
+    params?: Record<string, unknown>
+  ) => Promise<CapabilityResult>;
   shortcut?: string;
   order: number;
 }
@@ -98,7 +108,11 @@ export interface WorkbenchCapability {
 export interface CapabilityProvider {
   capabilities: CoreCapabilityId[];
   isReady: (context: CapabilityContext) => boolean;
-  execute: (capabilityId: CoreCapabilityId, context: CapabilityContext, params?: Record<string, unknown>) => Promise<CapabilityResult>;
+  execute: (
+    capabilityId: CoreCapabilityId,
+    context: CapabilityContext,
+    params?: Record<string, unknown>
+  ) => Promise<CapabilityResult>;
   getDeepLink?: (capabilityId: CoreCapabilityId, context: CapabilityContext) => string | null;
 }
 
@@ -108,5 +122,9 @@ export interface CapabilityRegistry {
   unregister(capabilityId: CoreCapabilityId): void;
   getProvider(capabilityId: CoreCapabilityId): CapabilityProvider | undefined;
   getAvailableCapabilities(context: CapabilityContext): WorkbenchCapability[];
-  execute(capabilityId: CoreCapabilityId, context: CapabilityContext, params?: Record<string, unknown>): Promise<CapabilityResult>;
+  execute(
+    capabilityId: CoreCapabilityId,
+    context: CapabilityContext,
+    params?: Record<string, unknown>
+  ): Promise<CapabilityResult>;
 }

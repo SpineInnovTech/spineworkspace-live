@@ -1,27 +1,25 @@
-"use client"
+"use client";
 
-import dynamic from "next/dynamic"
+import dynamic from "next/dynamic";
 
 const HomeSectionsDynamic = dynamic(
-  () =>
-    import("@/components/home-sections").then((m) => m.HomeSections),
+  () => import("@/components/home-sections").then((m) => m.HomeSections),
   {
     loading: () => <div style={{ minHeight: "100vh" }} />,
   }
-)
+);
 
 const HomeBottomSectionsDynamic = dynamic(
-  () =>
-    import("@/components/home-sections").then((m) => m.HomeBottomSections),
+  () => import("@/components/home-sections").then((m) => m.HomeBottomSections),
   {
     loading: () => <div style={{ minHeight: "100vh" }} />,
   }
-)
+);
 
 export function HomeSections() {
-  return <HomeSectionsDynamic />
+  return <HomeSectionsDynamic />;
 }
 
 export function HomeBottomSections() {
-  return <HomeBottomSectionsDynamic />
+  return <HomeBottomSectionsDynamic />;
 }

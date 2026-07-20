@@ -107,8 +107,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "license-utilization-report",
     name: "License Utilization Report",
     category: "automation",
-    description:
-      "Report seat utilization vs purchased license counts for all customers",
+    description: "Report seat utilization vs purchased license counts for all customers",
     icon: "🪑",
     triggerType: "cron",
     schedule: "0 7 * * 1",
@@ -181,8 +180,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "watch-cloudflare-deployment",
     name: "Watch Cloudflare Deployments",
     category: "watch",
-    description:
-      "Trigger post-deployment health verification when a Cloudflare Worker is updated",
+    description: "Trigger post-deployment health verification when a Cloudflare Worker is updated",
     icon: "🟢",
     triggerType: "event",
     schedule: null,
@@ -532,8 +530,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "oauth-validation",
     name: "OAuth Validation",
     category: "integration",
-    description:
-      "Verify all OAuth connections still have valid tokens and refresh if needed",
+    description: "Verify all OAuth connections still have valid tokens and refresh if needed",
     icon: "🔐",
     triggerType: "cron",
     schedule: "0 */2 * * *",
@@ -586,8 +583,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "cloudflare-health",
     name: "Cloudflare Health Verification",
     category: "infrastructure",
-    description:
-      "Verify all Workers, D1, KV, and Queue services are healthy after deployments",
+    description: "Verify all Workers, D1, KV, and Queue services are healthy after deployments",
     icon: "☁️",
     triggerType: "cron",
     schedule: "*/15 * * * *",
@@ -689,8 +685,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "secret-rotation-check",
     name: "Secret Rotation Check",
     category: "infrastructure",
-    description:
-      "Scan secrets nearing rotation age and trigger rotation workflows",
+    description: "Scan secrets nearing rotation age and trigger rotation workflows",
     icon: "🔄",
     triggerType: "cron",
     schedule: "0 5 * * *",
@@ -726,8 +721,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "approval-reminders",
     name: "Approval Reminders",
     category: "governance",
-    description:
-      "Escalate unapproved items pending HITL review for over 24 hours",
+    description: "Escalate unapproved items pending HITL review for over 24 hours",
     icon: "✋",
     triggerType: "cron",
     schedule: "0 9 * * *",
@@ -763,8 +757,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "token-expiry-check",
     name: "Token Expiry Check",
     category: "security",
-    description:
-      "Scan for expiring API tokens and secrets and trigger rotation workflows",
+    description: "Scan for expiring API tokens and secrets and trigger rotation workflows",
     icon: "🔑",
     triggerType: "cron",
     schedule: "0 */6 * * *",
@@ -837,8 +830,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "certificate-expiration",
     name: "Certificate Expiration",
     category: "security",
-    description:
-      "Detect nearing TLS certificate expiration and alert/renew",
+    description: "Detect nearing TLS certificate expiration and alert/renew",
     icon: "🏷️",
     triggerType: "continuous",
     schedule: null,
@@ -856,8 +848,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "suspicious-activity-detection",
     name: "Suspicious Activity Detection",
     category: "security",
-    description:
-      "Analyze auth logs for anomalous patterns matching known attack signatures",
+    description: "Analyze auth logs for anomalous patterns matching known attack signatures",
     icon: "🛡️",
     triggerType: "continuous",
     schedule: null,
@@ -981,8 +972,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "assign-work",
     name: "Assign Work",
     category: "workspace",
-    description:
-      "Auto-assign unowned work items based on role, load, and capability match",
+    description: "Auto-assign unowned work items based on role, load, and capability match",
     icon: "🏗️",
     triggerType: "conditional",
     conditionJson: { metric: "workspace.unassigned_items", operator: "gt", threshold: 0 },
@@ -1036,8 +1026,7 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "retry-failed-executions",
     name: "Retry Failed Executions",
     category: "agent",
-    description:
-      "Scan dead-letter tasks and retry those that match retry eligibility criteria",
+    description: "Scan dead-letter tasks and retry those that match retry eligibility criteria",
     icon: "🔁",
     triggerType: "cron",
     schedule: "0 */4 * * *",
@@ -1089,7 +1078,8 @@ export const V0_TEMPLATES: TaskTemplate[] = [
     id: "learn-from-execution-outcomes",
     name: "Learn from Execution Outcomes",
     category: "agent",
-    description: "Capture execution outcomes and feed success/failure patterns into the learning model",
+    description:
+      "Capture execution outcomes and feed success/failure patterns into the learning model",
     icon: "📚",
     triggerType: "cron",
     schedule: "0 5 * * *",

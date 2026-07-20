@@ -1098,7 +1098,9 @@ export async function getConnectorCatalog(env: WorkspaceEnv, tenantId: string): 
   const aiEntries = relevant.filter((c) => aiIds.has(c.id));
   const otherEntries = relevant.filter((c) => !aiIds.has(c.id));
   aiEntries.sort((a, b) => a.name.localeCompare(b.name));
-  otherEntries.sort((a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name));
+  otherEntries.sort(
+    (a, b) => Number(b.popular) - Number(a.popular) || a.name.localeCompare(b.name)
+  );
   const capped = [...aiEntries, ...otherEntries].slice(0, 40);
 
   const connectors = capped.map((c) => ({

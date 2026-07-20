@@ -458,7 +458,9 @@ export class TaskStore {
 
     const where = conditions.join(" AND ");
     const rows = await this.db
-      .prepare(`SELECT * FROM scheduled_tasks WHERE ${where} ORDER BY updated_at DESC LIMIT ? OFFSET ?`)
+      .prepare(
+        `SELECT * FROM scheduled_tasks WHERE ${where} ORDER BY updated_at DESC LIMIT ? OFFSET ?`
+      )
       .bind(...params, limit, offset)
       .all();
 
