@@ -1210,7 +1210,11 @@ export function WorkspaceShellNew({
                       return (
                         <button
                           key={item.id}
-                          onClick={() => handleNavigate(item.path)}
+                          onClick={() =>
+                            item.path.startsWith("/marketplace")
+                              ? (window.location.href = item.path)
+                              : handleNavigate(item.path)
+                          }
                           className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
                             isActive
                               ? "font-bold text-primary-foreground bg-primary shadow-sm"
