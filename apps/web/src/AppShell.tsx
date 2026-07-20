@@ -55,6 +55,9 @@ import { useActionRealtime } from "@/hooks/use-action-realtime";
 import { SpineProvider, useSpine } from "@/components/l2/spine/spine-client";
 import { GoalProvider } from "@/components/_deprecated/l2-removed/goal-framework/goal-context";
 
+// SpineSchema Context (Adaptive Workbench — role × department × industry projection)
+import { SpineSchemaProvider, useSpineSchema } from "@/contexts/spine-schema-context";
+
 // Core App Components
 import { LoginPage } from "@/components/core/auth/login-page";
 import { SignUpPage } from "@/components/core/auth/signup-page";
@@ -100,6 +103,8 @@ function WorkspaceApp() {
   const auth = useAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const { refresh: refreshSchema } = useSpineSchema();
+  
   const initialStage: WorkspaceStage = searchParams.get("signup") === "1" ? "signup" : "login";
   const domainFromUrl = searchParams.get("domain");
   const [stage, setStage] = useState<WorkspaceStage>(initialStage);
@@ -297,6 +302,22 @@ function WorkspaceApp() {
       cancelled = true;
     };
   }, [stage]);
+
+  // ── Adaptive Workbench: Hydrate SpineSchema on workspace entry ─────────────
+  // When user enters workspace, resolve their schema (role × department × industry)
+  // so all surfaces adapt (entity types, connectors, signals, governance).
+  useEffect(() => {
+    if (stage !== "workspace" || !auth.user) return;
+
+    // Trigger schema resolution — gateway will extract identity from JWT
+    refreshSchema()
+      .then(() => {
+        console.log("[v0] SpineSchema hydrated for workspace entry");
+      })
+      .catch((err) => {
+        console.warn("[v0] SpineSchema hydration failed (graceful degradation):", err);
+      });
+  }, [stage, auth.user, refreshSchema]);
 
   // Email/Password Login — session-restore effect handles stage (onboarding vs workspace)
   const handleLogin = useCallback(
@@ -567,9 +588,11 @@ export default function AppShell() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <SpineProvider>
-            <WorkspaceApp />
-          </SpineProvider>
+          <SpineSchemaProvider>
+            <SpineProvider>
+              <WorkspaceApp />
+            </SpineProvider>
+          </SpineSchemaProvider>
         </AuthProvider>
       </QueryClientProvider>
       <Toaster

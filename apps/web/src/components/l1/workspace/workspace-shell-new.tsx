@@ -98,6 +98,8 @@ import { useFabricStatus, useScopedSlots } from "@/components/core/hydration";
 import { useTenantProducts, useProductNav } from "@/hooks/use-tenant-products";
 import { useDemoData } from "@/hooks/use-demo-data";
 import { useProjection, buildNavFromProjection } from "@/lib/projection";
+import { useSpineSchema } from "@/contexts/spine-schema-context";
+import { isEntityTypeAvailable, getConnectorPriority } from "@/lib/schema-client";
 import {
   compileWorkspaceComposition,
   materializeWorkspaceComposition,
@@ -302,6 +304,9 @@ export function WorkspaceShellNew({
   const navigate = useNavigate();
   const location = useLocation();
   const normalizedRouteBase = routeBase.replace(/\/$/, "") || "/app";
+  
+  // Adaptive Workbench: Get schema for this user's role/department/industry
+  const { schema: spineSchema } = useSpineSchema();
 
   const pathFromUrl = (() => {
     const p = location.pathname;
@@ -489,7 +494,25 @@ export function WorkspaceShellNew({
   );
   const activeCompositionManifest =
     activeView === "PERSONAL" ? personalCompositionManifest : workCompositionManifest;
-  const currentNav = activeCompositionManifest.navigation;
+  
+  // Adaptive Workbench: Filter navigation based on schema entity types
+  const currentNav = useMemo(() => {
+    const baseNav = activeCompositionManifest.navigation;
+    if (!spineSchema) return baseNav;
+    
+    // Filter items based on schema.entityTypes
+    // Entity type availability is inferred from nav item metadata;
+    // if schema doesn't contain the entity type, hide the nav item.
+    return baseNav.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        // If item has an entity type mapping, check schema; otherwise keep it
+        const entityTypeHint = (item as any).entity_type || (item as any).entityType;
+        if (!entityTypeHint) return true; // No entity type specified → always show
+        return isEntityTypeAvailable(spineSchema, entityTypeHint);
+      }),
+    })).filter((section) => section.items.length > 0); // Remove empty sections
+  }, [activeCompositionManifest.navigation, spineSchema]);
   const navigationPathIndex = useMemo(() => {
     const index = new Map<string, string>();
     const add = (key: string | undefined, path: string) => {

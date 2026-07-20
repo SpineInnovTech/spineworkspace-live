@@ -45,6 +45,7 @@ import {
   getSpineEntities,
 } from "./workspace-spine";
 import { routeProjectionRequest } from "./projections";
+import { routeSchemaRequest } from "./schema-handler";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
@@ -125,9 +126,11 @@ type RouteTarget =
   | "INTERNAL_BILLING"
   | "INTERNAL_TENANTS"
   | "INTERNAL_SUPPORT"
-  | "INTERNAL_PROJECTIONS";
+  | "INTERNAL_PROJECTIONS"
+  | "INTERNAL_SCHEMA";
 const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/auth", "INTERNAL_AUTH"],
+  ["/api/v1/schema", "INTERNAL_SCHEMA"],
   ["/api/v1/projections", "INTERNAL_PROJECTIONS"],
   ["/api/v1/billing", "INTERNAL_BILLING"],
   ["/api/v1/tenants", "INTERNAL_TENANTS"],
@@ -344,6 +347,8 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
       return routeBillingRequest(request, env);
     case "INTERNAL_PROJECTIONS":
       return routeProjectionRequest(request, env);
+    case "INTERNAL_SCHEMA":
+      return routeSchemaRequest(request, env);
     case "CONNECTOR":
       return routeConnectorRequest(request, env);
     case "INTELLIGENCE":
@@ -1804,7 +1809,7 @@ const handler = {
     }
 
     let user = { id: "", email: "" };
-    let profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+    let profile = { tenant_id: null, org_id: null, team_id: null, role: "member", department: null, industry: null };
 
     const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
     const headerTenantId = request.headers.get("x-tenant-id");
@@ -2015,6 +2020,12 @@ const handler = {
     enrichedHeaders.set("x-tenant-id", tenantId);
     enrichedHeaders.set("x-user-id", user.id);
     enrichedHeaders.set("x-user-role", profile?.role || "member");
+    if (profile?.department) {
+      enrichedHeaders.set("x-user-department", profile.department);
+    }
+    if (profile?.industry) {
+      enrichedHeaders.set("x-user-industry", profile.industry);
+    }
     if (profileOrgId) {
       enrichedHeaders.set("x-org-id", profileOrgId);
     }
