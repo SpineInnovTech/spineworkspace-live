@@ -51,9 +51,16 @@ interface D1Database {
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
-  run(): Promise<{ meta: { changed?: boolean } }>;
+  run(): Promise<{ meta: D1Meta }>;
   first(): Promise<Record<string, unknown> | null>;
   all(): Promise<{ results: Record<string, unknown>[] }>;
+}
+
+interface D1Meta {
+  changed?: boolean;
+  duration?: number;
+  rows_read?: number;
+  rows_written?: number;
 }
 
 // ─── Canonical Spine Writer ─────────────────────────────────────────────────
@@ -198,7 +205,7 @@ export class CanonicalSpineWriter {
       // 6. Create default relationships
       let relationships_created = 0;
       if (create_relationships && mapping?.default_relationships) {
-        for (const rel of mapping.default_relationships) {
+        for (const _ of mapping.default_relationships) {
           relationships_created++;
         }
       }

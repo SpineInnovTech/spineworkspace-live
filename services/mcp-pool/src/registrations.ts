@@ -198,6 +198,21 @@ const PRE_WIRED: PreWiredRegistration[] = [
           description: "Trigger immediate execution of a task",
         },
         {
+          name: "tasks.watch",
+          version: "1.0.0",
+          description: "Register an event-based watch task (triggerType defaults to event)",
+        },
+        {
+          name: "tasks.createFromTemplate",
+          version: "1.0.0",
+          description: "Create a task from a predefined template",
+        },
+        {
+          name: "tasks.listTemplates",
+          version: "1.0.0",
+          description: "List available task templates with optional category filter",
+        },
+        {
           name: "tasks.history",
           version: "1.0.0",
           description: "Get execution history for a task",

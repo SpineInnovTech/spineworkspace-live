@@ -18,6 +18,7 @@ import type {
   UpdateTaskInput,
   TaskListOptions,
   TaskExecutionLogEntry,
+  TemplateCategory,
 } from "./types";
 
 // ─── Store ───────────────────────────────────────────────────────────────────
@@ -36,7 +37,7 @@ export class TaskStore {
         `INSERT INTO scheduled_tasks (
           id, name, tenant_id, workspace_id, owner_id,
           trigger_type, schedule, event_pattern, event_filter,
-          condition_json, poll_interval_seconds, template_id,
+          condition_json, poll_interval_seconds, template_id, category,
           capability, input_json, governance_policy,
           retry_policy_json, timeout_seconds,
           enabled, status,
@@ -57,6 +58,7 @@ export class TaskStore {
         input.conditionJson ? JSON.stringify(input.conditionJson) : null,
         input.pollIntervalSeconds || null,
         input.templateId || null,
+        input.category || null,
         input.capability,
         JSON.stringify(input.input || {}),
         input.governancePolicy || "auto-approve",
@@ -86,6 +88,7 @@ export class TaskStore {
       condition_json: input.conditionJson ? JSON.stringify(input.conditionJson) : null,
       poll_interval_seconds: input.pollIntervalSeconds || null,
       template_id: input.templateId || null,
+      category: input.category || null,
       capability: input.capability,
       input_json: JSON.stringify(input.input || {}),
       governance_policy: input.governancePolicy || "auto-approve",
@@ -101,6 +104,7 @@ export class TaskStore {
       total_runs: 0,
       total_errors: 0,
       last_error: null,
+      dead_letter_reason: null,
       created_at: now,
       updated_at: now,
     });
@@ -126,6 +130,8 @@ export class TaskStore {
       limit = 50,
       offset = 0,
     } = options;
+
+    let category = options.category;
 
     const conditions: string[] = [];
     const params: unknown[] = [];
@@ -156,6 +162,10 @@ export class TaskStore {
     if (templateId !== undefined) {
       conditions.push("template_id = ?");
       params.push(templateId);
+    }
+    if (category !== undefined) {
+      conditions.push("category = ?");
+      params.push(category);
     }
 
     const where = conditions.join(" AND ");
@@ -192,6 +202,7 @@ export class TaskStore {
       ["trigger_type", "triggerType"],
       ["schedule", "schedule"],
       ["event_pattern", "eventPattern"],
+      ["category", "category"],
       ["capability", "capability"],
       ["governance_policy", "governancePolicy"],
       ["timeout_seconds", "timeoutSeconds"],
@@ -501,6 +512,7 @@ export class TaskStore {
       conditionJson: row.condition_json ? JSON.parse(row.condition_json) : null,
       pollIntervalSeconds: row.poll_interval_seconds as number | null,
       templateId: row.template_id as string | null,
+      category: row.category as TemplateCategory | null,
       capability: row.capability as string,
       input: JSON.parse(row.input_json as string),
       governancePolicy: row.governance_policy as string,
@@ -514,6 +526,7 @@ export class TaskStore {
       totalRuns: row.total_runs as number,
       totalErrors: row.total_errors as number,
       lastError: row.last_error as string | null,
+      deadLetterReason: row.dead_letter_reason as string | null,
       createdAt: row.created_at as string,
       updatedAt: row.updated_at as string,
     };

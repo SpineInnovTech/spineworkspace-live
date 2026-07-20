@@ -40,6 +40,10 @@ binding = "CONNECTOR"
 service = "connector"
 
 [[services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"
+
+[[services]]
 binding = "KNOWLEDGE"
 service = "knowledge"
 
@@ -155,6 +159,10 @@ binding = "CONNECTOR"
 service = "connector-test"
 
 [[env.test.services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync-test"
+
+[[env.test.services]]
 binding = "KNOWLEDGE"
 service = "knowledge-test"
 
@@ -220,6 +228,10 @@ service = "pipeline-prod"
 [[env.prod.services]]
 binding = "CONNECTOR"
 service = "connector-prod"
+
+[[env.prod.services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"

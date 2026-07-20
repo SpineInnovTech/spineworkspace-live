@@ -5,18 +5,21 @@
  * Registered as a pre-wired MCP in the MCP Pool.
  *
  * Capabilities exposed: tasks.*
- *   tasks.create       — Create a new scheduled task
- *   tasks.get          — Get task by ID
- *   tasks.list         — List tasks with filters
- *   tasks.update       — Update task fields
- *   tasks.delete       — Delete a task
- *   tasks.pause        — Pause a running/enabled task
- *   tasks.resume       — Resume a paused task
- *   tasks.runNow       — Trigger immediate execution
- *   tasks.history      — Get execution history for a task
- *   tasks.getDue       — (Scheduler internal) Get tasks due for execution
- *   tasks.markCompleted — (Scheduler internal) Mark task run completed
- *   tasks.markFailed    — (Scheduler internal) Mark task run failed
+ *   tasks.create           — Create a new scheduled task
+ *   tasks.watch            — Register an event-based watch task
+ *   tasks.get              — Get task by ID
+ *   tasks.list             — List tasks with filters
+ *   tasks.update           — Update task fields
+ *   tasks.delete           — Delete a task
+ *   tasks.pause            — Pause a running/enabled task
+ *   tasks.resume           — Resume a paused task
+ *   tasks.runNow           — Trigger immediate execution
+ *   tasks.history          — Get execution history for a task
+ *   tasks.createFromTemplate — Create a task from a predefined template
+ *   tasks.listTemplates    — List available task templates
+ *   tasks.getDue           — (Scheduler internal) Get tasks due for execution
+ *   tasks.markCompleted    — (Scheduler internal) Mark task run completed
+ *   tasks.markFailed       — (Scheduler internal) Mark task run failed
  *
  * Execution Model:
  *   The Scheduler DO (Phase 1) polls tasks.getDue and invokes through

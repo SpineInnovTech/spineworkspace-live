@@ -5,6 +5,7 @@
  * Entity type: "task" (cs.task schema)
  */
 import { useState, useMemo } from "react";
+import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import {
   CheckSquare,
   Plus,
@@ -105,6 +106,7 @@ export function TasksView() {
   const [viewMode, setViewMode] = useState<"list" | "kanban">("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("all");
+  const [error, setError] = useState<string | null>(null);
 
   const filtered = tasks.filter((t) => {
     if (searchQuery && !t.title.toLowerCase().includes(searchQuery.toLowerCase())) return false;
@@ -131,12 +133,28 @@ export function TasksView() {
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => refetch()}
+            onClick={async () => {
+              setError(null);
+              try {
+                await refetch();
+              } catch (err: any) {
+                setError(err?.message ?? "Unable to refresh tasks.");
+              }
+            }}
             className="p-2 rounded-lg border hover:bg-accent text-muted-foreground"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
+          {error && (
+            <GovernedErrorPanel
+              error={error}
+              onRetry={async () => {
+                setError(null);
+                await refetch();
+              }}
+            />
+          )}
           <div className="flex p-0.5 bg-secondary rounded-md">
             <button
               onClick={() => setViewMode("list")}

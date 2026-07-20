@@ -7,11 +7,11 @@
 
 import { Hono } from "hono";
 import { TwinState } from "./state";
-import { buildTwinContext } from "./context";
 import { reasonAboutContext } from "./reasoning";
 import { generateProposals } from "./proposals";
 import { dispatchApproved, monitorOutcomes } from "./coordination";
 import type { Env, TwinContext, Reasoning } from "./types";
+import { buildTwinContext as buildContext } from "./context";
 
 export { TwinState };
 

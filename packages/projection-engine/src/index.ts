@@ -1,0 +1,54 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Projection Engine — Public API
+//
+// This is the sole entry point for the Projection Engine package.
+// All exports are stable contracts consumed by the gateway (BFF).
+// ═══════════════════════════════════════════════════════════════════════════════
+
+export { EntityAssembler } from "./assemblers/entity-assembler";
+export { RelationshipResolver } from "./resolvers/relationship-resolver";
+export { CapabilityResolver } from "./resolvers/capability-resolver";
+export { ReadinessCalculator } from "./resolvers/readiness-calculator";
+export { KnowledgeEnricher, SignalEnricher } from "./enrichers/knowledge-enricher";
+export { GovernanceEvaluator } from "./evaluators/governance-evaluator";
+export { ProjectionEngine } from "./projection-engine";
+
+export type {
+  // Core contracts
+  ProjectionRequest,
+  ProjectionResponse,
+  SharedWorkbench,
+  ProjectionMetadata,
+  WorkbenchProvenance,
+  WorkbenchUser,
+
+  // Spine entities
+  SpineEntity,
+  EntityProvenance,
+  Relationship,
+  TimelineEvent,
+
+  // Intelligence
+  Signal,
+  SignalAction,
+  MemoryRecord,
+  KnowledgeContext,
+  TopicSummary,
+  Learning,
+  Conversation,
+
+  // Capabilities & Governance
+  Capability,
+  GovernanceDecision,
+  AvailableAction,
+  ActionParameter,
+
+  // Twin
+  TwinContext,
+  Proposal,
+  ProposalAction,
+
+  // Readiness
+  ReadinessReport,
+  ReadinessBucket,
+} from "./types";

@@ -21,6 +21,7 @@ export { SignalStreamDO, PresenceDO, RoomDO };
 export interface Env extends AnalyticsEnv {
   DB: D1Database;
   CONNECTOR: Fetcher;
+  CONNECTOR_SYNC: Fetcher;
   SPINE: Fetcher;
   KNOWLEDGE: Fetcher;
   THINK: Fetcher;
@@ -1154,7 +1155,7 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
     const primaryDept = departments[0] || "BIZOPS";
 
     // 2. Resolve current schema + connector's entity types
-    const config = getSpineConfig(industry, primaryDept);
+    const spineConfig = getSpineConfig(industry, primaryDept);
 
     // 3. Record connector in tenant_spine_config (D1, not Supabase)
     const existingConnectors = tenantConfig.connected_connectors ?? [];
@@ -1174,22 +1175,23 @@ async function registerConnector(env: Env, tenantId: string, request: Request): 
     let syncJob = null;
     if (flowType === "A") {
       try {
-        const creamyResponse = await env.CONNECTOR.fetch(
-          new Request("https://connector/api/v1/loader/creamy", {
+        const syncResponse = await env.CONNECTOR_SYNC.fetch(
+          new Request(`https://connector-sync/api/sync/${tenantId}`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "x-tenant-id": tenantId,
             },
             body: JSON.stringify({
-              connector: provider,
-              entityTypes: config.entity_types,
+              provider,
+              entityTypes: spineConfig.entity_types,
+              phase: "creamy",
               options: { limit: 100 },
             }),
           })
         );
-        if (creamyResponse.ok) {
-          syncJob = await creamyResponse.json();
+        if (syncResponse.ok) {
+          syncJob = await syncResponse.json();
         }
       } catch {
         /* non-blocking — sync can be retried */

@@ -11,9 +11,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { connector, apiFetch, ApiError } from "@/lib/api-client";
-import Nango from "@nangohq/frontend";
 import { selectConnectors } from "@/lib/projection/connector-projection";
-
 export interface ConnectorSelection {
   provider: string;
   flowType: "A" | "B" | "C";
@@ -466,45 +464,25 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
     }
   }, []);
 
-  const initiateOAuth = useCallback(
-    async (provider: string, _flowType: "A" | "B" | "C"): Promise<boolean> => {
-      // Nango Connect (DECISION 22): Nango brokers OAuth for 800+ providers — no
-      // per-provider client secret in our env, no full-page redirect (an in-app modal).
-      // On success Nango fires connection.created → webhook-ingress → pipeline → creamy.
+  const initiateConnect = useCallback(
+    async (provider: string, flowType: "A" | "B" | "C"): Promise<boolean> => {
+      // CF-native connect flow: registerConnector → workflow → CONNECTOR_SYNC → creamy sync
+      // Nango OAuth is handled server-side via webhook (loader/nango/webhook)
       try {
         setOauthStatus((prev) => ({ ...prev, [provider]: "connecting" }));
-        const { session_token } = await connector.nangoSession(provider);
 
-        return await new Promise<boolean>((resolve) => {
-          const nangoHost = (import.meta.env.VITE_NANGO_HOST as string) || undefined;
-          const nango = nangoHost ? new Nango({ host: nangoHost }) : new Nango();
-          let settled = false;
-          const finish = (ok: boolean, status: "connected" | "pending" | "failed") => {
-            if (settled) return;
-            settled = true;
-            setOauthStatus((prev) => ({ ...prev, [provider]: status }));
-            resolve(ok);
-          };
-          const ui = nango.openConnectUI({
-            onEvent: (event) => {
-              if (event.type === "connect") {
-                try {
-                  ui.close();
-                } catch {
-                  /* ignore */
-                }
-                finish(true, "connected");
-              } else if (event.type === "close") {
-                finish(false, "pending");
-              } else if (event.type === "error") {
-                finish(false, "failed");
-              }
-            },
-          });
-          ui.setSessionToken(session_token);
-        });
+        // Call registerConnector which writes to tenant_spine_config and triggers CONNECTOR_SYNC
+        const result = await connector.register(provider, flowType);
+
+        if (result.success) {
+          setOauthStatus((prev) => ({ ...prev, [provider]: "connected" }));
+          return true;
+        } else {
+          setOauthStatus((prev) => ({ ...prev, [provider]: "failed" }));
+          return false;
+        }
       } catch (err) {
-        console.warn(`[ConnectorsStep] Nango connect failed for ${provider}:`, err);
+        console.warn(`[ConnectorsStep] Connect failed for ${provider}:`, err);
         setOauthStatus((prev) => ({ ...prev, [provider]: "failed" }));
         return false;
       }
@@ -518,12 +496,10 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
     const dbProviders = catalog.filter((c) => c.authType === "database").map((c) => c.id);
     const connected: ConnectorSelection[] = [];
 
-    // Open the Nango Connect modal for each selected OAuth connector, in order.
-    // Database/API-key, AI Providers (key-based), MCP, and already-connected providers pass straight through.
-    // AI providers register capability for inference / MCP surfaces (no Nango OAuth).
+    // Connect each selected connector using CF-native flow
     for (const [provider, flowType] of selectedConnectors.entries()) {
       const catEntry = catalog.find((c) => c.id === provider);
-      const method = catEntry ? getConnectionMethod(catEntry) : "nango";
+      const method = catEntry ? getConnectionMethod(catEntry) : "api_wrapper";
       if (
         dbProviders.includes(provider) ||
         oauthStatus[provider] === "connected" ||
@@ -534,7 +510,7 @@ export function ConnectorsStep({ onComplete, onBack, role, industry }: Connector
         connected.push({ provider, flowType });
         continue;
       }
-      const ok = await initiateOAuth(provider, flowType);
+      const ok = await initiateConnect(provider, flowType);
       if (ok) connected.push({ provider, flowType });
     }
 
