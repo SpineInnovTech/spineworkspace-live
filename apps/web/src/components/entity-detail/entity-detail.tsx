@@ -13,7 +13,9 @@ import type {
 import { CompositeFieldView } from "./composite-field-view";
 import { ProactiveCapabilitiesSidebar } from "../proactive-capabilities/proactive-capabilities-sidebar";
 import { InlineCapabilityExecutor } from "../inline-executor/inline-capability-executor";
+import { GovernanceGate } from "../core/rbac/PermissionGate";
 import { useSpineSchema } from "@/contexts/spine-schema-context";
+import { useSchemaGovernance } from "@/hooks/use-schema-governance";
 import { isSignalTypeAvailable } from "@/lib/schema-client";
 
 interface EntityDetailProps {
@@ -32,6 +34,7 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
   onCapabilityExecuted,
 }) => {
   const { schema } = useSpineSchema();
+  const gov = useSchemaGovernance();
   const [entity, setEntity] = useState<EntityDetailData | null>(null);
   const [proactiveCapabilities, setProactiveCapabilities] = useState<ProactiveCapability[]>([]);
   const [selectedCapability, setSelectedCapability] = useState<ProactiveCapability | null>(null);
@@ -202,13 +205,30 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
           </p>
         </div>
 
-        {/* Composite Fields Section */}
+        {/* Composite Fields Section with Governance */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Overview</h2>
           <div className="space-y-4">
-            {entity.composite_fields.map((field) => (
-              <CompositeFieldView key={field.field_id} field={field} />
-            ))}
+            {entity.composite_fields.map((field) => {
+              // Check if field is restricted by governance
+              const fieldCategory = (field as any).category || (field as any).memory_category;
+              const isSensitive = gov.requiresApprovalCategories.includes(fieldCategory);
+              
+              if (isSensitive && gov.isConservativeIndustry) {
+                // Wrap sensitive field in governance gate
+                return (
+                  <GovernanceGate
+                    key={field.field_id}
+                    memoryCategory={fieldCategory || field.field_name}
+                  >
+                    <CompositeFieldView field={field} />
+                  </GovernanceGate>
+                );
+              }
+              
+              // Non-sensitive field - always show
+              return <CompositeFieldView key={field.field_id} field={field} />;
+            })}
           </div>
         </div>
 
