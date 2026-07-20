@@ -1,0 +1,384 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Projection Engine — Canonical Type Contracts
+//
+// This file defines the SOLE contract between the Projection Engine and all
+// consumers. No package except the Projection Engine produces these shapes.
+//
+// Ownership: packages/projection-engine
+// Consumers: gateway (BFF), twin-runtime, capability-fabric, web (via BFF)
+// Prohibited: No consumer may construct SharedWorkbench directly.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── Projection Request ──────────────────────────────────────────────────────
+
+export interface ProjectionRequest {
+  tenant_id: string;
+  workspace_id?: string;
+  user_id?: string;
+  department: string;
+  domain?: string;
+  include?: {
+    entities?: boolean;
+    relationships?: boolean;
+    knowledge?: boolean;
+    signals?: boolean;
+    capabilities?: boolean;
+    governance?: boolean;
+    readiness?: boolean;
+    timeline?: boolean;
+    memory?: boolean;
+    actions?: boolean;
+    twinContext?: boolean;
+  };
+  options?: {
+    entity_limit?: number;
+    signal_severity_filter?: string[];
+    capability_filter?: string[];
+    readiness_detail?: "summary" | "detailed";
+    as_of?: string; // ISO timestamp for point-in-time projection
+  };
+  entityId?: string; // for entity360
+}
+
+// ─── Shared Workbench (Canonical Output) ─────────────────────────────────────
+//
+// The SharedWorkbench is the single composition output of the Projection Engine.
+// Everything downstream consumes this shape.
+//
+// Rule: No package except the Projection Engine produces a SharedWorkbench.
+
+export interface SharedWorkbench {
+  // Identity
+  workspace_id: string;
+  tenant_id: string;
+  department: string;
+  domain: string;
+  user?: WorkbenchUser;
+
+  // Canonical Spine State (read-only projection)
+  entities: Map<string, SpineEntity[]>;
+  relationships: Relationship[];
+  timeline: TimelineEvent[];
+
+  // Intelligence Layer (derived, never canonical)
+  memory: MemoryRecord[];
+  knowledge: KnowledgeContext;
+  signals: Signal[];
+
+  // Capability Layer
+  capabilities: Capability[];
+  governance: GovernanceDecision[];
+  actions: AvailableAction[];
+
+  // Twin Context
+  twinContext: TwinContext;
+
+  // Operational Readiness
+  readiness: ReadinessReport;
+
+  // Provenance
+  provenance: WorkbenchProvenance;
+
+  // Composition metadata
+  composed_at: string;
+  composed_by: string;
+  projection_version: string;
+}
+
+// ─── Workbench User ──────────────────────────────────────────────────────────
+
+export interface WorkbenchUser {
+  user_id: string;
+  name: string;
+  email: string;
+  role: string;
+  avatar_url?: string;
+}
+
+// ─── Spine Entity (Canonical Operational Truth) ──────────────────────────────
+
+export interface SpineEntity {
+  id: string;
+  entity_type: string;
+  name: string;
+  status?: string;
+  metadata: Record<string, any>;
+  source_tool?: string;
+  source_id?: string;
+  tenant_id: string;
+  created_at: string;
+  updated_at: string;
+  provenance?: EntityProvenance;
+}
+
+export interface EntityProvenance {
+  source_tool_id: string;
+  source_tool_name: string;
+  raw_id: string;
+  synced_at: string;
+  confidence: number;
+}
+
+// ─── Relationship Graph ──────────────────────────────────────────────────────
+
+export interface Relationship {
+  source_entity_id: string;
+  target_entity_id: string;
+  relationship_type: string;
+  strength: number; // 0-1
+  source: "spine" | "knowledge" | "signal" | "manual";
+  metadata?: Record<string, any>;
+}
+
+// ─── Timeline ────────────────────────────────────────────────────────────────
+
+export interface TimelineEvent {
+  id: string;
+  type: string;
+  title: string;
+  description?: string;
+  entity_id?: string;
+  entity_type?: string;
+  actor?: string;
+  timestamp: string;
+  metadata?: Record<string, any>;
+}
+
+// ─── Memory (Derived, Ephemeral) ─────────────────────────────────────────────
+//
+// Memory is written by the Intelligence Agent, not by the Loader.
+// Memory is derived context, never canonical operational state.
+
+export interface MemoryRecord {
+  id: string;
+  type: "conversation" | "learning" | "pattern" | "insight" | "decision";
+  topic: string;
+  content: string;
+  confidence: number;
+  source_entities: string[];
+  created_at: string;
+  last_validated: string;
+}
+
+// ─── Knowledge Context (IQ Hub) ──────────────────────────────────────────────
+//
+// Knowledge is assembled by the IQ Hub from the Knowledge Fabric.
+// It is derived intelligence, never canonical operational state.
+
+export interface KnowledgeContext {
+  topic_summaries: TopicSummary[];
+  learnings: Learning[];
+  recent_conversations: Conversation[];
+  embeddings_available: boolean;
+}
+
+export interface TopicSummary {
+  id: string;
+  topic: string;
+  summary: string;
+  confidence: number;
+  source_entities: string[];
+  related_topics: string[];
+  last_updated: string;
+  conversation_count: number;
+}
+
+export interface Learning {
+  id: string;
+  topic: string;
+  pattern: string;
+  confidence: number;
+  evidence_count: number;
+  source_entities: string[];
+  last_validated: string;
+}
+
+export interface Conversation {
+  id: string;
+  topic: string;
+  participants: string[];
+  summary: string;
+  key_decisions: string[];
+  action_items: string[];
+  timestamp: string;
+  source: string;
+}
+
+// ─── Signals (Intelligence) ──────────────────────────────────────────────────
+
+export interface Signal {
+  id: string;
+  entity_id: string;
+  entity_type: string;
+  category: string;
+  severity: "critical" | "high" | "medium" | "low";
+  title: string;
+  description: string;
+  source: string;
+  timestamp: string;
+  metadata?: Record<string, any>;
+  actions?: SignalAction[];
+  read?: boolean;
+}
+
+export interface SignalAction {
+  type: "acknowledge" | "dismiss" | "investigate" | "delegate" | "create_task";
+  label: string;
+  payload?: Record<string, any>;
+}
+
+// ─── Capabilities ────────────────────────────────────────────────────────────
+//
+// Capabilities are resolved by the Projection Engine from the Capability Fabric.
+// They represent what the workspace CAN do, not what it HAS done.
+
+export interface Capability {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  status: "available" | "configured" | "active" | "degraded" | "unavailable";
+  required_connectors: string[];
+  connected_connectors: string[];
+  metadata?: Record<string, any>;
+}
+
+// ─── Governance ──────────────────────────────────────────────────────────────
+//
+// Governance decisions are evaluated by the Projection Engine for composition
+// and enforced by the Capability Fabric for execution.
+
+export interface GovernanceDecision {
+  capability_id: string;
+  decision: "allowed" | "approval_required" | "denied" | "escalated";
+  reason: string;
+  approver?: string;
+  expires_at?: string;
+  conditions?: string[];
+}
+
+// ─── Available Actions ───────────────────────────────────────────────────────
+//
+// Actions are the executable operations available on the Workbench.
+// They are derived from capabilities + governance, not stored.
+
+export interface AvailableAction {
+  id: string;
+  capability_id: string;
+  label: string;
+  description: string;
+  type: "button" | "menu" | "inline" | "bulk";
+  requires_approval: boolean;
+  parameters?: ActionParameter[];
+  metadata?: Record<string, any>;
+}
+
+export interface ActionParameter {
+  name: string;
+  type: "string" | "number" | "boolean" | "select";
+  label: string;
+  required: boolean;
+  options?: string[];
+  default?: any;
+}
+
+// ─── Twin Context ────────────────────────────────────────────────────────────
+//
+// TwinContext is what the Twin Runtime consumes.
+// It is a projection of the SharedWorkbench filtered for AI reasoning.
+
+export interface TwinContext {
+  department: string;
+  domain: string;
+  entities: SpineEntity[];
+  relationships: Relationship[];
+  signals: Signal[];
+  memory: MemoryRecord[];
+  knowledge: KnowledgeContext;
+  recent_proposals: Proposal[];
+  active_capabilities: Capability[];
+  governance_summary: GovernanceDecision[];
+}
+
+// ─── Proposals ───────────────────────────────────────────────────────────────
+
+export interface Proposal {
+  id: string;
+  type: string;
+  title: string;
+  description: string;
+  status: "pending" | "approved" | "rejected" | "expired";
+  created_by: string;
+  created_at: string;
+  expires_at?: string;
+  metadata?: Record<string, any>;
+  actions?: ProposalAction[];
+}
+
+export interface ProposalAction {
+  type: "approve" | "reject" | "modify";
+  label: string;
+  payload?: Record<string, any>;
+}
+
+// ─── Readiness ───────────────────────────────────────────────────────────────
+
+export interface ReadinessReport {
+  department: string;
+  overall_score: number;
+  overall_state: "off" | "adding" | "seeded" | "live";
+  buckets: ReadinessBucket[];
+  calculated_at: string;
+}
+
+export interface ReadinessBucket {
+  capability: string;
+  state: "off" | "adding" | "seeded" | "live";
+  score: number;
+  coverage: number;
+  completeness: number;
+  freshness: number;
+  confidence: number;
+  blockers: string[];
+}
+
+// ─── Workbench Provenance ────────────────────────────────────────────────────
+//
+// Provenance tracks where every piece of data came from.
+// This is critical for audit and trust.
+
+export interface WorkbenchProvenance {
+  spine_read_at: string;
+  knowledge_read_at: string;
+  signals_read_at: string;
+  composed_at: string;
+  projection_version: string;
+  source_tenants: string[];
+  entity_counts: Record<string, number>;
+  signal_counts: Record<string, number>;
+  knowledge_topics: number;
+  compose_duration_ms: number;
+  cache_hits: string[];
+  cache_misses: string[];
+}
+
+// ─── Projection Response ─────────────────────────────────────────────────────
+
+export interface ProjectionResponse {
+  workbench: SharedWorkbench;
+  metadata: WorkbenchProvenance;
+}
+
+// ─── Projection Metadata ─────────────────────────────────────────────────────
+
+export interface ProjectionMetadata {
+  composed_at: string;
+  projection_version: string;
+  source_tenants: string[];
+  entity_counts: Record<string, number>;
+  signal_counts: Record<string, number>;
+  knowledge_topics: number;
+  compose_duration_ms: number;
+  cache_hits: string[];
+  cache_misses: string[];
+}

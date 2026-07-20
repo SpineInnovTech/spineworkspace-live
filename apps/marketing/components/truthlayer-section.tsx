@@ -1,14 +1,18 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { ShieldCheck, Brain, UserCheck, BookOpen } from "lucide-react"
+import { motion } from "framer-motion";
+import { ShieldCheck, Brain, UserCheck, BookOpen } from "lucide-react";
 
 const steps = [
   { icon: Brain, label: "Action pauses", desc: "Every suggestion waits in a calm approval space" },
-  { icon: ShieldCheck, label: "You see evidence", desc: "Edit tone, check reasoning, understand why" },
+  {
+    icon: ShieldCheck,
+    label: "You see evidence",
+    desc: "Edit tone, check reasoning, understand why",
+  },
   { icon: UserCheck, label: "Permit or deny", desc: "Nothing moves without your conscious yes" },
   { icon: BookOpen, label: "System learns", desc: "Future proposals fit you better over time" },
-]
+];
 
 export function TruthLayerSection() {
   return (
@@ -23,11 +27,12 @@ export function TruthLayerSection() {
         >
           <div className="mb-4 inline-flex items-center gap-2 rounded-[40px] border border-primary/20 bg-primary/5 px-4 py-1.5">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            <span className="text-[14px] font-semibold tracking-[-0.03em] text-primary">Approval Gate</span>
+            <span className="text-[14px] font-semibold tracking-[-0.03em] text-primary">
+              Approval Gate
+            </span>
           </div>
           <h2 className="text-[40px] font-semibold tracking-[-0.05em] leading-[1.15] text-white sm:text-[48px]">
-            You{" "}
-            <span className="text-primary">decide.</span>
+            You <span className="text-primary">decide.</span>
           </h2>
           <p className="mt-6 text-[15px] font-medium leading-[1.5] text-white/40">
             Intelligence suggests and drafts wait, so nothing moves without your conscious yes.
@@ -45,9 +50,14 @@ export function TruthLayerSection() {
               className="relative rounded-xl border border-white/10 bg-white/[0.03] p-5 text-center"
             >
               {i < steps.length - 1 && (
-                <div className="absolute -right-2.5 top-1/2 hidden -translate-y-1/2 text-white/20 sm:block">→</div>
+                <div className="absolute -right-2.5 top-1/2 hidden -translate-y-1/2 text-white/20 sm:block">
+                  →
+                </div>
               )}
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg" style={{ background: "var(--gradient-primary-icon)" }}>
+              <div
+                className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg"
+                style={{ background: "var(--gradient-primary-icon)" }}
+              >
                 <Icon className="h-5 w-5 text-white" />
               </div>
               <p className="mt-3 text-[14px] font-semibold text-white">{label}</p>
@@ -67,5 +77,5 @@ export function TruthLayerSection() {
         </motion.p>
       </div>
     </section>
-  )
+  );
 }

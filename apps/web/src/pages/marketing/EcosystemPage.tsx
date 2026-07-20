@@ -17,7 +17,10 @@ export default function EcosystemPage() {
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {ecosystemContent.categories.map((category) => (
-              <div key={category.title} className="rounded-xl border border-border/60 bg-muted/30 p-6">
+              <div
+                key={category.title}
+                className="rounded-xl border border-border/60 bg-muted/30 p-6"
+              >
                 <h3 className="text-lg font-semibold">{category.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{category.body}</p>
               </div>

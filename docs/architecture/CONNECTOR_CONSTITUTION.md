@@ -23,8 +23,18 @@ interface ConnectorContract {
   name: string;
   category: ConnectorCategory;
   auth: { type: "oauth2" | "apikey" | "mcp" | "direct"; scopes: string[]; refreshPolicy: string };
-  capabilities: { provided: CapabilityId[]; read: EntityType[]; write: EntityType[]; sync: SyncMode };
-  health: { checkInterval: number; timeout: number; retryPolicy: RetryPolicy; circuitBreaker: boolean };
+  capabilities: {
+    provided: CapabilityId[];
+    read: EntityType[];
+    write: EntityType[];
+    sync: SyncMode;
+  };
+  health: {
+    checkInterval: number;
+    timeout: number;
+    retryPolicy: RetryPolicy;
+    circuitBreaker: boolean;
+  };
   mapping: { entities: EntityMapping[]; fields: FieldMapping[]; transforms: Transform[] };
 }
 ```

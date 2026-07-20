@@ -1,13 +1,13 @@
 export type BlogPost = {
-  slug: string
-  title: string
-  description: string
-  date: string
-  author: string
-  readTime: string
-  tags: string[]
-  body: string
-}
+  slug: string;
+  title: string;
+  description: string;
+  date: string;
+  author: string;
+  readTime: string;
+  tags: string[];
+  body: string;
+};
 
 export const posts: BlogPost[] = [
   {
@@ -80,4 +80,4 @@ It's the whole point. AI should augment human judgment, not replace it. The fast
 
 That's why the approval layer can't be bypassed. There is no admin override. No API backdoor. No way to skip it. It's how the product is built.`,
   },
-]
+];

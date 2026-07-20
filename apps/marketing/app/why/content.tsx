@@ -90,9 +90,15 @@ const answer = [
 export function WhyContent() {
   return (
     <>
-      <section className="relative overflow-hidden pb-28 pt-[160px]" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden pb-28 pt-[160px]"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]" style={{ background: "radial-gradient(circle, rgba(239,68,68,0.3), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(239,68,68,0.3), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[900px] px-6 text-center">
           <motion.div
@@ -111,8 +117,7 @@ export function WhyContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70, delay: 0.15 }}
             className="text-[48px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[64px] lg:text-[72px]"
           >
-            The apps problem is{" "}
-            <span className="text-primary">not fragmentation.</span>
+            The apps problem is <span className="text-primary">not fragmentation.</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -129,8 +134,7 @@ export function WhyContent() {
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[52px]">
-              What breaks when{" "}
-              <span className="text-primary">apps don&apos;t talk</span>
+              What breaks when <span className="text-primary">apps don&apos;t talk</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/40">
               8–15 apps. No single view shows the full picture.
@@ -148,27 +152,30 @@ export function WhyContent() {
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04)",
                 }}
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/[0.10]" style={{ boxShadow: "0 0 25px rgba(239,68,68,0.12)" }}>
+                <div
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/[0.10]"
+                  style={{ boxShadow: "0 0 25px rgba(239,68,68,0.12)" }}
+                >
                   <Icon className="h-5 w-5 text-red-400" />
                 </div>
                 <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em] text-white">
                   {title}
                 </h3>
-                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/40">
-                  {desc}
-                </p>
+                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/40">{desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[52px]">
-              Real failures from{" "}
-              <span className="text-primary">fragmented systems</span>
+              Real failures from <span className="text-primary">fragmented systems</span>
             </h2>
           </motion.div>
           <div className="mt-16 grid gap-5 sm:grid-cols-3">
@@ -183,24 +190,22 @@ export function WhyContent() {
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04)",
                 }}
               >
-                <h3 className="text-[16px] font-semibold tracking-[-0.03em] text-white">
-                  {title}
-                </h3>
-                <p className="mt-3 text-[14px] font-medium leading-[1.6] text-white/40">
-                  {desc}
-                </p>
+                <h3 className="text-[16px] font-semibold tracking-[-0.03em] text-white">{title}</h3>
+                <p className="mt-3 text-[14px] font-medium leading-[1.6] text-white/40">{desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[52px]">
-              Why existing products{" "}
-              <span className="text-primary">can&apos;t fix this</span>
+              Why existing products <span className="text-primary">can&apos;t fix this</span>
             </h2>
             <p className="mt-5 text-[16px] font-medium leading-[1.6] text-white/40">
               Built for a world where one app had the picture. That world is gone.
@@ -218,33 +223,40 @@ export function WhyContent() {
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04)",
                 }}
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/[0.10]" style={{ boxShadow: "0 0 25px rgba(245,158,11,0.12)" }}>
+                <div
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/[0.10]"
+                  style={{ boxShadow: "0 0 25px rgba(245,158,11,0.12)" }}
+                >
                   <Icon className="h-5 w-5 text-amber-400" />
                 </div>
                 <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em] text-white">
                   {title}
                 </h3>
-                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/40">
-                  {desc}
-                </p>
+                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/40">{desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[30%] h-[500px] w-[600px] -translate-x-1/2 rounded-full opacity-[0.06] blur-[140px]" style={{ background: "radial-gradient(circle, rgba(52,211,153,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[30%] h-[500px] w-[600px] -translate-x-1/2 rounded-full opacity-[0.06] blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(52,211,153,0.4), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
             <h2 className="text-[44px] font-semibold tracking-[-0.05em] leading-[1.1] text-white sm:text-[56px]">
-              One Spine. One workspace.{" "}
-              <span className="text-primary">Governed AI.</span>
+              One Spine. One workspace. <span className="text-primary">Governed AI.</span>
             </h2>
             <p className="mt-5 text-[17px] font-medium leading-[1.6] text-white/45">
-              The Spine accumulates your data. The product renders insights. You approve. Knowledge compounds.
+              The Spine accumulates your data. The product renders insights. You approve. Knowledge
+              compounds.
             </p>
           </motion.div>
           <div className="mt-16 grid gap-5 sm:grid-cols-3">
@@ -265,17 +277,21 @@ export function WhyContent() {
                 <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.03em] text-white">
                   {title}
                 </h3>
-                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/45">
-                  {desc}
-                </p>
+                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/45">{desc}</p>
               </motion.div>
             ))}
           </div>
-          <motion.div {...fade(0.3)} className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <motion.div
+            {...fade(0.3)}
+            className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row"
+          >
             <Link
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold text-white transition-all hover:opacity-90"
-              style={{ background: "var(--gradient-primary)", boxShadow: "0 0 30px rgba(27,167,132,0.15)" }}
+              style={{
+                background: "var(--gradient-primary)",
+                boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+              }}
             >
               Get started <ArrowRight className="h-4 w-4" />
             </Link>
@@ -297,9 +313,8 @@ export function WhyContent() {
               <span className="text-[12px] font-bold uppercase tracking-[0.14em]">Proof</span>
             </div>
             <blockquote className="text-[18px] font-semibold tracking-[-0.03em] leading-[1.5] text-white/70">
-              &ldquo;The Spine connected support, usage, billing, and relationship data
-              across 12 apps. The team spotted the risk early. The $8M account was
-              saved.&rdquo;
+              &ldquo;The Spine connected support, usage, billing, and relationship data across 12
+              apps. The team spotted the risk early. The $8M account was saved.&rdquo;
             </blockquote>
             <p className="mt-4 text-[14px] font-medium text-white/30">
               Account Success team — IntegrateWise early customer

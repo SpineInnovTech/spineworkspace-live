@@ -80,8 +80,16 @@ const CATEGORY_META: Record<string, { label: string; icon: React.ReactNode; colo
   communication: { label: "Communication", icon: <Puzzle className="w-4 h-4" />, color: "#EF4444" },
   support: { label: "Support", icon: <Puzzle className="w-4 h-4" />, color: "#14B8A6" },
   productivity: { label: "Productivity", icon: <Puzzle className="w-4 h-4" />, color: "#A855F7" },
-  project_management: { label: "Project Management", icon: <Puzzle className="w-4 h-4" />, color: "#6366F1" },
-  source_control: { label: "Source Control", icon: <Puzzle className="w-4 h-4" />, color: "#64748B" },
+  project_management: {
+    label: "Project Management",
+    icon: <Puzzle className="w-4 h-4" />,
+    color: "#6366F1",
+  },
+  source_control: {
+    label: "Source Control",
+    icon: <Puzzle className="w-4 h-4" />,
+    color: "#64748B",
+  },
   marketing: { label: "Marketing", icon: <Puzzle className="w-4 h-4" />, color: "#D946EF" },
   llm: { label: "AI / LLM", icon: <Puzzle className="w-4 h-4" />, color: "#0EA5E9" },
 };
@@ -155,11 +163,7 @@ function StatusBadge({ status }: { status?: string }) {
       : idx > 0
         ? "bg-muted text-muted-foreground"
         : "bg-destructive/10 text-destructive";
-  return (
-    <span className={`text-xs px-2 py-1 rounded-full ${color}`}>
-      {label}
-    </span>
-  );
+  return <span className={`text-xs px-2 py-1 rounded-full ${color}`}>{label}</span>;
 }
 
 // ─── Main Component ──────────────────────────────────────────────────────────
@@ -203,7 +207,9 @@ export function MarketplacePage() {
       }
     }
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ─── Filter + Group ────────────────────────────────────────────────────
@@ -218,12 +224,15 @@ export function MarketplacePage() {
   });
 
   const categories: ConnectorCategory[] = Object.entries(
-    filtered.reduce((acc, c) => {
-      const cat = c.category || "other";
-      if (!acc[cat]) acc[cat] = [];
-      acc[cat].push(c);
-      return acc;
-    }, {} as Record<string, CatalogConnector[]>)
+    filtered.reduce(
+      (acc, c) => {
+        const cat = c.category || "other";
+        if (!acc[cat]) acc[cat] = [];
+        acc[cat].push(c);
+        return acc;
+      },
+      {} as Record<string, CatalogConnector[]>
+    )
   ).map(([id, connectors]) => ({
     id,
     label: CATEGORY_META[id]?.label || id,
@@ -232,10 +241,13 @@ export function MarketplacePage() {
   }));
 
   const allCategories = Object.keys(
-    catalog.reduce((acc, c) => {
-      acc[c.category || "other"] = true;
-      return acc;
-    }, {} as Record<string, boolean>)
+    catalog.reduce(
+      (acc, c) => {
+        acc[c.category || "other"] = true;
+        return acc;
+      },
+      {} as Record<string, boolean>
+    )
   );
 
   // ─── Install Handler ───────────────────────────────────────────────────
@@ -272,7 +284,9 @@ export function MarketplacePage() {
     }
 
     return (
-      <MarketingShell meta={{ title: `${connector?.name || "Connector"} | IntegrateWise Marketplace` }}>
+      <MarketingShell
+        meta={{ title: `${connector?.name || "Connector"} | IntegrateWise Marketplace` }}
+      >
         <div className="min-h-screen bg-background">
           <div className="max-w-4xl mx-auto px-6 py-12">
             <button
@@ -292,7 +306,8 @@ export function MarketplacePage() {
                       alt={connector.name}
                       className="w-16 h-16 rounded-2xl border border-border"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23f4f4f5' width='100' height='100' rx='20'/><text x='50' y='60' text-anchor='middle' fill='%2371717a' font-size='32'>🔌</text></svg>";
+                        (e.target as HTMLImageElement).src =
+                          "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23f4f4f5' width='100' height='100' rx='20'/><text x='50' y='60' text-anchor='middle' fill='%2371717a' font-size='32'>🔌</text></svg>";
                       }}
                     />
                     <div className="flex-1">
@@ -308,14 +323,21 @@ export function MarketplacePage() {
                               ? "OAuth 2.0"
                               : "API Key"}
                         </span>
-                        <StatusBadge status={connector.status || (connector.connectedAt ? "connected" : "not_installed")} />
+                        <StatusBadge
+                          status={
+                            connector.status ||
+                            (connector.connectedAt ? "connected" : "not_installed")
+                          }
+                        />
                       </div>
                     </div>
                   </div>
                   {source && (
                     <div className="shrink-0 pt-2">
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                        {source === "mock" ? "UI shell · mock operational data" : `Catalog source: ${source}`}
+                        {source === "mock"
+                          ? "UI shell · mock operational data"
+                          : `Catalog source: ${source}`}
                       </span>
                     </div>
                   )}
@@ -346,7 +368,11 @@ export function MarketplacePage() {
                     <div className="text-sm font-medium text-foreground">Connection Stages</div>
                     <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                       {STATUS_STEPS.map((step) => {
-                        const active = statusIndex(connector.status || (connector.connectedAt ? "connected" : "not_installed")) >= STATUS_STEPS.indexOf(step);
+                        const active =
+                          statusIndex(
+                            connector.status ||
+                              (connector.connectedAt ? "connected" : "not_installed")
+                          ) >= STATUS_STEPS.indexOf(step);
                         return (
                           <span
                             key={step}
@@ -400,7 +426,9 @@ export function MarketplacePage() {
                   onClick={() => handleInstall(connector)}
                   className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
                 >
-                  {connector.connectedAt || connector.status === "operational" ? "Manage Connection" : "Install Connector"}
+                  {connector.connectedAt || connector.status === "operational"
+                    ? "Manage Connection"
+                    : "Install Connector"}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -445,7 +473,12 @@ export function MarketplacePage() {
   // ─── Browse View ───────────────────────────────────────────────────────
 
   return (
-    <MarketingShell meta={{ title: "Marketplace | IntegrateWise", canonical: "https://integratewise.ai/marketplace" }}>
+    <MarketingShell
+      meta={{
+        title: "Marketplace | IntegrateWise",
+        canonical: "https://integratewise.ai/marketplace",
+      }}
+    >
       <div className="min-h-screen bg-background">
         <section className="max-w-6xl mx-auto px-6 py-12">
           {/* Header */}
@@ -458,7 +491,9 @@ export function MarketplacePage() {
             </div>
             {source && (
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border mt-2">
-                {source === "mock" ? "UI shell · mock operational data" : `Live catalog · ${source}`}
+                {source === "mock"
+                  ? "UI shell · mock operational data"
+                  : `Live catalog · ${source}`}
               </span>
             )}
           </div>
@@ -530,7 +565,9 @@ export function MarketplacePage() {
                       {category.icon}
                     </span>
                     <h2 className="text-lg font-semibold text-foreground">{category.label}</h2>
-                    <span className="text-xs text-muted-foreground">({category.connectors.length})</span>
+                    <span className="text-xs text-muted-foreground">
+                      ({category.connectors.length})
+                    </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {category.connectors.map((connector) => (
@@ -547,7 +584,8 @@ export function MarketplacePage() {
                               alt={connector.name}
                               className="w-10 h-10 rounded-lg border border-border shrink-0"
                               onError={(e) => {
-                                (e.target as HTMLImageElement).src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23f4f4f5' width='100' height='100' rx='20'/><text x='50' y='60' text-anchor='middle' fill='%2371717a' font-size='32'>🔌</text></svg>";
+                                (e.target as HTMLImageElement).src =
+                                  "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23f4f4f5' width='100' height='100' rx='20'/><text x='50' y='60' text-anchor='middle' fill='%2371717a' font-size='32'>🔌</text></svg>";
                               }}
                             />
                             <div className="flex-1 min-w-0">
@@ -561,7 +599,12 @@ export function MarketplacePage() {
                             {connector.connectedAt && (
                               <Check className="w-4 h-4 text-green-600 shrink-0 mt-1" />
                             )}
-                            <StatusBadge status={connector.status || (connector.connectedAt ? "connected" : undefined)} />
+                            <StatusBadge
+                              status={
+                                connector.status ||
+                                (connector.connectedAt ? "connected" : undefined)
+                              }
+                            />
                           </div>
                         </div>
                       </motion.button>

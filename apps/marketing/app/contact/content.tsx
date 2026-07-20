@@ -17,45 +17,59 @@ const fade = (delay = 0) => ({
 const contactFAQs = [
   {
     question: "How long does setup take?",
-    answer: "Most teams connect their first apps and see Entity 360 within a day. Full workspace setup with all integrations typically takes 1–2 weeks with our guided onboarding.",
+    answer:
+      "Most teams connect their first apps and see Entity 360 within a day. Full workspace setup with all integrations typically takes 1–2 weeks with our guided onboarding.",
   },
   {
     question: "Do I need an engineering team?",
-    answer: "No. Every integration uses one-time OAuth setup. No code, no data migration, no engineering resources required.",
+    answer:
+      "No. Every integration uses one-time OAuth setup. No code, no data migration, no engineering resources required.",
   },
   {
     question: "Can I try it before committing?",
-    answer: "Yes. We run a guided POC where you connect your real apps and see your real data — including the Workspace, Cognitive Layer, and the Twin working with your actual context.",
+    answer:
+      "Yes. We run a guided POC where you connect your real apps and see your real data — including the Workspace, Cognitive Layer, and the Twin working with your actual context.",
   },
   {
     question: "What if I need a connector you don't have?",
-    answer: "We build custom connectors. Our Spine architecture supports REST API, GraphQL, webhooks, and direct database connections. Request a connector and we'll scope it.",
+    answer:
+      "We build custom connectors. Our Spine architecture supports REST API, GraphQL, webhooks, and direct database connections. Request a connector and we'll scope it.",
   },
   {
     question: "How does billing work?",
-    answer: "Monthly or annual billing. No hidden costs. You can upgrade or downgrade anytime. Implementation services are billed separately as one-time packages.",
+    answer:
+      "Monthly or annual billing. No hidden costs. You can upgrade or downgrade anytime. Implementation services are billed separately as one-time packages.",
   },
   {
     question: "Is my data secure?",
     answer: (
       <span>
-        Yes. AES-256 encryption at rest, TLS 1.3 in transit, SOC 2 aligned practices, full audit trails, and non-bypassable human approval on every AI action. Learn more on our{" "}
-        <Link href="/security" className="text-primary underline underline-offset-2 hover:text-primary/80">Security page</Link>.
+        Yes. AES-256 encryption at rest, TLS 1.3 in transit, SOC 2 aligned practices, full audit
+        trails, and non-bypassable human approval on every AI action. Learn more on our{" "}
+        <Link
+          href="/security"
+          className="text-primary underline underline-offset-2 hover:text-primary/80"
+        >
+          Security page
+        </Link>
+        .
       </span>
     ),
   },
 ];
 
-export function ContactContent({
-  defaultIntent = "contact",
-}: {
-  defaultIntent?: LeadIntent;
-}) {
+export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: LeadIntent }) {
   return (
     <>
-      <section className="relative overflow-hidden pt-[160px] pb-28" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden pt-[160px] pb-28"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[25%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.07] blur-[140px]" style={{ background: "radial-gradient(circle, rgba(52,211,153,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[25%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.07] blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(52,211,153,0.4), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[900px] px-6 text-center">
           <motion.div
@@ -84,8 +98,8 @@ export function ContactContent({
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.6 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] text-white/45"
           >
-            Whether you want to get started, have a question, or want to explore how
-            IntegrateWise fits your apps — we&apos;re here.
+            Whether you want to get started, have a question, or want to explore how IntegrateWise
+            fits your apps — we&apos;re here.
           </motion.p>
         </div>
       </section>
@@ -145,7 +159,10 @@ export function ContactContent({
                   <a
                     href={href}
                     className="mt-6 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[13px] font-semibold text-white transition-all hover:opacity-90"
-                    style={{ background: "var(--gradient-primary)", boxShadow: "0 0 20px rgba(27,167,132,0.12)" }}
+                    style={{
+                      background: "var(--gradient-primary)",
+                      boxShadow: "0 0 20px rgba(27,167,132,0.12)",
+                    }}
                   >
                     {cta} <ArrowRight className="h-3.5 w-3.5" />
                   </a>
@@ -153,7 +170,10 @@ export function ContactContent({
                   <a
                     href={href}
                     className="mt-6 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[13px] font-semibold text-white transition-all hover:opacity-90"
-                    style={{ background: "var(--gradient-primary)", boxShadow: "0 0 20px rgba(27,167,132,0.12)" }}
+                    style={{
+                      background: "var(--gradient-primary)",
+                      boxShadow: "0 0 20px rgba(27,167,132,0.12)",
+                    }}
                   >
                     {cta} <ArrowRight className="h-3.5 w-3.5" />
                   </a>
@@ -161,7 +181,10 @@ export function ContactContent({
                   <Link
                     href={href}
                     className="mt-6 inline-flex h-11 items-center gap-2 rounded-full px-6 text-[13px] font-semibold text-white transition-all hover:opacity-90"
-                    style={{ background: "var(--gradient-primary)", boxShadow: "0 0 20px rgba(27,167,132,0.12)" }}
+                    style={{
+                      background: "var(--gradient-primary)",
+                      boxShadow: "0 0 20px rgba(27,167,132,0.12)",
+                    }}
                   >
                     {cta} <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -176,10 +199,7 @@ export function ContactContent({
         </div>
       </section>
 
-      <FAQSection
-        heading="Common questions"
-        items={contactFAQs}
-      />
+      <FAQSection heading="Common questions" items={contactFAQs} />
     </>
   );
 }

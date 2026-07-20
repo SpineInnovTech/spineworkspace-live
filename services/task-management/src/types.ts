@@ -60,6 +60,12 @@ export interface ScheduledTask {
   totalErrors: number;
   lastError: string | null;
 
+  // 12-category classification
+  category: TemplateCategory | null;
+
+  // Dead-letter reason when max retries exhausted
+  deadLetterReason: string | null;
+
   // Audit
   createdAt: string;
   updatedAt: string;
@@ -127,6 +133,7 @@ export interface CreateTaskInput {
   retryPolicy?: RetryPolicy;
   timeoutSeconds?: number;
   templateId?: string;
+  category?: TemplateCategory | null;
 }
 
 export interface UpdateTaskInput {
@@ -144,6 +151,7 @@ export interface UpdateTaskInput {
   governancePolicy?: string;
   retryPolicy?: RetryPolicy;
   timeoutSeconds?: number;
+  category?: string;
 }
 
 export interface TaskListOptions {
@@ -154,6 +162,7 @@ export interface TaskListOptions {
   capability?: string;
   ownerId?: string;
   templateId?: string;
+  category?: string;
   limit?: number;
   offset?: number;
 }

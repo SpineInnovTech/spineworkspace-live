@@ -158,16 +158,15 @@ function GroupCard({
       >
         <div
           className="flex h-11 w-11 items-center justify-center rounded-xl transition-transform group-hover:scale-105"
-          style={{ background: "rgba(52,211,153,0.10)", boxShadow: "0 0 25px rgba(52,211,153,0.12)" }}
+          style={{
+            background: "rgba(52,211,153,0.10)",
+            boxShadow: "0 0 25px rgba(52,211,153,0.12)",
+          }}
         >
           <Icon className="h-5 w-5 text-primary" />
         </div>
-        <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em] text-white">
-          {name}
-        </h3>
-        <p className="mt-2 flex-1 text-[14px] font-medium leading-[1.6] text-white/40">
-          {desc}
-        </p>
+        <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em] text-white">{name}</h3>
+        <p className="mt-2 flex-1 text-[14px] font-medium leading-[1.6] text-white/40">{desc}</p>
         <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-primary">
           Learn more <ArrowRight className="h-3 w-3" />
         </span>
@@ -179,9 +178,15 @@ function GroupCard({
 export function SolutionsContent() {
   return (
     <>
-      <section className="relative overflow-hidden pb-28 pt-[160px]" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden pb-28 pt-[160px]"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]" style={{ background: "radial-gradient(circle, rgba(45,212,191,0.5), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(45,212,191,0.5), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[900px] px-6 text-center">
           <motion.div
@@ -200,8 +205,7 @@ export function SolutionsContent() {
             transition={{ type: "spring", damping: 18, stiffness: 70, delay: 0.15 }}
             className="text-[48px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[64px] lg:text-[72px]"
           >
-            Built for how{" "}
-            <span className="text-primary">you actually work.</span>
+            Built for how <span className="text-primary">you actually work.</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -209,7 +213,8 @@ export function SolutionsContent() {
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: 0.35 }}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-white/45"
           >
-            Every team has different tools, different metrics, and different daily priorities. IntegrateWise connects them all and shows each person exactly what they need to see.
+            Every team has different tools, different metrics, and different daily priorities.
+            IntegrateWise connects them all and shows each person exactly what they need to see.
           </motion.p>
         </div>
       </section>
@@ -257,7 +262,10 @@ export function SolutionsContent() {
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mb-14">
             <p className="mb-4 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">
@@ -275,7 +283,10 @@ export function SolutionsContent() {
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mb-14">
             <p className="mb-4 text-[12px] font-bold uppercase tracking-[0.14em] text-primary">

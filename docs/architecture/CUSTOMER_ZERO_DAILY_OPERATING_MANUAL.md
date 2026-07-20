@@ -39,6 +39,7 @@ Memory promoted: ...
 ```
 
 Abbreviations:
+
 - **Twin**: IntegrateWise cognitive runtime
 - **Cap**: canonical capability contract
 - **Spine**: canonical runtime substrate
@@ -277,26 +278,26 @@ Abbreviations:
 
 ## 4. Recurring cadences
 
-| Cadence | Event | Primary Departments | Deliverable |
-|---------|-------|---------------------|-------------|
-| Daily | Founder Brief | Founder | prioritized decisions log |
-| Daily | Engineering Standup | Engineering | blocker register |
-| Daily | Customer Health Review | Customer Success | renewal watchlist |
-| Daily | Revenue Review | Sales, Finance, RevOps | forecast assumption log |
-| Daily | Marketing Campaign Review | Marketing | campaign decision log |
-| Daily | Product Planning | Product, Engineering | sprint scope delta |
-| Daily | Operational Summary | Founder, BizOps | daily priority list |
-| Daily | Executive Digest | Founder, All | executive decisions log |
-| Weekly | Sales Pipeline Review | Sales, RevOps | forecast and deal risk |
-| Weekly | Support Quality Review | Support, CS | CSAT and escalation trends |
-| Weekly | Finance Close Review | Finance | P&L and burn review |
-| Weekly | Hiring Review | HR, Founder | hiring pipeline update |
-| Weekly | Security/IT Review | IT | incident and patch review |
-| Biweekly | Board/Investor Update | Founder, Finance | board materials |
-| Monthly | OKR Review | All | OKR progress and adjustments |
-| Monthly | Budget Review | Finance, Founder | budget reforecast |
-| Quarterly | Contract + Renewal Review | CS, Sales, Legal | renewal pipeline and legal pipeline |
-| Quarterly | Strategy Review | Founder, Product | roadmap and strategy alignment |
+| Cadence   | Event                     | Primary Departments    | Deliverable                         |
+| --------- | ------------------------- | ---------------------- | ----------------------------------- |
+| Daily     | Founder Brief             | Founder                | prioritized decisions log           |
+| Daily     | Engineering Standup       | Engineering            | blocker register                    |
+| Daily     | Customer Health Review    | Customer Success       | renewal watchlist                   |
+| Daily     | Revenue Review            | Sales, Finance, RevOps | forecast assumption log             |
+| Daily     | Marketing Campaign Review | Marketing              | campaign decision log               |
+| Daily     | Product Planning          | Product, Engineering   | sprint scope delta                  |
+| Daily     | Operational Summary       | Founder, BizOps        | daily priority list                 |
+| Daily     | Executive Digest          | Founder, All           | executive decisions log             |
+| Weekly    | Sales Pipeline Review     | Sales, RevOps          | forecast and deal risk              |
+| Weekly    | Support Quality Review    | Support, CS            | CSAT and escalation trends          |
+| Weekly    | Finance Close Review      | Finance                | P&L and burn review                 |
+| Weekly    | Hiring Review             | HR, Founder            | hiring pipeline update              |
+| Weekly    | Security/IT Review        | IT                     | incident and patch review           |
+| Biweekly  | Board/Investor Update     | Founder, Finance       | board materials                     |
+| Monthly   | OKR Review                | All                    | OKR progress and adjustments        |
+| Monthly   | Budget Review             | Finance, Founder       | budget reforecast                   |
+| Quarterly | Contract + Renewal Review | CS, Sales, Legal       | renewal pipeline and legal pipeline |
+| Quarterly | Strategy Review           | Founder, Product       | roadmap and strategy alignment      |
 
 ---
 
@@ -305,6 +306,7 @@ Abbreviations:
 **Trigger**: Renewal in 23 days, health 62, last exec engagement 45 days ago.
 
 **Workflow**:
+
 1. Twin observes renewal window + engagement gap + support tickets
 2. CSM opens Accounts/Renewals view
 3. Twin proposes recovery plan with evidence chain
@@ -327,6 +329,7 @@ Abbreviations:
 **Trigger**: MQL drop in India SaaS segment; LinkedIn historically outperforms Google Ads 3x for this audience.
 
 **Workflow**:
+
 1. Twin observes MQL drop + historical channel performance
 2. Marketing Manager opens Marketing Dashboard/Campaigns
 3. Twin proposes LinkedIn campaign with audience, budget, and expected MQLs
@@ -345,22 +348,23 @@ Abbreviations:
 
 ## 7. Governance rules by event
 
-| Event | Auto-Approve | Requires Approval | Risk |
-|-------|--------------|-------------------|------|
-| Founder Brief | read-only | none | Low |
-| Engineering Standup | task.create, message.send | sprint update, hotfix | Medium |
-| Customer Health Review | task.create, message.send | account.update, renewal.draft, risk.create | High |
-| Revenue Review | report.generate, message.send | forecast.update, quota.adjust | High |
-| Campaign Review | report.generate, pause/resume | campaign launch, budget change | Medium |
-| Product Planning | feedback.cluster, report.generate | feature.create, release.schedule | Medium |
-| Operational Summary | report.generate, alert.configure | workflow.update, process.update | Medium |
-| Executive Digest | report.generate, dashboard.view | strategic decisions | High |
+| Event                  | Auto-Approve                      | Requires Approval                          | Risk   |
+| ---------------------- | --------------------------------- | ------------------------------------------ | ------ |
+| Founder Brief          | read-only                         | none                                       | Low    |
+| Engineering Standup    | task.create, message.send         | sprint update, hotfix                      | Medium |
+| Customer Health Review | task.create, message.send         | account.update, renewal.draft, risk.create | High   |
+| Revenue Review         | report.generate, message.send     | forecast.update, quota.adjust              | High   |
+| Campaign Review        | report.generate, pause/resume     | campaign launch, budget change             | Medium |
+| Product Planning       | feedback.cluster, report.generate | feature.create, release.schedule           | Medium |
+| Operational Summary    | report.generate, alert.configure  | workflow.update, process.update            | Medium |
+| Executive Digest       | report.generate, dashboard.view   | strategic decisions                        | High   |
 
 ---
 
 ## 8. Memory promotion rules
 
 After every event, promote continuity to Spine:
+
 1. Event summary with attendees and duration
 2. Decisions made and owners
 3. Actions created and assignees
@@ -370,6 +374,7 @@ After every event, promote continuity to Spine:
 7. Follow-up required and due date
 
 Memory promotion is mandatory for:
+
 - high-risk executed plans
 - cross-department decisions
 - founder/executive approvals

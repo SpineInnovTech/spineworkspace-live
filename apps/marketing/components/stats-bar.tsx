@@ -3,7 +3,15 @@
 import { motion } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 
-function AnimatedStat({ value, suffix = "", prefix = "" }: { value: number; suffix?: string; prefix?: string }) {
+function AnimatedStat({
+  value,
+  suffix = "",
+  prefix = "",
+}: {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+}) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   const [started, setStarted] = useState(false);
@@ -11,7 +19,9 @@ function AnimatedStat({ value, suffix = "", prefix = "" }: { value: number; suff
   useEffect(() => {
     if (!ref.current) return;
     const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting && !started) setStarted(true); },
+      ([e]) => {
+        if (e.isIntersecting && !started) setStarted(true);
+      },
       { threshold: 0.3 }
     );
     obs.observe(ref.current);
@@ -33,7 +43,13 @@ function AnimatedStat({ value, suffix = "", prefix = "" }: { value: number; suff
     return () => cancelAnimationFrame(frame);
   }, [started, value]);
 
-  return <span ref={ref}>{prefix}{count}{suffix}</span>;
+  return (
+    <span ref={ref}>
+      {prefix}
+      {count}
+      {suffix}
+    </span>
+  );
 }
 
 const defaultStats = [

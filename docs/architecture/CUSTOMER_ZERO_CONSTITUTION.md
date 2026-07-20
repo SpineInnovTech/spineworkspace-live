@@ -17,26 +17,27 @@ It does not describe UI screens. It describes the company as a governed operatio
 
 ## 2. Organizational structure
 
-| Department | Primary Role | Industry Context |
-|------------|--------------|------------------|
-| Founder | CEO / Founder | SaaS |
-| Sales | Sales Rep / Sales Manager | SaaS |
-| Marketing | Marketing Manager | SaaS |
-| Customer Success | CSM Lead / Renewal Manager | SaaS |
-| Finance | Finance Manager | SaaS |
-| Engineering | Engineering Lead / QA | SaaS |
-| Product | Product Manager | SaaS |
-| Operations | COO / Ops Analyst | SaaS |
-| Support | Support Agent / CSM | SaaS |
-| HR | HR Manager | SaaS |
-| IT | IT Admin | SaaS |
-| Legal | Legal Counsel | SaaS |
+| Department       | Primary Role               | Industry Context |
+| ---------------- | -------------------------- | ---------------- |
+| Founder          | CEO / Founder              | SaaS             |
+| Sales            | Sales Rep / Sales Manager  | SaaS             |
+| Marketing        | Marketing Manager          | SaaS             |
+| Customer Success | CSM Lead / Renewal Manager | SaaS             |
+| Finance          | Finance Manager            | SaaS             |
+| Engineering      | Engineering Lead / QA      | SaaS             |
+| Product          | Product Manager            | SaaS             |
+| Operations       | COO / Ops Analyst          | SaaS             |
+| Support          | Support Agent / CSM        | SaaS             |
+| HR               | HR Manager                 | SaaS             |
+| IT               | IT Admin                   | SaaS             |
+| Legal            | Legal Counsel              | SaaS             |
 
 ---
 
 ## 3. Per-department operating model
 
 ### 3.1 Founder
+
 - **Objectives**: company health, revenue, product-market fit, cash, hiring, strategy
 - **Daily workflows**: Founder Brief, Revenue Review, Pipeline Review, Hiring Review, Board Preparation
 - **Views**: Founder's Cockpit, CEO Dashboard, Revenue Waterfall, Executive Dashboards
@@ -48,6 +49,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: budget adjustment, hiring open, forecast update, decision record
 
 ### 3.2 Sales
+
 - **Objectives**: pipeline coverage, win rate, deal velocity, forecast accuracy
 - **Daily workflows**: pipeline triage, deal review, sequence management, forecasting
 - **Views**: Sales Pipeline, Deals, Accounts, Contacts, Activities, Analytics
@@ -59,6 +61,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: discount approval, exception pricing, legal review, deal close
 
 ### 3.3 Marketing
+
 - **Objectives**: lead generation, MQL volume, campaign ROI, pipeline influence, CAC efficiency
 - **Daily workflows**: campaign monitoring, lead routing, content review, A/B test analysis
 - **Views**: Marketing Dashboard, Campaigns, Attribution, Analytics, Forms, Ads
@@ -70,6 +73,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: campaign launch, budget increase, audience refinement, content creation
 
 ### 3.4 Customer Success
+
 - **Objectives**: retention, expansion, health, NRR, renewal rate
 - **Daily workflows**: health review, renewal triage, QBR prep, risk mitigation, executive check-ins
 - **Views**: CSM Dashboard, Accounts, Renewals, Risk Matrix, Executive Dashboard, Intelligence Center
@@ -81,6 +85,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: renewal approval, escalation, discount, executive alert
 
 ### 3.5 Finance
+
 - **Objectives**: runway, collections, budget adherence, P&L accuracy, cash flow
 - **Daily workflows**: invoice review, expense approval, collection follow-up, budget reforecast, board financials
 - **Views**: Finance Dashboard, Invoices, Expenses, Budget, Forecasting
@@ -92,6 +97,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: invoice approval, expense approval, payment schedule, collection reminder, budget adjust
 
 ### 3.6 Engineering
+
 - **Objectives**: deployment reliability, incident response, velocity, bug resolution, technical debt
 - **Daily workflows**: standup, incident triage, PR review, deployment monitoring, postmortem
 - **Views**: Dashboard, Sprints, Releases, Incidents, Bugs, Deployments
@@ -103,6 +109,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: hotfix approval, release promotion, incident escalation, scope change
 
 ### 3.7 Product
+
 - **Objectives**: roadmap execution, feature adoption, customer satisfaction, strategic alignment
 - **Daily workflows**: feedback review, roadmap prioritization, sprint planning, PRD review, analytics review
 - **Views**: Product Roadmap, Sprints, Backlog, Customer Feedback, Feature Intelligence, Releases
@@ -114,6 +121,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: roadmap update, sprint scope change, feature prioritization, PRD approval
 
 ### 3.8 Operations
+
 - **Objectives**: process efficiency, cross-functional flow, cost control, SLA compliance
 - **Daily workflows**: ops review, workflow monitoring, incident response, resource planning, metric review
 - **Views**: Ops Command Center, Workflows, Analytics, Tasks, Initiatives
@@ -125,6 +133,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: workflow update, process change, resource reallocation, tool evaluation
 
 ### 3.9 Support
+
 - **Objectives**: first response time, resolution time, CSAT, SLA compliance, first contact resolution
 - **Daily workflows**: ticket triage, response drafting, escalation, knowledge base update, customer follow-up
 - **Views**: Tickets, SLA Dashboard, Knowledge Base, Analytics, Customer Context
@@ -136,6 +145,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: escalation, compensation, SLA exception, process change, knowledge article creation
 
 ### 3.10 HR
+
 - **Objectives**: retention, headcount, performance, onboarding, compliance
 - **Daily workflows**: 1:1 review, performance check, onboarding coordination, policy update, hiring review
 - **Views**: Dashboard, Team, Tasks, Docs, Meetings, Analytics
@@ -147,6 +157,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: hiring open, offboarding, performance review, compensation adjustment, accommodation
 
 ### 3.11 IT
+
 - **Objectives**: system health, security, uptime, patch compliance, license management
 - **Daily workflows**: system monitoring, incident response, patch management, vendor review, access review
 - **Views**: Dashboard, Systems, Incidents, Vulnerabilities, Connected Apps
@@ -158,6 +169,7 @@ It does not describe UI screens. It describes the company as a governed operatio
 - **Execution plans**: change window, vendor spend, incident escalation, access approval
 
 ### 3.12 Legal
+
 - **Objectives**: contract compliance, risk mitigation, regulatory adherence, IP protection
 - **Daily workflows**: contract review, compliance check, renewal reminder, legal request, policy update
 - **Views**: Dashboard, Contracts, Compliance, Requests
@@ -172,14 +184,14 @@ It does not describe UI screens. It describes the company as a governed operatio
 
 ## 4. Cross-functional workflows
 
-| Workflow | Trigger | Departments | Twin Role | Governance |
-|----------|---------|-------------|-----------|------------|
-| Renewal | 30 days before renewal | CS, Sales, Finance | Propose renewal playbook | CS approval |
-| Expansion | Health > 75 + usage spike | CS, Sales | Propose opportunity | Sales approval |
-| Incident | Sev-1 or customer impact | Support, Engineering, CS | Propose escalation + comms | Engineering + CS approval |
-| Campaign | MQL drop or budget shift | Marketing, Sales | Propose optimization | Marketing approval |
-| Hiring | Headcount gap | HR, Founder | Propose JD + interview loop | Founder approval |
-| Budget Review | Monthly close | Finance, Founder, all | Propose reallocation | Founder approval |
+| Workflow      | Trigger                   | Departments              | Twin Role                   | Governance                |
+| ------------- | ------------------------- | ------------------------ | --------------------------- | ------------------------- |
+| Renewal       | 30 days before renewal    | CS, Sales, Finance       | Propose renewal playbook    | CS approval               |
+| Expansion     | Health > 75 + usage spike | CS, Sales                | Propose opportunity         | Sales approval            |
+| Incident      | Sev-1 or customer impact  | Support, Engineering, CS | Propose escalation + comms  | Engineering + CS approval |
+| Campaign      | MQL drop or budget shift  | Marketing, Sales         | Propose optimization        | Marketing approval        |
+| Hiring        | Headcount gap             | HR, Founder              | Propose JD + interview loop | Founder approval          |
+| Budget Review | Monthly close             | Finance, Founder, all    | Propose reallocation        | Founder approval          |
 
 ---
 
@@ -203,35 +215,36 @@ It does not describe UI screens. It describes the company as a governed operatio
 
 ## 7. Customer Zero KPIs
 
-| Category | KPI | Current | Target |
-|----------|-----|---------|--------|
-| Revenue | ARR | $180K | $500K |
-| Revenue | MRR | $12K | $25K |
-| Revenue | NRR | 114% | 120% |
-| Revenue | Win Rate | 28% | 35% |
-| Sales | Pipeline Coverage | 4.2x | 5x |
-| Sales | Forecast Accuracy | ±12% | ±5% |
-| Customer Success | At-Risk ARR | $24K | <$10K |
-| Customer Success | Renewal Rate | 85% | 92% |
-| Customer Success | Health Score | 62 | 75 |
-| Product | Sprint Velocity | 34 pts | 40 pts |
-| Product | Bug Resolution | 2.4d | 1d |
-| Engineering | MTTR | 45 min | 30 min |
-| Engineering | Deployment Frequency | 2/week | 5/week |
-| Support | First Response Time | 45 min | 15 min |
-| Support | CSAT | 4.2 | 4.5 |
-| Marketing | MQLs | 42/mo | 75/mo |
-| Marketing | Campaign ROI | 3.2x | 5x |
-| Finance | Burn Rate | $108K/mo | $80K/mo |
-| Finance | Runway | 18 mo | 24 mo |
-| HR | Retention | 88% | 92% |
-| IT | Uptime | 99.5% | 99.9% |
+| Category         | KPI                  | Current  | Target  |
+| ---------------- | -------------------- | -------- | ------- |
+| Revenue          | ARR                  | $180K    | $500K   |
+| Revenue          | MRR                  | $12K     | $25K    |
+| Revenue          | NRR                  | 114%     | 120%    |
+| Revenue          | Win Rate             | 28%      | 35%     |
+| Sales            | Pipeline Coverage    | 4.2x     | 5x      |
+| Sales            | Forecast Accuracy    | ±12%     | ±5%     |
+| Customer Success | At-Risk ARR          | $24K     | <$10K   |
+| Customer Success | Renewal Rate         | 85%      | 92%     |
+| Customer Success | Health Score         | 62       | 75      |
+| Product          | Sprint Velocity      | 34 pts   | 40 pts  |
+| Product          | Bug Resolution       | 2.4d     | 1d      |
+| Engineering      | MTTR                 | 45 min   | 30 min  |
+| Engineering      | Deployment Frequency | 2/week   | 5/week  |
+| Support          | First Response Time  | 45 min   | 15 min  |
+| Support          | CSAT                 | 4.2      | 4.5     |
+| Marketing        | MQLs                 | 42/mo    | 75/mo   |
+| Marketing        | Campaign ROI         | 3.2x     | 5x      |
+| Finance          | Burn Rate            | $108K/mo | $80K/mo |
+| Finance          | Runway               | 18 mo    | 24 mo   |
+| HR               | Retention            | 88%      | 92%     |
+| IT               | Uptime               | 99.5%    | 99.9%   |
 
 ---
 
 ## 8. Execution plans
 
 All execution plans follow the canonical lifecycle:
+
 1. Pre-proposal governance check
 2. Immutable plan creation
 3. Human approval
@@ -241,6 +254,7 @@ All execution plans follow the canonical lifecycle:
 7. Projection refresh
 
 Examples:
+
 - Renewal approval for Acme Corp (`plan_renewal_acme_001`)
 - LinkedIn campaign launch (`plan_campaign_linkedin_001`)
 

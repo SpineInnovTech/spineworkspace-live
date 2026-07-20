@@ -82,12 +82,24 @@ const PIPELINE_STAGES: Omit<ActivationStage, "status">[] = [
   { id: "oauth", label: "Authentication", description: "Connecting to provider..." },
   { id: "permissions", label: "Permission Validation", description: "Validating access scopes..." },
   { id: "connection_test", label: "Connection Test", description: "Testing connectivity..." },
-  { id: "resource_discovery", label: "Resource Discovery", description: "Discovering available resources..." },
+  {
+    id: "resource_discovery",
+    label: "Resource Discovery",
+    description: "Discovering available resources...",
+  },
   { id: "schema_discovery", label: "Schema Discovery", description: "Mapping data schema..." },
-  { id: "capability_discovery", label: "Capability Discovery", description: "Identifying capabilities..." },
+  {
+    id: "capability_discovery",
+    label: "Capability Discovery",
+    description: "Identifying capabilities...",
+  },
   { id: "mcp_discovery", label: "MCP Discovery", description: "Discovering MCP tools..." },
   { id: "schema_normalize", label: "Schema AI", description: "Normalizing schema with AI..." },
-  { id: "capability_register", label: "Capability Registration", description: "Registering capabilities..." },
+  {
+    id: "capability_register",
+    label: "Capability Registration",
+    description: "Registering capabilities...",
+  },
   { id: "spine_register", label: "Spine Registration", description: "Registering with Spine..." },
   { id: "memory_init", label: "Memory Initialization", description: "Initializing memory..." },
   { id: "twin_update", label: "Twin Context Update", description: "Updating Twin context..." },
@@ -156,48 +168,51 @@ export function ConnectorActivationPipeline({
 
   // ─── Pipeline Execution ──────────────────────────────────────────────────
 
-  const runPipeline = useCallback(async (apiKey?: string) => {
-    setIsRunning(true);
-    abortRef.current = new AbortController();
+  const runPipeline = useCallback(
+    async (apiKey?: string) => {
+      setIsRunning(true);
+      abortRef.current = new AbortController();
 
-    const startTime = Date.now();
+      const startTime = Date.now();
 
-    for (let i = 0; i < PIPELINE_STAGES.length; i++) {
-      setCurrentStageIndex(i);
-      updateStage(i, { status: "running" });
-      const stageStart = Date.now();
+      for (let i = 0; i < PIPELINE_STAGES.length; i++) {
+        setCurrentStageIndex(i);
+        updateStage(i, { status: "running" });
+        const stageStart = Date.now();
 
-      try {
-        await executeStage(i, connector.connectorId, apiKey, abortRef.current.signal);
-        updateStage(i, {
-          status: "success",
-          duration: Date.now() - stageStart,
-        });
-      } catch (err: any) {
-        updateStage(i, {
-          status: "error",
-          error: err?.message || "Stage failed",
-          duration: Date.now() - stageStart,
-        });
-        setIsRunning(false);
-        onError(err?.message || `Pipeline failed at stage: ${PIPELINE_STAGES[i].label}`);
-        return;
+        try {
+          await executeStage(i, connector.connectorId, apiKey, abortRef.current.signal);
+          updateStage(i, {
+            status: "success",
+            duration: Date.now() - stageStart,
+          });
+        } catch (err: any) {
+          updateStage(i, {
+            status: "error",
+            error: err?.message || "Stage failed",
+            duration: Date.now() - stageStart,
+          });
+          setIsRunning(false);
+          onError(err?.message || `Pipeline failed at stage: ${PIPELINE_STAGES[i].label}`);
+          return;
+        }
       }
-    }
 
-    // All stages complete
-    setIsRunning(false);
-    onComplete({
-      success: true,
-      connectorId: connector.connectorId,
-      connectionId: `conn_${user?.id}_${connector.connectorId}`,
-      capabilities: [],
-      mcpTools: [],
-      spineRegistered: true,
-      memoryInitialized: true,
-      twinUpdated: true,
-    });
-  }, [connector, user, updateStage, onComplete, onError]);
+      // All stages complete
+      setIsRunning(false);
+      onComplete({
+        success: true,
+        connectorId: connector.connectorId,
+        connectionId: `conn_${user?.id}_${connector.connectorId}`,
+        capabilities: [],
+        mcpTools: [],
+        spineRegistered: true,
+        memoryInitialized: true,
+        twinUpdated: true,
+      });
+    },
+    [connector, user, updateStage, onComplete, onError]
+  );
 
   // ─── Stage Execution ─────────────────────────────────────────────────────
 
@@ -357,14 +372,12 @@ export function ConnectorActivationPipeline({
               {isRunning
                 ? `Stage ${currentStageIndex + 1} of ${stages.length}`
                 : showApiKeyForm
-                ? "Enter your API key to continue"
-                : "Ready to activate"}
+                  ? "Enter your API key to continue"
+                  : "Ready to activate"}
             </p>
           </div>
         </div>
-        <div className="text-sm text-muted-foreground font-mono">
-          {Math.round(progress)}%
-        </div>
+        <div className="text-sm text-muted-foreground font-mono">{Math.round(progress)}%</div>
       </header>
 
       {/* Progress bar */}
@@ -393,12 +406,10 @@ export function ConnectorActivationPipeline({
               >
                 <div className="text-center space-y-2">
                   <Shield className="w-12 h-12 text-primary mx-auto" />
-                  <h2 className="text-2xl font-semibold text-foreground">
-                    Enter API Key
-                  </h2>
+                  <h2 className="text-2xl font-semibold text-foreground">Enter API Key</h2>
                   <p className="text-muted-foreground max-w-md mx-auto">
-                    {connector.connectorName} uses an API key for authentication.
-                    Enter your key to continue.
+                    {connector.connectorName} uses an API key for authentication. Enter your key to
+                    continue.
                   </p>
                 </div>
                 <div className="max-w-md mx-auto space-y-4">
@@ -434,10 +445,10 @@ export function ConnectorActivationPipeline({
                       index === currentStageIndex && isRunning
                         ? "bg-primary/5 border border-primary/20"
                         : stage.status === "success"
-                        ? "bg-muted/30"
-                        : stage.status === "error"
-                        ? "bg-destructive/5 border border-destructive/20"
-                        : "bg-muted/10"
+                          ? "bg-muted/30"
+                          : stage.status === "error"
+                            ? "bg-destructive/5 border border-destructive/20"
+                            : "bg-muted/10"
                     }`}
                   >
                     {/* Status icon */}
@@ -455,15 +466,13 @@ export function ConnectorActivationPipeline({
 
                     {/* Label + description */}
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-foreground">
-                        {stage.label}
-                      </div>
+                      <div className="text-sm font-medium text-foreground">{stage.label}</div>
                       <div className="text-xs text-muted-foreground">
                         {stage.status === "error"
                           ? stage.error
                           : stage.status === "success"
-                          ? `Completed${stage.duration ? ` in ${stage.duration}ms` : ""}`
-                          : stage.description}
+                            ? `Completed${stage.duration ? ` in ${stage.duration}ms` : ""}`
+                            : stage.description}
                       </div>
                     </div>
 
@@ -480,27 +489,30 @@ export function ConnectorActivationPipeline({
           </AnimatePresence>
 
           {/* Start button (before pipeline runs) */}
-          {!isRunning && !showApiKeyForm && currentStageIndex === 0 && stages[0].status === "pending" && (
-            <div className="mt-8 text-center">
-              {connector.authType === "oauth" ? (
-                <button
-                  onClick={startOAuth}
-                  className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
-                >
-                  Connect with OAuth
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  onClick={() => setShowApiKeyForm(true)}
-                  className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
-                >
-                  Enter API Key
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          )}
+          {!isRunning &&
+            !showApiKeyForm &&
+            currentStageIndex === 0 &&
+            stages[0].status === "pending" && (
+              <div className="mt-8 text-center">
+                {connector.authType === "oauth" ? (
+                  <button
+                    onClick={startOAuth}
+                    className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
+                  >
+                    Connect with OAuth
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setShowApiKeyForm(true)}
+                    className="h-[44px] px-8 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
+                  >
+                    Enter API Key
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            )}
         </div>
       </main>
     </div>

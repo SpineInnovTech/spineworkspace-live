@@ -55,10 +55,8 @@ export function Footer() {
   return (
     <footer style={{ background: "#05070A" }}>
       <div className="mx-auto max-w-[1200px] px-6 md:px-10">
-
         <div className="border-t border-white/[0.06] pt-16 pb-12">
           <div className="grid gap-12 lg:grid-cols-[320px_1fr]">
-
             <div>
               <Link
                 href="/"
@@ -70,7 +68,8 @@ export function Footer() {
                 </span>
               </Link>
               <p className="mt-5 max-w-[280px] text-[14px] font-medium leading-[1.7] text-white/40">
-                A Knowledge Workspace empowered by AI and the Spine. Your tools connected. Your data unified. You decide what happens.
+                A Knowledge Workspace empowered by AI and the Spine. Your tools connected. Your data
+                unified. You decide what happens.
               </p>
 
               <div className="mt-6 flex items-center gap-3">
@@ -148,9 +147,7 @@ export function Footer() {
           }}
         >
           <div>
-            <p className="text-[15px] font-semibold text-white">
-              Stay in the loop
-            </p>
+            <p className="text-[15px] font-semibold text-white">Stay in the loop</p>
             <p className="mt-1 text-[13px] font-medium text-white/35">
               Product updates, new connectors, and insights. No spam.
             </p>
@@ -184,13 +181,22 @@ export function Footer() {
             &copy; 2026 IntegrateWise LLP. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/privacy" className="text-[12px] font-medium text-white/25 transition-colors hover:text-white/60">
+            <Link
+              href="/privacy"
+              className="text-[12px] font-medium text-white/25 transition-colors hover:text-white/60"
+            >
               Privacy
             </Link>
-            <Link href="/terms" className="text-[12px] font-medium text-white/25 transition-colors hover:text-white/60">
+            <Link
+              href="/terms"
+              className="text-[12px] font-medium text-white/25 transition-colors hover:text-white/60"
+            >
               Terms
             </Link>
-            <Link href="/security" className="text-[12px] font-medium text-white/25 transition-colors hover:text-white/60">
+            <Link
+              href="/security"
+              className="text-[12px] font-medium text-white/25 transition-colors hover:text-white/60"
+            >
               Security
             </Link>
             <a

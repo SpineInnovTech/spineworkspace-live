@@ -233,14 +233,24 @@ describe("Gateway", () => {
         DB: db,
         NANGO_SECRET_KEY: { get: async () => "store-secret" },
       });
-      const fetchSpy = vi
-        .spyOn(globalThis, "fetch")
-        .mockResolvedValue(
-          new Response(JSON.stringify({ data: [{ name: "slack", display_name: "Slack", categories: ["communication"], auth_mode: "OAUTH2" }] }), {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            data: [
+              {
+                name: "slack",
+                display_name: "Slack",
+                categories: ["communication"],
+                auth_mode: "OAUTH2",
+              },
+            ],
+          }),
+          {
             status: 200,
             headers: { "Content-Type": "application/json" },
-          })
-        );
+          }
+        )
+      );
       try {
         const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
           headers: { Origin: "https://integratewise.ai" },
@@ -281,7 +291,12 @@ describe("Gateway", () => {
           JSON.stringify({
             data: [
               ...popularFillers,
-              { name: "anthropic", display_name: "Anthropic", categories: ["communication"], auth_mode: "API_KEY" },
+              {
+                name: "anthropic",
+                display_name: "Anthropic",
+                categories: ["communication"],
+                auth_mode: "API_KEY",
+              },
             ],
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }

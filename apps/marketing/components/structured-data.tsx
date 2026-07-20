@@ -8,14 +8,11 @@ export function BreadcrumbJsonLd({ items }: { items: { name: string; url: string
       name: item.name,
       item: item.url,
     })),
-  }
+  };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  )
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+  );
 }
 
 export function SoftwareApplicationJsonLd() {
@@ -26,24 +23,24 @@ export function SoftwareApplicationJsonLd() {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: "https://integratewise.ai",
-    description:
-      "One workspace. Every customer. Every tool. AI proposes, you approve.",
+    description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
     offers: {
       "@type": "Offer",
       price: "49",
       priceCurrency: "USD",
     },
-  }
+  };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  )
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+  );
 }
 
-export function FAQPageJsonLd({ questions }: { questions: { question: string; answer: string }[] }) {
+export function FAQPageJsonLd({
+  questions,
+}: {
+  questions: { question: string; answer: string }[];
+}) {
   const data = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -55,14 +52,11 @@ export function FAQPageJsonLd({ questions }: { questions: { question: string; an
         text: q.answer,
       },
     })),
-  }
+  };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  )
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+  );
 }
 
 export function WebPageJsonLd({
@@ -70,9 +64,9 @@ export function WebPageJsonLd({
   description,
   url,
 }: {
-  name: string
-  description: string
-  url: string
+  name: string;
+  description: string;
+  url: string;
 }) {
   const data = {
     "@context": "https://schema.org",
@@ -85,12 +79,9 @@ export function WebPageJsonLd({
       name: "IntegrateWise",
       url: "https://integratewise.ai",
     },
-  }
+  };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  )
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+  );
 }

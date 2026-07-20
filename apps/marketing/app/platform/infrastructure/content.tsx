@@ -84,23 +84,38 @@ const scalabilityCards = [
 
 export function InfrastructureContent() {
   return (
-    <div className="relative min-h-screen text-white overflow-hidden" style={{ background: "#05070A" }}>
+    <div
+      className="relative min-h-screen text-white overflow-hidden"
+      style={{ background: "#05070A" }}
+    >
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-32 left-1/3 w-[700px] h-[700px] rounded-full blur-[220px]" style={{ background: "rgba(6,182,212,0.05)" }} />
-        <div className="absolute top-[50%] right-1/4 w-[500px] h-[500px] rounded-full blur-[180px]" style={{ background: "rgba(27,167,132,0.05)" }} />
+        <div
+          className="absolute -top-32 left-1/3 w-[700px] h-[700px] rounded-full blur-[220px]"
+          style={{ background: "rgba(6,182,212,0.05)" }}
+        />
+        <div
+          className="absolute top-[50%] right-1/4 w-[500px] h-[500px] rounded-full blur-[180px]"
+          style={{ background: "rgba(27,167,132,0.05)" }}
+        />
       </div>
 
       <Header />
 
       <section className="relative pt-36 pb-24 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+          >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-sm text-white/50 mb-8">
               <Server className="w-3.5 h-3.5 text-primary" />
               <span>Infrastructure</span>
             </div>
             <h1 className="text-[52px] md:text-[68px] font-bold leading-[1.05] tracking-tight mb-6">
-              <span className="bg-gradient-to-b from-white to-white/60 bg-clip-text text-transparent">Six services.</span>
+              <span className="bg-gradient-to-b from-white to-white/60 bg-clip-text text-transparent">
+                Six services.
+              </span>
               <br />
               <span className="text-primary">Global edge. Sub-100ms.</span>
             </h1>
@@ -120,7 +135,6 @@ export function InfrastructureContent() {
 
       <section className="relative pb-16 px-6">
         <div className="max-w-5xl mx-auto space-y-16">
-
           <div className="grid grid-cols-3 gap-6 text-center">
             {[
               { value: "<100ms", label: "Normalization to UI" },
@@ -136,7 +150,10 @@ export function InfrastructureContent() {
 
           <div>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(245,158,11,0.12)" }}>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center"
+                style={{ background: "rgba(245,158,11,0.12)" }}
+              >
                 <Zap className="w-5 h-5" style={{ color: "#f59e0b" }} />
               </div>
               <div>
@@ -163,12 +180,17 @@ export function InfrastructureContent() {
 
           <div>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(27,167,132,0.12)" }}>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center"
+                style={{ background: "rgba(27,167,132,0.12)" }}
+              >
                 <Layers className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <h2 className="text-2xl font-bold">Service Architecture</h2>
-                <p className="text-white/40 text-sm">Six microservices, single clear responsibility each</p>
+                <p className="text-white/40 text-sm">
+                  Six microservices, single clear responsibility each
+                </p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -196,12 +218,17 @@ export function InfrastructureContent() {
 
           <div>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(6,182,212,0.12)" }}>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center"
+                style={{ background: "rgba(6,182,212,0.12)" }}
+              >
                 <Globe className="w-5 h-5" style={{ color: "#06b6d4" }} />
               </div>
               <div>
                 <h2 className="text-2xl font-bold">Cloudflare Edge & Scale</h2>
-                <p className="text-white/40 text-sm">Edge distribution and async queue management</p>
+                <p className="text-white/40 text-sm">
+                  Edge distribution and async queue management
+                </p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -220,7 +247,6 @@ export function InfrastructureContent() {
               ))}
             </div>
           </div>
-
         </div>
       </section>
 
@@ -234,7 +260,9 @@ export function InfrastructureContent() {
             className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent p-14"
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Built for scale from day one.</h2>
-            <p className="text-white/50 text-lg mb-10 max-w-lg mx-auto">Walk through the full architecture in a 30-minute session.</p>
+            <p className="text-white/50 text-lg mb-10 max-w-lg mx-auto">
+              Walk through the full architecture in a 30-minute session.
+            </p>
             <Link
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-[15px] font-semibold text-white"

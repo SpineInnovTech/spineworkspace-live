@@ -18,6 +18,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { apiFetch } from "@/lib/api-client";
+import { getDepartmentSeed } from "@/lib/spine/department-seed";
 
 // ─── Department → Projection Endpoint Mapping ────────────────────────────────
 
@@ -102,7 +103,16 @@ export function useHydrateProjection<T = any>(department: string): HydrateProjec
         );
         if (!cancelled) setData(result);
       } catch (e: any) {
-        if (!cancelled) setError(e?.message || `Failed to load ${dept} projection`);
+        if (!cancelled) {
+          // Fail-open: render canonical seed data so views are never empty.
+          const seed = getDepartmentSeed(dept);
+          if (seed) {
+            setData(seed.projection as T);
+            setError(null);
+          } else {
+            setError(e?.message || `Failed to load ${dept} projection`);
+          }
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }

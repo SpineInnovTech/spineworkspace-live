@@ -64,7 +64,11 @@ const navigation: NavItem[] = [
     label: "Platform",
     href: "/marketing/platform",
     items: [
-      { name: "The Adaptive Spine", href: "/marketing/platform/the-adaptive-spine", icon: Database },
+      {
+        name: "The Adaptive Spine",
+        href: "/marketing/platform/the-adaptive-spine",
+        icon: Database,
+      },
       { name: "How it Works", href: "/marketing/platform/how-it-works", icon: GitBranch },
       { name: "Integrations", href: "/marketing/platform/integrations", icon: Plug },
       { name: "Security", href: "/marketing/platform/security", icon: ShieldCheck },
@@ -75,9 +79,17 @@ const navigation: NavItem[] = [
     label: "Product",
     href: "/marketing/product",
     items: [
-      { name: "The Adaptive Workspace", href: "/marketing/product/the-adaptive-workspace", icon: Cpu },
+      {
+        name: "The Adaptive Workspace",
+        href: "/marketing/product/the-adaptive-workspace",
+        icon: Cpu,
+      },
       { name: "How it Works", href: "/marketing/product/how-it-works", icon: TrendingUp },
-      { name: "Approval Gate & Twin", href: "/marketing/product/approval-gate-twin", icon: UserCheck },
+      {
+        name: "Approval Gate & Twin",
+        href: "/marketing/product/approval-gate-twin",
+        icon: UserCheck,
+      },
       { name: "Security", href: "/marketing/product/security", icon: ShieldCheck },
     ],
   },
@@ -88,31 +100,106 @@ const navigation: NavItem[] = [
       {
         label: "By Function",
         items: [
-          { name: "Resolution", href: "/marketing/account-success", icon: Users, desc: "Entity matching and dedup" },
-          { name: "Business Ops", href: "/marketing/business-ops", icon: BarChart3, desc: "The live operating picture" },
-          { name: "Personal Ops", href: "/marketing/personal-ops", icon: Sparkles, desc: "Your workspace, your context" },
+          {
+            name: "Resolution",
+            href: "/marketing/account-success",
+            icon: Users,
+            desc: "Entity matching and dedup",
+          },
+          {
+            name: "Business Ops",
+            href: "/marketing/business-ops",
+            icon: BarChart3,
+            desc: "The live operating picture",
+          },
+          {
+            name: "Personal Ops",
+            href: "/marketing/personal-ops",
+            icon: Sparkles,
+            desc: "Your workspace, your context",
+          },
         ],
       },
       {
         label: "By Industry",
         items: [
-          { name: "SaaS", href: "/marketing/solutions/saas", icon: Cloud, desc: "Renewals, expansion, adoption" },
-          { name: "Services & Agencies", href: "/marketing/solutions/services", icon: Wrench, desc: "Projects, utilisation, billing" },
-          { name: "Manufacturing & Trade", href: "/marketing/solutions/manufacturing", icon: Package, desc: "Orders, shipments, exceptions" },
-          { name: "Retail & Ecommerce", href: "/marketing/solutions/retail", icon: ShoppingCart, desc: "Stock, orders, returns, support" },
-          { name: "Professional Services", href: "/marketing/solutions/professional-services", icon: Briefcase, desc: "Engagements, billing, relationships" },
-          { name: "Finance", href: "/marketing/solutions/finance", icon: TrendingUp, desc: "Revenue, risk, collections, cash" },
+          {
+            name: "SaaS",
+            href: "/marketing/solutions/saas",
+            icon: Cloud,
+            desc: "Renewals, expansion, adoption",
+          },
+          {
+            name: "Services & Agencies",
+            href: "/marketing/solutions/services",
+            icon: Wrench,
+            desc: "Projects, utilisation, billing",
+          },
+          {
+            name: "Manufacturing & Trade",
+            href: "/marketing/solutions/manufacturing",
+            icon: Package,
+            desc: "Orders, shipments, exceptions",
+          },
+          {
+            name: "Retail & Ecommerce",
+            href: "/marketing/solutions/retail",
+            icon: ShoppingCart,
+            desc: "Stock, orders, returns, support",
+          },
+          {
+            name: "Professional Services",
+            href: "/marketing/solutions/professional-services",
+            icon: Briefcase,
+            desc: "Engagements, billing, relationships",
+          },
+          {
+            name: "Finance",
+            href: "/marketing/solutions/finance",
+            icon: TrendingUp,
+            desc: "Revenue, risk, collections, cash",
+          },
         ],
       },
       {
         label: "By Role",
         items: [
-          { name: "Customer Success & TAMs", href: "/marketing/solutions/customer-success", icon: UserCheck, desc: "Save accounts, accelerate renewals" },
-          { name: "Founders & CXOs", href: "/marketing/solutions/founders", icon: Telescope, desc: "Monday brief, board pack, full view" },
-          { name: "Rev / Business Ops", href: "/marketing/solutions/revops", icon: Settings2, desc: "Pipeline, headcount, risk — connected" },
-          { name: "Operations & Delivery", href: "/marketing/solutions/operations", icon: Truck, desc: "Projects, utilisation, exceptions" },
-          { name: "Finance Leaders", href: "/marketing/solutions/finance-leaders", icon: DollarSign, desc: "Cash, collections, runway" },
-          { name: "Individual Professionals", href: "/marketing/solutions/individual", icon: User, desc: "Morning brief, session memory" },
+          {
+            name: "Customer Success & TAMs",
+            href: "/marketing/solutions/customer-success",
+            icon: UserCheck,
+            desc: "Save accounts, accelerate renewals",
+          },
+          {
+            name: "Founders & CXOs",
+            href: "/marketing/solutions/founders",
+            icon: Telescope,
+            desc: "Monday brief, board pack, full view",
+          },
+          {
+            name: "Rev / Business Ops",
+            href: "/marketing/solutions/revops",
+            icon: Settings2,
+            desc: "Pipeline, headcount, risk — connected",
+          },
+          {
+            name: "Operations & Delivery",
+            href: "/marketing/solutions/operations",
+            icon: Truck,
+            desc: "Projects, utilisation, exceptions",
+          },
+          {
+            name: "Finance Leaders",
+            href: "/marketing/solutions/finance-leaders",
+            icon: DollarSign,
+            desc: "Cash, collections, runway",
+          },
+          {
+            name: "Individual Professionals",
+            href: "/marketing/solutions/individual",
+            icon: User,
+            desc: "Morning brief, session memory",
+          },
         ],
       },
     ],
@@ -122,9 +209,24 @@ const navigation: NavItem[] = [
     label: "Company",
     href: "/marketing/about",
     items: [
-      { name: "Why IntegrateWise", href: "/marketing/why", icon: HelpCircle, desc: "The problem we exist to solve" },
-      { name: "About", href: "/marketing/about", icon: Building2, desc: "Our story and what we stand for" },
-      { name: "Resources", href: "/marketing/resources", icon: BookOpen, desc: "Blog, guides, and playbooks" },
+      {
+        name: "Why IntegrateWise",
+        href: "/marketing/why",
+        icon: HelpCircle,
+        desc: "The problem we exist to solve",
+      },
+      {
+        name: "About",
+        href: "/marketing/about",
+        icon: Building2,
+        desc: "Our story and what we stand for",
+      },
+      {
+        name: "Resources",
+        href: "/marketing/resources",
+        icon: BookOpen,
+        desc: "Blog, guides, and playbooks",
+      },
     ],
   },
 ];
@@ -155,9 +257,7 @@ function DropdownItem({ item }: { item: NavItemChild }) {
       href={item.href}
       className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
     >
-      <div
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] transition-all group-hover:bg-primary/20 group-hover:scale-105"
-      >
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] transition-all group-hover:bg-primary/20 group-hover:scale-105">
         <Icon className="h-[15px] w-[15px] text-white/60 group-hover:text-primary" />
       </div>
       <div className="flex flex-col justify-center">
@@ -165,9 +265,7 @@ function DropdownItem({ item }: { item: NavItemChild }) {
           {item.name}
         </span>
         {item.desc && (
-          <span className="text-[12px] font-medium text-white/30 mt-0.5">
-            {item.desc}
-          </span>
+          <span className="text-[12px] font-medium text-white/30 mt-0.5">{item.desc}</span>
         )}
       </div>
     </Link>
@@ -230,9 +328,7 @@ function MegaDropdown({
         )}
         {!isGrouped && nav.items && (
           <div
-            className={
-              nav.items.length >= 4 ? "grid grid-cols-2 gap-0.5" : "flex flex-col gap-0.5"
-            }
+            className={nav.items.length >= 4 ? "grid grid-cols-2 gap-0.5" : "flex flex-col gap-0.5"}
           >
             {nav.items.map((item) => (
               <DropdownItem key={item.name} item={item} />
@@ -272,11 +368,7 @@ function NavTrigger({
   }
 
   return (
-    <div
-      className="relative"
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-    >
+    <div className="relative" onMouseEnter={onEnter} onMouseLeave={onLeave}>
       <button
         type="button"
         aria-expanded={isOpen}
@@ -294,22 +386,13 @@ function NavTrigger({
         />
       </button>
       {isOpen && (
-        <MegaDropdown
-          nav={nav}
-          menuId={menuId}
-          onMouseEnter={onEnter}
-          onMouseLeave={onLeave}
-        />
+        <MegaDropdown nav={nav} menuId={menuId} onMouseEnter={onEnter} onMouseLeave={onLeave} />
       )}
     </div>
   );
 }
 
-export function Header({
-  initiallyHidden = false,
-}: {
-  initiallyHidden?: boolean;
-}) {
+export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [heroRevealed, setHeroRevealed] = useState(!initiallyHidden);
@@ -327,17 +410,26 @@ export function Header({
   }, [initiallyHidden]);
 
   const clearTimers = useCallback(() => {
-    if (enterTimer.current) { clearTimeout(enterTimer.current); enterTimer.current = null; }
-    if (leaveTimer.current) { clearTimeout(leaveTimer.current); leaveTimer.current = null; }
+    if (enterTimer.current) {
+      clearTimeout(enterTimer.current);
+      enterTimer.current = null;
+    }
+    if (leaveTimer.current) {
+      clearTimeout(leaveTimer.current);
+      leaveTimer.current = null;
+    }
   }, []);
 
   const handleEnter = useCallback(
     (label: string) => {
       clearTimers();
-      if (activeMenu && activeMenu !== label) { setActiveMenu(label); return; }
+      if (activeMenu && activeMenu !== label) {
+        setActiveMenu(label);
+        return;
+      }
       enterTimer.current = setTimeout(() => setActiveMenu(label), ENTER_DELAY);
     },
-    [activeMenu, clearTimers],
+    [activeMenu, clearTimers]
   );
 
   const handleLeave = useCallback(() => {
@@ -345,7 +437,9 @@ export function Header({
     leaveTimer.current = setTimeout(() => setActiveMenu(null), LEAVE_DELAY);
   }, [clearTimers]);
 
-  useEffect(() => { return () => clearTimers(); }, [clearTimers]);
+  useEffect(() => {
+    return () => clearTimers();
+  }, [clearTimers]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -475,11 +569,7 @@ export function Header({
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-panel"
           >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </nav>
 
@@ -501,10 +591,7 @@ export function Header({
                 const hasDropdown = !!(nav.items || nav.groups);
                 const isExpanded = mobileExpanded === nav.label;
                 return (
-                  <div
-                    key={nav.label}
-                    className="border-b border-white/[0.06] last:border-0"
-                  >
+                  <div key={nav.label} className="border-b border-white/[0.06] last:border-0">
                     <div className="flex items-center justify-between py-3">
                       <Link
                         href={nav.href}
@@ -517,9 +604,7 @@ export function Header({
                         <button
                           type="button"
                           className="rounded-md p-1.5 text-white/30 hover:text-white"
-                          onClick={() =>
-                            setMobileExpanded(isExpanded ? null : nav.label)
-                          }
+                          onClick={() => setMobileExpanded(isExpanded ? null : nav.label)}
                           aria-label={isExpanded ? "Collapse" : "Expand"}
                         >
                           <ChevronDown
@@ -585,7 +670,9 @@ export function Header({
                   <Link
                     href="https://app.integratewise.ai/app?signup=1"
                     onClick={() => setMobileMenuOpen(false)}
-                  >Get started</Link>
+                  >
+                    Get started
+                  </Link>
                 </Button>
               </div>
             </div>

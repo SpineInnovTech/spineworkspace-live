@@ -45,7 +45,11 @@ export function StickyGather({
   const radius = 220;
 
   return (
-    <section ref={containerRef} className="relative bg-dark-section overflow-hidden py-32 md:py-44" style={{ position: "relative" }}>
+    <section
+      ref={containerRef}
+      className="relative bg-dark-section overflow-hidden py-32 md:py-44"
+      style={{ position: "relative" }}
+    >
       <div className="pointer-events-none absolute inset-0">
         <motion.div
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[200px]"
@@ -61,7 +65,9 @@ export function StickyGather({
           transition={{ type: "spring", damping: 18, stiffness: 70 }}
           className="mx-auto max-w-2xl text-center mb-20"
         >
-          <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">{tag}</p>
+          <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
+            {tag}
+          </p>
           <h2 className="text-[36px] font-semibold leading-[1.12] tracking-[-0.04em] text-white sm:text-[44px]">
             {heading}
           </h2>
@@ -78,13 +84,18 @@ export function StickyGather({
             <div
               className="flex flex-col items-center justify-center w-[160px] h-[160px] rounded-full border border-primary/30"
               style={{
-                background: "radial-gradient(circle, rgba(27,167,132,0.12) 0%, rgba(27,167,132,0.03) 70%)",
+                background:
+                  "radial-gradient(circle, rgba(27,167,132,0.12) 0%, rgba(27,167,132,0.03) 70%)",
                 boxShadow: "0 0 80px rgba(27,167,132,0.15), inset 0 0 40px rgba(27,167,132,0.05)",
               }}
             >
-              <span className="text-[14px] font-bold text-primary tracking-[-0.02em]">{centerLabel}</span>
+              <span className="text-[14px] font-bold text-primary tracking-[-0.02em]">
+                {centerLabel}
+              </span>
               {centerDescription && (
-                <span className="mt-1 text-[11px] font-medium text-white/40 text-center px-4">{centerDescription}</span>
+                <span className="mt-1 text-[11px] font-medium text-white/40 text-center px-4">
+                  {centerDescription}
+                </span>
               )}
               <motion.div
                 className="absolute inset-0 rounded-full border border-primary/20"
@@ -133,9 +144,13 @@ export function StickyGather({
                 >
                   {item.icon && <item.icon className="h-5 w-5" style={{ color: item.color }} />}
                 </div>
-                <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-white">{item.label}</h3>
+                <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-white">
+                  {item.label}
+                </h3>
               </div>
-              <p className="text-[13px] font-medium leading-[1.65] text-white/45">{item.description}</p>
+              <p className="text-[13px] font-medium leading-[1.65] text-white/45">
+                {item.description}
+              </p>
             </motion.div>
           ))}
         </div>

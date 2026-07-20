@@ -23,7 +23,11 @@ describe("tasks.watch", () => {
           capability: input.capability,
           input: input.input ?? {},
           governancePolicy: input.governancePolicy ?? "auto-approve",
-          retryPolicy: input.retryPolicy ?? { maxRetries: 3, backoff: "exponential", initialDelayMs: 5000 },
+          retryPolicy: input.retryPolicy ?? {
+            maxRetries: 3,
+            backoff: "exponential",
+            initialDelayMs: 5000,
+          },
           timeoutSeconds: input.timeoutSeconds ?? 300,
           templateId: input.templateId ?? null,
           enabled: true,
@@ -49,7 +53,7 @@ describe("tasks.watch", () => {
         eventPattern: "provider.salesforce.opportunity.updated",
         capability: "salesforce.opportunity.sync",
       },
-      { tenantId: "tenant-1", userId: "user-1" },
+      { tenantId: "tenant-1", userId: "user-1" }
     );
 
     expect(result.success).toBe(true);

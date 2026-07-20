@@ -16,8 +16,7 @@ export function PricingTrustBar() {
       <div className="mx-auto max-w-[1100px]">
         <motion.div {...fade(0)} className="mx-auto max-w-lg text-center mb-12">
           <h2 className="text-[28px] font-semibold tracking-[-0.04em] text-white">
-            Every plan includes{" "}
-            <span className="text-primary">governance by design.</span>
+            Every plan includes <span className="text-primary">governance by design.</span>
           </h2>
         </motion.div>
 

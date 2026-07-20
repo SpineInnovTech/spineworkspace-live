@@ -28,8 +28,10 @@ export function getConnectorById(id: string): ConnectorCatalogEntry | undefined 
 export interface AcceleratorCatalogEntry {
   id: string;
   name: string;
+  description?: string;
   /** Connector ids this accelerator requires (must exist in CONNECTOR_CATALOG). */
   required_connector_ids: string[];
+  autoActivates?: string[];
 }
 
 /** Accelerators from connector-package (required_connector_ids must exist in CONNECTOR_CATALOG). */
@@ -52,6 +54,7 @@ export const ACCELERATOR_CATALOG: AcceleratorCatalogEntry[] = [
 export interface McpServerEntry {
   id: string;
   name: string;
+  description?: string;
   /** Service or endpoint reference (e.g. service binding name). */
   endpoint?: string;
 }
@@ -60,6 +63,7 @@ export interface McpToolEntry {
   id: string;
   name: string;
   description?: string;
+  server?: string;
   /** Connector ids required for this tool; use "all" for tools that work with any connector. */
   required_connector_ids: string[];
 }

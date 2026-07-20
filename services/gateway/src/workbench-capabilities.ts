@@ -9,27 +9,22 @@
  * the Gateway prepared in its active work context.
  */
 
-import { z } from "zod";
-import { createNangoClient, type NangoClient } from "./lib/nango-client";
 import {
-  BOOTSTRAP_WORKBENCH_RUNTIME_WIRING,
-  activateRuntimeBindings,
-  compileRuntimeWiring,
-  isActivatedRuntimeRoute,
   restrictBootstrapRuntimeWiring,
   resolveRuntimeBindings,
   selectActivatedRuntimeRoute,
+  activateRuntimeBindings,
+  isActivatedRuntimeRoute,
+  compileRuntimeWiring,
+  BOOTSTRAP_WORKBENCH_RUNTIME_WIRING,
   type ActivatedRuntimeManifest,
   type ActivatedRuntimeRoute,
   type CompiledRuntimeWiring,
   type RuntimeProviderRegistryEntry,
 } from "./runtime-wiring";
-import {
-  appendAudit,
-  completeActionRun,
-  startActionRun,
-  type AuditMetadata,
-} from "./internal/capability-execution";
+import { createNangoClient, NangoClient } from "./lib/nango-client";
+import { executeApprovedPlan, type CapabilityExecutionPlan } from "./internal/capability-execution";
+import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
   DB?: D1Database;
@@ -794,21 +789,41 @@ async function appendAudit(
   entityId: string,
   metadata: Record<string, unknown>
 ): Promise<void> {
-  await appendAudit(db, actor, {
-    action,
-    entityId,
-    capabilityId: metadata.capabilityId as string | undefined,
-    provider: metadata.provider as string | undefined,
-    contextId: metadata.contextId as string | undefined,
-  });
+  await db
+    .prepare(
+      `INSERT INTO action_audit
+         (tenant_id, action, entity_id, capability_id, provider, context_id, actor_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      actor.tenantId,
+      action,
+      entityId,
+      metadata.capabilityId ?? null,
+      metadata.provider ?? null,
+      metadata.contextId ?? null,
+      actor.userId,
+      new Date().toISOString()
+    )
+    .run();
 }
 
 async function insertActionRun(
   db: D1Database,
   actor: WorkbenchCapabilityActor,
   planId: string
-): Promise<string | null> {
-  return startActionRun(db, actor, planId);
+): Promise<string> {
+  const runId = `war_${crypto.randomUUID()}`;
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      `INSERT INTO action_runs
+         (id, tenant_id, plan_id, status, actor_id, created_at, updated_at)
+       VALUES (?, ?, ?, 'running', ?, ?, ?)`
+    )
+    .bind(runId, actor.tenantId, planId, actor.userId, now, now)
+    .run();
+  return runId;
 }
 
 async function completeActionRun(

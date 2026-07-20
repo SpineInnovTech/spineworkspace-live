@@ -85,7 +85,15 @@ const marketingPages: Record<MarketingPageSlug, React.LazyExoticComponent<React.
  * is now a unified frontend. No external marketing-site redirect is used.
  */
 function HomeRoute() {
-  return <ErrorBoundary>{workspaceSuspense(<MarketingShell><LandingPage /></MarketingShell>)}</ErrorBoundary>;
+  return (
+    <ErrorBoundary>
+      {workspaceSuspense(
+        <MarketingShell>
+          <LandingPage />
+        </MarketingShell>
+      )}
+    </ErrorBoundary>
+  );
 }
 
 function MarketingSlugPage() {
@@ -164,8 +172,14 @@ export function createAppRouter() {
       path: "/",
       element: <HomeRoute />,
     },
-    { path: "/:slug", element: <ErrorBoundary>{workspaceSuspense(<MarketingSlugPage />)}</ErrorBoundary> },
-    { path: "/marketing", element: <ErrorBoundary>{workspaceSuspense(<MarketingIndexPage />)}</ErrorBoundary> },
+    {
+      path: "/:slug",
+      element: <ErrorBoundary>{workspaceSuspense(<MarketingSlugPage />)}</ErrorBoundary>,
+    },
+    {
+      path: "/marketing",
+      element: <ErrorBoundary>{workspaceSuspense(<MarketingIndexPage />)}</ErrorBoundary>,
+    },
     {
       path: "/marketplace",
       element: <ErrorBoundary>{workspaceSuspense(<MarketplacePage />)}</ErrorBoundary>,

@@ -1,12 +1,12 @@
-import { Metadata } from "next"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
-import { FinalCTA } from "@/components/final-cta"
-import { SolutionsContent } from "./content"
-import { StatsBar } from "@/components/stats-bar"
-import { BenefitsGrid } from "@/components/benefits-grid"
-import { TestimonialsSection } from "@/components/testimonials-section"
-import { BreadcrumbJsonLd } from "@/components/structured-data"
+import { Metadata } from "next";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { FinalCTA } from "@/components/final-cta";
+import { SolutionsContent } from "./content";
+import { StatsBar } from "@/components/stats-bar";
+import { BenefitsGrid } from "@/components/benefits-grid";
+import { TestimonialsSection } from "@/components/testimonials-section";
+import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "Solutions | IntegrateWise",
@@ -15,18 +15,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/solutions" },
   openGraph: {
     title: "Solutions | IntegrateWise",
-    description: "One Spine. Workspace for daily work, Cognitive Layer for AI. Built for every function, industry, and role.",
+    description:
+      "One Spine. Workspace for daily work, Cognitive Layer for AI. Built for every function, industry, and role.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
-}
+};
 
 export default function SolutionsPage() {
   return (
     <div className="min-h-screen bg-dark-section">
-      <BreadcrumbJsonLd items={[
-        { name: "Home", url: "https://integratewise.ai" },
-        { name: "Solutions", url: "https://integratewise.ai/solutions" },
-      ]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Solutions", url: "https://integratewise.ai/solutions" },
+        ]}
+      />
       <Header />
       <main id="main">
         <SolutionsContent />
@@ -38,14 +41,11 @@ export default function SolutionsPage() {
             { value: 1, suffix: "", label: "Unified Spine" },
           ]}
         />
-        <BenefitsGrid
-          tag="Why IntegrateWise"
-          heading="Same Spine. Every context."
-        />
+        <BenefitsGrid tag="Why IntegrateWise" heading="Same Spine. Every context." />
         <TestimonialsSection heading="Teams already using IntegrateWise." />
         <FinalCTA />
       </main>
       <Footer />
     </div>
-  )
+  );
 }

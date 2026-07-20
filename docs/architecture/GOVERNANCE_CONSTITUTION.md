@@ -37,26 +37,26 @@ Gate 2: Post-Proposal
 
 ## 3. Confidence Thresholds
 
-| Confidence | Gate 2 Action | Token |
-|------------|---------------|-------|
-| ≥ 0.95 | Auto-promote to Organizational Memory | Auto |
-| ≥ 0.85 | Auto-approve low-risk / one-click medium-risk | Short-lived |
-| 0.70–0.85 | Surface for human review | Standard |
-| < 0.70 | Discard | None |
+| Confidence | Gate 2 Action                                 | Token       |
+| ---------- | --------------------------------------------- | ----------- |
+| ≥ 0.95     | Auto-promote to Organizational Memory         | Auto        |
+| ≥ 0.85     | Auto-approve low-risk / one-click medium-risk | Short-lived |
+| 0.70–0.85  | Surface for human review                      | Standard    |
+| < 0.70     | Discard                                       | None        |
 
 ---
 
 ## 4. Approval Chains
 
-| Action | Level 1 | Level 2 | Level 3 |
-|--------|---------|---------|---------|
-| deal.close (<$10K) | Sales Rep | — | — |
-| deal.close ($10K-$25K) | Sales Rep | Head of Sales | — |
-| deal.close (>$25K) | Sales Rep | Head of Sales | Founder |
-| hiring.open | Department Head | Founder | — |
-| budget.adjust | Finance Manager | Founder | — |
-| release.deploy | Engineering Lead | CTO | — |
-| code.rollback | Engineering Lead | CTO | — |
+| Action                 | Level 1          | Level 2       | Level 3 |
+| ---------------------- | ---------------- | ------------- | ------- |
+| deal.close (<$10K)     | Sales Rep        | —             | —       |
+| deal.close ($10K-$25K) | Sales Rep        | Head of Sales | —       |
+| deal.close (>$25K)     | Sales Rep        | Head of Sales | Founder |
+| hiring.open            | Department Head  | Founder       | —       |
+| budget.adjust          | Finance Manager  | Founder       | —       |
+| release.deploy         | Engineering Lead | CTO           | —       |
+| code.rollback          | Engineering Lead | CTO           | —       |
 
 ---
 

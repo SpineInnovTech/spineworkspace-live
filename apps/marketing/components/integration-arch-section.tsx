@@ -8,23 +8,41 @@ const cards = [
   {
     icon: Plug,
     title: "Loader Service",
-    description: "Connect any SaaS tool via OAuth or API key. Data flows in automatically — no CSV exports, no manual sync, no code.",
+    description:
+      "Connect any SaaS tool via OAuth or API key. Data flows in automatically — no CSV exports, no manual sync, no code.",
     detail: "70+ connectors available",
-    color: { text: "#34d399", bg: "rgba(52,211,153,0.06)", border: "rgba(52,211,153,0.10)", glow: "rgba(52,211,153,0.15)" },
+    color: {
+      text: "#34d399",
+      bg: "rgba(52,211,153,0.06)",
+      border: "rgba(52,211,153,0.10)",
+      glow: "rgba(52,211,153,0.15)",
+    },
   },
   {
     icon: Layers,
     title: "Adapter Pattern",
-    description: "Every tool speaks a different language. The Adapter normalizes everything into one canonical schema — your single source of truth.",
+    description:
+      "Every tool speaks a different language. The Adapter normalizes everything into one canonical schema — your single source of truth.",
     detail: "Schema-aware transformation",
-    color: { text: "#8b5cf6", bg: "rgba(139,92,246,0.06)", border: "rgba(139,92,246,0.10)", glow: "rgba(139,92,246,0.15)" },
+    color: {
+      text: "#8b5cf6",
+      bg: "rgba(139,92,246,0.06)",
+      border: "rgba(139,92,246,0.10)",
+      glow: "rgba(139,92,246,0.15)",
+    },
   },
   {
     icon: Database,
     title: "Schema Registry",
-    description: "Tracks every data shape from every connector. Detects drift, resolves conflicts, and keeps your truth layer clean — automatically.",
+    description:
+      "Tracks every data shape from every connector. Detects drift, resolves conflicts, and keeps your truth layer clean — automatically.",
     detail: "Auto-healing data contracts",
-    color: { text: "#3b82f6", bg: "rgba(59,130,246,0.06)", border: "rgba(59,130,246,0.10)", glow: "rgba(59,130,246,0.15)" },
+    color: {
+      text: "#3b82f6",
+      bg: "rgba(59,130,246,0.06)",
+      border: "rgba(59,130,246,0.10)",
+      glow: "rgba(59,130,246,0.15)",
+    },
   },
 ];
 
@@ -43,8 +61,14 @@ export function IntegrationArchSection() {
     <section className="relative overflow-hidden py-40 md:py-52" style={{ background: "#05070A" }}>
       <div className="absolute inset-0 bg-grain" />
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[15%] top-[30%] h-[500px] w-[500px] rounded-full opacity-10 blur-[180px]" style={{ background: "radial-gradient(circle, rgba(52,211,153,0.2), transparent 70%)" }} />
-        <div className="absolute right-[15%] bottom-[20%] h-[400px] w-[400px] rounded-full opacity-10 blur-[150px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)" }} />
+        <div
+          className="absolute left-[15%] top-[30%] h-[500px] w-[500px] rounded-full opacity-10 blur-[180px]"
+          style={{ background: "radial-gradient(circle, rgba(52,211,153,0.2), transparent 70%)" }}
+        />
+        <div
+          className="absolute right-[15%] bottom-[20%] h-[400px] w-[400px] rounded-full opacity-10 blur-[150px]"
+          style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)" }}
+        />
       </div>
 
       <div className="relative mx-auto max-w-[1100px] px-6">
@@ -55,7 +79,10 @@ export function IntegrationArchSection() {
           transition={{ type: "spring", damping: 20, stiffness: 60 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <Badge variant="outline" className="mb-6 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm">
+          <Badge
+            variant="outline"
+            className="mb-6 rounded-full border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur-sm"
+          >
             Integration Architecture
           </Badge>
           <h2 className="section-heading text-white">
@@ -78,7 +105,10 @@ export function IntegrationArchSection() {
         >
           {cards.map(({ icon: Icon, title, description, detail, color }) => (
             <motion.div key={title} variants={fadeUp}>
-              <div className="glass-card group h-full p-7 md:p-8" style={{ borderColor: color.border }}>
+              <div
+                className="glass-card group h-full p-7 md:p-8"
+                style={{ borderColor: color.border }}
+              >
                 <div
                   className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full opacity-0 blur-[60px] transition-opacity duration-700 group-hover:opacity-100"
                   style={{ background: color.glow }}
@@ -105,7 +135,11 @@ export function IntegrationArchSection() {
 
                   <div
                     className="inline-flex items-center rounded-full px-3 py-1.5 text-[11px] font-semibold"
-                    style={{ background: color.bg, color: color.text, border: `1px solid ${color.border}` }}
+                    style={{
+                      background: color.bg,
+                      color: color.text,
+                      border: `1px solid ${color.border}`,
+                    }}
                   >
                     {detail}
                   </div>

@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
-import { motion } from "framer-motion"
-import { NumberTicker } from "@/components/ui/number-ticker"
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { NumberTicker } from "@/components/ui/number-ticker";
 
 export function ProofSection() {
   return (
@@ -17,8 +17,7 @@ export function ProofSection() {
           className="mx-auto max-w-3xl text-center"
         >
           <h2 className="section-heading">
-            Eight million saved.{" "}
-            <span className="text-primary">Zero unauthorized moves.</span>
+            Eight million saved. <span className="text-primary">Zero unauthorized moves.</span>
           </h2>
         </motion.div>
 
@@ -31,27 +30,46 @@ export function ProofSection() {
         >
           <div className="arvio-card p-10">
             <p className="text-[17px] font-medium leading-[1.6] tracking-[-0.02em] text-foreground">
-              An eight million account showed quiet distress across many tools. The Spine caught the pattern early, so the team stepped in with full control.
+              An eight million account showed quiet distress across many tools. The Spine caught the
+              pattern early, so the team stepped in with full control.
             </p>
 
             <div className="mt-8 grid grid-cols-1 gap-4 border-t border-border/60 pt-6 sm:grid-cols-3">
               <div className="text-center">
                 <div className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary">
-                  $<NumberTicker value={8} className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary" />M
+                  $
+                  <NumberTicker
+                    value={8}
+                    className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary"
+                  />
+                  M
                 </div>
-                <div className="mt-1 text-[14px] font-medium tracking-[-0.03em] text-muted-foreground">Account saved</div>
+                <div className="mt-1 text-[14px] font-medium tracking-[-0.03em] text-muted-foreground">
+                  Account saved
+                </div>
               </div>
               <div className="text-center">
                 <div className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary">
-                  <NumberTicker value={70} className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary" />+
+                  <NumberTicker
+                    value={70}
+                    className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary"
+                  />
+                  +
                 </div>
-                <div className="mt-1 text-[14px] font-medium tracking-[-0.03em] text-muted-foreground">Nerve endings connected</div>
+                <div className="mt-1 text-[14px] font-medium tracking-[-0.03em] text-muted-foreground">
+                  Nerve endings connected
+                </div>
               </div>
               <div className="text-center">
                 <div className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary">
-                  <NumberTicker value={0} className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary" />
+                  <NumberTicker
+                    value={0}
+                    className="text-[34px] font-semibold tracking-[-0.05em] leading-[1.3] text-primary"
+                  />
                 </div>
-                <div className="mt-1 text-[14px] font-medium tracking-[-0.03em] text-muted-foreground">Unauthorized actions</div>
+                <div className="mt-1 text-[14px] font-medium tracking-[-0.03em] text-muted-foreground">
+                  Unauthorized actions
+                </div>
               </div>
             </div>
           </div>
@@ -67,7 +85,11 @@ export function ProofSection() {
           <Button
             size="lg"
             className="h-[42px] rounded-xl px-4 text-[15px] font-semibold tracking-[-0.3px]"
-            style={{ background: "var(--gradient-primary)", border: "2px solid rgba(248,248,250,0.12)", boxShadow: "var(--shadow-button)" }}
+            style={{
+              background: "var(--gradient-primary)",
+              border: "2px solid rgba(248,248,250,0.12)",
+              boxShadow: "var(--shadow-button)",
+            }}
             asChild
           >
             <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
@@ -75,5 +97,5 @@ export function ProofSection() {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }

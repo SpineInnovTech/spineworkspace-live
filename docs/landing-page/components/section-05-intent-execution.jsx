@@ -48,7 +48,14 @@ const IntentExecution = () => {
             <div key={i} className="intent-card">
               <div className="row gap-10" style={{ alignItems: "center" }}>
                 <span style={{ fontSize: 22 }}>{item.icon}</span>
-                <span style={{ fontSize: 16, fontWeight: 500, color: "var(--ink-0)", letterSpacing: "-0.008em" }}>
+                <span
+                  style={{
+                    fontSize: 16,
+                    fontWeight: 500,
+                    color: "var(--ink-0)",
+                    letterSpacing: "-0.008em",
+                  }}
+                >
                   {item.label}
                 </span>
               </div>
@@ -74,8 +81,8 @@ const IntentExecution = () => {
             lineHeight: 1.5,
           }}
         >
-          IntegrateWise securely resolves the intent, selects the right provider, executes
-          the action, and maintains operational continuity.
+          IntegrateWise securely resolves the intent, selects the right provider, executes the
+          action, and maintains operational continuity.
         </div>
       </div>
     </section>

@@ -1,12 +1,12 @@
-import { Metadata } from "next"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
-import { FinalCTA } from "@/components/final-cta"
-import { AIContent } from "./content"
-import { BentoShowcase } from "@/components/bento-showcase"
-import { ComparisonSection } from "@/components/comparison-section"
-import { TestimonialsSection } from "@/components/testimonials-section"
-import { BreadcrumbJsonLd } from "@/components/structured-data"
+import { Metadata } from "next";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { FinalCTA } from "@/components/final-cta";
+import { AIContent } from "./content";
+import { BentoShowcase } from "@/components/bento-showcase";
+import { ComparisonSection } from "@/components/comparison-section";
+import { TestimonialsSection } from "@/components/testimonials-section";
+import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "The Twin | IntegrateWise",
@@ -15,18 +15,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ai" },
   openGraph: {
     title: "The Twin | IntegrateWise",
-    description: "The Twin reads Truth, Context, and Session Summaries through the Spine. Surfaces signals in the Cognitive Layer and waits for your approval.",
+    description:
+      "The Twin reads Truth, Context, and Session Summaries through the Spine. Surfaces signals in the Cognitive Layer and waits for your approval.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
-}
+};
 
 export default function AIPage() {
   return (
     <div className="min-h-screen bg-dark-section">
-      <BreadcrumbJsonLd items={[
-        { name: "Home", url: "https://integratewise.ai" },
-        { name: "The Twin", url: "https://integratewise.ai/ai" },
-      ]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "The Twin", url: "https://integratewise.ai/ai" },
+        ]}
+      />
       <Header />
       <main id="main">
         <AIContent />
@@ -54,5 +57,5 @@ export default function AIPage() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

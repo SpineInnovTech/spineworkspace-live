@@ -33,26 +33,26 @@ interface CapabilityContract {
 
 ## 3. Categories
 
-| Category | Examples |
-|----------|----------|
-| crm | account.view, opportunity.update |
-| support | ticket.create, ticket.escalate |
-| messaging | message.send |
-| email | email.send |
-| calendar | meeting.create |
-| documents | document.upload |
-| knowledge | knowledge.search |
-| source_control | pull_request.create |
-| project_management | issue.create |
-| ci_cd | deployment.view |
-| monitoring | incident.view |
-| finance | invoice.approve |
-| procurement | purchase_order.create |
-| hr | hiring.open |
-| marketing | campaign.create |
-| identity | user.invite |
-| ai | ai.summarize |
-| data | report.generate |
+| Category           | Examples                         |
+| ------------------ | -------------------------------- |
+| crm                | account.view, opportunity.update |
+| support            | ticket.create, ticket.escalate   |
+| messaging          | message.send                     |
+| email              | email.send                       |
+| calendar           | meeting.create                   |
+| documents          | document.upload                  |
+| knowledge          | knowledge.search                 |
+| source_control     | pull_request.create              |
+| project_management | issue.create                     |
+| ci_cd              | deployment.view                  |
+| monitoring         | incident.view                    |
+| finance            | invoice.approve                  |
+| procurement        | purchase_order.create            |
+| hr                 | hiring.open                      |
+| marketing          | campaign.create                  |
+| identity           | user.invite                      |
+| ai                 | ai.summarize                     |
+| data               | report.generate                  |
 
 ---
 

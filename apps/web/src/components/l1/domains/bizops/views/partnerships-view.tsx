@@ -5,6 +5,7 @@
  *         partner performance tracking
  */
 import { useState } from "react";
+import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   Handshake,
@@ -58,6 +59,8 @@ export function PartnershipsView() {
     0
   );
 
+  const [error, setError] = useState<string | null>(null);
+
   if (isLoading) {
     return (
       <div className="p-6 flex items-center justify-center min-h-[400px]">
@@ -84,11 +87,27 @@ export function PartnershipsView() {
         </div>
         <button
           type="button"
-          onClick={() => refetch()}
+          onClick={async () => {
+            setError(null);
+            try {
+              await refetch();
+            } catch (err: any) {
+              setError(err?.message ?? "Unable to refresh partnerships.");
+            }
+          }}
           className="p-2 rounded-lg border hover:bg-accent text-muted-foreground"
         >
           <RefreshCw className="h-4 w-4" />
         </button>
+        {error && (
+          <GovernedErrorPanel
+            error={error}
+            onRetry={async () => {
+              setError(null);
+              await refetch();
+            }}
+          />
+        )}
       </div>
 
       {/* KPI Strip */}

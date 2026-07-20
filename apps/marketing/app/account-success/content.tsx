@@ -153,12 +153,45 @@ function HeroMatchVisual() {
         </div>
       </div>
 
-      <HeroBeam containerRef={containerRef} nodeRef={leftRef0} centerRef={centerRef} curvature={15} />
-      <HeroBeam containerRef={containerRef} nodeRef={leftRef1} centerRef={centerRef} curvature={-15} />
-      <HeroBeam containerRef={containerRef} nodeRef={leftRef2} centerRef={centerRef} curvature={15} />
-      <HeroBeam containerRef={containerRef} nodeRef={rightRef0} centerRef={centerRef} curvature={-15} reverse />
-      <HeroBeam containerRef={containerRef} nodeRef={rightRef1} centerRef={centerRef} curvature={15} reverse />
-      <HeroBeam containerRef={containerRef} nodeRef={rightRef2} centerRef={centerRef} curvature={-15} reverse />
+      <HeroBeam
+        containerRef={containerRef}
+        nodeRef={leftRef0}
+        centerRef={centerRef}
+        curvature={15}
+      />
+      <HeroBeam
+        containerRef={containerRef}
+        nodeRef={leftRef1}
+        centerRef={centerRef}
+        curvature={-15}
+      />
+      <HeroBeam
+        containerRef={containerRef}
+        nodeRef={leftRef2}
+        centerRef={centerRef}
+        curvature={15}
+      />
+      <HeroBeam
+        containerRef={containerRef}
+        nodeRef={rightRef0}
+        centerRef={centerRef}
+        curvature={-15}
+        reverse
+      />
+      <HeroBeam
+        containerRef={containerRef}
+        nodeRef={rightRef1}
+        centerRef={centerRef}
+        curvature={15}
+        reverse
+      />
+      <HeroBeam
+        containerRef={containerRef}
+        nodeRef={rightRef2}
+        centerRef={centerRef}
+        curvature={-15}
+        reverse
+      />
     </div>
   );
 }
@@ -259,14 +292,14 @@ export function AccountSuccessContent() {
                 {...heroFade(0.4)}
                 className="text-[40px] font-semibold leading-[1.1em] tracking-[-0.05em] text-white sm:text-[52px] lg:text-[60px]"
               >
-                One customer.{" "}
-                <span className="text-primary">One record.</span>
+                One customer. <span className="text-primary">One record.</span>
               </motion.h1>
               <motion.p
                 {...heroFade(0.6)}
                 className="mx-auto mt-8 max-w-2xl text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-white/55 lg:mx-0"
               >
-                Cross-tool entity matching and dedup. Automatic confidence scoring with human review.
+                Cross-tool entity matching and dedup. Automatic confidence scoring with human
+                review.
               </motion.p>
               <motion.div
                 {...heroFade(0.8)}
@@ -311,7 +344,8 @@ export function AccountSuccessContent() {
               </h2>
               <div className="mt-8 space-y-4 text-[17px] font-medium leading-[1.7] tracking-[-0.02em] text-muted-foreground">
                 <p>
-                  CRM says &ldquo;Acme Corp.&rdquo; Billing says &ldquo;Acme Inc.&rdquo; Support has both. Reports are wrong before you start.
+                  CRM says &ldquo;Acme Corp.&rdquo; Billing says &ldquo;Acme Inc.&rdquo; Support has
+                  both. Reports are wrong before you start.
                 </p>
                 <p className="text-foreground font-semibold">
                   Resolution fixes that — automatically.
@@ -326,17 +360,12 @@ export function AccountSuccessContent() {
         <div className="mx-auto max-w-[1100px]">
           <motion.div {...fade()} className="mx-auto max-w-2xl text-center">
             <h2 className="section-heading">
-              Match. Score. Merge.{" "}
-              <span className="text-primary">You approve.</span>
+              Match. Score. Merge. <span className="text-primary">You approve.</span>
             </h2>
           </motion.div>
           <div className="mx-auto mt-12 grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {matchStages.map(({ icon: Icon, color, title, desc }, i) => (
-              <motion.div
-                key={title}
-                {...fade(i * 0.06)}
-                className="arvio-card p-6"
-              >
+              <motion.div key={title} {...fade(i * 0.06)} className="arvio-card p-6">
                 <Icon className={`mb-3 h-5 w-5 ${color}`} />
                 <h3 className="text-[15px] font-semibold tracking-[-0.03em]">{title}</h3>
                 <p className="mt-2 text-[13px] font-medium leading-[1.6] text-muted-foreground">
@@ -352,8 +381,7 @@ export function AccountSuccessContent() {
         <div className="mx-auto max-w-[1100px]">
           <motion.div {...fade()} className="mx-auto max-w-2xl text-center">
             <h2 className="text-[40px] font-semibold tracking-[-0.05em] leading-[1.15] text-white sm:text-[48px]">
-              Every other tool shows you{" "}
-              <span className="text-white/40">duplicates.</span>
+              Every other tool shows you <span className="text-white/40">duplicates.</span>
             </h2>
             <p className="mt-4 text-[17px] font-semibold leading-[1.5] text-primary">
               Resolution shows you canonical truth.
@@ -393,8 +421,7 @@ export function AccountSuccessContent() {
               <div>
                 <motion.div {...fade()}>
                   <h2 className="section-heading-sm">
-                    Resolution{" "}
-                    <span className="text-primary">in numbers</span>
+                    Resolution <span className="text-primary">in numbers</span>
                   </h2>
                 </motion.div>
                 <ul className="mt-8 space-y-3">
@@ -426,7 +453,11 @@ export function AccountSuccessContent() {
                   { value: 6, suffix: "+", label: "Signal types per match" },
                   { value: 0, suffix: "", label: "Silent merges", prefix: "" },
                 ].map((stat, i) => (
-                  <motion.div key={stat.label} {...fade(i * 0.12)} className="text-center lg:text-left">
+                  <motion.div
+                    key={stat.label}
+                    {...fade(i * 0.12)}
+                    className="text-center lg:text-left"
+                  >
                     <div className="text-[48px] font-bold tracking-[-0.04em]">
                       {stat.prefix !== undefined ? (
                         <span className="text-foreground">{stat.prefix}</span>
@@ -453,17 +484,12 @@ export function AccountSuccessContent() {
         <div className="mx-auto max-w-[1100px]">
           <motion.div {...fade()} className="mx-auto max-w-2xl text-center">
             <h2 className="section-heading">
-              How teams use{" "}
-              <span className="text-primary">Resolution</span>
+              How teams use <span className="text-primary">Resolution</span>
             </h2>
           </motion.div>
           <div className="mt-12 grid gap-6 sm:grid-cols-2">
             {useCases.map(({ num, title, desc }, i) => (
-              <motion.div
-                key={num}
-                {...fade(i * 0.08)}
-                className="arvio-card p-6"
-              >
+              <motion.div key={num} {...fade(i * 0.08)} className="arvio-card p-6">
                 <div className="flex items-center gap-3 mb-3">
                   <span
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold text-white"
@@ -484,8 +510,7 @@ export function AccountSuccessContent() {
         <div className="mx-auto max-w-[1100px]">
           <motion.div {...fade()} className="mx-auto max-w-2xl text-center">
             <h2 className="section-heading">
-              Stop guessing which record is real.{" "}
-              <span className="text-primary">Resolve it.</span>
+              Stop guessing which record is real. <span className="text-primary">Resolve it.</span>
             </h2>
             <p className="mt-6 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
               Confidence-scored matching. Human-approved merges. One canonical truth.

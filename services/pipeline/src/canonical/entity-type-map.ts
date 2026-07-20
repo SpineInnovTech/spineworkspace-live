@@ -15,16 +15,49 @@
 
 // Types duplicated from spine canonical-store to avoid cross-service dependency
 type EntityType =
-  | "Organization" | "Workspace" | "Person" | "Team" | "Process"
-  | "Project" | "Objective" | "Outcome" | "Asset" | "Knowledge"
-  | "Decision" | "Policy" | "Capability" | "Signal" | "Memory" | "Conversation"
-  | "Tenant" | "Entity" | "Relationship" | "Timeline" | "Activity" | "Evidence" | "Provenance";
+  | "Organization"
+  | "Workspace"
+  | "Person"
+  | "Team"
+  | "Process"
+  | "Project"
+  | "Objective"
+  | "Outcome"
+  | "Asset"
+  | "Knowledge"
+  | "Decision"
+  | "Policy"
+  | "Capability"
+  | "Signal"
+  | "Memory"
+  | "Conversation"
+  | "Tenant"
+  | "Entity"
+  | "Relationship"
+  | "Timeline"
+  | "Activity"
+  | "Evidence"
+  | "Provenance";
 
 type RelationType =
-  | "owns" | "belongs_to" | "depends_on" | "reports_to" | "assigned_to"
-  | "produces" | "uses" | "part_of" | "measured_by" | "governs"
-  | "constrained_by" | "informs" | "reinforces" | "generates" | "promotes_to"
-  | "derived_from" | "supersedes" | "contested_by";
+  | "owns"
+  | "belongs_to"
+  | "depends_on"
+  | "reports_to"
+  | "assigned_to"
+  | "produces"
+  | "uses"
+  | "part_of"
+  | "measured_by"
+  | "governs"
+  | "constrained_by"
+  | "informs"
+  | "reinforces"
+  | "generates"
+  | "promotes_to"
+  | "derived_from"
+  | "supersedes"
+  | "contested_by";
 
 // ─── Type Definitions ───────────────────────────────────────────────────────
 
@@ -51,16 +84,12 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
   account: {
     canonical_type: "Organization",
     inherits_from: ["Asset"],
-    default_relationships: [
-      { relation_type: "owns", target_type_pattern: "contact" },
-    ],
+    default_relationships: [{ relation_type: "owns", target_type_pattern: "contact" }],
   },
   contact: {
     canonical_type: "Person",
     inherits_from: [],
-    default_relationships: [
-      { relation_type: "belongs_to", target_type_pattern: "account" },
-    ],
+    default_relationships: [{ relation_type: "belongs_to", target_type_pattern: "account" }],
   },
   person: {
     canonical_type: "Person",
@@ -131,9 +160,7 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
   opportunity: {
     canonical_type: "Process",
     inherits_from: ["Outcome"],
-    default_relationships: [
-      { relation_type: "belongs_to", target_type_pattern: "account" },
-    ],
+    default_relationships: [{ relation_type: "belongs_to", target_type_pattern: "account" }],
   },
 
   // ── Marketing domain ──
@@ -417,7 +444,7 @@ export function generateCanonicalId(
   let hash = 0;
   for (let i = 0; i < input.length; i++) {
     const char = input.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash = hash & hash; // Convert to 32bit integer
   }
   return `canon_${Math.abs(hash).toString(36)}`;

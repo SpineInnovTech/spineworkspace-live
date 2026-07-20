@@ -75,9 +75,7 @@ const services = [
 export function ServicesContent() {
   return (
     <>
-      <section
-        className="relative overflow-hidden pb-28 pt-40 bg-dark-section"
-      >
+      <section className="relative overflow-hidden pb-28 pt-40 bg-dark-section">
         <div className="mx-auto max-w-[780px] px-4 text-center">
           <motion.div
             {...heroFade(0.1)}
@@ -91,8 +89,7 @@ export function ServicesContent() {
             {...heroFade(0.22)}
             className="text-[44px] font-semibold leading-[1.08] tracking-[-0.05em] text-white sm:text-[64px]"
           >
-            We get you to{" "}
-            <span className="text-primary">truth faster.</span>
+            We get you to <span className="text-primary">truth faster.</span>
             <br />
             Then we keep you there.
           </motion.h1>
@@ -101,7 +98,8 @@ export function ServicesContent() {
             {...heroFade(0.38)}
             className="mx-auto mt-7 max-w-xl text-[17px] font-medium leading-[1.55] tracking-[-0.02em] text-white/50"
           >
-            Implementation, managed ops, custom connectors, and advisory — from the team that built the Spine.
+            Implementation, managed ops, custom connectors, and advisory — from the team that built
+            the Spine.
           </motion.p>
 
           <motion.div
@@ -122,11 +120,7 @@ export function ServicesContent() {
         <div className="mx-auto max-w-[1100px]">
           <div className="grid gap-6 lg:grid-cols-2">
             {services.map(({ icon: Icon, label, headline, body, bullets }, i) => (
-              <motion.div
-                key={label}
-                {...fade(i * 0.07)}
-                className="arvio-card flex flex-col p-8"
-              >
+              <motion.div key={label} {...fade(i * 0.07)} className="arvio-card flex flex-col p-8">
                 <div className="mb-5 flex items-start gap-4">
                   <div
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
@@ -163,17 +157,14 @@ export function ServicesContent() {
         </div>
       </section>
 
-      <section
-        className="arvio-section dark-section bg-dark-section"
-      >
+      <section className="arvio-section dark-section bg-dark-section">
         <div className="mx-auto max-w-[1100px]">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
             <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">
               How we engage
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.15] tracking-[-0.05em] text-white sm:text-[48px]">
-              Scoped. Delivered.{" "}
-              <span className="text-primary">Handed off.</span>
+              Scoped. Delivered. <span className="text-primary">Handed off.</span>
             </h2>
           </motion.div>
 
@@ -203,12 +194,8 @@ export function ServicesContent() {
                 <div className="mb-3 text-[28px] font-bold tracking-[-0.04em] text-primary/30">
                   {num}
                 </div>
-                <h3 className="text-[15px] font-semibold tracking-[-0.03em] text-white">
-                  {title}
-                </h3>
-                <p className="mt-2 text-[13px] font-medium leading-[1.65] text-white/45">
-                  {body}
-                </p>
+                <h3 className="text-[15px] font-semibold tracking-[-0.03em] text-white">{title}</h3>
+                <p className="mt-2 text-[13px] font-medium leading-[1.65] text-white/45">{body}</p>
               </motion.div>
             ))}
           </div>

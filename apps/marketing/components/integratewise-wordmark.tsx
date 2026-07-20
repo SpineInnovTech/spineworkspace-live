@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * Wordmark SVG extracted from the published Figma Make bundle at
@@ -97,5 +97,5 @@ export function IntegrateWiseWordmark({ className = "" }: { className?: string }
         fillOpacity={0.0235294}
       />
     </svg>
-  )
+  );
 }

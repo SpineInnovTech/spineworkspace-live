@@ -444,7 +444,11 @@ function WorkspaceApp() {
       } else if (workspacePath === "/app/settings") {
         initialPath = "/work/settings";
       } else {
-        const resolved = resolveSlugFromPath(workspacePath) || (slugFromParams ? MODULE_ROUTES[slugFromParams as keyof typeof MODULE_ROUTES] : undefined);
+        const resolved =
+          resolveSlugFromPath(workspacePath) ||
+          (slugFromParams
+            ? MODULE_ROUTES[slugFromParams as keyof typeof MODULE_ROUTES]
+            : undefined);
         initialPath = resolved?.path || resolved?.legacyPath;
       }
       return (

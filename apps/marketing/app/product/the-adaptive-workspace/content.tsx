@@ -3,9 +3,23 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Cpu, Users, Briefcase, User, BarChart3, DollarSign, Server, Globe,
-  TrendingUp, Activity, Eye, Database, GitBranch, Clock, AlertTriangle,
-  CheckCircle2, ArrowRight
+  Cpu,
+  Users,
+  Briefcase,
+  User,
+  BarChart3,
+  DollarSign,
+  Server,
+  Globe,
+  TrendingUp,
+  Activity,
+  Eye,
+  Database,
+  GitBranch,
+  Clock,
+  AlertTriangle,
+  CheckCircle2,
+  ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -27,8 +41,17 @@ const viewCategories = [
     category: "Customer & Revenue",
     icon: Users,
     views: [
-      { view: "Account Success", desc: "Entity 360 cards, renewal risk, QBR prep", icon: TrendingUp, accent: true },
-      { view: "Customer Success", desc: "Health heatmaps, churn mitigation, sponsor tracking", icon: Users },
+      {
+        view: "Account Success",
+        desc: "Entity 360 cards, renewal risk, QBR prep",
+        icon: TrendingUp,
+        accent: true,
+      },
+      {
+        view: "Customer Success",
+        desc: "Health heatmaps, churn mitigation, sponsor tracking",
+        icon: Users,
+      },
       { view: "RevOps", desc: "Quote-to-Cash velocity, SLA grids, forecasts", icon: BarChart3 },
     ],
   },
@@ -36,9 +59,21 @@ const viewCategories = [
     category: "Operations & Execution",
     icon: Briefcase,
     views: [
-      { view: "Business Operations", desc: "Pipeline correlation, Flow Trace, bottlenecks", icon: Activity },
-      { view: "Executive Oversight", desc: "Monday Brief, Board Pack, cross-dept metrics", icon: Eye },
-      { view: "Finance", desc: "Cash flow cockpit, collection priority, revenue risk", icon: DollarSign },
+      {
+        view: "Business Operations",
+        desc: "Pipeline correlation, Flow Trace, bottlenecks",
+        icon: Activity,
+      },
+      {
+        view: "Executive Oversight",
+        desc: "Monday Brief, Board Pack, cross-dept metrics",
+        icon: Eye,
+      },
+      {
+        view: "Finance",
+        desc: "Cash flow cockpit, collection priority, revenue risk",
+        icon: DollarSign,
+      },
     ],
   },
   {
@@ -46,8 +81,16 @@ const viewCategories = [
     icon: Server,
     views: [
       { view: "IT & DevOps", desc: "Connector status, schema health, API logs", icon: Server },
-      { view: "Partner Manager", desc: "Co-sell pipeline, partner health, MDF tracking", icon: Globe },
-      { view: "Personal Workspace", desc: "My accounts, tasks, priorities, morning brief", icon: User },
+      {
+        view: "Partner Manager",
+        desc: "Co-sell pipeline, partner health, MDF tracking",
+        icon: Globe,
+      },
+      {
+        view: "Personal Workspace",
+        desc: "My accounts, tasks, priorities, morning brief",
+        icon: User,
+      },
     ],
   },
 ];
@@ -56,7 +99,14 @@ const entityTypes = [
   {
     type: "Account",
     icon: "🏢",
-    fields: ["Health Score", "ARR", "Renewal Date", "Open Tickets", "Last Contact", "Champion Status"],
+    fields: [
+      "Health Score",
+      "ARR",
+      "Renewal Date",
+      "Open Tickets",
+      "Last Contact",
+      "Champion Status",
+    ],
     systems: ["Salesforce", "HubSpot", "Stripe", "Zendesk"],
   },
   {
@@ -86,7 +136,10 @@ export function TheAdaptiveWorkspaceContent() {
     <>
       <section className="relative overflow-hidden pb-28 pt-40 bg-dark-section">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-32 left-1/4 w-[700px] h-[700px] rounded-full blur-[220px]" style={{ background: "rgba(27,167,132,0.07)" }} />
+          <div
+            className="absolute -top-32 left-1/4 w-[700px] h-[700px] rounded-full blur-[220px]"
+            style={{ background: "rgba(27,167,132,0.07)" }}
+          />
         </div>
         <div className="mx-auto max-w-[820px] px-4 text-center">
           <motion.div
@@ -100,20 +153,29 @@ export function TheAdaptiveWorkspaceContent() {
             {...heroFade(0.22)}
             className="text-[44px] font-semibold leading-[1.08] tracking-[-0.05em] text-white sm:text-[64px]"
           >
-            Your daily surface{" "}
-            <span className="text-primary">on top of the Spine.</span>
+            Your daily surface <span className="text-primary">on top of the Spine.</span>
           </motion.h1>
           <motion.p
             {...heroFade(0.38)}
             className="mx-auto mt-7 max-w-xl text-[17px] font-medium leading-[1.55] tracking-[-0.02em] text-white/50"
           >
-            Pulls Spine entities into domain-specific views. Customer Success, RevOps, and BizOps share the same underlying reality — each team sees what they need, nothing more.
+            Pulls Spine entities into domain-specific views. Customer Success, RevOps, and BizOps
+            share the same underlying reality — each team sees what they need, nothing more.
           </motion.p>
-          <motion.div {...heroFade(0.5)} className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="https://app.integratewise.ai/app?signup=1" className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-[14px] font-semibold tracking-[-0.02em] text-white transition-opacity hover:opacity-90">
+          <motion.div
+            {...heroFade(0.5)}
+            className="mt-9 flex flex-wrap items-center justify-center gap-3"
+          >
+            <Link
+              href="https://app.integratewise.ai/app?signup=1"
+              className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-[14px] font-semibold tracking-[-0.02em] text-white transition-opacity hover:opacity-90"
+            >
               See the workspace →
             </Link>
-            <Link href="/product/how-it-works" className="inline-flex h-11 items-center rounded-full border border-white/15 px-6 text-[14px] font-semibold tracking-[-0.02em] text-white/60 transition-colors hover:border-white/30 hover:text-white">
+            <Link
+              href="/product/how-it-works"
+              className="inline-flex h-11 items-center rounded-full border border-white/15 px-6 text-[14px] font-semibold tracking-[-0.02em] text-white/60 transition-colors hover:border-white/30 hover:text-white"
+            >
               How it works →
             </Link>
           </motion.div>
@@ -123,8 +185,12 @@ export function TheAdaptiveWorkspaceContent() {
       <section className="arvio-section dark-section">
         <div className="mx-auto max-w-[1100px]">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">Workspace Views</p>
-            <h2 className="section-heading">9 views. <span className="text-primary">One workspace.</span></h2>
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">
+              Workspace Views
+            </p>
+            <h2 className="section-heading">
+              9 views. <span className="text-primary">One workspace.</span>
+            </h2>
           </motion.div>
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {viewCategories.map((cat, i) => (
@@ -145,11 +211,18 @@ export function TheAdaptiveWorkspaceContent() {
           <div className="grid gap-5 sm:grid-cols-3">
             {viewCategories[activeCategory].views.map((v, i) => (
               <motion.div key={v.view} {...fade(i * 0.07)} className="arvio-card p-7">
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: "var(--gradient-primary-icon)" }}>
+                <div
+                  className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl"
+                  style={{ background: "var(--gradient-primary-icon)" }}
+                >
                   <v.icon className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="text-[16px] font-semibold tracking-[-0.03em] text-foreground">{v.view}</h3>
-                <p className="mt-2 text-[13px] font-medium leading-[1.65] text-muted-foreground">{v.desc}</p>
+                <h3 className="text-[16px] font-semibold tracking-[-0.03em] text-foreground">
+                  {v.view}
+                </h3>
+                <p className="mt-2 text-[13px] font-medium leading-[1.65] text-muted-foreground">
+                  {v.desc}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -159,8 +232,12 @@ export function TheAdaptiveWorkspaceContent() {
       <section className="arvio-section dark-section">
         <div className="mx-auto max-w-[1100px]">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">Entity 360</p>
-            <h2 className="section-heading">Every record. <span className="text-primary">Every source.</span></h2>
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">
+              Entity 360
+            </p>
+            <h2 className="section-heading">
+              Every record. <span className="text-primary">Every source.</span>
+            </h2>
             <p className="mt-4 text-[16px] font-medium leading-[1.55] text-muted-foreground">
               Canonical objects assembled from every connected tool.
             </p>
@@ -174,18 +251,32 @@ export function TheAdaptiveWorkspaceContent() {
               >
                 <div className="flex items-center gap-3 mb-5">
                   <span className="text-2xl">{e.icon}</span>
-                  <h3 className="text-[18px] font-semibold tracking-[-0.03em] text-white">{e.type}</h3>
+                  <h3 className="text-[18px] font-semibold tracking-[-0.03em] text-white">
+                    {e.type}
+                  </h3>
                 </div>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {e.fields.map((f) => (
-                    <span key={f} className="rounded-full bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-white/50">{f}</span>
+                    <span
+                      key={f}
+                      className="rounded-full bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-white/50"
+                    >
+                      {f}
+                    </span>
                   ))}
                 </div>
                 <div className="pt-4 border-t border-white/[0.06]">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-white/30 mb-2">Sources</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-white/30 mb-2">
+                    Sources
+                  </p>
                   <div className="flex flex-wrap gap-1.5">
                     {e.systems.map((s) => (
-                      <span key={s} className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary">{s}</span>
+                      <span
+                        key={s}
+                        className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary"
+                      >
+                        {s}
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -198,24 +289,51 @@ export function TheAdaptiveWorkspaceContent() {
       <section className="arvio-section dark-section">
         <div className="mx-auto max-w-[900px]">
           <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center mb-12">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">Workspace Features</p>
-            <h2 className="section-heading">Built for <span className="text-primary">operational speed</span></h2>
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary mb-3">
+              Workspace Features
+            </p>
+            <h2 className="section-heading">
+              Built for <span className="text-primary">operational speed</span>
+            </h2>
           </motion.div>
           <div className="grid gap-4 sm:grid-cols-2">
             {[
-              { icon: Clock, title: "Real-Time Sync", desc: "Sub-100ms entity state updates to every client." },
-              { icon: GitBranch, title: "Cross-Tool Context", desc: "See CRM, billing, and support data side by side." },
-              { icon: AlertTriangle, title: "Exception Surfacing", desc: "Anomalies flagged automatically with evidence." },
-              { icon: CheckCircle2, title: "Action-Ready", desc: "Proposed Actions attached to every entity view." },
+              {
+                icon: Clock,
+                title: "Real-Time Sync",
+                desc: "Sub-100ms entity state updates to every client.",
+              },
+              {
+                icon: GitBranch,
+                title: "Cross-Tool Context",
+                desc: "See CRM, billing, and support data side by side.",
+              },
+              {
+                icon: AlertTriangle,
+                title: "Exception Surfacing",
+                desc: "Anomalies flagged automatically with evidence.",
+              },
+              {
+                icon: CheckCircle2,
+                title: "Action-Ready",
+                desc: "Proposed Actions attached to every entity view.",
+              },
             ].map((f, i) => (
               <motion.div key={f.title} {...fade(i * 0.06)} className="arvio-card p-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "var(--gradient-primary-icon)" }}>
+                  <div
+                    className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ background: "var(--gradient-primary-icon)" }}
+                  >
                     <f.icon className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">{f.title}</h3>
-                    <p className="mt-1 text-[13px] font-medium leading-[1.6] text-muted-foreground">{f.desc}</p>
+                    <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">
+                      {f.title}
+                    </h3>
+                    <p className="mt-1 text-[13px] font-medium leading-[1.6] text-muted-foreground">
+                      {f.desc}
+                    </p>
                   </div>
                 </div>
               </motion.div>
@@ -235,7 +353,10 @@ export function TheAdaptiveWorkspaceContent() {
               Every role gets a purpose-built view of the same canonical truth.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/product/approval-gate-twin" className="inline-flex h-10 items-center rounded-full border border-white/15 px-5 text-[13px] font-semibold text-white/60 hover:border-white/30 hover:text-white transition-colors">
+              <Link
+                href="/product/approval-gate-twin"
+                className="inline-flex h-10 items-center rounded-full border border-white/15 px-5 text-[13px] font-semibold text-white/60 hover:border-white/30 hover:text-white transition-colors"
+              >
                 Approval Gate & Twin →
               </Link>
             </div>

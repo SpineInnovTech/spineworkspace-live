@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
 interface TabsContextValue {
-  value: string
-  onValueChange: (value: string) => void
+  value: string;
+  onValueChange: (value: string) => void;
 }
 
-const TabsContext = React.createContext<TabsContextValue | null>(null)
+const TabsContext = React.createContext<TabsContextValue | null>(null);
 
 function useTabs() {
-  const ctx = React.useContext(TabsContext)
-  if (!ctx) throw new Error("Tabs components must be used within <Tabs>")
-  return ctx
+  const ctx = React.useContext(TabsContext);
+  if (!ctx) throw new Error("Tabs components must be used within <Tabs>");
+  return ctx;
 }
 
 function Tabs({
@@ -24,13 +24,13 @@ function Tabs({
   children,
   ...props
 }: React.ComponentProps<"div"> & {
-  value?: string
-  onValueChange?: (value: string) => void
-  defaultValue?: string
+  value?: string;
+  onValueChange?: (value: string) => void;
+  defaultValue?: string;
 }) {
-  const [internalValue, setInternalValue] = React.useState(defaultValue ?? "")
-  const currentValue = value ?? internalValue
-  const handleChange = onValueChange ?? setInternalValue
+  const [internalValue, setInternalValue] = React.useState(defaultValue ?? "");
+  const currentValue = value ?? internalValue;
+  const handleChange = onValueChange ?? setInternalValue;
 
   return (
     <TabsContext.Provider value={{ value: currentValue, onValueChange: handleChange }}>
@@ -38,7 +38,7 @@ function Tabs({
         {children}
       </div>
     </TabsContext.Provider>
-  )
+  );
 }
 
 function TabsList({ className, ...props }: React.ComponentProps<"div">) {
@@ -48,11 +48,11 @@ function TabsList({ className, ...props }: React.ComponentProps<"div">) {
       role="tablist"
       className={cn(
         "bg-muted text-muted-foreground inline-flex h-10 w-fit items-center justify-center rounded-lg p-1 gap-1",
-        className,
+        className
       )}
       {...props}
     />
-  )
+  );
 }
 
 function TabsTrigger({
@@ -60,8 +60,8 @@ function TabsTrigger({
   className,
   ...props
 }: React.ComponentProps<"button"> & { value: string }) {
-  const { value, onValueChange } = useTabs()
-  const isActive = value === triggerValue
+  const { value, onValueChange } = useTabs();
+  const isActive = value === triggerValue;
 
   return (
     <button
@@ -78,11 +78,11 @@ function TabsTrigger({
         isActive
           ? "bg-background text-foreground shadow-sm"
           : "hover:bg-background/50 hover:text-foreground",
-        className,
+        className
       )}
       {...props}
     />
-  )
+  );
 }
 
 function TabsContent({
@@ -90,8 +90,8 @@ function TabsContent({
   className,
   ...props
 }: React.ComponentProps<"div"> & { value: string }) {
-  const { value } = useTabs()
-  if (value !== contentValue) return null
+  const { value } = useTabs();
+  if (value !== contentValue) return null;
 
   return (
     <div
@@ -99,11 +99,11 @@ function TabsContent({
       role="tabpanel"
       className={cn(
         "ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-        className,
+        className
       )}
       {...props}
     />
-  )
+  );
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent }
+export { Tabs, TabsList, TabsTrigger, TabsContent };

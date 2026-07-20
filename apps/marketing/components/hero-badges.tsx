@@ -15,11 +15,7 @@ const defaultBadges: Badge[] = [
   { icon: Clock, label: "Zero Retraining", sublabel: "Operates immediately" },
 ];
 
-export function HeroBadges({
-  badges = defaultBadges,
-}: {
-  badges?: Badge[];
-}) {
+export function HeroBadges({ badges = defaultBadges }: { badges?: Badge[] }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}

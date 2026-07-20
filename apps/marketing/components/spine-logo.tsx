@@ -1,8 +1,8 @@
 type SpineLogoProps = {
-  className?: string
-  variant?: "on-light" | "on-dark"
-  "aria-hidden"?: boolean
-}
+  className?: string;
+  variant?: "on-light" | "on-dark";
+  "aria-hidden"?: boolean;
+};
 
 /**
  * IntegrateWise logo mark in a square viewBox so it works in square containers
@@ -14,7 +14,7 @@ export function SpineLogo({
   variant = "on-light",
   "aria-hidden": ariaHidden = true,
 }: SpineLogoProps) {
-  const fg = variant === "on-light" ? "currentColor" : "#ffffff"
+  const fg = variant === "on-light" ? "currentColor" : "#ffffff";
 
   return (
     <svg
@@ -45,5 +45,5 @@ export function SpineLogo({
         />
       </g>
     </svg>
-  )
+  );
 }

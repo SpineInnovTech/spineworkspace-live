@@ -1,29 +1,30 @@
-import { Metadata } from "next"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
-import { ContactContent } from "./content"
-import { ContactOnboardingGather } from "./sticky-sections"
-import { BreadcrumbJsonLd } from "@/components/structured-data"
+import { Metadata } from "next";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { ContactContent } from "./content";
+import { ContactOnboardingGather } from "./sticky-sections";
+import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "Contact | IntegrateWise",
-  description:
-    "Get started free or request a connector. We connect your tools live.",
+  description: "Get started free or request a connector. We connect your tools live.",
   alternates: { canonical: "/contact" },
   openGraph: {
     title: "Contact | IntegrateWise",
     description: "Get started free or request a connector. We connect your tools live.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
-}
+};
 
 export default function ContactPage() {
   return (
     <div className="min-h-screen bg-dark-section">
-      <BreadcrumbJsonLd items={[
-        { name: "Home", url: "https://integratewise.ai" },
-        { name: "Contact", url: "https://integratewise.ai/contact" },
-      ]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Contact", url: "https://integratewise.ai/contact" },
+        ]}
+      />
       <Header />
       <main id="main">
         <ContactContent defaultIntent="contact" />
@@ -31,5 +32,5 @@ export default function ContactPage() {
       </main>
       <Footer />
     </div>
-  )
+  );
 }

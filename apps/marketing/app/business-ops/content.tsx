@@ -15,15 +15,7 @@ import { AnimatedList } from "@/components/ui/animated-list";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 import { Marquee } from "@/components/ui/marquee";
 import { NumberTicker } from "@/components/ui/number-ticker";
-import {
-  ArrowRight,
-  Check,
-  User,
-  Building2,
-  Settings,
-  Monitor,
-  Activity,
-} from "lucide-react";
+import { ArrowRight, Check, User, Building2, Settings, Monitor, Activity } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════
    DATA
@@ -151,21 +143,11 @@ function HeroBusinessOpsVisual() {
         >
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white">
-              <Image
-                src={flow.from.src}
-                alt={flow.from.name}
-                width={20}
-                height={20}
-              />
+              <Image src={flow.from.src} alt={flow.from.name} width={20} height={20} />
             </div>
             <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary/60" />
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white">
-              <Image
-                src={flow.to.src}
-                alt={flow.to.name}
-                width={20}
-                height={20}
-              />
+              <Image src={flow.to.src} alt={flow.to.name} width={20} height={20} />
             </div>
             <div className="ml-1 flex-1 min-w-0">
               <div className="text-[13px] font-semibold tracking-[-0.02em] text-white truncate">
@@ -179,9 +161,7 @@ function HeroBusinessOpsVisual() {
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
               )}
-              <span className={`text-[11px] font-semibold ${flow.statusColor}`}>
-                {flow.status}
-              </span>
+              <span className={`text-[11px] font-semibold ${flow.statusColor}`}>{flow.status}</span>
             </div>
           </div>
         </motion.div>
@@ -195,9 +175,7 @@ function HeroBusinessOpsVisual() {
         className="flex items-center justify-between rounded-2xl px-5 py-3"
         style={{ background: "var(--gradient-primary)" }}
       >
-        <span className="text-[13px] font-semibold text-white">
-          Operating Pulse
-        </span>
+        <span className="text-[13px] font-semibold text-white">Operating Pulse</span>
         <div className="flex items-center gap-4">
           {[
             { val: "12", label: "Tools" },
@@ -207,12 +185,8 @@ function HeroBusinessOpsVisual() {
             <React.Fragment key={stat.label}>
               {i > 0 && <div className="h-6 w-px bg-white/20" />}
               <div className="text-center">
-                <div className="text-[16px] font-bold text-white">
-                  {stat.val}
-                </div>
-                <div className="text-[9px] font-medium text-white/70">
-                  {stat.label}
-                </div>
+                <div className="text-[16px] font-bold text-white">{stat.val}</div>
+                <div className="text-[9px] font-medium text-white/70">{stat.label}</div>
               </div>
             </React.Fragment>
           ))}
@@ -316,9 +290,7 @@ function OpsConnectVisual() {
             className="brightness-0 invert"
           />
         </div>
-        <span className="text-[11px] font-semibold text-muted-foreground">
-          IntegrateWise
-        </span>
+        <span className="text-[11px] font-semibold text-muted-foreground">IntegrateWise</span>
       </div>
       <div className="flex flex-col gap-6">
         <OpsToolNode nodeRef={rightRef0} tool={OPS_CONNECT_RIGHT_TOOLS[0]} />
@@ -326,14 +298,58 @@ function OpsConnectVisual() {
         <OpsToolNode nodeRef={rightRef2} tool={OPS_CONNECT_RIGHT_TOOLS[2]} />
         <OpsToolNode nodeRef={rightRef3} tool={OPS_CONNECT_RIGHT_TOOLS[3]} />
       </div>
-      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef0} centerRef={centerRef} curvature={20} />
-      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef1} centerRef={centerRef} curvature={-20} />
-      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef2} centerRef={centerRef} curvature={20} />
-      <OpsToolBeam containerRef={containerRef} nodeRef={leftRef3} centerRef={centerRef} curvature={-20} />
-      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef0} centerRef={centerRef} curvature={-20} reverse />
-      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef1} centerRef={centerRef} curvature={20} reverse />
-      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef2} centerRef={centerRef} curvature={-20} reverse />
-      <OpsToolBeam containerRef={containerRef} nodeRef={rightRef3} centerRef={centerRef} curvature={20} reverse />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef0}
+        centerRef={centerRef}
+        curvature={20}
+      />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef1}
+        centerRef={centerRef}
+        curvature={-20}
+      />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef2}
+        centerRef={centerRef}
+        curvature={20}
+      />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={leftRef3}
+        centerRef={centerRef}
+        curvature={-20}
+      />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef0}
+        centerRef={centerRef}
+        curvature={-20}
+        reverse
+      />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef1}
+        centerRef={centerRef}
+        curvature={20}
+        reverse
+      />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef2}
+        centerRef={centerRef}
+        curvature={-20}
+        reverse
+      />
+      <OpsToolBeam
+        containerRef={containerRef}
+        nodeRef={rightRef3}
+        centerRef={centerRef}
+        curvature={20}
+        reverse
+      />
     </div>
   );
 }
@@ -365,9 +381,7 @@ function OpsNormalizeVisual() {
             className="brightness-0 invert"
           />
         </div>
-        <span className="text-[11px] font-semibold text-muted-foreground">
-          Unifying data
-        </span>
+        <span className="text-[11px] font-semibold text-muted-foreground">Unifying data</span>
       </div>
       <OrbitingCircles radius={130} duration={25} iconSize={36} path>
         {icons.map((icon) => (
@@ -392,9 +406,7 @@ function OpsViewVisual() {
       >
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-[15px] font-semibold tracking-[-0.02em]">
-              Operating Dashboard
-            </div>
+            <div className="text-[15px] font-semibold tracking-[-0.02em]">Operating Dashboard</div>
             <div className="text-[12px] font-medium text-muted-foreground">
               All systems &middot; Real-time
             </div>
@@ -404,9 +416,7 @@ function OpsViewVisual() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
             </span>
-            <span className="text-[11px] font-semibold text-emerald-600">
-              Live
-            </span>
+            <span className="text-[11px] font-semibold text-emerald-600">Live</span>
           </div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3">
@@ -417,14 +427,10 @@ function OpsViewVisual() {
             { label: "NPS", value: "71", color: "text-primary" },
           ].map((s) => (
             <div key={s.label} className="rounded-xl bg-muted p-3 text-center">
-              <div
-                className={`text-[20px] font-semibold tracking-[-0.03em] ${s.color}`}
-              >
+              <div className={`text-[20px] font-semibold tracking-[-0.03em] ${s.color}`}>
                 {s.value}
               </div>
-              <div className="text-[11px] font-medium text-muted-foreground">
-                {s.label}
-              </div>
+              <div className="text-[11px] font-medium text-muted-foreground">{s.label}</div>
             </div>
           ))}
         </div>
@@ -461,14 +467,9 @@ function OpsViewVisual() {
               />
               <div className="flex-1">
                 <span className="text-[12px] font-semibold">{e.system}</span>
-                <span className="text-[12px] text-muted-foreground">
-                  {" "}
-                  &mdash; {e.event}
-                </span>
+                <span className="text-[12px] text-muted-foreground"> &mdash; {e.event}</span>
               </div>
-              <span className="text-[11px] text-muted-foreground">
-                {e.time}
-              </span>
+              <span className="text-[11px] text-muted-foreground">{e.time}</span>
             </div>
           ))}
         </div>
@@ -512,15 +513,7 @@ const opsApprovalItems = [
   },
 ];
 
-function ApprovalItem({
-  title,
-  status,
-  type,
-}: {
-  title: string;
-  status: string;
-  type: string;
-}) {
+function ApprovalItem({ title, status, type }: { title: string; status: string; type: string }) {
   return (
     <div
       className="flex items-start gap-3 rounded-xl border border-border/50 bg-white px-4 py-3"
@@ -537,21 +530,11 @@ function ApprovalItem({
                 : "var(--gradient-primary-icon)",
         }}
       >
-        {type === "action"
-          ? "AI"
-          : type === "alert"
-            ? "!!"
-            : type === "signal"
-              ? "S"
-              : "U"}
+        {type === "action" ? "AI" : type === "alert" ? "!!" : type === "signal" ? "S" : "U"}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-semibold tracking-[-0.02em]">
-          {title}
-        </div>
-        <div className="text-[11px] font-medium text-muted-foreground">
-          {status}
-        </div>
+        <div className="truncate text-[13px] font-semibold tracking-[-0.02em]">{title}</div>
+        <div className="text-[11px] font-medium text-muted-foreground">{status}</div>
       </div>
     </div>
   );
@@ -577,8 +560,7 @@ const howItWorksSteps: StickyScrollStep[] = [
   {
     label: "Step 01 \u2014 Connect",
     title: "Plug in the apps your business runs on",
-    description:
-      "Connect via OAuth in minutes. No engineering required.",
+    description: "Connect via OAuth in minutes. No engineering required.",
     visual: <OpsConnectVisual />,
   },
   {
@@ -638,9 +620,7 @@ export function BusinessOpsContent() {
   return (
     <>
       {/* ── HERO ─────────────────────────────────────────── */}
-      <section
-        className="relative overflow-hidden bg-dark-section"
-      >
+      <section className="relative overflow-hidden bg-dark-section">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -700,7 +680,8 @@ export function BusinessOpsContent() {
                 }}
                 className="mx-auto mt-8 max-w-2xl text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-white/55 lg:mx-0"
               >
-                Live picture across CRM, finance, support, and ops — with AI that reasons and waits for approval.
+                Live picture across CRM, finance, support, and ops — with AI that reasons and waits
+                for approval.
               </motion.p>
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
@@ -794,7 +775,8 @@ export function BusinessOpsContent() {
               </h2>
               <div className="mt-8 space-y-4 text-[17px] font-medium leading-[1.7] tracking-[-0.02em] text-muted-foreground">
                 <p>
-                Revenue, invoices, tickets, projects — all in different tools. You&apos;re the one connecting them.
+                  Revenue, invoices, tickets, projects — all in different tools. You&apos;re the one
+                  connecting them.
                 </p>
                 <p className="text-foreground font-semibold">
                   That&apos;s not running a business. That&apos;s data plumbing.
@@ -828,9 +810,12 @@ export function BusinessOpsContent() {
               transition={{ type: "spring", bounce: 0.2, duration: 0.6, delay: 0 }}
               className="arvio-card p-6"
             >
-              <h3 className="text-[14px] font-bold uppercase tracking-[0.1em] text-primary mb-3">Workspace — Your daily surface for the business</h3>
+              <h3 className="text-[14px] font-bold uppercase tracking-[0.1em] text-primary mb-3">
+                Workspace — Your daily surface for the business
+              </h3>
               <p className="text-[14px] font-medium leading-[1.7] text-muted-foreground">
-                Live operating picture: pipeline, spend, utilization, blockers. Annotate, assign, and act daily.
+                Live operating picture: pipeline, spend, utilization, blockers. Annotate, assign,
+                and act daily.
               </p>
             </motion.div>
             <motion.div
@@ -840,9 +825,12 @@ export function BusinessOpsContent() {
               transition={{ type: "spring", bounce: 0.2, duration: 0.6, delay: 0.1 }}
               className="arvio-card p-6"
             >
-              <h3 className="text-[14px] font-bold uppercase tracking-[0.1em] text-primary mb-3">Cognitive Layer — AI reasoning for the business</h3>
+              <h3 className="text-[14px] font-bold uppercase tracking-[0.1em] text-primary mb-3">
+                Cognitive Layer — AI reasoning for the business
+              </h3>
               <p className="text-[14px] font-medium leading-[1.7] text-muted-foreground">
-                AI detects cross-system anomalies and drafts actions with evidence. You approve before execution.
+                AI detects cross-system anomalies and drafts actions with evidence. You approve
+                before execution.
               </p>
             </motion.div>
           </div>
@@ -850,9 +838,7 @@ export function BusinessOpsContent() {
       </section>
 
       {/* ── THE SHIFT — Before vs After ──────────────────── */}
-      <section
-        className="arvio-section dark-section bg-dark-section"
-      >
+      <section className="arvio-section dark-section bg-dark-section">
         <div className="mx-auto max-w-[1100px]">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -862,8 +848,7 @@ export function BusinessOpsContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="text-[40px] font-semibold tracking-[-0.05em] leading-[1.15] text-white sm:text-[48px]">
-              Every other dashboard shows you{" "}
-              <span className="text-white/40">a department.</span>
+              Every other dashboard shows you <span className="text-white/40">a department.</span>
             </h2>
             <p className="mt-4 text-[17px] font-semibold leading-[1.5] text-primary">
               IntegrateWise shows you the business.
@@ -915,8 +900,7 @@ export function BusinessOpsContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              Same workspace.{" "}
-              <span className="text-primary">Different lenses.</span>
+              Same workspace. <span className="text-primary">Different lenses.</span>
             </h2>
             <p className="mt-4 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
               Same truth, different lens for each role.
@@ -943,9 +927,7 @@ export function BusinessOpsContent() {
                 >
                   <Icon className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">
-                  {role}
-                </h3>
+                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">{role}</h3>
                 <p className="mt-2 text-[14px] font-medium leading-[1.6] text-muted-foreground">
                   {desc}
                 </p>
@@ -957,17 +939,9 @@ export function BusinessOpsContent() {
 
       {/* ── HOW IT WORKS — StickyScrollReveal ─────────────── */}
       {isMobile ? (
-        <StickyScrollFallback
-          id="how-it-works"
-          steps={howItWorksSteps}
-          heading={stickyHeading}
-        />
+        <StickyScrollFallback id="how-it-works" steps={howItWorksSteps} heading={stickyHeading} />
       ) : (
-        <StickyScrollReveal
-          id="how-it-works"
-          steps={howItWorksSteps}
-          heading={stickyHeading}
-        />
+        <StickyScrollReveal id="how-it-works" steps={howItWorksSteps} heading={stickyHeading} />
       )}
 
       {/* ── WHAT YOU GET — Day One + Stats ────────────────── */}
@@ -983,8 +957,7 @@ export function BusinessOpsContent() {
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 >
                   <h2 className="section-heading-sm">
-                    What changes{" "}
-                    <span className="text-primary">on day one</span>
+                    What changes <span className="text-primary">on day one</span>
                   </h2>
                   <p className="mt-4 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
                     Value from day one. Not months of implementation.
@@ -1043,9 +1016,7 @@ export function BusinessOpsContent() {
                         delay={0.2 + i * 0.15}
                         className="text-[48px] font-bold tracking-[-0.04em] text-foreground"
                       />
-                      {stat.suffix && (
-                        <span className="text-primary">{stat.suffix}</span>
-                      )}
+                      {stat.suffix && <span className="text-primary">{stat.suffix}</span>}
                     </div>
                     <div className="mt-1 text-[15px] font-medium text-muted-foreground">
                       {stat.label}
@@ -1138,8 +1109,7 @@ export function BusinessOpsContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              Your business deserves{" "}
-              <span className="text-primary">one source of truth.</span>
+              Your business deserves <span className="text-primary">one source of truth.</span>
             </h2>
             <p className="mt-6 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
               One workspace. Full business picture. AI that waits for your approval.

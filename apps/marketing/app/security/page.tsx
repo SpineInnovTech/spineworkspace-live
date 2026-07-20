@@ -1,12 +1,12 @@
-import { Metadata } from "next"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
-import { FinalCTA } from "@/components/final-cta"
-import { SecurityContent } from "./content"
-import { StatsBar } from "@/components/stats-bar"
-import { ComparisonSection } from "@/components/comparison-section"
-import { TestimonialsSection } from "@/components/testimonials-section"
-import { BreadcrumbJsonLd } from "@/components/structured-data"
+import { Metadata } from "next";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { FinalCTA } from "@/components/final-cta";
+import { SecurityContent } from "./content";
+import { StatsBar } from "@/components/stats-bar";
+import { ComparisonSection } from "@/components/comparison-section";
+import { TestimonialsSection } from "@/components/testimonials-section";
+import { BreadcrumbJsonLd } from "@/components/structured-data";
 
 export const metadata: Metadata = {
   title: "Security | IntegrateWise",
@@ -15,18 +15,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/security" },
   openGraph: {
     title: "Security | IntegrateWise",
-    description: "Enterprise-grade security, governance, and compliance. SOC 2 aligned, encrypted at rest and in transit, with complete audit trails.",
+    description:
+      "Enterprise-grade security, governance, and compliance. SOC 2 aligned, encrypted at rest and in transit, with complete audit trails.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
   },
-}
+};
 
 export default function SecurityPage() {
   return (
     <div className="min-h-screen bg-dark-section">
-      <BreadcrumbJsonLd items={[
-        { name: "Home", url: "https://integratewise.ai" },
-        { name: "Security", url: "https://integratewise.ai/security" },
-      ]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: "https://integratewise.ai" },
+          { name: "Security", url: "https://integratewise.ai/security" },
+        ]}
+      />
       <Header />
       <main id="main">
         <SecurityContent />
@@ -52,13 +55,10 @@ export default function SecurityPage() {
             { feature: "Zero-trust architecture", us: true, others: false },
           ]}
         />
-        <TestimonialsSection
-          heading="Security teams trust IntegrateWise."
-          tag="Security Stories"
-        />
+        <TestimonialsSection heading="Security teams trust IntegrateWise." tag="Security Stories" />
         <FinalCTA />
       </main>
       <Footer />
     </div>
-  )
+  );
 }

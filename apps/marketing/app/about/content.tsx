@@ -62,9 +62,15 @@ const timeline = [
 export function AboutContent() {
   return (
     <>
-      <section className="relative overflow-hidden pt-[160px] pb-28" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden pt-[160px] pb-28"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[25%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.07] blur-[140px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[25%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.07] blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(139,92,246,0.4), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[900px] px-6 text-center">
           <motion.div
@@ -97,7 +103,10 @@ export function AboutContent() {
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -108,24 +117,27 @@ export function AboutContent() {
             </h2>
             <div className="mt-8 space-y-6 text-[16px] font-medium leading-[1.8] tracking-[-0.01em] text-white/55">
               <blockquote className="border-l-2 border-primary pl-6 text-[17px] italic text-white/70">
-                &ldquo;The thing that kept me up at night wasn&apos;t a broken
-                API. It was watching smart people make the wrong decisions
-                because their tools couldn&apos;t talk to each other.&rdquo;
+                &ldquo;The thing that kept me up at night wasn&apos;t a broken API. It was watching
+                smart people make the wrong decisions because their tools couldn&apos;t talk to each
+                other.&rdquo;
               </blockquote>
               <p>
-                13 years wiring enterprise systems. His job: make disconnected
-                tools speak the same language.
+                13 years wiring enterprise systems. His job: make disconnected tools speak the same
+                language.
               </p>
               <p>
-                The tools were connected. The data flowed. But nobody could
-                assemble it for the human making the decision.
+                The tools were connected. The data flowed. But nobody could assemble it for the
+                human making the decision.
               </p>
             </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -149,29 +161,24 @@ export function AboutContent() {
                   <div className="text-[11px] font-bold uppercase tracking-widest text-red-400/60">
                     {label}
                   </div>
-                  <div className="text-[16px] font-bold text-red-400">
-                    {value}
-                  </div>
+                  <div className="text-[16px] font-bold text-red-400">{value}</div>
                 </div>
               ))}
             </div>
 
             <div className="mt-8 space-y-6 text-[16px] font-medium leading-[1.8] tracking-[-0.01em] text-white/55">
               <p>
-                A fellow CSM left. Their biggest account — ~$8M — landed on
-                his desk. No handover. No context.
+                A fellow CSM left. Their biggest account — ~$8M — landed on his desk. No handover.
+                No context.
               </p>
-              <p>
-                Marked Red. 100% attrition risk. Nobody could explain why.
-              </p>
+              <p>Marked Red. 100% attrition risk. Nobody could explain why.</p>
               <blockquote className="border-l-2 border-primary pl-6 text-[17px] italic text-white/70">
-                &ldquo;The data existed — in seven different places, seven
-                formats, owned by seven teams. Nobody could see across all of it
-                at once.&rdquo;
+                &ldquo;The data existed — in seven different places, seven formats, owned by seven
+                teams. Nobody could see across all of it at once.&rdquo;
               </blockquote>
               <p>
-                He became the integration layer. Weeks of cross-referencing
-                tickets, CRM notes, emails, and Slack against contract terms.
+                He became the integration layer. Weeks of cross-referencing tickets, CRM notes,
+                emails, and Slack against contract terms.
               </p>
             </div>
 
@@ -199,12 +206,8 @@ export function AboutContent() {
                   <p className="text-[12px] font-bold uppercase tracking-widest text-primary">
                     {signal}
                   </p>
-                  <h4 className="mt-2 text-[16px] font-semibold text-white">
-                    {title}
-                  </h4>
-                  <p className="mt-3 text-[14px] font-medium leading-[1.6] text-white/40">
-                    {desc}
-                  </p>
+                  <h4 className="mt-2 text-[16px] font-semibold text-white">{title}</h4>
+                  <p className="mt-3 text-[14px] font-medium leading-[1.6] text-white/40">{desc}</p>
                 </div>
               ))}
             </div>
@@ -212,7 +215,10 @@ export function AboutContent() {
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -222,9 +228,7 @@ export function AboutContent() {
               The save — $8 million back from the edge
             </h2>
             <div className="mt-8 space-y-6 text-[16px] font-medium leading-[1.8] tracking-[-0.01em] text-white/55">
-              <p>
-                Both signals identified. Contract resolved. Relationship rebuilt from zero.
-              </p>
+              <p>Both signals identified. Contract resolved. Relationship rebuilt from zero.</p>
               <p className="text-[18px] text-white font-semibold">
                 When renewal time came — they renewed. The full $8 million.
               </p>
@@ -232,17 +236,19 @@ export function AboutContent() {
                 Written off as lost. Saved — because one person manually connected every signal.
               </p>
               <blockquote className="border-l-2 border-primary pl-6 text-[17px] italic text-white/70">
-                &ldquo;I saved it. But it nearly killed me to do it by hand.
-                That&apos;s when I knew: this should never require one person to
-                do alone. And I was going to build the system that made sure it
-                didn&apos;t.&rdquo;
+                &ldquo;I saved it. But it nearly killed me to do it by hand. That&apos;s when I
+                knew: this should never require one person to do alone. And I was going to build the
+                system that made sure it didn&apos;t.&rdquo;
               </blockquote>
             </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-primary">
@@ -253,14 +259,16 @@ export function AboutContent() {
             </h2>
             <div className="mt-8 space-y-6 text-[16px] font-medium leading-[1.8] tracking-[-0.01em] text-white/55">
               <p>
-                Not a whiteboard exercise. A lived experience — signals visible only through manual integration.
+                Not a whiteboard exercise. A lived experience — signals visible only through manual
+                integration.
               </p>
               <p>
-                He set out to automate what he did by hand: cross-referencing, signal discovery, context building.
+                He set out to automate what he did by hand: cross-referencing, signal discovery,
+                context building.
               </p>
               <p className="text-white font-semibold">
-                He had spent 13 years building the plumbing. Now he was going to
-                build the intelligence layer.
+                He had spent 13 years building the plumbing. Now he was going to build the
+                intelligence layer.
               </p>
             </div>
 
@@ -291,22 +299,21 @@ export function AboutContent() {
               ))}
             </div>
 
-            <div
-              className="mt-10 rounded-xl p-6"
-              style={{ background: "var(--gradient-primary)" }}
-            >
+            <div className="mt-10 rounded-xl p-6" style={{ background: "var(--gradient-primary)" }}>
               <p className="text-[17px] font-semibold leading-[1.5] text-white">
-                A Knowledge Workspace over the Spine — the Workspace is where you work, the Cognitive Layer is where AI serves you.
+                A Knowledge Workspace over the Spine — the Workspace is where you work, the
+                Cognitive Layer is where AI serves you.
               </p>
-              <p className="mt-1 text-[15px] font-medium text-white/70">
-                This is IntegrateWise.
-              </p>
+              <p className="mt-1 text-[15px] font-medium text-white/70">This is IntegrateWise.</p>
             </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="py-28 md:py-36 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="py-28 md:py-36 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <h2 className="text-[36px] font-semibold tracking-[-0.04em] leading-[1.1] text-white sm:text-[44px]">
@@ -321,15 +328,11 @@ export function AboutContent() {
                 className="relative pl-8 pb-10 last:pb-0 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-px before:bg-white/[0.08] last:before:hidden"
               >
                 <div className="absolute left-0 top-1 h-2.5 w-2.5 -translate-x-[calc(50%-0.5px)] rounded-full bg-primary" />
-                <div className="text-[13px] font-bold tracking-[-0.02em] text-primary">
-                  {year}
-                </div>
+                <div className="text-[13px] font-bold tracking-[-0.02em] text-primary">{year}</div>
                 <h3 className="mt-1 text-[16px] font-semibold tracking-[-0.03em] text-white">
                   {title}
                 </h3>
-                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/40">
-                  {desc}
-                </p>
+                <p className="mt-2 text-[14px] font-medium leading-[1.6] text-white/40">{desc}</p>
               </motion.div>
             ))}
           </div>
@@ -340,7 +343,8 @@ export function AboutContent() {
         <div className="mx-auto max-w-[800px] px-6">
           <motion.div {...fade(0)}>
             <blockquote className="border-l-2 border-primary pl-6 text-[18px] italic font-medium text-white/60 leading-[1.7]">
-              &ldquo;The Spine connected support, product usage, billing, and relationship data across 12 systems. The team intervened early and saved an $8M customer.&rdquo;
+              &ldquo;The Spine connected support, product usage, billing, and relationship data
+              across 12 systems. The team intervened early and saved an $8M customer.&rdquo;
             </blockquote>
             <div className="mt-10 grid grid-cols-3 gap-5 text-center">
               {[
@@ -353,7 +357,9 @@ export function AboutContent() {
                   className="rounded-2xl border border-white/[0.06] p-6"
                   style={{ background: "rgba(255,255,255,0.02)" }}
                 >
-                  <div className="text-[28px] font-bold tracking-[-0.04em] text-primary">{stat}</div>
+                  <div className="text-[28px] font-bold tracking-[-0.04em] text-primary">
+                    {stat}
+                  </div>
                   <div className="mt-1 text-[12px] font-medium text-white/35">{label}</div>
                 </div>
               ))}
@@ -362,9 +368,15 @@ export function AboutContent() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-28 border-t border-white/[0.04]" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden py-28 border-t border-white/[0.04]"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]" style={{ background: "radial-gradient(circle, rgba(52,211,153,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"
+            style={{ background: "radial-gradient(circle, rgba(52,211,153,0.4), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[800px] px-6 text-center">
           <motion.div {...fade(0)}>
@@ -373,13 +385,17 @@ export function AboutContent() {
               <span className="text-primary">Now it saves you.</span>&rdquo;
             </blockquote>
             <p className="mt-6 text-[15px] font-medium text-white/35">
-              Nirmal Prince J &middot; Founder &amp; CEO &middot; IntegrateWise LLP &middot; Bengaluru, India
+              Nirmal Prince J &middot; Founder &amp; CEO &middot; IntegrateWise LLP &middot;
+              Bengaluru, India
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="https://app.integratewise.ai/app?signup=1"
                 className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold text-white transition-all hover:opacity-90"
-                style={{ background: "var(--gradient-primary)", boxShadow: "0 0 30px rgba(27,167,132,0.15)" }}
+                style={{
+                  background: "var(--gradient-primary)",
+                  boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+                }}
               >
                 Get started <ArrowRight className="h-4 w-4" />
               </Link>
