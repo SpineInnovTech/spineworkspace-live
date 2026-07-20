@@ -186,17 +186,12 @@ export function IntegrationHub() {
   const [statusFilter, setStatusFilter] = useState("all");
   const spine = useSpine();
 
-  // Merge catalog with real Spine connection status
-  const connectors: Connector[] = useMemo(
-    () =>
-      CONNECTOR_CATALOG.map((c) => ({
-        ...c,
-        status: spine.connectedApps.includes(c.id)
-          ? ("connected" as const)
-          : ("available" as const),
-      })),
-    [spine.connectedApps]
-  );
+  const connectors: Connector[] = useMemo(() => {
+    return CONNECTOR_CATALOG.map((c) => ({
+      ...c,
+      status: spine.connectedApps.includes(c.id) ? ("connected" as const) : ("available" as const),
+    }));
+  }, [spine.connectedApps]);
 
   const categories = ["all", ...new Set(connectors.map((c) => c.category))];
 

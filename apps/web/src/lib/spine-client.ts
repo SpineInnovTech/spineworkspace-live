@@ -115,6 +115,30 @@ export const spineClient = {
   ingestCSV,
 };
 
+import { useState, useEffect, useCallback } from "react";
+
 export function useSpineData(objectType: string, filters?: Record<string, any>) {
-  return { data: [] as SpineRecord[], isLoading: false, error: null };
+  const [data, setData] = useState<SpineRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refetch = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await spineQuery(objectType, filters);
+      setData(result);
+    } catch (err: any) {
+      setError(err?.message ?? "Unable to load Spine data.");
+      setData([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [objectType, filters]);
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  return { data, isLoading, error, refetch };
 }

@@ -312,19 +312,20 @@ export function CanonicalTwinControls({
         return;
       }
 
-      const response = await sendTwin(twinInstructionFor(mode, trimmed, workLabel), {
-        entityId: context.entity?.id,
-      });
-      setPendingTwinRequest(null);
-
-      if (!response?.content.trim()) {
+      const fallbackReply = accepted.result?.message || "";
+      if (!fallbackReply) {
         setNotice(
           "The inquiry was accepted, but the Twin did not return a grounded response. No action was taken."
         );
         return;
       }
 
-      setInlineTwinResult({ mode, request: trimmed, response });
+      setPendingTwinRequest(null);
+      setInlineTwinResult({
+        mode,
+        request: trimmed,
+        response: { content: fallbackReply, contextChip: null },
+      });
     } catch (error) {
       setPendingTwinRequest(null);
       setNotice(

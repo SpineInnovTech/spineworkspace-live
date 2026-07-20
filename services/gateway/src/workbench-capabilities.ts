@@ -24,6 +24,12 @@ import {
   type CompiledRuntimeWiring,
   type RuntimeProviderRegistryEntry,
 } from "./runtime-wiring";
+import {
+  appendAudit,
+  completeActionRun,
+  startActionRun,
+  type AuditMetadata,
+} from "./internal/capability-execution";
 
 export interface WorkbenchCapabilityEnv {
   DB?: D1Database;
@@ -788,28 +794,13 @@ async function appendAudit(
   entityId: string,
   metadata: Record<string, unknown>
 ): Promise<void> {
-  try {
-    await db
-      .prepare(
-        `INSERT INTO audit_logs
-           (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata, created_at)
-         VALUES (?, ?, ?, 'human', ?, 'workbench_capability', ?, ?, ?)`
-      )
-      .bind(
-        crypto.randomUUID(),
-        actor.tenantId,
-        actor.userId,
-        action,
-        entityId,
-        JSON.stringify(metadata),
-        new Date().toISOString()
-      )
-      .run();
-  } catch {
-    // Audit tables vary across older tenant databases. Execution is still
-    // tracked in action_proposals/action_runs; do not turn an audit schema
-    // migration gap into an untracked mock success.
-  }
+  await appendAudit(db, actor, {
+    action,
+    entityId,
+    capabilityId: metadata.capabilityId as string | undefined,
+    provider: metadata.provider as string | undefined,
+    contextId: metadata.contextId as string | undefined,
+  });
 }
 
 async function insertActionRun(
@@ -817,27 +808,7 @@ async function insertActionRun(
   actor: WorkbenchCapabilityActor,
   planId: string
 ): Promise<string | null> {
-  const runId = crypto.randomUUID();
-  try {
-    await db
-      .prepare(
-        `INSERT INTO action_runs
-           (id, tenant_id, action_proposal_id, status, started_at, idempotency_key, created_at)
-         VALUES (?, ?, ?, 'running', ?, ?, ?)`
-      )
-      .bind(
-        runId,
-        actor.tenantId,
-        planId,
-        new Date().toISOString(),
-        `workbench-plan:${planId}`,
-        new Date().toISOString()
-      )
-      .run();
-    return runId;
-  } catch {
-    return null;
-  }
+  return startActionRun(db, actor, planId);
 }
 
 async function completeActionRun(

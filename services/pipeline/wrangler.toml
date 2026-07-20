@@ -103,6 +103,12 @@ database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
 
+# --- Canonical Spine D1 (16 root concepts + relationship graph + timeline) ---
+[[d1_databases]]
+binding = "CANONICAL_SPINE_DB"
+database_name = "integratewise-canonical-spine"
+database_id = "YOUR_D1_DATABASE_ID_HERE"  # Create via: wrangler d1 create integratewise-canonical-spine
+
 # --- KV hot entity cache (dev) ---
 [[kv_namespaces]]
 binding = "CACHE"

@@ -481,9 +481,9 @@ export function SpineProvider({ children }: { children: ReactNode }) {
   const addNewConnector = useCallback(async (connectorId: string) => {
     try {
       const result = (await addConnector(connectorId)) as { readiness?: any };
-      setConnectedApps((prev) => [...prev, connectorId]);
-      setReadiness(result.readiness);
-      if (import.meta.env.DEV)
+      setConnectedApps((prev) => (prev.includes(connectorId) ? prev : [...prev, connectorId]));
+      setReadiness((current) => ({ ...(current || {}), ...(result?.readiness || {}) }));
+      if (import.meta?.env?.DEV)
         console.log(`[SpineProvider] Connector ${connectorId} added, SSOT re-normalized`);
     } catch (err) {
       console.error(`[SpineProvider] Failed to add connector ${connectorId}:`, err);
