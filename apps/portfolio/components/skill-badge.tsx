@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
+import { motion } from "framer-motion";
 
 interface SkillBadgeProps {
-  name: string
-  level: number
+  name: string;
+  level: number;
 }
 
 export function SkillBadge({ name, level }: SkillBadgeProps) {
@@ -36,5 +36,5 @@ export function SkillBadge({ name, level }: SkillBadgeProps) {
         </div>
       </div>
     </motion.div>
-  )
+  );
 }

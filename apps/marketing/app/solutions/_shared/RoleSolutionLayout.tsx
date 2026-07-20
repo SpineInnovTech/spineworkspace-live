@@ -59,8 +59,8 @@ export function RoleSolutionLayout({
   const parts = headline.includes(". ")
     ? headline.split(/\.\s+/)
     : headline.includes("—")
-    ? headline.split("—").map((s) => s.trim())
-    : [headline];
+      ? headline.split("—").map((s) => s.trim())
+      : [headline];
 
   const headText = parts[0] + (headline.includes(". ") ? "." : "");
   const accentText = parts.length > 1 ? parts.slice(1).join(" ") : "";
@@ -69,8 +69,14 @@ export function RoleSolutionLayout({
     <>
       <section className="relative overflow-hidden" style={{ background: "#05070A" }}>
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]" style={{ background: "radial-gradient(circle, rgba(45,212,191,0.5), transparent 70%)" }} />
-          <div className="absolute left-[15%] top-[65%] h-[300px] w-[400px] rounded-full opacity-[0.05] blur-[120px]" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-[20%] h-[600px] w-[800px] -translate-x-1/2 rounded-full opacity-[0.08] blur-[140px]"
+            style={{ background: "radial-gradient(circle, rgba(45,212,191,0.5), transparent 70%)" }}
+          />
+          <div
+            className="absolute left-[15%] top-[65%] h-[300px] w-[400px] rounded-full opacity-[0.05] blur-[120px]"
+            style={{ background: "radial-gradient(circle, rgba(139,92,246,0.4), transparent 70%)" }}
+          />
         </div>
 
         <div className="relative mx-auto max-w-[900px] px-6 pb-28 pt-[160px] text-center md:px-16">
@@ -103,11 +109,17 @@ export function RoleSolutionLayout({
             {subheadline}
           </motion.p>
 
-          <motion.div {...heroFade(0.52)} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <motion.div
+            {...heroFade(0.52)}
+            className="mt-10 flex flex-wrap items-center justify-center gap-3"
+          >
             <Link
               href={ctaHref}
               className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-[14px] font-semibold tracking-[-0.02em] text-white transition-all hover:opacity-90"
-              style={{ background: "var(--gradient-primary)", boxShadow: "0 0 30px rgba(27,167,132,0.15)" }}
+              style={{
+                background: "var(--gradient-primary)",
+                boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+              }}
             >
               {ctaLabel} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -115,9 +127,15 @@ export function RoleSolutionLayout({
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-28 md:py-36" style={{ background: "#05070A" }}>
+      <section
+        className="relative overflow-hidden py-28 md:py-36"
+        style={{ background: "#05070A" }}
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-[20%] top-[30%] h-[400px] w-[500px] rounded-full opacity-[0.05] blur-[120px]" style={{ background: "radial-gradient(circle, rgba(45,212,191,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-[20%] top-[30%] h-[400px] w-[500px] rounded-full opacity-[0.05] blur-[120px]"
+            style={{ background: "radial-gradient(circle, rgba(45,212,191,0.4), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[1100px] px-6">
           <motion.div {...fade(0)} className="mx-auto mb-16 max-w-2xl text-center">
@@ -125,8 +143,7 @@ export function RoleSolutionLayout({
               Built for your day
             </p>
             <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[52px]">
-              AI surfaces what matters.{" "}
-              <span className="text-primary">You stay in control.</span>
+              AI surfaces what matters. <span className="text-primary">You stay in control.</span>
             </h2>
           </motion.div>
 
@@ -151,7 +168,9 @@ export function RoleSolutionLayout({
                   >
                     <Icon className="h-6 w-6" style={{ color: color.text }} />
                   </div>
-                  <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-white">{title}</h3>
+                  <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-white">
+                    {title}
+                  </h3>
                   <p className="mt-2 text-[14px] font-medium leading-[1.7] text-white/45">{desc}</p>
                 </motion.div>
               );
@@ -180,7 +199,9 @@ export function RoleSolutionLayout({
                   <h3 className="text-[15px] font-bold uppercase tracking-[0.08em] text-primary">
                     AI thinks. You approve.
                   </h3>
-                  <p className="mt-2 text-[15px] font-medium leading-[1.7] text-white/50">{governanceNote}</p>
+                  <p className="mt-2 text-[15px] font-medium leading-[1.7] text-white/50">
+                    {governanceNote}
+                  </p>
                 </div>
               </div>
             </div>
@@ -188,8 +209,11 @@ export function RoleSolutionLayout({
         </div>
       </section>
 
-      {(connects?.length || metrics?.length) ? (
-        <section className="border-t border-white/[0.04] pb-28 pt-20" style={{ background: "#05070A" }}>
+      {connects?.length || metrics?.length ? (
+        <section
+          className="border-t border-white/[0.04] pb-28 pt-20"
+          style={{ background: "#05070A" }}
+        >
           <div className="mx-auto max-w-[1100px] px-6">
             <div className="grid gap-12 sm:grid-cols-2">
               {connects?.length ? (
@@ -235,27 +259,33 @@ export function RoleSolutionLayout({
 
       <section className="relative overflow-hidden py-28" style={{ background: "#05070A" }}>
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]" style={{ background: "radial-gradient(circle, rgba(45,212,191,0.4), transparent 70%)" }} />
+          <div
+            className="absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"
+            style={{ background: "radial-gradient(circle, rgba(45,212,191,0.4), transparent 70%)" }}
+          />
         </div>
         <div className="relative mx-auto max-w-[700px] px-6 text-center">
           <motion.h2
             {...fade(0)}
             className="text-[36px] font-semibold leading-[1.1] tracking-[-0.04em] text-white sm:text-[48px]"
           >
-            See it working{" "}
-            <span className="text-primary">for your role</span>
+            See it working <span className="text-primary">for your role</span>
           </motion.h2>
           <motion.p
             {...fade(0.08)}
             className="mx-auto mt-5 max-w-lg text-[16px] font-medium leading-[1.6] text-white/45"
           >
-            Book a 20-minute walkthrough and we&apos;ll show you the workspace shaped to your daily workflow.
+            Book a 20-minute walkthrough and we&apos;ll show you the workspace shaped to your daily
+            workflow.
           </motion.p>
           <motion.div {...fade(0.16)} className="mt-8">
             <Link
               href="https://app.integratewise.ai/app?signup=1"
               className="inline-flex h-12 items-center gap-2 rounded-full px-8 text-[15px] font-semibold text-white transition-all hover:opacity-90"
-              style={{ background: "var(--gradient-primary)", boxShadow: "0 0 30px rgba(27,167,132,0.15)" }}
+              style={{
+                background: "var(--gradient-primary)",
+                boxShadow: "0 0 30px rgba(27,167,132,0.15)",
+              }}
             >
               Get started <ArrowRight className="h-4 w-4" />
             </Link>

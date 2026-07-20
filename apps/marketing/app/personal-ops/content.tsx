@@ -60,9 +60,7 @@ export function PersonalOpsContent() {
   return (
     <>
       {/* Hero */}
-      <section
-        className="relative overflow-hidden bg-dark-section"
-      >
+      <section className="relative overflow-hidden bg-dark-section">
         <div className="mx-auto max-w-[1200px] px-6 pt-[160px] pb-[100px] md:px-16">
           <div className="mx-auto max-w-3xl text-center">
             <motion.div
@@ -113,7 +111,8 @@ export function PersonalOpsContent() {
               }}
               className="mx-auto mt-8 max-w-2xl text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-white/55"
             >
-              One clear view of today&apos;s priorities. AI that understands context and never acts without permission.
+              One clear view of today&apos;s priorities. AI that understands context and never acts
+              without permission.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -170,7 +169,8 @@ export function PersonalOpsContent() {
               </h2>
               <div className="mt-8 space-y-6 text-[17px] font-medium leading-[1.7] tracking-[-0.02em] text-muted-foreground">
                 <p>
-                  Every morning you open six apps just to figure out what matters. The day starts before you do.
+                  Every morning you open six apps just to figure out what matters. The day starts
+                  before you do.
                 </p>
                 <p className="text-foreground font-semibold">
                   Your apps don&apos;t talk to each other. Your AI doesn&apos;t remember yesterday.
@@ -192,8 +192,7 @@ export function PersonalOpsContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              What changes with{" "}
-              <span className="text-primary">IntegrateWise</span>
+              What changes with <span className="text-primary">IntegrateWise</span>
             </h2>
           </motion.div>
           <div className="mx-auto mt-16 grid max-w-4xl gap-6 sm:grid-cols-2">
@@ -217,9 +216,7 @@ export function PersonalOpsContent() {
                 >
                   <Icon className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">
-                  {title}
-                </h3>
+                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">{title}</h3>
                 <p className="mt-2 text-[14px] font-medium leading-[1.6] text-muted-foreground">
                   {desc}
                 </p>
@@ -262,9 +259,7 @@ export function PersonalOpsContent() {
                   {num}
                 </div>
                 <div>
-                  <h3 className="text-[16px] font-semibold tracking-[-0.03em]">
-                    {title}
-                  </h3>
+                  <h3 className="text-[16px] font-semibold tracking-[-0.03em]">{title}</h3>
                   <p className="mt-2 text-[14px] font-medium leading-[1.6] text-muted-foreground">
                     {desc}
                   </p>
@@ -286,8 +281,7 @@ export function PersonalOpsContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              What individuals{" "}
-              <span className="text-primary">do inside IntegrateWise</span>
+              What individuals <span className="text-primary">do inside IntegrateWise</span>
             </h2>
           </motion.div>
           <div className="mt-12 grid gap-6 sm:grid-cols-2">

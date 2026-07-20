@@ -34,14 +34,14 @@ export function PricingHero() {
             {...heroFade(0.2)}
             className="text-[48px] font-semibold leading-[1.05] tracking-[-0.05em] text-white sm:text-[60px] lg:text-[72px]"
           >
-            One Spine.{" "}
-            <span className="text-primary">Two layers. Three tiers.</span>
+            One Spine. <span className="text-primary">Two layers. Three tiers.</span>
           </motion.h1>
           <motion.p
             {...heroFade(0.35)}
             className="mx-auto mt-7 max-w-2xl text-[17px] font-medium leading-[1.6] text-white/45"
           >
-            Start with the Workspace — all your accounts in one view. Add the Cognitive Layer when you&apos;re ready.
+            Start with the Workspace — all your accounts in one view. Add the Cognitive Layer when
+            you&apos;re ready.
           </motion.p>
 
           <motion.div
@@ -56,9 +56,7 @@ export function PricingHero() {
               <div
                 key={item.tier}
                 className={`flex items-center gap-2.5 rounded-xl px-4 py-2.5 ${
-                  i === 1
-                    ? "border border-primary/25"
-                    : "border border-white/[0.06]"
+                  i === 1 ? "border border-primary/25" : "border border-white/[0.06]"
                 }`}
                 style={{
                   background: i === 1 ? "rgba(52,211,153,0.06)" : "rgba(255,255,255,0.02)",

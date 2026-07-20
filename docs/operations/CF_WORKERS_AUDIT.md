@@ -26,7 +26,7 @@ deployed worker (deleting a binding target breaks its caller at runtime):
 `iw-agent-runtime` · `hub-controller-api` · `integratewise-connector-sync` ·
 `integratewise-mcp-connector`
 
-Also currently bound (conservative keep — bound by *some* repo config, often
+Also currently bound (conservative keep — bound by _some_ repo config, often
 deprecated ones; re-audit after the deprecated services are retired):
 `connector` · `knowledge` · `intelligence` · `continuity` · `workflow` ·
 `pipeline` · `gateway` · `integratewise-pipeline` · `integratewise-knowledge` ·
@@ -89,6 +89,7 @@ for w in \
 ```
 
 Notes:
+
 - Deletion is irreversible and drops any Durable Object storage attached to
   the worker. None of the Tier-3 names are DO-bearing per repo configs, but
   the dashboard glance is the final check.

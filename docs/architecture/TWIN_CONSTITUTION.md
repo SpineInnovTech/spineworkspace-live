@@ -49,25 +49,25 @@ Act → Proposal
 
 ## 4. Twin Controls
 
-| Control | OODA | Behavior |
-|---------|------|----------|
-| Store | Observe | Capture truth — notes, decisions, evidence |
-| Ask | Orient | Query focused context — no chat |
-| Assign | Decide | Delegate cognitive work — research, draft, analyze |
-| Approve | Act | Authorize gated execution — mint token, trigger execution |
+| Control | OODA    | Behavior                                                  |
+| ------- | ------- | --------------------------------------------------------- |
+| Store   | Observe | Capture truth — notes, decisions, evidence                |
+| Ask     | Orient  | Query focused context — no chat                           |
+| Assign  | Decide  | Delegate cognitive work — research, draft, analyze        |
+| Approve | Act     | Authorize gated execution — mint token, trigger execution |
 
 ---
 
 ## 5. Memory Layers
 
-| Layer | Scope | Governance |
-|------|-------|------------|
-| User Memory | Personal | Private |
-| Work Memory | Role | Role-governed |
-| Org Memory | Organization | Founder approval required |
-| Twin Memory | System | System |
-| Connector Memory | Source | Source-governed |
-| Knowledge Memory | Curated | Curator approval |
+| Layer            | Scope        | Governance                |
+| ---------------- | ------------ | ------------------------- |
+| User Memory      | Personal     | Private                   |
+| Work Memory      | Role         | Role-governed             |
+| Org Memory       | Organization | Founder approval required |
+| Twin Memory      | System       | System                    |
+| Connector Memory | Source       | Source-governed           |
+| Knowledge Memory | Curated      | Curator approval          |
 
 ---
 

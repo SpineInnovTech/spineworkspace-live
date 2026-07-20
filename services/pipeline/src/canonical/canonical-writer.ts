@@ -84,9 +84,7 @@ export class CanonicalSpineWriter {
     const { correlation_id, create_relationships = true } = options;
 
     try {
-      const data = typeof record.data === "string"
-        ? JSON.parse(record.data)
-        : record.data;
+      const data = typeof record.data === "string" ? JSON.parse(record.data) : record.data;
 
       // 1. Map to canonical type
       const canonical_type = getCanonicalType(record.type);
@@ -284,9 +282,7 @@ export class CanonicalSpineWriter {
 
       return true;
     } catch (err: any) {
-      console.error(
-        `[CanonicalSpineWriter] Failed to create relationship: ${err.message}`
-      );
+      console.error(`[CanonicalSpineWriter] Failed to create relationship: ${err.message}`);
       return false;
     }
   }

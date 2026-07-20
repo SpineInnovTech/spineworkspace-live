@@ -76,13 +76,10 @@ export function ParallaxReveal({
     direction === "up"
       ? { opacity: 0, y: 60 }
       : direction === "left"
-      ? { opacity: 0, x: -60 }
-      : { opacity: 0, x: 60 };
+        ? { opacity: 0, x: -60 }
+        : { opacity: 0, x: 60 };
 
-  const animate =
-    direction === "up"
-      ? { opacity: 1, y: 0 }
-      : { opacity: 1, x: 0 };
+  const animate = direction === "up" ? { opacity: 1, y: 0 } : { opacity: 1, x: 0 };
 
   return (
     <motion.div

@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { LogosSection } from "@/components/logos-section"
-import { ProblemSection } from "@/components/problem-section"
-import { FinalCTA } from "@/components/final-cta"
-import { UseCasesSection } from "@/components/use-cases-section"
-import { TrustSection } from "@/components/trust-section"
-import { IntegrationArchSection } from "@/components/integration-arch-section"
-import { CredibilitySection } from "@/components/credibility-section"
+import { LogosSection } from "@/components/logos-section";
+import { ProblemSection } from "@/components/problem-section";
+import { FinalCTA } from "@/components/final-cta";
+import { UseCasesSection } from "@/components/use-cases-section";
+import { TrustSection } from "@/components/trust-section";
+import { IntegrationArchSection } from "@/components/integration-arch-section";
+import { CredibilitySection } from "@/components/credibility-section";
 
 export function HomeSections() {
   return (
@@ -14,7 +14,7 @@ export function HomeSections() {
       <LogosSection />
       <ProblemSection />
     </>
-  )
+  );
 }
 
 export function HomeBottomSections() {
@@ -26,5 +26,5 @@ export function HomeBottomSections() {
       <CredibilitySection />
       <FinalCTA />
     </>
-  )
+  );
 }

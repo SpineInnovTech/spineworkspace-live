@@ -35,7 +35,10 @@ export default function PortfolioPage() {
                 <ul className="mt-4 space-y-2">
                   {item.highlights.map((highlight) => (
                     <li key={highlight} className="flex gap-2 text-sm text-muted-foreground">
-                      <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-foreground/40" />
+                      <span
+                        aria-hidden
+                        className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-foreground/40"
+                      />
                       {highlight}
                     </li>
                   ))}

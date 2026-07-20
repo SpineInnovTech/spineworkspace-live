@@ -162,13 +162,20 @@ const LAYER_MODULES: Record<string, () => Promise<any>> = {
     import("@/components/layers/l4-memory-hub").then((m) => ({ default: m.L4MemoryHub })),
   "network-graphs": () =>
     import("@/components/l1/placeholder-view").then((m) => ({
-      default: () => React.createElement(m.PlaceholderView, { module: "network-graphs", view: "relationship-map" }),
+      default: () =>
+        React.createElement(m.PlaceholderView, {
+          module: "network-graphs",
+          view: "relationship-map",
+        }),
     })),
   // Platform Registry entries
-  ...PLATFORM_MODULES_REGISTRY.reduce((acc, pm) => {
-    acc[pm.id] = pm.loader;
-    return acc;
-  }, {} as Record<string, () => Promise<any>>),
+  ...PLATFORM_MODULES_REGISTRY.reduce(
+    (acc, pm) => {
+      acc[pm.id] = pm.loader;
+      return acc;
+    },
+    {} as Record<string, () => Promise<any>>
+  ),
 };
 
 // Full layers (L5 + L6) only for IntegrateWise internal / Customer Zero showcase

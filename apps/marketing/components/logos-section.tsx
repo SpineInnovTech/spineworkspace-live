@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { Marquee } from "@/components/ui/marquee"
-import Image from "next/image"
-import { motion } from "framer-motion"
+import { Marquee } from "@/components/ui/marquee";
+import Image from "next/image";
+import { motion } from "framer-motion";
 
 const logos = [
   { name: "Salesforce", src: "/logos/salesforce.svg" },
@@ -20,17 +20,23 @@ const logos = [
   { name: "Airtable", src: "/logos/airtable.svg" },
   { name: "Asana", src: "/logos/asana.svg" },
   { name: "Google Drive", src: "/logos/googledrive.svg" },
-]
+];
 
 function LogoCard({ name, src }: { name: string; src: string }) {
   return (
     <div className="group flex items-center gap-3 rounded-xl border border-white/[0.05] bg-white/[0.02] px-5 py-3 backdrop-blur-sm transition-all duration-300 hover:border-primary/20 hover:bg-white/[0.04]">
-      <Image src={src} alt={name} width={22} height={22} className="opacity-50 transition-opacity group-hover:opacity-80" />
+      <Image
+        src={src}
+        alt={name}
+        width={22}
+        height={22}
+        className="opacity-50 transition-opacity group-hover:opacity-80"
+      />
       <span className="whitespace-nowrap text-[14px] font-medium tracking-[-0.02em] text-white/30 transition-colors group-hover:text-white/60">
         {name}
       </span>
     </div>
-  )
+  );
 }
 
 export function LogosSection() {
@@ -57,5 +63,5 @@ export function LogosSection() {
         </Marquee>
       </div>
     </section>
-  )
+  );
 }

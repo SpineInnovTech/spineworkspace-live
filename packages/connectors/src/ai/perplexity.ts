@@ -75,9 +75,11 @@ export class PerplexityConnector extends BaseConnector {
         const status = error.response?.status;
         const msg = error.response?.data?.error?.message || error.message;
         if (status === 401) throw new ConnectorError("Invalid Perplexity API key", error);
-        if (status === 429) throw new ConnectorError(`Perplexity rate limit exceeded: ${msg}`, error);
+        if (status === 429)
+          throw new ConnectorError(`Perplexity rate limit exceeded: ${msg}`, error);
         if (status === 400) throw new ConnectorError(`Perplexity bad request: ${msg}`, error);
-        if (status === 404) throw new ConnectorError(`Perplexity resource not found: ${msg}`, error);
+        if (status === 404)
+          throw new ConnectorError(`Perplexity resource not found: ${msg}`, error);
         if (status === 500 || status === 503)
           throw new ConnectorError(`Perplexity server error: ${msg}`, error);
         throw new ConnectorError(`Perplexity API error: ${msg}`, error);
@@ -125,9 +127,7 @@ export class PerplexityConnector extends BaseConnector {
     }
   }
 
-  async *streamChatCompletion(
-    params: PerplexityChatCompletionParams
-  ): AsyncGenerator<
+  async *streamChatCompletion(params: PerplexityChatCompletionParams): AsyncGenerator<
     {
       id: string;
       choices: Array<{

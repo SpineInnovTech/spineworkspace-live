@@ -66,17 +66,24 @@ const Nav = () => (
       </div>
 
       <div style={{ display: "flex", gap: 22, alignItems: "center" }}>
-        {["Platform", "Workbenches", "Capabilities", "Ecosystem", "Pricing", "Docs", "Developers", "Resources"].map(
-          (item) => (
-            <a
-              key={item}
-              href={`/${item.toLowerCase()}`}
-              style={{ fontSize: 14, color: BRAND.inkMuted, textDecoration: "none", fontWeight: 400 }}
-            >
-              {item}
-            </a>
-          )
-        )}
+        {[
+          "Platform",
+          "Workbenches",
+          "Capabilities",
+          "Ecosystem",
+          "Pricing",
+          "Docs",
+          "Developers",
+          "Resources",
+        ].map((item) => (
+          <a
+            key={item}
+            href={`/${item.toLowerCase()}`}
+            style={{ fontSize: 14, color: BRAND.inkMuted, textDecoration: "none", fontWeight: 400 }}
+          >
+            {item}
+          </a>
+        ))}
         <a href="/login" style={{ fontSize: 14, color: BRAND.inkMuted, textDecoration: "none" }}>
           Sign in
         </a>
@@ -106,7 +113,15 @@ const Hero = () => (
       background: `linear-gradient(180deg, ${BRAND.paper} 0%, ${BRAND.paperDark} 100%)`,
     }}
   >
-    <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56 }}>
+    <div
+      style={{
+        maxWidth: 1200,
+        margin: "0 auto",
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        gap: 56,
+      }}
+    >
       <div>
         <div
           style={{
@@ -141,7 +156,15 @@ const Hero = () => (
           {landingContent.headline}
         </h1>
 
-        <p style={{ marginTop: 20, fontSize: 18, color: BRAND.inkMuted, lineHeight: 1.45, maxWidth: 560 }}>
+        <p
+          style={{
+            marginTop: 20,
+            fontSize: 18,
+            color: BRAND.inkMuted,
+            lineHeight: 1.45,
+            maxWidth: 560,
+          }}
+        >
           {landingContent.subheadline}
         </p>
 
@@ -163,7 +186,12 @@ const Hero = () => (
           >
             {landingContent.ctaPrimary.label}
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
             </svg>
           </a>
           <a
@@ -189,7 +217,16 @@ const Hero = () => (
           </a>
         </div>
 
-        <div style={{ marginTop: 30, display: "flex", gap: 16, flexWrap: "wrap", color: BRAND.inkMuted, fontSize: 13 }}>
+        <div
+          style={{
+            marginTop: 30,
+            display: "flex",
+            gap: 16,
+            flexWrap: "wrap",
+            color: BRAND.inkMuted,
+            fontSize: 13,
+          }}
+        >
           {landingContent.trust.map((item) => (
             <span key={item} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
               <span style={{ color: BRAND.forestBright }}>✓</span> {item}
@@ -321,14 +358,34 @@ const Manifesto = () => (
     }}
   >
     <div style={{ maxWidth: 980, margin: "0 auto", textAlign: "center" }}>
-      <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+      <h2
+        style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}
+      >
         Humans Were Never Meant to Be the Human API. AI Comes to Work With You.
       </h2>
-      <p style={{ marginTop: 16, color: BRAND.inkMuted, lineHeight: 1.6, maxWidth: 760, marginLeft: "auto", marginRight: "auto" }}>
-        IntegrateWise is not another AI chat layer. It is an operational continuity platform that brings governed AI into the
-        work you already do: inside your inbox, calendar, CRM, support queue, repo, and runway view—without taking your work to AI.
+      <p
+        style={{
+          marginTop: 16,
+          color: BRAND.inkMuted,
+          lineHeight: 1.6,
+          maxWidth: 760,
+          marginLeft: "auto",
+          marginRight: "auto",
+        }}
+      >
+        IntegrateWise is not another AI chat layer. It is an operational continuity platform that
+        brings governed AI into the work you already do: inside your inbox, calendar, CRM, support
+        queue, repo, and runway view—without taking your work to AI.
       </p>
-      <div style={{ marginTop: 20, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+      <div
+        style={{
+          marginTop: 20,
+          display: "flex",
+          gap: 12,
+          justifyContent: "center",
+          flexWrap: "wrap",
+        }}
+      >
         <a
           href={landingContent.ctaPrimary.href}
           style={{
@@ -372,11 +429,36 @@ const Manifesto = () => (
 const SocialProof = () => (
   <section style={{ padding: "36px 24px", background: BRAND.paperDark }}>
     <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-      <div style={{ marginBottom: 24, fontSize: 13, fontWeight: 500, letterSpacing: "0.14em", color: BRAND.inkMuted }}>
+      <div
+        style={{
+          marginBottom: 24,
+          fontSize: 13,
+          fontWeight: 500,
+          letterSpacing: "0.14em",
+          color: BRAND.inkMuted,
+        }}
+      >
         TRUSTED BY INNOVATIVE TEAMS
       </div>
-      <div style={{ display: "flex", justifyContent: "center", gap: 28, flexWrap: "wrap", opacity: 0.75 }}>
-        {["GrowthX", "Rocketlane", "Razorpay", "Chargebee", "RedBus", "Postman", "Zeta", "Whatfix"].map((name) => (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          gap: 28,
+          flexWrap: "wrap",
+          opacity: 0.75,
+        }}
+      >
+        {[
+          "GrowthX",
+          "Rocketlane",
+          "Razorpay",
+          "Chargebee",
+          "RedBus",
+          "Postman",
+          "Zeta",
+          "Whatfix",
+        ].map((name) => (
           <div key={name} style={{ fontWeight: 500, color: BRAND.inkMuted }}>
             {name}
           </div>
@@ -387,59 +469,135 @@ const SocialProof = () => (
 );
 
 const Problem = () => (
-  <section style={{ padding: "70px 24px", background: BRAND.paper, borderTop: "1px solid rgba(28,25,23,0.07)" }}>
+  <section
+    style={{
+      padding: "70px 24px",
+      background: BRAND.paper,
+      borderTop: "1px solid rgba(28,25,23,0.07)",
+    }}
+  >
     <div style={{ maxWidth: 1100, margin: "0 auto" }}>
       <div style={{ textAlign: "center", marginBottom: 36 }}>
-        <div style={{ marginBottom: 10, fontSize: 13, fontWeight: 500, letterSpacing: "0.12em", color: BRAND.forestBright }}>
+        <div
+          style={{
+            marginBottom: 10,
+            fontSize: 13,
+            fontWeight: 500,
+            letterSpacing: "0.12em",
+            color: BRAND.forestBright,
+          }}
+        >
           THE PROBLEM
         </div>
-        <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: "clamp(26px, 3vw, 38px)",
+            fontWeight: 500,
+            color: BRAND.ink,
+          }}
+        >
           Humans have become the system.
         </h2>
-        <p style={{ marginTop: 16, color: BRAND.inkMuted, maxWidth: 720, marginLeft: "auto", marginRight: "auto" }}>
-          Most organizations still rely on people to be the API, the context engine, the memory layer, the integration layer,
-          the decision router, and the AI prompt engineer. That’s not scalability. That’s operational debt.
+        <p
+          style={{
+            marginTop: 16,
+            color: BRAND.inkMuted,
+            maxWidth: 720,
+            marginLeft: "auto",
+            marginRight: "auto",
+          }}
+        >
+          Most organizations still rely on people to be the API, the context engine, the memory
+          layer, the integration layer, the decision router, and the AI prompt engineer. That’s not
+          scalability. That’s operational debt.
         </p>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
-        {["Human API", "Context Engine", "Memory Layer", "Integration Layer", "Decision Router", "AI Prompt Engineer"].map(
-          (item) => (
-            <div
-              key={item}
-              style={{
-                padding: "18px 20px",
-                background: BRAND.paperDark,
-                border: "1px solid rgba(28,25,23,0.08)",
-                borderRadius: 16,
-                color: BRAND.inkMuted,
-              }}
-            >
-              {item}
-            </div>
-          )
-        )}
+        {[
+          "Human API",
+          "Context Engine",
+          "Memory Layer",
+          "Integration Layer",
+          "Decision Router",
+          "AI Prompt Engineer",
+        ].map((item) => (
+          <div
+            key={item}
+            style={{
+              padding: "18px 20px",
+              background: BRAND.paperDark,
+              border: "1px solid rgba(28,25,23,0.08)",
+              borderRadius: 16,
+              color: BRAND.inkMuted,
+            }}
+          >
+            {item}
+          </div>
+        ))}
       </div>
     </div>
   </section>
 );
 
 const Shift = () => (
-  <section style={{ padding: "70px 24px", background: BRAND.paperDark, borderTop: "1px solid rgba(28,25,23,0.07)" }}>
+  <section
+    style={{
+      padding: "70px 24px",
+      background: BRAND.paperDark,
+      borderTop: "1px solid rgba(28,25,23,0.07)",
+    }}
+  >
     <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-      <div style={{ marginBottom: 10, fontSize: 13, fontWeight: 500, letterSpacing: "0.12em", color: BRAND.forestBright }}>
+      <div
+        style={{
+          marginBottom: 10,
+          fontSize: 13,
+          fontWeight: 500,
+          letterSpacing: "0.12em",
+          color: BRAND.forestBright,
+        }}
+      >
         THE SHIFT
       </div>
-      <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+      <h2
+        style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}
+      >
         Don’t bring work to AI. Bring AI to work with you.
       </h2>
-      <p style={{ marginTop: 16, color: BRAND.inkMuted, maxWidth: 720, marginLeft: "auto", marginRight: "auto" }}>
-        AI should observe, understand, remember, collaborate, recommend, wait for approval, execute, and learn—from inside
-        the work itself.
+      <p
+        style={{
+          marginTop: 16,
+          color: BRAND.inkMuted,
+          maxWidth: 720,
+          marginLeft: "auto",
+          marginRight: "auto",
+        }}
+      >
+        AI should observe, understand, remember, collaborate, recommend, wait for approval, execute,
+        and learn—from inside the work itself.
       </p>
 
-      <div style={{ marginTop: 28, display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
-        {["Observe", "Understand", "Remember", "Collaborate", "Recommend", "Approve", "Execute", "Learn"].map((step) => (
+      <div
+        style={{
+          marginTop: 28,
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 10,
+          justifyContent: "center",
+        }}
+      >
+        {[
+          "Observe",
+          "Understand",
+          "Remember",
+          "Collaborate",
+          "Recommend",
+          "Approve",
+          "Execute",
+          "Learn",
+        ].map((step) => (
           <span
             key={step}
             style={{
@@ -461,13 +619,34 @@ const Shift = () => (
 );
 
 const Doctrine = () => (
-  <section style={{ padding: "70px 24px", background: BRAND.paper, borderTop: "1px solid rgba(28,25,23,0.07)" }}>
+  <section
+    style={{
+      padding: "70px 24px",
+      background: BRAND.paper,
+      borderTop: "1px solid rgba(28,25,23,0.07)",
+    }}
+  >
     <div style={{ maxWidth: 1100, margin: "0 auto" }}>
       <div style={{ textAlign: "center", marginBottom: 36 }}>
-        <div style={{ marginBottom: 10, fontSize: 13, fontWeight: 500, letterSpacing: "0.12em", color: BRAND.forestBright }}>
+        <div
+          style={{
+            marginBottom: 10,
+            fontSize: 13,
+            fontWeight: 500,
+            letterSpacing: "0.12em",
+            color: BRAND.forestBright,
+          }}
+        >
           THE INTEGRATEWISE DOCTRINE
         </div>
-        <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: "clamp(26px, 3vw, 38px)",
+            fontWeight: 500,
+            color: BRAND.ink,
+          }}
+        >
           A coherent operating model, not a collection of features.
         </h2>
       </div>
@@ -484,7 +663,9 @@ const Doctrine = () => (
             }}
           >
             <div style={{ fontWeight: 500, color: BRAND.ink }}>{item.title}</div>
-            <div style={{ marginTop: 8, fontSize: 14, color: BRAND.inkMuted, lineHeight: 1.5 }}>{item.body}</div>
+            <div style={{ marginTop: 8, fontSize: 14, color: BRAND.inkMuted, lineHeight: 1.5 }}>
+              {item.body}
+            </div>
           </div>
         ))}
       </div>
@@ -525,19 +706,40 @@ const Workbenches = () => {
   return (
     <section
       id="workbenches"
-      style={{ padding: "70px 24px", background: BRAND.paperDark, borderTop: "1px solid rgba(28,25,23,0.07)" }}
+      style={{
+        padding: "70px 24px",
+        background: BRAND.paperDark,
+        borderTop: "1px solid rgba(28,25,23,0.07)",
+      }}
     >
       <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-        <div style={{ marginBottom: 10, fontSize: 13, fontWeight: 500, letterSpacing: "0.12em", color: BRAND.forestBright }}>
+        <div
+          style={{
+            marginBottom: 10,
+            fontSize: 13,
+            fontWeight: 500,
+            letterSpacing: "0.12em",
+            color: BRAND.forestBright,
+          }}
+        >
           BUILT FOR EVERY WORKBENCH.
         </div>
-        <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: "clamp(26px, 3vw, 38px)",
+            fontWeight: 500,
+            color: BRAND.ink,
+          }}
+        >
           One platform.
           <br />
           Twelve operational workbenches.
         </h2>
 
-        <div style={{ marginTop: 44, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+        <div
+          style={{ marginTop: 44, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}
+        >
           {ROLES.map((role) => (
             <div
               key={role}
@@ -575,7 +777,12 @@ const Workbenches = () => {
           >
             Explore All Workbenches
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
             </svg>
           </a>
         </div>
@@ -585,18 +792,51 @@ const Workbenches = () => {
 };
 
 const Identity = () => (
-  <section style={{ padding: "70px 24px", background: BRAND.paper, borderTop: "1px solid rgba(28,25,23,0.07)" }}>
+  <section
+    style={{
+      padding: "70px 24px",
+      background: BRAND.paper,
+      borderTop: "1px solid rgba(28,25,23,0.07)",
+    }}
+  >
     <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-      <div style={{ marginBottom: 10, fontSize: 13, fontWeight: 500, letterSpacing: "0.12em", color: BRAND.forestBright }}>
+      <div
+        style={{
+          marginBottom: 10,
+          fontSize: 13,
+          fontWeight: 500,
+          letterSpacing: "0.12em",
+          color: BRAND.forestBright,
+        }}
+      >
         ONE IDENTITY
       </div>
-      <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+      <h2
+        style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}
+      >
         The Last Auth to Your Entire Ecosystem.
       </h2>
-      <p style={{ marginTop: 16, color: BRAND.inkMuted, maxWidth: 720, marginLeft: "auto", marginRight: "auto" }}>
-        One authentication layer. One identity. One approval model. One trust boundary for users, AI, agents, and applications.
+      <p
+        style={{
+          marginTop: 16,
+          color: BRAND.inkMuted,
+          maxWidth: 720,
+          marginLeft: "auto",
+          marginRight: "auto",
+        }}
+      >
+        One authentication layer. One identity. One approval model. One trust boundary for users,
+        AI, agents, and applications.
       </p>
-      <div style={{ marginTop: 26, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+      <div
+        style={{
+          marginTop: 26,
+          display: "flex",
+          gap: 12,
+          justifyContent: "center",
+          flexWrap: "wrap",
+        }}
+      >
         {landingContent.pillars.slice(0, 6).map((item) => (
           <div
             key={item.title}
@@ -610,7 +850,9 @@ const Identity = () => (
             }}
           >
             <div style={{ fontWeight: 500, color: BRAND.ink }}>{item.title}</div>
-            <div style={{ marginTop: 6, fontSize: 13, color: BRAND.inkMuted, lineHeight: 1.45 }}>{item.body}</div>
+            <div style={{ marginTop: 6, fontSize: 13, color: BRAND.inkMuted, lineHeight: 1.45 }}>
+              {item.body}
+            </div>
           </div>
         ))}
       </div>
@@ -619,17 +861,41 @@ const Identity = () => (
 );
 
 const Model = () => (
-  <section style={{ padding: "70px 24px", background: BRAND.paperDark, borderTop: "1px solid rgba(28,25,23,0.07)" }}>
+  <section
+    style={{
+      padding: "70px 24px",
+      background: BRAND.paperDark,
+      borderTop: "1px solid rgba(28,25,23,0.07)",
+    }}
+  >
     <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-      <div style={{ marginBottom: 10, fontSize: 13, fontWeight: 500, letterSpacing: "0.12em", color: BRAND.forestBright }}>
+      <div
+        style={{
+          marginBottom: 10,
+          fontSize: 13,
+          fontWeight: 500,
+          letterSpacing: "0.12em",
+          color: BRAND.forestBright,
+        }}
+      >
         PLATFORM MODEL
       </div>
-      <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+      <h2
+        style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}
+      >
         One operating model across humans, agents, tools, and AI.
       </h2>
-      <p style={{ marginTop: 16, color: BRAND.inkMuted, maxWidth: 780, marginLeft: "auto", marginRight: "auto" }}>
-        IntegrateWise unifies capability abstraction, shared operational memory, governed execution, and continuity so work
-        continues instead of restarting across every handoff.
+      <p
+        style={{
+          marginTop: 16,
+          color: BRAND.inkMuted,
+          maxWidth: 780,
+          marginLeft: "auto",
+          marginRight: "auto",
+        }}
+      >
+        IntegrateWise unifies capability abstraction, shared operational memory, governed execution,
+        and continuity so work continues instead of restarting across every handoff.
       </p>
 
       <div
@@ -642,11 +908,23 @@ const Model = () => (
       >
         {[
           { title: "Identity", body: "One auth and trust boundary across the whole ecosystem." },
-          { title: "Capabilities", body: "Applications expose what they can do. The platform fulfills it." },
+          {
+            title: "Capabilities",
+            body: "Applications expose what they can do. The platform fulfills it.",
+          },
           { title: "AI", body: "Context-aware assistance embedded inside operational work." },
-          { title: "Agents", body: "Coordination through shared operational memory and governed contracts." },
-          { title: "Governance", body: "Explainable, attributable, approved, auditable, and reversible execution." },
-          { title: "Continuity", body: "Operational memory survives model, user, session, and application changes." },
+          {
+            title: "Agents",
+            body: "Coordination through shared operational memory and governed contracts.",
+          },
+          {
+            title: "Governance",
+            body: "Explainable, attributable, approved, auditable, and reversible execution.",
+          },
+          {
+            title: "Continuity",
+            body: "Operational memory survives model, user, session, and application changes.",
+          },
         ].map((item) => (
           <div
             key={item.title}
@@ -658,7 +936,9 @@ const Model = () => (
             }}
           >
             <div style={{ fontWeight: 500, color: BRAND.ink }}>{item.title}</div>
-            <div style={{ marginTop: 8, fontSize: 14, color: BRAND.inkMuted, lineHeight: 1.5 }}>{item.body}</div>
+            <div style={{ marginTop: 8, fontSize: 14, color: BRAND.inkMuted, lineHeight: 1.5 }}>
+              {item.body}
+            </div>
           </div>
         ))}
       </div>
@@ -667,15 +947,39 @@ const Model = () => (
 );
 
 const FinalCTA = () => (
-  <section style={{ padding: "70px 24px", background: BRAND.paper, borderTop: "1px solid rgba(28,25,23,0.07)" }}>
+  <section
+    style={{
+      padding: "70px 24px",
+      background: BRAND.paper,
+      borderTop: "1px solid rgba(28,25,23,0.07)",
+    }}
+  >
     <div style={{ maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
-      <h2 style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}>
+      <h2
+        style={{ margin: 0, fontSize: "clamp(26px, 3vw, 38px)", fontWeight: 500, color: BRAND.ink }}
+      >
         The platform where AI comes to work with you.
       </h2>
-      <p style={{ marginTop: 16, color: BRAND.inkMuted, maxWidth: 620, marginLeft: "auto", marginRight: "auto" }}>
+      <p
+        style={{
+          marginTop: 16,
+          color: BRAND.inkMuted,
+          maxWidth: 620,
+          marginLeft: "auto",
+          marginRight: "auto",
+        }}
+      >
         Move from AI chat to governed operational continuity.
       </p>
-      <div style={{ marginTop: 28, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+      <div
+        style={{
+          marginTop: 28,
+          display: "flex",
+          gap: 12,
+          justifyContent: "center",
+          flexWrap: "wrap",
+        }}
+      >
         <a
           href="https://app.integratewise.ai/app?signup=1"
           style={{

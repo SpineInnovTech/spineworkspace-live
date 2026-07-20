@@ -37,7 +37,13 @@ import { NotionConnector } from "./productivity/notion";
 import { GoogleDriveConnector } from "./productivity/google-drive";
 import { GoogleSheetsConnector } from "./productivity/google-sheets";
 import { OneDriveConnector } from "./productivity/onedrive";
-import { OpenAIConnector, AnthropicConnector, CohereConnector, PerplexityConnector, KimiConnector } from "./ai/index";
+import {
+  OpenAIConnector,
+  AnthropicConnector,
+  CohereConnector,
+  PerplexityConnector,
+  KimiConnector,
+} from "./ai/index";
 import { MetabaseConnector } from "./analytics/metabase";
 import { PaddleConnector } from "./billing/paddle";
 import { RazorpayConnector } from "./payments/razorpay";
@@ -703,8 +709,23 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     domain: "cognition",
     authType: "api_key",
     class: OpenAIConnector,
-    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Finance", "Support", "Marketing"],
-    industries: ["SaaS / Technology", "Professional Services", "Healthcare", "Financial Services", "Retail / Commerce"],
+    departments: [
+      "Product",
+      "Engineering",
+      "Customer Success",
+      "Sales",
+      "RevOps",
+      "Finance",
+      "Support",
+      "Marketing",
+    ],
+    industries: [
+      "SaaS / Technology",
+      "Professional Services",
+      "Healthcare",
+      "Financial Services",
+      "Retail / Commerce",
+    ],
     mcpTools: ["chat_completion", "streaming", "tool_calling", "embeddings", "image_generation"],
     webhookSupport: false,
     supportedEntities: ["Account", "Contact", "Deal", "Task"],
@@ -716,8 +737,23 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     domain: "cognition",
     authType: "api_key",
     class: AnthropicConnector,
-    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Finance", "Support", "Marketing"],
-    industries: ["SaaS / Technology", "Professional Services", "Healthcare", "Financial Services", "Retail / Commerce"],
+    departments: [
+      "Product",
+      "Engineering",
+      "Customer Success",
+      "Sales",
+      "RevOps",
+      "Finance",
+      "Support",
+      "Marketing",
+    ],
+    industries: [
+      "SaaS / Technology",
+      "Professional Services",
+      "Healthcare",
+      "Financial Services",
+      "Retail / Commerce",
+    ],
     mcpTools: ["chat_completion", "streaming", "tool_use", "vision", "long_context"],
     webhookSupport: false,
     supportedEntities: ["Account", "Contact", "Deal", "Task"],
@@ -742,7 +778,15 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     domain: "cognition",
     authType: "api_key",
     class: PerplexityConnector,
-    departments: ["Product", "Engineering", "Customer Success", "Sales", "RevOps", "Support", "Marketing"],
+    departments: [
+      "Product",
+      "Engineering",
+      "Customer Success",
+      "Sales",
+      "RevOps",
+      "Support",
+      "Marketing",
+    ],
     industries: ["SaaS / Technology", "Professional Services", "Media"],
     mcpTools: ["chat_completion", "streaming", "online_search", "citations"],
     webhookSupport: false,

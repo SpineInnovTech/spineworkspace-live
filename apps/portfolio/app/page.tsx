@@ -1,17 +1,17 @@
-import Link from "next/link"
-import { ArrowRight, Github, Linkedin, Mail } from "lucide-react"
+import Link from "next/link";
+import { ArrowRight, Github, Linkedin, Mail } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { ProjectCard } from "@/components/project-card"
-import { SkillBadge } from "@/components/skill-badge"
-import { Timeline } from "@/components/timeline"
-import { ContactForm } from "@/components/contact-form"
-import { CreativeHero } from "@/components/creative-hero"
-import { FloatingNav } from "@/components/floating-nav"
-import { MouseFollower } from "@/components/mouse-follower"
-import { ScrollProgress } from "@/components/scroll-progress"
-import { SectionHeading } from "@/components/section-heading"
-import { GlassmorphicCard } from "@/components/glassmorphic-card"
+import { Button } from "@/components/ui/button";
+import { ProjectCard } from "@/components/project-card";
+import { SkillBadge } from "@/components/skill-badge";
+import { Timeline } from "@/components/timeline";
+import { ContactForm } from "@/components/contact-form";
+import { CreativeHero } from "@/components/creative-hero";
+import { FloatingNav } from "@/components/floating-nav";
+import { MouseFollower } from "@/components/mouse-follower";
+import { ScrollProgress } from "@/components/scroll-progress";
+import { SectionHeading } from "@/components/section-heading";
+import { GlassmorphicCard } from "@/components/glassmorphic-card";
 
 export default function Portfolio() {
   return (
@@ -43,12 +43,14 @@ export default function Portfolio() {
               </span>
             </h1>
             <p className="text-xl text-zinc-400 max-w-[600px]">
-              I craft exceptional digital experiences with code, creativity, and a passion for innovation.
+              I craft exceptional digital experiences with code, creativity, and a passion for
+              innovation.
             </p>
             <div className="flex flex-wrap gap-4 pt-4">
               <Button className="relative overflow-hidden group bg-gradient-to-r from-purple-500 to-pink-500 border-0">
                 <span className="relative z-10 flex items-center">
-                  View Projects <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  View Projects{" "}
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
                 <span className="absolute inset-0 bg-gradient-to-r from-pink-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity"></span>
               </Button>
@@ -70,7 +72,11 @@ export default function Portfolio() {
                   <span className="sr-only">GitHub</span>
                 </Button>
               </Link>
-              <Link href="https://www.linkedin.com/in/shinekyawkyawaung/" target="_blank" rel="noopener noreferrer">
+              <Link
+                href="https://www.linkedin.com/in/shinekyawkyawaung/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Button
                   variant="ghost"
                   size="icon"
@@ -79,7 +85,7 @@ export default function Portfolio() {
                   <Linkedin className="h-5 w-5" />
                   <span className="sr-only">LinkedIn</span>
                 </Button>
-              </Link>             
+              </Link>
               <Link href="mailto:shinekyawkyawaung@gmail.com">
                 <Button
                   variant="ghost"
@@ -136,17 +142,18 @@ export default function Portfolio() {
             <div className="space-y-6">
               <GlassmorphicCard>
                 <p className="text-lg text-zinc-300">
-                  I&apos;m a passionate software engineer with experience building web applications and digital products. I
-                  specialize in frontend development with React and Next.js, but I&apos;m also comfortable working with
-                  backend technologies.
+                  I&apos;m a passionate software engineer with experience building web applications
+                  and digital products. I specialize in frontend development with React and Next.js,
+                  but I&apos;m also comfortable working with backend technologies.
                 </p>
                 <p className="text-lg text-zinc-300 mt-4">
-                  My journey in tech started with a strong foundation in software development. I&apos;ve worked with various
-                  companies to create intuitive, performant, and accessible digital experiences.
+                  My journey in tech started with a strong foundation in software development.
+                  I&apos;ve worked with various companies to create intuitive, performant, and
+                  accessible digital experiences.
                 </p>
                 <p className="text-lg text-zinc-300 mt-4">
-                  When I&apos;m not coding, you can find me exploring new technologies, contributing to open-source projects,
-                  and staying up-to-date with the latest industry trends.
+                  When I&apos;m not coding, you can find me exploring new technologies, contributing
+                  to open-source projects, and staying up-to-date with the latest industry trends.
                 </p>
 
                 <div className="grid grid-cols-2 gap-4 mt-8">
@@ -169,7 +176,9 @@ export default function Portfolio() {
                 </div>
 
                 <div className="mt-8">
-                  <Button className="bg-zinc-800 hover:bg-zinc-700 text-white">Download Resume</Button>
+                  <Button className="bg-zinc-800 hover:bg-zinc-700 text-white">
+                    Download Resume
+                  </Button>
                 </div>
               </GlassmorphicCard>
             </div>
@@ -345,7 +354,9 @@ export default function Portfolio() {
         <div className="container flex flex-col md:flex-row justify-between items-center gap-6">
           <div>
             <Link href="/" className="font-bold text-xl">
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">Shine</span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
+                Shine
+              </span>
               <span className="text-white">KKA</span>
             </Link>
             <p className="text-sm text-zinc-500 mt-2">
@@ -363,7 +374,11 @@ export default function Portfolio() {
                 <span className="sr-only">GitHub</span>
               </Button>
             </Link>
-            <Link href="https://www.linkedin.com/in/shinekyawkyawaung/" target="_blank" rel="noopener noreferrer">
+            <Link
+              href="https://www.linkedin.com/in/shinekyawkyawaung/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Button
                 variant="ghost"
                 size="icon"
@@ -387,5 +402,5 @@ export default function Portfolio() {
         </div>
       </footer>
     </div>
-  )
+  );
 }

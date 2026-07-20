@@ -1,9 +1,9 @@
-import type React from "react"
-import type { Metadata } from "next"
-import localFont from "next/font/local"
-import "./globals.css"
+import type React from "react";
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import "./globals.css";
 
-import { FirebaseAnalytics } from "@/components/firebase-analytics"
+import { FirebaseAnalytics } from "@/components/firebase-analytics";
 
 // Self-hosted (not next/font/google) so the build never depends on a live
 // fetch to Google's font CDN — that fetch was observed to fail under
@@ -13,7 +13,7 @@ const inter = localFont({
   weight: "100 900",
   variable: "--font-inter",
   display: "swap",
-})
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://integratewise.ai"),
@@ -22,16 +22,14 @@ export const metadata: Metadata = {
     types: { "application/rss+xml": "/rss.xml" },
   },
   title: "IntegrateWise — Stop being the human API between your apps.",
-  description:
-    "One workspace. Every customer. Every tool. AI proposes, you approve.",
+  description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/icon.svg",
   },
   openGraph: {
     title: "IntegrateWise — Stop being the human API between your apps.",
-    description:
-      "One workspace. Every customer. Every tool. AI proposes, you approve.",
+    description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
     siteName: "IntegrateWise",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IntegrateWise" }],
@@ -39,16 +37,15 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "IntegrateWise — Stop being the human API between your apps.",
-    description:
-      "One workspace. Every customer. Every tool. AI proposes, you approve.",
+    description: "One workspace. Every customer. Every tool. AI proposes, you approve.",
     images: ["/og.png"],
   },
-}
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -82,5 +79,5 @@ export default function RootLayout({
         <FirebaseAnalytics />
       </body>
     </html>
-  )
+  );
 }

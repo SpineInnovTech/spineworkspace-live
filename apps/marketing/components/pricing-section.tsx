@@ -75,12 +75,10 @@ export function PricingSection({ hideHeading = false }: { hideHeading?: boolean 
           {!hideHeading && (
             <>
               <h2 className="section-heading">
-                Choose your{" "}
-                <span className="text-primary">nervous system stage.</span>
+                Choose your <span className="text-primary">nervous system stage.</span>
               </h2>
               <p className="mt-4 text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-muted-foreground">
-                Start small, add more tools and intelligence as your team needs it.
-                No hidden costs.
+                Start small, add more tools and intelligence as your team needs it. No hidden costs.
               </p>
             </>
           )}
@@ -95,9 +93,7 @@ export function PricingSection({ hideHeading = false }: { hideHeading?: boolean 
                 key={r.key}
                 onClick={() => setRegion(r.key)}
                 className={`relative rounded-full px-5 py-2 text-[14px] font-semibold tracking-[-0.02em] transition-all ${
-                  region === r.key
-                    ? "text-white"
-                    : "text-muted-foreground hover:text-foreground"
+                  region === r.key ? "text-white" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {region === r.key && (
@@ -155,9 +151,7 @@ export function PricingSection({ hideHeading = false }: { hideHeading?: boolean 
                 </div>
               )}
               <div>
-                <h3 className="text-[18px] font-semibold tracking-[-0.03em]">
-                  {plan.name}
-                </h3>
+                <h3 className="text-[18px] font-semibold tracking-[-0.03em]">{plan.name}</h3>
                 <p
                   className={`mt-1 text-[15px] font-medium ${plan.highlighted ? "text-white/70" : "text-muted-foreground"}`}
                 >
@@ -236,8 +230,7 @@ export function PricingSection({ hideHeading = false }: { hideHeading?: boolean 
               Implementation &amp; services
             </p>
             <p className="mt-2 text-[15px] font-medium leading-[1.5] text-muted-foreground">
-              Optional onboarding packages to get you live faster. Available for
-              all tiers.
+              Optional onboarding packages to get you live faster. Available for all tiers.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
@@ -246,12 +239,8 @@ export function PricingSection({ hideHeading = false }: { hideHeading?: boolean 
                 { name: "Custom add-ons", price: "Custom" },
               ].map((item, i) => (
                 <div key={i} className="rounded-xl bg-muted p-4">
-                  <div className="text-[15px] font-semibold tracking-[-0.03em]">
-                    {item.name}
-                  </div>
-                  <div className="mt-1 text-[15px] font-semibold text-primary">
-                    {item.price}
-                  </div>
+                  <div className="text-[15px] font-semibold tracking-[-0.03em]">{item.name}</div>
+                  <div className="mt-1 text-[15px] font-semibold text-primary">{item.price}</div>
                 </div>
               ))}
             </div>

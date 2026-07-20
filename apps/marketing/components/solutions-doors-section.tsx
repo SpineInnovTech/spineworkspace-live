@@ -9,13 +9,7 @@ import {
   StickyScrollFallback,
   type StickyScrollStep,
 } from "@/components/ui/sticky-scroll-reveal";
-import {
-  ArrowRight,
-  TrendingUp,
-  AlertTriangle,
-  Brain,
-  Workflow,
-} from "lucide-react";
+import { ArrowRight, TrendingUp, AlertTriangle, Brain, Workflow } from "lucide-react";
 
 /* ── Visual: Account Success ─────────────────────────────── */
 /* A live account health dashboard card — shows 360 view */
@@ -87,13 +81,9 @@ function AccountSuccessVisual() {
               {acct.initials}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[14px] font-semibold tracking-[-0.02em]">
-                {acct.name}
-              </div>
+              <div className="text-[14px] font-semibold tracking-[-0.02em]">{acct.name}</div>
             </div>
-            <div
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${acct.badgeBg}`}
-            >
+            <div className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${acct.badgeBg}`}>
               {acct.badge}
             </div>
           </div>
@@ -113,9 +103,7 @@ function AccountSuccessVisual() {
                 }}
               />
             </div>
-            <span
-              className={`text-[13px] font-bold tabular-nums ${acct.healthColor}`}
-            >
+            <span className={`text-[13px] font-bold tabular-nums ${acct.healthColor}`}>
               {acct.health}
             </span>
           </div>
@@ -123,17 +111,12 @@ function AccountSuccessVisual() {
           {/* Signals */}
           <div className="mt-3 space-y-1.5">
             {acct.signals.map((sig, j) => (
-              <div
-                key={j}
-                className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-1.5"
-              >
+              <div key={j} className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-1.5">
                 <sig.icon className={`h-3.5 w-3.5 shrink-0 ${sig.color}`} />
                 <span className="flex-1 text-[12px] font-medium text-foreground truncate">
                   {sig.text}
                 </span>
-                <span className="text-[10px] text-muted-foreground shrink-0">
-                  {sig.time}
-                </span>
+                <span className="text-[10px] text-muted-foreground shrink-0">{sig.time}</span>
               </div>
             ))}
           </div>
@@ -148,9 +131,7 @@ function AccountSuccessVisual() {
         className="flex items-center justify-between rounded-2xl px-5 py-3"
         style={{ background: "var(--gradient-primary)" }}
       >
-        <span className="text-[13px] font-semibold text-white">
-          Portfolio Health
-        </span>
+        <span className="text-[13px] font-semibold text-white">Portfolio Health</span>
         <div className="flex items-center gap-4">
           <div className="text-center">
             <div className="text-[16px] font-bold text-white">47</div>
@@ -164,9 +145,7 @@ function AccountSuccessVisual() {
           <div className="h-6 w-px bg-white/20" />
           <div className="text-center">
             <div className="text-[16px] font-bold text-white">$2.1M</div>
-            <div className="text-[9px] font-medium text-white/70">
-              ARR Covered
-            </div>
+            <div className="text-[9px] font-medium text-white/70">ARR Covered</div>
           </div>
         </div>
       </motion.div>
@@ -232,9 +211,7 @@ function BusinessOpsVisual() {
         >
           <Workflow className="h-3.5 w-3.5 text-white" />
         </div>
-        <span className="text-[13px] font-semibold tracking-[-0.02em]">
-          Active Workflows
-        </span>
+        <span className="text-[13px] font-semibold tracking-[-0.02em]">Active Workflows</span>
         <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
           4 running
         </span>
@@ -355,18 +332,12 @@ function PersonalOpsVisual() {
               <Brain className="h-4 w-4 text-white" />
             </div>
             <div>
-              <div className="text-[14px] font-semibold tracking-[-0.02em]">
-                Morning Briefing
-              </div>
-              <div className="text-[11px] text-muted-foreground">
-                Wednesday, March 12
-              </div>
+              <div className="text-[14px] font-semibold tracking-[-0.02em]">Morning Briefing</div>
+              <div className="text-[11px] text-muted-foreground">Wednesday, March 12</div>
             </div>
             <div className="ml-auto flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5">
               <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[11px] font-semibold text-emerald-600">
-                Live
-              </span>
+              <span className="text-[11px] font-semibold text-emerald-600">Live</span>
             </div>
           </div>
         </div>
@@ -390,12 +361,8 @@ function PersonalOpsVisual() {
             >
               <span className="mt-0.5 text-[16px]">{item.icon}</span>
               <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-semibold tracking-[-0.02em]">
-                  {item.title}
-                </div>
-                <div className="text-[11px] text-muted-foreground truncate">
-                  {item.subtitle}
-                </div>
+                <div className="text-[13px] font-semibold tracking-[-0.02em]">{item.title}</div>
+                <div className="text-[11px] text-muted-foreground truncate">{item.subtitle}</div>
               </div>
             </motion.div>
           ))}
@@ -404,9 +371,7 @@ function PersonalOpsVisual() {
         {/* Footer */}
         <div className="mx-5 h-px bg-border/50" />
         <div className="flex items-center justify-between px-5 py-3">
-          <span className="text-[11px] text-muted-foreground">
-            Pulled from 6 connected tools
-          </span>
+          <span className="text-[11px] text-muted-foreground">Pulled from 6 connected tools</span>
           <div className="flex -space-x-1.5">
             {[
               "/logos/gmail.svg",
@@ -472,8 +437,8 @@ const sectionHeading = (
       Three ways to <span className="text-primary">take control</span>
     </h2>
     <p className="mt-4 text-[16px] font-medium leading-[1.6] text-white/45">
-      One Knowledge Workspace. Different views for individuals, account teams,
-      and operations leaders — all powered by the same Spine and AI Twin.
+      One Knowledge Workspace. Different views for individuals, account teams, and operations
+      leaders — all powered by the same Spine and AI Twin.
     </p>
   </motion.div>
 );
@@ -519,9 +484,7 @@ function SolutionLinks() {
                 <div className="text-[15px] font-semibold tracking-[-0.02em] text-white">
                   {link.label}
                 </div>
-                <div className="text-[13px] text-white/40">
-                  {link.desc}
-                </div>
+                <div className="text-[13px] text-white/40">{link.desc}</div>
               </div>
               <ArrowRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-1 group-hover:text-primary" />
             </Link>

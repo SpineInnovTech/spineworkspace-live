@@ -16,10 +16,7 @@ const stagger = {
 
 function ApprovalMockup() {
   return (
-    <motion.div
-      variants={fadeUp}
-      className="glass-card overflow-hidden max-w-lg mx-auto"
-    >
+    <motion.div variants={fadeUp} className="glass-card overflow-hidden max-w-lg mx-auto">
       <div className="p-6 md:p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/10 border border-amber-500/20">
@@ -33,7 +30,9 @@ function ApprovalMockup() {
 
         <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-5 mb-5">
           <p className="text-[13px] font-medium text-white/60 leading-relaxed">
-            &ldquo;Account <span className="text-white/80 font-semibold">Acme Corp</span> shows 40% usage drop + champion departed + 3 support tickets this week. Recommend escalation to VP with QBR deck.&rdquo;
+            &ldquo;Account <span className="text-white/80 font-semibold">Acme Corp</span> shows 40%
+            usage drop + champion departed + 3 support tickets this week. Recommend escalation to VP
+            with QBR deck.&rdquo;
           </p>
         </div>
 
@@ -65,10 +64,30 @@ function ApprovalMockup() {
 
 function FlowDiagram() {
   const steps = [
-    { label: "AI Detects", icon: "🧠", color: "rgba(139,92,246,0.15)", borderColor: "rgba(139,92,246,0.25)" },
-    { label: "Suggestion", icon: "💡", color: "rgba(251,191,36,0.15)", borderColor: "rgba(251,191,36,0.25)" },
-    { label: "Human Reviews", icon: "👤", color: "rgba(52,211,153,0.15)", borderColor: "rgba(52,211,153,0.25)" },
-    { label: "Execution", icon: "⚡", color: "rgba(52,211,153,0.15)", borderColor: "rgba(52,211,153,0.25)" },
+    {
+      label: "AI Detects",
+      icon: "🧠",
+      color: "rgba(139,92,246,0.15)",
+      borderColor: "rgba(139,92,246,0.25)",
+    },
+    {
+      label: "Suggestion",
+      icon: "💡",
+      color: "rgba(251,191,36,0.15)",
+      borderColor: "rgba(251,191,36,0.25)",
+    },
+    {
+      label: "Human Reviews",
+      icon: "👤",
+      color: "rgba(52,211,153,0.15)",
+      borderColor: "rgba(52,211,153,0.25)",
+    },
+    {
+      label: "Execution",
+      icon: "⚡",
+      color: "rgba(52,211,153,0.15)",
+      borderColor: "rgba(52,211,153,0.25)",
+    },
   ];
 
   return (
@@ -83,11 +102,11 @@ function FlowDiagram() {
             style={{ background: step.color, borderColor: step.borderColor }}
           >
             <span className="text-lg">{step.icon}</span>
-            <span className="text-[12px] font-semibold text-white/60 whitespace-nowrap">{step.label}</span>
+            <span className="text-[12px] font-semibold text-white/60 whitespace-nowrap">
+              {step.label}
+            </span>
           </div>
-          {i < steps.length - 1 && (
-            <span className="text-white/15 text-lg">→</span>
-          )}
+          {i < steps.length - 1 && <span className="text-white/15 text-lg">→</span>}
         </div>
       ))}
     </motion.div>
@@ -99,7 +118,10 @@ export function TrustSection() {
     <section className="relative overflow-hidden py-40 md:py-52" style={{ background: "#05070A" }}>
       <div className="absolute inset-0 bg-grain" />
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-[20%] h-[600px] w-[700px] -translate-x-1/2 rounded-full opacity-15 blur-[200px]" style={{ background: "radial-gradient(circle, rgba(251,191,36,0.15), transparent 70%)" }} />
+        <div
+          className="absolute left-1/2 top-[20%] h-[600px] w-[700px] -translate-x-1/2 rounded-full opacity-15 blur-[200px]"
+          style={{ background: "radial-gradient(circle, rgba(251,191,36,0.15), transparent 70%)" }}
+        />
       </div>
 
       <div className="relative mx-auto max-w-[1100px] px-6">
@@ -110,7 +132,10 @@ export function TrustSection() {
           transition={{ type: "spring", damping: 20, stiffness: 60 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <Badge variant="outline" className="mb-6 rounded-full border-amber-400/20 bg-amber-400/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-400/70 backdrop-blur-sm">
+          <Badge
+            variant="outline"
+            className="mb-6 rounded-full border-amber-400/20 bg-amber-400/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-400/70 backdrop-blur-sm"
+          >
             Trust & Governance
           </Badge>
           <h2 className="section-heading text-white">
@@ -152,9 +177,21 @@ export function TrustSection() {
           className="mx-auto mt-16 md:mt-20 grid gap-6 sm:grid-cols-3 max-w-3xl"
         >
           {[
-            { icon: Shield, label: "Full audit trail", desc: "Every decision logged with timestamp and evidence" },
-            { icon: Eye, label: "Confidence scores", desc: "See exactly how certain the AI is about each signal" },
-            { icon: FileText, label: "Impact preview", desc: "Understand consequences before you approve" },
+            {
+              icon: Shield,
+              label: "Full audit trail",
+              desc: "Every decision logged with timestamp and evidence",
+            },
+            {
+              icon: Eye,
+              label: "Confidence scores",
+              desc: "See exactly how certain the AI is about each signal",
+            },
+            {
+              icon: FileText,
+              label: "Impact preview",
+              desc: "Understand consequences before you approve",
+            },
           ].map((item) => (
             <motion.div key={item.label} variants={fadeUp} className="text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.03] border border-white/[0.06]">

@@ -430,10 +430,7 @@ export class CanonicalSpineStore {
   /**
    * Get current version of an entity.
    */
-  async getCurrentEntity(
-    canonical_id: string,
-    tenant_id: string
-  ): Promise<SpineEntity | null> {
+  async getCurrentEntity(canonical_id: string, tenant_id: string): Promise<SpineEntity | null> {
     const row = await this.db
       .prepare(
         `SELECT * FROM spine_entities 
@@ -469,10 +466,7 @@ export class CanonicalSpineStore {
   /**
    * Get full version history of an entity.
    */
-  async getEntityHistory(
-    canonical_id: string,
-    tenant_id: string
-  ): Promise<SpineEntity[]> {
+  async getEntityHistory(canonical_id: string, tenant_id: string): Promise<SpineEntity[]> {
     const results = await this.db
       .prepare(
         `SELECT * FROM spine_entities 
@@ -549,9 +543,7 @@ export class CanonicalSpineStore {
   /**
    * Create a typed edge between two entities.
    */
-  async createRelationship(
-    input: CreateRelationshipInput
-  ): Promise<SpineRelationship> {
+  async createRelationship(input: CreateRelationshipInput): Promise<SpineRelationship> {
     const id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
 
@@ -632,9 +624,7 @@ export class CanonicalSpineStore {
 
     // Record timeline event
     const rel = await this.db
-      .prepare(
-        `SELECT * FROM spine_relationships WHERE id = ? AND tenant_id = ?`
-      )
+      .prepare(`SELECT * FROM spine_relationships WHERE id = ? AND tenant_id = ?`)
       .bind(relationship_id, tenant_id)
       .first();
 
@@ -673,7 +663,10 @@ export class CanonicalSpineStore {
       params.push(relation_type);
     }
 
-    const results = await this.db.prepare(query).bind(...params).all();
+    const results = await this.db
+      .prepare(query)
+      .bind(...params)
+      .all();
     return (results.results ?? []) as unknown as SpineRelationship[];
   }
 
@@ -694,7 +687,10 @@ export class CanonicalSpineStore {
       params.push(relation_type);
     }
 
-    const results = await this.db.prepare(query).bind(...params).all();
+    const results = await this.db
+      .prepare(query)
+      .bind(...params)
+      .all();
     return (results.results ?? []) as unknown as SpineRelationship[];
   }
 
@@ -807,11 +803,13 @@ export class CanonicalSpineStore {
   /**
    * Record a timeline event (append-only).
    */
-  async recordTimeline(event: Omit<SpineTimelineEvent, "id" | "timestamp" | "evidence_refs" | "payload"> & {
-    timestamp?: number;
-    evidence_refs?: string | string[];
-    payload?: string | Record<string, unknown>;
-  }): Promise<SpineTimelineEvent> {
+  async recordTimeline(
+    event: Omit<SpineTimelineEvent, "id" | "timestamp" | "evidence_refs" | "payload"> & {
+      timestamp?: number;
+      evidence_refs?: string | string[];
+      payload?: string | Record<string, unknown>;
+    }
+  ): Promise<SpineTimelineEvent> {
     const id = crypto.randomUUID();
     const timestamp = event.timestamp ?? Math.floor(Date.now() / 1000);
 
@@ -826,9 +824,13 @@ export class CanonicalSpineStore {
       actor_type: event.actor_type,
       actor_id: event.actor_id,
       actor_connector: event.actor_connector,
-      evidence_refs: typeof event.evidence_refs === 'string' ? event.evidence_refs : JSON.stringify(event.evidence_refs ?? []),
+      evidence_refs:
+        typeof event.evidence_refs === "string"
+          ? event.evidence_refs
+          : JSON.stringify(event.evidence_refs ?? []),
       correlation_id: event.correlation_id,
-      payload: typeof event.payload === 'string' ? event.payload : JSON.stringify(event.payload ?? {}),
+      payload:
+        typeof event.payload === "string" ? event.payload : JSON.stringify(event.payload ?? {}),
       timestamp,
     };
 
@@ -984,9 +986,7 @@ export class CanonicalSpineStore {
         params.push(tenant_id);
 
         await this.db
-          .prepare(
-            `UPDATE spine_tenant_config SET ${updates.join(", ")} WHERE tenant_id = ?`
-          )
+          .prepare(`UPDATE spine_tenant_config SET ${updates.join(", ")} WHERE tenant_id = ?`)
           .bind(...params)
           .run();
       }

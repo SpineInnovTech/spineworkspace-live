@@ -92,9 +92,7 @@ export function AIContent() {
   return (
     <>
       {/* Hero */}
-      <section
-        className="relative overflow-hidden bg-dark-section"
-      >
+      <section className="relative overflow-hidden bg-dark-section">
         <div className="mx-auto max-w-[1200px] px-6 pt-[160px] pb-[100px] md:px-16">
           <div className="mx-auto max-w-3xl text-center">
             <motion.div
@@ -130,8 +128,7 @@ export function AIContent() {
               }}
               className="text-[48px] font-semibold leading-[1em] tracking-[-0.05em] text-white sm:text-[54px] lg:text-[64px]"
             >
-              AI comes to work{" "}
-              <span className="text-primary">along with you.</span>
+              AI comes to work <span className="text-primary">along with you.</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -145,7 +142,9 @@ export function AIContent() {
               }}
               className="mx-auto mt-8 max-w-2xl text-[17px] font-medium leading-[1.5] tracking-[-0.02em] text-white/55"
             >
-              Assembles evidence, explains why a signal exists, proposes concrete actions. Operates on the Spine&apos;s truth, not screen-scraped guesses. Always shows its reasoning before asking for approval.
+              Assembles evidence, explains why a signal exists, proposes concrete actions. Operates
+              on the Spine&apos;s truth, not screen-scraped guesses. Always shows its reasoning
+              before asking for approval.
             </motion.p>
           </div>
         </div>
@@ -190,12 +189,8 @@ export function AIContent() {
                 >
                   <Icon className="h-6 w-6" style={{ color }} />
                 </div>
-                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">
-                  {label}
-                </h3>
-                <p className="mt-2 text-[13px] font-medium text-muted-foreground">
-                  {desc}
-                </p>
+                <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.03em]">{label}</h3>
+                <p className="mt-2 text-[13px] font-medium text-muted-foreground">{desc}</p>
               </motion.div>
             ))}
           </div>
@@ -213,14 +208,10 @@ export function AIContent() {
             className="mx-auto mt-8 max-w-3xl rounded-xl border border-primary/20 bg-primary/5 p-5"
           >
             <p className="text-center text-[14px] font-semibold text-foreground">
-              Usage drop <span className="text-muted-foreground">(Truth)</span>{" "}
-              + budget freeze in email{" "}
-              <span className="text-muted-foreground">(Context)</span> + escalation rule{" "}
-              <span className="text-muted-foreground">(Session Summaries)</span>{" "}
-              ={" "}
-              <span className="text-primary">
-                churn risk signal with full evidence
-              </span>
+              Usage drop <span className="text-muted-foreground">(Truth)</span> + budget freeze in
+              email <span className="text-muted-foreground">(Context)</span> + escalation rule{" "}
+              <span className="text-muted-foreground">(Session Summaries)</span> ={" "}
+              <span className="text-primary">churn risk signal with full evidence</span>
             </p>
           </motion.div>
         </div>
@@ -237,8 +228,7 @@ export function AIContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              10 types of insights.{" "}
-              <span className="text-primary">Max 3 per entity per day.</span>
+              10 types of insights. <span className="text-primary">Max 3 per entity per day.</span>
             </h2>
             <p className="mt-4 text-[15px] font-medium text-muted-foreground">
               What happened, why it matters, what to do next.
@@ -267,9 +257,7 @@ export function AIContent() {
                   <Icon className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-[14px] font-semibold tracking-[-0.02em]">
-                    {label}
-                  </p>
+                  <p className="text-[14px] font-semibold tracking-[-0.02em]">{label}</p>
                   <p className="mt-1 text-[12px] font-medium text-muted-foreground italic">
                     &ldquo;{example}&rdquo;
                   </p>
@@ -291,8 +279,8 @@ export function AIContent() {
             className="mx-auto max-w-2xl text-center"
           >
             <h2 className="section-heading">
-              The Twin lives in the <span className="text-primary">Cognitive Layer</span>.
-              Actions execute in the <span className="text-primary">Workspace</span>.
+              The Twin lives in the <span className="text-primary">Cognitive Layer</span>. Actions
+              execute in the <span className="text-primary">Workspace</span>.
             </h2>
             <p className="mt-4 text-[15px] font-medium text-muted-foreground">
               The Cognitive Layer surfaces insights. When you approve, the Workspace executes.
@@ -329,9 +317,7 @@ export function AIContent() {
                 <h3 className="text-[15px] font-semibold tracking-[-0.03em] text-primary">
                   {label}
                 </h3>
-                <p className="mt-2 text-[13px] font-medium text-muted-foreground">
-                  {desc}
-                </p>
+                <p className="mt-2 text-[13px] font-medium text-muted-foreground">{desc}</p>
               </motion.div>
             ))}
           </div>
@@ -359,9 +345,7 @@ export function AIContent() {
           >
             <h2 className="section-heading">
               Not just a chatbot.{" "}
-              <span className="text-primary">
-                An AI that understands your work.
-              </span>
+              <span className="text-primary">An AI that understands your work.</span>
             </h2>
           </motion.div>
           <div className="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-2">
@@ -412,12 +396,8 @@ export function AIContent() {
                   {num}
                 </span>
                 <div>
-                  <p className="text-[14px] font-semibold tracking-[-0.02em]">
-                    {title}
-                  </p>
-                  <p className="mt-1 text-[12px] font-medium text-muted-foreground">
-                    {desc}
-                  </p>
+                  <p className="text-[14px] font-semibold tracking-[-0.02em]">{title}</p>
+                  <p className="mt-1 text-[12px] font-medium text-muted-foreground">{desc}</p>
                 </div>
               </motion.div>
             ))}
@@ -426,9 +406,7 @@ export function AIContent() {
       </section>
 
       {/* TruthLayer — Approval Flow */}
-      <section
-        className="arvio-section dark-section bg-dark-section"
-      >
+      <section className="arvio-section dark-section bg-dark-section">
         <div className="mx-auto max-w-[1100px]">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -445,12 +423,11 @@ export function AIContent() {
             </div>
             <h2 className="text-[40px] font-semibold tracking-[-0.05em] leading-[1.15] text-white sm:text-[48px]">
               AI thinks in context.{" "}
-              <span className="text-primary">
-                You decide what becomes knowledge.
-              </span>
+              <span className="text-primary">You decide what becomes knowledge.</span>
             </h2>
             <p className="mt-6 text-[15px] font-medium leading-[1.5] text-white/40">
-              The Approval Gate can&apos;t be bypassed or turned off. It&apos;s how the product is built.
+              The Approval Gate can&apos;t be bypassed or turned off. It&apos;s how the product is
+              built.
             </p>
           </motion.div>
 
@@ -480,12 +457,8 @@ export function AIContent() {
                 >
                   {num}
                 </div>
-                <p className="mt-3 text-[13px] font-semibold text-white">
-                  {title}
-                </p>
-                <p className="mt-1 text-[11px] font-medium leading-[1.5] text-white/40">
-                  {desc}
-                </p>
+                <p className="mt-3 text-[13px] font-semibold text-white">{title}</p>
+                <p className="mt-1 text-[11px] font-medium leading-[1.5] text-white/40">{desc}</p>
               </motion.div>
             ))}
           </div>
@@ -511,7 +484,9 @@ export function AIContent() {
               }}
               asChild
             >
-              <Link href="https://app.integratewise.ai/app?signup=1">See the Approval Gate in action</Link>
+              <Link href="https://app.integratewise.ai/app?signup=1">
+                See the Approval Gate in action
+              </Link>
             </Button>
           </motion.div>
         </div>

@@ -93,9 +93,17 @@ export const SpinePlatform: Platform = {
             stage: String(base.stage ?? base.status ?? "new"),
             stageLabel: String(base.stageLabel ?? base.stage ?? base.status ?? type),
             score: (base.score as any)
-              ? { value: Number((base.score as any).value ?? 0), label: (base.score as any).label, trend: (base.score as any).trend }
+              ? {
+                  value: Number((base.score as any).value ?? 0),
+                  label: (base.score as any).label,
+                  trend: (base.score as any).trend,
+                }
               : undefined,
-            tags: Array.isArray(base.tags) ? base.tags : base.tags ? [String(base.tags)] : undefined,
+            tags: Array.isArray(base.tags)
+              ? base.tags
+              : base.tags
+                ? [String(base.tags)]
+                : undefined,
             source: base.source ?? "Spine",
             connectedSystems: Array.isArray(base.connectedSystems)
               ? base.connectedSystems

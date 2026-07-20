@@ -79,10 +79,10 @@ Deployment MCP alone — agents never carry them. Adding a deployment target
 no client changes.
 
 `Signal` and `Intelligence` are distinct and both canonical. A **Signal** is a
-detected condition on an entity (renewal_risk, sla_breach, deal_stalled —
+detected condition on an entity (renewal*risk, sla_breach, deal_stalled —
 the existing `signalTypes` vocabulary in `spine-schema.ts`): high-volume,
 short-lived, always tied to a subject entity. **Intelligence** is a derived
-artifact (prediction, recommendation, score, forecast) computed _from_ signals,
+artifact (prediction, recommendation, score, forecast) computed \_from* signals,
 timeline, and memory: lower-volume, longer-lived, versioned.
 
 ### 1.1 Common record envelope

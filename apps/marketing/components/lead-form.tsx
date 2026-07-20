@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import { useCallback, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
-export type LeadIntent = "contact" | "pricing"
+export type LeadIntent = "contact" | "pricing";
 
-const MAIL = "connect@integratewise.ai"
+const MAIL = "connect@integratewise.ai";
 
 function intentLabel(intent: LeadIntent): string {
-  if (intent === "pricing") return "Pricing / plan question"
-  return "General contact"
+  if (intent === "pricing") return "Pricing / plan question";
+  return "General contact";
 }
 
 function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
@@ -21,48 +21,48 @@ function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNo
     <label htmlFor={htmlFor} className="text-sm font-semibold tracking-tight">
       {children}
     </label>
-  )
+  );
 }
 
 export function LeadForm({ defaultIntent = "contact" }: { defaultIntent?: LeadIntent }) {
-  const [intent, setIntent] = useState<LeadIntent>(defaultIntent)
-  const [prevDefaultIntent, setPrevDefaultIntent] = useState(defaultIntent)
+  const [intent, setIntent] = useState<LeadIntent>(defaultIntent);
+  const [prevDefaultIntent, setPrevDefaultIntent] = useState(defaultIntent);
   if (defaultIntent !== prevDefaultIntent) {
-    setPrevDefaultIntent(defaultIntent)
-    setIntent(defaultIntent)
+    setPrevDefaultIntent(defaultIntent);
+    setIntent(defaultIntent);
   }
-  const [name, setName] = useState("")
-  const [email, setEmail] = useState("")
-  const [company, setCompany] = useState("")
-  const [message, setMessage] = useState("")
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle")
-  const [errorMessage, setErrorMessage] = useState("")
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const endpoint = process.env.NEXT_PUBLIC_CONTACT_FORM_ACTION?.trim()
+  const endpoint = process.env.NEXT_PUBLIC_CONTACT_FORM_ACTION?.trim();
 
   const mailtoFallback = useCallback(() => {
-    const subject = encodeURIComponent(`[${intentLabel(intent)}] ${company || "IntegrateWise"}`)
+    const subject = encodeURIComponent(`[${intentLabel(intent)}] ${company || "IntegrateWise"}`);
     const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nCompany: ${company}\nIntent: ${intentLabel(intent)}\n\n${message}`,
-    )
-    window.location.href = `mailto:${MAIL}?subject=${subject}&body=${body}`
-    setStatus("success")
-  }, [name, email, company, message, intent])
+      `Name: ${name}\nEmail: ${email}\nCompany: ${company}\nIntent: ${intentLabel(intent)}\n\n${message}`
+    );
+    window.location.href = `mailto:${MAIL}?subject=${subject}&body=${body}`;
+    setStatus("success");
+  }, [name, email, company, message, intent]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setErrorMessage("")
+    e.preventDefault();
+    setErrorMessage("");
     if (!name.trim() || !email.trim()) {
-      setErrorMessage("Please enter your name and work email.")
-      return
+      setErrorMessage("Please enter your name and work email.");
+      return;
     }
 
     if (!endpoint) {
-      mailtoFallback()
-      return
+      mailtoFallback();
+      return;
     }
 
-    setStatus("sending")
+    setStatus("sending");
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -78,21 +78,23 @@ export function LeadForm({ defaultIntent = "contact" }: { defaultIntent?: LeadIn
           intent: intentLabel(intent),
           _subject: `[IntegrateWise] ${intentLabel(intent)} — ${name.trim()}`,
         }),
-      })
+      });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as { error?: string } | null
-        throw new Error(data?.error || `Request failed (${res.status})`)
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(data?.error || `Request failed (${res.status})`);
       }
-      setStatus("success")
-      setName("")
-      setEmail("")
-      setCompany("")
-      setMessage("")
+      setStatus("success");
+      setName("");
+      setEmail("");
+      setCompany("");
+      setMessage("");
     } catch (err) {
-      setStatus("error")
-      setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Try email instead.")
+      setStatus("error");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Something went wrong. Try email instead."
+      );
     }
-  }
+  };
 
   return (
     <Card className="mx-auto max-w-lg border-border shadow-lg">
@@ -106,7 +108,9 @@ export function LeadForm({ defaultIntent = "contact" }: { defaultIntent?: LeadIn
       <CardContent>
         {status === "success" && (
           <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-medium text-foreground">
-            {endpoint ? "Thanks — we received your message." : "Your email client should open with your message ready to send."}
+            {endpoint
+              ? "Thanks — we received your message."
+              : "Your email client should open with your message ready to send."}
           </div>
         )}
 
@@ -203,5 +207,5 @@ export function LeadForm({ defaultIntent = "contact" }: { defaultIntent?: LeadIn
         </form>
       </CardContent>
     </Card>
-  )
+  );
 }

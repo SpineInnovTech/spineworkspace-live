@@ -86,7 +86,14 @@ const Why = () => {
                   {f.icon}
                 </div>
                 <div>
-                  <div style={{ fontSize: 16, fontWeight: 500, color: "var(--ink-0)", letterSpacing: "-0.008em" }}>
+                  <div
+                    style={{
+                      fontSize: 16,
+                      fontWeight: 500,
+                      color: "var(--ink-0)",
+                      letterSpacing: "-0.008em",
+                    }}
+                  >
                     {f.title}
                   </div>
                   <div className="small mt-8" style={{ color: "var(--ink-2)", lineHeight: 1.5 }}>
@@ -111,14 +118,21 @@ const Why = () => {
           >
             {/* Decorative lock/keyhole */}
             <svg
-              style={{ position: "absolute", right: -20, bottom: -20, opacity: 0.06, width: 160, height: 160 }}
+              style={{
+                position: "absolute",
+                right: -20,
+                bottom: -20,
+                opacity: 0.06,
+                width: 160,
+                height: 160,
+              }}
               viewBox="0 0 100 100"
               fill="none"
             >
-              <rect x="25" y="45" width="50" height="45" rx="6" stroke="white" strokeWidth="2"/>
-              <path d="M35 45V35a15 15 0 0 1 30 0v10" stroke="white" strokeWidth="2"/>
-              <circle cx="50" cy="65" r="8" stroke="white" strokeWidth="2"/>
-              <path d="M50 65v8" stroke="white" strokeWidth="2"/>
+              <rect x="25" y="45" width="50" height="45" rx="6" stroke="white" strokeWidth="2" />
+              <path d="M35 45V35a15 15 0 0 1 30 0v10" stroke="white" strokeWidth="2" />
+              <circle cx="50" cy="65" r="8" stroke="white" strokeWidth="2" />
+              <path d="M50 65v8" stroke="white" strokeWidth="2" />
             </svg>
             {/* Decorative leaf */}
             <svg
@@ -128,31 +142,64 @@ const Why = () => {
               viewBox="0 0 30 40"
               fill="none"
             >
-              <path d="M15 0C4 0 0 14 0 24s3 16 15 16c6 0 10-4 12-8" stroke="white" strokeWidth="1" fill="white" opacity="0.3"/>
-              <path d="M15 0c2 8 5 14 11 18" stroke="white" strokeWidth="0.8" fill="none"/>
+              <path
+                d="M15 0C4 0 0 14 0 24s3 16 15 16c6 0 10-4 12-8"
+                stroke="white"
+                strokeWidth="1"
+                fill="white"
+                opacity="0.3"
+              />
+              <path d="M15 0c2 8 5 14 11 18" stroke="white" strokeWidth="0.8" fill="none" />
             </svg>
 
-            <div className="row gap-10" style={{ alignItems: "center", position: "relative", zIndex: 1 }}>
+            <div
+              className="row gap-10"
+              style={{ alignItems: "center", position: "relative", zIndex: 1 }}
+            >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <rect x="5" y="10" width="14" height="12" rx="2" stroke="var(--gold)" strokeWidth="1.5"/>
-                <path d="M8 10V6a4 4 0 0 1 8 0v4" stroke="var(--gold)" strokeWidth="1.5"/>
-                <path d="M12 15v3" stroke="var(--gold)" strokeWidth="1.5" strokeLinecap="round"/>
-                <path d="M10 18h4" stroke="var(--gold)" strokeWidth="1" strokeLinecap="round"/>
-                <path d="M6 20q3-2 6-1t6 1" stroke="var(--gold)" strokeWidth="0.6" opacity="0.5"/>
+                <rect
+                  x="5"
+                  y="10"
+                  width="14"
+                  height="12"
+                  rx="2"
+                  stroke="var(--gold)"
+                  strokeWidth="1.5"
+                />
+                <path d="M8 10V6a4 4 0 0 1 8 0v4" stroke="var(--gold)" strokeWidth="1.5" />
+                <path d="M12 15v3" stroke="var(--gold)" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M10 18h4" stroke="var(--gold)" strokeWidth="1" strokeLinecap="round" />
+                <path d="M6 20q3-2 6-1t6 1" stroke="var(--gold)" strokeWidth="0.6" opacity="0.5" />
               </svg>
               <div style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em" }}>
                 Your data. Your control.
               </div>
             </div>
 
-            <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 14, position: "relative", zIndex: 1 }}>
+            <div
+              style={{
+                marginTop: 24,
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+                position: "relative",
+                zIndex: 1,
+              }}
+            >
               {CONTROLS.map((c, i) => (
                 <div key={i} className="row gap-10" style={{ alignItems: "center" }}>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <circle cx="8" cy="8" r="6" stroke="var(--forest-1)" strokeWidth="1.2"/>
-                    <path d="M5 8.5l2 2 4-4" stroke="var(--forest-1)" strokeWidth="1.2" strokeLinecap="round"/>
+                    <circle cx="8" cy="8" r="6" stroke="var(--forest-1)" strokeWidth="1.2" />
+                    <path
+                      d="M5 8.5l2 2 4-4"
+                      stroke="var(--forest-1)"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
                   </svg>
-                  <span style={{ fontSize: 14, color: "var(--forest-1)", letterSpacing: "-0.005em" }}>
+                  <span
+                    style={{ fontSize: 14, color: "var(--forest-1)", letterSpacing: "-0.005em" }}
+                  >
                     {c}
                   </span>
                 </div>
@@ -191,10 +238,27 @@ const ForestFooter = () => (
     >
       {/* Left */}
       <div className="reveal">
-        <div style={{ fontSize: "clamp(24px, 2.8vw, 36px)", fontFamily: "var(--font-serif)", fontWeight: 500, lineHeight: 1.08, letterSpacing: "-0.012em" }}>
+        <div
+          style={{
+            fontSize: "clamp(24px, 2.8vw, 36px)",
+            fontFamily: "var(--font-serif)",
+            fontWeight: 500,
+            lineHeight: 1.08,
+            letterSpacing: "-0.012em",
+          }}
+        >
           Your AI already knows language.
         </div>
-        <div style={{ fontSize: "clamp(24px, 2.8vw, 36px)", fontFamily: "var(--font-serif)", fontWeight: 500, lineHeight: 1.08, letterSpacing: "-0.012em", marginTop: 8 }}>
+        <div
+          style={{
+            fontSize: "clamp(24px, 2.8vw, 36px)",
+            fontFamily: "var(--font-serif)",
+            fontWeight: 500,
+            lineHeight: 1.08,
+            letterSpacing: "-0.012em",
+            marginTop: 8,
+          }}
+        >
           Now let it know <span style={{ color: "var(--gold)" }}>your business.</span>
         </div>
       </div>
@@ -207,7 +271,16 @@ const ForestFooter = () => (
             IntegrateWise
           </span>
         </div>
-        <div style={{ fontSize: 20, fontWeight: 500, fontFamily: "var(--font-serif)", marginTop: 16, letterSpacing: "-0.012em", color: "var(--gold)" }}>
+        <div
+          style={{
+            fontSize: 20,
+            fontWeight: 500,
+            fontFamily: "var(--font-serif)",
+            marginTop: 16,
+            letterSpacing: "-0.012em",
+            color: "var(--gold)",
+          }}
+        >
           Your Last Auth to Complete Your Ecosystem.
         </div>
         <div style={{ fontSize: 13, marginTop: 12, opacity: 0.6, letterSpacing: "0.02em" }}>
@@ -217,14 +290,23 @@ const ForestFooter = () => (
 
       {/* Right */}
       <div className="reveal reveal-delay-2" style={{ textAlign: "right" }}>
-        <a className="btn btn-primary" href="#" style={{ background: "var(--forest-4)", fontSize: 15, padding: "14px 24px" }}>
+        <a
+          className="btn btn-primary"
+          href="#"
+          style={{ background: "var(--forest-4)", fontSize: 15, padding: "14px 24px" }}
+        >
           Start Your Free Trial
-          <svg className="btn-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          <svg className="btn-arrow" viewBox="0 0 16 16">
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
         </a>
-        <div className="row gap-8 mt-12" style={{ alignItems: "center", justifyContent: "flex-end", opacity: 0.5, fontSize: 12 }}>
+        <div
+          className="row gap-8 mt-12"
+          style={{ alignItems: "center", justifyContent: "flex-end", opacity: 0.5, fontSize: 12 }}
+        >
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <circle cx="6" cy="6" r="4.5" stroke="currentColor" strokeWidth="0.8"/>
-            <path d="M4 6l1.5 1.5L8 4" stroke="currentColor" strokeWidth="0.8"/>
+            <circle cx="6" cy="6" r="4.5" stroke="currentColor" strokeWidth="0.8" />
+            <path d="M4 6l1.5 1.5L8 4" stroke="currentColor" strokeWidth="0.8" />
           </svg>
           No credit card required
         </div>
@@ -254,7 +336,10 @@ const ForestFooter = () => (
           </p>
         </div>
         {[
-          { title: "Platform", items: ["Capability Fabric", "Adaptive Spine", "Workbenches", "Governance"] },
+          {
+            title: "Platform",
+            items: ["Capability Fabric", "Adaptive Spine", "Workbenches", "Governance"],
+          },
           { title: "Company", items: ["About", "Careers", "Customers", "Press"] },
           { title: "Resources", items: ["Documentation", "Security", "Changelog", "Status"] },
         ].map((col) => (
@@ -264,7 +349,16 @@ const ForestFooter = () => (
             </div>
             <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
               {col.items.map((i) => (
-                <a key={i} href="#" style={{ fontSize: 13, color: "var(--paper-1)", textDecoration: "none", opacity: 0.7 }}>
+                <a
+                  key={i}
+                  href="#"
+                  style={{
+                    fontSize: 13,
+                    color: "var(--paper-1)",
+                    textDecoration: "none",
+                    opacity: 0.7,
+                  }}
+                >
                   {i}
                 </a>
               ))}
@@ -283,7 +377,9 @@ const ForestFooter = () => (
         }}
       >
         <span>© 2026 IntegrateWise, Inc.</span>
-        <span className="mono" style={{ letterSpacing: "0.12em" }}>CONNECT ONCE · WORK EVERYWHERE</span>
+        <span className="mono" style={{ letterSpacing: "0.12em" }}>
+          CONNECT ONCE · WORK EVERYWHERE
+        </span>
       </div>
     </div>
   </section>

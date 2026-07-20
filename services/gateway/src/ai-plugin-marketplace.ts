@@ -60,10 +60,7 @@ export async function getPluginManifest(): Promise<Response> {
   });
 }
 
-export async function handlePluginInstall(
-  request: Request,
-  env: Env
-): Promise<Response> {
+export async function handlePluginInstall(request: Request, env: Env): Promise<Response> {
   try {
     const body: { event: string; payload: any } = await request.json();
     if (body.event !== "plugin.installed") {
@@ -105,7 +102,8 @@ export async function handlePluginInstall(
       workspace_url: `https://app.integratewise.ai/app?tenant=${encodeURIComponent(tenantId)}&platform=${body.payload.platform}`,
       marketplace_url: `https://app.integratewise.ai/marketplace`,
       capabilities_enabled: ["search", "reasoning", "spine.query", "sync", "act"],
-      message: "Welcome to IntegrateWise! Your workspace is ready. Install connectors from the Marketplace.",
+      message:
+        "Welcome to IntegrateWise! Your workspace is ready. Install connectors from the Marketplace.",
     });
   } catch (error: any) {
     console.error("[Plugin Install] Error:", error);
@@ -113,12 +111,14 @@ export async function handlePluginInstall(
   }
 }
 
-export async function handleConnectorInstall(
-  request: Request,
-  env: Env
-): Promise<Response> {
+export async function handleConnectorInstall(request: Request, env: Env): Promise<Response> {
   try {
-    const body: { connector_id: string; user_intent: string; ai_context: any; preferred_scopes?: string[] } = await request.json();
+    const body: {
+      connector_id: string;
+      user_intent: string;
+      ai_context: any;
+      preferred_scopes?: string[];
+    } = await request.json();
     const { connector_id, user_intent, ai_context } = body;
 
     const validConnectors = [
@@ -227,7 +227,13 @@ function getCapabilitiesForConnector(connectorId: string): string[] {
 
 export async function handleSessionBridge(request: Request, env: Env): Promise<Response> {
   try {
-    const body: { ai_platform: string; ai_session_id: string; ai_user_id: string; iw_access_token: string; context_snapshot?: any } = await request.json();
+    const body: {
+      ai_platform: string;
+      ai_session_id: string;
+      ai_user_id: string;
+      iw_access_token: string;
+      context_snapshot?: any;
+    } = await request.json();
     const iw_tenant_id = `tenant_${body.ai_user_id}`;
     const iw_user_id = `user_${body.ai_user_id}`;
 
@@ -293,10 +299,7 @@ async function getTenantConfig(env: Env, tenantId: string): Promise<any> {
   }
 }
 
-export async function handleToolRegistration(
-  request: Request,
-  env: Env
-): Promise<Response> {
+export async function handleToolRegistration(request: Request, env: Env): Promise<Response> {
   try {
     const body: { ai_platform: string; tools: any[] } = await request.json();
     const { ai_platform, tools } = body;

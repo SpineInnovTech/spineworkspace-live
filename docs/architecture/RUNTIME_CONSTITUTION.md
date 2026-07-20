@@ -17,13 +17,13 @@ All Workers, storage, queues, and inter-service routing must follow this contrac
 
 ## 2. Primitives
 
-| Primitive | Purpose |
-|-----------|---------|
-| Workers | Compute, routing, ingress |
-| D1 | Structured relational state |
-| KV | Derived, reconstructable views |
-| R2 | Immutable large binaries |
-| Queues | Async processing and retry |
+| Primitive       | Purpose                                 |
+| --------------- | --------------------------------------- |
+| Workers         | Compute, routing, ingress               |
+| D1              | Structured relational state             |
+| KV              | Derived, reconstructable views          |
+| R2              | Immutable large binaries                |
+| Queues          | Async processing and retry              |
 | Durable Objects | Real-time consistency and session state |
 
 ---
@@ -42,12 +42,12 @@ Anti-pattern: Worker-to-Worker HTTP on the same account.
 
 ## 4. Naming Separation
 
-| Product Brand | Runtime Contract | Infrastructure Binding |
-|---|---|---|
-| IW-Continuity-Bridge | Context Gateway | Cloudflare Workers Ingress |
-| Twin | Twin Runtime Engine | Durable Object Interaction Loop |
-| Action Center | Capability Execution Interface | Worker Async Queue Routing |
-| Automated Delivery Engine | Execution Platform | Hermes Queue Processing Loop |
+| Product Brand             | Runtime Contract               | Infrastructure Binding          |
+| ------------------------- | ------------------------------ | ------------------------------- |
+| IW-Continuity-Bridge      | Context Gateway                | Cloudflare Workers Ingress      |
+| Twin                      | Twin Runtime Engine            | Durable Object Interaction Loop |
+| Action Center             | Capability Execution Interface | Worker Async Queue Routing      |
+| Automated Delivery Engine | Execution Platform             | Hermes Queue Processing Loop    |
 
 ---
 

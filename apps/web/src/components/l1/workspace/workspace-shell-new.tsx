@@ -264,12 +264,15 @@ const MODULE_PATH_MAP: Record<string, string> = {
   "Network Graphs": "/work/network-graphs",
   "Personal Network Graphs": "/personal/network-graphs",
   // Registry-driven mapping
-  ...PLATFORM_MODULES_REGISTRY.reduce((acc, pm) => {
-    acc[pm.title] = pm.workRoute;
-    acc[`Personal ${pm.title}`] = pm.personalRoute;
-    acc[pm.id] = pm.workRoute;
-    return acc;
-  }, {} as Record<string, string>),
+  ...PLATFORM_MODULES_REGISTRY.reduce(
+    (acc, pm) => {
+      acc[pm.title] = pm.workRoute;
+      acc[`Personal ${pm.title}`] = pm.personalRoute;
+      acc[pm.id] = pm.workRoute;
+      return acc;
+    },
+    {} as Record<string, string>
+  ),
 };
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
@@ -308,7 +311,9 @@ export function WorkspaceShellNew({
     const fullPath = `${location.pathname}${location.search}`;
 
     const moduleSlug = p.split("/").pop();
-    const moduleEntry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+    const moduleEntry = moduleSlug
+      ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES]
+      : undefined;
     if (moduleEntry) {
       if (moduleEntry.workspace === "personal") {
         return `/personal/${moduleEntry.moduleId}`;
@@ -316,7 +321,10 @@ export function WorkspaceShellNew({
       return `/work/${moduleEntry.moduleId}`;
     }
 
-    if (p.startsWith(`${normalizedRouteBase}/work/`) || p.startsWith(`${normalizedRouteBase}/personal/`)) {
+    if (
+      p.startsWith(`${normalizedRouteBase}/work/`) ||
+      p.startsWith(`${normalizedRouteBase}/personal/`)
+    ) {
       return fullPath.slice(normalizedRouteBase.length);
     }
     return null;
@@ -363,7 +371,9 @@ export function WorkspaceShellNew({
         setActiveView("WORK");
       } else {
         const moduleSlug = pathFromUrl.split("/").pop();
-        const moduleEntry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+        const moduleEntry = moduleSlug
+          ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES]
+          : undefined;
         if (moduleEntry?.workspace === "personal") {
           setActiveView("PERSONAL");
         } else if (moduleEntry?.workspace === "work") {
@@ -627,7 +637,9 @@ export function WorkspaceShellNew({
     const moduleSlug = path.split("/").pop();
     const entry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
     if (!entry) return path;
-    return entry.workspace === "personal" ? `/personal/${entry.moduleId}` : `/work/${entry.moduleId}`;
+    return entry.workspace === "personal"
+      ? `/personal/${entry.moduleId}`
+      : `/work/${entry.moduleId}`;
   }, []);
 
   const resolveCanonicalPath = useCallback((path: string) => {
@@ -648,7 +660,9 @@ export function WorkspaceShellNew({
 
       const pathRoot = active.split("?")[0];
       const moduleSlug = pathRoot.split("/").pop();
-      const moduleEntry = moduleSlug ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES] : undefined;
+      const moduleEntry = moduleSlug
+        ? MODULE_ROUTES[moduleSlug as keyof typeof MODULE_ROUTES]
+        : undefined;
       if (moduleEntry?.workspace === "personal") {
         setActiveView("PERSONAL");
       } else if (moduleEntry?.workspace === "work") {
@@ -664,7 +678,14 @@ export function WorkspaceShellNew({
         navigate(targetPath, { replace: true });
       }
     },
-    [location.pathname, location.search, navigate, normalizedRouteBase, resolveNavigationTarget, resolveCanonicalPath]
+    [
+      location.pathname,
+      location.search,
+      navigate,
+      normalizedRouteBase,
+      resolveNavigationTarget,
+      resolveCanonicalPath,
+    ]
   );
 
   const handleDeepDive = useCallback(

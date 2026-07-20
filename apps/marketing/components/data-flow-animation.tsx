@@ -36,8 +36,7 @@ export function DataFlowAnimation() {
       className="w-full max-w-5xl mx-auto h-[360px] md:h-[440px] rounded-2xl border border-white/10 relative overflow-hidden flex items-center justify-center"
       style={{
         background: "#05070A",
-        boxShadow:
-          "0 0 60px rgba(27,167,132,0.08), 0 0 0px 1px rgba(255,255,255,0.05)",
+        boxShadow: "0 0 60px rgba(27,167,132,0.08), 0 0 0px 1px rgba(255,255,255,0.05)",
       }}
     >
       {/* Background grid */}
@@ -74,13 +73,7 @@ export function DataFlowAnimation() {
             <feGaussianBlur stdDeviation="4" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
-          <filter
-            id="dfa-glow-out"
-            x="-50%"
-            y="-50%"
-            width="200%"
-            height="200%"
-          >
+          <filter id="dfa-glow-out" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="3" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
@@ -229,8 +222,7 @@ export function DataFlowAnimation() {
           background:
             "linear-gradient(180deg, rgba(27,167,132,0.08) 0%, rgba(52,211,153,0.06) 50%, rgba(27,167,132,0.08) 100%)",
           border: "1px solid rgba(27,167,132,0.25)",
-          boxShadow:
-            "0 0 60px rgba(27,167,132,0.12), inset 0 0 30px rgba(27,167,132,0.04)",
+          boxShadow: "0 0 60px rgba(27,167,132,0.12), inset 0 0 30px rgba(27,167,132,0.04)",
         }}
       >
         {/* Inner ambient gradient */}
@@ -243,11 +235,7 @@ export function DataFlowAnimation() {
             background: "rgb(27,167,132)",
             boxShadow: "0 0 12px rgb(27,167,132)",
           }}
-          animate={
-            prefersReducedMotion
-              ? { top: "50%" }
-              : { top: ["0%", "100%", "0%"] }
-          }
+          animate={prefersReducedMotion ? { top: "50%" } : { top: ["0%", "100%", "0%"] }}
           transition={
             prefersReducedMotion
               ? { duration: 0 }
@@ -315,8 +303,7 @@ export function DataFlowAnimation() {
               }
               className="flex-1 rounded-t-sm"
               style={{
-                background:
-                  "linear-gradient(to top, rgba(27,167,132,0.6) 0%, transparent 100%)",
+                background: "linear-gradient(to top, rgba(27,167,132,0.6) 0%, transparent 100%)",
               }}
             />
           ))}

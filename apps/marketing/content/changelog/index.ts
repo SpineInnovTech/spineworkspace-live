@@ -1,8 +1,8 @@
 export type ChangelogEntry = {
-  date: string
-  title: string
-  items: string[]
-}
+  date: string;
+  title: string;
+  items: string[];
+};
 
 export const entries: ChangelogEntry[] = [
   {
@@ -17,4 +17,4 @@ export const entries: ChangelogEntry[] = [
       "Changelog and documentation pages",
     ],
   },
-]
+];
