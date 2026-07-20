@@ -88,7 +88,7 @@ export interface TaskTemplate {
   description: string | null;
   icon: string | null;
   triggerType: TriggerType;
-  schedule: string | null;
+  schedule?: string | null;
   eventPattern?: string | null;
   conditionJson?: unknown | null;
   capability: string;
