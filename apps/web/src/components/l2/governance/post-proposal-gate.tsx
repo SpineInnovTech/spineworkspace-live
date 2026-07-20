@@ -127,8 +127,15 @@ export async function evaluatePostProposalGate(
 
   // 3. Approval requirement check
   // Critical: confidence NEVER grants authority. Policy does.
+  // Adaptive Workbench: Check schema governance defaults for approval requirements
+  const schemaRequiresApproval = (context as any).schemaGovernanceDefaults?.requiresApproval ?? [];
+  const capabilityInRequiredApprovals =
+    (context.capability?.id && schemaRequiresApproval.includes(context.capability.id)) ?? false;
+  
   const requiresHumanApproval =
-    context.capability?.requiresHumanApproval ?? (riskLevel === "HIGH" || riskLevel === "CRITICAL");
+    context.capability?.requiresHumanApproval ??
+    capabilityInRequiredApprovals ??
+    (riskLevel === "HIGH" || riskLevel === "CRITICAL");
 
   if (requiresHumanApproval) {
     return {

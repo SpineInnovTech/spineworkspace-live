@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import type { Capability, ExecutionContext, ExecutionResult } from "@integratewise/core/web-compat";
+import { useSchemaGovernance } from "@/hooks/use-schema-governance";
 
 interface CapabilityShellProps {
   capability: Capability;
@@ -18,6 +19,10 @@ export function CapabilityShell({
   onCancel,
   showMetrics = false,
 }: CapabilityShellProps) {
+  // Adaptive Workbench: Check governance & Twin activation
+  const { shouldActivateTwin, activationMessage, requiresApprovalCategories, isConservativeIndustry } = 
+    useSchemaGovernance(context.memoryCount ?? 0, context.signalCount ?? 0);
+  
   const [state, setState] = useState<
     "ready" | "processing" | "review" | "executing" | "complete" | "error"
   >("ready");

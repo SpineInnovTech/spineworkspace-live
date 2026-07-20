@@ -13,6 +13,8 @@ import type {
 import { CompositeFieldView } from "./composite-field-view";
 import { ProactiveCapabilitiesSidebar } from "../proactive-capabilities/proactive-capabilities-sidebar";
 import { InlineCapabilityExecutor } from "../inline-executor/inline-capability-executor";
+import { useSpineSchema } from "@/contexts/spine-schema-context";
+import { isSignalTypeAvailable } from "@/lib/schema-client";
 
 interface EntityDetailProps {
   entityId: string;
@@ -29,6 +31,7 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
   entityType,
   onCapabilityExecuted,
 }) => {
+  const { schema } = useSpineSchema();
   const [entity, setEntity] = useState<EntityDetailData | null>(null);
   const [proactiveCapabilities, setProactiveCapabilities] = useState<ProactiveCapability[]>([]);
   const [selectedCapability, setSelectedCapability] = useState<ProactiveCapability | null>(null);
@@ -255,9 +258,16 @@ export const EntityDetail: React.FC<EntityDetailProps> = ({
       </div>
 
       {/* Sidebar: Proactive Capabilities */}
+      {/* Adaptive Workbench: Filter capabilities based on schema signal types */}
       <div className="w-72">
         <ProactiveCapabilitiesSidebar
-          capabilities={proactiveCapabilities}
+          capabilities={proactiveCapabilities.filter((cap) => {
+            // If schema available, check if capability's signal type is allowed
+            if (!schema) return true;
+            const signalType = (cap as any).signal_type || (cap as any).signalType;
+            if (!signalType) return true; // No signal type → always show
+            return isSignalTypeAvailable(schema, signalType);
+          })}
           onSelectCapability={(cap) => setSelectedCapability(cap)}
         />
       </div>
