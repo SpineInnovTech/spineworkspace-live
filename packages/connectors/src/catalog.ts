@@ -65,6 +65,7 @@ import { VyaparConnector, KhatabookConnector } from "./accounting/vyapar-khatabo
 import { GoogleCalendarConnector } from "./productivity/google-calendar";
 import { CalendlyConnector } from "./productivity/calendly";
 import { SegmentConnector } from "./marketing/segment";
+import { PostgresConnector } from "./database/postgres";
 
 /** Canonical 50+ connector catalog — plan-aligned and safe for incremental growth. */
 export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
@@ -805,6 +806,8 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     webhookSupport: false,
     supportedEntities: ["Account", "Contact", "Deal", "Task"],
   },
+  // Database (1)
+  PostgresConnector.getMetadata(),
 ];
 
 /** Serializable catalog for API responses (no class reference). */

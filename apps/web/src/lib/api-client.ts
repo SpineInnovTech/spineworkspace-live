@@ -16,6 +16,51 @@ export class ApiError extends Error {
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 
+// ─── Spine Seed Fallback (mock wiring) ───────────────────────────────────────
+// When the gateway/projection API is unreachable, fall back to canonical seed
+// data so every department view renders realistic, KPI-aligned mock data.
+// See lib/spine/department-seed.ts (base schema + seed per role/department).
+import { DEPARTMENT_SEED } from "@/lib/spine/department-seed";
+
+/**
+ * Intercept projection + entity reads and return seed data when no gateway is
+ * configured or the request fails. Returns the seed payload or null.
+ */
+async function trySpineSeedFallback(input: RequestInfo | URL): Promise<unknown | null> {
+  const url = typeof input === "string" ? input : input.toString();
+  const isProjection = url.includes("/workspace/projection/");
+  const isEntities = url.includes("/pipeline/entities");
+
+  if (!isProjection && !isEntities) return null;
+
+  // Only intercept when NO real gateway base is configured for relative URLs.
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+  if (API_BASE && url.startsWith("/")) return null;
+
+  if (isProjection) {
+    const m = url.match(/\/workspace\/projection\/([^/?]+)/);
+    if (m) {
+      const dept = m[1].toUpperCase();
+      const seed = DEPARTMENT_SEED[dept];
+      if (seed) return seed.projection;
+    }
+    return { summary: {}, entities: {} };
+  }
+
+  if (isEntities) {
+    const typeMatch = url.match(/[?&]type=([^&]+)/);
+    const type = typeMatch ? decodeURIComponent(typeMatch[1]) : null;
+    const collected: any[] = [];
+    for (const seed of Object.values(DEPARTMENT_SEED)) {
+      if (type && seed.entities[type]) collected.push(...seed.entities[type]);
+    }
+    if (type) return { entities: collected, provenance: { source: "seed", confidence: 0.9 } };
+    return { entities: [], provenance: {} };
+  }
+
+  return null;
+}
+
 async function timeout(ms: number): Promise<never> {
   return new Promise((_, reject) => {
     setTimeout(() => reject(new Error(`Request timed out after ${ms}ms`)), ms);
@@ -82,12 +127,19 @@ export async function apiFetch<T>(
     signal: init?.signal,
   };
 
+  const requestUrl = resolveUrl(input);
   const body = init?.body;
   if (body !== undefined && body !== null) {
     fetchInit.body = JSON.stringify(body);
   }
 
-  const fetchPromise = fetch(resolveUrl(input), fetchInit);
+  // Seed fallback for Spine projection + entity reads when no gateway is wired.
+  if (!(init?.method && init.method !== "GET") && !init?.skipAuth) {
+    const seed = await trySpineSeedFallback(requestUrl);
+    if (seed !== null) return seed as T;
+  }
+
+  const fetchPromise = fetch(requestUrl, fetchInit);
   const response =
     timeoutMs > 0 ? await Promise.race([fetchPromise, timeout(timeoutMs)]) : await fetchPromise;
 
@@ -147,6 +199,18 @@ export const connector = {
       }
     );
     if (!response.ok) throw new Error(`Failed to disconnect: ${response.statusText}`);
+    return response.json();
+  },
+  register: async (provider: string, flowType: "A" | "B" | "C" = "A") => {
+    const response = await fetch(resolveUrl("/api/v1/workspace/register-connector") as string, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider, flowType }),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: "Failed to register connector" }));
+      throw new Error(error.error || `Failed to register connector: ${response.statusText}`);
+    }
     return response.json();
   },
   catalog: async () => {

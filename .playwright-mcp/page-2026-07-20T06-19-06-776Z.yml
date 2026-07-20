@@ -1,0 +1,123 @@
+- generic [ref=e3]:
+    - banner [ref=e4]:
+        - generic [ref=e5]:
+            - generic [ref=e7]: Needs Decisions
+            - generic [ref=e8]: ·
+            - generic [ref=e9]: "Focus: Tier A India SaaS"
+        - generic [ref=e10]:
+            - generic [ref=e11]: 2 decisions waiting
+            - generic [ref=e12] [cursor=pointer]: hide chrome
+    - main [ref=e13]:
+        - generic [ref=e14]:
+            - generic [ref=e15]: Workspace / Lead / Berlin Enterprise
+            - article [ref=e17]:
+                - generic [ref=e19]:
+                    - generic [ref=e20]: KL
+                    - generic [ref=e21]:
+                        - heading "Konstantin Lalafaryan" [level=1] [ref=e22]
+                        - generic [ref=e23]:
+                            - generic [ref=e24]:
+                                - generic [ref=e25]: 🔒
+                                - text: Picsart, GmbH
+                            - generic [ref=e26]: Chief Information Officer
+                            - generic [ref=e27]: Berlin, Germany
+                            - generic [ref=e28]: Apollo Identity
+                - generic [ref=e29]:
+                    - generic [ref=e30]: Continuity Metric
+                    - generic [ref=e31]:
+                        - generic [ref=e32]: "100"
+                        - generic [ref=e35]: CRITICAL NEED
+                    - generic [ref=e36]:
+                        - generic [ref=e37]:
+                            - generic [ref=e38]: Tool Fragmentation
+                            - generic [ref=e41]: "96"
+                        - generic [ref=e42]:
+                            - generic [ref=e43]: Context Complexity
+                            - generic [ref=e46]: "91"
+                        - generic [ref=e47]:
+                            - generic [ref=e48]: Urgency Score
+                            - generic [ref=e51]: "88"
+                - generic [ref=e52] [cursor=pointer]:
+                    - generic [ref=e53]: Tool Landscape · Confidence 94%
+                    - generic [ref=e54]: HubSpot + Jira + Slack detected; zero RevOps synchronization layer.
+                - generic [ref=e55]:
+                    - generic [ref=e56]: "1"
+                    - text: Decision Rail · Active Folder
+                - generic [ref=e57]:
+                    - generic [ref=e58] [cursor=pointer]:
+                        - generic [ref=e59]:
+                            - generic [ref=e60]: ◐
+                            - generic [ref=e61]:
+                                - generic [ref=e62]: Renewal Risk at Picsart
+                                - generic [ref=e63]: C1 Critical Continuity Failure
+                        - generic [ref=e64]: Assist
+                    - generic [ref=e65]:
+                        - generic [ref=e66]:
+                            - generic [ref=e67]: What do I already know?
+                            - generic [ref=e69]:
+                                - text: Picsart runs an un-unified enterprise toolchain. On
+                                - strong [ref=e70]: 2026-07-03
+                                - text: ", engineering marked Jira ticket"
+                                - strong [ref=e71]: "#PIC-982"
+                                - text: (Primary Rendering Pipeline Failure) as resolved. HubSpot deal records indicate the renewal team checked in with Konstantin 2 hours later with zero context of the outage, resulting in an immediate negotiation freeze.
+                        - generic [ref=e72]:
+                            - generic [ref=e73]: What do I recommend?
+                            - generic [ref=e75]:
+                                - text: I have classified this as a
+                                - strong [ref=e76]: C1 Critical Operational Risk
+                                - text: . I generated a targeted outreach wedge addressing this exact context-loss event, scoped for Konstantin's persona.
+                            - generic [ref=e77]:
+                                - generic [ref=e78]: "Subject: Unifying the customer story between Jira and HubSpot at Picsart"
+                                - text: Konstantin, when your engineering team resolves a critical pipeline failure in Jira, how long does it take for that context to update your renewal streams in HubSpot? I noticed your account success operators are currently tracking histories across disconnected spreadsheets. IntegrateWise deploys a permanent memory fabric underneath your existing tools so your teams work from a single continuous narrative.
+                        - generic [ref=e79]:
+                            - generic [ref=e80]: What should happen now?
+                            - generic [ref=e82]:
+                                - button "Approve & Deploy to Apollo Sequence" [disabled] [ref=e83] [cursor=pointer]
+                                - button "Tweak Narrative" [ref=e84] [cursor=pointer]
+                                - button "Dismiss" [ref=e85] [cursor=pointer]
+                            - generic [ref=e127]: Executing · Apollo · Email · Slack · Memory …
+                - generic [ref=e86]:
+                    - generic [ref=e87]: Accumulated Narrative History
+                    - generic [ref=e88]:
+                        - generic [ref=e89]: 2026-07-02 10:45 UTC
+                        - generic [ref=e90]:
+                            - strong [ref=e91]: Identity Created
+                            - text: "· Account pulled from Apollo Ingress Pool. Stage: Identified."
+                    - generic [ref=e92]:
+                        - generic [ref=e93]: 2026-07-03 14:12 UTC
+                        - generic [ref=e94]:
+                            - strong [ref=e95]: Tool Signal Scanned
+                            - text: · Discovered HubSpot tracking + Jira repository logs.
+                    - generic [ref=e96]:
+                        - generic [ref=e97]: 2026-07-04 01:10 UTC
+                        - generic [ref=e98]:
+                            - strong [ref=e99]: Context Assembly Complete
+                            - text: · Twin computed C1 friction failure overnight.
+        - complementary [ref=e100]:
+            - heading "Lead Intelligence" [level=2] [ref=e101]
+            - generic [ref=e102]: Twin investigated this account overnight. No prompts required.
+            - generic [ref=e103]:
+                - generic [ref=e104] [cursor=pointer]: Customer
+                - generic [ref=e105] [cursor=pointer]: Timeline
+                - generic [ref=e106] [cursor=pointer]: Contacts
+                - generic [ref=e107] [cursor=pointer]: Deals
+                - generic [ref=e108] [cursor=pointer]: Tasks
+                - generic [ref=e109] [cursor=pointer]: AI
+                - generic [ref=e110] [cursor=pointer]: Insights
+            - generic [ref=e111]:
+                - heading "Why qualified?" [level=3] [ref=e112]
+                - paragraph [ref=e113]: Matches Tier A India SaaS ICP. Picsart shows high integration density with no unifying memory layer between engineering and revenue teams.
+                - generic [ref=e114] [cursor=pointer]: View evidence ↗
+            - generic [ref=e115]:
+                - heading "Why a first-fit?" [level=3] [ref=e116]
+                - paragraph [ref=e117]: HubSpot and Jira are both active, but customer renewal tracking depends on manual spreadsheet reconciliation. Context loss is mathematically guaranteed.
+                - generic [ref=e118] [cursor=pointer]: View evidence ↗
+            - generic [ref=e119]:
+                - heading "What problem do they face?" [level=3] [ref=e120]
+                - paragraph [ref=e121]: "C1 Critical Continuity Failure: engineering resolved a major rendering pipeline incident while the account team was never alerted, producing an uncoordinated renewal check-in."
+                - generic [ref=e122] [cursor=pointer]: View evidence ↗
+            - generic [ref=e123]:
+                - heading "How do they solve it now?" [level=3] [ref=e124]
+                - paragraph [ref=e125]: Konstantin currently forces team leads into a weekly 2-hour status alignment meeting to map engineering logs to customer renewal timelines.
+                - generic [ref=e126] [cursor=pointer]: View evidence ↗
+    - generic: Done · Sequence deployed · Memory absorbed the outcome

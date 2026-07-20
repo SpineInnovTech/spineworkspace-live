@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type DELETE to allow destructive deletion (anything else = dry run)'
+        description: "Type DELETE to allow destructive deletion (anything else = dry run)"
         required: true
         default: "dry-run"
         type: string

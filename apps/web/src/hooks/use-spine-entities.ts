@@ -7,6 +7,7 @@
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { apiFetch } from "@/lib/api-client";
+import { DEPARTMENT_SEED } from "@/lib/spine/department-seed";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -86,7 +87,12 @@ export function useSpineEntities<T = any>(
       } catch (e: any) {
         if (!cancelRef.current) {
           setError(e?.message || "Failed to load data");
-          setData([]);
+          // Fail-open: render canonical seed entities so views are never empty.
+          const collected: any[] = [];
+          for (const seed of Object.values(DEPARTMENT_SEED)) {
+            if (seed.entities[entityType]) collected.push(...seed.entities[entityType]);
+          }
+          setData(collected);
         }
       } finally {
         if (!cancelRef.current) setIsLoading(false);

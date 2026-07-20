@@ -19,7 +19,8 @@
  *
  * Data: Single batch RPC call for all 14 entity types + L2 cognitive overlay.
  */
-import React, { useState } from "react";
+import { useState } from "react";
+import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { useL2Insights } from "@/hooks/use-l2";
@@ -71,6 +72,8 @@ export function FounderOpsView() {
     isLoading,
     refetch,
   } = useWorkspaceEntitiesBatch([...BIZOPS_ENTITY_TYPES], { limit: 200 });
+
+  const [error, setError] = useState<string | null>(null);
 
   // L2 Cognitive Layer — AI insights for this view
   const l2Ctx = auth.user?.id
@@ -162,11 +165,27 @@ export function FounderOpsView() {
         </div>
         <button
           type="button"
-          onClick={() => refetch()}
+          onClick={async () => {
+            setError(null);
+            try {
+              await refetch();
+            } catch (err: any) {
+              setError(err?.message ?? "Unable to refresh founder ops.");
+            }
+          }}
           className="p-2 rounded-lg border hover:bg-accent text-muted-foreground"
         >
           <RefreshCw className="h-4 w-4" />
         </button>
+        {error && (
+          <GovernedErrorPanel
+            error={error}
+            onRetry={async () => {
+              setError(null);
+              await refetch();
+            }}
+          />
+        )}
       </div>
 
       {/* KPI Strip — 10 cards spanning the full business */}

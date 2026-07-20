@@ -19,12 +19,15 @@ export interface Env {
   CACHE: KVNamespace;
   TWIN_KV?: KVNamespace;
 
+  // Vectorize / AI Search for semantic search over memory/knowledge
+  VECTORIZE_INDEX?: any;
+  AI_SEARCH?: any;
+
   // D1 Database
   D1: D1Database;
 
   // AI Bindings
   AI?: Ai;
-  AI_SEARCH?: VectorizeIndex;
   AI_GATEWAY?: any;
 
   // Workflows
@@ -41,6 +44,7 @@ export interface TwinContext {
   spineChanges: any;
   operationsHealth: any;
   timeTriggers: any[];
+  vectorSearch: any[];
 }
 
 export interface Reasoning {
