@@ -232,7 +232,7 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     let nextRunAt: string | null = null;
 
     if (task.triggerType === "cron" && task.schedule) {
-      nextRunAt = this.nextCronRun(task.schedule);
+      nextRunAt = this.nextCronRun(task.schedule).toISOString();
     } else if (task.triggerType === "continuous" && task.pollIntervalSeconds) {
       nextRunAt = new Date(Date.now() + task.pollIntervalSeconds * 1000).toISOString();
     } else if (task.triggerType === "interval" && task.schedule?.startsWith("every ")) {
