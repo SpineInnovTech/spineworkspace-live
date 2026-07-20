@@ -129,11 +129,29 @@ export function CapabilityShell({
       {/* State: Ready */}
       {state === "ready" && (
         <div className="space-y-4">
+          {/* Twin Activation Gate */}
+          {!shouldActivateTwin && activationMessage && (
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3">
+              <div className="animate-pulse">
+                <div className="w-2 h-2 bg-amber-600 rounded-full"></div>
+              </div>
+              <div>
+                <h3 className="font-semibold text-amber-900">Twin Activating</h3>
+                <p className="text-amber-800 text-sm mt-1">{activationMessage}</p>
+              </div>
+            </div>
+          )}
+          
           <button
             onClick={handleExecute}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition"
+            disabled={!shouldActivateTwin}
+            className={`w-full font-medium py-2 px-4 rounded-lg transition ${
+              shouldActivateTwin
+                ? "bg-blue-600 hover:bg-blue-700 text-white"
+                : "bg-gray-200 text-gray-500 cursor-not-allowed"
+            }`}
           >
-            Execute Capability
+            {shouldActivateTwin ? "Execute Capability" : "Twin Activating..."}
           </button>
           {onCancel && (
             <button
@@ -161,6 +179,21 @@ export function CapabilityShell({
             <h3 className="font-semibold text-gray-900 mb-2">AI Recommendation</h3>
             <p className="text-gray-700">{aiRecommendation}</p>
           </div>
+
+          {/* Governance Restrictions Notice */}
+          {isConservativeIndustry && requiresApprovalCategories.length > 0 && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <h3 className="font-semibold text-red-900 mb-2">Governance Requirements</h3>
+              <p className="text-red-800 text-sm">
+                This action requires approval in your industry. Categories requiring approval:
+              </p>
+              <ul className="mt-2 list-disc list-inside text-sm text-red-800">
+                {requiresApprovalCategories.slice(0, 3).map((cat) => (
+                  <li key={cat}>{cat}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <button
