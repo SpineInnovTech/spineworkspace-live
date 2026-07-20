@@ -103,9 +103,6 @@ export function useTwinChat(): UseTwinChat {
         const session = await authManager.getSession();
         if (!session) throw new Error("Not authenticated — sign in to use the Twin.");
 
-        // The Gateway owns the authenticated user route. Including a user id
-        // in the browser path would both duplicate that identity and make the
-        // route disagree with the gateway's `/v1/twin/:userId/chat` rewrite.
         const res = await fetch(`${API_BASE}/api/v1/cognitive/twin/chat`, {
           method: "POST",
           headers: {

@@ -54,7 +54,7 @@ function payloadFor(request: CanonicalTwinControlSubmission): Record<string, unk
 }
 
 /** Submit a canonical control to the authenticated, governed bridge facade. */
-export function submitCanonicalTwinControl(
+export async function submitCanonicalTwinControl(
   request: CanonicalTwinControlSubmission
 ): Promise<CanonicalTwinControlResponse> {
   return apiFetch<CanonicalTwinControlResponse>(
@@ -67,3 +67,4 @@ export function submitCanonicalTwinControl(
     "Canonical Twin control"
   );
 }
+

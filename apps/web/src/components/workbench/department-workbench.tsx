@@ -19,7 +19,7 @@
 
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router";
-import { Loader2, Users, Brain } from "lucide-react";
+import { Loader2, Users, Brain, Play, CheckCircle2, AlertTriangle, X } from "lucide-react";
 import { useProjection } from "@/lib/projection";
 import { useSpineEntitiesBatch, useSpineEntityCounts } from "@/hooks/use-workspace-entities";
 import { useGovernanceQueue } from "@/hooks/use-governance-queue";
@@ -53,10 +53,34 @@ export interface DepartmentWorkbenchProps {
   icon?: React.ReactNode;
 }
 
+type ExecutionState = "idle" | "executing" | "executed" | "failed";
+
+type ExecutionRun = {
+  capabilityId: string;
+  state: "idle" | "executing" | "executed" | "failed";
+  message?: string;
+  result?: Record<string, unknown>;
+  startedAt?: string;
+};
+
 function formatValue(value: number, type: string): string {
   if (type === "currency") return `₹${(value / 1e5).toFixed(1)}L`;
   if (type === "percentage") return `${value}%`;
   return value.toLocaleString();
+}
+
+function capabilityLabel(capabilityId: string): string {
+  return capabilityId
+    .split(".")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function canActOnEntity(canAct: boolean, entityStatus?: string): boolean {
+  if (!canAct) return false;
+  const status = (entityStatus || "").toLowerCase();
+  if (!status || status === "active" || status === "live" || status === "connected") return true;
+  return false;
 }
 
 export function DepartmentWorkbench({
@@ -99,11 +123,19 @@ export function DepartmentWorkbench({
           fields: Object.keys(row)
             .slice(0, 2)
             .map((k) => ({ label: k.replace(/_/g, " "), value: row[k] })),
+          actions: canActOnEntity(canAct, row.status)
+            ? [
+                {
+                  label: "Open",
+                  onClick: () => navigate(`/work/entity/${row.id}`),
+                },
+              ]
+            : [],
         });
       }
     }
     return cards;
-  }, [batchData, entityTypes]);
+  }, [batchData, entityTypes, canAct, navigate]);
 
   const handleApprove = useCallback(
     async (id: string) => {
