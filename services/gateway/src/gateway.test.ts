@@ -222,35 +222,20 @@ describe("Gateway", () => {
       expect(res.headers.get("Access-Control-Allow-Credentials")).toBe("true");
     });
 
-    it("resolves a Secrets Store NANGO_SECRET_KEY binding before calling Nango", async () => {
-      // Regression: deployed workers bind NANGO_SECRET_KEY via the Secrets
-      // Store ({ get() }), not as a string. The catalog path interpolated the
-      // binding object directly, sending "Bearer [object Object]" — Nango
-      // 401'd, providers came back empty, and production served the
-      // 3-connector AI-only fallback instead of the full catalog.
+    it("serves the canonical connector catalog without calling Nango", async () => {
+      // The catalog is composed from @integratewise/connectors — the canonical
+      // 65+ connector list — not Nango's provider API. Even with a Secrets
+      // Store NANGO_SECRET_KEY binding present, the catalog path must not
+      // depend on Nango (whose outages/401s previously degraded production to
+      // a 3-connector AI-only fallback).
       const db = { prepare: vi.fn(() => ({ bind: () => ({ first: async () => null }) })) } as any;
       const env = createMockEnv({
         DB: db,
         NANGO_SECRET_KEY: { get: async () => "store-secret" },
       });
-      const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            data: [
-              {
-                name: "slack",
-                display_name: "Slack",
-                categories: ["communication"],
-                auth_mode: "OAUTH2",
-              },
-            ],
-          }),
-          {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          }
-        )
-      );
+      const fetchSpy = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(new Response("{}", { status: 200 }));
       try {
         const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
           headers: { Origin: "https://integratewise.ai" },
@@ -259,13 +244,10 @@ describe("Gateway", () => {
         const res = await gateway.fetch(req, env, createMockCtx());
         const body = (await res.json()) as any;
 
-        expect(fetchSpy).toHaveBeenCalledWith(
-          "https://api.nango.dev/providers",
-          expect.objectContaining({
-            headers: expect.objectContaining({ Authorization: "Bearer store-secret" }),
-          })
-        );
-        expect(body.source).toBe("nango");
+        expect(res.status).toBe(200);
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(body.source).toBe("integratewise-connectors");
+        expect(body.connectors.length).toBeGreaterThan(3);
       } finally {
         fetchSpy.mockRestore();
       }
