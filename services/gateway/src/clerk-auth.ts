@@ -155,7 +155,7 @@ export async function verifyClerkToken(
       return null;
     }
 
-    const session = await response.json();
+    const session = await response.json() as any;
     if (session.status !== "active") {
       console.error("[Clerk Auth] Session not active:", session.status);
       return null;
@@ -176,7 +176,7 @@ export async function verifyClerkToken(
       return null;
     }
 
-    const user = await userResponse.json();
+    const user = await userResponse.json() as any;
 
     // Get organization membership
     const orgResponse = await fetch(
@@ -192,7 +192,7 @@ export async function verifyClerkToken(
     let orgRole: string | undefined;
 
     if (orgResponse.ok) {
-      const orgs = await orgResponse.json();
+      const orgs = await orgResponse.json() as any;
       if (orgs.data && orgs.data.length > 0) {
         orgId = orgs.data[0].organization.id;
         orgRole = orgs.data[0].role;
