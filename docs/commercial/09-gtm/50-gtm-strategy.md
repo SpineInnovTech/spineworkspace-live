@@ -2,60 +2,105 @@
 
 Status: CANONICAL · Commercial OS
 Owner: Founder
-Last verified: 2026-07-21
+Last aligned: 2026-07-22
+Precedence: Implements [00 Current GTM Canon](00-current-gtm-canon.md).
 
 ---
 
 ## Purpose
 
-The one-page-deep answer to "how does IntegrateWise get to market?" — motion, phases, channel architecture, and the resource allocation that makes a solo-founder GTM survivable. The annual numbers live in [77 Annual GTM Plan](../13-operations/77-annual-gtm-plan.md); this is the strategy they implement.
+This is the operating strategy for taking the Operational Capability Platform
+to market. It turns the commercial canon into a focused motion without reducing
+the category to a single department, connector, or AI surface.
 
-**Target audience:** Founder (operating), investors (diligence), first GTM hires (context).
+## 1. The motion
+
+> **Category-led, activation-assisted, proof-gated:** establish IntegrateWise
+> as the operational capability platform; activate a bounded ecosystem around
+> a material operational problem; prove a governed outcome; expand through
+> additional Workbenches, capabilities, and connected systems.
+
+The category story creates demand. Guided activation turns demand into a safe
+first result. Proof—not a logo, a connector count, or a launch date—earns the
+right to repeat and expand.
+
+Customer Success with HubSpot can be one early proof motion. The same is true
+for Sales, Operations, Finance, or another operational Workbench where the
+supported capability and evidence path are stronger. None is described as the
+company's sole wedge in public positioning.
+
+## 2. Market map
+
+| Audience                                    | Commercial question                                                                | Entry proof                                               |
+| ------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Executive sponsor                           | Can we make AI, teams, and systems a governed operating capability?                | Platform map, control boundary, and cross-system outcome. |
+| Operational leader                          | Can this role act with the right context rather than reconstructing it?            | Role-relevant Workbench and an approved workflow.         |
+| IT, security, and governance                | Can we enable it without weakening identity, policy, approvals, tenancy, or audit? | Architecture, governance path, and receipt.               |
+| Developer, architect, and ecosystem partner | Can we discover and extend supported capability safely?                            | SDK/API/MCP quickstart and a supported integration path.  |
+
+The first evaluation must have a sponsor, a work owner, and a technical/control
+owner. If one is missing, the motion is education or discovery—not an
+activation commitment.
+
+## 3. Activation and proof playbook
+
+| Step     | Decision                                                                        | Evidence before advancing                                                            |
+| -------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Qualify  | Is there a material cross-system operational problem and accountable champions? | Current process, expected outcome, affected systems, authority, and success measure. |
+| Bound    | Which supported systems, capability, Workbench, and policy scope will be used?  | Written scope, security/identity path, and no unsupported product promise.           |
+| Activate | Can the organization reach useful context and an available governed capability? | Working connection/onboarding path and an active user/work owner.                    |
+| Prove    | Does the platform complete an approved, auditable outcome?                      | Evidence → proposal → approval → execution → receipt, plus a documented result.      |
+| Expand   | Where does the next outcome compound value?                                     | A named next Workbench, capability, team, or system with a sponsor and rationale.    |
+
+The selling unit is not a generic demo. It is a credible path from a real
+operational problem to the first governed outcome in the customer's connected
+ecosystem.
+
+## 4. Channel architecture
+
+| Channel                           | Role now                                                                                                                          | Measure                                                                             |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Platform website and product tour | Explain the category and route each visitor to Platform, Workbenches, Capabilities, Ecosystem, Developers, Resources, or Pricing. | Qualified route completion and high-intent activation requests.                     |
+| Founder and operator content      | Teach operational continuity and governed intelligence with concrete operating stories.                                           | Qualified conversations, audience fit, and message restatement.                     |
+| Guided activation                 | Convert evaluation into a bounded proof without compromising governance or technical safety.                                      | Time to first governed outcome and proof completion quality.                        |
+| Developer and MCP ecosystem       | Build technical trust and enable supported extension.                                                                             | Documentation activation, public SDK use, and supported integration completions.    |
+| Customer/design-partner proof     | Turn permissioned results into credible proof for the next buyer.                                                                 | Attributable evidence and approved case material.                                   |
+| Partners and marketplaces         | Extend distribution only after support, ownership, and product scope are ready.                                                   | Qualified, supportable opportunity—not listing count.                               |
+| Paid acquisition                  | Deferred.                                                                                                                         | Reconsider only when activation, conversion, and retention economics are evidenced. |
+
+## 5. Phases and gates
+
+| Phase      | Objective                                                                                    | Exit evidence                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Foundation | Align product scope, story, website, developer path, claims, and release readiness.          | The technical go-live gates pass; the public story maps to live/releasable capabilities.     |
+| Prove      | Validate the activation-to-outcome path across more than one applicable operational pattern. | Permissioned outcomes, current evidence, and a repeatable activation checklist.              |
+| Launch     | Make the category visible with proof-backed platform and ecosystem assets.                   | The launch gate in [51](51-launch-strategy.md) passes.                                       |
+| Repeat     | Make discovery → activation → first outcome → expansion reliable.                            | Consistent buyer/champion pattern, delivery capacity, and conversion/retention evidence.     |
+| Expand     | Invest in partners, marketplaces, and scalable acquisition.                                  | Supportable partner motion and channel economics; no unresolved governance or release risks. |
+
+## 6. Founder operating rhythm and scorecard
+
+During Foundation and Prove, founder GTM time should favor direct learning over
+volume: customer/operator discovery and guided activations; the category and
+proof content that explains those learnings; technical/security conversations;
+and one weekly evidence/claims review. The exact time split follows active
+pipeline and release readiness, not a fixed Customer Success quota.
+
+Review these weekly:
+
+- Qualified evaluations by executive, operator, technical, and developer lane.
+- Time from activation to first approved governed outcome.
+- Active Workbenches, capabilities, and supported connected systems per
+  activated organization.
+- Approval-to-receipt completion, support load, and governance/security gaps.
+- Proof inventory, permissions, and public-claim freshness.
+- Conversion and expansion signals only after the corresponding evidence is
+  mature enough to interpret.
+
+No launch, paid program, or broad partner commitment overrides a failing
+technical, security, tenancy, or governance gate.
 
 ---
 
-## 1. The Motion (one sentence)
-
-> **Founder-led, content-fed, proof-gated:** the founder sells directly into the CS wedge of B2B SaaS companies, fed by founder-led category content, with every deal passing through a 30-day proof-of-value on the customer's real stack — then expansion does the growing.
-
-Why this motion (and not PLG-first or sales-team-first): the product's value is *organizational* (shared truth, governed collaboration) — it demos brilliantly but self-serves shallowly pre-activation, so pure PLG under-converts; and pre-repeatability, hired sellers burn cash learning what only the founder can currently articulate ([36 §4](../07-sales/36-sales-methodology.md) defines the repeatability tests). Starter/Growth self-serve exists as a *side door and future engine*, not the current strategy.
-
-## 2. The Phases
-
-| Phase | Period | Goal | Exit criteria |
-| --- | --- | --- | --- |
-| **P0 Prove** | Now → Q4 2026 | The Strategic Build Plan's moment: real users, real data, lighter days. 8 design partners → 4 paying | 4 paying · activation ≥ 70% pattern · 1 documented catch/account · repeatable demo→POV→close |
-| **P1 Repeat** | Q1–Q3 2027 | Same motion, held steady: 25 customers, the playbooks proven by someone other than their author | 25 customers · S1→Won ≥ 20% · POV win ≥ 60% · 2 named case studies · AE #1 hired against the repeatability tests |
-| **P2 Compound** | Q4 2027 → | Expansion engine + channel seeding + launch amplification | NRR ≥ 120% cohort evidence · partner-sourced ≥ 15% pipeline · Series A metrics ([68](../12-corporate/68-fundraising-story.md)) |
-
-**Phase discipline:** no P2 spend (partner programs, paid acquisition, second market) while P0/P1 exit criteria are open. The [SWOT's W5](../02-category-market/10-swot-analysis.md) — breadth temptation — is the standing risk; this table is its control.
-
-## 3. Channel Architecture (build → borrow → buy, in that order)
-
-| Channel | Role | Investment now |
-| --- | --- | --- |
-| **Founder-led content** ([57](../11-marketing/57-founder-led-marketing.md)) | Primary demand: the category narrative from the person who lived it | 4 hrs/week, non-negotiable |
-| **Direct founder sales** ([37](../07-sales/37-sales-playbook.md)) | Primary conversion | 60% of founder GTM time |
-| **Community & newsletter** ([60](../11-marketing/60-newsletter-strategy.md), [62](../11-marketing/62-community-strategy.md)) | Nurture: the demoted-AI audience warms slowly; keep them close | Systemized, low-touch |
-| **Marketplaces** ([49](49-marketplace-strategy.md)) | Credibility + intent capture | Listing prep only |
-| **Partners** ([48](48-partner-strategy.md)) | Phase-2 amplifier; MuleSoft ecosystem seeded now | ≤ 10% time |
-| **Events** ([63](../11-marketing/63-events-strategy.md)) | Precision strikes (Dreamforce, CS meetups), never booth theater | 2–3/year |
-| **Paid acquisition** | **Not now.** Revisit at P2 with LTV evidence | $0 |
-
-## 4. The Wedge Logic (why CS, why HubSpot, why this order — canonized from the Strategic Build Plan)
-
-CS teams feel the fragmentation pain **most measurably** (3 hrs/day, churn surprises with dollar signs) · CRM data is the **richest first hydration** (accounts, contacts, deals) · HubSpot's APIs and OAuth are the **fastest path to a real morning** · CSM workflows produce **provable, narratable outcomes** (QBR prep, catches) that convert into case studies and expansion pull. Sales/RevOps expansion inherits everything ([46 V3](../08-customer-success/46-expansion-strategy.md)). India/UAE volume markets: designed, priced ([30 §2](../05-value-pricing/30-pricing-strategy.md)), and **deferred** behind explicit gates ([78](../13-operations/78-international-expansion.md)).
-
-## 5. GTM Resource Reality (solo founder + future hires)
-
-**Founder week (GTM half, ~25 hrs):** selling 15 (calls, POVs, proposals) · content 4 (one essay + LinkedIn dailies batched) · CS 4 (design-partner cadences — also product discovery) · ops 2 (CRM hygiene, metrics Friday ritual).
-
-**Hiring order (each gated, [77](../13-operations/77-annual-gtm-plan.md) budgets):** 1) founding AE (P1 exit) · 2) CS #1 (at 15 customers — before CS quality dilutes) · 3) content/PMM (when founder-content demand exceeds 4 hrs sustainably) · 4) SE (when technical-eval volume warrants). Marketing leadership waits for Series A.
-
-**The math this must produce ([06 §2 SOM](../02-category-market/06-market-analysis.md)):** ~500 engaged accounts → 40 customers by end-2027 at ~$22K blended ACV ≈ $0.9M ARR, NRR compounding thereafter — consistent with FINANCIAL_MODEL trajectory, honest about the per-seat re-basing.
-
-**KPIs:** phase exit-criteria attainment (the only GTM scoreboard that matters) · pipeline coverage ≥ 3x each quarter · CAC by channel (founder-led target < $1K blended) · founder-time allocation audit monthly (the plan above vs. reality).
-
----
-
-**Related:** [77 Annual GTM Plan](../13-operations/77-annual-gtm-plan.md) · [51 Launch](51-launch-strategy.md) · [36 Methodology](../07-sales/36-sales-methodology.md) · [57 Founder-led Marketing](../11-marketing/57-founder-led-marketing.md) · [10 SWOT](../02-category-market/10-swot-analysis.md)
+**Related:** [00 Current GTM Canon](00-current-gtm-canon.md) · [51 Launch
+Strategy](51-launch-strategy.md) · [Go-Live and GTM Plan](../../operations/GO_LIVE_AND_GTM_PLAN.md)

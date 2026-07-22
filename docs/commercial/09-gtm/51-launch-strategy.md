@@ -2,78 +2,109 @@
 
 Status: CANONICAL · Commercial OS
 Owner: Founder
-Last verified: 2026-07-21
+Last aligned: 2026-07-22
+Precedence: Implements [00 Current GTM Canon](00-current-gtm-canon.md) and the
+operational [Go-Live and GTM Plan](../../operations/GO_LIVE_AND_GTM_PLAN.md).
 
 ---
 
 ## Purpose
 
-The public launch: what it must accomplish, what must be true first, the launch architecture, and the two-week run-of-show. A launch is a claim staked in public — we stake it once, with proof behind it.
+The public launch introduces IntegrateWise as **The Operational Capability
+Platform for the AI Era**. It must make the platform, its twelve Workbenches,
+the connected ecosystem, developer access, governance, and continuity legible
+as one product story.
 
-**Target audience:** Founder; PMM hat ([20 §3](../04-product-marketing/20-product-marketing-guide.md) tiering: this is the T1 narrative launch).
+Launch is not permission to claim unsupported coverage. It is a proof-backed
+statement that the public platform experience is available, safe to evaluate,
+and honest about its current scope.
+
+## 1. Launch thesis
+
+> **AI knows language. IntegrateWise gives it governed operational context,
+> capabilities, and continuity across the systems where the organization works.**
+
+The launch narrative follows this sequence:
+
+1. Teams, AI surfaces, applications, and data are fragmented.
+2. IntegrateWise connects them through a governed capability fabric.
+3. The Adaptive Spine preserves context and continuity; role-specific
+   Workbenches put the right capabilities into the flow of work.
+4. Governance keeps people in control: the Twin prepares and proposes;
+   consequential actions require approval and produce a receipt.
+
+Do not frame launch as a Customer Success product release, a HubSpot listing,
+or a generic AI-workspace announcement. Those can be launch proof or
+distribution paths, not the narrative itself.
+
+## 2. Public launch gate
+
+All conditions below need dated evidence before a launch date is set.
+
+- [ ] The technical production gate in the Go-Live plan is green; no unresolved
+      warning, test/prod-isolation, tenancy, security, or governance exception
+      is hidden by the launch.
+- [ ] The public Platform, Workbenches, Capabilities, Ecosystem, Developers,
+      Resources, and Pricing/activation surfaces reflect current product scope.
+- [ ] A product tour and fallback recording show an actual supported path from
+      context through a governed capability to a human-approved receipt.
+- [ ] The current platform story is demonstrated with real product UI and
+      verified product behavior, not visual concepts presented as implemented
+      product screens.
+- [ ] At least two permissioned proof cases cover meaningful operational work;
+      they may use different Workbenches or ecosystem paths and must state
+      limitations as well as outcomes.
+- [ ] Developer documentation and public contracts accurately state package,
+      Gateway, API, webhook, and capability boundaries.
+- [ ] Security, identity, approval, tenancy, audit, support, incident, and
+      rollback material is current for the scope being offered.
+- [ ] Every public quantitative claim, connector count, named provider,
+      customer logo, certification, and "one authentication" claim has a
+      current evidence record—or is removed or explicitly marked roadmap.
+
+## 3. Launch architecture
+
+| Moment      | Story                                                                                              | Essential artifact                                                                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| D−21 to D−7 | Define the category and the operating problem: fragmented systems and AI without business context. | Platform page, category narrative, claims register, technical readiness review.                                                                 |
+| D−14 to D−1 | Prove the product architecture through real UI, a role journey, and a governed action.             | Product tour, Workbench demo, governance/receipt demonstration, developer quickstart.                                                           |
+| D-day       | Introduce the connected platform and route each audience to its proof surface.                     | Launch post, platform overview, ecosystem/developer paths, current pricing or guided activation, live support/incident coverage.                |
+| D+1 to D+14 | Deepen proof one surface at a time.                                                                | Workbench stories, capability stories, ecosystem/integration story, developer walkthrough, governance/continuity proof, approved case material. |
+
+The homepage may use the approved platform or "Your Last Auth" campaign line.
+The latter is conditional: it must not imply universal credential access,
+connector coverage, or readiness beyond the verified authentication path.
+
+## 4. Day-of runbook
+
+| Window                     | Action                                                                                                                                 | Owner                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Before public availability | Confirm production release, status route, support coverage, claims, and the live URLs.                                                 | Founder + Platform + Product Marketing |
+| Launch                     | Publish the category announcement and platform tour; route executive, operator, technical, and developer audiences to the right proof. | Founder + Product Marketing            |
+| During launch              | Run rapid triage for product health, support, security questions, and claim corrections.                                               | Platform + Founder                     |
+| D+1 to D+5                 | Publish one proof asset per day: a Workbench, a capability, an ecosystem path, developer access, governance, or continuity.            | Product Marketing + Product            |
+| D+7 to D+14                | Publish only permissioned proof and complete the launch-quality retro.                                                                 | Founder + accountable owners           |
+
+## 5. Measures and launch risks
+
+Measure audience quality before volume: qualified platform evaluations by
+audience; activation requests; product-tour completion; time to first governed
+outcome; developer-doc activation; support response; proof conversion; and
+claim corrections required after launch.
+
+| Risk                                             | Mitigation                                                                                                                 |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| "Another AI assistant" interpretation            | Lead with the capability fabric, operational ecosystem, Workbenches, and the approval boundary; use real product evidence. |
+| "Another integration tool" interpretation        | Show connected capabilities, governed intent, continuity, and role-specific work—not connector count alone.                |
+| Visual concept overpromises the live product     | Mark concept vs. shipping evidence internally; publish only verified UI, functionality, logos, counts, and certifications. |
+| Launch traffic exposes a fragile activation path | Rehearse the supported route, use a waitlist or guided route where appropriate, and keep support/rollback owners explicit. |
+| Security or governance concern                   | Show the current scope, controls, approval boundary, audit path, and documented limitations; never paper over a gap.       |
+
+The post-launch outcome is a better activation and proof motion, not a vanity
+traffic spike. If a product, security, tenancy, or governance gate regresses,
+pause promotion and communicate only the verified state.
 
 ---
 
-## 1. Launch Thesis
-
-We do not launch a product; we launch a **category with a product as its proof**. The launch's one job: make "Workspace for Human and AI Collaborative Work" a phrase the market has now heard, attached to a founder story it remembers, and a demo it can verify. Signups are the byproduct; the category claim is the asset.
-
-**Timing gate (all must be true — target window: Q4 2026, after P0 exit criteria [50 §2](50-gtm-strategy.md)):**
-
-- [ ] 4+ paying customers with activation ≥ 70%
-- [ ] 2+ design partners with quotable, numbered outcomes (named or "design partner" attributed)
-- [ ] The end-to-end flow solid for self-serve Starter/Growth (launch traffic must land on a working product)
-- [ ] Demo environment + backup recording current ([39 §5](../07-sales/39-demo-guide.md))
-- [ ] Security packet public-ready ([42](../07-sales/42-security-faq.md))
-- [ ] Website live per [53 Website Copy](../10-website/53-website-copy.md); HubSpot marketplace listing live ([49](49-marketplace-strategy.md))
-
-Launching before the gate = launching a promise. Launching after = launching evidence. We do the second.
-
-## 2. Launch Architecture (three layers, one week apart)
-
-**Layer 1 — The Manifesto (D−7):** the category essay, founder-bylined: the four-act narrative ([04](../01-foundation/04-long-term-narrative.md)) compressed to 1,500 words, ending in the category definition and rubric ([05 §3](../02-category-market/05-category-definition.md)). Published on the site ([54 category page](../10-website/54-landing-pages.md)), syndicated on LinkedIn ([59](../11-marketing/59-linkedin-strategy.md)), sent to the newsletter list ([60](../11-marketing/60-newsletter-strategy.md)). The manifesto primes the vocabulary so launch-day coverage uses our words.
-
-**Layer 2 — The Product (D-day):** "IntegrateWise is generally available." Assets: launch post (the Day narrative [19 §2](../04-product-marketing/19-product-narrative.md) with real screenshots) · 3-minute product film following Maya's morning (the launch-film spine: AUTHORIZE → CONNECT → RETAIN → CONTINUE → ACT → REMEMBER, canon) · design-partner proof quotes · pricing public ([30](../05-value-pricing/30-pricing-strategy.md)) · Product Hunt + Hacker News (founder-answered comments all day — the comment thread *is* the launch event) · press outreach per [65 Press Kit](../12-corporate/65-press-kit.md).
-
-**Layer 3 — The Proof (D+7):** the first named case study ([64](../12-corporate/64-case-study-templates.md)) + "what we learned from 8 design partners" essay — honest numbers, including what didn't work (the honesty *is* the differentiation; it also pre-empts the "too good to be true" reflex the demoted-AI audience carries).
-
-## 3. Run of Show (D-day)
-
-| Time (ET) | Action |
-| --- | --- |
-| 00:01 | Product Hunt live; site hero switches to launch state |
-| 06:00 | Launch post live; newsletter sends; LinkedIn founder post #1 (the story) |
-| 08:00 | HN Show post; personal notes to the 50 warmest network contacts (pre-drafted, individually edited) |
-| 09:00–18:00 | Founder answers every comment, every channel; team-of-one war room discipline: 30-min triage cycles |
-| 12:00 | LinkedIn post #2 (the demo film) |
-| 18:00 | Metrics snapshot; thank-you post; day-1 retro notes |
-| D+1 → D+5 | One follow-up asset daily: governance deep-dive, Spine story, pricing rationale, demotion-story essay, design-partner learnings |
-
-## 4. Launch Metrics (48h / 30d)
-
-| Metric | 48h target | 30d target |
-| --- | --- | --- |
-| Unique visitors | 10,000 | 25,000 |
-| Demo requests / POV applications | 40 | 150 |
-| Starter/Growth signups | 100 | 400 |
-| Signup → activated seat | — | ≥ 25% |
-| Category-phrase pickup (coverage/posts using our words) | 5 instances | 20 instances |
-| Newsletter net adds | 500 | 1,500 |
-| Sales-qualified conversations | 10 | 40 |
-
-**Honest expectation-setting:** launch spikes decay ~90% by week 2. The plan above treats launch as a *permission event* — the moment the market grants attention — feeding the durable engines ([56 Content](../11-marketing/56-content-strategy.md), [60 Newsletter](../11-marketing/60-newsletter-strategy.md)). Post-launch, the weekly rhythm resumes as if launch never happened; that discipline is what separates a launch from a sugar high.
-
-## 5. Risk Table
-
-| Risk | Mitigation |
-| --- | --- |
-| Traffic breaks self-serve onboarding | Load-test before gate; Starter flow rehearsed; waitlist valve ready |
-| "Another AI tool" dismissal in comments | Founder answers with the refusal demo clip + governance receipts, never adjectives |
-| Giant announces adjacent language near our window | Ship anyway; the manifesto + rubric is the counter ([05 §5](../02-category-market/05-category-definition.md)); their noise is our category's distribution |
-| Demo-day incident | Backup film; status-page honesty; incident template ([65](../12-corporate/65-press-kit.md)) |
-
-**KPIs:** gate completion before date-setting (binary); 48h/30d table above; category-phrase pickup (the launch's true north); % launch signups from ICP ([33](../06-customers/33-ideal-customer-profile.md)) — volume without fit is noise.
-
----
-
-**Related:** [50 GTM](50-gtm-strategy.md) · [20 PMM Guide](../04-product-marketing/20-product-marketing-guide.md) · [53 Website Copy](../10-website/53-website-copy.md) · [65 Press Kit](../12-corporate/65-press-kit.md) · [57 Founder-led](../11-marketing/57-founder-led-marketing.md)
+**Related:** [00 Current GTM Canon](00-current-gtm-canon.md) · [50 GTM
+Strategy](50-gtm-strategy.md) · [Go-Live and GTM Plan](../../operations/GO_LIVE_AND_GTM_PLAN.md)

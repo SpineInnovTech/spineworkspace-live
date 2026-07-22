@@ -1,9 +1,15 @@
 # 18 — Terminology Guide
 
-Status: CANONICAL · Commercial OS
+Status: HISTORICAL REFERENCE · Superseded for current commercial terminology
 Owner: Product Marketing
 Last verified: 2026-07-21
 Supersedes: naming fragments across `docs/product/SALES_AND_MARKETING.md` §14 and `docs/sales/index.md` (both remain valid where not contradicted here)
+
+> **Current authority:** [00 Current GTM Canon](../09-gtm/00-current-gtm-canon.md)
+> supersedes this document's category, customer-facing product vocabulary,
+> canonical lines, and "never say" list as of 2026-07-22. The historical text
+> below is retained as an evolution record and must not be used for new
+> external-facing work until migrated.
 
 ---
 

@@ -1,8 +1,13 @@
 # 11 — Positioning
 
-Status: CANONICAL · Commercial OS
+Status: HISTORICAL REFERENCE · Superseded for current positioning
 Owner: Product Marketing
 Last verified: 2026-07-21
+
+> **Current authority:** [00 Current GTM Canon](../09-gtm/00-current-gtm-canon.md)
+> supersedes this document's category, audience, and narrative choices as of
+> 2026-07-22. Do not use this page to author new external positioning until it
+> is migrated.
 
 ---
 

@@ -1,8 +1,14 @@
 # 05 — Category Definition
 
-Status: CANONICAL · Commercial OS
+Status: HISTORICAL REFERENCE · Superseded for current category definition
 Owner: Founder + Product Marketing
 Last verified: 2026-07-21
+
+> **Current authority:** [00 Current GTM Canon](../09-gtm/00-current-gtm-canon.md)
+> supersedes this document's category name, definition, requirements, and
+> category-creation plan as of 2026-07-22. The historical text below is
+> retained as an evolution record and must not be used for new external-facing
+> work until migrated.
 
 ---
 
