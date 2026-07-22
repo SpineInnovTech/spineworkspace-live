@@ -24,6 +24,8 @@
     "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh",
     "release:check": "bash scripts/release/validate-platform-deployment.sh",
     "release:package": "bash scripts/release/package-platform.sh",
+    "release:packages:check": "bash scripts/release/publish-public-packages.sh",
+    "release:packages:publish": "bash scripts/release/publish-public-packages.sh --publish",
     "release:deploy": "bash scripts/release/deploy-platform.sh",
     "release:verify": "STRICT=1 bash scripts/verify-deployment.sh",
     "deploy:test": "pnpm run release:deploy -- --environment test --service core",

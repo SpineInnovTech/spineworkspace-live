@@ -1,25 +1,43 @@
 {
   "name": "@integratewise/sdk",
   "version": "1.0.0",
-  "description": "IntegrateWise Platform SDK — Unified client for accounts, capabilities, memory, and proposals",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "description": "Governed client for the IntegrateWise Workbench capability API",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./accounts": "./src/accounts.ts",
-    "./capability": "./src/capability.ts",
-    "./memory": "./src/memory.ts",
-    "./proposals": "./src/proposals.ts",
-    "./types": "./src/types.ts",
-    "./contracts": "./src/contracts.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./contracts": {
+      "types": "./dist/contracts.d.ts",
+      "import": "./dist/contracts.js",
+      "require": "./dist/contracts.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
+    "build": "tsup src/index.ts src/contracts.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
+    "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {
-    "@integratewise/types": "workspace:*"
-  },
   "devDependencies": {
-    "typescript": "^5.5.0"
+    "tsup": "^8.5.1",
+    "typescript": "^5.5.0",
+    "vitest": "^4.1.9"
   }
 }
