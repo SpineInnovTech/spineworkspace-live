@@ -38,7 +38,7 @@ Canonical package surface for external developers, AI agents, and partner apps.
 
 ## Connector Ecosystem
 
-```
+```text
 Public Developer Surface
 ┌──────────────────────────────────────────────────┐
 │ @integratewise/connectors                        │
@@ -196,6 +196,6 @@ Slack Connector         2.7.1
 | `packages/projection-engine` | `@integratewise/projections` (public DTOs/client) |
 | `packages/webhooks` | `@integratewise/events` |
 | `packages/core` | `@integratewise/capabilities` |
-| `packages/gateway-sdk` | Absorb into `@integratewise/sdk` and `@integratewise/platform-api` |
+| `packages/gateway-sdk` | `@integratewise/platform-api` |
 | `packages/types/src/spine-schema-provider.ts` | `@integratewise/spine-schema-provider` |
 | `packages/projection-engine` | Keep private; engine stays internal |
