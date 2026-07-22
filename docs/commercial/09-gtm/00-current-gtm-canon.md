@@ -79,6 +79,44 @@ approval sequence remain authoritative in the Architecture Lock.
 | Developers                | APIs, SDKs, webhooks, and capability extension points for builders.                                           |
 | Governance and Continuity | Why consequential action remains under human control and why context survives across time, people, and tools. |
 
+### Experience-led proof
+
+The category must be proven through a legible operating experience, not only a
+brand diagram. The supplied product references establish this activation story:
+
+1. **Set the workspace context.** Capture organization, role, goals, and
+   access configuration so the Workbench can be composed for real work.
+2. **Connect and scope systems.** Use Integration Manager to establish a
+   supported connection, disclose the selected data scope, and test it before
+   activation.
+3. **Make the data path visible.** Show connected data moving through the
+   governed pipeline into the Adaptive Spine, with health, quality, and status
+   explained at the appropriate technical depth.
+4. **Open the role-appropriate Workbench.** Show a single operational surface
+   with current context, material work, and available capabilities for that
+   role—not a generic dashboard or chat-first product.
+5. **Make human control obvious.** Show the four controls—Store in Spine, Ask
+   Your Twin, Assign Your Twin, and Approve Twin’s Action—and show a receipt
+   after an approved action.
+
+This sequence turns the category into a credible activation story: connected
+systems produce governed context; governed context makes the Workbench useful;
+the user remains in control of consequential work.
+
+### Visual and language reconciliation
+
+The visual references are an experience and information-architecture source,
+not a blanket claim set. Use the following reconciliation when turning them
+into launch pages, product tours, or UI work:
+
+| Preserve as proof                                                                                                                                        | Reconcile before publication                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Integration Manager, Activation Hub, Configuration Manager, connection health, pipeline visibility, Workbench composition, governance, and auditability. | **IntegrateWise** is the product name; do not revive “IW-Continuity-Bridge” as an external product name.                                                                                                         |
+| Connected-system graph and connector marketplace as a way to make the ecosystem tangible.                                                                | Customer Success examples are one Workbench proof path, never the product’s sole audience or category.                                                                                                           |
+| The activation progression from workspace context through connection, governed data, and a ready Workbench.                                              | The Twin is silent by default and a capability of the Workbench—not a persistent sidebar/panel destination. Hermes remains a governed execution concern, not a customer-facing AI-surface label.                 |
+| The Four Buttons and an approval-visible Workbench.                                                                                                      | “One click,” “total continuity,” “zero downtime,” “automated handoffs,” connector counts, logos, certifications, and provider coverage require current evidence. Never imply autonomous consequential execution. |
+| Configuration, connection, pipeline, and governance status as operational proof.                                                                         | Internal terms such as “creamy load” and engineering-layer labels do not belong in customer-facing copy.                                                                                                         |
+
 ## 3. Audience and buying motion
 
 The category is broad; the first motions must still be narrow enough to prove.
