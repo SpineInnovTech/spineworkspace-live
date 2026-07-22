@@ -133,10 +133,6 @@ binding = "KNOWLEDGE_QUEUE"
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
-[[env.test.secrets_store_secrets]]
-
-[[env.test.secrets_store_secrets]]
-
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
@@ -171,16 +167,9 @@ TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"
 CLIENT_ID = "mcp-connector-test"
 
-[[env.test.secrets_store_secrets]]
-
-[[env.test.secrets_store_secrets]]
-
 [env.prod]
 name = "mcp-connector-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-
-[aliases]
-production = "prod"
 
 [[env.prod.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"

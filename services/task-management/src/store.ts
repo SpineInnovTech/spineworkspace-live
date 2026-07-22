@@ -206,6 +206,8 @@ export class TaskStore {
       ["capability", "capability"],
       ["governance_policy", "governancePolicy"],
       ["timeout_seconds", "timeoutSeconds"],
+      ["enabled", "enabled"],
+      ["status", "status"],
     ];
 
     for (const [col, key] of fields) {
@@ -339,6 +341,13 @@ export class TaskStore {
       .bind(now, id)
       .run();
     return this.get(id);
+  }
+
+  async setDeadLetterReason(id: string, reason: string): Promise<void> {
+    await this.db
+      .prepare("UPDATE scheduled_tasks SET dead_letter_reason = ?, updated_at = ? WHERE id = ?")
+      .bind(reason, new Date().toISOString(), id)
+      .run();
   }
 
   // ── Execution log ─────────────────────────────────────────────────────────

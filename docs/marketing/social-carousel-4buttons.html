@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IntegrateWise — 4 Buttons Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: #e0d9c8;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 24px;
+    padding: 40px;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+  .slide {
+    width: 360px; /* Preview scale — actual: 1080px */
+    aspect-ratio: 1080 / 1350;
+    border-radius: 8px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 40px 32px;
+    text-align: center;
+  }
+  /* Gold top accent on every slide */
+  .slide::after {
+    content:''; position:absolute; top:0; left:0; right:0;
+    height:3px; background: linear-gradient(90deg, transparent, #b8943f, transparent);
+  }
+
+  .slide-dark {
+    background: linear-gradient(170deg, #1a3a2a 0%, #0e1410 100%);
+    color: #f4f0e8;
+  }
+  .slide-paper {
+    background: #f4f0e8;
+    color: #0c0c0c;
+    border: 1px solid #d8d0c0;
+  }
+
+  .slide-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    color: rgba(184,148,63,0.6);
+    letter-spacing: 2px;
+    position: absolute; top: 20px; right: 24px;
+  }
+
+  .slide .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .slide-dark .eyebrow { color: rgba(244,240,232,0.35); }
+  .slide-paper .eyebrow { color: #5a5550; }
+
+  .slide .display {
+    font-family: 'Bebas Neue', sans-serif;
+    line-height: 1.1; letter-spacing: 2px;
+  }
+  .slide .serif {
+    font-family: 'DM Serif Display', serif;
+    line-height: 1.25;
+  }
+  .slide .body {
+    font-family: 'Instrument Sans', sans-serif;
+    line-height: 1.6;
+  }
+  .slide .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .gold-rule { width:36px; height:2px; background:#b8943f; margin:20px auto 0; }
+  .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight:500;
+    color: #d4ac5a; letter-spacing: 3px;
+    margin-top: 14px;
+  }
+
+  .btn-row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px 0; }
+  .btn {
+    padding: 8px 16px; border-radius: 6px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 12px; font-weight: 600;
+  }
+  .btn-gold { background:rgba(184,148,63,0.12); color:#b8943f; border:1px solid rgba(184,148,63,0.25); }
+  .btn-forest { background:rgba(26,58,42,0.08); color:#2d5a3d; border:1px solid rgba(26,58,42,0.15); }
+
+  .icon-circle {
+    width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 16px; font-size:24px;
+  }
+  .slide-dark .icon-circle { background:rgba(184,148,63,0.1); border:1px solid rgba(184,148,63,0.2); }
+  .slide-paper .icon-circle { background:rgba(26,58,42,0.06); border:1px solid rgba(26,58,42,0.12); }
+
+  .feature-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight:500;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .slide-dark .feature-label { color: #b8943f; }
+  .slide-paper .feature-label { color: #2d5a3d; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Cover -->
+<div class="slide slide-dark">
+  <span class="slide-number">1 / 6</span>
+  <div class="btn-row">
+    <span class="btn btn-gold">Store</span>
+    <span class="btn btn-gold">Ask</span>
+    <span class="btn btn-gold">Assign</span>
+    <span class="btn btn-gold">Approve</span>
+  </div>
+  <div class="display" style="font-size:32px; color:#f4f0e8; margin:20px 0 8px;">4 BUTTONS<br>THAT REPLACE<br>5 APPS</div>
+  <div class="body" style="font-size:13px; color:rgba(244,240,232,0.5);">How IntegrateWise simplifies your workday</div>
+  <div class="gold-rule"></div>
+  <div class="logo">INTEGRATEWISE</div>
+</div>
+
+<!-- SLIDE 2: Store in Spine -->
+<div class="slide slide-paper">
+  <span class="slide-number" style="color:#c4baa8;">2 / 6</span>
+  <div class="icon-circle">&#x1f4e6;</div>
+  <div class="feature-label">Store in Spine</div>
+  <div class="serif" style="font-size:24px; color:#1a3a2a; margin:8px 0;">Keep information as<br>governed truth</div>
+  <div class="body" style="font-size:14px; color:#5a5550; margin-top:12px; max-width:280px;">No more copy-pasting between CRM, docs, and spreadsheets. Store it once. Reference it everywhere.</div>
+  <div class="gold-rule"></div>
+  <div class="logo" style="color:#2d5a3d;">INTEGRATEWISE</div>
+</div>
+
+<!-- SLIDE 3: Ask Your Twin -->
+<div class="slide slide-dark">
+  <span class="slide-number">3 / 6</span>
+  <div class="icon-circle">&#x1f4ac;</div>
+  <div class="feature-label">Ask Your Twin</div>
+  <div class="serif" style="font-size:24px; color:#f4f0e8; margin:8px 0;">Get answers without<br>re-reading everything</div>
+  <div class="body" style="font-size:14px; color:rgba(244,240,232,0.55); margin-top:12px; max-width:280px;">"What changed on this account since last week?" One question. Full context. No tab switching.</div>
+  <div class="gold-rule"></div>
+  <div class="logo">INTEGRATEWISE</div>
+</div>
+
+<!-- SLIDE 4: Assign Your Twin -->
+<div class="slide slide-paper">
+  <span class="slide-number" style="color:#c4baa8;">4 / 6</span>
+  <div class="icon-circle">&#x1f4cb;</div>
+  <div class="feature-label">Assign Your Twin</div>
+  <div class="serif" style="font-size:24px; color:#1a3a2a; margin:8px 0;">Turn AI into real<br>preparation</div>
+  <div class="body" style="font-size:14px; color:#5a5550; margin-top:12px; max-width:280px;">Draft the follow-up. Summarize the thread. Compare the proposals. All grounded in your actual data.</div>
+  <div class="gold-rule"></div>
+  <div class="logo" style="color:#2d5a3d;">INTEGRATEWISE</div>
+</div>
+
+<!-- SLIDE 5: Approve Twin's Action -->
+<div class="slide slide-dark">
+  <span class="slide-number">5 / 6</span>
+  <div class="icon-circle">&#x2705;</div>
+  <div class="feature-label">Approve Twin's Action</div>
+  <div class="serif" style="font-size:24px; color:#f4f0e8; margin:8px 0;">Nothing happens<br>without your say</div>
+  <div class="body" style="font-size:14px; color:rgba(244,240,232,0.55); margin-top:12px; max-width:280px;">Review, edit, approve. The Twin prepares the work. You make the call. That's the contract.</div>
+  <div class="gold-rule"></div>
+  <div class="logo">INTEGRATEWISE</div>
+</div>
+
+<!-- SLIDE 6: Close -->
+<div class="slide slide-dark" style="background: linear-gradient(170deg, #1a3a2a 0%, #28332c 50%, #0e1410 100%);">
+  <span class="slide-number">6 / 6</span>
+  <div class="serif" style="font-size:20px; color:#b8943f; font-style:italic; max-width:300px;">Truth you own.<br>AI you rent.<br>Approval in between.</div>
+  <div style="width:48px; height:1px; background:rgba(184,148,63,0.4); margin:24px auto;"></div>
+  <div class="display" style="font-size:28px; color:#f4f0e8;">INTEGRATEWISE</div>
+  <div class="body" style="font-size:13px; color:rgba(244,240,232,0.4); margin-top:12px;">See your work ready for you &rarr;</div>
+</div>
+
+</body>
+</html>

@@ -98,6 +98,7 @@ next-env.d.ts
 *.zip
 *.patch
 file-mis/
+releases/
 
 # Vendored agent skills
 scripts/ai-gateway-demo/.agents/skills/
