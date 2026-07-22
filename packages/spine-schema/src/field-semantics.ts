@@ -1,10 +1,23 @@
 // packages/spine-schema/src/field-semantics.ts
 
-import type { RootConcept } from "./entities";
+import type { RootConcept } from "./entities.js";
+import type { WorkbenchId } from "./workbenches.js";
 
 export type StorageType = "text" | "number" | "boolean" | "date" | "json" | "uuid" | "enum";
 
-export type ControlType = "text" | "textarea" | "number" | "boolean" | "date" | "select" | "multiselect" | "autocomplete" | "currency" | "percent" | "email" | "phone";
+export type ControlType =
+  | "text"
+  | "textarea"
+  | "number"
+  | "boolean"
+  | "date"
+  | "select"
+  | "multiselect"
+  | "autocomplete"
+  | "currency"
+  | "percent"
+  | "email"
+  | "phone";
 
 export type DataClassification = "public" | "private" | "tenant" | "sensitive";
 export type EmbeddingScope = DataClassification;
@@ -65,16 +78,6 @@ export interface CapabilityBinding {
   requires?: string[];
   provides?: string[];
 }
-
-export type WorkbenchId =
-  | "founder"
-  | "sales"
-  | "customer_success"
-  | "marketing"
-  | "finance"
-  | "engineering"
-  | "operations"
-  | "personal";
 
 export interface FieldSemantics {
   id: string;

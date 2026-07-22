@@ -34,6 +34,12 @@ Read [`AGENTS.md`](AGENTS.md) and [`docs/architecture/ARCHITECTURE_LOCK.md`](doc
 
 The detailed release procedure is in [`docs/operations/PACKAGE_AND_DEPLOYMENT.md`](docs/operations/PACKAGE_AND_DEPLOYMENT.md).
 
+## Public package rules
+
+- The current publishable packages are `@integratewise/sdk` and `@integratewise/spine-schema`; services and implementation packages remain private deployment units.
+- Frontends use the SDK only through the Gateway's server-owned capability manifest: resolve → prepare immutable plan → explicitly approve. Never expose direct provider execution.
+- Run `pnpm release:packages:check` before publishing. `pnpm release:packages:publish` requires a clean committed worktree, npm authentication, and a new semver version; it will not overwrite an existing package version.
+
 ## Change discipline
 
 - Start with `git status --short`; preserve unrelated user changes.

@@ -34,6 +34,24 @@ The archive is placed in `releases/` and includes a `RELEASE_MANIFEST.json` with
 pnpm release:package -- --ref <commit-or-tag>
 ```
 
+## Publish public packages
+
+Only `@integratewise/sdk` and `@integratewise/spine-schema` are currently
+publishable frontend contracts. Services and implementation packages stay
+private; frontends call the Gateway through the SDK instead of importing service
+code.
+
+```bash
+# Builds, typechecks, tests, and inspects both npm tarballs.
+pnpm release:packages:check
+
+# Requires a clean worktree, npm authentication for @integratewise, and new versions.
+pnpm release:packages:publish
+```
+
+The publish command refuses to overwrite an existing npm version. Bump the
+package versions and commit them before publishing.
+
 ## Validate before deployment
 
 Validation is local and does not call Cloudflare:
