@@ -52,7 +52,7 @@ on:
         type: string
 
 concurrency:
-  group: core-worker-release-${{ inputs.environment }}
+  group: core-worker-release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -101,7 +101,7 @@ jobs:
           fi
 
   release:
-    name: ${{ inputs.dry_run == true && 'Preflight' || 'Release' }} ${{ inputs.service }} to ${{ inputs.environment }}
+    name: Release ${{ inputs.service }} to ${{ inputs.environment }}
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -138,9 +138,16 @@ jobs:
           pnpm run release:deploy -- "${args[@]}"
 
       - name: Release summary
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            mode="dry run"
+          else
+            mode="publish"
+          fi
           echo "## Core Worker Release" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Environment:** ${{ inputs.environment }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Service:** ${{ inputs.service }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Mode:** ${{ inputs.dry_run == true && 'dry run' || 'publish' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Mode:** $mode" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Sequence:** pipeline → connector → mcp-connector → connector-sync → knowledge → continuity → intelligence → workflow → l2 → gateway" >> "$GITHUB_STEP_SUMMARY"
