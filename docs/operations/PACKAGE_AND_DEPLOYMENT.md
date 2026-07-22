@@ -2,6 +2,10 @@
 
 IntegrateWise is packaged and deployed as a Cloudflare Workers platform. The separate frontend-only repositories described in historical material are not deployment targets for this repository.
 
+The cross-functional release decision, design-partner rollout, and public launch
+sequence live in [Go-Live and GTM Plan](GO_LIVE_AND_GTM_PLAN.md). This document
+remains the mechanical package and Worker deployment runbook.
+
 ## Release boundary
 
 The core Worker release profile is deliberately explicit:
