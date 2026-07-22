@@ -6,8 +6,8 @@ Method: live account inventory (Workers API) cross-referenced against every
 `wrangler.toml` in this repo (85 producible worker names, 55 distinct
 service-binding targets) and `deploy-workers.yml` (the CI deploy path).
 
-> **The production mesh is the ~15 `*-prod` workers deployed by
-> `deploy-workers.yml`.** Everything else is history: pre-consolidation
+> **The production mesh is the ~15 `*-prod` workers released through
+> `deploy-workers.yml` after test validation.** Everything else is history: pre-consolidation
 > names, dead `-staging` twins from January, abandoned experiments, and
 > personal projects. This sprawl is also why Workers Builds keeps hitting
 > the account build-capacity ceiling.
@@ -102,8 +102,8 @@ Notes:
 
 ## Also: disconnect Workers Builds git integration (12 workers)
 
-`deploy-workers.yml` (GitHub Actions) is the working deploy path — its runs on
-`main` succeed and shipped the recent gateway fixes. The Cloudflare git
+`deploy-workers.yml` (GitHub Actions) is the working deploy path — it is an
+explicit, test-first core release rather than an automatic main-branch push. The Cloudflare git
 integration on `gateway-prod`-family workers duplicates it, double-deploys on
 main, and fails on every PR branch (capacity ceiling), spamming PRs with
 ❌ check runs. Per worker in the dashboard: **Settings → Build → disconnect

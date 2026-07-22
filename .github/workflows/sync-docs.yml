@@ -1,11 +1,9 @@
 name: Sync Internal Docs to VitePress Site
 
+# Manual until the docs repository has an explicitly confirmed ownership and
+# credential model under the IntegrateWise organization.
+
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docs/**"
-      - "scripts/sync-docs.sh"
   workflow_dispatch:
     inputs:
       force:
@@ -22,6 +20,15 @@ jobs:
     steps:
       - name: Checkout live repo
         uses: actions/checkout@v4
+
+      - name: Check documentation sync authorization
+        env:
+          DOCS_REPO_TOKEN: ${{ secrets.DOCS_REPO_TOKEN }}
+        run: |
+          if [ -z "$DOCS_REPO_TOKEN" ]; then
+            echo "::error::Set DOCS_REPO_TOKEN only after the documentation repository ownership and access model are confirmed."
+            exit 1
+          fi
 
       - name: Checkout docs repo
         uses: actions/checkout@v4

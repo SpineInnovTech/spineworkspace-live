@@ -83,6 +83,12 @@ To validate Wrangler builds without publishing a Worker:
 pnpm release:deploy -- --environment test --service core --dry-run
 ```
 
+For a shared release, use the **Release Core Workers** GitHub Action instead
+of a direct Worker deployment. It accepts only the locked core profile or one
+named core Worker, defaults to a dry run, and invokes this same canonical
+release script. Worker source changes and package changes do not publish
+Workers automatically.
+
 ## Deploy to production
 
 Production uses the canonical `prod` environment. A non-dry deployment requires all of the following:
@@ -90,6 +96,8 @@ Production uses the canonical `prod` environment. A non-dry deployment requires 
 - `--confirm-production`
 - `CLOUDFLARE_API_TOKEN`
 - CI, or `ALLOW_LOCAL_PROD_DEPLOY=true` after explicit approval
+- a recorded successful test-release run or change record when using the
+  shared GitHub Action
 
 ```bash
 pnpm release:deploy -- --environment prod --service core --confirm-production
