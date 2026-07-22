@@ -6,6 +6,7 @@
  *
  * Capabilities exposed: tasks.*
  *   tasks.create           — Create a new scheduled task
+ *   tasks.schedule         — Set schedule on an existing task
  *   tasks.watch            — Register an event-based watch task
  *   tasks.get              — Get task by ID
  *   tasks.list             — List tasks with filters
@@ -13,7 +14,8 @@
  *   tasks.delete           — Delete a task
  *   tasks.pause            — Pause a running/enabled task
  *   tasks.resume           — Resume a paused task
- *   tasks.runNow           — Trigger immediate execution
+ *   tasks.run              — Trigger immediate execution
+ *   tasks.runNow           — Trigger immediate execution (alias for tasks.run)
  *   tasks.history          — Get execution history for a task
  *   tasks.createFromTemplate — Create a task from a predefined template
  *   tasks.listTemplates    — List available task templates

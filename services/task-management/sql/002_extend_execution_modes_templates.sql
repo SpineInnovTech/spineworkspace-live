@@ -31,7 +31,7 @@ ALTER TABLE scheduled_tasks ADD COLUMN template_id TEXT;
 CREATE TABLE IF NOT EXISTS task_templates (
     id              TEXT PRIMARY KEY,                 -- Template identifier (e.g. "daily-workspace-brief")
     name            TEXT NOT NULL,                    -- Human-readable template name
-    category        TEXT NOT NULL,                    -- 'personal' | 'workspace' | 'customer-success' | 'revenue-ops' | 'operations' | 'intelligence' | 'governance' | 'integration' | 'infrastructure' | 'ai' | 'knowledge' | 'marketplace'
+    category        TEXT NOT NULL DEFAULT 'automation', -- 'automation' | 'watch' | 'memory' | 'ai' | 'integration' | 'infrastructure' | 'governance' | 'security' | 'workspace' | 'agent' | 'marketplace' | 'observability'
     description     TEXT,                             -- What this template does
     icon            TEXT,                             -- Emoji or icon key
     trigger_type    TEXT NOT NULL DEFAULT 'cron',     -- Default trigger type

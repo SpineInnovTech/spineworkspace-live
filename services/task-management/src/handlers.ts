@@ -55,6 +55,7 @@ const CreateSchema = z.object({
     .default({}),
   timeoutSeconds: z.number().int().min(1).optional().default(300),
   templateId: z.string().optional(),
+  category: z.string().optional(),
 });
 
 const WatchSchema = CreateSchema.omit({ triggerType: true, schedule: true }).extend({
@@ -84,6 +85,7 @@ const UpdateSchema = z.object({
     })
     .optional(),
   timeoutSeconds: z.number().int().min(1).optional(),
+  category: z.string().optional(),
 });
 
 const ListSchema = z.object({
@@ -129,6 +131,12 @@ const DLQSchema = z.object({
 const RunNowSchema = z.object({
   id: z.string().min(1),
   correlationId: z.string().optional(),
+});
+
+const ScheduleSchema = z.object({
+  id: z.string().min(1),
+  schedule: z.string().min(1),
+  triggerType: z.enum(["cron", "interval"]).optional().default("cron"),
 });
 
 const CreateFromTemplateSchema = z.object({
@@ -200,6 +208,24 @@ const handlers: Record<string, CapabilityHandler> = {
     return { success: true, data: task };
   },
 
+  async "tasks.schedule"(store, args, _ctx) {
+    const parsed = ScheduleSchema.safeParse(args);
+    if (!parsed.success) {
+      return { success: false, error: `Validation error: ${parsed.error.message}` };
+    }
+    const task = await store.get(parsed.data.id);
+    if (!task) {
+      return { success: false, error: `Task "${parsed.data.id}" not found` };
+    }
+    const updated = await store.update(parsed.data.id, {
+      schedule: parsed.data.schedule,
+      triggerType: parsed.data.triggerType,
+      enabled: true,
+      status: "idle",
+    });
+    return { success: true, data: updated };
+  },
+
   async "tasks.delete"(store, args, _ctx) {
     const parsed = IdSchema.safeParse(args);
     if (!parsed.success) {
@@ -239,6 +265,33 @@ const handlers: Record<string, CapabilityHandler> = {
   },
 
   // ── Execution ───────────────────────────────────────────────────────────
+
+  async "tasks.run"(store, args, _ctx) {
+    const parsed = RunNowSchema.safeParse(args);
+    if (!parsed.success) {
+      return { success: false, error: `Validation error: ${parsed.error.message}` };
+    }
+    const task = await store.get(parsed.data.id);
+    if (!task) {
+      return { success: false, error: `Task "${parsed.data.id}" not found` };
+    }
+    await store.markRunning(parsed.data.id);
+    await store.logExecution({
+      taskId: parsed.data.id,
+      tenantId: task.tenantId,
+      status: "running",
+      trigger: "manual",
+      inputSnapshot: task.input,
+      resultSnapshot: null,
+      startedAt: new Date().toISOString(),
+      completedAt: null,
+      durationMs: null,
+      errorMessage: null,
+      retryAttempt: 0,
+      correlationId: parsed.data.correlationId || null,
+    });
+    return { success: true, data: { taskId: parsed.data.id, status: "queued" } };
+  },
 
   async "tasks.runNow"(store, args, _ctx) {
     const parsed = RunNowSchema.safeParse(args);

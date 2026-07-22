@@ -1,0 +1,86 @@
+# Package and Deployment
+
+IntegrateWise is packaged and deployed as a Cloudflare Workers platform. The separate frontend-only repositories described in historical material are not deployment targets for this repository.
+
+## Release boundary
+
+The core Worker release profile is deliberately explicit:
+
+```text
+pipeline → connector → mcp-connector → connector-sync → knowledge
+→ continuity → intelligence → workflow → l2 → gateway
+```
+
+Gateway is always last. The profile includes only Workers that declare both locked deployment surfaces: `test` and canonical `prod`. A Worker must not be added until its surface configuration is complete.
+
+`mcp-connector` is checked separately because it must remain isolated as:
+
+```text
+test: mcp-connector-test
+prod: mcp-connector-prod
+```
+
+## Package a release
+
+Create an immutable source archive and SHA-256 checksum from the current commit:
+
+```bash
+pnpm release:package
+```
+
+The archive is placed in `releases/` and includes a `RELEASE_MANIFEST.json` with the commit, platform version, and deployment target. It uses `git archive`, so it excludes dependencies, build output, environment files, and any uncommitted work. To package a particular commit or tag:
+
+```bash
+pnpm release:package -- --ref <commit-or-tag>
+```
+
+## Validate before deployment
+
+Validation is local and does not call Cloudflare:
+
+```bash
+pnpm release:check -- --environment test
+pnpm release:check -- --environment prod
+```
+
+It verifies the selected Workers have an entry point and an environment-specific Worker name ending in `-test` or `-prod`.
+
+Every non-dry deployment also runs Wrangler dry-runs first. A Wrangler warning blocks publication by default, because it commonly means an environment is missing a non-inherited binding. `--allow-wrangler-warnings` is an explicit operational override, not a normal release path.
+
+## Deploy to test
+
+Test is the first remote surface:
+
+```bash
+pnpm release:deploy -- --environment test --service core
+```
+
+To validate Wrangler builds without publishing a Worker:
+
+```bash
+pnpm release:deploy -- --environment test --service core --dry-run
+```
+
+## Deploy to production
+
+Production uses the canonical `prod` environment. A non-dry deployment requires all of the following:
+
+- `--confirm-production`
+- `CLOUDFLARE_API_TOKEN`
+- CI, or `ALLOW_LOCAL_PROD_DEPLOY=true` after explicit approval
+
+```bash
+pnpm release:deploy -- --environment prod --service core --confirm-production
+```
+
+Local development is not a remote deployment surface. Use `pnpm dev` or a Worker’s `wrangler dev` command instead.
+
+## Verify
+
+After a successful production deployment, verify the Gateway health endpoint:
+
+```bash
+pnpm release:verify
+```
+
+The release validator proves configuration shape and Worker-name isolation. Before a first deployment or any storage-binding change, also confirm in Cloudflare that test and prod do not share KV namespaces, Queues, or D1 databases, as required by Platform Lock v1.0.

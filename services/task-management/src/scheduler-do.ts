@@ -139,11 +139,24 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     await this.logExecution(task, "scheduled", retryCount, correlationId);
 
     try {
+      // ── Conditional evaluation ───────────────────────────────────────────
+      if (task.triggerType === "conditional" && task.conditionJson) {
+        const satisfied = this.evaluateCondition(task.conditionJson, task);
+        if (!satisfied) {
+          console.log(`[SchedulerDO] Task ${task.id} condition not met, skipping`);
+          await this.markTaskCompleted(task.id);
+          await this.logExecution(task, "skipped", retryCount, correlationId);
+          await this.scheduleNext(task);
+          return;
+        }
+      }
+
       const result = await this.invokeCapability(task, correlationId);
 
       await this.markTaskCompleted(task.id);
       await this.logExecution(task, "completed", retryCount, correlationId, result);
       await this.scheduleNext(task);
+      await this.dispatchNotification(task, "success");
       console.log(`[SchedulerDO] Task ${task.id} completed successfully`);
     } catch (error: any) {
       const errorMsg = error?.message || "Unknown execution error";
@@ -165,11 +178,13 @@ export class SchedulerDO extends DurableObject<Env, {}> {
         this.stateAlarm(Date.now() + delayMs, { retryCount: retryCount + 1 });
 
         await this.logExecution(task, "failed", retryCount, correlationId, null, errorMsg);
+        await this.dispatchNotification(task, "retry", errorMsg);
       } else {
         console.error(`[SchedulerDO] Task ${task.id} exhausted retries: ${errorMsg}`);
         await this.markTaskFailed(task.id, `Max retries exceeded: ${errorMsg}`);
         await this.logExecution(task, "failed", retryCount, correlationId, null, errorMsg);
         await this.routeToDLQ(task, errorMsg);
+        await this.dispatchNotification(task, "failed", errorMsg);
       }
     }
   }
@@ -282,6 +297,11 @@ export class SchedulerDO extends DurableObject<Env, {}> {
         error,
         timestamp: new Date().toISOString(),
       });
+      await this.env.TASK_DB.prepare(
+        "UPDATE scheduled_tasks SET dead_letter_reason = ?, updated_at = ? WHERE id = ?"
+      )
+        .bind(error, new Date().toISOString(), task.id)
+        .run();
       await this.markTaskCancelled(task.id);
     } catch (err) {
       console.error(`[SchedulerDO] DLQ send failed for ${task.id}:`, err);
@@ -396,5 +416,69 @@ export class SchedulerDO extends DurableObject<Env, {}> {
 
   private nextCronRun(cronExpr: string): Date {
     return nextCronRun(cronExpr);
+  }
+
+  // ── Condition evaluation ─────────────────────────────────────────────────
+
+  private evaluateCondition(conditionJson: unknown, task: ScheduledTask): boolean {
+    if (typeof conditionJson !== "object" || !conditionJson || Array.isArray(conditionJson)) {
+      return false;
+    }
+    const cond = conditionJson as Record<string, unknown>;
+    const metric = cond.metric as string;
+    const operator = cond.operator as string;
+    const threshold = cond.threshold as number;
+
+    const value = this.getNestedValue(task.input, metric);
+    if (value === undefined) return false;
+
+    switch (operator) {
+      case "gt":
+        return (value as number) > threshold;
+      case "lt":
+        return (value as number) < threshold;
+      case "gte":
+        return (value as number) >= threshold;
+      case "lte":
+        return (value as number) <= threshold;
+      case "eq":
+        return value === threshold;
+      default:
+        return false;
+    }
+  }
+
+  private getNestedValue(obj: Record<string, unknown>, path: string): unknown {
+    return path.split(".").reduce((o: unknown, k: string) => (o as Record<string, unknown>)?.[k], obj);
+  }
+
+  // ── Notification dispatch ────────────────────────────────────────────────
+
+  private async dispatchNotification(
+    task: ScheduledTask,
+    status: string,
+    error?: string
+  ): Promise<void> {
+    if (!this.env.MCP_POOL) return;
+    try {
+      await fetch("http://mcp-pool/invoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          capability: "notifications.dispatch",
+          args: {
+            taskId: task.id,
+            taskName: task.name,
+            status,
+            error,
+            tenantId: task.tenantId,
+          },
+          context: { tenantId: task.tenantId, userId: "system" },
+        }),
+        signal: AbortSignal.timeout(5000),
+      });
+    } catch (e) {
+      console.warn(`[SchedulerDO] Notification dispatch failed for ${task.id}:`, e);
+    }
   }
 }

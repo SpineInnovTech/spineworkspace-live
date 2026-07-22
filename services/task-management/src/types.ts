@@ -133,7 +133,7 @@ export interface CreateTaskInput {
   retryPolicy?: RetryPolicy;
   timeoutSeconds?: number;
   templateId?: string;
-  category?: TemplateCategory | null;
+  category?: string | null;
 }
 
 export interface UpdateTaskInput {
@@ -152,6 +152,8 @@ export interface UpdateTaskInput {
   retryPolicy?: RetryPolicy;
   timeoutSeconds?: number;
   category?: string;
+  enabled?: boolean;
+  status?: string;
 }
 
 export interface TaskListOptions {

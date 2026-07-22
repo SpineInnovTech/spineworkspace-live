@@ -12,7 +12,10 @@ compatibility_date = "2026-04-01"
 #
 # Not yet deployed (uncomment once their workers exist in the account):
 #   PROVIDER_MANAGEMENT → integratewise-provider-management-mcp
-#   TASK_MANAGEMENT     → integratewise-task-management
+
+[[services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
@@ -26,6 +29,10 @@ service = "integratewise-spine"
 vars = { ENVIRONMENT = "development" }
 
 [[env.dev.services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management"
+
+[[env.dev.services]]
 binding = "INTEGRATION_MANAGEMENT"
 service = "integratewise-integration-management-mcp-prod"
 
@@ -35,6 +42,10 @@ service = "integratewise-spine"
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }
+
+[[env.prod.services]]
+binding = "TASK_MANAGEMENT"
+service = "integratewise-task-management"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"

@@ -188,14 +188,24 @@ const PRE_WIRED: PreWiredRegistration[] = [
           description: "Retry a failed task (reset to idle)",
         },
         {
-          name: "tasks.cancel",
+          name: "tasks.run",
           version: "1.0.0",
-          description: "Cancel a running task and stop future scheduling",
+          description: "Trigger immediate execution of a task",
         },
         {
           name: "tasks.runNow",
           version: "1.0.0",
-          description: "Trigger immediate execution of a task",
+          description: "Trigger immediate execution of a task (alias for tasks.run)",
+        },
+        {
+          name: "tasks.schedule",
+          version: "1.0.0",
+          description: "Set or update the schedule on an existing task",
+        },
+        {
+          name: "tasks.cancel",
+          version: "1.0.0",
+          description: "Cancel a running task and stop future scheduling",
         },
         {
           name: "tasks.watch",
