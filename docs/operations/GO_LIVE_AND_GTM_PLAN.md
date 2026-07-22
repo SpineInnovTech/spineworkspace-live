@@ -18,11 +18,13 @@ public narrative launch. It deliberately separates those moments:
 
 1. **Controlled technical availability** makes the supported SDK contracts and
    governed services available only after their release gates pass.
-2. **Commercial proof** runs the founder-led, 30-day proof-of-value motion with
-   the Customer Success wedge on a customer's real stack.
-3. **Public T1 launch** is the category launch for the _Workspace for Human and
-   AI Collaborative Work_. It happens only after the proof gate, not because a
-   date arrived.
+2. **Commercial proof** runs guided ecosystem activation around a material,
+   governed operational outcome. A specific Workbench or connector may be the
+   proof path; neither defines the product category.
+3. **Public T1 launch** introduces the _Operational Capability Platform for the
+   AI Era_: people, AI surfaces, systems, Workbenches, governance, and
+   continuity in one connected product story. It happens only after the proof
+   gate, not because a date arrived.
 
 Nothing in this plan changes the product contract: the Spine remains the
 source of truth; the Twin prepares and proposes but never acts without approval;
@@ -132,24 +134,28 @@ decision gates; that runbook owns the mechanical release procedure.
 
 ## 5. Controlled availability and design-partner motion
 
-The post-technical-release motion is founder-led, content-fed, and proof-gated:
-sell directly into the Customer Success wedge of B2B SaaS companies, start with
-HubSpot hydration, and run a 30-day proof-of-value on a customer's real stack.
-Self-serve is an entry point, not a reason to skip activation and proof.
+The post-technical-release motion is category-led, activation-assisted, and
+proof-gated: establish the platform story, activate a bounded connected
+ecosystem around a material operational problem, prove a governed outcome, then
+expand through more Workbenches, capabilities, and systems. Customer Success,
+HubSpot, or any other supported path can supply proof; none is the public
+category or mandatory first route. Self-serve is an entry point only where the
+activation journey is genuinely supported.
 
-| Stage                         | Goal                                                                   | Entry condition                 | Exit evidence                                                                                                                                |
-| ----------------------------- | ---------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0a — controlled availability | Safely serve the supported SDK/Gateway path and first design partners. | All technical gates in §4 pass. | Stable test/prod operation, support route tested, and each external user has an explicit enablement path.                                    |
-| P0b — prove                   | Turn real customer work into verified value.                           | P0a stable.                     | 8 design partners live; 4 paying customers; activation pattern at or above 70%; one documented catch/account; repeatable demo → POV → close. |
-| P1 — repeat                   | Demonstrate that the direct motion is repeatable.                      | P0 exit criteria met.           | 25 customers, stated conversion ratios held, two named case studies, and hiring gate evidence.                                               |
-| P2 — compound                 | Expand from a proven direct motion.                                    | P1 exit criteria met.           | Cohort expansion evidence and partner-sourced pipeline meet the Commercial OS gates.                                                         |
+| Stage                         | Goal                                                                    | Entry condition                 | Exit evidence                                                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| P0a — controlled availability | Safely serve the supported SDK/Gateway path and first design partners.  | All technical gates in §4 pass. | Stable test/prod operation, support route tested, and each external user has an explicit enablement path.                             |
+| P0b — prove                   | Turn real operational work into verified platform value.                | P0a stable.                     | Permissioned outcomes across more than one applicable operational pattern; a repeatable activation checklist; evidence for expansion. |
+| P1 — repeat                   | Demonstrate a repeatable discovery → activation → first-outcome motion. | P0 exit criteria met.           | Consistent sponsor/work-owner/control-owner pattern, delivery capacity, conversion/retention evidence, and approved case material.    |
+| P2 — compound                 | Expand from a proven platform motion.                                   | P1 exit criteria met.           | Cohort expansion, supportable partner motion, and channel economics meet Commercial OS gates.                                         |
 
 ### Founder operating cadence during P0
 
-Use the Commercial OS allocation as the baseline: approximately 15 hours/week
-on direct sales, 4 on founder-led content, 4 on design-partner/customer-success
-cadence, and 2 on CRM/metric hygiene. Partnership work remains a seed motion and
-is capped at 10% of founder GTM time until the direct motion is repeatable.
+Favor direct learning over volume: customer/operator discovery and guided
+activations; category and proof content; technical/security conversations; and
+a weekly evidence/claims review. The allocation follows active pipeline and
+release readiness, not a fixed Customer Success quota. Partnership work remains
+a seed motion until the core activation-to-outcome path is repeatable.
 
 ### Design-partner evidence packet
 
@@ -158,7 +164,7 @@ the POV begins. The evidence packet contains:
 
 - ICP fit, connected-system scope, champion, economic buyer, and success
   criteria.
-- Baseline time/cost/risk of the selected CS workflow.
+- Baseline time, cost, risk, and operating context for the selected workflow.
 - A recorded governed-action demonstration: evidence → proposal → human
   approval → execution receipt.
 - Activation and usage evidence, including the first completed outcome.
@@ -171,33 +177,34 @@ Only verified, attributed outcomes enter public copy or the claims register.
 
 ### Audience, offer, and narrative
 
-| Element                | Operating choice                                                                                                           |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Primary wedge          | Customer Success teams in B2B SaaS; HubSpot is the first hydration path.                                                   |
-| Buying motion          | Founder-led discovery → qualified 30-day POV on the customer's real stack → proof → paid conversion → expansion.           |
-| Category               | **Workspace for Human and AI Collaborative Work**.                                                                         |
-| Core promise           | One shared workbench, a Twin that prepares the hard parts, and truth the organization owns.                                |
-| Trust boundary         | The Twin prepares; the human approves. Every consequential action is governed and auditable.                               |
-| Initial call to action | Qualify for a guided design-partner/POV engagement; do not promise autonomous execution or replace the customer's systems. |
+| Element          | Operating choice                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Category         | **The Operational Capability Platform for the AI Era.**                                                                           |
+| Primary audience | Executive sponsors, operational leaders across the twelve Workbenches, IT/security/governance, and developers/ecosystem partners. |
+| Buying motion    | Category demand → qualified operational problem → bounded ecosystem activation → governed outcome → expansion.                    |
+| Core promise     | One governed fabric connects people, AI surfaces, systems, data, Workbenches, and approved outcomes.                              |
+| Trust boundary   | The Twin prepares; the human approves. Every consequential action is governed and auditable.                                      |
+| Calls to action  | Explore Platform, Workbenches, Capabilities, Ecosystem, or Developers; start only a supported activation with clear scope.        |
 
-Every externally used asset must name one failure (fragmentation, amnesia, or
-anarchy), advance one pillar (One Workspace, A Twin on the Bench, or Truth You
-Own), carry evidence within two sentences, and give one next step. Technical
-terms are translated for the audience: customer-facing copy says "governed
-actions across your connected tools," not internal runtime vocabulary.
+Every external asset must show how fragmented AI, people, and systems become a
+governed operational capability; carry evidence within two sentences; and give
+one next step. Use the platform, Workbench, ecosystem, governance, and
+continuity language from the [Current GTM Canon](../commercial/09-gtm/00-current-gtm-canon.md).
+Do not expose internal runtime labels, provider credentials, or unsupported
+coverage claims.
 
 ### Channel plan
 
-| Channel              | P0 action                                                                                                                                 | Gate / measure                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Founder-led sales    | Targeted discovery, demo, and 30-day POV with the CS wedge.                                                                               | Qualified pipeline, POV starts, POV win rate, paying conversion.          |
-| Founder-led content  | Publish one substantive category or proof asset weekly; batch LinkedIn distribution.                                                      | Conversations and qualified demand, not impressions alone.                |
-| Customer proof       | Turn successful POVs into approved, numbered case-study material.                                                                         | Two quotable design-partner outcomes before public T1 launch.             |
-| Community/newsletter | Nurture the audience that has downgraded AI after trust failures.                                                                         | Subscriber quality, reply/conversation rate, and sourced opportunities.   |
-| Marketplace          | Prepare listing materials and complete the HubSpot listing only when the experience and support path are ready.                           | Listing live is a T1 launch gate.                                         |
-| Partners             | Warm a small number of MuleSoft/Salesforce architects, CS consultancies, and execution-stack relationships.                               | Seed only; no formal program before direct-motion proof and organic wins. |
-| Events               | Select two or three precision events annually; use customer proof and booked conversations rather than booth traffic as success criteria. | Meetings, qualified POVs, and follow-up conversion.                       |
-| Paid acquisition     | No spend in P0/P1.                                                                                                                        | Revisit only after compound-stage economics are evidenced.                |
+| Channel              | P0 action                                                                                                    | Gate / measure                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Founder-led sales    | Qualify cross-system problems with executive, work-owner, and technical/control champions.                   | Qualified activation, first outcome, proof, and expansion quality.                |
+| Founder-led content  | Publish platform, Workbench, capability, ecosystem, developer, governance, and continuity proof.             | Conversations and qualified demand, not impressions alone.                        |
+| Customer proof       | Turn permissioned outcomes into attributable case material only after review.                                | Evidence across more than one operational pattern before public T1 launch.        |
+| Community/newsletter | Nurture operators, executives, builders, and control owners solving ecosystem fragmentation.                 | Subscriber quality, reply/conversation rate, and sourced opportunities.           |
+| Marketplace          | Prepare listings only for supported public integration or activation paths with clear ownership and support. | Listing is optional proof, not a T1 launch requirement.                           |
+| Partners             | Warm ecosystem architects and operational/technical partners aligned to supported capabilities.              | Seed only; no formal program before direct-motion proof and organic wins.         |
+| Events               | Use precise operating and developer audiences; measure booked conversations and activation quality.          | Qualified meetings and follow-up conversion.                                      |
+| Paid acquisition     | No spend in P0/P1.                                                                                           | Revisit only after activation, conversion, and retention economics are evidenced. |
 
 ### Asset and enablement backlog
 
@@ -205,16 +212,16 @@ Before an external technical announcement or customer campaign, the accountable
 owner must complete and link the following assets:
 
 - Release note and developer quickstart for the supported SDK contracts.
-- Current demo environment and a backup recording that shows the governed path
-  and the fail-closed refusal.
-- Sales discovery, demo, security, and procurement enablement updated for the
-  exact release scope.
-- Website/landing page and marketplace listing copy reviewed against the
-  Terminology Guide and claims register.
-- Design-partner consent, proof template, customer success cadence, and support
-  escalation route.
-- Press/product-launch assets reserved for the later T1 gate: manifesto,
-  launch post, product film, case study, pricing state, and press kit.
+- Current product tour and a backup recording that shows a governed path and
+  the fail-closed refusal.
+- Sales, security, procurement, and developer enablement updated for the exact
+  release scope.
+- Website information architecture for Platform, Workbenches, Capabilities,
+  Ecosystem, Developers, Resources, Pricing, sign-in, and activation.
+- A current claims register covering public counts, logos, certifications,
+  named providers, authentication, and roadmap language.
+- Permissioned proof templates, an escalation route, and press/product-launch
+  assets reserved for the later T1 gate.
 
 ## 7. Public T1 launch gate and run of show
 
@@ -222,27 +229,31 @@ The public launch remains a **No-Go** until every condition below is marked
 complete with evidence. It is the Commercial OS gate, reproduced here so the
 technical and GTM teams make one decision.
 
-- [ ] At least 4 paying customers with activation at or above 70%.
-- [ ] At least 2 design partners with quotable, numbered outcomes.
-- [ ] The self-serve Starter/Growth end-to-end flow is solid under launch
-      traffic.
-- [ ] Current demo environment and backup recording are ready.
-- [ ] Public security packet is ready.
-- [ ] Website and HubSpot marketplace listing are live.
-- [ ] All public quantitative claims are in the claims register with a current
-      verification date.
 - [ ] The technical go-live gates in §4 remain green in production.
+- [ ] The public Platform, Workbenches, Capabilities, Ecosystem, Developers,
+      Resources, and Pricing/activation surfaces reflect current product scope.
+- [ ] A current product tour and fallback recording show a supported path from
+      context through a governed capability to a human-approved receipt.
+- [ ] At least two permissioned proof cases cover meaningful operational work;
+      they include limitations as well as outcomes.
+- [ ] Developer documentation and public contracts accurately state package,
+      Gateway, API, webhook, and capability boundaries.
+- [ ] Security, identity, approval, tenancy, audit, support, incident, and
+      rollback material is current for the offered scope.
+- [ ] All public counts, logos, certifications, named providers, authentication
+      claims, and roadmap language have a current evidence record—or are
+      removed or clearly marked as roadmap.
 
 Once the gate passes, set a launch date and use this relative schedule:
 
-| Window       | Deliverable                                                                                                                                    | Accountable function       |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| D−21 to D−14 | Lock proof, metrics instrumentation, launch page, demo/film, security packet, support coverage, and personal outreach list.                    | Founder + Platform + PMM   |
-| D−7          | Publish the founder manifesto and distribute it through the site, LinkedIn, and newsletter.                                                    | Founder + PMM              |
-| D-day        | Launch post, product film, proof quotes, public pricing, Product Hunt/Hacker News activity, press outreach, and live comment-response cadence. | Founder + PMM              |
-| D+1 to D+5   | Publish one focused follow-up asset daily: governance, Spine, pricing, customer proof, and what design partners taught us.                     | Founder + PMM              |
-| D+7          | Publish the first case study and an honest design-partner learnings post.                                                                      | Founder + Customer Success |
-| D+14         | Complete launch retro: audience quality, conversion, incidents, evidence gaps, and the next 30-day operating plan.                             | Founder + all owners       |
+| Window       | Deliverable                                                                                                                               | Accountable function     |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| D−21 to D−14 | Lock product proof, platform navigation, demo/recording, developer path, security materials, claims, support coverage, and outreach list. | Founder + Platform + PMM |
+| D−7          | Publish the platform/category narrative through the site, founder channels, and newsletter.                                               | Founder + PMM            |
+| D-day        | Publish the platform overview and product tour; route executive, operator, technical, and developer audiences to the right proof surface. | Founder + PMM            |
+| D+1 to D+5   | Publish one proof asset daily: Workbench, capability, ecosystem, developer access, governance, or continuity.                             | Founder + PMM            |
+| D+7          | Publish only permissioned case material and an honest operating learnings post.                                                           | Founder + Product        |
+| D+14         | Complete launch retro: audience quality, activation, incidents, evidence gaps, and the next 30-day operating plan.                        | Founder + all owners     |
 
 During launch day, the founder runs 30-minute triage cycles with one owner for
 site/product health and one for response/escalation. A product incident uses
@@ -264,30 +275,30 @@ keeps the narrative honest while the service is repaired.
 ### Commercial scorecard
 
 The P0/P1 phase exit criteria are the primary GTM scoreboard. For the T1 launch,
-track the canonical 48-hour and 30-day measures: unique visitors, demo/POV
-applications, Starter/Growth signups, signup-to-activated-seat rate,
-category-phrase pickup, newsletter net adds, and sales-qualified
-conversations. Compare every number to the definitions in the Commercial OS;
+track qualified platform evaluations by audience, activation requests,
+product-tour completion, time to first governed outcome, developer-doc
+activation, support response, proof conversion, and any claim corrections
+required after launch. Compare every number to the Commercial OS definitions;
 do not introduce a public target or claim that has not been verified.
 
-| Cadence                 | Review                                                                           | Decision                                                   |
-| ----------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Every release candidate | Technical gate review and binding diff.                                          | Advance, remediate, or stop technical rollout.             |
-| Weekly in P0            | Design-partner outcomes, activation, support signals, and pipeline.              | Adjust onboarding/POV; preserve scope discipline.          |
-| Monthly                 | Founder-time allocation, channel quality, proof inventory, and claims freshness. | Reallocate effort only within P0 constraints.              |
-| At public-launch gate   | Evidence review across technical, product, security, and commercial owners.      | Set date or retain No-Go.                                  |
-| D+14 and D+30           | Launch and conversion retrospective.                                             | Feed durable content, sales, and customer-success motions. |
+| Cadence                 | Review                                                                           | Decision                                                     |
+| ----------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Every release candidate | Technical gate review and binding diff.                                          | Advance, remediate, or stop technical rollout.               |
+| Weekly in P0            | Operational proof outcomes, activation, support signals, and pipeline.           | Adjust activation; preserve scope discipline.                |
+| Monthly                 | Founder-time allocation, channel quality, proof inventory, and claims freshness. | Reallocate effort only within P0 constraints.                |
+| At public-launch gate   | Evidence review across technical, product, security, and commercial owners.      | Set date or retain No-Go.                                    |
+| D+14 and D+30           | Launch and activation retrospective.                                             | Feed durable content, sales, product, and ecosystem motions. |
 
 ## 9. Authority, communications, and rollback
 
-| Decision                           | Decision owner | Required consultation                              |
-| ---------------------------------- | -------------- | -------------------------------------------------- |
-| Technical test rollout             | Platform owner | Product and security owner                         |
-| npm package publication            | Release owner  | Platform owner and Founder                         |
-| Production rollout                 | Founder        | Platform, product, and security owner              |
-| External technical announcement    | Founder / PMM  | Platform validates scope and claims                |
-| Public T1 launch date              | Founder        | Platform, PMM, Product, Customer Success           |
-| Rollback or incident communication | Platform owner | Founder; customer-facing owner for material impact |
+| Decision                           | Decision owner | Required consultation                                       |
+| ---------------------------------- | -------------- | ----------------------------------------------------------- |
+| Technical test rollout             | Platform owner | Product and security owner                                  |
+| npm package publication            | Release owner  | Platform owner and Founder                                  |
+| Production rollout                 | Founder        | Platform, product, and security owner                       |
+| External technical announcement    | Founder / PMM  | Platform validates scope and claims                         |
+| Public T1 launch date              | Founder        | Platform, PMM, Product, Security, Developer/Ecosystem owner |
+| Rollback or incident communication | Platform owner | Founder; customer-facing owner for material impact          |
 
 No external announcement may imply that a capability is live before the
 matching production gate has passed. No release may use a customer environment
@@ -305,8 +316,11 @@ release decision is green again.
    and run the guarded public package release on the tagged release commit.
 4. Deploy to test, execute the governed-action and fail-closed acceptance
    scenarios, then submit production evidence for explicit approval.
-5. Start/continue the P0 design-partner motion and create evidence packets;
-   do not schedule public T1 launch until the proof gate is complete.
+5. Build the Platform, Workbenches, Capabilities, Ecosystem, Developers,
+   Resources, and Pricing/activation launch surfaces; reconcile every public
+   claim with the claims register.
+6. Start/continue guided ecosystem activations and create permissioned evidence
+   packets; do not schedule public T1 launch until the proof gate is complete.
 
 ---
 
@@ -315,8 +329,8 @@ release decision is green again.
 - [Package and Deployment](PACKAGE_AND_DEPLOYMENT.md)
 - [Architecture Lock](../architecture/ARCHITECTURE_LOCK.md)
 - [Platform Lock v1.0](../architecture/PLATFORM_LOCK_v1.0.md)
+- [Current GTM Canon](../commercial/09-gtm/00-current-gtm-canon.md)
 - [GTM Strategy](../commercial/09-gtm/50-gtm-strategy.md)
 - [Launch Strategy](../commercial/09-gtm/51-launch-strategy.md)
 - [Product Marketing Guide](../commercial/04-product-marketing/20-product-marketing-guide.md)
-- [Terminology Guide](../commercial/03-positioning-messaging/18-terminology-guide.md)
 - [Annual GTM Plan](../commercial/13-operations/77-annual-gtm-plan.md)
