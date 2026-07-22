@@ -107,6 +107,10 @@ export interface Env {
   DESCOPE_PROJECT_ID?: string;
   /** Descope management key for server-side session validation. */
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
+  /** Clerk secret key for server-side session validation. */
+  CLERK_SECRET_KEY?: string | { get(): Promise<string> };
+  /** Clerk publishable key (for frontend). */
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -1842,33 +1846,52 @@ const handler = {
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearerToken = authHeader.replace("Bearer ", "");
 
-      // 2. Descope session validation (primary session path after migration)
-      const descopePrincipal = await resolveDescopePrincipal(bearerToken, env);
-      if (descopePrincipal) {
-        user = { id: descopePrincipal.userId, email: descopePrincipal.email || "" };
+      // 1. Clerk session validation (primary session path)
+      const clerkSecretKey = env.CLERK_SECRET_KEY
+        ? typeof env.CLERK_SECRET_KEY === "object"
+          ? await env.CLERK_SECRET_KEY.get()
+          : env.CLERK_SECRET_KEY
+        : null;
 
-        // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
-        const domain = (user.email || "").split("@")[1];
-        if (domain === "integratewise.ai") {
-          await ensureCustomerZeroMembership(env, user.email, user.id);
-          const cz = resolveCustomerZeroProfile(user.email);
-          profile = {
-            tenant_id: cz.tenant_id as any,
-            org_id: cz.org_id as any,
-            team_id: cz.team_id as any,
-            role: cz.role,
-          };
-        } else {
-          profile = await fetchProfileByEmail(user.email, env);
-          if (!profile || !profile.tenant_id) {
-            // Map Descope principal to profile when D1 doesn't have the user yet
+      if (clerkSecretKey) {
+        const { verifyClerkToken, mapClerkPrincipal } = await import("./clerk-auth");
+        const clerkPrincipal = await verifyClerkToken(bearerToken, clerkSecretKey);
+        if (clerkPrincipal) {
+          const mappedPrincipal = mapClerkPrincipal(clerkPrincipal, { surface: "integratewise-web" });
+          user = { id: mappedPrincipal.userId, email: mappedPrincipal.email || "" };
+
+          // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
+          const domain = (user.email || "").split("@")[1];
+          if (domain === "integratewise.ai") {
+            await ensureCustomerZeroMembership(env, user.email, user.id);
+            const cz = resolveCustomerZeroProfile(user.email);
             profile = {
-              tenant_id: (descopePrincipal.tenantId || null) as any,
-              org_id: (descopePrincipal.organizationId || null) as any,
-              team_id: null,
-              role: descopePrincipal.roles?.[0] || "member",
+              tenant_id: cz.tenant_id as any,
+              org_id: cz.org_id as any,
+              team_id: cz.team_id as any,
+              role: cz.role,
             };
+          } else {
+            profile = await fetchProfileByEmail(user.email, env);
+            if (!profile || !profile.tenant_id) {
+              // Map Clerk principal to profile when D1 doesn't have the user yet
+              profile = {
+                tenant_id: (mappedPrincipal.tenantId || null) as any,
+                org_id: (mappedPrincipal.organizationId || null) as any,
+                team_id: null,
+                role: mappedPrincipal.roles?.[0] || "member",
+              };
+            }
           }
+        } else {
+          // Clerk is configured but session validation failed → reject
+          return new Response(JSON.stringify({ error: "Invalid Clerk session token" }), {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          });
         }
       } else if (env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY) {
         // 2b. Descope is configured but session validation failed → reject

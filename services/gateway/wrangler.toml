@@ -71,6 +71,12 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+# --- Clerk auth secrets ---
+[[secrets_store_secrets]]
+binding = "CLERK_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CLERK_SECRET_KEY"
+
 # --- OAuth Provider Credentials (required by embedded Tenants service) ---
 [[secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
