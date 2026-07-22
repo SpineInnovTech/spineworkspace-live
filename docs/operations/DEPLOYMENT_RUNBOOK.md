@@ -68,17 +68,19 @@ exists in the account (Cloudflare → Workers & Pages). Landing uses `integratew
 2. **Live Verification becomes real** — set the GitHub secret **`PLAYWRIGHT_BASE_URL`** to the preview
    (or `app.integratewise.ai`) and run _Live Verification → e2e_. The CS-persona projection guard then
    runs against a real deployed app instead of a bare dev server.
-3. **Health check** — `deploy-cloudflare.yml` already curls `/deployment.json` and `gateway/health`.
+3. **Health check** — after an approved release, verify the deployed Pages URL and the Gateway health endpoint for that environment.
 
 ---
 
 ## Production deploys
 
-- Pushes to `main` (touching `apps/web/**`, `packages/**`, or `pnpm-lock.yaml`) deploy straight to
-  `app.integratewise.ai` — `deploy-frontend.yml` and `deploy-cloudflare.yml` both target
-  `--branch=main` (Cloudflare Pages' production branch) automatically, no manual dashboard step.
-  Every other branch (`staging`, `feat/**`, `fix/**`) and manual dispatch still deploy to a preview
-  URL only.
+- Frontend source changes on `main` continue through `deploy-frontend.yml`. Lockfile-only and workflow-only
+  changes do not publish Pages. `deploy-cloudflare.yml` is the deliberate manual frontend path; select a
+  dry run first, then an approved environment.
+- Core Workers never deploy from a push. Use **Release Core Workers** (`deploy-workers.yml`) for a test
+  preflight/release first. The `production` environment is restricted to `main`; a production release also
+  requires explicit confirmation and a reference to successful test-release evidence. The canonical script
+  deploys Gateway last.
 - **Local wrangler:** `unset CLOUDFLARE_API_TOKEN` before any local `wrangler` command so the
   OAuth session (connect@integratewise.ai) is used (AGENTS.md). CI uses the token instead.
 

@@ -26,8 +26,11 @@ Read [`AGENTS.md`](AGENTS.md) and [`docs/architecture/ARCHITECTURE_LOCK.md`](doc
 - This repository deploys the platform to Cloudflare Workers. Do not treat it as a Vercel microfrontend repository.
 - Deployment surfaces are fixed: local `dev`, demo `test`, and live `prod`. Use `--env prod`; `production` is an alias only.
 - Test and prod must never share KV namespaces, Queues, or D1 databases.
+- Test and prod must also use distinct R2, Vectorize, Durable Object, secret-store, and service-binding targets. Do not make a warning disappear by copying a production binding into `env.test`.
 - The MCP Connector must remain isolated as `mcp-connector-test` and `mcp-connector-prod`.
 - Run `pnpm release:check -- --environment test` before a release.
+- The only CI Worker publication path is **Release Core Workers** (`.github/workflows/deploy-workers.yml`). It is manually dispatched, test-first, runs the canonical core order, and deploys Gateway last. Do not add a push-triggered, parallel, or direct-`wrangler` Worker workflow.
+- Run `pnpm release:deploy -- --environment test --service core --dry-run` after binding changes. A non-dry release is blocked until every core Worker preflight has zero Wrangler warnings and the isolated-binding inventory is reviewed.
 - Use `pnpm release:deploy -- --environment test --service core` for remote test deployment.
 - Production requires `--confirm-production`, `CLOUDFLARE_API_TOKEN`, and CI (or `ALLOW_LOCAL_PROD_DEPLOY=true` after explicit approval). Do not bypass Wrangler warnings without explicit operational approval.
 - Package immutable committed source with `pnpm release:package -- --ref <commit-or-tag>`.
@@ -46,3 +49,4 @@ The detailed release procedure is in [`docs/operations/PACKAGE_AND_DEPLOYMENT.md
 - Keep user-visible wording in platform vocabulary. Do not propagate stale terms such as legacy UI layers or retired product names.
 - Keep authentication, platform, deployment, and marketing changes in focused commits when possible.
 - Validate the smallest relevant surface before handing work off. For deployment changes, run shell syntax checks, JSON parsing, release-surface validation, and non-publishing Wrangler dry-runs.
+- Keep release evidence current in `docs/operations/GO_LIVE_AND_GTM_PLAN.md`; it is a go/no-go record, not launch marketing copy.
