@@ -40,6 +40,7 @@ The detailed release procedure is in [`docs/operations/PACKAGE_AND_DEPLOYMENT.md
 ## Public package rules
 
 - The current publishable packages are `@integratewise/sdk` and `@integratewise/spine-schema`; services and implementation packages remain private deployment units.
+- The public, read-only catalogue lives at `/api/v1/platform`, `/packages`, `/services`, `/endpoints`, and `/openapi.json`. It may describe Gateway contracts but must never reveal Worker bindings, direct service addresses, provider credentials, or tenant connection details.
 - Frontends use the SDK only through the Gateway's server-owned capability manifest: resolve → prepare immutable plan → explicitly approve. Never expose direct provider execution.
 - Run `pnpm release:packages:check` before publishing. `pnpm release:packages:publish` requires a clean committed worktree, npm authentication, and a new semver version; it will not overwrite an existing package version.
 

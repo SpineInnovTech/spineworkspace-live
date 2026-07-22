@@ -12,6 +12,13 @@ export type {
   CapabilityRisk,
   ConnectedEcosystemResponse,
   IntegrateWiseClientConfig,
+  PlatformCatalogue,
+  PlatformEndpointDescriptor,
+  PlatformEndpointsResponse,
+  PlatformPackagesResponse,
+  PlatformServiceDescriptor,
+  PlatformServicesResponse,
+  PublicPlatformPackage,
   PreparedCapabilityPlan,
   WorkbenchCapability,
 } from "./platform-types.js";

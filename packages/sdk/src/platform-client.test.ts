@@ -74,4 +74,32 @@ describe("@integratewise/sdk public capability client", () => {
     });
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  it("discovers the public Gateway contract without a session or browser credentials", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          version: "integratewise-platform-catalog.v1",
+          packages: [{ name: "@integratewise/sdk", version: "1.0.0", access: "public" }],
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      )
+    );
+    const client = createPlatformClient({
+      baseUrl: "https://gateway.integratewise.ai",
+      fetch,
+    });
+
+    const catalogue = await client.platform.packages();
+
+    expect(catalogue.packages[0]?.name).toBe("@integratewise/sdk");
+    expect(fetch).toHaveBeenCalledWith(
+      "https://gateway.integratewise.ai/api/v1/platform/packages",
+      {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        credentials: "omit",
+      }
+    );
+  });
 });

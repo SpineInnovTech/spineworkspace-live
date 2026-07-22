@@ -301,6 +301,57 @@ describe("Gateway", () => {
     });
   });
 
+  // ─── Public Platform API catalogue ─────────────────────────
+  describe("Public Platform API catalogue", () => {
+    it("exposes public packages and Gateway service contracts without internal Worker details", async () => {
+      const env = createMockEnv();
+      const req = new Request("https://gateway.integratewise.ai/api/v1/platform/services", {
+        headers: { Origin: "https://another-frontend.example" },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      const body = (await res.json()) as any;
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(body.version).toBe("integratewise-platform-catalog.v1");
+      expect(body.services).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: "gateway", access: "gateway_only" })])
+      );
+      expect(JSON.stringify(body)).not.toContain("integratewise-connector");
+      expect(JSON.stringify(body)).not.toContain("service binding");
+      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it("publishes an OpenAPI description and permits cross-origin discovery preflight", async () => {
+      const env = createMockEnv();
+      const options = await gateway.fetch(
+        new Request("https://gateway.integratewise.ai/api/v1/platform/openapi.json", {
+          method: "OPTIONS",
+          headers: { Origin: "https://another-frontend.example" },
+        }),
+        env,
+        createMockCtx()
+      );
+      const response = await gateway.fetch(
+        new Request("https://gateway.integratewise.ai/api/v1/platform/openapi.json"),
+        env,
+        createMockCtx()
+      );
+      const spec = (await response.json()) as any;
+
+      expect(options.status).toBe(204);
+      expect(options.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(spec.openapi).toBe("3.1.0");
+      expect(spec.paths["/api/v1/workbench/capability-plans/{planId}/approve"].post).toBeDefined();
+      expect(
+        spec.paths["/api/v1/workbench/capability-plans/{planId}/approve"].post.parameters
+      ).toEqual([expect.objectContaining({ name: "planId", in: "path", required: true })]);
+      expect(spec.paths["/api/v1/platform/packages"].get.security).toEqual([]);
+      expect(spec.servers).toEqual([{ url: "https://gateway.integratewise.ai" }]);
+    });
+  });
+
   // ─── Health ───────────────────────────────────────────────
   describe("Health check", () => {
     it("should return ok on /health", async () => {

@@ -53,6 +53,11 @@ import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } fr
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import {
+  isPlatformDiscoveryPath,
+  platformDiscoveryOptionsResponse,
+  routePlatformDiscoveryRequest,
+} from "./platform-catalog";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -1293,6 +1298,9 @@ const handler = {
 
     // CORS preflight
     if (request.method === "OPTIONS") {
+      const discoveryOptions = platformDiscoveryOptionsResponse(path);
+      if (discoveryOptions) return discoveryOptions;
+
       // SECURITY FIX (C1-c): Only allow preflight for allowlisted origins.
       const preflightOrigin = allowedOrigins.includes(requestOrigin)
         ? requestOrigin
@@ -1382,6 +1390,14 @@ const handler = {
       return new Response(JSON.stringify({ status: "ok", service: "gateway", ts: Date.now() }), {
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
+    }
+
+    // Public Platform API discovery is intentionally read-only. It exposes
+    // stable package, service, and endpoint contracts, never direct Worker
+    // bindings or mutable operational state.
+    if (isPlatformDiscoveryPath(path)) {
+      const platformResponse = routePlatformDiscoveryRequest(request);
+      if (platformResponse) return platformResponse;
     }
 
     // Readiness check — probes all downstream services
@@ -1857,7 +1873,9 @@ const handler = {
         const { verifyClerkToken, mapClerkPrincipal } = await import("./clerk-auth");
         const clerkPrincipal = await verifyClerkToken(bearerToken, clerkSecretKey);
         if (clerkPrincipal) {
-          const mappedPrincipal = mapClerkPrincipal(clerkPrincipal, { surface: "integratewise-web" });
+          const mappedPrincipal = mapClerkPrincipal(clerkPrincipal, {
+            surface: "integratewise-web",
+          });
           user = { id: mappedPrincipal.userId, email: mappedPrincipal.email || "" };
 
           // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)

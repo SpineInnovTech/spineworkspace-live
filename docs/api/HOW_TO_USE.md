@@ -16,7 +16,7 @@ Guide for external frontend apps consuming the platform.
                             ▼
 ┌─────────────────────────────────────────────────────────────┐
 │              IntegrateWise Gateway                          │
-│         https://gateway.dev.integratewise.ai                │
+│         INTEGRATEWISE_GATEWAY_URL                            │
 ├─────────────────────────────────────────────────────────────┤
 │  Auth (JWT) → Tenant Resolution → Rate Limiting → Routing  │
 └─────────────────────────────────────────────────────────────┘
@@ -39,6 +39,24 @@ Guide for external frontend apps consuming the platform.
 
 ## Quick Start (5 minutes)
 
+Set `INTEGRATEWISE_GATEWAY_URL` to the Gateway origin for the intended
+environment. Use the Gateway only; platform workers and services are not direct
+client endpoints.
+
+### 0. Discover Packages, Services, and Endpoints
+
+No credentials are needed to discover the read-only public contract:
+
+```bash
+curl "$INTEGRATEWISE_GATEWAY_URL/api/v1/platform"
+curl "$INTEGRATEWISE_GATEWAY_URL/api/v1/platform/packages"
+curl "$INTEGRATEWISE_GATEWAY_URL/api/v1/platform/services"
+curl "$INTEGRATEWISE_GATEWAY_URL/api/v1/platform/openapi.json"
+```
+
+The response describes only Gateway-facing contracts. It does not publish
+service bindings, direct worker URLs, provider credentials, or tenant data.
+
 ### 1. Get Credentials
 
 ```bash
@@ -50,12 +68,10 @@ export INTEGRATEWISE_API_TOKEN="eyJhbGci..."
 export INTEGRATEWISE_TENANT_ID="tenant_abc123"
 ```
 
-### 2. Verify Access
+### 2. Verify Gateway Reachability
 
 ```bash
-curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
-     -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-     https://gateway.dev.integratewise.ai/health
+curl "$INTEGRATEWISE_GATEWAY_URL/health"
 
 # → {"status":"ok","service":"gateway","ts":...}
 ```
@@ -66,7 +82,7 @@ curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
 # Get your workspace data
 curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
      -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-     https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES
+     "$INTEGRATEWISE_GATEWAY_URL/api/v1/workspace/projection/SALES"
 
 # → Full workbench with accounts, contacts, deals, tasks
 ```
@@ -539,5 +555,6 @@ async function safeFetch<T>(fn: () => Promise<T>): Promise<T | null> {
 
 - **API Reference:** [docs/api/PLATFORM_API.md](./PLATFORM_API.md)
 - **SDK:** `npm install @integratewise/sdk`
-- **GitHub:** https://github.com/NirmalPrinceJ/integratewise-live
-- **Gateway:** `https://gateway.dev.integratewise.ai`
+- **Spine Schema:** `npm install @integratewise/spine-schema`
+- **GitHub:** https://github.com/integratewise/integratewise-live
+- **Gateway:** set `INTEGRATEWISE_GATEWAY_URL` to the test or production Gateway origin.

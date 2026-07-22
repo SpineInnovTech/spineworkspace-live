@@ -2,7 +2,12 @@
 
 ## 🚀 Platform URLs
 
-**Production Gateway:** `https://gateway.dev.integratewise.ai`
+**Production Gateway:** `https://gateway.integratewise.ai`
+
+**Test Gateway:** `https://gateway.test.integratewise.ai`
+
+Set the Gateway origin per environment. Clients must never call a worker or
+platform service directly; every request enters through the Gateway.
 
 **Base Path:** `/api/v1`
 
@@ -55,6 +60,33 @@ export INTEGRATEWISE_TENANT_ID="tenant_abc123"
 | ------ | --------------- | ----------------------------------- | -------------------------------------------------------- |
 | `GET`  | `/health`       | Gateway health check                | `{"status":"ok","service":"gateway","ts":1784601533721}` |
 | `GET`  | `/health/ready` | Full readiness probe (all services) | `{"status":"ready","services":[...]}`                    |
+
+---
+
+### Platform Discovery (No Auth Required)
+
+These read-only, cacheable endpoints let packages, external frontends, and
+integration tooling discover the public contract before a user signs in. They
+are safe for cross-origin reads and intentionally exclude worker bindings,
+direct service addresses, credentials, and tenant connection details.
+
+| Method | Endpoint                        | Description                                                            |
+| ------ | ------------------------------- | ---------------------------------------------------------------------- |
+| `GET`  | `/api/v1/platform`              | Platform API entry point and resource links                            |
+| `GET`  | `/api/v1/platform/packages`     | Public packages: SDK and canonical Spine schema                        |
+| `GET`  | `/api/v1/platform/services`     | Gateway-visible platform service contracts                             |
+| `GET`  | `/api/v1/platform/endpoints`    | Stable endpoint catalogue, authentication, and governance requirements |
+| `GET`  | `/api/v1/platform/openapi.json` | OpenAPI 3.1 description of the Gateway contract                        |
+
+```bash
+curl https://gateway.integratewise.ai/api/v1/platform/packages
+
+# → {"version":"integratewise-platform-catalog.v1","packages":[...]}
+```
+
+The service catalogue describes how to consume a service, not how to bypass the
+Gateway. In particular, capability plans remain immutable until an explicit
+approval, and no catalogue response contains a direct execution route.
 
 ---
 
@@ -733,6 +765,11 @@ const platform = createPlatformClient({
   getAccessToken: () => getSessionToken(),
 });
 
+// No session is needed to discover the public integration contract.
+const { packages } = await platform.platform.packages();
+const { services } = await platform.platform.services();
+const openApi = await platform.platform.openApi();
+
 const manifest = await platform.capability.resolve();
 
 const prepared = await platform.capability.prepare("slack.message.send", {
@@ -748,13 +785,14 @@ await platform.capability.approve(prepared.plan.id);
 
 ## 🎯 Get Started
 
-1. **Get credentials** — Sign in via Clerk at `https://accounts.integratewise.ai/sign-in`
-2. **Set environment variables** — `INTEGRATEWISE_API_TOKEN` and `INTEGRATEWISE_TENANT_ID`
-3. **Verify access** — `GET /health`
-4. **Explore connectors** — `GET /api/v1/workspace/connectors/catalog`
-5. **Connect a source** — `POST /api/v1/workspace/register-connector`
-6. **Read workbench** — `GET /api/v1/workspace/projection/SALES`
-7. **Resolve → prepare → approve** — use the governed Workbench capability endpoints above.
+1. **Discover the contract** — `GET /api/v1/platform` or use `platform.platform.catalogue()`.
+2. **Get credentials** — Sign in via Clerk at `https://accounts.integratewise.ai/sign-in`.
+3. **Set environment variables** — `INTEGRATEWISE_API_TOKEN` and `INTEGRATEWISE_TENANT_ID`.
+4. **Verify access** — `GET /health`.
+5. **Explore connectors** — `GET /api/v1/workspace/connectors/catalog`.
+6. **Connect a source** — `POST /api/v1/workspace/register-connector`.
+7. **Read workbench** — `GET /api/v1/workspace/projection/SALES`.
+8. **Resolve → prepare → approve** — use the governed Workbench capability endpoints above.
 
 ---
 

@@ -1,6 +1,12 @@
 # Service Topology — Who Handles What
 
-The Gateway is the single entry point. It routes requests to downstream services via Cloudflare Workers service bindings.
+The Gateway is the single public entry point. It routes requests to downstream
+services via private Cloudflare Workers service bindings.
+
+External apps should begin with the public catalogue:
+`GET /api/v1/platform`, `/packages`, `/services`, `/endpoints`, or
+`/openapi.json`. Those endpoints expose stable contracts only; this topology is
+an implementation reference and does not grant direct access to a service.
 
 ---
 
@@ -39,15 +45,15 @@ The Gateway is the single entry point. It routes requests to downstream services
 
 These are handled directly by the Gateway Worker:
 
-| Target | Routes | Handler |
-|--------|--------|---------|
-| `INTERNAL_AUTH` | `/api/v1/auth/*` | `routeAuthRequest()` |
-| `INTERNAL_ADMIN` | `/admin/*` | `routeAdminRequest()` |
-| `INTERNAL_SUPPORT` | `/api/v1/public/*`, `/api/v1/support/*` | `routeSupportRequest()` |
-| `INTERNAL_BILLING` | `/api/v1/billing/*` | `routeBillingRequest()` |
-| `INTERNAL_PROJECTIONS` | `/api/v1/workspace/projection/*`, `/api/v1/workspace/entities` | `routeProjectionRequest()` |
-| `INTERNAL_TENANTS` | `/api/v1/tenants/*` | `routeTenantsRequest()` |
-| `INTERNAL_SPINE` | `/api/v1/workspace/initialize-spine`, `/api/v1/workspace/connectors`, `/api/v1/workspace/spine-config`, `/api/v1/workspace/dashboard`, `/api/v1/workspace/profile`, `/api/v1/workspace/progress` | `routeWorkspaceSpineRequest()` |
+| Target                 | Routes                                                                                                                                                                                           | Handler                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `INTERNAL_AUTH`        | `/api/v1/auth/*`                                                                                                                                                                                 | `routeAuthRequest()`           |
+| `INTERNAL_ADMIN`       | `/admin/*`                                                                                                                                                                                       | `routeAdminRequest()`          |
+| `INTERNAL_SUPPORT`     | `/api/v1/public/*`, `/api/v1/support/*`                                                                                                                                                          | `routeSupportRequest()`        |
+| `INTERNAL_BILLING`     | `/api/v1/billing/*`                                                                                                                                                                              | `routeBillingRequest()`        |
+| `INTERNAL_PROJECTIONS` | `/api/v1/workspace/projection/*`, `/api/v1/workspace/entities`                                                                                                                                   | `routeProjectionRequest()`     |
+| `INTERNAL_TENANTS`     | `/api/v1/tenants/*`                                                                                                                                                                              | `routeTenantsRequest()`        |
+| `INTERNAL_SPINE`       | `/api/v1/workspace/initialize-spine`, `/api/v1/workspace/connectors`, `/api/v1/workspace/spine-config`, `/api/v1/workspace/dashboard`, `/api/v1/workspace/profile`, `/api/v1/workspace/progress` | `routeWorkspaceSpineRequest()` |
 
 ---
 
@@ -55,26 +61,26 @@ These are handled directly by the Gateway Worker:
 
 The Spine is the canonical operational memory layer. It's NOT a database — it's the single source of truth for all workspace data.
 
-| Component | Location | Description |
-|-----------|----------|-------------|
-| **Spine Schema** | D1 `tenant_spine_config` | Domain, industry, department, connectors |
-| **Spine Entities** | D1 `spine_entities` | All canonical entities (accounts, contacts, deals, etc.) |
-| **Spine Events** | D1 `spine_events` | Activity log and audit trail |
-| **Projection Engine** | `packages/projection-engine` | Composes SharedWorkbench from Spine |
+| Component             | Location                     | Description                                              |
+| --------------------- | ---------------------------- | -------------------------------------------------------- |
+| **Spine Schema**      | D1 `tenant_spine_config`     | Domain, industry, department, connectors                 |
+| **Spine Entities**    | D1 `spine_entities`          | All canonical entities (accounts, contacts, deals, etc.) |
+| **Spine Events**      | D1 `spine_events`            | Activity log and audit trail                             |
+| **Projection Engine** | `packages/projection-engine` | Composes SharedWorkbench from Spine                      |
 
 **Spine Endpoints (Internal to Gateway):**
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/v1/workspace/initialize-spine` | Initialize Spine schema |
-| `GET` | `/api/v1/workspace/connectors` | Get connected connectors |
-| `GET` | `/api/v1/workspace/spine-config` | Get Spine configuration |
-| `GET` | `/api/v1/workspace/dashboard` | Get dashboard data |
-| `GET` | `/api/v1/workspace/profile` | Get workspace profile |
-| `GET` | `/api/v1/workspace/progress` | Get sync progress |
-| `GET` | `/api/v1/workspace/projection/:department` | Compose SharedWorkbench |
-| `GET` | `/api/v1/workspace/entities` | Query entities |
-| `GET` | `/api/v1/workspace/readiness` | Get readiness scores |
+| Method | Endpoint                                   | Description              |
+| ------ | ------------------------------------------ | ------------------------ |
+| `POST` | `/api/v1/workspace/initialize-spine`       | Initialize Spine schema  |
+| `GET`  | `/api/v1/workspace/connectors`             | Get connected connectors |
+| `GET`  | `/api/v1/workspace/spine-config`           | Get Spine configuration  |
+| `GET`  | `/api/v1/workspace/dashboard`              | Get dashboard data       |
+| `GET`  | `/api/v1/workspace/profile`                | Get workspace profile    |
+| `GET`  | `/api/v1/workspace/progress`               | Get sync progress        |
+| `GET`  | `/api/v1/workspace/projection/:department` | Compose SharedWorkbench  |
+| `GET`  | `/api/v1/workspace/entities`               | Query entities           |
+| `GET`  | `/api/v1/workspace/readiness`              | Get readiness scores     |
 
 **Spine Data Flow:**
 
@@ -100,21 +106,21 @@ External Systems → Connector → Loader → Pipeline → Spine (D1)
 
 These are separate Cloudflare Workers connected via service bindings:
 
-| Binding | Service | Handles | Endpoints |
-|---------|---------|---------|-----------|
-| `CONNECTOR` | `integratewise-connector` | Connector operations | `/api/v1/workspace/connectors/*`, `/api/v1/workspace/register-connector` |
-| `CONNECTOR_SYNC` | `integratewise-connector-sync` | Sync operations | `/api/v1/workspace/connectors/nango-session` |
-| `PIPELINE` | `integratewise-pipeline` | Data processing | `/api/v1/pipeline/*`, `/api/v1/loader/*` |
-| `INTELLIGENCE` | `integratewise-intelligence` | AI/ML operations | `/api/v1/capabilities/*`, `/api/v1/brainstorm`, `/api/v1/cognitive/*` |
-| `KNOWLEDGE` | `integratewise-knowledge` | Knowledge base | `/api/v1/knowledge/*` |
-| `BFF` | `integratewise-bff` | Backend for Frontend | `/api/v1/workbench/*` |
-| `AGENT_RUNTIME` | `iw-agent-runtime` | Agent operations | `/api/v1/agent/*`, `/api/v1/twin/*` |
-| `L2` | `integratewise-l2` | L2 API layer | `/api/v1/l2/*` |
-| `WEBHOOK_INGRESS` | `integratewise-webhook-ingress` | Webhook ingestion | `/webhooks/*` |
-| `HUB_CONTROLLER` | `hub-controller-api` | Hub operations | `/api/v1/hub/*` |
-| `ADMIN` | `integratewise-admin` | Admin operations | `/admin/*` |
-| `BILLING` | `integratewise-billing` | Billing operations | `/api/v1/billing/*` |
-| `TENANTS` | `integratewise-tenants` | Tenant management | `/api/v1/tenants/*` |
+| Binding           | Service                         | Handles              | Endpoints                                                                |
+| ----------------- | ------------------------------- | -------------------- | ------------------------------------------------------------------------ |
+| `CONNECTOR`       | `integratewise-connector`       | Connector operations | `/api/v1/workspace/connectors/*`, `/api/v1/workspace/register-connector` |
+| `CONNECTOR_SYNC`  | `integratewise-connector-sync`  | Sync operations      | `/api/v1/workspace/connectors/nango-session`                             |
+| `PIPELINE`        | `integratewise-pipeline`        | Data processing      | `/api/v1/pipeline/*`, `/api/v1/loader/*`                                 |
+| `INTELLIGENCE`    | `integratewise-intelligence`    | AI/ML operations     | `/api/v1/capabilities/*`, `/api/v1/brainstorm`, `/api/v1/cognitive/*`    |
+| `KNOWLEDGE`       | `integratewise-knowledge`       | Knowledge base       | `/api/v1/knowledge/*`                                                    |
+| `BFF`             | `integratewise-bff`             | Backend for Frontend | `/api/v1/workbench/*`                                                    |
+| `AGENT_RUNTIME`   | `iw-agent-runtime`              | Agent operations     | `/api/v1/agent/*`, `/api/v1/twin/*`                                      |
+| `L2`              | `integratewise-l2`              | L2 API layer         | `/api/v1/l2/*`                                                           |
+| `WEBHOOK_INGRESS` | `integratewise-webhook-ingress` | Webhook ingestion    | `/webhooks/*`                                                            |
+| `HUB_CONTROLLER`  | `hub-controller-api`            | Hub operations       | `/api/v1/hub/*`                                                          |
+| `ADMIN`           | `integratewise-admin`           | Admin operations     | `/admin/*`                                                               |
+| `BILLING`         | `integratewise-billing`         | Billing operations   | `/api/v1/billing/*`                                                      |
+| `TENANTS`         | `integratewise-tenants`         | Tenant management    | `/api/v1/tenants/*`                                                      |
 
 ---
 
@@ -229,17 +235,18 @@ curl https://gateway.dev.integratewise.ai/health/ready
 ```
 
 **Response:**
+
 ```json
 {
   "status": "ready",
   "services": [
-    {"name": "connector", "healthy": true, "latency_ms": 45},
-    {"name": "pipeline", "healthy": true, "latency_ms": 32},
-    {"name": "intelligence", "healthy": true, "latency_ms": 67},
-    {"name": "knowledge", "healthy": true, "latency_ms": 28},
-    {"name": "bff", "healthy": true, "latency_ms": 41},
-    {"name": "agent-runtime", "healthy": true, "latency_ms": 55},
-    {"name": "webhook-ingress", "healthy": true, "latency_ms": 22}
+    { "name": "connector", "healthy": true, "latency_ms": 45 },
+    { "name": "pipeline", "healthy": true, "latency_ms": 32 },
+    { "name": "intelligence", "healthy": true, "latency_ms": 67 },
+    { "name": "knowledge", "healthy": true, "latency_ms": 28 },
+    { "name": "bff", "healthy": true, "latency_ms": 41 },
+    { "name": "agent-runtime", "healthy": true, "latency_ms": 55 },
+    { "name": "webhook-ingress", "healthy": true, "latency_ms": 22 }
   ]
 }
 ```
@@ -252,7 +259,7 @@ curl https://gateway.dev.integratewise.ai/health/ready
 export interface Env {
   // D1 Database
   DB: D1Database;
-  
+
   // Service Bindings
   CONNECTOR: Fetcher;
   CONNECTOR_SYNC?: Fetcher;
@@ -267,7 +274,7 @@ export interface Env {
   ADMIN: Fetcher;
   BILLING: Fetcher;
   TENANTS: Fetcher;
-  
+
   // KV Namespaces
   RATE_LIMITS: KVNamespace;
   SESSIONS: KVNamespace;
@@ -275,7 +282,7 @@ export interface Env {
   SIGNAL_CACHE?: KVNamespace;
   METRICS?: KVNamespace;
   OAUTH_STATE_KV?: KVNamespace;
-  
+
   // Secrets
   NANGO_SECRET_KEY?: string;
   DESCOPE_MANAGEMENT_KEY?: string;
@@ -290,23 +297,23 @@ export interface Env {
 
 ## Summary
 
-| Endpoint Category | Handler |
-|-------------------|---------|
-| Auth | Gateway (internal) |
-| **Spine** | **Gateway (internal) → D1** |
+| Endpoint Category    | Handler                                |
+| -------------------- | -------------------------------------- |
+| Auth                 | Gateway (internal)                     |
+| **Spine**            | **Gateway (internal) → D1**            |
 | Workspace/Projection | Gateway (internal) → Projection Engine |
-| Connectors | CONNECTOR service |
-| Integrations | CONNECTOR service |
-| Sync | CONNECTOR_SYNC service |
-| Capabilities | INTELLIGENCE service |
-| Brainstorm/Cognitive | INTELLIGENCE service |
-| Workbench | BFF service |
-| Twin/Proposals | AGENT_RUNTIME service |
-| Webhooks | WEBHOOK_INGRESS service |
-| Pipeline/Loader | PIPELINE service |
-| Knowledge | KNOWLEDGE service |
-| Admin | ADMIN service |
-| Billing | BILLING service |
+| Connectors           | CONNECTOR service                      |
+| Integrations         | CONNECTOR service                      |
+| Sync                 | CONNECTOR_SYNC service                 |
+| Capabilities         | INTELLIGENCE service                   |
+| Brainstorm/Cognitive | INTELLIGENCE service                   |
+| Workbench            | BFF service                            |
+| Twin/Proposals       | AGENT_RUNTIME service                  |
+| Webhooks             | WEBHOOK_INGRESS service                |
+| Pipeline/Loader      | PIPELINE service                       |
+| Knowledge            | KNOWLEDGE service                      |
+| Admin                | ADMIN service                          |
+| Billing              | BILLING service                        |
 
 ---
 
