@@ -94,6 +94,65 @@ export interface ConnectedEcosystemResponse {
     | { state: "unavailable" };
 }
 
+/** Read-only discovery response served by the public Platform API catalogue. */
+export interface PlatformCatalogue {
+  version: "integratewise-platform-catalog.v1";
+  apiVersion: "v1";
+  gateway: {
+    origin: string;
+    directServiceAccess: "disabled";
+    description: string;
+  };
+  resources: {
+    packages: string;
+    services: string;
+    endpoints: string;
+    openapi: string;
+  };
+}
+
+export interface PublicPlatformPackage {
+  name: "@integratewise/sdk" | "@integratewise/spine-schema";
+  version: string;
+  description: string;
+  install: string;
+  access: "public";
+}
+
+export interface PlatformServiceDescriptor {
+  id: string;
+  name: string;
+  description: string;
+  access: "gateway_only" | "oauth_resource_server" | "webhook_ingress";
+  endpointGroups: readonly string[];
+}
+
+export interface PlatformEndpointDescriptor {
+  id: string;
+  serviceId: string;
+  methods: readonly ("GET" | "POST" | "DELETE")[];
+  path: string;
+  authentication: "none" | "bearer" | "oauth" | "signature";
+  governance: "read_only" | "gateway_enforced" | "approval_required";
+  summary: string;
+}
+
+export interface PlatformPackagesResponse {
+  version: "integratewise-platform-catalog.v1";
+  packages: readonly PublicPlatformPackage[];
+}
+
+export interface PlatformServicesResponse {
+  version: "integratewise-platform-catalog.v1";
+  services: readonly PlatformServiceDescriptor[];
+  notice: string;
+}
+
+export interface PlatformEndpointsResponse {
+  version: "integratewise-platform-catalog.v1";
+  endpoints: readonly PlatformEndpointDescriptor[];
+}
+
 export type AccessTokenProvider = () =>
   | string
   | null
@@ -103,8 +162,8 @@ export type AccessTokenProvider = () =>
 export interface IntegrateWiseClientConfig {
   /** Absolute URL of the IntegrateWise Gateway; no service URLs are exposed. */
   baseUrl: string;
-  /** Supplies a short-lived session token, for example from Clerk. */
-  getAccessToken: AccessTokenProvider;
+  /** Supplies a short-lived session token, for example from Clerk. Required for governed operations. */
+  getAccessToken?: AccessTokenProvider;
   /** Optional fetch implementation for server runtimes and tests. */
   fetch?: typeof globalThis.fetch;
   /** Defaults to `include` to support the Gateway's authenticated browser flow. */
