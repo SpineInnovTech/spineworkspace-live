@@ -108,9 +108,9 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
           </div>
           <h1 className="text-2xl font-semibold text-balance">One click to total continuity</h1>
           <p className="text-muted-foreground mt-2 leading-relaxed max-w-2xl text-pretty">
-            Activate the IW Spine Network to install the full 23-tool continuity package, or
-            connect tools one at a time. Credentials stay with the provider — IntegrateWise
-            stores only governed references.
+            Activate the IW Spine Network to install the full 23-tool continuity package, or connect
+            tools one at a time. Credentials stay with the provider — IntegrateWise stores only
+            governed references.
           </p>
         </header>
 
@@ -131,8 +131,7 @@ export function SpineMarketplace({ apps, connectors, connections, installs, load
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {apps.map((app) => {
               const toolCount = Array.isArray(app.tools) ? app.tools.length : 0;
-              const requiresApproval =
-                (app.manifest as any)?.governance?.requiresApproval === true;
+              const requiresApproval = (app.manifest as any)?.governance?.requiresApproval === true;
               const busy = activatingApp === app.id;
               const install = installs.find((i) => i.app_id === app.id);
               const isActive = install?.status === "active";

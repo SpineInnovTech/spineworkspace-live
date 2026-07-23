@@ -64,6 +64,8 @@ export interface Env {
   DB: D1Database;
   // Consolidated downstream Workers (v3.6: 5 external + L2)
   CONNECTOR: Fetcher;
+  /** Public 19-tool Spine MCP / semantic continuity boundary. */
+  MCP_CONNECTOR: Fetcher;
   CONNECTOR_SYNC?: Fetcher;
   PIPELINE: Fetcher;
   INTELLIGENCE: Fetcher;
@@ -149,7 +151,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/workspace", "BFF"],
   // Semantic continuity facade used by the Product Workbench. This precedes
   // the generic /api route so context never falls through to Hub Controller.
-  ["/api/v1/continuity-bridge", "CONNECTOR"],
+  ["/api/v1/continuity-bridge", "MCP_CONNECTOR"],
   ["/api/v1/connectors", "CONNECTOR"],
   ["/api/v1/connector", "CONNECTOR"],
   ["/api/v1/loader", "CONNECTOR"],
@@ -326,6 +328,7 @@ function routeSupportRequest(request: Request, env: Env): Promise<Response> {
  */
 const TARGET_TO_SERVICE: Record<string, string> = {
   CONNECTOR: "integratewise-connector",
+  MCP_CONNECTOR: "integratewise-mcp-connector",
   CONNECTOR_SYNC: "integratewise-connector-sync",
   PIPELINE: "integratewise-pipeline",
   INTELLIGENCE: "integratewise-intelligence",

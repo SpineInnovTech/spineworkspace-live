@@ -13,7 +13,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const content = <body>{children}</body>;
   return (
     <html lang="en">
-      {clerkPublishableKey ? <ClerkProvider publishableKey={clerkPublishableKey}>{content}</ClerkProvider> : content}
+      {clerkPublishableKey ? (
+        <ClerkProvider publishableKey={clerkPublishableKey}>{content}</ClerkProvider>
+      ) : (
+        content
+      )}
     </html>
   );
 }

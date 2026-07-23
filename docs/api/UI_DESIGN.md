@@ -8,23 +8,23 @@ Design system, components, and patterns for building workbenches on top of Integ
 
 **Forest · Paper · Combo**
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| Canvas | `#1A1A1A` | Sidebar, nav foundation (dark earthy) |
-| Paper | `#F7F6F2` | Main content (warm white) |
+| Token  | Value     | Usage                                    |
+| ------ | --------- | ---------------------------------------- |
+| Canvas | `#1A1A1A` | Sidebar, nav foundation (dark earthy)    |
+| Paper  | `#F7F6F2` | Main content (warm white)                |
 | Accent | `#5B814F` | Forest green — highlights, active states |
-| Gold | `#B8943F` | Insight, premium, wayfinding |
+| Gold   | `#B8943F` | Insight, premium, wayfinding             |
 
 ---
 
 ## Typography
 
-| Font | Usage |
-|------|-------|
-| **Bebas Neue** | Display / hero headlines ONLY |
-| **DM Serif Display** | h1–h3 (serif headings) |
-| **Instrument Sans** | h4–h6, body, UI (default sans) |
-| **IBM Plex Mono** | Code, technical labels, data |
+| Font                 | Usage                          |
+| -------------------- | ------------------------------ |
+| **Bebas Neue**       | Display / hero headlines ONLY  |
+| **DM Serif Display** | h1–h3 (serif headings)         |
+| **Instrument Sans**  | h4–h6, body, UI (default sans) |
+| **IBM Plex Mono**    | Code, technical labels, data   |
 
 ---
 
@@ -114,13 +114,14 @@ Displays a single entity (account, contact, deal, etc.).
     name: "Acme Corp",
     entity_type: "account",
     status: "active",
-    metadata: { industry: "Technology", ARR: 120000 }
+    metadata: { industry: "Technology", ARR: 120000 },
   }}
   onClick={() => navigate(`/app/work/entities/acc_001`)}
 />
 ```
 
 **Props:**
+
 ```typescript
 interface EntityCardProps {
   entity: SpineEntity;
@@ -141,7 +142,7 @@ Displays a list of entities with filtering and sorting.
   entities={workbench.entities.deal}
   filters={[
     { key: "status", label: "Status", options: ["open", "won", "lost"] },
-    { key: "source_tool", label: "Source", options: ["salesforce", "hubspot"] }
+    { key: "source_tool", label: "Source", options: ["salesforce", "hubspot"] },
   ]}
   sortBy="updated_at"
   sortOrder="desc"
@@ -162,7 +163,7 @@ Displays a connector with status and connect button.
     name: "Salesforce",
     category: "crm",
     status: "available",
-    capabilities: { auth: true, webhook: true }
+    capabilities: { auth: true, webhook: true },
   }}
   onConnect={() => connectConnector("salesforce")}
 />
@@ -180,7 +181,7 @@ Displays a capability with execute button.
     name: "salesforce:read-accounts",
     description: "Read accounts from Salesforce",
     min_tier: "free",
-    channel: "sync"
+    channel: "sync",
   }}
   onExecute={(params) => executeCapability("salesforce:read-accounts", params)}
 />
@@ -199,7 +200,7 @@ Displays a signal (insight, alert, notification).
     severity: "warning",
     title: "Deal at risk",
     description: "Acme Corp deal hasn't been updated in 14 days",
-    timestamp: "2026-07-21T10:30:00Z"
+    timestamp: "2026-07-21T10:30:00Z",
   }}
   onDismiss={() => dismissSignal("sig_001")}
 />
@@ -218,8 +219,8 @@ Displays department readiness score.
     overall_state: "live",
     buckets: [
       { capability: "accounts", state: "live", score: 0.9 },
-      { capability: "deals", state: "live", score: 0.85 }
-    ]
+      { capability: "deals", state: "live", score: 0.85 },
+    ],
   }}
 />
 ```
@@ -234,7 +235,7 @@ Displays activity timeline.
 <Timeline
   events={[
     { id: "evt_001", type: "created", title: "Deal created", timestamp: "2026-07-21T10:00:00Z" },
-    { id: "evt_002", type: "updated", title: "Stage changed", timestamp: "2026-07-21T11:00:00Z" }
+    { id: "evt_002", type: "updated", title: "Stage changed", timestamp: "2026-07-21T11:00:00Z" },
   ]}
 />
 ```
@@ -335,7 +336,7 @@ function IntegrationsPage() {
       </Header>
 
       <Section title="Connected">
-        {integrations.map(integration => (
+        {integrations.map((integration) => (
           <ConnectorCard
             key={integration.provider}
             connector={integration}
@@ -347,8 +348,8 @@ function IntegrationsPage() {
 
       <Section title="Available">
         {connectors
-          .filter(c => c.status === "available")
-          .map(connector => (
+          .filter((c) => c.status === "available")
+          .map((connector) => (
             <ConnectorCard
               key={connector.id}
               connector={connector}
@@ -376,7 +377,7 @@ function CapabilitiesPage() {
       </Header>
 
       <Grid>
-        {capabilities.map(capability => (
+        {capabilities.map((capability) => (
           <CapabilityCard
             key={capability.name}
             capability={capability}
@@ -405,7 +406,9 @@ function EntityDetailPage({ entityId }) {
         <Title>{entity.name}</Title>
         <Actions>
           <Button onClick={() => editEntity(entity)}>Edit</Button>
-          <Button onClick={() => deleteEntity(entity)} variant="danger">Delete</Button>
+          <Button onClick={() => deleteEntity(entity)} variant="danger">
+            Delete
+          </Button>
         </Actions>
       </Header>
 
@@ -417,21 +420,17 @@ function EntityDetailPage({ entityId }) {
         <Section title="Relationships">
           <RelationshipList
             relationships={workbench.relationships.filter(
-              r => r.source === entity.id || r.target === entity.id
+              (r) => r.source === entity.id || r.target === entity.id
             )}
           />
         </Section>
 
         <Section title="Timeline">
-          <Timeline
-            events={workbench.timeline.filter(e => e.entity_id === entity.id)}
-          />
+          <Timeline events={workbench.timeline.filter((e) => e.entity_id === entity.id)} />
         </Section>
 
         <Section title="Signals">
-          <SignalList
-            signals={workbench.signals.filter(s => s.entity_id === entity.id)}
-          />
+          <SignalList signals={workbench.signals.filter((s) => s.entity_id === entity.id)} />
         </Section>
       </Grid>
     </Page>
@@ -448,20 +447,32 @@ function EntityDetailPage({ entityId }) {
 ```css
 /* Mobile */
 @media (max-width: 640px) {
-  .sidebar { display: none; }
-  .main-content { padding: 16px; }
+  .sidebar {
+    display: none;
+  }
+  .main-content {
+    padding: 16px;
+  }
 }
 
 /* Tablet */
 @media (min-width: 641px) and (max-width: 1024px) {
-  .sidebar { width: 64px; }
-  .sidebar-label { display: none; }
+  .sidebar {
+    width: 64px;
+  }
+  .sidebar-label {
+    display: none;
+  }
 }
 
 /* Desktop */
 @media (min-width: 1025px) {
-  .sidebar { width: 240px; }
-  .main-content { padding: 24px; }
+  .sidebar {
+    width: 240px;
+  }
+  .main-content {
+    padding: 24px;
+  }
 }
 ```
 
@@ -497,11 +508,11 @@ function EntityDetailPage({ entityId }) {
 
 ### Color Contrast
 
-| Token | Light Mode | Dark Mode | Ratio |
-|-------|------------|-----------|-------|
-| Text on Paper | `#0c0c0c` on `#f4f0e8` | `#f4f0e8` on `#1a1a1a` | 15.4:1 |
-| Text on Canvas | `#f4f0e8` on `#1a1a1a` | `#0c0c0c` on `#f4f0e8` | 15.4:1 |
-| Accent on Paper | `#2d5a3d` on `#f4f0e8` | `#3d7a50` on `#1a1a1a` | 7.2:1 |
+| Token           | Light Mode             | Dark Mode              | Ratio  |
+| --------------- | ---------------------- | ---------------------- | ------ |
+| Text on Paper   | `#0c0c0c` on `#f4f0e8` | `#f4f0e8` on `#1a1a1a` | 15.4:1 |
+| Text on Canvas  | `#f4f0e8` on `#1a1a1a` | `#0c0c0c` on `#f4f0e8` | 15.4:1 |
+| Accent on Paper | `#2d5a3d` on `#f4f0e8` | `#3d7a50` on `#1a1a1a` | 7.2:1  |
 
 ### Keyboard Navigation
 
@@ -527,18 +538,18 @@ function EntityDetailPage({ entityId }) {
 
 ### Available Components
 
-| Component | Location | Description |
-|-----------|----------|-------------|
-| `Button` | `@/components/common/button` | Primary, secondary, danger variants |
-| `Card` | `@/components/common/card` | Container with header, body, footer |
-| `Input` | `@/components/common/input` | Text, number, search inputs |
-| `Select` | `@/components/common/select` | Dropdown selection |
-| `Modal` | `@/components/common/modal` | Dialog overlay |
-| `Toast` | `@/components/common/toast` | Notification messages |
-| `Spinner` | `@/components/common/spinner` | Loading indicator |
-| `Tabs` | `@/components/common/tabs` | Tab navigation |
-| `Badge` | `@/components/common/badge` | Status indicators |
-| `Avatar` | `@/components/common/avatar` | User/entity avatars |
+| Component | Location                      | Description                         |
+| --------- | ----------------------------- | ----------------------------------- |
+| `Button`  | `@/components/common/button`  | Primary, secondary, danger variants |
+| `Card`    | `@/components/common/card`    | Container with header, body, footer |
+| `Input`   | `@/components/common/input`   | Text, number, search inputs         |
+| `Select`  | `@/components/common/select`  | Dropdown selection                  |
+| `Modal`   | `@/components/common/modal`   | Dialog overlay                      |
+| `Toast`   | `@/components/common/toast`   | Notification messages               |
+| `Spinner` | `@/components/common/spinner` | Loading indicator                   |
+| `Tabs`    | `@/components/common/tabs`    | Tab navigation                      |
+| `Badge`   | `@/components/common/badge`   | Status indicators                   |
+| `Avatar`  | `@/components/common/avatar`  | User/entity avatars                 |
 
 ### Import Pattern
 

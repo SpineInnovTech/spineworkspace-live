@@ -68,6 +68,7 @@ That is the difference between a tool and a workspace. A tool does one thing. A 
 ---
 
 **Internal links:**
+
 - [Customer Success](/customer-success) — Built for CS leaders who live this morning.
 - [How It Works](/product/how-it-works) — The product walkthrough.
 - [Platform](/platform/how-it-works) — The workspace platform.

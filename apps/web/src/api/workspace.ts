@@ -59,7 +59,13 @@ export interface OnboardingState {
 }
 
 export interface OnboardingStatePatch {
-  currentStep?: "welcome" | "workspace" | "configuration" | "connectors" | "activation" | "complete";
+  currentStep?:
+    | "welcome"
+    | "workspace"
+    | "configuration"
+    | "connectors"
+    | "activation"
+    | "complete";
   completedSteps?: string[];
   preferences?: Record<string, unknown>;
   connectorsConfig?: Array<{ provider: string; flowType: "A" | "B" | "C"; status?: string }>;
@@ -124,7 +130,9 @@ export async function getOnboardingState(): Promise<{ onboarding: OnboardingStat
 export async function updateOnboardingState(
   patch: OnboardingStatePatch
 ): Promise<{ onboarding: OnboardingState }> {
-  const response = await apiFetch<{ onboarding: OnboardingState } | { data: { onboarding: OnboardingState } }>(
+  const response = await apiFetch<
+    { onboarding: OnboardingState } | { data: { onboarding: OnboardingState } }
+  >(
     "/api/v1/workspace/onboarding-state",
     { method: "PATCH", body: patch },
     "WorkspaceOnboardingStateUpdate"

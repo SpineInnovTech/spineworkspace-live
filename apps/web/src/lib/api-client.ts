@@ -229,14 +229,27 @@ export const connector = {
       { method: "POST", body: {} },
       "ConnectorAuthorize"
     );
-    return { state: result.connection_id, authUrl: result.authorization_url, authReady: true, message: null as string | null };
+    return {
+      state: result.connection_id,
+      authUrl: result.authorization_url,
+      authReady: true,
+      message: null as string | null,
+    };
   },
   disconnect: async (provider: string) =>
-    apiFetch(`/api/v1/integrations/${encodeURIComponent(provider)}`, { method: "DELETE" }, "ConnectorDisconnect"),
+    apiFetch(
+      `/api/v1/integrations/${encodeURIComponent(provider)}`,
+      { method: "DELETE" },
+      "ConnectorDisconnect"
+    ),
   callback: async (_provider: string, _code: string, _state: string) => ({ success: true }),
   listOAuth: async () => [],
   status: async (provider: string) =>
-    apiFetch<{ provider: string; status: string }>(`/api/v1/integrations/${encodeURIComponent(provider)}`, {}, "ConnectorStatus"),
+    apiFetch<{ provider: string; status: string }>(
+      `/api/v1/integrations/${encodeURIComponent(provider)}`,
+      {},
+      "ConnectorStatus"
+    ),
   health: async () => ({ ok: true }),
 };
 

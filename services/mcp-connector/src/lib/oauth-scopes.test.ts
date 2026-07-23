@@ -5,6 +5,10 @@ import {
   scopesForDistributionProfile,
   hasContinuityBridgeToolScope,
 } from "./oauth-scopes";
+import {
+  INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+  PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+} from "../continuity-bridge";
 
 const ALL_BRIDGE_TOOLS = [
   "get_my_continuity",
@@ -16,7 +20,7 @@ const ALL_BRIDGE_TOOLS = [
   "get_history",
   "get_commitments",
   "get_decisions",
-  "get_memory",
+  "get_permitted_memory",
   "get_relevant_knowledge",
   "ask_twin",
   "assign_twin",
@@ -35,6 +39,14 @@ const ALL_BRIDGE_TOOLS = [
 const PUBLIC_PROFILES = ["chatgpt", "claude", "perplexity"] as const;
 
 describe("Continuity Bridge distribution profiles", () => {
+  it("publishes exactly the 19 semantic Spine tools", () => {
+    expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(19);
+    expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.name)).toEqual(
+      ALL_BRIDGE_TOOLS.slice(0, 19)
+    );
+    expect(INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(4);
+  });
+
   it("exposes exactly nine public tools for each marketplace profile", () => {
     for (const profile of PUBLIC_PROFILES) {
       const tools = toolsForDistributionProfile(
@@ -64,7 +76,7 @@ describe("Continuity Bridge distribution profiles", () => {
       "get_history",
       "get_commitments",
       "get_decisions",
-      "get_memory",
+      "get_permitted_memory",
       "get_relevant_knowledge",
       "get_action_plan",
       "project_context",

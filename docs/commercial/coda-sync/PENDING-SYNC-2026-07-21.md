@@ -20,14 +20,14 @@ Resolution options: (a) upgrade Coda MCP for unlimited access, (b) wait for week
 
 ## In this workspace (operating docs — updated from the Commercial OS)
 
-- **[Sales team hub](https://docs.superhuman.com/d/Sales-team-hub_dBb9Kxuu5Ck)** — the sales system: methodology (S0–S6 + MEDDICC), discovery guide, demo beats, objection canon, battle-card index, enablement tracks *(Commercial OS §§36–43, 09, 71)*
-- **[Launch checklist](https://docs.superhuman.com/d/Launch-checklist_dLvrrpFHACF)** — the launch gate + run of show *(§51)*
+- **[Sales team hub](https://docs.superhuman.com/d/Sales-team-hub_dBb9Kxuu5Ck)** — the sales system: methodology (S0–S6 + MEDDICC), discovery guide, demo beats, objection canon, battle-card index, enablement tracks _(Commercial OS §§36–43, 09, 71)_
+- **[Launch checklist](https://docs.superhuman.com/d/Launch-checklist_dLvrrpFHACF)** — the launch gate + run of show _(§51)_
 - **[Decision log](https://docs.superhuman.com/d/Decision-log_d8AC7TD-TFV)** — canonical decisions and evolution ledger
-- **[Content library](https://docs.superhuman.com/d/Content-library_dmIVRxc_RXs)** — the essay engine: five themes, six formats, weekly rhythm *(§§56–63)*
-- **[Product roadmap](https://docs.superhuman.com/d/Product-roadmap_dlboYpDdtZu)** — the four-theme roadmap grammar: now/next/later *(§69)*
-- **[Integratewise Company Wiki](https://docs.superhuman.com/d/Copy-of-Company-Wiki_dwtrtrfr9D8)** — vision, mission, quarterly OKRs *(§§02, 03, 76)*
+- **[Content library](https://docs.superhuman.com/d/Content-library_dmIVRxc_RXs)** — the essay engine: five themes, six formats, weekly rhythm _(§§56–63)_
+- **[Product roadmap](https://docs.superhuman.com/d/Product-roadmap_dlboYpDdtZu)** — the four-theme roadmap grammar: now/next/later _(§69)_
+- **[Integratewise Company Wiki](https://docs.superhuman.com/d/Copy-of-Company-Wiki_dwtrtrfr9D8)** — vision, mission, quarterly OKRs _(§§02, 03, 76)_
 - **[CRM](https://docs.superhuman.com/d/CRM_dq0C3EimSmW)** — pipeline operations (stages mirror the methodology; log ICP score, personas engaged, competitor + card used)
-- **[Technical Architecture](https://docs.superhuman.com/d/Technical-Architecture_dPTrLuDA25W)** — platform truth for technical evaluations *(note: pre-July pages use prior-era "OS" framing — superseded by the category canon above)*
+- **[Technical Architecture](https://docs.superhuman.com/d/Technical-Architecture_dPTrLuDA25W)** — platform truth for technical evaluations _(note: pre-July pages use prior-era "OS" framing — superseded by the category canon above)_
 
 ## In the repo (canonical — full depth, all 79 sections)
 
@@ -43,29 +43,29 @@ Terminology Guide (§18) wins language · Pricing Strategy (§30) wins numbers �
 **Destination:** [Decision log](https://docs.superhuman.com/d/Decision-log_d8AC7TD-TFV) → "Problems & decisions" table.
 Columns: Problem · Answer · Decision status · Confidence.
 
-| Problem | Answer | Status | Confidence |
-| --- | --- | --- | --- |
-| What is our category? | **Workspace for Human and AI Collaborative Work** supersedes "Operational Continuity Infrastructure" (frozen 2026-07-12). Continuity survives as the moat narrative, not the category name. DECISION 23 (never "OS"/"platform") remains in force. Ref: repo §05, §18. | Decided | High |
-| How do we price? | **Per-seat, three tiers: Starter $19 · Growth $59 · Command $119** (annual; monthly +20%); Enterprise custom, 15-seat min. Supersedes the per-workspace ₹999–$1,500 grid. A seat = human + Twin, never separate line items. Regional lists preserved, activation-gated. Ref: repo §30. | Decided | High |
-| Which GTM motion leads? | **Enterprise CS wedge** — B2B SaaS 50–1,000 emp, HubSpot first connector, founder-led + content-fed + POV-gated. India SMB and UAE FZE fully designed and deliberately parked behind three activation gates. Ref: repo §50, §78. | Decided | High |
-| Where does commercial truth live? | **Repo `docs/commercial/` is canonical** (git-versioned, consistency-checked); the Coda Commercial Bible is the readable mirror with sync stamps. Dual canonical sources are forbidden. Ref: repo §79 governance. | Decided | High |
+| Problem                           | Answer                                                                                                                                                                                                                                                                                 | Status  | Confidence |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| What is our category?             | **Workspace for Human and AI Collaborative Work** supersedes "Operational Continuity Infrastructure" (frozen 2026-07-12). Continuity survives as the moat narrative, not the category name. DECISION 23 (never "OS"/"platform") remains in force. Ref: repo §05, §18.                  | Decided | High       |
+| How do we price?                  | **Per-seat, three tiers: Starter $19 · Growth $59 · Command $119** (annual; monthly +20%); Enterprise custom, 15-seat min. Supersedes the per-workspace ₹999–$1,500 grid. A seat = human + Twin, never separate line items. Regional lists preserved, activation-gated. Ref: repo §30. | Decided | High       |
+| Which GTM motion leads?           | **Enterprise CS wedge** — B2B SaaS 50–1,000 emp, HubSpot first connector, founder-led + content-fed + POV-gated. India SMB and UAE FZE fully designed and deliberately parked behind three activation gates. Ref: repo §50, §78.                                                       | Decided | High       |
+| Where does commercial truth live? | **Repo `docs/commercial/` is canonical** (git-versioned, consistency-checked); the Coda Commercial Bible is the readable mirror with sync stamps. Dual canonical sources are forbidden. Ref: repo §79 governance.                                                                      | Decided | High       |
 
 ## ⬜ Pending 3 — Launch checklist: gate rows
 
 **Destination:** [Launch checklist](https://docs.superhuman.com/d/Launch-checklist_dLvrrpFHACF) → "Launch checklist" table.
 Columns: Done · Launch task · Owner · Due · Team · Notes. (Leave Done unchecked, Owner = you, Due = set when Q4 window firms.)
 
-| Launch task | Team | Notes |
-| --- | --- | --- |
-| GATE: 4+ paying customers, activation ≥70% | Sales | Launch gate 1 of 6 — no date-setting until all gates pass (repo §51 §1) |
-| GATE: 2+ design partners with quotable numbered outcomes | Marketing | Attribute as "design partner" until named case studies exist |
-| GATE: Self-serve Starter/Growth end-to-end flow solid | Product | Launch traffic must land on a working product |
-| GATE: Demo environment + backup film current | Sales | Per demo-guide asset register (repo §39 §5) |
-| GATE: Security packet public-ready | Product | Repo §42 rendered to /security page |
-| GATE: Website live + HubSpot marketplace listing | Marketing | Repo §53 copy; §49 listing |
-| D−7: Manifesto published (category essay, founder-bylined) | Marketing | Layer 1 — primes vocabulary so coverage uses our words |
-| D-day: Launch post + Day film + Product Hunt + HN | Marketing | Founder answers every comment; 30-min triage cycles |
-| D+7: First proof piece — case study + "8 design partners" learnings essay | Marketing | Layer 3 — honesty is the differentiation |
+| Launch task                                                               | Team      | Notes                                                                   |
+| ------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
+| GATE: 4+ paying customers, activation ≥70%                                | Sales     | Launch gate 1 of 6 — no date-setting until all gates pass (repo §51 §1) |
+| GATE: 2+ design partners with quotable numbered outcomes                  | Marketing | Attribute as "design partner" until named case studies exist            |
+| GATE: Self-serve Starter/Growth end-to-end flow solid                     | Product   | Launch traffic must land on a working product                           |
+| GATE: Demo environment + backup film current                              | Sales     | Per demo-guide asset register (repo §39 §5)                             |
+| GATE: Security packet public-ready                                        | Product   | Repo §42 rendered to /security page                                     |
+| GATE: Website live + HubSpot marketplace listing                          | Marketing | Repo §53 copy; §49 listing                                              |
+| D−7: Manifesto published (category essay, founder-bylined)                | Marketing | Layer 1 — primes vocabulary so coverage uses our words                  |
+| D-day: Launch post + Day film + Product Hunt + HN                         | Marketing | Founder answers every comment; 30-min triage cycles                     |
+| D+7: First proof piece — case study + "8 design partners" learnings essay | Marketing | Layer 3 — honesty is the differentiation                                |
 
 ## ⬜ Pending 4 — Company Wiki: Mission page
 
@@ -88,7 +88,7 @@ A world where every person works inside one workspace, alongside a Twin they tru
 2. Did we increase the consequential work users trust the Twin to prepare? (Approved Twin Actions/seat/week)
 3. Did we strengthen the customer's ownership of their truth? (export, provider-swap, provenance coverage)
 
-*Full versions: repo docs/commercial/01-foundation/02 + 03. Synced 2026-07-21.*
+_Full versions: repo docs/commercial/01-foundation/02 + 03. Synced 2026-07-21._
 ```
 
 **Also:** Goals → Quarterly Goals page gets the Q3-2026 OKRs (3 objectives: the lighter day · the commercial motion · the demand engine — full KRs in repo §76 §2).
@@ -114,7 +114,7 @@ A world where every person works inside one workspace, alongside a Twin they tru
 
 **ROI napkin:** H × 22 × C × A × N. Defaults H=3.0, C=$65, A=0.4 conservative. 20 Command seats: ~$34K/mo value vs $2.4K cost — 14x conservative.
 
-*Full playbooks: repo docs/commercial/07-sales/ (§§36–43) + enablement tracks §71. Synced 2026-07-21.*
+_Full playbooks: repo docs/commercial/07-sales/ (§§36–43) + enablement tracks §71. Synced 2026-07-21._
 ```
 
 ## ⬜ Pending 6 — Content library: strategy header
@@ -130,7 +130,7 @@ A world where every person works inside one workspace, alongside a Twin they tru
 **Six formats:** Wound Story · Demotion Essay · Contrarian Take · Teardown · Build Log · Explainer.
 **Bar:** every piece names a failure before a feature, carries ≥1 number/mechanism/evidence, zero hype-words. Honest numbers including unflattering ones — the credibility rule.
 
-*Full strategy: repo docs/commercial/11-marketing/. Synced 2026-07-21.*
+_Full strategy: repo docs/commercial/11-marketing/. Synced 2026-07-21._
 ```
 
 ## ⬜ Pending 7 — Product roadmap: grammar header
@@ -141,6 +141,7 @@ A world where every person works inside one workspace, alongside a Twin they tru
 # Roadmap Grammar (from Commercial OS §69)
 
 Four standing themes, now/next/later — never dated feature lists publicly:
+
 1. **Deeper benches** — CS workbench perfected (HubSpot now, Salesforce next)
 2. **More benches** — Sales + RevOps now, Exec next, custom composition later
 3. **Deeper trust** — TruthLayer/audit now, SSO/policy next, residency later
@@ -148,7 +149,7 @@ Four standing themes, now/next/later — never dated feature lists publicly:
 
 Language tiers, used precisely: **shipped** (demo it) · **building** (design-partner hands) · **exploring** (no commitment). Dates only in contracts, only for items we control. No roadmap promises to close deals — offer design-partner influence instead.
 
-*Full story: repo docs/commercial/12-corporate/69. Synced 2026-07-21.*
+_Full story: repo docs/commercial/12-corporate/69. Synced 2026-07-21._
 ```
 
 ---

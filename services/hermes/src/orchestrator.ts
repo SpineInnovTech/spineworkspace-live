@@ -2,15 +2,13 @@
  * Hermes — Orchestrator
  *
  * Bridges high-level workflow orchestration to execution backends:
- * - n8n: external workflow engine (Hostinger VPS)
  * - Durable Objects: stateful long-running workflows
  * - Direct service mesh calls for simple compositions
  *
  * Responsibilities:
  * 1. Resolve workflow definitions
  * 2. Map action types to backend executors
- * 3. Handle fallback when n8n is unavailable
- * 4. Compose multi-step executions
+ * 3. Compose multi-step executions
  */
 
 import type {
@@ -18,14 +16,11 @@ import type {
   OrchestrationResult,
   OrchestrationNode,
   OrchestrationEdge,
-  N8nWorkflow,
   ExecutionStatus,
   ExecutionError,
 } from "./types";
 
 export interface OrchestratorEnv {
-  N8N_BASE_URL?: string;
-  N8N_API_KEY?: string;
   EXECUTION_META?: KVNamespace;
   SPINE?: Fetcher;
   WORKFLOW?: Fetcher;
@@ -33,10 +28,6 @@ export interface OrchestratorEnv {
 
 // ─── Public API ─────────────────────────────────────────────────────────────
 
-/**
- * Orchestrate a workflow request.
- * Tries n8n first, falls back to DO-based orchestration.
- */
 export async function orchestrate(
   request: OrchestrationRequest,
   env: OrchestratorEnv
@@ -44,133 +35,24 @@ export async function orchestrate(
   const startedAt = new Date().toISOString();
   const executionId = crypto.randomUUID();
 
-  // 1. Check if n8n is healthy and we have a mapped workflow
-  const n8nAvailable = await isN8nAvailable(env);
-  const mappedWorkflowId =
-    request.workflowId || (await findWorkflowMapping(request.workflowName || "", env));
-
-  if (n8nAvailable && mappedWorkflowId) {
-    return runN8nWorkflow(executionId, mappedWorkflowId, request, env, startedAt);
-  }
-
-  // 2. Fallback: DO-based orchestration
   return runLocalOrchestration(executionId, request, env, startedAt);
 }
 
-/**
- * Deploy a workflow definition to n8n.
- * If n8n is unavailable, stores as a pending deployment.
- */
 export async function deployWorkflow(
-  workflow: N8nWorkflow,
+  workflow: { id: string; name?: string; nodes?: OrchestrationNode[]; edges?: OrchestrationEdge[] },
   env: OrchestratorEnv
 ): Promise<{ workflowId: string; deployed: boolean; pending?: boolean }> {
-  const baseUrl = env.N8N_BASE_URL;
-  if (!baseUrl) {
-    // Store for later deployment
-    await storePendingWorkflow(workflow, env);
-    return { workflowId: workflow.id, deployed: false, pending: true };
-  }
-
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/workflows`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-N8N-API-KEY": env.N8N_API_KEY || "",
-      },
-      body: JSON.stringify(workflow),
-    });
-
-    if (!res.ok) {
-      await storePendingWorkflow(workflow, env);
-      return { workflowId: workflow.id, deployed: false, pending: true };
-    }
-
-    const data = (await res.json()) as { id?: string };
-    return { workflowId: data.id || workflow.id, deployed: true };
-  } catch {
-    await storePendingWorkflow(workflow, env);
-    return { workflowId: workflow.id, deployed: false, pending: true };
-  }
+  await storePendingWorkflow(workflow, env);
+  return { workflowId: workflow.id, deployed: false, pending: true };
 }
 
-/**
- * Activate/deactivate an n8n workflow.
- */
 export async function setWorkflowActive(
   workflowId: string,
   active: boolean,
   env: OrchestratorEnv
 ): Promise<boolean> {
-  const baseUrl = env.N8N_BASE_URL;
-  if (!baseUrl) return false;
-
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/workflows/${workflowId}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "X-N8N-API-KEY": env.N8N_API_KEY || "",
-      },
-      body: JSON.stringify({ active }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-// ─── n8n Orchestration ──────────────────────────────────────────────────────
-
-async function runN8nWorkflow(
-  executionId: string,
-  workflowId: string,
-  request: OrchestrationRequest,
-  env: OrchestratorEnv,
-  startedAt: string
-): Promise<OrchestrationResult> {
-  const baseUrl = env.N8N_BASE_URL!;
-
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/workflows/${workflowId}/execute`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-N8N-API-KEY": env.N8N_API_KEY || "",
-      },
-      body: JSON.stringify({
-        data: {
-          executionId,
-          trigger: request.trigger,
-          nodes: request.nodes,
-          credentials: request.credentials,
-        },
-      }),
-    });
-
-    if (!res.ok) {
-      // Fallback to local orchestration on n8n execution failure
-      return runLocalOrchestration(executionId, request, env, startedAt);
-    }
-
-    const data = (await res.json()) as {
-      executionId?: string;
-      status?: string;
-      data?: unknown;
-      finishedAt?: string;
-    };
-
-    return {
-      executionId: data.executionId || executionId,
-      status: mapN8nStatus(data.status),
-      startedAt,
-      finishedAt: data.finishedAt,
-      output: data.data,
-    };
-  } catch {
-    return runLocalOrchestration(executionId, request, env, startedAt);
-  }
+  await storeWorkflowActivation(workflowId, active, env);
+  return true;
 }
 
 // ─── Local (DO-based) Orchestration ─────────────────────────────────────────
@@ -181,11 +63,8 @@ async function runLocalOrchestration(
   env: OrchestratorEnv,
   startedAt: string
 ): Promise<OrchestrationResult> {
-  // Simple sequential executor for defined nodes
-  // In production this would dispatch to an ExecutionEngineDO
   const nodeResults: Awaited<ReturnType<typeof executeNode>>[] = [];
 
-  // Build adjacency list
   const graph = buildGraph(request.nodes, request.edges);
   const visited = new Set<string>();
   const queue = graph.roots;
@@ -212,7 +91,6 @@ async function runLocalOrchestration(
       };
     }
 
-    // Enqueue children
     for (const childId of graph.children[nodeId] || []) {
       if (!visited.has(childId)) queue.push(childId);
     }
@@ -351,9 +229,10 @@ async function callHttp(params: Record<string, unknown>): Promise<unknown> {
   return res.json().catch(() => res.text());
 }
 
-function applyTransform(params: Record<string, unknown>): unknown {
-  const input = params.input as Record<string, unknown>;
-  const mapping = params.mapping as Record<string, string>;
+function applyTransform(params: Record<string, unknown> | undefined): unknown {
+  if (!params) return undefined;
+  const input = params.input as Record<string, unknown> | undefined;
+  const mapping = params.mapping as Record<string, string> | undefined;
   if (!input || !mapping) return input;
 
   const output: Record<string, unknown> = {};
@@ -363,8 +242,9 @@ function applyTransform(params: Record<string, unknown>): unknown {
   return output;
 }
 
-function evaluateCondition(params: Record<string, unknown>): unknown {
-  const input = params.input as Record<string, unknown>;
+function evaluateCondition(params: Record<string, unknown> | undefined): unknown {
+  if (!params) return undefined;
+  const input = params.input as Record<string, unknown> | undefined;
   const operator = String(params.operator || "eq");
   const field = String(params.field || "");
   const value = params.value;
@@ -386,7 +266,8 @@ function evaluateCondition(params: Record<string, unknown>): unknown {
   }
 }
 
-function getPath(obj: Record<string, unknown>, path: string): unknown {
+function getPath(obj: Record<string, unknown> | undefined, path: string): unknown {
+  if (!obj) return undefined;
   return path.split(".").reduce((acc: unknown, key) => {
     if (acc && typeof acc === "object") return (acc as Record<string, unknown>)[key];
     return undefined;
@@ -395,47 +276,24 @@ function getPath(obj: Record<string, unknown>, path: string): unknown {
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-async function isN8nAvailable(env: OrchestratorEnv): Promise<boolean> {
-  const baseUrl = env.N8N_BASE_URL;
-  if (!baseUrl) return false;
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const res = await fetch(`${baseUrl}/healthz`, { signal: controller.signal });
-    clearTimeout(timeout);
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function findWorkflowMapping(name: string, env: OrchestratorEnv): Promise<string | null> {
-  if (!env.EXECUTION_META) return null;
-  const mapping = await env.EXECUTION_META.get(`workflow-name:${name}`);
-  return mapping;
-}
-
-async function storePendingWorkflow(workflow: N8nWorkflow, env: OrchestratorEnv): Promise<void> {
+async function storePendingWorkflow(workflow: { id: string }, env: OrchestratorEnv): Promise<void> {
   if (!env.EXECUTION_META) return;
   await env.EXECUTION_META.put(
     `pending-workflow:${workflow.id}`,
     JSON.stringify({ workflow, queuedAt: new Date().toISOString() }),
-    { expirationTtl: 604800 } // 7 days
+    { expirationTtl: 604800 }
   );
 }
 
-function mapN8nStatus(status?: string): ExecutionStatus {
-  switch (status) {
-    case "success":
-      return "completed";
-    case "error":
-      return "failed";
-    case "waiting":
-      return "awaiting_hitl";
-    case "running":
-      return "running";
-    default:
-      return "pending";
-  }
+async function storeWorkflowActivation(
+  workflowId: string,
+  active: boolean,
+  env: OrchestratorEnv
+): Promise<void> {
+  if (!env.EXECUTION_META) return;
+  await env.EXECUTION_META.put(
+    `workflow-active:${workflowId}`,
+    JSON.stringify({ active, updatedAt: new Date().toISOString() }),
+    { expirationTtl: 604800 }
+  );
 }

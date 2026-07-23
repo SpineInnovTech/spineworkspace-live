@@ -1285,14 +1285,24 @@ async function getOnboardingState(env: Env, tenantId: string): Promise<Response>
 }
 
 type OnboardingPatch = {
-  currentStep?: "welcome" | "workspace" | "configuration" | "connectors" | "activation" | "complete";
+  currentStep?:
+    | "welcome"
+    | "workspace"
+    | "configuration"
+    | "connectors"
+    | "activation"
+    | "complete";
   completedSteps?: string[];
   preferences?: Record<string, unknown>;
   connectorsConfig?: Array<{ provider: string; flowType: "A" | "B" | "C"; status?: string }>;
   entry?: { source: "direct" | "marketplace" | "mcp"; connectorId?: string };
 };
 
-async function updateOnboardingState(env: Env, tenantId: string, request: Request): Promise<Response> {
+async function updateOnboardingState(
+  env: Env,
+  tenantId: string,
+  request: Request
+): Promise<Response> {
   if (!tenantId || !env.DB) {
     return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
   }
@@ -1302,7 +1312,14 @@ async function updateOnboardingState(env: Env, tenantId: string, request: Reques
     return new Response(JSON.stringify({ error: "Invalid onboarding update" }), { status: 400 });
   }
 
-  const allowedSteps = new Set(["welcome", "workspace", "configuration", "connectors", "activation", "complete"]);
+  const allowedSteps = new Set([
+    "welcome",
+    "workspace",
+    "configuration",
+    "connectors",
+    "activation",
+    "complete",
+  ]);
   if (patch.currentStep && !allowedSteps.has(patch.currentStep)) {
     return new Response(JSON.stringify({ error: "Invalid onboarding step" }), { status: 400 });
   }
@@ -1317,20 +1334,33 @@ async function updateOnboardingState(env: Env, tenantId: string, request: Reques
 
   const existing = await env.DB.prepare(
     `SELECT completed_steps, preferences, connectors_config FROM tenant_onboarding_state WHERE tenant_id = ?`
-  ).bind(tenantId).first<{ completed_steps?: string; preferences?: string; connectors_config?: string }>();
+  )
+    .bind(tenantId)
+    .first<{ completed_steps?: string; preferences?: string; connectors_config?: string }>();
 
   const parse = (value?: string) => {
-    try { return value ? JSON.parse(value) : {}; } catch { return {}; }
+    try {
+      return value ? JSON.parse(value) : {};
+    } catch {
+      return {};
+    }
   };
   const existingSteps = parse(existing?.completed_steps);
   const existingPreferences = parse(existing?.preferences);
   const existingConnectors = parse(existing?.connectors_config);
-  const completedSteps = Array.from(new Set([
-    ...(Array.isArray(existingSteps) ? existingSteps : []),
-    ...(Array.isArray(patch.completedSteps) ? patch.completedSteps : []),
-  ]));
-  const preferences = { ...(existingPreferences && typeof existingPreferences === "object" ? existingPreferences : {}), ...(patch.preferences || {}), ...(patch.entry ? { entry: patch.entry } : {}) };
-  const connectors = patch.connectorsConfig ?? (Array.isArray(existingConnectors) ? existingConnectors : []);
+  const completedSteps = Array.from(
+    new Set([
+      ...(Array.isArray(existingSteps) ? existingSteps : []),
+      ...(Array.isArray(patch.completedSteps) ? patch.completedSteps : []),
+    ])
+  );
+  const preferences = {
+    ...(existingPreferences && typeof existingPreferences === "object" ? existingPreferences : {}),
+    ...(patch.preferences || {}),
+    ...(patch.entry ? { entry: patch.entry } : {}),
+  };
+  const connectors =
+    patch.connectorsConfig ?? (Array.isArray(existingConnectors) ? existingConnectors : []);
 
   await env.DB.prepare(
     `INSERT INTO tenant_onboarding_state (tenant_id, status, current_step, completed_steps, preferences, connectors_config, updated_at)
@@ -1338,7 +1368,15 @@ async function updateOnboardingState(env: Env, tenantId: string, request: Reques
      ON CONFLICT(tenant_id) DO UPDATE SET status = CASE WHEN status = 'completed' THEN status ELSE 'in_progress' END,
        current_step = excluded.current_step, completed_steps = excluded.completed_steps,
        preferences = excluded.preferences, connectors_config = excluded.connectors_config, updated_at = datetime('now')`
-  ).bind(tenantId, patch.currentStep || "welcome", JSON.stringify(completedSteps), JSON.stringify(preferences), JSON.stringify(connectors)).run();
+  )
+    .bind(
+      tenantId,
+      patch.currentStep || "welcome",
+      JSON.stringify(completedSteps),
+      JSON.stringify(preferences),
+      JSON.stringify(connectors)
+    )
+    .run();
 
   return getOnboardingState(env, tenantId);
 }
@@ -1371,7 +1409,9 @@ async function completeOnboarding(env: Env, tenantId: string, request: Request):
 
         const prior = await env.DB.prepare(
           `SELECT preferences, connectors_config FROM tenant_onboarding_state WHERE tenant_id = ?`
-        ).bind(tenantId).first<{ preferences?: string; connectors_config?: string }>();
+        )
+          .bind(tenantId)
+          .first<{ preferences?: string; connectors_config?: string }>();
         const persistedPreferences = prior?.preferences ? JSON.parse(prior.preferences) : {};
         const preferences = { ...persistedPreferences, ...(body.preferences || {}) };
 

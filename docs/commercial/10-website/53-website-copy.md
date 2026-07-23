@@ -19,7 +19,7 @@ IntegrateWise is the workspace for human and AI collaborative work. One shared w
 
 **[Get started]** **[See the morning →]**
 
-*Nothing executes without your approval. Everything leaves a trail.*
+_Nothing executes without your approval. Everything leaves a trail._
 
 [FILM: 90-second Day narrative — Maya's morning, captioned]
 
@@ -63,7 +63,7 @@ Every fact carries its source. AI can propose knowledge — only you can approve
 ## Design partners measure the difference in hours.
 
 **4 hrs → 12 min** QBR preparation time · **89%** daily active use within two weeks · **8 tabs → 1 workbench** to understand an account
-*Results from IntegrateWise design-partner teams, 2026.*
+_Results from IntegrateWise design-partner teams, 2026._
 
 ### Trust band
 
@@ -119,15 +119,19 @@ You've met the other kind. It lives in a tab. It knows nothing until you paste y
 Your Twin is built from the opposite premises.
 
 ## It already knows the context.
+
 Your Twin shares your workbench and reads the same organizational truth you do. Ask about the March commitment — it answers from the record, with the source. It never asks you to re-explain your own work.
 
 ## It prepares the hard parts.
+
 The meeting brief before you open it. The analysis behind the risk signal. The draft grounded in what was actually said — not a template with a name plugged in.
 
 ## It shows its evidence.
+
 Every claim links to its sources. And when your Twin has nothing grounded to offer, it stays silent. No filler. No guesses. Silence is a feature.
 
 ## It cannot act without you.
+
 The Twin proposes; you approve. It cannot write to your organization's memory — that requires your approval. It cannot execute an action — that requires your approval. This isn't a setting. It's the architecture.
 
 > **"My work already knows its context. AI prepared the hard parts. I decide."**
@@ -145,12 +149,15 @@ Every tool you use keeps its own version of reality. The CRM has one Acme Corp. 
 The Adaptive Spine is where it exists now.
 
 ## One entity. Every source. Full receipts.
+
 The Spine ingests from your connected tools, resolves duplicates across systems, and assembles each account, contact, and deal into one canonical record. Click any field: its source system, its timestamp, its confidence. Board decks with sources, not vibes.
 
 ## Memory with a gate.
+
 AI can propose knowledge into your Spine. It cannot write it. Every addition to organizational memory passes a human approval — so your company's memory contains only what someone verified. **Every AI remembers. Only IntegrateWise remembers the truth.**
 
 ## Owned, not hosted.
+
 Your Spine is yours: export it anytime, in open formats. Swap AI providers by configuration — nothing resets, because knowledge lives in your Spine, not in a vendor's model. **Truth you own. AI you rent. Approval in between.**
 
 **[Get started]** **[Talk to us about your stack →]**
@@ -169,7 +176,8 @@ IntegrateWise doesn't ask for trust. It removes the need for it.
 **Boundaries fail closed.** Every exchange is identity-bound, tenant-scoped, policy-checked, and time-bounded. When a check can't complete, the answer is no. A clever prompt cannot talk the platform out of policy.
 **Nobody is above it.** Not the model. Not an admin shortcut. Not us.
 
-## Why this makes AI *more* useful, not less.
+## Why this makes AI _more_ useful, not less.
+
 Teams give consequential work to AI they can supervise. The approval gate isn't the tax on the Twin's power — it's the reason your team finally lets the Twin do real work.
 
 [Read the full security overview →] · [Request the security packet →]
@@ -187,7 +195,7 @@ Your CSMs check eight tools to understand one account — and the churn signals 
 **The catch:** signals composed across usage + support + billing + conversation — before the health score moves.
 **The handover:** accounts transfer with their whole story. Ramp in days, not quarters.
 
-*"Every prepared item is reviewable before it executes. Your team stays in front of the customer — the Twin stays behind the bench."*
+_"Every prepared item is reviewable before it executes. Your team stays in front of the customer — the Twin stays behind the bench."_
 
 **[Get started]** **[See a CS morning →]**
 
@@ -199,23 +207,24 @@ Your CSMs check eight tools to understand one account — and the churn signals 
 
 One seat = one person + their Twin. No platform fee. No implementation fee. No surprises.
 
-| | **Starter** | **Growth** | **Command** | **Enterprise** |
-| --- | --- | --- | --- | --- |
-| | **$19**/seat/mo | **$59**/seat/mo | **$119**/seat/mo | **Custom** |
-| | See your truth | Work with your Twin | Govern the work | Continuity at scale |
-| Workbenches | 1 department | 3 departments | Unlimited | Unlimited + custom |
-| Connectors | 3 | 10 | 25+ | Unlimited |
-| Your Twin | Signals only | Observes · prepares · suggests | Full collaboration + governed execution + approved memory | Everything + custom policies |
-| Sync | 4 hours | 1 hour | 15 minutes | Custom |
-| Governance | Audit log | Approvals + audit | Full lifecycle + memory approval + export | + SSO/SCIM, SLA 99.9%, dedicated support |
-| | [Get started] | [Get started] | [See the morning] | [Talk to us] |
+|             | **Starter**     | **Growth**                     | **Command**                                               | **Enterprise**                           |
+| ----------- | --------------- | ------------------------------ | --------------------------------------------------------- | ---------------------------------------- |
+|             | **$19**/seat/mo | **$59**/seat/mo                | **$119**/seat/mo                                          | **Custom**                               |
+|             | See your truth  | Work with your Twin            | Govern the work                                           | Continuity at scale                      |
+| Workbenches | 1 department    | 3 departments                  | Unlimited                                                 | Unlimited + custom                       |
+| Connectors  | 3               | 10                             | 25+                                                       | Unlimited                                |
+| Your Twin   | Signals only    | Observes · prepares · suggests | Full collaboration + governed execution + approved memory | Everything + custom policies             |
+| Sync        | 4 hours         | 1 hour                         | 15 minutes                                                | Custom                                   |
+| Governance  | Audit log       | Approvals + audit              | Full lifecycle + memory approval + export                 | + SSO/SCIM, SLA 99.9%, dedicated support |
+|             | [Get started]   | [Get started]                  | [See the morning]                                         | [Talk to us]                             |
 
-*Annual billing. Monthly +20%. Volume discounts at 50+ seats.*
+_Annual billing. Monthly +20%. Volume discounts at 50+ seats._
 
 **The honest math:** a CS team member spends ~3 hours a day reconstructing context. At $65/hour, that's over $1,400 a month. Even capturing 40% of it back, a Command seat returns roughly **14x its price**. We'll do this math with your numbers — it's the first thing we do.
 
 **Questions we get:**
-- **Why per-seat, not usage?** Usage pricing punishes adoption. We want your team approving *more* Twin actions, not budgeting them.
+
+- **Why per-seat, not usage?** Usage pricing punishes adoption. We want your team approving _more_ Twin actions, not budgeting them.
 - **What about implementation?** There isn't one. Connectors are OAuth — minutes each. First value same-day.
 - **Can we leave?** Anytime. Full Spine export, open formats. We'd rather earn the renewal.
 
@@ -241,12 +250,12 @@ So he built what should have existed: **IntegrateWise — the workspace for huma
 
 ## Microcopy (system-wide)
 
-- Empty workbench state: *"Quiet morning. Nothing needs you yet — your Twin is watching."*
-- Twin silence state: *"No grounded suggestions right now. Silence beats speculation."*
-- Approval button: **Approve & execute** · secondary: *Edit first* · tertiary: *Reject*
-- Post-approval toast: *"Done. Receipt in your audit trail."*
-- Connector success: *"Connected. Hydrating your truth — first results in minutes."*
-- 404: *"This page isn't in the Spine. Let's get you back to work → Home"*
+- Empty workbench state: _"Quiet morning. Nothing needs you yet — your Twin is watching."_
+- Twin silence state: _"No grounded suggestions right now. Silence beats speculation."_
+- Approval button: **Approve & execute** · secondary: _Edit first_ · tertiary: _Reject_
+- Post-approval toast: _"Done. Receipt in your audit trail."_
+- Connector success: _"Connected. Hydrating your truth — first results in minutes."_
+- 404: _"This page isn't in the Spine. Let's get you back to work → Home"_
 
 **KPIs:** owned by [52 Website Strategy](52-website-strategy.md).
 

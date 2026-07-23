@@ -24,14 +24,6 @@ binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
 [[services]]
-binding = "THINK"
-service = "integratewise-intelligence"
-
-[[services]]
-binding = "ACT"
-service = "integratewise-intelligence"
-
-[[services]]
 binding = "CONTINUITY"
 service = "integratewise-continuity"
 

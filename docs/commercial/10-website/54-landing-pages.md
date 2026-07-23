@@ -27,6 +27,7 @@ The next era doesn't add another tool. It gives work a home.
 **A workspace for human and AI collaborative work** is a system where people and governed AI counterparts do work together on shared surfaces, over canonical operational state the organization owns, with human approval on every consequential action.
 
 Five requirements define it — grade any vendor, including us:
+
 1. **Shared work surface** — human and AI on the same live work, not a chat beside it.
 2. **Owned canonical state** — truth across all tools, held by the organization, with provenance.
 3. **Governed collaboration** — AI proposes; humans approve; everything audits.
@@ -35,7 +36,7 @@ Five requirements define it — grade any vendor, including us:
 
 [Full essay follows — the four-act narrative from [04](../01-foundation/04-long-term-narrative.md), 1,500 words.]
 
-**CTA:** *Get the weekly essay* → newsletter ([60](../11-marketing/60-newsletter-strategy.md)) · secondary: *See the workspace →*
+**CTA:** _Get the weekly essay_ → newsletter ([60](../11-marketing/60-newsletter-strategy.md)) · secondary: _See the workspace →_
 
 ---
 
@@ -43,20 +44,21 @@ Five requirements define it — grade any vendor, including us:
 
 **Job:** convert the burned. Traffic: demotion-story content, retargeting, sales sequences (T2 asset [37 Play 1](../07-sales/37-sales-playbook.md)).
 
-# You didn't stop believing in AI. You stopped believing in *that* AI.
+# You didn't stop believing in AI. You stopped believing in _that_ AI.
 
 Six months ago you rolled it out. Today your team uses it to write emails. Not because the models are bad — because it forgot what you told it, stopped halfway, and invented things. You demoted it. Quietly. Everyone did.
 
 Here's what the demotion actually proved: **AI without shared context, memory you control, and approval on actions cannot be trusted with real work.** Your team's instinct was right.
 
 IntegrateWise is AI built for the day after the demotion:
+
 - **It starts in context** — it shares your workbench and your organization's assembled truth.
 - **It remembers what you approve** — and nothing else. Ever.
 - **It acts only with your approval** — and leaves a receipt every time.
 
 **Give AI its second chance — with supervision this time.**
 
-**CTA:** *See the morning →* (demo) · secondary: *Read how the approval gate works*
+**CTA:** _See the morning →_ (demo) · secondary: _Read how the approval gate works_
 
 ---
 
@@ -64,7 +66,7 @@ IntegrateWise is AI built for the day after the demotion:
 
 **Job:** the wedge persona's dedicated conversion page — deeper than the solutions page, built for outbound and event follow-up. Copy: extends the CS solution page ([53](53-website-copy.md)) with: the wound-story block ("When did a churn last surprise you? The signals were there — in four different tools"), the ROI calculator embed (H × C × N, interactive, defaults per [29](../05-value-pricing/29-roi-framework.md)), design-partner metrics band, and the POV offer explained (30 days, your tools, three criteria, a decision).
 
-**CTA:** *Run your numbers* (calculator → email gate) · *Start a proof of value →*
+**CTA:** _Run your numbers_ (calculator → email gate) · _Start a proof of value →_
 
 ---
 
@@ -72,21 +74,22 @@ IntegrateWise is AI built for the day after the demotion:
 
 **Job:** let a CISO self-serve to "yes-able." Copy: public rendering of [42 Security FAQ](../07-sales/42-security-faq.md) §1–2 verbatim (architecture five answers, data handling table), compliance status with honest dates (§3), the shadow-AI argument (§4), and the packet-request CTA.
 
-**CTA:** *Request the security packet* · *Book an architecture review*
+**CTA:** _Request the security packet_ · _Book an architecture review_
 
 ---
 
 ## LP-5: The Comparison Pages (`/vs/copilots`, `/vs/cs-platforms`, `/vs/assistants`)
 
-**Job:** capture comparison-intent search ([55](55-seo-strategy.md)) without naming competitors (advertising rule [09](../02-category-market/09-competitive-battle-cards.md) preserved — pages compare *categories*).
+**Job:** capture comparison-intent search ([55](55-seo-strategy.md)) without naming competitors (advertising rule [09](../02-category-market/09-competitive-battle-cards.md) preserved — pages compare _categories_).
 
 Template (each ~600 words):
+
 1. **Respect block:** what that category is genuinely good at (documents / CS workflow / drafting).
 2. **The boundary:** the job it structurally can't do — the silo, the rules engine, the amnesia — told through one concrete scenario (the Meridian pattern).
 3. **The rubric:** the five category requirements, self-graded honestly.
 4. **The one-liner:** the canonical kill line for that category ([18 §4](../03-positioning-messaging/18-terminology-guide.md)).
 
-**CTA:** *See the difference in one morning →*
+**CTA:** _See the difference in one morning →_
 
 ---
 
@@ -96,11 +99,11 @@ Template (each ~600 words):
 
 # Thirty days. Your tools. Three numbers. Then you decide.
 
-A proof of value, not a free trial: up to 10 seats, full capability, your real stack (HubSpot, Salesforce, Zendesk, Stripe…), three success criteria we agree in writing — like *morning prep under 10 minutes* and *one documented catch on a real account* — and a decision date.
+A proof of value, not a free trial: up to 10 seats, full capability, your real stack (HubSpot, Salesforce, Zendesk, Stripe…), three success criteria we agree in writing — like _morning prep under 10 minutes_ and _one documented catch on a real account_ — and a decision date.
 
 **Form fields:** name · work email · company · CS team size (dropdown: <5 / 5–15 / 15–50 / 50+) · CRM (HubSpot / Salesforce / other) · "what surprised you last quarter?" (free text — discovery starts here).
 
-**CTA:** *Apply for a proof of value*
+**CTA:** _Apply for a proof of value_
 
 ---
 

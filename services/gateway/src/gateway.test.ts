@@ -93,6 +93,7 @@ beforeAll(async () => {
 function createMockEnv(overrides: Record<string, unknown> = {}) {
   return {
     CONNECTOR: { fetch: vi.fn(() => new Response("connector ok")) },
+    MCP_CONNECTOR: { fetch: vi.fn(() => new Response("mcp connector ok")) },
     CONNECTOR_SYNC: { fetch: vi.fn(() => new Response("connector-sync ok")) },
     PIPELINE: { fetch: vi.fn(() => new Response("pipeline ok")) },
     INTELLIGENCE: { fetch: vi.fn(() => new Response("intelligence ok")) },
@@ -320,7 +321,7 @@ describe("Gateway", () => {
       );
       expect(JSON.stringify(body)).not.toContain("integratewise-connector");
       expect(JSON.stringify(body)).not.toContain("service binding");
-      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+      expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
     });
 
     it("publishes an OpenAPI description and permits cross-origin discovery preflight", async () => {
@@ -404,7 +405,7 @@ describe("Gateway", () => {
       const res = await gateway.fetch(req, env, createMockCtx());
 
       expect(res.status).toBe(401);
-      expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+      expect(env.MCP_CONNECTOR.fetch).not.toHaveBeenCalled();
     });
 
     it("derives Continuity Bridge identity from the verified application JWT", async () => {
@@ -423,7 +424,7 @@ describe("Gateway", () => {
       const res = await gateway.fetch(req, env, createMockCtx());
 
       expect(res.status).toBe(200);
-      const forwarded = env.CONNECTOR.fetch.mock.calls[0]?.[0] as Request;
+      const forwarded = env.MCP_CONNECTOR.fetch.mock.calls[0]?.[0] as Request;
       expect(forwarded.headers.get("x-tenant-id")).toBe("t1");
       expect(forwarded.headers.get("x-user-id")).toBe("user-1");
       expect(forwarded.headers.get("x-user-role")).toBe("member");

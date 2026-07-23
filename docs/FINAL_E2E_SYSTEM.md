@@ -3,11 +3,59 @@
 **Version:** 1.0.0-FINAL  
 **Date:** 2026-07-02  
 **Status:** LOCKED — all §14 conflicts resolved, all P0 blockers defined with closure criteria  
-**Scope:** Multi-tenant continuity bridge, 26-service Cloudflare-native mesh, MCP-first ingress, governance-gated AI Twin  
-**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)
+**Scope:** Multi-tenant continuity bridge, Cloudflare-first service mesh, MCP-first ingress, governance-gated AI Twin  
+**Canonical Reference:** [CANONICAL_PLATFORM_ARCHITECTURE.md](./architecture/CANONICAL_PLATFORM_ARCHITECTURE.md)  
+**Architecture Inventory:** [ARCHITECTURE_DOCUMENTATION_PLAN.md](./architecture/ARCHITECTURE_DOCUMENTATION_PLAN.md)
 
 > This document is downstream of the Canonical Platform Architecture. When this document
 > contradicts the canonical architecture, the canonical architecture wins.
+> The canonical 60-core inventory and documentation hierarchy supersede any legacy
+> topology or service-count statements below.
+
+---
+
+## 6. Canonical Core Inventory (Living Reference)
+
+The authoritative ownership map for IntegrateWise is the Architecture Documentation Plan.
+
+| Domain | Canonical Doc                                               |
+| ------ | ----------------------------------------------------------- |
+| 01–05  | Trust, Identity, Tenancy, and Commercial Control            |
+| 06–10  | Activation and Configuration                                |
+| 11–14  | Provider, Connector, and Integration Control                |
+| 15–20  | Schema, Ontology, and Data Processing                       |
+| 21–28  | Spine, Knowledge, Memory, Search, and Projection            |
+| 29–36  | Signals, Intelligence, Twin, Agents, and Orchestration      |
+| 37–45  | Governance, Capability, Workflow, Execution, and Continuity |
+| 46–53  | Experience and Projection Surfaces                          |
+| 54–60  | Platform Access, Operations, and Reliability                |
+
+Do not add new top-level architecture categories outside this inventory until they are documented bottom-up.
+
+---
+
+## 7. Service Topology (Cloudflare-First)
+
+The platform product plane is Cloudflare-first. Infrastructure topology and service names must align with the deployed `services/*/wrangler.toml` files.
+
+| Surface                       | Worker                                                                                 | Canonical Role                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Gateway                       | `gateway`                                                                              | Sole public entry point; JWT, tenant routing, rate-limit, CORS, webhook verification |
+| Spine / Pipeline              | `pipeline`                                                                             | Canonical Spine writer and data processing substrate                                 |
+| Tenancy                       | `tenants`                                                                              | Tenant lifecycle, workspace context, SSO, plan limits                                |
+| Provider & Integration        | `connector`, `connector-sync`, `integration-management-mcp`, `provider-management-mcp` | Provider adapters, OAuth, sync, scope, MCP governance                                |
+| Schema & Data                 | `normalizer`, `schema-ai`                                                              | Schema discovery, normalization, canonical mapping                                   |
+| Knowledge & Memory            | `knowledge`, `continuity`                                                              | Knowledge base, memory lifecycle, continuity substrate                               |
+| Intelligence & AI             | `intelligence`, `hermes`, `iw-agent-runtime`                                           | AI routing, orchestration, agent runtime                                             |
+| Signals                       | `signals`, `telemetry`                                                                 | Signal interpretation, observability                                                 |
+| Governance & Execution        | `govern`, `workflow`, `task-management`                                                | Approval, workflow, task accountability                                              |
+| MCP Bridge                    | `mcp-connector`, `mcp-pool`                                                            | Inbound/outbound MCP pool, tenant-scoped tool routing                                |
+| Agent & Twin                  | `agent-registry`, `twin-orchestrator`                                                  | Agent catalog, Twin runtime                                                          |
+| Storage, Admin, Observability | `store`, `admin`, `telemetry`, `folder-watcher`                                        | Projection persistence, admin, telemetry                                             |
+| Webhooks                      | `webhook-ingress`                                                                      | External webhook ingestion and signature verification                                |
+| Hub                           | `hub-controller-api`                                                                   | Customer-zero and marketplace surfaces                                               |
+
+All Worker names above are treated as canonical deployment identities. Historical references such as `think`, `act`, `l2`, and `twin-orchestrator` are legacy aliases where they still exist in code and must not be introduced as new canonical components.
 
 ---
 

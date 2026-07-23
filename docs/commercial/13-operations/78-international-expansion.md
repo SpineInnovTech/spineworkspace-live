@@ -3,7 +3,7 @@
 Status: CANONICAL · Commercial OS
 Owner: Founder
 Last verified: 2026-07-21
-Preserves: the Tier A multi-market strategy (India SMB · UAE FZE) as designed assets — explicitly *parked* behind gates, not abandoned. Evolution from "three markets day one" to "one motion, then markets" recorded here.
+Preserves: the Tier A multi-market strategy (India SMB · UAE FZE) as designed assets — explicitly _parked_ behind gates, not abandoned. Evolution from "three markets day one" to "one motion, then markets" recorded here.
 
 ---
 
@@ -17,9 +17,9 @@ The international plan with its stage-honest core: **we go deep before we go wid
 
 ## 1. The Sequencing Decision (and why)
 
-The Tier A canon designed three simultaneous markets. The Commercial OS supersedes that with sequence ([50 §4](../09-gtm/50-gtm-strategy.md)): **English-first enterprise CS wedge (NA/UK/EU) → India SMB → UAE/GCC.** Three reasons: a solo founder cannot run three GTM motions (SWOT W2/W5 [10]); the enterprise wedge produces the proof assets (case studies, NRR evidence) that make volume markets cheaper to win later; and per-seat regional pricing ([30 §2]) plus the multi-market distribution designs mean activation is a *decision*, not a rebuild.
+The Tier A canon designed three simultaneous markets. The Commercial OS supersedes that with sequence ([50 §4](../09-gtm/50-gtm-strategy.md)): **English-first enterprise CS wedge (NA/UK/EU) → India SMB → UAE/GCC.** Three reasons: a solo founder cannot run three GTM motions (SWOT W2/W5 [10]); the enterprise wedge produces the proof assets (case studies, NRR evidence) that make volume markets cheaper to win later; and per-seat regional pricing ([30 §2]) plus the multi-market distribution designs mean activation is a _decision_, not a rebuild.
 
-**What stays warm meanwhile (≤ 2% of founder time):** CA-network and free-zone relationships maintained ([48 P4](../09-gtm/48-partner-strategy.md)) · regional price lists published-ready · WhatsApp/Tally/Razorpay + Zoho connector designs preserved in the roadmap's *later* column ([69 §1](../12-corporate/69-product-roadmap-story.md)).
+**What stays warm meanwhile (≤ 2% of founder time):** CA-network and free-zone relationships maintained ([48 P4](../09-gtm/48-partner-strategy.md)) · regional price lists published-ready · WhatsApp/Tally/Razorpay + Zoho connector designs preserved in the roadmap's _later_ column ([69 §1](../12-corporate/69-product-roadmap-story.md)).
 
 ## 2. Market Dossiers (the designed assets, kept current)
 
@@ -41,7 +41,7 @@ Wedge: business ops for founder-operated FZEs (compliance, vendors, financial vi
 
 ## 4. What International Means for the Core (design consequences now)
 
-Multi-currency billing architecture preserved in pricing/licensing design ([32]) · entity-type extensibility (GST invoices, VAT filings, trade licenses) stays a Spine design principle — the adaptive schema *is* the international product strategy · the category claim is global from day one: "Workspace for Human and AI Collaborative Work" translates; the manifesto ships in English, the vocabulary is coined to travel ([05](../02-category-market/05-category-definition.md)).
+Multi-currency billing architecture preserved in pricing/licensing design ([32]) · entity-type extensibility (GST invoices, VAT filings, trade licenses) stays a Spine design principle — the adaptive schema _is_ the international product strategy · the category claim is global from day one: "Workspace for Human and AI Collaborative Work" translates; the manifesto ships in English, the vocabulary is coined to travel ([05](../02-category-market/05-category-definition.md)).
 
 **KPIs:** gate status reviewed quarterly (a one-line health check in the OKR ritual [76 §4]) · warm-relationship maintenance (CA/free-zone contacts touched ≥ 2×/year) · zero premature international spend (the discipline metric) · at activation: market-specific funnel stands up within one quarter using this dossier.
 

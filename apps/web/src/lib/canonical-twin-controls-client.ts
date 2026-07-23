@@ -67,4 +67,3 @@ export async function submitCanonicalTwinControl(
     "Canonical Twin control"
   );
 }
-

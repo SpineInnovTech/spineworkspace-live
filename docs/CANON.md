@@ -40,10 +40,11 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 | Onboarding flow (L0 → Spine Context)                          | `docs/architecture/ONBOARDING_FLOW.md`                 |
 | Layers (user) & stages (system)                               | `docs/architecture/USER_SYSTEM_JOURNEY_BLUEPRINT.md`   |
 | End-to-end Systems View × Workbench View                      | `docs/architecture/END_TO_END_ARCHITECTURE.md`         |
-| Final AI / Provider Independence Law                          | `docs/architecture/v2-ai-capability-fabric.md`         |
-| Ecosystem map (all repos)                                     | `ECOSYSTEM.md`                                         |
-| De-Supabase migration tracker                                 | `docs/migrations/DE_SUPABASE_MIGRATION.md`             |
-| Live Cloudflare wiring                                        | `docs/operations/CF_WIRE_STATUS.md`                    |
+| **Final AI / Provider Independence Law**                      | `docs/architecture/v2-ai-capability-fabric.md`         |
+| **Architecture Documentation Plan + Core Inventory**          | `docs/architecture/ARCHITECTURE_DOCUMENTATION_PLAN.md` |
+| **Ecosystem map (all repos)**                                 | `ECOSYSTEM.md`                                         |
+| **De-Supabase migration tracker**                             | `docs/migrations/DE_SUPABASE_MIGRATION.md`             |
+| **Live Cloudflare wiring**                                    | `docs/operations/CF_WIRE_STATUS.md`                    |
 
 ---
 

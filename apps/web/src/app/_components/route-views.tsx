@@ -39,23 +39,40 @@ const ClerkAuthEntry = dynamic(() => import("@/components/core/auth/clerk-auth-e
   loading: LoadingSurface,
 });
 
-const LandingPage = dynamic(() => import("@/legacy-pages/LandingPage"), { ssr: false, loading: LoadingSurface });
+const LandingPage = dynamic(() => import("@/legacy-pages/LandingPage"), {
+  ssr: false,
+  loading: LoadingSurface,
+});
 const MarketingShell = dynamic(() => import("@/legacy-pages/marketing/MarketingShell"), {
   ssr: false,
   loading: LoadingSurface,
 });
 const PlatformPage = dynamic(() => import("@/legacy-pages/marketing/PlatformPage"), { ssr: false });
-const WorkbenchesPage = dynamic(() => import("@/legacy-pages/marketing/WorkbenchesPage"), { ssr: false });
-const EcosystemPage = dynamic(() => import("@/legacy-pages/marketing/EcosystemPage"), { ssr: false });
-const SolutionsPage = dynamic(() => import("@/legacy-pages/marketing/SolutionsPage"), { ssr: false });
+const WorkbenchesPage = dynamic(() => import("@/legacy-pages/marketing/WorkbenchesPage"), {
+  ssr: false,
+});
+const EcosystemPage = dynamic(() => import("@/legacy-pages/marketing/EcosystemPage"), {
+  ssr: false,
+});
+const SolutionsPage = dynamic(() => import("@/legacy-pages/marketing/SolutionsPage"), {
+  ssr: false,
+});
 const PricingPage = dynamic(() => import("@/legacy-pages/marketing/PricingPage"), { ssr: false });
 const BlogPage = dynamic(() => import("@/legacy-pages/marketing/BlogPage"), { ssr: false });
-const DevelopersPage = dynamic(() => import("@/legacy-pages/marketing/DevelopersPage"), { ssr: false });
-const ResourcesPage = dynamic(() => import("@/legacy-pages/marketing/ResourcesPage"), { ssr: false });
+const DevelopersPage = dynamic(() => import("@/legacy-pages/marketing/DevelopersPage"), {
+  ssr: false,
+});
+const ResourcesPage = dynamic(() => import("@/legacy-pages/marketing/ResourcesPage"), {
+  ssr: false,
+});
 const AboutPage = dynamic(() => import("@/legacy-pages/marketing/AboutPage"), { ssr: false });
 const ContactPage = dynamic(() => import("@/legacy-pages/marketing/ContactPage"), { ssr: false });
-const ChangelogPage = dynamic(() => import("@/legacy-pages/marketing/ChangelogPage"), { ssr: false });
-const PortfolioPage = dynamic(() => import("@/legacy-pages/marketing/PortfolioPage"), { ssr: false });
+const ChangelogPage = dynamic(() => import("@/legacy-pages/marketing/ChangelogPage"), {
+  ssr: false,
+});
+const PortfolioPage = dynamic(() => import("@/legacy-pages/marketing/PortfolioPage"), {
+  ssr: false,
+});
 
 const marketingPages: Record<string, ComponentType> = {
   platform: PlatformPage,

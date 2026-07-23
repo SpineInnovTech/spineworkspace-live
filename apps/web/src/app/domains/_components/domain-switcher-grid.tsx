@@ -17,8 +17,8 @@ export function DomainSwitcherGrid() {
           </div>
           <h1 className="text-2xl font-semibold text-balance">Domain Workspaces</h1>
           <p className="text-muted-foreground mt-2 leading-relaxed max-w-2xl text-pretty">
-            Every domain is an independent projection of the same Spine source of truth.
-            Pick a workspace to enter its dedicated views, dashboards, and capabilities.
+            Every domain is an independent projection of the same Spine source of truth. Pick a
+            workspace to enter its dedicated views, dashboards, and capabilities.
           </p>
         </header>
 
@@ -39,10 +39,13 @@ export function DomainSwitcherGrid() {
               </div>
               <div>
                 <h2 className="font-medium">{d.label}</h2>
-                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{d.description}</p>
+                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                  {d.description}
+                </p>
               </div>
               <p className="text-xs text-muted-foreground">
-                {d.views.length} {d.views.length === 1 ? "view" : "views"} · spine: {d.spineProjection}
+                {d.views.length} {d.views.length === 1 ? "view" : "views"} · spine:{" "}
+                {d.spineProjection}
               </p>
             </Link>
           ))}

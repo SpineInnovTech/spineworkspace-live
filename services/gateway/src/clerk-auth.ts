@@ -28,11 +28,11 @@ export interface VerifiedPrincipal {
 }
 
 export interface ClerkPrincipal {
-  sub: string;           // Clerk user ID
+  sub: string; // Clerk user ID
   email?: string;
   name?: string;
-  org_id?: string;       // Clerk organization ID
-  org_role?: string;     // Clerk organization role
+  org_id?: string; // Clerk organization ID
+  org_role?: string; // Clerk organization role
   org_permissions?: string[];
   metadata?: Record<string, unknown>;
 }
@@ -138,52 +138,46 @@ export async function verifyClerkToken(
     }
 
     // Verify session with Clerk API
-    const response = await fetch(
-      `https://api.clerk.com/v1/sessions/${payload.sid}/verify`,
-      {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${clerkSecretKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ token }),
-      }
-    );
+    const response = await fetch(`https://api.clerk.com/v1/sessions/${payload.sid}/verify`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${clerkSecretKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ token }),
+    });
 
     if (!response.ok) {
       console.error("[Clerk Auth] Session verification failed:", response.status);
       return null;
     }
 
-    const session = await response.json() as any;
+    const session = (await response.json()) as any;
     if (session.status !== "active") {
       console.error("[Clerk Auth] Session not active:", session.status);
       return null;
     }
 
     // Get user details
-    const userResponse = await fetch(
-      `https://api.clerk.com/v1/users/${session.user_id}`,
-      {
-        headers: {
-          "Authorization": `Bearer ${clerkSecretKey}`,
-        },
-      }
-    );
+    const userResponse = await fetch(`https://api.clerk.com/v1/users/${session.user_id}`, {
+      headers: {
+        Authorization: `Bearer ${clerkSecretKey}`,
+      },
+    });
 
     if (!userResponse.ok) {
       console.error("[Clerk Auth] Failed to fetch user:", userResponse.status);
       return null;
     }
 
-    const user = await userResponse.json() as any;
+    const user = (await userResponse.json()) as any;
 
     // Get organization membership
     const orgResponse = await fetch(
       `https://api.clerk.com/v1/users/${session.user_id}/organization_memberships`,
       {
         headers: {
-          "Authorization": `Bearer ${clerkSecretKey}`,
+          Authorization: `Bearer ${clerkSecretKey}`,
         },
       }
     );
@@ -192,7 +186,7 @@ export async function verifyClerkToken(
     let orgRole: string | undefined;
 
     if (orgResponse.ok) {
-      const orgs = await orgResponse.json() as any;
+      const orgs = (await orgResponse.json()) as any;
       if (orgs.data && orgs.data.length > 0) {
         orgId = orgs.data[0].organization.id;
         orgRole = orgs.data[0].role;

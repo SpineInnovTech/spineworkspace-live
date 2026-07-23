@@ -151,13 +151,7 @@ const iconMap: Record<string, React.ReactNode> = {
   "at-risk": <AlertTriangle className="w-4 h-4" />,
 };
 
-export function DomainRouteShell({
-  domainId,
-  viewId,
-}: {
-  domainId: string;
-  viewId: string;
-}) {
+export function DomainRouteShell({ domainId, viewId }: { domainId: string; viewId: string }) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -204,7 +198,9 @@ export function DomainRouteShell({
         navItems={navItems}
         activeView={view?.id ?? domain.views[0].id}
         onViewChange={(next) =>
-          router.push(next === "dashboard" ? `/domains/${domainId}` : `/domains/${domainId}/${next}`)
+          router.push(
+            next === "dashboard" ? `/domains/${domainId}` : `/domains/${domainId}/${next}`
+          )
         }
         onBackToConsole={() => router.push("/domains")}
         collapsed={collapsed}

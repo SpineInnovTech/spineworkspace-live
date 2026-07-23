@@ -8,9 +8,9 @@
 import type { ExecutionTask, ExecutionOutcome, ExecutionStatus } from "./types";
 
 interface EngineEnv {
-  ACT?: Fetcher;
   SPINE?: Fetcher;
   KNOWLEDGE?: Fetcher;
+  CONTINUITY?: Fetcher;
 }
 
 interface TaskState {
@@ -71,18 +71,17 @@ export class ExecutionEngineDO {
     await this.state.storage.put(`task:${task.taskId}`, taskState);
 
     try {
-      // Proxy to ACT service (same as executeViaDurableObject in executor.ts)
-      if (!this.env.ACT) {
-        throw new Error("ACT service binding not available");
+      // Execute via direct/DO-backed path; state is kept in Durable Object storage.
+      if (!this.env.SPINE) {
+        throw new Error("SPINE service binding not available");
       }
 
-      const res = await this.env.ACT.fetch(
-        new Request("http://act/execute", {
+      const res = await this.env.SPINE.fetch(
+        new Request("https://spine/internal/actions/execute", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "x-tenant-id": task.tenantId,
-            "x-approval-token": task.payload.approvalToken,
           },
           body: JSON.stringify({
             action_id: task.actionId,
@@ -96,7 +95,7 @@ export class ExecutionEngineDO {
 
       if (!res.ok) {
         const body = await res.text().catch(() => "");
-        throw new Error(`ACT returned ${res.status}: ${body}`);
+        throw new Error(`Spine execution returned ${res.status}: ${body}`);
       }
 
       const data = await res.json();

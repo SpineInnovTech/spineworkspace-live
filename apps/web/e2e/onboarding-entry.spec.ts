@@ -21,9 +21,13 @@ test.describe("Onboarding entry checkpoints", () => {
       );
     });
 
-    const response = await page.goto("/sign-up?connector=hubspot", { waitUntil: "domcontentloaded" });
+    const response = await page.goto("/sign-up?connector=hubspot", {
+      waitUntil: "domcontentloaded",
+    });
     expect(response?.status()).toBe(200);
     await expect(page.getByText("HubSpot", { exact: true })).toBeVisible();
-    await expect(page.getByText("will be ready to connect when onboarding is complete")).toBeVisible();
+    await expect(
+      page.getByText("will be ready to connect when onboarding is complete")
+    ).toBeVisible();
   });
 });

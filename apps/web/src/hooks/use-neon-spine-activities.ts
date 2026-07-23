@@ -64,7 +64,11 @@ export function useNeonSpineActivities() {
     setLoading(true);
     setError(null);
     try {
-      const response = await apiFetch<ActivitiesResponse>("/api/v1/spine/activities", {}, "SpineActivities");
+      const response = await apiFetch<ActivitiesResponse>(
+        "/api/v1/spine/activities",
+        {},
+        "SpineActivities"
+      );
       setActivities(response.data);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to load operational work");
@@ -88,10 +92,13 @@ export function useNeonSpineActivities() {
 
   const updateActivity = useCallback(
     async (activityId: string, patch: UpdateSpineActivityInput) => {
-      const response = await apiFetch<{ data: SpineActivity }>(`/api/v1/spine/activities/${activityId}`, {
-        method: "PATCH",
-        body: patch,
-      });
+      const response = await apiFetch<{ data: SpineActivity }>(
+        `/api/v1/spine/activities/${activityId}`,
+        {
+          method: "PATCH",
+          body: patch,
+        }
+      );
       setActivities((current) =>
         current.map((activity) => (activity.id === activityId ? response.data : activity))
       );

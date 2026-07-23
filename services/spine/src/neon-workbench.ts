@@ -175,7 +175,8 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const parsed = CreateActivitySchema.safeParse(await c.req.json());
-      if (!parsed.success) return c.json({ error: "invalid_activity", details: parsed.error.flatten() }, 400);
+      if (!parsed.success)
+        return c.json({ error: "invalid_activity", details: parsed.error.flatten() }, 400);
 
       const input = parsed.data;
       const sql = database(c.env as NeonWorkbenchBindings);
@@ -207,7 +208,8 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const parsed = UpdateActivitySchema.safeParse(await c.req.json());
-      if (!parsed.success) return c.json({ error: "invalid_activity_patch", details: parsed.error.flatten() }, 400);
+      if (!parsed.success)
+        return c.json({ error: "invalid_activity_patch", details: parsed.error.flatten() }, 400);
 
       const input = parsed.data;
       const patch = {
@@ -264,7 +266,8 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
     try {
       const tenantId = requireTenant(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
-      const rows = await sql`SELECT id, canonical_id, title, document_type, source_provider, source_reference,
+      const rows =
+        await sql`SELECT id, canonical_id, title, document_type, source_provider, source_reference,
                                     storage_provider, storage_key, mime_type, metadata, updated_at
                              FROM knowledge.documents
                              WHERE tenant_id = ${tenantId} AND status = 'active'
@@ -280,7 +283,8 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
     try {
       const tenantId = requireTenant(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
-      const rows = await sql`SELECT id, canonical_id, memory_type, scope, lifecycle, content, confidence,
+      const rows =
+        await sql`SELECT id, canonical_id, memory_type, scope, lifecycle, content, confidence,
                                     relevance, related_canonical_ids, evidence_ids, metadata, updated_at
                              FROM continuity.memories
                              WHERE tenant_id = ${tenantId} AND lifecycle IN ('triaged', 'promoted')

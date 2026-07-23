@@ -6,7 +6,8 @@
  * If unset, tagging is skipped safely rather than injecting mock IDs.
  */
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GOOGLE_TAG_ID || "";
+const GA_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GOOGLE_TAG_ID || "";
 
 export interface MarketingMeta {
   title: string;

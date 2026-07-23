@@ -105,8 +105,14 @@ const GOVERNED_WRITE = {
   openWorldHint: false,
 } as const;
 
-/** Small, semantic surface: one governed entry into continuity, never raw D1. */
-export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
+/**
+ * The complete public Spine Tools MCP contract.
+ *
+ * This list is intentionally fixed at 19 semantic tools. Provider, transport,
+ * context-relay, and agent-handoff operations remain internal capabilities and
+ * must never leak through tools/list.
+ */
+export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "get_my_continuity",
     description: "Get the governed continuity relevant to the authenticated actor's work.",
@@ -221,7 +227,7 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
     },
   }),
   defineTool({
-    name: "get_memory",
+    name: "get_permitted_memory",
     description:
       "Get permitted memory only; staging and private reasoning never cross this boundary.",
     annotations: READ_ONLY,
@@ -381,6 +387,14 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       additionalProperties: false,
     },
   }),
+];
+
+/**
+ * Internal capability-fabric operations. These may be invoked by trusted
+ * platform services after policy evaluation, but are not part of the public
+ * MCP contract.
+ */
+export const INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "project_context",
     description:
@@ -481,6 +495,14 @@ export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       additionalProperties: false,
     },
   }),
+];
+
+/** Backwards-compatible export name; public means the exact 19-tool contract. */
+export const CONTINUITY_BRIDGE_TOOL_DEFINITIONS = PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS;
+
+export const ALL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS = [
+  ...PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
+  ...INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
 ];
 
 const ContextSchema = z
@@ -1078,9 +1100,9 @@ export async function dispatchBridgeTool(
     }
     case "get_commitments":
     case "get_decisions":
-    case "get_memory": {
+    case "get_permitted_memory": {
       const facts = memoryFacts(await loadMemoryAssembly(env, actor));
-      if (name === "get_memory") return { memory: facts };
+      if (name === "get_permitted_memory") return { memory: facts };
       const category = name === "get_commitments" ? "commitment" : "decision";
       return {
         [category === "commitment" ? "commitments" : "decisions"]: facts.filter((fact) =>

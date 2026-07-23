@@ -33,7 +33,7 @@ export async function getPublishedDocs(): Promise<PublishedDoc[]> {
         path: `/docs/${slug}`,
         content,
       };
-    }),
+    })
   );
 
   return documents.sort((a, b) => a.slug.localeCompare(b.slug));

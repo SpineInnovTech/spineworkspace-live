@@ -12,14 +12,11 @@ export function generateStaticParams() {
   return routes.map((segments) => ({ segments }));
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ segments: string[] }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ segments: string[] }> }) {
   const { segments } = await params;
   const isKnownRoute = routes.some(
-    (route) => route.length === segments.length && route.every((part, index) => part === segments[index])
+    (route) =>
+      route.length === segments.length && route.every((part, index) => part === segments[index])
   );
   if (!isKnownRoute) notFound();
   return <WorkbenchRoute />;

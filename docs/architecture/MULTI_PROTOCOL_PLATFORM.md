@@ -34,22 +34,25 @@ Each protocol has distinct responsibilities and consumers.
 **Purpose:** Read-heavy, UI-oriented interactions for applications like Customer Zero.
 
 **Consumers:**
+
 - Customer Zero web app
 - Marketplace
 - Admin dashboard
 - Mobile apps
 
 **Example methods:**
+
 ```typescript
-workbench.get()
-entity360.get()
-search.query()
-notifications.list()
-timeline.get()
-projection.get()
+workbench.get();
+entity360.get();
+search.query();
+notifications.list();
+timeline.get();
+projection.get();
 ```
 
 **Characteristics:**
+
 - Session-oriented
 - Read-heavy
 - Projection-driven
@@ -62,6 +65,7 @@ projection.get()
 **Purpose:** Governed execution of business actions.
 
 **Consumers:**
+
 - Customer Zero
 - Twin
 - MCP Pool
@@ -69,18 +73,20 @@ projection.get()
 - Automation workflows
 
 **Example methods:**
+
 ```typescript
 capability.execute({
   capability: "crm.account.create",
-  params: { name: "Acme Corp" }
-})
+  params: { name: "Acme Corp" },
+});
 
-capability.invoke()
-capability.describe()
-registry.find("crm.account.create")
+capability.invoke();
+capability.describe();
+registry.find("crm.account.create");
 ```
 
 **Characteristics:**
+
 - Execution-oriented
 - Governed by policies
 - Two-gate approval
@@ -94,6 +100,7 @@ registry.find("crm.account.create")
 **Purpose:** Canonical operational memory and continuity.
 
 **Consumers:**
+
 - Projection Engine
 - Capability Engine
 - Connector Runtime
@@ -102,18 +109,20 @@ registry.find("crm.account.create")
 - Entity360
 
 **Example methods:**
+
 ```typescript
-spine.resolveEntity(id)
-spine.subscribe(entityId)
-spine.continuity(sessionId)
-spine.remember(memory)
-spine.context(tenantId)
-spine.observe(query)
-spine.link(sourceId, targetId, relation)
-spine.promote(entityId)
+spine.resolveEntity(id);
+spine.subscribe(entityId);
+spine.continuity(sessionId);
+spine.remember(memory);
+spine.context(tenantId);
+spine.observe(query);
+spine.link(sourceId, targetId, relation);
+spine.promote(entityId);
 ```
 
 **Characteristics:**
+
 - Memory-oriented
 - Subscription-based
 - Continuity-first
@@ -243,6 +252,7 @@ Storage Providers
 ```
 
 **Default implementation:**
+
 - PostgreSQL + JSONB
 - pgvector / Cloudflare Vectorize
 - Redis Cache
@@ -411,6 +421,7 @@ Because "Spine" has outgrown just "schema", consider:
 - **Adaptive Spine Registry** — emphasizes adaptation + role-specific projections
 
 This becomes the authoritative source for:
+
 - Storage semantics
 - UI rendering
 - Validation
@@ -427,12 +438,12 @@ This becomes the authoritative source for:
 
 ## Summary
 
-| Concept | Old Thinking | IntegrateWise Thinking |
-|---------|-------------|----------------------|
-| Database | Schema = tables | Spine = operational metadata registry |
-| API | Single REST API | Multiple protocols (UI, Capability, Spine, Event, MCP) |
-| SDK | One SDK package | Umbrella + protocol sub-packages |
-| UI | Hardcoded forms | Adaptive renderer driven by Spine field definitions |
-| Capabilities | Hardcoded actions | Declarative capability bindings to Spine fields |
-| Storage | PostgreSQL tables | Logical Spine + multiple storage providers |
-| Connectors | Data importers | Capability providers behind Connector Runtime |
+| Concept      | Old Thinking      | IntegrateWise Thinking                                 |
+| ------------ | ----------------- | ------------------------------------------------------ |
+| Database     | Schema = tables   | Spine = operational metadata registry                  |
+| API          | Single REST API   | Multiple protocols (UI, Capability, Spine, Event, MCP) |
+| SDK          | One SDK package   | Umbrella + protocol sub-packages                       |
+| UI           | Hardcoded forms   | Adaptive renderer driven by Spine field definitions    |
+| Capabilities | Hardcoded actions | Declarative capability bindings to Spine fields        |
+| Storage      | PostgreSQL tables | Logical Spine + multiple storage providers             |
+| Connectors   | Data importers    | Capability providers behind Connector Runtime          |

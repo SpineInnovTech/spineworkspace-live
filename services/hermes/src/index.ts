@@ -8,8 +8,8 @@
  * - POST /orchestrate   → Orchestrate workflow
  *
  * Architecture:
- *   Approval → Hermes receives task → Orchestrates (n8n or DO) →
- *   Executes → Writes outcome to Spine → Updates CouchDB continuity →
+ *   Approval → Hermes receives task → Orchestrates (Workflow/DO) →
+ *   Executes → Writes outcome to Spine → Updates continuity →
  *   Surfaces result to user (SSE)
  */
 
@@ -31,9 +31,6 @@ export { StreamHubDO, ExecutionEngineDO };
 interface Env {
   SPINE?: Fetcher;
   KNOWLEDGE?: Fetcher;
-  THINK?: Fetcher;
-  ACT?: Fetcher;
-  CONTINUITY?: Fetcher;
   WORKFLOW?: Fetcher;
   OUTCOMES_QUEUE?: Queue;
   EXECUTION_META?: KVNamespace;
@@ -88,17 +85,12 @@ app.get("/", async (c) => {
 
 // ============================================================================
 // Health Check
-// ============================================================================
-
 app.get("/health", async (c) => {
-  const n8nHealthy = await checkN8nHealth(c.env);
-
   return c.json({
     status: "ok",
     service: "hermes",
     version: "1.0.0",
-    n8n: n8nHealthy ? "connected" : "unavailable",
-    backends: ["n8n", "durable_object", "direct", "queued"].filter(Boolean),
+    backends: ["durable_object", "direct", "queued"].filter(Boolean),
     timestamp: new Date().toISOString(),
   });
 });
@@ -362,18 +354,3 @@ export default {
 // ============================================================================
 // Helpers
 // ============================================================================
-
-async function checkN8nHealth(env: Env): Promise<boolean> {
-  const baseUrl = env.N8N_BASE_URL;
-  if (!baseUrl) return false;
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const res = await fetch(`${baseUrl}/healthz`, { signal: controller.signal });
-    clearTimeout(timeout);
-    return res.ok;
-  } catch {
-    return false;
-  }
-}

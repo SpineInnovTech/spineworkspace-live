@@ -94,8 +94,13 @@ const categoryIcons: Record<string, React.ReactNode> = {
 };
 
 export function TasksCardsView() {
-  const { activities: rawTasks, loading, error, createActivity, updateActivity } =
-    useNeonSpineActivities();
+  const {
+    activities: rawTasks,
+    loading,
+    error,
+    createActivity,
+    updateActivity,
+  } = useNeonSpineActivities();
   const [isComposerOpen, setComposerOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -298,7 +303,8 @@ export function TasksCardsView() {
 
       {(error || mutationError) && (
         <div className="rounded-lg border border-[var(--iw-signal-warning)]/30 bg-[var(--iw-signal-warning)]/10 px-4 py-3 text-xs text-muted-foreground">
-          {mutationError || "The Spine work service is unavailable. Existing work has not been changed."}
+          {mutationError ||
+            "The Spine work service is unavailable. Existing work has not been changed."}
         </div>
       )}
 
@@ -432,7 +438,9 @@ export function TasksCardsView() {
                   <select
                     aria-label={`Update ${task.title} status`}
                     value={task.status}
-                    onChange={(event) => void changeStatus(task, event.target.value as Task["status"])}
+                    onChange={(event) =>
+                      void changeStatus(task, event.target.value as Task["status"])
+                    }
                     className="rounded-md border bg-background px-2 py-1 text-[11px]"
                     style={{ borderColor: "var(--border)" }}
                   >
