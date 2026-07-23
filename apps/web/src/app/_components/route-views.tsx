@@ -34,10 +34,6 @@ const DescopeAuthEntry = dynamic(() => import("@/components/core/auth/descope-au
   ssr: false,
   loading: LoadingSurface,
 });
-const ClerkAuthEntry = dynamic(() => import("@/components/core/auth/clerk-auth-entry"), {
-  ssr: false,
-  loading: LoadingSurface,
-});
 
 const LandingPage = dynamic(() => import("@/legacy-pages/LandingPage"), { ssr: false, loading: LoadingSurface });
 const MarketingShell = dynamic(() => import("@/legacy-pages/marketing/MarketingShell"), {
