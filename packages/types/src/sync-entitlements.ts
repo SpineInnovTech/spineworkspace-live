@@ -5,7 +5,7 @@
  * for the Three-Layer Architecture.
  */
 
-import type { SkuTier } from "./billing.js";
+import type { SkuTier } from './billing';
 
 // ============================================================================
 // Entitlement Configuration

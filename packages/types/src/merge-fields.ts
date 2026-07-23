@@ -26,8 +26,8 @@ import {
   type ResolvedAdaptiveSchema,
   ADAPTIVE_SCHEMA_PRESERVED_FIELDS,
   clearResolvedAdaptiveSchemaCache,
-} from "./adaptive-schema.js";
-import { observeAdaptiveSchemaFields, type SchemaUpdaterEnv } from "./schema-updater.js";
+} from './adaptive-schema';
+import { observeAdaptiveSchemaFields, type SchemaUpdaterEnv } from './schema-updater';
 
 /**
  * Semantic role of a field. Signal/insight engines key off the ROLE, not the name,

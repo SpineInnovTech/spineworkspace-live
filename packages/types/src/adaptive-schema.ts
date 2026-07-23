@@ -2,8 +2,8 @@ import {
   resolveSuccessSchema,
   type ResolvedSuccessSchema,
   type RoleLens,
-} from "./success-schema.js";
-import { DOMAIN_SPINE_CONFIG, INDUSTRY_SPINE_BASE, CROSS_DOMAIN_ENTITY_TYPES } from "./schema.js";
+} from './success-schema';
+import { DOMAIN_SPINE_CONFIG, INDUSTRY_SPINE_BASE, CROSS_DOMAIN_ENTITY_TYPES } from './schema';
 
 export const ADAPTIVE_TENANT_DOMAIN_ALIASES: Record<string, string> = {
   SALES: "SALES",

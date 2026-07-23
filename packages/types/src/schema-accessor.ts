@@ -19,7 +19,7 @@ import type {
   OrganicCapability,
   ValidationError,
   NormalizerStage,
-} from "./schema.js";
+} from './schema';
 import {
   DOMAIN_SPINE_CONFIG,
   DEPARTMENT_TO_CONFIG_KEY,
@@ -32,7 +32,7 @@ import {
   getOrganicCapabilities,
   fieldToOrganicLabel,
   entityToOrganicSection,
-} from "./schema.js";
+} from './schema';
 
 export interface SchemaCache {
   get(key: string): Promise<string | null>;
@@ -459,4 +459,4 @@ export type {
   OrganicCapability,
   ValidationError,
   NormalizerStage,
-} from "./schema.js";
+} from './schema';

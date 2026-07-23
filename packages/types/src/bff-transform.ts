@@ -16,7 +16,7 @@ import {
   entityToOrganicSection,
   type OrganicCapability,
   type ResolvedSchema,
-} from "./schema.js";
+} from './schema';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
