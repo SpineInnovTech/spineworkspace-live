@@ -21,6 +21,15 @@ Read [`AGENTS.md`](AGENTS.md) and [`docs/architecture/ARCHITECTURE_LOCK.md`](doc
 - Add capability implementations to the Capability Fabric; do not duplicate tools in the Workbench.
 - Use TypeScript and Node.js in the product path. Do not introduce retired infrastructure or new platform concepts.
 
+## Current implementation boundaries
+
+- `apps/web` is a Next.js App Router application with a static export for Cloudflare Pages. Add active page entry points under `apps/web/src/app/`; keep all data access behind the Gateway.
+- `apps/web/src/legacy-pages/` contains retained legacy React Router screens during the migration. Do not add new product routes there; migrate or compose them through the App Router instead.
+- Authentication entry points are provider-specific behind the shared auth provider. Keep provider selection and public environment values in the documented web configuration; never hard-code credentials or direct browser-to-database access.
+- Workbench projections and activities are tenant- and actor-scoped. The browser accesses canonical workbench data through the Gateway, which forwards trusted identity headers to the Spine service.
+- External integrations are Gateway-managed connections. OAuth initiation, connection state, MCP-server registration, and provider actions must remain permission-checked and auditable; they are not direct client-side provider calls.
+- The canonical Neon Workbench routes live in `services/spine/src/neon-workbench.ts`. Preserve their tenant and actor requirements, bounded request handling, and Spine provenance when extending the projection.
+
 ## Deployment rules
 
 - This repository deploys the platform to Cloudflare Workers. Do not treat it as a Vercel microfrontend repository.

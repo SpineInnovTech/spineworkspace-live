@@ -5,7 +5,7 @@ export const MAIN_DOMAIN = "https://integratewise.ai";
 const origin =
   typeof window !== "undefined"
     ? window.location.origin
-    : (import.meta.env?.VITE_APP_ORIGIN as string) || MAIN_DOMAIN;
+    : (process.env.NEXT_PUBLIC_APP_ORIGIN as string) || MAIN_DOMAIN;
 
 export const APP_ORIGIN = origin;
 export const APP_ENTRY_URL = "/app";
@@ -17,7 +17,7 @@ export const APP_SIGNUP_URL = "/app?signup=1";
  * Override via `VITE_DEMO_CALENDLY_URL` when you want an external Calendly link.
  */
 export const DEMO_CALENDLY_URL =
-  (import.meta.env?.VITE_DEMO_CALENDLY_URL as string | undefined) || "/demo";
+  (process.env.NEXT_PUBLIC_DEMO_CALENDLY_URL as string | undefined) || "/demo";
 
 /** Use case IDs from landing → Domain IDs in app */
 export const USE_CASE_TO_DOMAIN: Record<string, string> = {

@@ -24,7 +24,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Routes, Route, useNavigate, useLocation } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ArrowRight, ArrowLeft } from "lucide-react";
-import { initializeSpine, completeOnboarding } from "@/api/workspace";
+import { initializeSpine, completeOnboarding, updateOnboardingState } from "@/api/workspace";
 import { apiFetch } from "@/lib/api-client";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { Logo } from "@/components/common/brand/logo";
@@ -32,6 +32,7 @@ import { Logo } from "@/components/common/brand/logo";
 import { WelcomeStep } from "@/components/activation/onboarding/steps/WelcomeStep";
 import { ProfileStep } from "@/components/activation/onboarding/steps/ProfileStep";
 import { GoalsStep } from "@/components/activation/onboarding/steps/GoalsStep";
+import { clearOnboardingIntent, getOnboardingIntent, type OnboardingIntent } from "@/lib/onboarding-intent";
 
 // ─── Domain Resolution ───────────────────────────────────────────────────────
 
@@ -146,6 +147,7 @@ export function OnboardingShell() {
   const location = useLocation();
   const [data, setData] = useState<OnboardingData>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [onboardingIntent, setOnboardingIntent] = useState<OnboardingIntent | null>(null);
 
   const storageKey = user?.id ? `iw_onboarding_draft_${user.id}` : null;
 
@@ -162,6 +164,10 @@ export function OnboardingShell() {
       /* ignore */
     }
   }, [storageKey]);
+
+  useEffect(() => {
+    setOnboardingIntent(getOnboardingIntent());
+  }, [location.pathname]);
 
   // Persist draft to sessionStorage
   useEffect(() => {
@@ -190,6 +196,7 @@ export function OnboardingShell() {
         useCase: welcomeData.useCase as OnboardingData["useCase"],
         industry: welcomeData.industry,
       }));
+      void updateOnboardingState({ currentStep: "workspace", completedSteps: ["welcome"], preferences: welcomeData });
       navigate("/onboarding/profile");
     },
     [navigate]
@@ -197,22 +204,14 @@ export function OnboardingShell() {
 
   const handleSpineInit = useCallback(
     async (initData: { industry: string; department: string }) => {
-      const useCase = data.useCase || "business";
-      const department = initData.department || "OPERATIONS";
-      const domain = resolveDomain(useCase, department);
-
-      try {
-        await initializeSpine({
-          domain: domain as any,
-          industry: initData.industry,
-          department,
-          connectors: [],
-        });
-        console.log("[Onboarding] Spine schema initialized successfully");
-      } catch (err) {
-        console.warn("[Onboarding] Spine init deferred (non-fatal):", err);
-      }
-      setData((prev) => ({ ...prev, spineInitialized: true }));
+      // Configuration always precedes integration and Spine hydration. This
+      // callback is retained for the legacy step component, but only records
+      // the configuration transition; activation performs the real write.
+      await updateOnboardingState({
+        currentStep: "configuration",
+        completedSteps: ["profile"],
+        preferences: initData,
+      });
     },
     [data.useCase]
   );
@@ -225,6 +224,7 @@ export function OnboardingShell() {
         department: profileData.department,
         companySize: profileData.companySize,
       }));
+      void updateOnboardingState({ currentStep: "configuration", completedSteps: ["profile"], preferences: profileData });
       navigate("/onboarding/workspace");
     },
     [navigate]
@@ -244,6 +244,20 @@ export function OnboardingShell() {
       const useCase = data.useCase || "business";
       const department = data.department || "OPERATIONS";
       const domain = resolveDomain(useCase, department);
+
+      await updateOnboardingState({
+        currentStep: "activation",
+        completedSteps: ["workspace", "configuration", "connectors"],
+        preferences: {
+          useCase: data.useCase, industry: data.industry, department: data.department,
+          companySize: data.companySize, goal: goalsData.goal, workspaceName: goalsData.workspaceName,
+          workspaceType: goalsData.workspaceType, connectorDecisionRecorded: true,
+        },
+      });
+
+      // Activation, not profile collection, configures the Spine. The bounded
+      // first hydration can continue after the Workbench opens.
+      await initializeSpine({ domain: domain as any, industry: data.industry, department, connectors: [] });
 
       // Persist onboarding metadata
       if (user) {
@@ -271,6 +285,7 @@ export function OnboardingShell() {
           workspaceName: goalsData.workspaceName,
           workspaceType: goalsData.workspaceType,
           connectors: [],
+          connectorDecisionRecorded: true,
         },
       }).catch((err) => {
         console.error("[Onboarding] completeOnboarding failed:", err);
@@ -381,23 +396,42 @@ export function OnboardingShell() {
                       Welcome to IntegrateWise
                     </h2>
                     <p className="text-muted-foreground max-w-md mx-auto">
-                      Your workspace is ready. Install your first connector from the Marketplace to
-                      start bringing in data.
+                      {onboardingIntent?.source === "marketplace"
+                        ? `Your workspace is ready. Continue to connect ${onboardingIntent.connector.name}.`
+                        : "Your workspace is ready. Install your first connector from the Marketplace to start bringing in data."}
                     </p>
                     <div className="flex gap-3 justify-center">
-                      <a
-                        href="/marketplace"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const connector =
+                            onboardingIntent?.source === "marketplace"
+                              ? onboardingIntent.connector
+                              : null;
+                          clearOnboardingIntent();
+                          navigate(
+                            connector
+                              ? `/marketplace?activate=${encodeURIComponent(connector.id)}`
+                              : "/marketplace"
+                          );
+                        }}
                         className="h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all inline-flex items-center gap-2"
                       >
-                        Browse Marketplace
+                        {onboardingIntent?.source === "marketplace"
+                          ? `Connect ${onboardingIntent.connector.name}`
+                          : "Browse Marketplace"}
                         <ArrowRight className="w-4 h-4" />
-                      </a>
-                      <a
-                        href="/app"
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearOnboardingIntent();
+                          navigate("/app");
+                        }}
                         className="h-[44px] px-6 rounded-xl border border-border text-foreground font-semibold hover:bg-muted transition-all inline-flex items-center"
                       >
                         Skip for Now
-                      </a>
+                      </button>
                     </div>
                   </motion.div>
                 }

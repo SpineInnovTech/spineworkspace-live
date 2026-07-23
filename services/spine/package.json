@@ -10,6 +10,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
     "@integratewise/spine-entities": "workspace:*",
     "@integratewise/types": "workspace:*",
     "hono": "^4.12.4",

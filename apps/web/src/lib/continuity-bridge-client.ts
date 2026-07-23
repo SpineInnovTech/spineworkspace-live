@@ -17,7 +17,7 @@ let publishTimer: ReturnType<typeof setTimeout> | undefined;
 let pendingEvent: WorkbenchContextEvent | undefined;
 
 export function isContinuityBridgeConfigured(): boolean {
-  return Boolean(import.meta.env.VITE_API_BASE_URL);
+  return Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
 }
 
 /**

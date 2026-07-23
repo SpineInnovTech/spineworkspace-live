@@ -1,10 +1,11 @@
 /**
- * Auth Context — CF Gateway OAuth 2.0 via AuthManager
+ * Auth Context — active provider session lifecycle
  *
- * Wraps the singleton AuthManager (apps/web/src/lib/auth-manager.ts) in a React context.
+ * Wraps the active auth manager in a React context. Production resolves to
+ * Descope; the legacy Gateway manager remains an explicit local fallback.
  * Provides reactive auth state to the component tree and exposes signIn/signOut/user.
  *
- * Requirements: R2 (Authentication via CF Gateway), R10 (Migration — onAuthStateChange contract)
+ * Requirements: R2 (Authentication), R10 (Migration — onAuthStateChange contract)
  */
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import type { AuthUser, AuthSession, AuthEvent } from "@/lib/auth-manager";

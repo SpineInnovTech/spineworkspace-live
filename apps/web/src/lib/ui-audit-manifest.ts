@@ -962,9 +962,9 @@ export const UI_SHARED_COMPONENT_AUDIT_ENTRIES: UiComponentAuditEntry[] = [
 export const LEGACY_UI_ENTRYPOINTS: UiComponentAuditEntry[] = [
   {
     id: "legacy-signup-page",
-    entrypoint: "@/pages/landing/SignupPage",
+    entrypoint: "@/legacy-pages/landing/SignupPage",
     category: "legacy-route",
-    currentSource: "@/pages/landing/SignupPage",
+    currentSource: "@/legacy-pages/landing/SignupPage",
     targetSource: "@/components/site/pages/SignupPage",
     status: "retire",
   },

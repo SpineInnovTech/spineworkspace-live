@@ -7,8 +7,8 @@
  *  - VITE_SPINE_URL, VITE_SPINE_ANON_KEY
  */
 
-const envUrl = import.meta.env.VITE_SPINE_URL || "";
-const envKey = import.meta.env.VITE_SPINE_ANON_KEY || "";
+const envUrl = process.env.NEXT_PUBLIC_SPINE_URL || "";
+const envKey = process.env.NEXT_PUBLIC_SPINE_ANON_KEY || "";
 
 // Extract project ID from URL (https://<projectId>.spine.ai or database url)
 function extractProjectId(url: string): string {

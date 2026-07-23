@@ -10,6 +10,13 @@ const APP_ROUTES = [
   { path: "/app/work/accounts", name: "Accounts" },
 ];
 
+const DEPARTMENTAL_ROUTES = [
+  { path: "/workbench/founder/work/tasks", name: "Founder tasks" },
+  { path: "/workbench/customer-success/work/accounts", name: "Customer Success accounts" },
+  { path: "/workbench/technology/work/projects", name: "Technology projects" },
+  { path: "/workbench/finance/work/analytics", name: "Finance analytics" },
+];
+
 test.describe("App routes (workspace)", () => {
   for (const { path, name } of APP_ROUTES) {
     test(`${name} (${path}) loads`, async ({ page }) => {
@@ -17,6 +24,17 @@ test.describe("App routes (workspace)", () => {
       expect(response?.status()).toBe(200);
       await expect(page).toHaveURL(new RegExp(`${escapeRegex(path)}(?:\\?|$|/)`));
       // App shell renders (loading or content)
+      await expect(page.locator("body")).toBeVisible();
+    });
+  }
+});
+
+test.describe("Departmental App Router routes", () => {
+  for (const { path, name } of DEPARTMENTAL_ROUTES) {
+    test(`${name} (${path}) loads`, async ({ page }) => {
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(200);
+      await expect(page).toHaveURL(new RegExp(`${escapeRegex(path)}(?:\\?|$|/)`));
       await expect(page.locator("body")).toBeVisible();
     });
   }

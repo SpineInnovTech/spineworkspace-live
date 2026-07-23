@@ -30,23 +30,23 @@ const WorkbenchAppPage = React.lazy(() =>
 const OAuthCallbackPage = React.lazy(
   () => import("@/components/connectivity/connectors/oauth-callback")
 );
-const AuthCallbackPage = React.lazy(() => import("@/pages/AuthCallback"));
-const LandingPage = React.lazy(() => import("@/pages/LandingPage"));
-const MarketingShell = React.lazy(() => import("@/pages/marketing/MarketingShell"));
-const PlatformPage = React.lazy(() => import("@/pages/marketing/PlatformPage"));
-const WorkbenchesPage = React.lazy(() => import("@/pages/marketing/WorkbenchesPage"));
-const EcosystemPage = React.lazy(() => import("@/pages/marketing/EcosystemPage"));
-const SolutionsPage = React.lazy(() => import("@/pages/marketing/SolutionsPage"));
-const PricingPage = React.lazy(() => import("@/pages/marketing/PricingPage"));
-const BlogPage = React.lazy(() => import("@/pages/marketing/BlogPage"));
-const DevelopersPage = React.lazy(() => import("@/pages/marketing/DevelopersPage"));
-const ResourcesPage = React.lazy(() => import("@/pages/marketing/ResourcesPage"));
-const AboutPage = React.lazy(() => import("@/pages/marketing/AboutPage"));
-const ContactPage = React.lazy(() => import("@/pages/marketing/ContactPage"));
-const DocsPage = React.lazy(() => import("@/pages/marketing/DocsPage"));
-const ChangelogPage = React.lazy(() => import("@/pages/marketing/ChangelogPage"));
-const PortfolioPage = React.lazy(() => import("@/pages/marketing/PortfolioPage"));
-const MarketplacePage = React.lazy(() => import("@/pages/marketplace/MarketplacePage"));
+const AuthCallbackPage = React.lazy(() => import("@/legacy-pages/AuthCallback"));
+const LandingPage = React.lazy(() => import("@/legacy-pages/LandingPage"));
+const MarketingShell = React.lazy(() => import("@/legacy-pages/marketing/MarketingShell"));
+const PlatformPage = React.lazy(() => import("@/legacy-pages/marketing/PlatformPage"));
+const WorkbenchesPage = React.lazy(() => import("@/legacy-pages/marketing/WorkbenchesPage"));
+const EcosystemPage = React.lazy(() => import("@/legacy-pages/marketing/EcosystemPage"));
+const SolutionsPage = React.lazy(() => import("@/legacy-pages/marketing/SolutionsPage"));
+const PricingPage = React.lazy(() => import("@/legacy-pages/marketing/PricingPage"));
+const BlogPage = React.lazy(() => import("@/legacy-pages/marketing/BlogPage"));
+const DevelopersPage = React.lazy(() => import("@/legacy-pages/marketing/DevelopersPage"));
+const ResourcesPage = React.lazy(() => import("@/legacy-pages/marketing/ResourcesPage"));
+const AboutPage = React.lazy(() => import("@/legacy-pages/marketing/AboutPage"));
+const ContactPage = React.lazy(() => import("@/legacy-pages/marketing/ContactPage"));
+const DocsPage = React.lazy(() => import("@/legacy-pages/marketing/DocsPage"));
+const ChangelogPage = React.lazy(() => import("@/legacy-pages/marketing/ChangelogPage"));
+const PortfolioPage = React.lazy(() => import("@/legacy-pages/marketing/PortfolioPage"));
+const MarketplacePage = React.lazy(() => import("@/legacy-pages/marketplace/MarketplacePage"));
 const OnboardingShell = React.lazy(() => import("@/OnboardingShell"));
 
 type MarketingPageSlug =

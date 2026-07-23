@@ -10,8 +10,8 @@
  *   VITE_GOOGLE_ADS_ID — Google Ads conversion account (AW-…)
  */
 
-const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || import.meta.env.VITE_GOOGLE_TAG_ID || "";
-const ADS_ID = import.meta.env.VITE_GOOGLE_ADS_ID || "";
+const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GOOGLE_TAG_ID || "";
+const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "";
 
 const PRIMARY_ID = GA_ID || ADS_ID;
 

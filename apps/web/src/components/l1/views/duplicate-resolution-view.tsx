@@ -36,7 +36,7 @@ interface MergeCandidate {
   created_at: string;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8786";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8786";
 
 export function DuplicateResolutionView() {
   const [candidates, setCandidates] = useState<MergeCandidate[]>([]);

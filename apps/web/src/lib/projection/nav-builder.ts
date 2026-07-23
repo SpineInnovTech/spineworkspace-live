@@ -4,9 +4,9 @@
  * Builds sidebar navigation sections directly from projected modules.
  * Replaces hardcoded domain configs with projection-driven nav.
  *
- * Two Views enforced:
- *   - My Department: primary department modules
- *   - My Self: personal modules
+ * Workbench navigation is one surface:
+ *   - Operational: role-specific work and context
+ *   - Platform: shared operational infrastructure
  *
  * Doctrine: Navigation is a projection of capability, not a static menu.
  */
@@ -19,10 +19,9 @@ import type { NavSection } from "@/components/l1/workspace/workspace-config";
 // ─── Section Labels ──────────────────────────────────────────────────────────
 
 const SECTION_LABELS = {
-  primary: "My Department",
+  primary: "Operational",
   personal: "Personal",
-  system: "System",
-  intelligence: "Intelligence",
+  system: "Platform",
 } as const;
 
 // ─── Module Categorization ───────────────────────────────────────────────────
@@ -54,7 +53,9 @@ function categorizeModule(
 ): "primary" | "crossDept" | "system" | "intelligence" | "personal" {
   if (mod.id.includes("personal") || mod.path.startsWith("/personal")) return "personal";
   if (SYSTEM_MODULE_IDS.has(mod.id)) return "system";
-  if (INTELLIGENCE_MODULE_IDS.has(mod.id)) return "intelligence";
+  // Twin is contextual capability, never a permanent sidebar destination.
+  // Other intelligence projections are rendered in their operational module.
+  if (INTELLIGENCE_MODULE_IDS.has(mod.id)) return "personal";
   if (mod.entityTypes.some((et) => et.startsWith(userDept)) || mod.id.includes(userDept))
     return "primary";
   return "crossDept";
@@ -105,7 +106,7 @@ export function buildWorkNavSections(
   projection: ProjectionResult,
   opts: BuildNavOptions = {}
 ): NavSection[] {
-  const { includeSystem = true, includeIntelligence = true } = opts;
+  const { includeSystem = true } = opts;
 
   const { modules, user } = projection;
   const sections: NavSection[] = [];
@@ -120,7 +121,6 @@ export function buildWorkNavSections(
   // Group modules by category
   const primary: ProjectedModule[] = [];
   const system: ProjectedModule[] = [];
-  const intelligence: ProjectedModule[] = [];
 
   for (const mod of modules) {
     if (!canAccessModule(mod.id, "BIZOPS", guardContext)) continue;
@@ -134,7 +134,6 @@ export function buildWorkNavSections(
         if (includeSystem) system.push(mod);
         break;
       case "intelligence":
-        if (includeIntelligence) intelligence.push(mod);
         break;
       case "personal":
         // Personal modules don't appear in work nav
@@ -151,13 +150,6 @@ export function buildWorkNavSections(
     sections.push({
       label: SECTION_LABELS.primary,
       items: primary.map((m) => buildNavItem(m, user.department)),
-    });
-  }
-
-  if (intelligence.length > 0) {
-    sections.push({
-      label: SECTION_LABELS.intelligence,
-      items: intelligence.map((m) => buildNavItem(m, user.department)),
     });
   }
 

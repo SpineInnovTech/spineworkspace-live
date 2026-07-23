@@ -197,7 +197,7 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
   // Start pipeline processing on mount
   const startPipelineProcessing = useCallback(async () => {
     try {
-      const apiBase = import.meta.env.VITE_API_BASE_URL || "";
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "";
       if (!apiBase) {
         console.warn("[LoaderPhase1] No API base URL configured, using simulated timing");
         setPipelineStarted(true);

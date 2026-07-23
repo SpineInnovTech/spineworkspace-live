@@ -34,7 +34,7 @@ async function trySpineSeedFallback(input: RequestInfo | URL): Promise<unknown |
   if (!isProjection && !isEntities) return null;
 
   // Only intercept when NO real gateway base is configured for relative URLs.
-  const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+  const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "";
   if (API_BASE && url.startsWith("/")) return null;
 
   if (isProjection) {
@@ -97,7 +97,7 @@ async function injectAuthHeaders(
   return headers;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "https://gateway.integratewise.ai";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "https://gateway.integratewise.ai";
 
 /** Resolve relative API paths against the configured gateway base URL. */
 function resolveUrl(input: RequestInfo | URL): RequestInfo | URL {
@@ -223,16 +223,20 @@ export const connector = {
     if (!res.ok) return [];
     return res.json();
   },
-  authorize: async (_provider: string) => ({
-    state: null,
-    authUrl: null,
-    authReady: true,
-    message: null as string | null,
-  }),
-  disconnect: async (_provider: string) => ({}),
+  authorize: async (provider: string) => {
+    const result = await apiFetch<{ authorization_url: string; connection_id: string }>(
+      `/api/v1/integrations/${encodeURIComponent(provider)}/authorize`,
+      { method: "POST", body: {} },
+      "ConnectorAuthorize"
+    );
+    return { state: result.connection_id, authUrl: result.authorization_url, authReady: true, message: null as string | null };
+  },
+  disconnect: async (provider: string) =>
+    apiFetch(`/api/v1/integrations/${encodeURIComponent(provider)}`, { method: "DELETE" }, "ConnectorDisconnect"),
   callback: async (_provider: string, _code: string, _state: string) => ({ success: true }),
   listOAuth: async () => [],
-  status: async (_provider: string) => ({ connected: false }),
+  status: async (provider: string) =>
+    apiFetch<{ provider: string; status: string }>(`/api/v1/integrations/${encodeURIComponent(provider)}`, {}, "ConnectorStatus"),
   health: async () => ({ ok: true }),
 };
 

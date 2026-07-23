@@ -7,6 +7,7 @@
 
 import { Hono } from "hono";
 import { EntityStore } from "./entity-store";
+import { mountNeonWorkbenchRoutes } from "./neon-workbench";
 import { ensureSchema } from "./schema.sql";
 import type {
   Connection,
@@ -33,6 +34,8 @@ function mapPrefixToCategory(prefix: string): TimelineEventCategory {
 }
 export interface Bindings {
   DB: D1Database;
+  /** Canonical PostgreSQL Spine. Stored as a Worker secret, never browser-visible. */
+  DATABASE_URL?: string;
   ENVIRONMENT?: string;
 }
 
@@ -45,6 +48,11 @@ export function buildApp(env: Bindings) {
     await ensureSchema(c.env.DB);
     await next();
   });
+
+  // Existing D1 registry endpoints remain below for connection/capability
+  // metadata. The Workbench's operational truth now uses the canonical Neon
+  // schema introduced in migration 081.
+  mountNeonWorkbenchRoutes(app);
 
   const connections = new EntityStore<Connection>({ entityType: "connections", db: env.DB });
   const connectors = new EntityStore<Connector>({ entityType: "connectors", db: env.DB });

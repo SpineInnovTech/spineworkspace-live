@@ -2,11 +2,37 @@ name = "integratewise-spine"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
-# D1 for entity persistence
-DB = "integratewise-spine-db"
+# Legacy registry data remains in D1 while the canonical Workbench Spine is
+# served from Neon through the DATABASE_URL Worker secret. D1 bindings are
+# explicit because Wrangler no longer supports the former top-level `DB` key.
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-staging"
+database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
 
 [env.dev]
+name = "integratewise-spine"
 vars = { ENVIRONMENT = "development" }
 
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-staging"
+database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
+
+[env.test]
+name = "integratewise-spine-test"
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-staging"
+database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
+
 [env.prod]
+name = "integratewise-spine-prod"
 vars = { ENVIRONMENT = "production" }
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-prod"
+database_id = "08d9f306-0f89-435a-8141-45097e3a0769"

@@ -63,7 +63,7 @@ export type ConnectedEcosystemEvidence = {
 };
 
 export function isConnectedEcosystemConfigured(): boolean {
-  return Boolean(import.meta.env.VITE_API_BASE_URL);
+  return Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
 }
 
 /** Read a snapshot of the activated work network; no synthetic browser data is supplied. */
