@@ -336,7 +336,7 @@ export function HelpWidget({ position = "bottom-right" }: HelpWidgetProps) {
                 </div>
                 <div className="mt-3 space-y-2">
                   <Link
-                    to="/docs"
+                    href="/docs"
                     onClick={() => setIsOpen(false)}
                     className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300"
                   >
@@ -344,7 +344,7 @@ export function HelpWidget({ position = "bottom-right" }: HelpWidgetProps) {
                     <ExternalLink className="h-4 w-4 text-slate-400" />
                   </Link>
                   <Link
-                    to="/contact"
+                    href="/contact"
                     onClick={() => setIsOpen(false)}
                     className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300"
                   >

@@ -34,15 +34,15 @@ export function UpgradePrompt({
   className,
   onDismiss,
 }: UpgradePromptProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const requiredPlanLabel = planLabel(requiredPlan);
   const currentPlanLabel = planLabel(currentPlan);
 
   const goToBilling = React.useCallback(() => {
-    navigate(
+    router.push(
       `/app/work/billing?upgrade=${requiredPlan}&feature=${encodeURIComponent(featureName)}`
     );
-  }, [navigate, requiredPlan, featureName]);
+  }, [router, requiredPlan, featureName]);
 
   if (variant === "inline") {
     return (

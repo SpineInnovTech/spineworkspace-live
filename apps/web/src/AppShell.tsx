@@ -28,6 +28,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
@@ -98,8 +99,9 @@ type WorkspaceStage = "login" | "signup" | "provisioning" | "loading" | "workspa
 function WorkspaceApp({ routeBase = "/app" }: { routeBase?: string }) {
   const spine = useSpine();
   const auth = useAuth();
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const initialStage: WorkspaceStage = searchParams.get("signup") === "1" ? "signup" : "login";
   const domainFromUrl = searchParams.get("domain");
   const [stage, setStage] = useState<WorkspaceStage>(initialStage);
@@ -288,8 +290,8 @@ function WorkspaceApp({ routeBase = "/app" }: { routeBase?: string }) {
         await new Promise((r) => setTimeout(r, 800));
       }
       if (!cancelled) {
-        // Redirect to standalone onboarding route
-        window.location.href = "/onboarding";
+          // Continue through the App Router-owned onboarding route.
+          router.push("/onboarding");
       }
     })();
 
@@ -431,7 +433,7 @@ function WorkspaceApp({ routeBase = "/app" }: { routeBase?: string }) {
         <LoaderPhase1 domain={domain} connectors={connectors} onComplete={handleLoaderComplete} />
       );
     case "workspace": {
-      const p = location.pathname;
+      const p = pathname;
       const { module: urlSlug } = useParams<{ module?: string }>();
       const slugFromParams = urlSlug?.split(/[?#/]/)[0];
       const workspacePath = p.startsWith("/app/unified/") ? p.replace("/app/unified", "/app") : p;
@@ -493,11 +495,11 @@ function ActionRealtimeWatcher() {
 
 // ─── Mock Workspace App (for local development testing) ──────
 export function MockWorkspaceApp() {
-  const location = useLocation();
+  const searchParams = useSearchParams();
   const [stage, setStage] = useState<"workspace">("workspace");
   const [userName] = useState("Test User");
   const [useCase] = useState<"personal" | "work" | "business">("work");
-  const requestedDomain = new URLSearchParams(location.search).get("domain")?.toUpperCase();
+  const requestedDomain = searchParams.get("domain")?.toUpperCase();
   const previewDomains: Domain[] = [
     "CUSTOMER_SUCCESS",
     "SALES",

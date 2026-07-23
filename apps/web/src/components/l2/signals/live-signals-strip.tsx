@@ -70,7 +70,7 @@ export function LiveSignalsStrip({ signals, onSignalClick }: LiveSignalsStripPro
         </div>
 
         <Link
-          to="/signals"
+          href="/signals"
           className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#2d5a3d] hover:bg-[#EEF3F0] rounded-lg transition-colors flex-shrink-0"
         >
           View All

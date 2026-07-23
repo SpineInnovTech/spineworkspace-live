@@ -324,7 +324,7 @@ function WorkerCard({
             <p className="text-xs text-muted-foreground font-mono">{worker.url}</p>
           </div>
           <Link
-            to={`/admin/observability/${worker.name}`}
+            href={`/admin/observability/${worker.name}`}
             className="text-sm text-iw-forest hover:underline"
           >
             View Details →

@@ -6,7 +6,10 @@
  * Route: /oauth/callback/:provider
  */
 
+"use client";
+
 import React, { useCallback, useEffect, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 import { connector } from "@/lib/api-client";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
@@ -15,8 +18,8 @@ type CallbackStatus = "processing" | "success" | "error";
 
 export function OAuthCallbackPage() {
   const { provider } = useParams<{ provider: string }>();
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [status, setStatus] = useState<CallbackStatus>("processing");
   const [message, setMessage] = useState("Connecting your account...");
   const onboardingResume = sessionStorage.getItem("iw_onboarding_resume") === "1";
@@ -27,12 +30,12 @@ export function OAuthCallbackPage() {
       if (onboardingResume) {
         sessionStorage.removeItem("iw_onboarding_resume");
         sessionStorage.removeItem("iw_onboarding_resume_url");
-        setTimeout(() => navigate(`${onboardingResumeUrl}${qs}`), 1200);
+        setTimeout(() => router.push(`${onboardingResumeUrl}${qs}`), 1200);
         return;
       }
-      setTimeout(() => navigate(`/app/work/integrations${qs}`), 1200);
+      setTimeout(() => router.push(`/app/work/integrations${qs}`), 1200);
     },
-    [navigate, onboardingResume, onboardingResumeUrl]
+    [router, onboardingResume, onboardingResumeUrl]
   );
 
   useEffect(() => {

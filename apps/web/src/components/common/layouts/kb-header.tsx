@@ -1,9 +1,10 @@
 "use client";
 
-
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function KBHeader() {
-  const pathname = useLocation().pathname;
+  const pathname = usePathname();
 
   const navItems = [
     { label: "Bridge", href: "/bridge" },
@@ -19,7 +20,7 @@ export function KBHeader() {
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3">
             <div className="w-8 h-8 bg-white rounded flex items-center justify-center">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path d="M4 8L10 4L16 8V16H4V8Z" fill="#3d7a50" />
@@ -35,7 +36,7 @@ export function KBHeader() {
               return (
                 <Link
                   key={item.href}
-                  to={item.href}
+                  href={item.href}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-[#3d7a50] text-white"

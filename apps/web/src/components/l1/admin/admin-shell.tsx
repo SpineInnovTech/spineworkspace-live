@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import {
   Bell,
@@ -230,7 +232,7 @@ function isActive(pathname: string, href: string) {
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
-  const pathname = useLocation().pathname || "";
+  const pathname = usePathname() || "";
 
   return (
     <div className="grid grid-cols-[300px_1fr] gap-0 min-h-[calc(100vh-0px)]">
@@ -269,7 +271,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     return (
                       <Link
                         key={item.href}
-                        to={item.href}
+                        href={item.href}
                         className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm transition-all ${
                           active
                             ? "bg-iw-slate-mid/10 text-iw-slate border border-iw-slate/20"
@@ -304,7 +306,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="rounded-lg bg-gradient-to-br from-[var(--iw-forest)]/10 via-[var(--iw-gold)]/10 to-[var(--iw-forest)]/5 p-3 text-xs">
             <p className="font-semibold text-iw-slate">🏴‍☠️ Buried Treasures</p>
             <p className="text-slate-600 mt-1">37 systems documented</p>
-            <Link to="/admin/home" className="text-iw-slate hover:underline mt-2 inline-block">
+            <Link href="/admin/home" className="text-iw-slate hover:underline mt-2 inline-block">
               View full inventory →
             </Link>
           </div>
@@ -329,7 +331,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Badge>
             </div>
             <div className="flex items-center gap-2">
-              <Link to="/admin/observability">
+              <Link href="/admin/observability">
                 <Badge variant="outline" className="text-xs cursor-pointer hover:bg-slate-100">
                   <Activity className="h-3 w-3 mr-1" />
                   Health Status
