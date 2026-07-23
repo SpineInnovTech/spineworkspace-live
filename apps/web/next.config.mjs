@@ -20,10 +20,10 @@ const publicEnvironment = [
 }, /** @type {Record<string, string>} */ ({}));
 
 const nextConfig = {
-  // Default: server mode (Vercel / next dev) so Route Handlers and dynamic
-  // RSC (Spine marketplace activation, onboarding triggers) work.
-  // Set STATIC_EXPORT=1 for the Cloudflare Pages static export build, which
-  // keeps all data behind the Gateway with no server-side database access.
+  // Server mode enabled: all authenticated routes (marketplace, onboarding, domains, settings)
+  // require Route Handlers and dynamic RSC support. Next.js server rendering is the source of truth.
+  // For static export (e.g. Cloudflare Pages public-only), set STATIC_EXPORT=1 at build time.
+  // Production: no static export; Vercel runs Next.js server or Cloudflare Workers with Pages Functions.
   ...(process.env.STATIC_EXPORT === "1" ? { output: "export" } : {}),
   images: { unoptimized: true },
   transpilePackages: [
