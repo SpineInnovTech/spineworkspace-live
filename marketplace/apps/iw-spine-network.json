@@ -1,0 +1,43 @@
+{
+  "id": "iw-spine-network",
+  "name": "IW Spine Network",
+  "kind": "plugin",
+  "version": "1.0.0",
+  "publisher": "IntegrateWise",
+  "description": "The IntegrateWise activation plugin. Installs the full 23-tool continuity network — 20 operational connectors and 3 cognitive providers — and onboards your team into a governed workspace with Digital Memory.",
+  "icon": "spine",
+  "categories": ["continuity", "activation"],
+  "capabilities": ["spine.activate", "workspace.onboard", "connector.bulk-activate", "memory.bootstrap"],
+  "tools": [
+    "integratewise.github",
+    "integratewise.notion",
+    "integratewise.slack",
+    "integratewise.salesforce",
+    "integratewise.hubspot",
+    "integratewise.jira",
+    "integratewise.confluence",
+    "integratewise.coda",
+    "integratewise.google-calendar",
+    "integratewise.google-drive",
+    "integratewise.asana",
+    "integratewise.monday",
+    "integratewise.zendesk",
+    "integratewise.intercom",
+    "integratewise.stripe",
+    "integratewise.snowflake",
+    "integratewise.bigquery",
+    "integratewise.postgres",
+    "integratewise.mysql",
+    "integratewise.gitlab",
+    "integratewise.openai",
+    "integratewise.anthropic",
+    "integratewise.perplexity"
+  ],
+  "triggers": [{ "event": "app.installed", "action": "onboarding.start" }],
+  "governance": { "requiresApproval": false, "auditActions": true },
+  "ownership": {
+    "credentials": "provider",
+    "metadata": "integratewise",
+    "routing": "mcp-pool"
+  }
+}

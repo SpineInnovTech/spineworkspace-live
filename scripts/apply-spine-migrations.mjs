@@ -8,13 +8,18 @@ const require = createRequire(import.meta.url);
 const { Client } = require("pg");
 
 const dir = path.resolve("supabase/migrations");
-const url = process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL;
-if (!url) {
+const rawUrl = process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL;
+if (!rawUrl) {
   console.error("[v0] Missing POSTGRES_URL_NON_POOLING / POSTGRES_URL");
   process.exit(1);
 }
 
-const client = new Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+// Strip sslmode/ssl params so the explicit ssl config below takes effect
+const u = new URL(rawUrl);
+u.searchParams.delete("sslmode");
+u.searchParams.delete("ssl");
+
+const client = new Client({ connectionString: u.toString(), ssl: { rejectUnauthorized: false } });
 await client.connect();
 
 await client.query(`create table if not exists public._spine_migrations (
