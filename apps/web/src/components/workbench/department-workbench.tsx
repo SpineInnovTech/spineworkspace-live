@@ -18,7 +18,7 @@
  */
 
 import { useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { Loader2, Users, Brain, Play, CheckCircle2, AlertTriangle, X } from "lucide-react";
 import { useProjection } from "@/lib/projection";
 import { useSpineEntitiesBatch, useSpineEntityCounts } from "@/hooks/use-workspace-entities";

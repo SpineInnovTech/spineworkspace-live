@@ -3,7 +3,7 @@
  * Accessible from /app/settings or /app/work/settings
  */
 import { User, Bell, Plug, Shield, ChevronRight } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function SettingsView() {

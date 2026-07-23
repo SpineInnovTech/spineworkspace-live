@@ -21,7 +21,7 @@
  */
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Routes, Route, useNavigate, useLocation } from "react-router";
+import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ArrowRight, ArrowLeft } from "lucide-react";
 import { initializeSpine, completeOnboarding, updateOnboardingState } from "@/api/workspace";
@@ -247,8 +247,10 @@ function StepIndicator({ currentPath }: { currentPath: string }) {
 
 export function OnboardingShell() {
   const { user, updateUser } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
+  const navigate = (path: string, opts?: { replace?: boolean }) =>
+    opts?.replace ? router.replace(path) : router.push(path);
   const [data, setData] = useState<OnboardingData>({});
   const [isLoading, setIsLoading] = useState(false);
   const [onboardingIntent, setOnboardingIntent] = useState<OnboardingIntent | null>(null);
@@ -271,7 +273,7 @@ export function OnboardingShell() {
 
   useEffect(() => {
     setOnboardingIntent(getOnboardingIntent());
-  }, [location.pathname]);
+  }, [pathname]);
 
   // Persist draft to sessionStorage
   useEffect(() => {
@@ -281,7 +283,7 @@ export function OnboardingShell() {
         storageKey,
         JSON.stringify({
           version: 1,
-          currentPath: location.pathname,
+          currentPath: pathname,
           data,
           updatedAt: Date.now(),
         })
@@ -289,7 +291,7 @@ export function OnboardingShell() {
     } catch {
       /* ignore */
     }
-  }, [storageKey, location.pathname, data]);
+  }, [storageKey, pathname, data]);
 
   // ─── Step Handlers ──────────────────────────────────────────────────────
 
@@ -429,88 +431,69 @@ export function OnboardingShell() {
       <header className="px-8 py-6 w-full max-w-[1200px] mx-auto flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Logo width={112} />
-          <StepIndicator currentPath={location.pathname} />
+          <StepIndicator currentPath={pathname ?? "/onboarding"} />
         </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-[600px]">
           <AnimatePresence mode="wait">
-            <Routes>
-              <Route
-                index
-                element={
-                  <motion.div
-                    key="welcome"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                  >
-                    <WelcomeStep onComplete={handleWelcomeComplete} />
-                  </motion.div>
-                }
+            {pathname === "/onboarding/profile" ? (
+              <motion.div
+                key="profile"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+              >
+                <ProfileStep
+                  onComplete={handleProfileComplete}
+                  onBack={() => navigate("/onboarding")}
+                  onSpineInit={handleSpineInit}
+                />
+              </motion.div>
+            ) : pathname === "/onboarding/workspace" ? (
+              <motion.div
+                key="workspace"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+              >
+                <GoalsStep
+                  onComplete={handleGoalsComplete}
+                  onBack={() => navigate("/onboarding/profile")}
+                />
+              </motion.div>
+            ) : pathname === "/onboarding/complete" ? (
+              <CompletionScreen
+                onboardingIntent={onboardingIntent}
+                onboardingData={data}
+                onNavigateMarketplace={() => {
+                  const connector =
+                    onboardingIntent?.source === "marketplace"
+                      ? onboardingIntent.connector
+                      : null;
+                  clearOnboardingIntent();
+                  navigate(
+                    connector
+                      ? `/marketplace?activate=${encodeURIComponent(connector.id)}`
+                      : "/marketplace"
+                  );
+                }}
+                onNavigateWorkbench={(workbenchUrl: string) => {
+                  clearOnboardingIntent();
+                  router.push(workbenchUrl || "/domains/personal");
+                }}
               />
-              <Route
-                path="profile"
-                element={
-                  <motion.div
-                    key="profile"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                  >
-                    <ProfileStep
-                      onComplete={handleProfileComplete}
-                      onBack={() => navigate("/onboarding")}
-                      onSpineInit={handleSpineInit}
-                    />
-                  </motion.div>
-                }
-              />
-              <Route
-                path="workspace"
-                element={
-                  <motion.div
-                    key="workspace"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                  >
-                    <GoalsStep
-                      onComplete={handleGoalsComplete}
-                      onBack={() => navigate("/onboarding/profile")}
-                    />
-                  </motion.div>
-                }
-              />
-              <Route
-                path="complete"
-                element={
-                  <CompletionScreen
-                    onboardingIntent={onboardingIntent}
-                    onboardingData={data}
-                    onNavigateMarketplace={() => {
-                      const connector =
-                        onboardingIntent?.source === "marketplace"
-                          ? onboardingIntent.connector
-                          : null;
-                      clearOnboardingIntent();
-                      navigate(
-                        connector
-                          ? `/marketplace?activate=${encodeURIComponent(connector.id)}`
-                          : "/marketplace"
-                      );
-                    }}
-                    onNavigateWorkbench={(workbenchUrl: string) => {
-                      clearOnboardingIntent();
-                      // /domains/* are Next.js App Router routes outside this
-                      // SPA shell — a hard navigation is required.
-                      window.location.assign(workbenchUrl || "/domains/personal");
-                    }}
-                  />
-                }
-              />
-            </Routes>
+            ) : (
+              <motion.div
+                key="welcome"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+              >
+                <WelcomeStep onComplete={handleWelcomeComplete} />
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
       </main>

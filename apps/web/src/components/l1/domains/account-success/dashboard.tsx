@@ -4,7 +4,7 @@
  * Now powered by the 16-table CSM Intelligence data model.
  */
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import {
   HeartPulse,
   RefreshCw,

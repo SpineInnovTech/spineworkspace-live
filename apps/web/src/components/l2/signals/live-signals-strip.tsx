@@ -1,7 +1,7 @@
 "use client";
 
 import { Circle, ChevronRight, ExternalLink } from "lucide-react";
-import { Link } from "react-router";
+import Link from "next/link";
 import { useState } from "react";
 
 interface Signal {

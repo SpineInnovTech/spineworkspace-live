@@ -9,7 +9,7 @@
 "use client";
 
 import * as React from "react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { Crown, Lock, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

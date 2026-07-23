@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from "react-router";
+
 import { useState } from "react";
 import { ArrowLeft, Plus, Trash2, Sparkles } from "lucide-react";
 import { PageHeader, Card } from "@/components/app/AppShell";

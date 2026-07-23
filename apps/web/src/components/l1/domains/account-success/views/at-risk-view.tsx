@@ -23,7 +23,7 @@ import {
   User,
   ShieldAlert,
 } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { useProposals } from "@/hooks/use-proposals";
 import { useSignals } from "@/hooks/use-signals";

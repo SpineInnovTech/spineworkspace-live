@@ -13,7 +13,7 @@ import {
   Code,
   ArrowRight,
 } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import {
   getAccountName,
   formatNumber,

@@ -4,7 +4,7 @@
  * L2: useL2Insights(CUSTOMER_SUCCESS, cs-today) + useL2Recommendations + dismiss functionality.
  */
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import {
   Users,
   TrendingUp,

@@ -7,7 +7,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { useParams, useSearchParams, useNavigate } from "react-router";
+
 import { connector } from "@/lib/api-client";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
 

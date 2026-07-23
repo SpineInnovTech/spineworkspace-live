@@ -16,7 +16,7 @@ import {
   Clock,
   Loader2,
 } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { openTwinWorkbench } from "@/lib/twin-handoff";
 

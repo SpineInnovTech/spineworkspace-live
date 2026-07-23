@@ -9,7 +9,7 @@
  */
 
 import { useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import {
   Target,
   TrendingUp,

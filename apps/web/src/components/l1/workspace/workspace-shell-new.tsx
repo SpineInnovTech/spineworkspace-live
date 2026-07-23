@@ -13,7 +13,7 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router";
+
 import { motion, AnimatePresence } from "motion/react";
 import { FadeIn, StaggerChildren, StaggerItem, SlideUp, ScaleIn } from "@/components/common/motion";
 import { apiFetch } from "@/lib/api-client";

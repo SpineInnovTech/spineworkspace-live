@@ -11,7 +11,7 @@
  * Requirements: R2 (Authentication)
  */
 import { useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router";
+
 import { activeAuthManager as authManager } from "@/lib/active-auth-manager";
 import { isDescopeEnabled } from "@/lib/descope-auth-manager";
 import { getOnboardingIntent } from "@/lib/onboarding-intent";

@@ -20,7 +20,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Workflow, Radio, ListChecks, Activity, ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { intelligence } from "@/lib/api-client";
 import { listProposals } from "@/lib/proposals-api";
 import { authManager } from "@/lib/auth-manager";

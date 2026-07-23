@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import Link from "next/link";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { support } from "@/lib/api-client";
 import {

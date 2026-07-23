@@ -28,7 +28,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useLocation, useSearchParams, useParams } from "react-router";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 

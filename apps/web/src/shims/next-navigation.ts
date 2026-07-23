@@ -5,7 +5,7 @@
  * Used during migration from Next.js to Vite + React Router.
  */
 
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+
 
 export function usePathname(): string {
   const location = useLocation();

@@ -4,7 +4,7 @@
  * Data: useHydrateProjection("bizops") + useWorkspaceEntities per entity type.
  */
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import {
   Briefcase,
   CheckCircle,

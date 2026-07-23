@@ -15,7 +15,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router";
+
 import { motion } from "framer-motion";
 import {
   Search,

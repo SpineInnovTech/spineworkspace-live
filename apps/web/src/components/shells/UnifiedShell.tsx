@@ -17,7 +17,7 @@
  */
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useNavigate, useLocation } from "react-router";
+
 import { motion, AnimatePresence } from "motion/react";
 import {
   Sun,

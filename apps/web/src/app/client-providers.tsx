@@ -1,16 +1,12 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { BrowserRouter } from "react-router";
 import { AuthProvider } from "@/contexts/auth-context";
 
 /**
- * Transitional client boundary for legacy interactive modules.
- *
- * Route ownership belongs to Next's App Router. Keep this boundary around
- * legacy views only, so native App Router pages can remain server-rendered.
- * BrowserRouter persists temporarily while existing Workbench components move
- * from react-router hooks to next/navigation incrementally.
+ * Client boundary for interactive modules.
+ * Route ownership belongs entirely to Next.js App Router.
+ * BrowserRouter has been removed — all routing uses next/navigation.
  */
 export function ClientProviders({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false);
@@ -21,9 +17,5 @@ export function ClientProviders({ children }: { children: ReactNode }) {
     return <div className="min-h-screen bg-background" aria-busy="true" />;
   }
 
-  return (
-    <BrowserRouter>
-      <AuthProvider>{children}</AuthProvider>
-    </BrowserRouter>
-  );
+  return <AuthProvider>{children}</AuthProvider>;
 }
