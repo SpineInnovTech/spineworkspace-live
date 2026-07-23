@@ -1,9 +1,5 @@
-node_modules
 .next
-out
-.firebase
-.pnpm-store
-.env
-.env.local
+dist
+node_modules
+*.log
 .DS_Store
-*.tsbuildinfo
