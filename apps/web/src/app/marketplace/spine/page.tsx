@@ -14,13 +14,15 @@ export default async function SpineMarketplacePage() {
   let apps: Awaited<ReturnType<typeof spineStore.listMarketplaceApps>> = [];
   let connectors: Awaited<ReturnType<typeof spineStore.listConnectorRegistry>> = [];
   let connections: Awaited<ReturnType<typeof spineStore.listConnections>> = [];
+  let installs: Awaited<ReturnType<typeof spineStore.listAppInstalls>> = [];
   let loadError: string | null = null;
 
   try {
-    [apps, connectors, connections] = await Promise.all([
+    [apps, connectors, connections, installs] = await Promise.all([
       spineStore.listMarketplaceApps(),
       spineStore.listConnectorRegistry(),
       spineStore.listConnections("iw-customer-zero"),
+      spineStore.listAppInstalls("iw-customer-zero"),
     ]);
   } catch (err) {
     loadError = err instanceof Error ? err.message : "Marketplace unavailable";
@@ -31,6 +33,7 @@ export default async function SpineMarketplacePage() {
       apps={apps}
       connectors={connectors}
       connections={connections}
+      installs={installs}
       loadError={loadError}
     />
   );

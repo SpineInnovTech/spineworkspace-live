@@ -46,6 +46,13 @@ export interface SpineConnection {
   credential_provider: string;
 }
 
+export interface AppInstall {
+  id: string;
+  app_id: string;
+  status: string;
+  onboarding_completed: boolean;
+}
+
 export interface ActivationResult {
   installId: string;
   appId: string;
@@ -58,6 +65,7 @@ export interface SpineStore {
   getMarketplaceApp(appId: string): Promise<MarketplaceApp | null>;
   listConnectorRegistry(): Promise<ConnectorRegistryEntry[]>;
   listConnections(tenantSlug: string): Promise<SpineConnection[]>;
+  listAppInstalls(tenantSlug: string): Promise<AppInstall[]>;
   activateApp(input: {
     tenantSlug: string;
     appId: string;
@@ -68,6 +76,11 @@ export interface SpineStore {
     connectorId: string;
     actorId?: string;
   }): Promise<SpineConnection>;
+  completeAppOnboarding(input: {
+    tenantSlug: string;
+    appId: string;
+    actorId?: string;
+  }): Promise<{ installId: string; status: string }>;
 }
 
 /* ── Supabase adapter (current provider) ─────────────────────── */
@@ -155,6 +168,16 @@ export const spineStore: SpineStore = {
     return (data ?? []) as SpineConnection[];
   },
 
+  async listAppInstalls(tenantSlug) {
+    const tenantId = await tenantIdBySlug(tenantSlug);
+    const { data, error } = await supabase()
+      .from("spine_app_installs")
+      .select("id, app_id, status, onboarding_completed")
+      .eq("tenant_id", tenantId);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as AppInstall[];
+  },
+
   async activateApp({ tenantSlug, appId, actorId }) {
     const tenantId = await tenantIdBySlug(tenantSlug);
     const app = await this.getMarketplaceApp(appId);
@@ -191,8 +214,25 @@ export const spineStore: SpineStore = {
       const { data: created } = await supabase()
         .from("spine_connections")
         .upsert(rows, { onConflict: "tenant_id,connector_id", ignoreDuplicates: true })
-        .select("id");
+        .select("id, connector_id");
       connectionsCreated = created?.length ?? 0;
+
+      // Provenance for every connection registered by this activation
+      if (created && created.length > 0) {
+        await supabase()
+          .from("spine_events")
+          .insert(
+            created.map((row) => ({
+              tenant_id: tenantId,
+              actor_id: actorId ?? null,
+              actor_kind: "user",
+              action: "connection.requested",
+              ref_table: "spine_connections",
+              ref_id: row.id as string,
+              evidence: { connectorId: row.connector_id, via: `app:${appId}` },
+            }))
+          );
+      }
     }
 
     // 3. Provenance: app.installed event (the onboarding trigger)
@@ -242,5 +282,28 @@ export const spineStore: SpineStore = {
     });
 
     return data as SpineConnection;
+  },
+
+  async completeAppOnboarding({ tenantSlug, appId, actorId }) {
+    const tenantId = await tenantIdBySlug(tenantSlug);
+    const { data, error } = await supabase()
+      .from("spine_app_installs")
+      .update({ onboarding_completed: true, status: "active", updated_at: new Date().toISOString() })
+      .eq("tenant_id", tenantId)
+      .eq("app_id", appId)
+      .select("id, status")
+      .single();
+    if (error || !data) throw new Error(error?.message ?? "Install not found");
+
+    await emitEvent({
+      tenantId,
+      actorId,
+      action: "app.onboarding_completed",
+      refTable: "spine_app_installs",
+      refId: data.id as string,
+      evidence: { appId },
+    });
+
+    return { installId: data.id as string, status: data.status as string };
   },
 };

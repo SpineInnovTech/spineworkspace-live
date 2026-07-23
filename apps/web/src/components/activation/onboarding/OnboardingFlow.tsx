@@ -292,7 +292,24 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         });
       }
 
-      // 3. Clear draft
+      // 3. Marketplace-triggered onboarding: mark the app install active in the Spine.
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const marketplaceApp = params.get("source") === "marketplace" ? params.get("app") : null;
+        if (marketplaceApp) {
+          fetch("/api/marketplace/onboarding-complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ appId: marketplaceApp, actorId: user?.id }),
+          }).catch((err) => {
+            console.error("[Onboarding] marketplace onboarding-complete failed:", err);
+          });
+        }
+      } catch {
+        /* non-blocking */
+      }
+
+      // 4. Clear draft
       finishingRef.current = true;
       if (storageKey) {
         try {
