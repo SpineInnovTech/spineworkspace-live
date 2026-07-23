@@ -9,7 +9,7 @@ export function SaasContent() {
       headline="Stop finding out about churn at renewal."
       subheadline="See who's actually using your product, who stopped logging in, and who's about to leave — 90 days before the contract ends."
       ctaLabel="See it with your data →"
-      ctaHref="https://app.integratewise.ai/app?signup=1"
+      ctaHref="/sign-up"
       accentColor="rgba(45,212,191,0.5)"
       beforeAfter={[
         {

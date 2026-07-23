@@ -313,7 +313,7 @@ export function IntegrationsContent() {
                 style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-button)" }}
                 asChild
               >
-                <Link href="https://app.integratewise.ai/app?signup=1">
+                <Link href="/sign-up">
                   See all integrations in a demo
                 </Link>
               </Button>

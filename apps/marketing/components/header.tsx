@@ -556,7 +556,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
               }}
               asChild
             >
-              <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
+              <Link href="/sign-up">Get started</Link>
             </Button>
           </div>
 
@@ -668,7 +668,7 @@ export function Header({ initiallyHidden = false }: { initiallyHidden?: boolean 
                   asChild
                 >
                   <Link
-                    href="https://app.integratewise.ai/app?signup=1"
+                    href="/sign-up"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Get started

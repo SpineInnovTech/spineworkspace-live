@@ -113,7 +113,7 @@ export function ContactContent({ defaultIntent = "contact" }: { defaultIntent?: 
                 title: "Get started",
                 desc: "Sign up free and connect your tools in minutes — no sales call required.",
                 cta: "Get started",
-                href: "https://app.integratewise.ai/app?signup=1",
+                href: "/sign-up",
                 external: true,
               },
               {

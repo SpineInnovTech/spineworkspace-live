@@ -484,7 +484,7 @@ export function AIContent() {
               }}
               asChild
             >
-              <Link href="https://app.integratewise.ai/app?signup=1">
+              <Link href="/sign-up">
                 See the Approval Gate in action
               </Link>
             </Button>

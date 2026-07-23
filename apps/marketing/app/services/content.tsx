@@ -107,7 +107,7 @@ export function ServicesContent() {
             className="mt-9 flex flex-wrap items-center justify-center gap-3"
           >
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="/sign-up"
               className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-[14px] font-semibold tracking-[-0.02em] text-white transition-opacity hover:opacity-90"
             >
               Get started →
@@ -202,7 +202,7 @@ export function ServicesContent() {
 
           <motion.div {...fade(0.2)} className="mt-8 text-center">
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="/sign-up"
               className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:opacity-80"
             >
               Get started <ArrowRight className="h-4 w-4" />

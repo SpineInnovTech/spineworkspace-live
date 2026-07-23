@@ -314,7 +314,7 @@ export function AccountSuccessContent() {
                   }}
                   asChild
                 >
-                  <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
+                  <Link href="/sign-up">Get started</Link>
                 </Button>
                 <Button
                   size="lg"
@@ -525,7 +525,7 @@ export function AccountSuccessContent() {
                 }}
                 asChild
               >
-                <Link href="https://app.integratewise.ai/app?signup=1">Get started</Link>
+                <Link href="/sign-up">Get started</Link>
               </Button>
               <Button
                 size="lg"

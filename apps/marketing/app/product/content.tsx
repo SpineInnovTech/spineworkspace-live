@@ -271,7 +271,7 @@ export function ProductContent() {
             className="mt-9 flex flex-wrap items-center justify-center gap-3"
           >
             <Link
-              href="https://app.integratewise.ai/app?signup=1"
+              href="/sign-up"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-[14px] font-semibold tracking-[-0.02em] text-white transition-opacity hover:opacity-90"
             >
               Get started <ArrowRight className="h-4 w-4" />
@@ -622,7 +622,7 @@ export function ProductContent() {
                 View pricing →
               </Link>
               <Link
-                href="https://app.integratewise.ai/app?signup=1"
+                href="/sign-up"
                 className="inline-flex h-10 items-center rounded-full border border-white/15 px-5 text-[13px] font-semibold text-white/60 hover:border-white/30 hover:text-white transition-colors"
               >
                 Get started →
